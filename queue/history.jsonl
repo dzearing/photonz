@@ -23047,3 +23047,14 @@
 {"t":"2026-12-10T03:57:34.798Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T03:57:34.883Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T03:57:45.294Z","ev":"task_pending","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Model files wear materials (dd5489215), wear on every material and the blind judge script (4007664f3); judge still picks the photograph 96 of 96, 0 of 16 materials at the 70 percent bar, so acceptance item 4 is open. Its tells are now mostly the scene and the room in every mirror, folded into things-to-light... and ambient-light...; re-judge when they land."}
+{"t":"2026-12-10T03:58:33.353Z","ev":"task_started","id":"natural-materials-glass-metal-plastic-wood-velve","title":"Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light","priority":"p1-high"}
+{"t":"2026-12-10T04:25:59.558Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T04:25:59.645Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T04:25:59.731Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T04:25:59.818Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T04:25:59.903Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T04:25:59.989Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T04:26:10.827Z","ev":"task_note","id":"things-to-light-beyond-a-laptop-pedestals-sphere"}
+{"t":"2026-12-10T04:26:10.912Z","ev":"task_note","id":"ambient-light-that-feels-natural-a-studio-or-sky"}
+{"t":"2026-12-10T04:26:28.262Z","ev":"task_pending","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Stills at 4x samples (no grain in glass or gold), crushed velvet, slubbed weave and uneven wood rings landed in 3527bc1a1 with measured bars; blind judge still 96 of 96 (confidence 0.92 to 0.91) on the scene and the room in every mirror, so acceptance item 4 stays open and the task now depends on things-to-light-beyond-a-laptop-pedestals-sphere and ambient-light-that-feels-natural-a-studio-or-sky"}
+{"t":"2026-12-10T04:26:59.196Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}

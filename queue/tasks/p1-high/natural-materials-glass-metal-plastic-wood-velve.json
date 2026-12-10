@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 4,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T04:25:59.988Z",
+  "updated": "2026-12-10T04:26:59.195Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -145,6 +145,14 @@
     {
       "t": "2026-12-10T04:25:59.987Z",
       "note": "Left rough, below the bar: frosted glass stays grainy at its silhouette and on the cube at 192 samples (more samples alone do not clear it; a denoise of the glass gather would); the canvas quick look of glass is still grainy (unchanged). Reels: before and after on the Reels page (queue/reels/2026-12-10-material-balls-*)."
+    },
+    {
+      "t": "2026-12-10T04:26:28.260Z",
+      "note": "Stills at 4x samples (no grain in glass or gold), crushed velvet, slubbed weave and uneven wood rings landed in 3527bc1a1 with measured bars; blind judge still 96 of 96 (confidence 0.92 to 0.91) on the scene and the room in every mirror, so acceptance item 4 stays open and the task now depends on things-to-light-beyond-a-laptop-pedestals-sphere and ambient-light-that-feels-natural-a-studio-or-sky"
+    },
+    {
+      "t": "2026-12-10T04:26:59.194Z",
+      "note": "Found .git/rebase-merge left by claim 2's pull at 19:57 (only an autostash, the queue files already in the tree) blocking every pull; kept it as stash@{0} ('stale autostash left in .git/rebase-merge ...') and cleared the directory. Pushed 3527bc1a1 and the progress log."
     }
   ],
   "started": "2026-12-10T03:58:33.346Z",
