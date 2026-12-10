@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 2.5,
-  "status": "pending",
+  "status": "blocked",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:41.147Z",
-  "updated": "2026-12-10T14:50:02.478Z",
+  "updated": "2026-12-10T15:58:59.530Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. User, same day: \"i'd considered building a whole separate audio generating software that could potentially compete with ableton or something like that so that rather than hopign the model can compose what we need, we actually build a highly tailored audio track for the purpose and use ai to generate the stems... Alternatively, we could fine tune a music generating model ourselves here.\" This is the study that answers the first idea; fine tuning is answered in the bake-off task. Photonz must not need another program installed (objectives principle 2026-10-22): instruments and any composing model ship in the app or download from Settings. Not before the crisp and bake-off tasks: a prototype judged against today's unfixed chain proves nothing. User, 2026-12-10, reshaping this study: \"I have a lot of reluctance with your composition hybrid approach only because i do not think stable audio will be able to create consistent elements that match the output of something custom. it will be offbeat, off tune, janky and low quality to mix highly polished curated content with the janky sounding compressed output of the model... if we culd have the model generate the stems/samples where we arrange and mix them to create the audio we want, in small doses where we don't depend on the model to know the key signature or rhythm or exact moment when thigns should happen, that would give the most flexibility. we just need to ensure the samples are not low quality\". So: no mixing of curated libraries with model output; the model makes the sounds, Photonz makes the music. Intake probe, same day (queue/audits/2026-12-10-music-samples-probe/, Stable Audio 3 medium, 8 steps, 6 s, two seeds each, 'TrackType: Sample' prompts): single notes land on the asked pitch (piano C4 at +5 and -4 cents, pluck A3 at +6), drums come out as one hit, but tonal sounds are dark: piano notes and pads carry almost nothing above 5 kHz (share above 8 kHz -62 to -65 dB, -40 dB cut 4.4 to 5.3 kHz), one pluck seed full band (20.9 kHz) and the other dark (6.4 kHz); kicks and snares reach 13 to 22 kHz. The 'drift' column there is octave jumps of a naive peak picker, not real drift. So quality, not pitch, is the risk, and it varies by seed: a gate over several candidates is the obvious lever, and the base model (50 steps) from the bake-off may do better. Runs beside the crisp and bake-off tasks rather than after them (the sample gate needs neither); its final Listen round uses whatever master chain is current, and says which. User, 2026-12-10, after listening: \"keep in mind that real instruments do not just pitch bend a single sample. Each note has unique harmonics and tones. VSTs typically have randomized variations per note that give it an authentic sound and can even have slurs when certain notes are played sequentially or in parallel. it's not so mechanical, which is the complexity of just saying 'generate piano' and reusing that in a sequence\". So a pitched single sample is ruled out for tonal parts. Per note generation is slow (a piano is 88 notes x layers x round robins, about 3 s each on this Mac): measure it, build an instrument once per Mac and keep it (a generated instrument is a tool, not a stored subject), and say what a request costs the first time and after. User, 2026-12-10: \"i would love to see experiments with this idea before baking it into the product.\" Earlier acceptance items about per note instruments and an arranged cue are deferred: if the experiments are promising they become a separate build task after the user's yes. The sample quality probe and the per note instrument idea stay in this task's notes as background only.",
@@ -42,6 +42,35 @@
     {
       "t": "2026-12-10T14:50:02.477Z",
       "note": "seq 6 -> 2.5"
+    },
+    {
+      "t": "2026-12-10T15:14:37.780Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-10T15:58:55.032Z",
+      "note": "Candidates (licences checked first): Stable Audio 3 audio to audio via Stability's MIT MLX pipeline, encoder from the ungated stabilityai/stable-audio-3-optimized (Community License); LiveSynth (MIT/MIT); Magenta RealTime 2 base (Apache/CC BY 4.0, MLX, fed per 40 ms frame); SpanSynth-Edit (Apache/Apache, but trained partly on MAESTRO, CC BY-NC-SA: a licence question before any shipping). Not run: P-MUSE, Break-the-Beat, CoSaRef, Deep Performer (no weights); MIDI-DDSP (TensorFlow, will not install on Apple Silicon, 16 kHz); Spectrogram Diffusion (deprecated, 16 kHz); MIDI-VALLE (k2 Linux only); MIDI-AudioLDM (non-commercial, 16 kHz)."
+    },
+    {
+      "t": "2026-12-10T15:58:55.115Z",
+      "note": "Results (queue/audits/2026-12-10-music-lab.md, results.json): SpanSynth-Edit piano 25/25 on time and 57/57 in tune, guitar 32/32 and 31-32/32, drums 36/36, 6 to 9 s per riff; SA3 at noise 0.4 piano 21/25 and 57/57, guitar 32/32 both, bass 31/32 and 32/32, drums 36/36, about 3 s, full band; at 0.6 it plays its own notes. LiveSynth only close on guitar (cloned timbre); Magenta 60 to 100 ms late and loose after the shift. Nothing plays the legato cello well; no model does slides. Real single note references are dark too (piano and guitar cut-40 about 4 kHz)."
+    },
+    {
+      "t": "2026-12-10T15:58:55.201Z",
+      "note": "Measures calibrated on the sample exact plain render before use: onset by spectral flux (plain reads within about 5 ms), pitch from the strongest of the first four harmonics within 60 cents (slides skipped), one constant delay estimated per take so latency is not counted as sloppiness. Bug found and fixed in my own pipeline: SpanSynth's generated.wav is the region alone, not the whole crop."
+    },
+    {
+      "t": "2026-12-10T15:58:55.286Z",
+      "note": "Listening: page queue/audits/2026-12-10-music-lab/index.html (46 takes, players, spectrograms, Blind switch; checked in a browser: every image and the first player load); 5 blind pairs appended to the Listen page as round 'Music lab: played or sequenced' (plain vs the most faithful take per riff). Decision card a-study-music-photonz-composes-itself-played-by-listen-to-the-music-lab-page-do with a marked screenshot and a brief. Chose to recommend 'build it' over 'one more round' because the measured bar (10 ms, 10 cents) is met on most instruments and the user said this is the direction they prefer; the ear decides."
+    },
+    {
+      "t": "2026-12-10T15:58:55.373Z",
+      "note": "Left rough, not filed (none clears the bar: no app defect, all depend on the user's answer): cello legato and slides unsolved by any model; SpanSynth 20.48 s per run and 16 kHz top; faithful takes' repeat variation only a little above the plain synth (may sound sampled); SA3 cello takes were prompted 'solo solo cello' (fixed in run_sa3.py after the run); only a few settings tried per model. Weights live in ~/Library/Caches/photonz-music-lab (8.3 GB) and the Hugging Face cache (about 13 GB): delete both if the answer is no."
+    },
+    {
+      "t": "2026-12-10T15:58:59.526Z",
+      "note": "Experiments done and on a listening page (queue/audits/2026-12-10-music-lab/index.html, verdict in queue/audits/2026-12-10-music-lab.md, 5 blind pairs on the Listen page). Waiting on the user's listen: decision card a-study-music-photonz-composes-itself-played-by-listen-to-the-music-lab-page-do."
     }
-  ]
+  ],
+  "started": "2026-12-10T15:14:37.779Z"
 }
