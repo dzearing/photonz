@@ -23018,3 +23018,21 @@
 {"t":"2026-12-10T00:34:11.080Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-10T00:35:00.004Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
 {"t":"2026-12-10T00:35:00.098Z","ev":"task_done","id":"the-app-crashed-in-specialized-collection-map-a","from":"in_progress","note":"Fixed in 1c0df67f6. Cause reproduced in the probe: a saved name card keeps the Motion Blur titles get at Next defaults, and its Library tile, drawn on a 512 KB background thread, ran out of stack in Layer.smeared (45 runtime-sized Layer allocations a level, since Layer holds a resilient UUID; 600 KB for the tile in release). smeared and movedTree now keep Layer temporaries out of the recursing frame (45 to 3, 22 to 8), and Library tiles draw on an 8 MB thread (RoomyStack). Verified: new walk saved-blurred-name-card-tile-walk CRASHED the old probe (16:04 report) and passes on the fixed one; saved-name-card-on-another-frame-walk ok; Scripts/perf/stack-depth.sh (release) shows blur adds 0 KB at any depth (was 590 at 8 deep) and the tile at 377 KB (was 600); MotionSmearStackTests; Scripts/test.sh green. The week-of-walks item is watched by crash-watch itself, which files a fresh p1 naming this task if the crash returns after it closed."}
+{"t":"2026-12-10T00:53:40.257Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-10T00:53:40.302Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-10T00:55:58.490Z","ev":"slice_pass","walks":18,"passed":16,"failed":2,"seconds":545,"of":1278,"couldNotRun":0,"timedOut":false,"rotating":true,"from":24,"to":36,"moved":12}
+{"t":"2026-12-10T00:55:58.691Z","ev":"task_started","id":"natural-materials-glass-metal-plastic-wood-velve","title":"Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light","priority":"p1-high"}
+{"t":"2026-12-10T02:23:58.083Z","ev":"task_note","id":"an-iridescent-finish-a-solid-whose-colour-shifts"}
+{"t":"2026-12-10T02:23:58.170Z","ev":"task_note","id":"things-to-light-beyond-a-laptop-pedestals-sphere"}
+{"t":"2026-12-10T02:23:58.256Z","ev":"task_note","id":"ambient-light-that-feels-natural-a-studio-or-sky"}
+{"t":"2026-12-10T02:24:21.665Z","ev":"task_walks","id":"natural-materials-glass-metal-plastic-wood-velve","walks":["natural-materials-walk"]}
+{"t":"2026-12-10T02:25:36.561Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:36.647Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:36.735Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:36.841Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:36.927Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:37.014Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:37.100Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:37.184Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:37.269Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-10T02:25:37.356Z","ev":"task_pending","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Layered materials, 16 named materials, Finish list with swatches, agent extrude material and the speed bar landed in 4059be4e2; still open: real photographs beside the sheet, the blind judge, model files wearing a material, grainy canvas glass"}

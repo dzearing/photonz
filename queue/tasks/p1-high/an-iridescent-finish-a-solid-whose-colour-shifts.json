@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:32:01.186Z",
-  "updated": "2026-12-09T13:36:11.214Z",
+  "updated": "2026-12-10T02:23:58.082Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 3 of 8 commercial films: Copilot+ PCs 0:07 a ribbon with a red and blue neon rim, 0:10 and 0:58-1:00 the iridescent logo turning; Microsoft Designer 0:01-0:02 the logo and the swoosh in pink to violet iridescence; OneDrive 0:34-0:37 an iridescent sphere on water. Private samples (never commit): queue/reels/private/studio-effects/sample-iridescent-copilot-logo.mp4, sample-iridescent-designer-logo.mp4, sample-ripple-onedrive-sphere.mp4; sheet queue/reels/private/studio-effects/moments-m3.png. Measured 2026-12-07 with a throwaway test beside MaterialRenderTests (7A5CFF disc, default roundness, painted light): hue spread p5 to p95 matte 0.8, glossy 2.2, frosted 4.3, glass 1.8 degrees (MaterialShading.Look scales one colour, no hue term). Soft plastic was checked too and not filed: frosted already gives a broad soft highlight (90%-of-peak share 0.11, peak 251) and matte a soft falloff (dark/lit 0.73).",
@@ -32,6 +32,10 @@
     {
       "t": "2026-12-09T13:36:11.213Z",
       "note": "seq 240 -> 230"
+    },
+    {
+      "t": "2026-12-10T02:23:58.081Z",
+      "note": "How it fits the layered model that landed with natural-materials (2026-12-09): add a thin film to LitSurface (Sources/PhotonzCore/NaturalMaterial.swift) beside coatRoughness (thickness in nanometres, film index), pack it into the nature entry (LightTransport.nature, nine float4s; widen to ten), and in the shader's shade() replace the specular Fresnel (fresnelConductor or the dielectric Schlick) with the thin-film Airy reflectance when the thickness is set. Then a NaturalMaterial case, the Finish list and extrude material get it for free."
     }
   ]
 }
