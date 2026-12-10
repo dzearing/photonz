@@ -91,13 +91,20 @@ public struct LitMesh: @unchecked Sendable {
     /// `colorDepth`, for glass: how far through it light goes before it has
     /// taken the colour once, in metres (the material's own when nil).
     public func wearing(_ material: NaturalMaterial, colorDepth: Double? = nil) -> LitMesh {
+        wearing(colorDepth: colorDepth) { _ in material }
+    }
+
+    /// The mesh with each surface made of the material `material(for:)`
+    /// gives its name (nil for a surface with none, which stays as the
+    /// file made it). A screen showing a picture is never dressed.
+    public func wearing(colorDepth: Double? = nil, _ material: (String?) -> NaturalMaterial?) -> LitMesh {
         var copy = self
-        let made = material.material(tintHex: nil).bounded
-        let own = LightTransport.linear(made.rgb)
         for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay {
+            guard let worn = material(i < surfaceNames.count ? surfaceNames[i] : nil) else { continue }
+            let made = worn.material(tintHex: nil).bounded
             var s = copy.surfaces[i]
-            if !material.takesColor {
-                s.color = own
+            if !worn.takesColor {
+                s.color = LightTransport.linear(made.rgb)
                 s.picture = nil
             }
             s.roughness = Float(made.roughness)

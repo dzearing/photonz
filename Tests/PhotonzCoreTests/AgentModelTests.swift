@@ -53,7 +53,7 @@ struct AgentModelTests {
         #expect(screen.layer == "A" && screen.surface == "Screen" && screen.show == "B")
         guard case .setModel(_, let off) = try Self.request("set_model", #"{"layer": "A", "surface": "Screen", "show": null}"#).get()
         else { Issue.record("not set_model"); return }
-        #expect(off.show == nil)
+        #expect(off.show == nil && off.touchesScreen)
         #expect(try Self.refusal("set_model", #"{"surface": "Screen"}"#)?.contains("layer") == true)
     }
 
@@ -84,5 +84,83 @@ struct AgentModelTests {
 
         _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: "Screen", show: nil)).get()
         #expect(doc.layer(id: model.id)?.model?.screens == nil)
+    }
+
+    @Test("set_model material dresses one surface or the whole model, and reads back")
+    func materialLandsAndReadsBack() throws {
+        var (doc, model, clip) = Self.documentWithModel()
+        // The whole model: every surface wears it.
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: nil, show: nil,
+                                                       touchesScreen: false, material: .some(.gold))).get()
+        var worn = try #require(doc.layer(id: model.id)?.model)
+        #expect(worn.material(for: "Body") == .gold && worn.material(for: "Screen") == .gold)
+        // One surface over it, and a screen put on without touching either.
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: "Body", show: nil,
+                                                       touchesScreen: false, material: .some(.rubber))).get()
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: "Screen",
+                                                       show: clip.id.uuidString)).get()
+        worn = try #require(doc.layer(id: model.id)?.model)
+        #expect(worn.material(for: "Body") == .rubber && worn.material(for: "Screen") == .gold)
+        #expect(worn.screen(for: "Screen") == clip.id)
+        // A material call leaves the screen alone.
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: "Screen", show: nil,
+                                                       touchesScreen: false, material: .some(.clearGlass))).get()
+        #expect(doc.layer(id: model.id)?.model?.screen(for: "Screen") == clip.id)
+
+        let read = AgentDocumentRead.make(doc, context: Self.context)
+        let said = try #require(read.layers.first { $0.id == model.id.uuidString }?.model)
+        #expect(said.materials == [
+            AgentDocumentRead.ModelMaterialRead(surface: nil, material: "gold"),
+            AgentDocumentRead.ModelMaterialRead(surface: "Body", material: "rubber"),
+            AgentDocumentRead.ModelMaterialRead(surface: "Screen", material: "clear-glass"),
+        ])
+
+        // Taking one off falls back to the whole model's; the whole model's
+        // picked again replaces every surface's own.
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: "Body", show: nil,
+                                                       touchesScreen: false, material: .some(nil))).get()
+        #expect(doc.layer(id: model.id)?.model?.material(for: "Body") == .gold)
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: nil, show: nil,
+                                                       touchesScreen: false, material: .some(.copper))).get()
+        #expect(doc.layer(id: model.id)?.model?.worn == [ModelWorn(surface: nil, material: .copper)])
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: nil, show: nil,
+                                                       touchesScreen: false, material: .some(nil))).get()
+        #expect(doc.layer(id: model.id)?.model?.worn == nil)
+        // A surface it has not got is refused; a screen needs a surface.
+        guard case .failure = doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: "Lid",
+                                                                      show: nil, touchesScreen: false,
+                                                                      material: .some(.gold)))
+        else { Issue.record("a surface it has not got was dressed"); return }
+        guard case .failure = doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: nil,
+                                                                      show: clip.id.uuidString))
+        else { Issue.record("a screen with no surface was taken"); return }
+    }
+
+    @Test("set_model reads material, with or without a surface, and keeps a screen it was not told about")
+    func materialArgumentsRead() throws {
+        guard case .setModel(_, let whole) = try Self.request("set_model", #"{"layer": "A", "material": "brushed-aluminum"}"#).get()
+        else { Issue.record("not set_model"); return }
+        #expect(whole.surface == nil && whole.material == .some(.brushedAluminum) && !whole.touchesScreen)
+        guard case .setModel(_, let one) = try Self.request("set_model", #"{"layer": "A", "surface": "Body", "material": "none"}"#).get()
+        else { Issue.record("not set_model"); return }
+        #expect(one.surface == "Body" && one.material == .some(nil) && !one.touchesScreen)
+        guard case .setModel(_, let both) = try Self.request("set_model", #"{"layer": "A", "surface": "Screen", "show": "B", "material": "clear-glass"}"#).get()
+        else { Issue.record("not set_model"); return }
+        #expect(both.touchesScreen && both.show == "B" && both.material == .some(.clearGlass))
+        #expect(try Self.refusal("set_model", #"{"layer": "A", "material": "marble"}"#)?.contains("gold") == true,
+                "names the materials it knows")
+        #expect(try Self.refusal("set_model", #"{"layer": "A"}"#)?.contains("surface") == true)
+        #expect(try Self.refusal("set_model", #"{"layer": "A", "show": "B"}"#)?.contains("surface") == true)
+    }
+
+    @Test("A model layer's materials survive saving")
+    func materialRoundTrips() throws {
+        var content = ModelContent(asset: ModelRef(fileExtension: "usdz"), materials: ["Body", "Screen"])
+        content.wear(.velvet, on: nil)
+        content.wear(.ceramic, on: "Body")
+        let back = try JSONDecoder().decode(ModelContent.self, from: JSONEncoder().encode(content))
+        #expect(back == content)
+        let old = try JSONDecoder().decode(ModelContent.self, from: Data(#"{"asset":{"id":"6F1D1E3B-6A4B-4C4F-9C2E-1B2A3C4D5E6F","fileExtension":"usdz"},"materials":["Body"]}"#.utf8))
+        #expect(old.worn == nil && old.material(for: "Body") == nil)
     }
 }

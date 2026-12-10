@@ -22,40 +22,101 @@ struct ModelInspector: View {
         } else if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }),
            layer.model == nil, let extrusion = layer.drawnExtrusion {
             ExtrusionRows(layer: layer.id, extrusion: extrusion)
-        } else if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }), let model = layer.model, !model.materials.isEmpty {
+        } else if let layer = editorState.selectedLayerID.flatMap({ editorState.document?.layer(id: $0) }),
+                  let model = layer.model,
+                  !model.materials.isEmpty || Experiments.shared.naturalMaterialsEnabled {
             let surface = surface(of: model)
             VStack(alignment: .leading, spacing: 2) {
-                VideoKit.DropdownRow(
-                    label: "Surface", value: surface,
-                    choices: model.materials.map { name in
-                        .item(name, isOn: name == surface) { chosenSurface = name }
-                    })
-                .playtestField("Model Surface")
-                .panelHelp("A part of the model, by the name its file gives it.")
-                let shown = model.screen(for: surface)
-                let sources = editorState.modelScreenSources(excluding: layer.id)
-                VideoKit.DropdownRow(
-                    label: "Shows", value: sources.first { $0.id == shown }?.name ?? "Nothing",
-                    choices: [.item("Nothing", isOn: shown == nil) {
-                        editorState.setModelScreen(layer: layer.id, surface: surface, source: nil)
-                    }] + (sources.isEmpty ? [] : [.divider]) + sources.map { source in
-                        .item(source.name, isOn: source.id == shown) {
-                            editorState.setModelScreen(layer: layer.id, surface: surface, source: source.id)
-                        }
-                    })
-                .playtestField("Model Shows")
-                .panelHelp("The picture or clip drawn on this surface, glowing like a screen.")
+                if !model.materials.isEmpty {
+                    VideoKit.DropdownRow(
+                        label: "Surface", value: surface ?? Self.allSurfaces,
+                        choices: (Experiments.shared.naturalMaterialsEnabled
+                                  ? [.item(Self.allSurfaces, isOn: surface == nil) { chosenSurface = Self.allSurfaces },
+                                     .divider] : [])
+                            + model.materials.map { name in
+                                .item(name, isOn: name == surface) { chosenSurface = name }
+                            })
+                    .playtestField("Model Surface")
+                    .panelHelp("A part of the model, by the name its file gives it.")
+                }
+                if let surface {
+                    let shown = model.screen(for: surface)
+                    let sources = editorState.modelScreenSources(excluding: layer.id)
+                    VideoKit.DropdownRow(
+                        label: "Shows", value: sources.first { $0.id == shown }?.name ?? "Nothing",
+                        choices: [.item("Nothing", isOn: shown == nil) {
+                            editorState.setModelScreen(layer: layer.id, surface: surface, source: nil)
+                        }] + (sources.isEmpty ? [] : [.divider]) + sources.map { source in
+                            .item(source.name, isOn: source.id == shown) {
+                                editorState.setModelScreen(layer: layer.id, surface: surface, source: source.id)
+                            }
+                        })
+                    .playtestField("Model Shows")
+                    .panelHelp("The picture or clip drawn on this surface, glowing like a screen.")
+                }
+                if Experiments.shared.naturalMaterialsEnabled {
+                    ModelMaterialRow(layer: layer.id, model: model, surface: surface)
+                }
             }
             .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
             .padding(.vertical, 6)
         }
     }
 
-    private func surface(of model: ModelContent) -> String {
+    static let allSurfaces = "All Surfaces"
+
+    /// The surface the rows are about; nil is the whole model.
+    private func surface(of model: ModelContent) -> String? {
+        if chosenSurface == Self.allSurfaces || model.materials.isEmpty { return nil }
         if let chosenSurface, model.materials.contains(chosenSurface) { return chosenSurface }
         if let showing = model.screens?.first?.material { return showing }
         if let screen = model.materials.first(where: { $0.localizedCaseInsensitiveContains("screen") }) { return screen }
         return model.materials[0]
+    }
+}
+
+/// A model's Finish: the real material a surface, or the whole model,
+/// is made of, each with its swatch, or the file's own look (Next only).
+private struct ModelMaterialRow: View {
+    @Environment(EditorState.self) private var editorState
+    let layer: UUID
+    let model: ModelContent
+    /// Nil is the whole model.
+    let surface: String?
+
+    var body: some View {
+        let whole = model.material(for: nil)
+        let own = surface.flatMap { model.ownMaterial(for: $0) }
+        let current = surface == nil ? whole : own
+        // A surface with none of its own wears the whole model's.
+        let unset = surface != nil && whole != nil ? "Same as Model" : "As Made"
+        let swatches = MaterialSwatches.shared
+        VideoKit.DropdownRow(
+            label: "Finish", value: current?.title ?? (surface != nil ? whole?.title : nil) ?? unset,
+            choices: [.item(unset, isOn: current == nil) {
+                editorState.setModelMaterial(layer: layer, surface: surface, material: nil)
+            }] + NaturalMaterial.Family.allCases.flatMap { family -> [VideoKit.Choice] in
+                [.divider, .heading(family.title)]
+                    + NaturalMaterial.allCases.filter { $0.family == family }.map { material in
+                        .item(material.title, isOn: current == material, image: swatches.image(for: material)) {
+                            editorState.setModelMaterial(layer: layer, surface: surface, material: material)
+                        }
+                    }
+            })
+        .playtestField("Model Material")
+        .panelHelp("What the surface is made of, drawn in full under a real light. As Made keeps the file's own look.")
+    }
+}
+
+extension EditorState {
+
+    /// Dresses `surface` of the model `layer` (the whole model with nil) in
+    /// `material`, or takes it off, as one undo step.
+    func setModelMaterial(layer: UUID, surface: String?, material: NaturalMaterial?) {
+        let call = AgentModelScreenCall(layer: layer.uuidString, surface: surface, show: nil, touchesScreen: false,
+                                        material: .some(material))
+        guard var probe = document, case .success = probe.agentSetModel(call), probe != document else { return }
+        perform { doc in _ = doc.agentSetModel(call) }
     }
 }
 

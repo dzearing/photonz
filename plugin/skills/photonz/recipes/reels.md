@@ -341,7 +341,7 @@ Each technique below works on any footage:
    brings it in, lit by the scene light, its shadow on what is behind it; turn
    it with `set_layer` `swing`, `tip` and `depth` like any layer; `set_model`
    `surface` (from read_document's `model.surfaces`) and `show` (a clip's id)
-   plays a recording on its screen. Only use models the person has the right to.
+   plays a recording on its screen, `material` dresses it. Only use models the person has the right to.
    To show the app inside a device, use
    `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The
@@ -359,8 +359,7 @@ Each technique below works on any footage:
    turn with `set_layer` like a model. See "3D type, rarely" below before you
    reach for it.
    For a thing that should read as real, `extrude` `material` (its schema
-   lists them) is drawn in full under a real light: one or two a film, for
-   what the product is made of.
+   lists them) is drawn in full under a real light: one or two a film.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,

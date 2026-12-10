@@ -680,6 +680,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: screens)
         shot.border = seen.border
+        shot.worn = model.worn
         return ModelRenderer.shared.draw(model.asset, data: data, shot: shot)
             .map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
     }

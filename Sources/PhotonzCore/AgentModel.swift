@@ -21,14 +21,25 @@ public struct AgentModelCall: Hashable, Sendable {
 /// taken off it.
 public struct AgentModelScreenCall: Hashable, Sendable {
     public var layer: String
-    public var surface: String
+    /// The surface by its file's name; nil is the whole model (a material
+    /// only, never a screen).
+    public var surface: String?
     /// The id of the layer to show there; nil takes the picture off.
     public var show: String?
+    /// Whether the call is about the screen at all: a call that only
+    /// dresses a surface leaves its picture as it is.
+    public var touchesScreen: Bool
+    /// A real material for the surface (or the whole model): nil leaves it,
+    /// `.some(nil)` takes it off.
+    public var material: NaturalMaterial??
 
-    public init(layer: String, surface: String, show: String?) {
+    public init(layer: String, surface: String?, show: String?, touchesScreen: Bool = true,
+                material: NaturalMaterial?? = nil) {
         self.layer = layer
         self.surface = surface
         self.show = show
+        self.touchesScreen = touchesScreen
+        self.material = material
     }
 }
 
@@ -136,12 +147,15 @@ extension PhotonzDocument {
         guard let model = layer.model else {
             return .failure(AgentToolError("set_model: \(layer.name) is not a model; add_model brings one in."))
         }
-        guard model.materials.contains(call.surface) else {
+        if let surface = call.surface, !model.materials.contains(surface) {
             let names = model.materials.joined(separator: ", ")
-            return .failure(AgentToolError("set_model: \(layer.name) has no surface \(call.surface); its surfaces are \(names)."))
+            return .failure(AgentToolError("set_model: \(layer.name) has no surface \(surface); its surfaces are \(names)."))
+        }
+        if call.touchesScreen && call.surface == nil {
+            return .failure(AgentToolError("set_model: say surface, the one to show a picture on; read_document lists them."))
         }
         var source: UUID?
-        if let shown = call.show {
+        if call.touchesScreen, let shown = call.show {
             guard let showID = UUID(uuidString: shown), let picture = self.layer(id: showID) else {
                 return .failure(AgentToolError("set_model: no layer \(shown) to show."))
             }
@@ -150,7 +164,10 @@ extension PhotonzDocument {
             }
             source = showID
         }
-        updateLayer(id: id) { $0.model?.setScreen(material: call.surface, source: source) }
+        updateLayer(id: id) {
+            if call.touchesScreen, let surface = call.surface { $0.model?.setScreen(material: surface, source: source) }
+            if let material = call.material { $0.model?.wear(material, on: call.surface) }
+        }
         return .success(())
     }
 }
@@ -169,13 +186,14 @@ extension AgentTools {
             ], required: ["path"])),
         AgentTool(
             name: "set_model",
-            description: "Show a picture or a clip layer on one surface of a model layer, by the surface's name from read_document (a laptop's Screen playing a recording, frame for frame), or take it off with show null. One undo step.",
+            description: "Show a picture or a clip layer on one surface of a model layer, by the surface's name from read_document (a laptop's Screen playing a recording, frame for frame), or take it off with show null; or dress a surface, or the whole model, in a real material. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The model layer's id from read_document."],
-                "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces."],
+                "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces. Leave it out with material to dress the whole model."],
                 "show": ["type": ["string", "null"], "description": "The id of the picture or clip layer to show there; null takes it off."],
-            ], required: ["layer", "surface"])),
+                "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material for the surface, or the whole model with no surface, drawn in full under a real light (set_light): the same list as extrude's. Plastic, cloth, ceramic, rubber, paper, anodized metal and glass keep the file's own colour; bare metals and wood wear their own. none takes it off (a surface then wears the whole model's). Leaves a screen as it is."],
+            ], required: ["layer"])),
     ]
 
     static let extrudeTool = AgentTool(
@@ -308,11 +326,26 @@ extension AgentTools {
             guard let layer = args["layer"]?.stringValue, !layer.isEmpty else {
                 return fail("say layer: the model layer's id from read_document.")
             }
-            guard let surface = args["surface"]?.stringValue, !surface.isEmpty else {
-                return fail("say surface: one of the model's surfaces from read_document.")
+            var material: NaturalMaterial??
+            if let said = args["material"]?.stringValue {
+                if said.lowercased() == "none" {
+                    material = .some(nil)
+                } else if let known = NaturalMaterial(named: said) {
+                    material = .some(known)
+                } else {
+                    let names = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
+                    return fail("material is one of \(names) or none, not \(said).")
+                }
+            }
+            let surface = args["surface"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+            // About the screen when show is said, or when nothing else is.
+            let touchesScreen = args["show"] != nil || material == nil
+            guard surface != nil || !touchesScreen else {
+                return fail("say surface: one of the model's surfaces from read_document (leave it out only with material, for the whole model).")
             }
             return .success(.setModel(document: document, call: AgentModelScreenCall(
-                layer: layer, surface: surface, show: args["show"]?.stringValue)))
+                layer: layer, surface: surface, show: args["show"]?.stringValue, touchesScreen: touchesScreen,
+                material: material)))
         }
     }
 }
@@ -325,10 +358,18 @@ extension AgentDocumentRead {
         /// The surfaces its file names, which set_model's surface takes.
         public var surfaces: [String]
         public var screens: [ModelScreenRead]?
+        /// The real materials it wears, the whole model's (no surface) first.
+        public var materials: [ModelMaterialRead]?
         /// set_layer's 3D tip, swing and depth.
         public var tip: Double?
         public var swing: Double?
         public var depth: Double?
+    }
+
+    public struct ModelMaterialRead: Codable, Hashable, Sendable {
+        /// The surface; nil is the whole model.
+        public var surface: String?
+        public var material: String
     }
 
     public struct ModelScreenRead: Codable, Hashable, Sendable {
@@ -394,7 +435,9 @@ extension AgentDocumentRead {
             return tidy(value)
         }
         let screens = (model.screens ?? []).map { ModelScreenRead(surface: $0.material, shows: $0.source.uuidString) }
+        let worn = (model.worn ?? []).map { ModelMaterialRead(surface: $0.surface, material: $0.material.rawValue) }
         return ModelRead(surfaces: model.materials, screens: screens.isEmpty ? nil : screens,
+                         materials: worn.isEmpty ? nil : worn,
                          tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY),
                          depth: said(layer.turn3D?.depth))
     }

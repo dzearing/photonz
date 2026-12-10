@@ -291,7 +291,10 @@ extension DocumentRenderer {
                       let picture = store.image(for: ref) else { continue }
                 screens[screen.material] = picture
             }
-            return mesh?.dressed(screens: screens)
+            let dressed = mesh?.dressed(screens: screens)
+            // A real material worn on a surface, or the whole model.
+            guard model.worn != nil else { return dressed }
+            return dressed?.wearing { model.material(for: $0) }
         }
         // A picture or clip shown in a device: the device's own parts (its
         // machined deck, key caps, chamfers and glass), so a real light

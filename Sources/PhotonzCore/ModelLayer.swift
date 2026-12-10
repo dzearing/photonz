@@ -51,6 +51,21 @@ public struct ModelScreen: Hashable, Codable, Sendable {
     }
 }
 
+/// A real material a model wears (`NaturalMaterial`): on one surface, by
+/// the name its file gives it, or on the whole model when `surface` is nil.
+/// The file's own colours and textures stay where the material takes a
+/// colour (plastic, cloth, glass); a bare metal or wood wears its own.
+public struct ModelWorn: Hashable, Codable, Sendable {
+    /// The surface it is worn on; nil is every surface.
+    public var surface: String?
+    public var material: NaturalMaterial
+
+    public init(surface: String?, material: NaturalMaterial) {
+        self.surface = surface
+        self.material = material
+    }
+}
+
 /// What makes a layer a 3D model.
 public struct ModelContent: Hashable, Codable, Sendable {
     public var asset: ModelRef
@@ -59,11 +74,51 @@ public struct ModelContent: Hashable, Codable, Sendable {
     public var materials: [String]
     /// The pictures shown on its surfaces. Nil is none.
     public var screens: [ModelScreen]?
+    /// The real materials it wears: the whole model's first, then each
+    /// surface's own over it. Nil is the file's own look.
+    public var worn: [ModelWorn]?
 
-    public init(asset: ModelRef, materials: [String] = [], screens: [ModelScreen]? = nil) {
+    public init(asset: ModelRef, materials: [String] = [], screens: [ModelScreen]? = nil,
+                worn: [ModelWorn]? = nil) {
         self.asset = asset
         self.materials = materials
         self.screens = screens
+        self.worn = worn
+    }
+
+    /// The material `surface` wears: its own, else the whole model's. With
+    /// nil, the whole model's alone.
+    public func material(for surface: String?) -> NaturalMaterial? {
+        if let surface, let own = worn?.first(where: { $0.surface == surface }) { return own.material }
+        return worn?.first { $0.surface == nil }?.material
+    }
+
+    /// The material `surface` wears by its own choice, not the whole model's.
+    public func ownMaterial(for surface: String) -> NaturalMaterial? {
+        worn?.first { $0.surface == surface }?.material
+    }
+
+    /// Dresses `surface` in `material`, or the whole model with a nil
+    /// surface (which also clears every surface's own, so the whole model
+    /// is one material). Nil takes it off: a surface then wears the whole
+    /// model's again; the whole model's goes back to the file's look. A
+    /// surface the model does not have is left alone.
+    public mutating func wear(_ material: NaturalMaterial?, on surface: String?) {
+        var list = worn ?? []
+        if let surface {
+            guard materials.contains(surface) else { return }
+            list.removeAll { $0.surface == surface }
+            if let material { list.append(ModelWorn(surface: surface, material: material)) }
+        } else {
+            list = material.map { [ModelWorn(surface: nil, material: $0)] } ?? []
+        }
+        // The whole model's first, then the surfaces' in the file's order.
+        list.sort { a, b in
+            guard let sa = a.surface else { return b.surface != nil }
+            guard let sb = b.surface else { return false }
+            return (materials.firstIndex(of: sa) ?? 0) < (materials.firstIndex(of: sb) ?? 0)
+        }
+        worn = list.isEmpty ? nil : list
     }
 
     /// The layer shown on `material`, if one is.

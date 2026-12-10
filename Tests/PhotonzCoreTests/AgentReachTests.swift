@@ -316,6 +316,7 @@ struct AgentReachTests {
         LightInspector.swift › Floor Colour | set_light.floorColor
         ModelInspector.swift › Model Surface | set_model.surface
         ModelInspector.swift › Model Shows | set_model.show
+        ModelInspector.swift › Model Material | set_model.material
         ModelInspector.swift › Model Edge | extrude.edge
         ModelInspector.swift › Model Finish | extrude.finish
         ModelInspector.swift › Model \\(title) Value | extrude.depth

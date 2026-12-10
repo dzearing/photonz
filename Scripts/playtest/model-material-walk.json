@@ -1,0 +1,42 @@
+{
+  "out": "/tmp/photonz-playtest/model-material-walk",
+  "seed": "A model file made of a real material, at Next defaults with no flag changed (task natural-materials-glass-metal-plastic-wood-velve). On a dark set a plain laptop model (made by Scripts/models/make-plain-laptop.swift, ours) is dropped in and a soft window light switched on, so it is drawn by real light. In the Model section, Surface is set to All Surfaces and the Finish list, clicked open on its face, shows As Made and then the real materials by family, each with its small ball; Gold makes the whole laptop gold. Surface Bezel then reads Gold too (the whole model's), and picking Rubber for it makes the screen surround black rubber on a gold laptop. An agent's set_model with material none and no surface gives the whole laptop its file's own look back, the bezel too.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1920, "canvasHeight": 1080, "width": 1440, "height": 920 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#3A3631\", \"name\": \"Set\"}" },
+    { "do": "tool", "tool": "select" },
+    { "do": "dropImage", "file": "fixtures/models/plain-laptop.usdz", "at": [860, 520] },
+    { "do": "wait", "seconds": 1.2 },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$picked\", \"swing\": -28, \"tip\": 14}" },
+    { "do": "agentTool", "tool": "set_light", "arguments": "{\"on\": true, \"kind\": \"window\", \"angle\": 140, \"altitude\": 45}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "reveal", "control": "Model section" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "menu": "Model Material", "reads": "As Made" },
+    { "do": "panelMenu", "menu": "Model Surface", "at": ["centre"], "choose": "All Surfaces" },
+    { "do": "expect", "menu": "Model Surface", "reads": "All Surfaces" },
+    { "do": "panelMenu", "menu": "Model Material", "at": ["centre"], "shot": "1-material-list", "choose": "Gold" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "expect", "menu": "Model Material", "reads": "Gold" },
+    { "do": "describe", "stage": "2-gold", "note": "the whole laptop is polished gold, the window light mirrored in its lid and deck in gold" },
+    { "do": "snapshot", "name": "2-gold-laptop" },
+    { "do": "panelMenu", "menu": "Model Surface", "at": ["centre"], "choose": "Bezel" },
+    { "do": "expect", "menu": "Model Material", "reads": "Gold" },
+    { "do": "panelMenu", "menu": "Model Material", "at": ["centre"], "choose": "Rubber" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "expect", "menu": "Model Material", "reads": "Rubber" },
+    { "do": "describe", "stage": "3-rubber-bezel", "note": "the screen surround is dark soft rubber on the gold laptop" },
+    { "do": "snapshot", "name": "3-rubber-bezel" },
+    { "do": "agentTool", "tool": "set_model", "arguments": "{\"layer\": \"$picked\", \"material\": \"none\"}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "expect", "menu": "Model Material", "reads": "As Made" },
+    { "do": "snapshot", "name": "4-as-made" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" }
+  ]
+}

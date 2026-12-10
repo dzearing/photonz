@@ -158,6 +158,10 @@ public final class ModelRenderer: @unchecked Sendable {
         public var light: SceneLight
         /// The picture on each surface that shows one, by material name.
         public var screens: [String: CGImage]
+        /// The real materials the model wears (`ModelContent.worn`): its
+        /// picture without a real light takes each one's colour, polish and
+        /// metal. Nil is the file's own look.
+        public var worn: [ModelWorn]?
         /// Clear pixels round the picture, outside `pixelSize`: what lets a
         /// picture of part of the region be clamped out to the whole of it
         /// with nothing but clear past its edge (`DocumentRenderer.seenPart`).
@@ -218,7 +222,7 @@ public final class ModelRenderer: @unchecked Sendable {
         SCNTransaction.disableActions = true
         pose(model, shot: shot)
         light(model, shot.light)
-        dress(model, screens: shot.screens)
+        dress(model, screens: shot.screens, worn: shot.worn)
         SCNTransaction.commit()
         SCNTransaction.flush()
 
@@ -365,8 +369,9 @@ public final class ModelRenderer: @unchecked Sendable {
         var materials: [String: [SCNMaterial]] = [:]
         model.enumerateHierarchy { node, _ in
             for material in node.geometry?.materials ?? [] {
-                guard let name = material.name, !name.isEmpty else { continue }
-                materials[name, default: []].append(material)
+                // A surface the file never named is kept under "", so a
+                // material worn on the whole model reaches it too.
+                materials[material.name ?? "", default: []].append(material)
             }
         }
 
@@ -434,9 +439,14 @@ public final class ModelRenderer: @unchecked Sendable {
 
     /// Puts each screen's picture on its surface, glowing as a screen does,
     /// and gives every other surface back what the file gave it.
-    private func dress(_ model: Loaded, screens: [String: CGImage]) {
+    private func dress(_ model: Loaded, screens: [String: CGImage], worn: [ModelWorn]? = nil) {
+        let whole = worn?.first { $0.surface == nil }?.material
         for (name, materials) in model.materials {
+            let wears = worn?.first { $0.surface == name && !name.isEmpty }?.material ?? whole
             for material in materials {
+                if screens[name] == nil {
+                    if let wears { Self.wear(wears, on: material) } else { Self.takeOffWorn(material) }
+                }
                 if let picture = screens[name] {
                     material.lightingModel = .physicallyBased
                     material.diffuse.contents = CGColor(gray: 0, alpha: 1)
@@ -454,6 +464,45 @@ public final class ModelRenderer: @unchecked Sendable {
             }
         }
     }
+
+    /// Dresses `material` in a real material as near as SceneKit's own
+    /// shading comes (the path tracer draws it in full under a real light):
+    /// its colour where it keeps its own, its polish, metal and coat. What
+    /// the file gave it is kept on the side, to give back.
+    static func wear(_ worn: NaturalMaterial, on material: SCNMaterial) {
+        if material.value(forKey: wornFromKey) == nil, let original = material.copy() as? SCNMaterial {
+            material.setValue(original, forKey: wornFromKey)
+        }
+        let original = material.value(forKey: wornFromKey) as? SCNMaterial
+        let made = worn.material(tintHex: nil).bounded
+        material.lightingModel = .physicallyBased
+        if worn.takesColor {
+            material.diffuse.contents = original?.diffuse.contents
+        } else {
+            let rgb = made.rgb
+            material.diffuse.contents = CGColor(srgbRed: CGFloat(rgb.x), green: CGFloat(rgb.y), blue: CGFloat(rgb.z),
+                                                alpha: 1)
+        }
+        material.roughness.contents = NSNumber(value: made.roughness)
+        material.metalness.contents = NSNumber(value: made.metalness)
+        material.clearCoat.contents = NSNumber(value: made.clearcoat)
+        material.clearCoatRoughness.contents = NSNumber(value: 0.05)
+    }
+
+    /// Gives `material` back what the file gave it, if a real material was
+    /// worn on it.
+    static func takeOffWorn(_ material: SCNMaterial) {
+        guard let original = material.value(forKey: wornFromKey) as? SCNMaterial else { return }
+        material.lightingModel = original.lightingModel
+        material.diffuse.contents = original.diffuse.contents
+        material.roughness.contents = original.roughness.contents
+        material.metalness.contents = original.metalness.contents
+        material.clearCoat.contents = original.clearCoat.contents
+        material.clearCoatRoughness.contents = original.clearCoatRoughness.contents
+        material.setValue(nil, forKey: wornFromKey)
+    }
+
+    static let wornFromKey = "photonzWornFrom"
 
     /// An OpenGL-style off-axis perspective matrix, the convention SceneKit
     /// reads a camera's projection in (checked by `ModelRenderTests`).
