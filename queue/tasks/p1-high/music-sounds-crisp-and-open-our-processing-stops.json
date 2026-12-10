@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 3,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.426Z",
-  "updated": "2026-12-10T14:47:30.146Z",
+  "updated": "2026-12-10T15:09:18.308Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Master: Scripts/music-model/master.py master() (chain 'four', per genre references). Export: Sources/PhotonzMedia/VideoExporter.swift writeSound uses AVAssetExportPresetAppleM4A (default bit rate). Preset fits: Sources/PhotonzCore/MusicPresetFit.swift and the fit renderer; research flagged presets/listen-2026-12-02/fits ambient-15/-30/-45 vs source-ambient. Do not re-add a loudness war: the references are the bar, not louder.",
@@ -39,7 +39,36 @@
     {
       "t": "2026-12-10T14:47:30.143Z",
       "note": "User listened 2026-12-10 (intake listening page): 'epic, after our master is utter shit. electronic master is better.' Same take, seed 11, 30 s: the epic master took the loudness range from 9.0 to 3.6 dB and raised RMS from -14.9 to -10.7 dBFS (louder than every reference); the electronic master changed range little (1.4 to 1.2) and raised RMS -17.2 to -13.0. Start from the epic chain: its range lift, glue and limiter. Files: the intake's raw and mastered pairs can be regenerated with Scripts/music-model compose._sample seed 11 and master.master(y, None, words=prompt)."
+    },
+    {
+      "t": "2026-12-10T14:50:58.566Z",
+      "note": "Stage study (Scripts/music-model/stage_study.py, seed 11, 5 genres, before/after in ~/Library/Caches/photonz-music-quality/stages-2026-12-10): the fit-to-length 'loss' on ambient presets is a measuring artifact (per second the fits match the source within 1 dB; the 20 s source has a 2 s bright opening the shorter fits start after). Real losses found: compose.stretched's linear interpolation (-2 to -3.5 dB >8k, now band limited: within 0.5), the old AAC export (-4 to -12 dB >16k, now 256k: within 0.3), the limiter flattening piano (7.8 -> 5.1 LU, now 6.5 with RANGE_KEEP 0.7). The master EQ cut on electronic/epic/ambient is matching the genre's library references (air within 1.5 dB of their median), justified."
+    },
+    {
+      "t": "2026-12-10T15:09:17.863Z",
+      "note": "Landed c1a492875: (1) mixes and document video sound written as AAC 256 kbps 48 kHz (MusicQualitySound; AudioMixdownFidelityTests: 77 kbps -> 256, 18 kHz line -10.6 dB -> within 3); recording exports (VideoExporter, voice) left on the preset on purpose, their size budgets assume it. (2) master.RANGE_KEEP 0.7 through leveller, compressor, limiter and clipper rungs: ten cues all keep >= 71% of their range (before: heroic epic 49%, electronic 66%). (3) compose.slower band limited (-2 to -3.5 dB >8k before, within 0.5 now). (4) master.TOP_CUT_MOST open-top trial, off. Tables: queue/audits/2026-12-10-music-sounds-crisp-and-open.md. Scripts/test.sh green; all music-model python tests green."
+    },
+    {
+      "t": "2026-12-10T15:09:17.954Z",
+      "note": "Acceptance status. Done: stage table (item 1); fit-to-length (item 2: an artifact, fits copy samples, per-second within 1 dB); prompts (item 5: tag format no brighter on any genre, epic -4 dB, ambient -9; today's wording kept); export (item 6). Item 3: range and top met on all ten; loudness within 1 LU on nine, epic 2.1 LU short as before (the limiter keeps the planned hit's rise, RISE_KEEP); justified, never louder than references. Item 4: model measured BRIGHTER than its genre's references before the master on every genre, so no restorer target; tried instead as the open top (EQ top cut capped at -4 dB) on the Listen page. Licences: SonicMaster Apache-2.0 (needs Torch); Apollo CC BY-SA 4.0 (codec repair). Item 7: OPEN, waiting for your votes. Listen rounds 'Crisp and open' (5 open-top pairs) and 'Crisp and open: dynamics' (3 pairs); listen.mjs refused 7 of the 10 before/after pairs as too close to hear (on those only the export's top octave changed)."
+    },
+    {
+      "t": "2026-12-10T15:09:18.044Z",
+      "note": "Next claim: read the votes first (node queue/bin/listen.mjs report). If the open sides win, set master.TOP_CUT_MOST = -4.0 (or a per genre value), re-run stage_study.py and test_master.py, and close. With no votes yet there is nothing to build: say so and put it back."
+    },
+    {
+      "t": "2026-12-10T15:09:18.133Z",
+      "note": "left rough (no task): minimal piano comes out of the model with nothing above ~3 kHz whatever the words say; its references are as dark, so the master matches them. Worth a task only if a vote or note says piano sounds muffled. Owned mistake: a stray git stash mid-run, popped straight back, nothing lost."
+    },
+    {
+      "t": "2026-12-10T15:09:18.222Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-10T15:09:18.307Z",
+      "note": "Shipped the export, range keep and stretch fixes (c1a492875); waiting for your votes on the two Crisp and open Listen rounds before closing"
     }
   ],
-  "started": "2026-12-10T14:28:58.946Z"
+  "started": "2026-12-10T14:28:58.946Z",
+  "walks": []
 }

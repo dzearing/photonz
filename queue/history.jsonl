@@ -23223,3 +23223,16 @@
 {"t":"2026-12-10T14:18:30.739Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T14:18:30.826Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T14:18:34.081Z","ev":"task_blocked","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Soft outlines in finished real-light pictures landed (3456d0b6b, measured bar 2.03x to 0.91x, perf unchanged); the blind judge still picks the photograph 96 of 96 in the studio room, now on the subject (plain balls vs photographed objects). Card asks which bar closes the task."}
+{"t":"2026-12-10T14:28:58.739Z","ev":"slice_pass","walks":25,"passed":25,"failed":0,"seconds":415,"of":1289,"couldNotRun":0,"timedOut":false,"rotating":true,"from":80,"to":99,"moved":19}
+{"t":"2026-12-10T14:28:58.952Z","ev":"task_started","id":"music-sounds-crisp-and-open-our-processing-stops","title":"Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it","priority":"p1-high"}
+{"t":"2026-12-10T14:47:30.147Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T14:47:46.371Z","ev":"task_note","id":"a-study-music-photonz-composes-itself-played-by"}
+{"t":"2026-12-10T14:48:37.716Z","ev":"task_note","id":"a-study-music-photonz-composes-itself-played-by"}
+{"t":"2026-12-10T14:50:02.479Z","ev":"task_resequenced","id":"a-study-music-photonz-composes-itself-played-by","from":6,"to":2.5}
+{"t":"2026-12-10T14:50:58.568Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T15:09:17.865Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T15:09:17.956Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T15:09:18.046Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T15:09:18.135Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-10T15:09:18.224Z","ev":"task_walks","id":"music-sounds-crisp-and-open-our-processing-stops","walks":[]}
+{"t":"2026-12-10T15:09:18.309Z","ev":"task_pending","id":"music-sounds-crisp-and-open-our-processing-stops","from":"in_progress","note":"Shipped the export, range keep and stretch fixes (c1a492875); waiting for your votes on the two Crisp and open Listen rounds before closing"}
