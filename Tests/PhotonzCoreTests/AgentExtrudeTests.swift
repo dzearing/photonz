@@ -83,6 +83,36 @@ struct AgentExtrudeTests {
         #expect(flat.layers.first { $0.id == words.id.uuidString }?.solid == nil)
     }
 
+    @Test("extrude dresses a solid in a real material by name, a finish takes it off, and read_document says it")
+    func materials() throws {
+        guard case .extrude(_, let call) = try AgentModelTests.request("extrude", #"""
+            {"layer": "A", "material": "brushed-aluminum"}
+            """#).get() else { Issue.record("not extrude"); return }
+        #expect(call.material == .some(.brushedAluminum))
+        guard case .extrude(_, let none) = try AgentModelTests.request("extrude", #"{"layer": "A", "material": "none"}"#).get()
+        else { Issue.record("not extrude"); return }
+        #expect(none.material == .some(nil))
+        #expect(try AgentModelTests.refusal("extrude", #"{"layer": "A", "material": "unobtainium"}"#)?.contains("velvet") == true)
+
+        var (doc, words, _) = Self.document()
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, material: .velvet)).get()
+        let made = try #require(doc.layer(id: words.id)?.extrusion)
+        #expect(made.material == .velvet && made.finish == NaturalMaterial.velvet.paintedFinish)
+        // A change to the depth keeps the material.
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, depth: 60)).get()
+        #expect(doc.layer(id: words.id)?.extrusion?.material == .velvet)
+        let read = AgentDocumentRead.make(doc, context: AgentModelTests.context)
+        #expect(read.layers.first { $0.id == words.id.uuidString }?.solid?.material == "velvet")
+        // A finish is the surface alone: it takes the material off.
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, finish: .satin)).get()
+        #expect(doc.layer(id: words.id)?.extrusion?.material == nil)
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, material: .gold)).get()
+        _ = try doc.agentExtrude(AgentExtrudeCall(layer: words.id.uuidString, material: .some(nil))).get()
+        #expect(doc.layer(id: words.id)?.extrusion?.material == nil)
+        #expect(AgentDocumentRead.make(doc, context: AgentModelTests.context)
+            .layers.first { $0.id == words.id.uuidString }?.solid?.material == nil)
+    }
+
     @Test("extrude refuses a clip and a layer that is not there, in words")
     func refuses() {
         var (doc, _, clip) = Self.document()

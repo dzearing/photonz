@@ -327,6 +327,15 @@ extension DocumentRenderer {
             return LitMesh.make(from: root, box: SIMD3(Float(box.width), Float(box.height),
                                                        Float(max(extrusion.depth, 0))))
         }
+        // A solid in a real material wears all its layers under a real
+        // light (the painted look draws its nearest finish).
+        if let material = extrusion.material {
+            // Glass in a picked colour shows that colour through the block's
+            // own depth, deeper where it is thicker: the colour a person
+            // picks is the colour they see face on, at any size.
+            let depth = LitStage.metresPerPoint(document.canvasSize) * extrusion.depth
+            return made?.wearing(material, colorDepth: material.family == .glass ? depth : nil)
+        }
         // A Glass block is real glass under a real light: it bends what is
         // seen through it and gathers light into bright patches, tinted by
         // its colour. (The painted look draws it as smoked glass, opaque.)

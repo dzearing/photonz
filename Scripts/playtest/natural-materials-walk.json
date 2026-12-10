@@ -1,0 +1,50 @@
+{
+  "out": "/tmp/photonz-playtest/natural-materials-walk",
+  "seed": "Real materials on a solid, at Next defaults with no flag changed (task natural-materials-glass-metal-plastic-wood-velve). On a dark set a headline is extruded into a block and a soft window light is switched on, so the scene is drawn by real light. The Model section's Finish list, clicked open on its face, shows the four looks and the older three, then the real materials under Glass, Metal, Plastic, Wood, Cloth and Ceramic, Rubber and Paper, each with a small ball of the material beside its name. Velvet is picked and the letters turn soft and deep with a pale glow along their edges; Gold makes them mirror the light in gold; Clear Glass makes them bend what is behind them. A second headline is made brushed aluminum by an agent's extrude call, and picking Satin from the list takes a material off again.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1920, "canvasHeight": 1080, "width": 1440, "height": 920 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#3A3631\", \"name\": \"Set\"}" },
+    { "do": "tool", "tool": "select" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"Velvet\", \"x\": 220, \"y\": 300, \"fontSize\": 300, \"weight\": \"bold\", \"color\": \"#8E2A48\", \"name\": \"Headline\"}" },
+    { "do": "agentTool", "tool": "extrude", "arguments": "{\"layer\": \"$picked\", \"look\": \"satin\", \"depth\": 70, \"bevel\": 10, \"edge\": \"round\"}" },
+    { "do": "agentTool", "tool": "set_light", "arguments": "{\"on\": true, \"kind\": \"window\", \"angle\": 140, \"altitude\": 45}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "expectPicked", "layers": ["Headline"] },
+    { "do": "reveal", "control": "Model section" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "expect", "menu": "Model Finish", "reads": "Satin" },
+    { "do": "panelMenu", "menu": "Model Finish", "at": ["centre"], "shot": "1-finish-list", "choose": "Velvet" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "expect", "menu": "Model Finish", "reads": "Velvet" },
+    { "do": "describe", "stage": "2-velvet", "note": "the letters are deep wine velvet: soft, no hard highlight, a pale glow along the edges turned from the eye" },
+    { "do": "snapshot", "name": "2-velvet" },
+    { "do": "panelMenu", "menu": "Model Finish", "at": ["centre"], "choose": "Gold" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "expect", "menu": "Model Finish", "reads": "Gold" },
+    { "do": "describe", "stage": "3-gold", "note": "the letters are polished gold, whatever their colour was: the soft box mirrored in their faces in gold, their bevels bright lines" },
+    { "do": "snapshot", "name": "3-gold" },
+    { "do": "panelMenu", "menu": "Model Finish", "at": ["centre"], "choose": "Clear Glass" },
+    { "do": "wait", "seconds": 2.5 },
+    { "do": "expect", "menu": "Model Finish", "reads": "Clear Glass" },
+    { "do": "describe", "stage": "4-glass", "note": "the letters are clear glass tinted by their wine colour, deeper where they are thick, the set behind bent through them" },
+    { "do": "snapshot", "name": "4-clear-glass" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"Metal\", \"x\": 1150, \"y\": 700, \"fontSize\": 200, \"weight\": \"bold\", \"color\": \"#CCCCCC\", \"name\": \"Second\"}" },
+    { "do": "agentTool", "tool": "extrude", "arguments": "{\"layer\": \"$picked\", \"look\": \"satin\", \"material\": \"brushed-aluminum\"}" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "expectPicked", "layers": ["Second"] },
+    { "do": "reveal", "control": "Model section" },
+    { "do": "expect", "menu": "Model Finish", "reads": "Brushed Aluminum" },
+    { "do": "describe", "stage": "5-agent-aluminum", "note": "the second word is brushed aluminum, its highlight drawn out across fine streaks" },
+    { "do": "snapshot", "name": "5-agent-brushed-aluminum" },
+    { "do": "panelMenu", "menu": "Model Finish", "at": ["centre"], "choose": "Satin" },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "expect", "menu": "Model Finish", "reads": "Satin" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" }
+  ]
+}

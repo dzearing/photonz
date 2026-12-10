@@ -358,6 +358,9 @@ Each technique below works on any footage:
    flat again. Words keep their font's exact letter shapes, stay editable and
    turn with `set_layer` like a model. See "3D type, rarely" below before you
    reach for it.
+   For a thing that should read as real, `extrude` `material` (its schema
+   lists them) is drawn in full under a real light: one or two a film, for
+   what the product is made of.
 4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
    four words at most; cards one after another share one track by themselves. Set
    them as a commercial does, never as captions (see "Type that hits" below): big,
@@ -545,9 +548,8 @@ techniques for any words and any brand, not designs to copy:
 
 ### The end card, and 3D type, rarely
 
-Ninety six launch film end cards were studied for this skill (Google, Nike,
-Spotify, Airbnb, YouTube, Duolingo, Microsoft's product films and more). Not one
-ends on extruded 3D letters. They share a shape:
+Of ninety six launch film end cards studied (Google, Nike, Spotify, Airbnb,
+Microsoft and more), not one ends on extruded 3D letters. They share a shape:
 - **A small, crisp wordmark** (or the icon beside it), about a quarter of the
   frame across at the median, centred, on a plain or softly lit backdrop, with
   at most one short line or address under it. Never a word filling the frame.
@@ -559,9 +561,7 @@ ends on extruded 3D letters. They share a shape:
 
 So the end card is flat by default: `add_text` (or the brand's logo) at about a
 quarter of the width, `reveal` maskReveal, a slow `scale` key of 100 to 104 over
-the hold. That median is where every agent lands (three films of six in one eval
-ended on the same centred mark with one grey line under it, on near black), so
-make it this film's own: let the last beat's subject settle into the mark's place
+the hold. That median is where every agent lands, so make it this film's own: let the last beat's subject settle into the mark's place
 or hand its shape or colour to it, put the mark where the film's composition has
 been living rather than dead centre when the film has a side, and set the line
 under it in the film's words, not a tagline formula. Reach for 3D only when the name should read as an object (a product

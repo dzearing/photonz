@@ -31,6 +31,23 @@ struct LightTransportPerfTests {
         print(String(format: "[light] preview 1080p: median %.1f ms", median))
     }
 
+    /// The material balls (`LitStudio.materialBalls`) in the materials that
+    /// cost the most to draw, the canvas's quick look at 1080p: wood works
+    /// out its rings four times a point, glass bends every ray. Held to the
+    /// spotlight preview's own budget (`natural-materials-glass-metal-plastic-wood-velve`).
+    @Test(arguments: [NaturalMaterial.varnishedWood, .clearGlass, .velvet])
+    func materialBallsQuickLookStaysInsideThePreviewBudget(_ material: NaturalMaterial) throws {
+        let lt = try #require(LightTransport())
+        let scene = LitStudio.materialBalls(material.material(tintHex: nil))
+        var failed = false
+        let median = MachineSpeed.checkInterleaved("Real light material balls (\(material.rawValue)), 1080p",
+                                                   baselineMS: 38, yardstick: .pixelPush, rounds: 7) {
+            if lt.render(scene, size: Self.hd, quality: .preview) == nil { failed = true }
+        }
+        #expect(!failed)
+        print(String(format: "[light] material balls %@ 1080p: median %.1f ms", material.rawValue, median))
+    }
+
     @Test func anExportFrameIsTimed() throws {
         let lt = try #require(LightTransport())
         let frame = try #require(lt.render(LitStudio.spotScene(), size: Self.hd, quality: .export))

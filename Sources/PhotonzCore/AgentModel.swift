@@ -45,15 +45,19 @@ public struct AgentExtrudeCall: Hashable, Sendable {
     /// finish takes for these letters (`Extrusion.look`). Depth, bevel, finish
     /// and edge said beside it win over the look's own.
     public var look: ExtrusionFinish?
+    /// A real material by name (`NaturalMaterial`): nil leaves it as it is,
+    /// `.some(nil)` takes it off. A finish said alone takes it off too.
+    public var material: NaturalMaterial??
 
     public init(layer: String, depth: Double? = nil, bevel: Double? = nil, finish: ExtrusionFinish? = nil,
-                edge: ExtrusionEdge? = nil, look: ExtrusionFinish? = nil) {
+                edge: ExtrusionEdge? = nil, look: ExtrusionFinish? = nil, material: NaturalMaterial?? = nil) {
         self.layer = layer
         self.depth = depth
         self.bevel = bevel
         self.finish = finish
         self.edge = edge
         self.look = look
+        self.material = material
     }
 }
 
@@ -117,8 +121,10 @@ extension PhotonzDocument {
         let depth = call.depth ?? start.depth
         // A bevel kept from before shrinks with a shallower block.
         let bevel = call.bevel ?? min(start.bevel, depth / 2)
-        extrude(id, Extrusion(depth: depth, bevel: bevel, finish: call.finish ?? start.finish,
-                              edge: call.edge ?? start.edge))
+        var made = Extrusion(depth: depth, bevel: bevel, finish: call.finish ?? start.finish,
+                             edge: call.edge ?? start.edge, material: call.finish == nil ? start.material : nil)
+        if let material = call.material { made.wear(material) }
+        extrude(id, made)
         return .success(())
     }
 
@@ -182,7 +188,8 @@ extension AgentTools {
             "depth": ["type": "number", "description": "How far the block goes back, in points. A look sets about a sixth of the letters' height; 0 makes it flat again."],
             "bevel": ["type": "number", "description": "How far the edge reaches into the front and back, in points, at most half the depth. A look sets about 3 percent of the letters' height: a line, not a pillow."],
             "edge": ["type": "string", "enum": .array(ExtrusionEdge.allCases.map { .string($0.rawValue) }), "description": "chamfer (a flat 45 degree cut, the standard) or round."],
-            "finish": ["type": "string", "enum": .array(ExtrusionFinish.allCases.map { .string($0.rawValue) }), "description": "The surface alone: satin, brushed, glass, graphite, matte, gloss (a clear coat, rarely right for type) or metal (polished)."],
+            "finish": ["type": "string", "enum": .array(ExtrusionFinish.allCases.map { .string($0.rawValue) }), "description": "The surface alone: satin, brushed, glass, graphite, matte, gloss (a clear coat, rarely right for type) or metal (polished). Takes a material off."],
+            "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material, drawn in full under a real light (set_light): clear or frosted glass, polished steel, brushed or anodized aluminum, gold, copper, glossy or soft-touch plastic, varnished or raw wood, velvet, fabric, ceramic, rubber or paper. Plastic, cloth, ceramic, rubber, paper, anodized metal and glass wear the layer's colour; bare metals and wood keep their own. none takes it off."],
         ], required: ["layer"]))
 
     static let deviceTool = AgentTool(
@@ -250,6 +257,17 @@ extension AgentTools {
                 }
                 finish = known
             }
+            var material: NaturalMaterial??
+            if let said = args["material"]?.stringValue {
+                if said.lowercased() == "none" {
+                    material = .some(nil)
+                } else if let known = NaturalMaterial(named: said) {
+                    material = .some(known)
+                } else {
+                    let names = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
+                    return fail("material is one of \(names) or none, not \(said).")
+                }
+            }
             var edge: ExtrusionEdge?
             if let said = args["edge"]?.stringValue {
                 guard let known = ExtrusionEdge(rawValue: said.lowercased()) else {
@@ -269,7 +287,8 @@ extension AgentTools {
                 look = known
             }
             return .success(.extrude(document: document, call: AgentExtrudeCall(
-                layer: layer, depth: depth, bevel: bevel, finish: finish, edge: edge, look: look)))
+                layer: layer, depth: depth, bevel: bevel, finish: finish, edge: edge, look: look,
+                material: material)))
         case "add_model":
             let path = (args["path"]?.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !path.isEmpty else { return fail("say path: the model file's full path on this Mac.") }
@@ -324,6 +343,8 @@ extension AgentDocumentRead {
         public var bevel: Double
         public var finish: String
         public var edge: String?
+        /// Its real material by name, when it has one.
+        public var material: String?
         public var tip: Double?
         public var swing: Double?
     }
@@ -363,7 +384,7 @@ extension AgentDocumentRead {
             return tidy(value)
         }
         return SolidRead(depth: tidy(extrusion.depth), bevel: tidy(extrusion.bevel), finish: extrusion.finish.rawValue,
-                         edge: extrusion.edge.rawValue, tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
+                         edge: extrusion.edge.rawValue, material: extrusion.material?.rawValue, tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY))
     }
 
     public static func model(of layer: PhotonzCore.Layer) -> ModelRead? {

@@ -134,25 +134,32 @@ public struct Extrusion: Hashable, Codable, Sendable {
     /// The bevel's shape. Documents from before it was a choice read as
     /// round, which is how they were drawn.
     public var edge: ExtrusionEdge
+    /// A real material by name, drawn in full under a real light; the
+    /// painted look draws `finish`, which `wear` sets to the nearest one.
+    /// Nil for a solid in one of the finishes alone.
+    public var material: NaturalMaterial?
 
     public static let deepest: Double = 4000
 
-    public init(depth: Double, bevel: Double, finish: ExtrusionFinish, edge: ExtrusionEdge = .chamfer) {
+    public init(depth: Double, bevel: Double, finish: ExtrusionFinish, edge: ExtrusionEdge = .chamfer,
+                material: NaturalMaterial? = nil) {
         let d = depth.isFinite ? min(max(depth, 1), Self.deepest) : 1
         self.depth = d
         self.bevel = bevel.isFinite ? min(max(bevel, 0), d / 2) : 0
         self.finish = finish
         self.edge = edge
+        self.material = material
     }
 
-    private enum CodingKeys: String, CodingKey { case depth, bevel, finish, edge }
+    private enum CodingKeys: String, CodingKey { case depth, bevel, finish, edge, material }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.init(depth: try c.decode(Double.self, forKey: .depth),
                   bevel: try c.decode(Double.self, forKey: .bevel),
                   finish: try c.decode(ExtrusionFinish.self, forKey: .finish),
-                  edge: try c.decodeIfPresent(ExtrusionEdge.self, forKey: .edge) ?? .round)
+                  edge: try c.decodeIfPresent(ExtrusionEdge.self, forKey: .edge) ?? .round,
+                  material: try? c.decodeIfPresent(NaturalMaterial.self, forKey: .material))
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -161,6 +168,7 @@ public struct Extrusion: Hashable, Codable, Sendable {
         try c.encode(bevel, forKey: .bevel)
         try c.encode(finish, forKey: .finish)
         try c.encode(edge, forKey: .edge)
+        try c.encodeIfPresent(material, forKey: .material)
     }
 
     /// The tip and swing a square-on layer is given when it is extruded, so

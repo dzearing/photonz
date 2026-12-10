@@ -29,10 +29,13 @@ public struct LitMesh: @unchecked Sendable {
         /// only gleams on its glass (its clear coat), never lighting the
         /// picture as paint, so a dark window on it stays dark under a spot.
         public var isDisplay: Bool
+        /// A real material's layers beyond these (`NaturalMaterial`), nil
+        /// for a plain surface.
+        public var layers: LitSurface?
 
         public init(color: SIMD3<Float>, roughness: Float = 0.5, metalness: Float = 0, clearcoat: Float = 0,
                     emission: Float = 0, picture: CGImage? = nil, transmission: Float = 0,
-                    isDisplay: Bool = false) {
+                    isDisplay: Bool = false, layers: LitSurface? = nil) {
             self.color = color
             self.roughness = roughness
             self.metalness = metalness
@@ -41,6 +44,7 @@ public struct LitMesh: @unchecked Sendable {
             self.picture = picture
             self.transmission = transmission
             self.isDisplay = isDisplay
+            self.layers = layers
         }
 
         /// A display's glass: smooth, with a clear coat that mirrors a light
@@ -76,6 +80,34 @@ public struct LitMesh: @unchecked Sendable {
             copy.surfaces[i] = Surface(color: SIMD3(1, 1, 1), roughness: Surface.displayRoughness, metalness: 0,
                                        clearcoat: Surface.displayCoat, emission: 1, picture: picture,
                                        isDisplay: true)
+        }
+        return copy
+    }
+
+    /// The mesh with every surface made of `material`: its layers, polish,
+    /// metal, coat and glass. A material that takes a colour keeps each
+    /// surface's own colour and picture (the layer's colour, the words on
+    /// its face); one with its own (a bare metal, wood) wears that instead.
+    /// `colorDepth`, for glass: how far through it light goes before it has
+    /// taken the colour once, in metres (the material's own when nil).
+    public func wearing(_ material: NaturalMaterial, colorDepth: Double? = nil) -> LitMesh {
+        var copy = self
+        let made = material.material(tintHex: nil).bounded
+        let own = LightTransport.linear(made.rgb)
+        for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay {
+            var s = copy.surfaces[i]
+            if !material.takesColor {
+                s.color = own
+                s.picture = nil
+            }
+            s.roughness = Float(made.roughness)
+            s.metalness = Float(made.metalness)
+            s.clearcoat = Float(made.clearcoat)
+            s.transmission = Float(made.transmission)
+            s.emission = 0
+            s.layers = made.surface
+            if let colorDepth, colorDepth > 0 { s.layers?.absorptionDistance = colorDepth }
+            copy.surfaces[i] = s
         }
         return copy
     }

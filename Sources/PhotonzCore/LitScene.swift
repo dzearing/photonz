@@ -33,6 +33,8 @@ public struct Vec3: Hashable, Codable, Sendable {
     public static prefix func - (a: Vec3) -> Vec3 { Vec3(-a.x, -a.y, -a.z) }
 
     public func dot(_ b: Vec3) -> Double { x * b.x + y * b.y + z * b.z }
+    /// Part way from this to `b`: none of it at 0, all of it at 1.
+    public func mixed(with b: Vec3, by t: Double) -> Vec3 { self * (1 - t) + b * t }
     public func cross(_ b: Vec3) -> Vec3 {
         Vec3(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x)
     }
@@ -262,6 +264,12 @@ public struct LitLight: Hashable, Codable, Sendable {
 }
 
 enum LitColor {
+    /// `#RRGGBB` for 0 to 1 red, green and blue.
+    static func hex(_ c: Vec3) -> String {
+        func byte(_ v: Double) -> Int { Int((min(max(v.isFinite ? v : 0, 0), 1) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(c.x), byte(c.y), byte(c.z))
+    }
+
     static func rgb(_ hex: String) -> Vec3 {
         var s = hex.trimmingCharacters(in: .whitespaces)
         if s.hasPrefix("#") { s.removeFirst() }
@@ -284,14 +292,19 @@ public struct LitMaterial: Hashable, Codable, Sendable {
     public var clearcoat: Double
     /// How much light passes through, as glass does, 0 to 1.
     public var transmission: Double
+    /// The layers of a real material beyond these (a metal's measured
+    /// constants, grooves, sheen, light under the surface, fine detail):
+    /// nil for a plain surface (`NaturalMaterial`).
+    public var surface: LitSurface?
 
     public init(colorHex: String, roughness: Double = 0.5, metalness: Double = 0, clearcoat: Double = 0,
-                transmission: Double = 0) {
+                transmission: Double = 0, surface: LitSurface? = nil) {
         self.colorHex = colorHex
         self.roughness = roughness
         self.metalness = metalness
         self.clearcoat = clearcoat
         self.transmission = transmission
+        self.surface = surface
     }
 
     /// The smoothest a surface is drawn: a perfect mirror has a highlight no
@@ -304,6 +317,7 @@ public struct LitMaterial: Hashable, Codable, Sendable {
         m.metalness = min(max(metalness, 0), 1)
         m.clearcoat = min(max(clearcoat, 0), 1)
         m.transmission = min(max(transmission, 0), 1)
+        m.surface = surface?.bounded
         return m
     }
 

@@ -238,3 +238,32 @@ enum LitStudio {
     }
 }
 
+
+// MARK: Material balls
+
+extension LitStudio {
+    /// A studio sweep, the way a material is photographed: two spheres and
+    /// a rounded cube, real sizes (a 14 cm ball, a 10 cm cube, a 7 cm ball),
+    /// on a plain pale floor rising into a wall, under one soft box up on
+    /// the left and the room's ambient light.
+    static func materialBalls(_ material: LitMaterial, sweepHex: String = "#A9A49C") -> LitScene {
+        let sweep = LitMaterial(colorHex: sweepHex, roughness: 0.9)
+        let ball = 0.07, small = 0.035, cube = 0.1
+        return LitScene(
+            camera: LitCamera(position: Vec3(0.02, 0.2, 0.78), target: Vec3(0, 0.06, 0), fieldOfView: 24),
+            lights: [.area(at: Vec3(-0.55, 0.65, 0.45), aimedAt: Vec3(0, 0.05, 0), size: 0.45,
+                           colorHex: "#FFF6EC", intensity: 2.4)],
+            solids: [
+                .box(size: Vec3(6, 0.1, 6), at: Vec3(0, -0.05, 0), material: sweep, name: "Floor"),
+                .box(size: Vec3(6, 3, 0.1), at: Vec3(0, 1.5, -0.7), material: sweep, name: "Wall"),
+                .box(size: Vec3(ball * 2, ball * 2, ball * 2), at: Vec3(-0.12, ball, -0.02), bevel: ball,
+                     material: material, name: "Ball"),
+                .box(size: Vec3(cube, cube, cube), at: Vec3(0.11, cube / 2, -0.06), bevel: 0.012,
+                     rotation: Vec3(0, 32, 0), material: material, name: "Cube"),
+                .box(size: Vec3(small * 2, small * 2, small * 2), at: Vec3(0.01, small, 0.13), bevel: small,
+                     material: material, name: "Small ball"),
+            ],
+            air: LitAir(density: 0, dust: 0), lens: LitLens(bloom: 0.08, flare: 0, exposure: 0),
+            ambient: 0.035)
+    }
+}

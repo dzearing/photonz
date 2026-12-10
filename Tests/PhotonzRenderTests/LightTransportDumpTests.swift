@@ -93,6 +93,26 @@ struct LightTransportDumpTests {
         }
     }
 
+    /// Every real material on the material balls (`LitStudio.materialBalls`),
+    /// `materials/<name>.png`, at export quality unless `PHOTONZ_LIGHT_Q`
+    /// says otherwise; `PHOTONZ_LIGHT_ONLY` picks one.
+    @Test func materials() throws {
+        let lt = try #require(LightTransport())
+        let size = CGSize(width: 960, height: 640)
+        let q = ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_Q"] == nil ? LightTransport.Quality.export
+            : Self.quality()
+        for material in NaturalMaterial.allCases where Self.only == nil || Self.only == material.rawValue {
+            var made = material.material(tintHex: nil)
+            // `PHOTONZ_LIGHT_PLAIN=1`: the same colour and polish with no
+            // layers, to tell what the layers add.
+            if ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_PLAIN"] == "1" { made.surface = nil }
+            let scene = LitStudio.materialBalls(made)
+            let frame = try #require(lt.render(scene, size: size, quality: q))
+            print("[light] \(material.rawValue): gpu \(Int(frame.gpuMS)) ms, wall \(Int(frame.wallMS)) ms")
+            Self.write(frame.image, "materials/\(material.rawValue).png")
+        }
+    }
+
     static func ease(_ t: Double) -> Double { t * t * (3 - 2 * t) }
 
     /// The three reels, frame by frame, into `<folder>/<reel>/f0000.png`.

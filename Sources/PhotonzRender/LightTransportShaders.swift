@@ -9,7 +9,9 @@
 //      (a shadow ray per light per step, so a solid in a beam leaves a dark
 //      gap in the haze behind it). Surfaces are lit from samples on each
 //      light (soft shadows from a light's size) with a physically based
-//      surface (GGX specular, a clear coat, metal), and one or two bounces
+//      surface (GGX specular, a clear coat, metal; for a real material its
+//      layers too: measured metal, grooves, sheen, light under the surface
+//      and its own detail, `shade` and `natureAt`), and one or two bounces
 //      carry reflections and bounced light.
 //   2. `lightMotes`: every mote of dust is lit by what can see it, and the
 //      lit ones are listed with their place on screen.
@@ -362,8 +364,12 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
         }
         // Words, and boxes rounded over enough to miss a ray their corners
         // would stop (a ball is a box rounded all the way), are marched; a
-        // thin card's small round-over is not worth it.
-        if (int(s.pos.w) == 1 || (s.half_.w > 0.02 && s.half_.w > 0.25 * min(s.half_.x, min(s.half_.y, s.half_.z)))) {
+        // thin card's small round-over is not worth it, except for a ray
+        // leaving that round-over itself: it starts inside the box's
+        // corners, and taken as stopped there every small rounded edge sat
+        // in its own shadow, a dark line round a lit cube.
+        if (int(s.pos.w) == 1 || (s.half_.w > 0 && t0 < EPS)
+            || (s.half_.w > 0.02 && s.half_.w > 0.25 * min(s.half_.x, min(s.half_.y, s.half_.z)))) {
             float t = marchSolid(s, oL, dL, t0, min(t1, tMax), fields, 40);
             if (t < 0) continue;
         }
@@ -440,7 +446,27 @@ constant float DISPLAY_COAT = 0.5;
 /// `glow`: the light it gives off itself, added whatever lights it;
 /// `display`: that glow is a picture (a screen) and is seen at its own
 /// colours (`ownColours`).
-struct Surface { float3 base; float rough; float metal; float coat; float trans; float3 glow; bool display; };
+struct Surface {
+    float3 base; float rough; float metal; float coat; float trans; float3 glow; bool display;
+    // The layers of a real material (`natureAt`); `plainLayers` for a
+    // surface that has none, which draws exactly as before them.
+    bool conductor; float3 cn; float3 ck;   // a metal's measured n and k
+    float aniso; float3 tangent;            // grooves along `tangent`
+    float ior; float coatRough;             // a dielectric's index, the varnish's polish
+    float absorbDist;                       // glass: how far until it has taken its colour once
+    float3 sheen; float sheenRough;         // cloth's edge glow
+    float3 sss; float subsurface;           // light under the surface, its colour
+};
+
+constant float IOR = 1.5;
+
+inline void plainLayers(thread Surface &m) {
+    m.conductor = false; m.cn = float3(0); m.ck = float3(0);
+    m.aniso = 0; m.tangent = float3(1, 0, 0);
+    m.ior = IOR; m.coatRough = COAT_ROUGH; m.absorbDist = 0;
+    m.sheen = float3(0); m.sheenRough = 0.3;
+    m.sss = float3(1); m.subsurface = 0;
+}
 
 /// What a display's glow is put in as where the eye meets it straight, so
 /// that once the frame is finished (exposure, then the film curve `aces`) it
@@ -454,21 +480,104 @@ inline float3 ownColours(float3 y, float exposure) {
     return x / max(exposure, 1e-4);
 }
 
-inline float3 brdf(float3 n, float3 v, float3 l, Surface m) {
+// MARK: The layers of a real material
+
+/// A metal's reflectance at `c` (cosine from its normal) from its measured n
+/// and k: the exact Fresnel equations for a conductor out of air
+/// (`LitConductor.reflectance` works the same sums).
+inline float3 fresnelConductor(float c, float3 n, float3 k) {
+    c = clamp(c, 0.0, 1.0);
+    float c2 = c * c, s2 = 1 - c2;
+    float3 n2 = n * n, k2 = k * k;
+    float3 t0 = n2 - k2 - s2;
+    float3 a2b2 = sqrt(t0 * t0 + 4 * n2 * k2);
+    float3 t1 = a2b2 + c2;
+    float3 a = sqrt(max(0.5 * (a2b2 + t0), 0.0));
+    float3 t2 = 2 * a * c;
+    float3 rs = (t1 - t2) / max(t1 + t2, 1e-7);
+    float3 t3 = c2 * a2b2 + s2 * s2;
+    float3 t4 = t2 * s2;
+    float3 rp = rs * (t3 - t4) / max(t3 + t4, 1e-7);
+    return clamp(0.5 * (rp + rs), 0.0, 1.0);
+}
+inline float dielectricF0(float ior) { float r = (ior - 1) / (ior + 1); return r * r; }
+
+/// The grooves' frame: along them (`t`), across them (`b`), and how rough
+/// the surface is each way. Grooves tilt the surface across their run, so
+/// it is rougher across than along, and a highlight is drawn out across
+/// them as brushed aluminium's is.
+inline void grooves(float3 n, Surface m, thread float3 &t, thread float3 &b, thread float &at, thread float &ab) {
+    t = m.tangent - n * dot(m.tangent, n);
+    float tl = length(t);
+    t = tl > 1e-4 ? t / tl : orthoA(n);
+    b = cross(n, t);
+    float a = m.rough * m.rough;
+    at = max(a * (1 - 0.9 * m.aniso), 0.002);
+    ab = max(a * (1 + m.aniso), 0.002);
+}
+inline float D_aniso(float3 h, float3 n, float3 t, float3 b, float at, float ab) {
+    float ht = dot(h, t) / at, hb = dot(h, b) / ab, hn = dot(h, n);
+    float d = ht * ht + hb * hb + hn * hn;
+    return 1.0 / (PI * at * ab * d * d + 1e-7);
+}
+inline float G1_aniso(float3 w, float3 n, float3 t, float3 b, float at, float ab) {
+    float wn = max(dot(w, n), 0.0), wt = dot(w, t) * at, wb = dot(w, b) * ab;
+    return 2 * wn / (wn + sqrt(wt * wt + wb * wb + wn * wn) + 1e-7);
+}
+
+/// What a surface sends toward `v` of light arriving from `l`, times the
+/// cosine at which it arrives: the base (`brdf`) for a plain surface, and
+/// for a real material its layers too. Light under the surface (`subsurface`)
+/// wraps a little past the line where the surface turns from the light, and
+/// comes back out deepened toward `sss` there, as it does from plastic, wax,
+/// clay and paper; a metal's reflectance comes from its measured n and k; a
+/// brushed metal's highlight is drawn out across its grooves; cloth's fibres
+/// add a sheen at the edges (Estevez and Kulla's "Charlie" sheen).
+inline float3 shade(float3 n, float3 v, float3 l, Surface m) {
     float nl = dot(n, l), nv = dot(n, v);
-    if (nl <= 0 || nv <= 0) return float3(0);
+    float w = m.subsurface * 0.5;
+    if (nv <= 0 || nl <= -w || (w <= 0 && nl <= 0)) return float3(0);
+    float nlc = max(nl, 0.0);
     float3 h = normalize(v + l);
     float nh = max(dot(n, h), 0.0), vh = max(dot(v, h), 0.0);
     float a = m.rough * m.rough;
-    float3 f0 = mix(float3(0.04), m.base, m.metal);
-    float3 F = F_Schlick(f0, vh);
-    float3 spec = D_GGX(nh, a) * G_Smith(nv, nl, a) * F / (4 * nl * nv + 1e-6);
+    float3 F = m.conductor ? fresnelConductor(vh, m.cn, m.ck)
+                           : F_Schlick(mix(float3(dielectricF0(m.ior)), m.base, m.metal), vh);
+    float3 spec = float3(0);
+    if (nl > 0) {
+        if (m.aniso > 0) {
+            float3 t, b; float at, ab;
+            grooves(n, m, t, b, at, ab);
+            spec = D_aniso(h, n, t, b, at, ab) * G1_aniso(v, n, t, b, at, ab) * G1_aniso(l, n, t, b, at, ab) * F
+                / (4 * nl * nv + 1e-6);
+        } else {
+            spec = D_GGX(nh, a) * G_Smith(nv, nl, a) * F / (4 * nl * nv + 1e-6);
+        }
+    }
     float3 diff = (1 - F) * (1 - m.metal) * m.base / PI;
-    float3 f = diff + spec;
+    float3 f;
+    if (w > 0) {
+        float wrapped = max(nl + w, 0.0) / ((1 + w) * (1 + w));
+        float3 tint = mix(m.sss, float3(1), smoothstep(0.0, 0.6, nlc));
+        f = spec * nlc + diff * mix(float3(nlc), wrapped * tint, m.subsurface);
+    } else {
+        f = (spec + diff) * nlc;
+    }
+    float sheenMax = max(m.sheen.r, max(m.sheen.g, m.sheen.b));
+    // Fibres standing up off cloth trap light the body would have sent
+    // back: it is deeper under them (Estevez and Kulla's energy share).
+    if (sheenMax > 0) f *= 1 - 0.4 * sheenMax;
+    if (nl > 0 && sheenMax > 0) {
+        float inv = 1.0 / m.sheenRough;
+        float sin2 = max(1 - nh * nh, 0.0);
+        float D = (2 + inv) * pow(sin2, inv * 0.5) / (2 * PI);
+        float V = 1.0 / (4 * (nl + nv - nl * nv) + 1e-4);
+        f += m.sheen * D * V * nlc;
+    }
     if (m.coat > 0) {
-        float ac = COAT_ROUGH * COAT_ROUGH;
+        float ac = m.coatRough * m.coatRough;
         float Fc = 0.04 + 0.96 * pow(1 - vh, 5.0);
-        float coat = D_GGX(nh, ac) * G_Smith(nv, nl, ac) * Fc / (4 * nl * nv + 1e-6);
+        float coat = nl > 0 ? D_GGX(nh, ac) * G_Smith(nv, nl, ac) * Fc / (4 * nl * nv + 1e-6) * nlc : 0.0;
         f = f * (1 - m.coat * Fc) + m.coat * coat;
     }
     return f;
@@ -486,10 +595,25 @@ inline float pdfGGX(float3 n, float3 v, float3 l, float a) {
     float nh = max(dot(n, h), 0.0), vh = max(dot(v, h), 1e-4);
     return D_GGX(nh, a) * nh / (4 * vh);
 }
+/// A half vector from the grooved distribution, by stretching the round
+/// one's slopes: as often as D(h) times its cosine.
+inline float3 sampleGGXHalfAniso(float3 n, float3 t, float3 b, float at, float ab, float2 r) {
+    float phi = 2 * PI * r.x;
+    float s = sqrt(r.y / max(1 - r.y, 1e-6));
+    float3 hl = normalize(float3(-at * s * cos(phi), -ab * s * sin(phi), 1));
+    return t * hl.x + b * hl.y + n * hl.z;
+}
+/// How likely the glossy lobe is to send the next ray along `l`.
+inline float pdfSpec(float3 n, float3 v, float3 l, Surface m) {
+    if (m.aniso <= 0) return pdfGGX(n, v, l, m.rough * m.rough);
+    float3 t, b; float at, ab;
+    grooves(n, m, t, b, at, ab);
+    float3 h = normalize(v + l);
+    float nh = max(dot(n, h), 0.0), vh = max(dot(v, h), 1e-4);
+    return D_aniso(h, n, t, b, at, ab) * nh / (4 * vh);
+}
 
 // MARK: Glass
-
-constant float IOR = 1.5;
 
 /// How much a smooth surface between air and glass reflects, `eta` the
 /// ratio of the index the light is in to the one it would enter.
@@ -509,7 +633,8 @@ struct GlassStep { float3 o; float3 d; bool refracted; bool entering; };
 /// reflected where it cannot leave). Frosted glass (`rough`) bends through a
 /// tilted bit of its surface. `pick`, when not negative, is the number the
 /// choice is made by, so the eye's samples can share it out evenly.
-inline GlassStep glassStep(float3 p, float3 d, float3 nOut, float rough, thread Rng &rng, float pick) {
+inline GlassStep glassStep(float3 p, float3 d, float3 nOut, float rough, thread Rng &rng, float pick,
+                           float ior = IOR) {
     GlassStep g;
     g.entering = dot(nOut, d) < 0;
     float3 side = g.entering ? nOut : -nOut;
@@ -518,7 +643,7 @@ inline GlassStep glassStep(float3 p, float3 d, float3 nOut, float rough, thread 
         float3 h = sampleGGXHalf(side, rough * rough, rnd2(rng));
         if (dot(h, -d) > 0.05) nn = h;
     }
-    float eta = g.entering ? 1.0 / IOR : IOR;
+    float eta = g.entering ? 1.0 / ior : ior;
     float cosi = clamp(-dot(d, nn), 0.0, 1.0);
     float3 rd = refract(d, nn, eta);
     float F = dot(rd, rd) < 1e-8 ? 1.0 : fresnelGlass(cosi, eta);
@@ -542,6 +667,7 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
     m.base = s.color.rgb; m.rough = s.color.w; m.metal = s.mat.x; m.coat = s.mat.y; m.trans = s.mat.z;
     m.glow = float3(0);
     m.display = false;
+    plainLayers(m);
     if (int(s.pos.w) == 2) {
         constexpr sampler ts(filter::linear, address::clamp_to_edge);
         float2 uv = clamp(float2(pL.x / (2 * s.half_.x) + 0.5, 0.5 - pL.y / (2 * s.half_.y)), 0.0, 1.0);
@@ -562,7 +688,7 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
         }
         return m;
     }
-    if (m.trans <= 0) {
+    if (m.trans <= 0 && s.extra.y < 0.5) {
         // No real surface is one even colour and sheen: broad blotches, finer
         // mottling and a faint grain, fixed to the solid so they move with
         // it. Paint and plaster vary in shade; anything varies in polish.
@@ -584,6 +710,123 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
         }
     }
     return m;
+}
+
+// MARK: A real material's detail
+
+/// What a material's fine detail does at one point: shades its colour
+/// (`shade`, 1 leaves it), changes its polish (`rough`, added) and how high
+/// the surface stands there (`h`, 0 to 1), from which it is tilted.
+struct Detail { float shade; float rough; float h; };
+
+/// The detail at `q`, a point in the solid's own frame in metres, `nq` its
+/// facing there, `scale` the size of one ring, streak, thread or speck.
+/// Worked out where the light lands from noise and a few lines of geometry:
+/// no stored picture, so it is the same at any size and never repeats.
+inline Detail detailAt(int kind, float3 q, float3 nq, float scale) {
+    Detail d; d.shade = 1; d.rough = 0; d.h = 0.5;
+    float inv = 1.0 / scale;
+    if (kind == 1) {
+        // Wood: growth rings round a log's heart below and behind the
+        // solid, its axis along the solid's x and a little off true, so a
+        // flat face cuts the rings into long arches and a round one into
+        // rings, as a board and a turned bowl show them. Rings wander, the
+        // late wood of each is dark and dense, fibres streak along the grain.
+        float3 c = float3(q.x, q.y + 0.23 + 0.035 * q.x, q.z + 0.16 - 0.05 * q.x);
+        float r = length(c.yz);
+        r += (vnoise(q * (inv / 28.0)) - 0.5) * scale * 3.0;
+        r += (vnoise(float3(q.x * inv / 60.0, q.y * inv / 6.0, q.z * inv / 6.0) + 17.0) - 0.5) * scale * 0.8;
+        float ring = fract(r * inv);
+        float late = smoothstep(0.5, 0.88, ring) * (1 - smoothstep(0.93, 1.0, ring));
+        float fibre = vnoise(float3(q.x * inv / 9.0, q.y * inv * 7.0, q.z * inv * 7.0) + 5.0);
+        float pore = vnoise(float3(q.x * inv / 2.5, q.y * inv * 18.0, q.z * inv * 18.0) + 9.0);
+        d.shade = mix(1.14, 0.58, late) * (0.9 + 0.2 * fibre) * (1 - 0.12 * smoothstep(0.65, 0.9, pore));
+        d.rough = -0.12 * late + 0.08 * (fibre - 0.5);
+        d.h = 0.55 * late + 0.3 * fibre - 0.25 * smoothstep(0.6, 0.9, pore);
+    } else if (kind == 2) {
+        // Brushed: fine grooves along the solid's x, each its own depth,
+        // long and thin.
+        float s1 = vnoise(float3(q.x * inv / 70.0, q.y * inv, q.z * inv));
+        float s2 = vnoise(float3(q.x * inv / 220.0, q.y * inv * 2.7, q.z * inv * 2.7) + 3.0);
+        float s3 = vnoise(float3(q.x * inv / 30.0, q.y * inv * 0.12, q.z * inv * 0.12) + 7.0);
+        float g = s1 * 0.55 + s2 * 0.45;
+        d.shade = 0.93 + 0.12 * g + 0.04 * (s3 - 0.5);
+        d.rough = (g - 0.5) * 0.22 + (s3 - 0.5) * 0.1;
+        d.h = g;
+    } else if (kind == 3) {
+        // A plain weave: threads one way and the other, each passing over
+        // one and under the next, laid on the face the solid most turns to.
+        float3 an = abs(nq);
+        float2 uv = an.x > an.y && an.x > an.z ? q.yz : (an.y > an.z ? q.xz : q.xy);
+        float2 cuv = uv * inv;
+        float2 cell = floor(cuv), f = fract(cuv);
+        float across = sqrt(max(0.0, 1 - (2 * f.x - 1) * (2 * f.x - 1)));
+        float along = sqrt(max(0.0, 1 - (2 * f.y - 1) * (2 * f.y - 1)));
+        bool warpOver = (int(cell.x) + int(cell.y)) % 2 == 0;
+        float over = warpOver ? across * (0.55 + 0.45 * sin(PI * f.y)) : along * (0.55 + 0.45 * sin(PI * f.x));
+        float h = max(over, 0.4 * max(across, along));
+        float fuzz = vnoise(float3(cuv * 7.0, q.z * inv * 7.0) + 2.0);
+        float slub = vnoise(float3(cuv.x * 0.21, cuv.y * 0.21, 1.0) + 31.0);
+        d.shade = mix(0.5, 1.0, h) * (0.92 + 0.12 * fuzz) * (0.94 + 0.12 * slub);
+        d.rough = 0.05 * (fuzz - 0.5);
+        d.h = h * 0.85 + fuzz * 0.15;
+    } else if (kind == 4) {
+        // Grain: fibres, pile or a blasted finish, no direction.
+        float g = vnoise(q * inv) * 0.6 + vnoise(q * (inv * 2.7) + 11.0) * 0.4;
+        float blot = vnoise(q * (inv / 40.0) + 23.0);
+        d.shade = (0.94 + 0.12 * g) * (0.96 + 0.08 * blot);
+        d.rough = (g - 0.5) * 0.2 + (blot - 0.5) * 0.08;
+        d.h = g;
+    }
+    return d;
+}
+
+/// How far each kind of detail tilts the surface: a weave's threads are
+/// round, wood's rings and a metal's grain hardly stand up at all.
+inline float detailRelief(int kind) {
+    return kind == 1 ? 0.12 : (kind == 2 ? 0.06 : (kind == 3 ? 0.55 : 0.1));
+}
+
+/// Dresses `m` in the real material entry `idx` of `natures` (nine `float4`s
+/// an entry, `LightTransport.nature`): its layers, and its detail at `p` (a
+/// point in the world) shading its colour, varying its polish and tilting
+/// `n`, all faded out where a ring or a thread is smaller than the pixel
+/// (`footprint`, metres a pixel covers there) so it never sparkles.
+inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float3 p, thread float3 &n,
+                     float footprint) {
+    constant float4 *e = natures + idx * 9;
+    m.conductor = e[0].w > 0.5; m.cn = e[0].xyz; m.ck = e[1].xyz;
+    m.aniso = e[1].w;
+    m.ior = e[2].x; m.coatRough = e[2].y; m.absorbDist = e[2].z;
+    int kind = int(e[2].w + 0.5);
+    m.sheen = e[3].xyz; m.sheenRough = max(e[3].w, 0.07);
+    m.sss = e[4].xyz; m.subsurface = e[4].w;
+    float3 r0 = e[6].xyz, r1 = e[7].xyz, r2 = e[8].xyz;
+    m.tangent = float3(r0.x, r1.x, r2.x);
+    // A metal's colour is its reflectance square on; it guides the
+    // smoothing of its bounced light.
+    if (m.conductor) m.base = fresnelConductor(1.0, m.cn, m.ck);
+    float scale = e[5].x, strength = e[5].y;
+    if (kind == 0 || strength <= 0) return;
+    // Whole from three pixels a ring or thread up, gone at one.
+    float fade = saturate((scale / max(footprint, 1e-7) - 1) * 0.5);
+    if (fade <= 0) return;
+    float3 dw = p - float3(e[6].w, e[7].w, e[8].w);
+    float3 q = r0 * dw.x + r1 * dw.y + r2 * dw.z;
+    float3 nq = r0 * n.x + r1 * n.y + r2 * n.z;
+    Detail d = detailAt(kind, q, nq, scale);
+    float k = strength * fade;
+    m.base *= mix(1.0, d.shade, k);
+    m.rough = clamp(m.rough + d.rough * k, 0.03, 1.0);
+    // The surface tilted down the slope of its height, found a quarter of a
+    // ring or thread away each way in the solid's own frame.
+    float eps = scale * 0.25;
+    float3 g = float3(detailAt(kind, q + float3(eps, 0, 0), nq, scale).h - d.h,
+                      detailAt(kind, q + float3(0, eps, 0), nq, scale).h - d.h,
+                      detailAt(kind, q + float3(0, 0, eps), nq, scale).h - d.h) / 0.25;
+    float3 gw = float3(dot(r0, g), dot(r1, g), dot(r2, g));
+    gw -= n * dot(gw, n);
+    n = normalize(n - gw * detailRelief(kind) * k);
 }
 
 // MARK: The air
@@ -708,6 +951,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   constant Uniforms &u [[buffer(0)]],
                   constant Solid *solids [[buffer(1)]],
                   constant Light *lights [[buffer(2)]],
+                  constant float4 *natures [[buffer(3)]],
                   texture2d<float> meshAtlas [[texture(11)]],
                   texture2d<float, access::write> outBounced [[texture(12)]],
                   texture2d<float, access::write> outAlbedo [[texture(13)]],
@@ -733,6 +977,9 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     float firstDepth = far;
     uint spp = max(u.quality.x, 1u);
     float clampMax = u.lens.w;
+    // How wide a pixel is a metre away: a material's detail finer than a
+    // pixel where it lands fades into its average.
+    float pixelAngle = 2 * u.camPos.w / float(H);
     for (uint sIdx = 0; sIdx < spp; sIdx++) {
         Rng rng; rng.s = pcg(gid.x + gid.y * 9973u + (sIdx + u.extra.y) * 7919u * 131u + u.quality.w * 104729u);
         float jit = fract(ign(float2(gid)) + float(sIdx + u.extra.y) * 0.61803398875);
@@ -751,6 +998,10 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         uint glassLeft = 12;
         bool inGlass = false, first = true;
         float lastPdf = -1;
+        // Coloured glass the ray is inside: its colour, taken once over
+        // `glassDist` metres (0: tinted where it went in).
+        float3 glassColor = float3(1);
+        float glassDist = 0;
         for (uint bounce = 0; bounce <= u.quality.z; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
@@ -766,7 +1017,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 ? marchAir(o, d, marchEnd, steps, bounce == 0 ? jit : rnd(rng), rng, airT, u, solids, lights, fields MESH_ARGS)
                 : float3(0);
             float3 add = haze + (!inGlass ? seenLights(o, d, tEnd, u, lights, lastPdf, sharp) : float3(0));
-            if (bounce > 0) {
+            if (bounce > 0 || soft) {
                 float m = max(add.r, max(add.g, add.b));
                 if (m > clampMax) { add *= clampMax / m; haze *= clampMax / m; }
                 // Haze seen in a reflection is soft by nature and grainy by
@@ -781,6 +1032,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             offScreen = false;
             T *= airT;
             if (h.id == -1) { if (soft) Lb += T * u.background.rgb; else L += T * u.background.rgb; break; }
+            if (inGlass && glassDist > 0) T *= pow(max(glassColor, float3(1e-4)), float3(h.t / glassDist));
             float3 p = o + d * h.t;
             float3 v = -d;
             float3 n, nOut;
@@ -793,6 +1045,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 nOut = n;
                 if (dot(n, v) < 0) n = -n;
                 m = surfaceAt(s, pL, nL, pics, fields);
+                int ni = int(s.extra.y + 0.5) - 1;
+                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle);
             } else {
 #if HAS_MESH
                 constant MeshTri &tri = tris[h.prim];
@@ -809,6 +1063,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 m.base = tri.color.rgb; m.rough = tri.color.w; m.metal = tri.mat.x; m.coat = tri.mat.y; m.trans = tri.mat.w;
                 m.glow = float3(0);
                 m.display = false;
+                plainLayers(m);
                 if (tri.rect.z > 0) {
                     float2 uv = tri.uv01.xy * w0 + tri.uv01.zw * h.bary.x + tri.uv2.xy * h.bary.y;
                     uv = fract(uv);
@@ -824,6 +1079,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (tri.mat.z < 0) { m.base = float3(0); m.metal = 1; m.display = true; }
                 // Offsets off the surface go along its true face.
                 p += face * 1e-3;
+                int ni = int(tri.uv2.z + 0.5) - 1;
+                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle);
 #else
                 break;
 #endif
@@ -837,9 +1094,18 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 float pick = glassLeft == 11 && bounce == 0
                     ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 31u)) * (1.0 / 4294967296.0)
                             + float(sIdx + u.extra.y) * 0.61803398875) : -1.0;
-                GlassStep g = glassStep(p, d, nOut, m.rough, rng, pick);
+                GlassStep g = glassStep(p, d, nOut, m.rough, rng, pick, m.ior);
+                // Through frosted glass a light is a soft glow, found by a
+                // few samples at random: it goes with the smoothed light,
+                // held to the same ceiling as a bounce's, or it sparkled.
+                if (m.rough > 0.1) soft = true;
                 if (g.refracted) {
-                    if (g.entering) T *= m.base;
+                    if (g.entering) {
+                        // Coloured glass deepens with the distance through
+                        // it; plain glass is tinted where light goes in.
+                        if (m.absorbDist > 0) { glassColor = m.base; glassDist = m.absorbDist; }
+                        else { T *= m.base; glassDist = 0; }
+                    }
                     inGlass = g.entering;
                 }
                 o = g.o;
@@ -868,6 +1134,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // a big soft light mirrored in a screen was a speckled patch.
             if (m.display) wSpec *= 0.15;
             float wCoat = m.coat * 0.5;
+            float ac = m.coatRough * m.coatRough;
             float wSum = wDiff + wSpec + wCoat;
             wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
             bool bounces = bounce < u.quality.z;
@@ -890,18 +1157,20 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 LightSample ls = sampleLight(l, p, lr, far);
                 if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
                 float nl = dot(n, ls.wi);
-                if (nl <= 0) continue;
+                // Light under the surface reaches a little past where it
+                // turns from the light.
+                if (nl <= 0 && (m.subsurface <= 0 || nl <= -0.5 * m.subsurface)) continue;
                 float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                 // Weighed against the next bounce finding the same light.
                 float wl = 1.0;
-                if (bounces && int(l.pos.w) != 2) {
-                    float pb = wDiff * nl / PI + wSpec * pdfGGX(n, v, ls.wi, a)
-                        + wCoat * pdfGGX(n, v, ls.wi, COAT_ROUGH * COAT_ROUGH);
+                if (bounces && int(l.pos.w) != 2 && nl > 0) {
+                    float pb = wDiff * nl / PI + wSpec * pdfSpec(n, v, ls.wi, m)
+                        + wCoat * pdfGGX(n, v, ls.wi, ac);
                     wl = misWeight(lightPdf(l, ls.wi, ls.dist), pb);
                 }
-                direct += ls.li * vis * brdf(n, v, ls.wi, m) * nl * exp(-u.air.x * toLight) * wl;
+                direct += ls.li * vis * shade(n, v, ls.wi, m) * exp(-u.air.x * toLight) * wl;
             }
             direct += u.airColor.w * m.base * (1 - m.metal);
             if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
@@ -933,16 +1202,20 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (pick < wDiff) {
                 float rr = sqrt(r2.x), phi = 2 * PI * r2.y;
                 l = toWorldFrame(n, float3(rr * cos(phi), rr * sin(phi), sqrt(max(0.0, 1 - r2.x))));
+            } else if (pick < wDiff + wSpec && m.aniso > 0) {
+                float3 t, b; float at, ab;
+                grooves(n, m, t, b, at, ab);
+                l = reflect(-v, sampleGGXHalfAniso(n, t, b, at, ab, r2));
             } else {
-                float aa = pick < wDiff + wSpec ? a : COAT_ROUGH * COAT_ROUGH;
+                float aa = pick < wDiff + wSpec ? a : ac;
                 float3 hv = sampleGGXHalf(n, aa, r2);
                 l = reflect(-v, hv);
             }
             float nl = dot(n, l);
             if (nl <= 0) break;
-            float pdf = wDiff * nl / PI + wSpec * pdfGGX(n, v, l, a) + wCoat * pdfGGX(n, v, l, COAT_ROUGH * COAT_ROUGH);
+            float pdf = wDiff * nl / PI + wSpec * pdfSpec(n, v, l, m) + wCoat * pdfGGX(n, v, l, ac);
             if (pdf <= 1e-6) break;
-            T *= brdf(n, v, l, m) * nl / pdf;
+            T *= shade(n, v, l, m) / pdf;
             lastPdf = pdf;
             sharp = pick >= wDiff && (pick < wDiff + wSpec ? m.rough < 0.2 : true);
             // Once a path has gone through any diffuse or rough bounce, all
@@ -1419,10 +1692,11 @@ kernel void placeMeshes(constant LocalTri *local [[buffer(0)]],
     m.n1 = float4(turn(t.n1.xyz), f.y);
     m.n2 = float4(turn(t.n2.xyz), f.z);
     m.uv01 = t.uv01;
-    m.uv2 = float4(t.uv2.xy, 0, 0);
-    m.rect = surfaces[si * 3];
-    m.color = surfaces[si * 3 + 1];
-    m.mat = surfaces[si * 3 + 2];
+    // z: the surface's real material, one past its entry (0: none).
+    m.uv2 = float4(t.uv2.xy, surfaces[si * 4 + 3].x, 0);
+    m.rect = surfaces[si * 4];
+    m.color = surfaces[si * 4 + 1];
+    m.mat = surfaces[si * 4 + 2];
     tris[out] = m;
 }
 """#

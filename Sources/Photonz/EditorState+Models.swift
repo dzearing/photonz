@@ -173,7 +173,7 @@ extension EditorState {
         guard let layer = document?.layer(id: id), var extrusion = layer.extrusion else { return }
         change(&extrusion)
         let settled = Extrusion(depth: extrusion.depth, bevel: extrusion.bevel, finish: extrusion.finish,
-                                edge: extrusion.edge)
+                                edge: extrusion.edge, material: extrusion.material)
         guard settled != layer.extrusion else { return }
         perform { doc in doc.updateLayer(id: id) { $0.extrusion = settled } }
     }

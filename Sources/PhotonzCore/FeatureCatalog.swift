@@ -64,6 +64,12 @@ public enum FeatureCatalog {
     /// and View menu rows for them (`SpaceEditing.swift`, `video-depth.html`).
     public static let turnInDepthFlag = "next-turn-in-depth"
 
+    /// Real materials for a solid by name (glass, metals, plastic, wood,
+    /// velvet, fabric, ceramic, rubber, paper) in the Model section's Finish
+    /// list, each with a swatch the real-light renderer draws
+    /// (`NaturalMaterial.swift`).
+    public static let naturalMaterialsFlag = "next-natural-materials"
+
     /// The reworked selection (`selection-transform.html`, approved
     /// 2026-11-01): white corner squares and edge pills, a knob with a
     /// clockwise arrow on a dotted stem, a chip beside it for Size and 3D, a
@@ -547,6 +553,16 @@ public enum FeatureCatalog {
                     title: "Turn layers in 3D",
                     description: "Rest on a picked layer's turn knob for two arcs that tip or swing it in 3D, with an arrow to push it away and 3D and Camera panel sections. Off means layers turn flat only.",
                     area: .selecting,
+                    isEnabled: false,
+                    parameters: []),
+                releases: [.next],
+                enabledByDefaultIn: [.next]),
+            Definition(
+                flag: FeatureFlag(
+                    name: naturalMaterialsFlag,
+                    title: "Real materials for solids",
+                    description: "A solid's Finish list adds real materials by name, each with a small picture of it: glass, metals, plastic, wood, velvet, fabric, ceramic, rubber and paper, drawn in full under a real light. Off means the finishes alone.",
+                    area: .appearance,
                     isEnabled: false,
                     parameters: []),
                 releases: [.next],

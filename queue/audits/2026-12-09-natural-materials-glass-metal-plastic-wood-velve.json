@@ -1,0 +1,34 @@
+{
+  "feature": "Real materials for solids: glass, metal, plastic, wood, velvet, fabric, ceramic, rubber and paper",
+  "epic": "video-sizzle",
+  "summary": "A solid word or shape can be made of a real material by name, from its Finish list or by an agent, and under a real light it is drawn layer by layer: metals coloured by their measured optics, glass that bends and deepens with thickness, brushed grooves, wood rings, a weave, velvet's soft rim and light that goes under plastic, clay and paper.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. A real light has to be on (canvas picked, Light on, Kind Window or Spot) for the full material; without one the solid shows the nearest painted finish.",
+  "switched": {},
+  "try": [
+    { "do": "Add a headline, right-click it and choose New 3D Extrusion.", "shot": "2026-12-09-natural-materials-1-finish-list-sc.png" },
+    { "do": "Pick the canvas, turn Light on and choose Window from Kind." },
+    { "do": "Pick the headline and open Finish in the Model section: choose Velvet under Cloth.", "shot": "2026-12-09-natural-materials-2-velvet-sc.png" },
+    { "do": "Open Finish again and choose Gold under Metal.", "shot": "2026-12-09-natural-materials-3-gold-sc.png" },
+    { "do": "Choose Clear Glass under Glass, then change the words' colour and watch the glass take it.", "shot": "2026-12-09-natural-materials-4-clear-glass-sc.png" },
+    { "do": "Ask an agent to make a second word brushed aluminum.", "shot": "2026-12-09-natural-materials-5-agent-brushed-aluminum-sc.png" },
+    { "do": "Look at every material on the studio balls, after and before the layers.", "shot": "2026-12-09-natural-materials-balls.png" },
+    { "do": "The same balls with the same colours and polish but no layers.", "shot": "2026-12-09-natural-materials-balls-before.png" }
+  ],
+  "evaluate": [
+    "On the ball sheet, do gold, copper, brushed aluminum, varnished wood and velvet read as those materials before you read their names?",
+    "Does putting the real materials inside the Finish list, under a heading per family with a small ball beside each, feel like the right home, or would you look for a separate Material row?",
+    "On flat-faced type velvet reads mostly as soft matte cloth, since its glow needs edges turned from the eye: is that what you expect, or should velvet words glow more?",
+    "Is the colour you pick for glass reading as the colour you see face on, at a headline's size?"
+  ],
+  "rough": [
+    "Measured bars (Tests/PhotonzRenderTests/NaturalMaterialRenderTests.swift), each failed by the same material with its layers taken off: gold's blue under 0.55 of its red and copper redder than gold; brushed aluminum's highlight at least 1.3 times as tall for its width as the same metal round; velvet's rim to middle ratio 1.3 times plain; plastic 1.15 times brighter past its shadow line; wood's step to step change 3 times plain's; a small rounded edge never darker than both its faces.",
+    "Still open on this task: the sheet beside real photographs of each material and the blind judge (which of a render and a photograph is real, at most 70 percent for half the materials). Neither was run in this pass, so the task stays open.",
+    "Model files cannot wear a material yet: only extruded words, shapes, paths and pictures. Open on this task.",
+    "The canvas quick look of clear and frosted glass is grainy (one sample a pixel); the finished frame is smooth. Open on this task.",
+    "A fabric's weave and a brushed metal's finest streaks are smaller than a pixel at a headline's size and fade to their average by design, so fabric on big type reads as felt with a sheen.",
+    "Glass heading and the Glass finish, and the Metal heading and the Metal finish, share words in the one list; the headings are greyed and cannot be picked.",
+    "Metals mirror only the flat studio and the one light, so polished steel reads as a dark mirror: folded into ambient-light-that-feels-natural-a-studio-or-sky.",
+    "Fixed on the way: every small rounded edge on a box under real light sat in its own shadow, a dark line round a lit cube or card, because a shadow ray leaving the round-over started inside the box's corners and was taken as stopped.",
+    "No mock covers this surface: the Finish dropdown and its rows are the existing Model section's."
+  ]
+}

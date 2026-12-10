@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-10-material-balls-after-sixteen-real-materials-at-export-qualit.mp4",
+    "title": "Material balls after: sixteen real materials at export quality",
+    "added": "2026-12-10T02:23:43.201Z",
+    "task": "natural-materials-glass-metal-plastic-wood-velve",
+    "madeOn": "0.29.0 main plus this task, real-light renderer at export quality",
+    "kind": "after",
+    "notes": "One material a second: glass bends and deepens, gold and copper take colour from measured n and k, brushed aluminum stretches its highlight, wood rings, velvet glows at the rim, ceramic under a glaze"
+  },
+  {
+    "file": "2026-12-10-material-balls-before-one-plain-surface-for-every-material.mp4",
+    "title": "Material balls before: one plain surface for every material",
+    "added": "2026-12-10T02:23:43.146Z",
+    "task": "natural-materials-glass-metal-plastic-wood-velve",
+    "madeOn": "0.29.0, real-light renderer before the layered surface (same colour and polish)",
+    "kind": "before",
+    "notes": "Same colours and polish as the after reel with the new layers taken off: metals tinted by a picked colour, no grain, weave or sheen, bevels sitting in a dark line"
+  },
+  {
     "file": "2026-12-09-sizzle-eval-4-photonz-60-s-beats-every-4-s-and-a-signature-h.mp4",
     "title": "Sizzle eval 4: Photonz 60 s, beats every 4 s and a signature handover",
     "added": "2026-12-09T22:56:52.933Z",

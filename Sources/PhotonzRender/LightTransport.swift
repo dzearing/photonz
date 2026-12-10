@@ -156,6 +156,54 @@ public final class LightTransport {
     struct GPUMoteOut { var screen, color: SIMD4<Float> }
     struct GPULensLight { var screen, color: SIMD4<Float> }
 
+    // MARK: Real materials
+
+    /// `float4`s an entry of a real material takes (`natureAt` in the shader).
+    static let natureStride = 9
+
+    /// A real material's layers as the shader reads them, with the frame of
+    /// the solid wearing it (`rows`, `position`), so its detail is fixed to
+    /// the solid and sized in metres.
+    static func nature(_ layers: LitSurface, rows: (Vec3, Vec3, Vec3), at position: Vec3) -> [SIMD4<Float>] {
+        let s = layers.bounded
+        let n = s.conductor?.n ?? .zero, k = s.conductor?.k ?? .zero
+        let sheen = linear(s.sheenRGB) * Float(s.sheen)
+        let sss = linear(s.subsurfaceRGB)
+        let kind: Float = switch s.detail {
+        case .none: 0
+        case .wood: 1
+        case .brushed: 2
+        case .weave: 3
+        case .grain: 4
+        }
+        return [
+            v4(n, s.conductor == nil ? 0 : 1),
+            v4(k, s.anisotropy),
+            SIMD4(Float(s.ior), Float(s.coatRoughness), Float(s.absorptionDistance), kind),
+            SIMD4(sheen.x, sheen.y, sheen.z, Float(s.sheenRoughness)),
+            SIMD4(sss.x, sss.y, sss.z, Float(s.subsurface)),
+            SIMD4(Float(s.detailScale), Float(s.detailStrength), 0, 0),
+            v4(rows.0, position.x), v4(rows.1, position.y), v4(rows.2, position.z),
+        ]
+    }
+
+    /// The meshes' real materials: their entries, and for each solid and
+    /// surface the slot it is found at, one past its entry (0: none).
+    static func meshNatures(_ solids: [(LitSolid, LitMesh)]) -> (entries: [SIMD4<Float>], slots: [[Float]]) {
+        var entries: [SIMD4<Float>] = []
+        var slots: [[Float]] = []
+        for (solid, mesh) in solids {
+            let rows = solid.rotationRows
+            slots.append(mesh.surfaces.map { surface in
+                guard let layers = surface.layers else { return 0 }
+                let slot = Float(entries.count / natureStride + 1)
+                entries += nature(layers, rows: rows, at: solid.position)
+                return slot
+            })
+        }
+        return (entries, slots)
+    }
+
     static func linear(_ c: Vec3) -> SIMD3<Float> {
         func f(_ v: Double) -> Float {
             Float(v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4))
@@ -255,6 +303,9 @@ public final class LightTransport {
         let rotation: Vec3
         let pictures: [ObjectIdentifier?]
         let glass: [Float]
+        /// Each surface's real material: a change of one numbers the
+        /// surfaces' entries again (`meshNatures`).
+        let natures: [LitSurface?]
     }
     struct GPUMeshTri {
         var n0, n1, n2, uv01, uv2, rect, color, mat: SIMD4<Float>
@@ -335,14 +386,14 @@ public final class LightTransport {
         return try? device.makeComputePipelineState(function: fn)
     }()
 
-    private func meshWorld(for solids: [(LitSolid, LitMesh)], cb: MTLCommandBuffer) -> MeshWorld? {
+    private func meshWorld(for solids: [(LitSolid, LitMesh)], natures: [[Float]], cb: MTLCommandBuffer) -> MeshWorld? {
         let key = solids.map { solid, mesh -> MeshKey in
             var size = Vec3.zero
             if case let .mesh(_, s) = solid.shape { size = s }
             return MeshKey(name: solid.name, triangles: mesh.triangleCount, extent: mesh.extent, size: size,
                            position: solid.position, rotation: solid.rotation,
                            pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } },
-                           glass: mesh.surfaces.map(\.transmission))
+                           glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers))
         }
         if let last = lastMeshWorld, last.key == key { return last }
         guard let placePipe else { return nil }
@@ -358,7 +409,7 @@ public final class LightTransport {
 
         // Each solid: its mesh on the graphics chip, how it is placed, and
         // its surfaces (rectangle in the atlas, colour and roughness, metal
-        // coat and glow), three to a surface.
+        // coat and glow, its real material's entry), four to a surface.
         var places: [(LocalMesh, GPUPlace)] = []
         var surfaces: [SIMD4<Float>] = []
         var total = 0
@@ -367,7 +418,7 @@ public final class LightTransport {
             let scale = Float(Self.meshScale(extent: mesh.extent, size: size))
             guard scale > 0, let local = localMesh(mesh, name: meshName) else { continue }
             let (r0, r1, r2) = solid.rotationRows
-            let base = UInt32(surfaces.count / 3)
+            let base = UInt32(surfaces.count / 4)
             for (j, surface) in mesh.surfaces.enumerated() {
                 surfaces.append(atlas?.rects["\(i)#\(j)"] ?? .zero)
                 surfaces.append(SIMD4(surface.color.x, surface.color.y, surface.color.z, surface.roughness))
@@ -376,6 +427,8 @@ public final class LightTransport {
                 let glow = max(surface.emission, 0)
                 surfaces.append(SIMD4(surface.metalness, surface.clearcoat, surface.isDisplay ? -glow : glow,
                                       min(max(surface.transmission, 0), 1)))
+                let slot = i < natures.count && j < natures[i].count ? natures[i][j] : 0
+                surfaces.append(SIMD4(slot, 0, 0, 0))
             }
             places.append((local, GPUPlace(r0: Self.v4(r0), r1: Self.v4(r1), r2: Self.v4(r2),
                                            pos: Self.v4(solid.position, Double(scale)),
@@ -760,9 +813,13 @@ public final class LightTransport {
             return (solid, mesh)
         }
         let meshPipes = meshSolids.isEmpty ? nil : meshPipelines()
+        // Real materials' entries: the meshes' surfaces first, numbered as
+        // their world numbers them, then each solid's own.
+        let meshNatures = Self.meshNatures(meshSolids)
+        var natures = meshNatures.entries
         var world: MeshWorld?
         if meshPipes != nil, let cb = queue.makeCommandBuffer() {
-            world = meshWorld(for: meshSolids, cb: cb)
+            world = meshWorld(for: meshSolids, natures: meshNatures.slots, cb: cb)
             cb.commit()
             cb.waitUntilCompleted()
             if dropped(cb) { lastMeshWorld = nil; return nil }
@@ -818,6 +875,11 @@ public final class LightTransport {
                 }
             }
             let base = Self.linear(m.rgb)
+            var natureSlot: Float = 0
+            if let layers = m.surface {
+                natureSlot = Float(natures.count / Self.natureStride + 1)
+                natures += Self.nature(layers, rows: (r0, r1, r2), at: solid.position)
+            }
             // R's rows: the shader's world-to-local sums row_i * d_i, which
             // is the transpose (the undoing turn), and local-to-world dots
             // each row with the vector.
@@ -826,7 +888,7 @@ public final class LightTransport {
                 pos: Self.v4(solid.position, kind), half: Self.v4(half, bevel),
                 color: SIMD4(base.x, base.y, base.z, Float(m.roughness)),
                 mat: SIMD4(Float(m.metalness), Float(m.clearcoat), Float(m.transmission), Float(pictureIndex)),
-                extra: SIMD4(Float(fieldIndex), 0, 0, 0), uv: uv, shine: shine))
+                extra: SIMD4(Float(fieldIndex), natureSlot, 0, 0), uv: uv, shine: shine))
         }
 
         // What glass there is for the photons to be thrown at: a sphere
@@ -912,6 +974,7 @@ public final class LightTransport {
             }
         }
         guard let solidBuf = buffer(solids), let lightBuf = buffer(lights),
+              let natureBuf = buffer(natures, minimumCount: Self.natureStride),
               let moteIn = buffer(motes.map { GPUMote(pos: Self.v4($0.position, $0.radius),
                                                        info: SIMD4(Float($0.sheen), 0, 0, 0)) }),
               let moteOut = device.makeBuffer(length: max(motes.count, 1) * MemoryLayout<GPUMoteOut>.stride,
@@ -981,6 +1044,7 @@ public final class LightTransport {
             enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 0)
             enc.setBuffer(solidBuf, offset: 0, index: 1)
             enc.setBuffer(lightBuf, offset: 0, index: 2)
+            enc.setBuffer(natureBuf, offset: 0, index: 3)
             let (g, per) = groups(trace, W, H)
             enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
             enc.endEncoding()
