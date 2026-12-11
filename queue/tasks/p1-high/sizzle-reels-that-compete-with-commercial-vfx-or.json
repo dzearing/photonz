@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-10T22:43:25.906Z",
+  "updated": "2026-12-10T22:43:51.573Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -403,9 +403,13 @@
     {
       "t": "2026-12-10T22:43:25.905Z",
       "note": "Lamplighter (Ghoztty) pass 2 shot and judged: 13 beat-cut shots, readable terminals, real lens per shot; 5 and 5 overall against films at 7-8 (pass 1 5 and 4). Floor reflection 3.5x and depth of field now pass; end-card focus pull and the music's 14.8 LU closing rise fail. Ship bar not met. Commit a6522f13e, audit queue/audits/2026-12-10-lamplighter-reel-pass2.json. Next: a product hero moment, fewer repeated pane dollies, music take 3, shorter end card with a pull that reads."
+    },
+    {
+      "t": "2026-12-10T22:43:51.569Z",
+      "note": "claimed by go loop"
     }
   ],
-  "started": "2026-12-10T20:28:57.029Z",
+  "started": "2026-12-10T22:43:51.568Z",
   "walks": [],
   "source": "user"
 }
