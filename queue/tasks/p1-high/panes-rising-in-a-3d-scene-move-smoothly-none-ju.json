@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 1.6,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T00:39:43.425Z",
-  "updated": "2026-12-11T00:39:43.567Z",
+  "updated": "2026-12-11T05:05:01.227Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10, on Lamplighter pass 2: \"at around 18s, where they raise, they keep popping back into their original positions and then animating up. it's not smooth\".\n\nREPRODUCED in the intake window from the exported reel (queue/audits/2026-12-10-panes-pop-back-17s-30fps.png, 17.3 to 18.1 s at 30 fps, left 60 percent of the frame): the 'npm run dev' terminal and its pane rise, then on the next frame sit about 30 px (at 420 px wide) lower, then rise again, while the other terminals ('agent review') hold the same height, so it is not the camera. Frame to frame mean difference (320x180 grey) spikes at 17.433 (5.2), 17.633 (7.8), 17.800 (6.0), 17.867 (5.0), 17.933 (4.7) against about 3.5 around them; 17.967 is a cut. The frames are not repeats of earlier frames (no frame matches an earlier one better than its predecessor), so it is not a stale frame being re-shown.\n\nSuspect, not confirmed: the reel keys each pane's position from its row slot to its grid slot starting at BAR(8) + 0.4 + i * 0.25 = 16.35, 16.60, 16.85, 17.10, 17.35, 17.60 s, eased 'Ease in out sine' to LOCK - 0.1 = 19.85 s (Scripts/lamplighter-reel.mjs lines 58 to 59, 166 to 174), and the terminals carry identical keys offset by 20, 22. The spikes at 17.43 and 17.63 fall just after panes 4 and 5 start, so a piece starting its move may be disturbing pieces already moving: look at how the real-light renderer caches solids' meshes or transforms per frame, and at how keyed positions are evaluated. The words (2D text layers) jump too, so check key evaluation before the renderer.\n\nRelated, separate: words-and-pictures-put-on-a-3d-pane-stay-on-it (text drifting off the glass); the panes passing through each other is choreography logged on sizzle-reels-that-compete-with-commercial-vfx-or.",
@@ -29,6 +29,48 @@
     {
       "t": "2026-12-11T00:39:43.566Z",
       "note": "seq 4100 -> 1.6"
+    },
+    {
+      "t": "2026-12-11T03:49:27.084Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-11T04:37:06.251Z",
+      "note": "USER NOTE on Reel \"Lamplighter gather, 16 to 20 s, after: every pane moves one way\": Better but why did the camera change angles mid movement?"
+    },
+    {
+      "t": "2026-12-11T04:52:06.673Z",
+      "note": "Reproduced: pass 2 and pass 3 exports both show it, and so do single video_frame renders on the probe (17.60 vs 17.63 s: panes 2, 3 and 4 drop ~30 px together, pane 3 included though its keys never move it vertically). Key evaluation is NOT it: every pane's keyed position (PhotonzDocument.drawn) is monotonic 16.3 to 19.9 s."
+    },
+    {
+      "t": "2026-12-11T04:52:06.792Z",
+      "note": "Cause, measured: LitRest (the lit room rests a solid on what is under it, judged every frame). Debug log of LitStage.scene on the saved set: pane 3's room height -0.315 m at 17.567, -0.297 at 17.600, -0.469 at 17.633, against -0.550 for panes 5 and 6 on the same floor line. Its lowest corners were 0.235 m under the UNDERSIDE of pane 2 rising past at the same depth; Ground.surface took the highest triangle under a corner whichever way it faced, so pane 3 was pushed up onto pane 2's underside. Rising panes were also pushed up onto, or snapped onto, the tops of panes they passed (reach 0.4 of size, sink 0.4 of height), switching on and off as they crossed."
+    },
+    {
+      "t": "2026-12-11T04:52:06.911Z",
+      "note": "Fix: (1) LitRest.Ground keeps only triangles whose corners face up, so only a top holds; (2) Layer.keysCarryItAbout (position, scale, rotation or space keys with more than one value) -> LitStagePiece.moves, set by the real-light renderer for solids and cards; LitStage.rest neither rests a moving piece nor rests anything on one. Chose that over a per-frame fade because any rest judged per frame either jumps or sticks as pieces pass. Tests: LitStageMovingPiecesTests (underside, keysCarryItAbout on drawn layers, three panes keyed 0.25 s apart each monotonic every frame; all three failed before the fix). All 57 lit-stage tests pass incl. ball/ring/cup resting."
+    },
+    {
+      "t": "2026-12-11T04:52:07.020Z",
+      "note": "Measured on the saved set, 16.3 to 19.9 s every frame, room positions: before 20 backward steps (p1 2/0.249 m, p2 6/0.172, p3 3/0.239, p4 5/0.320, p5 2/0.254, p6 2/0.307); after 0. Filmed 16-20 s with video_frame at 30 fps before/after: image-change spike at 17.633 (9.6 vs 4.1) gone. The 16.367 spike (7.7 vs 1.2) stays in both: the lantern's keys picked up Hold curves from nearby camera cuts (angle holds at 33 until 16.333 then 20 at 16.35). Filed with reproduction as a-keyed-scene-light-glides-between-its-keys-inst. Editor and export: one path (DocumentRenderer.render -> realLightImage -> LitStage.scene is the only caller)."
+    },
+    {
+      "t": "2026-12-11T04:52:07.138Z",
+      "note": "left rough: a solid keyed to slide along a plinth is no longer pulled onto the plinth top or centred on its depth (it goes where its keys say); noted in the product-shots recipe; not filed, nobody has asked for keyed resting yet."
+    },
+    {
+      "t": "2026-12-11T04:52:07.258Z",
+      "note": "owns these walks: words-on-a-pane-walk, product-shot-tabletop-walk"
+    },
+    {
+      "t": "2026-12-11T05:05:01.225Z",
+      "note": "Cause: the lit room's resting (LitRest), judged every frame, pushed a still pane up onto the underside of one rising past it and snapped rising panes onto or off the tops of panes they passed. Fixed in commit 1a14e1eb9: only a top holds, and a piece its keys move stands where they put it and holds nothing. Measured on the Lamplighter set every frame 16.3 to 19.9 s: 20 backward steps across six panes before (worst 0.32 m), none after; tested by LitStageMovingPiecesTests (three panes keyed 0.25 s apart, each monotonic). Filmed 16 to 20 s at 30 fps with the editor's frame renderer: the 17.633 s spike is gone. One spike remains at 16.367 s, the lantern not a pane (its keys took Hold curves from camera cuts), filed as a-keyed-scene-light-glides-between-its-keys-inst. Canvas, frame renders and export share the one path that was fixed; checked through frame renders, not by watching canvas playback. Full suite green; product-shot and words-on-a-pane walks pass. Audit queue/audits/2026-12-10-panes-rise-smoothly.json with before, after and compare clips."
     }
-  ]
+  ],
+  "started": "2026-12-11T03:49:27.083Z",
+  "walks": [
+    "words-on-a-pane-walk",
+    "product-shot-tabletop-walk"
+  ],
+  "completed": "2026-12-11T05:05:01.226Z"
 }

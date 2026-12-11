@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "blocked",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-11T00:57:57.608Z",
+  "updated": "2026-12-11T04:39:56.663Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -209,6 +209,10 @@
     {
       "t": "2026-12-11T00:57:57.607Z",
       "note": "2026-12-10, Lamplighter pass 3 (sizzle-reels-that-compete-with-commercial-vfx-or, queue/reels/2026-12-11-lamplighter-ghoztty-pass-3-...mp4): both blind judges' single top fix is now the speckle on the clear glass panes and in their floor reflections ('they read as render artifacts and are what most separates this from a studio film', judge-6, polish 5). Worst where the soft rim lies on the glass: 11 s and 25.3 s (queue/audits/2026-12-10-lamplighter-pass3-moonlight.png, -window-moonlit.png). This is now the axis holding the reel under the ship bar."
+    },
+    {
+      "t": "2026-12-11T04:39:56.662Z",
+      "note": "decision \"The blind judge still spots every material render (96 of 96), but it judges our plain balls against photographs of real objects. Which bar should close this task?\" resolved: Close it: materials done, judge kept as a check"
     }
   ],
   "started": "2026-12-10T13:33:39.479Z",

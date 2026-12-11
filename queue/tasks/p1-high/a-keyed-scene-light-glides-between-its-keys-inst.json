@@ -1,0 +1,28 @@
+{
+  "id": "a-keyed-scene-light-glides-between-its-keys-inst",
+  "title": "A keyed scene light glides between its keys instead of sitting still and jumping when a camera cut lands near one",
+  "goal": "When an agent keys the scene light to travel (a lantern drifting round a set) and also cuts the camera, the light should glide from key to key with the ease it was given. Today keys near a camera cut take on the cut's Hold, so the lantern sits still for seconds and then jumps in one frame: the Lamplighter reel's lantern jumps at 16.35 s and at several earlier moments.",
+  "epic": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "priority": "p1-high",
+  "seq": 4100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T04:29:13.725Z",
+  "updated": "2026-12-11T04:29:13.728Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found 2026-12-10 by the runner on panes-rising-in-a-3d-scene-move-smoothly-none-ju while measuring the Lamplighter gather. REPRODUCED: the saved set /tmp/popback/lamp3.photonz (rebuild with the command above) has light.motions lightAngle stops at 4750, 7200, 9950, 11950, 13900, 14200, 19950 and 24450 ms carrying curve steps(1) (Hold), and at 9900, 11900, 16350, 24400, 25950 curve easeInOutSine, though Scripts/lamplighter-reel.mjs calls set_light with only {seconds, angle, altitude, strength, ease: 'easeInAndOut'}. Read via PhotonzDocument.drawn(atTimeMS:).light: 16200..16333 ms angle=33.0 alt=23.0 exactly, 16350 angle=20.0 alt=24.0. Filmed with video_frame at 30 fps, 16 to 20 s (320x180 grey mean frame difference): 16.367 s = 7.7 against 1.2 around it, in both the old and the fixed build; the picture shows the bulb appearing at top right and the glow moving in one frame while no pane moves. THEORY, not confirmed: the light's keys sit on the timeline's Camera row (set_light seconds description), and set_camera's curve (the reel gives each shot's first camera key curve Hold, ends Ease in out sine) is applied to the camera row's key nearest that moment across every camera-row motion, light included, within a nearness window (PropertyKeys.nearMS / keyIndex(near:)); Hold keys match the reel's camera Hold moments 9.95, 11.95, 19.95, 24.45 exactly and 13.9 and 14.2 are 50 and 250 ms from the 13.95 cut. Start at Sources/PhotonzCore/AgentClipReach.swift (agentSetCamera) and AgentSceneLight.swift (keyLightValue, easeCameraKeys).",
+  "acceptance": [
+    "On the Lamplighter set (node Scripts/lamplighter-reel.mjs <out> --no-music --save <file>), every light key keeps the ease set_light gave it (easeInAndOut) and no curve the reel did not ask for: read back from the saved document, no light key carries a Hold (steps 1) or Ease in out sine curve",
+    "A unit test keys the light at a moment 50 ms and 250 ms from a camera key given curve Hold and checks the light's value moves smoothly through the camera key's moment",
+    "The light's angle between 14.2 and 16.35 s on that set changes every frame (today it holds at 33 then jumps to 20 at 16.35 s), and the frame to frame image change at 16.367 s is under 2x its neighbours (today 7.7 against 1.2)",
+    "If a camera curve is meant to reach the light's keys on purpose, the skill (plugin/skills/photonz) says so in one line; otherwise it no longer does"
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T04:29:13.727Z",
+      "note": "created (manual)"
+    }
+  ]
+}
