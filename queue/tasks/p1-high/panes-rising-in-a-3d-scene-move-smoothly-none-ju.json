@@ -1,0 +1,34 @@
+{
+  "id": "panes-rising-in-a-3d-scene-move-smoothly-none-ju",
+  "title": "Panes rising in a 3D scene move smoothly: none jumps back toward where it started and lifts again",
+  "goal": "When several keyed solids and their words move at once in a real-light scene, every one of them moves smoothly along its own path. Today, as each pane in a group starts its move, panes already moving jump back toward where they began and then rise again, so the move stutters.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 1.6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T00:39:43.425Z",
+  "updated": "2026-12-11T00:39:43.567Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-10, on Lamplighter pass 2: \"at around 18s, where they raise, they keep popping back into their original positions and then animating up. it's not smooth\".\n\nREPRODUCED in the intake window from the exported reel (queue/audits/2026-12-10-panes-pop-back-17s-30fps.png, 17.3 to 18.1 s at 30 fps, left 60 percent of the frame): the 'npm run dev' terminal and its pane rise, then on the next frame sit about 30 px (at 420 px wide) lower, then rise again, while the other terminals ('agent review') hold the same height, so it is not the camera. Frame to frame mean difference (320x180 grey) spikes at 17.433 (5.2), 17.633 (7.8), 17.800 (6.0), 17.867 (5.0), 17.933 (4.7) against about 3.5 around them; 17.967 is a cut. The frames are not repeats of earlier frames (no frame matches an earlier one better than its predecessor), so it is not a stale frame being re-shown.\n\nSuspect, not confirmed: the reel keys each pane's position from its row slot to its grid slot starting at BAR(8) + 0.4 + i * 0.25 = 16.35, 16.60, 16.85, 17.10, 17.35, 17.60 s, eased 'Ease in out sine' to LOCK - 0.1 = 19.85 s (Scripts/lamplighter-reel.mjs lines 58 to 59, 166 to 174), and the terminals carry identical keys offset by 20, 22. The spikes at 17.43 and 17.63 fall just after panes 4 and 5 start, so a piece starting its move may be disturbing pieces already moving: look at how the real-light renderer caches solids' meshes or transforms per frame, and at how keyed positions are evaluated. The words (2D text layers) jump too, so check key evaluation before the renderer.\n\nRelated, separate: words-and-pictures-put-on-a-3d-pane-stay-on-it (text drifting off the glass); the panes passing through each other is choreography logged on sizzle-reels-that-compete-with-commercial-vfx-or.",
+  "acceptance": [
+    "Reproduce first on the Lamplighter reel (Scripts/lamplighter-reel.mjs; queue/reels/2026-12-10-lamplighter-ghoztty-pass-2-thirteen-shots-readable-terminals.mp4) and then in the editor on the rebuilt set: track each pane's and each terminal's screen position every frame from 16.3 to 19.9 s and plot it; find every frame where a piece moves backwards along its path. Say the cause, measured, before fixing.",
+    "Find which layer of the app does it: the key evaluation (position keys sampled per frame), the real-light renderer's handling of several moving solids (a mesh or transform cache, the accumulation of samples across frames, the depth of field focus target), or the export. Prove it with a unit test that keys three solids to start moving 0.25 s apart and checks each one's evaluated and rendered position is monotonic along its path.",
+    "After the fix: on the Lamplighter gather, no piece's position reverses direction on any frame while its keys move it one way (measured, tabled in the audit), and the frame to frame image change has no spike over 2x its neighbours outside cuts (today spikes of 5.2, 7.8, 6.0, 5.0 and 4.7 against about 3.5 at 17.43, 17.63, 17.80, 17.87 and 17.93 s).",
+    "Holds in editor playback as well as export.",
+    "A before and after clip of 16 to 20 s under queue/audits/, named in the audit.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T00:39:43.427Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-11T00:39:43.566Z",
+      "note": "seq 4100 -> 1.6"
+    }
+  ]
+}
