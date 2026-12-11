@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 1.6,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T03:05:24.860Z",
-  "updated": "2026-12-11T03:05:24.863Z",
+  "updated": "2026-12-11T05:59:59.151Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Where to start: DocumentRenderer+RealLight.swift (the piece loop and picture(of:)), LitStage.scene (how a piece's frame and turn3D become a placed solid), LitRest. A clean route may be to build each member's piece as if the group were not turned, then apply the group's rotation about its pivot and its lift to the placed solids' positions and rotation rows. Overlaps real-light-lights-a-finished-edit-turned-windows (a group turned as a whole drawn turned under every light kind): that task is about the flat card staying turned; this one is about the members staying real.",
@@ -24,6 +24,27 @@
     {
       "t": "2026-12-11T03:05:24.862Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-11T05:05:25.128Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-11T05:28:46.969Z",
+      "note": "owns these walks: a-group-turns-as-one-under-real-light-walk"
+    },
+    {
+      "t": "2026-12-11T05:59:27.049Z",
+      "note": "Chose to stand a group's members with its pivot at the canvas middle and slide them to the group's place over standing each where it is, because the latter drifted 5.8 px when the group moved across the frame (a keyed move would slide members); cost is up to ~5 pt of parallax for a member standing off the group's plane. Chose to leave a flat group of words as one card (nothing to gain, fewer pieces to trace). Left rough (no task): a group with corners/border/2D turn/clip/mask stays a flat card under light; glass pane reads as a dark hollow block at steep angles. Reviewed audit pictures 1-3 and the reel strip: pane and word turn together; third picture shows the glass edge passing over the R in perspective, which the rigid tests confirm is geometry not drift."
+    },
+    {
+      "t": "2026-12-11T05:59:59.149Z",
+      "note": "Under real light a plain group now stands as its members (a solid stays a lit mesh, words a card) and its position, depth, tip and swing carry them as one (Sources/PhotonzCore/LitStageGroups.swift, LitStage, DocumentRenderer+RealLight). Verified: label-to-pane drift under 1e-12 px at 1080p tipped/swung/lifted/moved/keyed (LitStageGroupTests, RealLightGroupTests on the renderer's own room); walk a-group-turns-as-one-under-real-light-walk at Next defaults with three real window captures; skill recipe updated; full test suite green. Audit queue/audits/2026-12-11-a-group-moves-as-one-in-3d-under-real-light-its.json, reel on the Reels page. Commit fbcaf7891."
     }
-  ]
+  ],
+  "started": "2026-12-11T05:05:25.127Z",
+  "walks": [
+    "a-group-turns-as-one-under-real-light-walk"
+  ],
+  "completed": "2026-12-11T05:59:59.150Z"
 }
