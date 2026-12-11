@@ -2,6 +2,22 @@
 
 All notable user-visible changes. Format: `## <version> — <date>`, newest first.
 
+## 0.30.0 — 2026-12-10
+
+**Real materials (Next).** Solids and 3D models can be glass, metal, plastic, wood, velvet, fabric, ceramic, rubber or paper, each lit like the real thing and a little worn, with smudged polish, fine scratches and uneven grain. Fur, plush and felt grow real strands that glow when lit from behind.
+
+**Light all round (Next).** A lit set can sit in a studio, under an open sky, at sunset, in a room with a window, or inside your own HDR picture, with soft shadows where things meet and light that bounces. Rim lights can be soft like a studio softbox, and floors can be glossy enough to mirror the set.
+
+**A real camera lens (Next).** Choose a focal length in millimetres, an f-stop and a focus distance, and Focus on This puts one piece sharp while the rest falls soft. Camera blur smears as far as the picture moved.
+
+**Things to light (Next).** Plinths, spheres, draped cloth and a curved studio backdrop, plus a laptop drawn in machined aluminium and glass. Words, a picture or a clip can be put on a solid's face and stay on it as it moves and turns.
+
+**Real light plays in the editor.** A video lit by real light now plays moving instead of waiting for you to pause, and device screens stay sharp and keep their blacks under it.
+
+**Music that sounds better.** Exports carry music at 256 kbps, the master keeps a piece's swells instead of squashing them, takes from one request really differ from each other, and music whose final hit would not land on the end fades down instead of ringing out.
+
+**Fixes.** A saved name card with Motion Blur no longer crashes the app.
+
 ## 0.29.0 — 2026-12-08
 
 **Real light (Next).** Scenes can be lit by modelled light instead of a painted effect. Spot lights, bulbs, sun and window light pour through dusty air, beams show up in the haze and are blocked by what stands in their way, shadows move with the light, and glossy edges and glass catch and bend it. 3D models and extruded words stand in the lit room as real solids, with depth of field, camera moves and motion blur.
