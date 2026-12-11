@@ -23334,3 +23334,15 @@
 {"t":"2026-12-11T06:17:49.817Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-11T06:17:56.710Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-11T06:17:56.808Z","ev":"task_done","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Sixteen layered real-light materials (measured-optics metals, glass by IOR and thickness, anisotropic brushing, sheen, subsurface, procedural wood, weave and wear) for solids and model files, picked by name from Finish with real-renderer swatches or by agents, taught in the skill; finished stills at 4x samples, soft outlines, speed within budget (4059be4e2, dd5489215, 4007664f3, 3527bc1a1, 3456d0b6b). Blind judge tabled; per the user's answer of 2026-12-11 its 70 percent bar is now a p2 check (real-light-materials-are-re-judged-against-photo). Glass speckle under real light filed as clear-glass-under-a-real-light-renders-clean-wit (p1)."}
+{"t":"2026-12-11T06:18:24.964Z","ev":"task_started","id":"clear-glass-under-a-real-light-renders-clean-wit","title":"Clear glass under a real light renders clean, without speckle on the glass or the floor beneath it","priority":"p1-high"}
+{"t":"2026-12-11T08:47:58.617Z","ev":"task_created","id":"grain-left-at-the-foot-of-a-clear-glass-pane-und","priority":"p2-normal","title":"Grain left at the foot of a clear glass pane under a real light is gone"}
+{"t":"2026-12-11T08:48:16.277Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.360Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.441Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.528Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.612Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.696Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.777Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.861Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
+{"t":"2026-12-11T08:48:16.943Z","ev":"task_walks","id":"clear-glass-under-a-real-light-renders-clean-wit","walks":[]}
+{"t":"2026-12-11T08:55:51.186Z","ev":"task_done","id":"clear-glass-under-a-real-light-renders-clean-wit","from":"in_progress","note":"Glass and floor speckle fixed (panes 94-115 -> 9-28, floor discs 14-36 -> 0 specks per 1000 px), panes let light through, export time unchanged (23.1 vs 23.0 s); before/after reels and audit added; residual pane-foot grain filed as grain-left-at-the-foot-of-a-clear-glass-pane-und"}

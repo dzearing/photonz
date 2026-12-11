@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 12,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T06:17:35.937Z",
-  "updated": "2026-12-11T08:48:16.942Z",
+  "updated": "2026-12-11T08:55:51.185Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-10, Lamplighter reel passes 1 and 3): six add_solid boxes, material clear-glass, depth 0.05, under a warm bulb and a moonlit rim, throw a speckled unconverged patch onto a glossy floor and speckle their own lower halves at preview AND export quality (48 samples). Gone with a satin floor, not with dust 0 or haze 0, so it is light through the glass (caustic paths), not the air. Frames: queue/audits/2026-12-10-lamplighter-pass1-lantern.png, -pass1-window.png, -pass3-moonlight.png (panes 3 and 4, looked at 2026-12-11: plainly visible), -pass3-window-moonlit.png. Reels: queue/reels/2026-12-10-lamplighter-ghoztty-pass-1-*.mp4 at 3-9 s and 17-24 s; pass 3 at 11 s and 25.3 s. Both blind judges of pass 3 named it the single top fix (materials 6 vs 8-9). Command: node Scripts/lamplighter-reel.mjs <out> --sheet [--export --size 720p]. Renderer: Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift (Quality.export 48 samples, 3 bounces, causticSmoothingPasses 3). Ideas, not a plan: thin glass passing shadow rays with its transmittance instead of leaving caustics to BSDF-sampled hits on a small light; clamping indirect radiance after a specular transmission; guiding the a-trous smoothing through glass. Came off natural-materials-glass-metal-plastic-wood-velve when that task closed on the user's answer of 2026-12-11.",
@@ -63,8 +63,13 @@
     {
       "t": "2026-12-11T08:48:16.941Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-11T08:55:51.183Z",
+      "note": "Glass and floor speckle fixed (panes 94-115 -> 9-28, floor discs 14-36 -> 0 specks per 1000 px), panes let light through, export time unchanged (23.1 vs 23.0 s); before/after reels and audit added; residual pane-foot grain filed as grain-left-at-the-foot-of-a-clear-glass-pane-und"
     }
   ],
   "started": "2026-12-11T06:18:24.957Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-11T08:55:51.184Z"
 }
