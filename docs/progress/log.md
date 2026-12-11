@@ -24482,3 +24482,7 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - Measured: the label's corners against the pane they lay beside at rest, 1080p, tipped, swung, lifted, moved and keyed: under 1e-12 px (LitStageGroupTests, RealLightGroupTests on the renderer's own room via `DocumentRenderer.watchesStage`). A still group's member standing off its plane lands up to ~5 pt from its own box (parallax). Lit vs painted outline of a turned group: up to ~35 pt at 40 degrees (lens difference; owned by real-light-lights-a-finished-edit-turned-windows).
 - Walk: `a-group-turns-as-one-under-real-light-walk` (Next defaults). Reel on the Reels page.
 - Perf: a group that stands apart costs one piece per member; a member's card is cut to its box and kept in the piece memo (the memo key now carries the cut). Lone pieces unchanged.
+
+## 2026-12-10 — release v0.30.0
+
+Released v0.30.0: real materials, fur and plush, light all round (studio, sky, sunset, window room, HDR), a real camera lens with Focus on This, parametric solids and words on a solid's face, real light playing in the editor, and the music fidelity fixes (256 kbps export, a master that keeps the range, takes that differ, fades for missed endings). Preflight in a clean worktree green (every test, DMG built). Release workflow green; slice 3 started about 18 minutes after the others. Deploy site announcing 0.30.0, latest DMG answers 200. The release app on the intake Mac is still 0.27.0, so the Photonz skill Claude Code reads there dates from 2026-10-27 until it is updated and launched.
