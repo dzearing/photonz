@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-11T00:59:20.302Z",
+  "updated": "2026-12-11T06:17:49.816Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -443,6 +443,10 @@
     {
       "t": "2026-12-11T00:59:20.301Z",
       "note": "Lamplighter (Ghoztty) pass 3: a typed 'agent split right' opens a second pane (the product's hero moment), two cool moonlit shots, one pane dolly fewer, a 4 s end card racking in on 85 mm. Judged 6 and 6 overall against films at 8-9 (pass 2: 5 and 5), the best of the set; ship bar not met (materials and polish 2-3 under: the glass speckle both judges named first). Filed a-camera-focused-very-close-blurs-the-picture-in (black frame at focusDistance 0.3 m). Commit 4a677e908, audit queue/audits/2026-12-10-lamplighter-reel-pass3.json. Next: the glass speckle and edge-cropped words, or a fourth reel with no glass."
+    },
+    {
+      "t": "2026-12-11T06:17:49.815Z",
+      "note": "The glass speckle now has its own task, clear-glass-under-a-real-light-renders-clean-wit (p1): natural-materials-glass-metal-plastic-wood-velve closed on the user's answer of 2026-12-11."
     }
   ],
   "started": "2026-12-10T22:43:51.568Z",

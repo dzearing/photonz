@@ -1,0 +1,27 @@
+{
+  "id": "real-light-materials-are-re-judged-against-photo",
+  "title": "Real-light materials are re-judged against photographs once reel sets hold real-looking objects",
+  "goal": "A blind judge compares Photonz's material renders with real photographs of the same material. It still spots every render, mostly because our test pictures are plain balls and the photographs are real objects. Re-run it once reel sets contain real-looking objects, so the number shows whether materials are getting closer to real.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 589.6875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T06:17:42.991Z",
+  "updated": "2026-12-11T06:17:42.994Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user's answer on 2026-12-11 to the card on natural-materials-glass-metal-plastic-wood-velve: close the materials task, keep the judge as a lower-priority check, re-run when reel sets hold real-looking objects. Photographs: Scripts/material-judge/photos.json (Wikimedia Commons, linked, fetched to ~/Library/Caches, never committed). Earlier tables: queue/audits/2026-12-09-natural-materials-judge-claim3.md, 2026-12-10-natural-materials-judge-claim4.md. Not worth claiming until a reel set holds such objects.",
+  "acceptance": [
+    "The judge is re-run with the same photographs and method (node Scripts/material-judge.mjs <renders dir> <out dir> --trials 6) on renders of real-looking objects, not plain balls",
+    "The per-material table sits beside the earlier tables (queue/audits/2026-12-10-natural-materials-judge-claim4.md: 96 of 96 picked, 0 of 16 at the 70 percent bar) with the change named",
+    "Any tell the judge names that a person would also see is filed or folded into the task that owns it"
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T06:17:42.993Z",
+      "note": "created (loop)"
+    }
+  ]
+}

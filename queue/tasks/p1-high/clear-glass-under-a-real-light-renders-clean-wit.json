@@ -1,0 +1,28 @@
+{
+  "id": "clear-glass-under-a-real-light-renders-clean-wit",
+  "title": "Clear glass under a real light renders clean, without speckle on the glass or the floor beneath it",
+  "goal": "Clear glass objects lit by a real light come out covered in grainy white speckle, on the glass itself and on the glossy floor under it, even in a finished export. Glass should read as smooth, clean glass, as it does in a product film.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 12,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T06:17:35.937Z",
+  "updated": "2026-12-11T06:17:35.940Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced by sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-10, Lamplighter reel passes 1 and 3): six add_solid boxes, material clear-glass, depth 0.05, under a warm bulb and a moonlit rim, throw a speckled unconverged patch onto a glossy floor and speckle their own lower halves at preview AND export quality (48 samples). Gone with a satin floor, not with dust 0 or haze 0, so it is light through the glass (caustic paths), not the air. Frames: queue/audits/2026-12-10-lamplighter-pass1-lantern.png, -pass1-window.png, -pass3-moonlight.png (panes 3 and 4, looked at 2026-12-11: plainly visible), -pass3-window-moonlit.png. Reels: queue/reels/2026-12-10-lamplighter-ghoztty-pass-1-*.mp4 at 3-9 s and 17-24 s; pass 3 at 11 s and 25.3 s. Both blind judges of pass 3 named it the single top fix (materials 6 vs 8-9). Command: node Scripts/lamplighter-reel.mjs <out> --sheet [--export --size 720p]. Renderer: Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift (Quality.export 48 samples, 3 bounces, causticSmoothingPasses 3). Ideas, not a plan: thin glass passing shadow rays with its transmittance instead of leaving caustics to BSDF-sampled hits on a small light; clamping indirect radiance after a specular transmission; guiding the a-trous smoothing through glass. Came off natural-materials-glass-metal-plastic-wood-velve when that task closed on the user's answer of 2026-12-11.",
+  "acceptance": [
+    "A measured bar for speckle on the Lamplighter panes (for example pixel-to-pixel noise inside pane 3 and 4 against a many-sample reference at 11 s and 25.3 s) that today's export FAILS, and that the fix passes",
+    "The floor under a clear pane at 3 to 9 s and 17 to 24 s is speckle-free by the same measure",
+    "Export time of the Lamplighter reel is no worse than today's (a-30-second-reel-lit-by-real-light-with-glass-in owns making it faster)",
+    "A before and after reel of the Lamplighter glass shots on the Reels page, and the frames looked at in the log"
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T06:17:35.939Z",
+      "note": "created (loop)"
+    }
+  ]
+}

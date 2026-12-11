@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-11T04:39:56.663Z",
+  "updated": "2026-12-11T06:17:56.807Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -20,7 +20,7 @@
     "A material ball scene (spheres and a rounded cube on a plain floor under one studio light and the ambient light) rendered for every material at export quality, in a contact sheet in queue/audits/, beside a real photograph of that material found at task time (not stored in the repo if licensed; link it).",
     "Each material is built from a layered surface model rather than a look: at least diffuse, GGX specular with roughness and anisotropy (brushed metal), conductor colour from measured n and k (gold, copper, aluminium, steel), dielectric with index of refraction and absorption (glass, coloured glass), clear coat, a sheen lobe for cloth and velvet (a Charlie or Estevez Kulla sheen), and a subsurface approximation for plastic, wax, ceramic glaze and rubber.",
     "Procedural surface detail, no stored textures: wood grain and rings, brushed streaks, fabric weave, fine micro-roughness variation and a normal from each, scaled in real units so a 2 cm and a 2 m object read right.",
-    "A blind judge (Scripts/sizzle-judge.sh or the same method) picks which of render and photograph is real at no better than 70 percent for at least half the materials; every score is tabled in the audit.",
+    "A blind judge (Scripts/material-judge.mjs) is run and every score tabled in the audit. The 70 percent bar moved to a lower-priority check, real-light-materials-are-re-judged-against-photo (p2), on the user's answer of 2026-12-11.",
     "People pick a material from the Inspector by name with a small swatch rendered by the real renderer; agents pick it with set_layer (or a new set_material) and the Photonz skill teaches it in the same commit.",
     "Speed: the canvas quick look of the material ball scene stays within the real-light budgets in SceneLightPerfTests (measured with the ruler, not a flat ms).",
     "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
@@ -213,12 +213,25 @@
     {
       "t": "2026-12-11T04:39:56.662Z",
       "note": "decision \"The blind judge still spots every material render (96 of 96), but it judges our plain balls against photographs of real objects. Which bar should close this task?\" resolved: Close it: materials done, judge kept as a check"
+    },
+    {
+      "t": "2026-12-11T06:16:40.861Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-11T06:17:56.708Z",
+      "note": "Fifth claim: acted on the user's answer (option a, 2026-12-11): closing on the sixteen layered materials, wear, finished-still quality, studio room, soft outlines and speed bar. Acceptance item 4 rewritten to say the 70 percent bar moved to real-light-materials-are-re-judged-against-photo (p2). The glass speckle folded here by the Lamplighter reel (looked at queue/audits/2026-12-10-lamplighter-pass3-moonlight.png: plainly visible on panes 3 and 4) came after the card and is not covered by it, so it is its own task, clear-glass-under-a-real-light-renders-clean-wit (p1), with the reel task pointed at it. Audit rough updated. No code changed this claim."
+    },
+    {
+      "t": "2026-12-11T06:17:56.805Z",
+      "note": "Sixteen layered real-light materials (measured-optics metals, glass by IOR and thickness, anisotropic brushing, sheen, subsurface, procedural wood, weave and wear) for solids and model files, picked by name from Finish with real-renderer swatches or by agents, taught in the skill; finished stills at 4x samples, soft outlines, speed within budget (4059be4e2, dd5489215, 4007664f3, 3527bc1a1, 3456d0b6b). Blind judge tabled; per the user's answer of 2026-12-11 its 70 percent bar is now a p2 check (real-light-materials-are-re-judged-against-photo). Glass speckle under real light filed as clear-glass-under-a-real-light-renders-clean-wit (p1)."
     }
   ],
-  "started": "2026-12-10T13:33:39.479Z",
+  "started": "2026-12-11T06:16:40.860Z",
   "walks": [
     "natural-materials-walk",
     "model-material-walk"
   ],
-  "source": "user"
+  "source": "user",
+  "completed": "2026-12-11T06:17:56.806Z"
 }
