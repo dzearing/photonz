@@ -23283,3 +23283,22 @@
 {"t":"2026-12-10T22:42:48.543Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-10T22:42:48.624Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-10T22:43:25.907Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter (Ghoztty) pass 2 shot and judged: 13 beat-cut shots, readable terminals, real lens per shot; 5 and 5 overall against films at 7-8 (pass 1 5 and 4). Floor reflection 3.5x and depth of field now pass; end-card focus pull and the music's 14.8 LU closing rise fail. Ship bar not met. Commit a6522f13e, audit queue/audits/2026-12-10-lamplighter-reel-pass2.json. Next: a product hero moment, fewer repeated pane dollies, music take 3, shorter end card with a pull that reads."}
+{"t":"2026-12-10T22:43:51.574Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-10T22:51:39.793Z","ev":"task_created","id":"a-camera-focused-very-close-blurs-the-picture-in","priority":"p2-normal","title":"A camera focused very close blurs the picture instead of turning it black"}
+{"t":"2026-12-10T22:52:59.601Z","ev":"task_note","id":"a-rim-light-and-a-floor-can-be-keyed-so-a-top-li"}
+{"t":"2026-12-11T00:36:52.864Z","ev":"decision_resolved","id":"a-study-music-photonz-composes-itself-played-by-listen-to-the-music-lab-page-do","taskId":"a-study-music-photonz-composes-itself-played-by","choice":"c"}
+{"t":"2026-12-11T00:36:52.933Z","ev":"task_dropped","id":"a-study-music-photonz-composes-itself-played-by","from":"blocked","decision":"a-study-music-photonz-composes-itself-played-by-listen-to-the-music-lab-page-do","note":"declined: Sounds sequenced: stop here"}
+{"t":"2026-12-11T00:38:14.823Z","ev":"task_created","id":"words-and-pictures-put-on-a-3d-pane-stay-on-it-t","priority":"p1-high","title":"Words and pictures put on a 3D pane stay on it: they move, turn, light and blur with the glass as one object"}
+{"t":"2026-12-11T00:38:14.965Z","ev":"task_resequenced","id":"words-and-pictures-put-on-a-3d-pane-stay-on-it-t","from":4100,"to":1.5}
+{"t":"2026-12-11T00:38:15.064Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:39:43.429Z","ev":"task_created","id":"panes-rising-in-a-3d-scene-move-smoothly-none-ju","priority":"p1-high","title":"Panes rising in a 3D scene move smoothly: none jumps back toward where it started and lifts again"}
+{"t":"2026-12-11T00:39:43.568Z","ev":"task_resequenced","id":"panes-rising-in-a-3d-scene-move-smoothly-none-ju","from":4100,"to":1.6}
+{"t":"2026-12-11T00:57:57.609Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
+{"t":"2026-12-11T00:58:29.112Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:58:29.205Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:58:29.292Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:58:29.378Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:58:29.465Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:58:29.553Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:58:29.640Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T00:59:20.303Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter (Ghoztty) pass 3: a typed 'agent split right' opens a second pane (the product's hero moment), two cool moonlit shots, one pane dolly fewer, a 4 s end card racking in on 85 mm. Judged 6 and 6 overall against films at 8-9 (pass 2: 5 and 5), the best of the set; ship bar not met (materials and polish 2-3 under: the glass speckle both judges named first). Filed a-camera-focused-very-close-blurs-the-picture-in (black frame at focusDistance 0.3 m). Commit 4a677e908, audit queue/audits/2026-12-10-lamplighter-reel-pass3.json. Next: the glass speckle and edge-cropped words, or a fourth reel with no glass."}

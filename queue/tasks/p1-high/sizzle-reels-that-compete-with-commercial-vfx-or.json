@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-11T00:58:29.639Z",
+  "updated": "2026-12-11T00:59:20.302Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -439,6 +439,10 @@
     {
       "t": "2026-12-11T00:58:29.638Z",
       "note": "Next pass (judges' notes): get rid of the glass speckle (natural-materials task, or a satin or frosted glass that hides it), frame close-ups so no neighbour's words are cut at the edge, a second feature headline between 'A pane per agent.' and the end card, a music take that rises 6 LU or less on the reveal. Or a fourth reel (Ztabby shadow play needs no glass) while the glass speckle waits."
+    },
+    {
+      "t": "2026-12-11T00:59:20.301Z",
+      "note": "Lamplighter (Ghoztty) pass 3: a typed 'agent split right' opens a second pane (the product's hero moment), two cool moonlit shots, one pane dolly fewer, a 4 s end card racking in on 85 mm. Judged 6 and 6 overall against films at 8-9 (pass 2: 5 and 5), the best of the set; ship bar not met (materials and polish 2-3 under: the glass speckle both judges named first). Filed a-camera-focused-very-close-blurs-the-picture-in (black frame at focusDistance 0.3 m). Commit 4a677e908, audit queue/audits/2026-12-10-lamplighter-reel-pass3.json. Next: the glass speckle and edge-cropped words, or a fourth reel with no glass."
     }
   ],
   "started": "2026-12-10T22:43:51.568Z",
