@@ -6,6 +6,44 @@ import PhotonzCore
 import SceneKit
 import simd
 
+/// A picture laid on one face of a solid (words, a picture or a clip put on
+/// it, `SolidFace`): which face, where on it as shares of the face (top left
+/// 0, 0, and it may reach past the face's edge as the layer did past the
+/// solid's), and how far it stands off the face, in canvas points, so it is
+/// drawn over the face and never into it.
+public struct FaceSheet: @unchecked Sendable {
+    public var picture: CGImage
+    public var face: SolidFace
+    public var rect: CGRect
+    public var liftPoints: Double
+
+    public init(picture: CGImage, face: SolidFace, rect: CGRect, liftPoints: Double = 0.15) {
+        self.picture = picture
+        self.face = face
+        self.rect = rect
+        self.liftPoints = liftPoints
+    }
+
+    /// Its corners, top left, top right, bottom right and bottom left as
+    /// the picture is seen, for a solid `extent` big centred on its middle,
+    /// at `unitsPerPoint` of the solid's units to a canvas point.
+    public func corners(extent: SIMD3<Float>, unitsPerPoint: Double) -> [SIMD3<Float>] {
+        let e = SIMD3<Double>(Double(extent.x), Double(extent.y), Double(extent.z))
+        let lift = face.normal * (liftPoints * unitsPerPoint)
+        let r = rect
+        return [(r.minX, r.minY), (r.maxX, r.minY), (r.maxX, r.maxY), (r.minX, r.maxY)].map { s, t in
+            let p = face.point(s: Double(s), t: Double(t), extent: e) + lift
+            return SIMD3<Float>(Float(p.x), Float(p.y), Float(p.z))
+        }
+    }
+
+    /// The face's outward direction, in the solid's units.
+    public var normal: SIMD3<Float> {
+        let n = face.normal
+        return SIMD3<Float>(Float(n.x), Float(n.y), Float(n.z))
+    }
+}
+
 /// A solid's surface as triangles, for the real-light renderer
 /// (`LightTransport`): a model file's meshes or an extruded layer's block,
 /// read out of SceneKit once and kept. Each triangle carries its corners'
@@ -32,6 +70,11 @@ public struct LitMesh: @unchecked Sendable {
         /// A real material's layers beyond these (`NaturalMaterial`), nil
         /// for a plain surface.
         public var layers: LitSurface?
+        /// A sheet laid on a solid's face (`FaceSheet`): there only as much
+        /// as its picture covers, so the eye and the light pass through its
+        /// clear parts to the face under it (the glass of a pane round a
+        /// terminal's words).
+        public var cutsOut = false
 
         public init(color: SIMD3<Float>, roughness: Float = 0.5, metalness: Float = 0, clearcoat: Float = 0,
                     emission: Float = 0, picture: CGImage? = nil, transmission: Float = 0,
@@ -103,6 +146,36 @@ public struct LitMesh: @unchecked Sendable {
             copy.surfaces[i] = Surface(color: SIMD3(1, 1, 1), roughness: Surface.displayRoughness, metalness: 0,
                                        clearcoat: Surface.displayCoat, emission: 1, picture: picture,
                                        isDisplay: true)
+        }
+        return copy
+    }
+
+    /// The mesh with `sheets` laid on its faces: two triangles each, a
+    /// surface of their own that shines with the sheet's picture as a screen
+    /// does and is there only where the picture covers. Its extent stays the
+    /// solid's own, so carrying words never changes the solid's size.
+    /// `unitsPerPoint`: the mesh's units to a canvas point.
+    public func carrying(_ sheets: [FaceSheet], unitsPerPoint: Double) -> LitMesh {
+        guard !sheets.isEmpty, unitsPerPoint.isFinite, unitsPerPoint > 0 else { return self }
+        var copy = self
+        for sheet in sheets {
+            guard copy.surfaces.count < Int(UInt16.max) else { continue }
+            let slot = UInt16(copy.surfaces.count)
+            var surface = Surface(color: SIMD3(1, 1, 1), roughness: Surface.displayRoughness, metalness: 0,
+                                  clearcoat: Surface.displayCoat, emission: 1, picture: sheet.picture, isDisplay: true)
+            surface.cutsOut = true
+            copy.surfaces.append(surface)
+            copy.surfaceNames.append(nil)
+            let c = sheet.corners(extent: extent, unitsPerPoint: unitsPerPoint)
+            let uv: [SIMD2<Float>] = [SIMD2(0, 0), SIMD2(1, 0), SIMD2(1, 1), SIMD2(0, 1)]
+            for (a, b, d) in [(0, 3, 2), (0, 2, 1)] {
+                for k in [a, b, d] {
+                    copy.positions.append(c[k])
+                    copy.normals.append(sheet.normal)
+                    copy.uvs.append(uv[k])
+                }
+                copy.surfaceOfTriangle.append(slot)
+            }
         }
         return copy
     }

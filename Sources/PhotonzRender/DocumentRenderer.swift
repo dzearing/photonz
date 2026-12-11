@@ -668,7 +668,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         let room = layer.modelRoom
         let region = frame.insetBy(dx: -room, dy: -room)
         var screens: [String: CGImage] = [:]
-        for screen in model.screens ?? [] {
+        for screen in model.screens ?? [] where model.face(named: screen.material) == nil {
             guard let source = document.layer(id: screen.source),
                   case .image(let ref) = source.content, source.model == nil,
                   let picture = store.image(for: ref) else { continue }
@@ -681,8 +681,72 @@ public final class DocumentRenderer: @unchecked Sendable {
                                       screens: screens)
         shot.border = seen.border
         shot.worn = model.worn
+        // Words, a picture or a clip put on a face, drawn as they are now.
+        shot.sheets = Self.faceSheets(of: layer, in: document) { shown in
+            self.facePicture(shown, in: document, store: store)
+        }
         return ModelRenderer.shared.draw(model.asset, data: data, shot: shot)
             .map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
+    }
+
+    /// One layer drawn alone, as it is now, for a solid's face: its picture
+    /// and the box on the canvas that picture covers (top-left origin).
+    func facePicture(_ shown: Layer, in document: PhotonzDocument, store: ImageStore) -> (CGImage, CGRect)? {
+        let whole = CGRect(origin: .zero, size: document.canvasSize)
+        let image = compositeLayers([shown], origin: .zero, onto: CIImage(color: .clear).cropped(to: whole),
+                                    underlay: nil, in: document, store: store, clip: whole,
+                                    onDesignedSurface: false, contentScale: 1, magnifyNearest: false,
+                                    projection: nil, playing: nil)
+        let box = image.extent.intersection(whole).integral.intersection(whole)
+        guard !box.isNull, box.width >= 1, box.height >= 1,
+              let drawn = context.createCGImage(image, from: box) else { return nil }
+        return (drawn, CGRect(x: box.minX, y: whole.height - box.maxY, width: box.width, height: box.height))
+    }
+
+    /// The sheets the solid `layer` carries on its faces: each layer shown
+    /// on one drawn by `draw` as it is now (seen, its own shadow and turn
+    /// left off) and laid where it sits on the face, its drawn picture's
+    /// overhang past its box kept in proportion.
+    static func faceSheets(of layer: Layer, in document: PhotonzDocument,
+                           draw: (Layer) -> (CGImage, CGRect)?) -> [FaceSheet] {
+        guard let model = layer.model, let screens = model.screens else { return [] }
+        var sheets: [FaceSheet] = []
+        for screen in screens {
+            guard let face = model.face(named: screen.material), let source = document.layer(id: screen.source),
+                  source.frame.width > 0, source.frame.height > 0 else { continue }
+            var shown = source
+            shown.isVisible = true
+            shown.style.shadows = []
+            shown.turn3D = nil
+            guard let (whole, wholeBox) = draw(shown),
+                  let (picture, drawn) = Self.cropped(whole, covering: wholeBox,
+                                                      to: source.frame.insetBy(dx: -source.contentOutset,
+                                                                               dy: -source.contentOutset))
+            else { continue }
+            let area = screen.area ?? CGRect(x: 0, y: 0, width: 1, height: 1)
+            let kx = area.width / source.frame.width, ky = area.height / source.frame.height
+            let rect = CGRect(x: area.minX + (drawn.minX - source.frame.minX) * kx,
+                              y: area.minY + (drawn.minY - source.frame.minY) * ky,
+                              width: drawn.width * kx, height: drawn.height * ky)
+            sheets.append(FaceSheet(picture: picture, face: face, rect: rect))
+        }
+        return sheets
+    }
+
+    /// The part of `picture` (covering `box` on the canvas) inside `wanted`,
+    /// and the box that part covers: a layer drawn alone comes back as big as
+    /// the canvas, and a sheet that size would cover the room, not the face.
+    static func cropped(_ picture: CGImage, covering box: CGRect, to wanted: CGRect) -> (CGImage, CGRect)? {
+        let keep = box.intersection(wanted)
+        guard !keep.isNull, keep.width > 0, keep.height > 0, box.width > 0, box.height > 0 else { return nil }
+        let kx = CGFloat(picture.width) / box.width, ky = CGFloat(picture.height) / box.height
+        let pixels = CGRect(x: (keep.minX - box.minX) * kx, y: (keep.minY - box.minY) * ky,
+                            width: keep.width * kx, height: keep.height * ky).integral
+            .intersection(CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
+        guard pixels.width >= 1, pixels.height >= 1, let part = picture.cropping(to: pixels) else { return nil }
+        let shown = CGRect(x: box.minX + pixels.minX / kx, y: box.minY + pixels.minY / ky,
+                           width: pixels.width / kx, height: pixels.height / ky)
+        return (part, shown)
     }
 
     /// A picture or clip shown inside a device: its box grown by the room it

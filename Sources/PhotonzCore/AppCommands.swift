@@ -210,6 +210,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case remove3DExtrusion = "remove_3d_extrusion"
     case showInDevice = "show_in_device"
     case removeFromDevice = "remove_from_device"
+    case putOnFace = "put_on_face"
     case newLayerViaCopy = "new_layer_via_copy"
     case newLayerViaCut = "new_layer_via_cut"
     case blurBehindSelection = "blur_behind_selection"
@@ -861,6 +862,12 @@ public enum AppCommandTable {
                                  required: true)]),
             make(.removeFromDevice, "Remove from Device", layer, .layers,
                  needs: "a picture or clip in a device picked", picks: .layers),
+            make(.putOnFace, "Put on Face", "Layer > Put on Face", .layers,
+                 needs: "a solid box and words, a picture or a clip picked", picks: .layers,
+                 options: [.init("face", .choice(SolidFace.allCases.map(\.rawValue) + ["none"]),
+                                 "The face of the picked box the other picked layer goes on, where it lies over the box: front, back, left, right, top or bottom; none takes it off the box's faces.",
+                                 required: true)],
+                 also: ["No Face", "Put Text on Glass", "Decal", "Label on Solid"]),
             make(.remove3DExtrusion, "Remove 3D Extrusion", layer, .layers,
                  needs: "an extruded layer picked", picks: .layers),
             make(.newLayerViaCopy, "New Layer via Copy", layer, .layers, needs: "a selection or layers picked",

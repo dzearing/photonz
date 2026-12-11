@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-11-words-on-a-3d-pane-after-lamplighter-terminals-put-on-each-p.mp4",
+    "title": "Words on a 3D pane, after: Lamplighter terminals put on each pane's front face (0:03.4 to 0:04.6, then 0:17 to 0:20)",
+    "added": "2026-12-11T02:59:15.761Z",
+    "task": "words-and-pictures-put-on-a-3d-pane-stay-on-it-t",
+    "madeOn": "0.29.0, offline renderer (export path)",
+    "kind": "after",
+    "notes": "Each terminal is on its pane's Front face (set_model surface Front), carried by the pane's own keys with no second set. Words light, reflect in the floor and blur with the glass. Measured: worst 0.27 px, median 0.09 px, no frame at 1 px. Half size, 12 fps."
+  },
+  {
+    "file": "2026-12-11-words-on-a-3d-pane-before-lamplighter-terminals-as-separate-.mp4",
+    "title": "Words on a 3D pane, before: Lamplighter terminals as separate cards (0:03.4 to 0:04.6, then 0:17 to 0:20)",
+    "added": "2026-12-11T02:59:15.713Z",
+    "task": "words-and-pictures-put-on-a-3d-pane-stay-on-it-t",
+    "madeOn": "0.29.0, offline renderer (export path)",
+    "kind": "before",
+    "notes": "Terminals stand as their own cards in front of the glass. In the 85 mm macro the prompt hangs off the pane's left edge; in the gather the words float above and between the panes. Measured: worst 144 px off the face, median 14 px, every frame 1 px or more."
+  },
+  {
     "file": "2026-12-11-lamplighter-ghoztty-pass-3-a-command-opens-a-pane-a-moonlit-.mp4",
     "title": "Lamplighter (Ghoztty), pass 3: a command opens a pane, a moonlit turn, an end card that racks in",
     "added": "2026-12-11T00:50:15.480Z",

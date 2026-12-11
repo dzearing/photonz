@@ -370,6 +370,9 @@ extension EditorState {
         case .remove3DExtrusion: removeExtrusionFromSelectedLayer()
         case .showInDevice: if let kind = call.word("device").flatMap(DeviceKind.init(rawValue:)) { showSelectedLayerInDevice(kind) }
         case .removeFromDevice: removeSelectedLayerFromDevice()
+        case .putOnFace:
+            if call.word("face") == "none" { takePickedOffFaces() }
+            else if let face = call.word("face").flatMap(SolidFace.init(rawValue:)) { putPickedOnFace(face) }
         case .newLayerViaCopy: newLayerViaCopy()
         case .newLayerViaCut: newLayerViaCut()
         case .blurBehindSelection: blurBehindSelection()
@@ -646,6 +649,7 @@ extension EditorState {
         case .remove3DExtrusion: return Experiments.shared.droppingMedia && selectedLayerIsExtruded
         case .showInDevice: return Experiments.shared.droppingMedia && canShowSelectedLayerInDevice
         case .removeFromDevice: return Experiments.shared.droppingMedia && selectedLayerIsInDevice
+        case .putOnFace: return canPutPickedOnFace
         case .swapFillColors: return true
         case .flipHorizontal, .flipVertical: return canFlipSelection
         case .skew, .distort, .keystone: return canReshapePicked

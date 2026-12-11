@@ -1,0 +1,36 @@
+{
+  "out": "/tmp/photonz-playtest/words-on-a-pane-walk",
+  "seed": "Words put ON a 3D pane, at Next defaults with no flag changed (task words-and-pictures-put-on-a-3d-pane-stay-on-it-t). On a dark set under a warm bulb, a glass box stands as a pane and a terminal's green words are laid over its upper left. The pane's right-click Put on Face > Front > Terminal puts the words on its front face: they glow on the glass, the glass shows round them, and the Model section reads Surface Front, Shows Terminal. Then only the pane is moved, right and nearer the camera, and the words go with it, still on its face.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1920, "canvasHeight": 1080, "width": 1440, "height": 920 },
+    { "do": "wait", "seconds": 1.0 },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 0, \"y\": 0, \"width\": 1920, \"height\": 1080}, \"fill\": \"#0B0C10\", \"name\": \"Hall\"}" },
+    { "do": "agentTool", "tool": "add_solid", "arguments": "{\"kind\": \"box\", \"frame\": {\"x\": 620, \"y\": 380, \"width\": 560, \"height\": 460}, \"height\": 0.82, \"depth\": 0.05, \"material\": \"clear-glass\", \"color\": \"#D6E6EE\", \"roundness\": 0.3, \"name\": \"Pane\"}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$layer(Pane)\", \"depth\": 60, \"swing\": -14}" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"$ npm run dev\\n  ready on :3000\\n  watching 214 files\", \"x\": 660, \"y\": 430, \"fontSize\": 34, \"fontName\": \"SF Mono\", \"weight\": 600, \"color\": \"#C9FFD9\", \"shadow\": false, \"name\": \"Terminal\"}" },
+    { "do": "agentTool", "tool": "set_light", "arguments": "{\"kind\": \"bulb\", \"angle\": 150, \"altitude\": 24, \"strength\": 0.9, \"haze\": 0.02, \"dust\": 0, \"floor\": \"glossy\", \"floorColor\": \"#07080A\", \"rim\": true, \"rimAngle\": 70, \"rimAltitude\": 60, \"rimStrength\": 0.2}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "describe", "stage": "1-before", "note": "A clear glass pane standing on a glossy black floor under a warm bulb; the terminal's green words are a separate layer laid over its upper left" },
+    { "do": "snapshot", "name": "1-before" },
+    { "do": "rightClick", "on": "Pane", "choose": "Put on Face > Front > Terminal" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "selectRow", "row": "Pane" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "reveal", "control": "Model section" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "menu": "Model Surface", "reads": "Front" },
+    { "do": "expect", "menu": "Model Shows", "reads": "Terminal" },
+    { "do": "describe", "stage": "2-on-the-face", "note": "The words now glow on the pane's front face, part of the glass: the glass still shows round the letters, the words turned with the pane's swing" },
+    { "do": "panel", "stage": "2-on-the-face" },
+    { "do": "snapshot", "name": "2-on-the-face" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$layer(Pane)\", \"x\": 980, \"depth\": 160}" },
+    { "do": "wait", "seconds": 2.0 },
+    { "do": "describe", "stage": "3-moved", "note": "Only the pane was moved, right and nearer the camera: the words went with it and still sit on its face, upper left, larger with it" },
+    { "do": "snapshot", "name": "3-moved" }
+  ]
+}

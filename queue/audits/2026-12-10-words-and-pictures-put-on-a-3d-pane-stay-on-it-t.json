@@ -1,0 +1,45 @@
+{
+ "feature": "Words, a picture or a clip put ON a solid's face",
+ "epic": "",
+ "task": "words-and-pictures-put-on-a-3d-pane-stay-on-it-t",
+ "summary": "A box solid now has faces (Front, Back, Left, Right, Top, Bottom) that can show words, a picture or a clip. They become part of the box: the real light draws them as a sheet of the box's own mesh, so they glow on it, the glass shows round them, they reflect in the floor and blur with it, and keying the box carries them with no second set of keys. The Lamplighter set rebuilt this way keeps every terminal on its pane: worst 0.27 px off the face over every frame at 1080p, against 144 px before.",
+ "setup": "Release Next, no switch changed. Run Scripts/playtest.sh Scripts/playtest/words-on-a-pane-walk.json, or by hand: a new 1920 x 1080 picture, Spot or Bulb light, add a glass box and a text layer over it.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Add a glass box (Insert a solid, Box, Clear Glass) and a text layer laid over its upper half. Under a real light the words stand as their own card, cut at the pane's edge when the box is turned.",
+   "shot": "2026-12-10-words-on-a-pane-1-before-sc.png"
+  },
+  {
+   "do": "Pick the box and the words, then Layer > Put on Face > Front (or right-click the box in the layers list: Put on Face > Front > the words). The words now sit on the box's face; the Model section reads Surface Front, Shows the words.",
+   "shot": "2026-12-10-words-on-a-pane-2-on-the-face-sc.png"
+  },
+  {
+   "do": "Move the box and push it deeper (x 980, depth 160). The words go with it and stay on the face.",
+   "shot": "2026-12-10-words-on-a-pane-3-moved-sc.png"
+  },
+  {
+   "do": "Open the Model section's Surface menu: the faces are listed under the box's own surfaces. Pick Back and the words go to the back face, read through the glass."
+  },
+  {
+   "do": "Watch the before reel (Words on a 3D pane, before): at 0:03.6 the prompt hangs off pane 1's left edge, and in the gather the words float above and between the panes.",
+   "shot": "2026-12-10-words-on-a-pane-reel-before-strip.png"
+  },
+  {
+   "do": "Watch the after reel (Words on a 3D pane, after): the same set with each terminal on its pane's Front face. Every terminal stays on its pane in the macro and through the gather, and shows in the floor's reflection.",
+   "shot": "2026-12-10-words-on-a-pane-reel-after-strip.png"
+  }
+ ],
+ "bars": {
+  "offset": "FaceOffsetMeasureTests, every frame at 30 fps, each terminal's projected box against its pane's front face, 1080p. Before (cards): 2,787 terminal-frames, worst 144.14 px (terminal 1 at 3.04 s), median 14.12 px, all 2,787 at 1 px or more; at 4.0 s T1 118.2 px; at 17.4 s 16.8 to 76.6 px. After (faces): 3,191 terminal-frames, worst 0.27 px (terminal 3 at 22.47 s), median 0.09 px, none at 1 px. Tables: 2026-12-10-words-on-a-pane-offsets.txt, -offsets-before.json, -offsets-after.json.",
+  "reels": "queue/audits/2026-12-10-words-on-a-pane-before.mp4 and -after.mp4 (0:03.4 to 0:04.6, then 0:17 to 0:20), drawn from the two saved sets by the export renderer at half size and 12 fps; on the Reels page under this task.",
+  "tests": "SolidFaceTests (8, PhotonzCore), SolidFaceRenderTests (7, PhotonzRender: words shine on the face, moving the solid alone carries them, glass round and beside the letters stays glass, words under another pane's blank sheet still show, unlit path, sheet as big as the words), AgentReachTests (the right-click rows)."
+ },
+ "evaluate": "Words on a face are part of the solid in both the real-light tracer and the plain renderer. The tracer's first pass at it skipped the face under a sheet's clear parts (a box behind every terminal, and only the $ of terminal 1 at 0:04 where pane 2 stands on pane 1): fixed, with tests, before the reels were made.",
+ "rough": [
+  "A group moving as one in 3D (acceptance item 4) is not built here: filed as a-group-moves-as-one-in-3d-under-real-light-its (p1, the user's ask).",
+  "Sheets do not shadow anything: a shadow ray leaves the face above the sheet, and glass meshes already stop shadow rays whole. Words on an opaque box therefore cast no shadow of their own letters; at 0.15 pt off the face that is not visible.",
+  "Caustic photons (shootCaustics) treat a sheet's clear part as solid; no visible effect in the Lamplighter set.",
+  "Faces are worked out for the Box solid only; a sphere, cylinder or turned solid has no named faces yet, and a model's named surfaces still show only pictures as screens."
+ ]
+}

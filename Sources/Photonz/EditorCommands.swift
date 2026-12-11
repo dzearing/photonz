@@ -2168,6 +2168,17 @@ struct EditorCommands: Commands {
             }
             Button("Remove from Device") { editor?.run(.removeFromDevice) }
                 .disabled(!(editor?.canRun(.removeFromDevice) ?? false))
+            // The picked words, picture or clip put on a face of the picked
+            // solid box, part of it from then on (`SolidFace.swift`).
+            Menu("Put on Face") {
+                ForEach(SolidFace.allCases, id: \.self) { face in
+                    Button(face.title) { editor?.run(.putOnFace, ["face": .string(face.rawValue)]) }
+                        .disabled(!(editor?.canRun(.putOnFace) ?? false))
+                }
+                Divider()
+                Button("No Face") { editor?.run(.putOnFace, ["face": .string("none")]) }
+                    .disabled(!(editor?.canRun(.putOnFace) ?? false))
+            }
             // The scene's camera and light, right under the rows that put
             // things in it, near the top of a menu long enough to scroll.
             if Experiments.shared.turnInDepthEnabled {

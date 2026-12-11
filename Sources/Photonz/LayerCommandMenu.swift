@@ -310,6 +310,9 @@ enum LayerCommandList {
                     }))
                 }
             }
+            // Words, a picture or a clip put on one of a solid box's faces,
+            // part of it from then on (`SolidFace.swift`).
+            rows += editorState.putOnFaceRows(for: id)
             // A set of pieces (a rebuilt capture, any group) comes apart in
             // depth, or goes back together if it is apart.
             if let document = editorState.document, document.canPullApart(groupID: id) {

@@ -162,6 +162,8 @@ public final class ModelRenderer: @unchecked Sendable {
         /// picture without a real light takes each one's colour, polish and
         /// metal. Nil is the file's own look.
         public var worn: [ModelWorn]?
+        /// Words, a picture or a clip laid on a solid's faces.
+        public var sheets: [FaceSheet] = []
         /// Clear pixels round the picture, outside `pixelSize`: what lets a
         /// picture of part of the region be clamped out to the whole of it
         /// with nothing but clear past its edge (`DocumentRenderer.seenPart`).
@@ -223,6 +225,7 @@ public final class ModelRenderer: @unchecked Sendable {
         pose(model, shot: shot)
         light(model, shot.light)
         dress(model, screens: shot.screens, worn: shot.worn)
+        lay(shot.sheets, on: model)
         SCNTransaction.commit()
         SCNTransaction.flush()
 
@@ -439,6 +442,44 @@ public final class ModelRenderer: @unchecked Sendable {
 
     /// Puts each screen's picture on its surface, glowing as a screen does,
     /// and gives every other surface back what the file gave it.
+    /// The node name of a sheet laid on a solid's face.
+    static let sheetName = "photonzFaceSheet"
+
+    /// Lays `sheets` on the model's faces, taking off the ones laid for the
+    /// last picture: each a quad just off its face, its picture shining as
+    /// it is drawn, clear where the picture is.
+    private func lay(_ sheets: [FaceSheet], on model: Loaded) {
+        for old in model.model.childNodes where old.name == Self.sheetName { old.removeFromParentNode() }
+        guard !sheets.isEmpty else { return }
+        // The model's own units, centred: `inner` scales them to one unit
+        // across, and its holder fits that unit to the box in points.
+        let inner = model.model.simdScale.x, fit = model.holder.simdScale.x
+        guard inner > 0, fit > 0 else { return }
+        let extent = model.size / inner
+        let unitsPerPoint = Double(1 / (inner * fit))
+        for sheet in sheets {
+            let corners = sheet.corners(extent: extent, unitsPerPoint: unitsPerPoint)
+            let vertices = SCNGeometrySource(vertices: corners.map { SCNVector3($0.x, $0.y, $0.z) })
+            let uvs = SCNGeometrySource(textureCoordinates: [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0),
+                                                             CGPoint(x: 1, y: 1), CGPoint(x: 0, y: 1)])
+            let n = sheet.normal
+            let normals = SCNGeometrySource(normals: Array(repeating: SCNVector3(n.x, n.y, n.z), count: 4))
+            let element = SCNGeometryElement(indices: [UInt32(0), 3, 2, 0, 2, 1], primitiveType: .triangles)
+            let geometry = SCNGeometry(sources: [vertices, normals, uvs], elements: [element])
+            let material = SCNMaterial()
+            material.lightingModel = .constant
+            material.diffuse.contents = sheet.picture
+            material.isDoubleSided = true
+            material.blendMode = .alpha
+            Self.filtersAsAScreen(material.diffuse)
+            geometry.materials = [material]
+            let node = SCNNode(geometry: geometry)
+            node.name = Self.sheetName
+            node.castsShadow = false
+            model.model.addChildNode(node)
+        }
+    }
+
     private func dress(_ model: Loaded, screens: [String: CGImage], worn: [ModelWorn]? = nil) {
         let whole = worn?.first { $0.surface == nil }?.material
         for (name, materials) in model.materials {

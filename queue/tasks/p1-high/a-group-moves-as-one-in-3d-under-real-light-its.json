@@ -1,0 +1,29 @@
+{
+  "id": "a-group-moves-as-one-in-3d-under-real-light-its",
+  "title": "A group moves as one in 3D under real light: its position, depth, tip and swing carry every member",
+  "goal": "Split out of words-and-pictures-put-on-a-3d-pane-stay-on-it-t (its fourth acceptance item, asked for by the user on 2026-12-10). Words now go ON a solid's face; this is for things that are near each other rather than on a face: a pane and a label floating beside it, a product and its tag. Under real light a group is drawn today as one flat card (DocumentRenderer+RealLight builds pieces from document.drawingOrder, top-level layers only), so a solid inside a group loses its real shape and light, and a group's own tip and swing turn a flat picture rather than its members.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 1.6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T03:05:24.860Z",
+  "updated": "2026-12-11T03:05:24.863Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Where to start: DocumentRenderer+RealLight.swift (the piece loop and picture(of:)), LitStage.scene (how a piece's frame and turn3D become a placed solid), LitRest. A clean route may be to build each member's piece as if the group were not turned, then apply the group's rotation about its pivot and its lift to the placed solids' positions and rotation rows. Overlaps real-light-lights-a-finished-edit-turned-windows (a group turned as a whole drawn turned under every light kind): that task is about the flat card staying turned; this one is about the members staying real.",
+  "acceptance": [
+    "Under real light a group's members are drawn as their own pieces (a solid inside a group is still a lit mesh, words still a card), each keeping its own depth inside the group.",
+    "The group's position, depth, tip and swing carry its members as one rigid thing: turning the group turns each member about the group's centre (its place and its own turn), and keying the group moves them all with no keys on the members. The stage's resting pass (LitRest) does not pull a member out of the group's shape.",
+    "Tested in PhotonzRender with a glass pane and a free-floating label grouped: tipped, swung, lifted and moved, the label keeps its offset from the pane's face within 1 px at 1080p (projected corners, as FaceOffsetMeasureTests measures a sheet).",
+    "A person can do it from the editor (group, then the Turn in 3D controls on the group) and an agent through set_layer on the group; the Photonz skill says so in the same commit.",
+    "A walk at Next defaults groups a pane and a label, turns the group under a real light, and its window capture shows both turned together."
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T03:05:24.862Z",
+      "note": "created (user)"
+    }
+  ]
+}

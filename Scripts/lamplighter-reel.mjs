@@ -8,12 +8,15 @@
 // `sizzle-reels-that-compete-with-commercial-vfx-or`.
 //
 // Everything in it is Photonz's own: the panes are add_solid boxes in clear
-// glass (seconds and lengthSeconds keep them for the whole reel), the
-// terminals are text layers standing just in front of the glass (inside it,
-// a card is pushed up out of the solid and lands on its top edge), the lantern
+// glass (seconds and lengthSeconds keep them for the whole reel), each
+// terminal is a text layer laid over its pane and put ON the pane's front
+// face with set_model (surface Front), so it is part of the glass: it moves,
+// lifts and blurs with the pane under one set of keys and never slides off it
+// under a close lens (task `words-and-pictures-put-on-a-3d-pane-stay-on-it-t`).
+// `--cards` builds it the old way, for a before: the words as their own
+// layers standing 16 in front of the glass with their own keys. The lantern
 // is set_light kind bulb keyed round the set, the floor is glossy black.
-// All the panes stand at one depth so their feet share the floor: a pane
-// further back drops to the floor while its text does not.
+// All the panes stand at one depth so their feet share the floor.
 //
 // Pass 2 (2026-12-10) answers pass 1's judges: twelve shots whose framings
 // differ (a macro on a glass foot, terminals filling the frame, the floor
@@ -34,6 +37,8 @@
 //                    (its layer ids from <out-folder>/set.json), so framings are
 //                    tried in seconds without building the set again.
 //   ... --shots 3,5  with --doc: only these shots' first frames (1-based).
+//   ... --save <file.photonz>  saves the document there when it is made.
+//   ... --cards      the terminals as separate layers in front of the glass (the old way).
 //
 // The probe must be running (Scripts/probe-app.sh).
 
@@ -43,12 +48,13 @@ import { connect, idOf } from "./reel-mcp.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
-const valued = ["--rack-from", "--end-light", "--dust", "--floor", "--frames", "--size", "--music", "--frame-size", "--haze", "--bloom", "--doc", "--shots"];
+const valued = ["--save", "--rack-from", "--end-light", "--dust", "--floor", "--frames", "--size", "--music", "--frame-size", "--haze", "--bloom", "--doc", "--shots"];
 const valueOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1])) ?? "/tmp/lamplighter");
 mkdirSync(out, { recursive: true });
 
 const W = 1920, H = 1080, LENGTH = 30;
+const CARDS = flag("--cards");
 const HAZE = Number(valueOf("--haze") ?? 0.035);
 const DUST = Number(valueOf("--dust") ?? 0.1);
 const FLOOR_FINISH = valueOf("--floor") ?? "glossy";
@@ -155,7 +161,9 @@ async function buildSet() {
     await must("set_layer", on({ layer: pane, depth: DEPTH }));
     const term = idOf(await must("add_text", on({ text: TERMINALS[i], x: a.x + 20, y: a.y + 22, fontSize: 18, fontName: "SF Mono", weight: 500,
       color: "#C9FFD9", shadow: false, seconds: 0, lengthSeconds: LENGTH, name: `Terminal ${i + 1}` })));
-    await must("set_layer", on({ layer: term, depth: DEPTH + TEXT_LIFT }));
+    // On the pane's face: part of the glass from here on, carried by the pane's keys.
+    if (CARDS) await must("set_layer", on({ layer: term, depth: DEPTH + TEXT_LIFT }));
+    else await must("set_model", on({ layer: pane, surface: "Front", show: term }));
     if (i === 0) await must("set_layer", on({ layer: term, reveal: { style: "typewriter", unit: "letter", seconds: TYPE_AT, staggerSeconds: 0.035 } }));
     // It wakes as the lantern reaches it: a flicker, then on.
     const w = WAKE[i];
@@ -166,7 +174,7 @@ async function buildSet() {
     const start = BAR(8) + 0.4 + i * 0.25;
     // The second pane comes out of the first on its command.
     const from = i === 1 ? hall(0) : a;
-    for (const [layer, dx, dy] of [[pane, 0, 0], [term, 20, 22]]) {
+    for (const [layer, dx, dy] of CARDS ? [[pane, 0, 0], [term, 20, 22]] : [[pane, 0, 0]]) {
       await must("set_keys", on({ layer, property: "position", keys: [
         { seconds: 0, value: { x: from.x + dx, y: from.y + dy } },
         ...(i === 1 ? [{ seconds: SPLIT[0], value: { x: from.x + dx, y: from.y + dy } }, { seconds: SPLIT[1], value: { x: a.x + dx, y: a.y + dy }, curve: "Ease out expo" }] : []),
@@ -253,6 +261,10 @@ try {
   }
 
   console.log("document:", set.doc);
+  if (valueOf("--save")) {
+    await must("run_command", on({ command: "save_as", arguments: { path: path.resolve(valueOf("--save")) } }), 300_000);
+    console.log("saved:", path.resolve(valueOf("--save")));
+  }
   let frames = (valueOf("--frames") ?? "").split(",").filter(Boolean).map(Number);
   if (valueOf("--shots")) frames = valueOf("--shots").split(",").map((n) => +(SHOTS[Number(n) - 1].from + 0.4).toFixed(2));
   for (const seconds of frames) {

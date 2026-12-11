@@ -44,10 +44,15 @@ public struct ModelScreen: Hashable, Codable, Sendable {
     public var material: String
     /// The layer whose picture is shown there.
     public var source: UUID
+    /// On a solid's face (`SolidFace`): where on the face the layer sits, as
+    /// shares of the face with its top left at 0, 0. Nil fills the surface,
+    /// which is how a model file's own screen is shown.
+    public var area: CGRect?
 
-    public init(material: String, source: UUID) {
+    public init(material: String, source: UUID, area: CGRect? = nil) {
         self.material = material
         self.source = source
+        self.area = area
     }
 }
 
@@ -130,13 +135,20 @@ public struct ModelContent: Hashable, Codable, Sendable {
         screens?.first { $0.material == material }?.source
     }
 
-    /// Shows `source` on `material`, or takes it off with nil. A surface the
-    /// model does not have is left alone; one surface shows one picture.
-    public mutating func setScreen(material: String, source: UUID?) {
-        guard materials.contains(material) else { return }
+    /// Shows `source` on `material` (a surface or a solid's face, `area`
+    /// saying where on a face), or takes it off with nil. A surface the
+    /// model does not have is left alone; one surface shows one picture,
+    /// and one layer goes on one face of a solid.
+    public mutating func setScreen(material: String, source: UUID?, area: CGRect? = nil) {
+        guard showSurfaces.contains(material) else { return }
         var list = screens ?? []
         list.removeAll { $0.material == material }
-        if let source { list.append(ModelScreen(material: material, source: source)) }
+        if let source {
+            if face(named: material) != nil {
+                list.removeAll { $0.source == source && face(named: $0.material) != nil }
+            }
+            list.append(ModelScreen(material: material, source: source, area: area))
+        }
         screens = list.isEmpty ? nil : list
     }
 }

@@ -35,13 +35,20 @@ struct ModelInspector: View {
                                      .divider] : [])
                             + model.materials.map { name in
                                 .item(name, isOn: name == surface) { chosenSurface = name }
+                            }
+                            // A solid box's faces, which take words as well.
+                            + (model.faceNames.isEmpty ? [] : [.divider])
+                            + model.faceNames.map { name in
+                                .item(name, isOn: name == surface) { chosenSurface = name }
                             })
                     .playtestField("Model Surface")
                     .panelHelp("A part of the model, by the name its file gives it.")
                 }
                 if let surface {
                     let shown = model.screen(for: surface)
-                    let sources = editorState.modelScreenSources(excluding: layer.id)
+                    let onFace = model.face(named: surface) != nil
+                    let sources = onFace ? editorState.faceSources(for: layer.id)
+                        : editorState.modelScreenSources(excluding: layer.id)
                     VideoKit.DropdownRow(
                         label: "Shows", value: sources.first { $0.id == shown }?.name ?? "Nothing",
                         choices: [.item("Nothing", isOn: shown == nil) {
@@ -54,7 +61,7 @@ struct ModelInspector: View {
                     .playtestField("Model Shows")
                     .panelHelp("The picture or clip drawn on this surface, glowing like a screen.")
                 }
-                if Experiments.shared.naturalMaterialsEnabled {
+                if Experiments.shared.naturalMaterialsEnabled, surface.map({ model.face(named: $0) == nil }) ?? true {
                     ModelMaterialRow(layer: layer.id, model: model, surface: surface)
                 }
             }
@@ -68,7 +75,7 @@ struct ModelInspector: View {
     /// The surface the rows are about; nil is the whole model.
     private func surface(of model: ModelContent) -> String? {
         if chosenSurface == Self.allSurfaces || model.materials.isEmpty { return nil }
-        if let chosenSurface, model.materials.contains(chosenSurface) { return chosenSurface }
+        if let chosenSurface, model.showSurfaces.contains(chosenSurface) { return chosenSurface }
         if let showing = model.screens?.first?.material { return showing }
         if let screen = model.materials.first(where: { $0.localizedCaseInsensitiveContains("screen") }) { return screen }
         return model.materials[0]

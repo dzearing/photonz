@@ -302,7 +302,6 @@ Each technique below works on any footage:
    The light keys like the camera: `seconds` 0 `angle` 150, then `seconds` 4
    `angle` 60 sweeps the shadows (`ease` too). Depth 0 stands off the wall: words lie on it at
    depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
-   Words on glass: depth 16 in front of it.
    Solids ignore opacity keys here.
    **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
    natural, 85 to 135 for a product; the camera stands back for it (1080p:
@@ -334,7 +333,8 @@ Each technique below works on any footage:
    A real object (a laptop, a product) is `add_model` (the `path` of a USDZ,
    USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
    `tip`, `depth`; `set_model` `surface` (read_document's `model.surfaces`)
-   with `show` (a clip's id) plays a recording on it, `material` dresses it.
+   with `show` (a clip's id) plays a recording on it, `material` dresses it;
+   a box's `model.faces` (`Front`) carry words.
    Only models the person has the right to.
    A device: `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The

@@ -151,6 +151,14 @@ extension PhotonzDocument {
         return .success(())
     }
 
+    /// Whether the layer `id` is shown on a face of any solid.
+    public func isOnAFace(_ id: UUID) -> Bool {
+        flattenedLayers.contains { layer in
+            guard let model = layer.model else { return false }
+            return (model.screens ?? []).contains { $0.source == id && model.face(named: $0.material) != nil }
+        }
+    }
+
     /// A set_model call made on this document, or why not in words.
     public mutating func agentSetModel(_ call: AgentModelScreenCall) -> Result<Void, AgentToolError> {
         guard let id = UUID(uuidString: call.layer), let layer = layer(id: id) else {
@@ -159,26 +167,50 @@ extension PhotonzDocument {
         guard let model = layer.model else {
             return .failure(AgentToolError("set_model: \(layer.name) is not a model; add_model brings one in."))
         }
-        if let surface = call.surface, !model.materials.contains(surface) {
-            let names = model.materials.joined(separator: ", ")
+        if let surface = call.surface, !model.showSurfaces.contains(surface) {
+            let names = model.showSurfaces.joined(separator: ", ")
             return .failure(AgentToolError("set_model: \(layer.name) has no surface \(surface); its surfaces are \(names)."))
         }
         if call.touchesScreen && call.surface == nil {
             return .failure(AgentToolError("set_model: say surface, the one to show a picture on; read_document lists them."))
         }
+        let face = call.surface.flatMap { model.face(named: $0) }
+        if face != nil, call.material != nil {
+            return .failure(AgentToolError("set_model: a face takes words or a picture, not a material; dress the solid without a surface."))
+        }
         var source: UUID?
+        var area: CGRect?
         if call.touchesScreen, let shown = call.show {
             guard let showID = UUID(uuidString: shown), let picture = self.layer(id: showID) else {
                 return .failure(AgentToolError("set_model: no layer \(shown) to show."))
             }
-            guard showID != id, picture.model == nil, case .image = picture.content else {
-                return .failure(AgentToolError("set_model: show a picture or a clip, not \(picture.name)."))
+            if let face {
+                // A face takes words, a picture, a clip or a drawing, and
+                // keeps it where it sat over the solid.
+                guard showID != id, picture.canGoOnAFace else {
+                    return .failure(AgentToolError("set_model: put words, a picture, a clip or a drawing on a face, not \(picture.name)."))
+                }
+                area = Self.faceArea(of: picture.frame, on: face, of: layer)
+            } else {
+                guard showID != id, picture.model == nil, case .image = picture.content else {
+                    return .failure(AgentToolError("set_model: show a picture or a clip, not \(picture.name)."))
+                }
             }
             source = showID
         }
+        // What was on the face before, which may stand on its own again.
+        let before = call.touchesScreen ? call.surface.flatMap { model.screen(for: $0) } : nil
         updateLayer(id: id) {
-            if call.touchesScreen, let surface = call.surface { $0.model?.setScreen(material: surface, source: source) }
+            if call.touchesScreen, let surface = call.surface {
+                $0.model?.setScreen(material: surface, source: source, area: area)
+            }
             if let material = call.material { $0.model?.wear(material, on: call.surface) }
+        }
+        // Words on a face are drawn only there; taken off every face, they
+        // stand on their own again.
+        if face != nil {
+            if let source { updateLayer(id: source) { $0.isVisible = false } }
+            if let before, before != source, !isOnAFace(before) { updateLayer(id: before) { $0.isVisible = true } }
         }
         return .success(())
     }
@@ -198,12 +230,12 @@ extension AgentTools {
             ], required: ["path"])),
         AgentTool(
             name: "set_model",
-            description: "Show a picture or a clip layer on one surface of a model layer, by the surface's name from read_document (a laptop's Screen playing a recording, frame for frame), or take it off with show null; or dress a surface, or the whole model, in a real material. One undo step.",
+            description: "Show a picture or a clip layer on one surface of a model layer, by the surface's name from read_document (a laptop's Screen playing a recording, frame for frame), or words, a picture or a clip on a solid box's face (a terminal on a glass pane), part of the box from then on; take it off with show null; or dress a surface, or the whole model, in a real material. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The model layer's id from read_document."],
-                "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces. Leave it out with material to dress the whole model."],
-                "show": ["type": ["string", "null"], "description": "The id of the picture or clip layer to show there; null takes it off."],
+                "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces, or a solid box's face under model.faces (Front, Back, Left, Right, Top, Bottom): words, a picture or a clip shown on a face become part of the box, kept where they lay over it and drawn only there. Leave it out with material to dress the whole model."],
+                "show": ["type": ["string", "null"], "description": "The id of the picture or clip layer to show there (on a face, words or a drawing too); null takes it off."],
                 "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material for the surface, or the whole model with no surface, drawn in full under a real light (set_light): the same list as extrude's. Plastic, cloth, ceramic, rubber, paper, anodized metal and glass keep the file's own colour; bare metals and wood wear their own. none takes it off (a surface then wears the whole model's). Leaves a screen as it is."],
             ], required: ["layer"])),
     ]
@@ -399,6 +431,9 @@ extension AgentDocumentRead {
     public struct ModelRead: Codable, Hashable, Sendable {
         /// The surfaces its file names, which set_model's surface takes.
         public var surfaces: [String]
+        /// A solid box's faces, which set_model's surface also takes: words,
+        /// a picture or a clip shown there is part of the solid.
+        public var faces: [String]?
         public var screens: [ModelScreenRead]?
         /// The real materials it wears, the whole model's (no surface) first.
         public var materials: [ModelMaterialRead]?
@@ -487,7 +522,7 @@ extension AgentDocumentRead {
         }
         let screens = (model.screens ?? []).map { ModelScreenRead(surface: $0.material, shows: $0.source.uuidString) }
         let worn = (model.worn ?? []).map { ModelMaterialRead(surface: $0.surface, material: $0.material.rawValue) }
-        return ModelRead(surfaces: model.materials, screens: screens.isEmpty ? nil : screens,
+        return ModelRead(surfaces: model.materials, faces: model.faceNames.isEmpty ? nil : model.faceNames, screens: screens.isEmpty ? nil : screens,
                          materials: worn.isEmpty ? nil : worn, shape: shape(of: model),
                          tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY),
                          depth: said(layer.turn3D?.depth))

@@ -339,6 +339,8 @@ public final class LightTransport {
         let position: Vec3
         let rotation: Vec3
         let pictures: [ObjectIdentifier?]
+        /// The last corner: where a sheet laid on a face is.
+        let last: SIMD3<Float>
         let glass: [Float]
         /// Each surface's real material: a change of one numbers the
         /// surfaces' entries again (`meshNatures`).
@@ -375,6 +377,7 @@ public final class LightTransport {
         let triangles: Int
         let extent: SIMD3<Float>
         let first: SIMD3<Float>
+        let last: SIMD3<Float>
     }
     struct GPULocalTri {
         var p0, p1, p2, n0, n1, n2, uv01, uv2: SIMD4<Float>
@@ -388,8 +391,10 @@ public final class LightTransport {
     static let mostLocalMeshes = 6
 
     private func localMesh(_ mesh: LitMesh, name: String) -> LocalMesh? {
+        // The last corner too: a sheet laid on a face moves with what it
+        // carries while the solid's own triangles stay where they were.
         let key = LocalMeshKey(name: name, triangles: mesh.triangleCount, extent: mesh.extent,
-                               first: mesh.positions.first ?? .zero)
+                               first: mesh.positions.first ?? .zero, last: mesh.positions.last ?? .zero)
         if let hit = localMeshes[key] { return hit }
         let n = mesh.triangleCount
         guard n > 0, let buffer = device.makeBuffer(length: n * MemoryLayout<GPULocalTri>.stride,
@@ -430,7 +435,7 @@ public final class LightTransport {
             return MeshKey(name: solid.name, triangles: mesh.triangleCount, extent: mesh.extent, size: size,
                            position: solid.position, rotation: solid.rotation,
                            pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } },
-                           glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers))
+                           last: mesh.positions.last ?? .zero, glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers))
         }
         if let last = lastMeshWorld, last.key == key { return last }
         guard let placePipe else { return nil }
@@ -465,7 +470,8 @@ public final class LightTransport {
                 surfaces.append(SIMD4(surface.metalness, surface.clearcoat, surface.isDisplay ? -glow : glow,
                                       min(max(surface.transmission, 0), 1)))
                 let slot = i < natures.count && j < natures[i].count ? natures[i][j] : 0
-                surfaces.append(SIMD4(slot, 0, 0, 0))
+                // A sheet on a face is there only as much as its picture covers.
+                surfaces.append(SIMD4(slot, surface.cutsOut ? 1 : 0, 0, 0))
             }
             places.append((local, GPUPlace(r0: Self.v4(r0), r1: Self.v4(r1), r2: Self.v4(r2),
                                            pos: Self.v4(solid.position, Double(scale)),

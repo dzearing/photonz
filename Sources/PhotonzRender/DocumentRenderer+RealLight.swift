@@ -96,11 +96,12 @@ extension DocumentRenderer {
             return max(1, min(seen, Self.realLightPieceDetailCap, side / box.width, side / box.height,
                               (Self.realLightPiecePixels / (box.width * box.height)).squareRoot()))
         }
-        func picture(of layers: [Layer], detail: CGFloat = 1, screenMask: Bool = false) -> (CGImage, CGRect)? {
+        func picture(of layers: [Layer], detail: CGFloat = 1, screenMask: Bool = false,
+                     within: CGRect? = nil) -> (CGImage, CGRect)? {
             let fine = CGSize(width: (size.width * detail).rounded(), height: (size.height * detail).rounded())
             let key = RealLightMemo.PieceKey(layers: layers, canvas: canvas, scale: contentScale, size: fine,
                                              screenMask: screenMask)
-            if keeps, let hit = RealLightMemo.shared.piece(for: key) { return hit }
+            if keeps, within == nil, let hit = RealLightMemo.shared.piece(for: key) { return hit }
             let k = fine.width / size.width
             let drawnIn = k > 1 ? document.magnified(by: k) : document
             let shown = k > 1 ? layers.map { $0.magnified(by: k) } : layers
@@ -113,7 +114,15 @@ extension DocumentRenderer {
                                 magnifyNearest: magnifyNearest, projection: nil, playing: playing)
             }
                 .transformed(by: shrink)
-            let box = image.extent.intersection(smallFine).integral.intersection(smallFine)
+            // Only the part asked for (a sheet's words), not the whole
+            // canvas around them at the camera's detail.
+            var wanted = smallFine
+            if let within {
+                let kx = fine.width / canvas.width, ky = fine.height / canvas.height
+                wanted = CGRect(x: within.minX * kx, y: fine.height - within.maxY * ky,
+                                width: within.width * kx, height: within.height * ky).integral.intersection(smallFine)
+            }
+            let box = image.extent.intersection(wanted).integral.intersection(smallFine)
             guard !box.isNull, box.width >= 1, box.height >= 1,
                   let drawn = context.createCGImage(image, from: box) else { return nil }
             // Core Image's origin is the bottom left; the stage's frames are
@@ -121,7 +130,7 @@ extension DocumentRenderer {
             let points = CGSize(width: canvas.width / fine.width, height: canvas.height / fine.height)
             let frame = CGRect(x: box.minX * points.width, y: (fine.height - box.maxY) * points.height,
                                width: box.width * points.width, height: box.height * points.height)
-            if keeps { RealLightMemo.shared.keep(piece: (drawn, frame), for: key) }
+            if keeps, within == nil { RealLightMemo.shared.keep(piece: (drawn, frame), for: key) }
             return (drawn, frame)
         }
 
@@ -153,7 +162,24 @@ extension DocumentRenderer {
         var pieces: [LitStagePiece] = []
         var meshes: [String: LitMesh] = [:]
         for (index, layer) in order.dropFirst(setCount).enumerated() {
-            if let mesh = litMesh(for: layer, in: document, store: store, contentScale: contentScale) {
+            if var mesh = litMesh(for: layer, in: document, store: store, contentScale: contentScale) {
+                // Words, a picture or a clip put on a face are part of the
+                // solid: a sheet of its mesh, so they move, turn, light and
+                // blur with it and never slide off it under a real lens.
+                let sheets = Self.faceSheets(of: layer, in: document) { shown in
+                    // As fine as the camera sees the solid they are on.
+                    var there = shown
+                    there.turn3D = layer.turn3D
+                    let reach = shown.contentOutset
+                    return picture(of: [shown], detail: detail(of: there, size: size),
+                                   within: shown.frame.insetBy(dx: -reach - 2, dy: -reach - 2))
+                }
+                let size3 = mesh.extent
+                let perUnit = min(layer.frame.width / CGFloat(max(size3.x, 1e-6)),
+                                  layer.frame.height / CGFloat(max(size3.y, 1e-6)))
+                if !sheets.isEmpty, perUnit > 0, perUnit.isFinite {
+                    mesh = mesh.carrying(sheets, unitsPerPoint: Double(1 / perUnit))
+                }
                 let name = "piece\(index)"
                 meshes[name] = mesh
                 let pose = layer.modelPose
@@ -205,6 +231,8 @@ extension DocumentRenderer {
         if light.floor != nil {
             floorPieces = document.layers.compactMap { layer -> LitStagePiece? in
                 if case .sound = layer.content { return nil }
+                // Words on a solid's face stand where the solid does.
+                if !layer.isVisible, document.isOnAFace(layer.id) { return nil }
                 let box = layer.frame.intersection(whole)
                 guard !box.isNull, box.width * box.height < whole.width * whole.height * Self.setShare else { return nil }
                 // A model stands on its own real foot, not its frame's: its
@@ -358,7 +386,7 @@ extension DocumentRenderer {
                 LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension)
             }
             var screens: [String: CGImage] = [:]
-            for screen in model.screens ?? [] {
+            for screen in model.screens ?? [] where model.face(named: screen.material) == nil {
                 guard let source = document.layer(id: screen.source),
                       case .image(let ref) = source.content, source.model == nil,
                       let picture = store.image(for: ref) else { continue }

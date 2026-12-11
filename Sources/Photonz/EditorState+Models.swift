@@ -136,7 +136,7 @@ extension EditorState {
         // What it wore stays on the surfaces it still has.
         let surfaces = made.materials
         model.worn = model.worn?.filter { $0.surface.map(surfaces.contains) ?? true }
-        model.screens = model.screens?.filter { surfaces.contains($0.material) }
+        model.keepScreens(for: solid, materials: surfaces)
         model.materials = surfaces
         let settled = model
         perform { doc in

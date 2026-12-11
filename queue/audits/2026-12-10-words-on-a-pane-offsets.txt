@@ -1,0 +1,6 @@
+before: 2787 terminal-frames, worst 144.14 px (terminal 1 at 3.04 s), median 14.12 px, 2787 frames at 1 px or more
+  at 4.0 s: T1 118.2
+  at 17.4 s: T1 67.3, T2 32.5, T3 16.8, T4 26.5, T5 76.6
+after: 3191 terminal-frames, worst 0.27 px (terminal 3 at 22.47 s), median 0.09 px, 0 frames at 1 px or more
+  at 4.0 s: T1 0.1, T2 0.1
+  at 17.4 s: T1 0.2, T2 0.1, T3 0.1, T4 0.1, T5 0.2

@@ -1596,6 +1596,10 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         // Glass turns a ray without using up a bounce, a few times over;
         // inside it there is no haze.
         uint glassLeft = 12;
+        // Clear parts of sheets on faces a ray may go through: bounded, so a
+        // ray meeting the same sheet again at the edge of float precision
+        // can never go round for ever.
+        uint sheetsLeft = 8;
         bool inGlass = false, first = true;
         float lastPdf = -1;
         // Coloured glass the ray is inside: its colour, taken once over
@@ -1745,11 +1749,17 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 m.glow = float3(0);
                 m.display = false;
                 plainLayers(m);
+                bool clearHere = false;
                 if (tri.rect.z > 0) {
                     float2 uv = tri.uv01.xy * w0 + tri.uv01.zw * h.bary.x + tri.uv2.xy * h.bary.y;
-                    uv = fract(uv);
+                    // A sheet on a face is not repeated: its edge is its edge.
+                    uv = tri.uv2.w > 0.5 ? clamp(uv, 0.0, 1.0) : fract(uv);
                     constexpr sampler ms(filter::linear, address::clamp_to_edge);
                     float4 c = meshAtlas.sample(ms, tri.rect.xy + uv * tri.rect.zw, level(0));
+                    // A sheet on a face (words on a pane) is there as much as
+                    // its picture covers: the rest of the time the ray goes on
+                    // to the face under it, so a half-covered edge is half.
+                    if (tri.uv2.w > 0.5 && sheetsLeft > 0 && rnd(rng) >= c.a) clearHere = true;
                     float3 srgb = c.a > 1e-3 ? clamp(c.rgb / c.a, 0.0, 1.0) : float3(0);
                     float3 lin = select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
                     m.base *= lin;
@@ -1758,6 +1768,19 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // A display shines with its picture and is not lit as paint:
                 // a light only gleams on its glass (its coat).
                 if (tri.mat.z < 0) { m.base = float3(0); m.metal = 1; m.display = true; }
+                if (clearHere) {
+                    // Through a sheet's clear part, on along the same ray:
+                    // no bounce taken, nothing gathered here. The sheet
+                    // stands a fraction of a millimetre off its face, nearer
+                    // than the nearest a ray may meet anything (EPS), so the
+                    // ray goes on from that far back along itself: it meets
+                    // the face just under the sheet, and another pane's words
+                    // a hair behind, rather than stepping clean past them (a
+                    // dark box behind every terminal's words, 2026-12-10).
+                    sheetsLeft--;
+                    o = p - d * (EPS - 1e-6);
+                    continue;
+                }
                 // Offsets off the surface go along its true face.
                 p += face * 1e-3;
                 int ni = int(tri.uv2.z + 0.5) - 1;
@@ -2410,7 +2433,7 @@ kernel void placeMeshes(constant LocalTri *local [[buffer(0)]],
     m.n2 = float4(turn(t.n2.xyz), f.z);
     m.uv01 = t.uv01;
     // z: the surface's real material, one past its entry (0: none).
-    m.uv2 = float4(t.uv2.xy, surfaces[si * 4 + 3].x, 0);
+    m.uv2 = float4(t.uv2.xy, surfaces[si * 4 + 3].x, surfaces[si * 4 + 3].y);   // w: a sheet on a face
     m.rect = surfaces[si * 4];
     m.color = surfaces[si * 4 + 1];
     m.mat = surfaces[si * 4 + 2];

@@ -207,6 +207,7 @@ extension AppCommandID {
         case .remove3DExtrusion: "rectangle.portrait.slash"
         case .showInDevice: "laptopcomputer"
         case .removeFromDevice: "laptopcomputer.slash"
+        case .putOnFace: "shippingbox"
         case .newLayerViaCopy: "plus.square.fill.on.square.fill"
         case .newLayerViaCut: "square.on.square.dashed"
         case .blurBehindSelection: "drop.halffull"
