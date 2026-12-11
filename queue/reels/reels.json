@@ -1,5 +1,50 @@
 [
   {
+    "file": "2026-12-11-lamplighter-glass-3-to-9-s-and-17-to-24-s-after-clean-glass.mp4",
+    "title": "Lamplighter glass 3 to 9 s and 17 to 24 s, after: clean glass",
+    "added": "2026-12-11T08:46:40.193Z",
+    "task": "clear-glass-under-a-real-light-renders-clean-wit",
+    "madeOn": "0.30.0 plus this change, renderer export path",
+    "kind": "after",
+    "notes": "Same frames as the before. The floor discs are smooth soft highlights, the panes read as clean glass with a soft gleam, and light goes straight through a pane, so the room shows through them at 23.5 s. Specks per thousand pixels: panes at 11 s 94 and 115 before, 9 and 28 after; floor disc at 6 s 14 to 0, at 17 s 36 to 0. Six test frames took 23.1 s against 23.0 s before."
+  },
+  {
+    "file": "2026-12-11-lamplighter-glass-3-to-9-s-and-17-to-24-s-before-speckled-pa.mp4",
+    "title": "Lamplighter glass 3 to 9 s and 17 to 24 s, before: speckled panes and floor",
+    "added": "2026-12-11T08:46:40.134Z",
+    "task": "clear-glass-under-a-real-light-renders-clean-wit",
+    "madeOn": "0.30.0, renderer export path",
+    "kind": "before",
+    "notes": "Each frame drawn as a video export draws it (finished real light, 48 samples), 12 a second, 960 wide, no motion blur. Look at 6 s and 17.5 s (a white speckled disc on the floor under a pane), 8 s and 19 s (grain over the panes and at a pane's foot), 23.5 s (the panes black, they shadowed the room behind)."
+  },
+  {
+    "file": "2026-12-11-a-glass-pane-and-its-label-keyed-as-one-group-under-a-spot.mp4",
+    "title": "A glass pane and its label keyed as one group under a spot",
+    "added": "2026-12-11T05:58:47.746Z",
+    "task": "a-group-moves-as-one-in-3d-under-real-light-its",
+    "madeOn": "main after this task, renderer test (DocumentRenderer, finished stills, half size)",
+    "kind": "after",
+    "notes": "The group swings from -40 to 30 degrees, tips and moves across in four seconds; the glass pane stays a real lit block and the word stays beside its right edge the whole way"
+  },
+  {
+    "file": "2026-12-11-lamplighter-gather-16-to-20-s-after-every-pane-moves-one-way.mp4",
+    "title": "Lamplighter gather, 16 to 20 s, after: every pane moves one way",
+    "added": "2026-12-11T04:29:50.222Z",
+    "task": "panes-rising-in-a-3d-scene-move-smoothly-none-ju",
+    "madeOn": "main d30507118 plus this fix, Photonz Probe, video_frame at 30 fps",
+    "kind": "after",
+    "notes": "Watch the agent review pane: it slides across and never lifts; the npm pane rises steadily. The lantern jump at 16.35 s is a separate light key bug, filed"
+  },
+  {
+    "file": "2026-12-11-lamplighter-gather-16-to-20-s-before-panes-lift-and-drop-bac.mp4",
+    "title": "Lamplighter gather, 16 to 20 s, before: panes lift and drop back",
+    "added": "2026-12-11T04:29:50.167Z",
+    "task": "panes-rising-in-a-3d-scene-move-smoothly-none-ju",
+    "madeOn": "main d30507118, Photonz Probe, video_frame at 30 fps",
+    "kind": "before",
+    "notes": "At 17.43 s panes 1 to 4 lift together, at 17.63 s they drop back"
+  },
+  {
     "file": "2026-12-11-words-on-a-3d-pane-after-lamplighter-terminals-put-on-each-p.mp4",
     "title": "Words on a 3D pane, after: Lamplighter terminals put on each pane's front face (0:03.4 to 0:04.6, then 0:17 to 0:20)",
     "added": "2026-12-11T02:59:15.761Z",

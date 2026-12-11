@@ -1,0 +1,39 @@
+{
+  "feature": "Clear glass under a real light renders clean, without speckle on the glass or the floor beneath it",
+  "epic": "video-sizzle",
+  "task": "clear-glass-under-a-real-light-renders-clean-wit",
+  "summary": "Clear glass panes under a real light no longer come out covered in white speckle. The speckled discs on the glossy floor under a pane are now smooth soft highlights, the grain over the panes is about a quarter of what it was, and a clear pane now lets light straight through instead of throwing a black shadow, so the room shows through the panes. Export takes the same time as before.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default, once the loop has refreshed it with this commit. The set is the Lamplighter reel's (node Scripts/lamplighter-reel.mjs <folder> --no-music --save <file>), also kept in the test suite at Tests/PhotonzRenderTests/Fixtures/lamplighter-glass.photonz. The pictures and both reels are drawn by the renderer's own export path (finished real light, 48 samples, 3 bounces) one frame at a time, 12 a second, 960 wide, without motion blur: the before on 0.30.0's renderer, the after on this commit's.",
+  "switched": {},
+  "try": [
+    { "do": "On the dashboard's Reels page, play 'Lamplighter glass 3 to 9 s and 17 to 24 s, before' and then the 'after' beside it.", "shot": "2026-12-11-glass-speckle-sheet.png" },
+    { "do": "Pause both at 6 s and look at the floor under the second pane: a white speckled disc before, a smooth soft highlight after.", "shot": "2026-12-11-glass-speckle-floor-6s.png" },
+    { "do": "Pause both at 17.5 s and look at the floor in front of the fourth pane.", "shot": "2026-12-11-glass-speckle-floor-17s.png" },
+    { "do": "Pause both at 18.5 s and look at the foot of the 'agent review' pane: the grain is much finer and fainter after, though not gone.", "shot": "2026-12-11-glass-speckle-pane-18-5s.png" },
+    { "do": "Pause both at 23.5 s, the panes close up: before they were black (they shadowed the room behind them), after the room and the light show through them as through clear glass.", "shot": "2026-12-11-glass-speckle-panes-23-5s.png" },
+    { "do": "In Photonz Dev, open the Lamplighter set, put the playhead at 11 s and export a few seconds as a video at High quality: the panes read as glass with a soft gleam rather than a speckled sheet." }
+  ],
+  "evaluate": [
+    "Does the glass in the after reel read as smooth, clean glass at a glance, the way it would in a product film?",
+    "Is the soft round highlight on the floor under a pane (the rim light seen in the glossy floor) the look you want, now that it is not speckled?",
+    "Now that clear panes let light through, the room behind them is brighter at 23.5 s. Does that look right to you, or did you like the darker panes?",
+    "Is the fine grain left at the foot of a pane at 18.5 s acceptable for now, or is it the next thing to fix?"
+  ],
+  "rough": [
+    "The bar, measured (Tests/PhotonzRenderTests/GlassSpeckleTests.swift): pixels brighter than the middle of their 5 by 5 neighbourhood by more than 0.08 as seen, per thousand pixels, in a frame 1280 wide. Panes at 11 s: 94 and 115 before, 9 and 28 after. Pane at 18.5 s: 95 before, 28 after. Floor disc at 6 s: 14 to 0; at 17 s: 36 to 0. Floor at 7.5 s: 22 to 6 (what is left is the glossy floor's own reflection of the terminal words, not glass). The suite runs the same measure on the fixture at 640 wide: panes at 11 s 109 and 134 before, 13 and 39 after (bar 30 and 55); floor at 17 s 98 before, 0 after (bar 2); all three fail on 0.30.0's renderer and pass now.",
+    "Cause: each face of a clear pane mirrors 4 to 8 percent, and what it mirrors here is the glossy floor's highlight of the big rim light. With the reflection taken only by the samples whose random pick fell under that share, two to four of a pixel's 48, the count differed pixel to pixel and showed as grain (the pane's back face, picked purely at random, was the larger part). The floor discs were the floor's diffuse lobe taken for half its samples on a floor that is nearly black, which starved the glossy lobe that carries the highlight.",
+    "Fixed four ways: the eye's first two meetings with glass now share reflecting and passing through evenly between a pixel's samples and take the reflection more often than the glass reflects, weighed down to match, with the surface colour the smoothed light is averaged by weighed the same way (without that, a pane mirroring a bright floor came out 40 percent too bright); a surface's diffuse lobe is chosen in step with how much colour it has, so a black glossy floor spends its samples on its gloss; a straight line through a clear pane's two parallel faces lets light through, less what the faces mirror and tinted by the glass, instead of the panes throwing a black shadow that only the photons could fill; and the photon pass leaves that light to the trace, so nothing is counted twice.",
+    "Export time: six frames of the set at 1280 wide took 23.0 and 23.2 s on 0.30.0's renderer and 23.1 and 23.3 s now. The extra reflections cost about 5 percent at first; marching the haze along a reflection off glass as coarsely as along a glossy bounce won it back (that air is weighed down to a few percent).",
+    "Chose to let light through only where the straight line itself goes through glass by parallel faces. Glass words are thick for their width, so the straight line leaves a stroke by its side while the bent light leaves by the back: there the photons still carry it. A first version judged by the bent path left the shadow of a glass word grey (RealLightSolidDocumentTests caught it: 0.218 against 0.292); now 0.284.",
+    "Left rough: fine grain remains at the foot of a pane at 18.5 s and on pane 4 at 11 s (28 specks per thousand, down from 95 and 115). Filed as its own task. Settled by the same measure in GlassSpeckleTests reading under 10 there.",
+    "Left rough, logged on the task: a ball light (spot or bulb) seen directly in a glossy reflection is drawn at a twentieth of the brightness its own light sampling gives it, so the middle of a glossy highlight of a big spot reads darker than it should. Changing it changed every glossy highlight in the app, so it was not changed here.",
+    "Reel review, gaps: the drawn frames have no motion blur, so they show glass more sharply than the export would; the moonlit shots at 11 s and 25.3 s are outside the reel spans and were checked as single frames (the suite's 11 s frame); the terminal words reflected in the glossy floor are themselves grainy at 7.5 s, which is the floor's reflection and not glass; the frames are the renderer's, not window captures, since the change is inside the renderer with nothing in the window to photograph."
+  ],
+  "media": [
+    "2026-12-11-glass-speckle-sheet.png",
+    "2026-12-11-glass-speckle-floor-6s.png",
+    "2026-12-11-glass-speckle-floor-17s.png",
+    "2026-12-11-glass-speckle-pane-18-5s.png",
+    "2026-12-11-glass-speckle-panes-23-5s.png"
+  ]
+}

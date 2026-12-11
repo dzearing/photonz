@@ -1,0 +1,5318 @@
+{
+  "camera" : {
+    "bloom" : 3,
+    "halation" : 4,
+    "lens" : {
+      "blades" : 7,
+      "catsEye" : 0.3
+    },
+    "motions" : [
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 1.500258492143407
+          }
+        },
+        "fromCurve" : {
+          "easeInOutSine" : {
+
+          }
+        },
+        "id" : "0180389A-3A2A-4467-8A1B-0CC7CCC1159E",
+        "isOn" : true,
+        "property" : "cameraAperture",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.6954306959376833
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.255449511718984
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 8400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.255449511718984
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.4751588021778594
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.295267757896498
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.3586519821856746
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 1.4
+              }
+            }
+          },
+          {
+            "atMS" : 27500,
+            "value" : {
+              "number" : {
+                "_0" : 1.2
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 1.4
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 2650
+          }
+        },
+        "fromCurve" : {
+          "easeInOutSine" : {
+
+          }
+        },
+        "id" : "80D734F4-BEC9-4C66-8C07-01D76722B376",
+        "isOn" : true,
+        "property" : "cameraDepth",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2720
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2600
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2150
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 480
+              }
+            }
+          },
+          {
+            "atMS" : 8400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 560
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2600
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2700
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 180
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 230
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 380
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 460
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2500
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2620
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 300
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 260
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 120
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 220
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 700
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 800
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2550
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2650
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 320
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 400
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 1600
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 1950
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 84.99999999999999
+          }
+        },
+        "fromCurve" : {
+          "easeInOutSine" : {
+
+          }
+        },
+        "id" : "5495233B-55CE-4280-B8AB-AA4CC8EE0F97",
+        "isOn" : true,
+        "property" : "cameraFocalLength",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 8400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 50
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 50
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 23.999999999999996
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 23.999999999999996
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 50
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 50
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 35.000000000000014
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 84.99999999999999
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 84.99999999999999
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : -34
+          }
+        },
+        "fromCurve" : {
+          "easeInOutSine" : {
+
+          }
+        },
+        "id" : "E38AED69-E1EF-42C8-8B7F-EB308525FA08",
+        "isOn" : true,
+        "property" : "cameraSwing",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -28
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 8
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -40
+              }
+            }
+          },
+          {
+            "atMS" : 8400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -30
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -6
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -3
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 12
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 8
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -8
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -4
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -22
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -15
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 22
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 14
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -8
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 18
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -8
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -26
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -18
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -14
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -6
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 0
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 4
+          }
+        },
+        "fromCurve" : {
+          "easeInOutSine" : {
+
+          }
+        },
+        "id" : "508EF8FA-0C2E-4B9C-9E41-06D7E7C95855",
+        "isOn" : true,
+        "property" : "cameraTip",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 4
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 3
+              }
+            }
+          },
+          {
+            "atMS" : 8400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 3
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 30
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 26
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 4
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 12
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 6
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 4
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 3
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 26
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 22
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 2
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 0
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : -890
+          }
+        },
+        "fromCurve" : {
+          "easeInOutSine" : {
+
+          }
+        },
+        "id" : "B41CA05B-B7F4-4908-B628-81E9E96DE6A4",
+        "isOn" : true,
+        "property" : "cameraX",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -810
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -780
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -630
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -540
+              }
+            }
+          },
+          {
+            "atMS" : 8325,
+            "ease" : "easeOut",
+            "value" : {
+              "number" : {
+                "_0" : -320.2564353890407
+              }
+            }
+          },
+          {
+            "atMS" : 8449,
+            "ease" : "hold",
+            "value" : {
+              "number" : {
+                "_0" : -938.9799396830621
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "ease" : "linear",
+            "value" : {
+              "number" : {
+                "_0" : 446.9935685335744
+              }
+            }
+          },
+          {
+            "atMS" : 8575,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 140
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 140
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 290
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 190
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -260
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -260
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 780
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 780
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -154
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -154
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -100
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 0
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 310
+          }
+        },
+        "fromCurve" : {
+          "easeInOutSine" : {
+
+          }
+        },
+        "id" : "EDD8C4D6-93EF-4CEE-BF5A-7B4E54A1D531",
+        "isOn" : true,
+        "property" : "cameraY",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 310
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 160
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 180
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 250
+              }
+            }
+          },
+          {
+            "atMS" : 8400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 250
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 160
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 160
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 160
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 160
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -140
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : -140
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 180
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 180
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 220
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 200
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 60
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 80
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 90
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 90
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 90
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 90
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 120
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "value" : {
+              "number" : {
+                "_0" : 120
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : -160
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : -240
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 3.09722222222222
+          }
+        },
+        "id" : "282C45C2-202A-42A7-B7FB-2FF59857CBDE",
+        "isOn" : true,
+        "property" : "cameraFocusDistance",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 2900,
+            "value" : {
+              "number" : {
+                "_0" : 2.9027777777777755
+              }
+            }
+          },
+          {
+            "atMS" : 2950,
+            "value" : {
+              "number" : {
+                "_0" : 3.402777777777776
+              }
+            }
+          },
+          {
+            "atMS" : 4900,
+            "value" : {
+              "number" : {
+                "_0" : 4.652777777777776
+              }
+            }
+          },
+          {
+            "atMS" : 4950,
+            "value" : {
+              "number" : {
+                "_0" : 3.04166666666667
+              }
+            }
+          },
+          {
+            "atMS" : 8400,
+            "value" : {
+              "number" : {
+                "_0" : 2.819444444444448
+              }
+            }
+          },
+          {
+            "atMS" : 8450,
+            "value" : {
+              "number" : {
+                "_0" : 3.402777777777776
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "value" : {
+              "number" : {
+                "_0" : 3.1249999999999982
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "value" : {
+              "number" : {
+                "_0" : 3.708333333333337
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "value" : {
+              "number" : {
+                "_0" : 3.569444444444448
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "value" : {
+              "number" : {
+                "_0" : 5.377777777777778
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "value" : {
+              "number" : {
+                "_0" : 5.155555555555556
+              }
+            }
+          },
+          {
+            "atMS" : 13950,
+            "value" : {
+              "number" : {
+                "_0" : 3.6805555555555536
+              }
+            }
+          },
+          {
+            "atMS" : 15900,
+            "value" : {
+              "number" : {
+                "_0" : 3.3472222222222205
+              }
+            }
+          },
+          {
+            "atMS" : 15950,
+            "value" : {
+              "number" : {
+                "_0" : 1.9999999999999993
+              }
+            }
+          },
+          {
+            "atMS" : 17900,
+            "value" : {
+              "number" : {
+                "_0" : 2.1111111111111107
+              }
+            }
+          },
+          {
+            "atMS" : 17950,
+            "value" : {
+              "number" : {
+                "_0" : 3.875000000000004
+              }
+            }
+          },
+          {
+            "atMS" : 19900,
+            "value" : {
+              "number" : {
+                "_0" : 3.597222222222226
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "value" : {
+              "number" : {
+                "_0" : 4.138888888888888
+              }
+            }
+          },
+          {
+            "atMS" : 22400,
+            "value" : {
+              "number" : {
+                "_0" : 3.861111111111111
+              }
+            }
+          },
+          {
+            "atMS" : 22450,
+            "value" : {
+              "number" : {
+                "_0" : 3.5416666666666643
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "value" : {
+              "number" : {
+                "_0" : 3.2638888888888866
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "value" : {
+              "number" : {
+                "_0" : 3.319444444444448
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "value" : {
+              "number" : {
+                "_0" : 3.097222222222226
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "value" : {
+              "number" : {
+                "_0" : 1.5
+              }
+            }
+          },
+          {
+            "atMS" : 26300,
+            "value" : {
+              "number" : {
+                "_0" : 1.5
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 27500,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 5.653763857634129
+          }
+        }
+      }
+    ],
+    "perspective" : 45
+  },
+  "canvasSize" : [
+    1920,
+    1080
+  ],
+  "chosenLengthMS" : 30000,
+  "durationMS" : 30000,
+  "layers" : [
+    {
+      "content" : {
+        "annotation" : {
+          "_0" : {
+            "arrowStyle" : "clean",
+            "arrowheadScale" : 1,
+            "arrowheadStyle" : "triangle",
+            "captionFontSize" : 20,
+            "captionPinned" : false,
+            "captionRoundness" : 1,
+            "colorHex" : "#07080B",
+            "cornerRadius" : 0,
+            "end" : [
+              1920,
+              1080
+            ],
+            "fillColorHex" : "#07080B",
+            "headColorHex" : "#07080B",
+            "lineEnd" : "round",
+            "shape" : "rectangle",
+            "start" : [
+              0,
+              0
+            ],
+            "strokePosition" : "inside",
+            "strokeWidth" : 0,
+            "styleSeed" : 0
+          }
+        }
+      },
+      "frame" : [
+        [
+          0,
+          0
+        ],
+        [
+          1920,
+          1080
+        ]
+      ],
+      "id" : "F8714E58-6356-4FA7-B9B2-6489C9D03D22",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Hall",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "trackID" : "F8714E58-6356-4FA7-B9B2-6489C9D03D22",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#EDE6DA",
+            "fontName" : "SF Pro",
+            "fontSize" : 120,
+            "reveal" : {
+              "amount" : 0,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 120,
+              "startMS" : 0,
+              "style" : "maskReveal",
+              "unit" : "word"
+            },
+            "string" : "A pane per agent.",
+            "tracking" : -0.03,
+            "weight" : "bold",
+            "weightValue" : 800
+          }
+        }
+      },
+      "frame" : [
+        [
+          200,
+          230
+        ],
+        [
+          935,
+          146
+        ]
+      ],
+      "id" : "BFA17A8E-0231-412A-B45E-A45EA375F815",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "A pane per agent.",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 12150,
+        "outMS" : 14250
+      },
+      "trackID" : "BFA17A8E-0231-412A-B45E-A45EA375F815",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : -66
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#D8D1C5",
+            "fontName" : "SF Pro",
+            "fontSize" : 180,
+            "string" : "Ghoztty",
+            "tracking" : -0.03,
+            "weight" : "bold"
+          }
+        }
+      },
+      "frame" : [
+        [
+          650,
+          60
+        ],
+        [
+          620,
+          216
+        ]
+      ],
+      "id" : "47393D68-7F9C-413A-83B4-4D2521CFF249",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Ghoztty",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 26000,
+        "outMS" : 30000
+      },
+      "trackID" : "BFA17A8E-0231-412A-B45E-A45EA375F815",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : -66
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#B9B2A6",
+            "fontName" : "SF Pro",
+            "fontSize" : 56,
+            "string" : "Panes on command.",
+            "tracking" : 0.01,
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          735,
+          298
+        ],
+        [
+          506,
+          70
+        ]
+      ],
+      "id" : "D8F6C126-521F-45B2-A876-3D0104BE3D38",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "id" : "8E087A2E-5BDB-4361-8BE2-7397CBA10A86",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "timing" : {
+            "durationMS" : 600,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        }
+      ],
+      "name" : "Panes on command.",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 27200,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : -66
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "E7A26BBA-F71D-4227-9F2E-8EA8F2830DC4",
+            "pixelSize" : [
+              300,
+              250
+            ]
+          }
+        }
+      },
+      "frame" : [
+        [
+          22,
+          630
+        ],
+        [
+          300,
+          250
+        ]
+      ],
+      "id" : "7BDA948F-96A3-4CFA-8DFC-E38569CE1CB0",
+      "isLocked" : false,
+      "isVisible" : true,
+      "model" : {
+        "asset" : {
+          "fileExtension" : "usdz",
+          "id" : "95A292FD-9E0C-401B-AC49-B98CA241DB88"
+        },
+        "materials" : [
+          "Box"
+        ],
+        "primitive" : {
+          "colorHex" : "#D6E6EE",
+          "depth" : 0.05,
+          "height" : 0.8333333333333334,
+          "kind" : "box",
+          "roundness" : 0.3
+        },
+        "screens" : [
+          {
+            "area" : [
+              [
+                0.06666666666666667,
+                0.088
+              ],
+              [
+                0.7,
+                0.272
+              ]
+            ],
+            "material" : "Front",
+            "source" : "8FE985ED-4920-4D47-932E-F0C8B0FE2097"
+          }
+        ],
+        "worn" : [
+          {
+            "material" : "clear-glass"
+          }
+        ]
+      },
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "point" : {
+              "_0" : [
+                22,
+                630
+              ]
+            }
+          },
+          "id" : "A62A0463-C862-4EC2-9787-D1AD127A7FAB",
+          "isOn" : true,
+          "property" : "position",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 16350,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    22,
+                    630
+                  ]
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 19850,
+            "startMS" : 0
+          },
+          "to" : {
+            "point" : {
+              "_0" : [
+                502,
+                630
+              ]
+            }
+          }
+        }
+      ],
+      "name" : "Pane 1",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 60
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#C9FFD9",
+            "fontName" : "SF Mono",
+            "fontSize" : 18,
+            "reveal" : {
+              "amount" : 0,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 400,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 35,
+              "startMS" : 3050,
+              "style" : "typewriter",
+              "unit" : "letter"
+            },
+            "string" : "$ agent split right\n  pane 2 ready\n  ~ %",
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          42,
+          652
+        ],
+        [
+          210,
+          68
+        ]
+      ],
+      "id" : "8FE985ED-4920-4D47-932E-F0C8B0FE2097",
+      "isLocked" : false,
+      "isVisible" : false,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "steps" : {
+              "_0" : 1
+            }
+          },
+          "id" : "99C46663-6570-40C2-8ED1-3863E5986F8C",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 3000,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3080,
+              "curve" : {
+                "steps" : {
+                  "_0" : 1
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 80
+                }
+              }
+            },
+            {
+              "atMS" : 3160,
+              "value" : {
+                "number" : {
+                  "_0" : 15
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 3300,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        }
+      ],
+      "name" : "Terminal 1",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "242CBF94-AC25-4A95-B475-0DADE5B4F588",
+            "pixelSize" : [
+              300,
+              250
+            ]
+          }
+        }
+      },
+      "frame" : [
+        [
+          340,
+          630
+        ],
+        [
+          300,
+          250
+        ]
+      ],
+      "id" : "59C6B774-905B-4EFA-856F-D0C4EBABD78B",
+      "isLocked" : false,
+      "isVisible" : true,
+      "model" : {
+        "asset" : {
+          "fileExtension" : "usdz",
+          "id" : "716E9C11-2F4E-4246-A271-87FA42F77FD2"
+        },
+        "materials" : [
+          "Box"
+        ],
+        "primitive" : {
+          "colorHex" : "#D6E6EE",
+          "depth" : 0.05,
+          "height" : 0.8333333333333334,
+          "kind" : "box",
+          "roundness" : 0.3
+        },
+        "screens" : [
+          {
+            "area" : [
+              [
+                0.06666666666666667,
+                0.088
+              ],
+              [
+                0.7366666666666667,
+                0.272
+              ]
+            ],
+            "material" : "Front",
+            "source" : "96FCF5F5-A7BD-40F6-A2A4-F2DDB7E8D6D2"
+          }
+        ],
+        "worn" : [
+          {
+            "material" : "clear-glass"
+          }
+        ]
+      },
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "point" : {
+              "_0" : [
+                22,
+                630
+              ]
+            }
+          },
+          "id" : "2CC43658-267B-49ED-AE5B-0B314347C06C",
+          "isOn" : true,
+          "property" : "position",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 3950,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    22,
+                    630
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 4600,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    340,
+                    630
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 16600,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    340,
+                    630
+                  ]
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 19850,
+            "startMS" : 0
+          },
+          "to" : {
+            "point" : {
+              "_0" : [
+                502,
+                380
+              ]
+            }
+          }
+        }
+      ],
+      "name" : "Pane 2",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 60
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#C9FFD9",
+            "fontName" : "SF Mono",
+            "fontSize" : 18,
+            "string" : "$ npm run dev\n  ready on :3000\n  watching 214 files",
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          360,
+          652
+        ],
+        [
+          221,
+          68
+        ]
+      ],
+      "id" : "96FCF5F5-A7BD-40F6-A2A4-F2DDB7E8D6D2",
+      "isLocked" : false,
+      "isVisible" : false,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "steps" : {
+              "_0" : 1
+            }
+          },
+          "id" : "9F6F707A-653C-4D45-80EC-1CBF28B7D2FE",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 4750,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 4830,
+              "curve" : {
+                "steps" : {
+                  "_0" : 1
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 80
+                }
+              }
+            },
+            {
+              "atMS" : 4910,
+              "value" : {
+                "number" : {
+                  "_0" : 15
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 5050,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        }
+      ],
+      "name" : "Terminal 2",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "EAF5810C-10B0-4C70-B72C-DD70F7B1C530",
+            "pixelSize" : [
+              300,
+              250
+            ]
+          }
+        }
+      },
+      "frame" : [
+        [
+          658,
+          630
+        ],
+        [
+          300,
+          250
+        ]
+      ],
+      "id" : "5FD4D960-FDBF-411B-91DC-456F09DD7DA9",
+      "isLocked" : false,
+      "isVisible" : true,
+      "model" : {
+        "asset" : {
+          "fileExtension" : "usdz",
+          "id" : "4638D5D8-A975-4B56-8168-07C8E3675F27"
+        },
+        "materials" : [
+          "Box"
+        ],
+        "primitive" : {
+          "colorHex" : "#D6E6EE",
+          "depth" : 0.05,
+          "height" : 0.8333333333333334,
+          "kind" : "box",
+          "roundness" : 0.3
+        },
+        "screens" : [
+          {
+            "area" : [
+              [
+                0.06666666666666667,
+                0.088
+              ],
+              [
+                0.7733333333333333,
+                0.272
+              ]
+            ],
+            "material" : "Front",
+            "source" : "D98B79E3-7F4E-4476-84D4-0315AA7BEA3C"
+          }
+        ],
+        "worn" : [
+          {
+            "material" : "clear-glass"
+          }
+        ]
+      },
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "point" : {
+              "_0" : [
+                658,
+                630
+              ]
+            }
+          },
+          "id" : "2A850689-EDFC-4272-B1CE-95263B225758",
+          "isOn" : true,
+          "property" : "position",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 16850,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    658,
+                    630
+                  ]
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 19850,
+            "startMS" : 0
+          },
+          "to" : {
+            "point" : {
+              "_0" : [
+                810,
+                630
+              ]
+            }
+          }
+        }
+      ],
+      "name" : "Pane 3",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 60
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#C9FFD9",
+            "fontName" : "SF Mono",
+            "fontSize" : 18,
+            "string" : "$ agent review\n  3 notes, 0 blockers\n  ok to merge",
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          678,
+          652
+        ],
+        [
+          232,
+          68
+        ]
+      ],
+      "id" : "D98B79E3-7F4E-4476-84D4-0315AA7BEA3C",
+      "isLocked" : false,
+      "isVisible" : false,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "steps" : {
+              "_0" : 1
+            }
+          },
+          "id" : "C0766726-10D4-430F-A560-40157FD04545",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 7200,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 7280,
+              "curve" : {
+                "steps" : {
+                  "_0" : 1
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 80
+                }
+              }
+            },
+            {
+              "atMS" : 7360,
+              "value" : {
+                "number" : {
+                  "_0" : 15
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 7500,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        }
+      ],
+      "name" : "Terminal 3",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "A9B18155-0068-44C7-B4C4-DF312D68F6E7",
+            "pixelSize" : [
+              300,
+              250
+            ]
+          }
+        }
+      },
+      "frame" : [
+        [
+          976,
+          630
+        ],
+        [
+          300,
+          250
+        ]
+      ],
+      "id" : "1FD35EC5-BC5C-4F6B-B5BA-72D46F6112D8",
+      "isLocked" : false,
+      "isVisible" : true,
+      "model" : {
+        "asset" : {
+          "fileExtension" : "usdz",
+          "id" : "67B456C6-3552-41BF-9B25-8BB08184041C"
+        },
+        "materials" : [
+          "Box"
+        ],
+        "primitive" : {
+          "colorHex" : "#D6E6EE",
+          "depth" : 0.05,
+          "height" : 0.8333333333333334,
+          "kind" : "box",
+          "roundness" : 0.3
+        },
+        "screens" : [
+          {
+            "area" : [
+              [
+                0.06666666666666667,
+                0.088
+              ],
+              [
+                0.7,
+                0.272
+              ]
+            ],
+            "material" : "Front",
+            "source" : "8F58B860-B953-4F5D-B643-05E3E29F885E"
+          }
+        ],
+        "worn" : [
+          {
+            "material" : "clear-glass"
+          }
+        ]
+      },
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "point" : {
+              "_0" : [
+                976,
+                630
+              ]
+            }
+          },
+          "id" : "BC0A3E19-AC27-45DC-96BF-88AFB9C04302",
+          "isOn" : true,
+          "property" : "position",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 17100,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    976,
+                    630
+                  ]
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 19850,
+            "startMS" : 0
+          },
+          "to" : {
+            "point" : {
+              "_0" : [
+                810,
+                380
+              ]
+            }
+          }
+        }
+      ],
+      "name" : "Pane 4",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 60
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#C9FFD9",
+            "fontName" : "SF Mono",
+            "fontSize" : 18,
+            "string" : "$ git log --oneline\n  a3f9 split right\n  71c2 new pane",
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          996,
+          652
+        ],
+        [
+          210,
+          68
+        ]
+      ],
+      "id" : "8F58B860-B953-4F5D-B643-05E3E29F885E",
+      "isLocked" : false,
+      "isVisible" : false,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "steps" : {
+              "_0" : 1
+            }
+          },
+          "id" : "DDC952A2-4DBD-441B-92A2-D57316279329",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 8700,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 8780,
+              "curve" : {
+                "steps" : {
+                  "_0" : 1
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 80
+                }
+              }
+            },
+            {
+              "atMS" : 8860,
+              "value" : {
+                "number" : {
+                  "_0" : 15
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 9000,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        }
+      ],
+      "name" : "Terminal 4",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "A56395B4-9A69-4D47-A178-126C3F7BF9A1",
+            "pixelSize" : [
+              300,
+              250
+            ]
+          }
+        }
+      },
+      "frame" : [
+        [
+          1294,
+          630
+        ],
+        [
+          300,
+          250
+        ]
+      ],
+      "id" : "CA9EE81F-0845-492B-886B-297DAAFCD934",
+      "isLocked" : false,
+      "isVisible" : true,
+      "model" : {
+        "asset" : {
+          "fileExtension" : "usdz",
+          "id" : "81E2A87D-8044-469B-98FC-3255F955C5A1"
+        },
+        "materials" : [
+          "Box"
+        ],
+        "primitive" : {
+          "colorHex" : "#D6E6EE",
+          "depth" : 0.05,
+          "height" : 0.8333333333333334,
+          "kind" : "box",
+          "roundness" : 0.3
+        },
+        "screens" : [
+          {
+            "area" : [
+              [
+                0.06666666666666667,
+                0.088
+              ],
+              [
+                0.7,
+                0.272
+              ]
+            ],
+            "material" : "Front",
+            "source" : "ABA4C0A3-9BD5-4D61-81CB-C1A4A9914E15"
+          }
+        ],
+        "worn" : [
+          {
+            "material" : "clear-glass"
+          }
+        ]
+      },
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "point" : {
+              "_0" : [
+                1294,
+                630
+              ]
+            }
+          },
+          "id" : "96C6F583-5254-4E31-8AE7-3E65F8606620",
+          "isOn" : true,
+          "property" : "position",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 17350,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    1294,
+                    630
+                  ]
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 19850,
+            "startMS" : 0
+          },
+          "to" : {
+            "point" : {
+              "_0" : [
+                1118,
+                630
+              ]
+            }
+          }
+        }
+      ],
+      "name" : "Pane 5",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 60
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#C9FFD9",
+            "fontName" : "SF Mono",
+            "fontSize" : 18,
+            "string" : "$ tail -f build.log\n  linking\n  done in 4.1 s",
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          1314,
+          652
+        ],
+        [
+          210,
+          68
+        ]
+      ],
+      "id" : "ABA4C0A3-9BD5-4D61-81CB-C1A4A9914E15",
+      "isLocked" : false,
+      "isVisible" : false,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "steps" : {
+              "_0" : 1
+            }
+          },
+          "id" : "99453153-5CBC-4773-BAB1-EA6809FA5179",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 10300,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 10380,
+              "curve" : {
+                "steps" : {
+                  "_0" : 1
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 80
+                }
+              }
+            },
+            {
+              "atMS" : 10460,
+              "value" : {
+                "number" : {
+                  "_0" : 15
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 10600,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        }
+      ],
+      "name" : "Terminal 5",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "04751A94-DABE-4E80-A430-191EE5F8B35D",
+            "pixelSize" : [
+              300,
+              250
+            ]
+          }
+        }
+      },
+      "frame" : [
+        [
+          1612,
+          630
+        ],
+        [
+          300,
+          250
+        ]
+      ],
+      "id" : "126EACE6-90C8-4667-9D7B-A48888EE4275",
+      "isLocked" : false,
+      "isVisible" : true,
+      "model" : {
+        "asset" : {
+          "fileExtension" : "usdz",
+          "id" : "8C3F9D45-1C74-4DBB-B097-F096B2F62521"
+        },
+        "materials" : [
+          "Box"
+        ],
+        "primitive" : {
+          "colorHex" : "#D6E6EE",
+          "depth" : 0.05,
+          "height" : 0.8333333333333334,
+          "kind" : "box",
+          "roundness" : 0.3
+        },
+        "screens" : [
+          {
+            "area" : [
+              [
+                0.06666666666666667,
+                0.088
+              ],
+              [
+                0.6666666666666666,
+                0.272
+              ]
+            ],
+            "material" : "Front",
+            "source" : "0895430E-81C8-47CF-948E-87FE5360CFED"
+          }
+        ],
+        "worn" : [
+          {
+            "material" : "clear-glass"
+          }
+        ]
+      },
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "point" : {
+              "_0" : [
+                1612,
+                630
+              ]
+            }
+          },
+          "id" : "E4C76000-A1D2-4C10-ADB4-839E29E2C461",
+          "isOn" : true,
+          "property" : "position",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 17600,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    1612,
+                    630
+                  ]
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 19850,
+            "startMS" : 0
+          },
+          "to" : {
+            "point" : {
+              "_0" : [
+                1118,
+                380
+              ]
+            }
+          }
+        }
+      ],
+      "name" : "Pane 6",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 60
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "colorHex" : "#C9FFD9",
+            "fontName" : "SF Mono",
+            "fontSize" : 18,
+            "string" : "$ ssh studio\n  last login 09:41\n  ~ %",
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          1632,
+          652
+        ],
+        [
+          200,
+          68
+        ]
+      ],
+      "id" : "0895430E-81C8-47CF-948E-87FE5360CFED",
+      "isLocked" : false,
+      "isVisible" : false,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "steps" : {
+              "_0" : 1
+            }
+          },
+          "id" : "83D3A071-C000-43BE-AA6C-9A35F20DC16C",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 14200,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 14280,
+              "curve" : {
+                "steps" : {
+                  "_0" : 1
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 80
+                }
+              }
+            },
+            {
+              "atMS" : 14360,
+              "value" : {
+                "number" : {
+                  "_0" : 15
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 14500,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        }
+      ],
+      "name" : "Terminal 6",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    }
+  ],
+  "light" : {
+    "altitude" : 16,
+    "angle" : 178,
+    "dust" : 0.1,
+    "floor" : {
+      "colorHex" : "#07080A",
+      "gloss" : 0.85
+    },
+    "haze" : 0.035,
+    "motions" : [
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 178
+          }
+        },
+        "fromCurve" : {
+          "steps" : {
+            "_0" : 1
+          }
+        },
+        "fromEase" : "easeInAndOut",
+        "id" : "AD1DFB3B-1667-4ADC-9D89-F150A15F2179",
+        "isOn" : true,
+        "property" : "lightAngle",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 3000,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 166
+              }
+            }
+          },
+          {
+            "atMS" : 4750,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 139
+              }
+            }
+          },
+          {
+            "atMS" : 7200,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 113
+              }
+            }
+          },
+          {
+            "atMS" : 8700,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 86
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 72
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 70
+              }
+            }
+          },
+          {
+            "atMS" : 10300,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 60
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 60
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 52
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 36
+              }
+            }
+          },
+          {
+            "atMS" : 14200,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 33
+              }
+            }
+          },
+          {
+            "atMS" : 16350,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 20
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 92
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 100
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 270
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 270
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 270
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 280
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 16
+          }
+        },
+        "fromCurve" : {
+          "steps" : {
+            "_0" : 1
+          }
+        },
+        "fromEase" : "easeInAndOut",
+        "id" : "CF7412A3-79E1-49AD-98AD-47D2DAFD44B9",
+        "isOn" : true,
+        "property" : "lightAltitude",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 3000,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 18
+              }
+            }
+          },
+          {
+            "atMS" : 4750,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 19
+              }
+            }
+          },
+          {
+            "atMS" : 7200,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 20
+              }
+            }
+          },
+          {
+            "atMS" : 8700,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 21
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 20
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 20
+              }
+            }
+          },
+          {
+            "atMS" : 10300,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 22
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 21
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 22
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 23
+              }
+            }
+          },
+          {
+            "atMS" : 14200,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 23
+              }
+            }
+          },
+          {
+            "atMS" : 16350,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 24
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 64
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 70
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 60
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 60
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 60
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 60
+          }
+        },
+        "toEase" : "easeInAndOut"
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 0.9
+          }
+        },
+        "fromCurve" : {
+          "steps" : {
+            "_0" : 1
+          }
+        },
+        "fromEase" : "easeInAndOut",
+        "id" : "722DCBFA-4063-45C6-AA10-FACAC9D8A7E7",
+        "isOn" : true,
+        "property" : "lightStrength",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 3000,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.9
+              }
+            }
+          },
+          {
+            "atMS" : 4750,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.9
+              }
+            }
+          },
+          {
+            "atMS" : 7200,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.9
+              }
+            }
+          },
+          {
+            "atMS" : 8700,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.9
+              }
+            }
+          },
+          {
+            "atMS" : 9900,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.9
+              }
+            }
+          },
+          {
+            "atMS" : 9950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.12
+              }
+            }
+          },
+          {
+            "atMS" : 10300,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.12
+              }
+            }
+          },
+          {
+            "atMS" : 11900,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.12
+              }
+            }
+          },
+          {
+            "atMS" : 11950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.35
+              }
+            }
+          },
+          {
+            "atMS" : 13900,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.35
+              }
+            }
+          },
+          {
+            "atMS" : 14200,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.9
+              }
+            }
+          },
+          {
+            "atMS" : 16350,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.9
+              }
+            }
+          },
+          {
+            "atMS" : 19950,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 1
+              }
+            }
+          },
+          {
+            "atMS" : 24400,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.8
+              }
+            }
+          },
+          {
+            "atMS" : 24450,
+            "curve" : {
+              "steps" : {
+                "_0" : 1
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.15
+              }
+            }
+          },
+          {
+            "atMS" : 25950,
+            "curve" : {
+              "easeInOutSine" : {
+
+              }
+            },
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0.15
+              }
+            }
+          },
+          {
+            "atMS" : 26000,
+            "ease" : "easeIn",
+            "value" : {
+              "number" : {
+                "_0" : 0.7
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 30000,
+          "startMS" : 0
+        },
+        "to" : {
+          "number" : {
+            "_0" : 0.7
+          }
+        },
+        "toEase" : "easeInAndOut"
+      }
+    ],
+    "real" : "omni",
+    "rim" : {
+      "altitude" : 72,
+      "angle" : 70,
+      "colorHex" : "#B9CBFF",
+      "softness" : 1,
+      "strength" : 0.18
+    },
+    "shadowColorHex" : "#030304",
+    "shaftColorHex" : "#FFC98A",
+    "softness" : 0.12,
+    "strength" : 0.9
+  },
+  "pixelScale" : 1,
+  "tracks" : [
+    {
+      "id" : "BFA17A8E-0231-412A-B45E-A45EA375F815",
+      "kind" : "video",
+      "name" : "Title"
+    },
+    {
+      "id" : "F8714E58-6356-4FA7-B9B2-6489C9D03D22",
+      "kind" : "video",
+      "name" : "Hall"
+    },
+    {
+      "id" : "6E7BF200-BA9F-4C1E-83D5-FEDAF62C0758",
+      "kind" : "video",
+      "name" : "V1"
+    },
+    {
+      "id" : "5F609F9F-446F-4B12-A3A4-EC1999B346B8",
+      "kind" : "audio",
+      "name" : "Audio"
+    }
+  ]
+}

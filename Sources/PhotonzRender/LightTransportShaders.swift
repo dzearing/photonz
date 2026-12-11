@@ -101,6 +101,7 @@ constant float PI = 3.14159265358979;
 /// `float4`s a real material's entry takes (`LightTransport.natureStride`).
 constant int NATURE_STRIDE = 11;
 constant float EPS = 1e-3;
+constant float IOR = 1.5;
 
 // MARK: Random
 
@@ -576,28 +577,114 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
     return h;
 }
 
+// MARK: Flat clear glass
+
+/// Glass rougher than this bends what goes through it by a sampled tilt
+/// (`glassStep`, frosted) and is never a pane a straight line goes through.
+constant float PANE_ROUGH = 0.1;
+/// How nearly opposite the faces a ray goes in and out of glass by must be
+/// for the glass to be a pane: about 4 degrees.
+constant float PANE_PARALLEL = -0.9975;
+
+/// A smooth surface's share of light it lets through from air into glass
+/// and out again, `cosi` the cosine where it goes in: with the faces
+/// parallel the way out reflects as much as the way in.
+inline float fresnelGlassIn(float cosi, float ior);
+
+#if HAS_MESH
+/// The nearest triangle along `d` from `o` no further than `tMax` (and no
+/// nearer than `EPS`), or below zero.
+inline float meshNearest(float3 o, float3 d, float tMax, thread uint &prim, thread float2 &bary MESH_PARAMS) {
+#if SOFT_MESH
+    return softMeshHit(o, d, tMax, false, prim, bary, nodes, corners, order, insts);
+#else
+    intersector<triangle_data> isect;
+    isect.assume_geometry_type(geometry_type::triangle);
+    isect.force_opacity(forced_opacity::opaque);
+    ray r(o, d, EPS, tMax);
+    auto res = isect.intersect(r, accel);
+    if (res.type != intersection_type::triangle) return -1;
+    prim = res.primitive_id;
+    bary = res.triangle_barycentric_coord;
+    return res.distance;
+#endif
+}
+#endif
+
 /// How much light gets from `o` along `d` for `tMax`: nothing behind an
 /// opaque solid, tinted through a clear one. Glass bends light, so a
-/// straight line through it is not the way light came: for light landing on
-/// a surface (`glassStops`), glass stops it and the photons thrown through
-/// it (`shootCaustics`) bring it; the haze, the dust and the flare still see
+/// straight line through it is not in general the way light came: for light
+/// landing on a surface (`glassStops`), curved glass (a ball, glass words,
+/// a pane's rounded rim) stops it and the photons thrown through it
+/// (`shootCaustics`) bring it. A PANE is the exception: clear glass the line
+/// goes into and out of by parallel faces turns no light, it only shifts it
+/// by a fraction of its thickness, so the line through it is the way light
+/// came and it passes, less what the two faces mirror and tinted by the
+/// glass (`natures` says each glass's index and how far it takes to colour
+/// light). Left to the photons, the floor seen through a row of panes was
+/// lit only through the gaps between them, by the few samples a pixel had
+/// on that sliver of the light: a white speckle over every pane (the
+/// Lamplighter reel, 2026-12-10). The haze, the dust and the flare still see
 /// a light straight through glass.
 inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
-                     Fields fields, bool glassStops MESH_PARAMS) {
+                     Fields fields, bool glassStops, constant float4 *natures MESH_PARAMS) {
     float3 vis = float3(1);
-#if HAS_MESH && SOFT_MESH
-    if (tMax > EPS) {
+#if HAS_MESH
+    if (tMax > EPS && !glassStops) {
+#if SOFT_MESH
         uint prim = 0; float2 bary = float2(0);
         if (softMeshHit(o, d, tMax, true, prim, bary, nodes, corners, order, insts) > 0) return float3(0);
-    }
-#elif HAS_MESH
-    if (tMax > EPS) {
+#else
         intersector<triangle_data> isect;
         isect.assume_geometry_type(geometry_type::triangle);
         isect.force_opacity(forced_opacity::opaque);
         isect.accept_any_intersection(true);
         ray r(o, d, EPS, tMax);
         if (isect.intersect(r, accel).type == intersection_type::triangle) return float3(0);
+#endif
+    } else if (tMax > EPS) {
+        // Each surface in turn: a sheet on a face lets it by, a pane's two
+        // faces let it through, anything else stops it.
+        float from = 0;             // where along the line the next look starts
+        bool inside = false;
+        float3 inN = float3(0), tint = float3(1);
+        float inAt = 0, absorb = 0;
+        bool done = false;
+        for (int k = 0; k < 12; k++) {
+            uint prim = 0; float2 bary = float2(0);
+            float t = meshNearest(o + d * from, d, tMax - from, prim, bary MESH_ARGS);
+            if (t <= 0) { done = true; break; }
+            float at = from + t;
+            constant MeshTri &tri = tris[prim];
+            // Look on from just short of it, so a face a hair behind (a
+            // sheet's face, a thin pane's far side) is still met.
+            from = at - (EPS - 1e-4);
+            if (tri.uv2.w > 0.5) continue;
+            if (tri.mat.w <= 0 || tri.mat.z < 0 || tri.color.w >= PANE_ROUGH) return float3(0);
+            float w0 = 1 - bary.x - bary.y;
+            float3 face = normalize(float3(tri.n0.w, tri.n1.w, tri.n2.w));
+            float3 n = normalize(tri.n0.xyz * w0 + tri.n1.xyz * bary.x + tri.n2.xyz * bary.y);
+            float3 nOut = dot(n, face) >= 0 ? n : face;
+            int ni = natures ? int(tri.uv2.z + 0.5) - 1 : -1;
+            float ior = ni >= 0 ? natures[ni * NATURE_STRIDE + 2].x : IOR;
+            float absorbDist = ni >= 0 ? natures[ni * NATURE_STRIDE + 2].z : 0.0;
+            float c = dot(nOut, d);
+            if (c < 0) {
+                if (inside) return float3(0);
+                inside = true; inN = nOut; inAt = at;
+                vis *= tri.mat.w * fresnelGlassIn(-c, ior);
+                if (absorbDist > 0) { tint = tri.color.rgb; absorb = absorbDist; }
+                else { vis *= tri.color.rgb; absorb = 0; }
+            } else {
+                if (!inside || dot(inN, nOut) > PANE_PARALLEL) return float3(0);
+                inside = false;
+                vis *= tri.mat.w;
+                if (absorb > 0) vis *= pow(max(tint, float3(1e-4)), float3((at - inAt) / absorb));
+            }
+            if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
+            if (from >= tMax - EPS) { done = true; break; }
+        }
+        if (!done || inside) return float3(0);
     }
 #endif
     for (uint i = 0; i < count; i++) {
@@ -641,7 +728,28 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
             if (t < 0) continue;
         }
         float tr = s.mat.z;
-        if (tr <= 0 || glassStops) return float3(0);
+        if (tr <= 0) return float3(0);
+        if (glassStops) {
+            // A pane: a plain box of clear glass the line goes all the way
+            // through, in and out by opposite faces.
+            if (int(s.pos.w) != 0 || s.color.w >= PANE_ROUGH || t0 <= EPS || t1 >= tMax
+                || (s.half_.w > 0.02 && s.half_.w > 0.25 * min(s.half_.x, min(s.half_.y, s.half_.z))))
+                return float3(0);
+            float3 sd = select(dL, float3(1e-9), abs(dL) < 1e-9);
+            float3 ta = (-s.half_.xyz - oL) / sd, tb = (s.half_.xyz - oL) / sd;
+            float3 tn = min(ta, tb), tf = max(ta, tb);
+            int inAxis = tn.x >= tn.y && tn.x >= tn.z ? 0 : (tn.y >= tn.z ? 1 : 2);
+            int outAxis = tf.x <= tf.y && tf.x <= tf.z ? 0 : (tf.y <= tf.z ? 1 : 2);
+            if (inAxis != outAxis) return float3(0);
+            int ni = natures ? int(s.extra.y + 0.5) - 1 : -1;
+            float ior = ni >= 0 ? natures[ni * NATURE_STRIDE + 2].x : IOR;
+            float absorbDist = ni >= 0 ? natures[ni * NATURE_STRIDE + 2].z : 0.0;
+            float cosi = abs(dL[inAxis]) / max(length(dL), 1e-6);
+            vis *= tr * tr * fresnelGlassIn(cosi, ior);
+            vis *= absorbDist > 0 ? pow(max(s.color.rgb, float3(1e-4)), float3((t1 - t0) / absorbDist)) : s.color.rgb;
+            if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
+            continue;
+        }
         vis *= s.color.rgb * tr;
         if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
     }
@@ -724,8 +832,6 @@ struct Surface {
     float3 sheen; float sheenRough;         // cloth's edge glow
     float3 sss; float subsurface;           // light under the surface, its colour
 };
-
-constant float IOR = 1.5;
 
 inline void plainLayers(thread Surface &m) {
     m.conductor = false; m.cn = float3(0); m.ck = float3(0);
@@ -943,7 +1049,22 @@ inline float fresnelGlass(float cosi, float eta) {
     return 0.5 * (rs * rs + rp * rp);
 }
 
-struct GlassStep { float3 o; float3 d; bool refracted; bool entering; };
+inline float fresnelGlassIn(float cosi, float ior) {
+    float F = fresnelGlass(clamp(cosi, 0.0, 1.0), 1.0 / max(ior, 1.0));
+    return (1 - F) * (1 - F);
+}
+
+struct GlassStep { float3 o; float3 d; bool refracted; bool entering; float w; };
+
+/// How often the eye's first meeting with glass takes the reflection, `F`
+/// the share it reflects. Left at `F`, a pane's 4 to 8 percent gave the
+/// reflection two to four of a pixel's 48 samples, and whatever bright thing
+/// the pane mirrors (a big light's gleam on a glossy floor) landed on a
+/// different few in each pixel: a white speckle over the glass (the
+/// Lamplighter reel's panes, 2026-12-10). Taken more often and weighed by
+/// how much more, the pane's mirror image is as bright and four times as
+/// smooth, and the view through it gives up a quarter of its samples.
+inline float mirrorShare(float F) { return F >= 1 ? 1.0 : F + 0.4 * (0.5 - F); }
 
 /// A ray meeting glass at `p`, whose outward normal is `nOut`: reflected or
 /// bent through, as often as the surface's reflectance says (all of it
@@ -951,8 +1072,9 @@ struct GlassStep { float3 o; float3 d; bool refracted; bool entering; };
 /// tilted bit of its surface. `pick`, when not negative, is the number the
 /// choice is made by, so the eye's samples can share it out evenly.
 inline GlassStep glassStep(float3 p, float3 d, float3 nOut, float rough, thread Rng &rng, float pick,
-                           float ior = IOR) {
+                           float ior = IOR, bool favourMirror = false) {
     GlassStep g;
+    g.w = 1;
     g.entering = dot(nOut, d) < 0;
     float3 side = g.entering ? nOut : -nOut;
     float3 nn = side;
@@ -964,16 +1086,19 @@ inline GlassStep glassStep(float3 p, float3 d, float3 nOut, float rough, thread 
     float cosi = clamp(-dot(d, nn), 0.0, 1.0);
     float3 rd = refract(d, nn, eta);
     float F = dot(rd, rd) < 1e-8 ? 1.0 : fresnelGlass(cosi, eta);
-    if ((pick >= 0 ? pick : rnd(rng)) < F) {
+    float q = favourMirror ? mirrorShare(F) : F;
+    if ((pick >= 0 ? pick : rnd(rng)) < q) {
         g.d = reflect(d, nn);
         if (dot(g.d, side) <= 0) g.d = reflect(d, side);
         g.refracted = false;
         g.o = p + side * 2e-3;
+        g.w = F / max(q, 1e-6);
     } else {
         g.d = normalize(rd);
         if (dot(g.d, side) >= 0) g.d = d;
         g.refracted = true;
         g.o = p - side * 2e-3;
+        g.w = (1 - F) / max(1 - q, 1e-6);
     }
     return g;
 }
@@ -1327,7 +1452,7 @@ inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter,
                 constant Light &l = lights[li];
                 LightSample s = sampleLight(l, p, rnd2(rng), u.background.w);
                 if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
-                float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields, false MESH_ARGS);
+                float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields, false, (constant float4 *)nullptr MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : s.dist;
                 ls += s.li * vis * phaseHG(dot(s.wi, -d) * -1.0, g) * exp(-u.air.x * toLight);
@@ -1606,6 +1731,29 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         // `glassDist` metres (0: tinted where it went in).
         float3 glassColor = float3(1);
         float glassDist = 0;
+        // A pane the ray went into by a face, and the bounce's odds from
+        // before it: out by the opposite face, it went straight through and
+        // a light it then meets was also sampled through that pane
+        // (`passes`), so the two are weighed against each other as if the
+        // pane were not there, rather than both counted in full.
+        bool inPane = false;
+        float3 paneIn = float3(0), paneAt = float3(0), paneDir = float3(0);
+        float paneOdds = -1;
+        // Meetings with glass since the ray last left a surface.
+        uint meetings = 0;
+        // What the glass's choices on the eye's way to its first surface
+        // were weighed by (`mirrorShare`): that surface's colour, which the
+        // smoothed light is divided by and multiplied back by as the
+        // pixel's average, is averaged as often as the glass truly sends
+        // the eye each way, or a pane that mirrors a bright wall came out
+        // brighter than it is.
+        float3 landW = float3(1);
+        bool landed = false;
+        // The eye's way has turned back off glass: what the pane mirrors is
+        // weighed down to its few percent, so the air along it is marched
+        // as coarsely as a glossy bounce's, which the extra reflections
+        // `mirrorShare` takes would otherwise pay for in full.
+        bool mirrored = false;
         for (uint bounce = 0; bounce <= u.quality.z; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
@@ -1615,7 +1763,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 depthSum += z;
             }
             first = false;
-            uint steps = bounce == 0 ? u.quality.y : max(u.quality.y / 4u, 6u);
+            uint steps = bounce == 0 && !mirrored ? u.quality.y : max(u.quality.y / 4u, 6u);
             float3 airT = float3(1);
             float marchEnd = min(tEnd, far * 0.25);
             // The glowing air is gathered by the eye's own ray and by
@@ -1671,6 +1819,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (bounce == 0) {
                     alb = max(col, float3(0.03));
                     normalSum += nW;
+                    landed = true;
                 }
                 float off = 2 * fa.rad + 1e-4;
                 bool bouncesF = bounce < u.quality.z;
@@ -1685,7 +1834,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                         : rnd2(rng);
                     LightSample ls = sampleLight(l, p, lr, far);
                     if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
-                    float3 vis = passes(p + ls.wi * off, ls.wi, ls.dist - off - 2e-3, solids, u.counts.x, fields, true MESH_ARGS);
+                    float3 vis = passes(p + ls.wi * off, ls.wi, ls.dist - off - 2e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                     float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                     float wl = bouncesF && int(l.pos.w) != 2 ? misWeight(lightPdf(l, ls.wi, ls.dist), pdfF) : 1.0;
@@ -1694,7 +1843,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // The light all round, from one sample aimed where it is.
                 if (u.env.z > 0) {
                     EnvSample es = sampleEnv(rnd2(rng), envTables, u);
-                    float3 vis = passes(p + es.wi * off, es.wi, far, solids, u.counts.x, fields, true MESH_ARGS);
+                    float3 vis = passes(p + es.wi * off, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     if (max(vis.r, max(vis.g, vis.b)) > 0 && es.pdf > 0) {
                         float wl = bouncesF ? misWeight(es.pdf, pdfF) : 1.0;
                         direct += envLook(envMap, es.wi, u) * vis * fibreShade(Tw, v, es.wi, col) * (wl / es.pdf);
@@ -1792,13 +1941,27 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (m.trans > 0 && glassLeft > 0 && rnd(rng) < m.trans) {
                 // Glass: reflected, or bent in or out (tinted going in).
                 glassLeft--;
-                // The eye's first meeting with glass shares reflecting and
-                // bending out evenly between a pixel's samples, so a pane is
-                // not speckled with its few reflected samples.
+                // The eye's first two meetings with glass (a pane's front
+                // and its back, each a mirror as strong as the other) share
+                // reflecting and bending on evenly between a pixel's
+                // samples, each on its own sequence, so a pane is not
+                // speckled with its few reflected samples; and on the eye's
+                // way the reflection is taken more often than the glass
+                // reflects, and weighed down to match (`mirrorShare`).
                 float pick = glassLeft == 11 && bounce == 0
                     ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 31u)) * (1.0 / 4294967296.0)
-                            + float(sIdx + u.extra.y) * 0.61803398875) : -1.0;
-                GlassStep g = glassStep(p, d, nOut, m.rough, rng, pick, m.ior);
+                            + float(sIdx + u.extra.y) * 0.61803398875)
+                    : glassLeft == 10 && bounce == 0
+                    ? fract(float(pcg(gid.x * 104729u + gid.y * 7919u + 37u)) * (1.0 / 4294967296.0)
+                            + float(sIdx + u.extra.y) * 0.41421356237)
+                    : -1.0;
+                // So on any mirror-like way from the eye (the glass seen in
+                // a glossy floor), its front and back.
+                GlassStep g = glassStep(p, d, nOut, m.rough, rng, pick, m.ior, sharp && meetings < 2);
+                meetings++;
+                if (bounce == 0 && !g.refracted) mirrored = true;
+                T *= g.w;
+                if (!landed) landW *= g.w;
                 // Through frosted glass a light is a soft glow, found by a
                 // few samples at random: it goes with the smoothed light,
                 // held to the same ceiling as a bounce's, or it sparkled.
@@ -1812,14 +1975,38 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     }
                     inGlass = g.entering;
                 }
+                // Only glass a shadow ray goes straight through (`passes`):
+                // a pane mesh or a plain box, never words.
+                bool clear = m.rough < PANE_ROUGH
+                    && (h.id < 0 || (int(solids[h.id].pos.w) == 0
+                        && !(solids[h.id].half_.w > 0.02 && solids[h.id].half_.w
+                             > 0.25 * min(solids[h.id].half_.x, min(solids[h.id].half_.y, solids[h.id].half_.z)))));
+                float odds = -1;
+                if (g.refracted && g.entering && clear) {
+                    inPane = true; paneIn = nOut; paneOdds = lastPdf; paneAt = p; paneDir = d;
+                } else {
+                    // Only if the light sampled from the last surface found
+                    // its way through too: the straight line (`passes`),
+                    // which leaves glass thick for its width (extruded
+                    // words) by a side, where the bent way left by the back.
+                    if (g.refracted && !g.entering && clear && inPane && paneOdds > 0
+                        && dot(paneIn, nOut) <= PANE_PARALLEL) {
+                        float span = length(g.o - paneAt) * 8 + 4 * EPS;
+                        float3 seen = passes(paneAt - paneDir * (2 * EPS), paneDir, span, solids, u.counts.x,
+                                             fields, true, natures MESH_ARGS);
+                        if (max(seen.r, max(seen.g, seen.b)) > 0) odds = paneOdds;
+                    }
+                    inPane = false;
+                }
                 o = g.o;
                 d = g.d;
-                lastPdf = -1;
+                lastPdf = odds;
                 continue;
             }
             if (bounce == 0) {
                 alb = max(m.base, float3(0.03));
                 normalSum += n;
+                landed = true;
             }
             if (max(m.glow.r, max(m.glow.g, m.glow.b)) > 0) {
                 if (m.display && bounce == 0 && !soft) shone += T * m.glow;
@@ -1830,7 +2017,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // (never diffuse off a surface with no colour to scatter: a
             // screen's glass).
             float a = m.rough * m.rough;
-            float wDiff = max(m.base.r, max(m.base.g, m.base.b)) > 0 ? (1 - m.metal) * 0.7 * (1 - m.coat * 0.3) : 0.0;
+            float wDiff = (1 - m.metal) * 0.7 * (1 - m.coat * 0.3) * min(max(m.base.r, max(m.base.g, m.base.b)) / 0.18, 1.0);
             float wSpec = mix(0.3, 1.0, m.metal) * (1.0 - 0.5 * m.rough * (1 - m.metal));
             // A display's metal is black: it mirrors only at a graze, and all
             // a light leaves on it is its glass's gleam, so the bounce goes
@@ -1864,7 +2051,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // Light under the surface reaches a little past where it
                 // turns from the light.
                 if (nl <= 0 && (m.subsurface <= 0 || nl <= -0.5 * m.subsurface)) continue;
-                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true MESH_ARGS);
+                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                 // Weighed against the next bounce finding the same light.
@@ -1893,7 +2080,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 EnvSample es = sampleEnv(er, envTables, u);
                 float nl = dot(n, es.wi);
                 if (es.pdf > 0 && (nl > 0 || (m.subsurface > 0 && nl > -0.5 * m.subsurface))) {
-                    float3 vis = passes(p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true MESH_ARGS);
+                    float3 vis = passes(p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     if (max(vis.r, max(vis.g, vis.b)) > 0) {
                         float wl = 1.0;
                         if (bounces && nl > 0) {
@@ -1963,12 +2150,13 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             o = p + n * 2e-3;
             d = l;
             inGlass = false;
+            meetings = 0;
             if (max(T.r, max(T.g, T.b)) < 1e-3) break;
             bounce++;
         }
         total += L;
         bounced += Lb / alb;
-        albedoSum += alb;
+        albedoSum += alb * landW;
     }
     outColor.write(float4(total / float(spp), 1), gid);
     outShone.write(float4(shone / float(spp), 1), gid);
@@ -2005,7 +2193,7 @@ kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
         constant Light &l = lights[li];
         LightSample s = sampleLight(l, p, float2(0.5, 0.5), u.background.w);
         if (max(s.li.r, max(s.li.g, s.li.b)) <= 1e-5) continue;
-        float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields, false MESH_ARGS);
+        float3 vis = passes(p, s.wi, s.dist - EPS, solids, u.counts.x, fields, false, (constant float4 *)nullptr MESH_ARGS);
         // A speck shows mostly when the light behind it scatters toward the
         // eye: dust is brightest looking into the beam, faint across it.
         c += s.li * vis * (0.1 + 3.2 * phaseHG(dot(s.wi, view), max(u.air.y, 0.6)));
@@ -2065,7 +2253,7 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
             float3 pt = l.pos.xyz + (a * cos(phi) + b * sin(phi)) * rad;
             target = normalize(pt - cam); dist = length(pt - cam);
         }
-        float3 vis = passes(cam, target, dist - EPS, solids, u.counts.x, fields, false MESH_ARGS);
+        float3 vis = passes(cam, target, dist - EPS, solids, u.counts.x, fields, false, (constant float4 *)nullptr MESH_ARGS);
         seen += (vis.r + vis.g + vis.b) / 3.0;
     }
     seen /= 12.0;
@@ -2150,6 +2338,9 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
     if (max(flux.r, max(flux.g, flux.b)) <= 0) return;
     int through = 0;
     bool inside = false;
+    bool inPane = false, paned = false;
+    float3 paneIn = float3(0);
+    float3 from0 = o, dir0 = d;
     for (int e = 0; e < 12; e++) {
         Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
         if (h.id == -1) return;
@@ -2157,12 +2348,18 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
         float3 p = o + d * h.t;
         float3 nOut, base;
         float trans, metal, rough;
+        // Glass a shadow ray goes straight through when the way in and out
+        // are parallel (`passes`): a pane mesh, or a plain box of glass,
+        // never words or a heavily rounded block.
+        bool paneable = true;
         if (h.id >= 0) {
             constant Solid &s = solids[h.id];
             float3 pL = toLocal(s, p);
             nOut = normalize(dirToWorld(s, solidNormalLocal(s, pL, fields)));
             base = s.color.rgb; rough = s.color.w; metal = s.mat.x;
             trans = int(s.pos.w) == 2 ? 0.0 : s.mat.z;
+            paneable = int(s.pos.w) == 0
+                && !(s.half_.w > 0.02 && s.half_.w > 0.25 * min(s.half_.x, min(s.half_.y, s.half_.z)));
         } else {
 #if HAS_MESH
             constant MeshTri &tri = tris[h.prim];
@@ -2181,12 +2378,26 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
                 if (g.entering) flux *= base;
                 inside = g.entering;
             }
+            // In by one face of a pane and out by the opposite one, it went
+            // straight on, as light the trace samples through panes does
+            // (`passes`); anything else bent it.
+            bool clear = paneable && rough < PANE_ROUGH;
+            if (g.refracted && g.entering && clear && !inPane) {
+                inPane = true; paneIn = nOut;
+            } else if (g.refracted && !g.entering && clear && inPane && dot(paneIn, nOut) <= PANE_PARALLEL) {
+                inPane = false;
+                paned = true;
+            } else {
+                inPane = false;
+                through++;
+            }
             o = g.o; d = g.d;
-            through++;
             continue;
         }
-        // Light that came straight is the trace's to draw.
-        if (through == 0) return;
+        // Light that came straight is the trace's to draw, and so is light
+        // straight through panes when the trace's own straight line from
+        // here to the light gets through them (`passes`, checked below).
+        if (through == 0 && !inPane && !paned) return;
         float3 nf = dot(nOut, d) < 0 ? nOut : -nOut;
         float3 rel = p - u.camPos.xyz;
         if (dot(nf, rel) >= 0) return;
@@ -2197,6 +2408,14 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
         float px = (dot(rel, u.camR.xyz) / (depth * th * aspect) + 1) * 0.5 * W;
         float py = (1 - dot(rel, u.camU.xyz) / (depth * th)) * 0.5 * H;
         if (px < 0 || py < 0 || px >= W || py >= H) return;
+        if (through == 0 && !inPane) {
+            float3 toL = kind == 2 ? -dir0 : from0 - p;
+            float dist = kind == 2 ? far : length(toL);
+            toL = kind == 2 ? toL : toL / max(dist, 1e-6);
+            float3 by = passes(p + nf * (2 * EPS), toL, dist - 2 * EPS, solids, u.counts.x, fields, true,
+                               (constant float4 *)nullptr MESH_ARGS);
+            if (max(by.r, max(by.g, by.b)) > 0) return;
+        }
         uint2 pix = uint2(px, py);
         float seen = depthTex.read(pix).r;
         if (abs(seen - depth) > 0.01 * depth + 0.004) return;

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 12,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T06:17:35.937Z",
-  "updated": "2026-12-11T06:17:35.940Z",
+  "updated": "2026-12-11T08:48:16.942Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced by sizzle-reels-that-compete-with-commercial-vfx-or (2026-12-10, Lamplighter reel passes 1 and 3): six add_solid boxes, material clear-glass, depth 0.05, under a warm bulb and a moonlit rim, throw a speckled unconverged patch onto a glossy floor and speckle their own lower halves at preview AND export quality (48 samples). Gone with a satin floor, not with dust 0 or haze 0, so it is light through the glass (caustic paths), not the air. Frames: queue/audits/2026-12-10-lamplighter-pass1-lantern.png, -pass1-window.png, -pass3-moonlight.png (panes 3 and 4, looked at 2026-12-11: plainly visible), -pass3-window-moonlit.png. Reels: queue/reels/2026-12-10-lamplighter-ghoztty-pass-1-*.mp4 at 3-9 s and 17-24 s; pass 3 at 11 s and 25.3 s. Both blind judges of pass 3 named it the single top fix (materials 6 vs 8-9). Command: node Scripts/lamplighter-reel.mjs <out> --sheet [--export --size 720p]. Renderer: Sources/PhotonzRender/LightTransport.swift, LightTransportShaders.swift (Quality.export 48 samples, 3 bounces, causticSmoothingPasses 3). Ideas, not a plan: thin glass passing shadow rays with its transmittance instead of leaving caustics to BSDF-sampled hits on a small light; clamping indirect radiance after a specular transmission; guiding the a-trous smoothing through glass. Came off natural-materials-glass-metal-plastic-wood-velve when that task closed on the user's answer of 2026-12-11.",
@@ -23,6 +23,48 @@
     {
       "t": "2026-12-11T06:17:35.939Z",
       "note": "created (loop)"
+    },
+    {
+      "t": "2026-12-11T06:18:24.958Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-11T08:48:16.275Z",
+      "note": "Bar (GlassSpeckleTests): pixels brighter than their 5x5 median by >0.08 as seen, per 1000 px, frame 1280 wide. Before / after: panes at 11 s 94 / 9 and 115 / 28; pane 18.5 s 95 / 28; floor disc 6 s 14 / 0; floor disc 17 s 36 / 0; floor 7.5 s 22 / 6 (rest is the floor's reflection of the words). In-suite on Fixtures/lamplighter-glass.photonz at 640 wide: panes 11 s bar 30 and 55 (109, 134 before; 13, 39 after), floor 17 s bar 2 (98 before; 0 after), panes at 23.5 s brighter than 0.22 (0.143 before, 0.325 after). All three fail on 0.30.0's shader."
+    },
+    {
+      "t": "2026-12-11T08:48:16.358Z",
+      "note": "Cause: each pane face mirrors 4-8% of the glossy floor's highlight of the big rim light, taken by only 2-4 of 48 samples per pixel (back face picked purely at random), so grain. Floor discs: the near-black floor's diffuse lobe took ~half its samples, starving the glossy lobe. Ruled out by experiment: haze, dust, photon pass, lens, coat, wear."
+    },
+    {
+      "t": "2026-12-11T08:48:16.439Z",
+      "note": "Chose: stratified + favoured reflection at the eye's first two glass meetings (mirrorShare, weighed F/q) with the first-surface albedo average weighed the same (landW), because without it a pane mirroring a bright floor came out 41% too bright. Chose: diffuse lobe share follows surface colour (/0.18), because a black glossy floor wasted half its samples. Chose: straight shadow rays through clear panes with parallel faces (passes, glassStops) plus photons and MIS deferring to that same straight-line test, because the panes threw black shadows and glass words (thick for their width) must stay with photons."
+    },
+    {
+      "t": "2026-12-11T08:48:16.526Z",
+      "note": "Export time: six frames 23.0/23.2 s before, 23.1/23.3 s after. The favoured reflections cost ~5%; coarse haze march after a glass reflection at bounce 0 (mirrored flag) won it back."
+    },
+    {
+      "t": "2026-12-11T08:48:16.610Z",
+      "note": "Dropped after testing: seenLights at full radiance for weighed bounces (no speckle gain, changes every glossy highlight); decorrelating the lobe pick; 4 or 8 light samples; stratifying 3rd/4th meetings; routing light behind glass into the smoothed share (doubled brightness via the albedo mix); no wear on glass."
+    },
+    {
+      "t": "2026-12-11T08:48:16.694Z",
+      "note": "Left rough: ball lights found by a BSDF bounce are drawn at 1/20 of their light-sampled brightness (seenLights 0.05 factor, capped 80), so the middle of a glossy highlight of a big spot or bulb reads too dark. Not changed: it changes every glossy highlight in the app; needs its own look with pictures."
+    },
+    {
+      "t": "2026-12-11T08:48:16.775Z",
+      "note": "Residual grain at the pane foot (18.5 s) and pane 4 (11 s), 28 per 1000: filed grain-left-at-the-foot-of-a-clear-glass-pane-und."
+    },
+    {
+      "t": "2026-12-11T08:48:16.859Z",
+      "note": "Frames looked at: before/after 6 s, 8 s, 17 s, 17.5 s, 18.5 s, 19 s, 23.5 s (reel sequence) and the suite's 11 s frame. Reels: queue/reels/2026-12-11-lamplighter-glass-3-to-9-s-and-17-to-24-s-{before,after}-*.mp4. Audit: queue/audits/2026-12-11-clear-glass-under-a-real-light-renders-clean-wit.json."
+    },
+    {
+      "t": "2026-12-11T08:48:16.941Z",
+      "note": "owns no walks; the ones it names are examples"
     }
-  ]
+  ],
+  "started": "2026-12-11T06:18:24.957Z",
+  "walks": []
 }

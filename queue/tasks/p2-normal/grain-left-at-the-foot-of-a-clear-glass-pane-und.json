@@ -1,0 +1,27 @@
+{
+  "id": "grain-left-at-the-foot-of-a-clear-glass-pane-und",
+  "title": "Grain left at the foot of a clear glass pane under a real light is gone",
+  "goal": "After clear-glass-under-a-real-light-renders-clean-wit, the Lamplighter panes read as clean glass except a fine grain at the foot of a pane, where it meets the glossy floor (18.5 s), and on pane 4 at 11 s. It should be as smooth as the rest of the pane.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 589.84375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T08:47:58.613Z",
+  "updated": "2026-12-11T08:47:58.616Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduce: build the set with node Scripts/lamplighter-reel.mjs <folder> --no-music --save <folder>/lamp.photonz (or use Tests/PhotonzRenderTests/Fixtures/lamplighter-glass.photonz), then PHOTONZ_LAMP_DOC=<file> PHOTONZ_LAMP_OUT=<folder> Scripts/test.sh --filter GlassSpeckleTests/lamplighterFrames. On 2026-12-11 it printed pane 27.7 at 18.5 s and pane 4 28.4 at 11 s (frame 1280 wide; 95 and 115 before that task). Picture: queue/audits/2026-12-11-glass-speckle-pane-18-5s.png (right half). Not yet known which path carries it: the first two glass meetings are already stratified and weighted (mirrorShare in LightTransportShaders.swift), so look at the third and later meetings, the glossy floor seen through the pane, and the rim light sampled from the floor behind glass.",
+  "acceptance": [
+    "GlassSpeckleTests (opt-in Lamplighter frames, PHOTONZ_LAMP_DOC) reads under 10 specks per thousand for the pane at 18.5 s and pane 4 at 11 s, from 28 on 2026-12-11",
+    "Export time of the Lamplighter frames no worse than 23.3 s for the six test frames",
+    "A before and after crop of the 18.5 s pane foot in the audit"
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T08:47:58.615Z",
+      "note": "created (manual)"
+    }
+  ]
+}
