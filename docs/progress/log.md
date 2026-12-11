@@ -24474,3 +24474,11 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 - Measured on the Lamplighter set rebuilt with faces (`Scripts/lamplighter-reel.mjs`, `--cards` for the old way, `--save`): worst offset 144 px before, 0.27 px after, over every frame (FaceOffsetMeasureTests, env-gated). Reels before and after under queue/audits and on the Reels page.
 - Split out: a group moving as one in 3D under real light (`a-group-moves-as-one-in-3d-under-real-light-its`).
 - Perf: the composite path is unchanged without faces; a sheet adds two triangles to its box and one picture the size of its words at the camera's detail.
+
+## 2026-12-11 — A group moves as one in 3D under real light (go loop)
+
+- New: under a real light a plain group stands apart into its members (`Layer.standsApartInLight`, `PhotonzDocument.litMembers`, `Sources/PhotonzCore/LitStageGroups.swift`): a solid inside stays its lit mesh, words a card cut to their own box. A group with corners, a border, a 2D turn, a clip, a member mask or captions still stands as one card. A flat group of words only stays one card (nothing to gain).
+- The group's move (`LitStageCarry`): members are stood with the group's pivot at the canvas middle, then turned about it, slid to where the group is, and grown about the eye for its depth (so depth moves nothing on screen, as a lone piece's does). A group tipped into the wall is grown out as one. Members never rest (`LitRest`) nor hold anything up.
+- Measured: the label's corners against the pane they lay beside at rest, 1080p, tipped, swung, lifted, moved and keyed: under 1e-12 px (LitStageGroupTests, RealLightGroupTests on the renderer's own room via `DocumentRenderer.watchesStage`). A still group's member standing off its plane lands up to ~5 pt from its own box (parallax). Lit vs painted outline of a turned group: up to ~35 pt at 40 degrees (lens difference; owned by real-light-lights-a-finished-edit-turned-windows).
+- Walk: `a-group-turns-as-one-under-real-light-walk` (Next defaults). Reel on the Reels page.
+- Perf: a group that stands apart costs one piece per member; a member's card is cut to its box and kept in the piece memo (the memo key now carries the cut). Lone pieces unchanged.

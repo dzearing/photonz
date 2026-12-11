@@ -47,9 +47,16 @@ public struct LitStagePiece: Hashable, Sendable {
     /// it stands exactly where they put it and nothing rests on it
     /// (`LitRest`), so it never jumps onto or off another piece it passes.
     public var moves: Bool
+    /// For a member of a group that stands apart under the light
+    /// (`Layer.standsApartInLight`): the moves of the groups round it,
+    /// innermost first. It is stood where it stands with its groups still,
+    /// then carried by them as one rigid thing (`LitStage.carry`), and it
+    /// never rests on anything nor holds anything up (`LitRest`), which
+    /// would pull it out of its group's shape. Empty for a lone piece.
+    public var carried: [LitStageCarry]
 
     public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil,
-                foot: CGFloat? = nil, top: CGFloat? = nil, moves: Bool = false) {
+                foot: CGFloat? = nil, top: CGFloat? = nil, moves: Bool = false, carried: [LitStageCarry] = []) {
         self.name = name
         self.frame = frame
         self.lift = lift
@@ -58,6 +65,7 @@ public struct LitStagePiece: Hashable, Sendable {
         self.foot = foot
         self.top = top
         self.moves = moves
+        self.carried = carried
     }
 }
 
@@ -227,33 +235,31 @@ public enum LitStage {
         var lowestFoot = Double.infinity
         // Pieces as stood, to rest on what is under them (`LitRest`).
         var resting: [LitRest.Resting] = []
+        // Members of groups, carried by their groups once all are stood.
+        var carried: [(index: Int, moves: [LitStageCarry])] = []
         for piece in pieces {
             let frame = piece.frame.standardized
             guard frame.width > 0, frame.height > 0 else { continue }
             if let solid = piece.solid {
                 if let made = standSolid(solid, piece: piece, frame: frame, canvas: canvas, unit: unit,
                                        standing: standing, eye: eye) {
-                    resting.append(LitRest.Resting(index: solids.count, piece: piece,
-                                                   mover: solid.primitive.map { .primitive($0) } ?? .box))
+                    if piece.carried.isEmpty {
+                        resting.append(LitRest.Resting(index: solids.count, piece: piece,
+                                                       mover: solid.primitive.map { .primitive($0) } ?? .box))
+                        lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                    } else {
+                        carried.append((solids.count, piece.carried))
+                    }
                     solids.append(made)
-                    lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
                 }
                 continue
             }
-            let lift = min(max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift),
-                           eye * 0.8)
-            // Forward is bigger to the eye; shrink by as much so the piece
-            // covers on screen exactly the frame it was laid out in.
-            let shrink = (eye - lift) / eye
-            let centre = Vec3((Double(frame.midX) - Double(canvas.width) / 2) * unit * shrink,
-                              (Double(canvas.height) / 2 - Double(frame.midY)) * unit * shrink,
-                              lift)
-            solids.append(LitSolid(name: piece.name,
-                                   shape: .cutout(width: Double(frame.width) * unit * shrink,
-                                                  height: Double(frame.height) * unit * shrink),
-                                   position: centre,
-                                   material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5, clearcoat: 0.2),
-                                   pictureName: piece.name, shinePictureName: piece.shines))
+            let (card, shrink) = standCard(piece, frame: frame, canvas: canvas, unit: unit, standing: standing, eye: eye)
+            solids.append(card)
+            if !piece.carried.isEmpty {
+                carried.append((solids.count - 1, piece.carried))
+                continue
+            }
             // Where it stands: its own foot, above its frame's bottom when
             // its picture reaches past what it draws.
             let foot = piece.foot.map { Double(min(max($0, frame.minY), frame.maxY)) } ?? Double(frame.maxY)
@@ -263,17 +269,41 @@ public enum LitStage {
                                                         drawn: max(foot - top, 0) * unit * shrink)))
             lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
         }
+        // A group's members, carried by its move as one.
+        carryGroups(carried, in: &solids, canvas: canvas, unit: unit, standing: standing, eye: eye)
+        for entry in carried {
+            lowestFoot = min(lowestFoot, lowest(of: solids[entry.index],
+                                                primitive: pieces.first { $0.name == solids[entry.index].name }?
+                                                    .solid?.primitive))
+        }
+        // Every piece the set holds at any moment, a group's members carried
+        // as they are.
+        var floorStood: [LitSolid] = []
+        var floorCarried: [(index: Int, moves: [LitStageCarry])] = []
         for piece in floorPieces ?? [] {
             // A solid stands on its own real foot, which is higher on the
             // wall than the foot of a flat card covering the same frame: a
             // card's foot put the floor under every solid, not at it.
             if let solid = piece.solid, let made = standSolid(solid, piece: piece, frame: piece.frame.standardized,
                                                               canvas: canvas, unit: unit, standing: standing, eye: eye) {
-                lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                if piece.carried.isEmpty {
+                    lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                } else {
+                    floorCarried.append((floorStood.count, piece.carried))
+                    floorStood.append(made)
+                }
+                continue
+            }
+            if !piece.carried.isEmpty, piece.frame.width > 0, piece.frame.height > 0 {
+                floorCarried.append((floorStood.count, piece.carried))
+                floorStood.append(standCard(piece, frame: piece.frame.standardized, canvas: canvas, unit: unit,
+                                            standing: standing, eye: eye).card)
                 continue
             }
             lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
         }
+        carryGroups(floorCarried, in: &floorStood, canvas: canvas, unit: unit, standing: standing, eye: eye)
+        for entry in floorCarried { lowestFoot = min(lowestFoot, lowest(of: floorStood[entry.index])) }
 
         var floorTop: Double?
         if let floor = light.floor {
@@ -295,6 +325,27 @@ public enum LitStage {
                         backgroundHex: "#000000", backgroundIntensity: 0,
                         ambient: 0.015 + 0.1 * (1 - light.strength),
                         seconds: seconds, environment: light.environment)
+    }
+
+    /// A flat piece stood up as a card cut to its picture, standing off the
+    /// wall by its lift and shrunk toward the eye by exactly as much as
+    /// standing forward grows it, so it covers on screen exactly the frame
+    /// it was laid out in; and how much it was shrunk.
+    static func standCard(_ piece: LitStagePiece, frame: CGRect, canvas: CGSize, unit: Double, standing: Double,
+                          eye: Double) -> (card: LitSolid, shrink: Double) {
+        let lift = min(max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift),
+                       eye * 0.8)
+        let shrink = (eye - lift) / eye
+        let centre = Vec3((Double(frame.midX) - Double(canvas.width) / 2) * unit * shrink,
+                          (Double(canvas.height) / 2 - Double(frame.midY)) * unit * shrink,
+                          lift)
+        let card = LitSolid(name: piece.name,
+                            shape: .cutout(width: Double(frame.width) * unit * shrink,
+                                           height: Double(frame.height) * unit * shrink),
+                            position: centre,
+                            material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5, clearcoat: 0.2),
+                            pictureName: piece.name, shinePictureName: piece.shines)
+        return (card, shrink)
     }
 
     /// A solid piece stood up as its mesh: turned as its layer is, held off

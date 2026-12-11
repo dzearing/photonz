@@ -100,8 +100,8 @@ extension DocumentRenderer {
                      within: CGRect? = nil) -> (CGImage, CGRect)? {
             let fine = CGSize(width: (size.width * detail).rounded(), height: (size.height * detail).rounded())
             let key = RealLightMemo.PieceKey(layers: layers, canvas: canvas, scale: contentScale, size: fine,
-                                             screenMask: screenMask)
-            if keeps, within == nil, let hit = RealLightMemo.shared.piece(for: key) { return hit }
+                                             screenMask: screenMask, within: within)
+            if keeps, let hit = RealLightMemo.shared.piece(for: key) { return hit }
             let k = fine.width / size.width
             let drawnIn = k > 1 ? document.magnified(by: k) : document
             let shown = k > 1 ? layers.map { $0.magnified(by: k) } : layers
@@ -130,7 +130,7 @@ extension DocumentRenderer {
             let points = CGSize(width: canvas.width / fine.width, height: canvas.height / fine.height)
             let frame = CGRect(x: box.minX * points.width, y: (fine.height - box.maxY) * points.height,
                                width: box.width * points.width, height: box.height * points.height)
-            if keeps, within == nil { RealLightMemo.shared.keep(piece: (drawn, frame), for: key) }
+            if keeps { RealLightMemo.shared.keep(piece: (drawn, frame), for: key) }
             return (drawn, frame)
         }
 
@@ -159,67 +159,50 @@ extension DocumentRenderer {
         // Every other piece, alone and without a painted shadow (the light
         // throws its own), as a card cut to its picture; a 3D model or an
         // extruded layer as its own mesh, so the light meets its real shape.
+        // A group that stands apart under the light stands as its members,
+        // each its own piece, carried by the group's move as one
+        // (`PhotonzDocument.litMembers`, `LitStage.carry`).
         var pieces: [LitStagePiece] = []
         var meshes: [String: LitMesh] = [:]
-        for (index, layer) in order.dropFirst(setCount).enumerated() {
-            if var mesh = litMesh(for: layer, in: document, store: store, contentScale: contentScale) {
-                // Words, a picture or a clip put on a face are part of the
-                // solid: a sheet of its mesh, so they move, turn, light and
-                // blur with it and never slide off it under a real lens.
-                let sheets = Self.faceSheets(of: layer, in: document) { shown in
-                    // As fine as the camera sees the solid they are on.
-                    var there = shown
-                    there.turn3D = layer.turn3D
-                    let reach = shown.contentOutset
-                    return picture(of: [shown], detail: detail(of: there, size: size),
-                                   within: shown.frame.insetBy(dx: -reach - 2, dy: -reach - 2))
+        for (index, top) in order.dropFirst(setCount).enumerated() {
+            let members = PhotonzDocument.litMembers(of: top, canvas: canvas)
+            let apart = members.count > 1 || members.contains { !$0.carried.isEmpty }
+            for (k, member) in members.enumerated() {
+                let layer = member.layer
+                guard layer.isVisible else { continue }
+                if case .sound = layer.content { continue }
+                let name = apart ? "piece\(index).\(k)" : "piece\(index)"
+                let moves = top.keysCarryItAbout || layer.keysCarryItAbout
+                if let piece = solidPiece(layer, named: name, carried: member.carried, moves: moves,
+                                          meshes: &meshes, in: document, store: store,
+                                          contentScale: contentScale, size: size,
+                                          detail: detail, picture: { picture(of: [$0], detail: $1, within: $2) }) {
+                    pieces.append(piece)
+                    continue
                 }
-                let size3 = mesh.extent
-                let perUnit = min(layer.frame.width / CGFloat(max(size3.x, 1e-6)),
-                                  layer.frame.height / CGFloat(max(size3.y, 1e-6)))
-                if !sheets.isEmpty, perUnit > 0, perUnit.isFinite {
-                    mesh = mesh.carrying(sheets, unitsPerPoint: Double(1 / perUnit))
+                let bare = member.drawn
+                // A member of a group is cut to its own box, so the group's
+                // turn swings the member and not a card as big as the canvas.
+                let reach = layer.contentOutset + 2
+                let within = member.carried.isEmpty ? nil
+                    : Space3D.bounds(of: layer.transformedCorners).insetBy(dx: -reach, dy: -reach)
+                guard let (drawn, frame) = picture(of: [bare], detail: detail(of: layer, size: size), within: within)
+                else { continue }
+                pictures[name] = drawn
+                // A device's screen shines with its own picture: where it shows
+                // is drawn too, at the trace's own size (it only has to say
+                // where), over the same frame.
+                var shines: String?
+                if layer.drawnDevice != nil, let (mask, maskFrame) = picture(of: [bare], screenMask: true, within: within),
+                   Self.sameFrame(maskFrame, frame, within: max(1, canvas.width / size.width)) {
+                    shines = name + ".screen"
+                    pictures[name + ".screen"] = mask
                 }
-                let name = "piece\(index)"
-                meshes[name] = mesh
-                let pose = layer.modelPose
-                let e = mesh.extent
-                // A device stands where it stood unlit: over the part of the
-                // canvas its drawn picture covers, which its lift toward the
-                // eye grows past its box.
-                let device = layer.drawnDevice
-                let outline = device.flatMap { Self.deviceOutline(layer, device: $0, in: document) }
-                // Its screen's corners, about its middle: what is stood over
-                // that outline.
-                let screen = outline == nil ? nil : device.map { device -> [Vec3] in
-                    let shape = device.kind.shape, m = shape.middle
-                    return shape.screenCorners.map { Vec3($0.x - m.x, $0.y - m.y, $0.z - m.z) }
-                }
-                pieces.append(LitStagePiece(
-                    name: name, frame: outline ?? layer.frame, lift: layer.turn3D?.depth ?? 0,
-                    solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
-                                         tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen,
-                                         primitive: layer.model?.primitive),
-                    moves: layer.keysCarryItAbout))
-                continue
+                // Its picture covers the canvas; it stands on its own bottom edge.
+                pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines,
+                                            foot: layer.frame.maxY, top: layer.frame.minY, moves: moves,
+                                            carried: member.carried))
             }
-            var bare = layer
-            bare.style.shadows = []
-            guard let (drawn, frame) = picture(of: [bare], detail: detail(of: layer, size: size)) else { continue }
-            let name = "piece\(index)"
-            pictures[name] = drawn
-            // A device's screen shines with its own picture: where it shows
-            // is drawn too, at the trace's own size (it only has to say
-            // where), over the same frame.
-            var shines: String?
-            if layer.drawnDevice != nil, let (mask, maskFrame) = picture(of: [bare], screenMask: true),
-               Self.sameFrame(maskFrame, frame, within: max(1, canvas.width / size.width)) {
-                shines = name + ".screen"
-                pictures[name + ".screen"] = mask
-            }
-            // Its picture covers the canvas; it stands on its own bottom edge.
-            pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines,
-                                        foot: layer.frame.maxY, top: layer.frame.minY, moves: layer.keysCarryItAbout))
         }
 
         // Seen through the document's own camera: a pan, push, zoom, roll,
@@ -230,12 +213,14 @@ extension DocumentRenderer {
         // piece off screen now is still in the list, switched off.
         var floorPieces: [LitStagePiece]?
         if light.floor != nil {
-            floorPieces = document.layers.compactMap { layer -> LitStagePiece? in
+            floorPieces = document.layers.flatMap { PhotonzDocument.litMembers(of: $0, canvas: canvas) }.compactMap { member -> LitStagePiece? in
+                let layer = member.layer
                 if case .sound = layer.content { return nil }
                 // Words on a solid's face stand where the solid does.
                 if !layer.isVisible, document.isOnAFace(layer.id) { return nil }
                 let box = layer.frame.intersection(whole)
-                guard !box.isNull, box.width * box.height < whole.width * whole.height * Self.setShare else { return nil }
+                guard !box.isNull, member.carried.isEmpty ? box.width * box.height < whole.width * whole.height * Self.setShare : true
+                else { return nil }
                 // A model stands on its own real foot, not its frame's: its
                 // mesh's shape (read once and kept) says where that is.
                 var solid: LitStageSolid?
@@ -247,7 +232,8 @@ extension DocumentRenderer {
                     solid = LitStageSolid(mesh: "", extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
                                           tip: pose.rotationX, swing: pose.rotationY, primitive: model.primitive)
                 }
-                return LitStagePiece(name: "", frame: layer.frame, lift: layer.turn3D?.depth ?? 0, solid: solid)
+                return LitStagePiece(name: "", frame: layer.frame, lift: layer.turn3D?.depth ?? 0, solid: solid,
+                                     carried: member.carried)
             }
         }
         var scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
@@ -272,6 +258,7 @@ extension DocumentRenderer {
         unfocused.camera?.focus = nil
         unfocused.camera?.frameSmear = nil
         let traceKey = RealLightKey(document: unfocused, scale: contentScale, quality: quality)
+        Self.watchesStage?.saw(scene, pieces: pieces)
         let kept = keeps ? RealLightMemo.shared.traced(for: traceKey) : nil
         guard let frame = kept.flatMap({ focus == nil || $0.depth != nil ? $0 : nil })
                 ?? RealLightMemo.shared.trace(scene, size: size, quality: quality, pictures: pictures,
@@ -296,6 +283,72 @@ extension DocumentRenderer {
                                                               y: extent.height / traced.extent.height))
         if keeps { RealLightMemo.shared.keep(fitted, for: key) }
         return fitted
+    }
+}
+
+/// The last lit room a real-light frame stood up, and its pieces, for a
+/// test that measures where the renderer itself put them.
+final class RealLightStageWatch: @unchecked Sendable {
+    private let lock = NSLock()
+    private var seen: (scene: LitScene, pieces: [LitStagePiece])?
+
+    func saw(_ scene: LitScene, pieces: [LitStagePiece]) {
+        lock.withLock { seen = (scene, pieces) }
+    }
+
+    var last: (scene: LitScene, pieces: [LitStagePiece])? { lock.withLock { seen } }
+}
+
+extension DocumentRenderer {
+    /// Told the room of every real-light frame drawn while it is set. Tests.
+    @TaskLocal static var watchesStage: RealLightStageWatch?
+
+    /// A model, an extruded layer or a device stood as its own mesh, so the
+    /// light meets its real shape, named `name` with its mesh put in
+    /// `meshes`; nil for a layer that is not a solid (or whose mesh cannot be
+    /// read), which stands as a card instead. `layer` stands where it is
+    /// drawn on the canvas; `carried` are the moves of the groups round it.
+    func solidPiece(_ layer: Layer, named name: String, carried: [LitStageCarry], moves: Bool,
+                    meshes: inout [String: LitMesh], in document: PhotonzDocument, store: ImageStore,
+                    contentScale: CGFloat, size: CGSize, detail: (Layer, CGSize) -> CGFloat,
+                    picture: (Layer, CGFloat, CGRect?) -> (CGImage, CGRect)?) -> LitStagePiece? {
+        guard var mesh = litMesh(for: layer, in: document, store: store, contentScale: contentScale) else { return nil }
+        // Words, a picture or a clip put on a face are part of the
+        // solid: a sheet of its mesh, so they move, turn, light and
+        // blur with it and never slide off it under a real lens.
+        let sheets = Self.faceSheets(of: layer, in: document) { shown in
+            // As fine as the camera sees the solid they are on.
+            var there = shown
+            there.turn3D = layer.turn3D
+            let reach = shown.contentOutset
+            return picture(shown, detail(there, size), shown.frame.insetBy(dx: -reach - 2, dy: -reach - 2))
+        }
+        let size3 = mesh.extent
+        let perUnit = min(layer.frame.width / CGFloat(max(size3.x, 1e-6)),
+                          layer.frame.height / CGFloat(max(size3.y, 1e-6)))
+        if !sheets.isEmpty, perUnit > 0, perUnit.isFinite {
+            mesh = mesh.carrying(sheets, unitsPerPoint: Double(1 / perUnit))
+        }
+        meshes[name] = mesh
+        let pose = layer.modelPose
+        let e = mesh.extent
+        // A device stands where it stood unlit: over the part of the
+        // canvas its drawn picture covers, which its lift toward the
+        // eye grows past its box.
+        let device = layer.drawnDevice
+        let outline = device.flatMap { Self.deviceOutline(layer, device: $0, in: document) }
+        // Its screen's corners, about its middle: what is stood over
+        // that outline.
+        let screen = outline == nil ? nil : device.map { device -> [Vec3] in
+            let shape = device.kind.shape, m = shape.middle
+            return shape.screenCorners.map { Vec3($0.x - m.x, $0.y - m.y, $0.z - m.z) }
+        }
+        return LitStagePiece(
+            name: name, frame: outline ?? layer.frame, lift: layer.turn3D?.depth ?? 0,
+            solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
+                                 tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen,
+                                 primitive: layer.model?.primitive),
+            moves: moves, carried: carried)
     }
 }
 
@@ -562,6 +615,8 @@ final class RealLightMemo: @unchecked Sendable {
         let size: CGSize
         /// Drawn as where its devices' screens show, not as itself.
         var screenMask = false
+        /// Only the part of the canvas asked for, nil for all of it.
+        var within: CGRect?
     }
     /// Pieces' pictures, kept while only the light changes, so dragging the
     /// light's angle traces again without drawing every piece again.

@@ -332,14 +332,14 @@ Each technique below works on any footage:
    with the same `effect` key one of its values (a bloom's `fringe`, a glow's size).
    A real object (a laptop, a product) is `add_model` (the `path` of a USDZ,
    USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
-   `tip`, `depth`; `set_model` `surface` (read_document's `model.surfaces`)
+   `tip`, `depth` (a group too: lit, it turns as one); `set_model` `surface` (read_document's `model.surfaces`)
    with `show` (a clip's id) plays a recording on it, `material` dresses it;
    a box's `model.faces` (`Front`) carry words.
    Only models the person has the right to.
    A device: `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The
    clip plays on its screen (`fit` auto, fill or fit); feed it 1920 px wide
-   or more (smaller is mush up close). Lit: aim the key at
+   or more. Lit: aim the key at
    it, key and rim near white, close screen shots keyed from the side,
    `blur` 0.5 at most. Key a turn with `set_keys`
    `rotationY` (`rotationX` negative looks down) over 3 to 4 s.

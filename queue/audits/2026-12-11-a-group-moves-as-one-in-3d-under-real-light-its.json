@@ -1,0 +1,46 @@
+{
+  "feature": "A group moves as one in 3D under real light",
+  "epic": "",
+  "summary": "Under a Spot, Bulb, Sun or Window light a group no longer stands as one flat picture: a glass pane inside it stays a real lit glass block, the words beside it stay their own card, and turning, tipping, lifting or keying the group carries both together.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured by the walk a-group-turns-as-one-under-real-light-walk (window captures) and RealLightGroupTests (the label's corners against the pane, 1080p).",
+  "switched": {},
+  "try": [
+    {
+      "do": "File > New > Image at 1920 by 1080, draw a dark rectangle over the whole canvas, then a smaller rectangle for the pane."
+    },
+    {
+      "do": "Right-click the pane, pick New 3D Extrusion, and set its Finish to Glass in the panel."
+    },
+    {
+      "do": "With the Text tool type Ready to the right of the pane."
+    },
+    {
+      "do": "Pick the pane and Ready in the Layers list (Command-click) and press Command-G to group them.",
+      "shot": "2026-12-11-group-in-real-light-1-upright-sc.png"
+    },
+    {
+      "do": "Click an empty part of the canvas and set the Light section's Kind to Spot."
+    },
+    {
+      "do": "Pick the group and use Edit > Transform > Turn in 3D, dragging the swing grip: the pane and the word turn together.",
+      "shot": "2026-12-11-group-in-real-light-2-turned-sc.png"
+    },
+    {
+      "do": "Swing it the other way past upright and watch the word go back as the pane comes nearer.",
+      "shot": "2026-12-11-group-in-real-light-3-other-way-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Does the glass pane still look like glass catching the spot while the group is turned, rather than a flat picture of glass?",
+    "Does the word stay stuck beside the pane's edge as the group swings, with nothing sliding?",
+    "In the reel (Reels page, 'A glass pane and its label keyed as one group under a spot'), does the move read as one object travelling, not two?",
+    "Is it right that a group with rounded corners or a flat 2D rotation still stands as one flat picture under the light?"
+  ],
+  "rough": [
+    "Under the light a turned group lands up to about 35 points from where the painted light draws it at a 40 degree swing: the lit room's lens is narrower than the document's. Folded into real-light-lights-a-finished-edit-turned-windows, which owns matching the painted outline.",
+    "Swung so the word goes away, the pane's thick glass edge can pass over the first letter in perspective (third picture). That is the room's real geometry, not drift: the word keeps its place beside the pane within a hundredth of a pixel in the tests.",
+    "A group with rounded corners, a border, a flat 2D rotation, a clip to its box, a mask between members, or captions still stands as one flat card, because it has to be one picture before those apply.",
+    "A still group's word lands about 5 points off its own box when it stands in front of the group's plane and the group sits far from the middle of the frame: the price of moving the group as one rigid thing.",
+    "No mock covers this surface; nothing in the panel or menus changed."
+  ]
+}
