@@ -1,0 +1,35 @@
+{
+  "id": "words-and-pictures-put-on-a-3d-pane-stay-on-it-t",
+  "title": "Words and pictures put on a 3D pane stay on it: they move, turn, light and blur with the glass as one object",
+  "goal": "When a terminal, a title or a picture is meant to be on a glass pane or any solid in a 3D scene, it is part of that object: wherever the camera is and however the pane moves, lifts or turns, the words sit on its face, lit and focused like it. Today the words are a separate layer floating near the glass, so they slide off it under a real lens and lift away from it when the pane moves.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 1.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T00:38:14.819Z",
+  "updated": "2026-12-11T00:38:14.964Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-10, on the Lamplighter (Ghoztty) pass 2 reel: \"the sizzle real with 3d is quite amazing but buggy, especially in how the glass moves up without the text\", \"very jank\", and with a screenshot at 0:04 (queue/audits/2026-12-10-text-off-the-glass-user.png): \"why is the text off the glass\".\n\nREPRODUCED in the intake window from the reel's frames (queue/audits/2026-12-10-text-off-the-glass-17s-sheet.png, 16.8 to 19.2 s at 5 fps): during the gather the terminal text lifts above its pane before the glass follows, and panes pass through each other. CAUSE (read in Scripts/lamplighter-reel.mjs): each terminal is a separate add_text layer at depth DEPTH + TEXT_LIFT (60 + 16) while its pane is an add_solid box at depth 60 (lines 62, 153 to 158), placed at the pane's x and y plus 20, 22 and keyed with its own position keys (lines 169 to 174). Under a real perspective lens (85 mm at 0:04) layers at different depths shift against each other (parallax), so text 16 depth units in front of the glass lands off the pane in a close-up; and in the gather the two sets of keys and the different depth project differently, so text and pane separate. The script's own header says the workaround: 'the terminals are text layers standing just in front of the glass ... a pane further back drops to the floor while its text does not.' There is no way today to put words on a solid's face (AgentSolid has no picture or text option; set_model can put a picture on a model surface: Sources/PhotonzCore/AgentModel.swift ~205, a pattern to follow).\n\nRelated: real-light-lights-a-finished-edit-turned-windows (words stay in the shot) is about the finished edit losing windows and words under real light, not this; check it does not overlap. The panes passing through each other in the gather is choreography in the reel, logged on sizzle-reels-that-compete-with-commercial-vfx-or, not this task.",
+  "acceptance": [
+    "Reproduce first on the Lamplighter reel (Scripts/lamplighter-reel.mjs, queue/reels/2026-12-10-lamplighter-ghoztty-pass-2-thirteen-shots-readable-terminals.mp4): at 0:04 (85 mm macro on pane 1) the terminal text straddles the pane's left edge, and at 17.2 to 17.8 s the 'npm run dev' and 'git log' text rises above its pane while the glass is still in the row. Measure, per frame over the reel, how far each terminal's box sits from its pane's face in screen pixels; record the worst.",
+    "A way to put words, a picture or a clip ON a solid's face (front, back or any side of a box; a model's named surface): a person picks it from the Layer menu or the right-click menu on the solid, and an agent passes it to add_solid or set_layer (and add_text). The words are drawn into the face by the real-light renderer as part of the surface (as emissive screen content for a terminal, or printed or etched), so they are lit, reflected, refracted by the glass's thickness, blurred by depth of field and shadowed with it.",
+    "Moving, lifting, turning or keying the solid carries what is on it, with no second set of keys: the Lamplighter set rebuilt with this, the worst offset between each terminal and its pane's face is under 1 px at 1080p across every frame of the reel, measured and tabled.",
+    "A group of solids and layers can also move as one in 3D (a group's position, depth, tip and swing carry its members, each keeping its own depth inside it), for things that are near each other rather than on a face; tested with a pane and a free floating label.",
+    "The Photonz skill teaches it in the same commit (and drops the 'text standing just in front of the glass' workaround from the reel guidance).",
+    "A before and after reel (the 0:04 macro and the 17 to 20 s gather) under queue/audits/, named in the audit.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T00:38:14.821Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-11T00:38:14.963Z",
+      "note": "seq 4100 -> 1.5"
+    }
+  ]
+}

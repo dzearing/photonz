@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-10T22:43:51.573Z",
+  "updated": "2026-12-11T00:38:15.063Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -407,6 +407,10 @@
     {
       "t": "2026-12-10T22:43:51.569Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-11T00:38:15.062Z",
+      "note": "User on Lamplighter pass 2, 2026-12-10: 'quite amazing but buggy, especially in how the glass moves up without the text', 'very jank', 'why is the text off the glass' (screenshot at 0:04). Text off the glass is filed as words-and-pictures-put-on-a-3d-pane-stay-on-it (separate text layers at depth +16 drift off the pane under the real lens; no way to put words on a solid's face yet). Also jank in the gather at 17.2 to 17.8 s: panes pass through each other and jump between frames; choreograph the gather so no two panes intersect (stagger paths, lift before crossing) and re-shoot once the face feature lands."
     }
   ],
   "started": "2026-12-10T22:43:51.568Z",
