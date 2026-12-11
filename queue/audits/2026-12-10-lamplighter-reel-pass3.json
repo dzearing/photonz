@@ -1,0 +1,46 @@
+{
+  "feature": "Commercial-VFX reels: Lamplighter (Ghoztty), pass 3, a command opens a pane",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "Pass 3 gives the Ghoztty reel its product moment: the first terminal types agent split right and a second pane slides out of it. It also adds a cool moonlit turn in the middle and on the window, one pane dolly fewer, and a 4 s end card that racks in from soft to the wordmark. Judged 6 and 6 overall against films at 8 to 9, up from 5 and 5: the best score of any reel in this set. Still under the ship bar.",
+  "setup": "Watch it on the Reels page (Lamplighter, pass 3). Built through the agent tools on the probe by Scripts/lamplighter-reel.mjs (music take 3, --music), release Next, no switch changed, 720p export (7,043 s). Blind judge: Scripts/sizzle-judge.sh beside Pixel 11 and Copilot+ PCs (private, queue/reels/private/sizzle-vfx-reel-3/judge-5 and judge-6).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play Lamplighter (Ghoztty), pass 3.", "shot": "2026-12-10-lamplighter-pass3-sheet.png" },
+    { "do": "Watch 3 to 5 s: the command types, then the second pane slides out of the first.", "shot": "2026-12-10-lamplighter-pass3-split-pane.png" },
+    { "do": "Watch 10 to 12 s: the lantern drops and the row goes cool.", "shot": "2026-12-10-lamplighter-pass3-moonlight.png" },
+    { "do": "Watch 24.5 to 26 s: the whole window from above in moonlight.", "shot": "2026-12-10-lamplighter-pass3-window-moonlit.png" },
+    { "do": "Watch 26 to 30 s: the end card opens soft and the wordmark comes sharp.", "shot": "2026-12-10-lamplighter-pass3-end-card.png" },
+    { "do": "Play pass 2 beside it on the same page." }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass3": { "judge-5": "7/6/6/6/6/6/6", "judge-6": "7/6/7/6/6/5/6" },
+    "pass2 in the same runs": { "judge-5": "7/6/6/5/5/6/5", "judge-6": "7/6/6/5/4/5/5" },
+    "beside it": "Pixel 11 8/9/8/8/7/8/8 and 8/9/8/8/7/9/9; Copilot+ PCs 8/8/8/7/8/8/8 twice.",
+    "said": "Judge 5: terminal text in the wide pane shots is too small to read, two shots crop words at the frame edge ('ockers', 'd.log'), add a second feature headline between 'A pane per agent.' and the end card. Judge 6: remove the grainy speckle on the glass panes and in the reflections; 'the rack-focus end lockup with large type already works'.",
+    "gap": "6 and 6 overall against 8 to 9. Within 1 on lighting (7 vs 8), pacing (6 vs 7, Copilot+), type (6 vs 7, Pixel 11) and camera once (7 vs 8). Materials 6 against 8 to 9 and polish 5 to 6 against 8 to 9 are 2 to 3 under. Ship bar (within 1 on every axis) not met."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs (bar 0.70): 0.594 at most against any other reel or film (The room follows the screen pass 14). 0.901 against its own pass 2 and 0.734 against pass 1, as a re-shoot should. Passes (queue/reels/private/sizzle-vfx-reel-3/likeness-pass3.json).",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.2 s, end card 0.0 s still: passes. Loudest rise 6.5 LU at 20.4 s, on the reveal where the treatment puts it: FAILS the 6 LU bar by 0.5 (pass 2: 14.8 LU at 27.9 s on the end card).",
+    "sharpness": "Scripts/reel-sharpness.py: edge 210, crisp 0.73, soft frames 0% at 960 px (crisp bar 0.75: FAIL); at 640 px, the fair read of a 720p export, edge 255, crisp 0.81: PASS.",
+    "vfx": "Scripts/reel-vfx.py (checks-pass3.json): lantern on the glass 12.6x PASS; terminals in the glossy floor 3.4x PASS; whip smear 94x PASS; seam macro depth of field 9.6x PASS; pane shadows swing 11.8% PASS; six clear glass solids lit by the scene PASS. Gleam along the first pane's foot 8% FAIL (bar 10%, pass 2 16%). The end card is a rack in, not a pull between two depths: the wordmark goes from 0 to 26 and the terminals from 7 to 162, so everything sharpens and the check's 'one goes soft' half does not apply (judge 6 named the rack as what works). Shot 8's depth-of-field box FAILS 0.7x because both panes in it stand at the same depth: that shot has nothing to part."
+  },
+  "evaluate": [
+    "Does the typed command opening a second pane read as Ghoztty doing its job, the hero moment the earlier passes lacked?",
+    "Do the two cool moonlit shots give the middle and the close enough variety, or is it still one gold row?",
+    "Does the end card opening soft and racking onto the wordmark land better than pass 2's long push?",
+    "Is the speckle on the glass the first thing you notice, as both judges said?"
+  ],
+  "rough": [
+    "Not shipped: 6 and 6 overall against films at 8 to 9. The task stays open.",
+    "Speckle on the clear glass and in the floor reflections is both judges' main complaint and holds materials and polish 2 to 3 under: folded into natural-materials-glass-metal-plastic-wood-velve.",
+    "Two close-ups crop a neighbouring pane's words at the frame edge ('ockers' at 8.5 s, 'uild.log' at 14 to 16 s): left in the task log for pass 4.",
+    "A camera focused at 0.3 m drew a black frame; the rack starts at 1.5 m instead. Filed as a-camera-focused-very-close-blurs-the-picture-in.",
+    "The moonlit rim lies on the glass as a big speckled disc in any low shot facing it; the rim cannot be dimmed for one shot, so shot 13 went high. Folded into a-rim-light-and-a-floor-can-be-keyed-so-a-top-li.",
+    "The music's rise on the reveal is 6.5 LU against a 6 LU bar; left in the task log.",
+    "The export took 7,043 s for 30 s at 720p: already filed as a-30-second-reel-lit-by-real-light-with-glass-in.",
+    "No mock covers this surface."
+  ]
+}

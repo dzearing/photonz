@@ -291,17 +291,16 @@ Each technique below works on any footage:
    cool light from the other side (`rimAngle`, `rimAltitude` 90 is a top light,
    `rimStrength`, `rimColor`).
    `rimSoftness` 1 gleams broad on glass (by a screen, `rimAltitude` 40 or
-   lower);
-   `floor` `glossy` or `mirror` is black glass under the lowest piece
+   lower); `floor` `glossy` or `mirror` is black glass under the lowest piece
    (`matte`, `satin`, `off`, `floorColor`, `floorGloss`; a cyc and plinths:
    `recipes/product-shots.md`).
    Keep the set dark.
    Metal, glass or gloss that should read as photographed: `environment`
    `studio`, `overcast`, `sunset`, `window room` or an `.hdr`/`.exr` path
-   lights all round and shows in every reflection; `environmentTurn` swings
+   lights all round and shows in reflections; `environmentTurn` swings
    it, `environmentStrength` 1 as made.
    The light keys like the camera: `seconds` 0 `angle` 150, then `seconds` 4
-   `angle` 60 sweeps every shadow (`ease` too). Depth 0 stands off the wall: words lie on it at
+   `angle` 60 sweeps the shadows (`ease` too). Depth 0 stands off the wall: words lie on it at
    depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
    Words on glass: depth 16 in front of it.
    Solids ignore opacity keys here.
@@ -310,7 +309,8 @@ Each technique below works on any footage:
    3,830 points at 85, 2,250 at 50), so an 85 close-up wants `depth` near 2,600. `focusOn` a
    layer points the eye: it stays sharp and the `aperture` opens till half a
    metre off is soft (`blades` 7, `catsEye` 0.3). Wide shots barely soften. A pull is one call: `seconds`,
-   `duration`, `pullFrom` A, `focusOn` B; `follow` tracks; `aperture`
+   `duration`, `pullFrom` A, `focusOn` B (near the wall they barely part: rack
+   in from `focusDistance` 1.5); `follow` tracks; `aperture`
    0 is no lens. `move` `dollyZoom` once, at a reveal.
    A flat backdrop goes soft once it has a depth (`set_layer` `depth` -40). The same
    light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
@@ -318,16 +318,15 @@ Each technique below works on any footage:
    off glass or water, `bounce` 0.3 to 0.5 the colours of what is near, `haze`
    0.2 to 0.4 lit air at the edges, and `shafts` 0.5 to 0.7 god rays every piece
    cuts a gap in (best on a dark set; `shaftLength` their reach, `shaftColor`
-   their tint). They key with `seconds` like the angle (key `angle`
-   to sweep the rays); keep the words over them legible. The
+   their tint). They key with `seconds` (key `angle` to sweep the
+   rays); keep the words over them legible. The
    finish is a Look, the one home of Bloom a person also tunes:
    `run_command` `add_look` with `look` (`cinematicDark`, `neonNight`,
    `warmFilm`, `cleanBright`, `editorialPaper`, `monoAccent`) lays a grade, a
    bloom and grain over the whole edit; `set_effect` on that track's Bloom sets
    `amount` 25 to 40 (a soft glow round whatever is brightest), `halation` 20
    to 30 (film's thin warm red fringe) and `fringe`, and `set_keys` swells it on
-   a beat. On a light set keep the bloom low, since white on white has nothing
-   to glow against. That is the set's atmosphere; never add props to it. A painted solid is
+   a beat. On a light set keep the bloom low: white on white cannot glow. That is the set's atmosphere; add no props. A painted solid is
    `add_effect` `kind` `material` (`set_effect` `finish`, `roundness` -1 a
    sphere, `thickness`); a real one is `add_solid`. `set_effect` takes
    the `effect` by its place in `read_document`'s list; `set_keys` and `remove_keys`

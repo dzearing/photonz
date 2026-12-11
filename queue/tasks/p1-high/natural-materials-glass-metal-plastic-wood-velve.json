@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T00:24:37.042Z",
-  "updated": "2026-12-10T20:08:55.539Z",
+  "updated": "2026-12-11T00:57:57.608Z",
   "deps": [
     "things-to-light-beyond-a-laptop-pedestals-sphere",
     "ambient-light-that-feels-natural-a-studio-or-sky"
@@ -205,6 +205,10 @@
     {
       "t": "2026-12-10T20:08:55.538Z",
       "note": "From sizzle-reels-that-compete-with-commercial-vfx-or (Lamplighter reel, 2026-12-10): six clear-glass add_solid boxes (300x250, depth 0.05) under a warm bulb throw a speckled, unconverged patch onto a glossy floor and speckle their own lower halves, at preview AND at export quality (48 samples). It does not go with dust 0, haze 0 or a satin floor, so it is light through the glass (caustics), not the air. Frames: queue/audits/2026-12-10-lamplighter-pass1-lantern.png (floor under pane 2), -window.png (lower panes). Reel: queue/reels/2026-12-10-lamplighter-ghoztty-pass-1-a-lantern-wakes-six-glass-panes-w.mp4 at 3-9 s and 17-24 s. A judge called the panes 'murky'."
+    },
+    {
+      "t": "2026-12-11T00:57:57.607Z",
+      "note": "2026-12-10, Lamplighter pass 3 (sizzle-reels-that-compete-with-commercial-vfx-or, queue/reels/2026-12-11-lamplighter-ghoztty-pass-3-...mp4): both blind judges' single top fix is now the speckle on the clear glass panes and in their floor reflections ('they read as render artifacts and are what most separates this from a studio film', judge-6, polish 5). Worst where the soft rim lies on the glass: 11 s and 25.3 s (queue/audits/2026-12-10-lamplighter-pass3-moonlight.png, -window-moonlit.png). This is now the axis holding the reel under the ship bar."
     }
   ],
   "started": "2026-12-10T13:33:39.479Z",

@@ -110,3 +110,25 @@ pull and an end card that moves. Pass 2 keeps the idea and re-shoots it:
   six seconds.
 * **No vendor names on the terminals**: the agents' commands read `agent`.
 * Haze 0.06 to 0.035, dust 0.12 to 0.1, bloom 8 to 5.
+
+## As shot (2026-12-10, pass 3)
+
+Pass 2's judges (5 and 5 overall) asked for the product doing something
+before the logo, fewer repeated gold pane dollies, a shorter end card whose
+focus pull reads, calmer music and less glow on the headline. Pass 3:
+
+* **The hero moment is the product's own move.** At 3 s the first terminal
+  types `agent split right` letter by letter and the second pane slides out of
+  the first and wakes: Ghoztty opening a pane on command, filmed at 85 mm with
+  the camera easing back to take in both panes.
+* **One dolly fewer, one shot in another colour.** The third-pane dolly is
+  folded into the floor-level shot, and the high shot of the row (10 to 12 s)
+  drops the lantern to a glimmer so the cool moonlit rim leads. A second cool
+  shot, the whole window seen from above after the seam macro, replaces two
+  seconds of end card.
+* **A 4 s end card that racks in**: 85 mm at f1.4, opening focused short of
+  everything (`focusDistance` 1.5, all soft) and coming sharp on the wordmark
+  by 27.5 s. Pass 2's pull between the window and the wall did not read: at a
+  wide framing they are too near each other in depth to part.
+* **Music take 3** of the same request (6.3 LU at most, on the reveal), bloom
+  5 to 3, the lantern at 0.35 under the headline.

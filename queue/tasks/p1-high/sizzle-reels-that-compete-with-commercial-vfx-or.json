@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-11T00:38:15.063Z",
+  "updated": "2026-12-11T00:58:29.639Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -411,6 +411,34 @@
     {
       "t": "2026-12-11T00:38:15.062Z",
       "note": "User on Lamplighter pass 2, 2026-12-10: 'quite amazing but buggy, especially in how the glass moves up without the text', 'very jank', 'why is the text off the glass' (screenshot at 0:04). Text off the glass is filed as words-and-pictures-put-on-a-3d-pane-stay-on-it (separate text layers at depth +16 drift off the pane under the real lens; no way to put words on a solid's face yet). Also jank in the gather at 17.2 to 17.8 s: panes pass through each other and jump between frames; choreograph the gather so no two panes intersect (stagger paths, lift before crossing) and re-shoot once the face feature lands."
+    },
+    {
+      "t": "2026-12-11T00:58:29.110Z",
+      "note": "Claim 9: Lamplighter pass 3 on pass 2's judges' notes. Adversarial review: a product-film viewer wants to see the product do its job before the logo, a build with variety (not one gold row dollied five times), and an end card that lands rather than holds. Ghoztty's job is opening a pane on command, so the hero is the first terminal typing 'agent split right' (add_text reveal typewriter) and the second pane sliding out of the first (position keys), at 85 mm with the camera easing back. Chose this over a real Ghoztty screenshot because it is the product's own move on the reel's own set, and a screenshot on a card is what the treatment rules out."
+    },
+    {
+      "t": "2026-12-11T00:58:29.203Z",
+      "note": "Pass 3 changes: the split at 3 to 5 s; the third-pane dolly folded into the floor-level shot; a cool shot at 10 to 12 s (lantern keyed to 0.12 so the moonlit rim leads) and a second, the window from above at 24.5 to 26 s; end card 4 s on 85 mm f1.4 that racks in from focusDistance 1.5 to focusOn the wordmark (pass 2's pull from the window to the wall could not part them); music take 3; bloom 5 -> 3; lantern 0.5 -> 0.35 under the headline. Chose a high angle for shot 13 over a low three-quarter because the rim lay on the glass as a big speckled disc from either low side."
+    },
+    {
+      "t": "2026-12-11T00:58:29.290Z",
+      "note": "Blind judge (queue/reels/private/sizzle-vfx-reel-3/judge-5, -6): pass 3 7/6/6/6/6/6/6 and 7/6/7/6/6/5/6; pass 2 in the same runs 7/6/6/5/5/6/5 and 7/6/6/5/4/5/5; Pixel 11 8-9 overall, Copilot+ PCs 8. 6 overall is the best of any reel in this task (5 before). Within 1 on lighting, pacing, type and once camera; materials (6 vs 8-9) and polish (5-6 vs 8-9) 2-3 under. Ship bar not met. Judges: speckle on the glass and reflections is the top fix; two close-ups crop a neighbour's words at the frame edge; small terminal text in wide shots; a second feature headline before the end card. 'The rack-focus end lockup with large type already works.'"
+    },
+    {
+      "t": "2026-12-11T00:58:29.376Z",
+      "note": "Measured pass 3: originality 0.594 max against any other reel (bar 0.70) PASS, 0.901 against its own pass 2; craft hold 0.2 s PASS, loudest rise 6.5 LU at 20.4 s on the reveal FAIL by 0.5 (pass 2 14.8 LU on the end card); sharpness crisp 0.73 at 960 FAIL, 0.81 at 640 PASS; VFX (checks-pass3.json): lantern 12.6x, floor reflection 3.4x, whip 94x, seam DoF 9.6x, pane shadows swing 11.8%, glass solids PASS; gleam travel 8% FAIL (bar 10%, pass 2 16%); end card is a rack in (wordmark 0 -> 26, terminals 7 -> 162), not a pull between depths; shot 8's DoF box 0.7x because both panes in it stand at one depth."
+    },
+    {
+      "t": "2026-12-11T00:58:29.463Z",
+      "note": "Gaps (every reel is a review): filed a-camera-focused-very-close-blurs-the-picture-in (p2): focusDistance 0.3 m renders a black frame (mean 0.15 of 255; 0.35 m gives 55, 0.5 m 71), reproduced on the probe; heavy defocus is also speckled. Folded into a-rim-light-and-a-floor-can-be-keyed-so-a-top-li (moonlit rim lies on the glass as a disc and cannot be dimmed per shot) and natural-materials-glass-metal-plastic-wood-velve (glass speckle is now both judges' top fix). left rough, not filed: the 7,043 s export (already a-30-second-reel-lit-by-real-light-with-glass-in); neighbour words cropped at frame edges in two 85 mm close-ups (a framing choice for pass 4)."
+    },
+    {
+      "t": "2026-12-11T00:58:29.551Z",
+      "note": "Skill (recipes/reels.md, whole skill 79,993 of 80,000 bytes): near the wall a pull barely parts two pieces, so rack in from focusDistance 1.5 to focusOn. Trimmed four sentences to pay for it. Audit queue/audits/2026-12-10-lamplighter-reel-pass3.json; pass 3 on the Reels page. Full Scripts/test.sh green (exit 0)."
+    },
+    {
+      "t": "2026-12-11T00:58:29.638Z",
+      "note": "Next pass (judges' notes): get rid of the glass speckle (natural-materials task, or a satin or frosted glass that hides it), frame close-ups so no neighbour's words are cut at the edge, a second feature headline between 'A pane per agent.' and the end card, a music take that rises 6 LU or less on the reveal. Or a fourth reel (Ztabby shadow play needs no glass) while the glass speckle waits."
     }
   ],
   "started": "2026-12-10T22:43:51.568Z",

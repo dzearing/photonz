@@ -22,6 +22,13 @@
 // blur; the headline framed with a margin; less haze; an end card that keeps
 // moving while the focus pulls from the window to the wordmark.
 //
+// Pass 3 (2026-12-10) answers pass 2's judges: the product's hero moment (the
+// first terminal types `agent split right` and the second pane slides out of
+// it, the way Ghoztty opens a pane on command), one pane dolly fewer in the
+// middle, a cool shot where the lantern drops and the moonlit rim leads, a
+// 4 s end card on an 85 mm lens so the pull from the window to the wordmark
+// reads, less glow (bloom 3, the lantern lower under the headline).
+//
 //   node Scripts/lamplighter-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--size 720p] [--no-music] [--music <file>]
 //   ... --doc <id>   re-keys only the camera of a set this script built before
 //                    (its layer ids from <out-folder>/set.json), so framings are
@@ -36,7 +43,7 @@ import { connect, idOf } from "./reel-mcp.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
-const valued = ["--end-light", "--dust", "--floor", "--frames", "--size", "--music", "--frame-size", "--haze", "--bloom", "--doc", "--shots"];
+const valued = ["--rack-from", "--end-light", "--dust", "--floor", "--frames", "--size", "--music", "--frame-size", "--haze", "--bloom", "--doc", "--shots"];
 const valueOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1])) ?? "/tmp/lamplighter");
 mkdirSync(out, { recursive: true });
@@ -45,7 +52,7 @@ const W = 1920, H = 1080, LENGTH = 30;
 const HAZE = Number(valueOf("--haze") ?? 0.035);
 const DUST = Number(valueOf("--dust") ?? 0.1);
 const FLOOR_FINISH = valueOf("--floor") ?? "glossy";
-const BLOOM = Number(valueOf("--bloom") ?? 5); // percent
+const BLOOM = Number(valueOf("--bloom") ?? 3); // percent
 const [END_ANGLE, END_ALT] = (valueOf("--end-light") ?? "270,60").split(",").map(Number);
 // Bar lines of a 120 bpm take (make_music counts bars back from the peak).
 const BAR = (n) => +(1.95 + 2 * (n - 1)).toFixed(2);
@@ -61,7 +68,7 @@ const grid = (i) => {
 };
 // No vendor names on screen: the agents are "agent".
 const TERMINALS = [
-  "$ agent \"fix login\"\n  reading auth/\n  1 test fixed",
+  "$ agent split right\n  pane 2 ready\n  ~ %",
   "$ npm run dev\n  ready on :3000\n  watching 214 files",
   "$ agent review\n  3 notes, 0 blockers\n  ok to merge",
   "$ git log --oneline\n  a3f9 split right\n  71c2 new pane",
@@ -69,7 +76,13 @@ const TERMINALS = [
   "$ ssh studio\n  last login 09:41\n  ~ %",
 ];
 // When the lantern reaches each pane and it wakes: inside the shot that shows it.
-const WAKE = [3.25, 5.4, 7.2, 8.7, 10.3, 14.2];
+const WAKE = [3.0, 4.75, 7.2, 8.7, 10.3, 14.2];
+// The split: the first terminal types its command, then the second pane slides out of it.
+const TYPE_AT = 3.05, SPLIT = [3.95, 4.6];
+// The cool shot: the lantern drops so the moonlit rim leads.
+const COOL = [BAR(5), BAR(6)];
+// The end card: 4 s.
+const END = 26;
 // Where the lantern sits (its angle round the set) as it reaches each pane.
 const LANTERN_AT = [166, 139, 113, 86, 60, 33];
 
@@ -84,15 +97,13 @@ const paneMid = (i) => { const a = hall(i); return at(a.x + PW / 2, a.y + PH / 2
 const SHOTS = [
   { name: "1 glass foot macro", from: 0, to: BAR(2) - 1, focus: ["pane", 0], lens: [85, 2.0],
     cam: [[...at(70, 850), 2650, 4, -34], [...at(150, 850), 2720, 4, -28]] },
-  { name: "2 first terminal wakes", from: BAR(2) - 1, to: BAR(3) - 1, focus: ["term", 0], lens: [85, 2.8],
-    cam: [[...at(150, 700), 2650, 0, 8], [...at(150, 700), 2760, 0, 4]] },
-  { name: "3 floor level, the row", from: BAR(3) - 1, to: BAR(4) - 1, focus: ["term", 1], lens: [35, 2.0],
-    cam: [[...at(420, 790), 480, 3, -40], [...at(560, 790), 540, 3, -34]] },
-  { name: "4 third pane, from the right", from: BAR(4) - 1, to: BAR(4) + 0.5, focus: ["term", 2], lens: [50, 2.0],
-    cam: [[...paneMid(2), 1050, 4, 30], [...paneMid(2).map((v, k) => v + [30, 0][k]), 1120, 4, 26]] },
+  { name: "2 the split: a command opens a pane", from: BAR(2) - 1, to: BAR(3) - 1, focus: ["term", 0], lens: [85, 2.8],
+    cam: [[...at(180, 700), 2600, 0, 8], [...at(330, 720), 2150, 0, 2]] },
+  { name: "3 floor level, the row", from: BAR(3) - 1, to: BAR(4) + 0.5, focus: ["term", 1], lens: [35, 2.0],
+    cam: [[...at(420, 790), 480, 3, -40], [...at(640, 790), 560, 3, -30]] },
   { name: "5 fourth terminal close", from: BAR(4) + 0.5, to: BAR(5), focus: ["term", 3], lens: [85, 2.8],
     cam: [[...at(1100, 700), 2600, 0, -6], [...at(1100, 700), 2700, 0, -3]] },
-  { name: "6 the row lit, high", from: BAR(5), to: BAR(6), focus: ["pane", 4], lens: [35, 2.8],
+  { name: "6 the row in moonlight, high", from: COOL[0], to: COOL[1], focus: ["pane", 4], lens: [35, 2.8],
     cam: [[...at(1250, 700), 180, 30, 12], [...at(1150, 700), 230, 26, 8]] },
   { name: "7 the headline", from: BAR(6), to: BAR(7), focus: ["head"], lens: [50, 4],
     cam: [[...at(700, 400), 380, 2, -8], [...at(700, 400), 460, 2, -4]] },
@@ -106,8 +117,10 @@ const SHOTS = [
     cam: [[...at(960, 630), 700, 4, 18], [...at(960, 630), 800, 3, -8]] },
   { name: "12 the seam", from: BAR(11) + 0.5, to: BAR(12) + 0.5, focus: ["term", 3], lens: [85, 2.0],
     cam: [[...at(806, 630), 2550, 2, -26], [...at(806, 630), 2650, 2, -18]] },
-  { name: "13 wordmark", from: BAR(12) + 0.5, to: LENGTH, focus: ["mark"], lens: [50, 2.0],
-    cam: [[...at(960, 560), 40, 4, 0], [...at(960, 340), 380, -1, 0]] },
+  { name: "13 the window in moonlight, low", from: BAR(12) + 0.5, to: END, focus: ["grid"], lens: [35, 2.4],
+    cam: [[...at(860, 660), 320, 26, -14], [...at(960, 660), 400, 22, -6]] },
+  { name: "14 wordmark", from: END, to: LENGTH, focus: ["mark"], lens: [85, 1.4],
+    cam: [[...at(960, 380), 1600, 2, 0], [...at(960, 300), 1950, 0, 0]] },
 ];
 
 const photonz = await connect("lamplighter");
@@ -129,7 +142,7 @@ async function buildSet() {
   }
   const headline = await wallWords("A pane per agent.", "A pane per agent.", 200, 230, 120, 800, "#EDE6DA", BAR(6) + 0.2, BAR(7) + 0.3);
   await must("set_layer", on({ layer: headline, reveal: { style: "maskReveal", unit: "word", seconds: BAR(6) + 0.2, staggerSeconds: 0.12, curve: "Ease out expo" } }));
-  const MARK_AT = SHOTS[12].from;
+  const MARK_AT = END;
   const mark = await wallWords("Ghoztty", "Ghoztty", 650, 60, 180, 700, "#D8D1C5", MARK_AT, LENGTH);
   const line = await wallWords("Panes on command.", "Panes on command.", 735, 298, 56, 500, "#B9B2A6", MARK_AT + 1.2, LENGTH, 0.01);
   await must("set_keys", on({ layer: line, property: "opacity", keys: [{ seconds: MARK_AT + 1.2, value: 0 }, { seconds: MARK_AT + 1.8, value: 100 }] }));
@@ -143,6 +156,7 @@ async function buildSet() {
     const term = idOf(await must("add_text", on({ text: TERMINALS[i], x: a.x + 20, y: a.y + 22, fontSize: 18, fontName: "SF Mono", weight: 500,
       color: "#C9FFD9", shadow: false, seconds: 0, lengthSeconds: LENGTH, name: `Terminal ${i + 1}` })));
     await must("set_layer", on({ layer: term, depth: DEPTH + TEXT_LIFT }));
+    if (i === 0) await must("set_layer", on({ layer: term, reveal: { style: "typewriter", unit: "letter", seconds: TYPE_AT, staggerSeconds: 0.035 } }));
     // It wakes as the lantern reaches it: a flicker, then on.
     const w = WAKE[i];
     await must("set_keys", on({ layer: term, property: "opacity", keys: [
@@ -150,9 +164,13 @@ async function buildSet() {
       { seconds: w + 0.16, value: 15 }, { seconds: w + 0.3, value: 100 }] }));
     // Then the six glide together into one window, locking on the peak.
     const start = BAR(8) + 0.4 + i * 0.25;
+    // The second pane comes out of the first on its command.
+    const from = i === 1 ? hall(0) : a;
     for (const [layer, dx, dy] of [[pane, 0, 0], [term, 20, 22]]) {
       await must("set_keys", on({ layer, property: "position", keys: [
-        { seconds: 0, value: { x: a.x + dx, y: a.y + dy } }, { seconds: start, value: { x: a.x + dx, y: a.y + dy } },
+        { seconds: 0, value: { x: from.x + dx, y: from.y + dy } },
+        ...(i === 1 ? [{ seconds: SPLIT[0], value: { x: from.x + dx, y: from.y + dy } }, { seconds: SPLIT[1], value: { x: a.x + dx, y: a.y + dy }, curve: "Ease out expo" }] : []),
+        { seconds: start, value: { x: a.x + dx, y: a.y + dy } },
         { seconds: LOCK - 0.1, value: { x: b.x + dx, y: b.y + dy }, curve: "Ease in out sine" }] }));
     }
     panes.push(pane); terms.push(term);
@@ -166,10 +184,13 @@ async function buildSet() {
     shaftColor: "#FFC98A", rim: true, rimAngle: 70, rimAltitude: 72, rimStrength: 0.18, rimColor: "#B9CBFF", rimSoftness: 1,
     floor: FLOOR_FINISH, floorColor: "#07080A", shadowColor: "#030304" }));
   // Dimmed under the headline shot so its glow does not sit behind the words.
-  const lantern = [[0, 178, 16, 0.9], ...WAKE.map((w, i) => [w, LANTERN_AT[i], 18 + i, 0.9]),
-    [BAR(6), 52, 22, 0.5], [BAR(7) - 0.05, 36, 23, 0.5],
-    [BAR(8) + 0.4, 20, 24, 0.9], [LOCK, 92, 64, 1.0], [SHOTS[11].to - 0.05, 100, 70, 0.8],
-    [SHOTS[12].from, END_ANGLE, END_ALT, 0.7], [LENGTH, END_ANGLE + 10, END_ALT, 0.7]];
+  const lantern = [[0, 178, 16, 0.9], ...WAKE.map((w, i) => [w, LANTERN_AT[i], 18 + i, w >= COOL[0] && w < COOL[1] ? 0.12 : 0.9]),
+    [COOL[0] - 0.05, 72, 20, 0.9],
+    [COOL[0], 70, 20, 0.12], [COOL[1] - 0.05, 60, 21, 0.12],
+    [BAR(6), 52, 22, 0.35], [BAR(7) - 0.05, 36, 23, 0.35],
+    [BAR(8) + 0.4, 20, 24, 0.9], [LOCK, 92, 64, 1.0], [SHOTS[10].to - 0.05, 100, 70, 0.8],
+    [SHOTS[11].from, END_ANGLE, END_ALT, 0.15], [END - 0.05, END_ANGLE, END_ALT, 0.15],
+    [END, END_ANGLE, END_ALT, 0.7], [LENGTH, END_ANGLE + 10, END_ALT, 0.7]];
   lantern.sort((a, b) => a[0] - b[0]);
   for (const [seconds, angle, altitude, strength] of lantern)
     await must("set_light", on({ seconds, angle, altitude, strength, ease: "easeInAndOut" }));
@@ -195,13 +216,16 @@ async function keyCamera(set) {
     await must("set_camera", on({ seconds: end, x: b[0], y: b[1], depth: b[2], tip: b[3], swing: b[4], focalLength: focal, aperture,
       curve: last ? "Ease out" : "Ease in out sine" }));
     if (shot.focus[0] === "mark") {
-      // The end card: focus rests on the window, then pulls up to the wordmark.
-      await must("set_camera", on({ seconds: shot.from + 0.8, duration: 1.6, pullFrom: set.panes[1], focusOn: set.mark }));
+      // The end card racks in: it opens with the lens focused short of
+      // everything, so the whole frame is soft, and the wordmark comes sharp.
+      await must("set_camera", on({ seconds: shot.from, focusDistance: Number(valueOf("--rack-from") ?? 1.5) }));
+      await must("set_camera", on({ seconds: shot.from + 0.3, focusDistance: Number(valueOf("--rack-from") ?? 1.5) }));
+      await must("set_camera", on({ seconds: shot.from + 1.5, focusOn: set.mark }));
     } else {
       await must("set_camera", on({ seconds: shot.from, focusOn: focusLayer(shot.focus) }));
       await must("set_camera", on({ seconds: end, focusOn: focusLayer(shot.focus) }));
     }
-    if (i === 4) await must("set_camera", on({ seconds: shot.from, move: "whipRight" }));
+    if (shot.name.startsWith("5 ")) await must("set_camera", on({ seconds: shot.from, move: "whipRight" }));
   }
 }
 
