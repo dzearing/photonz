@@ -2402,3 +2402,21 @@ extension Layer {
         return factor.isFinite && factor > 0 ? factor : 1
     }
 }
+
+extension Layer {
+    /// True where this layer's own keys carry it about: a position, size,
+    /// turn or depth keyed to more than one value. A lit room stands such a
+    /// piece exactly where its keys put it, and rests nothing on it
+    /// (`LitRest`): resting is for a set as it is laid out, and judged anew
+    /// every frame it let a pane rising past another jump onto it and off it
+    /// again (`panes-rising-in-a-3d-scene-move-smoothly-none-ju`, 2026-12-10).
+    public var keysCarryItAbout: Bool {
+        (motions ?? []).contains { motion in
+            guard motion.isOn,
+                  [.position, .scale, .rotation].contains(motion.property) || motion.property.isSpace
+            else { return false }
+            let values = motion.keys.map(\.value)
+            return values.contains { $0 != values.first }
+        }
+    }
+}

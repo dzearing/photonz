@@ -13,8 +13,8 @@
    `profile` [radius, height] from the bottom middle, up the outside, back
    in). `material`, `color`; one part: `set_model` `surface` `Top`. On a
    video: `lengthSeconds` (5 s unsaid).
-3. **Placing.** A bottom near the top of what holds it (its answered
-   `frame`), or the floor, rests there, centred; so does the product (a
-   picture, a `set_device` clip, a model). Turn with `swing` only;
+3. **Placing.** A bottom near the top of what holds it (its `frame`) or
+   the floor rests there, centred, as does a picture, device or model;
+   one its keys move does not. Turn with `swing` only;
    `set_camera` `tip` 10, `focalLength` 85.
 4. `render_picture`: one plinth, few props.

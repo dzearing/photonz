@@ -43,9 +43,13 @@ public struct LitStagePiece: Hashable, Sendable {
     /// 2026-12-10 a card reached by its picture, the whole canvas, so words
     /// lying on the wall were pulled forward onto any solid under them.
     public var top: CGFloat?
+    /// Set for a piece its own keys carry about (`Layer.keysCarryItAbout`):
+    /// it stands exactly where they put it and nothing rests on it
+    /// (`LitRest`), so it never jumps onto or off another piece it passes.
+    public var moves: Bool
 
     public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil,
-                foot: CGFloat? = nil, top: CGFloat? = nil) {
+                foot: CGFloat? = nil, top: CGFloat? = nil, moves: Bool = false) {
         self.name = name
         self.frame = frame
         self.lift = lift
@@ -53,6 +57,7 @@ public struct LitStagePiece: Hashable, Sendable {
         self.shines = shines
         self.foot = foot
         self.top = top
+        self.moves = moves
     }
 }
 

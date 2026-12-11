@@ -140,12 +140,21 @@ enum LitRest {
             let mesh = memo.mesh(primitive)
             let k = scale(solid, mesh)
             let world = mesh.positions.map { solid.toWorld(Vec3(Double($0.x), Double($0.y), Double($0.z)) * k) }
+            // Which way each corner faces in the room, up or down: only a
+            // top holds anything. An underside over a piece is not a floor
+            // for it, and until 2026-12-10 a pane rising over a still one
+            // pushed it up onto its own underside (`LitStageMovingPiecesTests`).
+            let origin = solid.toWorld(.zero)
+            let up = mesh.normals.count == mesh.positions.count
+                ? mesh.normals.map { solid.toWorld(Vec3(Double($0.x), Double($0.y), Double($0.z))).y - origin.y }
+                : nil
             for surface in mesh.surfaces {
                 var t = 0
                 while t + 2 < surface.indices.count {
-                    triangles.append((world[Int(surface.indices[t])], world[Int(surface.indices[t + 1])],
-                                      world[Int(surface.indices[t + 2])]))
+                    let i = Int(surface.indices[t]), j = Int(surface.indices[t + 1]), l = Int(surface.indices[t + 2])
                     t += 3
+                    if let up, up[i] + up[j] + up[l] <= 0 { continue }
+                    triangles.append((world[i], world[j], world[l]))
                 }
             }
             guard !world.isEmpty else { return }
@@ -213,7 +222,10 @@ extension LitStage {
            let top = floorTop {
             sweep = (top, size.y - sweepThickness)
         }
-        for entry in order {
+        // A piece its keys carry about stands where they put it, and nothing
+        // rests on it: judged anew every frame, resting let a pane rising
+        // past another jump onto its top and off again.
+        for entry in order where !entry.piece.moves {
             var mover = solids[entry.index]
             var points = LitRest.points(of: mover, entry.mover)
             let height = LitRest.height(of: mover, entry.mover, points: points)
@@ -225,7 +237,7 @@ extension LitStage {
             let sink = LitRest.reach * height
             // What can hold it: the other solids made from numbers. Only a
             // solid made from numbers stands on the floor.
-            let others = resting.filter { $0.index != entry.index && $0.mover.primitive != nil }
+            let others = resting.filter { $0.index != entry.index && $0.mover.primitive != nil && !$0.piece.moves }
             let grounds = others.compactMap { other in
                 other.mover.primitive.map { (entry: other, ground: LitRest.Ground(solids[other.index], $0)) }
             }

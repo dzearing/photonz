@@ -199,7 +199,8 @@ extension DocumentRenderer {
                     name: name, frame: outline ?? layer.frame, lift: layer.turn3D?.depth ?? 0,
                     solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
                                          tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen,
-                                         primitive: layer.model?.primitive)))
+                                         primitive: layer.model?.primitive),
+                    moves: layer.keysCarryItAbout))
                 continue
             }
             var bare = layer
@@ -218,7 +219,7 @@ extension DocumentRenderer {
             }
             // Its picture covers the canvas; it stands on its own bottom edge.
             pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines,
-                                        foot: layer.frame.maxY, top: layer.frame.minY))
+                                        foot: layer.frame.maxY, top: layer.frame.minY, moves: layer.keysCarryItAbout))
         }
 
         // Seen through the document's own camera: a pan, push, zoom, roll,

@@ -1,0 +1,34 @@
+{
+  "feature": "Panes rising in a 3D scene move smoothly",
+  "epic": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "task": "panes-rising-in-a-3d-scene-move-smoothly-none-ju",
+  "summary": "Solids keyed to glide past each other in a real-light scene now go exactly where their keys put them. On the Lamplighter gather no pane lifts onto, drops onto or jumps back past another pane any more.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default, once the loop has refreshed it with this commit. The set is the Lamplighter reel's, saved at ~/Library/Caches/Photonz Audit/lamplighter-gather.photonz. The clips were filmed with the editor's own frame renderer (video_frame) at 30 fps, 16 to 20 s, before and after, on Photonz Probe.",
+  "switched": {},
+  "try": [
+    { "do": "Watch the before and after reels of the Lamplighter gather on the dashboard's Reels page.", "shot": "2026-12-10-panes-rise-smoothly-sheet-before.png" },
+    { "do": "In the before reel, watch the 'agent review' pane at 17.4 s: it lifts with its neighbours and drops back at 17.6 s." },
+    { "do": "In the after reel, watch the same pane: it only slides across, and the 'npm run dev' pane rises steadily in front of it.", "shot": "2026-12-10-panes-rise-smoothly-sheet-after.png" },
+    { "do": "In Photonz Dev, choose File > Open and open lamplighter-gather.photonz from the folder in the setup." },
+    { "do": "Put the playhead at 16 s and press Space to play the gather to 20 s." },
+    { "do": "Press Left Arrow and Right Arrow to step frame by frame from 17.3 to 17.7 s and watch each pane's height." }
+  ],
+  "evaluate": [
+    "Does every pane in the gather now move one way, with no frame where it jumps back toward where it started?",
+    "Is anything you built by laying a solid on a plinth (a product shot) still sitting on its plinth as before?",
+    "If you key a ball to slide across a plinth, is it acceptable that it now goes where its keys say rather than being pulled onto the plinth?"
+  ],
+  "rough": [
+    "Cause, measured: the lit room rests a solid on whatever is under it, judged afresh every frame. A pane at the same depth as one rising past it was pushed up onto that pane's UNDERSIDE (17.567 s: pane 3, keyed only sideways, stood 0.235 m above the floor), and a rising pane was pushed up onto, or snapped down onto, the top of a pane it passed. Fixed two ways: only a top holds anything, and a piece its own keys move stands where they put it and holds nothing.",
+    "Measured on the saved set, every frame 16.3 to 19.9 s, where the lit room stands each pane: before, 20 backward steps across the six panes (pane 1: 2, worst 0.249 m; pane 2: 6, 0.172 m; pane 3: 3, 0.239 m; pane 4: 5, 0.320 m; pane 5: 2, 0.254 m; pane 6: 2, 0.307 m). After: none on any pane.",
+    "Frame to frame image change (320 by 180 grey), 16 to 20 s: the 17.633 s spike (9.6 against 4.1 around it) is gone. The spike at 16.367 s (7.7 against 1.2) is still there, in both: it is the lantern, not a pane. The light's keys picked up Hold curves from the camera cuts near them, so the lantern sits still and then jumps. Filed as a-keyed-scene-light-glides-between-its-keys-inst.",
+    "A solid keyed to slide along a plinth is no longer pulled onto the plinth's top or centred in its depth: it goes where its keys put it. Chose that over fading the rest in and out because any rest judged per frame either jumps or sticks as a piece passes another; the product-shot recipe in the agent skill now says so in one line.",
+    "Pictures here are the editor's frame renders and contact sheets, not window captures: the fix is inside the renderer, with nothing in the window to photograph. The product-shot walks and words-on-a-pane walk all pass with real window pictures.",
+    "The panes still pass through each other on their way into the window; that is the reel's choreography, already logged on sizzle-reels-that-compete-with-commercial-vfx-or."
+  ],
+  "media": [
+    "2026-12-10-panes-rise-smoothly-before-16-20s.mp4",
+    "2026-12-10-panes-rise-smoothly-after-16-20s.mp4",
+    "2026-12-10-panes-rise-smoothly-compare-16-20s.mp4"
+  ]
+}
