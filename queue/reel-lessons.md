@@ -92,7 +92,9 @@ Each is a defect in any reel. Check in brackets.
    because they are clear." And: "I keep saying frosted because the shadows
    appear behind the perfectly clear glass and distract" (what is behind a
    frosted pane is diffused, not sharp). And: "the frosted glass shouldn't be
-   textured, just translucent" (no grain or speckle on the face).
+   textured, just translucent" (no grain or speckle on the face). What the user
+   means: "glossy but blurred or semi transparent glass, so that the background
+   more diffused": a glossy face with sharp highlights, a blurred view through.
    Landed 2026-12-12: a solid glows from within (`add_solid` `glow`,
    `glowStrength`, `glowReach`, `glowCycle`; the layer's Glow in the
    Inspector). Frosted panes glowing at 70 in deep colours read 4x to 31x the
