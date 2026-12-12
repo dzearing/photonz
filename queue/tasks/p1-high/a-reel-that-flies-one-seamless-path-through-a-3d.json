@@ -1,0 +1,36 @@
+{
+  "id": "a-reel-that-flies-one-seamless-path-through-a-3d",
+  "title": "A reel that flies one seamless path through a 3D world, from the first thing to the last, instead of cutting between boxes",
+  "goal": "A 3D reel is one continuous camera flight through a single built world: the camera glides, arcs and banks from one highlighted thing to the next, slowing to show each and speeding between them, with no cuts, the way a launch film's one-take move feels. Today each beat is its own set-up (a box, tilted and zoomed) joined by cuts, swipes or fades.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 1,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T12:53:46.534Z",
+  "updated": "2026-12-12T12:53:46.681Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12, watching the Lamplighter reel the loop is making: \"it does not move through space from first to last in one seemless path. I see box. Then immediate transition to another box. Sometimes there's a swipe or fade but usually just another box that we just tilt and zoom in on, rather than fly around in 3d space, to each thing we want to highlight.\"\n\nMeasured in the intake window on pass 7 (30 s, 30 fps): cut frames at 3.0, 8.5, 10.0, 12.0, 14.0, 16.0, 22.4, 24.4, 26.0 s and a few doubled frames at cuts; shot lengths 1.5 to 6.5 s. Pass 2 had 10 cuts. The reel's judges asked for 'beat-cut shots' (sizzle-reels-that-compete-with-commercial-vfx-or log) and the skill says 'Launch films cut about every 1.3 s in the build, or let one moving camera do the cutting' (plugin/skills/photonz/recipes/reels.md ~70): the agent picks cuts. The user wants the other way. Existing camera: set_camera with focalLength, tip, swing, moves drift, push in, whip, orbit, dollyZoom (reels.md ~279 to 313); no path through stops.\n\nThis redirects the in-progress Lamplighter work (sizzle-reels-that-compete-with-commercial-vfx-or): its next pass should wait for this flight tool or be this task's test reel. Related: motion-that-feels-like-apple-springs-speed-ramps (speed ramps along the flight belong here), a-camera-whip-across-a-reel-cut (moot if there are no cuts).",
+  "acceptance": [
+    "Measured first on today's reel (queue/reels/2026-12-12-lamplighter-ghoztty-pass-7-a-staged-window-as-the-hero-shot.mp4): cuts per 30 s, longest unbroken move, total camera travel in depth and total turn. Intake measured 13 cut frames (about 10 shots) in 30 s and a longest shot of 6.5 s.",
+    "A camera path tool for people and agents: a flight through stops, each stop a target (a layer, a group or a point) with a framing (how much of the frame it fills, from which side and height) and a hold, joined by a smooth spline the app works out (curved arcs, not straight dollies; constant-speed parametrised so speed only changes where eased; banking into turns as an option; never passing through a solid or a pane). Keyable and editable on the timeline as one camera track; the agent gets it as one call (for example set_camera with stops, or fly_camera). Its look is drawn as a path in 3D in the editor.",
+    "The world, not a box per beat: the set for a reel is laid out once in real 3D (pieces at depths and heights along a route, like rooms or a landscape the camera passes through), and the skill teaches building the route first, then the flight.",
+    "The Lamplighter (Ghoztty) reel rebuilt as one take: at most one cut in 30 s (zero preferred), every feature it showed before still shown and framed at its stop (the hero filling at least 40 percent of the frame), the camera travelling through depth and turning at least 120 degrees in all.",
+    "Measured smoothness of the flight: frame to frame camera speed changes only gradually (no step in speed or direction over a measured bar outside eased stops), computed from the camera keys and checked on the export by global motion between frames.",
+    "A blind look by the user: the one take next to pass 7, as a reel on the dashboard.",
+    "The Photonz skill (plugin/skills/photonz/recipes/reels.md) makes the one continuous flight the default for a 3D reel, with cuts reserved for a reason, in the same commit; AgentSkillCoverageTests stays green.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T12:53:46.536Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T12:53:46.680Z",
+      "note": "seq 4110 -> 1"
+    }
+  ]
+}

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T22:18:06.960Z",
-  "updated": "2026-12-10T13:32:00.889Z",
+  "updated": "2026-12-12T12:40:27.971Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER NOTE 2026-12-08 on Reel \"Ghoztty sizzle, made by a fresh agent with make_reel (round 17)\" (left on the closed make_reel task a-sizzle-reel-made-in-photonz-itself-not-as-an-h, never answered there): \"the transitions are completely abrupt, there are weird glitches, the motion is way too slow and slideshowish. sizzle reels move in space, they don’t just go slide to slide!!!! we aren’t powerpoint.\"\n\nReproduced 2026-12-09 (sizzle skill task, claim 4): Scripts/reel-motion.mjs (new) on eval 4 (seven fresh agents, /tmp/sizzle-eval-4/roundE, audit queue/audits/2026-12-09-sizzle-eval-4/README.md) reads moving 0.17/0.17/0.26/0.13/0.26/0.22/0.25; eval 3 round D 0.08 to 0.45 (median 0.16). Agents already followed the new recipe pace (7 to 8 beats in 30 s, 14 in 60 s) and used 3 to 6 handover kinds, so pace is not the cause: a half-second strip of film 6 shows the stills are inside beats, where ShotLayout keys the screen ease-out-expo in 1 s and then creeps (depth 120 to 220, rotationY -14 to -4 over ~8 s), and only beats of 3.2 s or more dive. A hand-made 12-beat version over Light Rays read 0.41 to 0.47, mostly from its longer dives. Levers: a faster travel through each beat (a push or slide the whole beat, not a settle then a creep), a dive on shorter beats, camera moves carried across plain cuts. A set_camera whip over a make_reel cut is not usable until a-camera-whip-across-a-reel-cut-sweeps-on-throug lands.",
@@ -31,7 +31,12 @@
     {
       "t": "2026-12-10T13:32:00.888Z",
       "note": "seq 247.5 -> 40"
+    },
+    {
+      "t": "2026-12-12T12:40:27.966Z",
+      "note": "claimed by go loop"
     }
   ],
-  "source": "user"
+  "source": "user",
+  "started": "2026-12-12T12:40:27.965Z"
 }

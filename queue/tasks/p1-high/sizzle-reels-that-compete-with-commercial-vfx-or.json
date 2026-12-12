@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T12:40:01.462Z",
+  "updated": "2026-12-12T12:53:46.779Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -113,13 +113,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-12T12:40:01.461Z",
-      "note": "... 20 earlier entries elided",
-      "elided": 20
-    },
-    {
-      "t": "2026-12-09T09:17:12.725Z",
-      "note": "Blind judge (Scripts/sizzle-judge.sh, private queue/reels/private/sizzle-vfx-reel-2/judge-3..6): pass 3 5/4/5/4/5/4/4 and 6/4/5/4/4/4/4; pass 4 6/4/5/4/5/4/4 and 5/4/5/4/4/4/4 (lighting/materials/camera/pacing/type/polish/overall). Pixel 11 8/9/8/8/7/8/8, Copilot+ PCs 8/8/8/7-8/8/7-8/8. Up from 3 to 4 overall; ship bar (within 1 on every axis) not met. Pass 4 judge: 'make the on-screen UI sharp and readable ... every UI shot is soft and murky gray'."
+      "t": "2026-12-12T12:53:46.778Z",
+      "note": "... 21 earlier entries elided",
+      "elided": 21
     },
     {
       "t": "2026-12-09T09:17:12.810Z",
@@ -512,6 +508,10 @@
     {
       "t": "2026-12-12T12:40:01.460Z",
       "note": "Lamplighter pass 7: a staged Ghoztty window as the hero shot (built in Photonz, big warm type, three agents' short work) judged 6 and 6 overall against films at 8 (pass 5 5 and 5, pass 6 4 and 3); polish back to 6, best Lamplighter yet. Ship bar not met. Commit 4fdc5a0d3, audit queue/audits/2026-12-12-lamplighter-reel-pass7.json. Next: the product earlier and longer, fewer pane-wall shots 12-20 s. Filed main-s-ci-goes-green-again-a-glass-test-that-fai (p1) for main's red CI."
+    },
+    {
+      "t": "2026-12-12T12:53:46.777Z",
+      "note": "User, 2026-12-12, on Lamplighter: 'it does not move through space from first to last in one seemless path ... just another box that we just tilt and zoom in on, rather than fly around in 3d space'. Filed a-reel-that-flies-one-seamless-path-through-a-3d (seq 1): the next Lamplighter pass is one continuous flight through one world, built on that task's camera path tool, not more beat-cut shots."
     }
   ],
   "started": "2026-12-12T11:21:21.357Z",
