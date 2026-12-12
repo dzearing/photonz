@@ -67,9 +67,9 @@ understanding, and the plan says why for each:
   have is not in the plan unless you say where it comes from.
 - **The pace** follows the meaning: it rushes where the story gathers
   momentum and breathes where the viewer must take something in. A film meant
-  to calm moves slowly and evenly; a brag can burst. Launch films cut about
-  every 1.3 s in the build, or let one moving camera do the cutting, and hold
-  the reveal on two or three long shots; not a rule for every film.
+  to calm moves slowly and evenly; a brag can burst. A 3D set is one flight
+  (One take, below), cut only where the story jumps; flat recordings cut
+  about every 1.3 s in the build and hold the reveal on long shots.
 - **The opening and the ending.** Frame 1 is one full-frame subject already
   moving, never a small strip, a blank page or a wall of words. The ending is
   where the message lands, so it is shaped by what the viewer should do next:
@@ -83,15 +83,13 @@ understanding, and the plan says why for each:
 **Handovers carry the story.** A handover is how one beat becomes the next,
 and it comes from what is on screen at both ends, never from a list. Look at
 the last frame of one beat and the first of the next and find what they share:
-a shape (match cut), a piece that carries forward and becomes the next frame,
-a move that continues across the cut, a push into a control until it fills
-the frame, the next shot appearing inside a shape of this one (`set_mask`
-`maskedBy`), a set coming apart or assembling into the next screen, the press
-in one shot and its result in the next (cut on the action), the light or the
-grade turning on the hit, a word that holds while the picture changes. A plain
-cut is the right handover most of the time, with its reason ("the action
-carries on"). A designed handover is spent where the story turns, so that it
-means something; a film where every cut is a device is decoration.
+a shape (match cut), a piece that carries forward, a move that continues, a
+push into a control until it fills the frame, the next shot inside a shape of
+this one (`set_mask` `maskedBy`), a set assembling into the next screen, the
+press and its result (cut on the action), the grade turning on a hit, a
+word held while the picture changes. A plain
+cut with its reason is the usual handover between recordings; a designed one
+is spent where the story turns, or it is decoration.
 `set_transition`'s kinds (the table on the map) are for when the content gives
 one a reason, never a default on every cut: one call per cut, `seconds` from
 `read_document`'s `cuts`, `lengthSeconds` about 0.4, `direction` (`left`,
@@ -102,8 +100,7 @@ into its place in the next shot, solid, as the rest dissolves (`from`/`to` are
 shares of each shot; between title pages, layers named alike move into place).
 `dissolve`, `blurThrough`, `dipToBlack` and `dipToWhite` read as calm; `push`
 and `wipe` as plain. A word card meant to hold across a transition keeps its
-strength with `set_layer` `keepThroughTransitions: true`. Read your handovers
-top to bottom and redesign any that came from habit, not from the frames.
+strength with `set_layer` `keepThroughTransitions: true`.
 
 **The look serves the message too.** Pieces in depth, lit, a glass pointer
 pressing and a moving camera are the look of a premium launch and say "new,
@@ -156,8 +153,7 @@ moving backdrop to 130 to 150 percent.
 - Draw order is track order, not depth: a piece behind a window goes on a
   track under it. Perspective pushes a piece brought forward out from the
   middle: place it by where it lands on screen.
-- Camera keys on `Ease in out` stop at every key: use one `set_camera` `move`
-  `drift`, or `ease` `autoBezier`, which glides through them.
+- Camera keys on `Ease in out` stop at every key: `ease` `autoBezier` glides.
 - `click_it` wants about a second of the set on screen before it, and
   `compose_shot` straight before a `click_it` on another piece leaves the
   pressed one out of focus: one or the other per moment.
@@ -274,11 +270,16 @@ Each technique below works on any footage:
    for a slow creep under a held shot, `orbit` round the set, `shake` for a hit,
    and `whipLeft`, `whipRight`, `whipUp`, `whipDown` centred on a cut so it hides
    the join), with `duration` to stretch or shorten it; fast moves smear by
-   themselves (`shutter`). Your own path is keys: `set_camera` `seconds` 1
-   `depth` 0, then `seconds` 4 `depth` 300 with `curve` `Ease out`, and `roll`,
-   `tip`, `swing` and `focalLength` for the angle; `reset` puts the camera back.
+   themselves (`shutter`). Keys are a path of your own: `set_camera`
+   `seconds` with `depth`, `roll`, `tip`, `swing`, `curve`; `reset` clears.
    A key's `curve` is the move into it: a cut is the next shot's first key
    with `curve` `Hold`, to a framing that looks different.
+   **One take.** A 3D set is one flight, never a box a beat: lay the set out
+   along a route, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s,
+   `layer`, `layers` or `x` `y` `z`, `fill` 0.9 close to 0.3 roomy, `swing`
+   and `tip` varied so it arcs, `roll`). It eases, banks (`bank`), rises
+   (`arc`), dodges pieces; `ease`, `creep` tune it; `stop` true ends it. The
+   lens stays `set_camera`'s. Change the set mid-flight.
    It pushes in on everything at once, and layers turned in 3D (`set_layer`
    `swing`, `tip`, `depth`) part around it. Pieces apart in depth read as a set once
    lit: `set_light` `on` true (a deep `shadowColor` of the set's tone) gives
@@ -304,8 +305,8 @@ Each technique below works on any footage:
    depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
    Solids ignore opacity keys here.
    **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
-   natural, 85 to 135 for a product; the camera stands back for it (1080p:
-   3,830 points at 85, 2,250 at 50), so an 85 close-up wants `depth` near 2,600. `focusOn` a
+   natural, 85 to 135 for a product; the camera stands back for it (a flight's
+   `fill` frames it at any lens). `focusOn` a
    layer points the eye: it stays sharp and the `aperture` opens till half a
    metre off is soft (`blades` 7, `catsEye` 0.3). Wide shots barely soften. A pull is one call: `seconds`,
    `duration`, `pullFrom` A, `focusOn` B (near the wall they barely part: rack

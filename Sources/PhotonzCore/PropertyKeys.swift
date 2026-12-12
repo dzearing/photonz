@@ -763,7 +763,7 @@ extension PhotonzDocument {
     private func posedByKeys(atTimeMS ms: Int) -> PhotonzDocument {
         let posing: Set<MotionProperty> = [.position, .scale, .rotation, .rotationX, .rotationY,
                                            .depth, .pivotDepth]
-        let cameraMoves = !(camera?.motions ?? []).isEmpty || !(light?.motions ?? []).isEmpty
+        let cameraMoves = !(camera?.motions ?? []).isEmpty || camera?.flight != nil || !(light?.motions ?? []).isEmpty
         // A keyed picture's layers are as often inside a frame as not: an
         // icon's always are (`PictureKeys.swift`).
         if isKeyedPicture { return posedPicture(atTimeMS: ms, posing: posing) }

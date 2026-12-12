@@ -29,7 +29,7 @@ struct AgentToolsTests {
             "list_brushes", "set_brush", "paint_stroke",
             "change_part", "restyle_icon",
             "set_keys", "remove_keys", "change_keys", "set_timing",
-            "set_sound", "add_lens", "set_effect", "restyle_title", "set_captions", "set_clip", "set_camera", "set_light", "add_model", "set_model", "extrude", "set_device", "add_solid", "set_mask",
+            "set_sound", "add_lens", "set_effect", "restyle_title", "set_captions", "set_clip", "set_camera", "fly_camera", "set_light", "add_model", "set_model", "extrude", "set_device", "add_solid", "set_mask",
             "make_music", "list_music_genres", "list_music_takes", "place_music", "list_music_presets", "place_music_preset",
             "add_sound_effect",
             "add_pointer", "move_piece", "set_framing", "watch_video", "add_shot", "make_reel",

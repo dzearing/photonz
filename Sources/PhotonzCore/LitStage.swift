@@ -197,6 +197,15 @@ public enum LitStage {
         return seen.isFinite && seen > 0 ? seen : 1
     }
 
+    /// How far in front of the wall a piece of no depth of its own stands in
+    /// the room `light` lights, in document points: the standard lift, and a
+    /// swept floor's curve. A piece at depth d in the document stands d plus
+    /// this off the wall, which is where a camera aimed at it has to look.
+    public static func standingPoints(light: SceneLight, canvas: CGSize) -> Double {
+        let sweep = (light.bounded.floor?.bounded.sweep).flatMap { $0 } ?? 0
+        return (standardLift * wallHeight + sweep * wallHeight) / metresPerPoint(canvas)
+    }
+
     /// A height off the wall in the room, in metres, as a depth in the
     /// document's own points toward the viewer: the wall, and a piece of no
     /// depth of its own standing its standard way off it, are both at 0, as

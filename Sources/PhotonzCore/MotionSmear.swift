@@ -228,8 +228,7 @@ extension PhotonzDocument {
     /// The camera's smear at `moment`, or nil where its shutter is shut or
     /// it holds still across the shutter.
     func cameraSmear(atMS moment: Int, cycleMS cycle: Int) -> CameraSmear? {
-        guard let camera, let motions = camera.motions, motions.contains(where: { $0.isOn && $0.keyframes.count > 1 })
-        else { return nil }
+        guard let camera, camera.moves else { return nil }
         let shutter = camera.shutterMS
         guard shutter > 0 else { return nil }
         let from = Int((Double(moment) - shutter / 2).rounded(.down))

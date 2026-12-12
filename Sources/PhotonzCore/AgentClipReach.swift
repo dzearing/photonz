@@ -636,6 +636,9 @@ extension AgentDocumentRead {
         public var distortion: Double?
         public var vignette: Double?
         public var tilt: Double?
+        /// The one-take flight through stops, where the camera flies one
+        /// (fly_camera): it sets x, y, depth, tip, swing and roll.
+        public var flight: FlightRead?
     }
 
     public struct CameraKeyed: Codable, Hashable, Sendable {
@@ -690,6 +693,7 @@ extension AgentDocumentRead {
             read.vignette = lens.vignette == 0 ? nil : tidy(lens.vignette)
             read.tilt = lens.tilt == 0 ? nil : tidy(lens.tilt)
         }
+        read.flight = flight(of: document)
         return read
     }
 }

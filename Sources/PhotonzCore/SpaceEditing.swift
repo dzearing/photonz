@@ -421,6 +421,11 @@ extension PhotonzDocument {
     public func cameraValue(_ property: MotionProperty, atDocumentTimeMS ms: Int) -> Double? {
         guard property.isCamera else { return nil }
         let camera = shownCamera
+        // A flight sets where the camera is and which way it looks.
+        if camera.flight != nil, CameraFlight.flown.contains(property),
+           case let .number(number)? = camera.shown(atMS: ms, cycleMS: max(1, documentDurationMS)).current(property) {
+            return number
+        }
         // A lens holding the canvas sharp reads how far the canvas is, at
         // that moment's angle of view and push.
         if property == .cameraFocusDistance {

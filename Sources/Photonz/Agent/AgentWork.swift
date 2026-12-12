@@ -137,7 +137,7 @@ enum AgentWork {
             if let moved = UUID(uuidString: call.layer) { editor.selectLayer(moved) }
             return answer
         case .setSound, .addLens, .setEffect, .restyleTitle, .setCaptions, .setClip, .setCamera, .setMask,
-             .setFraming, .setLight:
+             .setFraming, .setLight, .flyCamera:
             return try await AgentReelWork.answer(request)
         case .addModel, .addSolid, .setModel, .extrude, .setDevice:
             return try AgentModelWork.answer(request)

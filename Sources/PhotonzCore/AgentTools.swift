@@ -134,6 +134,8 @@ public enum AgentRequest: Hashable, Sendable {
     // A clip's clicks, fade curve and ramp blend, and the camera (`AgentClipReach.swift`)
     case setClip(document: String?, call: AgentClipCall)
     case setCamera(document: String?, call: AgentCameraCall)
+    // A one-take camera flight (`AgentFlight.swift`)
+    case flyCamera(document: String?, call: AgentFlightCall)
     // The scene light (`AgentSceneLight.swift`)
     case setLight(document: String?, call: AgentLightCall)
     // 3D models (`AgentModel.swift`)
@@ -383,7 +385,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + lightTools + modelTools + [extrudeTool, deviceTool, solidTool] + maskTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + flightTools + lightTools + modelTools + [extrudeTool, deviceTool, solidTool] + maskTools
         + musicTools + musicPresetTools + pointerTools + pieceMoveTools + framingTools + watchTools + shotTools + makeReelTools
 
     /// Slice 3: build a picture out of real layers and export it.
@@ -743,6 +745,8 @@ public enum AgentTools {
             return captionsRequest(name, args, document: document)
         case _ where clipReachToolNames.contains(name):
             return clipReachRequest(name, args, document: document)
+        case _ where flightToolNames.contains(name):
+            return flightRequest(name, args, document: document)
         case _ where lightToolNames.contains(name):
             return lightRequest(name, args, document: document)
         case _ where modelToolNames.contains(name):

@@ -202,6 +202,11 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// until somebody opens one: the angle of view alone, everything sharp
     /// but for `focus`.
     public var lens: CameraLens?
+    /// A one-take flight through stops (`CameraFlight`): where it is on,
+    /// it says where the camera is, which way it looks and its roll at every
+    /// moment, over any keys on those values; the lens stays the camera's
+    /// own. Nil is every camera until somebody flies one.
+    public var flight: CameraFlight?
 
     /// Motion's default angle of view.
     public static let defaultPerspective: Double = 45
@@ -241,6 +246,12 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// because the canvas plane is where the perspective is measured from.
     public var leavesTheCanvasAlone: Bool {
         depth == 0 && x == 0 && y == 0 && zoom == 100 && roll == 0 && tip == 0 && swing == 0
+            && flight == nil
+    }
+
+    /// Whether the camera moves over time: keys on any of its values, or a flight.
+    public var moves: Bool {
+        flight != nil || (motions ?? []).contains { $0.isOn && $0.keyframes.count > 1 }
     }
 
     /// Whether the lens glows round what is brightest, now or at any key.
@@ -257,7 +268,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case perspective, depth, x, y, zoom, roll, tip, swing, focus, shutterAngle, bloom, halation, motions, lens
+        case perspective, depth, x, y, zoom, roll, tip, swing, focus, shutterAngle, bloom, halation, motions, lens, flight
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -276,6 +287,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         if halation != 0 { try c.encode(halation, forKey: .halation) }
         if let motions, !motions.isEmpty { try c.encode(motions, forKey: .motions) }
         try c.encodeIfPresent(lens, forKey: .lens)
+        try c.encodeIfPresent(flight, forKey: .flight)
     }
 
     public init(from decoder: Decoder) throws {
@@ -298,6 +310,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         halation = min(max(try number(.halation, 0), 0), Self.mostGlow)
         motions = try c.decodeIfPresent([LayerMotion].self, forKey: .motions)
         lens = try c.decodeIfPresent(CameraLens.self, forKey: .lens)
+        flight = try? c.decodeIfPresent(CameraFlight.self, forKey: .flight)
     }
 
     /// The camera's value of one of its properties, or nil for a property
@@ -370,11 +383,15 @@ public struct SceneCamera: Hashable, Codable, Sendable {
     /// The camera as it is `ms` along a clock whose lap is `cycleMS`: every
     /// key sampled, nothing stored.
     public func shown(atMS ms: Int, cycleMS: Int) -> SceneCamera {
-        guard let motions, motions.contains(where: \.isOn) else { return self }
         var moved = self
-        for motion in motions where motion.isOn {
-            moved = moved.applying(motion.value(atMS: ms, cycleMS: cycleMS), for: motion.property)
+        if let motions, motions.contains(where: \.isOn) {
+            for motion in motions where motion.isOn {
+                moved = moved.applying(motion.value(atMS: ms, cycleMS: cycleMS), for: motion.property)
+            }
         }
+        // The flight goes last: where the camera is and which way it looks
+        // are the flight's, through the lens the keys have just set.
+        if let flight { moved = flight.applied(to: moved, atMS: ms) }
         return moved
     }
 
@@ -386,6 +403,7 @@ public struct SceneCamera: Hashable, Codable, Sendable {
         moved.y *= scale
         moved.focus = focus?.magnified(by: scale)
         moved.frameSmear = frameSmear?.magnified(by: CGFloat(scale))
+        moved.flight = flight?.magnified(by: scale)
         return moved
     }
 }

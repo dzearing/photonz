@@ -1848,7 +1848,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         var inPassing = false
 
         init(camera: SceneCamera?) {
-            grows = camera.map { !($0.motions ?? []).isEmpty || $0.depth != 0 } ?? false
+            grows = camera.map { !($0.motions ?? []).isEmpty || $0.flight != nil || $0.depth != 0 } ?? false
         }
 
         /// What this is for `layer`, or for what is inside it.

@@ -333,8 +333,6 @@ public struct DeviceShape: Hashable, Sendable {
     }
 }
 
-private func + (a: Point3D, b: Point3D) -> Point3D { Point3D(x: a.x + b.x, y: a.y + b.y, z: a.z + b.z) }
-private func * (a: Point3D, s: Double) -> Point3D { Point3D(x: a.x * s, y: a.y * s, z: a.z * s) }
 
 extension Layer {
 

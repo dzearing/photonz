@@ -27,6 +27,8 @@ enum AgentReelWork {
             return try setClip(AgentDocuments.editor(id).get(), call)
         case .setCamera(let id, let call):
             return try setCamera(AgentDocuments.editor(id).get(), call)
+        case .flyCamera(let id, let call):
+            return try flyCamera(AgentDocuments.editor(id).get(), call)
         case .setLight(let id, let call):
             return try setLight(AgentDocuments.editor(id).get(), call)
         case .setFraming(let id, let call):
@@ -318,6 +320,18 @@ enum AgentReelWork {
     /// What set_light answers: the light now, or none.
     private struct AgentLightAnswer: Encodable {
         var light: AgentDocumentRead.LightRead?
+    }
+
+    /// A one-take flight through stops (`CameraFlight`).
+    private static func flyCamera(_ editor: EditorState, _ call: AgentFlightCall) throws -> Answer {
+        var probe = try AgentWork.document(of: editor)
+        if case .failure(let error) = probe.agentFlyCamera(call) { throw Failure(error.message) }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentFlyCamera(call) }
+            editor.documentMomentChanged()
+        }
+        guard let document = editor.document else { throw Failure("fly_camera: the document went away.") }
+        return .json(AgentDocumentRead.cameraAnswer(of: document, atMS: editor.documentTimeMS))
     }
 
     /// The Camera section's values, keys and curve.
