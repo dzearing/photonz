@@ -23354,3 +23354,76 @@
 {"t":"2026-12-11T12:00:24.153Z","ev":"task_created","id":"a-video-export-an-agent-starts-shows-in-the-wind","priority":"p2-normal","title":"A video export an agent starts shows in the window with a Cancel, and stops when the agent goes away"}
 {"t":"2026-12-11T13:06:07.549Z","ev":"runner_failed","id":"sizzle-reels-that-compete-with-commercial-vfx-or","kind":"task","exit":1,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-11T13:06:08.400Z","ev":"leftovers","id":"sizzle-reels-that-compete-with-commercial-vfx-or","task":"sizzle-reels-that-compete-with-commercial-vfx-or","state":"stashed","count":2,"stash":"06ea0b7f653248644bf514eb7e9e6711d055109f"}
+{"t":"2026-12-11T13:17:38.266Z","ev":"slice_pass","walks":7,"passed":7,"failed":0,"seconds":520,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":173,"to":175,"moved":2}
+{"t":"2026-12-11T13:17:40.577Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":2,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T13:17:40.693Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T13:17:40.867Z","ev":"stall_notified","reason":"spend","hours":0}
+{"t":"2026-12-11T13:19:43.655Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":3,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T13:19:43.770Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T13:24:47.036Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":4,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T13:24:47.146Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T13:39:52.946Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":5,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T13:39:53.057Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T14:10:02.308Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":6,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T14:10:02.423Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T14:40:11.964Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":7,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T14:40:12.077Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T15:10:21.489Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":8,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T15:10:21.598Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T15:40:30.739Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":9,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T15:40:30.850Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T15:48:12.776Z","ev":"stall_notified","reason":"spend","hours":2,"on":"return"}
+{"t":"2026-12-11T15:50:15.647Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":10,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T15:50:15.756Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T17:50:29.246Z","ev":"sweep_pass","walks":188,"seconds":5405,"passed":181,"failed":7,"complete":false,"total":1291,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-12-11T17:50:32.018Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":11,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T17:50:32.133Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T19:50:44.907Z","ev":"sweep_pass","walks":132,"seconds":5405,"resumed":true,"answered":313,"parts":2,"passed":306,"failed":7,"complete":false,"total":1291,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-12-11T19:50:47.542Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":12,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T19:50:47.659Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-11T21:51:01.436Z","ev":"sweep_pass","walks":316,"seconds":5406,"resumed":true,"answered":622,"parts":3,"passed":609,"failed":13,"complete":false,"total":1291,"interrupted":true,"stoppedBy":"sitting"}
+{"t":"2026-12-11T21:51:06.982Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":13,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T21:51:07.100Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T01:25:04.475Z","ev":"sweep_pass","walks":682,"seconds":11029,"resumed":true,"answered":1291,"parts":4,"passed":1260,"failed":31,"complete":true,"total":1291}
+{"t":"2026-12-12T01:25:07.000Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":14,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T01:25:07.115Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T01:41:51.149Z","ev":"stall_notified","reason":"spend","hours":12,"on":"return"}
+{"t":"2026-12-12T01:43:54.114Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":15,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T01:43:54.219Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T02:14:03.158Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":16,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T02:14:03.258Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T02:44:12.490Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":17,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T02:44:12.589Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T03:14:22.103Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":18,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T03:14:22.204Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T03:44:31.428Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":19,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T03:44:31.530Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T04:14:41.183Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":20,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T04:14:41.286Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T04:44:50.702Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":21,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T04:44:50.802Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T05:15:00.296Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":22,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T05:15:00.399Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T05:45:09.948Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":23,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T05:45:10.048Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T06:15:18.996Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":24,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T06:15:19.096Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T06:45:28.992Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":25,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T06:45:29.093Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T07:15:38.308Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":26,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T07:15:38.410Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T07:42:04.668Z","ev":"stall_notified","reason":"spend","hours":18,"on":"return"}
+{"t":"2026-12-12T07:44:07.360Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":27,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T07:44:07.473Z","ev":"digest_deferred","reason":"spend"}
+{"t":"2026-12-12T08:14:14.805Z","ev":"leftovers_handed","id":"sizzle-reels-that-compete-with-commercial-vfx-or","task":"sizzle-reels-that-compete-with-commercial-vfx-or","count":1}
+{"t":"2026-12-12T08:14:14.807Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-12T08:35:37.288Z","ev":"task_note","id":"the-light-all-round-grain-test-judges-its-speed"}
+{"t":"2026-12-12T08:38:08.812Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T08:38:08.892Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T08:38:08.972Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T09:46:45.086Z","ev":"task_note","id":"a-30-second-reel-lit-by-real-light-with-glass-in"}
+{"t":"2026-12-12T09:46:45.158Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T09:46:45.232Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T09:46:45.305Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T09:46:45.379Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T09:47:14.801Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 5 shot and judged: 5 and 6 overall against films at 8, lighting within 1; ship bar not met. Pass 4 committed (c1f2e71d1), pass 5 and the judge's cut-finder fix committed (8ee101a3a). Next: a real Ghoztty window as the hero shot on a pane's face, fewer amber-pane shots, brighter terminal text. Audit queue/audits/2026-12-12-lamplighter-reel-pass5.json."}

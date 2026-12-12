@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T09:46:45.378Z",
+  "updated": "2026-12-12T09:47:24.683Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -503,12 +503,16 @@
     {
       "t": "2026-12-12T09:46:45.377Z",
       "note": "Next pass (both judges' first note): a real Ghoztty window, readable at full frame, put on a pane's face (words-and-pictures-put-on-a-3d-pane-stay-on-it-t) as the hero shot before the logo; fewer amber-pane shots in the middle (vary the light colour or the set); brighter terminal text. Or a fourth reel (Ztabby, Shadow play, no glass) for variety across the set."
+    },
+    {
+      "t": "2026-12-12T09:47:14.799Z",
+      "note": "Lamplighter pass 5 shot and judged: 5 and 6 overall against films at 8, lighting within 1; ship bar not met. Pass 4 committed (c1f2e71d1), pass 5 and the judge's cut-finder fix committed (8ee101a3a). Next: a real Ghoztty window as the hero shot on a pane's face, fewer amber-pane shots, brighter terminal text. Audit queue/audits/2026-12-12-lamplighter-reel-pass5.json."
     }
   ],
   "started": "2026-12-12T08:14:14.799Z",
   "walks": [],
   "source": "user",
-  "failures": 1,
+  "failures": 0,
   "lastError": {
     "at": "2026-12-11T13:06:07.543Z",
     "exit": 1,
