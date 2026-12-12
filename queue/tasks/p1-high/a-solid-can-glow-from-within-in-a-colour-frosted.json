@@ -9,11 +9,12 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:12:01.751Z",
-  "updated": "2026-12-12T21:27:58.748Z",
+  "updated": "2026-12-12T21:45:58.224Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.\n\nThe user, 2026-12-12: 'oh, and also, lighting changes at ~10s. I asked to not change the global lighting but instead to have the cards glow a color when text shows up on the FROSTED glass pane. I keep saying frosted because the shadows appear behind the perfectly clear glass and distract'. Measured on one-take draft 2 (mean luma, 0 to 255, every 0.5 s): 42 at 9.5 s, 28 at 10.0 s (a third darker), then 28 to 73 by 13.5 s and 45 to 71 through 16 s.\n\nThe user, 2026-12-12: 'the frosted glass shouldn't be textured, just translucent'.\n\nThe user, 2026-12-12: 'i think what i really want is glossy but blurred or semi transparent glass, so that the background more diffused'. This supersedes any reading of 'frosted' as a matte face.",
   "acceptance": [
+    "FIRST, before more tests or tuning (the user, 13:50: 'i would like to see this soon. And what the text and the glow looks like'): one 720p still, rendered as soon as the glass works, of three Lamplighter panes in the new glossy, blurred-through glass, each with real terminal text in SF Mono on its face (for example a Claude Code prompt, pnpm dev, pnpm test passing) and each glowing its own colour, the room's light unchanged. Copy it to queue/audits/ and post it with queue/bin/reel-add.mjs is for video, so for a still write its path in this task's log on its own line starting 'LOOK:' straight away. No labels or words other than the terminal text",
     "THE LOOK, as the user finally put it: glossy but blurred, semi-transparent glass, like a polished acrylic or Liquid Glass panel. The SURFACE is glossy: crisp reflections and sharp specular highlights on the face and a clean bright edge. What is SEEN THROUGH it is blurred and diffused, a soft smooth blur of the background (a backdrop blur), not a matte or sandblasted face. Wherever this task says frosted, it means this. Measured: a highlight on the face stays sharp (its edge under 3 px wide at 720p) while an edge behind the pane is blurred to at least 20 px; the pane lets through a soft dimmed view (transmission roughly 40 to 70 per cent), not opaque and not clear",
     "Frosted means what is behind a pane is diffused: shadows, edges and the set behind it do not read as sharp shapes through the glass (measured: an edge behind the pane is blurred to at least 20 px at 720p, or its contrast through the pane cut by at least 70 per cent), because through clear glass those shadows distract (the user's reason for frosted)",
     "Frosted is smooth translucency, not texture: no grain, noise, speckle, sparkle, ripple or pattern on the face, and no flicker from frame to frame (measured on a flat stretch of a pane's face: high-pass standard deviation under 2 luma levels at 720p, and frame-to-frame change on a still shot under 1 level). Path-traced frosted glass tends to come out grainy, so denoise or model it as a smooth diffusing layer",
@@ -88,14 +89,30 @@
     {
       "t": "2026-12-12T21:27:58.747Z",
       "note": "ran out of turn with 14 file(s) still changed and they could not be put aside (remove the file manually to continue.): Sources/Photonz/Agent/AgentModelWork.swift, Sources/PhotonzCore/AgentSolid.swift, Sources/PhotonzCore/LitScene.swift, Sources/PhotonzCore/LitStage.swift, Sources/PhotonzRender/DocumentRenderer+RealLight.swift, Sources/PhotonzRender/LightTransport.swift, Sources/PhotonzRender/LightTransportShaders.swift, plugin/skills/photonz/SKILL.md, plugin/skills/photonz/recipes/reels.md, Scripts/glowing-panes-reel.mjs, Sources/PhotonzCore/LitGlow.swift, Tests/PhotonzCoreTests/AgentSolidGlowTests.swift, Tests/PhotonzCoreTests/LitGlowTests.swift, Tests/PhotonzRenderTests/SolidGlowRenderTests.swift. They are still in the working tree."
+    },
+    {
+      "t": "2026-12-12T21:28:32.410Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-12T21:28:32.415Z",
+      "note": "a previous attempt at this task left 14 file(s) changed and still in the working tree: Sources/Photonz/Agent/AgentModelWork.swift, Sources/PhotonzCore/AgentSolid.swift, Sources/PhotonzCore/LitScene.swift, Sources/PhotonzCore/LitStage.swift, Sources/PhotonzRender/DocumentRenderer+RealLight.swift, Sources/PhotonzRender/LightTransport.swift, Sources/PhotonzRender/LightTransportShaders.swift, plugin/skills/photonz/SKILL.md, plugin/skills/photonz/recipes/reels.md, Scripts/glowing-panes-reel.mjs, Sources/PhotonzCore/LitGlow.swift, Tests/PhotonzCoreTests/AgentSolidGlowTests.swift, Tests/PhotonzCoreTests/LitGlowTests.swift, Tests/PhotonzRenderTests/SolidGlowRenderTests.swift. They are yours; commit or discard them deliberately."
+    },
+    {
+      "t": "2026-12-12T21:45:57.445Z",
+      "note": "runner failed (exit 143, attempt 2): ▸ Bash python3 - <<'EOF' p='Tests/PhotonzRenderTests/FrostedGlassLookTests.swift' s=open(p).read() old=''' SolidPrim…"
+    },
+    {
+      "t": "2026-12-12T21:45:58.223Z",
+      "note": "ran out of turn with 1 file(s) still changed: Tests/PhotonzRenderTests/FrostedGlassLookTests.swift. Put aside so the next task started clean; restore with `git stash apply 9e4b104d61129ae72e08d88de43f51a069c7fe79` before carrying on."
     }
   ],
-  "started": "2026-12-12T19:01:07.230Z",
+  "started": "2026-12-12T21:28:32.409Z",
   "walks": [],
-  "failures": 1,
+  "failures": 2,
   "lastError": {
-    "at": "2026-12-12T21:27:58.087Z",
+    "at": "2026-12-12T21:45:57.444Z",
     "exit": 143,
-    "message": "▸ Bash cd /Users/dzearing/git/photonz; grep -n \"fileTask\" queue/bin/queue.mjs | head -3; grep -n \"fileTask = \\|const…"
+    "message": "▸ Bash python3 - <<'EOF' p='Tests/PhotonzRenderTests/FrostedGlassLookTests.swift' s=open(p).read() old=''' SolidPrim…"
   }
 }
