@@ -1,0 +1,29 @@
+{
+  "id": "the-focus-follows-a-camera-flight-each-stop-is-i",
+  "title": "The focus follows a camera flight: each stop is in focus without keying focus by hand",
+  "goal": "A camera flown through stops (fly_camera) keeps the thing each stop looks at sharp under a shallow lens, pulling focus along the flight, so an agent or a person does not key Focus distance stop by stop.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 637.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T17:10:16.792Z",
+  "updated": "2026-12-12T17:10:16.795Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left over from a-reel-that-flies-one-seamless-path-through-a-3d (2026-12-12). The Lamplighter one take (Scripts/lamplighter-reel.mjs --flight, flyCamera) keys focusDistance once per stop beside the fly_camera call, 13 keys by hand, because the flight writes place and aim but not focus; with a 35 mm f/2.8 lens a stop whose focus key is off by half a metre reads soft. The flight knows each stop target and the eye at every moment (CameraFlight.pose), so the focus distance can come from the eye to target distance.",
+  "acceptance": [
+    "A flight under a lens with depth of field holds each stop target in focus with no focus keys: measured on video_frame at every stop, sharpness of the target within 10 percent of a hand-keyed focus",
+    "An agent can still key focus by hand, and a hand key wins over the flight",
+    "read_document says the focus follows the flight",
+    "The Lamplighter one take drops its 13 focus keys and still reads sharp at every stop",
+    "A default-config walk shows a shallow lens flight sharp on each stop"
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T17:10:16.794Z",
+      "note": "created (runner)"
+    }
+  ]
+}

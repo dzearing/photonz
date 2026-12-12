@@ -1,0 +1,29 @@
+{
+  "id": "a-person-can-build-a-camera-flight-by-hand-add-a",
+  "title": "A person can build a camera flight by hand: add a stop at the playhead on the picked layer, drag stops on the canvas",
+  "goal": "A person, not only an agent, makes and reshapes a one take camera flight: with a layer picked, one command adds a flight stop at the playhead framing it, and the numbered stops drawn on the canvas can be dragged to move where the camera looks.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 638.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T17:10:25.448Z",
+  "updated": "2026-12-12T17:10:25.451Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left over from a-reel-that-flies-one-seamless-path-through-a-3d (2026-12-12). Today a flight (SceneCamera.flight, CameraFlight.swift) is made only by the fly_camera agent tool. A person sees it drawn on the canvas (CameraFlightOverlay.swift, dashed path and numbered stops, hit testing off) and can retime or remove it on the Camera row (CameraRow.swift moveFlightMoment and removeFlightMoment: an arrival diamond moves the stop with its hold, a leave diamond changes the hold), but cannot add a stop or change what one frames. Walk: Scripts/playtest/camera-flight-walk.json.",
+  "acceptance": [
+    "With a layer picked and the playhead at a moment, one command (Camera menu and the Camera section) adds a flight stop there framing that layer, making a flight from the camera as it is when there was none",
+    "Dragging a numbered stop on the canvas moves the point it looks at, live, in one undo step",
+    "The Camera section shows the picked stop fill, swing and tip, editable",
+    "Each change keeps the flight clear of pieces (clearingLifts) and smooth (roughness under 0.2)",
+    "A default-config walk builds a three stop flight by hand and plays it"
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T17:10:25.450Z",
+      "note": "created (runner)"
+    }
+  ]
+}

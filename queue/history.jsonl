@@ -23649,3 +23649,28 @@
 {"t":"2026-12-12T14:26:00.467Z","ev":"task_note","id":"an-agent-can-photograph-one-app-window-for-a-ree"}
 {"t":"2026-12-12T14:27:20.263Z","ev":"triage","summary":"merged 4 (rebuilt-switch into pointer; crisp tile and grain speed checks into one speed-check task, moved p2 to p1; CI graphics memory into main CI), moved 1 (p2 to p1), reset 0, epics tagged on 12 (11 new user asks plus a task-id epic), 3 p1 bugs spot-checked and reproduced, 4 findings folded as acceptance or log, renumbered 156 (p1 40, p2 116), open 172 to 168"}
 {"t":"2026-12-12T14:28:11.589Z","ev":"digest","file":"2026-12-12.md"}
+{"t":"2026-12-12T14:28:29.850Z","ev":"task_started","id":"a-reel-that-flies-one-seamless-path-through-a-3d","title":"A reel that flies one seamless path through a 3D world, from the first thing to the last, instead of cutting between boxes","priority":"p1-high"}
+{"t":"2026-12-12T14:45:13.203Z","ev":"task_created","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","priority":"p1-high","title":"The reel lessons the user taught on 2026-12-12 are in the shipped Photonz skill, and the reel judge checks them"}
+{"t":"2026-12-12T14:45:13.348Z","ev":"task_resequenced","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","from":4100,"to":1.1}
+{"t":"2026-12-12T15:18:42.510Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-12T15:18:53.403Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-12T15:18:53.486Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-12T15:48:06.736Z","ev":"task_created","id":"a-solid-showing-a-picture-on-its-face-is-drawn-a","priority":"p2-normal","title":"A solid showing a picture on its face is drawn at its own size under real light, not the picture's"}
+{"t":"2026-12-12T16:06:24.574Z","ev":"task_created","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","priority":"p1-high","title":"A 3D modeler, part 1: open any solid and edit its shape by its points, edges and faces"}
+{"t":"2026-12-12T16:06:24.720Z","ev":"task_created","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","priority":"p1-high","title":"A 3D modeler, part 2: shape tools that stay editable (sweep, 3D combine, bend, twist, repeat, smooth subdivision)"}
+{"t":"2026-12-12T16:06:24.874Z","ev":"task_created","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","priority":"p1-high","title":"A 3D modeler, part 3: sculpt by brush and paint on the surface"}
+{"t":"2026-12-12T16:07:05.605Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":395,"to":3.5}
+{"t":"2026-12-12T16:07:05.701Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":397.5,"to":3.6}
+{"t":"2026-12-12T16:07:05.798Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":398.75,"to":3.7}
+{"t":"2026-12-12T16:40:57.575Z","ev":"task_reprioritized","id":"a-30-second-reel-lit-by-real-light-with-glass-in","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-12T16:40:57.661Z","ev":"task_resequenced","id":"a-30-second-reel-lit-by-real-light-with-glass-in","from":570,"to":1.05}
+{"t":"2026-12-12T16:40:57.749Z","ev":"task_note","id":"a-30-second-reel-lit-by-real-light-with-glass-in"}
+{"t":"2026-12-12T17:09:04.700Z","ev":"task_walks","id":"a-reel-that-flies-one-seamless-path-through-a-3d","walks":["camera-flight-walk"]}
+{"t":"2026-12-12T17:10:16.796Z","ev":"task_created","id":"the-focus-follows-a-camera-flight-each-stop-is-i","priority":"p2-normal","title":"The focus follows a camera flight: each stop is in focus without keying focus by hand"}
+{"t":"2026-12-12T17:10:25.452Z","ev":"task_created","id":"a-person-can-build-a-camera-flight-by-hand-add-a","priority":"p2-normal","title":"A person can build a camera flight by hand: add a stop at the playhead on the picked layer, drag stops on the canvas"}
+{"t":"2026-12-12T17:10:32.505Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-12T18:35:51.727Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-12T18:40:18.890Z","ev":"task_resequenced","id":"a-reel-that-flies-one-seamless-path-through-a-3d","from":10,"to":3.9}
+{"t":"2026-12-12T18:40:18.978Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-12T18:40:19.778Z","ev":"runner_failed","id":"a-reel-that-flies-one-seamless-path-through-a-3d","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 56); do grep -q \"^exit\" /tmp/flight/one-take3/export.log && break; sleep 10; done; tail -1 /…"}
+{"t":"2026-12-12T18:40:20.661Z","ev":"leftovers","id":"a-reel-that-flies-one-seamless-path-through-a-3d","task":"a-reel-that-flies-one-seamless-path-through-a-3d","state":"stashed","count":11,"stash":"0de816543a5a6a48176913c40fe81e1bc57dc1a8"}
