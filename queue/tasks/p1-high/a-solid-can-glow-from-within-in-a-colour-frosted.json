@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:12:01.751Z",
-  "updated": "2026-12-12T14:12:01.891Z",
+  "updated": "2026-12-12T14:12:15.613Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-12T14:12:01.890Z",
       "note": "seq 4110 -> 2.3"
+    },
+    {
+      "t": "2026-12-12T14:12:15.612Z",
+      "note": "User, same day: 'the eminating colored glow when the text comes on should add to the lighting surrounding.' The glow must be keyable to rise as the pane's words appear, and it adds to the scene's light (never replaces or dims it)."
     }
   ]
 }
