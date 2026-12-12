@@ -23427,3 +23427,15 @@
 {"t":"2026-12-12T09:46:45.305Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T09:46:45.379Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T09:47:14.801Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 5 shot and judged: 5 and 6 overall against films at 8, lighting within 1; ship bar not met. Pass 4 committed (c1f2e71d1), pass 5 and the judge's cut-finder fix committed (8ee101a3a). Next: a real Ghoztty window as the hero shot on a pane's face, fewer amber-pane shots, brighter terminal text. Audit queue/audits/2026-12-12-lamplighter-reel-pass5.json."}
+{"t":"2026-12-12T10:01:13.948Z","ev":"slice_pass","walks":7,"passed":7,"failed":0,"seconds":677,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":175,"to":177,"moved":2}
+{"t":"2026-12-12T10:01:14.158Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-12T10:12:17.763Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T10:12:17.846Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T10:12:17.928Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:13:17.411Z","ev":"task_created","id":"an-agent-can-photograph-one-app-window-for-a-ree","priority":"p2-normal","title":"An agent can photograph one app window for a reel, without the rest of the screen"}
+{"t":"2026-12-12T11:20:24.327Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:20:24.412Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:20:24.499Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:20:24.584Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:20:24.668Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:20:57.438Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 6 shot and judged: a real Ghoztty window as the hero shot made it worse, 4 and 3 overall against films at 8 (pass 5 5 and 4 in the same runs); both judges: a raw, flat screen recording of developer logs. Ship bar not met. Commit 7e5d0e3a2, audit queue/audits/2026-12-12-lamplighter-reel-pass6.json. Filed an-agent-can-photograph-one-app-window-for-a-ree (p2). Next: a staged hero (large type, readable agent work, the set's colours) on pass 5's shots, or a fourth reel."}

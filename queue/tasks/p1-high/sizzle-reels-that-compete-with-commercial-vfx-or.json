@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T11:20:24.667Z",
+  "updated": "2026-12-12T11:20:57.437Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -113,13 +113,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-12T11:20:24.666Z",
-      "note": "... 9 earlier entries elided",
-      "elided": 9
-    },
-    {
-      "t": "2026-12-09T07:59:03.416Z",
-      "note": "Blind judge (Scripts/sizzle-judge.sh, private queue/reels/private/sizzle-vfx-reel-2/): pass 1 5/3/5/4/3/3/3, pass 2 4/4/4/3/4/3/3 (lighting/materials/camera/pacing/type/polish/overall); Pixel 11 7-8, Copilot+ 7-8. Item 6 not met: 5 under overall. Pass 2 judge: 'Add real shots of the app in use with cuts on a beat, light the device so the screen reads as glass.'"
+      "t": "2026-12-12T11:20:57.436Z",
+      "note": "... 10 earlier entries elided",
+      "elided": 10
     },
     {
       "t": "2026-12-09T07:59:03.496Z",
@@ -512,6 +508,10 @@
     {
       "t": "2026-12-12T11:20:24.665Z",
       "note": "Tests: full Scripts/test.sh green (exit 0)."
+    },
+    {
+      "t": "2026-12-12T11:20:57.435Z",
+      "note": "Lamplighter pass 6 shot and judged: a real Ghoztty window as the hero shot made it worse, 4 and 3 overall against films at 8 (pass 5 5 and 4 in the same runs); both judges: a raw, flat screen recording of developer logs. Ship bar not met. Commit 7e5d0e3a2, audit queue/audits/2026-12-12-lamplighter-reel-pass6.json. Filed an-agent-can-photograph-one-app-window-for-a-ree (p2). Next: a staged hero (large type, readable agent work, the set's colours) on pass 5's shots, or a fourth reel."
     }
   ],
   "started": "2026-12-12T10:01:14.151Z",
