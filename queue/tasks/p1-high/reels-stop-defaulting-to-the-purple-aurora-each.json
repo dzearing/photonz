@@ -1,0 +1,33 @@
+{
+  "id": "reels-stop-defaulting-to-the-purple-aurora-each",
+  "title": "Reels stop defaulting to the purple aurora: each reel's backdrop is chosen for it, and reels in a row look different",
+  "goal": "A reel's background is picked for that reel (its subject, its colours, its music's mood), not the same purple northern lights every time, and an agent never leaves it on a default.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 2,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T13:03:43.087Z",
+  "updated": "2026-12-12T13:03:43.233Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". CAUSE (read): make_reel defaults backdrop to .aurora (Sources/PhotonzCore/AgentMakeReel.swift:92 'backdrop: LiveLook? = .aurora', and its schema at ~408 says 'Aurora when left out'); the skill lists Aurora first as 'calm' (plugin/skills/photonz/recipes/reel-from-screenshots.md:38) and first in reels.md:218. LiveLook has nine kinds today (Sources/PhotonzCore/LiveBackdrop.swift:22 to 30): aurora, energyStreams, colorBubbles, lightRays, lightLeaks, sketch, particles, liquidGradient, gridHorizon.",
+  "acceptance": [
+    "Measured first: the backdrop of every reel under queue/reels/ and ~/Movies/Photonz Reels from the last two weeks (from the documents or the frames), counted by kind; say what share is Aurora.",
+    "make_reel has no silent Aurora default: with no backdrop asked, it picks one from the brief (the product's own colours read from its screenshots, the music's mood, calm or energetic) among every backdrop kind, including the new ones from the 3D backdrops task when they land, and says which and why in its answer.",
+    "The Photonz skill (reel-from-screenshots.md ~38, reels.md ~218 and ~361) stops listing Aurora first as the calm choice and teaches choosing a backdrop from the product's palette and the cut's mood, with the purple aurora named as a cliche to avoid unless asked; AgentSkillCoverageTests green.",
+    "A variety bar: ten make_reel runs on ten different briefs pick at least five different backdrop kinds and no two neighbouring runs share a palette (hue distance measured on the backdrop frames).",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T13:03:43.089Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T13:03:43.232Z",
+      "note": "seq 4110 -> 2"
+    }
+  ]
+}

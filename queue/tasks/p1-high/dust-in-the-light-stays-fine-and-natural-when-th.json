@@ -1,0 +1,34 @@
+{
+  "id": "dust-in-the-light-stays-fine-and-natural-when-th",
+  "title": "Dust in the light stays fine and natural when the camera is close: no big hard circles",
+  "goal": "Dust floating in a light beam reads as a fine glitter in the air at every distance and focus. Today, when the camera is close or the lens is wide open, motes near the camera become big, hard-edged, often noisy circles that look like a mistake.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T13:03:43.573Z",
+  "updated": "2026-12-12T13:03:43.719Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". Where: motes are a separate pass in Sources/PhotonzRender/LightTransport.swift (motesPipe ~74, dustBounds ~273) and LightTransportShaders.swift (MoteIn pos + radius, MoteOut screen x, y, radius px, depth ~96 to 97; aperture uniform ~66: radius m, focus distance, blades, cat's eye). Suspect, unconfirmed: each mote is drawn as a screen disc whose radius grows with defocus without its brightness spreading over the disc, and near motes are not culled, so a close or wide-open shot turns a mote into a big bright coin; the noisy grey discs seen in Lamplighter pass 2 floor reflections (queue/audits/2026-12-10-panes-pop-back-17s-30fps.png) may be the same thing reflected. Related: real-light-in-a-furnished-room-scores-closer-to (dusty sunlight look bar).",
+  "acceptance": [
+    "Reproduce first on a real-light set with dust (the Lamplighter reel's close shots and the dolly zoom and focus pull reels under queue/reels/ 2026-12-10): find frames with mote circles, measure their size in pixels and edge hardness, and put marked frames in the audit.",
+    "Motes behave like real dust through a real lens: an out-of-focus mote spreads its light into a disc whose brightness falls with its area (a big blur is faint, not a bright solid coin), with the aperture's shape, soft edged; motes closer than a near limit fade out rather than filling the frame; mote size stays physically small (well under a millimetre) so in-focus dust is a glint, not a ball.",
+    "Bar the weak version fails: in a 85 mm f/2 close-up of a beam, no mote disc exceeds a measured share of the frame's brightness (set from a real photograph of dust in a sunbeam found at task time), no mote disc is brighter than the beam around it by more than a set factor, and no disc shows sampling noise (its edge and inside smooth at export quality).",
+    "Still reads as dust in the light in a wide shot (mote count and glint visible), shown before and after in a contact sheet and a 5 s close push in under queue/audits/.",
+    "Plays at the real-light playback bar.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T13:03:43.575Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T13:03:43.718Z",
+      "note": "seq 4110 -> 4"
+    }
+  ]
+}
