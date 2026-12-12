@@ -1,0 +1,41 @@
+{
+  "id": "a-3d-modeler-part-1-open-any-solid-and-edit-its",
+  "title": "A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes",
+  "goal": "Build modelling the way the best direct modellers work: draw lines, rectangles, circles and Pen shapes on the ground or on any face, and a closed shape becomes a face; pull or push a face to make or cut a solid; everything snaps to the axes, to points, edges, midpoints and faces already there, with coloured hints saying what it snapped to; type an exact size while dragging. It should feel like the best of that kind of tool, without its bugs: faces that never fail to form, no geometry sticking together by surprise, no inside-out faces.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 3.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T16:06:24.570Z",
+  "updated": "2026-12-12T16:07:05.604Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12: 'What if we added a full 3d modeler to photonz', then 'years of work for humans, nights of work for ai...', then 'i love the idea of blending what we have, yes. I've used sketchup and it's similar to what you're describing. I LOVE sketchup, but it's buggy. I'd love a better version of that'. So this is direct modelling in the SketchUp style (push-pull, drawing on faces, inference snapping, typed measurements, groups and components), built on what Photonz has, and better than SketchUp on reliability. Do not copy SketchUp's look, names or icons; build the interaction class in Photonz's own design language.\n\nWhat exists: SolidKind (Sources/PhotonzCore/SolidPrimitive.swift:20: sphere, box, cylinder, cone, torus, pedestal, arch, turned, cloth, curtain), PrimitiveMesh.swift, LayerExtrusion.swift, SolidExtruder.swift, ModelLayer.swift (imports usdz/usd/gltf/glb/obj/stl/ply), LitMesh.swift / ModelRenderer.swift / LightTransport for real light. Existing solids and imports should be openable in the modeler as editable geometry. Do not build a second renderer.\n\nTraps: (1) SketchUp's well-known pain points are the bar to beat: faces that refuse to form from nearly-coplanar edges (use a tolerance and snap points onto the plane), loose geometry merging with neighbours (groups isolate, and say so), reversed faces (keep orientation consistent and outward), inference that fights the user (hints must be predictable, with a lock), slowness on big models. (2) Topology: use a half-edge style structure with exact or tolerance-checked predicates; test manifold-ness after every op. (3) Pixel data never lives in the document; decide and log whether mesh data is inline or behind a ref in a store like ImageRef, and keep undo from copying whole meshes. (4) Next release only, through ReleaseExperience; the modelling view is one area with one purpose. (5) No stored or hard-coded models: the modeler makes shapes and ships none. (6) Photonz's redline measurement look is a natural fit for typed sizes and dimensions; reuse it.",
+  "acceptance": [
+    "Next only: a modelling view with orbit, pan and zoom (trackpad and mouse), a ground plane and red, green and blue axes",
+    "Draw on the ground or on any face: line, rectangle, rotated rectangle, circle, polygon, arc, and the existing Pen; a closed loop becomes a face, and a line across a face splits it in two",
+    "Push-pull: drag a face to extrude it into a solid or push it in to cut a hole or a pocket; double click repeats the last distance; holding Option makes a new face instead of moving the old one",
+    "Snapping with visible hints: endpoint, midpoint, on edge, on face, centre, parallel, perpendicular, along each axis (coloured), and locking an axis with the arrow keys or Shift",
+    "Exact sizes typed during any draw, move or push-pull (lengths, two sizes for a rectangle, angles, a count for copies), shown in the same measurement style as Photonz's redlines",
+    "Select, move, rotate and scale with snapping; copy while moving and type a count to make an array (x5, /5)",
+    "Groups keep their geometry apart: things in different groups never merge; a group can become a component whose copies all change together (reuse Photonz components where it fits)",
+    "Robustness bar, measured by a fuzz test of 10,000 random draw and push-pull steps: 0 crashes, 0 faces that fail to form from a closed coplanar loop, 0 inside-out faces after any step, 0 non-manifold solids from push-pull",
+    "Every step one undo through History, and every tool also an agent tool (MCP) listed in the shipped skill; AgentSkillCoverageTests stay green",
+    "A model renders under real light with materials in pictures, video and export exactly as in the modelling view (under 2 per cent mean pixel difference between the two paths, measured)",
+    "Measured: on a 20k face model, orbit and a push-pull drag hold 60 fps (frame times in the audit)",
+    "A playtest walk builds a small house (floor, walls pulled up, a door pushed through, a roof drawn on top, a window array) and its pictures and a short screen reel are in the audit",
+    "Audit under queue/audits/ with the measurements, the fuzz results, the walk pictures and the reel; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T16:06:24.572Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T16:07:05.603Z",
+      "note": "seq 395 -> 3.5"
+    }
+  ]
+}

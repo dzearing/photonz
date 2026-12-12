@@ -1,0 +1,38 @@
+{
+  "id": "a-3d-modeler-part-3-sculpt-by-brush-and-paint-on",
+  "title": "A 3D modeler, part 3: sculpt by brush and paint on the surface",
+  "goal": "Finish the modeler with the organic side: sculpt an object with brushes (push, pull, smooth, pinch, flatten, crease, with symmetry), unwrap its surface automatically, and paint colour, roughness and glow straight onto it with Photonz's brushes, so a person or an agent can make a prop no simple shape can.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 3.7,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T16:06:24.870Z",
+  "updated": "2026-12-12T16:07:05.797Z",
+  "deps": [
+    "a-3d-modeler-part-1-open-any-solid-and-edit-its"
+  ],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12: 'What if we added a full 3d modeler to photonz', then 'years of work for humans, nights of work for ai...', then 'i love the idea of blending what we have, yes. I've used sketchup and it's similar to what you're describing. I LOVE sketchup, but it's buggy. I'd love a better version of that'. Part 3 of 3, depends on part 1. Not part of the SketchUp-style core the user named; sequenced last. Sculpting at 200k triangles needs GPU-side deformation (Metal). Reuse the brush engine (list_brushes / set_brush / paint_stroke) for surface painting. Next only.",
+  "acceptance": [
+    "Sculpt mode with push, pull, smooth, pinch, flatten, crease and grab brushes, size and strength, symmetry on any axis, pressure from a tablet when present; each stroke one undo",
+    "Adaptive detail or remesh so strokes stay smooth on a coarse start mesh",
+    "Automatic surface unwrap (one command) with low stretch (measured average stretch in the audit)",
+    "Paint on the surface with the existing brushes into colour, roughness, metal and glow maps that the real-light renderer uses",
+    "Every step available to agents, listed in the shipped skill",
+    "Measured: a stroke on a 200k triangle mesh holds 60 fps (frame times in the audit)",
+    "Demo: one organic prop sculpted and painted (for example a stone, a mug with a glaze) under real light, pictures and a short reel in the audit",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T16:06:24.872Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T16:07:05.788Z",
+      "note": "seq 398.75 -> 3.7"
+    }
+  ]
+}

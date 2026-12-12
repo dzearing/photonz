@@ -1,0 +1,39 @@
+{
+  "id": "a-3d-modeler-part-2-shape-tools-that-stay-editab",
+  "title": "A 3D modeler, part 2: follow a path, offset, combine solids, bend, twist and smooth",
+  "goal": "Add the tools that turn simple pushed-and-pulled shapes into finished objects: sweep a face along a path (follow-me), offset a face's edge inwards or outwards, combine solids by adding, cutting, intersecting and splitting, round or chamfer edges, bend, twist and taper a whole object, and smooth a blocky object by subdivision. Agents can use every one.",
+  "epic": "video-sizzle",
+  "priority": "p1-high",
+  "seq": 3.6,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T16:06:24.716Z",
+  "updated": "2026-12-12T16:07:05.700Z",
+  "deps": [
+    "a-3d-modeler-part-1-open-any-solid-and-edit-its"
+  ],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12: 'What if we added a full 3d modeler to photonz', then 'years of work for humans, nights of work for ai...', then 'i love the idea of blending what we have, yes. I've used sketchup and it's similar to what you're describing. I LOVE sketchup, but it's buggy. I'd love a better version of that'. Part 2 of 3, depends on part 1. Booleans are the hard part and the classic source of SketchUp bugs ('solid tools' refusing non-solids): use a robust method with tolerance and test degenerate cases. Next only.",
+  "acceptance": [
+    "Sweep a face or word outline along a path of edges or a Pen path (follow-me): mouldings, tubes, rails, a neon sign from words; and spin a profile round an axis (fold in the existing turned solid)",
+    "Offset a face's outline in or out by a typed distance",
+    "Solid tools on groups: union, subtract, intersect, trim, split; result watertight (measured manifold check over 50 random pairs including coplanar faces and shared edges, 0 failures)",
+    "Round over or chamfer chosen edges with a typed radius and segment count",
+    "Bend, twist and taper a group with typed amounts; smooth subdivision levels 0 to 3; these can be keyed over time in video and play smoothly",
+    "Every tool one undo, and an agent tool listed in the shipped skill",
+    "Measured: each op on a 20k face model completes in under 100 ms (numbers in the audit)",
+    "Demo: a lamp built with these tools (swept arm, spun shade, cut slot, rounded base) rendered under real light, pictures and a short reel in the audit",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T16:06:24.718Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T16:07:05.699Z",
+      "note": "seq 397.5 -> 3.6"
+    }
+  ]
+}
