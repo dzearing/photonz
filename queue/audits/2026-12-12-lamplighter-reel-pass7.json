@@ -1,0 +1,41 @@
+{
+  "feature": "Commercial-VFX reels: Lamplighter (Ghoztty), pass 7, a staged window as the hero shot",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "Pass 6's raw capture of a Ghoztty window was replaced by a staged one, as both pass 6 judges asked. Ghoztty's split window was rebuilt in Photonz with big warm type, and each of three agents does one short job you can read in a second. Judged 6 and 6 overall against films at 8, a point up on pass 5 in the same runs and the best Lamplighter so far. The ship bar is still not met.",
+  "setup": "Watch it on the Reels page (Lamplighter, pass 7) beside pass 5 and pass 6. Built through the agent tools on the probe: Scripts/ghoztty-hero-still.mjs builds the staged window as a picture and exports a PNG, then Scripts/lamplighter-reel.mjs --hero <that png> --music <take 3> builds the reel. Release Next, no switch changed, 720p export (56 min). Blind judge: Scripts/sizzle-judge.sh beside Pixel 11 and Copilot+ PCs with pass 5 in the same runs (private, queue/reels/private/sizzle-vfx-reel-3/judge-13 and judge-14).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play Lamplighter (Ghoztty), pass 7.", "shot": "2026-12-12-lamplighter-pass7-sheet.png" },
+    { "do": "Watch 22.5 to 24.5 s: the gathered panes cut to Ghoztty's window on one glass pane, three agents at work in big warm type.", "shot": "2026-12-12-lamplighter-pass7-hero.png" },
+    { "do": "Watch 24.5 to 26 s: an 85 mm close-up on agent 1 fixing a flaky test, framed so no other pane's words are cut at the edge.", "shot": "2026-12-12-lamplighter-pass7-close.png" },
+    { "do": "Look at the staged window on its own, as it was drawn in Photonz before it went on the pane.", "shot": "2026-12-12-lamplighter-pass7-staged-window.png" },
+    { "do": "Play pass 6 beside it and compare the same four seconds." }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass7": { "judge-13": "6/6/5/6/5/6/6", "judge-14": "7/6/6/6/6/6/6" },
+    "pass5 in the same runs": { "judge-13": "6/6/5/5/5/5/5", "judge-14": "7/6/6/5/6/6/5" },
+    "beside it": "Pixel 11 8/9/8/8/7/8/8 and 7/8/7/7/6/8/8; Copilot+ PCs 8/8/8/8/8/8/8 and 7/7/8/7/8/7/8.",
+    "said": "Judge 13: bring the product shot (agents fixing tests in split panes) in earlier and give it more screen time; cut some of the repeated glass-pane wall shots, the middle drags before the payoff. Judge 14: hold the real-UI payoff longer and set it up earlier; cut the repeated pane-wall shots from 12 to 20 s, which run on a mechanical 2 s grid; make the panes read more like glass (dark flat cards with tiny text).",
+    "gap": "6 and 6 overall against 8 and 8. Polish back from 3 (pass 6) to 6. Within 1 of the films on lighting and pacing in judge 14 and on type there against Pixel 11; materials, camera and polish 2 under. The ship bar (within 1 on every axis) is not met."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs (bar 0.70): 0.604 at most against any reel or film that is not a Lamplighter pass (The room follows the screen pass 14); 0.94 against pass 6 and 0.86 against pass 5, as a re-shoot should (likeness-pass7.json). Passes.",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.2 s, end card 0.0 s still; loudest rise 5.8 LU at 20.4 s, on the reveal. Passes.",
+    "sharpness": "Scripts/reel-sharpness.py: crisp 0.71 at 960 px (bar 0.75; pass 6 0.76) FAIL, 0.80 at 640 px (the size a 720p export is read at beside 1080p films) PASS. The staged window has big plain areas where pass 6's capture was dense small type, so fewer tiles hold an edge.",
+    "vfx": "Scripts/reel-vfx.py (checks-pass7.json): lantern on the glass 12.4x, gleam along the first pane's foot 11% (pass 6 9.6% FAIL), whip smear 10.5x, last terminal depth of field 3.2x, the staged window in the floor 172x, pane shadows swing 6.1%: PASS. Gleam along the window's top edge 6% (bar 10%, pass 6 2%) FAIL; terminals in the glossy floor 2.7x (bar 3x, pass 6 5.0x on the same shot) FAIL; the end card racks in rather than pulling between depths, FAIL as before."
+  },
+  "evaluate": [
+    "Does the staged window read as Ghoztty, or as a made-up terminal?",
+    "Is 3.5 s of the product before the logo enough, or should it come in earlier and hold longer, as both judges say?",
+    "Would you cut two of the pane-wall shots between 12 and 20 s to make room for the product?"
+  ],
+  "rough": [
+    "Not shipped: 6 and 6 overall against films at 8. The task stays open; this is now the best Lamplighter on the Reels page.",
+    "The staged window is a rebuild of Ghoztty's split window drawn in Photonz, not a capture. A second Ghoztty launched with its own font size would have shared the person's running Ghoztty, so it was not tried.",
+    "Both judges want the product in earlier and held longer, and fewer pane-wall shots between 12 and 20 s. That is the next pass, logged on this task.",
+    "Framing the close-up so no neighbour's words were cut took four tries. Folded into an-agent-can-frame-a-piece-with-the-camera-in-on.",
+    "No mock covers this surface."
+  ]
+}

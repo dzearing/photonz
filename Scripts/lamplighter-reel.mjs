@@ -38,6 +38,12 @@
 // 3 overall, a point under pass 5: as captured (small grey type, commit logs,
 // source code) it read as a flat screen recording. A hero has to be staged.
 //
+// Pass 7 (2026-12-12) stages it: --hero takes the still that
+// Scripts/ghoztty-hero-still.mjs builds in Photonz (Ghoztty's split window,
+// its pane headers, big SF Mono in the set's amber, each agent doing one
+// short job), and the 85 mm close-up is square on agent 1's pane with its
+// right edge inside that pane, so no neighbour's words are cut at the frame.
+//
 //   node Scripts/lamplighter-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--size 720p] [--no-music] [--music <file>]
 //   ... --doc <id>   re-keys only the camera of a set this script built before
 //                    (its layer ids from <out-folder>/set.json), so framings are
@@ -171,7 +177,7 @@ const SHOTS = [
   { name: "12 the real window", from: HERO_AT, to: BAR(12) + 0.5, focus: ["hero"], lens: [50, 4],
     cam: [[...at(960, 590), HERO_DEPTH[0], 0, 6], [...at(960, 590), HERO_DEPTH[1], 0, 2]] },
   { name: "13 agent 1 at work", from: BAR(12) + 0.5, to: END, focus: ["hero"], lens: [85, 4],
-    cam: [[...at(800, 470), HERO_DEPTH[2], 0, -4], [...at(900, 470), HERO_DEPTH[3], 0, -2]] },
+    cam: [[...at(385, 470), HERO_DEPTH[2], 0, 0], [...at(398, 458), HERO_DEPTH[3], 0, 0]] },
   { name: "14 wordmark", from: END, to: LENGTH, focus: ["mark"], lens: [85, 1.4],
     cam: [[...at(960, 380), 1600, 2, 0], [...at(960, 300), 1950, 0, 0]] },
 ];

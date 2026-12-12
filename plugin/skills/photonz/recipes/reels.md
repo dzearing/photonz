@@ -335,8 +335,8 @@ Each technique below works on any footage:
    `tip`, `depth` (a group too: lit, it turns as one); `set_model` `surface` (read_document's `model.surfaces`)
    with `show` (a clip's id) plays a recording on it, `material` dresses it;
    a box's `model.faces` (`Front`) carry words or a screenshot (`add_clip`).
-   The app's own shot is staged (big type, short lines, no raw logs) and lit
-   like the set: a raw capture reads flat. Key low from a side.
+   Stage the app's own shot: its window drawn in a `new_picture` (big type,
+   short lines, no raw logs), as a PNG; a raw capture reads flat. Key low.
    Only models the person has the right to.
    A device: `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The
