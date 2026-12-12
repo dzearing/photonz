@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T11:20:57.437Z",
+  "updated": "2026-12-12T12:40:01.462Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -113,49 +113,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-12T11:20:57.436Z",
-      "note": "... 10 earlier entries elided",
-      "elided": 10
-    },
-    {
-      "t": "2026-12-09T07:59:03.496Z",
-      "note": "Measured: originality 0.655 max (Measured in light; bar 0.70) PASS. Craft pass 1 PASS (hold 0.4 s, jump 6.0 LU), pass 2 FAIL (2.4 s near-still at the end of the type shot's ease-out, 12.5 LU jump at 15.7 s in the new music take). VFX pass 2 (Scripts/reel-vfx.py): beam 4.9x, whip smear 3.2x, focus pull 23->8 / 36->75, wordmark shadow moves 126 px, all PASS; one-moment DoF read FAIL (busy screen), gleam travel FAIL (6%), no reflection (no floor)."
-    },
-    {
-      "t": "2026-12-09T07:59:03.573Z",
-      "note": "Gap found and filed: a device's screen under a real light is lit like paint as well as glowing, so any light facing it greys its blacks (darkest 5% of the screen: 22 unlit, 115 spot at 40 deg, 210 from behind, 12 at a graze). Filed a-device-s-screen-under-a-real-light-glows-like (p1) with Scripts/device-screen-under-real-light.mjs as its measure. Workaround in the reel: the spot grazes at altitude 11 to 18."
-    },
-    {
-      "t": "2026-12-09T07:59:03.654Z",
-      "note": "Learned and taught to the skill (recipes/reels.md): a camera key's curve is the move INTO it, so a cut is the next shot's first key with curve Hold (passing ease hold on the last key is overwritten by the next call's curve); and light a device at a graze under a real light. Chose cuts as Hold curves over 0.05 s hold keys because the curve is what the timeline stores."
-    },
-    {
-      "t": "2026-12-09T07:59:03.745Z",
-      "note": "left rough, not filed: the judge's cut detector (ffmpeg scene > 0.3) misses cuts between alike framings, so 4.0, 12.5 and 18.0 s read as one drift; the next pass cuts to framings that differ. Headlines flat on the wall at depth -68 still show a faint offset copy under a raking light."
-    },
-    {
-      "t": "2026-12-09T07:59:03.826Z",
-      "note": "Next pass (reel 2 pass 3 or a fresh product-led idea): real Photonz recordings playing on the laptop instead of stills, eight to ten shots cut on the music's beats (make_music answers the beats), the screen-glow fix once a-device-s-screen-under-a-real-light-glows-like lands, then Lamplighter once a-lit-set-in-a-document-gets-a-key-and-a-rim-lig lands."
-    },
-    {
-      "t": "2026-12-09T08:19:27.756Z",
-      "note": "Tests: full Scripts/test.sh green (exit 0) on the third run; runs 1 and 2 each failed a different RenderPerfTests budget beside Real light speed (known flake, folded into the-crisp-tile-speed-budgets-hold-on-a-full-test), green alone. Also kept a stale pull --rebase autostash from 2026-12-08 22:12 (queue files only) in the stash list and cleared the .git/rebase-merge it had left, which blocked every pull. Committed 4bea5deb4 and pushed."
-    },
-    {
-      "t": "2026-12-09T08:19:27.839Z",
-      "note": "Reel 2 of 3-5 shot and judged: The room follows the screen (Photonz), the actual app on a laptop under a grazing real spot, 3 overall in both passes against films at 8 (audit queue/audits/2026-12-09-room-follows-the-screen-reel.json). Ship bar not met. Filed a-device-s-screen-under-a-real-light-glows-like (p1). Next: real recordings on the laptop and beat-cut shots, then Lamplighter once the key/rim/floor task lands."
-    },
-    {
-      "t": "2026-12-09T08:30:46.449Z",
-      "note": "claimed by go loop"
-    },
-    {
-      "t": "2026-12-09T09:17:12.557Z",
-      "note": "Claim 4: reel 2 passes 3 and 4 (The room follows the screen) on the judge's pass 2 notes: nine shots cut on bar lines of a 120 bpm take (BAR(n) = 1.95 + 2(n-1)), a push until the screen fills the frame, a timeline close-up, the editor really playing a lit scene on the laptop (queue/audits/2026-12-09-real-light-plays-after.mp4, the only app-in-use footage on this Mac). Chose another climb of reel 2 over a third reel because both judges asked for app-in-use shots cut on a beat, which needs no new tool, so it tests whether craft or tooling holds the score down."
-    },
-    {
-      "t": "2026-12-09T09:17:12.641Z",
-      "note": "Adversarial review before shooting: a product-film editor expects many short framings that each look different and a screen that reads crisp in close-up. Photonz can cut on the beat and push in, but has no way to record the app in use (an-agent-can-record-the-most-credible-moments-of, open) and, it turned out, draws a device's screen soft when the camera pushes in."
+      "t": "2026-12-12T12:40:01.461Z",
+      "note": "... 20 earlier entries elided",
+      "elided": 20
     },
     {
       "t": "2026-12-09T09:17:12.725Z",
@@ -512,9 +472,49 @@
     {
       "t": "2026-12-12T11:20:57.435Z",
       "note": "Lamplighter pass 6 shot and judged: a real Ghoztty window as the hero shot made it worse, 4 and 3 overall against films at 8 (pass 5 5 and 4 in the same runs); both judges: a raw, flat screen recording of developer logs. Ship bar not met. Commit 7e5d0e3a2, audit queue/audits/2026-12-12-lamplighter-reel-pass6.json. Filed an-agent-can-photograph-one-app-window-for-a-ree (p2). Next: a staged hero (large type, readable agent work, the set's colours) on pass 5's shots, or a fourth reel."
+    },
+    {
+      "t": "2026-12-12T11:21:21.358Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-12T11:24:39.082Z",
+      "note": "Claim 13: main red checked first: slice 2 failed glassBesideTheLettersOnTheSheetStaysGlass on the runner only (dark box 0.25 vs 0.71 beside the words; passes here in 6 s; no Sources change since the last green run), slice 1 went silent 16 min until the 30 min timeout. No task owned either: filed main-s-ci-goes-green-again-a-glass-test-that-fai (p1) with the output."
+    },
+    {
+      "t": "2026-12-12T11:24:39.165Z",
+      "note": "Claim 13 plan: Lamplighter pass 7 = pass 6's shots with the hero STAGED, as both pass 6 judges asked ('render the app as a lit, styled hero shot'): a Ghoztty split window (its own pane headers, agent 1/2/3) rebuilt in Photonz as a picture, large SF Mono, warm colours of the amber set, each agent doing one short readable job; and the six panes' terminals varied (judge 11). Chose a rebuild in Photonz over a second Ghoztty instance launched with its own font size because that instance would share the person's running Ghoztty's IPC and session agent; chose it over the raw capture because the capture regressed polish 5 -> 3."
+    },
+    {
+      "t": "2026-12-12T12:39:37.878Z",
+      "note": "Pass 7 shot (export 3376 s at 720p), on the Reels page (queue/reels/2026-12-12-lamplighter-ghoztty-pass-7-a-staged-window-as-the-hero-shot.mp4), audit queue/audits/2026-12-12-lamplighter-reel-pass7.json. The hero is Ghoztty's split window staged in Photonz (Scripts/ghoztty-hero-still.mjs: new_picture 2760x1506, its title bar and pane headers, SF Mono 52-60 pt in the set's amber, agent 1 fixes a flaky test, agent 2 writes release notes, agent 3 reviews a PR), exported as a PNG and put on the hero pane's face; the 85 mm close-up is square on (swing 0) with its edges inside agent 1's pane, so no neighbour's words are cut (four framing tries; folded into an-agent-can-frame-a-piece-with-the-camera-in-on)."
+    },
+    {
+      "t": "2026-12-12T12:39:37.959Z",
+      "note": "Blind judge (queue/reels/private/sizzle-vfx-reel-3/judge-13, -14): pass 7 6/6/5/6/5/6/6 and 7/6/6/6/6/6/6; pass 5 in the same runs 6/6/5/5/5/5/5 and 7/6/6/5/6/6/5; Pixel 11 8 and 8, Copilot+ PCs 8 and 8 overall. Best Lamplighter yet (ties pass 3's 6/6), polish back from 3 (pass 6) to 6. Ship bar (within 1 on every axis) not met: materials, camera and polish 2 under."
+    },
+    {
+      "t": "2026-12-12T12:39:38.040Z",
+      "note": "Measured pass 7: originality 0.604 max against any non-Lamplighter reel or film (bar 0.70) PASS; craft hold 0.2 s, rise 5.8 LU on the reveal at 20.4 s PASS; sharpness crisp 0.71 at 960 FAIL (pass 6 0.76; the staged window has big plain areas where the capture was dense type), 0.80 at 640 PASS; VFX 6 of 9 (checks-pass7.json): first pane foot gleam 11% now PASS, window top-edge gleam 6% FAIL (pass 6 2%), terminals in the floor 2.7x FAIL on a shot that measured 5.0x in pass 6 (render-to-render spread), end-card rack-in FAIL as before."
+    },
+    {
+      "t": "2026-12-12T12:39:38.122Z",
+      "note": "Gaps (every reel is a review): close-up framing took four tries (folded into an-agent-can-frame-a-piece-with-the-camera-in-on). Skill (recipes/reels.md, 79,983 of 80,000 bytes): stage the app's own shot as a new_picture exported to PNG. left rough, not filed: the lantern's bulb sits large in the bottom right of the wide hero shot (a practical light; neither judge named it)."
+    },
+    {
+      "t": "2026-12-12T12:39:38.203Z",
+      "note": "Next pass (both judges' first note): bring the product shot in earlier and hold it longer (e.g. the staged window from about 18 s with the gather leading into it), cut two of the pane-wall shots between 12 and 20 s that run on a 2 s grid, make the panes read more like glass. Or a fourth reel (Ztabby, Shadow play) for variety."
+    },
+    {
+      "t": "2026-12-12T12:39:38.283Z",
+      "note": "Tests: full Scripts/test.sh red once on aKeyAndARimThrowTwoShadowsInTheirOwnDirections (a real-light render wrong under load, passes alone in 0.9 s; logged on main-s-ci-goes-green-again-a-glass-test-that-fai), green on the rerun (exit 0)."
+    },
+    {
+      "t": "2026-12-12T12:40:01.460Z",
+      "note": "Lamplighter pass 7: a staged Ghoztty window as the hero shot (built in Photonz, big warm type, three agents' short work) judged 6 and 6 overall against films at 8 (pass 5 5 and 5, pass 6 4 and 3); polish back to 6, best Lamplighter yet. Ship bar not met. Commit 4fdc5a0d3, audit queue/audits/2026-12-12-lamplighter-reel-pass7.json. Next: the product earlier and longer, fewer pane-wall shots 12-20 s. Filed main-s-ci-goes-green-again-a-glass-test-that-fai (p1) for main's red CI."
     }
   ],
-  "started": "2026-12-12T10:01:14.151Z",
+  "started": "2026-12-12T11:21:21.357Z",
   "walks": [],
   "source": "user",
   "failures": 0,

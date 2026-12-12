@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T20:38:36.935Z",
-  "updated": "2026-12-10T20:38:36.938Z",
+  "updated": "2026-12-12T11:57:16.907Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found shooting Lamplighter pass 2 (sizzle-reels-that-compete-with-commercial-vfx-or, 2026-12-10). At focalLength 85 the camera stands H/2/tan(fov/2) = 3,830 pt back on a 1080p canvas (Projection3D.eyeDistance), 2,250 at 50 mm, 1,570 at 35 mm, 1,080 at 24 mm, so depth 1,150 at 85 mm only enlarges a piece at depth 60 by 1.46x (a 250 pt pane drew about 440 px of 1080) where the same depth at 35 mm would put the camera inside the set. The script needed depth about 2,650 at 85 mm to fill the frame with a terminal; it took three framing passes (Scripts/lamplighter-reel.mjs SHOTS). x/y centre a canvas point (x = px - W/2), which is easy; the depth is the hard part, and turning (swing) about the canvas plane moves a piece standing off it. The skill says focalLength 'changes depth, not size' but gives no numbers.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-10T20:38:36.937Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-12T11:57:16.906Z",
+      "note": "Seen again 2026-12-12 (Lamplighter pass 7, shot 13, an 85 mm close-up of one pane of a 916x500 window at depth 1500): framing it so the frame's edges fell inside that pane took four render-and-look tries. With swing -4 the frame's centre sat about 140 pt right of the camera's x, and a 143 pt move of x moved the picture about 125 of 960 frame pixels, neither of which an agent can predict. A frame-this-piece answer (camera x, y, depth for a layer or a rectangle on it at a lens) would have been one call."
     }
   ]
 }

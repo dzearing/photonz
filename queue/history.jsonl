@@ -23439,3 +23439,16 @@
 {"t":"2026-12-12T11:20:24.584Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T11:20:24.668Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T11:20:57.438Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 6 shot and judged: a real Ghoztty window as the hero shot made it worse, 4 and 3 overall against films at 8 (pass 5 5 and 4 in the same runs); both judges: a raw, flat screen recording of developer logs. Ship bar not met. Commit 7e5d0e3a2, audit queue/audits/2026-12-12-lamplighter-reel-pass6.json. Filed an-agent-can-photograph-one-app-window-for-a-ree (p2). Next: a staged hero (large type, readable agent work, the set's colours) on pass 5's shots, or a fourth reel."}
+{"t":"2026-12-12T11:21:21.363Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-12T11:22:57.916Z","ev":"task_created","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","priority":"p1-high","title":"Main's CI goes green again: a glass test that fails only on the runner, and a slice that stalls until the 30 minute timeout"}
+{"t":"2026-12-12T11:24:39.085Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:24:39.168Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T11:57:16.908Z","ev":"task_note","id":"an-agent-can-frame-a-piece-with-the-camera-in-on"}
+{"t":"2026-12-12T12:32:52.156Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-12T12:39:37.881Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T12:39:37.962Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T12:39:38.043Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T12:39:38.125Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T12:39:38.206Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T12:39:38.286Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T12:40:01.463Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 7: a staged Ghoztty window as the hero shot (built in Photonz, big warm type, three agents' short work) judged 6 and 6 overall against films at 8 (pass 5 5 and 5, pass 6 4 and 3); polish back to 6, best Lamplighter yet. Ship bar not met. Commit 4fdc5a0d3, audit queue/audits/2026-12-12-lamplighter-reel-pass7.json. Next: the product earlier and longer, fewer pane-wall shots 12-20 s. Filed main-s-ci-goes-green-again-a-glass-test-that-fai (p1) for main's red CI."}
