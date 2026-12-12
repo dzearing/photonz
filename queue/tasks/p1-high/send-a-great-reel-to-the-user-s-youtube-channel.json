@@ -1,0 +1,36 @@
+{
+  "id": "send-a-great-reel-to-the-user-s-youtube-channel",
+  "title": "Send a great reel to the user's YouTube channel from the dashboard Reels page",
+  "goal": "On the dashboard's Reels page, a reel the user likes can be sent to their own YouTube channel in a couple of clicks, with a title and description filled in from the reel, uploaded as private or unlisted so nothing goes public until they choose.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T12:54:15.817Z",
+  "updated": "2026-12-12T12:54:15.958Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12: \"also on the reels, i'd like to have some way to upload to my youtube account for the really good ones\". Dashboard work (docs/design/mocks), not the app. Reels are listed by serveReels in docs/design/mocks/dev-server.mjs (~356), private ones flagged private: true (~364). The repo is PUBLIC and brand spec ads must never leave this Mac (queue/reels/private/, ~/Movies/Photonz Sizzle Masters): treat a leak as the worst failure of this task. YouTube's API daily quota allows about six uploads a day on a new project (1,600 units each); say so on the guide.",
+  "acceptance": [
+    "A 'Send to YouTube' button on the Reels page viewer (docs/design/mocks/pages/reels.html), shown only for reels that may leave the Mac: never for anything under queue/reels/private/ or ~/Movies/Photonz Sizzle Masters (brand spec ads and reference films), and never for a reel whose notes or task mark it as using third-party brands. The server refuses those too, not only the button.",
+    "Works today with no setup: the button copies a title and description drawn from the reel (title, what it shows; no em dashes, no mention of the tools that made it) and opens YouTube Studio's upload page with the file revealed in Finder, ready to drag.",
+    "Direct upload once set up: the dev server (docs/design/mocks/dev-server.mjs) uploads through the YouTube Data API v3 with a resumable upload, privacy 'private' by default (the user can pick unlisted or public in a small sheet first), category Science and Technology, and shows progress and the video link when done. Sign in is OAuth for the user's own Google account; the OAuth client and the token live only on this Mac (for example ~/.config/photonz/youtube/), never in the repo (the repo is public: add the path to .gitignore and check git status before every commit).",
+    "A one page setup guide in the dashboard for the one time Google Cloud step only the user can do (create an OAuth client for a desktop app, enable the YouTube Data API, paste the client file), in plain short steps.",
+    "Each upload is recorded beside the reel (YouTube id, privacy, when) and the reel's row shows it, so the same reel is not sent twice by accident.",
+    "Nothing uploads without the user clicking it: no task, runner or agent may call the upload endpoint (it answers only to a request carrying a one-time token the page gets when the user clicks).",
+    "Verified with a real upload of one short reel as private, then deleted with the user's ok, or with the API's dry checks if the user has not set up the client yet; say which.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T12:54:15.819Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T12:54:15.957Z",
+      "note": "seq 4110 -> 3"
+    }
+  ]
+}
