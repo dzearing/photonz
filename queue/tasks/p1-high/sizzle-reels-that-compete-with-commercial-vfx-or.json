@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T14:12:15.526Z",
+  "updated": "2026-12-12T14:15:52.701Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -113,13 +113,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-12T14:12:15.525Z",
-      "note": "... 23 earlier entries elided",
-      "elided": 23
-    },
-    {
-      "t": "2026-12-09T09:17:12.981Z",
-      "note": "Sequencing: this task cannot climb past 4 on the current device and light tools, so its deps now include a-device-s-screen-stays-sharp-when-the-camera-pu, a-device-s-screen-under-a-real-light-glows-like and a-lit-set-in-a-document-gets-a-key-and-a-rim-lig, sequenced 28, 28.5 and 29 (ahead of this task's 30, since the user asked for it). The next claim shoots with a crisp screen, a key, a rim and a floor, or goes full frame on the app."
+      "t": "2026-12-12T14:15:52.700Z",
+      "note": "... 24 earlier entries elided",
+      "elided": 24
     },
     {
       "t": "2026-12-09T09:17:13.066Z",
@@ -512,6 +508,10 @@
     {
       "t": "2026-12-12T14:12:15.524Z",
       "note": "User, same day: 'If anything, the eminating colored glow when the text comes on should add to the lighting surrounding.' So the room never dims as a pane wakes; each wake ADDS light: the pane's frosted glow rises with its terminal and lights the floor and neighbours in its colour, on top of the steady environment. Bar: the set's mean brightness never falls at a wake (measured at each WAKE time, plus or minus 0.5 s) and rises by the pane's glow."
+    },
+    {
+      "t": "2026-12-12T14:15:52.699Z",
+      "note": "User, 2026-12-12: 'after the ghoztty slide, transition to the link (https://dzearing.github.io/ghoztty)'. Next pass: after the wordmark end card ('Ghoztty' / 'Panes on command.', shot 14 from END = 26 s, Scripts/lamplighter-reel.mjs ~181 and ~209 to 212) move on to a final beat showing the link, written as dzearing.github.io/ghoztty (no https://), large and legible (at least 4.5 to 1 contrast, fully readable for at least 2 s before the end), reached by a move that belongs to the film (the camera continuing through the set, or the wordmark resolving into the link), not a generic fade; the music's final hit lands on the link or on the cut into it. Lengthen the reel or tighten the beats before it so the link gets its time. Checked: the URL answers 200 (2026-12-12)."
     }
   ],
   "started": "2026-12-12T11:21:21.357Z",
