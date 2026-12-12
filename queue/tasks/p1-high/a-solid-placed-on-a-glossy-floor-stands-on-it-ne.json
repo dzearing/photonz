@@ -1,0 +1,33 @@
+{
+  "id": "a-solid-placed-on-a-glossy-floor-stands-on-it-ne",
+  "title": "A solid placed on a glossy floor stands on it, never sliced off below the floor line",
+  "goal": "When a pane, window or model is set on the floor of a lit scene, its whole body is above the floor and its reflection mirrors it from its bottom edge, so it reads as standing on a polished surface. Today the Lamplighter hero window is cut off by the floor about a quarter of the way up, so it looks sunk into it.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 2.4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T14:15:10.562Z",
+  "updated": "2026-12-12T14:15:10.707Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12, with a screenshot of pass 7 at 0:24 (queue/audits/2026-12-12-window-sunk-user.png): \"i do looove the glossy surface under the screenshot, reflecting, but also, it seems like the screenshot is sunken into the floor because the window is clipped. It probably should not clip.\" Keep the glossy floor and its reflection exactly as they are. Checked in intake: the hero still (Scripts/ghoztty-hero-still.mjs, 2760 x 1506) and the box face (916 x 500) are the same aspect, 1.83, so it is not the picture being cropped.",
+  "acceptance": [
+    "Reproduce first on Lamplighter pass 7 at 24 s (queue/audits/2026-12-12-lamplighter-p7-window-sunk-24s.png): the floor line crosses the window near agent 3's text and the reflection starts with that text, not with the window's bottom edge. Measure where the floor meets the box in the box's own coordinates, and say the cause: the reel's placement (the box frame y = FLOOR - 2 * PH, depth 60, turned -20 to -6 degrees about Y, Scripts/lamplighter-reel.mjs ~264 to 274) or the app (the floor's height worked out from the set, which might change when the six panes end at HERO_AT and only the window is left; compare f24cd18ee 'A set's floor holds still while a video's pieces come and go').",
+    "If the app: a solid whose bottom is at the floor stands on the floor plane at every depth, turn and moment, whatever else enters or leaves the set; a unit test places a box at the floor, turns it and removes the other pieces, and checks no part of it is below the floor. If the reel: fix the placement and add a check to the reel scripts and to the skill (a 'stands on the floor' helper or option on add_solid, so an agent never has to compute it).",
+    "After: the hero window's bottom edge is visible above the floor in every frame from 22.5 s to the end, and its reflection begins at that edge (measured on the export).",
+    "Agents can put a solid on the floor with one option (for example add_solid floor: true), and the Photonz skill says so.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T14:15:10.564Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T14:15:10.706Z",
+      "note": "seq 4110 -> 2.4"
+    }
+  ]
+}
