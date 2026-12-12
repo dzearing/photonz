@@ -2,14 +2,14 @@
   "id": "a-reel-that-flies-one-seamless-path-through-a-3d",
   "title": "A reel that flies one seamless path through a 3D world, from the first thing to the last, instead of cutting between boxes",
   "goal": "A 3D reel is one continuous camera flight through a single built world: the camera glides, arcs and banks from one highlighted thing to the next, slowing to show each and speeding between them, with no cuts, the way a launch film's one-take move feels. Today each beat is its own set-up (a box, tilted and zoomed) joined by cuts, swipes or fades.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 1,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T12:53:46.534Z",
-  "updated": "2026-12-12T12:53:46.681Z",
+  "updated": "2026-12-12T14:26:00.387Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, watching the Lamplighter reel the loop is making: \"it does not move through space from first to last in one seemless path. I see box. Then immediate transition to another box. Sometimes there's a swipe or fade but usually just another box that we just tilt and zoom in on, rather than fly around in 3d space, to each thing we want to highlight.\"\n\nMeasured in the intake window on pass 7 (30 s, 30 fps): cut frames at 3.0, 8.5, 10.0, 12.0, 14.0, 16.0, 22.4, 24.4, 26.0 s and a few doubled frames at cuts; shot lengths 1.5 to 6.5 s. Pass 2 had 10 cuts. The reel's judges asked for 'beat-cut shots' (sizzle-reels-that-compete-with-commercial-vfx-or log) and the skill says 'Launch films cut about every 1.3 s in the build, or let one moving camera do the cutting' (plugin/skills/photonz/recipes/reels.md ~70): the agent picks cuts. The user wants the other way. Existing camera: set_camera with focalLength, tip, swing, moves drift, push in, whip, orbit, dollyZoom (reels.md ~279 to 313); no path through stops.\n\nThis redirects the in-progress Lamplighter work (sizzle-reels-that-compete-with-commercial-vfx-or): its next pass should wait for this flight tool or be this task's test reel. Related: motion-that-feels-like-apple-springs-speed-ramps (speed ramps along the flight belong here), a-camera-whip-across-a-reel-cut (moot if there are no cuts).",
@@ -31,6 +31,18 @@
     {
       "t": "2026-12-12T12:53:46.680Z",
       "note": "seq 4110 -> 1"
+    },
+    {
+      "t": "2026-12-12T14:22:22.533Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:09.297Z",
+      "note": "seq 1 -> 10"
+    },
+    {
+      "t": "2026-12-12T14:26:00.386Z",
+      "note": "triage 2026-12-12: the blind judge in Scripts/sizzle-judge.sh scores pacing as 'cuts on a rhythm' against cut-heavy references, so a one-take reel would be scored down for what this task asks. Fixing that is now an acceptance item on sizzle-reels-that-compete-with-commercial-vfx-or; judge this task's one take by its own bars and the user's look, not by that score."
     }
   ]
 }

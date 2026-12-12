@@ -4,12 +4,12 @@
   "goal": "A blind judge compares Photonz's material renders with real photographs of the same material. It still spots every render, mostly because our test pictures are plain balls and the photographs are real objects. Re-run it once reel sets contain real-looking objects, so the number shows whether materials are getting closer to real.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 589.6875,
+  "seq": 600,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T06:17:42.991Z",
-  "updated": "2026-12-11T06:17:42.994Z",
+  "updated": "2026-12-12T14:25:16.800Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user's answer on 2026-12-11 to the card on natural-materials-glass-metal-plastic-wood-velve: close the materials task, keep the judge as a lower-priority check, re-run when reel sets hold real-looking objects. Photographs: Scripts/material-judge/photos.json (Wikimedia Commons, linked, fetched to ~/Library/Caches, never committed). Earlier tables: queue/audits/2026-12-09-natural-materials-judge-claim3.md, 2026-12-10-natural-materials-judge-claim4.md. Not worth claiming until a reel set holds such objects.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-11T06:17:42.993Z",
       "note": "created (loop)"
+    },
+    {
+      "t": "2026-12-12T14:25:16.799Z",
+      "note": "seq 589.6875 -> 600"
     }
   ]
 }

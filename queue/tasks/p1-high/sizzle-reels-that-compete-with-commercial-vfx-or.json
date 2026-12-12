@@ -4,12 +4,12 @@
   "goal": "Make a set of sizzle reels that use everything Photonz now has in 3D (real light, spot and omni lights, dusty beams, shadows that move, gleaming bevels, reflections, 3D models, extruded type, the camera and its moves) and that stand next to high-end commercial product films and hold up. Each reel starts from its own original idea for its product, not from the layout, beats or look of an earlier Photonz reel or a reference ad.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 20,
+  "seq": 120,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T14:15:52.701Z",
+  "updated": "2026-12-12T14:26:00.308Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -29,7 +29,8 @@
     "Craft bar: every shot has a camera that moves with intent (flythrough, push, orbit, reveal), no shot holds a static frame over 1.5 s unless the treatment calls for it, cuts and transitions are designed for that shot, and the music is mastered with its big moment on the reveal (no jump in momentary loudness over 6 LU in 0.5 s).",
     "Judged against the real thing: a blind ranking of each reel beside two commercial product films of its kind (kept in queue/reels/private/ or ~/Movies/Photonz Sizzle Masters, never committed), done by a fresh agent that does not know which is ours and scores lighting, materials, camera, pacing, type and overall polish out of 10. A reel ships to the user only when it scores within 1 point of the references on every axis. Below that, it climbs (rebuild what scored worst, re-judge), and the scores of each pass go in the audit.",
     "Whatever a reel needed that Photonz could not do is filed as its own task (a missing light type, material, camera move, particle, lens effect), so the tools improve, not just the reels. Each is built through Photonz's own tools, never by rendering outside the app.",
-    "Reels and their contact sheets go under queue/reels/ (public products) or queue/reels/private/ (anything with other brands), posted to the user one at a time, best first. Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+    "Reels and their contact sheets go under queue/reels/ (public products) or queue/reels/private/ (anything with other brands), posted to the user one at a time, best first. Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
+    "The blind judge stops rewarding cut count: Scripts/sizzle-judge.sh's pacing axis asks whether the film builds and lands (not 'cuts on a rhythm'), the reference set includes at least one one-take product film, and the cut list it prints is information, not a score. A one-take Lamplighter is judged on the same footing as a cut one"
   ],
   "log": [
     {
@@ -113,17 +114,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-12T14:15:52.700Z",
-      "note": "... 24 earlier entries elided",
-      "elided": 24
-    },
-    {
-      "t": "2026-12-09T09:17:13.066Z",
-      "note": "Learned and taught to the skill (recipes/reels.md, net -5 bytes to keep under the 80 KB budget): a device close-up goes soft, so show the app full frame where it must be read; key camera blur on each cut too, or it blends across. left rough, not filed: a close pan at depth 700+ smears with the shutter over about 100 px/s (a person would choose a slower pan; not a defect); ffmpeg's cut finder sees 3 of 8 cuts because the laptop framings look alike."
-    },
-    {
-      "t": "2026-12-09T09:17:13.155Z",
-      "note": "Tests: first full Scripts/test.sh failed the skill budget (80413 > 80000, my addition, trimmed) and crispTileWhileZoomedInMeetsBudget (known flake folded into the-crisp-tile-speed-budgets-hold-on-a-full-test; no renderer change here). Both green alone; full Scripts/test.sh green on the rerun (exit 0). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json; reel on the Reels page (pass 4)."
+      "t": "2026-12-12T14:26:00.307Z",
+      "note": "... 26 earlier entries elided",
+      "elided": 26
     },
     {
       "t": "2026-12-09T09:17:19.664Z",
@@ -512,6 +505,14 @@
     {
       "t": "2026-12-12T14:15:52.699Z",
       "note": "User, 2026-12-12: 'after the ghoztty slide, transition to the link (https://dzearing.github.io/ghoztty)'. Next pass: after the wordmark end card ('Ghoztty' / 'Panes on command.', shot 14 from END = 26 s, Scripts/lamplighter-reel.mjs ~181 and ~209 to 212) move on to a final beat showing the link, written as dzearing.github.io/ghoztty (no https://), large and legible (at least 4.5 to 1 contrast, fully readable for at least 2 s before the end), reached by a move that belongs to the film (the camera continuing through the set, or the wordmark resolving into the link), not a generic fade; the music's final hit lands on the link or on the cut into it. Lengthen the reel or tighten the beats before it so the link gets its time. Checked: the URL answers 200 (2026-12-12)."
+    },
+    {
+      "t": "2026-12-12T14:25:10.157Z",
+      "note": "seq 20 -> 120"
+    },
+    {
+      "t": "2026-12-12T14:26:00.306Z",
+      "note": "triage 2026-12-12 design review: the loop's judge and the user pulled opposite ways this week. The judge's pacing axis says 'cuts on a rhythm' and its references (Pixel 11, 10 to 12 cuts) are cut-heavy; passes 2 to 7 climbed toward 13 beat-cut shots and the 12-12 cut-finder fix counted more cuts, while the user's notes of 2026-12-08 ('slide to slide') and 2026-12-12 ('I see box. Then immediate transition to another box') ask for one continuous move. Passes 3 and 7 scored best-yet 6 and 6 on the same day the user called the reel box after box. Added an acceptance item so the judge stops rewarding cuts before the next pass is scored."
     }
   ],
   "started": "2026-12-12T11:21:21.357Z",

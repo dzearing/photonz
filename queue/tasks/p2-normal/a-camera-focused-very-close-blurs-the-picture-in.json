@@ -4,12 +4,12 @@
   "goal": "When the camera's focus is set very close (0.3 m or nearer) under a real light, the whole frame renders black instead of very out of focus. A focus rack that opens soft and comes sharp, a classic end-card move, shows a black flash. The frame should be as blurred as the lens says, never black.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 589.375,
+  "seq": 590,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T22:51:39.789Z",
-  "updated": "2026-12-10T22:51:39.792Z",
+  "updated": "2026-12-12T14:25:16.722Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-10 shooting Lamplighter pass 3 (task sizzle-reels-that-compete-with-commercial-vfx-or), the end card racking from focusDistance 0.3 to focusOn the wordmark. Reproduced on the probe (document built by Scripts/lamplighter-reel.mjs, 85 mm f1.4, camera depth 1600, real bulb light, glass solids): set_camera seconds 26.0 and 26.3 focusDistance X, then video_frame seconds 26.15 maxSize 640, mean luma (PIL ImageStat on L): X=0.3 -> 0.15, 0.35 -> 54.9, 0.4 -> 62.5, 0.45 -> 68.2, 0.5 -> 71.0, 1 -> 65.3, 2 -> 56.2. A cliff between 0.3 and 0.35: likely the circle of confusion passing a cap or a divide in the defocus path of the real-light renderer (DocumentRenderer+RealLight / the lens trace). Also at 0.5 the blurred frame is heavily speckled (too few samples for a large circle of confusion); worth checking under the same fix. Workaround in the reel: rack from 1.5 m.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-10T22:51:39.791Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-12T14:25:16.721Z",
+      "note": "seq 589.375 -> 590"
     }
   ]
 }

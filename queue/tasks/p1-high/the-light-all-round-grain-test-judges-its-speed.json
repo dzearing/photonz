@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 275,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T20:29:43.815Z",
-  "updated": "2026-12-12T08:35:37.287Z",
+  "updated": "2026-12-12T14:24:31.035Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen on run https://github.com/dzearing/photonz/actions/runs/48604226928 (commit f3910abd5), slice 2 of 3:\n  gh run view 48604226928 --log-failed | grep -E '✘'\n  ✘ Test theDomesGrainIsAtLeastHalvedAtTheSameCost() recorded an issue at LightEnvironmentRenderTests.swift:244:9: Expectation failed: (smooth.gpuMS → 37.62320833334343) <= (rough.gpuMS * 1.2 + 4 → 36.440500000120664)\nThe test takes ONE rough and ONE smooth render and compares gpuMS, inside suite 'Light all round, rendered', which is not a PerfTests suite, so it runs beside the whole slice. Previous run on 3c0650e26 was green; the test has not changed since 9e657b530. Found by the commercial-VFX reels runner (claim 8), which touches none of this. Fix idea: take the median of several renders each way, or move the cost half into a PerfTests suite with MachineSpeed/PerfClock.",
@@ -26,6 +26,14 @@
     {
       "t": "2026-12-12T08:35:37.286Z",
       "note": "Still red on a full Scripts/test.sh, 2026-12-12, twice in a row from the sizzle reels runner: smooth.gpuMS 38.40 vs budget 31.92, then 18.57 vs 16.96 (LightEnvironmentRenderTests.swift:244). Passes alone (--filter theDomesGrainIsAtLeastHalvedAtTheSameCost, 0.8 s)."
+    },
+    {
+      "t": "2026-12-12T14:22:30.868Z",
+      "note": "triage 2026-12-12 spot check: reproduced. gh run view 48604226928 --log-failed shows theDomesGrainIsAtLeastHalvedAtTheSameCost failing at LightEnvironmentRenderTests.swift:244 (smooth 37.62 ms vs budget 36.44 ms); the 2026-12-12 log entry shows it red twice more on full local runs. Stays p1."
+    },
+    {
+      "t": "2026-12-12T14:24:31.034Z",
+      "note": "duplicate of the-text-flipping-frame-budget-passes-alone-and (merged in triage 2026-12-12; its evidence and bars are now that task's)"
     }
   ]
 }

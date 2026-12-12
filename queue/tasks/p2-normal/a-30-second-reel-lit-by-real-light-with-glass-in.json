@@ -4,12 +4,12 @@
   "goal": "Exporting a 30 second video whose set is lit by a real light and holds six clear glass objects took 107 minutes at 720p on this Mac, where a lit laptop reel of the same length took 15 to 17. A person or agent finishing a reel should get the file in a reasonable time, so the reel can be watched, judged and re-cut the same hour.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 587.5,
+  "seq": 570,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T20:08:55.628Z",
-  "updated": "2026-12-12T09:46:45.085Z",
+  "updated": "2026-12-12T14:25:16.567Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Measured 2026-12-10 in task sizzle-reels-that-compete-with-commercial-vfx-or: node Scripts/lamplighter-reel.mjs /tmp/lamp/pass1 --sheet --export --size 720p printed 'wrote /tmp/lamp/pass1/lamplighter.mp4 in 6419 s' (30 s, 900 frames, quality high, about 7 s a frame). The probe sat at 0% CPU throughout with its stack in LightTransport.renderOnce waiting on the GPU (sample of pid 76148, DocumentRenderer+RealLight.swift:578 -> LightTransport.swift:1255). LightTransport.Quality.export is 48 samples, 96 air steps, 3 bounces; clear glass likely multiplies the bounce and caustic work (causticSmoothingPasses 3). For comparison the Room follows the screen reel (a laptop, no glass) exported 28 s at 720p in 15-17 min on 2026-12-09. The six panes are add_solid box, material clear-glass, depth 0.05, each with a text layer 16 points in front.",
@@ -25,6 +25,10 @@
     {
       "t": "2026-12-12T09:46:45.084Z",
       "note": "2026-12-12: Lamplighter pass 5 (same set as pass 4, terminals on the panes' faces, clean glass) exported at 720p in 4019 s (67 min), down from 6916-7043 s for passes 2-3. Still far from minutes."
+    },
+    {
+      "t": "2026-12-12T14:25:16.566Z",
+      "note": "seq 587.5 -> 570"
     }
   ]
 }

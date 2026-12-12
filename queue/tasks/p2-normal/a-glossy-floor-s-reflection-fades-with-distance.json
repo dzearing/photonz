@@ -4,12 +4,12 @@
   "goal": "A Glossy or Mirror floor reflects a piece at full strength all the way down, which a blind judge called a dated mirrored logo on Measured in light; real product floors fade the reflection out a short way below the piece.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 500,
+  "seq": 470,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T13:02:08.983Z",
-  "updated": "2026-12-09T13:36:14.724Z",
+  "updated": "2026-12-12T14:25:15.782Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (Measured in light pass 3, judge-3 and judge-4 in queue/reels/private/sizzle-vfx-reel-1/): both blind passes asked to drop the mirrored reflection of the wordmark (floor mirror). The floor is one box in LitStage.floor (roughness 0.9 to 0.03 by gloss); a fade likely needs roughness that grows with distance from what is reflected, or a reflection falloff in the shader (LightTransportShaders.swift).",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-09T13:36:14.723Z",
       "note": "seq 449.84375 -> 500"
+    },
+    {
+      "t": "2026-12-12T14:25:15.781Z",
+      "note": "seq 500 -> 470"
     }
   ]
 }

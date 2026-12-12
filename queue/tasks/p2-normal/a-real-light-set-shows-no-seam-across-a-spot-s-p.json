@@ -4,12 +4,12 @@
   "goal": "Two flaws show in finished product shots of a lit set. Where a spot's pool of light crosses from the wall to the floor's curve there is a hard straight line across it, and when a long lens looks down at the set, thin black slivers show at its left and right edges because the wall stops at the picture's width. A set should read as one seamless studio from any camera a reel uses.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 520,
+  "seq": 490,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:31:38.438Z",
-  "updated": "2026-12-10T13:32:02.093Z",
+  "updated": "2026-12-12T14:25:15.940Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the 2026-12-10 digest from the audit of things-to-light-beyond-a-laptop-pedestals-sphere, which logged both as rough and did not file them. Reproduce: open queue/audits/2026-12-10-product-shot-s5-velvet-export.png (seam across the pool at about a third of the height) and queue/audits/2026-12-10-product-shot-s4-tabletop-export.png (black strip down the right edge). The walks that made them are product-shot-velvet-walk and product-shot-tabletop-walk. The runner's own reading: the wall is the canvas's width, not wider, so a tipped camera sees past it.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-10T13:32:02.092Z",
       "note": "seq 507.5 -> 520"
+    },
+    {
+      "t": "2026-12-12T14:25:15.939Z",
+      "note": "seq 520 -> 490"
     }
   ],
   "walks": [

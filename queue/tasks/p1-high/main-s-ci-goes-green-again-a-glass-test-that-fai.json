@@ -4,19 +4,20 @@
   "goal": "The checks GitHub runs on every push to main failed on 2026-12-12 with no change to the app's code since the last green run. One picture test of words on a glass pane saw a dark box behind the words on the runner only, and one test slice went silent for 16 minutes until it was stopped. Main stays red until both are understood and fixed.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 277.5,
+  "seq": 220,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-12T12:32:52.155Z",
+  "updated": "2026-12-12T14:25:10.972Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
   "acceptance": [
     "The glass-beside-the-words test passes on GitHub's runner three runs in a row, or the reason it sees a dark box there (and not on this Mac) is found and fixed in the renderer",
     "The test that slice 1 sat in for 16 minutes is named, and it either finishes on the runner or the wrapper stops it with its name the way it does for a parked run here",
-    "A CI run on main finishes green"
+    "A CI run on main finishes green",
+    "The recording file writer tests (RecordingFileWriterTests.swift:89 and :250) pass on three GitHub runs of main in a row, or are shown to fail only for a reason a test can wait out, with the run ids (folded from main-goes-green-again-ci-slice-2-stops-running-o)"
   ],
   "log": [
     {
@@ -26,6 +27,18 @@
     {
       "t": "2026-12-12T12:32:52.154Z",
       "note": "Same family seen on this Mac 2026-12-12 13:5x, full Scripts/test.sh: aKeyAndARimThrowTwoShadowsInTheirOwnDirections (RealLightSetTests.swift:88-94) failed after 25.9 s with rimOwn -0.552 (want > 0.03), keyTaken 0.114 (want > 0.422), none 0.212 (want > 0.9), i.e. a real-light render that came back wrong, not slow; alone (Scripts/test.sh --filter ...) it passes in 0.9 s. Two real-light picture tests going wrong only under load points at the renderer (a GPU path or cache shared across concurrent renders), not at either test."
+    },
+    {
+      "t": "2026-12-12T14:22:30.711Z",
+      "note": "triage 2026-12-12 spot check: reproduced. gh run view 48959602419 --log-failed shows glassBesideTheLettersOnTheSheetStaysGlass failing at SolidFaceRenderTests.swift:149 (slice 2) and slice 1 'timed out after 30 minutes'. The next red run, 48968111769 (sha 3e10a8259), failed slice 1 on a third test: 'Its export keeps the colours a sRGB file can hold' at RecordingFileWriterTests.swift:89 (tries 200, want < 200) after 59 s. Main last green 2026-12-11 09:30Z (b9ab22e08). Stays p1."
+    },
+    {
+      "t": "2026-12-12T14:24:31.110Z",
+      "note": "triage 2026-12-12: folded in main-goes-green-again-ci-slice-2-stops-running-o (p2, 'find out whether main still runs out of graphics memory now a dropped frame is retried'). Its history: red about one run in four on 7 and 8 December from graphics memory; run 48412259781 (2026-12-09) slice 1 red with 7 issues at RecordingFileWriterTests.swift:250 with 'command buffer exited with error status'; run 48968111769 (2026-12-12) slice 1 red at RecordingFileWriterTests.swift:89 (tries 200). The recording-file-writer failures are part of making main green here."
+    },
+    {
+      "t": "2026-12-12T14:25:10.971Z",
+      "note": "seq 277.5 -> 220"
     }
   ]
 }

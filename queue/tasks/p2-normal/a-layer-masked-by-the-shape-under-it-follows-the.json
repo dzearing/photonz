@@ -4,12 +4,12 @@
   "goal": "In a video, a layer set to Masked by Shape must be cut to whatever sits directly under it at each moment. Today it picks one layer out of the stack for the whole film, so a reel that masks different shots with different shapes on one track shows the wrong shape, or nothing.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 240,
+  "seq": 230,
   "status": "pending",
   "release": "next",
   "area": "video",
   "created": "2026-12-05T12:37:53.400Z",
-  "updated": "2026-12-09T13:36:13.512Z",
+  "updated": "2026-12-12T14:25:13.832Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-05 in Photonz Probe 0.27.0 (document d12, 640x360, 6 s): add_clip /tmp/maskrepro/left.png (white left half, transparent right) at 0 for 3 s and right.png (right half) at 3 for 3 s, both land on track Gfx; add_clip a solid red still 0 to 6 s (lands on Gfx 2 above); set_mask red maskedBy shape. video_frame at 1 s: the whole frame is red (expected the left half only). At 4.5 s: nothing red at all, although right.png is the clip directly under it then (expected the right half). Found by a sizzle reel film builder (queue/audits/2026-12-05-sizzle-reel-climb.json), who had to give every masked clip its own track with its own mask track under it. contact_sheet also ignored the masks once while video_frame honoured them.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-09T13:36:13.511Z",
       "note": "seq 230 -> 240"
+    },
+    {
+      "t": "2026-12-12T14:25:13.831Z",
+      "note": "seq 240 -> 230"
     }
   ]
 }

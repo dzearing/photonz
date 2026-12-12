@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 2.2,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-12T13:37:31.903Z",
+  "updated": "2026-12-12T14:26:00.150Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -37,7 +37,8 @@
     "Composition rules taught with reasons: reading order left to right and top to bottom, one focal point per moment, few elements on screen at once (less is more), and lighting, materials, lens focus and the colour grade chosen to carry the intent, not as decoration.",
     "make_reel is a tool the plan may use, not the plan: the skill says when its beat-per-screenshot format fits and when to build the film by hand from the scene tools.",
     "Variety bar: three reels for three different apps made by fresh agents from the skill alone differ in format, palette, backdrop and pacing (no two share a format; pointer only where an action is the point), each with its written plan in the audit, and each judged blind against Lamplighter pass 7 (queue/reels/2026-12-12-lamplighter-ghoztty-pass-7-a-staged-window-as-the-hero-shot.mp4), the user's bar for polish and originality, no worse on originality and communication.",
-    "No part of the Photonz skill points at a numbered sizzle step that no longer exists: grep for step [0-9] of \"A sizzle reel\" in plugin/skills/photonz/SKILL.md finds nothing, and each former reference names the paragraph it means."
+    "No part of the Photonz skill points at a numbered sizzle step that no longer exists: grep for step [0-9] of \"A sizzle reel\" in plugin/skills/photonz/SKILL.md finds nothing, and each former reference names the paragraph it means.",
+    "The skill has room to teach this: today the whole Photonz skill is 79,983 of its 80,000 byte budget (AgentSkillCoverage.wholeBudgetBytes) and recipes/reels.md alone is 44 KB, so every reel pass since 2026-12-10 has paid for a new paragraph by trimming others. Split the reel teaching so an agent reads only the part its reel needs, or set a per-recipe budget, and say in the audit what the new budget is and why; nothing a reel needs is cut to make room"
   ],
   "log": [
     {
@@ -391,6 +392,14 @@
     {
       "t": "2026-12-12T13:37:31.902Z",
       "note": "seq 30 -> 2.2"
+    },
+    {
+      "t": "2026-12-12T14:25:09.610Z",
+      "note": "seq 2.2 -> 50"
+    },
+    {
+      "t": "2026-12-12T14:26:00.149Z",
+      "note": "triage 2026-12-12 design review: the whole skill sits at 79,983 of 80,000 bytes (wc -c plugin/skills/photonz/SKILL.md recipes/*.md), and five of today's asks (seamless flight, pointer, backdrops, glow, aurora) each require the skill to teach them in the same commit. Runner logs on sizzle-reels-that-compete-with-commercial-vfx-or show passes 3, 6 and 7 trimming sentences to pay for each addition. Added an acceptance item: give the reel teaching room before this recipe is written."
     }
   ],
   "source": "user",

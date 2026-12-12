@@ -4,12 +4,12 @@
   "goal": "Make a launch-film-grade sizzle reel of Photonz itself. Pieces of the app (panels, the timeline, tools, layers, words, the pointer) fly in through a lit space and assemble the editor as if it were being built in front of you, building to an epic reveal of the whole app, then a run of short, highly polished shots that each take one feature apart and show it off. Made in Photonz, with Photonz's own music.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 90,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-10T13:32:01.119Z",
+  "updated": "2026-12-12T14:25:10.235Z",
   "deps": [
     "a-camera-for-the-whole-edit-drift-push-in-whip-p",
     "light-shafts-and-lens-effects-drawn-per-pixel-go",
@@ -253,6 +253,10 @@
     {
       "t": "2026-12-10T13:32:01.118Z",
       "note": "seq 60 -> 90"
+    },
+    {
+      "t": "2026-12-12T14:25:10.234Z",
+      "note": "seq 90 -> 130"
     }
   ],
   "started": "2026-12-08T01:22:44.707Z",

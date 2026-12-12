@@ -2,14 +2,14 @@
   "id": "send-a-great-reel-to-the-user-s-youtube-channel",
   "title": "Send a great reel to the user's YouTube channel from the dashboard Reels page",
   "goal": "On the dashboard's Reels page, a reel the user likes can be sent to their own YouTube channel in a couple of clicks, with a title and description filled in from the reel, uploaded as private or unlisted so nothing goes public until they choose.",
-  "epic": "",
+  "epic": "video-share",
   "priority": "p1-high",
-  "seq": 3,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T12:54:15.817Z",
-  "updated": "2026-12-12T12:54:15.958Z",
+  "updated": "2026-12-12T14:25:09.922Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also on the reels, i'd like to have some way to upload to my youtube account for the really good ones\". Dashboard work (docs/design/mocks), not the app. Reels are listed by serveReels in docs/design/mocks/dev-server.mjs (~356), private ones flagged private: true (~364). The repo is PUBLIC and brand spec ads must never leave this Mac (queue/reels/private/, ~/Movies/Photonz Sizzle Masters): treat a leak as the worst failure of this task. YouTube's API daily quota allows about six uploads a day on a new project (1,600 units each); say so on the guide.",
@@ -31,6 +31,14 @@
     {
       "t": "2026-12-12T12:54:15.957Z",
       "note": "seq 4110 -> 3"
+    },
+    {
+      "t": "2026-12-12T14:22:23.409Z",
+      "note": "triage 2026-12-12: epic (none) -> video-share: sharing a finished reel; your ask, so it stays p1"
+    },
+    {
+      "t": "2026-12-12T14:25:09.921Z",
+      "note": "seq 3 -> 90"
     }
   ]
 }

@@ -2,14 +2,14 @@
   "id": "a-pointer-only-when-the-story-needs-one-designed",
   "title": "A pointer only when the story needs one: designed for the film, clicking real controls that answer",
   "goal": "A reel shows a pointer only when someone using the app is the point of the moment; when it does, the pointer is designed for that film (its size, shape, colour and motion match the look), it travels the way a person moves a mouse, and it only presses things that can be pressed, which answer with hover, press and the change the click makes.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 2,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:37:14.723Z",
-  "updated": "2026-12-12T13:37:14.864Z",
+  "updated": "2026-12-12T14:25:09.454Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"in nearly every reel i see the mouse cursor with the clicks. 1. the mouse cursor is identical every time. Could we maybe not have a canned cursor but design things appropriate to the video 2. it clicks on non clickable entities- we should be clicking on buttons and those buttons or switches or whatnot should show interactivity - they should react to the hover, the click, whatever. Clicking on a box feels pointless. 3. not every video needs a cursor. It depends on the content, the vibe.\"\n\nCAUSE (read): the skill tells agents 'Give each beat a click on the control or row its line is about' (plugin/skills/photonz/recipes/reel-from-screenshots.md ~65), and make_reel spreads a shot's clicks through the beat (Sources/PhotonzCore/AgentMakeReel.swift ~557, ~615). Pointer looks today: PointerRig (Sources/PhotonzCore/PointerRig.swift) has glass, white, black. Related: clicking-a-rebuilt-switch-checkbox-or-segment-tu (p2, the control answering), a-press-that-ripples-the-surface-under-a-click-o, an-agent-can-record-the-most-credible-moments-of.",
@@ -21,6 +21,7 @@
     "Pointer looks: at least five designs built from parameters (the macOS arrow at true size, a soft glass dot, a ring that ripples on press, a minimal caret for typing, a touch point for phone frames), coloured and sized to the film, with motion blur and a natural curved, eased path (overshoot and settle, never straight lines at constant speed), chosen per reel and passed by agents.",
     "A reel test: two reels for different apps, one with no pointer at all and one where the pointer drives two real actions that visibly change the app; contact sheets under queue/audits/.",
     "The Photonz skill teaches it in the same commit; AgentSkillCoverageTests green.",
+    "Measured, from the folded switch task: 0.3 s after a click on an off switch on a rebuilt screen, its track is the on colour of the switches near it (hue within 10 degrees) and its knob has moved to the other end; a clicked checkbox shows a tick and a clicked segment becomes the picked one by the same measure (reproduction in this task's log, 2026-12-12 triage entry)",
     "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
   ],
   "log": [
@@ -31,6 +32,18 @@
     {
       "t": "2026-12-12T13:37:14.863Z",
       "note": "seq 4110 -> 2"
+    },
+    {
+      "t": "2026-12-12T14:22:22.615Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:23:21.005Z",
+      "note": "triage 2026-12-12: folded in clicking-a-rebuilt-switch-checkbox-or-segment-tu, which this task's acceptance item 4 already absorbs. Its reproduction: new 1920x1080 video, add_clip ~/Movies/Photonz Sizzle Masters/photonz-reel-8/cap/redline.png, run_command rebuild_as_pieces, run_command click_it on the off switch in the General section (Box 25) at 0 s; video_frame at 1.5, 1.7, 2.2 s shows the switch pop forward and stay grey with its knob left (queue/audits/2026-12-08-click-it-switch-stays-off.png). Its bars, now part of item 4: 0.3 s after Click It on an off switch the track is the on colour of nearby switches (hue within 10 degrees) and the knob has moved across; a clicked checkbox shows a tick and a clicked segment becomes the picked one by the same measure; the skill drops the duplicate-layer crossfade workaround."
+    },
+    {
+      "t": "2026-12-12T14:25:09.453Z",
+      "note": "seq 2 -> 30"
     }
   ]
 }

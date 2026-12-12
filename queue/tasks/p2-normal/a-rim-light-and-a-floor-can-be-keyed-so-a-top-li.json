@@ -4,12 +4,12 @@
   "goal": "The Measured in light treatment wanted a soft top light fading up for the reveal; a set's rim light and floor hold one value for the whole video, so a reel cannot bring a second light up or dim the floor's gloss on a beat.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 490,
+  "seq": 460,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T13:02:08.841Z",
-  "updated": "2026-12-10T22:52:59.600Z",
+  "updated": "2026-12-12T14:25:15.700Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (Measured in light pass 3, 2026-12-09): the reveal at 22.6-25 s wanted a top light fading up (queue/reels/treatments/photonz-measured-in-light.md). SceneRimLight and SceneFloor live on SceneLight (PhotonzCore/SceneLight.swift) and are unkeyed on purpose for the first slice: adding MotionProperty cases changes the Animating count walks read (grep their counts).",
@@ -35,6 +35,10 @@
     {
       "t": "2026-12-10T22:52:59.599Z",
       "note": "Also hit 2026-12-10 shooting Lamplighter pass 3 (sizzle-reels-that-compete-with-commercial-vfx-or): the moonlit rim (rimAngle 70, rimAltitude 72, rimSoftness 1) lies on the glass panes as a big speckled disc in any shot looking toward it (a low three-quarter of the window from either side, 24.5-26 s); it could not be dimmed for that one shot, so the shot was reframed to a high angle. Keying rimStrength per shot would have kept the low framing."
+    },
+    {
+      "t": "2026-12-12T14:25:15.699Z",
+      "note": "seq 490 -> 460"
     }
   ]
 }

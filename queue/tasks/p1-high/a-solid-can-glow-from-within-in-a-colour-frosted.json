@@ -2,14 +2,14 @@
   "id": "a-solid-can-glow-from-within-in-a-colour-frosted",
   "title": "A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room",
   "goal": "Any solid, and frosted glass most of all, can give off its own coloured light from inside, so a pane reads as a lit, solid object instead of invisible clear glass. The colour and brightness can be keyed (shifting through colours over time), and the glow lights nearby surfaces and the floor the way a real light panel does.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 2.3,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:12:01.751Z",
-  "updated": "2026-12-12T14:12:15.613Z",
+  "updated": "2026-12-12T14:25:09.689Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.",
@@ -33,6 +33,14 @@
     {
       "t": "2026-12-12T14:12:15.612Z",
       "note": "User, same day: 'the eminating colored glow when the text comes on should add to the lighting surrounding.' The glow must be keyable to rise as the pane's words appear, and it adds to the scene's light (never replaces or dims it)."
+    },
+    {
+      "t": "2026-12-12T14:22:22.692Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:09.688Z",
+      "note": "seq 2.3 -> 60"
     }
   ]
 }

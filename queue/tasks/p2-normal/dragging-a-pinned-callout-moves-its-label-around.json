@@ -4,12 +4,12 @@
   "goal": "A callout pinned to a spot in a recording cannot be dragged as a whole today: the pin puts it straight back, so the drag looks like it did nothing. Dragging it should move the label to a new place round the spot, with the tip staying on the spot.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 360,
+  "seq": 340,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T13:56:52.000Z",
-  "updated": "2026-12-08T14:41:00.104Z",
+  "updated": "2026-12-12T14:25:14.742Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From callouts-and-keycaps-that-follow-the-app-shortcu. Pin applied in PhotonzDocument.withFootagePinsShown (FootagePin.swift) slides the whole layer so its tip (arrow end) lands on the spot; the canvas poses it with withPinsPosed. A move drag changes the frame origin, which the pin cancels. Fix: turn a move drag of a pinned layer into a change of the arrow start relative to end (the label offset). Dragging the tail endpoint already works.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-08T14:41:00.103Z",
       "note": "seq 350 -> 360"
+    },
+    {
+      "t": "2026-12-12T14:25:14.741Z",
+      "note": "seq 360 -> 340"
     }
   ]
 }

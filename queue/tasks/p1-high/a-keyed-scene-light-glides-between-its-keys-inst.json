@@ -2,14 +2,14 @@
   "id": "a-keyed-scene-light-glides-between-its-keys-inst",
   "title": "A keyed scene light glides between its keys instead of sitting still and jumping when a camera cut lands near one",
   "goal": "When an agent keys the scene light to travel (a lantern drifting round a set) and also cuts the camera, the light should glide from key to key with the ease it was given. Today keys near a camera cut take on the cut's Hold, so the lantern sits still for seconds and then jumps in one frame: the Lamplighter reel's lantern jumps at 16.35 s and at several earlier moments.",
-  "epic": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 4100,
+  "seq": 200,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T04:29:13.725Z",
-  "updated": "2026-12-11T09:19:13.945Z",
+  "updated": "2026-12-12T14:25:10.815Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found 2026-12-10 by the runner on panes-rising-in-a-3d-scene-move-smoothly-none-ju while measuring the Lamplighter gather. REPRODUCED: the saved set /tmp/popback/lamp3.photonz (rebuild with the command above) has light.motions lightAngle stops at 4750, 7200, 9950, 11950, 13900, 14200, 19950 and 24450 ms carrying curve steps(1) (Hold), and at 9900, 11900, 16350, 24400, 25950 curve easeInOutSine, though Scripts/lamplighter-reel.mjs calls set_light with only {seconds, angle, altitude, strength, ease: 'easeInAndOut'}. Read via PhotonzDocument.drawn(atTimeMS:).light: 16200..16333 ms angle=33.0 alt=23.0 exactly, 16350 angle=20.0 alt=24.0. Filmed with video_frame at 30 fps, 16 to 20 s (320x180 grey mean frame difference): 16.367 s = 7.7 against 1.2 around it, in both the old and the fixed build; the picture shows the bulb appearing at top right and the glow moving in one frame while no pane moves. THEORY, not confirmed: the light's keys sit on the timeline's Camera row (set_light seconds description), and set_camera's curve (the reel gives each shot's first camera key curve Hold, ends Ease in out sine) is applied to the camera row's key nearest that moment across every camera-row motion, light included, within a nearness window (PropertyKeys.nearMS / keyIndex(near:)); Hold keys match the reel's camera Hold moments 9.95, 11.95, 19.95, 24.45 exactly and 13.9 and 14.2 are 50 and 250 ms from the 13.95 cut. Start at Sources/PhotonzCore/AgentClipReach.swift (agentSetCamera) and AgentSceneLight.swift (keyLightValue, easeCameraKeys).",
@@ -27,6 +27,18 @@
     {
       "t": "2026-12-11T09:19:13.944Z",
       "note": "Hit again 2026-12-11 shooting Lamplighter pass 4 (sizzle-reels-that-compete-with-commercial-vfx-or). Mechanism confirmed by reading the saved set: CameraRow.curveCameraStretch curves the stretch spanning the set_camera moment in every row motion, the light's included (light stops 4750, 7200, 13900, 14200 ... got steps(1)); a later set_light at the same seconds sets value and ease but never clears the curve. Frame-to-frame grey change at 320 px: old order 14.2 s 19.1 and 16.35 s 8.3 against 1-3 around; keying the light AFTER the camera on a fresh set leaves every light stop curve-less and gives 3.4 (the terminal's own wake flicker) and 2.6. Re-keying the camera of a built set (--doc) puts the Holds back. Workaround is in Scripts/lamplighter-reel.mjs (keyLantern after keyCamera, --keep) and one line in plugin/skills/photonz/recipes/reels.md ('Key a travelling set_light after the camera'); delete that line when this is fixed."
+    },
+    {
+      "t": "2026-12-12T14:22:23.331Z",
+      "note": "triage 2026-12-12: epic sizzle-reels-that-compete-with-commercial-vfx-or -> video-sizzle: was tagged with a task id instead of an epic"
+    },
+    {
+      "t": "2026-12-12T14:22:30.789Z",
+      "note": "triage 2026-12-12 spot check: reproduced from the saved set. /tmp/popback/lamp3.photonz/document.json still carries lightAngle, lightAltitude and lightStrength stops at 4750, 7200 and 9950 ms with curve steps(1) (Hold), which the reel script never asked for; /tmp/popback/light.txt shows the angle sitting at 33.0 from 16200 to 16333 ms and jumping to 20.0 at 16350. The reel works around it by keying the light after the camera, so the app bug is still open. Stays p1; epic fixed to video-sizzle."
+    },
+    {
+      "t": "2026-12-12T14:25:10.814Z",
+      "note": "seq 4100 -> 200"
     }
   ]
 }

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 2.1,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T01:40:17.935Z",
-  "updated": "2026-12-12T13:37:15.044Z",
+  "updated": "2026-12-12T14:23:21.082Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen making take 8 of the Photonz reel (the-photonz-reel-the-app-builds-itself-out-of-fl) on 2026-12-08, the moment at 12.78 s of the reel. Reproduced: new 1920x1080 video, add_clip ~/Movies/Photonz Sizzle Masters/photonz-reel-8/cap/redline.png, run_command rebuild_as_pieces, run_command click_it layers [Box 25, the off switch in the General section] seconds 0 neighbours stay; video_frame at 1.5, 1.7 and 2.2 s: the pointer presses, the switch pops forward in depth, and it is still grey with its knob on the left (queue/audits/2026-12-08-click-it-switch-stays-off.png, frames 1.5 to 2.2 in the second row). Worked round by duplicate_layer on the on switch above it, moved over the off one and keyed opacity 0 to 100 at 1.56-1.66 s with the off one keyed out: a crossfade, no slide. Scripts sw2.mjs, sw3.mjs in photonz-reel-8/scripts.",
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-12T13:37:15.043Z",
       "note": "seq 380 -> 2.1"
+    },
+    {
+      "t": "2026-12-12T14:23:21.081Z",
+      "note": "duplicate of a-pointer-only-when-the-story-needs-one-designed (its acceptance item 4 absorbs this; reproduction and bars folded into that task's log)"
     }
   ],
   "walks": []

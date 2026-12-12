@@ -3,20 +3,22 @@
   "title": "Speed checks outside the quiet speed stage stop turning a full test run red",
   "goal": "Some speed checks (headlines flipping up letter by letter, the strip of moving icon previews) sit in ordinary test groups, so they are timed while the rest of the suite loads the machine. A busy run then fails them on code that is fine, and the runner cannot commit finished work. Move every such check to where speed checks are timed on their own.",
   "epic": "video-sizzle",
-  "priority": "p2-normal",
-  "seq": 280,
+  "priority": "p1-high",
+  "seq": 210,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-09T13:36:13.859Z",
+  "updated": "2026-12-12T14:25:10.895Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
   "acceptance": [
     "Every speed check that compares a time against a budget runs in the quiet speed stage, including the text flipping check and the moving icon previews check; a test or script lists any that do not and fails on them",
     "Five full Scripts/test.sh runs in a row pass both checks",
-    "A real slowdown (say double the median) still fails each check"
+    "A real slowdown (say double the median) still fails each check",
+    "The crisp tile speed checks (200%, 400%, 800% and the redlined capture) pass five full Scripts/test.sh runs in a row, and a doubled median on the crisp tile path still fails them (folded from the-crisp-tile-speed-budgets-hold-on-a-full-test)",
+    "The light-all-round grain test's timing comparison (theDomesGrainIsAtLeastHalvedAtTheSameCost, LightEnvironmentRenderTests.swift:244) is judged in a stopwatch suite or against a ruler taken beside it, its grain half stays where it is, and three GitHub runs of main in a row pass slice 2 with no failure from it (folded from the-light-all-round-grain-test-judges-its-speed)"
   ],
   "log": [
     {
@@ -46,6 +48,18 @@
     {
       "t": "2026-12-09T13:36:13.858Z",
       "note": "seq 270 -> 280"
+    },
+    {
+      "t": "2026-12-12T14:24:30.799Z",
+      "note": "triage 2026-12-12: merged two p1 tasks of the same kind into this one, which names the whole class. (1) the-crisp-tile-speed-budgets-hold-on-a-full-test: a full run sometimes fails a zoomed-in crisp tile speed check on a stall nobody would see. (2) the-light-all-round-grain-test-judges-its-speed: main went red on run 48604226928 slice 2, theDomesGrainIsAtLeastHalvedAtTheSameCost smooth 37.62 ms vs budget 36.44 ms (reproduced by triage with gh run view 48604226928 --log-failed), and red twice more on full local runs on 2026-12-12 (38.40 vs 31.92, 18.57 vs 16.96), passes alone in 0.8 s. Moved to p1: these checks are turning main red and blocking runners' commits now."
+    },
+    {
+      "t": "2026-12-12T14:24:30.879Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-12T14:25:10.894Z",
+      "note": "seq 280 -> 210"
     }
   ]
 }

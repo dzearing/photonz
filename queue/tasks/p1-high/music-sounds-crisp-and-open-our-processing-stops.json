@@ -2,14 +2,14 @@
   "id": "music-sounds-crisp-and-open-our-processing-stops",
   "title": "Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it",
   "goal": "The music Photonz makes and exports keeps the clarity the model gives it and gets brighter, not darker: no step after the model takes the top end away or squeezes the life out of it, the top end is restored where the model is dull, and a finished video carries the sound at a high bit rate.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 235,
+  "seq": 180,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.426Z",
-  "updated": "2026-12-10T16:01:43.056Z",
+  "updated": "2026-12-12T14:25:10.657Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Master: Scripts/music-model/master.py master() (chain 'four', per genre references). Export: Sources/PhotonzMedia/VideoExporter.swift writeSound uses AVAssetExportPresetAppleM4A (default bit rate). Preset fits: Sources/PhotonzCore/MusicPresetFit.swift and the fit renderer; research flagged presets/listen-2026-12-02/fits ambient-15/-30/-45 vs source-ambient. Do not re-add a loudness war: the references are the bar, not louder.",
@@ -103,6 +103,14 @@
     {
       "t": "2026-12-10T16:01:43.055Z",
       "note": "Still no votes on the Crisp and open rounds (0 of 8 pairs heard); moved behind the other grade-waiting tasks until you vote"
+    },
+    {
+      "t": "2026-12-12T14:22:23.081Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:10.656Z",
+      "note": "seq 235 -> 180"
     }
   ],
   "started": "2026-12-10T16:00:40.184Z",

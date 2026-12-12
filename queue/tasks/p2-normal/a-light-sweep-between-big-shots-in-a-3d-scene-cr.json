@@ -4,12 +4,12 @@
   "goal": "On the Photonz reel's tilted, lit shots a light sweep sits still for half its length and then its band crosses most of the picture in one frame, so it reads as a glitchy wipe. The band should travel across what the viewer actually sees, from the first frame of the transition to the last.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 400,
+  "seq": 370,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T05:37:14.420Z",
-  "updated": "2026-12-08T14:41:00.439Z",
+  "updated": "2026-12-12T14:25:14.976Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-08 by the transitions runner: walk /tmp/tsm/reel8-recut.json (open the copy, set_transition 21.83 lightSweep, export 720p) then ffmpeg -ss 21.55 -t 0.6 -vf fps=30 frames: frames 21.55 to 21.82 show no band at all, at 21.85 the band is already ~70% across, done by 21.92 (queue/audits/2026-12-08-transition-sounds-light-sweep-frames.png). watch_video's new frame-read blink: lightSweep cutShare 0.88 (bar 0.8, VideoWatch.oneFrameShare), whipPan 0.69, zoomThrough 0.19, slide 0.53. Theory, not confirmed: the shots are planes larger than the frame under the scene camera (stems layers with a lens), and ModernTransitions draws the band across the layer's own box, so only the end of its travel is in frame; the same may darken the zoom through, which zooms on the layer's centre. Check Layer bounds vs the camera's view in ModernTransitions.swift (lightSweep, zoomThrough). The curve (0.65,0,0.35,1) alone does not explain 70% in one frame.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-08T14:41:00.438Z",
       "note": "seq 359.6875 -> 400"
+    },
+    {
+      "t": "2026-12-12T14:25:14.975Z",
+      "note": "seq 400 -> 370"
     }
   ],
   "walks": []

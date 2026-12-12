@@ -4,12 +4,12 @@
   "goal": "Photonz already draws a lens's red and blue colour split, the look launch films put on a neon rim or a fast type move, but it hides as a row called Fringe inside Bloom. A person looking under Effects for chromatic aberration, and an agent reading the Photonz skill for it, both come away thinking Photonz cannot do it.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 370,
+  "seq": 350,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:32:22.592Z",
-  "updated": "2026-12-08T14:41:00.187Z",
+  "updated": "2026-12-12T14:25:14.822Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Where it is today: BloomEffect fringe (EffectsListInspector .fringe 'Fringe'; set_effect schema fringe 'red and blue split toward the corners (chromatic aberration)'). grep -i chromatic plugin/skills/photonz finds nothing; grep fringe finds only 'a bloom's fringe' as a key example and halation's 'warm red fringe'. Where the person expected it: Effects > Add Effect (Blur, Shadow, Border, Glow, Grain, Motion Blur, Color Grade, Bloom, Material: no lens entry). Where the agent expected it: the Looks row of SKILL.md's tool map. Reference moments: Copilot+ PCs 0:07 neon rim with a red and blue split, 1:15 type smeared with a colour split (queue/reels/private/studio-effects/sheet-5JmkWJNng2I.png).",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-08T14:41:00.186Z",
       "note": "seq 357.5 -> 370"
+    },
+    {
+      "t": "2026-12-12T14:25:14.821Z",
+      "note": "seq 370 -> 350"
     }
   ]
 }

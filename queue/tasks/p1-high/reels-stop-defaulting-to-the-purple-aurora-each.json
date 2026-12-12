@@ -2,14 +2,14 @@
   "id": "reels-stop-defaulting-to-the-purple-aurora-each",
   "title": "Reels stop defaulting to the purple aurora: each reel's backdrop is chosen for it, and reels in a row look different",
   "goal": "A reel's background is picked for that reel (its subject, its colours, its music's mood), not the same purple northern lights every time, and an agent never leaves it on a default.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 2,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:03:43.087Z",
-  "updated": "2026-12-12T13:03:43.233Z",
+  "updated": "2026-12-12T14:25:09.531Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". CAUSE (read): make_reel defaults backdrop to .aurora (Sources/PhotonzCore/AgentMakeReel.swift:92 'backdrop: LiveLook? = .aurora', and its schema at ~408 says 'Aurora when left out'); the skill lists Aurora first as 'calm' (plugin/skills/photonz/recipes/reel-from-screenshots.md:38) and first in reels.md:218. LiveLook has nine kinds today (Sources/PhotonzCore/LiveBackdrop.swift:22 to 30): aurora, energyStreams, colorBubbles, lightRays, lightLeaks, sketch, particles, liquidGradient, gridHorizon.",
@@ -28,6 +28,14 @@
     {
       "t": "2026-12-12T13:03:43.232Z",
       "note": "seq 4110 -> 2"
+    },
+    {
+      "t": "2026-12-12T14:22:23.005Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:09.530Z",
+      "note": "seq 2 -> 40"
     }
   ]
 }

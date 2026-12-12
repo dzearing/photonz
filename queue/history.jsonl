@@ -22656,7 +22656,7 @@
 {"t":"2026-12-08T15:59:25.290Z","ev":"task_note","id":"music-endings-hold-their-chord-in-tune-instead-o"}
 {"t":"2026-12-08T15:59:50.498Z","ev":"task_done","id":"music-endings-hold-their-chord-in-tune-instead-o","from":"in_progress","note":"Shipped in 23f0e1a08: Make Music endings now hold the last chord in tune (phase-locked freeze, or a stop with the room ringing, or the model's own held chord, chosen by the music) through a real 2 s room. Verified: the task's repro went from 51 cents of wobble to 1 cent and its brightness fall from 49 to 20 percent; on five fresh takes, 14 of 15 tracked notes sit within 6 cents until 40 dB down (before 44 to 60); tense epic's low note reads 28.5 because the music itself beats there, steady not sliding. Tails unchanged; four takes hold, energetic stops. Tests in test_shape.py; Scripts/test.sh green. Audit queue/audits/2026-12-08-music-endings-hold-in-tune.json, before/after reels on the Reels page. Shipped presets still carry the old ring baked in: logged on music-presets-that-build-a-library-of-scored-tra."}
 {"t":"2026-12-08T17:30:28.431Z","ev":"sweep_pass","walks":180,"seconds":5406,"passed":173,"failed":7,"complete":false,"total":1275,"interrupted":true,"stoppedBy":"sitting"}
-{"t":"2026-12-08T17:30:28.635Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
+{"t":"2026-12-08T17:30:28.635Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high","repeats":3,"until":"2026-12-08T22:07:08.698Z","rolledUp":true}
 {"t":"2026-12-08T17:53:25.425Z","ev":"task_note","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test"}
 {"t":"2026-12-08T18:15:52.289Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T18:15:52.371Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
@@ -22668,20 +22668,18 @@
 {"t":"2026-12-08T18:15:52.881Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T18:15:58.458Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Slice 6: the intermittent red CI is fixed (a dropped GPU command buffer is retried, 05a688fa1). The look bar is now judged on a furnished sunlit room with a lattice window (69c12817c): blind score 6, up from 5, against photographs at 9 to 10, so the task stays open. Audit 2026-12-08-real-light-furnished-room.json, reel on the Reels page. Next: panes that blow out without fogging the haze, smoother shafts, darker air in shade."}
 {"t":"2026-12-08T19:55:54.863Z","ev":"sweep_pass","walks":57,"seconds":5403,"resumed":true,"answered":230,"parts":2,"passed":225,"failed":5,"complete":false,"total":1275,"interrupted":true,"stoppedBy":"sitting"}
-{"t":"2026-12-08T19:55:55.104Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
 {"t":"2026-12-08T20:36:17.995Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T20:36:18.083Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T20:36:18.170Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T20:36:18.252Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T20:36:18.334Z","ev":"task_pending","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"Window light's speckled square fixed (a266c3765, specks 6.4 to 0.7 per 1000 px, walk green). Look climb 4 tried the camera facing the sun: judges scored it 4-6, no gain over 6; look bar still open."}
 {"t":"2026-12-08T22:07:08.476Z","ev":"sweep_pass","walks":278,"seconds":5406,"resumed":true,"answered":503,"parts":3,"passed":493,"failed":10,"complete":false,"total":1275,"interrupted":true,"stoppedBy":"sitting"}
-{"t":"2026-12-08T22:07:08.698Z","ev":"task_started","id":"real-light-a-scene-rendered-by-modelled-light-wi","title":"Real light: a scene rendered by modelled light, with spot and omni lights, dusty air the beams show up in, shadows that move and edges that gleam","priority":"p1-high"}
 {"t":"2026-12-08T22:09:52.143Z","ev":"task_created","id":"real-light-in-a-furnished-room-scores-closer-to","priority":"p2-normal","title":"Real light in a furnished room scores closer to a photograph of dusty sunlight"}
 {"t":"2026-12-08T22:10:17.772Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T22:10:17.857Z","ev":"task_note","id":"real-light-a-scene-rendered-by-modelled-light-wi"}
 {"t":"2026-12-08T22:10:17.999Z","ev":"task_done","id":"real-light-a-scene-rendered-by-modelled-light-wi","from":"in_progress","note":"All items measured on main 2026-12-08: beam bars (a)-(f), glass, dust, lens, speed (preview 48 ms, export 0.93 s at 1080p), reels; real light reachable in Next at defaults (Light > Kind), walks real-light/solids/glass. Blind look score 6 vs photos 9-10 after 9 claims: closed as good enough, the climb filed as p2 real-light-in-a-furnished-room-scores-closer-to. Audit 2026-12-08-real-light-closed.json."}
 {"t":"2026-12-09T01:45:15.243Z","ev":"sweep_pass","walks":782,"seconds":12842,"resumed":true,"answered":1275,"parts":4,"passed":1231,"failed":44,"complete":true,"total":1275}
-{"t":"2026-12-09T01:45:15.473Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-09T01:45:15.473Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high","repeats":5,"until":"2026-12-09T20:03:43.217Z","rolledUp":true}
 {"t":"2026-12-09T01:52:22.715Z","ev":"task_note","id":"real-light-lights-a-finished-edit-turned-windows"}
 {"t":"2026-12-09T01:52:22.799Z","ev":"task_note","id":"real-light-lights-a-finished-edit-turned-windows"}
 {"t":"2026-12-09T02:03:17.432Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
@@ -22712,7 +22710,7 @@
 {"t":"2026-12-09T03:53:39.063Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
 {"t":"2026-12-09T04:01:04.471Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
 {"t":"2026-12-09T04:03:22.878Z","ev":"slice_pass","walks":31,"passed":30,"failed":1,"seconds":407,"of":1275,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1200,"to":1226,"moved":26}
-{"t":"2026-12-09T04:03:23.084Z","ev":"task_started","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","title":"A scene lit by real light plays in the editor: pressing play shows moving frames, not a picture frozen until pause","priority":"p1-high"}
+{"t":"2026-12-09T04:03:23.084Z","ev":"task_started","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","title":"A scene lit by real light plays in the editor: pressing play shows moving frames, not a picture frozen until pause","priority":"p1-high","repeats":1,"until":"2026-12-09T04:03:23.084Z","rolledUp":true}
 {"t":"2026-12-09T04:04:05.194Z","ev":"task_note","id":"the-caption-preview-s-word-is-found-by-the-legib"}
 {"t":"2026-12-09T04:46:46.198Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
 {"t":"2026-12-09T04:46:46.288Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
@@ -22724,7 +22722,7 @@
 {"t":"2026-12-09T06:11:57.194Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
 {"t":"2026-12-09T06:11:57.282Z","ev":"task_note","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr"}
 {"t":"2026-12-09T06:12:34.937Z","ev":"task_done","id":"a-scene-lit-by-real-light-plays-in-the-editor-pr","from":"in_progress","note":"A real-light video plays moving in the editor. Reproduced on the Measured in light reel: 28 of 150 frames in 5 s (5.6/s, gap 239 ms), and 1.0-1.5 s a frame whenever anything else in the app traced a finished frame (one shared tracer; the user's probe was the loop's, busy building reels). Fixed: mesh cache holds every solid (83 ms -> 0.5 ms), a cheaper trace while the playhead moves with the canvas look back on stop, separate canvas/finished tracers with finished passes giving way. After: 136 of 150 (27/s), worst gap 104 ms; under continuous full-quality stills 12/s, gap 198 ms. Paused frames identical (unit test). Walk a-real-light-video-plays-moving-walk fails under 12/s or a 250 ms hold. Before/after reels and audit queue/audits/2026-12-09-a-scene-lit-by-real-light-plays-in-the-editor-pr.json. Scripts/test.sh green; commit b45a42d7a."}
-{"t":"2026-12-09T06:18:04.882Z","ev":"task_started","id":"music-that-does-not-land-its-ending-on-the-beat","title":"Music that does not land its ending on the beat fades down instead of stopping and ringing out","priority":"p1-high"}
+{"t":"2026-12-09T06:18:04.882Z","ev":"task_started","id":"music-that-does-not-land-its-ending-on-the-beat","title":"Music that does not land its ending on the beat fades down instead of stopping and ringing out","priority":"p1-high","repeats":1,"until":"2026-12-09T06:18:04.882Z","rolledUp":true}
 {"t":"2026-12-09T07:24:18.205Z","ev":"task_created","id":"a-song-the-edit-s-end-cuts-short-fades-down-inst","priority":"p2-normal","title":"A song the edit's end cuts short fades down instead of stopping dead"}
 {"t":"2026-12-09T07:24:46.385Z","ev":"task_note","id":"music-that-does-not-land-its-ending-on-the-beat"}
 {"t":"2026-12-09T07:24:46.470Z","ev":"task_note","id":"music-that-does-not-land-its-ending-on-the-beat"}
@@ -22736,7 +22734,6 @@
 {"t":"2026-12-09T07:24:46.985Z","ev":"task_note","id":"trying-another-music-take-keeps-the-volume-and-f"}
 {"t":"2026-12-09T07:25:31.404Z","ev":"task_done","id":"music-that-does-not-land-its-ending-on-the-beat","from":"in_progress","note":"Shipped in 26ab3917c. Generated music whose final hit would not land on the edit's end now plays on and fades down over two bars (linear in dB, 2 to 5 s, never inside the bar after the moment); cues that land keep their in-tune ring, and the plan now prefers a bar that lands. Re-cut takes and presets do the same: a ring only where the recorded ring fills the room, else bars to the end and a fade, now actually put on the clip. Verified: fade_study.py, ten cues across ten genres at lengths that miss, before 9 held chords + 1 stop, after 10 fades (half way -18 to -37 dB, end -50 to -80, no rise over 0.37 dB inside any fade, beat kept); landed cues unchanged; presets 29/30 still land at 17/23/37 s; walks one-take-cut-to-every-length-walk and music-presets-on-the-shelf-walk green at Next defaults; Python music tests 49 passed, Scripts/test.sh green. Three cues show a 1.1 to 2.2 dB rise in the last 5 s, in the music before the fade and identical in the before takes (audit rough). Audit queue/audits/2026-12-09-music-that-does-not-land-its-ending-on-the-beat.json, reels before/after/side by side. Path (c), a song cut dead by the edit's end, filed as a-song-the-edit-s-end-cuts-short-fades-down-inst."}
 {"t":"2026-12-09T07:25:46.632Z","ev":"task_note","id":"music-that-does-not-land-its-ending-on-the-beat"}
-{"t":"2026-12-09T07:26:11.320Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
 {"t":"2026-12-09T07:46:33.435Z","ev":"task_created","id":"a-device-s-screen-under-a-real-light-glows-like","priority":"p1-high","title":"A device's screen under a real light glows like a display and keeps its blacks"}
 {"t":"2026-12-09T07:58:53.032Z","ev":"task_walks","id":"sizzle-reels-that-compete-with-commercial-vfx-or","walks":[]}
 {"t":"2026-12-09T07:59:03.261Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
@@ -22751,7 +22748,6 @@
 {"t":"2026-12-09T08:19:27.758Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T08:19:27.841Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 of 3-5 shot and judged: The room follows the screen (Photonz), the actual app on a laptop under a grazing real spot, 3 overall in both passes against films at 8 (audit queue/audits/2026-12-09-room-follows-the-screen-reel.json). Ship bar not met. Filed a-device-s-screen-under-a-real-light-glows-like (p1). Next: real recordings on the laptop and beat-cut shots, then Lamplighter once the key/rim/floor task lands."}
 {"t":"2026-12-09T08:30:46.244Z","ev":"slice_pass","walks":28,"passed":28,"failed":0,"seconds":512,"of":1276,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1226,"to":1248,"moved":22}
-{"t":"2026-12-09T08:30:46.454Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
 {"t":"2026-12-09T09:02:52.959Z","ev":"task_created","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","priority":"p1-high","title":"A device's screen stays sharp when the camera pushes in on it, lit or unlit"}
 {"t":"2026-12-09T09:03:09.201Z","ev":"task_resequenced","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","from":258.75,"to":28}
 {"t":"2026-12-09T09:03:09.288Z","ev":"task_resequenced","id":"a-device-s-screen-under-a-real-light-glows-like","from":257.5,"to":28.5}
@@ -22765,11 +22761,11 @@
 {"t":"2026-12-09T09:17:13.068Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T09:17:13.157Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T09:17:19.666Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 climbed to 4 overall against films at 8 (passes 3 and 4: nine beat-cut shots, the editor playing on the laptop); ship bar not met. Close-up device screens measured soft (0.32 contrast, 0.031 lit): filed a-device-s-screen-stays-sharp-when-the-camera-pu. Waits on that, the lit-screen blacks and the key/rim/floor tasks (deps, sequenced ahead). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json."}
-{"t":"2026-12-09T09:18:02.551Z","ev":"task_started","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","title":"A device's screen stays sharp when the camera pushes in on it, lit or unlit","priority":"p1-high"}
+{"t":"2026-12-09T09:18:02.551Z","ev":"task_started","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","title":"A device's screen stays sharp when the camera pushes in on it, lit or unlit","priority":"p1-high","repeats":1,"until":"2026-12-09T09:18:02.551Z","rolledUp":true}
 {"t":"2026-12-09T10:13:22.710Z","ev":"task_walks","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","walks":["device-frame-walk"]}
 {"t":"2026-12-09T10:13:26.872Z","ev":"task_note","id":"a-device-s-screen-under-a-real-light-glows-like"}
 {"t":"2026-12-09T10:14:09.341Z","ev":"task_done","id":"a-device-s-screen-stays-sharp-when-the-camera-pu","from":"in_progress","note":"Device and model drawn at the size the camera sees them (only the visible part), kept through the warp; screen texture mipmapped; lit pieces drawn as fine as the lit camera shows them. Probe: close unlit 0.32 -> 1.0, close lit 0.031 -> 0.62, close never below wide (0.37). Before/after app captures in queue/audits/2026-12-09-device-screen-close-up.json; full suite green; device-frame-walk ok. Lit small-text remainder folded into a-device-s-screen-under-a-real-light-glows-like. Commit a0ce23278."}
-{"t":"2026-12-09T10:24:10.128Z","ev":"task_started","id":"a-device-s-screen-under-a-real-light-glows-like","title":"A device's screen under a real light glows like a display and keeps its blacks","priority":"p1-high"}
+{"t":"2026-12-09T10:24:10.128Z","ev":"task_started","id":"a-device-s-screen-under-a-real-light-glows-like","title":"A device's screen under a real light glows like a display and keeps its blacks","priority":"p1-high","repeats":1,"until":"2026-12-09T10:24:10.128Z","rolledUp":true}
 {"t":"2026-12-09T11:11:44.376Z","ev":"task_created","id":"a-laptop-screen-under-a-real-light-is-as-sharp-a","priority":"p2-normal","title":"A laptop screen under a real light is as sharp as unlit when the camera pushes in"}
 {"t":"2026-12-09T11:13:02.328Z","ev":"task_note","id":"a-device-s-screen-under-a-real-light-glows-like"}
 {"t":"2026-12-09T11:13:02.415Z","ev":"task_note","id":"a-device-s-screen-under-a-real-light-glows-like"}
@@ -22779,7 +22775,7 @@
 {"t":"2026-12-09T11:13:02.774Z","ev":"task_note","id":"a-device-s-screen-under-a-real-light-glows-like"}
 {"t":"2026-12-09T11:13:02.862Z","ev":"task_walks","id":"a-device-s-screen-under-a-real-light-glows-like","walks":["device-frame-walk"]}
 {"t":"2026-12-09T11:13:07.756Z","ev":"task_done","id":"a-device-s-screen-under-a-real-light-glows-like","from":"in_progress","note":"Under a real light a device's screen (and its black glass) now shines at its own colours and only gleams: screen mask drawn beside each device piece, tracer treats it as black under a clear coat and adds its glow at its own tones once per pixel; model screens via LitMesh display surfaces. In the app: spot darkest 22 (unlit 22, was 115), behind 23 (was 210), brightest 149-155 (unlit 149); a keyed sweep shows the gleam crossing the glass (reel + sheet in queue/audits). LitScreenTests + DeviceScreenUnderRealLightTests, full suite green, device-frame-walk ok. Commit 09db34b0e."}
-{"t":"2026-12-09T11:14:02.323Z","ev":"task_started","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig","title":"A lit set in a document gets a key and a rim light, a glossy floor that reflects the pieces, and a spot whose cone can be narrowed","priority":"p1-high"}
+{"t":"2026-12-09T11:14:02.323Z","ev":"task_started","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig","title":"A lit set in a document gets a key and a rim light, a glossy floor that reflects the pieces, and a spot whose cone can be narrowed","priority":"p1-high","repeats":1,"until":"2026-12-09T11:14:02.323Z","rolledUp":true}
 {"t":"2026-12-09T11:16:09.833Z","ev":"task_note","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"}
 {"t":"2026-12-09T11:57:19.342Z","ev":"task_note","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"}
 {"t":"2026-12-09T11:57:27.846Z","ev":"task_walks","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig","walks":["lit-set-rim-floor-cone-walk"]}
@@ -22925,7 +22921,6 @@
 {"t":"2026-12-09T13:36:35.445Z","ev":"triage","summary":"merged 0, dropped 0, moved 2 (CI graphics memory p1->p2 not reproduced in 11 green runs; crisp tile full-suite flake p2->p1, six sightings), crash task retagged video-sizzle and moved to seq 30 after the two user asks, caption-preview CI check to head of p2, renumbered 25 p1 + 97 p2, groomed 3 titles/goals, VFX reel task marked source user, guard reset 0, leftovers 0"}
 {"t":"2026-12-09T13:37:28.856Z","ev":"task_note","id":"a-rim-light-and-a-floor-can-be-keyed-so-a-top-li"}
 {"t":"2026-12-09T13:37:28.896Z","ev":"digest","file":"2026-12-09.md"}
-{"t":"2026-12-09T13:37:47.921Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
 {"t":"2026-12-09T13:41:31.868Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T14:05:20.566Z","ev":"task_created","id":"a-real-light-can-be-soft-like-a-studio-soft-box","priority":"p1-high","title":"A real light can be soft like a studio soft box: a broad gleam on glass instead of a hot dot, and soft shadows from the rim"}
 {"t":"2026-12-09T14:05:22.910Z","ev":"task_resequenced","id":"a-real-light-can-be-soft-like-a-studio-soft-box","from":245,"to":9}
@@ -22941,13 +22936,13 @@
 {"t":"2026-12-09T15:00:44.944Z","ev":"task_walks","id":"a-real-light-can-be-soft-like-a-studio-soft-box","walks":[]}
 {"t":"2026-12-09T15:00:45.052Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T15:01:07.525Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 (The room follows the screen) passes 5-8 on key, rim, glossy floor and the sharp lit screen: 3-4 -> 5 overall against films at 8 (type 4 -> 6), ship bar not met. Bars pass (originality 0.579, hold 1.3 s, rise 5.4 LU, pool 66x, floor reflection 35x, whip 5x, moving shadow); focus pull soft half and glass gleam fail. Filed and sequenced ahead: a-real-light-can-be-soft-like-a-studio-soft-box, the-laptop-photonz-draws-looks-like-a-real-alumi. Commit 61757ca92, audit queue/audits/2026-12-09-room-follows-the-screen-pass8.json."}
-{"t":"2026-12-09T15:01:36.327Z","ev":"task_started","id":"a-real-light-can-be-soft-like-a-studio-soft-box","title":"A real light can be soft like a studio soft box: a broad gleam on glass instead of a hot dot, and soft shadows from the rim","priority":"p1-high"}
+{"t":"2026-12-09T15:01:36.327Z","ev":"task_started","id":"a-real-light-can-be-soft-like-a-studio-soft-box","title":"A real light can be soft like a studio soft box: a broad gleam on glass instead of a hot dot, and soft shadows from the rim","priority":"p1-high","repeats":1,"until":"2026-12-09T15:01:36.327Z","rolledUp":true}
 {"t":"2026-12-09T15:30:54.408Z","ev":"task_note","id":"a-real-light-can-be-soft-like-a-studio-soft-box"}
 {"t":"2026-12-09T16:08:29.409Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T16:08:29.506Z","ev":"task_note","id":"a-real-light-can-be-soft-like-a-studio-soft-box"}
 {"t":"2026-12-09T16:08:29.592Z","ev":"task_walks","id":"a-real-light-can-be-soft-like-a-studio-soft-box","walks":["lit-set-rim-floor-cone-walk"]}
 {"t":"2026-12-09T16:16:39.697Z","ev":"task_done","id":"a-real-light-can-be-soft-like-a-studio-soft-box","from":"in_progress","note":"Rim Softness (Light section, set_light rimSoftness, read_document) up to a 1.2 m soft box; screen glass gleam sampled evenly and smoothed. SoftRimGleamTests: screen blob 1,846 -> 0 px, gleam 17x glass, grain 0.95; rim shadow edge 3/9 -> 42 px. Reel pass 9 at 13 s: 2,450 -> 31 px, blind judge 4 = pass 8 (gleam now reads as a smudge: placement, logged on the reels task). Skill reels recipe teaches rimSoftness. Walk lit-set-rim-floor-cone-walk green at defaults. Fixed main's red ball test bar. Commit 3faec6a80."}
-{"t":"2026-12-09T16:17:30.139Z","ev":"task_started","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","title":"The laptop Photonz draws looks like a real aluminium MacBook under a real light: machined keys, a neutral metal deck, a bevelled edge","priority":"p1-high"}
+{"t":"2026-12-09T16:17:30.139Z","ev":"task_started","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","title":"The laptop Photonz draws looks like a real aluminium MacBook under a real light: machined keys, a neutral metal deck, a bevelled edge","priority":"p1-high","repeats":1,"until":"2026-12-09T16:17:30.139Z","rolledUp":true}
 {"t":"2026-12-09T16:47:16.118Z","ev":"task_note","id":"a-lit-set-in-a-document-gets-a-key-and-a-rim-lig"}
 {"t":"2026-12-09T16:47:43.794Z","ev":"task_note","id":"a-device-s-screen-under-a-real-light-glows-like"}
 {"t":"2026-12-09T16:48:15.632Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
@@ -22962,7 +22957,6 @@
 {"t":"2026-12-09T19:51:16.307Z","ev":"task_done","id":"the-laptop-photonz-draws-looks-like-a-real-alumi","from":"in_progress","note":"Machined laptop landed (b5b17ced0, e285b5c0f): key caps, polished chamfer, neutral silver, lit as its own mesh where it is drawn, focus lands on its screen. Met: key caps, chamfer, deck blue minus red 6 under the reel's re-shot lights (23 under pass 8's literal lights, where only the blue rim reaches the deck). NOT met: blind materials 5 and 5 against 6 (pass 8 reads 4); moved to sizzle-reels-that-compete-with-commercial-vfx-or with the reel edits the judges now ask for, since that task owns the reel and depends on this one. Audit queue/audits/2026-12-09-the-laptop-photonz-draws-looks-like-a-real-alumi.json."}
 {"t":"2026-12-09T20:01:23.817Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-09T20:03:43.008Z","ev":"slice_pass","walks":36,"passed":34,"failed":2,"seconds":578,"of":1277,"couldNotRun":0,"timedOut":false,"rotating":true,"from":1270,"to":24,"moved":30}
-{"t":"2026-12-09T20:03:43.217Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
 {"t":"2026-12-09T21:23:50.220Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
 {"t":"2026-12-09T21:41:54.846Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T21:41:54.942Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
@@ -22973,7 +22967,7 @@
 {"t":"2026-12-09T21:41:55.370Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T21:41:55.471Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-09T21:42:08.967Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Reel 2 passes 13-14 answer the user's 'every frame is blurry' note: crisp share 0.36 (pass 4) / 0.53 (pass 12) -> 0.73 (films 0.82-0.92, bar 0.75), soft frames 37% -> 0%. Two app bugs behind it fixed (0703190fa): real-light motion blur smeared close pans 1.4-2.3x too far; a whip on a pushed-in camera left a black flash. Judged 5 and 4 against films at 8; ship bar not met. Next: real 3D hero shots over flat screen close-ups, a readable opening frame, a less mechanical cut grid. Audit queue/audits/2026-12-09-room-follows-the-screen-pass14.json."}
-{"t":"2026-12-09T21:43:12.496Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high"}
+{"t":"2026-12-09T21:43:12.496Z","ev":"task_started","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","title":"A sizzle reel skill: how an agent plans, paces and builds a reel that builds to a reveal","priority":"p1-high","repeats":1,"until":"2026-12-09T21:43:12.496Z","rolledUp":true}
 {"t":"2026-12-09T21:56:18.208Z","ev":"task_note","id":"generated-music-never-stumbles-a-beat-and-never"}
 {"t":"2026-12-09T21:57:02.854Z","ev":"task_created","id":"a-camera-whip-across-a-reel-cut-sweeps-on-throug","priority":"p1-high","title":"A camera whip across a reel cut sweeps on through the backdrop instead of showing black past its edge"}
 {"t":"2026-12-09T22:18:06.964Z","ev":"task_created","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","priority":"p1-high","title":"A reel made from screenshots keeps moving in space from first frame to last, instead of going slide to slide"}
@@ -22992,7 +22986,7 @@
 {"t":"2026-12-09T22:58:33.445Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-09T22:58:33.532Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-09T22:58:47.252Z","ev":"task_pending","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":"in_progress","note":"Claim 4: recipe paces a beat every 2.5-4 s, takes screenshots apart and moves on every turn with a signature handover; whip-across-a-cut fix; eval 4 (5 new products, 3 rounds) judged blind 2.84 (eval 3: 2.15-2.63) against 3.5, handover pairs over the bar 8 -> 4 but worst still 1.00. Open on those two numbers; waits on the three make_reel tasks filed (motion inside a beat, handover draw order, whip backdrop). Audit queue/audits/2026-12-09-sizzle-reel-skill.json."}
-{"t":"2026-12-09T22:59:53.812Z","ev":"task_started","id":"the-app-crashed-in-specialized-collection-map-a","title":"Drawing a title preset's preview with motion blur never crashes the app","priority":"p1-high"}
+{"t":"2026-12-09T22:59:53.812Z","ev":"task_started","id":"the-app-crashed-in-specialized-collection-map-a","title":"Drawing a title preset's preview with motion blur never crashes the app","priority":"p1-high","repeats":1,"until":"2026-12-09T22:59:53.812Z","rolledUp":true}
 {"t":"2026-12-09T23:25:42.613Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
 {"t":"2026-12-10T00:04:24.569Z","ev":"task_note","id":"the-app-crashed-in-specialized-collection-map-a"}
 {"t":"2026-12-10T00:19:47.901Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
@@ -23017,7 +23011,7 @@
 {"t":"2026-12-10T00:53:40.257Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
 {"t":"2026-12-10T00:53:40.302Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-10T00:55:58.490Z","ev":"slice_pass","walks":18,"passed":16,"failed":2,"seconds":545,"of":1278,"couldNotRun":0,"timedOut":false,"rotating":true,"from":24,"to":36,"moved":12}
-{"t":"2026-12-10T00:55:58.691Z","ev":"task_started","id":"natural-materials-glass-metal-plastic-wood-velve","title":"Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light","priority":"p1-high"}
+{"t":"2026-12-10T00:55:58.691Z","ev":"task_started","id":"natural-materials-glass-metal-plastic-wood-velve","title":"Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light","priority":"p1-high","repeats":4,"until":"2026-12-10T13:33:39.486Z","rolledUp":true}
 {"t":"2026-12-10T02:23:58.083Z","ev":"task_note","id":"an-iridescent-finish-a-solid-whose-colour-shifts"}
 {"t":"2026-12-10T02:23:58.170Z","ev":"task_note","id":"things-to-light-beyond-a-laptop-pedestals-sphere"}
 {"t":"2026-12-10T02:23:58.256Z","ev":"task_note","id":"ambient-light-that-feels-natural-a-studio-or-sky"}
@@ -23032,7 +23026,6 @@
 {"t":"2026-12-10T02:25:37.184Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T02:25:37.269Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T02:25:37.356Z","ev":"task_pending","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Layered materials, 16 named materials, Finish list with swatches, agent extrude material and the speed bar landed in 4059be4e2; still open: real photographs beside the sheet, the blind judge, model files wearing a material, grainy canvas glass"}
-{"t":"2026-12-10T02:27:16.103Z","ev":"task_started","id":"natural-materials-glass-metal-plastic-wood-velve","title":"Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light","priority":"p1-high"}
 {"t":"2026-12-10T03:25:18.294Z","ev":"task_walks","id":"natural-materials-glass-metal-plastic-wood-velve","walks":["natural-materials-walk","model-material-walk"]}
 {"t":"2026-12-10T03:25:18.379Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T03:25:18.463Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
@@ -23043,7 +23036,6 @@
 {"t":"2026-12-10T03:57:34.798Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T03:57:34.883Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T03:57:45.294Z","ev":"task_pending","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Model files wear materials (dd5489215), wear on every material and the blind judge script (4007664f3); judge still picks the photograph 96 of 96, 0 of 16 materials at the 70 percent bar, so acceptance item 4 is open. Its tells are now mostly the scene and the room in every mirror, folded into things-to-light... and ambient-light...; re-judge when they land."}
-{"t":"2026-12-10T03:58:33.353Z","ev":"task_started","id":"natural-materials-glass-metal-plastic-wood-velve","title":"Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light","priority":"p1-high"}
 {"t":"2026-12-10T04:25:59.558Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T04:25:59.645Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T04:25:59.731Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
@@ -23054,7 +23046,7 @@
 {"t":"2026-12-10T04:26:10.912Z","ev":"task_note","id":"ambient-light-that-feels-natural-a-studio-or-sky"}
 {"t":"2026-12-10T04:26:28.262Z","ev":"task_pending","id":"natural-materials-glass-metal-plastic-wood-velve","from":"in_progress","note":"Stills at 4x samples (no grain in glass or gold), crushed velvet, slubbed weave and uneven wood rings landed in 3527bc1a1 with measured bars; blind judge still 96 of 96 (confidence 0.92 to 0.91) on the scene and the room in every mirror, so acceptance item 4 stays open and the task now depends on things-to-light-beyond-a-laptop-pedestals-sphere and ambient-light-that-feels-natural-a-studio-or-sky"}
 {"t":"2026-12-10T04:26:59.196Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
-{"t":"2026-12-10T04:27:25.053Z","ev":"task_started","id":"fur-plush-and-felt-soft-surfaces-with-real-fibre","title":"Fur, plush and felt: soft surfaces with real fibres that catch the light","priority":"p1-high"}
+{"t":"2026-12-10T04:27:25.053Z","ev":"task_started","id":"fur-plush-and-felt-soft-surfaces-with-real-fibre","title":"Fur, plush and felt: soft surfaces with real fibres that catch the light","priority":"p1-high","repeats":1,"until":"2026-12-10T04:27:25.053Z","rolledUp":true}
 {"t":"2026-12-10T05:02:25.245Z","ev":"task_note","id":"fur-plush-and-felt-soft-surfaces-with-real-fibre"}
 {"t":"2026-12-10T05:23:40.299Z","ev":"task_walks","id":"fur-plush-and-felt-soft-surfaces-with-real-fibre","walks":["fur-plush-felt-walk"]}
 {"t":"2026-12-10T05:32:24.194Z","ev":"task_created","id":"a-model-file-dressed-in-fur-plush-or-felt-grows","priority":"p2-normal","title":"A model file dressed in fur, plush or felt grows real strands like an extruded word does"}
@@ -23063,7 +23055,7 @@
 {"t":"2026-12-10T05:32:32.076Z","ev":"task_note","id":"fur-plush-and-felt-soft-surfaces-with-real-fibre"}
 {"t":"2026-12-10T05:46:56.127Z","ev":"task_done","id":"fur-plush-and-felt-soft-surfaces-with-real-fibre","from":"in_progress","note":"Fur, Plush and Felt in the Finish list and agent extrude fibres; strands with Marschner lighting, rim 8.39 vs painted 0.93, outline 1.51x smooth; playing 33.8 ms at 720p; walk fur-plush-felt-walk; audit 2026-12-09-fur-plush-and-felt-soft-surfaces-with-real-fibre.json; follow-up a-model-file-dressed-in-fur-plush-or-felt-grows. Commit c64b6d78e."}
 {"t":"2026-12-10T06:03:55.031Z","ev":"slice_pass","walks":25,"passed":25,"failed":0,"seconds":581,"of":1281,"couldNotRun":0,"timedOut":false,"rotating":true,"from":36,"to":53,"moved":17}
-{"t":"2026-12-10T06:03:55.237Z","ev":"task_started","id":"ambient-light-that-feels-natural-a-studio-or-sky","title":"Ambient light that feels natural: a studio or sky all round the scene, soft shadows where things meet, and light that bounces","priority":"p1-high"}
+{"t":"2026-12-10T06:03:55.237Z","ev":"task_started","id":"ambient-light-that-feels-natural-a-studio-or-sky","title":"Ambient light that feels natural: a studio or sky all round the scene, soft shadows where things meet, and light that bounces","priority":"p1-high","repeats":1,"until":"2026-12-10T06:03:55.237Z","rolledUp":true}
 {"t":"2026-12-10T06:47:53.640Z","ev":"task_note","id":"ambient-light-that-feels-natural-a-studio-or-sky"}
 {"t":"2026-12-10T06:47:53.731Z","ev":"task_note","id":"ambient-light-that-feels-natural-a-studio-or-sky"}
 {"t":"2026-12-10T07:16:08.193Z","ev":"task_created","id":"an-environment-picture-travels-with-the-document","priority":"p2-normal","title":"An environment picture travels with the document"}
@@ -23073,7 +23065,7 @@
 {"t":"2026-12-10T07:16:26.430Z","ev":"task_note","id":"ambient-light-that-feels-natural-a-studio-or-sky"}
 {"t":"2026-12-10T07:16:26.513Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T07:16:42.598Z","ev":"task_done","id":"ambient-light-that-feels-natural-a-studio-or-sky","from":"in_progress","note":"Light all round a real light's set: Environment in the Light section (Studio, Overcast sky, Sunset, Room with a window, Your Own Picture… HDR/EXR) with Strength and Turn; set_light environment/environmentStrength/environmentTurn; skill taught. Path tracer samples an importance-sampled dome with MIS, 3 bounces at export. Measured in LightEnvironmentRenderTests (contact shadow, colour bleed 0.10 vs 0.015, grain halved at equal cost, steel reflections, EXR); walk light-environment-walk at Next defaults; audit 2026-12-09-ambient-light-environment.json with before/after sheet and four orbit reels. Commit 9e657b530."}
-{"t":"2026-12-10T07:22:01.394Z","ev":"task_started","id":"a-real-camera-lens-focal-length-in-millimetres-a","title":"A real camera lens: focal length in millimetres, aperture and focus that behave like glass, and focus that points at what matters","priority":"p1-high"}
+{"t":"2026-12-10T07:22:01.394Z","ev":"task_started","id":"a-real-camera-lens-focal-length-in-millimetres-a","title":"A real camera lens: focal length in millimetres, aperture and focus that behave like glass, and focus that points at what matters","priority":"p1-high","repeats":1,"until":"2026-12-10T07:22:01.394Z","rolledUp":true}
 {"t":"2026-12-10T07:34:18.704Z","ev":"task_note","id":"a-real-camera-lens-focal-length-in-millimetres-a"}
 {"t":"2026-12-10T08:46:09.512Z","ev":"task_note","id":"a-real-camera-lens-focal-length-in-millimetres-a"}
 {"t":"2026-12-10T08:46:09.607Z","ev":"task_note","id":"a-real-camera-lens-focal-length-in-millimetres-a"}
@@ -23087,7 +23079,7 @@
 {"t":"2026-12-10T10:08:03.839Z","ev":"task_done","id":"a-real-camera-lens-focal-length-in-millimetres-a","from":"in_progress","note":"Commit d6c623e6a. Focal length in mm, f-stop and focus distance in metres on the Camera section, keyable; traced thin lens depth of field within 2% at 35/85/135 mm; blades, cat's eye, distortion, vignette and tilt-shift (60 deg: 1.6 vs 15.7 px) through the tracer; Focus on This (right click, Layer menu, agent) 3.51x crisper than any other piece; Pull Focus to This, Follow with Focus, Dolly Zoom. 5 s focus pull and dolly zoom films in queue/audits. Limit: at a whole-canvas framing of the 3 m set even f/1.2 cannot blur 0.5 m by 8 px, so Focus on This opens to f/1.2 and the skill says push in or go long. Follow-ups: a-lit-scene-reads-the-focal-length-it-is-drawn-w, lens-shape-options-a-person-can-reach-iris-blade."}
 {"t":"2026-12-10T10:18:22.748Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-10T10:20:40.210Z","ev":"slice_pass","walks":35,"passed":34,"failed":1,"seconds":590,"of":1283,"couldNotRun":0,"timedOut":false,"rotating":true,"from":53,"to":80,"moved":26}
-{"t":"2026-12-10T10:20:40.422Z","ev":"task_started","id":"things-to-light-beyond-a-laptop-pedestals-sphere","title":"Things to light beyond a laptop: pedestals, spheres, cloth, rounded blocks and a studio set an agent can build and dress in materials","priority":"p1-high"}
+{"t":"2026-12-10T10:20:40.422Z","ev":"task_started","id":"things-to-light-beyond-a-laptop-pedestals-sphere","title":"Things to light beyond a laptop: pedestals, spheres, cloth, rounded blocks and a studio set an agent can build and dress in materials","priority":"p1-high","repeats":1,"until":"2026-12-10T10:20:40.422Z","rolledUp":true}
 {"t":"2026-12-10T11:27:43.941Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-10T11:27:44.028Z","ev":"task_note","id":"natural-materials-glass-metal-plastic-wood-velve"}
 {"t":"2026-12-10T12:16:31.989Z","ev":"task_created","id":"a-person-can-shape-a-3d-shape-a-plinth-taller-a","priority":"p2-normal","title":"A person can shape a 3D shape: a plinth taller, a box rounder, cloth over a ball"}
@@ -23201,7 +23193,6 @@
 {"t":"2026-12-10T13:32:05.055Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":1090,"to":1170}
 {"t":"2026-12-10T13:32:13.137Z","ev":"triage","summary":"0 merged, 0 dropped, 2 filed (set seam and edge slivers; Light section grouped to a mock), 7 retagged (6 to the focus epic, 2 marked as the user own asks), 3 moved up in p1 behind the sizzle skill they gate, 0 reset, 145 renumbered; 3 new p1 bugs spot-checked and reproduced"}
 {"t":"2026-12-10T13:33:20.091Z","ev":"digest","file":"2026-12-10.md"}
-{"t":"2026-12-10T13:33:39.486Z","ev":"task_started","id":"natural-materials-glass-metal-plastic-wood-velve","title":"Natural materials: glass, metal, plastic, wood, velvet, ceramic, rubber and fabric that read like photographs under real light","priority":"p1-high"}
 {"t":"2026-12-10T13:50:43.562Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
 {"t":"2026-12-10T13:59:40.430Z","ev":"task_created","id":"music-sounds-crisp-and-open-our-processing-stops","priority":"p1-high","title":"Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it"}
 {"t":"2026-12-10T13:59:40.569Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":4100,"to":3}
@@ -23474,3 +23465,187 @@
 {"t":"2026-12-12T14:08:02.014Z","ev":"task_resequenced","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","from":40,"to":1.2}
 {"t":"2026-12-12T14:08:02.793Z","ev":"runner_failed","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash cd /tmp/reelmotion && perl -e 'alarm shift; exec @ARGV' 560 node replay.mjs after2 E4.json E6.json 2>&1 | gre…"}
 {"t":"2026-12-12T14:08:03.563Z","ev":"leftovers","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","task":"a-reel-made-from-screenshots-keeps-moving-in-spa","state":"stashed","count":8,"stash":"233b39f98ae5e5a577b24a017d99a4bd55b4782e"}
+{"t":"2026-12-12T14:08:04.060Z","ev":"task_note","id":"a-reel-made-from-screenshots-keeps-moving-in-spa"}
+{"t":"2026-12-12T14:08:04.149Z","ev":"task_pending","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","from":"pending","note":"Requeued after the user's stop: rewritten acceptance, waits on the camera path task"}
+{"t":"2026-12-12T14:12:01.755Z","ev":"task_created","id":"a-solid-can-glow-from-within-in-a-colour-frosted","priority":"p1-high","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room"}
+{"t":"2026-12-12T14:12:01.892Z","ev":"task_resequenced","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":4110,"to":2.3}
+{"t":"2026-12-12T14:12:01.993Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T14:12:15.527Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T14:12:15.614Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T14:15:10.566Z","ev":"task_created","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","priority":"p1-high","title":"A solid placed on a glossy floor stands on it, never sliced off below the floor line"}
+{"t":"2026-12-12T14:15:10.708Z","ev":"task_resequenced","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","from":4110,"to":2.4}
+{"t":"2026-12-12T14:15:52.702Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T14:20:16.248Z","ev":"slice_pass","walks":4,"passed":4,"failed":0,"seconds":700,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":177,"to":179,"moved":2}
+{"t":"2026-12-12T14:22:30.713Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-12T14:22:30.791Z","ev":"task_note","id":"a-keyed-scene-light-glides-between-its-keys-inst"}
+{"t":"2026-12-12T14:22:30.870Z","ev":"task_note","id":"the-light-all-round-grain-test-judges-its-speed"}
+{"t":"2026-12-12T14:23:21.007Z","ev":"task_note","id":"a-pointer-only-when-the-story-needs-one-designed"}
+{"t":"2026-12-12T14:23:21.083Z","ev":"task_dropped","id":"clicking-a-rebuilt-switch-checkbox-or-segment-tu","from":"pending","note":"duplicate of a-pointer-only-when-the-story-needs-one-designed (its acceptance item 4 absorbs this; reproduction and bars folded into that task's log)"}
+{"t":"2026-12-12T14:24:30.801Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
+{"t":"2026-12-12T14:24:30.881Z","ev":"task_reprioritized","id":"the-text-flipping-frame-budget-passes-alone-and","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-12T14:24:30.958Z","ev":"task_dropped","id":"the-crisp-tile-speed-budgets-hold-on-a-full-test","from":"pending","note":"duplicate of the-text-flipping-frame-budget-passes-alone-and (merged in triage 2026-12-12; its bars are now that task's acceptance)"}
+{"t":"2026-12-12T14:24:31.036Z","ev":"task_dropped","id":"the-light-all-round-grain-test-judges-its-speed","from":"pending","note":"duplicate of the-text-flipping-frame-budget-passes-alone-and (merged in triage 2026-12-12; its evidence and bars are now that task's)"}
+{"t":"2026-12-12T14:24:31.112Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-12T14:24:31.264Z","ev":"task_dropped","id":"main-goes-green-again-ci-slice-2-stops-running-o","from":"pending","note":"duplicate of main-s-ci-goes-green-again-a-glass-test-that-fai (merged in triage 2026-12-12; its history and the recording writer failures are in that task)"}
+{"t":"2026-12-12T14:25:09.299Z","ev":"task_resequenced","id":"a-reel-that-flies-one-seamless-path-through-a-3d","from":1,"to":10}
+{"t":"2026-12-12T14:25:09.379Z","ev":"task_resequenced","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","from":1.2,"to":20}
+{"t":"2026-12-12T14:25:09.455Z","ev":"task_resequenced","id":"a-pointer-only-when-the-story-needs-one-designed","from":2,"to":30}
+{"t":"2026-12-12T14:25:09.532Z","ev":"task_resequenced","id":"reels-stop-defaulting-to-the-purple-aurora-each","from":2,"to":40}
+{"t":"2026-12-12T14:25:09.612Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":2.2,"to":50}
+{"t":"2026-12-12T14:25:09.690Z","ev":"task_resequenced","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":2.3,"to":60}
+{"t":"2026-12-12T14:25:09.769Z","ev":"task_resequenced","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","from":2.4,"to":70}
+{"t":"2026-12-12T14:25:09.847Z","ev":"task_resequenced","id":"backdrops-with-real-depth-bokeh-lights-rain-snow","from":3,"to":80}
+{"t":"2026-12-12T14:25:09.923Z","ev":"task_resequenced","id":"send-a-great-reel-to-the-user-s-youtube-channel","from":3,"to":90}
+{"t":"2026-12-12T14:25:09.999Z","ev":"task_resequenced","id":"a-music-model-bake-off-by-ear-today-s-model-agai","from":4,"to":100}
+{"t":"2026-12-12T14:25:10.079Z","ev":"task_resequenced","id":"dust-in-the-light-stays-fine-and-natural-when-th","from":4,"to":110}
+{"t":"2026-12-12T14:25:10.160Z","ev":"task_resequenced","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":20,"to":120}
+{"t":"2026-12-12T14:25:10.236Z","ev":"task_resequenced","id":"the-photonz-reel-the-app-builds-itself-out-of-fl","from":90,"to":130}
+{"t":"2026-12-12T14:25:10.317Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":100,"to":140}
+{"t":"2026-12-12T14:25:10.396Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":110,"to":150}
+{"t":"2026-12-12T14:25:10.485Z","ev":"task_resequenced","id":"one-reel-every-shape-16-9-1-1-4-5-and-9-16-versi","from":120,"to":160}
+{"t":"2026-12-12T14:25:10.576Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":220,"to":170}
+{"t":"2026-12-12T14:25:10.658Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":235,"to":180}
+{"t":"2026-12-12T14:25:10.737Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":236,"to":190}
+{"t":"2026-12-12T14:25:10.816Z","ev":"task_resequenced","id":"a-keyed-scene-light-glides-between-its-keys-inst","from":4100,"to":200}
+{"t":"2026-12-12T14:25:10.896Z","ev":"task_resequenced","id":"the-text-flipping-frame-budget-passes-alone-and","from":280,"to":210}
+{"t":"2026-12-12T14:25:10.973Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":277.5,"to":220}
+{"t":"2026-12-12T14:25:11.050Z","ev":"task_resequenced","id":"during-a-handover-between-two-reel-beats-the-nex","from":50,"to":230}
+{"t":"2026-12-12T14:25:11.129Z","ev":"task_resequenced","id":"a-camera-whip-across-a-reel-cut-sweeps-on-throug","from":60,"to":240}
+{"t":"2026-12-12T14:25:11.208Z","ev":"task_resequenced","id":"real-light-lights-a-finished-edit-turned-windows","from":80,"to":250}
+{"t":"2026-12-12T14:25:11.298Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":130,"to":260}
+{"t":"2026-12-12T14:25:11.380Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":140,"to":270}
+{"t":"2026-12-12T14:25:11.459Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":150,"to":280}
+{"t":"2026-12-12T14:25:11.539Z","ev":"task_resequenced","id":"trying-another-music-take-keeps-the-volume-and-f","from":160,"to":290}
+{"t":"2026-12-12T14:25:11.620Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":170,"to":300}
+{"t":"2026-12-12T14:25:11.700Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":180,"to":310}
+{"t":"2026-12-12T14:25:11.776Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":190,"to":320}
+{"t":"2026-12-12T14:25:11.858Z","ev":"task_resequenced","id":"reel-lab-batch-7-three-more-ads-out-of-our-own-c","from":200,"to":330}
+{"t":"2026-12-12T14:25:11.942Z","ev":"task_resequenced","id":"a-turned-window-stays-on-screen-when-the-camera","from":210,"to":340}
+{"t":"2026-12-12T14:25:12.023Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":230,"to":350}
+{"t":"2026-12-12T14:25:12.100Z","ev":"task_resequenced","id":"particles-that-belong-to-a-shot-a-burst-of-confe","from":240,"to":360}
+{"t":"2026-12-12T14:25:12.176Z","ev":"task_resequenced","id":"energy-ribbons-a-swoosh-or-paint-stroke-that-tra","from":250,"to":370}
+{"t":"2026-12-12T14:25:12.254Z","ev":"task_resequenced","id":"an-iridescent-finish-a-solid-whose-colour-shifts","from":260,"to":380}
+{"t":"2026-12-12T14:25:12.332Z","ev":"task_resequenced","id":"a-press-that-ripples-the-surface-under-a-click-o","from":270,"to":390}
+{"t":"2026-12-12T14:25:12.408Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":280,"to":400}
+{"t":"2026-12-12T14:25:12.564Z","ev":"task_resequenced","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":80,"to":70}
+{"t":"2026-12-12T14:25:12.641Z","ev":"task_resequenced","id":"changing-a-line-s-words-keeps-its-key-word-s-col","from":90,"to":80}
+{"t":"2026-12-12T14:25:12.723Z","ev":"task_resequenced","id":"find-out-why-moving-a-clip-onto-another-track-so","from":100,"to":90}
+{"t":"2026-12-12T14:25:12.803Z","ev":"task_resequenced","id":"syncopated-hip-hop-and-played-drums-are-heard-on","from":110,"to":100}
+{"t":"2026-12-12T14:25:12.884Z","ev":"task_resequenced","id":"heroic-epic-dark-epic-and-emotional-epic-join-th","from":120,"to":110}
+{"t":"2026-12-12T14:25:12.963Z","ev":"task_resequenced","id":"one-window-out-of-a-whole-screen-recording-becom","from":130,"to":120}
+{"t":"2026-12-12T14:25:13.041Z","ev":"task_resequenced","id":"rebuilt-words-come-back-in-the-weight-the-window","from":140,"to":130}
+{"t":"2026-12-12T14:25:13.120Z","ev":"task_resequenced","id":"rebuild-lifts-every-word-of-a-line-so-no-part-of","from":150,"to":140}
+{"t":"2026-12-12T14:25:13.211Z","ev":"task_resequenced","id":"find-out-whether-a-video-export-with-music-under","from":160,"to":150}
+{"t":"2026-12-12T14:25:13.291Z","ev":"task_resequenced","id":"gltf-and-glb-models-open-in-photonz-without-conv","from":170,"to":160}
+{"t":"2026-12-12T14:25:13.368Z","ev":"task_resequenced","id":"a-3d-model-made-from-a-description-on-this-mac-w","from":180,"to":170}
+{"t":"2026-12-12T14:25:13.446Z","ev":"task_resequenced","id":"pull-apart-works-on-a-set-you-have-already-turne","from":190,"to":180}
+{"t":"2026-12-12T14:25:13.523Z","ev":"task_resequenced","id":"group-works-on-a-single-layer-including-one-insi","from":200,"to":190}
+{"t":"2026-12-12T14:25:13.603Z","ev":"task_resequenced","id":"grouping-clips-from-several-tracks-keeps-the-gro","from":210,"to":200}
+{"t":"2026-12-12T14:25:13.679Z","ev":"task_resequenced","id":"pieces-flown-into-a-turned-window-land-in-their","from":220,"to":210}
+{"t":"2026-12-12T14:25:13.755Z","ev":"task_resequenced","id":"window-light-shows-on-a-dark-set-not-only-a-ligh","from":230,"to":220}
+{"t":"2026-12-12T14:25:13.833Z","ev":"task_resequenced","id":"a-layer-masked-by-the-shape-under-it-follows-the","from":240,"to":230}
+{"t":"2026-12-12T14:25:13.924Z","ev":"task_resequenced","id":"the-sizzle-plan-judge-checks-that-captured-scree","from":250,"to":240}
+{"t":"2026-12-12T14:25:14.007Z","ev":"task_resequenced","id":"a-recording-whose-picture-starts-a-moment-late-n","from":260,"to":250}
+{"t":"2026-12-12T14:25:14.104Z","ev":"task_resequenced","id":"a-shape-grows-from-one-end-when-its-width-or-hei","from":270,"to":260}
+{"t":"2026-12-12T14:25:14.184Z","ev":"task_resequenced","id":"a-listen-round-whose-every-pair-is-refused-leave","from":290,"to":270}
+{"t":"2026-12-12T14:25:14.262Z","ev":"task_resequenced","id":"the-blade-cuts-a-picture-or-a-title-on-the-timel","from":300,"to":280}
+{"t":"2026-12-12T14:25:14.341Z","ev":"task_resequenced","id":"one-frame-of-the-reel-opening-at-4k-draws-withou","from":310,"to":290}
+{"t":"2026-12-12T14:25:14.418Z","ev":"task_resequenced","id":"light-shafts-do-not-flash-off-a-piece-the-moment","from":320,"to":300}
+{"t":"2026-12-12T14:25:14.495Z","ev":"task_resequenced","id":"a-recording-on-a-3d-model-s-screen-shows-at-its","from":330,"to":310}
+{"t":"2026-12-12T14:25:14.577Z","ev":"task_resequenced","id":"lift-out-works-on-a-recording-framed-as-a-card-z","from":340,"to":320}
+{"t":"2026-12-12T14:25:14.665Z","ev":"task_resequenced","id":"a-glass-pane-turning-toward-square-on-keeps-its","from":350,"to":330}
+{"t":"2026-12-12T14:25:14.743Z","ev":"task_resequenced","id":"dragging-a-pinned-callout-moves-its-label-around","from":360,"to":340}
+{"t":"2026-12-12T14:25:14.823Z","ev":"task_resequenced","id":"chromatic-aberration-can-be-found-by-its-name-in","from":370,"to":350}
+{"t":"2026-12-12T14:25:14.901Z","ev":"task_resequenced","id":"add-callout-is-in-the-menu-bar-as-well-as-on-a-r","from":390,"to":360}
+{"t":"2026-12-12T14:25:14.977Z","ev":"task_resequenced","id":"a-light-sweep-between-big-shots-in-a-3d-scene-cr","from":400,"to":370}
+{"t":"2026-12-12T14:25:15.056Z","ev":"task_resequenced","id":"pick-what-a-match-cut-carries-by-drawing-a-box-o","from":410,"to":380}
+{"t":"2026-12-12T14:25:15.136Z","ev":"task_resequenced","id":"a-match-cut-handover-in-make-reel-carries-the-th","from":420,"to":390}
+{"t":"2026-12-12T14:25:15.215Z","ev":"task_resequenced","id":"find-out-why-watch-video-hears-the-tense-epic-mu","from":430,"to":400}
+{"t":"2026-12-12T14:25:15.292Z","ev":"task_resequenced","id":"a-reel-s-dive-and-push-keep-the-whole-screen-in","from":440,"to":410}
+{"t":"2026-12-12T14:25:15.373Z","ev":"task_resequenced","id":"real-light-in-a-furnished-room-scores-closer-to","from":450,"to":420}
+{"t":"2026-12-12T14:25:15.452Z","ev":"task_resequenced","id":"a-song-the-edit-s-end-cuts-short-fades-down-inst","from":460,"to":430}
+{"t":"2026-12-12T14:25:15.542Z","ev":"task_resequenced","id":"a-laptop-screen-under-a-real-light-is-as-sharp-a","from":470,"to":440}
+{"t":"2026-12-12T14:25:15.621Z","ev":"task_resequenced","id":"find-out-why-a-busy-mp4-export-test-misses-its-w","from":480,"to":450}
+{"t":"2026-12-12T14:25:15.701Z","ev":"task_resequenced","id":"a-rim-light-and-a-floor-can-be-keyed-so-a-top-li","from":490,"to":460}
+{"t":"2026-12-12T14:25:15.783Z","ev":"task_resequenced","id":"a-glossy-floor-s-reflection-fades-with-distance","from":500,"to":470}
+{"t":"2026-12-12T14:25:15.863Z","ev":"task_resequenced","id":"find-out-whether-exporting-a-picture-with-groups","from":510,"to":480}
+{"t":"2026-12-12T14:25:15.941Z","ev":"task_resequenced","id":"a-real-light-set-shows-no-seam-across-a-spot-s-p","from":520,"to":490}
+{"t":"2026-12-12T14:25:16.019Z","ev":"task_resequenced","id":"the-light-section-groups-its-many-rows-the-way-a","from":530,"to":500}
+{"t":"2026-12-12T14:25:16.097Z","ev":"task_resequenced","id":"a-model-file-dressed-in-fur-plush-or-felt-grows","from":540,"to":510}
+{"t":"2026-12-12T14:25:16.174Z","ev":"task_resequenced","id":"an-environment-picture-travels-with-the-document","from":550,"to":520}
+{"t":"2026-12-12T14:25:16.252Z","ev":"task_resequenced","id":"a-lit-scene-reads-the-focal-length-it-is-drawn-w","from":560,"to":530}
+{"t":"2026-12-12T14:25:16.330Z","ev":"task_resequenced","id":"lens-shape-options-a-person-can-reach-iris-blade","from":570,"to":540}
+{"t":"2026-12-12T14:25:16.407Z","ev":"task_resequenced","id":"a-person-can-shape-a-3d-shape-a-plinth-taller-a","from":580,"to":550}
+{"t":"2026-12-12T14:25:16.488Z","ev":"task_resequenced","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o","from":585,"to":560}
+{"t":"2026-12-12T14:25:16.568Z","ev":"task_resequenced","id":"a-30-second-reel-lit-by-real-light-with-glass-in","from":587.5,"to":570}
+{"t":"2026-12-12T14:25:16.645Z","ev":"task_resequenced","id":"an-agent-can-frame-a-piece-with-the-camera-in-on","from":588.75,"to":580}
+{"t":"2026-12-12T14:25:16.723Z","ev":"task_resequenced","id":"a-camera-focused-very-close-blurs-the-picture-in","from":589.375,"to":590}
+{"t":"2026-12-12T14:25:16.801Z","ev":"task_resequenced","id":"real-light-materials-are-re-judged-against-photo","from":589.6875,"to":600}
+{"t":"2026-12-12T14:25:16.876Z","ev":"task_resequenced","id":"grain-left-at-the-foot-of-a-clear-glass-pane-und","from":589.84375,"to":610}
+{"t":"2026-12-12T14:25:16.952Z","ev":"task_resequenced","id":"a-video-export-an-agent-starts-shows-in-the-wind","from":589.921875,"to":620}
+{"t":"2026-12-12T14:25:17.030Z","ev":"task_resequenced","id":"an-agent-can-photograph-one-app-window-for-a-ree","from":589.9609375,"to":630}
+{"t":"2026-12-12T14:25:17.108Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":590,"to":640}
+{"t":"2026-12-12T14:25:17.185Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":600,"to":650}
+{"t":"2026-12-12T14:25:17.264Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":610,"to":660}
+{"t":"2026-12-12T14:25:17.341Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":620,"to":670}
+{"t":"2026-12-12T14:25:17.418Z","ev":"task_resequenced","id":"find-out-why-the-title-rows-walk-starts-a-part-h","from":630,"to":680}
+{"t":"2026-12-12T14:25:17.495Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":640,"to":690}
+{"t":"2026-12-12T14:25:17.574Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":650,"to":700}
+{"t":"2026-12-12T14:25:17.651Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":660,"to":710}
+{"t":"2026-12-12T14:25:17.727Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":670,"to":720}
+{"t":"2026-12-12T14:25:17.806Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":680,"to":730}
+{"t":"2026-12-12T14:25:17.885Z","ev":"task_resequenced","id":"find-out-why-the-ruler-right-click-in-the-transi","from":690,"to":740}
+{"t":"2026-12-12T14:25:17.963Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":700,"to":750}
+{"t":"2026-12-12T14:25:18.041Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":710,"to":760}
+{"t":"2026-12-12T14:25:18.121Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":720,"to":770}
+{"t":"2026-12-12T14:25:18.213Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":730,"to":780}
+{"t":"2026-12-12T14:25:18.293Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":740,"to":790}
+{"t":"2026-12-12T14:25:18.370Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":750,"to":800}
+{"t":"2026-12-12T14:25:18.449Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":760,"to":810}
+{"t":"2026-12-12T14:25:18.527Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":770,"to":820}
+{"t":"2026-12-12T14:25:18.612Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":780,"to":830}
+{"t":"2026-12-12T14:25:18.689Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":790,"to":840}
+{"t":"2026-12-12T14:25:18.767Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":800,"to":850}
+{"t":"2026-12-12T14:25:18.845Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":810,"to":860}
+{"t":"2026-12-12T14:25:18.936Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":820,"to":870}
+{"t":"2026-12-12T14:25:19.022Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":830,"to":880}
+{"t":"2026-12-12T14:25:19.115Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":840,"to":890}
+{"t":"2026-12-12T14:25:19.195Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":850,"to":900}
+{"t":"2026-12-12T14:25:19.274Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":860,"to":910}
+{"t":"2026-12-12T14:25:19.352Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":870,"to":920}
+{"t":"2026-12-12T14:25:19.429Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":880,"to":930}
+{"t":"2026-12-12T14:25:19.507Z","ev":"task_resequenced","id":"where-the-loop-s-day-went-counts-a-resumed-walk","from":890,"to":940}
+{"t":"2026-12-12T14:25:19.584Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":900,"to":950}
+{"t":"2026-12-12T14:25:19.663Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":910,"to":960}
+{"t":"2026-12-12T14:25:19.740Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":920,"to":970}
+{"t":"2026-12-12T14:25:19.818Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":930,"to":980}
+{"t":"2026-12-12T14:25:19.895Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":940,"to":990}
+{"t":"2026-12-12T14:25:19.972Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":950,"to":1000}
+{"t":"2026-12-12T14:25:20.052Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":960,"to":1010}
+{"t":"2026-12-12T14:25:20.134Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":970,"to":1020}
+{"t":"2026-12-12T14:25:20.213Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":980,"to":1030}
+{"t":"2026-12-12T14:25:20.292Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":990,"to":1040}
+{"t":"2026-12-12T14:25:20.373Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":1000,"to":1050}
+{"t":"2026-12-12T14:25:20.468Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":1010,"to":1060}
+{"t":"2026-12-12T14:25:20.590Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":1020,"to":1070}
+{"t":"2026-12-12T14:25:20.669Z","ev":"task_resequenced","id":"the-title-presets-walk-pulls-film-super-off-the","from":1030,"to":1080}
+{"t":"2026-12-12T14:25:20.750Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":1040,"to":1090}
+{"t":"2026-12-12T14:25:20.839Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":1050,"to":1100}
+{"t":"2026-12-12T14:25:20.916Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":1060,"to":1110}
+{"t":"2026-12-12T14:25:20.993Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":1070,"to":1120}
+{"t":"2026-12-12T14:25:21.071Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":1080,"to":1130}
+{"t":"2026-12-12T14:25:21.148Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":1090,"to":1140}
+{"t":"2026-12-12T14:25:21.226Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":1100,"to":1150}
+{"t":"2026-12-12T14:25:21.304Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":1110,"to":1160}
+{"t":"2026-12-12T14:25:21.381Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":1120,"to":1170}
+{"t":"2026-12-12T14:25:21.458Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":1130,"to":1180}
+{"t":"2026-12-12T14:25:21.536Z","ev":"task_resequenced","id":"an-agent-sees-the-new-tools-the-first-time-it-st","from":1140,"to":1190}
+{"t":"2026-12-12T14:25:21.616Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":1150,"to":1200}
+{"t":"2026-12-12T14:25:21.693Z","ev":"task_resequenced","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","from":1160,"to":1210}
+{"t":"2026-12-12T14:25:21.771Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":1170,"to":1220}
+{"t":"2026-12-12T14:26:00.151Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-12T14:26:00.309Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T14:26:00.388Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-12T14:26:00.467Z","ev":"task_note","id":"an-agent-can-photograph-one-app-window-for-a-ree"}
+{"t":"2026-12-12T14:27:20.263Z","ev":"triage","summary":"merged 4 (rebuilt-switch into pointer; crisp tile and grain speed checks into one speed-check task, moved p2 to p1; CI graphics memory into main CI), moved 1 (p2 to p1), reset 0, epics tagged on 12 (11 new user asks plus a task-id epic), 3 p1 bugs spot-checked and reproduced, 4 findings folded as acceptance or log, renumbered 156 (p1 40, p2 116), open 172 to 168"}
+{"t":"2026-12-12T14:28:11.589Z","ev":"digest","file":"2026-12-12.md"}

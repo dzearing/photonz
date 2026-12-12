@@ -4,12 +4,12 @@
   "goal": "When a song is longer than the edit and the last picture cuts it short (dropped under a shorter cut, or a music clip trimmed so it ends mid-song at the edit's end), it stops dead today. Give it the same default ending generated music now has when its hit does not land: the music fades down over about two bars to the edit's end, as a fade out on the clip a person can still change.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 460,
+  "seq": 430,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T07:24:18.201Z",
-  "updated": "2026-12-09T13:36:14.380Z",
+  "updated": "2026-12-12T14:25:15.451Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while reproducing path (c) for music-that-does-not-land-its-ending-on-the-beat (2026-12-09). Evidence: Sources/PhotonzCore/SoundClip.swift addSound(_:name:atMS:stoppingWithThePicture:) trims the clip with soundLengthUnderThePicture and sets no AudioLevel at all (grep setFadeOut in that path finds nothing), so the song ends at the last picture at full level. The music-bed-under-a-cut-walk (task music-longer-than-the-edit-stops-where-the-pictu) checks the length, not the ending. Use MusicTakeFit.fadeCurve (ease out expo, even in dB) and MusicPresetFit.fadeSeconds(bar:) for the length; how to tell music from speech is the open question (beats found by MusicBeats, or the file came from the music library).",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-09T13:36:14.379Z",
       "note": "seq 447.5 -> 460"
+    },
+    {
+      "t": "2026-12-12T14:25:15.450Z",
+      "note": "seq 460 -> 430"
     }
   ]
 }

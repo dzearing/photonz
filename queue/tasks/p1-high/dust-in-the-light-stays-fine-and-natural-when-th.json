@@ -2,14 +2,14 @@
   "id": "dust-in-the-light-stays-fine-and-natural-when-th",
   "title": "Dust in the light stays fine and natural when the camera is close: no big hard circles",
   "goal": "Dust floating in a light beam reads as a fine glitter in the air at every distance and focus. Today, when the camera is close or the lens is wide open, motes near the camera become big, hard-edged, often noisy circles that look like a mistake.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 4,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:03:43.573Z",
-  "updated": "2026-12-12T13:03:43.719Z",
+  "updated": "2026-12-12T14:25:10.078Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". Where: motes are a separate pass in Sources/PhotonzRender/LightTransport.swift (motesPipe ~74, dustBounds ~273) and LightTransportShaders.swift (MoteIn pos + radius, MoteOut screen x, y, radius px, depth ~96 to 97; aperture uniform ~66: radius m, focus distance, blades, cat's eye). Suspect, unconfirmed: each mote is drawn as a screen disc whose radius grows with defocus without its brightness spreading over the disc, and near motes are not culled, so a close or wide-open shot turns a mote into a big bright coin; the noisy grey discs seen in Lamplighter pass 2 floor reflections (queue/audits/2026-12-10-panes-pop-back-17s-30fps.png) may be the same thing reflected. Related: real-light-in-a-furnished-room-scores-closer-to (dusty sunlight look bar).",
@@ -29,6 +29,14 @@
     {
       "t": "2026-12-12T13:03:43.718Z",
       "note": "seq 4110 -> 4"
+    },
+    {
+      "t": "2026-12-12T14:22:22.925Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:10.077Z",
+      "note": "seq 4 -> 110"
     }
   ]
 }

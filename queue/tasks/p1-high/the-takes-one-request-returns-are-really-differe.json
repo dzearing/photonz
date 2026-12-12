@@ -2,14 +2,14 @@
   "id": "the-takes-one-request-returns-are-really-differe",
   "title": "The takes one request returns are really different from each other",
   "goal": "When someone asks for music and gets several takes, each take is a distinct option (a different groove, lead instrument, arrangement or energy), not near copies, so trying another take is worth it.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 236,
+  "seq": 190,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.903Z",
-  "updated": "2026-12-10T17:26:26.003Z",
+  "updated": "2026-12-12T14:25:10.736Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Rule: no stored subjects or templates per request (objectives principle 2026-10-20); variety words come from the genre data already in Scripts/music-model/styles.json and the model, not a hand list per brief.",
@@ -68,6 +68,14 @@
     {
       "t": "2026-12-10T17:26:26.002Z",
       "note": "Built and pushed (a965d28c1): later takes swap in a neighbouring genre's sounds and tempo. Takes' likeness 0.950 -> 0.853, near copies 86/111 -> 3/57 pairs; quality held (Audiobox, intake metrics). Waiting on your Same votes in Listen round take-variety-2026-12-10, which set the near-copy bar; three pairs (dance, epic, lofi) sit just over the provisional 0.94."
+    },
+    {
+      "t": "2026-12-12T14:22:23.166Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:10.735Z",
+      "note": "seq 236 -> 190"
     }
   ],
   "started": "2026-12-10T16:01:58.919Z"

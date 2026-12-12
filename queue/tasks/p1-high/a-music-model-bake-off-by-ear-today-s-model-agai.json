@@ -2,14 +2,14 @@
   "id": "a-music-model-bake-off-by-ear-today-s-model-agai",
   "title": "A music model bake-off by ear: today's model against its undistilled base and ACE-Step XL, with a clear winner",
   "goal": "Settle whether a different open model, or the same model run differently, makes clearer and more musical cues than what ships today, by measurement and by the user's ear, so the app uses the best one it may legally ship.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 4,
+  "seq": 100,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.670Z",
-  "updated": "2026-12-10T13:59:40.812Z",
+  "updated": "2026-12-12T14:25:09.998Z",
   "deps": [
     "music-sounds-crisp-and-open-our-processing-stops"
   ],
@@ -31,6 +31,14 @@
     {
       "t": "2026-12-10T13:59:40.811Z",
       "note": "seq 4100 -> 4"
+    },
+    {
+      "t": "2026-12-12T14:22:23.253Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:09.997Z",
+      "note": "seq 4 -> 100"
     }
   ]
 }

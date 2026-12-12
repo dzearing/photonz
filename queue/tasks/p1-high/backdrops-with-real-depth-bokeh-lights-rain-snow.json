@@ -2,14 +2,14 @@
   "id": "backdrops-with-real-depth-bokeh-lights-rain-snow",
   "title": "Backdrops with real depth: bokeh lights, rain, snow, energy and drifting 3D worlds, plus colourful ambient 2D",
   "goal": "Reels and pictures get backgrounds that look shot, not stock: real out-of-focus light (bokeh) seen through the camera's lens, rain and snow falling through the scene in 3D, glowing energy that moves through space, abstract 3D shapes drifting in a lit world, and richer, more colourful ambient 2D looks, all made by Photonz at request time and lit, focused and moved with the scene's camera.",
-  "epic": "",
+  "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 3,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:03:43.334Z",
-  "updated": "2026-12-12T13:03:43.483Z",
+  "updated": "2026-12-12T14:25:09.846Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". No stored subjects or pictures (objectives principle 2026-10-20): everything generated from parameters. Related: particles-that-belong-to-a-shot-a-burst-of-confe (bursts and falling petals or flakes from a point: share the particle system, do not build two), energy-ribbons-a-swoosh-or-paint-stroke-that-tra, the light-all-round task (environment light; a 3D backdrop should light the set through it where it glows), and the Library task the-library-and-title-restyle-stop-offering-back (stock looking backgrounds). Rain and snow should also work as a weather layer over a lit set, not only as a backdrop.",
@@ -30,6 +30,14 @@
     {
       "t": "2026-12-12T13:03:43.482Z",
       "note": "seq 4110 -> 3"
+    },
+    {
+      "t": "2026-12-12T14:22:22.848Z",
+      "note": "triage 2026-12-12: epic (none) -> video-sizzle: serves the sizzle reels in focus"
+    },
+    {
+      "t": "2026-12-12T14:25:09.845Z",
+      "note": "seq 3 -> 80"
     }
   ]
 }

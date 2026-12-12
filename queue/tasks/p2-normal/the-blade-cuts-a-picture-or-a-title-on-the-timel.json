@@ -4,12 +4,12 @@
   "goal": "Cut (B, Split at Playhead, and the agent's cut) only works on recordings: on a still picture or a title it says there is no clip under the playhead, so an editor cannot split a still into two shots with different moves the way Premiere's razor does. Any clip on the timeline should split.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 300,
+  "seq": 280,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T08:56:37.825Z",
-  "updated": "2026-12-09T13:36:14.030Z",
+  "updated": "2026-12-12T14:25:14.261Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on the Photonz reel take 4, 2026-12-06 (probe, main 560231061). cut {clip: stems image BE7D7505, seconds 23.4 / 23.5 / 22} -> 'The clip cannot be cut there: it is already cut there, or its track is locked.' on an unlocked track; a text clip (Label 8DA54202 at 24) the same; a recording (redline clip at 16) -> pieces 2. run_command split_at_playhead with the still picked at 23.4 -> 'Split at Playhead cannot run now: it needs a clip under the playhead.' Cause: PhotonzDocument.splitClip edits clipPieces, which only recordings have (Sources/PhotonzCore/ClipPieces.swift splitClip; AgentVideoWork.swift:395). Workaround used: duplicate_layer, then trim toSeconds 3.8 on one (trim reads a still on its OWN clock: toSeconds 23.4 made the still 23.4 s long, out at 43 s) and fromSeconds on the copy.",
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-09T13:36:14.029Z",
       "note": "seq 290 -> 300"
+    },
+    {
+      "t": "2026-12-12T14:25:14.260Z",
+      "note": "seq 300 -> 280"
     }
   ]
 }
