@@ -99,3 +99,10 @@ Each is a defect in any reel. Check in brackets.
    2 s). User: "after the ghoztty slide, transition to the link."
 9. **Everything that should be read can be read** at the size and time it is
    on screen.
+10. **The camera does not yo-yo.** Its distance (or zoom) does not swing in
+    and out and back again; a change of direction in distance is a deliberate
+    beat, not a habit, and the reader is given time (counted reversals of
+    camera distance per 30 s, and how long each line of words is held still
+    and sharp against its reading time). User: "just so much zooming, too
+    quick, things should feel fluid and slow enough to read and enjoy, and not
+    zoom in and out and in and out. be graceful."
