@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:12:01.751Z",
-  "updated": "2026-12-12T21:45:58.224Z",
+  "updated": "2026-12-12T21:45:58.642Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.\n\nThe user, 2026-12-12: 'oh, and also, lighting changes at ~10s. I asked to not change the global lighting but instead to have the cards glow a color when text shows up on the FROSTED glass pane. I keep saying frosted because the shadows appear behind the perfectly clear glass and distract'. Measured on one-take draft 2 (mean luma, 0 to 255, every 0.5 s): 42 at 9.5 s, 28 at 10.0 s (a third darker), then 28 to 73 by 13.5 s and 45 to 71 through 16 s.\n\nThe user, 2026-12-12: 'the frosted glass shouldn't be textured, just translucent'.\n\nThe user, 2026-12-12: 'i think what i really want is glossy but blurred or semi transparent glass, so that the background more diffused'. This supersedes any reading of 'frosted' as a matte face.",
@@ -105,6 +105,10 @@
     {
       "t": "2026-12-12T21:45:58.223Z",
       "note": "ran out of turn with 1 file(s) still changed: Tests/PhotonzRenderTests/FrostedGlassLookTests.swift. Put aside so the next task started clean; restore with `git stash apply 9e4b104d61129ae72e08d88de43f51a069c7fe79` before carrying on."
+    },
+    {
+      "t": "2026-12-12T21:45:58.641Z",
+      "note": "Runner stopped by a person, not a failure: user wants to see the glass with terminal text and glow now; restart with that still as the first deliverable"
     }
   ],
   "started": "2026-12-12T21:28:32.409Z",
