@@ -99,10 +99,13 @@ Each is a defect in any reel. Check in brackets.
    2 s). User: "after the ghoztty slide, transition to the link."
 9. **Everything that should be read can be read** at the size and time it is
    on screen.
-10. **The camera does not yo-yo.** Its distance (or zoom) does not swing in
-    and out and back again; a change of direction in distance is a deliberate
-    beat, not a habit, and the reader is given time (counted reversals of
-    camera distance per 30 s, and how long each line of words is held still
-    and sharp against its reading time). User: "just so much zooming, too
-    quick, things should feel fluid and slow enough to read and enjoy, and not
-    zoom in and out and in and out. be graceful."
+10. **The camera does not yo-yo.** Zooming in or out and centring on
+    something are good tools for flow and emphasis; the defect is the
+    repeated pattern, in, out, in, out, by habit, with no time to read (no
+    stretch where the camera's distance or zoom reverses direction twice
+    within 6 s; each line of words held still and sharp for its reading
+    time). User: "just so much zooming, too quick, things should feel fluid
+    and slow enough to read and enjoy, and not zoom in and out and in and out.
+    be graceful", then: "zooming in and out or centering the camera can be all
+    good for fluidity or emphasis. Just not repetitive zoom
+    in/out/in/out/in/out etc."
