@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-12-lamplighter-one-take-draft-2-in-progress.mp4",
+    "title": "Lamplighter one take, draft 2 (in progress)",
+    "added": "2026-12-12T18:35:43.940Z",
+    "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+    "madeOn": "0.30.0 probe, main plus the runner's work in progress",
+    "kind": "sample",
+    "notes": "The runner's second pass of the one-take flight. A draft, not the pass 7 fixes."
+  },
+  {
+    "file": "2026-12-12-lamplighter-one-take-draft-1-in-progress.mp4",
+    "title": "Lamplighter one take, draft 1 (in progress)",
+    "added": "2026-12-12T18:35:43.879Z",
+    "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+    "madeOn": "0.30.0 probe, main at 916005cf2",
+    "kind": "sample",
+    "notes": "First one-take flight through the Lamplighter set, no cuts until the wordmark at 22.4 s. A draft, not the pass 7 fixes (panes still clear, no link end)."
+  },
+  {
     "file": "2026-12-12-lamplighter-ghoztty-pass-7-a-staged-window-as-the-hero-shot.mp4",
     "title": "Lamplighter (Ghoztty), pass 7: a staged window as the hero shot",
     "added": "2026-12-12T12:25:17.443Z",
