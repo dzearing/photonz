@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:15:10.562Z",
-  "updated": "2026-12-12T18:40:44.026Z",
+  "updated": "2026-12-12T22:27:56.058Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, with a screenshot of pass 7 at 0:24 (queue/audits/2026-12-12-window-sunk-user.png): \"i do looove the glossy surface under the screenshot, reflecting, but also, it seems like the screenshot is sunken into the floor because the window is clipped. It probably should not clip.\" Keep the glossy floor and its reflection exactly as they are. Checked in intake: the hero still (Scripts/ghoztty-hero-still.mjs, 2760 x 1506) and the box face (916 x 500) are the same aspect, 1.83, so it is not the picture being cropped.",
@@ -40,6 +40,28 @@
     {
       "t": "2026-12-12T18:40:44.025Z",
       "note": "seq 70 -> 0.4"
+    },
+    {
+      "t": "2026-12-12T22:09:14.860Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-12T22:27:54.653Z",
+      "note": "seq 0.4 -> 0.4"
+    },
+    {
+      "t": "2026-12-12T22:27:55.276Z",
+      "note": "Runner stopped by a person, not a failure: user is waiting on the glow test clip; floor work resumes right after"
+    },
+    {
+      "t": "2026-12-12T22:27:55.342Z",
+      "note": "runner exited without finalizing; reset to pending (attempt 1)"
+    },
+    {
+      "t": "2026-12-12T22:27:56.057Z",
+      "note": "ran out of turn with 1 file(s) still changed: Tests/PhotonzRenderTests/FloorProbeTmpTests.swift. Put aside so the next task started clean; restore with `git stash apply 6b1929abdb14633e2545ab3eefd19c4a9d5bc8e2` before carrying on."
     }
-  ]
+  ],
+  "started": "2026-12-12T22:09:14.859Z",
+  "failures": 1
 }

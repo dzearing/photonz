@@ -23703,3 +23703,11 @@
 {"t":"2026-12-12T22:08:40.219Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"parked","environment":false,"signIn":false,"reason":null,"error":"▸ Bash date; cd /Users/dzearing/git/photonz && Scripts/test.sh 2>&1 | tail -25"}
 {"t":"2026-12-12T22:08:41.370Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"stashed","count":2,"stash":"c85bb9bcddaa57674ae90313e13085df2870b995"}
 {"t":"2026-12-12T22:08:41.431Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T22:09:05.460Z","ev":"task_note","id":"a-30-second-reel-lit-by-real-light-with-glass-in"}
+{"t":"2026-12-12T22:09:14.865Z","ev":"task_started","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","title":"A solid placed on a glossy floor stands on it, never sliced off below the floor line","priority":"p1-high"}
+{"t":"2026-12-12T22:27:54.564Z","ev":"task_pending","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":"blocked","note":"Unparked by the intake window: the three stops were the user redirecting it, not failures. Next deliverable: the 5 s one-pane test video (see the first acceptance item)."}
+{"t":"2026-12-12T22:27:54.655Z","ev":"task_resequenced","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","from":0.4,"to":0.4}
+{"t":"2026-12-12T22:27:55.252Z","ev":"runner_failed","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash sed -n 160,260p Sources/PhotonzCore/AgentModel.swift; grep -n \"static func faceArea\" -A30 Sources/PhotonzCore…"}
+{"t":"2026-12-12T22:27:55.278Z","ev":"task_note","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne"}
+{"t":"2026-12-12T22:27:55.344Z","ev":"task_reset","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","attempt":1}
+{"t":"2026-12-12T22:27:56.009Z","ev":"leftovers","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","task":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","state":"stashed","count":1,"stash":"6b1929abdb14633e2545ab3eefd19c4a9d5bc8e2"}
