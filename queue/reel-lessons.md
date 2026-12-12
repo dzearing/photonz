@@ -91,7 +91,14 @@ Each is a defect in any reel. Check in brackets.
    from what is behind it). User: "the glass surfaces are hard to understand
    because they are clear." And: "I keep saying frosted because the shadows
    appear behind the perfectly clear glass and distract" (what is behind a
-   frosted pane is diffused, not sharp).
+   frosted pane is diffused, not sharp). And: "the frosted glass shouldn't be
+   textured, just translucent" (no grain or speckle on the face).
+   Landed 2026-12-12: a solid glows from within (`add_solid` `glow`,
+   `glowStrength`, `glowReach`, `glowCycle`; the layer's Glow in the
+   Inspector). Frosted panes glowing at 70 in deep colours read 4x to 31x the
+   wall behind them and pool their hue on the floor; a pane in front of the
+   lantern cannot (the wall there is already near white). Pale glows put
+   white words under 4.5 to 1. `Scripts/glowing-panes-reel.mjs`.
 6. **Dust stays a glint up close** (no mote disc brighter or bigger than a
    real sunbeam photograph allows). User: "it's horrible when zoomed in to
    circles."
