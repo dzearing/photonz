@@ -23693,3 +23693,13 @@
 {"t":"2026-12-12T21:28:32.418Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
 {"t":"2026-12-12T21:45:57.450Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":2,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash python3 - <<'EOF' p='Tests/PhotonzRenderTests/FrostedGlassLookTests.swift' s=open(p).read() old=''' SolidPrim…"}
 {"t":"2026-12-12T21:45:58.177Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"stashed","count":1,"stash":"9e4b104d61129ae72e08d88de43f51a069c7fe79"}
+{"t":"2026-12-12T21:45:58.643Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T21:48:01.384Z","ev":"leftovers_handed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","count":1}
+{"t":"2026-12-12T21:48:01.386Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
+{"t":"2026-12-12T21:59:40.595Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T22:02:20.132Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T22:06:20.506Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T22:08:40.215Z","ev":"task_parked","id":"a-solid-can-glow-from-within-in-a-colour-frosted","reason":"parked after 3 runner failures in a row; last error: ▸ Bash date; cd /Users/dzearing/git/photonz && Scripts/test.sh 2>&1 | tail -25"}
+{"t":"2026-12-12T22:08:40.219Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"parked","environment":false,"signIn":false,"reason":null,"error":"▸ Bash date; cd /Users/dzearing/git/photonz && Scripts/test.sh 2>&1 | tail -25"}
+{"t":"2026-12-12T22:08:41.370Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"stashed","count":2,"stash":"c85bb9bcddaa57674ae90313e13085df2870b995"}
+{"t":"2026-12-12T22:08:41.431Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
