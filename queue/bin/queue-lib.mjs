@@ -1323,9 +1323,16 @@ export function recordRunnerExit({ taskId = null, exit = 0, error = '', kind = '
     // to the task. Charging it left eleven tasks at three failures through the
     // weekly limit of 2026-11-18, so the first ordinary failure after it would
     // have parked any of them at once.
-    if (!environment) task.failures = (task.failures || 0) + 1;
+    // A runner a person stopped (queue/bin/stop-runner.sh logs it) did not
+    // fail either: on 2026-12-12 the intake window stopped the glow task three
+    // times to redirect it on the user's word, and the third stop parked it as
+    // broken while the user waited on its test clip.
+    const log = task.log || [];
+    const claimed = log.map((x) => x && x.note).lastIndexOf('claimed by go loop');
+    const stopped = log.slice(claimed + 1).some((x) => x && /^Runner stopped by a person/.test(x.note || ''));
+    if (!environment && !stopped) task.failures = (task.failures || 0) + 1;
     task.lastError = { at: now(), exit, message };
-    if (!environment && task.failures >= MAX_TASK_FAILURES) {
+    if (!environment && !stopped && task.failures >= MAX_TASK_FAILURES) {
       parkTask(task, `parked after ${task.failures} runner failures in a row; last error: ${message}`);
       streak.parked.push(task.id);
       outcome = 'parked';
