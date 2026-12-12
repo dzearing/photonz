@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-10T20:08:55.628Z",
-  "updated": "2026-12-12T16:40:57.748Z",
+  "updated": "2026-12-12T22:09:05.459Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Measured 2026-12-10 in task sizzle-reels-that-compete-with-commercial-vfx-or: node Scripts/lamplighter-reel.mjs /tmp/lamp/pass1 --sheet --export --size 720p printed 'wrote /tmp/lamp/pass1/lamplighter.mp4 in 6419 s' (30 s, 900 frames, quality high, about 7 s a frame). The probe sat at 0% CPU throughout with its stack in LightTransport.renderOnce waiting on the GPU (sample of pid 76148, DocumentRenderer+RealLight.swift:578 -> LightTransport.swift:1255). LightTransport.Quality.export is 48 samples, 96 air steps, 3 bounces; clear glass likely multiplies the bounce and caustic work (causticSmoothingPasses 3). For comparison the Room follows the screen reel (a laptop, no glass) exported 28 s at 720p in 15-17 min on 2026-12-09. The six panes are add_solid box, material clear-glass, depth 0.05, each with a text layer 16 points in front.",
@@ -41,6 +41,10 @@
     {
       "t": "2026-12-12T16:40:57.747Z",
       "note": "User, 2026-12-12: 'it's taken a while so i'm wondering kind of...why when normally sizzle reels take...20m max? but it's 2 hours now with no obvious progress'. Raised to p1 behind the flight task: lit glass reels are the only thing the user is waiting on, and 67 to 115 minute exports are why no new reel has landed since 04:25. Also give a draft path: a quick low-sample lit preview of the whole reel in under 5 minutes that a runner shows the user before paying for the final."
+    },
+    {
+      "t": "2026-12-12T22:09:05.458Z",
+      "note": "User, 2026-12-12 14:08: 'otherwise you will waste hours rendering it. I wonder ... how can we speed this up'. Levers to measure, biggest first: (1) glass is the cost (same length reel with no glass exports in 15 to 17 min, with six panes 67 to 115): draw the blurred view through glossy glass as a screen-space backdrop blur of the already-rendered room behind the pane (the look the user asked for is exactly that) plus a traced or analytic reflection, instead of tracing rough transmission; (2) far fewer samples per frame plus a denoiser (MPS or an edge-aware temporal denoise), which also removes the grain the user rejected; (3) reuse what does not change between frames: the room's indirect light is static while only camera and panes move, so cache or bake it once (extend RealLightMemo); (4) a draft export quality (480p, low samples, denoised) that takes minutes, offered in the Export sheet and the export tool, used for every test; (5) record the editor's live real-light playback as an instant rough draft. Measure each on the Lamplighter set and keep what holds the look."
     }
   ]
 }
