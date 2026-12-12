@@ -1,0 +1,29 @@
+{
+  "id": "an-agent-can-photograph-one-app-window-for-a-ree",
+  "title": "An agent can photograph one app window for a reel, without the rest of the screen",
+  "goal": "When an agent is asked to make a reel or a demo of an app, it can take a fresh screenshot of just that app's window through Photonz (the window alone, nothing else on screen), instead of being limited to the screenshots the person already took.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 589.9609375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T11:13:17.407Z",
+  "updated": "2026-12-12T11:13:17.410Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found on the Lamplighter reel, pass 6 (2026-12-12, task sizzle-reels-that-compete-with-commercial-vfx-or): both judges asked for a real Ghoztty window as the hero shot. No agent tool can capture one: list_history only returns the person's own past captures, and add_shot/make_reel take a screenshot path. The runner used the probe-only diag `--window-peek Ghoztty` (Sources/Photonz/Playtest/WindowPeekDiag.swift), which photographs EVERY window the app owns; its first run returned the person's own working session window (deleted unused). Reproduce: `open -n \"dist/Photonz Probe.app\" --args --window-peek Ghoztty; cat /tmp/photonz-window-peek.txt` lists every Ghoztty window, not one chosen. Measured bar today: 0 agent tools take an app name and return a window picture (grep -i capture Sources/PhotonzCore/AgentTools.swift: no match). ScreenCapturer.captureWindow(id:includeShadow:) already does the capture; what is missing is choosing the window by app and title, and the tool.",
+  "acceptance": [
+    "An agent tool takes the app name (and optionally a window title) and returns a new picture of only that window, as a document or a layer it can put in a reel",
+    "Windows of any other app, and other windows of the same app the agent did not name, are never captured or returned",
+    "Without the Screen Recording grant the tool says so in one line and asks nothing of macOS",
+    "The Photonz skill names the tool where a reel needs the app's screens (recipes/reels.md, reel-from-screenshots.md)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T11:13:17.409Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": []
+}

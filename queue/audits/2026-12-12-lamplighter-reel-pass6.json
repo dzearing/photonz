@@ -1,0 +1,40 @@
+{
+  "feature": "Commercial-VFX reels: Lamplighter (Ghoztty), pass 6, the real window as the hero shot",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "Pass 6 tried what both judges asked for on pass 5: a real Ghoztty window, three agents at work, on a glass pane as the last shots before the logo. It made the reel worse. The judges put it at 4 and 3 overall against films at 8, because the capture reads as a raw, flat screen recording of developer logs. The next pass stages that shot instead of capturing it as is.",
+  "setup": "Watch it on the Reels page (Lamplighter, pass 6) beside pass 5. Built through the agent tools on the probe by Scripts/lamplighter-reel.mjs --hero queue/reels/treatments/ghoztty-window-2026-12-12.png with music take 3 and its level line, release Next, no switch changed, 720p export (58 min). Blind judge: Scripts/sizzle-judge.sh beside Pixel 11 and Copilot+ PCs with pass 5 in the same runs (private, queue/reels/private/sizzle-vfx-reel-3/judge-11 and judge-12).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play Lamplighter (Ghoztty), pass 6.", "shot": "2026-12-12-lamplighter-pass6-sheet.png" },
+    { "do": "Watch 22.5 to 24.5 s: the gathered panes cut to one glass pane carrying a real Ghoztty window, turning slowly under the lantern.", "shot": "2026-12-12-lamplighter-pass6-hero.png" },
+    { "do": "Watch 24.5 to 26 s: an 85 mm close-up of the first agent's pane, readable.", "shot": "2026-12-12-lamplighter-pass6-close.png" },
+    { "do": "Play pass 5 beside it and compare the last four seconds before the logo." }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass6": { "judge-11": "6/6/5/5/6/3/4", "judge-12": "6/5/5/5/5/3/3" },
+    "pass5 in the same runs": { "judge-11": "6/6/5/5/6/5/5", "judge-12": "6/6/5/5/5/5/4" },
+    "beside it": "Pixel 11 8/8/7/7/7/8/8 and 8/9/8/7/7/8/8; Copilot+ PCs 7/7/8/8/8/8/8 and 8/8/8/8/8/8/8.",
+    "said": "Judge 11: replace the flat screen-recording shots, which show raw developer log and code text, with a lit, composed hero shot of the real app; the panes also repeat the same two terminal lines, so give each believable, varied content. Judge 12: the raw recording at 22 to 26 s shows commit logs and source code, is lit flat and does not match the glass world; render the app as a lit, styled hero shot, not a capture of an IDE.",
+    "gap": "4 and 3 overall against 8. Polish fell from 5 to 3 in both runs; everything else held. The ship bar (within 1 on every axis) is not met, and pass 5 remains the best Lamplighter."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs (bar 0.70): 0.59 at most against any reel or film that is not a Lamplighter pass (The room follows the screen pass 14); 0.87 against its own pass 5, as a re-shoot should (likeness-pass6.json). Passes.",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.3 s, end card 0.0 s still; loudest rise 5.8 LU at 20.4 s, on the reveal. Passes.",
+    "sharpness": "Scripts/reel-sharpness.py: crisp 0.76 at 960 px (bar 0.75, pass 5 was 0.74) and 0.81 at 640 px. Passes at both sizes for the first time.",
+    "vfx": "Scripts/reel-vfx.py (checks-pass6.json): lantern on the glass 11.8x, terminals in the glossy floor 5.0x, the real window in the floor 214x, whip smear 15.4x, last terminal depth of field 3.0x, pane shadows swing 18.3%: PASS. Gleam along the first pane's foot 9.6% (bar 10%, pass 5 11%): FAIL by a hair. Gleam along the real window's top edge 2%: FAIL (the warm edge sits on its right side and holds). End card racks in rather than pulling between depths: FAIL as before."
+  },
+  "evaluate": [
+    "Do you agree with both judges that the real window, shown as captured, looks worse than the glass panes it replaces?",
+    "Should the app's hero shot be a staged screen (big type, a few short lines of agent work, warm colours that belong to the set) rather than a real capture?",
+    "Is a turned glass pane the right way to show the app at all, or would a lit display be clearer?"
+  ],
+  "rough": [
+    "Not shipped: 4 and 3 overall against films at 8, a point below pass 5. The task stays open, and pass 5 stays the best Lamplighter on the Reels page.",
+    "The capture shows this repo's own commit log and source code in Ghoztty's default small type, cool grey against the amber set. Next pass stages the window: large type, three agents doing readable product work, the colours of the set. Logged on this task.",
+    "An agent has no way to photograph one app's window through Photonz; this pass used a probe-only diagnostic that photographs every window the app owns. Filed as an-agent-can-photograph-one-app-window-for-a-ree.",
+    "The moonlit rim now stands at 35 degrees instead of 72, so its mirror no longer sits on a pane's words; lighting scored the same as pass 5.",
+    "No mock covers this surface."
+  ]
+}

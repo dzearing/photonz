@@ -32,6 +32,12 @@
 // 4 s end card on an 85 mm lens so the pull from the window to the wordmark
 // reads, less glow (bloom 3, the lantern lower under the headline).
 //
+// Pass 6 (2026-12-12, --hero <png>) answers pass 5's judges ("one bright,
+// readable hero shot of the real app"): a capture of a real Ghoztty window on
+// one glass pane takes over from the six after the second line. Judged 4 and
+// 3 overall, a point under pass 5: as captured (small grey type, commit logs,
+// source code) it read as a flat screen recording. A hero has to be staged.
+//
 //   node Scripts/lamplighter-reel.mjs <out-folder> [--frames 2,6,12] [--sheet] [--export] [--size 720p] [--no-music] [--music <file>]
 //   ... --doc <id>   re-keys only the camera of a set this script built before
 //                    (its layer ids from <out-folder>/set.json), so framings are
@@ -39,6 +45,8 @@
 //   ... --shots 3,5  with --doc: only these shots' first frames (1-based).
 //   ... --save <file.photonz>  saves the document there when it is made.
 //   ... --cards      the terminals as separate layers in front of the glass (the old way).
+//   ... --hero <png>  the real window as the hero shot (shots 12 and 13); --hero-light,
+//                    --hero-lamp angle,altitude, --hero-depth, --hero-turn tune it.
 //   ... --keep       with --doc: neither camera nor lantern is keyed again (re-keying
 //                    the camera of a built set puts its cuts' Holds on the lantern).
 //
@@ -50,7 +58,7 @@ import { connect, idOf } from "./reel-mcp.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
-const valued = ["--lock-alt", "--rim-softness", "--save", "--rack-from", "--end-light", "--dust", "--floor", "--frames", "--size", "--music", "--frame-size", "--haze", "--bloom", "--doc", "--shots"];
+const valued = ["--lock-alt", "--rim-softness", "--save", "--rack-from", "--end-light", "--dust", "--floor", "--frames", "--size", "--music", "--frame-size", "--haze", "--bloom", "--doc", "--shots", "--hero", "--hero-light", "--hero-depth", "--hero-lamp", "--rim-alt", "--hero-turn"];
 const valueOf = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const out = path.resolve(args.find((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1])) ?? "/tmp/lamplighter");
 mkdirSync(out, { recursive: true });
@@ -64,6 +72,11 @@ const BLOOM = Number(valueOf("--bloom") ?? 3); // percent
 // The moonlit rim's size: at 1 (pass 3) its reflection lay on a pane as a big
 // speckled disc whenever a pane faced it; at 0.4 it is a glint.
 const RIM_SOFTNESS = Number(valueOf("--rim-softness") ?? 0.4);
+// The moonlit rim's height. At 72 (passes 3 to 5) it stood near the lens's
+// own axis, so every pane facing the camera mirrored it as a hot dot on its
+// words (the glint on the window at 25 s); at 35 it rakes the panes' edges
+// and its mirror falls off their faces.
+const RIM_ALT = Number(valueOf("--rim-alt") ?? 35);
 const [END_ANGLE, END_ALT] = (valueOf("--end-light") ?? "270,60").split(",").map(Number);
 // Bar lines of a 120 bpm take (make_music counts bars back from the peak).
 const BAR = (n) => +(1.95 + 2 * (n - 1)).toFixed(2);
@@ -103,6 +116,23 @@ const HEAD2 = [500, 250];
 // How high the lantern rises over the window as it locks: at 64 (pass 4) its
 // flare sat on the second line's words; at 78 the bulb hangs mid-frame.
 const LOCK_ALT = Number(valueOf("--lock-alt") ?? 52);
+// The hero: the real Ghoztty window (a capture of three agents at work,
+// --hero <png>) on the front face of one glass pane the size of the gathered
+// window. It takes over from the six panes on a cut after the second line,
+// so the last shots before the logo are the product, readable, full frame.
+// Pass 6 answers pass 5's judges ("add one bright, readable hero shot of the
+// real app window").
+const HERO_AT = BAR(11) + 0.5;
+const HERO_DEPTH = (valueOf("--hero-depth") ?? "-200,-110,1500,1580").split(",").map(Number);
+const HERO = valueOf("--hero");
+// The lantern on the real window: pass 5 dropped it to 0.15 here so the
+// moonlit rim led, which a screenshot on a face cannot be read by.
+// The real window turns slowly through its two shots (rotationY, degrees),
+// so the key's gleam travels along its glass edge and its face never squares
+// up to the lamp's mirror.
+const HERO_TURN = (valueOf("--hero-turn") ?? "-20,-10,-6").split(",").map(Number);
+const HERO_LAMP = (valueOf("--hero-lamp") ?? "0,14").split(",").map(Number);
+const HERO_LIGHT = Number(valueOf("--hero-light") ?? (HERO ? 0.5 : 0.15));
 // The music's level line (seconds, dB): a dip through the middle and on the
 // hit, so the loudest moment is the reveal and no rise is over 6 LU.
 const MUSIC_LEVEL = [[0, 0], [9.8, 0], [10.8, -2.5], [12.8, -2.5], [14.5, 0], [20.1, 0], [20.3, -2], [20.6, -2], [23, 0]];
@@ -138,10 +168,10 @@ const SHOTS = [
     cam: [[...at(960, 600), 120, 12, -8], [...at(960, 620), 220, 6, 0]] },
   { name: "11 one window", from: LOCK, to: BAR(11) + 0.5, focus: ["grid"], lens: [50, 4],
     cam: [[...at(960, 515), 560, 4, 18], [...at(960, 525), 640, 3, -8]] },
-  { name: "12 the seam", from: BAR(11) + 0.5, to: BAR(12) + 0.5, focus: ["term", 3], lens: [85, 2.0],
-    cam: [[...at(806, 690), 2550, 2, -26], [...at(806, 690), 2650, 2, -18]] },
-  { name: "13 the window in moonlight, low", from: BAR(12) + 0.5, to: END, focus: ["grid"], lens: [35, 2.4],
-    cam: [[...at(860, 660), 320, 26, -14], [...at(960, 660), 400, 22, -6]] },
+  { name: "12 the real window", from: HERO_AT, to: BAR(12) + 0.5, focus: ["hero"], lens: [50, 4],
+    cam: [[...at(960, 590), HERO_DEPTH[0], 0, 6], [...at(960, 590), HERO_DEPTH[1], 0, 2]] },
+  { name: "13 agent 1 at work", from: BAR(12) + 0.5, to: END, focus: ["hero"], lens: [85, 4],
+    cam: [[...at(800, 470), HERO_DEPTH[2], 0, -4], [...at(900, 470), HERO_DEPTH[3], 0, -2]] },
   { name: "14 wordmark", from: END, to: LENGTH, focus: ["mark"], lens: [85, 1.4],
     cam: [[...at(960, 380), 1600, 2, 0], [...at(960, 300), 1950, 0, 0]] },
 ];
@@ -168,7 +198,7 @@ async function buildSet() {
   // The second feature line, on the wall above the window as it locks.
   // 84 pt at weight 700 and open tracking: pass 4's 96 pt 800 at -0.03 sat
   // against the frame's top edge with its letters touching (both judges).
-  const headline2 = await wallWords("Every agent, one window.", "Every agent, one window.", HEAD2[0], HEAD2[1], 84, 700, "#EDE6DA", LOCK + 0.3, BAR(11) + 0.8, 0);
+  const headline2 = await wallWords("Every agent, one window.", "Every agent, one window.", HEAD2[0], HEAD2[1], 84, 700, "#EDE6DA", LOCK + 0.3, HERO ? HERO_AT : BAR(11) + 0.8, 0);
   await must("set_layer", on({ layer: headline2, reveal: { style: "maskReveal", unit: "word", seconds: LOCK + 0.3, staggerSeconds: 0.1, curve: "Ease out expo" } }));
   const MARK_AT = END;
   const mark = await wallWords("Ghoztty", "Ghoztty", 650, 60, 180, 700, "#D8D1C5", MARK_AT, LENGTH);
@@ -179,10 +209,12 @@ async function buildSet() {
   for (let i = 0; i < 6; i++) {
     const a = hall(i), b = grid(i);
     const pane = idOf(await must("add_solid", on({ kind: "box", frame: { x: a.x, y: a.y, width: PW, height: PH }, height: PH / PW, depth: 0.05,
-      material: "clear-glass", color: "#D6E6EE", roundness: 0.3, name: `Pane ${i + 1}`, seconds: 0, lengthSeconds: LENGTH })));
+      material: "clear-glass", color: "#D6E6EE", roundness: 0.3, name: `Pane ${i + 1}`, seconds: 0, lengthSeconds: HERO ? HERO_AT : LENGTH })));
     await must("set_layer", on({ layer: pane, depth: DEPTH }));
-    const term = idOf(await must("add_text", on({ text: TERMINALS[i], x: a.x + 20, y: a.y + 22, fontSize: 18, fontName: "SF Mono", weight: 500,
-      color: "#C9FFD9", shadow: false, seconds: 0, lengthSeconds: LENGTH, name: `Terminal ${i + 1}` })));
+    // Brighter and heavier than pass 5's #C9FFD9 at 500: judge 10 found
+    // the terminal text dim on the glass.
+    const term = idOf(await must("add_text", on({ text: TERMINALS[i], x: a.x + 20, y: a.y + 22, fontSize: 18, fontName: "SF Mono", weight: 600,
+      color: "#E6FFEE", shadow: false, seconds: 0, lengthSeconds: HERO ? HERO_AT : LENGTH, name: `Terminal ${i + 1}` })));
     // On the pane's face: part of the glass from here on, carried by the pane's keys.
     if (CARDS) await must("set_layer", on({ layer: term, depth: DEPTH + TEXT_LIFT }));
     else await must("set_model", on({ layer: pane, surface: "Front", show: term }));
@@ -218,10 +250,25 @@ async function buildSet() {
   // the wordmark. A cool dim rim from high behind so the hall reads before
   // the lantern reaches it.
   await must("set_light", on({ kind: "bulb", angle: 178, altitude: 16, softness: 0.12, strength: 0.9, haze: HAZE, dust: DUST,
-    shaftColor: "#FFC98A", rim: true, rimAngle: 70, rimAltitude: 72, rimStrength: 0.18, rimColor: "#B9CBFF", rimSoftness: RIM_SOFTNESS,
+    shaftColor: "#FFC98A", rim: true, rimAngle: 70, rimAltitude: RIM_ALT, rimStrength: 0.18, rimColor: "#B9CBFF", rimSoftness: RIM_SOFTNESS,
     floor: FLOOR_FINISH, floorColor: "#07080A", shadowColor: "#030304" }));
 
-  const set = { doc, panes, terms, headline, headline2, mark, line };
+  let hero = null;
+  if (HERO) {
+    const g = { x: GX, y: FLOOR - 2 * PH, width: 3 * PW + 2 * 8, height: 2 * PH };
+    hero = idOf(await must("add_solid", on({ kind: "box", frame: g, height: g.height / g.width, depth: 0.05,
+      material: "clear-glass", color: "#D6E6EE", roundness: 0.3, name: "Ghoztty window", seconds: HERO_AT, lengthSeconds: END - HERO_AT })));
+    await must("set_layer", on({ layer: hero, depth: DEPTH }));
+    // Gone at the end card: its face is opaque, so it would stand in front of
+    // the wordmark where the six glass panes let it show through.
+    const shot = idOf(await must("add_clip", on({ path: path.resolve(HERO), seconds: HERO_AT, lengthSeconds: END - HERO_AT })));
+    await must("set_model", on({ layer: hero, surface: "Front", show: shot }));
+    await must("set_keys", on({ layer: hero, property: "rotationY", keys: [
+      { seconds: HERO_AT, value: HERO_TURN[0] }, { seconds: BAR(12) + 0.5, value: HERO_TURN[1], curve: "Ease in out sine" },
+      { seconds: END, value: HERO_TURN[2], curve: "Ease in out sine" }] }));
+  }
+
+  const set = { doc, panes, terms, headline, headline2, mark, line, hero };
   writeFileSync(path.join(out, "set.json"), JSON.stringify(set, null, 1));
   return set;
 }
@@ -239,8 +286,11 @@ async function keyLantern(set) {
     [COOL[0] - 0.05, 72, 20, 0.9],
     [COOL[0], 70, 20, 0.12], [COOL[1] - 0.05, 60, 21, 0.12],
     [BAR(6), 52, 22, 0.35], [BAR(7) - 0.05, 36, 23, 0.35],
-    [BAR(8) + 0.4, 20, 24, 0.9], [LOCK, 92, LOCK_ALT, 0.8], [SHOTS[10].to - 0.05, 100, LOCK_ALT + 4, 0.65],
-    [SHOTS[11].from, END_ANGLE, END_ALT, 0.15], [END - 0.05, END_ANGLE, END_ALT, 0.15],
+    [BAR(8) + 0.4, 20, 24, 0.9], [LOCK, 92, LOCK_ALT, 0.8], [(HERO ? HERO_AT : SHOTS[10].to) - 0.05, 100, LOCK_ALT + 4, 0.65],
+    // On the real window: low from the side, so neither its bulb nor its
+    // mirror in the window's face sits on the code. Keyed from the hero cut
+    // (pass 5 keyed this from the start of shot 13, after the seam).
+    [HERO ? HERO_AT : SHOTS[11].from, ...(HERO ? HERO_LAMP : [END_ANGLE, END_ALT]), HERO_LIGHT], [END - 0.05, ...(HERO ? HERO_LAMP : [END_ANGLE, END_ALT]), HERO_LIGHT],
     [END, END_ANGLE, END_ALT, 0.7], [LENGTH, END_ANGLE + 10, END_ALT, 0.7]];
   lantern.sort((a, b) => a[0] - b[0]);
   for (const [seconds, angle, altitude, strength] of lantern)
@@ -250,7 +300,7 @@ async function keyLantern(set) {
 async function keyCamera(set) {
   const on = (extra) => ({ document: set.doc, ...extra });
   const focusLayer = ([kind, i]) => kind === "mark" ? set.mark : kind === "head" ? set.headline : kind === "head2" ? set.headline2
-    : kind === "grid" ? set.panes[1] : kind === "pane" ? set.panes[i] : set.terms[i];
+    : kind === "hero" ? (set.hero ?? set.panes[1]) : kind === "grid" ? set.panes[1] : kind === "pane" ? set.panes[i] : set.terms[i];
   await must("set_camera", on({ reset: true }));
   await must("set_camera", on({ shutter: 180, bloom: BLOOM, halation: 4, blades: 7, catsEye: 0.3 }));
   for (const [i, shot] of SHOTS.entries()) {

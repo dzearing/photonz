@@ -261,8 +261,8 @@ Each technique below works on any footage:
    app), `add_pointer` puts a big glass pointer over it that flies in turning,
    presses each spot and sends a ring out: give `clicks` (`seconds`, `x`, `y`, the
    spot its tip presses on the canvas, at least 0.45 s apart), or `fromClip` to make
-   the clicks a recording kept (`ripple` false for a quiet press). On a turned window, aim at where the button lands on
-   screen, not where it sits in the picture. On a screen rebuilt as pieces, click
+   the clicks a recording kept (`ripple` false for a quiet press). On a turned window, aim where the button lands on
+   screen. On a screen rebuilt as pieces, click
    with `run_command click_it` instead: it plays the whole performance (way in,
    lean, pop, shadow, neighbours, camera) in one step.
 3. **Moves that land.** `set_keys` scale, position, opacity, blur or `rotationY` with
@@ -290,8 +290,8 @@ Each technique below works on any footage:
    `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
    cool light from the other side (`rimAngle`, `rimAltitude` 90 is a top light,
    `rimStrength`, `rimColor`).
-   `rimSoftness` 0.4 is a glint on glass, 1 a broad disc (by a screen,
-   `rimAltitude` 40 or lower); `floor` `glossy` or `mirror` is black glass under the lowest piece
+   `rimSoftness` 0.4 is a glint on glass, 1 a broad disc (by any face that
+   meets the lens, `rimAltitude` 40 or lower); `floor` `glossy` or `mirror` is black glass under the lowest piece
    (`matte`, `satin`, `off`, `floorColor`, `floorGloss`; a cyc and plinths:
    `recipes/product-shots.md`).
    Keep the set dark.
@@ -325,7 +325,7 @@ Each technique below works on any footage:
    bloom and grain over the whole edit; `set_effect` on that track's Bloom sets
    `amount` 25 to 40 (a soft glow round whatever is brightest), `halation` 20
    to 30 (film's thin warm red fringe) and `fringe`, and `set_keys` swells it on
-   a beat. On a light set keep the bloom low: white on white cannot glow. That is the set's atmosphere; add no props. A painted solid is
+   a beat. On a light set keep the bloom low: white on white cannot glow. Add no props. A painted solid is
    `add_effect` `kind` `material` (`set_effect` `finish`, `roundness` -1 a
    sphere, `thickness`); a real one is `add_solid`. `set_effect` takes
    the `effect` by its place in `read_document`'s list; `set_keys` and `remove_keys`
@@ -334,7 +334,9 @@ Each technique below works on any footage:
    USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
    `tip`, `depth` (a group too: lit, it turns as one); `set_model` `surface` (read_document's `model.surfaces`)
    with `show` (a clip's id) plays a recording on it, `material` dresses it;
-   a box's `model.faces` (`Front`) carry words.
+   a box's `model.faces` (`Front`) carry words or a screenshot (`add_clip`).
+   The app's own shot is staged (big type, short lines, no raw logs) and lit
+   like the set: a raw capture reads flat. Key low from a side.
    Only models the person has the right to.
    A device: `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The
@@ -438,8 +440,8 @@ Each technique below works on any footage:
 ## A demo reel of an app or a set of its features
 
 A demo reel takes the app's REAL interface apart and moves the pieces in 3D:
-the part being talked about lifts off the screen, a pointer clicks it and it
-reacts with a motion from the real world. Pieces come from `rebuild_as_pieces`
+the part in question lifts off the screen, a pointer clicks it and it
+reacts as a real thing would. Pieces come from `rebuild_as_pieces`
 ("Pieces, shots and clicks" above), lit by `set_light` under `set_camera`; each
 moves by `move_piece`, the pointer presses with `run_command click_it`, a part of
 a recording floats out with `lift_out`, the app sits in a device with
@@ -447,7 +449,7 @@ a recording floats out with `lift_out`, the app sits in a device with
 
 1. **Screens first.** One screenshot per feature, the feature in its most telling
    state (the menu open, the picker showing, the dialog up), all at one size.
-   Write each feature's headline (four words or so) and one line under it.
+   Write each feature's headline (about four words) and a line under it.
    **Remaking someone's video?** Take its frames apart first (`contact_sheet`, then
    the key frames close up), list every element and what it says, and rebuild each
    one as a real piece; keep their words and their order, change only how it moves.
@@ -464,7 +466,7 @@ a recording floats out with `lift_out`, the app sits in a device with
    `move_piece` call on the piece (`layer`, one piece a call): `move` `deal`, `drawer`, `hinge`, `flip`,
    `press`, `extrude`, `fly-to` (with `toDepth`), `spring-open` or `lift` (with
    `hold`, the seconds it stays up), and `click: true` has the `pointer` press it
-   on its first moment.
+   at its start.
 3. **A lifted piece never leaves a copy of itself behind**: the spot it leaves is
    empty until it comes back, and the piece keeps the real control's corner
    radius, or its square crop shows when it lifts.
@@ -549,10 +551,9 @@ Microsoft and more), not one ends on extruded 3D letters. They share a shape:
 
 So the end card is flat by default: `add_text` (or the brand's logo) at about a
 quarter of the width, `reveal` maskReveal, a slow `scale` key of 100 to 104 over
-the hold. That median is where every agent lands, so make it this film's own: let the last beat's subject settle into the mark's place
-or hand its shape or colour to it, put the mark where the film's composition has
-been living rather than dead centre when the film has a side, and set the line
-under it in the film's words, not a tagline formula. Reach for 3D only when the name should read as an object (a product
+the hold. Every agent lands there, so make it this film's own: the last beat's subject
+settles into the mark's place or hands it its colour, the mark sits where the
+film has been living, and the line under it is in the film's words. Reach for 3D only when the name should read as an object (a product
 launch about craft, a logo held like a badge), and then keep it restrained:
 - `extrude` `look` satin, brushed, glass or graphite on ONE solid colour (a light
   neutral for satin and brushed, the brand's colour for glass). Never gloss,
