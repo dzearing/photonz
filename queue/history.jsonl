@@ -23674,3 +23674,18 @@
 {"t":"2026-12-12T18:40:18.978Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
 {"t":"2026-12-12T18:40:19.778Z","ev":"runner_failed","id":"a-reel-that-flies-one-seamless-path-through-a-3d","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 56); do grep -q \"^exit\" /tmp/flight/one-take3/export.log && break; sleep 10; done; tail -1 /…"}
 {"t":"2026-12-12T18:40:20.661Z","ev":"leftovers","id":"a-reel-that-flies-one-seamless-path-through-a-3d","task":"a-reel-that-flies-one-seamless-path-through-a-3d","state":"stashed","count":11,"stash":"0de816543a5a6a48176913c40fe81e1bc57dc1a8"}
+{"t":"2026-12-12T18:40:21.002Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-12T18:40:43.706Z","ev":"task_created","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","priority":"p1-high","title":"Lamplighter pass 8: exactly the film the user directed, frosted glowing panes rising in place, a slow calm camera, the window on the floor, ending on the link"}
+{"t":"2026-12-12T18:40:43.845Z","ev":"task_resequenced","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","from":395,"to":0.5}
+{"t":"2026-12-12T18:40:43.941Z","ev":"task_resequenced","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":60,"to":0.3}
+{"t":"2026-12-12T18:40:44.027Z","ev":"task_resequenced","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","from":70,"to":0.4}
+{"t":"2026-12-12T19:01:07.025Z","ev":"slice_pass","walks":6,"passed":6,"failed":0,"seconds":1212,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":179,"to":180,"moved":1}
+{"t":"2026-12-12T19:01:07.236Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
+{"t":"2026-12-12T21:06:36.270Z","ev":"task_walks","id":"a-solid-can-glow-from-within-in-a-colour-frosted","walks":[]}
+{"t":"2026-12-12T21:06:36.353Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T21:06:36.436Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T21:06:36.519Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T21:27:57.426Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T21:27:58.056Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T21:27:58.093Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash cd /Users/dzearing/git/photonz; grep -n \"fileTask\" queue/bin/queue.mjs | head -3; grep -n \"fileTask = \\|const…"}
+{"t":"2026-12-12T21:27:58.695Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"left","count":14,"stash":null}
