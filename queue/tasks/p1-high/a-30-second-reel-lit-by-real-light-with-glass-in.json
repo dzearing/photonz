@@ -3,13 +3,13 @@
   "title": "A 30 second reel lit by real light with glass in it exports in minutes, not two hours",
   "goal": "Exporting a 30 second video whose set is lit by a real light and holds six clear glass objects took 107 minutes at 720p on this Mac, where a lit laptop reel of the same length took 15 to 17. A person or agent finishing a reel should get the file in a reasonable time, so the reel can be watched, judged and re-cut the same hour.",
   "epic": "video-sizzle",
-  "priority": "p2-normal",
-  "seq": 570,
+  "priority": "p1-high",
+  "seq": 1.05,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T20:08:55.628Z",
-  "updated": "2026-12-12T14:25:16.567Z",
+  "updated": "2026-12-12T16:40:57.748Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Measured 2026-12-10 in task sizzle-reels-that-compete-with-commercial-vfx-or: node Scripts/lamplighter-reel.mjs /tmp/lamp/pass1 --sheet --export --size 720p printed 'wrote /tmp/lamp/pass1/lamplighter.mp4 in 6419 s' (30 s, 900 frames, quality high, about 7 s a frame). The probe sat at 0% CPU throughout with its stack in LightTransport.renderOnce waiting on the GPU (sample of pid 76148, DocumentRenderer+RealLight.swift:578 -> LightTransport.swift:1255). LightTransport.Quality.export is 48 samples, 96 air steps, 3 bounces; clear glass likely multiplies the bounce and caustic work (causticSmoothingPasses 3). For comparison the Room follows the screen reel (a laptop, no glass) exported 28 s at 720p in 15-17 min on 2026-12-09. The six panes are add_solid box, material clear-glass, depth 0.05, each with a text layer 16 points in front.",
@@ -29,6 +29,18 @@
     {
       "t": "2026-12-12T14:25:16.566Z",
       "note": "seq 587.5 -> 570"
+    },
+    {
+      "t": "2026-12-12T16:40:57.573Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-12T16:40:57.659Z",
+      "note": "seq 570 -> 1.05"
+    },
+    {
+      "t": "2026-12-12T16:40:57.747Z",
+      "note": "User, 2026-12-12: 'it's taken a while so i'm wondering kind of...why when normally sizzle reels take...20m max? but it's 2 hours now with no obvious progress'. Raised to p1 behind the flight task: lit glass reels are the only thing the user is waiting on, and 67 to 115 minute exports are why no new reel has landed since 04:25. Also give a draft path: a quick low-sample lit preview of the whole reel in under 5 minutes that a runner shows the user before paying for the final."
     }
   ]
 }
