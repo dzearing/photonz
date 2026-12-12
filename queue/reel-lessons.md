@@ -85,10 +85,13 @@ Each is a defect in any reel. Check in brackets.
    away (set brightness shot to shot within 20 percent unless the plan says
    otherwise; no drop at a switch-on). User: "the environmental lighting
    should remain the same", "the eminating colored glow when the text comes on
-   should add to the lighting surrounding."
+   should add to the lighting surrounding." Again on the one-take draft: "lighting changes
+   at ~10s" (measured 42 to 28 mean luma).
 5. **Glass reads as an object** (a pane's face clearly brighter or different
    from what is behind it). User: "the glass surfaces are hard to understand
-   because they are clear."
+   because they are clear." And: "I keep saying frosted because the shadows
+   appear behind the perfectly clear glass and distract" (what is behind a
+   frosted pane is diffused, not sharp).
 6. **Dust stays a glint up close** (no mote disc brighter or bigger than a
    real sunbeam photograph allows). User: "it's horrible when zoomed in to
    circles."
