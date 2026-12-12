@@ -1,0 +1,34 @@
+{
+  "id": "a-solid-can-glow-from-within-in-a-colour-frosted",
+  "title": "A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room",
+  "goal": "Any solid, and frosted glass most of all, can give off its own coloured light from inside, so a pane reads as a lit, solid object instead of invisible clear glass. The colour and brightness can be keyed (shifting through colours over time), and the glow lights nearby surfaces and the floor the way a real light panel does.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 2.3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T14:12:01.751Z",
+  "updated": "2026-12-12T14:12:01.891Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.",
+  "acceptance": [
+    "Reproduce first: in Lamplighter pass 7 the clear panes are hard to read (measure the contrast between a pane's face and the background behind it at 4, 8 and 16 s; record it).",
+    "An inner glow on solids (an emissive amount and colour on the material, for every material and in particular frosted glass), set from the Inspector and by agents (add_solid or set_material), keyable over time for colour and strength, with a colour shift option that cycles through a palette at a chosen speed.",
+    "The glow is real light in the renderer: it lights the floor and neighbouring panes in its colour, shows in reflections, scatters in haze and is softened by frosting (a frosted pane glows evenly across its face, with a brighter rim), and words on the pane's face stay legible over it (contrast measured, at least 4.5 to 1).",
+    "Bar the clear panes fail: on a rebuilt Lamplighter set with frosted, glowing panes, each pane's face is at least 3 times the luminance of the background behind it, and the floor within half a pane's height shows each pane's hue (hue within 30 degrees).",
+    "A 5 s clip of six panes glowing in different colours and shifting, and a contact sheet, under queue/audits/; the Photonz skill teaches it in the same commit.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T14:12:01.753Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T14:12:01.890Z",
+      "note": "seq 4110 -> 2.3"
+    }
+  ]
+}

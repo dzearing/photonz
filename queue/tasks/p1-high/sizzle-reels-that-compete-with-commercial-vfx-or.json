@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T12:53:46.779Z",
+  "updated": "2026-12-12T14:12:01.992Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -113,13 +113,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-12T12:53:46.778Z",
-      "note": "... 21 earlier entries elided",
-      "elided": 21
-    },
-    {
-      "t": "2026-12-09T09:17:12.810Z",
-      "note": "Measured: originality 0.644 max against every other reel and film (bar 0.70) PASS, 0.79 against its own pass 2 as a re-shoot should; craft pass 3 hold 0.5 s jump 4 LU, pass 4 hold 0.5 s jump 5.6 LU, both PASS (pass 2 failed both). VFX not re-measured on pass 4 (same effects as pass 2's measured set, shorter shots); gleam travel and a floor reflection still missing."
+      "t": "2026-12-12T14:12:01.991Z",
+      "note": "... 22 earlier entries elided",
+      "elided": 22
     },
     {
       "t": "2026-12-09T09:17:12.897Z",
@@ -512,6 +508,10 @@
     {
       "t": "2026-12-12T12:53:46.777Z",
       "note": "User, 2026-12-12, on Lamplighter: 'it does not move through space from first to last in one seemless path ... just another box that we just tilt and zoom in on, rather than fly around in 3d space'. Filed a-reel-that-flies-one-seamless-path-through-a-3d (seq 1): the next Lamplighter pass is one continuous flight through one world, built on that task's camera path tool, not more beat-cut shots."
+    },
+    {
+      "t": "2026-12-12T14:12:01.990Z",
+      "note": "User, 2026-12-12, on pass 7: (1) 'the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows' (filed: a-solid-can-glow-from-within-in-a-colour; next pass uses frosted glowing panes, each its own colour, shifting). (2) 'the environmental lighting should remain the same - right now on different shots it seems to dim ... like around 8s, when the 3rd glass pane gets text, the ambient light darkens.' Measured in intake: mean frame brightness (0 to 255) swings 95 at 2.5 s, 31 at 7 s, 18 at 10 s, 78 at 21 s, 20 at 25 s. Cause (read): the set's only light is the travelling lantern bulb (set_light kind bulb, keyed by angle along LANTERN_AT and strength 0.12 to 1.0, Scripts/lamplighter-reel.mjs ~258 to 303), so the room's light follows where the lantern is and drops to 0.12 in the cool shot; there is no steady environment light. Next pass: a constant environment (the light-all-round dome or a fixed key and fill) that does not change between shots, the lantern only as an accent; bar: shot to shot mean brightness of the set (excluding the glowing panes and the end card) within 20 percent. Frames: queue/audits/2026-12-12-lamplighter-p7-darkens-at-8s.png."
     }
   ],
   "started": "2026-12-12T11:21:21.357Z",
