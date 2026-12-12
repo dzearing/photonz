@@ -23452,3 +23452,25 @@
 {"t":"2026-12-12T12:39:38.206Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T12:39:38.286Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T12:40:01.463Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 7: a staged Ghoztty window as the hero shot (built in Photonz, big warm type, three agents' short work) judged 6 and 6 overall against films at 8 (pass 5 5 and 5, pass 6 4 and 3); polish back to 6, best Lamplighter yet. Ship bar not met. Commit 4fdc5a0d3, audit queue/audits/2026-12-12-lamplighter-reel-pass7.json. Next: the product earlier and longer, fewer pane-wall shots 12-20 s. Filed main-s-ci-goes-green-again-a-glass-test-that-fai (p1) for main's red CI."}
+{"t":"2026-12-12T12:40:27.972Z","ev":"task_started","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","title":"A reel made from screenshots keeps moving in space from first frame to last, instead of going slide to slide","priority":"p1-high"}
+{"t":"2026-12-12T12:41:10.391Z","ev":"task_note","id":"main-goes-green-again-ci-slice-2-stops-running-o"}
+{"t":"2026-12-12T12:53:46.538Z","ev":"task_created","id":"a-reel-that-flies-one-seamless-path-through-a-3d","priority":"p1-high","title":"A reel that flies one seamless path through a 3D world, from the first thing to the last, instead of cutting between boxes"}
+{"t":"2026-12-12T12:53:46.682Z","ev":"task_resequenced","id":"a-reel-that-flies-one-seamless-path-through-a-3d","from":4110,"to":1}
+{"t":"2026-12-12T12:53:46.780Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-12T12:54:15.821Z","ev":"task_created","id":"send-a-great-reel-to-the-user-s-youtube-channel","priority":"p1-high","title":"Send a great reel to the user's YouTube channel from the dashboard Reels page"}
+{"t":"2026-12-12T12:54:15.959Z","ev":"task_resequenced","id":"send-a-great-reel-to-the-user-s-youtube-channel","from":4110,"to":3}
+{"t":"2026-12-12T13:03:43.091Z","ev":"task_created","id":"reels-stop-defaulting-to-the-purple-aurora-each","priority":"p1-high","title":"Reels stop defaulting to the purple aurora: each reel's backdrop is chosen for it, and reels in a row look different"}
+{"t":"2026-12-12T13:03:43.234Z","ev":"task_resequenced","id":"reels-stop-defaulting-to-the-purple-aurora-each","from":4110,"to":2}
+{"t":"2026-12-12T13:03:43.338Z","ev":"task_created","id":"backdrops-with-real-depth-bokeh-lights-rain-snow","priority":"p1-high","title":"Backdrops with real depth: bokeh lights, rain, snow, energy and drifting 3D worlds, plus colourful ambient 2D"}
+{"t":"2026-12-12T13:03:43.484Z","ev":"task_resequenced","id":"backdrops-with-real-depth-bokeh-lights-rain-snow","from":4110,"to":3}
+{"t":"2026-12-12T13:03:43.577Z","ev":"task_created","id":"dust-in-the-light-stays-fine-and-natural-when-th","priority":"p1-high","title":"Dust in the light stays fine and natural when the camera is close: no big hard circles"}
+{"t":"2026-12-12T13:03:43.720Z","ev":"task_resequenced","id":"dust-in-the-light-stays-fine-and-natural-when-th","from":4110,"to":4}
+{"t":"2026-12-12T13:37:14.727Z","ev":"task_created","id":"a-pointer-only-when-the-story-needs-one-designed","priority":"p1-high","title":"A pointer only when the story needs one: designed for the film, clicking real controls that answer"}
+{"t":"2026-12-12T13:37:14.865Z","ev":"task_resequenced","id":"a-pointer-only-when-the-story-needs-one-designed","from":4110,"to":2}
+{"t":"2026-12-12T13:37:14.960Z","ev":"task_reprioritized","id":"clicking-a-rebuilt-switch-checkbox-or-segment-tu","from":"p2-normal","to":"p1-high"}
+{"t":"2026-12-12T13:37:15.045Z","ev":"task_resequenced","id":"clicking-a-rebuilt-switch-checkbox-or-segment-tu","from":380,"to":2.1}
+{"t":"2026-12-12T13:37:31.904Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":30,"to":2.2}
+{"t":"2026-12-12T14:07:27.059Z","ev":"task_note","id":"a-reel-made-from-screenshots-keeps-moving-in-spa"}
+{"t":"2026-12-12T14:08:02.014Z","ev":"task_resequenced","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","from":40,"to":1.2}
+{"t":"2026-12-12T14:08:02.793Z","ev":"runner_failed","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash cd /tmp/reelmotion && perl -e 'alarm shift; exec @ARGV' 560 node replay.mjs after2 E4.json E6.json 2>&1 | gre…"}
+{"t":"2026-12-12T14:08:03.563Z","ev":"leftovers","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","task":"a-reel-made-from-screenshots-keeps-moving-in-spa","state":"stashed","count":8,"stash":"233b39f98ae5e5a577b24a017d99a4bd55b4782e"}

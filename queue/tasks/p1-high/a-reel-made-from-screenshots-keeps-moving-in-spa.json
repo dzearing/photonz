@@ -1,23 +1,28 @@
 {
   "id": "a-reel-made-from-screenshots-keeps-moving-in-spa",
-  "title": "A reel made from screenshots keeps moving in space from first frame to last, instead of going slide to slide",
-  "goal": "Films that make_reel lays out still read as a slideshow: each screen flies in, then sits nearly still for most of its beat, so the picture moves about half as much as a real launch film. The user said of one on 2026-12-08: the motion is way too slow and slideshowish, sizzle reels move in space. Every beat should keep travelling (a push, a slide, a turn) at a pace a viewer reads as movement, without blur or a lost screen.",
+  "title": "A reel made from screenshots is one journey through a world built from those screens, not one card per beat",
+  "goal": "When Photonz makes a reel from screenshots, the screens are laid out once as a world in 3D space (on walls, floors, floating panels, a corridor, a landscape, whatever fits the story) and the camera travels through that world from the first idea to the last, arriving at each screen through movement and leaving it the same way. It never shows one card centred on a backdrop with a headline beside it and then swaps to the next. The user called the current result slide by slide twice (2026-12-08 and 2026-12-12).",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 40,
-  "status": "in_progress",
+  "seq": 1.2,
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T22:18:06.960Z",
-  "updated": "2026-12-12T12:40:27.971Z",
-  "deps": [],
+  "updated": "2026-12-12T14:08:04.148Z",
+  "deps": [
+    "a-reel-that-flies-one-seamless-path-through-a-3d"
+  ],
   "blockedBy": [],
-  "notes": "USER NOTE 2026-12-08 on Reel \"Ghoztty sizzle, made by a fresh agent with make_reel (round 17)\" (left on the closed make_reel task a-sizzle-reel-made-in-photonz-itself-not-as-an-h, never answered there): \"the transitions are completely abrupt, there are weird glitches, the motion is way too slow and slideshowish. sizzle reels move in space, they don’t just go slide to slide!!!! we aren’t powerpoint.\"\n\nReproduced 2026-12-09 (sizzle skill task, claim 4): Scripts/reel-motion.mjs (new) on eval 4 (seven fresh agents, /tmp/sizzle-eval-4/roundE, audit queue/audits/2026-12-09-sizzle-eval-4/README.md) reads moving 0.17/0.17/0.26/0.13/0.26/0.22/0.25; eval 3 round D 0.08 to 0.45 (median 0.16). Agents already followed the new recipe pace (7 to 8 beats in 30 s, 14 in 60 s) and used 3 to 6 handover kinds, so pace is not the cause: a half-second strip of film 6 shows the stills are inside beats, where ShotLayout keys the screen ease-out-expo in 1 s and then creeps (depth 120 to 220, rotationY -14 to -4 over ~8 s), and only beats of 3.2 s or more dive. A hand-made 12-beat version over Light Rays read 0.41 to 0.47, mostly from its longer dives. Levers: a faster travel through each beat (a push or slide the whole beat, not a settle then a creep), a dive on shorter beats, camera moves carried across plain cuts. A set_camera whip over a make_reel cut is not usable until a-camera-whip-across-a-reel-cut-sweeps-on-throug lands.",
+  "notes": "USER NOTE 2026-12-08 on Reel \"Ghoztty sizzle, made by a fresh agent with make_reel (round 17)\" (left on the closed make_reel task a-sizzle-reel-made-in-photonz-itself-not-as-an-h, never answered there): \"the transitions are completely abrupt, there are weird glitches, the motion is way too slow and slideshowish. sizzle reels move in space, they don’t just go slide to slide!!!! we aren’t powerpoint.\"\n\nReproduced 2026-12-09 (sizzle skill task, claim 4): Scripts/reel-motion.mjs (new) on eval 4 (seven fresh agents, /tmp/sizzle-eval-4/roundE, audit queue/audits/2026-12-09-sizzle-eval-4/README.md) reads moving 0.17/0.17/0.26/0.13/0.26/0.22/0.25; eval 3 round D 0.08 to 0.45 (median 0.16). Agents already followed the new recipe pace (7 to 8 beats in 30 s, 14 in 60 s) and used 3 to 6 handover kinds, so pace is not the cause: a half-second strip of film 6 shows the stills are inside beats, where ShotLayout keys the screen ease-out-expo in 1 s and then creeps (depth 120 to 220, rotationY -14 to -4 over ~8 s), and only beats of 3.2 s or more dive. A hand-made 12-beat version over Light Rays read 0.41 to 0.47, mostly from its longer dives. Levers: a faster travel through each beat (a push or slide the whole beat, not a settle then a creep), a dive on shorter beats, camera moves carried across plain cuts. A set_camera whip over a make_reel cut is not usable until a-camera-whip-across-a-reel-cut-sweeps-on-throug lands. User, 2026-12-12, on the second pass replay: \"it's slide by slide still, no change in behavior\", and \"I don't know if i want it to finish the task - i want it to do the task correctly\". Intake frames of the second pass: queue/audits/2026-12-12-reel-motion-pass2-still-slides-E7.png.",
   "acceptance": [
-    "Measured with node Scripts/reel-motion.mjs --skip-end 3 on make_reel films from the sizzle eval 4 briefs, made with no extra camera calls: the moving share is 0.35 or more on every film (today 0.13 to 0.26, median 0.22; the five reference launch films the blind judge uses read 0.17 to 0.90, median 0.45).",
-    "No still stretch longer than 2.5 s outside the end card (today up to 7.1 s).",
-    "Words still read: the watch_video legibility check finds no headline hard to read or on screen for under its reading time, on the same films.",
-    "A before and after reel of the same make_reel call on the Reels page, with the motion numbers in its notes."
+    "Read the user's words in notes first, and the two failed approaches in the log (raising per-beat travel inside the card-per-beat layout did not change what the user sees). Raising a motion number inside the same layout is not an answer and cannot close this task.",
+    "make_reel (and the skill's screenshot reel path) builds ONE set for the whole reel: every screen placed once in 3D at its own position, depth and angle, arranged along a route that follows the story (several screens visible at once at different depths, not each alone), with the camera flying one continuous path through stops (the camera path tool from a-reel-that-flies-one-seamless-path-through-a-3d, which this task depends on).",
+    "Bar the card-per-beat format fails, measured on the export: (a) at most one hard cut in 30 s; (b) no stretch longer than 1.5 s where a single screen sits centred and nearly still while everything else is a flat backdrop (measure: share of the frame the largest screen fills, its screen-space motion, and how many other screens are in view); (c) at every moment at least two screens or set pieces at different depths are in frame or the camera is moving between them; (d) headlines live in the world (on a wall, floor or beside the screen in depth) or in a type beat, not pinned at the same side of the frame every beat.",
+    "The seven eval briefs (Scripts/reel-motion.mjs set, /tmp/sizzle-eval-4) re-made this way; a contact sheet of each before and after under queue/audits/, and two of them as reels on the dashboard for the user.",
+    "The user watches the two dashboard reels and says it no longer reads slide by slide (a decision card with the reels linked and a marked frame, the only card this task may raise). Not done until then.",
+    "The Photonz skill's screenshot reel recipe (plugin/skills/photonz/recipes/reel-from-screenshots.md) teaches the world-and-journey layout in the same commit, and drops 'give each beat a click' (see a-pointer-only-when-the-story-needs-one-designed).",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
   ],
   "log": [
     {
@@ -35,8 +40,38 @@
     {
       "t": "2026-12-12T12:40:27.966Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-12T14:07:27.057Z",
+      "note": "User, 2026-12-12, watching this task's second pass replay: 'it's slide by slide still, no change in behavior'. Intake looked at /tmp/reelmotion/after2/E7.mp4 (queue/audits/2026-12-12-reel-motion-pass2-still-slides-E7.png): every beat is still one card on the orange backdrop with a headline beside it and a pointer, cut or flown to the next card. Raising the travel number inside the beat-per-screenshot format does not answer the ask. Do not close this on the motion metric. Close it as superseded by a-reel-that-flies-one-seamless-path-through-a-3d (one continuous flight through one world) and a-sizzle-reel-skill-how-an-agent-plans-paces-and (format chosen per piece), keeping any shippable travel improvement only if it is already green, and say so in its log."
+    },
+    {
+      "t": "2026-12-12T14:08:02.012Z",
+      "note": "seq 40 -> 1.2"
+    },
+    {
+      "t": "2026-12-12T14:08:02.788Z",
+      "note": "runner failed (exit 143, attempt 1): ▸ Bash cd /tmp/reelmotion && perl -e 'alarm shift; exec @ARGV' 560 node replay.mjs after2 E4.json E6.json 2>&1 | gre…"
+    },
+    {
+      "t": "2026-12-12T14:08:03.610Z",
+      "note": "ran out of turn with 8 file(s) still changed: Sources/Photonz/Agent/AgentMakeReelWork.swift, Sources/PhotonzCore/AgentMakeReel.swift, Sources/PhotonzCore/AgentShot.swift, Sources/PhotonzCore/LetterSteadiness.swift, Sources/PhotonzCore/PropertyKeys.swift, Tests/PhotonzCoreTests/AgentMakeReelTests.swift, Tests/PhotonzCoreTests/CameraMovesTests.swift, Tests/PhotonzCoreTests/LetterSteadinessTests.swift. Put aside so the next task started clean; restore with `git stash apply 233b39f98ae5e5a577b24a017d99a4bd55b4782e` before carrying on."
+    },
+    {
+      "t": "2026-12-12T14:08:04.058Z",
+      "note": "Runner stopped by a person, not a failure: The user: 'it's slide by slide still, no change in behavior ... i want it to do the task correctly'. Task rewritten to require one world and one camera journey, behind the camera path task."
+    },
+    {
+      "t": "2026-12-12T14:08:04.147Z",
+      "note": "Requeued after the user's stop: rewritten acceptance, waits on the camera path task"
     }
   ],
   "source": "user",
-  "started": "2026-12-12T12:40:27.965Z"
+  "started": "2026-12-12T12:40:27.965Z",
+  "failures": 1,
+  "lastError": {
+    "at": "2026-12-12T14:08:02.787Z",
+    "exit": 143,
+    "message": "▸ Bash cd /tmp/reelmotion && perl -e 'alarm shift; exec @ARGV' 560 node replay.mjs after2 E4.json E6.json 2>&1 | gre…"
+  }
 }
