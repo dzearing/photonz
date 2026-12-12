@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T08:14:14.806Z",
+  "updated": "2026-12-12T09:46:45.378Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -475,6 +475,34 @@
     {
       "t": "2026-12-12T08:14:14.804Z",
       "note": "a previous attempt at this task left 2 file(s) changed; they are set aside. Restore them with `git stash apply 06ea0b7f653248644bf514eb7e9e6711d055109f` and carry on, or start over and leave the stash alone."
+    },
+    {
+      "t": "2026-12-12T08:38:08.810Z",
+      "note": "Claim 11: restored the stash of claim 10 (cut off by a usage limit after pass 4 was shot and judged) and committed pass 4 as it was (c1f2e71d1: audit, reel, script, skill). Full Scripts/test.sh red twice only on theDomesGrainIsAtLeastHalvedAtTheSameCost (GPU timing under load, passes alone; logged on the-light-all-round-grain-test-judges-its-speed); the commit touches no Swift."
+    },
+    {
+      "t": "2026-12-12T08:38:08.890Z",
+      "note": "Claim 11: shooting Lamplighter pass 5 from claim 10's script (second line 84 pt weight 700 framed lower, lantern lower and dimmer over it, music take 3 with a level line). Frames at 4, 9, 14.5, 18.5, 20.8, 21.8, 24, 28.5 s checked first: the second line sits with a margin above it, nothing crosses in the gather. Export started (720p, about 2 h)."
+    },
+    {
+      "t": "2026-12-12T08:38:08.970Z",
+      "note": "Fixed the judge's cut finder (Scripts/sizzle-judge.sh): scene > 0.3 found 4 of pass 4's 13 hard cuts (alike dark framings), which is why both judges read its first 14 s as one shot; scene > 0.15 with one cut per 0.3 s finds 10 (3.0 8.5 12.0 14.0 16.0 18.0 20.0 22.5 24.4 26.0) while Pixel 11 goes from 10 to 12 cuts. Same detector for every film, so it stays fair."
+    },
+    {
+      "t": "2026-12-12T09:46:45.156Z",
+      "note": "Pass 5 shot (export 4019 s at 720p), on the Reels page (queue/reels/2026-12-12-lamplighter-ghoztty-pass-5-...mp4), audit queue/audits/2026-12-12-lamplighter-reel-pass5.json. Blind judge with the new cut finder (queue/reels/private/sizzle-vfx-reel-3/judge-9, -10): pass 5 6/6/6/5/5/6/5 and 6/6/6/6/6/5/6; pass 4 in the same runs 6/6/6/5/4/5/5 and 6/6/6/6/5/4/5 (4 and 4 in its own runs); Pixel 11 8 and 8 overall, Copilot+ PCs 8 and 8. Ship bar (within 1 on every axis) not met: lighting within 1, materials/camera/polish 2 under."
+    },
+    {
+      "t": "2026-12-12T09:46:45.230Z",
+      "note": "Measured pass 5: originality 0.616 max against any other reel or film (bar 0.70) PASS, 0.963 against its own pass 4; craft hold 0.3 s, loudest rise 5.8 LU at 20.4 s on the reveal, PASS (pass 3 failed at 6.5); sharpness crisp 0.74 at 960 (FAIL by 0.01), 0.80 at 640 PASS; VFX 7 of 8 PASS (end-card rack-in is not a pull between depths, as before). Looked at the judge's 20-frame sheet and the 21.8 s frame: the second line has a margin above it and the lantern is off its words; the moonlit glint still sits on the window at about 25 s."
+    },
+    {
+      "t": "2026-12-12T09:46:45.303Z",
+      "note": "Gaps (every reel is a review): nothing new. The rim that cannot be dimmed per shot and the glint's sparkle halo are already on a-rim-light-and-a-floor-can-be-keyed-so-a-top-li and grain-left-at-the-foot-of-a-clear-glass-pane-und; export time logged on a-30-second-reel-lit-by-real-light-with-glass-in (67 min now)."
+    },
+    {
+      "t": "2026-12-12T09:46:45.377Z",
+      "note": "Next pass (both judges' first note): a real Ghoztty window, readable at full frame, put on a pane's face (words-and-pictures-put-on-a-3d-pane-stay-on-it-t) as the hero shot before the logo; fewer amber-pane shots in the middle (vary the light colour or the set); brighter terminal text. Or a fourth reel (Ztabby, Shadow play, no glass) for variety across the set."
     }
   ],
   "started": "2026-12-12T08:14:14.799Z",

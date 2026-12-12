@@ -28,7 +28,11 @@ for ((k = 1; k <= ${#ORDER[@]}; k++)); do
   len=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
   rate=$(node -e "console.log((20/Math.max(1,$len)).toFixed(4))")
   ffmpeg -loglevel error -y -i "$f" -vf "fps=$rate,scale=480:-2,tile=5x4" -frames:v 1 -update 1 "$WORK/$label-sheet.png"
-  cuts=$(ffmpeg -hide_banner -i "$f" -vf "select='gt(scene,0.3)',showinfo" -f null - 2>&1 | grep -o 'pts_time:[0-9.]*' | cut -d: -f2 | awk '{printf "%.1f ", $1}')
+  # Scene change over 0.15, one cut per 0.3 s. At 0.3 (until 2026-12-12) it
+  # found 4 of the 13 hard cuts in Lamplighter pass 4 (alike dark framings of
+  # glass panes), so both judges read its first 14 s as one shot; at 0.15 it
+  # finds 10 of them, while Pixel 11's 30 s film goes from 10 cuts to 12.
+  cuts=$(ffmpeg -hide_banner -i "$f" -vf "select='gt(scene,0.15)',showinfo" -f null - 2>&1 | grep -o 'pts_time:[0-9.]*' | cut -d: -f2 | awk '$1 - last >= 0.3 || NR == 1 {printf "%.1f ", $1; last = $1}')
   loud=$(ffmpeg -hide_banner -i "$f" -af ebur128 -f null - 2>&1 | grep -E '^\s+I:' | tail -1 | awk '{print $2}')
   DESC+="$label: $(printf %.1f $len) s long; hard cuts at: ${cuts:-none}; integrated loudness ${loud:-silent} LUFS. Sheet: $WORK/$label-sheet.png (20 frames left to right, top to bottom, evenly spaced through the film).
 "
