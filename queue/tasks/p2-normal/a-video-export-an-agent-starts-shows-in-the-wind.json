@@ -1,0 +1,27 @@
+{
+  "id": "a-video-export-an-agent-starts-shows-in-the-wind",
+  "title": "A video export an agent starts shows in the window with a Cancel, and stops when the agent goes away",
+  "goal": "When an agent exports a video, the person sees the same export card with a Cancel button that their own exports get, and an export whose agent has quit or been stopped ends instead of rendering on for hours. Today it runs invisibly to the end, even after the agent is gone, and two or three can pile up on the graphics card.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 589.921875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-11T12:00:24.149Z",
+  "updated": "2026-12-11T12:00:24.152Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-11 on the probe (pid 19982) while shooting Lamplighter pass 4 (sizzle-reels-that-compete-with-commercial-vfx-or): started node Scripts/lamplighter-reel.mjs ... --export on d3 at 01:11 and d4 at 01:17 and killed both node clients within a minute (kill <pid>, pgrep showed them gone), then exported d5. At 03:59 lsof -p 19982 showed three open exports, $TMPDIR/photonz-export-69C1D043.../picture.mp4 (9.06 MB, d3), B4E29BE1 (6.76 MB, d4), AB0E778B (6.87 MB, d5), all growing, GPU Device Utilization 96%; the d5 export that took 7,043 s alone on pass 3 had not finished after 2.5 h and its client timed out (tools/call export timed out). Code: AgentVideoWork.exportVideo awaits editor.writeVideo directly, so videoExport (the card) and videoExportTask (what cancelVideoExport cancels) are never set; the MCP request has no cancellation when the bridge closes.",
+  "acceptance": [
+    "An mp4 export started through the agent tools shows the window export card with its progress and Cancel, and Cancel stops it and removes the half written file",
+    "When the agent connection that asked for an export closes before it is done, the export stops within a few seconds and leaves no file behind",
+    "A second agent export of a different document while one runs is either queued visibly or refused with a plain reason, never silently run side by side"
+  ],
+  "log": [
+    {
+      "t": "2026-12-11T12:00:24.151Z",
+      "note": "created (manual)"
+    }
+  ]
+}

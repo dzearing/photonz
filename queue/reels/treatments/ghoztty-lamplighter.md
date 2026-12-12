@@ -132,3 +132,26 @@ focus pull reads, calmer music and less glow on the headline. Pass 3:
   wide framing they are too near each other in depth to part.
 * **Music take 3** of the same request (6.3 LU at most, on the reveal), bloom
   5 to 3, the lantern at 0.35 under the headline.
+
+## As shot (2026-12-11, pass 4)
+
+The user on pass 2: "quite amazing but buggy, especially in how the glass
+moves up without the text", "very jank". Pass 3's judges: speckle on the glass,
+neighbours' words cut at the frame edge, a second line before the logo. Pass 4,
+with the terminals now on the panes' faces and clear glass rendered clean:
+
+* **The gather never passes one pane through another.** The three panes bound
+  for the top row lift straight up in their own columns (16.25 to 17.8 s), then
+  all six slide sideways on one shared curve (18.0 to 19.85 s), so each row
+  closes like a zip. Pass 3 sent each pane on its own diagonal and they crossed.
+* **The lantern glides.** It is keyed after the camera: the camera's Hold cuts
+  were landing on the lantern's keys, so it sat still and jumped (14.2 s and
+  16.35 s).
+* **The moonlit rim is a glint, not a disc** (softness 1 to 0.4).
+* **Close-ups hold one terminal**: pushed in at 8.5, 14 and 23 s so no
+  neighbour's words are cut by the frame edge.
+* **A second line**, "Every agent, one window.", on the wall above the window
+  as it locks, before the end card.
+* **Music take 3 with a level line**: 2.5 dB down through the middle and 2 dB
+  on the hit, back over 2.4 s, so the loudest moment is the reveal and nothing
+  rises more than 6 LU in half a second.

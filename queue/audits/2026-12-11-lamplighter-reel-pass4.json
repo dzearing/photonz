@@ -1,0 +1,47 @@
+{
+  "feature": "Commercial-VFX reels: Lamplighter (Ghoztty), pass 4, nothing jumps",
+  "epic": "video-sizzle",
+  "task": "sizzle-reels-that-compete-with-commercial-vfx-or",
+  "summary": "Pass 4 answers your notes on pass 2 ('why is the text off the glass', 'very jank'). The terminals are now part of their panes, the glass is clean, the panes come together without passing through each other, and the lantern glides instead of freezing and jumping. Close-ups hold one terminal, and a second line comes before the logo. The judges still put it at 4 overall against films at 8 to 9, so it does not ship.",
+  "setup": "Watch it on the Reels page (Lamplighter, pass 4). Built through the agent tools on the probe by Scripts/lamplighter-reel.mjs with music take 3 (--music), release Next, no switch changed, 720p export. Blind judge: Scripts/sizzle-judge.sh beside Pixel 11 and Copilot+ PCs, with pass 3 in the same runs (private, queue/reels/private/sizzle-vfx-reel-3/judge-7 and judge-8).",
+  "switched": {},
+  "try": [
+    { "do": "Open the Reels page and play Lamplighter (Ghoztty), pass 4.", "shot": "2026-12-11-lamplighter-pass4-sheet.png" },
+    { "do": "Watch 16 to 18 s: the three panes bound for the top row rise straight up in their own columns.", "shot": "2026-12-11-lamplighter-pass4-lift.png" },
+    { "do": "Watch 18 to 20 s: both rows slide shut on one curve, and no pane passes through another.", "shot": "2026-12-11-lamplighter-pass4-gather.png" },
+    { "do": "Watch 13 to 16 s: the lantern drifts on past the last pane instead of freezing and jumping.", "shot": "2026-12-11-lamplighter-pass4-close-up.png" },
+    { "do": "Watch 20 to 22.5 s: 'Every agent, one window.' over the locked window. Here it sits too close to the top edge.", "shot": "2026-12-11-lamplighter-pass4-second-line.png" },
+    { "do": "Compare the same moment as the script now builds it for pass 5: lower, lighter and with the lantern off the words.", "shot": "2026-12-11-lamplighter-pass5-second-line-fixed.png" },
+    { "do": "Play pass 3 beside it on the same page." }
+  ],
+  "judge": {
+    "axes": "lighting / materials / camera / pacing / type / polish / overall",
+    "pass4": { "judge-7": "6/5/5/4/4/4/4", "judge-8": "6/5/4/3/4/4/4" },
+    "pass3 in the same runs": { "judge-7": "6/5/5/5/5/4/4", "judge-8": "6/5/5/4/5/5/4" },
+    "beside it": "Pixel 11 8/8/8/8/7/9/9 and 8/9/8/8/7/8/8; Copilot+ PCs 8/8/8/7/8/8/8 and 8/8/8/8/8/8/8.",
+    "said": "Both judges first: 'Every agent, one window.' is jammed against the top edge, letters colliding, glow bleeding. Both: the first 14 s read as one stretch with no cuts (the judge's cut finder misses cuts between alike framings of glass panes). Judge 7: replace the noisy blobs in the reflections. Judge 8: blown-out light flares wash over the pane text.",
+    "gap": "4 and 4 overall against 8 to 9. Pass 3 scored 6 and 6 in its own runs and 4 and 4 in these, so the judge moves about two points between runs on the same film. Lighting 6 against 8 is the closest axis; pacing and type 3 to 4 under. Ship bar (within 1 on every axis) not met."
+  },
+  "bars": {
+    "originality": "Scripts/reel-likeness.mjs (bar 0.70): 0.588 at most against any other reel or film (The room follows the screen pass 14); 0.870 against its own pass 3, as a re-shoot should. Passes (likeness-pass4.json).",
+    "craft": "Scripts/reel-craft.mjs: longest still hold 0.3 s, end card 0.0 s still; loudest rise 5.8 LU at 20.4 s, on the reveal, and the loudest moment is the reveal (-9.4 LUFS at 20.4 s). Passes (pass 3: 6.5 LU, failed).",
+    "sharpness": "Scripts/reel-sharpness.py: edge 182, crisp 0.71, soft frames 3% at 960 px (crisp bar 0.75: FAIL; pass 3 0.73); at 640 px, the fair read of a 720p export, edge 255, crisp 0.77: PASS (pass 3 0.81).",
+    "vfx": "Scripts/reel-vfx.py (checks-pass4.json, pass 3's checks unchanged): lantern on the glass 12.1x, gleam along the first pane's foot moves 11% (pass 3 8%, FAIL then), terminals in the glossy floor 5.7x, whip smear 21.4x, last terminal close depth of field 3.4x, seam macro 22.0x, pane shadows swing 16.3%: all PASS. The end card's focus-pull check FAILS as in pass 3 because it is a rack in (everything comes sharp), not a pull between two depths.",
+    "jank": "Frame-to-frame grey change at 320 px where the lantern jumped: 14.2 s 19.1 and 16.35 s 8.3 with the lantern keyed before the camera, 3.4 and 2.6 keyed after it (1 to 3 around). The gather: no two panes overlap in any frame from 16 to 20 s (top row lifts in its own columns, then one shared slide)."
+  },
+  "evaluate": [
+    "Does the gather now read as one deliberate move, with nothing passing through anything?",
+    "Is the lantern's drift through 13 to 17 s smooth, with no freeze and jump?",
+    "With the words on the glass and the glass clean, is the speckle still the first thing you notice, or the glint on the panes?",
+    "Should the second line stay, once it sits lower and lighter as in the pass 5 picture?"
+  ],
+  "rough": [
+    "Not shipped: 4 and 4 overall against films at 8 to 9. The task stays open.",
+    "The second line sits against the top edge with tight letters and the lantern's flare on 'one': fixed in the script (84 pt, weight 700, open tracking, framed lower, lantern lower and dimmer), checked on frames, and shot in pass 5. Logged on this task.",
+    "The moonlit rim's glint on a pane carries a halo of white sparkles at every softness tried: folded into grain-left-at-the-foot-of-a-clear-glass-pane-und with how to reproduce it.",
+    "A camera cut's Hold lands on the lantern's nearest keys: worked around by keying the lantern after the camera, folded into a-keyed-scene-light-glides-between-its-keys-inst with the numbers; the skill names the workaround until it is fixed.",
+    "Two abandoned agent exports kept rendering on the graphics card beside this one for three and a half hours, with no way to stop them short of quitting: filed as a-video-export-an-agent-starts-shows-in-the-wind.",
+    "The judge's cut finder misses cuts between alike framings, so both judges read the first 14 s as one shot: logged on this task.",
+    "No mock covers this surface."
+  ]
+}

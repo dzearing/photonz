@@ -153,19 +153,20 @@ moving backdrop to 130 to 150 percent.
   `cropTop`, `cropRight`, `cropBottom` (percent of the picture; pictures only,
   not shapes). A wide thin strip (a timeline, a tab bar) reads better as one
   cropped still tipped back and skimmed than as pieces.
-- Draw order is track order, not depth: a piece meant to sit behind a window
-  goes on a track under it. A piece brought toward the camera is also pushed
-  out from the middle by perspective, so place it by where it should land on
-  screen; near the frame's edge it leaves the frame.
-- A camera drift keyed at a few moments on `Ease in out` stops at every key, and
-  it stair-steps. Write it as one `set_camera` `move` `drift`
-  instead, or key your own path with `ease` `autoBezier`, which glides
-  through each key.
+- Draw order is track order, not depth: a piece behind a window goes on a
+  track under it. Perspective pushes a piece brought forward out from the
+  middle: place it by where it lands on screen.
+- Camera keys on `Ease in out` stop at every key: use one `set_camera` `move`
+  `drift`, or `ease` `autoBezier`, which glides through them.
 - `click_it` wants about a second of the set on screen before it, and
   `compose_shot` straight before a `click_it` on another piece leaves the
   pressed one out of focus: one or the other per moment.
 - Start `set_light` `shafts` only after any piece that fills the frame has
   settled, or the rays jump.
+- Solids at one depth pass through each other: to gather a row into a grid,
+  lift the ones changing rows up, then slide all on one curve.
+- Key a travelling `set_light` after the camera: a `set_camera` `curve` also
+  lands on the light's stretch it falls in.
 - A spotlight `add_lens` over the hero of a dense capture (ellipse, `dim` about
   30, soft and feathered) reads as a pool of light and quietens the rest; put it
   on a track under the words or it softens them too.
@@ -178,12 +179,11 @@ moving backdrop to 130 to 150 percent.
 - Add, then `trim`, then `set_speed`, and never trim a clip whose speed you have
   changed: the trim reads the wrong clock. To re-cut one, delete it and lay it again.
 - Check the exported file, not only the document: `watch_video` on the export
-  (`open_document` it) catches a held or black frame the edit does not show. A file
-  has no cut list, so there it calls every hard cut a jump: read the export only for
-  blank and held frames and the sound, and judge the cuts on the document.
-- A shot that holds more than about three seconds needs something new in it (a
-  press, a change, a reveal), not only a slow push: a viewer reads a held frame
-  in a second and then waits.
+  (`open_document` it) catches a held or black frame the edit does not show. In a file
+  every hard cut reads as a jump: read the export for blank and held frames and
+  the sound, and judge the cuts on the document.
+- A shot held over about three seconds needs something new in it (a press, a
+  change, a reveal), not only a slow push.
 
 **Sound, when there is sound.** Music sets the energy and the cuts follow it:
 `make_music` at the length with `peakSeconds` at the biggest moment (or
@@ -290,8 +290,8 @@ Each technique below works on any footage:
    `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
    cool light from the other side (`rimAngle`, `rimAltitude` 90 is a top light,
    `rimStrength`, `rimColor`).
-   `rimSoftness` 1 gleams broad on glass (by a screen, `rimAltitude` 40 or
-   lower); `floor` `glossy` or `mirror` is black glass under the lowest piece
+   `rimSoftness` 0.4 is a glint on glass, 1 a broad disc (by a screen,
+   `rimAltitude` 40 or lower); `floor` `glossy` or `mirror` is black glass under the lowest piece
    (`matte`, `satin`, `off`, `floorColor`, `floorGloss`; a cyc and plinths:
    `recipes/product-shots.md`).
    Keep the set dark.

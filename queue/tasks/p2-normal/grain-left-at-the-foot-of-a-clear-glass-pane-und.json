@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-11T08:47:58.613Z",
-  "updated": "2026-12-11T08:47:58.616Z",
+  "updated": "2026-12-11T09:19:14.029Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduce: build the set with node Scripts/lamplighter-reel.mjs <folder> --no-music --save <folder>/lamp.photonz (or use Tests/PhotonzRenderTests/Fixtures/lamplighter-glass.photonz), then PHOTONZ_LAMP_DOC=<file> PHOTONZ_LAMP_OUT=<folder> Scripts/test.sh --filter GlassSpeckleTests/lamplighterFrames. On 2026-12-11 it printed pane 27.7 at 18.5 s and pane 4 28.4 at 11 s (frame 1280 wide; 95 and 115 before that task). Picture: queue/audits/2026-12-11-glass-speckle-pane-18-5s.png (right half). Not yet known which path carries it: the first two glass meetings are already stratified and weighted (mirrorShare in LightTransportShaders.swift), so look at the third and later meetings, the glossy floor seen through the pane, and the rim light sampled from the floor behind glass.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-11T08:47:58.615Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-11T09:19:14.028Z",
+      "note": "Also 2026-12-11 (Lamplighter pass 4, sizzle-reels-that-compete-with-commercial-vfx-or): the moonlit rim's reflection on a clear pane carries a halo of white sparkles well outside its disc, at every rimSoftness tried (1, 0.4, 0.25, 0.15); with rim false the disc and halo go, so it is the rim seen in the glass (and in the glossy floor below it). Reproduce: node Scripts/lamplighter-reel.mjs /tmp/x --no-music, then video_frame at 17.2 s and 24.85 s (maxSize 960): crop round the glint on the 'git log' pane. Both judges of pass 3 named speckle on the glass first, so this is what keeps materials and polish 2 to 3 under the films."
     }
   ]
 }

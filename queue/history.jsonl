@@ -23346,3 +23346,11 @@
 {"t":"2026-12-11T08:48:16.861Z","ev":"task_note","id":"clear-glass-under-a-real-light-renders-clean-wit"}
 {"t":"2026-12-11T08:48:16.943Z","ev":"task_walks","id":"clear-glass-under-a-real-light-renders-clean-wit","walks":[]}
 {"t":"2026-12-11T08:55:51.186Z","ev":"task_done","id":"clear-glass-under-a-real-light-renders-clean-wit","from":"in_progress","note":"Glass and floor speckle fixed (panes 94-115 -> 9-28, floor discs 14-36 -> 0 specks per 1000 px), panes let light through, export time unchanged (23.1 vs 23.0 s); before/after reels and audit added; residual pane-foot grain filed as grain-left-at-the-foot-of-a-clear-glass-pane-und"}
+{"t":"2026-12-11T09:01:16.661Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-11T09:19:13.946Z","ev":"task_note","id":"a-keyed-scene-light-glides-between-its-keys-inst"}
+{"t":"2026-12-11T09:19:14.030Z","ev":"task_note","id":"grain-left-at-the-foot-of-a-clear-glass-pane-und"}
+{"t":"2026-12-11T09:19:22.371Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T09:19:22.451Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
+{"t":"2026-12-11T12:00:24.153Z","ev":"task_created","id":"a-video-export-an-agent-starts-shows-in-the-wind","priority":"p2-normal","title":"A video export an agent starts shows in the window with a Cancel, and stops when the agent goes away"}
+{"t":"2026-12-11T13:06:07.549Z","ev":"runner_failed","id":"sizzle-reels-that-compete-with-commercial-vfx-or","kind":"task","exit":1,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-11T13:06:08.400Z","ev":"leftovers","id":"sizzle-reels-that-compete-with-commercial-vfx-or","task":"sizzle-reels-that-compete-with-commercial-vfx-or","state":"stashed","count":2,"stash":"06ea0b7f653248644bf514eb7e9e6711d055109f"}
