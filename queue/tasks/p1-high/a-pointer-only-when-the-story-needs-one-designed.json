@@ -1,0 +1,36 @@
+{
+  "id": "a-pointer-only-when-the-story-needs-one-designed",
+  "title": "A pointer only when the story needs one: designed for the film, clicking real controls that answer",
+  "goal": "A reel shows a pointer only when someone using the app is the point of the moment; when it does, the pointer is designed for that film (its size, shape, colour and motion match the look), it travels the way a person moves a mouse, and it only presses things that can be pressed, which answer with hover, press and the change the click makes.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 2,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-12T13:37:14.723Z",
+  "updated": "2026-12-12T13:37:14.864Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-12: \"in nearly every reel i see the mouse cursor with the clicks. 1. the mouse cursor is identical every time. Could we maybe not have a canned cursor but design things appropriate to the video 2. it clicks on non clickable entities- we should be clicking on buttons and those buttons or switches or whatnot should show interactivity - they should react to the hover, the click, whatever. Clicking on a box feels pointless. 3. not every video needs a cursor. It depends on the content, the vibe.\"\n\nCAUSE (read): the skill tells agents 'Give each beat a click on the control or row its line is about' (plugin/skills/photonz/recipes/reel-from-screenshots.md ~65), and make_reel spreads a shot's clicks through the beat (Sources/PhotonzCore/AgentMakeReel.swift ~557, ~615). Pointer looks today: PointerRig (Sources/PhotonzCore/PointerRig.swift) has glass, white, black. Related: clicking-a-rebuilt-switch-checkbox-or-segment-tu (p2, the control answering), a-press-that-ripples-the-surface-under-a-click-o, an-agent-can-record-the-most-credible-moments-of.",
+  "acceptance": [
+    "Measured first: across the reels made in the last two weeks (queue/reels/, ~/Movies/Photonz Reels), how many show a pointer, in how many beats, how many of its clicks land on something that is not a control (a card, a box, empty space, a block of text), and how many clicks make the control change. Table it in the audit.",
+    "make_reel and add_shot no longer put a pointer in every beat: the pointer is opt in per shot, and the skill's 'give each beat a click' rule (plugin/skills/photonz/recipes/reel-from-screenshots.md ~65) is replaced by when a pointer helps (showing an action a person takes) and when it does not (a reveal, a mood beat, a result).",
+    "A click target must be a control: the tool refuses or moves a click that is not on a button, switch, checkbox, segment, menu item, field, tab, link or list row it can find on the rebuilt screen (find_elements or the rebuild's own pieces), and says so.",
+    "The control answers: hover lifts or highlights it before the press, the press pushes it down, and the result follows (a switch slides on and fills, a checkbox ticks, a segment changes, a button's next screen or state appears). This absorbs clicking-a-rebuilt-switch-checkbox-or-segment-tu (raise it and do it here, or make it this task's dependency and say which).",
+    "Pointer looks: at least five designs built from parameters (the macOS arrow at true size, a soft glass dot, a ring that ripples on press, a minimal caret for typing, a touch point for phone frames), coloured and sized to the film, with motion blur and a natural curved, eased path (overshoot and settle, never straight lines at constant speed), chosen per reel and passed by agents.",
+    "A reel test: two reels for different apps, one with no pointer at all and one where the pointer drives two real actions that visibly change the app; contact sheets under queue/audits/.",
+    "The Photonz skill teaches it in the same commit; AgentSkillCoverageTests green.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-12T13:37:14.725Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-12T13:37:14.863Z",
+      "note": "seq 4110 -> 2"
+    }
+  ]
+}
