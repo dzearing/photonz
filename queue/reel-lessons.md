@@ -1,86 +1,101 @@
 # Reel lessons
 
-Every correction the user makes to a reel is a lesson for every future reel,
-not a fix to one film. Each lesson here is written for any reel of any app,
-says what went wrong, what to do instead, and how to check it. Runners read
-this file before any reel work, fold each lesson into the shipped Photonz
-skill (`plugin/skills/photonz/recipes/reels.md` and
-`reel-from-screenshots.md`), and add a measured check to the reel judge where
-one can be measured. A lesson stays here, marked with where it landed.
+What the user has taught about reels, kept so every future reel benefits, not
+just the one that was corrected. It has two parts that work differently:
 
-Format: the lesson, the check, the user's words, where it is in the skill.
+* **Craft floors** are defects. A finished reel never has them, whatever its
+  idea. Each has a check that can be measured, and the reel checker runs it.
+* **Creative direction** is not a set of rules. It is what went wrong in
+  spirit and the questions that lead somewhere better. A reel is judged on
+  whether it communicates and whether it feels made for its subject, never on
+  whether it used a particular technique. Turning one of these into a rule
+  ("always fly", "at most one cut") just makes a new template, which is the
+  thing the user objected to in the first place.
 
-## Communication and format
+Runners read this before any reel work and keep the shipped skill
+(`plugin/skills/photonz/recipes/reels.md`, `reel-from-screenshots.md`) in step
+with it: floors as checks and plain guidance, direction as the way the skill
+talks about making a film. Each entry: the lesson, the user's words, where it
+landed.
 
-1. **Plan the message before any tool call.** Who it is for, the one
-   takeaway, the messages in order, a script refined once, the one critical
-   element per beat, and a format chosen for this piece. Check: the plan is in
-   the audit before the first build. User, 2026-12-12: "make sure you're
-   communicating something, not just showing picture after picture." Skill:
-   not yet.
-2. **No two reels share a format by default.** A one-take flight, a built
-   metaphor (Lamplighter's glass panes for Ghoztty's panes), a hero shot, a
-   typographic piece, a real recording. Check: a reel's format is named in its
-   plan and differs from the last reel made. User: "don't make every video the
-   same format." Skill: not yet.
-3. **Fly one path through one world; do not cut box to box.** Lay the set out
-   once in 3D along a route and travel it. Check: at most one hard cut in 30 s;
-   no stretch over 1.5 s of one screen centred and still on a flat backdrop.
-   User: "it does not move through space from first to last in one seemless
-   path." Skill: not yet.
-4. **Raising a motion number inside the same layout is not an answer.** When
-   the user says it reads slide by slide, change the structure. User: "it's
-   slide by slide still, no change in behavior." Skill: not yet.
-5. **Less is more; read order is left to right, top to bottom.** One focal
-   point at a time, few elements on screen. Skill: not yet.
-6. **End on where to go.** After the wordmark, a beat with the product's link
-   (no `https://`), large, legible for at least 2 s, reached by a move that
-   belongs to the film, with the music's last hit on it. User: "after the
-   ghoztty slide, transition to the link." Skill: not yet.
+## Creative direction
 
-## Pointer
+The user, 2026-12-12: "I don't necessarily want a fixed process or hard rules
+about things. I specifically said the path fly thing, for example, because
+every single video felt like the same glorified slide deck. Consider how to be
+creative."
 
-7. **A pointer only when a person's action is the point.** Not on every beat.
-   Check: beats with a pointer are named in the plan with the action they show.
-   User: "not every video needs a cursor." Skill: not yet (the skill still says
-   "Give each beat a click").
-8. **Only click what can be clicked, and the control answers.** Hover, press,
-   then the change (switch on, box ticks, next screen). Check: every click
-   lands on a control and the frame after shows its new state. User: "Clicking
-   on a box feels pointless." Skill: not yet.
-9. **Design the pointer for the film.** Size, colour, shape and motion chosen
-   to fit; curved, eased travel. User: "the mouse cursor is identical every
-   time." Skill: not yet.
+**The failure to avoid is sameness.** Every reel came out as the same thing:
+a screen on a card, a headline beside it, a pointer clicking, the purple
+aurora behind, cut to the next card. Each choice was fine alone; repeated by
+default they read as a template, "cookie cutter", "extremely ameteur". The
+answer is not a better template. It is deciding each film fresh.
 
-## Look
+**Start from what the film has to say, then invent how to say it.** Who it is
+for, the one thing they should come away with, the few messages that get them
+there, and the one thing on screen that matters in each moment. Then ask what
+form would carry THIS message for THIS product, and consider several before
+picking one. Lamplighter pass 7 worked because its form came from the product
+(Ghoztty's panes built as glass panes in a hall, music cut to the content):
+"polished, refined, not repetitive, unique, and illustrates some creativity,
+novel concepts".
 
-10. **No habitual backdrop.** Choose it from the product's palette and the
-    music's mood; the purple aurora is a cliche. Check: backdrop and palette
-    differ from the last reel unless the plan says why. User: "Every signle
-    time, a purple northern lights bg. It feels extremely ameteur." Skill: not
-    yet.
-11. **Clear glass is hard to read: frost it and let it glow.** A glass object
-    should read as an object: frosted, lit from within in its own colour,
-    lighting what is near it. Check: each pane's face at least 3x the
-    luminance behind it. User: "the glass surfaces are hard to understand
-    because they are clear." Skill: not yet.
-12. **Keep the room's light steady across shots.** One environment light that
-    never changes between shots; moving lights are accents. Things that turn
-    on add light, never take it away. Check: shot to shot set brightness
-    within 20 percent, never falling at a wake. User: "the environmental
-    lighting should remain the same", "the eminating colored glow when the
-    text comes on should add to the lighting surrounding." Skill: not yet.
-13. **Things on a floor stand on it.** Never sliced by the floor; the
-    reflection starts at the object's bottom edge. Check: the bottom edge is
-    visible above the floor in every frame. User: "it seems like the
-    screenshot is sunken into the floor." Skill: not yet.
-14. **Words on an object are on its face.** Put words on a solid's face, not
-    as a separate layer floating in front, so the lens and moves keep them on
-    it. Check: text stays within 1 px of its face. User: "why is the text off
-    the glass." Skill: done in 1d4c48af9 (model.faces Front).
-15. **Pieces moving together never pass through each other or jump back.**
-    Stagger and arc their paths. Check: no piece reverses along its path; no
-    two solids intersect. User: "they keep popping back into their original
-    positions", "very jank." Skill: not yet.
-16. **Dust is a glint, not a coin.** Up close or wide open, dust must stay
-    fine. User: "it's horrible when zoomed in to circles." Skill: not yet.
+**A palette, not a recipe.** Any of these can be right, mixed or not:
+cutting hard between frames when the rhythm wants it; one camera flight
+through a world built from the product; a transition invented for this film
+(a pane that becomes the next shot, a line of text that turns into a road);
+a single hero object studied in light; a typographic piece; a real recording
+of someone using it; mocking up the UX cleanly (an HTML page or a Photonz
+picture) and shooting that, so key shots are exactly what the story needs
+rather than whatever a screenshot happened to contain. Pick what serves the
+idea, and notice when you are reaching for what you used last time.
+
+**Questions worth asking each time**
+- Would the last reel's viewer recognise this one as the same format? If so,
+  why is that right here?
+- Does each moment show one thing, in the order a reader takes it in (left to
+  right, top to bottom)? Is anything on screen that does not need to be?
+- Is the camera, the light, the material, the focus and the grade saying
+  something, or just present?
+- Is the pointer there because a person's action is the point, or by habit?
+  (The user: "not every video needs a cursor", and when it clicks, it clicks
+  something that can be clicked and the thing answers.)
+- Is the backdrop chosen for this film or left on a default? (The user, on
+  the purple aurora: "Every signle time".)
+- Does it end where the viewer should go next (the product's link, held long
+  enough to read)?
+- If the user said it reads as a slideshow, did the structure change, or only
+  a number inside the same structure? (The user: "it's slide by slide still,
+  no change in behavior".)
+
+## Craft floors
+
+Each is a defect in any reel. Check in brackets.
+
+1. **Words on an object stay on it** through lens and moves (text within 1 px
+   of its face). User: "why is the text off the glass." Landed: 1d4c48af9.
+2. **Things on a floor stand on it**, never sliced; the reflection starts at
+   the bottom edge (bottom edge above the floor in every frame). User: "it
+   seems like the screenshot is sunken into the floor."
+3. **Moving pieces never jump back or pass through each other** (no piece
+   reverses along its path; no two solids intersect). User: "they keep
+   popping back into their original positions", "very jank."
+4. **Light does not change by accident.** The room's light holds unless the
+   film means it to change; something switching on adds light, never takes it
+   away (set brightness shot to shot within 20 percent unless the plan says
+   otherwise; no drop at a switch-on). User: "the environmental lighting
+   should remain the same", "the eminating colored glow when the text comes on
+   should add to the lighting surrounding."
+5. **Glass reads as an object** (a pane's face clearly brighter or different
+   from what is behind it). User: "the glass surfaces are hard to understand
+   because they are clear."
+6. **Dust stays a glint up close** (no mote disc brighter or bigger than a
+   real sunbeam photograph allows). User: "it's horrible when zoomed in to
+   circles."
+7. **A click lands on a control and the control answers** (target is a
+   control; the next frames show its new state). User: "Clicking on a box
+   feels pointless."
+8. **The closing link is readable** (legible, at least 4.5 to 1, for at least
+   2 s). User: "after the ghoztty slide, transition to the link."
+9. **Everything that should be read can be read** at the size and time it is
+   on screen.
