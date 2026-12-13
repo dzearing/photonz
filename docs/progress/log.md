@@ -24517,3 +24517,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Arrow keys lock an axis, Shift locks the direction; Edit > Tools lists the modelling tools and axis locks while the view is up.
 - Walk `modeler-snap-hints-walk`, audit `queue/audits/2026-12-13-modeler-snap-hints.json`.
 - Next: select + move/rotate with the same inference, divide N, polygon/arc tools.
+
+## 2026-12-13 — Lit glass reel export speed (`a-30-second-reel-lit-by-real-light-with-glass-in`)
+
+- Lamplighter at 720p exports in 18.5 min (was 67 for pass 5). Per-stage GPU timing (`LightTransport.Frame.stagesMS`, harness `RealLightExportTimingTests`) showed the haze march at 57% of the trace: export now marches 16 steps a sample, not 96, with the same picture.
+- Lit films are no longer traced twice to weigh the file: written once, re-encoded from themselves only if over budget (`DocumentMovieWriter` `slowPictures`).
+- Agents' `export` takes `draft: true` (canvas look, 480p): the whole reel in under 3 min.
+- Next: glass is half of what remains (follow-up `a-lit-reel-with-clear-glass-panes-exports-at-720`).
