@@ -28,6 +28,10 @@ Per film:
               jolt in speed or direction. A flight that only eases has none
               or a few; the bar for a one take is at most 3 in 30 s.
   jerk        the largest such change, in px.
+  blankSeconds  how long the picture has nothing in it to line up (both
+              profiles flat, under 0.5 levels): such frames are left out of
+              the steps, since their shift is a guess, and a long blank is
+              a lull worth seeing in the film itself.
 """
 import json, subprocess, sys
 
@@ -91,6 +95,14 @@ def main():
     path = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--width", "--json"))][0]
     fps, w, h, all_frames = frames(path, width)
     profs = [profiles(f, w, h) for f in all_frames]
+
+    def spread(p):
+        m = sum(p) / len(p)
+        return (sum((x - m) ** 2 for x in p) / len(p)) ** 0.5
+    # A frame with nothing to line up (the sky between two stops of a flight,
+    # a fade through black) gives the shift a guess, not a reading: such pairs
+    # are left out of the jolts and counted as blank instead.
+    blank = [min(spread(c), spread(r)) < 0.5 for c, r in profs]
     diffs, broad, shifts = [], [], []
     for i in range(1, len(all_frames)):
         a, b = all_frames[i - 1], all_frames[i]
@@ -117,14 +129,17 @@ def main():
     near_cut = set()
     for c in cuts:
         near_cut.update(range(c - 1, c + 5))
-    steps, jerk, jerks = 0, 0.0, []
+    steps, jerk, jerks, step_at = 0, 0.0, [], []
     for i in range(1, len(shifts)):
         if i in near_cut or i - 1 in near_cut:
+            continue
+        if blank[i - 1] or blank[i] or blank[i + 1]:
             continue
         change = ((shifts[i][0] - shifts[i - 1][0]) ** 2 + (shifts[i][1] - shifts[i - 1][1]) ** 2) ** 0.5
         jerks.append(change)
         if change > 2.5:
             steps += 1
+            step_at.append(round((i + 1) / fps, 2))
             jerk = max(jerk, change)
     jerks.sort()
     seconds = len(all_frames) / fps
@@ -133,7 +148,8 @@ def main():
         "cuts": len(cuts), "cutsPer30s": round(len(cuts) * 30 / max(seconds, 1e-9), 1),
         "cutAt": [round((c + 1) / fps, 2) for c in cuts],
         "longestShot": round(max(shots), 2), "shots": [round(s, 2) for s in shots],
-        "steps": steps, "jerk": round(max(jerks) if jerks else 0, 2),
+        "steps": steps, "stepAt": step_at,
+        "blankSeconds": round(sum(blank) / fps, 2), "jerk": round(max(jerks) if jerks else 0, 2),
         "jerkP99": round(jerks[int(len(jerks) * 0.99)] if jerks else 0, 2),
         "meanMove": round(sum((dx * dx + dy * dy) ** 0.5 for dx, dy in shifts) / max(1, len(shifts)), 2),
     }

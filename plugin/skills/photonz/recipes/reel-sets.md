@@ -80,6 +80,8 @@ the stage first, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s,
 dodges pieces; `ease`, `creep` tune it; `stop` ends it. Keep it flowing past
 the pieces, not stopping on each group, and let things wake as the camera
 reaches them. The lens stays `set_camera`'s. Change the set mid-flight.
+Read back `roughness` (under 0.2 is smooth), `travel`, `depth` and `turn`;
+let each piece come up as the camera heads for it, never read in flight.
 Layers turned in 3D (`set_layer` `swing`, `tip`, `depth`) part around it.
 Lit (`set_light` `on` true, a deep `shadowColor` of the set's tone), each
 piece shadows what is behind it, softer further forward: leave drop shadows

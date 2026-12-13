@@ -565,6 +565,8 @@ struct EditorView: View {
                 // The safe-area guides and the AUTO · EN badge, under the word
                 // field so a word open for typing is never behind a guide.
                 .overlay(alignment: .topLeading) { CaptionGuidesOverlay() }
+                // A camera flight's path and stops while the frame is picked.
+                .overlay(alignment: .topLeading) { CameraFlightOverlay() }
                 // One word of a caption, open for typing over itself.
                 .overlay(alignment: .topLeading) { CaptionWordCanvasOverlay() }
                 .overlay(alignment: .bottom) {

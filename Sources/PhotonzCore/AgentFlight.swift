@@ -56,6 +56,11 @@ extension AgentDocumentRead {
         /// The largest change in the camera's velocity from one frame to the
         /// next, as a share of its fastest frame: a cut is 1 or more.
         public var roughness: Double
+        /// How far the camera travels in all, toward and away from the wall
+        /// in all (both in points), and how far it turns in all, in degrees.
+        public var travel: Double
+        public var depth: Double
+        public var turn: Double
     }
 
     public struct StopRead: Codable, Hashable, Sendable {
@@ -86,7 +91,10 @@ extension AgentDocumentRead {
             },
             bank: tidy(flight.bank), creep: tidy(flight.creep), ease: tidy(flight.ramp), arc: tidy(flight.arc),
             lifted: lifted.isEmpty ? nil : lifted,
-            roughness: (flight.roughness(camera: document.shownCamera) * 1000).rounded() / 1000)
+            roughness: (flight.roughness(camera: document.shownCamera) * 1000).rounded() / 1000,
+            travel: flight.travel(camera: document.shownCamera).rounded(),
+            depth: flight.depthTravel(camera: document.shownCamera).rounded(),
+            turn: flight.turn(camera: document.shownCamera).rounded())
     }
 }
 

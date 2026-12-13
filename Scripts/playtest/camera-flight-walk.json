@@ -1,0 +1,57 @@
+{
+  "out": "/tmp/photonz-playtest/camera-flight-walk",
+  "seed": "One take: the camera flies one smooth path through stops (task a-reel-that-flies-one-seamless-path-through-a-3d), at Next defaults with no flag changed. A nine second video holds three cards laid out once in 3D: one flat at the left, one turned and pushed back in the middle, one turned the other way at the right. A single fly_camera call gives the camera three stops, one per card, each framed and held. The frame is picked so the flight is drawn on the canvas as a dashed path with numbered stops, the Camera row shows one diamond where the camera arrives at a stop and one where it leaves, and the frames on a stop and between two stops are photographed. Then the flight is undone in one step and the path and the row go with it.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": ["all"]
+  },
+  "steps": [
+    { "do": "blankVideo" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "action", "action": "videoPause" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": -1600, \"y\": -900, \"width\": 5120, \"height\": 2880}, \"fill\": \"#12151C\", \"name\": \"Backdrop\", \"seconds\": 0, \"lengthSeconds\": 9}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$layer(Backdrop)\", \"depth\": -900}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 120, \"y\": 380, \"width\": 480, \"height\": 300}, \"fill\": \"#3B82F6\", \"cornerRadius\": 28, \"name\": \"Card A\", \"seconds\": 0, \"lengthSeconds\": 9}" },
+    { "do": "agentTool", "tool": "add_text", "arguments": "{\"text\": \"One\", \"x\": 250, \"y\": 470, \"fontSize\": 96, \"color\": \"#FFFFFF\", \"name\": \"Title A\", \"seconds\": 0, \"lengthSeconds\": 9}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 720, \"y\": 260, \"width\": 480, \"height\": 300}, \"fill\": \"#F97316\", \"cornerRadius\": 28, \"name\": \"Card B\", \"seconds\": 0, \"lengthSeconds\": 9}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$layer(Card B)\", \"swing\": 30, \"depth\": -300}" },
+    { "do": "agentTool", "tool": "add_shape", "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 1320, \"y\": 520, \"width\": 480, \"height\": 300}, \"fill\": \"#22C55E\", \"cornerRadius\": 28, \"name\": \"Card C\", \"seconds\": 0, \"lengthSeconds\": 9}" },
+    { "do": "agentTool", "tool": "set_layer", "arguments": "{\"layer\": \"$layer(Card C)\", \"swing\": -35, \"depth\": 120}" },
+    { "do": "action", "action": "zoomToFit" },
+    { "do": "action", "action": "selectCanvas" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "control": "Camera row", "present": false },
+
+    { "comment": "THE FLIGHT, one fly_camera call.",
+      "do": "agentTool", "tool": "fly_camera", "arguments": "{\"stops\": [{\"seconds\": 0, \"hold\": 1.2, \"layers\": [\"$layer(Card A)\", \"$layer(Title A)\"], \"fill\": 0.6}, {\"seconds\": 3.4, \"hold\": 1.2, \"layer\": \"$layer(Card B)\", \"fill\": 0.6, \"swing\": 30}, {\"seconds\": 6.8, \"hold\": 1.6, \"layer\": \"$layer(Card C)\", \"fill\": 0.6, \"swing\": -35, \"tip\": 10}]}" },
+    { "do": "agentTool", "tool": "read_document", "arguments": "{}" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "control": "Camera row", "present": true },
+    { "do": "expect", "control": "Camera key 1", "present": true },
+    { "do": "expect", "control": "Camera key 6", "present": true },
+
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 0.6}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "1-first-stop", "note": "THE FIRST TEST: on the first stop the blue card fills a good part of the frame. Over the canvas a dashed accent path runs from stop 1 through 2 to 3, each stop a numbered circle. The Camera row under the ruler holds six diamonds: one where the camera arrives at each stop and one where it leaves" },
+    { "do": "panel", "stage": "1-first-stop" },
+    { "do": "snapshot", "name": "1-first-stop" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 2.3}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "2-between", "note": "THE SECOND TEST: halfway between the first and second stops the camera is in the air between the cards, turning toward the orange one, not cut to it" },
+    { "do": "snapshot", "name": "2-between-stops" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 4.0}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "3-second-stop", "note": "on the second stop the orange card, turned and set back, is framed square on" },
+    { "do": "snapshot", "name": "3-second-stop" },
+    { "do": "agentTool", "tool": "set_playhead", "arguments": "{\"seconds\": 7.6}" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "4-last-stop", "note": "on the last stop the green card, turned the other way and brought forward, is framed from a little above" },
+    { "do": "snapshot", "name": "4-last-stop" },
+
+    { "do": "shortcut", "key": "z", "modifiers": ["command"], "menuItem": "Undo" },
+    { "do": "wait", "seconds": 0.8 },
+    { "do": "describe", "stage": "5-undone", "note": "THE THIRD TEST: one undo takes the whole flight away: no path on the canvas and no Camera row" },
+    { "do": "expect", "control": "Camera row", "present": false },
+    { "do": "snapshot", "name": "5-flight-undone" }
+  ]
+}

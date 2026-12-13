@@ -109,18 +109,38 @@ struct CameraFlightTests {
         #expect(cut.roughness() >= 0.9)
     }
 
+    @Test("It says how far the camera moves in depth and how far it turns")
+    func depthAndTurn() {
+        // Same target, swung a quarter turn and pushed in: about 90 degrees
+        // of turn, and the eye comes nearer the wall.
+        let swung = CameraFlight(stops: [
+            CameraStop(atMS: 0, holdMS: 500, x: 960, y: 540, width: 600, height: 400, fill: 0.4),
+            CameraStop(atMS: 3000, holdMS: 500, x: 960, y: 540, width: 600, height: 400, fill: 0.8, swing: 80),
+        ], bank: 0, canvas: Self.canvas)
+        let turn = swung.turn()
+        #expect(turn > 75 && turn < 95, "turned \(turn) degrees")
+        #expect(swung.depthTravel() > 200, "moved \(swung.depthTravel()) in depth")
+        // Sliding along the wall at one distance: no turn, no depth.
+        let slid = CameraFlight(stops: [
+            CameraStop(atMS: 0, x: 400, y: 540, width: 600, height: 400),
+            CameraStop(atMS: 3000, x: 1500, y: 540, width: 600, height: 400),
+        ], bank: 0, arc: 0, canvas: Self.canvas)
+        #expect(slid.turn() < 1)
+        #expect(slid.depthTravel() < 1)
+    }
+
     @Test("Between the ramps it cruises at an even speed, whatever the curve")
     func evenSpeed() throws {
         var (doc, cards) = Self.set()
         let flight = try doc.flyCamera(Self.asks(cards), bank: 0, ramp: 0.2).get()
         let geometry = CameraFlight.Geometry(camera: doc.shownCamera, flight: flight)
-        let legs = flight.legs(flight.path(geometry))
+        let leg = flight.leg(0, flight.path(geometry))
         let from = flight.stops[0].leaveMS, to = flight.stops[1].atMS
         let length = Double(to - from)
         var speeds: [Double] = []
         for share in stride(from: 0.3, through: 0.7, by: 0.05) {
             let ms = from + Int(length * share)
-            let a = flight.place(leg: 0, atMS: ms, legs: legs), b = flight.place(leg: 0, atMS: ms + 33, legs: legs)
+            let a = flight.place(leg: 0, atMS: ms, curve: leg), b = flight.place(leg: 0, atMS: ms + 33, curve: leg)
             speeds.append((b.eye - a.eye).length + (b.target - a.target).length)
         }
         let low = try #require(speeds.min()), high = try #require(speeds.max())
@@ -289,6 +309,7 @@ struct CameraFlightAgentTests {
         #expect(read.stops.count == 3 && read.stops[0].name == "Left" && read.stops[1].name == "2 layers")
         #expect(read.stops[2].name == "a point" && read.stops[2].hold == 3)
         #expect(read.roughness < 0.2)
+        #expect(read.turn > 30 && read.depth > 0 && read.travel >= read.depth)
         // The values read back are where the flight has the camera.
         let camera = doc.shownCamera.shown(atMS: 6000, cycleMS: 12_000)
         #expect(doc.cameraValue(.cameraSwing, atDocumentTimeMS: 6000) == camera.swing)
@@ -305,5 +326,83 @@ struct CameraFlightAgentTests {
         #expect(words([:])?.contains("two or more") == true)
         #expect(words(["stops": .array([.object(["seconds": 0, "x": 1, "y": 1]), .object(["x": 1, "y": 1])])])?.contains("seconds") == true)
         #expect(words(["stops": .array([.object(["seconds": 0]), .object(["seconds": 1, "x": 1, "y": 1])])])?.contains("a layer") == true)
+    }
+}
+
+/// A flight's stops on the timeline's Camera row: a diamond where the camera
+/// arrives at each and one where it leaves, dragged and deleted like keys.
+@Suite("Camera flight on the Camera row")
+struct CameraFlightRowTests {
+
+    static func flown() throws -> PhotonzDocument {
+        var (doc, cards) = CameraFlightTests.set()
+        try doc.flyCamera(CameraFlightTests.asks(cards)).get()
+        return doc
+    }
+
+    @Test("Each stop is a diamond where it arrives and one where it leaves, naming it")
+    func diamonds() throws {
+        let doc = try Self.flown()
+        #expect(doc.hasCameraKeys)
+        let moments = doc.cameraKeyMoments
+        #expect(moments.map(\.ms) == [0, 1500, 4000, 5500, 9000, 12_000])
+        #expect(moments[0].reading.contains("Left") && moments[2].reading.contains("Middle"))
+        #expect(moments.allSatisfy { $0.properties.contains(.cameraSwing) })
+    }
+
+    @Test("Dragging an arrival moves the stop with its hold; it never passes a neighbour")
+    func dragArrival() throws {
+        var doc = try Self.flown()
+        let moved = doc.moveCameraKeys(atMS: 4000, toMS: 3000)
+        #expect(moved == 3000)
+        let stop = try #require(doc.camera?.flight?.stops[1])
+        #expect(stop.atMS == 3000 && stop.holdMS == 1500)
+        #expect(doc.cameraKeyMoments.map(\.ms).contains(4500))
+        // Not past the stop before it leaves, nor the next arriving.
+        let early = doc.moveCameraKeys(atMS: 3000, toMS: 200)
+        let landed = try #require(early)
+        #expect(landed > 1500)
+        let lateMove = doc.moveCameraKeys(atMS: landed, toMS: 8900)
+        let late = try #require(lateMove)
+        #expect(late + 1500 < 9000)
+    }
+
+    @Test("Dragging a departure changes how long it holds")
+    func dragDeparture() throws {
+        var doc = try Self.flown()
+        let moved = doc.moveCameraKeys(atMS: 5500, toMS: 6000)
+        #expect(moved == 6000)
+        #expect(doc.camera?.flight?.stops[1].holdMS == 2000)
+    }
+
+    @Test("Deleting a stop's diamond takes the stop out; a flight left with one stop is gone")
+    func delete() throws {
+        var doc = try Self.flown()
+        let removed = doc.removeCameraKeys(atMS: 4000)
+        #expect(removed)
+        #expect(doc.camera?.flight?.stops.count == 2)
+        let gone = doc.removeCameraKeys(atMS: 0)
+        #expect(gone)
+        #expect(doc.camera?.flight == nil && !doc.hasCameraKeys)
+    }
+}
+
+/// The flight drawn over the canvas: the path the camera looks along and its
+/// numbered stops, seen through the camera at the playhead.
+@Suite("Camera flight drawn on the canvas")
+struct CameraFlightPathTests {
+
+    @Test("At a stop the stop's mark sits in the middle of the picture, and the path runs through every stop")
+    func marks() throws {
+        var (doc, cards) = CameraFlightTests.set()
+        try doc.flyCamera(CameraFlightTests.asks(cards)).get()
+        let drawn = doc.flightOnCanvas(atMS: 4000)
+        #expect(drawn.stops.count == 3)
+        let middle = try #require(drawn.stops[1])
+        #expect(abs(middle.x - 960) < 1 && abs(middle.y - 540) < 1)
+        #expect(drawn.path.compactMap { $0 }.count > 40)
+        // Nothing to draw without a flight.
+        doc.stopFlying()
+        #expect(doc.flightOnCanvas(atMS: 0).stops.isEmpty)
     }
 }

@@ -271,3 +271,25 @@ extension CameraFlight {
         }
     }
 }
+
+extension PhotonzDocument {
+    /// The flight drawn over the canvas at `ms`: the path the camera looks
+    /// along from its first stop to its last, and each stop's mark, seen
+    /// through the camera at that moment, in canvas points. A point behind
+    /// the camera is nil, so a line is broken there rather than drawn across.
+    public func flightOnCanvas(atMS ms: Int, samplesPerLeg: Int = 24) -> (path: [CGPoint?], stops: [CGPoint?]) {
+        guard let flight = camera?.flight, let first = flight.stops.first, let last = flight.stops.last else {
+            return ([], [])
+        }
+        let camera = shownCamera.shown(atMS: ms, cycleMS: max(1, documentDurationMS))
+        let seen = Projection3D(camera: camera, canvas: canvasSize)
+        let lens = shownCamera.shown(atMS: ms, cycleMS: max(1, documentDurationMS))
+        let span = max(1, last.leaveMS - first.atMS)
+        let count = max(2, samplesPerLeg * flight.stops.count)
+        let path = (0...count).map { i -> CGPoint? in
+            let at = first.atMS + span * i / count
+            return seen.project(flight.pose(atMS: at, camera: lens).target)
+        }
+        return (path, flight.stops.map { seen.project($0.target) })
+    }
+}

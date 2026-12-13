@@ -68,12 +68,100 @@ extension PhotonzDocument {
     /// Whether any camera or light value is keyed: what earns the timeline
     /// its Camera row.
     public var hasCameraKeys: Bool {
-        rowMotions.contains { !$0.keyframes.isEmpty }
+        rowMotions.contains { !$0.keyframes.isEmpty } || camera?.flight != nil
     }
 
     /// The Camera row's diamonds, first to last. Keys on different values
     /// within `PropertyKeys.nearMS` of each other are one diamond.
     public var cameraKeyMoments: [CameraKeyMoment] {
+        var moments = keyedCameraMoments
+        // A flight's stops: a diamond where the camera arrives at each and
+        // one where it leaves, sharing a diamond with keys at that moment.
+        for flown in flightMoments {
+            guard let stop = camera?.flight?.stops[flown.stop] else { continue }
+            let what = stop.name ?? "stop \(flown.stop + 1)"
+            let reading = flown.leaves ? "Flight leaves \(what)" : "Flight arrives at \(what)"
+            if let index = moments.firstIndex(where: { abs($0.ms - flown.ms) <= PropertyKeys.nearMS }) {
+                let shared = moments[index]
+                let properties = shared.properties + CameraFlight.rowProperties.filter { !shared.properties.contains($0) }
+                moments[index] = CameraKeyMoment(ms: shared.ms, properties: properties,
+                                                 reading: shared.reading + ", " + reading, ease: shared.ease)
+            } else {
+                moments.append(CameraKeyMoment(ms: flown.ms, properties: CameraFlight.rowProperties,
+                                               reading: reading, ease: nil))
+            }
+        }
+        return moments.sorted { $0.ms < $1.ms }
+    }
+
+    /// The diamonds a flight puts on the row: each stop's arrival, and its
+    /// departure where it holds.
+    var flightMoments: [(ms: Int, stop: Int, leaves: Bool)] {
+        guard let stops = camera?.flight?.stops else { return [] }
+        return stops.enumerated().flatMap { index, stop -> [(ms: Int, stop: Int, leaves: Bool)] in
+            stop.holdMS > PropertyKeys.nearMS
+                ? [(stop.atMS, index, false), (stop.leaveMS, index, true)] : [(stop.atMS, index, false)]
+        }
+    }
+
+    /// The flight's diamond near `ms`, if any.
+    private func flightMoment(near ms: Int) -> (ms: Int, stop: Int, leaves: Bool)? {
+        flightMoments.filter { abs($0.ms - ms) <= PropertyKeys.nearMS }
+            .min { abs($0.ms - ms) < abs($1.ms - ms) }
+    }
+
+    /// The least time a flight leaves between one stop leaving and the next arriving.
+    static let shortestLegMS = 200
+
+    /// A flight's diamond near `from` carried to `to`: an arrival moves its
+    /// stop, hold and all, a departure changes the hold; neither passes a
+    /// neighbouring stop. Returns where it landed.
+    private mutating func moveFlightMoment(near from: Int, to: Int) -> Int? {
+        guard var flight = camera?.flight, let hit = flightMoment(near: from) else { return nil }
+        let stops = flight.stops
+        let stop = stops[hit.stop]
+        let end = max(documentDurationMS, motionCycleLengthMS)
+        let earliest = hit.stop > 0 ? stops[hit.stop - 1].leaveMS + Self.shortestLegMS : 0
+        let latest = hit.stop + 1 < stops.count ? stops[hit.stop + 1].atMS - Self.shortestLegMS : end
+        let landed: Int
+        if hit.leaves {
+            landed = min(max(to, stop.atMS), max(stop.atMS, latest))
+            flight.stops[hit.stop].holdMS = landed - stop.atMS
+        } else {
+            let at = min(max(to, earliest), max(earliest, latest - stop.holdMS))
+            flight.stops[hit.stop].atMS = at
+            landed = at
+        }
+        flight.lifts = clearingLifts(for: flight)
+        var moved = camera ?? .default
+        moved.flight = flight
+        camera = moved
+        return landed
+    }
+
+    /// A flight's diamond near `ms` deleted: an arrival takes its stop out
+    /// (a flight left with one stop is gone), a departure leaves the stop
+    /// passing straight through. Returns whether there was one.
+    private mutating func removeFlightMoment(near ms: Int) -> Bool {
+        guard var flight = camera?.flight, let hit = flightMoment(near: ms) else { return false }
+        if hit.leaves {
+            flight.stops[hit.stop].holdMS = 0
+        } else {
+            flight.stops.remove(at: hit.stop)
+        }
+        if flight.stops.count < 2 {
+            stopFlying()
+            return true
+        }
+        flight.lifts = clearingLifts(for: flight)
+        var moved = camera ?? .default
+        moved.flight = flight
+        camera = moved
+        return true
+    }
+
+    /// The diamonds of the camera's and the light's keys.
+    private var keyedCameraMoments: [CameraKeyMoment] {
         let motions = rowMotions
         guard !motions.isEmpty else { return [] }
         let order = MotionProperty.cameraProperties + MotionProperty.lightProperties
@@ -115,8 +203,9 @@ extension PhotonzDocument {
     /// Returns where they landed, or nil when nothing was keyed there.
     @discardableResult
     public mutating func moveCameraKeys(atMS from: Int, toMS to: Int) -> Int? {
-        guard rowMotions.contains(where: { $0.keyIndex(near: from) != nil }) else { return nil }
-        let landing = min(max(0, to), max(0, documentDurationMS))
+        let flown = moveFlightMoment(near: from, to: to)
+        guard rowMotions.contains(where: { $0.keyIndex(near: from) != nil }) else { return flown }
+        let landing = flown ?? min(max(0, to), max(0, documentDurationMS))
         rewriteRowMotions { motion in
             guard let index = motion.keyIndex(near: from) else { return motion }
             var list = motion.keyframes
@@ -144,7 +233,8 @@ extension PhotonzDocument {
     /// Returns whether anything was keyed there.
     @discardableResult
     public mutating func removeCameraKeys(atMS ms: Int) -> Bool {
-        guard rowMotions.contains(where: { $0.keyIndex(near: ms) != nil }) else { return false }
+        let flown = removeFlightMoment(near: ms)
+        guard rowMotions.contains(where: { $0.keyIndex(near: ms) != nil }) else { return flown }
         var held: [(MotionProperty, MotionValue)] = []
         rewriteRowMotions({ motion in
             guard motion.keyIndex(near: ms) != nil else { return motion }

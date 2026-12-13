@@ -119,6 +119,9 @@ public struct CameraFlight: Hashable, Codable, Sendable {
     /// The camera's values a flight sets; the rest stay the camera's own.
     public static let flown: Set<MotionProperty> = [.cameraX, .cameraY, .cameraDepth, .cameraTip, .cameraSwing, .cameraRoll]
 
+    /// What a flight's diamond on the Camera row stands for, in the panel's order.
+    public static let rowProperties: [MotionProperty] = [.cameraDepth, .cameraX, .cameraY, .cameraRoll, .cameraTip, .cameraSwing]
+
     public static let standardBank: Double = 6
     public static let standardCreep: Double = 0.05
     public static let standardRamp: Double = 0.4
@@ -305,29 +308,31 @@ public struct CameraFlight: Hashable, Codable, Sendable {
     }
 
     func legs(_ path: Path) -> [Leg] {
-        guard stops.count > 1 else { return [] }
+        (0..<max(0, stops.count - 1)).map { leg($0, path) }
+    }
+
+    /// Leg `k`, from stop `k` to the next.
+    func leg(_ k: Int, _ path: Path) -> Leg {
         let targets = stops.map(\.target)
-        return (0..<(stops.count - 1)).map { k in
-            let a = stops[k], b = stops[k + 1]
-            let from = a.back, to = b.back
-            let d0 = max(path.leave[k], 1e-6), d1 = max(path.arrive[k + 1], 1e-6)
-            let span = (b.target - a.target).length
-            let lift = k < lifts.count ? lifts[k] : 0
-            let rise = arc * span
-            return Leg { s in
-                // What it looks at glides on a curve through every stop's
-                // target; the eye swings round it from the way it saw the
-                // last stop to the way it sees the next, stands off it at a
-                // distance that changes evenly by ratio, and rises away
-                // through the middle of the leg (more on a longer leg), so
-                // the move is a flight in an arc, not a dolly on a rail.
-                let target = Self.catmullRom(targets, span: k, t: s)
-                let back = Self.slerp(from, to, s)
-                let bump = sin(.pi * s)
-                let distance = exp(log(d0) + (log(d1) - log(d0)) * s) + rise * bump
-                let eye = target + back * distance + Point3D(x: 0, y: 0, z: lift * bump)
-                return (eye, target)
-            }
+        let a = stops[k], b = stops[k + 1]
+        let from = a.back, to = b.back
+        let d0 = max(path.leave[k], 1e-6), d1 = max(path.arrive[k + 1], 1e-6)
+        let span = (b.target - a.target).length
+        let lift = k < lifts.count ? lifts[k] : 0
+        let rise = arc * span
+        return Leg { s in
+            // What it looks at glides on a curve through every stop's
+            // target; the eye swings round it from the way it saw the last
+            // stop to the way it sees the next, stands off it at a distance
+            // that changes evenly by ratio, and rises away through the
+            // middle of the leg (more on a longer leg), so the move is a
+            // flight in an arc, not a dolly on a rail.
+            let target = Self.catmullRom(targets, span: k, t: s)
+            let back = Self.slerp(from, to, s)
+            let bump = sin(.pi * s)
+            let distance = exp(log(d0) + (log(d1) - log(d0)) * s) + rise * bump
+            let eye = target + back * distance + Point3D(x: 0, y: 0, z: lift * bump)
+            return (eye, target)
         }
     }
 
@@ -383,24 +388,23 @@ public struct CameraFlight: Hashable, Codable, Sendable {
         }
         guard let leg = stops.indices.dropLast().first(where: { ms > stops[$0].leaveMS && ms < stops[$0 + 1].atMS })
         else { return hold(stops.count - 1, ms) }
-        let legs = legs(path)
-        guard leg < legs.count else { return hold(leg, ms) }
-        let roll = bankedRoll(leg: leg, atMS: ms, legs: legs, geometry: geometry)
-        let place = place(leg: leg, atMS: ms, legs: legs)
+        let curve = self.leg(leg, path)
+        let roll = bankedRoll(leg: leg, atMS: ms, curve: curve)
+        let place = place(leg: leg, atMS: ms, curve: curve)
         return Pose(eye: place.eye, target: place.target, roll: roll)
     }
 
     /// Where the eye and target are on leg `leg` at `ms`.
-    func place(leg: Int, atMS ms: Int, legs: [Leg]) -> (eye: Point3D, target: Point3D) {
+    func place(leg: Int, atMS ms: Int, curve: Leg) -> (eye: Point3D, target: Point3D) {
         let from = stops[leg].leaveMS, to = stops[leg + 1].atMS
         let u = to > from ? Double(ms - from) / Double(to - from) : 1
-        return legs[leg].at(share: Self.travelled(u, ramp: ramp))
+        return curve.at(share: Self.travelled(u, ramp: ramp))
     }
 
     /// The roll on a leg: the stops' own rolls eased across it, and a bank
     /// into the turn the eye is making, read over a short window so it
     /// swells and settles rather than stepping where the path's curve does.
-    func bankedRoll(leg: Int, atMS ms: Int, legs: [Leg], geometry: Geometry) -> Double {
+    func bankedRoll(leg: Int, atMS ms: Int, curve: Leg) -> Double {
         let from = stops[leg].leaveMS, to = stops[leg + 1].atMS
         let u = to > from ? Double(ms - from) / Double(to - from) : 1
         let eased = Self.travelled(u, ramp: 0.5)
@@ -408,7 +412,7 @@ public struct CameraFlight: Hashable, Codable, Sendable {
         guard bank > 0 else { return base }
         func eye(_ t: Int) -> Point3D {
             let t = min(max(t, from), to)
-            return place(leg: leg, atMS: t, legs: legs).eye
+            return place(leg: leg, atMS: t, curve: curve).eye
         }
         let h = 33
         var lateral = 0.0
@@ -484,6 +488,32 @@ public struct CameraFlight: Hashable, Codable, Sendable {
     public func travel(fps: Double = 30, camera: SceneCamera = .default) -> Double {
         let eyes = eyes(fps: fps, camera: camera)
         return zip(eyes.dropFirst(), eyes).map { ($0 - $1).length }.reduce(0, +)
+    }
+
+    /// How far the eye travels toward and away from the wall in all, in
+    /// points: the depth a flight moves through, as opposed to sliding along.
+    public func depthTravel(fps: Double = 30, camera: SceneCamera = .default) -> Double {
+        let eyes = eyes(fps: fps, camera: camera)
+        return zip(eyes.dropFirst(), eyes).map { abs($0.z - $1.z) }.reduce(0, +)
+    }
+
+    /// How far the camera turns in all, in degrees: the angle between where
+    /// it looks on one frame and the next, added up.
+    public func turn(fps: Double = 30, camera: SceneCamera = .default) -> Double {
+        guard let span = spanMS, fps > 0 else { return 0 }
+        var lens = camera
+        if !(lens.perspective > 1e-3) { lens.perspective = SceneCamera.defaultPerspective }
+        let geometry = Geometry(camera: lens, flight: self)
+        let step = 1000 / fps
+        let count = Int(Double(span.upperBound - span.lowerBound) / step)
+        let looks: [Point3D] = (0...max(0, count)).compactMap {
+            let pose = pose(atMS: span.lowerBound + Int((Double($0) * step).rounded()), geometry: geometry)
+            let look = pose.target - pose.eye
+            return look.length > 1e-9 ? look / look.length : nil
+        }
+        return zip(looks.dropFirst(), looks).map { pair in
+            acos(min(max(pair.0.dot(pair.1), -1), 1)) * 180 / .pi
+        }.reduce(0, +)
     }
 }
 

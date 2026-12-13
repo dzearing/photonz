@@ -1,0 +1,44 @@
+{
+  "feature": "A camera that flies one seamless path through a 3D world",
+  "epic": "video-sizzle",
+  "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+  "summary": "A video's camera can now fly one smooth, curved path through stops in a 3D set, slowing to frame each and holding, with no cut. The path and its numbered stops are drawn on the canvas, the Camera row shows where it arrives at and leaves each stop, and one undo takes the whole flight away. Agents get it as fly_camera.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The test film was made through the agent tools on the probe by Scripts/one-take-flight-reel.mjs; the canvas checks are the walk camera-flight-walk.",
+  "switched": {},
+  "plan": {
+    "for": "Someone on a Mac who takes screenshots and has never heard of Photonz.",
+    "oneThing": "A screenshot can go all the way to a finished film in one place.",
+    "messages": ["You capture it", "You measure it", "You cut it into a film", "You share it, and here is where to get it"],
+    "form": "A journey, because the message is one: four stations of the work stand along a winding road into the dark, each further away than the last, and the camera travels the road in one take. Typographic stations, no screen recordings, no pointer, no aurora; distant points at many depths carry the sense of travel.",
+    "criticalElementPerBeat": ["the word Capture under a selected screenshot", "the red 220 between two pieces", "the playhead on the clips", "the address under the name, held 4 s"],
+    "scriptRefined": "Draft 1 stacked the stations so far ones showed through near ones; draft 2 spread the route and let each station come up as the camera heads for it; draft 3 slowed the legs (15 s to 18 s) and brought the address up only as the camera settles; draft 4 lowered the rise and creep so the camera reverses less.",
+    "filmIfAnything": "The same road, but each station is the real thing working (a real capture flashing, a real redline drawn, clips snapping on a real timeline), lit by a low sun across a landscape, with dust in the light and the music landing on each arrival.",
+    "filmToday": "Flat type and shapes in dark space, unlit, stations fading up on approach. The difference (a depth field in one call, real working UI at each stop) is folded into backdrops-with-real-depth-bokeh-lights-rain-snow and noted in this task's log."
+  },
+  "measured": {
+    "before": "Lamplighter pass 7 (cut between set-ups): 12 cuts in 30 s, longest shot 4.07 s, camera depth travel 1,630 pt, turn 100 degrees (python3 Scripts/reel-flow.py, task log 2026-12-12).",
+    "after": "One take final (18 s, 1080p): 0 cuts, longest shot 18 s; the flight's own roughness 0.064 (largest frame-to-frame change in camera velocity as a share of its fastest frame; bar 0.2, a cut is 1), travel 13,326 pt, depth 3,568 pt, turn 116 degrees. On the export, 1 step in the picture's move (3.17 s), which frame by frame is the Capture card leaving the frame edge, not the camera; 1.17 s of frames with nothing in them to line up are left out of that count."
+  },
+  "try": [
+    { "do": "Open the Reels page and play 'One take: capture to share, through a built world (draft 5, 1080p)'.", "shot": "2026-12-13-one-take-flight-sheet.png" },
+    { "do": "Pause at 0:05 on the Measure stop and at 0:16 on the end; read the words.", "shot": "2026-12-13-one-take-flight-measure-stop.png" },
+    { "do": "In Photonz Dev, make a 10 second video with three shapes at different depths (set each layer's depth in the Inspector) and ask an agent to fly_camera through them." },
+    { "do": "Click the canvas background so the frame is picked: the dashed path and numbered stops appear over the picture.", "shot": "2026-12-13-camera-flight-path-on-canvas-sc.png" },
+    { "do": "Drag a diamond on the Camera row to move a stop or change how long it holds; scrub the playhead between stops." },
+    { "do": "Press Command Z once: the flight, the path and the Camera row go.", "shot": "2026-12-13-camera-flight-undone-sc.png" }
+  ],
+  "evaluate": [
+    "Does the film read as one journey from capture to share, rather than four slides?",
+    "Is the pace graceful, or does the first departure from Capture feel like a whip?",
+    "Is the empty sky between Measure and Cut a breath or a lull?",
+    "Would you reach for a flight for a film like this, or would cuts have said it better?"
+  ],
+  "rough": [
+    "The flight is made by an agent (fly_camera) or by dragging its diamonds on the Camera row; a person cannot yet add a stop by hand from the canvas. No mock covers the surface.",
+    "Words are soft while the camera flies between stops (motion blur, 4 to 10 px edges); at every hold they are crisp at full size. reel-floors counts the in-flight readings.",
+    "reel-floors reads a one take's arrive and leave at each stop as a yo-yo and the fast first departure as cuts; folded into the-reel-lessons-the-user-taught-on-2026-12-12-a.",
+    "About 1.2 s of the film is near-empty sky between stops (most between Measure and Cut).",
+    "The distant points are 110 separate shapes added one call each; a depth field in one call is folded into backdrops-with-real-depth-bokeh-lights-rain-snow.",
+    "The test film is unlit (fast to export: 92 s at 1080p); a lit flight was not tried in this pass."
+  ]
+}
