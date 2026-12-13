@@ -24524,3 +24524,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Lit films are no longer traced twice to weigh the file: written once, re-encoded from themselves only if over budget (`DocumentMovieWriter` `slowPictures`).
 - Agents' `export` takes `draft: true` (canvas look, 480p): the whole reel in under 3 min.
 - Next: glass is half of what remains (follow-up `a-lit-reel-with-clear-glass-panes-exports-at-720`).
+
+## 2026-12-13: reel lessons in the skill
+
+- The reel recipe is split into four (reels.md, reel-edit.md, reel-sets.md, reel-type.md) under a new 22 KB-a-recipe budget; the whole skill's ceiling is 110 KB.
+- Every reel now starts from what it says and a form invented for it; make_reel's layout is one form to argue for. A fresh agent on the BeepBox brief remade the 9 December film before the map change and made a different one after it.
+- `Scripts/reel-floors.mjs` measures five of the ten craft floors off an export, plus sameness against earlier reels.
+- Next: floors 1, 2, 5 and 7 in watch_video (they need the document); dust waits on the dust task's measure.
