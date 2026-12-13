@@ -59,6 +59,24 @@ final class ModelerController {
         change { $0.setTool(tool) }
     }
 
+    /// An arrow key or its menu row: holds `axis` as the way the line being
+    /// drawn runs, or lets go of it.
+    func holdAxis(_ axis: ModelerAxis) {
+        guard case .line? = session.draft else { return }
+        var held = false
+        change { held = $0.lockAxis(axis) }
+        if !held { say("That axis is off this face") }
+    }
+
+    /// Shift held while a line is drawn holds the way it points.
+    @ObservationIgnored private var shiftDown = false
+
+    func shift(_ down: Bool) {
+        guard down != shiftDown else { return }
+        shiftDown = down
+        change { $0.setShift(down) }
+    }
+
     /// Runs `steps` as one undo step on the layer (making it if need be).
     func apply(_ steps: [ModelerStep]) {
         guard let editor else { return }
@@ -125,6 +143,13 @@ final class ModelerController {
             return true
         case 51, 117: // Delete
             change { $0.deleteTyped() }
+            return true
+        case 124, 123, 126: // Right, Left, Up: hold the red, green or blue axis
+            let axis: ModelerAxis = event.keyCode == 124 ? .red : event.keyCode == 123 ? .green : .blue
+            holdAxis(axis)
+            return true
+        case 125: // Down: let go of a held axis
+            change { $0.unlock() }
             return true
         case 49: // Space: Select, unless a size is being typed
             if session.draft != nil, !session.typed.isEmpty {

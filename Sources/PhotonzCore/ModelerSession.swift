@@ -157,7 +157,7 @@ public struct ModelerSurfaceHit: Hashable, Sendable {
 public struct ModelerPicker: Sendable {
     public let triangles: [ModelerTriangle]
     private let planes: [Int: ModelerPlane]
-    private let body: ModelerBody
+    let body: ModelerBody
     /// Every edge as a run of points, for finding the one under the pointer.
     private let edgeRuns: [(edge: Int, points: [Vec3])]
 
@@ -609,6 +609,12 @@ public struct ModelerSession: Sendable {
     public private(set) var hoverEdge: Int?
     /// With the Line, where a click would put the first corner (snapped).
     public private(set) var hoverPoint: Vec3?
+    /// What the point being drawn (or about to be) snapped to, for the view
+    /// to show: a corner, a middle, an axis (`ModelerInference`).
+    public private(set) var inference: ModelerInference?
+    /// A direction held while a line is drawn: an arrow key's axis, or the
+    /// way it pointed when Shift went down.
+    public private(set) var lock: ModelerLock?
     /// The body as the push-pull under way would leave it.
     public private(set) var preview: ModelerBody?
     /// The last push-pull's distance, which a double click repeats.
@@ -652,6 +658,8 @@ public struct ModelerSession: Sendable {
         draft = nil
         preview = nil
         typed = ""
+        lock = nil
+        inference = nil
         pressedAt = nil
         dragged = false
     }
@@ -681,10 +689,14 @@ public struct ModelerSession: Sendable {
     public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
         hover = picker.surface(along: ray)
         hoverEdge = tool == .eraser ? picker.edge(along: ray)?.edge : nil
-        if tool == .line, draft == nil, let hit = hover, let plane = hit.plane {
-            hoverPoint = snapForLine(ray, on: plane, near: hit.point)
-        } else {
-            hoverPoint = nil
+        hoverPoint = nil
+        if draft == nil {
+            inference = nil
+            if [.line, .rectangle, .circle].contains(tool), let hit = hover, let plane = hit.plane {
+                let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
+                inference = found
+                if tool == .line { hoverPoint = found.point }
+            }
         }
         follow(ray)
     }
@@ -715,17 +727,20 @@ public struct ModelerSession: Sendable {
             return [.erase(near: found.point)]
         case .line:
             guard let plane = hit.plane else { return nil }
-            let p = snapForLine(ray, on: plane, near: hit.point)
-            draft = .line(face: hit.face, plane: plane, points: [p], to: p)
+            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
+            inference = found
+            draft = .line(face: hit.face, plane: plane, points: [found.point], to: found.point)
             return nil
         case .rectangle:
             guard let plane = hit.plane else { return nil }
-            let p = ModelerSnap.grid(hit.point, on: plane, spacing: grid)
-            draft = .rectangle(face: hit.face, plane: plane, from: p, to: p)
+            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
+            inference = found
+            draft = .rectangle(face: hit.face, plane: plane, from: found.point, to: found.point)
         case .circle:
             guard let plane = hit.plane else { return nil }
-            let p = ModelerSnap.grid(hit.point, on: plane, spacing: grid)
-            draft = .circle(face: hit.face, plane: plane, centre: p, rim: p)
+            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
+            inference = found
+            draft = .circle(face: hit.face, plane: plane, centre: found.point, rim: found.point)
         case .pushPull:
             guard let face = hit.face, let plane = hit.plane else { return nil }
             draft = .pull(face: face, anchor: hit.point, normal: plane.normal, distance: 0)
@@ -770,22 +785,38 @@ public struct ModelerSession: Sendable {
         switch draft {
         case .rectangle(let face, let plane, let a, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
-            let p = ModelerSnap.grid(plane.project(ray.point(at: t)), on: plane, spacing: grid)
-            self.draft = .rectangle(face: face, plane: plane, from: a, to: p)
+            let found = infer(ray, on: plane, near: plane.project(ray.point(at: t)), onFace: face != nil)
+            inference = found
+            self.draft = .rectangle(face: face, plane: plane, from: a, to: found.point)
         case .circle(let face, let plane, let c, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
             let p = plane.project(ray.point(at: t))
-            let r = ModelerSnap.grid((p - c).length, spacing: grid)
+            let found = infer(ray, on: plane, near: p, onFace: face != nil)
+            let landed = found.kind != .grid && found.kind != .onFace && (found.point - c).length > 1e-9
+            inference = landed ? found : nil
             let dir = (p - c).length > 1e-9 ? (p - c).normalized : plane.drawingAxes.across
-            self.draft = .circle(face: face, plane: plane, centre: c, rim: c + dir * r)
+            let rim = landed ? found.point : c + dir * ModelerSnap.grid((p - c).length, spacing: grid)
+            self.draft = .circle(face: face, plane: plane, centre: c, rim: rim)
         case .pull(let face, let anchor, let normal, _):
-            guard let d = ModelerSnap.pullDistance(ray, from: anchor, along: normal) else { return }
-            self.draft = .pull(face: face, anchor: anchor, normal: normal, distance: ModelerSnap.grid(d, spacing: grid))
+            guard var d = ModelerSnap.pullDistance(ray, from: anchor, along: normal) else { return }
+            d = ModelerSnap.grid(d, spacing: grid)
+            inference = nil
+            // Over a corner: level with it.
+            if let corner = picker.corner(along: ray) {
+                let level = (corner - anchor).dot(normal)
+                if abs(level) > ModelerBody.tolerance * 100 {
+                    d = level
+                    inference = ModelerInference(point: corner, kind: .endpoint)
+                }
+            }
+            self.draft = .pull(face: face, anchor: anchor, normal: normal, distance: d)
             updatePreview()
         case .line(let face, let plane, let points, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
-            let p = snapForLine(ray, on: plane, near: plane.project(ray.point(at: t)), first: points.count >= 3 ? points.first : nil)
-            self.draft = .line(face: face, plane: plane, points: points, to: p)
+            let found = infer(ray, on: plane, near: plane.project(ray.point(at: t)), from: points.last,
+                              extra: points.count >= 3 ? [points[0]] : [], onFace: face != nil)
+            inference = found
+            self.draft = .line(face: face, plane: plane, points: points, to: found.point)
         }
     }
 
@@ -793,14 +824,51 @@ public struct ModelerSession: Sendable {
     /// it, as an angle seen from the eye (radians).
     public static let snapAngle = 0.01
 
-    /// Where a line's corner lands: on the first corner to close the loop,
-    /// on a corner or an edge lying in the plane, or on the grid.
-    private func snapForLine(_ ray: ModelerRay, on plane: ModelerPlane, near p: Vec3, first: Vec3? = nil) -> Vec3 {
+    /// Where a point being drawn lands (`ModelerPicker.infer`), with the
+    /// reach the pointer's ray gives at that depth.
+    private func infer(_ ray: ModelerRay, on plane: ModelerPlane, near p: Vec3, from: Vec3? = nil,
+                       extra: [Vec3] = [], onFace: Bool) -> ModelerInference {
         let reach = Self.snapAngle * max((p - ray.origin).length, 1e-6)
-        if let first, (first - p).length <= reach { return first }
-        if let corner = picker.corner(near: p, within: reach, on: plane) { return corner }
-        if let onEdge = picker.pointOnEdge(near: p, within: reach, on: plane) { return onEdge }
-        return ModelerSnap.grid(p, on: plane, spacing: grid)
+        return picker.infer(p, on: plane, reach: reach, grid: grid, from: from, extra: extra,
+                            lock: from == nil ? nil : lock, onFace: onFace)
+    }
+
+    // MARK: Holding a direction
+
+    /// An arrow key while a line is under way: holds `axis` as the way the
+    /// next side runs, or lets go when it is already held. False (and
+    /// nothing changes) when no line is under way or the axis stands off
+    /// the plane being drawn on.
+    @discardableResult
+    public mutating func lockAxis(_ axis: ModelerAxis) -> Bool {
+        guard case .line(_, let plane, _, _)? = draft else { return false }
+        if lock?.guide == .axis(axis) {
+            lock = nil
+            return true
+        }
+        guard abs(axis.direction.dot(plane.normal)) < 1e-6 else { return false }
+        lock = ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
+        return true
+    }
+
+    /// Lets go of a held direction (the down arrow).
+    public mutating func unlock() {
+        lock = nil
+    }
+
+    /// Shift down holds the way the line points now (its axis or edge
+    /// when it runs along one); Shift up lets go.
+    public mutating func setShift(_ down: Bool) {
+        guard down else {
+            if lock?.byShift == true { lock = nil }
+            return
+        }
+        guard lock == nil, case .line(_, _, let points, let to)? = draft, let last = points.last,
+              (to - last).length > 1e-9 else { return }
+        let direction = (to - last).normalized
+        var guide = ModelerInference.Guide.held
+        if let g = inference?.guide, inference?.kind == .grid || inference?.kind == .onFace { guide = g }
+        lock = ModelerLock(guide: guide, direction: direction, byShift: true)
     }
 
     /// A click with a line under way: the corner lands. Closing on the first
@@ -816,6 +884,7 @@ public struct ModelerSession: Sendable {
         }
         points.append(to)
         typed = ""
+        lock = nil
         if let host = face ?? picker.flatFace(on: plane, containing: points) {
             var trial = body
             if (try? trial.drawLine(points, on: host)) != nil {

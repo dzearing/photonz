@@ -200,23 +200,61 @@ final class ModelerSceneNSView: SCNView {
         }
 
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
-        let corner: Vec3? = {
-            if let p = session.hoverPoint { return p }
-            if case .line(_, _, _, let to)? = session.draft { return to }
-            return nil
-        }()
-        if let p = corner {
-            let dot = SCNNode(geometry: SCNSphere(radius: CGFloat(max(camera.distance, 0.5) * 0.006)))
-            dot.geometry?.firstMaterial = Self.flat(Self.redline, onTop: true)
-            dot.simdPosition = SIMD3(Float(p.x), Float(p.y), Float(p.z))
-            pointNode.addChildNode(dot)
-        } else if session.tool == .rectangle || session.tool == .circle, session.draft == nil, let hit = session.hover,
-           let plane = hit.plane {
-            let p = ModelerSnap.grid(hit.point, on: plane, spacing: session.grid)
-            let dot = SCNNode(geometry: SCNSphere(radius: CGFloat(max(camera.distance, 0.5) * 0.006)))
-            dot.geometry?.firstMaterial = Self.flat(Self.redline, onTop: true)
-            dot.simdPosition = SIMD3(Float(p.x), Float(p.y), Float(p.z))
-            pointNode.addChildNode(dot)
+        if let hint = session.inference { drawGuide(hint, session: session) }
+    }
+
+    /// The line a hint runs along, from the corner it runs from, in its
+    /// axis's colour: dashed while it is only found, whole and running on
+    /// past the pointer while it is held. An edge it is parallel or at
+    /// right angles to is lit in the same colour.
+    private func drawGuide(_ hint: ModelerInference, session: ModelerSession) {
+        guard let guide = hint.guide, let from = hint.from else { return }
+        let colour = Self.colour(of: guide)
+        let run = hint.point - from
+        guard run.length > 1e-9 else { return }
+        let dir = run.normalized
+        if hint.locked {
+            let reach = max(session.camera.distance * 4, run.length * 2)
+            if let node = Self.lines([[from - dir * reach, from + dir * reach]], colour: colour, onTop: true) {
+                pointNode.addChildNode(node)
+            }
+        } else {
+            // Dashes run on past the pointer, where the line being drawn
+            // does not cover them.
+            let dash = max(session.camera.distance * 0.012, 0.01)
+            let total = run.length + max(run.length * 0.35, session.camera.distance * 0.12)
+            let count = min(Int(total / dash), 600)
+            var runs: [[Vec3]] = []
+            for i in stride(from: 0, to: count, by: 2) {
+                runs.append([from + dir * (Double(i) * dash), from + dir * min(Double(i + 1) * dash, total)])
+            }
+            if let node = Self.lines(runs, colour: colour, onTop: true) { pointNode.addChildNode(node) }
+        }
+        switch guide {
+        case .parallel(let edge), .perpendicular(let edge):
+            if let node = Self.lines([session.body.points(ofEdge: edge)], colour: colour, onTop: true) {
+                pointNode.addChildNode(node)
+            }
+        case .axis, .held:
+            break
+        }
+    }
+
+    static let axisColours: [ModelerAxis: NSColor] = [
+        .red: NSColor(srgbRed: 0.86, green: 0.2, blue: 0.18, alpha: 1),
+        .green: NSColor(srgbRed: 0.2, green: 0.66, blue: 0.3, alpha: 1),
+        .blue: NSColor(srgbRed: 0.2, green: 0.4, blue: 0.9, alpha: 1),
+    ]
+
+    /// Parallel and at right angles to an edge: one colour, apart from the
+    /// three axes and the redline red.
+    static let edgeGuide = NSColor(srgbRed: 0.78, green: 0.22, blue: 0.78, alpha: 1)
+
+    static func colour(of guide: ModelerInference.Guide) -> NSColor {
+        switch guide {
+        case .axis(let a): axisColours[a] ?? redline
+        case .parallel, .perpendicular: edgeGuide
+        case .held: NSColor(white: 0.45, alpha: 1)
         }
     }
 
@@ -303,20 +341,22 @@ final class ModelerSceneNSView: SCNView {
             runs.append([Vec3(-reach, 0, k), Vec3(reach, 0, k)])
         }
         if let grid = lines(runs, colour: NSColor(white: 0.5, alpha: 0.22)) { node.addChildNode(grid) }
-        let axes: [(Vec3, NSColor)] = [
-            (Vec3(1, 0, 0), NSColor(srgbRed: 0.86, green: 0.2, blue: 0.18, alpha: 1)),
-            (Vec3(0, 1, 0), NSColor(srgbRed: 0.2, green: 0.4, blue: 0.9, alpha: 1)),
-            (Vec3(0, 0, 1), NSColor(srgbRed: 0.2, green: 0.66, blue: 0.3, alpha: 1)),
-        ]
-        for (axis, colour) in axes {
-            if let line = lines([[axis * -reach, axis * reach]], colour: colour) { node.addChildNode(line) }
+        for axis in ModelerAxis.allCases {
+            let d = axis.direction
+            if let line = lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? redline) { node.addChildNode(line) }
         }
         return node
     }
 
     // MARK: Pointer
 
+    override func flagsChanged(with event: NSEvent) {
+        super.flagsChanged(with: event)
+        controller.shift(event.modifierFlags.contains(.shift))
+    }
+
     override func mouseMoved(with event: NSEvent) {
+        controller.shift(event.modifierFlags.contains(.shift))
         let p = viewPoint(event)
         // The ray is read before the change: the session cannot be read
         // while it is being changed.

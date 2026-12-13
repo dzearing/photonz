@@ -220,6 +220,12 @@ struct EveryMenuCommandHasANameTests {
             "opens the panel's Time section for a person; set_speed sets the speed",
         "toolsMenu: tool.barTitle(onVideoBar: editor?.hasVideoToolBar ?? false)":
             "picks up a tool for the pointer; an agent works through commands, not a pointer",
+        "toolsMenu: tool.title":
+            "picks up a modelling tool for the pointer; an agent models with model_solid's steps",
+        "toolsMenu: \"Lock \\(axis.title) Axis\"":
+            "holds the axis a line is drawn along by the pointer; an agent gives model_solid exact points",
+        "toolsMenu: \"Unlock Axis\"":
+            "lets go of an axis held for the pointer; an agent gives model_solid exact points",
         "toolsMenu: \"Blade\"":
             "picks up a tool for the pointer; an agent works through commands, not a pointer",
         "toolsMenu: \"Decrease Brush Size\"":

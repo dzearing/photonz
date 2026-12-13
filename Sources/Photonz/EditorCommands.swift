@@ -1400,6 +1400,9 @@ struct EditorCommands: Commands {
     @ViewBuilder private var toolsMenu: some View {
         let tools = menuTools
         Menu("Tools") {
+          if let modeler = editor?.modeler {
+            modelerToolRows(modeler)
+          } else {
             ForEach(tools, id: \.self) { tool in
                 let key = editor.flatMap { editor in
                     ToolMenu.printedKey(for: tool, among: tools, active: editor.activeTool,
@@ -1434,8 +1437,41 @@ struct EditorCommands: Commands {
                     .keyboardShortcut("]", modifiers: [])
                     .disabled(!(editor?.bracketsStepBrushSize ?? false))
             }
+          }
         }
         .disabled(editor?.document == nil)
+    }
+
+    /// Edit ▸ Tools while the modelling view is up: its own tools, each with
+    /// its letter (Space for Select), and the arrows that hold an axis while
+    /// a line is drawn (`ModelerController`). The view takes these keys
+    /// first, so the rows print them and a click picks the same thing.
+    @ViewBuilder private func modelerToolRows(_ modeler: ModelerController) -> some View {
+        ForEach(ModelerTool.allCases, id: \.self) { tool in
+            Toggle(tool.title, isOn: Binding(
+                get: { modeler.session.tool == tool },
+                set: { _ in modeler.setTool(tool) }))
+            .keyboardShortcut(tool.letter.map { KeyboardShortcut(KeyEquivalent($0), modifiers: []) }
+                ?? KeyboardShortcut(.space, modifiers: []))
+        }
+        Divider()
+        let drawingLine: Bool = if case .line? = modeler.session.draft { true } else { false }
+        ForEach(ModelerAxis.allCases, id: \.self) { axis in
+            Button("Lock \(axis.title) Axis") { modeler.holdAxis(axis) }
+                .keyboardShortcut(Self.arrowKey(for: axis), modifiers: [])
+                .disabled(!drawingLine)
+        }
+        Button("Unlock Axis") { modeler.change { $0.unlock() } }
+            .keyboardShortcut(.downArrow, modifiers: [])
+            .disabled(modeler.session.lock == nil)
+    }
+
+    private static func arrowKey(for axis: ModelerAxis) -> KeyEquivalent {
+        switch axis {
+        case .red: .rightArrow
+        case .green: .leftArrow
+        case .blue: .upArrow
+        }
     }
 
     /// The tools the bar offers in this window, in its order.

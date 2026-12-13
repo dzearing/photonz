@@ -1,0 +1,313 @@
+import Foundation
+
+// MARK: - Inference snapping
+//
+// Where a point being drawn lands, and what it landed on, so the view can say
+// so: a corner, the middle of an edge, a circle's center, somewhere on an edge,
+// or on a face; and, from the last corner of a line, along the red, green or
+// blue axis, or parallel or at right angles to an edge lying on the same
+// plane. An arrow key holds an axis and Shift holds the way the line points
+// (`ModelerLock`), so a person can carry a direction past what would pull it
+// away. Points win over directions, and the nearer kind of point over the
+// looser one (a corner before a middle, a middle before a center, a center
+// before anywhere on an edge), so the hint a person sees is predictable.
+//
+// Everything is in the plane being drawn on; round edges are met on their
+// true circles, never on the facets they are shown with.
+
+/// The three axes, coloured as the view draws them: red across, green in
+/// depth, blue up.
+public enum ModelerAxis: String, CaseIterable, Hashable, Codable, Sendable {
+    case red, green, blue
+
+    public var direction: Vec3 {
+        switch self {
+        case .red: Vec3(1, 0, 0)
+        case .green: Vec3(0, 0, 1)
+        case .blue: Vec3(0, 1, 0)
+        }
+    }
+
+    public var title: String {
+        switch self {
+        case .red: "Red"
+        case .green: "Green"
+        case .blue: "Blue"
+        }
+    }
+
+    /// The arrow key that holds it, as a menu prints it.
+    public var arrow: String {
+        switch self {
+        case .red: "\u{2192}"
+        case .green: "\u{2190}"
+        case .blue: "\u{2191}"
+        }
+    }
+}
+
+/// What a point being drawn snapped to.
+public struct ModelerInference: Hashable, Sendable {
+    public enum Kind: Hashable, Sendable {
+        case endpoint, midpoint, center, onEdge, onFace
+        /// On the grid, or where the pointer is with no grid.
+        case grid
+    }
+
+    /// The direction it runs from the last corner, when it runs along one.
+    public enum Guide: Hashable, Sendable {
+        case axis(ModelerAxis)
+        case parallel(edge: Int)
+        case perpendicular(edge: Int)
+        /// The way the line pointed when Shift went down.
+        case held
+    }
+
+    public var point: Vec3
+    public var kind: Kind
+    public var guide: Guide?
+    /// The corner the guide runs from.
+    public var from: Vec3?
+    /// The guide is held by an arrow key or Shift.
+    public var locked = false
+    /// The edge it lies on or takes its direction from.
+    public var edge: Int?
+
+    public init(point: Vec3, kind: Kind, guide: Guide? = nil, from: Vec3? = nil, locked: Bool = false, edge: Int? = nil) {
+        self.point = point
+        self.kind = kind
+        self.guide = guide
+        self.from = from
+        self.locked = locked
+        self.edge = edge
+    }
+
+    /// The tag beside the hint: what it snapped to, or the way it runs.
+    public var label: String? {
+        switch kind {
+        case .endpoint: return "Endpoint"
+        case .midpoint: return "Midpoint"
+        case .center: return "Center"
+        case .onEdge: return "On edge"
+        case .onFace, .grid: break
+        }
+        switch guide {
+        case .axis(let a)?: return "On \(a.title.lowercased()) axis"
+        case .parallel?: return "Parallel"
+        case .perpendicular?: return "Perpendicular"
+        case .held?: return nil
+        case nil: break
+        }
+        return kind == .onFace ? "On face" : nil
+    }
+}
+
+/// A direction held while a line is drawn.
+public struct ModelerLock: Hashable, Sendable {
+    public var guide: ModelerInference.Guide
+    /// Unit length.
+    public var direction: Vec3
+    /// Held by Shift (let go when Shift comes up) rather than an arrow key.
+    public var byShift: Bool
+}
+
+extension ModelerPicker {
+
+    /// A point worth landing on: a corner, the middle of an edge, a center.
+    struct SnapPoint {
+        var point: Vec3
+        var kind: ModelerInference.Kind
+        var edge: Int?
+    }
+
+    /// The corners, middles and centers lying in `plane`, the nearer kinds
+    /// first.
+    func snapPoints(on plane: ModelerPlane) -> [SnapPoint] {
+        func inPlane(_ p: Vec3) -> Bool { abs(plane.distance(to: p)) < 1e-6 }
+        var out: [SnapPoint] = []
+        for id in body.vertices.keys.sorted() {
+            guard let v = body.vertices[id], inPlane(v.position) else { continue }
+            out.append(SnapPoint(point: v.position, kind: .endpoint))
+        }
+        for id in body.edges.keys.sorted() {
+            guard let edge = body.edges[id] else { continue }
+            let a = body.position(edge.start), b = body.position(edge.end)
+            guard inPlane(a), inPlane(b) else { continue }
+            switch edge.curve {
+            case .line:
+                out.append(SnapPoint(point: (a + b) * 0.5, kind: .midpoint, edge: id))
+            case .arc(let c, let axis, _):
+                guard inPlane(c) else { continue }
+                out.append(SnapPoint(point: c, kind: .center, edge: id))
+                guard edge.start != edge.end else { continue }
+                let half = body.sweep(of: edge) / 2
+                let d0 = a - c
+                out.append(SnapPoint(point: c + d0 * cos(half) + axis.cross(d0) * sin(half), kind: .midpoint, edge: id))
+            }
+        }
+        return out
+    }
+
+    /// The straight edges lying in `plane`, as unit directions.
+    func straightDirections(on plane: ModelerPlane) -> [(edge: Int, direction: Vec3)] {
+        var out: [(Int, Vec3)] = []
+        for id in body.edges.keys.sorted() {
+            guard let edge = body.edges[id], case .line = edge.curve else { continue }
+            let a = body.position(edge.start), b = body.position(edge.end)
+            guard abs(plane.distance(to: a)) < 1e-6, abs(plane.distance(to: b)) < 1e-6, (b - a).length > 1e-9 else { continue }
+            out.append((id, (b - a).normalized))
+        }
+        return out
+    }
+
+    /// Where the line through `origin` along `direction` (both in `plane`)
+    /// crosses an edge lying in that plane, nearest `near` and within
+    /// `reach` of it; round edges are met on their true circles.
+    func crossing(from origin: Vec3, along direction: Vec3, near: Vec3, reach: Double,
+                  on plane: ModelerPlane) -> (point: Vec3, edge: Int)? {
+        let n = plane.normal
+        var best: (Vec3, Int, Double)?
+        func consider(_ q: Vec3, _ edge: Int) {
+            let d = (q - near).length
+            if d <= reach, d < (best?.2 ?? .infinity) { best = (q, edge, d) }
+        }
+        for id in body.edges.keys.sorted() {
+            guard let edge = body.edges[id] else { continue }
+            let a = body.position(edge.start), b = body.position(edge.end)
+            guard abs(plane.distance(to: a)) < 1e-6, abs(plane.distance(to: b)) < 1e-6 else { continue }
+            switch edge.curve {
+            case .line:
+                // origin + direction t = a + (b - a) u, solved in the plane.
+                let e = b - a
+                let den = direction.cross(e).dot(n)
+                guard abs(den) > 1e-12 else { continue }
+                let w = a - origin
+                let t = w.cross(e).dot(n) / den
+                let u = w.cross(direction).dot(n) / den
+                guard u >= -1e-9, u <= 1 + 1e-9, abs(t) > 1e-9 else { continue }
+                consider(origin + direction * t, id)
+            case .arc(let c, let axis, let r):
+                guard abs(plane.distance(to: c)) < 1e-6 else { continue }
+                let w = origin - c
+                let bq = direction.dot(w), cq = w.dot(w) - r * r
+                let disc = bq * bq - cq
+                guard disc >= 0 else { continue }
+                let sweep = body.sweep(of: edge)
+                let d0 = a - c
+                for t in [-bq - disc.squareRoot(), -bq + disc.squareRoot()] where abs(t) > 1e-9 {
+                    let q = origin + direction * t
+                    let dq = q - c
+                    var angle = atan2(axis.dot(d0.cross(dq)), d0.dot(dq))
+                    if angle < 0 { angle += 2 * .pi }
+                    if edge.start == edge.end || angle <= sweep + 1e-9 { consider(q, id) }
+                }
+            }
+        }
+        return best.map { ($0.0, $0.1) }
+    }
+
+    /// The corner the ray passes nearest, within `angle` as seen from its
+    /// origin.
+    public func corner(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle) -> Vec3? {
+        var best: (Vec3, Double)?
+        for v in body.vertices.values {
+            let w = v.position - ray.origin
+            let t = w.dot(ray.direction)
+            guard t > 1e-6 else { continue }
+            let score = (w - ray.direction * t).length / t
+            if score <= angle, score < (best?.1 ?? .infinity) { best = (v.position, score) }
+        }
+        return best?.0
+    }
+
+    /// Where a point being drawn at `p` (on `plane`, the pointer's own place)
+    /// lands, and on what.
+    ///
+    /// - `from`: the last corner of a line, for directions; nil for a shape's
+    ///   corner or a line's first.
+    /// - `extra`: corners drawn so far that are not in the body yet.
+    /// - `lock`: a held direction from `from`.
+    /// - `onFace`: the pointer is over a face, not the ground.
+    public func infer(_ p: Vec3, on plane: ModelerPlane, reach: Double, grid spacing: Double,
+                      from: Vec3? = nil, extra: [Vec3] = [], lock: ModelerLock? = nil,
+                      onFace: Bool = false) -> ModelerInference {
+        var points = snapPoints(on: plane)
+        points.insert(contentsOf: extra.map { SnapPoint(point: $0, kind: .endpoint) }, at: 0)
+        if let from { points.removeAll { ($0.point - from).length < 1e-9 } }
+
+        // A held direction: everything lands on its line.
+        if let from, let lock {
+            let dir = lock.direction
+            let q = from + dir * (p - from).dot(dir)
+            var found = ModelerInference(point: q, kind: .grid, guide: lock.guide, from: from, locked: true)
+            if let hit = points.filter({ (($0.point - from) - dir * ($0.point - from).dot(dir)).length < 1e-6 })
+                .min(by: { ($0.point - q).length < ($1.point - q).length }), (hit.point - q).length <= reach {
+                found.point = hit.point
+                found.kind = hit.kind
+                found.edge = hit.edge
+            } else if let cross = crossing(from: from, along: dir, near: q, reach: reach, on: plane) {
+                found.point = cross.point
+                found.kind = .onEdge
+                found.edge = cross.edge
+            } else {
+                found.point = from + dir * ModelerSnap.grid((p - from).dot(dir), spacing: spacing)
+            }
+            return found
+        }
+
+        // A point: the nearest of the first kind within reach.
+        for kind in [ModelerInference.Kind.endpoint, .midpoint, .center] {
+            let near = points.filter { $0.kind == kind && ($0.point - p).length <= reach }
+            if let hit = near.min(by: { ($0.point - p).length < ($1.point - p).length }) {
+                return Self.withAxis(ModelerInference(point: hit.point, kind: kind, edge: hit.edge), from: from)
+            }
+        }
+        if let on = pointOnEdge(near: p, within: reach, on: plane) {
+            return Self.withAxis(ModelerInference(point: on, kind: .onEdge), from: from)
+        }
+
+        // A direction from the last corner.
+        if let from, (p - from).length > reach {
+            var guides: [(ModelerInference.Guide, Vec3, Int?)] = ModelerAxis.allCases
+                .filter { abs($0.direction.dot(plane.normal)) < 1e-6 }
+                .map { (.axis($0), $0.direction, nil) }
+            for (edge, d) in straightDirections(on: plane) {
+                guard !ModelerAxis.allCases.contains(where: { abs(abs($0.direction.dot(d)) - 1) < 1e-9 }) else { continue }
+                guides.append((.parallel(edge: edge), d, edge))
+                guides.append((.perpendicular(edge: edge), plane.normal.cross(d).normalized, edge))
+            }
+            var best: (ModelerInference.Guide, Vec3, Int?, Double)?
+            for (guide, d, edge) in guides {
+                let w = p - from
+                let gap = (w - d * w.dot(d)).length
+                if gap <= reach, gap < (best?.3 ?? .infinity) - 1e-12 { best = (guide, d, edge, gap) }
+            }
+            if let (guide, d, edge, _) = best {
+                let dir = (p - from).dot(d) < 0 ? -d : d
+                let q = from + dir * (p - from).dot(dir)
+                if let cross = crossing(from: from, along: dir, near: q, reach: reach, on: plane) {
+                    return ModelerInference(point: cross.point, kind: .onEdge, guide: guide, from: from, edge: cross.edge)
+                }
+                let length = ModelerSnap.grid((p - from).dot(dir), spacing: spacing)
+                return ModelerInference(point: from + dir * length, kind: onFace ? .onFace : .grid, guide: guide, from: from,
+                                        edge: edge)
+            }
+        }
+
+        let free = ModelerSnap.grid(p, on: plane, spacing: spacing)
+        return ModelerInference(point: free, kind: onFace ? .onFace : .grid, from: from)
+    }
+
+    /// A point that lies straight along an axis from `from` says so.
+    static func withAxis(_ found: ModelerInference, from: Vec3?) -> ModelerInference {
+        guard let from else { return found }
+        let w = found.point - from
+        guard w.length > 1e-9 else { return found }
+        var out = found
+        out.from = from
+        for axis in ModelerAxis.allCases where w.normalized.cross(axis.direction).length < 1e-9 {
+            out.guide = .axis(axis)
+        }
+        return out
+    }
+}

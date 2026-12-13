@@ -21,6 +21,7 @@ struct ModelingView: View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 ModelerSceneRepresentable(controller: controller, editor: editorState)
+                hint(in: geo.size)
                 readout(in: geo.size)
             }
         }
@@ -66,6 +67,48 @@ struct ModelingView: View {
         }
     }
 
+    /// What the point being drawn snapped to: a small mark in the redline
+    /// red, its shape the kind of point (a dot for a corner, a diamond for a
+    /// middle, a ring for a center, a square on an edge, an open square on a
+    /// face), and a short tag saying it; along an axis the tag wears the
+    /// axis's colour.
+    @ViewBuilder
+    private func hint(in size: CGSize) -> some View {
+        let _ = controller.revision
+        if let hint = controller.session.inference, let p = controller.session.camera.project(hint.point, in: size),
+           p.x >= 0, p.y >= 0, p.x <= size.width, p.y <= size.height {
+            ModelerHintMark(kind: hint.kind)
+                .position(p)
+                .allowsHitTesting(false)
+            if let label = hint.label {
+                Text(label)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Self.tagFill(hint)))
+                    .fixedSize()
+                    .position(x: min(max(p.x + 16, 40), size.width - 40), y: min(max(p.y + 18, 12), size.height - 12))
+                    .allowsHitTesting(false)
+                    .accessibilityLabel("Snapped: \(label)")
+                    .playtestControl("Snap hint", detail: label)
+            }
+        }
+    }
+
+    /// Dark for a point, the axis's own colour along an axis, both deep
+    /// enough for white words in light and dark.
+    private static func tagFill(_ hint: ModelerInference) -> Color {
+        switch hint.guide {
+        case .axis(let a)? where hint.kind == .grid || hint.kind == .onFace:
+            Color(nsColor: (ModelerSceneNSView.axisColours[a] ?? .black).blended(withFraction: 0.25, of: .black) ?? .black)
+        case .parallel?, .perpendicular?:
+            Color(nsColor: ModelerSceneNSView.edgeGuide.blended(withFraction: 0.25, of: .black) ?? .black)
+        default:
+            Color.black.opacity(0.78)
+        }
+    }
+
     private var toolBar: some View {
         HStack(spacing: 6) {
             ForEach(ModelerTool.allCases, id: \.self) { tool in
@@ -89,5 +132,38 @@ struct ModelingView: View {
         .frame(height: 44)
         .glassEffect(.regular, in: .capsule)
         .contentShape(.capsule)
+    }
+}
+
+/// The small mark where a point being drawn snapped, in the redline red,
+/// shaped by what it landed on.
+struct ModelerHintMark: View {
+    let kind: ModelerInference.Kind
+
+    var body: some View {
+        let red = Color(nsColor: ModelerSceneNSView.redline)
+        Group {
+            switch kind {
+            case .endpoint:
+                Circle().fill(red).frame(width: 9, height: 9)
+                    .overlay(Circle().stroke(.white, lineWidth: 1.5))
+            case .midpoint:
+                Rectangle().fill(red).frame(width: 8, height: 8).rotationEffect(.degrees(45))
+                    .overlay(Rectangle().stroke(.white, lineWidth: 1.2).frame(width: 8, height: 8).rotationEffect(.degrees(45)))
+            case .center:
+                ZStack {
+                    Circle().stroke(red, lineWidth: 2).frame(width: 11, height: 11)
+                    Circle().fill(red).frame(width: 3, height: 3)
+                }
+            case .onEdge:
+                Rectangle().fill(red).frame(width: 7, height: 7)
+                    .overlay(Rectangle().stroke(.white, lineWidth: 1))
+            case .onFace:
+                Rectangle().stroke(red, lineWidth: 1.5).frame(width: 8, height: 8)
+            case .grid:
+                Circle().fill(red).frame(width: 6, height: 6)
+            }
+        }
+        .shadow(color: .black.opacity(0.35), radius: 1)
     }
 }

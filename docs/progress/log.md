@@ -24510,3 +24510,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Next: in-plane arrangement (shapes touching a face's edge, eraser, trim),
   inference snapping with hints, line/arc/polygon tools, move/rotate/scale,
   render parity with the canvas, the floor option for modelled solids.
+
+## 2026-12-13 — 3D modeler run 5: inference snapping
+
+- Modelling view snaps to corners, edge middles, circle centers, edges and faces, and runs along red/green/blue axes or parallel/perpendicular to edges, with a mark and a tag saying which (`ModelerInference.swift`, `ModelerInferenceTests`).
+- Arrow keys lock an axis, Shift locks the direction; Edit > Tools lists the modelling tools and axis locks while the view is up.
+- Walk `modeler-snap-hints-walk`, audit `queue/audits/2026-12-13-modeler-snap-hints.json`.
+- Next: select + move/rotate with the same inference, divide N, polygon/arc tools.

@@ -1,0 +1,353 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-snap-hints-walk",
+  "seed": "Inference snapping in the modelling view, at Next defaults with no flag changed (task a-3d-modeler-part-1-open-any-solid-and-edit-its, run 5). Builds the 4 by 3 by 2.5 block of modeler-door-line-eraser-walk the same way, then with Line (L): a hint on a corner (Endpoint) and on the middle of an edge (Midpoint); a line from the middle of the left edge of the top runs along the red axis (dashed red guide, On red axis); the right arrow holds red, so the pointer can wander off it; near the right edge it stops on that edge's middle and lands, splitting the top; Rectangle (R) offers a corner too. Points are modelling-view points for a 1015 by 868 view from ModelerCamera.start, worked out with a copy of its projection.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "describe",
+      "stage": "0-1-empty",
+      "note": "the modelling view: ground grid, axes, its own tool bar with Rectangle in hand"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-1-empty"
+    },
+    {
+      "do": "move",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        520,
+        470
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "4"
+    },
+    {
+      "do": "key",
+      "key": ","
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "describe",
+      "stage": "0-2-floor",
+      "note": "a 4 by 3 floor on the ground, a modelled solid layer made"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-2-floor"
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "move",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "click",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "0-3-block",
+      "note": "the floor pulled up 2.5 into a block"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-3-block"
+    },
+    {
+      "do": "key",
+      "key": "l"
+    },
+    {
+      "do": "move",
+      "at": [
+        642,
+        300
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "1-endpoint",
+      "note": "Line in hand, the pointer just inside the top's front right corner: a round mark on the corner and the tag Endpoint"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-endpoint"
+    },
+    {
+      "do": "expect",
+      "control": "Snap hint",
+      "present": true
+    },
+    {
+      "do": "move",
+      "at": [
+        391,
+        247
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "2-midpoint",
+      "note": "the pointer near the middle of the top's front edge: a diamond on the middle and the tag Midpoint"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-midpoint"
+    },
+    {
+      "do": "move",
+      "at": [
+        314,
+        165
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        314,
+        165
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        618,
+        220
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "3-red-axis",
+      "note": "a line started at the middle of the top's left edge, the pointer a little off straight across: it runs along a dashed red guide, tagged On red axis"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-red-axis"
+    },
+    {
+      "do": "key",
+      "key": "right"
+    },
+    {
+      "do": "move",
+      "at": [
+        506,
+        240
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "4-red-locked",
+      "note": "the right arrow holds the red axis: the pointer well off it toward the front, the line stays straight across on a whole red guide"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-red-locked"
+    },
+    {
+      "do": "move",
+      "at": [
+        690,
+        273
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "5-locked-to-edge",
+      "note": "still held, the pointer near the right edge: the line stops on the middle of the right edge, tagged Midpoint"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-locked-to-edge"
+    },
+    {
+      "do": "click",
+      "at": [
+        690,
+        273
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "6-split",
+      "note": "the held line landed from the middle of the left edge to the middle of the right edge, splitting the top in two"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-split"
+    },
+    {
+      "do": "key",
+      "key": "r"
+    },
+    {
+      "do": "move",
+      "at": [
+        184,
+        202
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "7-rectangle-corner",
+      "note": "Rectangle in hand near the top's front left corner: it offers the corner, tagged Endpoint"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-rectangle-corner"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.25
+    },
+    {
+      "do": "describe",
+      "stage": "8-back",
+      "note": "back on the canvas with the solid"
+    },
+    {
+      "do": "snapshot",
+      "name": "8-back"
+    }
+  ]
+}

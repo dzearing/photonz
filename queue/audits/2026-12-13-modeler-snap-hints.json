@@ -1,0 +1,30 @@
+{
+  "feature": "Snapping hints in the modelling view",
+  "epic": "video-sizzle",
+  "summary": "While you draw in the modelling view, the point snaps to corners, the middles of edges, circle centers and edges, or runs along the red, green and blue axes or parallel or square to an edge, and a small mark with a tag says which. The arrow keys lock an axis and Shift locks the way the line points. The modelling tools and the axis locks are in Edit > Tools with their keys.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default.",
+  "switched": {},
+  "try": [
+    { "do": "Open a new picture and choose Layer > Model a Solid. Draw a rectangle, then press P and pull it up into a block." },
+    { "do": "Press L and move the pointer near a top corner of the block: a red dot sits on the corner, tagged Endpoint.", "shot": "2026-12-13-modeler-snap-1-endpoint-sc.png" },
+    { "do": "Move near the middle of a top edge: a diamond tagged Midpoint.", "shot": "2026-12-13-modeler-snap-2-midpoint-sc.png" },
+    { "do": "Click the middle of the left top edge and move across the top: the line runs along a dashed red guide, tagged On red axis.", "shot": "2026-12-13-modeler-snap-3-red-axis-sc.png" },
+    { "do": "Press the right arrow, then move the pointer off toward the front: the line stays straight across on a whole red guide.", "shot": "2026-12-13-modeler-snap-4-red-locked-sc.png" },
+    { "do": "Still locked, move near the right edge: it stops on that edge's middle. Click to split the top.", "shot": "2026-12-13-modeler-snap-5-locked-to-edge-sc.png" },
+    { "do": "Open Edit > Tools while the modelling view is up: its tools with their keys, and Lock Red, Green and Blue Axis on the arrows." },
+    { "do": "Press R and move near a corner: the rectangle offers the corner too.", "shot": "2026-12-13-modeler-snap-7-rectangle-corner-sc.png" }
+  ],
+  "evaluate": [
+    "Does the tag beside the mark tell you what you snapped to without having to read it twice?",
+    "Do the snaps feel predictable: a corner always beating the middle of an edge, a point always beating an axis?",
+    "Is the reach right, or does the pointer get pulled onto things you did not mean (about 12 points on screen)?",
+    "Are the right, left and up arrows for red, green and blue easy to remember, with down to unlock?"
+  ],
+  "rough": [
+    "No mock covers the modelling view; placement follows UX-PATTERNS (hints on the canvas, commands in Edit > Tools).",
+    "Lines and guides are 1 point wide, so a dashed guide is faint on a light face.",
+    "The blue axis cannot be locked while drawing on the ground or a level top: drawing is flat on the face it starts on, so a line cannot leave it. Drawing up a wall from the ground is a later step.",
+    "No 'from a point' alignment yet (lining up with a corner elsewhere along an axis), and Shift does not lock the plane of a face hovered over.",
+    "Point marks are all the redline red, told apart by shape and tag rather than by colour; axis guides wear the axis colours, and parallel or square to an edge is magenta."
+  ]
+}
