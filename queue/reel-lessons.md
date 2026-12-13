@@ -50,6 +50,15 @@ picture) and shooting that, so key shots are exactly what the story needs
 rather than whatever a screenshot happened to contain. Pick what serves the
 idea, and notice when you are reaching for what you used last time.
 
+Landed 2026-12-13 (all of the above): `recipes/reels.md`, "The form is
+invented for each film" (sameness as the failure, the palette, the questions)
+and the storyboard's `form` field; `reel-from-screenshots.md` lost "give each
+beat a click", the fixed beat rate and Aurora first as the calm backdrop;
+`reel-sets.md` makes the one take flight a choice for a journey, not the
+default. Sameness is measured across reels, never pass or fail:
+`node Scripts/reel-floors.mjs <reel> --against <earlier reels>` compares form,
+backdrop and palette.
+
 **Questions worth asking each time**
 - Would the last reel's viewer recognise this one as the same format? If so,
   why is that right here?
@@ -84,7 +93,13 @@ idea, and notice when you are reaching for what you used last time.
 
 ## Craft floors
 
-Each is a defect in any reel. Check in brackets.
+Each is a defect in any reel. Check in brackets. All ten are in the skill as
+"Floors no reel goes under" (`recipes/reels.md`, 2026-12-13), each with the
+frame to look at. `node Scripts/reel-floors.mjs <reel.mp4> --frames <dir>`
+measures 3, 4, 8, 9 and 10 off an export and writes the frames of each
+finding; 1, 2, 5 and 7 need the document (where each face, floor and control
+is) and 6 needs the dust task's mote measure, so those are checked by eye
+until watch_video measures them.
 
 1. **Words on an object stay on it** through lens and moves (text within 1 px
    of its face). User: "why is the text off the glass." Landed: 1d4c48af9.
@@ -141,3 +156,14 @@ Each is a defect in any reel. Check in brackets.
     be graceful", then: "zooming in and out or centering the camera can be all
     good for fluidity or emphasis. Just not repetitive zoom
     in/out/in/out/in/out etc."
+11. **Every change tweens; nothing is hidden by hoping it is covered.** Width,
+    height, visibility, clipping, masks, blur and brightness all move smoothly
+    across a transition. A piece leaving fades or moves out on its own, never
+    vanishes in one frame behind something assumed to cover it; a clip grows
+    or shrinks, never switches on or off; blur eases down, never cuts off
+    (render each transition with the other side hidden: the leaving piece
+    still leaves smoothly; no property jumps or reverses within one
+    transition). User: "i want to make 100% certain that widths tween,
+    visibility tweens, clipping tweens. we don't hope that something is
+    covered up before removing it. We tween it out. smooth and graceful, no
+    frame is 'weird'".
