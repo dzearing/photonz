@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:45:13.199Z",
-  "updated": "2026-12-13T15:00:26.077Z",
+  "updated": "2026-12-13T15:23:28.252Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"as we adjust these mistakes, can we learn from them and adjust skills that would create these reels\". The ledger queue/reel-lessons.md was written by the intake window the same day from the user's corrections; the runner prompt now requires every future reel correction to land in the ledger, the skill and the checks in the same commit. Overlaps a-sizzle-reel-skill-how-an-agent-plans-paces-and (the planning process) and a-pointer-only-when-the-story-needs-one-designed (the pointer tool): those build the tools and the planning section; this task makes sure every correction is in the skill and measured. Coordinate rather than write the same section twice. User, 2026-12-12, on this: \"I don't necessarily want a fixed process or hard rules about things. I specifically said the path fly thing, for example, because every single video felt like the same glorified slide deck. Consider how to be creative.\" So the camera flight is one tool in the palette, not the default, and no reel is judged on its cut count.",
@@ -56,6 +56,14 @@
     {
       "t": "2026-12-13T15:00:26.076Z",
       "note": "Fresh agent 1 (06:50 to 06:58, 8 min, the split skill): planned in writing with a form field and two forms weighed, chose Color Bubbles over Aurora, removed a pointer that landed on the File menu, link held 2.5 s at 18:1. But it chose make_reel and made the same film as the 2026-12-09 BeepBox eval reel (reel-floors: same form, backdrop and palette; the contact sheets match beat for beat, even 'A blank grid' and 'Scale: easy :)'). Cause: SKILL.md's map sent 'a reel of an app from its screenshots' straight to the make_reel recipe. Rerouted every reel through reels.md first and made make_reel's layout a form to argue for; fresh agent 2 started 07:05 on the same brief."
+    },
+    {
+      "t": "2026-12-13T15:19:16.318Z",
+      "note": "Fresh agent 2 (07:00 to 07:10, the rerouted skill): no make_reel; full-frame crops of BeepBox on its own black, hard cuts on bar lines, big type in its own cyan; three forms weighed in writing, dream vs today written; reel-floors: light, yo-yo, jump back ok, link beepbox.co 4.25 s at 14.6:1, unlike all six reels compared. Lessons it still broke: an imperative pair ('Click a row. Hear it.'), a claim not in its materials ('Export .wav.'), a bright paragraph 2.5 s of the 5.5 s it needs (floor 9), a spotlight snapping on at a cut (it said so itself). The type recipe now repeats the words rule where words are written. Left rough, not filed: agent 1's make_reel pointer landed on the File menu instead of Play (the pointer task a-pointer-only-when-the-story-needs-one-designed covers clicks on real controls); agent 2 wanted a live recording of a tune being composed and had only stills (materials, not an app gap). Full Scripts/test.sh green at 07:30 (a first run during agent 2's export failed a GPU timing test under contention and ModelerFuzzTests slice 4 once; the fuzz flake is logged on a-3d-modeler-part-1-open-any-solid-and-edit-its)."
+    },
+    {
+      "t": "2026-12-13T15:23:28.251Z",
+      "note": "Landed 2a056a745: items 1, 2, 4 and 5 met (skill split and rewritten with the ledger's two kinds, coverage and budgets green, two fresh-agent BeepBox reels with plans and floor results in queue/audits/2026-12-13-the-reel-lessons-in-the-skill.json, follow-ups folded). Item 3 is partly met: Scripts/reel-floors.mjs measures floors 3 (jump back), 4 (light), 8 (closing link), 9 (words) and 10 (yo-yo) plus sameness, run on Lamplighter pass 7 and the Ghoztty make_reel round 20 film. LEFT: floors 1 (words off their face), 2 (a piece below the floor), 5 (glass reading as glass) and 7 (a click on a control that answers) need the document, so measure them in watch_video (it knows each face, floor, solid and click target; TDD in PhotonzCore); floor 6 (dust) waits on dust-in-the-light-stays-fine-and-natural-when-th's mote measure, then goes into reel-floors.mjs."
     }
   ],
   "started": "2026-12-13T14:34:09.763Z"

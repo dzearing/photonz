@@ -23951,3 +23951,16 @@
 {"t":"2026-12-13T14:32:46.970Z","ev":"task_note","id":"a-3d-pane-fades-in-and-out-when-its-opacity-is-k"}
 {"t":"2026-12-13T14:33:05.495Z","ev":"triage","summary":"merged 0, dropped 1 (crash from a runner half-built probe, fixed before it landed), moved 1 (music bake-off to the end of the user block, still no Listen votes), tagged 1 (reel lessons to video-sizzle), reset 0, groomed 0 (all open tasks have goal, acceptance, epic), folded 4 findings, renumbered p1 42 and p2 71; open 176 -> 175"}
 {"t":"2026-12-13T14:33:52.754Z","ev":"digest","file":"2026-12-13.md"}
+{"t":"2026-12-13T14:34:09.769Z","ev":"task_started","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","title":"What the user taught about reels on 2026-12-12 is in the shipped skill: craft floors as checks, creative direction as how it thinks","priority":"p1-high"}
+{"t":"2026-12-13T14:41:31.758Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
+{"t":"2026-12-13T14:50:27.234Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
+{"t":"2026-12-13T14:50:27.355Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
+{"t":"2026-12-13T14:50:27.442Z","ev":"task_note","id":"reels-stop-defaulting-to-the-purple-aurora-each"}
+{"t":"2026-12-13T14:50:27.531Z","ev":"task_note","id":"dust-in-the-light-stays-fine-and-natural-when-th"}
+{"t":"2026-12-13T14:50:47.348Z","ev":"task_note","id":"a-pointer-only-when-the-story-needs-one-designed"}
+{"t":"2026-12-13T15:00:26.078Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
+{"t":"2026-12-13T15:06:00.390Z","ev":"task_created","id":"every-transition-is-one-continuous-tween-nothing","priority":"p1-high","title":"Every transition is one continuous tween: nothing pops, flickers, clips on and off, or snaps out of blur"}
+{"t":"2026-12-13T15:06:05.262Z","ev":"task_resequenced","id":"every-transition-is-one-continuous-tween-nothing","from":4110,"to":0.45}
+{"t":"2026-12-13T15:10:18.121Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T15:19:16.320Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
+{"t":"2026-12-13T15:23:28.253Z","ev":"task_pending","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","from":"in_progress","note":"Landed 2a056a745: items 1, 2, 4 and 5 met (skill split and rewritten with the ledger's two kinds, coverage and budgets green, two fresh-agent BeepBox reels with plans and floor results in queue/audits/2026-12-13-the-reel-lessons-in-the-skill.json, follow-ups folded). Item 3 is partly met: Scripts/reel-floors.mjs measures floors 3 (jump back), 4 (light), 8 (closing link), 9 (words) and 10 (yo-yo) plus sameness, run on Lamplighter pass 7 and the Ghoztty make_reel round 20 film. LEFT: floors 1 (words off their face), 2 (a piece below the floor), 5 (glass reading as glass) and 7 (a click on a control that answers) need the document, so measure them in watch_video (it knows each face, floor, solid and click target; TDD in PhotonzCore); floor 6 (dust) waits on dust-in-the-light-stays-fine-and-natural-when-th's mote measure, then goes into reel-floors.mjs."}
