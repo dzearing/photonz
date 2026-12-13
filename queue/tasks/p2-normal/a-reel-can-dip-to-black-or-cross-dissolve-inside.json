@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T02:02:30.031Z",
-  "updated": "2026-12-13T14:32:02.542Z",
+  "updated": "2026-12-13T17:33:34.225Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Lamplighter pass 8 draft 2 (2026-12-12), the cut to the real window at 20.0 s and the end card at 27 s. Reproduced: Scripts/lamplighter-pass8.mjs with the Dip rectangle added via add_shape (frame 0,0,W,H, no depth) and opacity keyed 0 to 100 from 27.0 to 27.5; video_frame at 28.8 s (/tmp/lamp8/t1/f-28.8.png) showed the lit wall and the lantern glow unchanged, no darkening, and the address text (no depth) was nowhere in frame: flat layers are placed in the scene as walls and the camera frames them. Workaround used: a 7x canvas dark rectangle at set_layer depth 500 (in front of the camera path), the address at depth 520, and the camera squared to the canvas centre (tip 0, swing 0) while the frame is dark.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-13T14:32:02.541Z",
       "note": "seq 639.6875 -> 670"
+    },
+    {
+      "t": "2026-12-13T17:33:34.224Z",
+      "note": "Also needed for a bright end card: the Lamplighter address, a text card standing at the camera in the lit room, can only be as bright as the room's light makes it. #ECE6DA came out (138,147,172), 6.8 to 1; white (151,163,194), 8.2 to 1, still a cool grey. A flat layer drawn over the lit frame would let the link be its own white (found on words-meant-to-be-read-are-always-in-focus-lens, 2026-12-13)."
     }
   ]
 }

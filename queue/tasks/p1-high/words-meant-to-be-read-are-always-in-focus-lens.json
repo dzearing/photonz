@@ -5,11 +5,11 @@
   "epic": "reels",
   "priority": "p1-high",
   "seq": 0.42,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T15:33:19.032Z",
-  "updated": "2026-12-13T15:33:19.179Z",
+  "updated": "2026-12-13T17:41:36.139Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-13: \"in the lamplighter set, many of the critical screens showing text were blurry as if focal lens was incorrectly set. Even the very last slide with the url was blurry. This is a grave mistake. You can use focal effects to diminish and/or highlight things to give a feeling or help deemphasize some things, but you can never do that on critical things a user should be able to read! Is this a skill problem? How come you didn't think of the readability? ... if an ad agency shipped that they'd be ask to redo it or be fired.\"\nWhy it shipped: floor 9 (everything meant to be read can be read) is checked by watch_video's line problems, which judge a text layer's time on screen and opacity (Sources/PhotonzCore/VideoWatch.swift around line 395), never its sharpness; and the pane terminal text is a picture on a solid, so no text check sees it at all. Floor 8 (closing link) checks contrast only. The intake window and the runner both judged the reel from 256 px contact sheets, where blur cannot be seen. Suspects for the link, not confirmed: the lens pull or glow/bloom on the end card, or the dark card rendered through the lit pipeline. Related: every-transition-is-one-continuous-tween (transitions); the reel-lessons floor 12 states the rule.",
@@ -30,6 +30,41 @@
     {
       "t": "2026-12-13T15:33:19.178Z",
       "note": "seq 4110 -> 0.42"
+    },
+    {
+      "t": "2026-12-13T15:46:44.851Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T16:29:51.954Z",
+      "note": "Reproduced (16:00 UTC): rebuilt the approved scene on the probe (Scripts/lamplighter-pass8.mjs --scale 0.66667) and rendered single frames. Letter edge width (10-90% rise, Scripts/reel-sharpness.mjs) against the same frame with the lens off: pane words at 10 s 8.0-9.3 px vs 2.2-2.4 flat; the link at 29 s 5.6 px vs 1.57 flat. Cause by elimination: depth of field alone. The focusOn calls opened the lens to f/1.2 and keyed the focus to fixed distances (2.1 m at 0 s easing to 3.7 m at 20 s; 1.2 m at 27.55 s while the camera was still arriving), which the moving camera never matched. Bloom 3 / halation 4 off: no change (9.28 vs 9.3, 5.63 vs 5.6). Shutter 180 on the glide adds about 1 px (f/22 alone read 3.0-3.7 vs 2.3 flat). The window text (focus keyed onto the hero at 20 s), title and tagline were already sharp (1.5-2.1 px). The link was also dim: #ECE6DA lit by the room came out (138,147,172), 6.8 to 1."
+    },
+    {
+      "t": "2026-12-13T16:29:52.038Z",
+      "note": "Chose focus follows the words being read (with stop-down for lines at different depths, and a shorter smear while reading) over exempting words from blur, because a pro tool keeps words sharp by pulling focus to them (After Effects Link Focus Distance to Layer, a focus puller on set) and sharp letters on a blurred pane would look pasted on. Words are read by default for text layers (and text on a solid's face); set_layer read:false leaves type-as-texture to the lens, read:true holds a picture's words. Final 720p export started 08:20 PST (16:20 UTC) from the approved draft 2 scene with only the readability changed (guard in the app, link white); the last one took 121 min, expect about 10:20 PST."
+    },
+    {
+      "t": "2026-12-13T17:01:45.999Z",
+      "note": "Final on the Reels page 08:55 PST as 'Lamplighter pass 8 (final, sharp)' (queue/reels/2026-12-13-lamplighter-pass-8-final-sharp.mp4, 1280x720, 30 s, export 1846 s). Code committed e403909c8, full suite green (18,791 tests)."
+    },
+    {
+      "t": "2026-12-13T17:34:43.572Z",
+      "note": "owns these walks: real-lens-walk, camera-settings-on-the-frame-walk, camera-move-menu-walk"
+    },
+    {
+      "t": "2026-12-13T17:41:36.038Z",
+      "note": "left rough (not filed, below the bar or covered): (1) the top row's blue pane sits in the lantern glare at about 8 s and 18 s and its words read 2.6 to 1 there (floor 9 contrast, part of the draft 2 film the user approved; changing tint or light would change the film); (2) watch_video's new sharpness pass renders two lit frames every half second, so 14 s of the lit glass film took 276 s to watch; (3) off an export a line blurred past recognition is not found by the reel checker (no flat frame), watch_video catches those; (4) no Inspector control for 'words to read' yet, agents set it with set_layer read. The link brightness limit is folded into a-reel-can-dip-to-black-or-cross-dissolve-inside."
+    },
+    {
+      "t": "2026-12-13T17:41:36.137Z",
+      "note": "Reproduced: pane words 8-9 px letter edges and the link 5.6 px vs 1.6-2.4 flat; cause depth of field alone (f/1.2, focus keyed to distances the moving camera never matched; bloom/halation no effect, 180 shutter +1 px). App: WordsInFocus.swift keeps every line being read in focus in drawn() (focus eases onto it, stops down for two depths, smear cut while reading; set_layer read false/true), 14 tests. Check: watch_video softWords against the frame drawn flat (verified live: clean as built, names the blurred window at 20-24 s), Scripts/reel-sharpness.mjs, floor 12 in reel-floors.mjs (old final fails 114 of 483 readings, new one passes all). Lamplighter pass 8 (final, sharp) re-rendered at 720p from the approved draft 2 with only readability changed (link white, 8.2:1 crop / 7.8:1 checker, held 2.25 s, 1.6 px edges); on the Reels page. Skill floor 9 + reel-sets lens paragraph; ledger floor 12 marked landed. Audit queue/audits/2026-12-13-words-in-focus.json with before/after 2x crops. Commits e403909c8, a76af8602; full suite green twice; lens walks green."
     }
-  ]
+  ],
+  "started": "2026-12-13T15:46:44.850Z",
+  "walks": [
+    "real-lens-walk",
+    "camera-settings-on-the-frame-walk",
+    "camera-move-menu-walk"
+  ],
+  "completed": "2026-12-13T17:41:36.138Z"
 }
