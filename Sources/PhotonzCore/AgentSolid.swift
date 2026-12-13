@@ -29,6 +29,8 @@ public struct AgentSolidCall: Hashable, Sendable {
     /// shape's `seconds` and `lengthSeconds`); empty runs it as a drawn
     /// layer does. Its track is its own, as a model's is.
     public var placement = AgentTimePlacement()
+    /// Its glow from within (`AgentSolidGlow`); nil leaves it.
+    public var glow: AgentSolidGlow?
 
     public init(layer: String? = nil, kind: SolidKind? = nil, colorHex: String? = nil, depth: Double? = nil,
                 roundness: Double? = nil, height: Double? = nil, thickness: Double? = nil, square: Bool? = nil,
@@ -70,6 +72,96 @@ public struct AgentSolidCall: Hashable, Sendable {
     }
 }
 
+/// A solid's glow from within as an agent asks for it (add_solid glow,
+/// glowStrength, glowReach, glowCycle): the layer's Glow effect, read under a
+/// real light as light it gives off (`Layer.solidGlow`).
+public struct AgentSolidGlow: Hashable, Sendable {
+    /// Its colour; nil keeps it (or the cycle's first, on a new glow).
+    public var colorHex: String?
+    /// Take the glow off, and its keys.
+    public var off: Bool
+    /// How bright, 0 to 1; nil keeps it (1 on a new glow).
+    public var strength: Double?
+    /// How far its light reaches: the Glow's Size, 0 to 40.
+    public var reach: Double?
+    /// Colours it shifts through in turn, as keys on its colour.
+    public var cycle: [String]?
+    /// How long from one colour of the cycle to the next.
+    public var cycleSeconds: Double?
+
+    public init(colorHex: String? = nil, off: Bool = false, strength: Double? = nil, reach: Double? = nil,
+                cycle: [String]? = nil, cycleSeconds: Double? = nil) {
+        self.colorHex = colorHex
+        self.off = off
+        self.strength = strength
+        self.reach = reach
+        self.cycle = cycle
+        self.cycleSeconds = cycleSeconds
+    }
+
+    /// From one colour of a cycle to the next when nothing is said.
+    public static let standardCycleSeconds = 2.0
+    /// The most keys a cycle writes.
+    public static let mostCycleKeys = 600
+}
+
+extension PhotonzDocument {
+    /// Puts `glow` on the layer `id` as its first Glow (an Inner glow, the
+    /// light from within), or changes that glow, or takes it off. A cycle is
+    /// written as keys on the glow's colour, one a colour from when the
+    /// layer comes on to when it goes (on a picture, round its lap), and
+    /// replaces any it had.
+    public mutating func agentGlow(_ glow: AgentSolidGlow, on id: UUID) -> Result<Void, AgentToolError> {
+        func fail(_ words: String) -> Result<Void, AgentToolError> { .failure(AgentToolError("add_solid: \(words)")) }
+        guard let layer = layer(id: id) else { return fail("the layer went away.") }
+        if glow.off {
+            let glows: Set<MotionProperty> = [.glow, .glowColor, .glowOpacity]
+            updateLayer(id: id) { edited in
+                edited.style.effects.removeAll { $0.glow != nil }
+                edited.motions = edited.motions?.filter { !glows.contains($0.property) }
+                if edited.motions?.isEmpty == true { edited.motions = nil }
+            }
+            return .success(())
+        }
+        let had = layer.style.effects.firstIndex { $0.glow != nil }
+        var made = had.flatMap { layer.style.effects[$0].glow } ?? GlowEffect(
+            colorHex: glow.colorHex ?? glow.cycle?.first ?? GlowEffect.startingColorHex, opacity: 1, kind: .inner)
+        if let hex = glow.colorHex { made.colorHex = hex }
+        if let strength = glow.strength { made.opacity = min(max(strength, 0), 1) }
+        if let reach = glow.reach {
+            made.size = min(max(CGFloat(reach), GlowEffect.sizeRange.lowerBound), GlowEffect.sizeRange.upperBound)
+        }
+        made.isOn = true
+        let finished = made
+        updateLayer(id: id) { edited in
+            if let had { edited.style.effects[had] = .glow(finished) } else { edited.style.effects.append(.glow(finished)) }
+        }
+        guard let cycle = glow.cycle, cycle.count >= 2 else { return .success(()) }
+        let step = max(Int(((glow.cycleSeconds ?? AgentSolidGlow.standardCycleSeconds) * 1000).rounded()), 100)
+        let start: Int, end: Int
+        if hasTime {
+            let owner = clockOwner(of: layer)
+            start = owner.time?.inMS ?? 0
+            end = owner.time?.outMS ?? max(documentDurationMS, start + step * cycle.count)
+        } else {
+            // Round once and home again: the lap the keys give a picture.
+            start = 0
+            end = step * cycle.count
+        }
+        var keys: [AgentKey] = []
+        var at = start, index = 0
+        while at <= end, keys.count < AgentSolidGlow.mostCycleKeys {
+            keys.append(AgentKey(atMS: at, value: .color(cycle[index % cycle.count])))
+            at += step
+            index += 1
+        }
+        switch agentSetKeys(AgentSetKeys(layer: id.uuidString, property: .glowColor, keys: keys, replace: true)) {
+        case .failure(let error): return .failure(error)
+        case .success: return .success(())
+        }
+    }
+}
+
 extension AgentTools {
 
     /// Every real material by name, and none: what a material argument takes.
@@ -94,6 +186,11 @@ extension AgentTools {
             "seed": ["type": "integer", "description": "Another number is another fall of the same cloth or curtain."],
             "profile": ["type": "array", "description": "A turned shape's outline, bottom to top, as [radius, height] pairs in any units (it is fitted to the frame): [[0,0],[0.4,0],[0.5,1],[0.45,1],[0.36,0.1],[0,0.1]] is a cup.", "items": ["type": "array", "items": ["type": "number"], "minItems": 2, "maxItems": 2]],
             "name": ["type": "string", "description": "The layer's name in the Layers list."],
+            "glow": ["type": "string", "description": "It glows from within in this colour, #RRGGBB, under a real light: its face shines (frosted glass evenly, its rim brighter) and its light colours the floor, its neighbours and the haze, adding to the room's light. none takes it off. Its Glow in the panel; key it with set_keys glowColor and glowOpacity."],
+            "glowStrength": ["type": "number", "minimum": 0, "maximum": 100, "description": "How bright the glow is, in percent: 100 is a lit panel that keeps white words on it legible. 100 when left out on a new glow."],
+            "glowReach": ["type": "number", "minimum": 0, "maximum": 40, "description": "How far the glow's light reaches into the room (the Glow's Size): 0 lights only what is right beside it, 6 the standard, 20 a pool on the floor, 40 lights the room."],
+            "glowCycle": ["type": "array", "items": ["type": "string"], "minItems": 2, "description": "Colours, #RRGGBB, the glow shifts through in turn and back to the first, from when the solid comes on to when it goes: written as keys on its glow colour."],
+            "glowCycleSeconds": ["type": "number", "minimum": .number(0.1), "description": "How long the glow takes from one colour of glowCycle to the next. 2 when left out."],
             "seconds": ["type": "number", "minimum": 0,
                         "description": "On a video: when a new solid comes on, on the video's clock. The playhead when left out."],
             "lengthSeconds": ["type": "number", "minimum": .number(0.05),
@@ -160,12 +257,61 @@ extension AgentTools {
             call.frame = frame
         }
         call.name = args["name"]?.stringValue
+        switch solidGlow(args) {
+        case .failure(let error): return .failure(error)
+        case .success(let glow): call.glow = glow
+        }
         let placement = timePlacement(args)
         call.placement = AgentTimePlacement(startMS: placement.startMS, lengthMS: placement.lengthMS)
         if call.layer != nil, !call.placement.isEmpty {
             return fail("seconds and lengthSeconds are for a new solid; trim or move_clip retimes one already there.")
         }
         return .success(.addSolid(document: document, call: call))
+    }
+
+    /// add_solid's glow, cycle and all; nil where none of it was said.
+    static func solidGlow(_ args: [String: AgentJSON]) -> Result<AgentSolidGlow?, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentSolidGlow?, AgentToolError> { .failure(AgentToolError("add_solid: \(words)")) }
+        var glow = AgentSolidGlow()
+        var said = false
+        if let word = args["glow"]?.stringValue {
+            said = true
+            if word.lowercased() == "none" {
+                glow.off = true
+            } else {
+                guard let hex = hexColour(word) else { return fail("glow is #RRGGBB or none, not \(word).") }
+                glow.colorHex = hex
+            }
+        }
+        if let percent = args["glowStrength"]?.doubleValue {
+            guard percent.isFinite, percent >= 0 else { return fail("glowStrength is a percent, 0 to 100.") }
+            said = true
+            glow.strength = min(percent, 100) / 100
+        }
+        if let reach = args["glowReach"]?.doubleValue {
+            guard reach.isFinite, reach >= 0 else { return fail("glowReach is 0 to 40.") }
+            said = true
+            glow.reach = min(reach, Double(GlowEffect.sizeRange.upperBound))
+        }
+        if let list = args["glowCycle"] {
+            guard case .array(let words) = list else { return fail("glowCycle is a list of colours, #RRGGBB.") }
+            var colours: [String] = []
+            for word in words {
+                guard let text = word.stringValue, let hex = hexColour(text) else {
+                    return fail("each glowCycle colour is #RRGGBB.")
+                }
+                colours.append(hex)
+            }
+            guard colours.count >= 2 else { return fail("a glowCycle needs at least two colours to shift between.") }
+            said = true
+            glow.cycle = colours
+        }
+        if let seconds = args["glowCycleSeconds"]?.doubleValue {
+            guard seconds.isFinite, seconds >= 0.1 else { return fail("glowCycleSeconds is at least 0.1.") }
+            said = true
+            glow.cycleSeconds = seconds
+        }
+        return .success(said ? glow : nil)
     }
 
     /// #RRGGBB, upper case, from what an agent wrote (with or without #).

@@ -54,9 +54,12 @@ public struct LitStagePiece: Hashable, Sendable {
     /// never rests on anything nor holds anything up (`LitRest`), which
     /// would pull it out of its group's shape. Empty for a lone piece.
     public var carried: [LitStageCarry]
+    /// The light a solid piece gives off from within (`LitGlow`).
+    public var glow: LitGlow?
 
     public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil,
-                foot: CGFloat? = nil, top: CGFloat? = nil, moves: Bool = false, carried: [LitStageCarry] = []) {
+                foot: CGFloat? = nil, top: CGFloat? = nil, moves: Bool = false, carried: [LitStageCarry] = [],
+                glow: LitGlow? = nil) {
         self.name = name
         self.frame = frame
         self.lift = lift
@@ -66,6 +69,7 @@ public struct LitStagePiece: Hashable, Sendable {
         self.top = top
         self.moves = moves
         self.carried = carried
+        self.glow = glow
     }
 }
 
@@ -255,7 +259,13 @@ public enum LitStage {
                     if piece.carried.isEmpty {
                         resting.append(LitRest.Resting(index: solids.count, piece: piece,
                                                        mover: solid.primitive.map { .primitive($0) } ?? .box))
-                        lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                        // One its keys move stands the floor where it rests
+                        // (`floorPieces`, `Layer.restingFrame`), never where
+                        // the move has it now: a pane rising out of the floor
+                        // lifted the floor with it.
+                        if !(piece.moves && floorPieces != nil) {
+                            lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                        }
                     } else {
                         carried.append((solids.count, piece.carried))
                     }
@@ -276,7 +286,9 @@ public enum LitStage {
             resting.append(LitRest.Resting(index: solids.count - 1, piece: piece,
                                            mover: .card(footInset: (Double(frame.maxY) - foot) * unit * shrink,
                                                         drawn: max(foot - top, 0) * unit * shrink)))
-            lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
+            if !(piece.moves && floorPieces != nil) {
+                lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
+            }
         }
         // A group's members, carried by its move as one.
         carryGroups(carried, in: &solids, canvas: canvas, unit: unit, standing: standing, eye: eye)
@@ -372,9 +384,10 @@ public enum LitStage {
         guard fit.isFinite, fit > 0 else { return nil }
         let size = Vec3(e.x * fit, e.y * fit, max(e.z, 0) * fit)
         let tip = solid.tip.isFinite ? solid.tip : 0, swing = solid.swing.isFinite ? solid.swing : 0
-        let placed = LitSolid(name: piece.name, shape: .mesh(solid.mesh, size: size), position: .zero,
+        var placed = LitSolid(name: piece.name, shape: .mesh(solid.mesh, size: size), position: .zero,
                               rotation: Vec3(-tip, swing, 0),
                               material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5))
+        placed.glow = piece.glow
         let lifted = max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift)
         let (_, _, r2) = placed.rotationRows
         let cam = camera()

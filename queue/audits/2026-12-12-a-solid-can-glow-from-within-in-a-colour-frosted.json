@@ -1,0 +1,66 @@
+{
+  "feature": "A solid can glow from within in a colour (frosted panes most of all), and the glow lights the room",
+  "epic": "video-sizzle",
+  "task": "a-solid-can-glow-from-within-in-a-colour-frosted",
+  "summary": "A solid's Glow now gives off real light under a real light. A frosted pane with a Glow is lit evenly across its face with a brighter thin rim, pools its colour on the floor in front of it, tints its neighbours and the haze, and shows in reflections. It only adds light: the room's own light never changes. The colour and strength are the Glow's colour and opacity, so they key like any Glow (rise as the pane's words land, shift colour). Agents set it with add_solid glow, glowStrength, glowReach and glowCycle (a list of colours it moves through every glowCycleSeconds, written as colour keys). In a set laid out like the Lamplighter hall, six frosted panes glowing in deep colours read 4x to 31x brighter than the wall behind them, where clear panes read 0.4x to 0.6x, darker than what is behind them.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default, once the loop has refreshed it with this commit. The demo set is made the way an agent makes it, through the MCP bridge: node Scripts/glowing-panes-reel.mjs <folder> (add --clear for the same set in clear glass with no glow, --export for the clip, --sheet for a contact sheet). It is the Lamplighter hall's row and lantern (same pane size, spacing, floor, haze), not the Lamplighter film, which is the user's to direct.",
+  "reelPlan": {
+    "for": "The user, who said the clear glass panes were hard to read and wished they were frosted and gave off a coloured glow that adds to the room's light as their words come on.",
+    "takeaway": "Frosted panes that glow in their own colour read as objects and light the floor in their colour, and the glow rises as each pane's words land without the room's light changing.",
+    "format": "One 5 second held three-quarter view along the row, a slow drift, no cuts, so the colour shift and the rise read against a light that never changes. A before still (clear glass) beside an after still of the same frame.",
+    "gaps": [
+      "It is a tool demo, not a film: no music, no story beat, one slow move.",
+      "The two panes in front of the lantern are washed out by its glow and their words cannot be read; that is the set, not the glow (see rough).",
+      "The contact sheet is drawn at preview quality and looks grainier than the clip."
+    ]
+  },
+  "switched": {},
+  "try": [
+    {
+      "do": "On the dashboard's Reels page, play 'Glass pane test (draft 4)': one pane rises out of the floor, its words type, and the violet comes in with the words, lighting the floor.",
+      "shot": "2026-12-12-glass-pane-test-draft-4-sheet.png"
+    },
+    {
+      "do": "Look at the pane's foot from 2 s on: draft 3 (left) had a sparkling band there, draft 4 (right) is smooth.",
+      "shot": "2026-12-12-glass-pane-test-draft-3-vs-4-base-band.png"
+    },
+    {
+      "do": "Look at the before and after: the same frame at 2.5 s, clear glass on the left, frosted glowing panes on the right.",
+      "shot": "2026-12-12-glowing-panes-before-after.png"
+    },
+    {
+      "do": "On the dashboard's Reels page, play 'Six panes glowing from within (draft 1)'. Watch each pane's glow rise left to right as its word lands, then the colours drift through the palette, while the lantern and the wall stay exactly as they were.",
+      "shot": "2026-12-12-glowing-panes-sheet.png"
+    },
+    {
+      "do": "Pause near the end and look at the glossy floor under each pane: each pane's colour pools and reflects on the floor in its own hue, and the edge of each pane is a thin brighter line.",
+      "shot": "2026-12-12-glowing-panes-4-8s.png"
+    },
+    {
+      "do": "In Photonz Dev, make a new video, add a 3D box solid (Frosted Glass, made thin like a pane), turn on the real light, and in the Inspector's Effects add a Glow with an orange colour. The pane glows orange from within and lights the floor in front of it. Drag the Glow's Size up: the pool on the floor reaches further."
+    },
+    {
+      "do": "Still in Photonz Dev, key the Glow's opacity from 0 to 100 over a second: the pane brightens and the floor under it with it, and nothing else in the room changes."
+    },
+    {
+      "do": "Ask an agent (Claude Code with the Photonz skill) to add a frosted pane that glows and shifts between three colours every two seconds. It uses add_solid with glow and glowCycle, and the Glow's colour gets one key per step."
+    }
+  ],
+  "evaluate": [
+    "Do the frosted glowing panes read as objects now, the thing you wanted from the clear panes?",
+    "Is the glow the right amount of light on the floor and the neighbours (Glow Size 12 in the demo), or should a pane light more of the room by default?",
+    "Is the thin bright rim the look you want for frosted glass, or should the face be one even colour to the edge?",
+    "Is a colour shift every 2.5 seconds the right pace for the windows' colour, or slower?"
+  ],
+  "rough": [
+    "Measured on the demo set (Scripts/glowing-panes-reel.mjs, 1920x1080 stills at 2.5 s and 4.8 s, mean relative luminance; panes 3 to 6, away from the lantern): face against the wall above it 4.1x, 5.2x, 31x at 2.5 s and 1.9x (pane 3, see next), 4.2x, 8.2x, 31x at 4.8 s; the clear-glass set at 2.5 s reads 0.44x, 0.56x, 0.43x, 0.64x. Floor within half a pane's height below each pane is within 0 to 10 degrees of the face's hue (bar 30). Reproduced on Lamplighter pass 7 first: clear panes 0.30x, 0.19x and 0.25x of the wall behind at 4, 8 and 16 s.",
+    "The bar of 3x is not met by the panes in front of the lantern: the wall behind panes 1 and 2 is already 0.61 luminance (near white), so 3x would be past white; they read 1.0x glowing (0.24x to 0.33x clear), and pane 3 at the edge of the lantern's glow reads 1.8x to 2.0x. Settled by where the lantern sits, a choice for the Lamplighter pass 8 film the user is directing, not by the glow.",
+    "White words on a glowing face: 4.9 to 1 and 7.2 to 1 in the test hall (Tests/PhotonzRenderTests/SolidGlowRenderTests.swift, orange and blue at full strength). In the lit demo set at strength 70 in deep colours, 4.4 to 8.0 to 1 away from the lantern; pale glows (yellow, sky, pink) measured 3.3 to 3.8 to 1 even at 60. The skill says so: 70 in a deep hue, never a pale one.",
+    "The Glow's light on the floor is about 0.8x to 0.9x what it should be by a reference count of bounces alone (aPanesLightIsCountedOnceWhetherSampledOrMetByABounce): the pane's light is stood as a flat panel, a slight undercount, never doubled.",
+    "Only a slab (its thinnest side at most half its middle side: a pane, a sign, a light box) stands a light of its own. A glowing ball or block still glows on its face and lights what it meets by bounces, but lights the haze less and the floor more noisily.",
+    "The face brightens about 1.2x toward its top edge past the rim band (measured; 1.0x the same distance from the side). It does not cost legibility in the tests, but it is not explained yet.",
+    "The colour cycle is an agent argument only. By hand it is the Glow's colour keyed in the Inspector, one key per colour. Chose keys over a separate cycle setting so a cycle is editable like any other key and needs no new renderer state.",
+    "The test clips render at 480x270 and are stretched to 960x540 for speed (the user, 15:47), so the terminal text is soft; one 480p check comes once the look is approved. A few single bright pixels remain right on the floor line under the pane.",
+    "While the pane rises (0 to 1.8 s), before its glow, it still reads as a dark slab against the dark wall: the lantern behind it is to its left, so little light comes through. Left in this task's log for the next tuning step."
+  ]
+}

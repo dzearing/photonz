@@ -106,6 +106,34 @@ struct RealLightPlaysMovingTests {
         #expect(traced.value)
     }
 
+    /// Letting go under memory pressure held the memo's lock while it
+    /// waited for the finished tracer, and the finished tracer, between
+    /// passes, waited for that same lock to ask whether the canvas was
+    /// tracing: every real-light render in the test run stood still for good
+    /// (2026-12-12, the glass pane test's full run, parked twice).
+    @Test("Letting go while a finished frame is tracing never stops both")
+    func lettingGoWhileAFinishedFrameTracesNeverDeadlocks() throws {
+        let memo = RealLightMemo()
+        let passed = DispatchSemaphore(value: 0)
+        let letGo = DispatchSemaphore(value: 0)
+        // A finished frame holds its tracer...
+        DispatchQueue.global(qos: .userInitiated).async {
+            memo.holdingFinishedTracer {
+                // ...memory runs short and everything is let go meanwhile...
+                DispatchQueue.global().async {
+                    memo.letGo()
+                    letGo.signal()
+                }
+                Thread.sleep(forTimeInterval: 0.1)
+                // ...and its next pass asks whether the canvas is tracing.
+                memo.giveWayToTheCanvas()
+                passed.signal()
+            }
+        }
+        #expect(passed.wait(timeout: .now() + 5) == .success, "the finished frame's pass never went on")
+        #expect(letGo.wait(timeout: .now() + 5) == .success, "letting go never finished")
+    }
+
     @Test("A finished frame's passes wait for a canvas frame being traced, a bounded while")
     func finishedPassesGiveWay() throws {
         let memo = RealLightMemo()

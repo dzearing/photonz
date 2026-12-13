@@ -84,6 +84,12 @@ enum AgentModelWork {
             }
             id = made
         }
+        // Its glow from within: the solid's Glow, and a cycle as keys.
+        if let glow = call.glow {
+            var probe = try AgentWork.document(of: editor)
+            if case .failure(let error) = probe.agentGlow(glow, on: id) { throw Failure(error.message) }
+            if probe != editor.document { editor.perform { doc in _ = doc.agentGlow(glow, on: id) } }
+        }
         guard let layer = editor.document?.layer(id: id), let model = AgentDocumentRead.model(of: layer) else {
             throw Failure("add_solid: the layer went away.")
         }

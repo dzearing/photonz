@@ -47,7 +47,10 @@ typedef array<texture2d<float>, 5> Fields;
 struct Light { float4 pos, dir, color, extra, u, v; };
 // pos.w kind (0 spot, 1 omni, 2 sun, 3 area) · dir.w radius (metres) or the
 // sun's angular radius (radians) · color.w cos outer · extra.x cos inner,
-// extra.y area half side
+// extra.y area half side · a glowing pane's light (`LitSolid.glowLight`):
+// extra.z 1, extra.w the pane's half thickness, u.w and v.w its half width
+// and height. It is lit on both sides, taken from the face toward what it
+// lights, and never seen or flaring itself: the pane is what the eye sees.
 struct Uniforms {
     float4 camPos;     // w tan(half fov)
     float4 camF;       // w aspect
@@ -99,7 +102,7 @@ struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · 
 
 constant float PI = 3.14159265358979;
 /// `float4`s a real material's entry takes (`LightTransport.natureStride`).
-constant int NATURE_STRIDE = 11;
+constant int NATURE_STRIDE = 13;
 constant float EPS = 1e-3;
 constant float IOR = 1.5;
 
@@ -582,6 +585,13 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
 /// Glass rougher than this bends what goes through it by a sampled tilt
 /// (`glassStep`, frosted) and is never a pane a straight line goes through.
 constant float PANE_ROUGH = 0.1;
+/// Frosted glass the eye looks through (`frostEye`): glossy on its face, a
+/// mirror as smooth as clear glass's, and what is behind it seen dimmed to
+/// this share and blurred evenly across the pane afterwards (`frostBlur`),
+/// a backdrop blur, rather than traced through a rough face, which came out
+/// grainy (the user, 2026-12-12: "glossy but blurred or semi transparent
+/// glass, so that the background more diffused", "not textured").
+constant float FROST_PASS = 0.62;
 /// How nearly opposite the faces a ray goes in and out of glass by must be
 /// for the glass to be a pane: about 4 degrees.
 constant float PANE_PARALLEL = -0.9975;
@@ -784,7 +794,11 @@ inline LightSample sampleLight(constant Light &l, float3 p, float2 r, float far)
     float3 c = l.pos.xyz;
     float3 lp;
     if (kind == 3) {
-        lp = c + l.u.xyz * ((r.x - 0.5) * 2 * l.extra.y) + l.v.xyz * ((r.y - 0.5) * 2 * l.extra.y);
+        float hu = l.u.w > 0 ? l.u.w : l.extra.y, hv = l.v.w > 0 ? l.v.w : l.extra.y;
+        lp = c + l.u.xyz * ((r.x - 0.5) * 2 * hu) + l.v.xyz * ((r.y - 0.5) * 2 * hv);
+        // A glowing pane: from its face on this side, just off the glass,
+        // so the pane itself never shades its own light.
+        if (l.extra.z > 0) lp += l.dir.xyz * ((dot(p - c, l.dir.xyz) >= 0 ? 1.0 : -1.0) * (l.extra.w + 2e-3));
     } else {
         float3 n = normalize(p - c);
         float3 a = orthoA(n), b = cross(n, a);
@@ -796,7 +810,7 @@ inline LightSample sampleLight(constant Light &l, float3 p, float2 r, float far)
     s.dist = sqrt(d2); s.wi = to / s.dist;
     float rr = max(l.dir.w, 0.01);
     float fall = 1.0 / max(d2, rr * rr);
-    if (kind == 3) fall *= max(dot(l.dir.xyz, -s.wi), 0.0);
+    if (kind == 3) fall *= l.extra.z > 0 ? abs(dot(l.dir.xyz, s.wi)) : max(dot(l.dir.xyz, -s.wi), 0.0);
     s.li = l.color.rgb * fall * coneFactor(l, p);
     return s;
 }
@@ -823,6 +837,9 @@ constant float DISPLAY_COAT = 0.5;
 /// colours (`ownColours`).
 struct Surface {
     float3 base; float rough; float metal; float coat; float trans; float3 glow; bool display;
+    // A solid glowing from within (`LitGlow`): the light standing in for
+    // it (-1: none).
+    int glowLight;
     // The layers of a real material (`natureAt`); `plainLayers` for a
     // surface that has none, which draws exactly as before them.
     bool conductor; float3 cn; float3 ck;   // a metal's measured n and k
@@ -839,6 +856,7 @@ inline void plainLayers(thread Surface &m) {
     m.ior = IOR; m.coatRough = COAT_ROUGH; m.absorbDist = 0;
     m.sheen = float3(0); m.sheenRough = 0.3;
     m.sss = float3(1); m.subsurface = 0;
+    m.glowLight = -1;
 }
 
 /// What a display's glow is put in as where the eye meets it straight, so
@@ -1352,6 +1370,31 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
     int kind = int(e[2].w + 0.5);
     m.sheen = e[3].xyz; m.sheenRough = max(e[3].w, 0.07);
     m.sss = e[4].xyz; m.subsurface = e[4].w;
+    // Its glow from within, over whatever it already gives off, brighter
+    // in a band round the edges of each face (`e[12]`: the solid's half
+    // size in its own frame), as light carried inside a frosted pane
+    // gathers at its rim.
+    if (max(e[11].r, max(e[11].g, e[11].b)) > 0) {
+        float3 g = e[11].rgb;
+        float3 hb = e[12].xyz;
+        if (e[11].w > 0 && min(hb.x, min(hb.y, hb.z)) > 0) {
+            float3 dw = p - float3(e[6].w, e[7].w, e[8].w);
+            float3 q = abs(e[6].xyz * dw.x + e[7].xyz * dw.y + e[8].xyz * dw.z);
+            float3 dd = max(hb - q, float3(0));
+            // The face it is on is the side nearest; the rim is how near
+            // the nearest edge of that face is.
+            float lo = min(dd.x, min(dd.y, dd.z)), hi = max(dd.x, max(dd.y, dd.z));
+            float edge = dd.x + dd.y + dd.z - lo - hi;
+            float hlo = min(hb.x, min(hb.y, hb.z)), hhi = max(hb.x, max(hb.y, hb.z));
+            // A narrow band, so words set a little in from the edge sit on
+            // the even face: at 0.16 wide the band lifted the face 1.45x
+            // where a pane's words begin and white words fell to 3.3 to 1.
+            float width = 0.05 * (hb.x + hb.y + hb.z - hlo - hhi);
+            g *= 1 + 2.5 * e[11].w * exp(-edge / max(width, 1e-4));
+        }
+        m.glow += g;
+        m.glowLight = int(e[5].w + 0.5) - 1;
+    }
     if (e[9].x > 0) {
         // The skin or backing under fur: deep in its strands' shade, matte.
         m.base *= 0.55;
@@ -1471,8 +1514,10 @@ inline float3 marchAir(float3 o, float3 d, float tEnd, uint steps, float jitter,
 inline float lightPdf(constant Light &l, float3 wi, float dist) {
     int kind = int(l.pos.w);
     if (kind == 3) {
-        float area = 4 * l.extra.y * l.extra.y;
-        return dist * dist / (max(dot(l.dir.xyz, -wi), 1e-4) * max(area, 1e-6));
+        float hu = l.u.w > 0 ? l.u.w : l.extra.y, hv = l.v.w > 0 ? l.v.w : l.extra.y;
+        float area = 4 * hu * hv;
+        float c = l.extra.z > 0 ? abs(dot(l.dir.xyz, wi)) : dot(l.dir.xyz, -wi);
+        return dist * dist / (max(c, 1e-4) * max(area, 1e-6));
     }
     float r = max(l.dir.w, 0.005);
     return dist * dist / (PI * r * r);
@@ -1500,6 +1545,8 @@ inline float3 seenLights(float3 o, float3 d, float tEnd, constant Uniforms &u, c
             if (c > edge) sum += l.color.rgb * 60.0;
             continue;
         }
+        // A glowing pane is seen as the pane, never as its light.
+        if (kind == 3 && l.extra.z > 0) continue;
         if (kind == 3) {
             float denom = dot(d, l.dir.xyz);
             if (denom >= 0) continue;
@@ -1676,6 +1723,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float, access::write> outNormal [[texture(14)]],
                   texture2d<float, access::write> outShone [[texture(15)]],
                   texture2d<float> envMap [[texture(16)]],
+                  texture2d<float, access::write> outFrost [[texture(17)]],
+                  texture2d<float, access::write> outFrostId [[texture(18)]],
                   device const float *envTables [[buffer(4)]]
                   MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
@@ -1700,6 +1749,13 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     // share of each (one sample's guide put every edge in stair steps).
     float3 normalSum = float3(0);
     float depthSum = 0;
+    // What the eye saw through frosted glass, kept apart to be blurred
+    // across its pane (`frostBlur`): the light, how many samples went
+    // through, and which pane (its material entry); and how many samples
+    // landed on something, which the surface colours are averaged over.
+    float3 frostSum = float3(0);
+    uint frostN = 0, albN = 0;
+    float frostId = -1;
     uint spp = max(u.quality.x, 1u);
     float clampMax = u.lens.w;
     // How wide a pixel is a metre away: a material's detail finer than a
@@ -1754,6 +1810,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         // as coarsely as a glossy bounce's, which the extra reflections
         // `mirrorShare` takes would otherwise pay for in full.
         bool mirrored = false;
+        // The eye has gone in through frosted glass: all it gathers from
+        // here goes to the blurred view through (`frostSum`), the light
+        // gathered before it (`L0`, `Lb0`) stays where it is.
+        bool frostEye = false;
+        float3 L0 = float3(0), Lb0 = float3(0);
         for (uint bounce = 0; bounce <= u.quality.z; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
@@ -1816,7 +1877,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 int ni = int(s.extra.y + 0.5) - 1;
                 float variation = ni >= 0 ? natures[ni * NATURE_STRIDE + 10].z : 0.0;
                 float3 col = fibreColour(s.color.rgb, fa.id, fa.h, variation);
-                if (bounce == 0) {
+                if (bounce == 0 && !landed) {
                     alb = max(col, float3(0.03));
                     normalSum += nW;
                     landed = true;
@@ -1871,6 +1932,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             }
             float3 n, nOut;
             Surface m;
+            int hitNature = -1;
             if (h.id >= 0) {
                 constant Solid &s = solids[h.id];
                 float3 pL = toLocal(s, p);
@@ -1880,6 +1942,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (dot(n, v) < 0) n = -n;
                 m = surfaceAt(s, pL, nL, pics, fields);
                 int ni = int(s.extra.y + 0.5) - 1;
+                hitNature = ni >= 0 ? ni : 100000 + h.id;
                 if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle);
             } else {
 #if HAS_MESH
@@ -1933,10 +1996,24 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // Offsets off the surface go along its true face.
                 p += face * 1e-3;
                 int ni = int(tri.uv2.z + 0.5) - 1;
+                hitNature = ni >= 0 ? ni : 200000;
                 if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle);
 #else
                 break;
 #endif
+            }
+            // What it gives off itself: a screen, or a solid glowing from
+            // within. Glass gives it off where the ray comes in from
+            // outside, so a pane is not counted again by its back face.
+            if (max(m.glow.r, max(m.glow.g, m.glow.b)) > 0 && (m.trans <= 0 || dot(d, nOut) < 0)) {
+                float3 g = m.glow;
+                // A pane's glow is also found by sampling its light: met by
+                // a bounce, the two are weighed against each other.
+                if (m.glowLight >= 0 && lastPdf > 0 && uint(m.glowLight) < u.counts.y)
+                    g *= misWeight(lastPdf, lightPdf(lights[m.glowLight], d, h.t));
+                if (m.display && bounce == 0 && !soft && !frostEye) shone += T * g;
+                else if (soft) Lb += T * g;
+                else L += T * g;
             }
             if (m.trans > 0 && glassLeft > 0 && rnd(rng) < m.trans) {
                 // Glass: reflected, or bent in or out (tinted going in).
@@ -1957,15 +2034,30 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     : -1.0;
                 // So on any mirror-like way from the eye (the glass seen in
                 // a glossy floor), its front and back.
-                GlassStep g = glassStep(p, d, nOut, m.rough, rng, pick, m.ior, sharp && meetings < 2);
+                // Frosted glass on the eye's own way (not in a mirror) is
+                // met as smooth glass: a glossy face, and a straight view
+                // through that is blurred afterwards (`FROST_PASS`).
+                bool frostSharp = m.rough >= PANE_ROUGH && (frostEye || (bounce == 0 && !landed && !mirrored));
+                GlassStep g = glassStep(p, d, nOut, frostSharp ? 0.0 : m.rough, rng, pick, m.ior,
+                                        sharp && meetings < 2);
                 meetings++;
                 if (bounce == 0 && !g.refracted) mirrored = true;
                 T *= g.w;
                 if (!landed) landW *= g.w;
+                if (frostSharp && !frostEye && g.refracted && g.entering) {
+                    frostEye = true;
+                    L0 = L; Lb0 = Lb;
+                    T *= FROST_PASS;
+                    // The pane is what this sample landed on, for the
+                    // smoothing's guide; its colour is not averaged in.
+                    normalSum += n;
+                    landed = true;
+                    frostId = float(hitNature);
+                }
                 // Through frosted glass a light is a soft glow, found by a
                 // few samples at random: it goes with the smoothed light,
                 // held to the same ceiling as a bounce's, or it sparkled.
-                if (m.rough > 0.1) soft = true;
+                if (m.rough > 0.1 && !frostSharp) soft = true;
                 if (g.refracted) {
                     if (g.entering) {
                         // Coloured glass deepens with the distance through
@@ -2003,15 +2095,10 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 lastPdf = odds;
                 continue;
             }
-            if (bounce == 0) {
+            if (bounce == 0 && !landed) {
                 alb = max(m.base, float3(0.03));
                 normalSum += n;
                 landed = true;
-            }
-            if (max(m.glow.r, max(m.glow.g, m.glow.b)) > 0) {
-                if (m.display && bounce == 0 && !soft) shone += T * m.glow;
-                else if (soft) Lb += T * m.glow;
-                else L += T * m.glow;
             }
             // How the next bounce picks its way: diffuse, glossy or the coat
             // (never diffuse off a surface with no colour to scatter: a
@@ -2154,15 +2241,26 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (max(T.r, max(T.g, T.b)) < 1e-3) break;
             bounce++;
         }
+        if (frostEye) {
+            frostSum += (L - L0) + (Lb - Lb0);
+            L = L0; Lb = Lb0;
+            frostN++;
+        } else {
+            albedoSum += alb * landW;
+            albN++;
+        }
         total += L;
         bounced += Lb / alb;
-        albedoSum += alb * landW;
     }
     outColor.write(float4(total / float(spp), 1), gid);
+    outFrost.write(float4(frostSum / float(spp), float(frostN) / float(spp)), gid);
+    // Which pane: written by the first pass everywhere, and by a later one
+    // only where it saw through frosted glass.
+    if (u.extra.y == 0 || frostN > 0) outFrostId.write(float4(frostN > 0 ? frostId : -1.0), gid);
     outShone.write(float4(shone / float(spp), 1), gid);
     outDepth.write(float4(firstDepth), gid);
     outBounced.write(float4(bounced / float(spp), 1), gid);
-    outAlbedo.write(float4(albedoSum / float(spp), 1), gid);
+    outAlbedo.write(float4(albN > 0 ? albedoSum / float(albN) : float3(1), 1), gid);
     outNormal.write(float4(normalSum / float(spp), depthSum / float(spp)), gid);
 }
 
@@ -2227,6 +2325,8 @@ kernel void lensLights(device LensLight *out [[buffer(0)]],
     if (id >= u.counts.y) return;
     constant Light &l = lights[id];
     LensLight r; r.screen = float4(0); r.color = float4(0);
+    // A glowing pane makes no flare of its own.
+    if (l.extra.z > 0) { out[id] = r; return; }
     int kind = int(l.pos.w);
     float3 cam = u.camPos.xyz;
     float3 lp = kind == 2 ? cam - l.dir.xyz * 1000.0 : l.pos.xyz;
@@ -2282,6 +2382,7 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
                           constant CausticJob *jobs [[buffer(4)]],
                           constant uint &jobCount [[buffer(5)]],
                           texture2d<float, access::read> depthTex [[texture(1)]],
+                          texture2d<float, access::read> normalTex [[texture(2)]],
                           Fields fields [[texture(6)]]
                           MESH_KERNEL,
                           uint id [[thread_position_in_grid]]) {
@@ -2419,6 +2520,13 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
         uint2 pix = uint2(px, py);
         float seen = depthTex.read(pix).r;
         if (abs(seen - depth) > 0.01 * depth + 0.004) return;
+        // And the surface the pixel shows faces the way this one does. A
+        // depth alone let light landing on the floor under a glass slab,
+        // just behind its face, onto the face's lowest pixels as sparkles
+        // (the user on the glass pane test, 2026-12-12: "what are the weird
+        // artifacts at the bottom of the pane").
+        float4 shown = normalTex.read(pix);
+        if (dot(shown.xyz, shown.xyz) > 0.01 && abs(dot(normalize(shown.xyz), nf)) < 0.5) return;
         float dist = length(rel);
         // The patch of surface the pixel covers, tilted away from the eye.
         float side = 2 * depth * th / H;
@@ -2497,6 +2605,49 @@ kernel void mergeBounced(texture2d<float, access::read_write> hdr [[texture(0)]]
     if (gid.x >= hdr.get_width() || gid.y >= hdr.get_height()) return;
     float4 c = hdr.read(gid);
     hdr.write(float4(c.rgb + bounced.read(gid).rgb * albedo.read(gid).rgb, c.a), gid);
+}
+
+// MARK: The view through frosted glass
+
+/// One way (`blur.xy`, a pixel step) of a Gaussian of `blur.z` pixels over
+/// what the eye saw through frosted glass, taken only from pixels through
+/// the same pane (`ids`), so one pane never blurs into the next. Its
+/// weights are not divided out: the coverage in alpha is blurred with the
+/// light, and `mergeFrost` divides one by the other.
+kernel void frostBlur(texture2d<float, access::read> src [[texture(0)]],
+                      texture2d<float, access::write> dst [[texture(1)]],
+                      texture2d<float, access::read> ids [[texture(2)]],
+                      constant float4 &blur [[buffer(0)]],
+                      uint2 gid [[thread_position_in_grid]]) {
+    int W = int(src.get_width()), H = int(src.get_height());
+    if (int(gid.x) >= W || int(gid.y) >= H) return;
+    float id0 = ids.read(gid).r;
+    if (id0 < 0) { dst.write(float4(0), gid); return; }
+    float sigma = max(blur.z, 0.5);
+    int R = int(ceil(3 * sigma));
+    int2 dir = int2(blur.xy);
+    float4 sum = float4(0);
+    for (int k = -R; k <= R; k++) {
+        int2 q = int2(gid) + dir * k;
+        if (q.x < 0 || q.y < 0 || q.x >= W || q.y >= H) continue;
+        if (abs(ids.read(uint2(q)).r - id0) > 0.5) continue;
+        sum += src.read(uint2(q)) * exp(-float(k * k) / (2 * sigma * sigma));
+    }
+    dst.write(sum, gid);
+}
+
+/// The blurred view through frosted glass, as much of it as this pixel's
+/// samples went through the glass, added to the rest.
+kernel void mergeFrost(texture2d<float, access::read_write> hdr [[texture(0)]],
+                       texture2d<float, access::read> blurred [[texture(1)]],
+                       texture2d<float, access::read> own [[texture(2)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= hdr.get_width() || gid.y >= hdr.get_height()) return;
+    float a = own.read(gid).a;
+    float4 b = blurred.read(gid);
+    if (a <= 0 || b.a <= 1e-6) return;
+    float4 c = hdr.read(gid);
+    hdr.write(float4(c.rgb + b.rgb / b.a * a, c.a), gid);
 }
 
 // MARK: 4. Bloom source and the finished picture

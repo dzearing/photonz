@@ -45,6 +45,29 @@ extension Layer {
         layer.style = style.magnified(by: scale)
         layer.motionSmear = motionSmear?.magnified(by: scale)
         layer.turn3D = turn3D?.magnified(by: Double(scale))
+        // Its position keys are places on the canvas too: left in document
+        // points, where they hold it at rest (`restingFrame`, which a lit
+        // room's floor is stood at) was read in the wrong size, and a pane
+        // rising out of the floor at a 480p export put the floor under its
+        // starting place.
+        if let motions, motions.contains(where: { $0.property == .position }) {
+            layer.motions = motions.map { motion in
+                guard motion.property == .position else { return motion }
+                var motion = motion
+                func grown(_ value: MotionValue) -> MotionValue {
+                    if case let .point(point) = value { return .point(CGPoint(x: point.x * scale, y: point.y * scale)) }
+                    return value
+                }
+                motion.from = grown(motion.from)
+                motion.to = grown(motion.to)
+                motion.stops = motion.stops?.map { stop in
+                    var stop = stop
+                    stop.value = grown(stop.value)
+                    return stop
+                }
+                return motion
+            }
+        }
         // A zoom callout points at a region of the CANVAS, so its aim has to
         // move with the canvas or it magnifies the wrong thing.
         if case .zoomCallout(var callout) = content {

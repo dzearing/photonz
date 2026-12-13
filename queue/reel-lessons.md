@@ -62,6 +62,10 @@ idea, and notice when you are reaching for what you used last time.
   something that can be clicked and the thing answers.)
 - Is the backdrop chosen for this film or left on a default? (The user, on
   the purple aurora: "Every signle time".)
+- Does a change arrive with what causes it? (The user on a pane that glowed
+  after its words had typed: "can you have the color come in while the
+  text does and increase the glow intenity".) Landed in the skill:
+  `recipes/reels.md`, a pane lit from within.
 - Does it end where the viewer should go next (the product's link, held long
   enough to read)?
 - If the user said it reads as a slideshow, did the structure change, or only
@@ -101,6 +105,12 @@ Each is a defect in any reel. Check in brackets.
    wall behind them and pool their hue on the floor; a pane in front of the
    lantern cannot (the wall there is already near white). Pale glows put
    white words under 4.5 to 1. `Scripts/glowing-panes-reel.mjs`.
+   And on the glass pane test, draft 2: "what are the weird artifacts at the
+   bottom of the pane" (a sparkling band at a pane's foot: light landing on the
+   floor under the glass was drawn on its face). Check: crop the face's lowest
+   rows at 4x; no sparkle, luma grain under 2 levels. Landed 2026-12-12 in the
+   renderer (caustics land only on a surface facing the pixel's), with
+   `FrostedGlassLookTests.aPaneOnTheFloorHasNoSparklesAtItsFoot`.
 6. **Dust stays a glint up close** (no mote disc brighter or bigger than a
    real sunbeam photograph allows). User: "it's horrible when zoomed in to
    circles."

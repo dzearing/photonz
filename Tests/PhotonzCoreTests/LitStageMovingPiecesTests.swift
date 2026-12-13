@@ -121,4 +121,74 @@ struct LitStageMovingPiecesTests {
             }
         }
     }
+
+    /// The glass pane test (task a-solid-can-glow-from-within-in-a-colour-frosted,
+    /// 2026-12-12): one pane keyed to rise straight up out of the floor. The
+    /// floor stood at its foot at every moment, so it rose with the pane and
+    /// the glass never came out of the ground. A piece its keys move stands
+    /// the floor where its move holds it longest, here where it lands.
+    @Test func aPaneRisingOutOfTheFloorLeavesTheFloorWhereItLands() throws {
+        var document = PhotonzDocument(canvasSize: Self.canvas, layers: [
+            Self.box("Pane", CGRect(x: 810, y: 630, width: 300, height: 250)),
+        ])
+        document.durationMS = 5000
+        document.layers[0].time = LayerTime(inMS: 0, outMS: 5000)
+        let id = document.layers[0].id
+        _ = try document.agentSetKeys(AgentSetKeys(layer: id.uuidString, property: .position, keys: [
+            AgentKey(atMS: 0, value: .point(CGPoint(x: 810, y: 884))),
+            AgentKey(atMS: 1800, value: .point(CGPoint(x: 810, y: 630)))])).get()
+        func floorTop(atMS ms: Int) throws -> Double {
+            let shown = document.drawn(atTimeMS: ms)
+            let pieces = shown.layers.map { Self.stagePiece($0) }
+            let floorPieces = shown.layers.map { layer -> LitStagePiece in
+                var piece = Self.stagePiece(layer)
+                piece.frame = layer.restingFrame
+                return piece
+            }
+            var light = SceneLight(haze: 0)
+            light.real = .area
+            light.floor = SceneFloor()
+            let lit = LitStage.scene(canvas: Self.canvas, light: light, setPicture: "set", pieces: pieces, seconds: 0,
+                                     floorPieces: floorPieces)
+            let floor = try #require(lit.solids.first { $0.name == LitStage.floorName })
+            return LitStage.floorTop(floor)
+        }
+        let landed = try floorTop(atMS: 4000)
+        for ms in [0, 400, 900, 1500] {
+            #expect(abs(try floorTop(atMS: ms) - landed) < 1e-4, "the floor moved at \(ms) ms")
+        }
+        // And the pane itself is where its keys put it: below the floor at the start.
+        let start = document.drawn(atTimeMS: 0)
+        let pane = try #require(Self.scene(start.layers.map { Self.stagePiece($0) }).solids.first { $0.name == "Pane" })
+        #expect(Self.foot(pane) < landed - 0.01, "the pane did not start in the floor")
+    }
+
+    @Test func aLayerRestsWhereItsKeysHoldItLongest() throws {
+        var rising = Self.box("rising", CGRect(x: 0, y: 630, width: 300, height: 250))
+        rising.time = LayerTime(inMS: 0, outMS: 5000)
+        rising.motions = [LayerMotion(property: .position, from: .point(CGPoint(x: 0, y: 884)),
+                                      to: .point(CGPoint(x: 0, y: 630)),
+                                      timing: MotionTiming(startMS: 0, durationMS: 1800), curve: .easeOut, repeats: .once)]
+        #expect(rising.restingFrame == CGRect(x: 0, y: 630, width: 300, height: 250))
+        // Shown part way up, it still rests where it lands.
+        rising.frame.origin.y = 760
+        #expect(rising.restingFrame.minY == 630)
+        // One that stands for four seconds and leaves through the floor in the
+        // last one rests where it stood.
+        var leaving = Self.box("leaving", CGRect(x: 0, y: 630, width: 300, height: 250))
+        leaving.time = LayerTime(inMS: 0, outMS: 5000)
+        leaving.motions = [LayerMotion(property: .position, from: .point(CGPoint(x: 0, y: 630)),
+                                       to: .point(CGPoint(x: 0, y: 900)),
+                                       timing: MotionTiming(startMS: 4000, durationMS: 1000), curve: .easeIn, repeats: .once)]
+        leaving.frame.origin.y = 800
+        #expect(leaving.restingFrame.minY == 630)
+        // Drawn at another size (a preview, a 480p export), it rests at the
+        // same place in that size: its keys are scaled with its frame.
+        let small = rising.magnified(by: 0.875)
+        #expect(abs(small.restingFrame.minY - 630 * 0.875) < 1e-6, "rests at \(small.restingFrame.minY)")
+        #expect(abs(small.restingFrame.width - 300 * 0.875) < 1e-6)
+        // Nothing keyed: its own frame.
+        let still = Self.box("still", CGRect(x: 5, y: 6, width: 7, height: 8))
+        #expect(still.restingFrame == still.frame)
+    }
 }

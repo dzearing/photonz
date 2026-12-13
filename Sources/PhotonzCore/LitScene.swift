@@ -223,6 +223,12 @@ public struct LitLight: Hashable, Codable, Sendable {
     public var coneAngle: Double
     /// How much of the cone fades out to its edge, 0 (a hard edge) to 1.
     public var softEdge: Double
+    /// An area light over a glowing pane's face (`LitSolid.glowLight`):
+    /// its true width and height, lit on both sides, never itself seen or
+    /// flaring (the pane is what the eye sees). Nil for a placed light.
+    public var panel: LitGlowPanel?
+    /// The glowing solid this light stands in for, by name.
+    public var glowOf: String?
 
     public init(kind: Kind, position: Vec3, target: Vec3, colorHex: String = "#FFFFFF",
                 intensity: Double = 20, size: Double = 0.1, coneAngle: Double = 30, softEdge: Double = 0.25) {
@@ -460,6 +466,8 @@ public struct LitSolid: Hashable, Codable, Sendable {
     /// where it covers, the card shines with its own picture's colours (a
     /// device's screen) and is not lit as paint, only gleaming as glass.
     public var shinePictureName: String?
+    /// The light it gives off from within (`LitGlow`): nil for none.
+    public var glow: LitGlow?
 
     public init(name: String = "", shape: Shape, position: Vec3, rotation: Vec3 = .zero,
                 material: LitMaterial = LitMaterial(colorHex: "#BBBBBB"), pictureName: String? = nil,

@@ -232,7 +232,10 @@ extension DocumentRenderer {
                     solid = LitStageSolid(mesh: "", extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
                                           tip: pose.rotationX, swing: pose.rotationY, primitive: model.primitive)
                 }
-                return LitStagePiece(name: "", frame: layer.frame, lift: layer.turn3D?.depth ?? 0, solid: solid,
+                // Where its keys hold it longest, so a piece rising out of
+                // the floor or sinking into it leaves the floor still.
+                let frame = member.carried.isEmpty ? layer.restingFrame : layer.frame
+                return LitStagePiece(name: "", frame: frame, lift: layer.turn3D?.depth ?? 0, solid: solid,
                                      carried: member.carried)
             }
         }
@@ -348,7 +351,10 @@ extension DocumentRenderer {
             solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
                                  tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen,
                                  primitive: layer.model?.primitive),
-            moves: moves, carried: carried)
+            moves: moves, carried: carried,
+            // A solid's Glow is light it gives off from within; a device's
+            // screen already shines with its own picture.
+            glow: device == nil ? layer.solidGlow : nil)
     }
 }
 
@@ -559,8 +565,12 @@ final class RealLightMemo: @unchecked Sendable {
     }
     private let canvasLane = Lane()
     private let finishedLane = Lane()
-    /// How many canvas frames are being traced right now.
+    /// How many canvas frames are being traced right now, under its own
+    /// lock: a finished frame asks between passes while it holds its tracer,
+    /// and `letGo` holds `lock` while it waits for that tracer, so asking
+    /// under `lock` stopped both for good (2026-12-12).
     private var canvasFramesTracing = 0
+    private let tracingLock = NSLock()
     /// The longest a finished frame's pass waits for the canvas, in
     /// milliseconds: an export keeps going under a canvas that never stops.
     static let mostGivenWayMS = 100
@@ -579,7 +589,7 @@ final class RealLightMemo: @unchecked Sendable {
     func giveWayToTheCanvas(atMostMS: Int = mostGivenWayMS) {
         let until = ContinuousClock.now + .milliseconds(atMostMS)
         while ContinuousClock.now < until {
-            let busy = lock.withLock { canvasFramesTracing > 0 }
+            let busy = tracingLock.withLock { canvasFramesTracing > 0 }
             guard busy else { return }
             Thread.sleep(forTimeInterval: 0.001)
         }
@@ -587,7 +597,7 @@ final class RealLightMemo: @unchecked Sendable {
 
     /// A canvas frame starts (`true`) or finishes (`false`) being traced.
     func canvasTracing(_ starts: Bool) {
-        lock.withLock { canvasFramesTracing = max(0, canvasFramesTracing + (starts ? 1 : -1)) }
+        tracingLock.withLock { canvasFramesTracing = max(0, canvasFramesTracing + (starts ? 1 : -1)) }
     }
     private var last: (key: RealLightKey, image: CIImage)?
     /// The last frame as traced, before the lens: what a focus pull on a

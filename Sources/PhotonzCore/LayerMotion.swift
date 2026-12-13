@@ -2419,4 +2419,36 @@ extension Layer {
             return values.contains { $0 != values.first }
         }
     }
+
+    /// Where this layer stands when its position keys are not carrying it:
+    /// its frame at the place they hold it longest over its time on screen,
+    /// before its first key, between two keys of the same place, or after its
+    /// last. What a lit room's floor is stood at (`LitStage.scene`), so a
+    /// pane keyed to rise out of the floor comes up through a floor that
+    /// holds still, where the floor stood at its foot at every moment rose
+    /// with it (the glass pane test, 2026-12-12). Its own frame when no
+    /// position key moves it, or when its move repeats.
+    public var restingFrame: CGRect {
+        guard let motion = (motions ?? []).first(where: { $0.isOn && $0.property == .position }),
+              motion.repeats == .once
+        else { return frame }
+        let keys = motion.keys.compactMap { key -> (ms: Int, at: CGPoint)? in
+            if case let .point(point) = key.value { return (key.atMS, point) }
+            return nil
+        }
+        guard let first = keys.first, let last = keys.last, keys.contains(where: { $0.at != first.at })
+        else { return frame }
+        let start = min(time?.inMS ?? first.ms, first.ms), end = max(time?.outMS ?? last.ms, last.ms)
+        var held: [(at: CGPoint, ms: Int)] = [(first.at, first.ms - start)]
+        for (a, b) in zip(keys, keys.dropFirst()) where a.at == b.at { held.append((a.at, b.ms - a.ms)) }
+        held.append((last.at, end - last.ms))
+        var totals: [(at: CGPoint, ms: Int)] = []
+        for entry in held {
+            if let i = totals.firstIndex(where: { $0.at == entry.at }) { totals[i].ms += entry.ms }
+            else { totals.append(entry) }
+        }
+        // The latest of the places held longest: where a move ends wins a tie.
+        guard let rest = totals.reversed().max(by: { $0.ms < $1.ms }) else { return frame }
+        return CGRect(origin: rest.at, size: frame.size)
+    }
 }

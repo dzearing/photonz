@@ -85,6 +85,12 @@ public final class LightTransport {
     private let composePipe: MTLComputePipelineState
     private let atrousPipe: MTLComputePipelineState
     private let mergePipe: MTLComputePipelineState
+    private let frostBlurPipe: MTLComputePipelineState
+    private let mergeFrostPipe: MTLComputePipelineState
+    /// How wide the blur of what is seen through frosted glass is, as the
+    /// Gaussian's sigma in pixels of a 720 line picture (it scales with the
+    /// picture): an edge behind a pane rises over about 2.6 times this.
+    static let frostSigma720: Float = 13
     private let causticsPipe: MTLComputePipelineState
     private let resolvePipe: MTLComputePipelineState
     /// How many passes the bounced light is smoothed by: taps 1, 2, 4 and 8
@@ -114,7 +120,8 @@ public final class LightTransport {
         guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
               let b = pipe("bright"), let c = pipe("compose"), let a = pipe("atrous"),
               let mg = pipe("mergeBounced"), let cs = pipe("shootCaustics"),
-              let rs = pipe("resolveCaustics") else { return nil }
+              let rs = pipe("resolveCaustics"), let fb = pipe("frostBlur"),
+              let mf = pipe("mergeFrost") else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
         desc.usage = .shaderRead
@@ -130,6 +137,8 @@ public final class LightTransport {
         self.composePipe = c
         self.atrousPipe = a
         self.mergePipe = mg
+        self.frostBlurPipe = fb
+        self.mergeFrostPipe = mf
         self.causticsPipe = cs
         self.resolvePipe = rs
         self.blank = blank
@@ -175,12 +184,14 @@ public final class LightTransport {
     // MARK: Real materials
 
     /// `float4`s an entry of a real material takes (`natureAt` in the shader).
-    static let natureStride = 11
+    static let natureStride = 13
 
     /// A real material's layers as the shader reads them, with the frame of
     /// the solid wearing it (`rows`, `position`), so its detail is fixed to
     /// the solid and sized in metres.
-    static func nature(_ layers: LitSurface, rows: (Vec3, Vec3, Vec3), at position: Vec3) -> [SIMD4<Float>] {
+    static func nature(_ layers: LitSurface, rows: (Vec3, Vec3, Vec3), at position: Vec3,
+                       glow: SIMD4<Float> = .zero, glowLight: Int = -1,
+                       half: Vec3 = .zero) -> [SIMD4<Float>] {
         let s = layers.bounded
         let n = s.conductor?.n ?? .zero, k = s.conductor?.k ?? .zero
         let sheen = linear(s.sheenRGB) * Float(s.sheen)
@@ -198,10 +209,39 @@ public final class LightTransport {
             SIMD4(Float(s.ior), Float(s.coatRoughness), Float(s.absorptionDistance), kind),
             SIMD4(sheen.x, sheen.y, sheen.z, Float(s.sheenRoughness)),
             SIMD4(sss.x, sss.y, sss.z, Float(s.subsurface)),
-            SIMD4(Float(s.detailScale), Float(s.detailStrength), Float(s.wear ?? 0), 0),
+            SIMD4(Float(s.detailScale), Float(s.detailStrength), Float(s.wear ?? 0), Float(glowLight + 1)),
             v4(rows.0, position.x), v4(rows.1, position.y), v4(rows.2, position.z),
             Self.fibreShape(s.fibre), Self.fibreLook(s.fibre, steps: 0, shellOnly: false),
+            glow, v4(half),
         ]
+    }
+
+    /// A glowing solid's light from within as a material entry carries it:
+    /// linear colour times how much it gives off, and its rim.
+    static func glowEntry(_ glow: LitGlow?) -> SIMD4<Float> {
+        guard let g = glow?.bounded, g.shines else { return .zero }
+        let c = linear(g.rgb) * Float(g.radiance)
+        return SIMD4(c.x, c.y, c.z, Float(g.rim))
+    }
+
+    /// Set by a test to trace glowing panes with no light standing in for
+    /// them, so their light is found only by bounces: what the light must
+    /// agree with, proving neither way counts it twice.
+    @TaskLocal static var standsGlowLights = true
+
+    /// The lights glowing panes stand in the room (`LitScene.glowLights`).
+    static func glowLights(of scene: LitScene) -> [LitLight] {
+        standsGlowLights ? scene.glowLights : []
+    }
+
+    /// Where each glowing pane's light will be in the list the shader gets:
+    /// after the scene's own lights, by the solid's name.
+    static func glowLightSlots(_ scene: LitScene) -> [String: Int] {
+        var slots: [String: Int] = [:]
+        for (i, light) in glowLights(of: scene).enumerated() {
+            if let name = light.glowOf, slots[name] == nil { slots[name] = scene.lights.count + i }
+        }
+        return slots
     }
 
     /// Fibres' length, spacing, root radius and lie, as a solid with fibres
@@ -226,15 +266,22 @@ public final class LightTransport {
 
     /// The meshes' real materials: their entries, and for each solid and
     /// surface the slot it is found at, one past its entry (0: none).
-    static func meshNatures(_ solids: [(LitSolid, LitMesh)]) -> (entries: [SIMD4<Float>], slots: [[Float]]) {
+    static func meshNatures(_ solids: [(LitSolid, LitMesh)],
+                            glowLights: [String: Int] = [:]) -> (entries: [SIMD4<Float>], slots: [[Float]]) {
         var entries: [SIMD4<Float>] = []
         var slots: [[Float]] = []
         for (solid, mesh) in solids {
             let rows = solid.rotationRows
+            let glow = glowEntry(solid.glow)
+            let glowLight = glowLights[solid.name] ?? -1
             slots.append(mesh.surfaces.map { surface in
-                guard let layers = surface.layers else { return 0 }
+                // A screen or words on a face shine with their own picture,
+                // never the solid's glow; any other surface takes it.
+                let glows = glow != .zero && !surface.isDisplay
+                guard let layers = surface.layers ?? (glows ? LitSurface() : nil) else { return 0 }
                 let slot = Float(entries.count / natureStride + 1)
-                entries += nature(layers, rows: rows, at: solid.position)
+                entries += nature(layers, rows: rows, at: solid.position, glow: glows ? glow : .zero,
+                                  glowLight: glows ? glowLight : -1, half: (solid.standingSize ?? .zero) * 0.5)
                 return slot
             })
         }
@@ -345,6 +392,9 @@ public final class LightTransport {
         /// Each surface's real material: a change of one numbers the
         /// surfaces' entries again (`meshNatures`).
         let natures: [LitSurface?]
+        /// Whether it glows: a glowing surface with no real material of
+        /// its own takes an entry too.
+        let glows: Bool
     }
     struct GPUMeshTri {
         var n0, n1, n2, uv01, uv2, rect, color, mat: SIMD4<Float>
@@ -435,7 +485,8 @@ public final class LightTransport {
             return MeshKey(name: solid.name, triangles: mesh.triangleCount, extent: mesh.extent, size: size,
                            position: solid.position, rotation: solid.rotation,
                            pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } },
-                           last: mesh.positions.last ?? .zero, glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers))
+                           last: mesh.positions.last ?? .zero, glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers),
+                           glows: solid.glow?.shines ?? false)
         }
         if let last = lastMeshWorld, last.key == key { return last }
         guard let placePipe else { return nil }
@@ -983,7 +1034,8 @@ public final class LightTransport {
         let meshPipes = meshSolids.isEmpty ? nil : meshPipelines()
         // Real materials' entries: the meshes' surfaces first, numbered as
         // their world numbers them, then each solid's own.
-        let meshNatures = Self.meshNatures(meshSolids)
+        let glowSlots = Self.glowLightSlots(scene)
+        let meshNatures = Self.meshNatures(meshSolids, glowLights: glowSlots)
         var natures = meshNatures.entries
         var world: MeshWorld?
         if meshPipes != nil, let cb = queue.makeCommandBuffer() {
@@ -1044,9 +1096,12 @@ public final class LightTransport {
             }
             let base = Self.linear(m.rgb)
             var natureSlot: Float = 0
-            if let layers = m.surface {
+            let glow = Self.glowEntry(solid.glow)
+            if let layers = m.surface ?? (glow != .zero ? LitSurface() : nil) {
                 natureSlot = Float(natures.count / Self.natureStride + 1)
-                natures += Self.nature(layers, rows: (r0, r1, r2), at: solid.position)
+                natures += Self.nature(layers, rows: (r0, r1, r2), at: solid.position, glow: glow,
+                                       glowLight: glow != .zero ? glowSlots[solid.name] ?? -1 : -1,
+                                       half: (solid.standingSize ?? .zero) * 0.5)
                 // Fibres stand off a box or words (a card is paper thin).
                 if kind != 2, let fibre = layers.fibre {
                     uv = Self.fibreShape(fibre)
@@ -1114,6 +1169,21 @@ public final class LightTransport {
                 color: SIMD4(rgb.x * power, rgb.y * power, rgb.z * power, Float(cos(outer * .pi / 180))),
                 extra: SIMD4(Float(cos(inner * .pi / 180)), Float(max(l.size, 0.01) / 2), 0, 0),
                 u: Self.v4(a), v: Self.v4(b)))
+        }
+        // Each glowing pane's light, over its face, lit on both sides: in
+        // the order `glowLightSlots` numbered them.
+        for l in Self.glowLights(of: scene) {
+            guard let panel = l.panel else { continue }
+            let rgb = Self.linear(l.rgb)
+            let power = Float(max(l.intensity, 0))
+            let facing = l.direction == .zero ? Vec3(0, 0, 1) : l.direction
+            let across = panel.across.normalized
+            let up = facing.cross(across).normalized
+            lights.append(GPULight(
+                pos: Self.v4(l.position, 3), dir: Self.v4(facing, max(panel.halfWidth, panel.halfHeight)),
+                color: SIMD4(rgb.x * power, rgb.y * power, rgb.z * power, -1),
+                extra: SIMD4(1, Float(max(panel.halfWidth, panel.halfHeight)), 1, Float(max(panel.halfThickness, 0))),
+                u: Self.v4(across, max(panel.halfWidth, 1e-4)), v: Self.v4(up, max(panel.halfHeight, 1e-4))))
         }
 
         let cam = scene.camera
@@ -1201,6 +1271,10 @@ public final class LightTransport {
               let shone = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let shonePass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let depth = texture(.r32Float, W, H, [.shaderRead, .shaderWrite]),
+              let frost = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let frostPass = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let frostOut = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let frostIds = texture(.r32Float, W, H, [.shaderRead, .shaderWrite]),
               let brightTex = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
               let bloomA = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
               let bloomB = texture(.rgba16Float, bw, bh, [.shaderRead, .shaderWrite]),
@@ -1236,6 +1310,8 @@ public final class LightTransport {
             enc.setTexture(p == 0 ? albedo : albedoPass, index: 13)
             enc.setTexture(p == 0 ? normals : normalsPass, index: 14)
             enc.setTexture(p == 0 ? shone : shonePass, index: 15)
+            enc.setTexture(p == 0 ? frost : frostPass, index: 17)
+            enc.setTexture(frostIds, index: 18)
             bindMeshes(enc)
             enc.setTexture(depth, index: 1)
             enc.setTextures(picArray, range: 2..<6)
@@ -1255,6 +1331,7 @@ public final class LightTransport {
                 addInto(albedo, from: albedoPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(shone, from: shonePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(normals, from: normalsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                addInto(frost, from: frostPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
             }
             beforeEachPass?()
             cb.commit()
@@ -1286,6 +1363,25 @@ public final class LightTransport {
             smooth.setTexture(albedo, index: 2)
             let (mg, mper) = groups(mergePipe, W, H)
             smooth.dispatchThreadgroups(mg, threadsPerThreadgroup: mper)
+            // What the eye saw through frosted glass, blurred across each
+            // pane one way and then the other, and added.
+            let sigma = Self.frostSigma720 * Float(H) / 720
+            for (src, dst, dir) in [(frost, frostPass, SIMD2<Float>(1, 0)), (frostPass, frostOut, SIMD2<Float>(0, 1))] {
+                var blur = SIMD4<Float>(dir.x, dir.y, sigma, 0)
+                smooth.setComputePipelineState(frostBlurPipe)
+                smooth.setTexture(src, index: 0)
+                smooth.setTexture(dst, index: 1)
+                smooth.setTexture(frostIds, index: 2)
+                smooth.setBytes(&blur, length: MemoryLayout<SIMD4<Float>>.stride, index: 0)
+                let (fg, fper) = groups(frostBlurPipe, W, H)
+                smooth.dispatchThreadgroups(fg, threadsPerThreadgroup: fper)
+            }
+            smooth.setComputePipelineState(mergeFrostPipe)
+            smooth.setTexture(accum, index: 0)
+            smooth.setTexture(frostOut, index: 1)
+            smooth.setTexture(frost, index: 2)
+            let (fm, fmper) = groups(mergeFrostPipe, W, H)
+            smooth.dispatchThreadgroups(fm, threadsPerThreadgroup: fmper)
             smooth.endEncoding()
         }
         // Light gathered by glass: photons thrown at each glass solid from
@@ -1294,7 +1390,9 @@ public final class LightTransport {
         var jobs: [GPUCausticJob] = []
         var photonTotal = 0
         let perJob = min(max(quality.samples, 1) * Self.photonsPerSample, Self.mostPhotonsPerJob)
-        for (li, _) in lights.enumerated() {
+        // A glowing pane's light throws no photons through glass: its glow
+        // is soft, and it would mostly throw them through its own pane.
+        for (li, light) in lights.enumerated() where light.extra.z == 0 {
             for sphere in glassSpheres {
                 jobs.append(GPUCausticJob(sphere: sphere,
                                           info: SIMD4(UInt32(li), UInt32(perJob), UInt32(photonTotal), 0)))
@@ -1317,6 +1415,7 @@ public final class LightTransport {
                 shoot.setBuffer(jobBuf, offset: 0, index: 4)
                 shoot.setBytes(&jobCount, length: 4, index: 5)
                 shoot.setTexture(depth, index: 1)
+                shoot.setTexture(normals, index: 2)
                 shoot.setTextures(fieldArray, range: 6..<11)
                 let per = MTLSize(width: causticsP.threadExecutionWidth, height: 1, depth: 1)
                 shoot.dispatchThreadgroups(MTLSize(width: (photonTotal + per.width - 1) / per.width, height: 1,

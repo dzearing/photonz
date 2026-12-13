@@ -242,17 +242,16 @@ Each technique below works on any footage:
    `set_clip` `callout` (two or three words), `calloutX`/`calloutY` (the spot as
    fractions of the recording, a click's x and y over its size), `calloutSeconds`,
    `calloutDuration`, dressed in the brand's accent with `calloutColor` and one
-   arrow-label style as `calloutChip`. Its tip stays on the spot through zooms, camera moves and a
-   lift, where a label added as a plain layer is left pointing at nothing. To lift a card, a
+   arrow-label style as `calloutChip`. Its tip stays on the spot through zooms, moves and a
+   lift. To lift a card, a
    field or a control OUT of a recording (it floats forward with a soft shadow
    and a rim of light while the rest dims, then settles back), draw a
    `spotlight` exactly round it with `add_lens` (`radius` its own corner radius,
    `seconds`/`lengthSeconds` the stretch it stays up, 2 to 4 s), then
    `run_command lift_out` with that lens in `layers`. Two to five spotlights in
    `layers` lift together as an exploded view, each at its own depth, while the
-   camera sways slowly round them. It cuts from a recording filling the frame
-   flat: not one `set_framing` has made a card, zoomed, or moved by keys, and
-   do not `set_framing` the edit after a lift. For a
+   camera sways slowly round them. Lift from a recording filling the frame
+   flat (no `set_framing`, zoom or keys on it, before or after). For a
    product shot (a window turned in space on a set, the way launch films show an
    app), `add_pointer` puts a big glass pointer over it that flies in turning,
    presses each spot and sends a ring out: give `clicks` (`seconds`, `x`, `y`, the
@@ -264,8 +263,8 @@ Each technique below works on any footage:
 3. **Moves that land.** `set_keys` scale, position, opacity, blur or `rotationY` with
    curves that settle: `Ease out expo` for a quick arrival, `Ease out back` for a
    small overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:
-   a slow push of 100 to 104 percent across a held shot keeps it alive. For a move
-   through the whole frame, move the camera instead of every layer. A named move
+   a 100 to 104 percent push keeps a held shot alive. Move
+   the camera, not every layer. A named move
    is one call: `set_camera` `seconds` 2 `move` `pushIn` (or `pullOut`, `drift`
    for a slow creep under a held shot, `orbit` round the set, `shake` for a hit,
    and `whipLeft`, `whipRight`, `whipUp`, `whipDown` centred on a cut so it hides
@@ -278,13 +277,12 @@ Each technique below works on any footage:
    along a route, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s,
    `layer`, `layers` or `x` `y` `z`, `fill` 0.9 close to 0.3 roomy, `swing`
    and `tip` varied so it arcs, `roll`). It eases, banks (`bank`), rises
-   (`arc`), dodges pieces; `ease`, `creep` tune it; `stop` true ends it. The
+   (`arc`), dodges pieces; `ease`, `creep` tune it; `stop` ends it. The
    lens stays `set_camera`'s. Change the set mid-flight.
    It pushes in on everything at once, and layers turned in 3D (`set_layer`
-   `swing`, `tip`, `depth`) part around it. Pieces apart in depth read as a set once
-   lit: `set_light` `on` true (a deep `shadowColor` of the set's tone) gives
-   every piece a shadow on what is behind it, softer the further forward it
-   stands, so leave the pieces' own drop shadows off.
+   `swing`, `tip`, `depth`) part around it. Lit (`set_light` `on` true, a deep
+   `shadowColor` of the set's tone), each piece shadows what is behind it,
+   softer further forward: leave drop shadows off.
    For a set that looks shot, a real light: `kind` `spot`, `bulb`, `sun` (hard)
    or `window` (soft); each piece stands off the wall by its depth with a real
    shadow; `dust` 0.2 to 0.4 sets motes. `global` is the painted light.
@@ -293,22 +291,26 @@ Each technique below works on any footage:
    `rimStrength`, `rimColor`).
    `rimSoftness` 0.4 is a glint on glass, 1 a broad disc (by any face that
    meets the lens, `rimAltitude` 40 or lower); `floor` `glossy` or `mirror` is black glass under the lowest piece
-   (`matte`, `satin`, `off`, `floorColor`, `floorGloss`; a cyc and plinths:
+   where it rests (a pane keyed up from below rises out of it) (`matte`, `satin`, `off`, `floorColor`, `floorGloss`; a cyc and plinths:
    `recipes/product-shots.md`).
-   Keep the set dark.
-   Metal, glass or gloss that should read as photographed: `environment`
-   `studio`, `overcast`, `sunset`, `window room` or an `.hdr`/`.exr` path
-   lights all round and shows in reflections; `environmentTurn` swings
-   it, `environmentStrength` 1 as made.
+   Keep the set dark. A pane lit from within: `add_solid` `material`
+   `frosted-glass` (glossy, blurs what's behind), `glow` #RRGGBB,
+   `glowStrength` (45 to 55, deep hue; 70 is acrylic), `glowReach` (20
+   pools), `glowCycle` every `glowCycleSeconds`; key
+   `glowOpacity` from first letter to last. It only adds light.
+   Metal or gloss reads as photographed with `environment`
+   (`studio`, `overcast`, `sunset`, `window room`, an `.hdr`/`.exr` path)
+   lights all round and shows in reflections; `environmentTurn`,
+   `environmentStrength` 1.
    The light keys like the camera: `seconds` 0 `angle` 150, then `seconds` 4
-   `angle` 60 sweeps the shadows (`ease` too). Depth 0 stands off the wall: words lie on it at
+   `angle` 60 sweeps the shadows (`ease`). Depth 0 stands off the wall: words lie on it at
    depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
    Solids ignore opacity keys here.
    **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
    natural, 85 to 135 for a product; the camera stands back for it (a flight's
    `fill` frames it at any lens). `focusOn` a
    layer points the eye: it stays sharp and the `aperture` opens till half a
-   metre off is soft (`blades` 7, `catsEye` 0.3). Wide shots barely soften. A pull is one call: `seconds`,
+   metre off is soft (`blades` 7, `catsEye` 0.3). A pull is one call: `seconds`,
    `duration`, `pullFrom` A, `focusOn` B (near the wall they barely part: rack
    in from `focusDistance` 1.5); `follow` tracks; `aperture`
    0 is no lens. `move` `dollyZoom` once, at a reveal.
@@ -324,8 +326,8 @@ Each technique below works on any footage:
    `run_command` `add_look` with `look` (`cinematicDark`, `neonNight`,
    `warmFilm`, `cleanBright`, `editorialPaper`, `monoAccent`) lays a grade, a
    bloom and grain over the whole edit; `set_effect` on that track's Bloom sets
-   `amount` 25 to 40 (a soft glow round whatever is brightest), `halation` 20
-   to 30 (film's thin warm red fringe) and `fringe`, and `set_keys` swells it on
+   `amount` 25 to 40 (a soft glow), `halation` 20
+   to 30 (a warm red fringe) and `fringe`, and `set_keys` swells it on
    a beat. On a light set keep the bloom low: white on white cannot glow. Add no props. A painted solid is
    `add_effect` `kind` `material` (`set_effect` `finish`, `roundness` -1 a
    sphere, `thickness`); a real one is `add_solid`. `set_effect` takes
