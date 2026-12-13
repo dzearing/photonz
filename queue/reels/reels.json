@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-13-beepbox-transitions-before-and-after-every-change-tweens.mp4",
+    "title": "BeepBox transitions before and after: every change tweens",
+    "added": "2026-12-13T18:44:25.846Z",
+    "task": "every-transition-is-one-continuous-tween-nothing",
+    "madeOn": "0.30.0 + this task, render harness (same drawn(atTimeMS:) the export draws)",
+    "kind": "after",
+    "notes": "Left old transition code, right new, same harness. Push in depth at 4.35 s (old grid now fades as it slides instead of vanishing at 5.17 s; its caption is carried out instead of vanishing at 4.77 s), then the whip at 13.7 s (the outgoing card keeps its tilt and whole shape instead of being cropped and flattened into a window that switches on at 13.70 s and off at 14.10 s). Full speed, then quarter speed."
+  },
+  {
     "file": "2026-12-13-lamplighter-pass-8-final.mp4",
     "title": "Lamplighter pass 8 (final)",
     "added": "2026-12-13T04:54:00.575Z",

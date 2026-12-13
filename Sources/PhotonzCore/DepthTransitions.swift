@@ -199,13 +199,20 @@ public enum DepthTransition {
             let sink = 0.6 * length * sin(p * .pi)
             let travel = axis.travel
             let leaving = 45 * p, arriving = 45 * (1 - p)
+            // The outgoing one goes down on its own as it slides away, never
+            // left whole for the incoming one to cover and then taken away on
+            // the last frame: two framed cards in different places never cover
+            // each other, and the old one vanished in one frame (the user,
+            // stepping the BeepBox reel on 2026-12-13). The two cross in the
+            // middle, each eased, so the handover reads as one move.
             let out = DepthTransitionPart(shot: .outgoing, shift: CGPoint(x: travel.x * p, y: travel.y * p),
-                                          turn: axis.turn(leaving, depth: -max(sink, half * sin(leaving * .pi / 180))))
+                                          turn: axis.turn(leaving, depth: -max(sink, half * sin(leaving * .pi / 180))),
+                                          opacity: 1 - fadeIn(p, from: 0.3, to: 0.92))
             let into = DepthTransitionPart(shot: .incoming,
                                            shift: CGPoint(x: -travel.x * (1 - p), y: -travel.y * (1 - p)),
                                            turn: axis.turn(-arriving,
                                                            depth: -max(sink, half * sin(arriving * .pi / 180))),
-                                           opacity: fadeIn(p, from: 0, to: 0.65))
+                                           opacity: fadeIn(p, from: 0.05, to: 0.75))
             return [out, into]
         case .dissolve, .dipToBlack, .dipToWhite, .push, .wipe, .blurThrough,
              .whipPan, .zoomThrough, .spin, .flash, .lightLeak, .lightSweep, .circleReveal, .slide, .matchCut:

@@ -1,0 +1,5044 @@
+{
+  "camera" : {
+    "motions" : [
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 0
+          }
+        },
+        "fromEase" : "easeInAndOut",
+        "id" : "D66E4D4B-2D1B-4CFF-93DE-CC2F2272C240",
+        "isOn" : true,
+        "property" : "cameraDepth",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 9790,
+            "ease" : "hold",
+            "value" : {
+              "number" : {
+                "_0" : 208
+              }
+            }
+          },
+          {
+            "atMS" : 9830,
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 24544,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 26560,
+            "ease" : "hold",
+            "value" : {
+              "number" : {
+                "_0" : 80
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 19058,
+          "startMS" : 7542
+        },
+        "to" : {
+          "number" : {
+            "_0" : 0
+          }
+        }
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 0
+          }
+        },
+        "fromEase" : "easeInAndOut",
+        "id" : "CBB55417-59DA-411E-ABC3-BB202A875680",
+        "isOn" : true,
+        "property" : "cameraX",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 9790,
+            "ease" : "hold",
+            "value" : {
+              "number" : {
+                "_0" : -144
+              }
+            }
+          },
+          {
+            "atMS" : 9830,
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 24544,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 26560,
+            "ease" : "hold",
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 19058,
+          "startMS" : 7542
+        },
+        "to" : {
+          "number" : {
+            "_0" : 0
+          }
+        }
+      },
+      {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "from" : {
+          "number" : {
+            "_0" : 0
+          }
+        },
+        "fromEase" : "easeInAndOut",
+        "id" : "97F6FA3D-BBEF-4077-AAD9-F1D2D4243B2A",
+        "isOn" : true,
+        "property" : "cameraY",
+        "repeats" : {
+          "once" : {
+
+          }
+        },
+        "stops" : [
+          {
+            "atMS" : 9790,
+            "ease" : "hold",
+            "value" : {
+              "number" : {
+                "_0" : -20
+              }
+            }
+          },
+          {
+            "atMS" : 9830,
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 24544,
+            "ease" : "easeInAndOut",
+            "value" : {
+              "number" : {
+                "_0" : 0
+              }
+            }
+          },
+          {
+            "atMS" : 26560,
+            "ease" : "hold",
+            "value" : {
+              "number" : {
+                "_0" : 28
+              }
+            }
+          }
+        ],
+        "timing" : {
+          "durationMS" : 19058,
+          "startMS" : 7542
+        },
+        "to" : {
+          "number" : {
+            "_0" : 0
+          }
+        }
+      }
+    ],
+    "perspective" : 45
+  },
+  "canvasSize" : [
+    1920,
+    1080
+  ],
+  "chosenLengthMS" : 30000,
+  "durationMS" : 30000,
+  "layers" : [
+    {
+      "content" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 1540,
+            "id" : "A84F7A5C-9AE7-87B6-A505-5221E10FB879"
+          }
+        }
+      },
+      "frame" : [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "id" : "740BFC0F-BB80-4E8E-BDB7-736A98D0E802",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Whoosh",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 13258,
+        "outMS" : 14798,
+        "sourceLengthMS" : 1540
+      },
+      "trackID" : "AFC2A16C-66DD-4479-88E5-531B07C63F79",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "transitionSound" : {
+        "anchorMS" : 640,
+        "clip" : "5BDD2559-F737-4510-889B-146969448CC7",
+        "kind" : "whoosh",
+        "lengthMS" : 1540,
+        "music" : "78D64EE6-59C1-462C-B52D-8C0C9EE7D295",
+        "musicGainDB" : -4,
+        "sourceMS" : 13898,
+        "variant" : 0,
+        "whooshMS" : 640
+      }
+    },
+    {
+      "content" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 1700,
+            "id" : "7957B5E8-BC99-8486-88E1-5F27623B9D60"
+          }
+        }
+      },
+      "frame" : [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "id" : "34CCAD33-73EE-4A1E-B8D2-D15F674BEA77",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Whoosh",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 17166,
+        "outMS" : 18866,
+        "sourceLengthMS" : 1700
+      },
+      "trackID" : "AFC2A16C-66DD-4479-88E5-531B07C63F79",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "transitionSound" : {
+        "anchorMS" : 800,
+        "clip" : "A8BA0865-9FC4-4474-9FA3-0822541815E6",
+        "kind" : "whoosh",
+        "lengthMS" : 1700,
+        "music" : "78D64EE6-59C1-462C-B52D-8C0C9EE7D295",
+        "musicGainDB" : -4,
+        "sourceMS" : 17966,
+        "variant" : 1,
+        "whooshMS" : 800
+      }
+    },
+    {
+      "content" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 3150,
+            "id" : "C36F08DC-50C7-44BD-A0F0-741F94DFF24E"
+          }
+        }
+      },
+      "frame" : [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "id" : "50FC421C-6C4B-4785-9134-D4894A7DB843",
+      "isLocked" : false,
+      "isVisible" : true,
+      "musicEffect" : {
+        "kind" : "hit",
+        "landsAtMS" : 26600,
+        "music" : "78D64EE6-59C1-462C-B52D-8C0C9EE7D295",
+        "sourceMS" : 27080,
+        "variant" : 0
+      },
+      "name" : "Hit",
+      "soundLevel" : {
+        "clipGainDB" : 6.542701405032933
+      },
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 26600,
+        "outMS" : 29750,
+        "sourceLengthMS" : 3150
+      },
+      "trackID" : "AFC2A16C-66DD-4479-88E5-531B07C63F79",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 30000,
+            "id" : "78D64EE6-59C1-462C-B52D-8C0C9EE7D295"
+          }
+        }
+      },
+      "frame" : [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "id" : "42C1A88B-D7CA-4D32-8D18-F9E4AB8B172A",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Music, take 1",
+      "soundLevel" : {
+        "gain" : 0.6309573444801932,
+        "points" : [
+          {
+            "atMS" : 28000,
+            "gain" : 1
+          },
+          {
+            "atMS" : 30000,
+            "gain" : 0
+          }
+        ]
+      },
+      "soundStems" : [
+        {
+          "level" : {
+            "points" : [
+              {
+                "atMS" : 0,
+                "gain" : 0
+              },
+              {
+                "atMS" : 10309,
+                "gain" : 0
+              },
+              {
+                "atMS" : 10329,
+                "gain" : 1
+              }
+            ]
+          },
+          "part" : "drums",
+          "sound" : {
+            "durationMS" : 30000,
+            "id" : "8B6A4F01-4904-4459-9718-BDCFD2C0512F"
+          }
+        },
+        {
+          "part" : "chords",
+          "sound" : {
+            "durationMS" : 30000,
+            "id" : "C5EE3F9E-CDC4-4050-927C-C791B6B99E75"
+          }
+        }
+      ],
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000,
+        "sourceLengthMS" : 30000
+      },
+      "trackID" : "832333AD-0A17-411C-AE88-244EC71807C1",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "annotation" : {
+          "_0" : {
+            "arrowStyle" : "clean",
+            "arrowheadScale" : 1,
+            "arrowheadStyle" : "triangle",
+            "captionFontSize" : 20,
+            "captionPinned" : false,
+            "captionRoundness" : 1,
+            "colorHex" : "#0E1030",
+            "cornerRadius" : 0,
+            "end" : [
+              1920,
+              1080
+            ],
+            "fillColorHex" : {
+              "angle" : 135,
+              "cx" : 0.5,
+              "cy" : 0.5,
+              "hex" : "#0E1030",
+              "kind" : "live",
+              "live" : {
+                "look" : "colorBubbles",
+                "scale" : 100,
+                "shape" : 60,
+                "speed" : 100,
+                "strength" : 100
+              },
+              "stops" : [
+                {
+                  "hex" : "#0E1030",
+                  "position" : 0
+                },
+                {
+                  "hex" : "#3A1F8F",
+                  "position" : 0.3333333333333333
+                },
+                {
+                  "hex" : "#8C2B6B",
+                  "position" : 0.6666666666666666
+                },
+                {
+                  "hex" : "#E58CFF",
+                  "position" : 1
+                }
+              ]
+            },
+            "headColorHex" : "#0E1030",
+            "lineEnd" : "round",
+            "shape" : "rectangle",
+            "start" : [
+              0,
+              0
+            ],
+            "strokePosition" : "inside",
+            "strokeWidth" : 0,
+            "styleSeed" : 0
+          }
+        }
+      },
+      "frame" : [
+        [
+          0,
+          0
+        ],
+        [
+          1920,
+          1080
+        ]
+      ],
+      "id" : "ADE39E68-46DB-41A6-B4A5-3F732E747C59",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Color Bubbles",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 30000
+      },
+      "trackID" : "BDE34478-E502-4503-B1BE-92CFC2CEDE3D",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "E34DF2EA-5DAA-49DB-8E7D-67A9F3CA831F",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "crop" : [
+        [
+          1201.92,
+          0
+        ],
+        [
+          1044.48,
+          972
+        ]
+      ],
+      "frame" : [
+        [
+          852,
+          162
+        ],
+        [
+          812,
+          756
+        ]
+      ],
+      "id" : "1A47FB98-9E37-4C1D-96F3-93F2BF91F079",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : -30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "A710FB2F-F2D6-4A4B-BE30-347975EE2F23",
+          "isOn" : true,
+          "property" : "rotationY",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : -14
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4746,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : -4
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 8
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "9261709E-D9DE-467E-A5C2-436F6C4BE69B",
+          "isOn" : true,
+          "property" : "rotationX",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 6
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4746,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 2
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "C6A39BE9-16BE-4237-81DC-1A84C17FE701",
+          "isOn" : true,
+          "property" : "depth",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 120
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4746,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 220
+            }
+          },
+          "toEase" : "easeInAndOut"
+        }
+      ],
+      "name" : "Shot 1: A blank grid",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 17,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 4746
+      },
+      "trackID" : "47D76C09-A46D-46C3-89F7-0646D925B409",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 30,
+        "rotationX" : 8,
+        "rotationY" : -30
+      }
+    },
+    {
+      "arrivalTransition" : {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "kind" : "pushInDepth",
+        "lengthMS" : 800
+      },
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "EE381835-4160-4085-ACC8-B016B5A49DCE",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "crop" : [
+        [
+          1201.92,
+          432
+        ],
+        [
+          1044.48,
+          518.4
+        ]
+      ],
+      "frame" : [
+        [
+          223,
+          321
+        ],
+        [
+          880,
+          437
+        ]
+      ],
+      "id" : "44F1E070-F6EE-4F7D-85C7-7DF9846B4B29",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "366B6E76-01E7-404C-98E1-29696BE3A39C",
+          "isOn" : true,
+          "property" : "rotationY",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 14
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 5084,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 4
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 8
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "381D312C-C4E9-4332-8442-CFADEF639C29",
+          "isOn" : true,
+          "property" : "rotationX",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 6
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 5084,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 2
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "4015E6A8-6491-4F7B-8895-9C8BE14F6178",
+          "isOn" : true,
+          "property" : "depth",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 120
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 5084,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 220
+            }
+          },
+          "toEase" : "easeInAndOut"
+        }
+      ],
+      "name" : "Shot 2: Click notes in",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 10,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 4746,
+        "outMS" : 9830
+      },
+      "trackID" : "47D76C09-A46D-46C3-89F7-0646D925B409",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 30,
+        "rotationX" : 8,
+        "rotationY" : 30
+      }
+    },
+    {
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "3E2BF1A0-2F31-4E74-83BA-168903F27198",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "crop" : [
+        [
+          1201.92,
+          0
+        ],
+        [
+          1440,
+          950.4
+        ]
+      ],
+      "frame" : [
+        [
+          371,
+          151
+        ],
+        [
+          1178,
+          778
+        ]
+      ],
+      "id" : "CAC6DE66-8F23-4897-A339-FFC6960FD2F0",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "ECABCDB6-F316-4396-943F-252EDD653F4D",
+          "isOn" : true,
+          "property" : "rotationY",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4068,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 26
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "4AD63093-CEC7-4AAD-B859-E074768F792B",
+          "isOn" : true,
+          "property" : "rotationX",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 14
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4068,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 5
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "AD3DA135-36F9-464D-884A-161DA40B5261",
+          "isOn" : true,
+          "property" : "depth",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 120
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4068,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 220
+            }
+          },
+          "toEase" : "easeInAndOut"
+        }
+      ],
+      "name" : "Shot 3",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 17,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 9830,
+        "outMS" : 13898
+      },
+      "trackID" : "47D76C09-A46D-46C3-89F7-0646D925B409",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 30,
+        "rotationX" : 26
+      }
+    },
+    {
+      "arrivalTransition" : {
+        "curve" : {
+          "custom" : {
+            "x1" : 0.65,
+            "x2" : 0.35,
+            "y1" : 0,
+            "y2" : 1
+          }
+        },
+        "kind" : "whipPan",
+        "lengthMS" : 400
+      },
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "C327F2BD-D55B-48A0-9486-624E7BD90CC3",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "crop" : [
+        [
+          2234.8799999999997,
+          345.6
+        ],
+        [
+          403.1999999999998,
+          518.4
+        ]
+      ],
+      "frame" : [
+        [
+          964,
+          162
+        ],
+        [
+          588,
+          756
+        ]
+      ],
+      "id" : "5BDD2559-F737-4510-889B-146969448CC7",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : -30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "813885F8-7D16-4826-B314-09B91C4FF53C",
+          "isOn" : true,
+          "property" : "rotationY",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : -14
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4068,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : -4
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 8
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "D6DC5024-B5FF-4D3E-9193-218BBE1BDCF5",
+          "isOn" : true,
+          "property" : "rotationX",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 6
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4068,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 2
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "83E67909-6B85-4B77-A3B7-C4E20D348618",
+          "isOn" : true,
+          "property" : "depth",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 120
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4068,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 220
+            }
+          },
+          "toEase" : "easeInAndOut"
+        }
+      ],
+      "name" : "Shot 4: Scale: easy :)",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 13,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 13898,
+        "outMS" : 17966
+      },
+      "trackID" : "47D76C09-A46D-46C3-89F7-0646D925B409",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 30,
+        "rotationX" : 8,
+        "rotationY" : -30
+      }
+    },
+    {
+      "arrivalTransition" : {
+        "curve" : {
+          "custom" : {
+            "x1" : 0.35,
+            "x2" : 0.1,
+            "y1" : 0,
+            "y2" : 1
+          }
+        },
+        "kind" : "slide",
+        "lengthMS" : 500
+      },
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "E34DF2EA-5DAA-49DB-8E7D-67A9F3CA831F",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "crop" : [
+        [
+          1201.92,
+          781
+        ],
+        [
+          1044.48,
+          652
+        ]
+      ],
+      "frame" : [
+        [
+          390,
+          184
+        ],
+        [
+          1141,
+          712
+        ]
+      ],
+      "id" : "A8BA0865-9FC4-4474-9FA3-0822541815E6",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "CCDADF71-0D54-42B8-88F9-EC21CAEAFF9A",
+          "isOn" : true,
+          "property" : "rotationY",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 14
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4067,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 4
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 8
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "B76CDEAB-8849-4609-AF0D-C7B8F1AEBBBA",
+          "isOn" : true,
+          "property" : "rotationX",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 6
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4067,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 2
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "2E9D78E4-FC63-4A62-8000-D81F66D4A0BE",
+          "isOn" : true,
+          "property" : "depth",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 120
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4067,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 220
+            }
+          },
+          "toEase" : "easeInAndOut"
+        }
+      ],
+      "name" : "Shot 5",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 16,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 17966,
+        "outMS" : 22033
+      },
+      "trackID" : "47D76C09-A46D-46C3-89F7-0646D925B409",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 30,
+        "rotationX" : 8,
+        "rotationY" : 30
+      }
+    },
+    {
+      "arrivalTransition" : {
+        "curve" : {
+          "easeInOut" : {
+
+          }
+        },
+        "kind" : "pushInDepth",
+        "lengthMS" : 800
+      },
+      "content" : {
+        "image" : {
+          "_0" : {
+            "id" : "E34DF2EA-5DAA-49DB-8E7D-67A9F3CA831F",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "crop" : [
+        [
+          1201.92,
+          1296
+        ],
+        [
+          1440,
+          388.79999999999995
+        ]
+      ],
+      "frame" : [
+        [
+          211,
+          457
+        ],
+        [
+          1498,
+          404
+        ]
+      ],
+      "id" : "47C98C02-BB4E-4CBE-A48F-75BF5C0A14FA",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "9881E8A0-6F37-4B8A-ADB9-574367AFDC51",
+          "isOn" : true,
+          "property" : "rotationY",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4567,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 26
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "60B1EAFC-C7FC-4CB8-815A-1254D1368890",
+          "isOn" : true,
+          "property" : "rotationX",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 14
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4567,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 5
+            }
+          },
+          "toEase" : "easeInAndOut"
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 30
+            }
+          },
+          "fromCurve" : {
+            "easeOutExpo" : {
+
+            }
+          },
+          "id" : "EC360C49-BC84-4076-BD74-F78534F849B6",
+          "isOn" : true,
+          "property" : "depth",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 1000,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 120
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4567,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 220
+            }
+          },
+          "toEase" : "easeInAndOut"
+        }
+      ],
+      "name" : "Shot 6: Your song is the link",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 9,
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 22033,
+        "outMS" : 26600
+      },
+      "trackID" : "47D76C09-A46D-46C3-89F7-0646D925B409",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "depth" : 30,
+        "rotationX" : 26
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "left",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 92,
+            "lineHeight" : 0.95,
+            "reveal" : {
+              "amount" : 0,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 70,
+              "startMS" : 0,
+              "style" : "maskReveal",
+              "unit" : "word"
+            },
+            "string" : "A blank grid",
+            "tracking" : -0.02,
+            "weight" : "bold",
+            "weightValue" : 800
+          }
+        }
+      },
+      "frame" : [
+        [
+          115,
+          410
+        ],
+        [
+          557,
+          116
+        ]
+      ],
+      "id" : "5B0DEB28-B13B-4B63-940C-948A187FB176",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Shot 1 headline",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 4746
+      },
+      "trackID" : "5B0DEB28-B13B-4B63-940C-948A187FB176",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "left",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 35,
+            "reveal" : {
+              "amount" : 35,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 100,
+              "startMS" : 0,
+              "style" : "riseAndFade",
+              "unit" : "line"
+            },
+            "string" : "Free, right in your browser.",
+            "weight" : "regular"
+          }
+        }
+      },
+      "frame" : [
+        [
+          115,
+          558
+        ],
+        [
+          557,
+          46
+        ]
+      ],
+      "id" : "240B4B6C-3529-4341-A187-4C082D963B80",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Shot 1 line",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 0,
+        "outMS" : 4746
+      },
+      "trackID" : "240B4B6C-3529-4341-A187-4C082D963B80",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "left",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 92,
+            "lineHeight" : 0.95,
+            "reveal" : {
+              "amount" : 0,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 70,
+              "startMS" : 0,
+              "style" : "maskReveal",
+              "unit" : "word"
+            },
+            "string" : "Click notes in",
+            "tracking" : -0.02,
+            "weight" : "bold",
+            "weightValue" : 800
+          }
+        }
+      },
+      "frame" : [
+        [
+          1200,
+          388
+        ],
+        [
+          680,
+          116
+        ]
+      ],
+      "id" : "98913EBA-544F-4EB5-83BF-304E64259A64",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 100
+            }
+          },
+          "id" : "C716549C-8E34-434C-ADBE-4DC09FBEDD8A",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "timing" : {
+            "durationMS" : 400,
+            "startMS" : 2546
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          }
+        }
+      ],
+      "name" : "Shot 2 headline",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 4746,
+        "outMS" : 9830
+      },
+      "trackID" : "240B4B6C-3529-4341-A187-4C082D963B80",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "left",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 35,
+            "reveal" : {
+              "amount" : 35,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 100,
+              "startMS" : 0,
+              "style" : "riseAndFade",
+              "unit" : "line"
+            },
+            "string" : "Each one plays as you place it.",
+            "weight" : "regular"
+          }
+        }
+      },
+      "frame" : [
+        [
+          1267,
+          623
+        ],
+        [
+          538,
+          46
+        ]
+      ],
+      "id" : "45704AFF-E84F-4037-9DF4-22F239928447",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 100
+            }
+          },
+          "id" : "360F1842-38F3-468B-B83E-079BC840F206",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "timing" : {
+            "durationMS" : 400,
+            "startMS" : 2546
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          }
+        }
+      ],
+      "name" : "Shot 2 line",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 4746,
+        "outMS" : 9830
+      },
+      "trackID" : "45704AFF-E84F-4037-9DF4-22F239928447",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "path" : {
+          "_0" : {
+            "anchors" : [
+              {
+                "cornerRadius" : 3.2399999999999998,
+                "kind" : "corner",
+                "point" : [
+                  0,
+                  0
+                ]
+              },
+              {
+                "cornerRadius" : 7.5600000000000005,
+                "kind" : "corner",
+                "point" : [
+                  1.885147012247506,
+                  108
+                ]
+              },
+              {
+                "cornerRadius" : 10.8,
+                "kind" : "corner",
+                "point" : [
+                  30.753974195760726,
+                  69.07455698737994
+                ]
+              },
+              {
+                "cornerRadius" : 7.5600000000000005,
+                "kind" : "corner",
+                "point" : [
+                  78.99823158817782,
+                  73.6670427341726
+                ]
+              }
+            ],
+            "closed" : true,
+            "fill" : {
+              "angle" : 160,
+              "cx" : 0.5,
+              "cy" : 0.5,
+              "hex" : "#8C7CFF",
+              "kind" : "linear",
+              "stops" : [
+                {
+                  "hex" : "#A9BEFFF5",
+                  "position" : 0
+                },
+                {
+                  "hex" : "#6F74FFF2",
+                  "position" : 0.5
+                },
+                {
+                  "hex" : "#8A38F0F5",
+                  "position" : 1
+                }
+              ]
+            },
+            "fillRule" : "nonZero",
+            "lineCorner" : "sharp",
+            "lineEnd" : "round",
+            "linePattern" : "solid",
+            "paint" : "#FFFFFF",
+            "strokePosition" : "center",
+            "strokeWidth" : 0
+          }
+        }
+      },
+      "frame" : [
+        [
+          335.36511594777994,
+          451.3597781124639
+        ],
+        [
+          78.99823158817782,
+          108
+        ]
+      ],
+      "id" : "BB9F1E19-3BCE-4F58-B582-C72F5F7ECE26",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "point" : {
+              "_0" : [
+                616.1651159477799,
+                818.5597781124638
+              ]
+            }
+          },
+          "fromEase" : "bezier",
+          "fromHandles" : {
+            "arriving" : [
+              0.2,
+              1
+            ],
+            "leaving" : [
+              0.22,
+              0.9
+            ]
+          },
+          "id" : "79B08E22-623F-497A-A046-DD4721D79FA7",
+          "isOn" : true,
+          "property" : "position",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 660,
+              "ease" : "bezier",
+              "handles" : {
+                "arriving" : [
+                  0.28,
+                  1
+                ],
+                "leaving" : [
+                  0.4,
+                  0
+                ]
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    335.36511594777994,
+                    451.3597781124639
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 710,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    335.36511594777994,
+                    451.3597781124639
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 800,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    328.2552751048439,
+                    441.6397781124639
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 1080,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    335.36511594777994,
+                    451.3597781124639
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 1319,
+              "ease" : "bezier",
+              "handles" : {
+                "arriving" : [
+                  0.2,
+                  1
+                ],
+                "leaving" : [
+                  0.22,
+                  0.9
+                ]
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    335.36511594777994,
+                    451.3597781124639
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 1688,
+              "ease" : "bezier",
+              "handles" : {
+                "arriving" : [
+                  0.28,
+                  1
+                ],
+                "leaving" : [
+                  0.4,
+                  0
+                ]
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    432.0666315552746,
+                    495.12816114599104
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 1738,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    432.0666315552746,
+                    495.12816114599104
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 1828,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    424.9567907123386,
+                    485.408161145991
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 2108,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    432.0666315552746,
+                    495.12816114599104
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 2323,
+              "ease" : "bezier",
+              "handles" : {
+                "arriving" : [
+                  0.2,
+                  1
+                ],
+                "leaving" : [
+                  0.22,
+                  0.9
+                ]
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    432.0666315552746,
+                    495.12816114599104
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 2716,
+              "ease" : "bezier",
+              "handles" : {
+                "arriving" : [
+                  0.28,
+                  1
+                ],
+                "leaving" : [
+                  0.4,
+                  0
+                ]
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    526.5089967315954,
+                    602.9136922016487
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 2766,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    526.5089967315954,
+                    602.9136922016487
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 2856,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    519.3991558886594,
+                    593.1936922016487
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 3136,
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    526.5089967315954,
+                    602.9136922016487
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 3362,
+              "ease" : "bezier",
+              "handles" : {
+                "arriving" : [
+                  0.2,
+                  1
+                ],
+                "leaving" : [
+                  0.22,
+                  0.9
+                ]
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    526.5089967315954,
+                    602.9136922016487
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 3744,
+              "ease" : "bezier",
+              "handles" : {
+                "arriving" : [
+                  0.28,
+                  1
+                ],
+                "leaving" : [
+                  0.4,
+                  0
+                ]
+              },
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    634.5982970021178,
+                    668.5768446927558
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 3794,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    634.5982970021178,
+                    668.5768446927558
+                  ]
+                }
+              }
+            },
+            {
+              "atMS" : 3884,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "point" : {
+                  "_0" : [
+                    627.4884561591817,
+                    658.8568446927558
+                  ]
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4104,
+            "startMS" : 60
+          },
+          "to" : {
+            "point" : {
+              "_0" : [
+                634.5982970021178,
+                668.5768446927558
+              ]
+            }
+          }
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromCurve" : {
+            "easeInOutSine" : {
+
+            }
+          },
+          "id" : "EA4C233D-F209-4402-8570-CECEEFDFB3CD",
+          "isOn" : true,
+          "pivot" : {
+            "unit" : [
+              0,
+              0
+            ]
+          },
+          "property" : "rotation",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 360,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : -9.719201721132753
+                }
+              }
+            },
+            {
+              "atMS" : 660,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 710,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 800,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 18
+                }
+              }
+            },
+            {
+              "atMS" : 1080,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1319,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1503,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 7.163075230184791
+                }
+              }
+            },
+            {
+              "atMS" : 1688,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1738,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1828,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 18
+                }
+              }
+            },
+            {
+              "atMS" : 2108,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2323,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2519,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 6.995730753801539
+                }
+              }
+            },
+            {
+              "atMS" : 2716,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2766,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2856,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 18
+                }
+              }
+            },
+            {
+              "atMS" : 3136,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3362,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3553,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 8.006614834853508
+                }
+              }
+            },
+            {
+              "atMS" : 3744,
+              "curve" : {
+                "easeInOutSine" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3794,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3884,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 18
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4104,
+            "startMS" : 60
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          }
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 38
+            }
+          },
+          "fromCurve" : {
+            "easeOutBack" : {
+
+            }
+          },
+          "id" : "C22A6D07-E09D-4A14-93C8-4D71C77C5EEF",
+          "isOn" : true,
+          "property" : "rotationY",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 660,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1319,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 22
+                }
+              }
+            },
+            {
+              "atMS" : 1688,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2323,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 22
+                }
+              }
+            },
+            {
+              "atMS" : 2716,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3362,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : 22
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 3684,
+            "startMS" : 60
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          }
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : -18
+            }
+          },
+          "fromCurve" : {
+            "easeOutBack" : {
+
+            }
+          },
+          "id" : "6EB8C3B4-B597-4E97-BE35-4168AF2EE1D7",
+          "isOn" : true,
+          "property" : "rotationX",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 660,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 710,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 800,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 30
+                }
+              }
+            },
+            {
+              "atMS" : 1080,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1319,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : -10
+                }
+              }
+            },
+            {
+              "atMS" : 1688,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1738,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 1828,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 30
+                }
+              }
+            },
+            {
+              "atMS" : 2108,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2323,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : -10
+                }
+              }
+            },
+            {
+              "atMS" : 2716,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2766,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 2856,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 30
+                }
+              }
+            },
+            {
+              "atMS" : 3136,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3362,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "value" : {
+                "number" : {
+                  "_0" : -10
+                }
+              }
+            },
+            {
+              "atMS" : 3744,
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3794,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 0
+                }
+              }
+            },
+            {
+              "atMS" : 3884,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 30
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4104,
+            "startMS" : 60
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          }
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 100
+            }
+          },
+          "fromEase" : "easeInAndOut",
+          "id" : "B11063D3-9ACF-4949-BDEC-ECED33309404",
+          "isOn" : true,
+          "property" : "scale",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 800,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 82
+                }
+              }
+            },
+            {
+              "atMS" : 1080,
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            },
+            {
+              "atMS" : 1738,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            },
+            {
+              "atMS" : 1828,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 82
+                }
+              }
+            },
+            {
+              "atMS" : 2108,
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            },
+            {
+              "atMS" : 2766,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            },
+            {
+              "atMS" : 2856,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 82
+                }
+              }
+            },
+            {
+              "atMS" : 3136,
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            },
+            {
+              "atMS" : 3794,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            },
+            {
+              "atMS" : 3884,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 82
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 3454,
+            "startMS" : 710
+          },
+          "to" : {
+            "number" : {
+              "_0" : 100
+            }
+          }
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 18.360000000000003
+            }
+          },
+          "fromEase" : "easeInAndOut",
+          "id" : "CB65EE1A-A784-43D2-804D-7C328F95698D",
+          "isOn" : true,
+          "property" : "shadowDistance",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 800,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 4.32
+                }
+              }
+            },
+            {
+              "atMS" : 1080,
+              "value" : {
+                "number" : {
+                  "_0" : 18.360000000000003
+                }
+              }
+            },
+            {
+              "atMS" : 1738,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 18.360000000000003
+                }
+              }
+            },
+            {
+              "atMS" : 1828,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 4.32
+                }
+              }
+            },
+            {
+              "atMS" : 2108,
+              "value" : {
+                "number" : {
+                  "_0" : 18.360000000000003
+                }
+              }
+            },
+            {
+              "atMS" : 2766,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 18.360000000000003
+                }
+              }
+            },
+            {
+              "atMS" : 2856,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 4.32
+                }
+              }
+            },
+            {
+              "atMS" : 3136,
+              "value" : {
+                "number" : {
+                  "_0" : 18.360000000000003
+                }
+              }
+            },
+            {
+              "atMS" : 3794,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 18.360000000000003
+                }
+              }
+            },
+            {
+              "atMS" : 3884,
+              "curve" : {
+                "easeOutBack" : {
+
+                }
+              },
+              "ease" : "easeOut",
+              "value" : {
+                "number" : {
+                  "_0" : 4.32
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 3454,
+            "startMS" : 710
+          },
+          "to" : {
+            "number" : {
+              "_0" : 18.360000000000003
+            }
+          }
+        },
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "fromEase" : "linear",
+          "id" : "8131B779-7FC7-45ED-BE02-1E847C5ABF91",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "stops" : [
+            {
+              "atMS" : 180,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            },
+            {
+              "atMS" : 4634,
+              "ease" : "easeInAndOut",
+              "value" : {
+                "number" : {
+                  "_0" : 100
+                }
+              }
+            }
+          ],
+          "timing" : {
+            "durationMS" : 4814,
+            "startMS" : 0
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          },
+          "toEase" : "linear"
+        }
+      ],
+      "name" : "Pointer",
+      "pointer" : {
+        "clicks" : [
+          {
+            "atMS" : 6046,
+            "point" : [
+              335.36511594777994,
+              451.3597781124639
+            ]
+          },
+          {
+            "atMS" : 7074,
+            "point" : [
+              432.0666315552746,
+              495.12816114599104
+            ]
+          },
+          {
+            "atMS" : 8102,
+            "point" : [
+              526.5089967315954,
+              602.9136922016487
+            ]
+          },
+          {
+            "atMS" : 9130,
+            "point" : [
+              634.5982970021178,
+              668.5768446927558
+            ]
+          }
+        ],
+        "height" : 108,
+        "look" : "glass"
+      },
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#FFFFFF",
+        "borderWidth" : 1.944,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#3B1C8F",
+              "offset" : [
+                9.180000000000001,
+                15.899760000000002
+              ],
+              "opacity" : 0.34,
+              "radius" : 9.719999999999999,
+              "spread" : 0
+            }
+          },
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#3B1C8F",
+              "offset" : [
+                1.08,
+                2.16
+              ],
+              "opacity" : 0.22,
+              "radius" : 2.16,
+              "spread" : 0
+            }
+          },
+          {
+            "border" : {
+              "colorHex" : "#FFFFFF",
+              "isOn" : true,
+              "position" : "inside",
+              "width" : 1.944
+            },
+            "kind" : "border"
+          },
+          {
+            "glow" : {
+              "colorHex" : "#FFFFFF",
+              "isOn" : true,
+              "kind" : "inner",
+              "opacity" : 35,
+              "radius" : 5.4,
+              "size" : 2.16
+            },
+            "kind" : "glow"
+          },
+          {
+            "kind" : "motionBlur",
+            "motionBlur" : {
+              "isOn" : true,
+              "shutterAngle" : 180
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#3B1C8F",
+          "offset" : [
+            9.180000000000001,
+            15.899760000000002
+          ],
+          "opacity" : 0.34,
+          "radius" : 9.719999999999999,
+          "spread" : 0
+        },
+        "shadows" : [
+          {
+            "colorHex" : "#3B1C8F",
+            "offset" : [
+              9.180000000000001,
+              15.899760000000002
+            ],
+            "opacity" : 0.34,
+            "radius" : 9.719999999999999,
+            "spread" : 0
+          },
+          {
+            "colorHex" : "#3B1C8F",
+            "offset" : [
+              1.08,
+              2.16
+            ],
+            "opacity" : 0.22,
+            "radius" : 2.16,
+            "spread" : 0
+          }
+        ]
+      },
+      "time" : {
+        "inMS" : 5246,
+        "outMS" : 10060
+      },
+      "trackID" : "BB9F1E19-3BCE-4F58-B582-C72F5F7ECE26",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      },
+      "turn3D" : {
+        "hinge" : [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "left",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 92,
+            "lineHeight" : 0.95,
+            "reveal" : {
+              "amount" : 0,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 70,
+              "startMS" : 0,
+              "style" : "maskReveal",
+              "unit" : "word"
+            },
+            "string" : "Scale: easy :)",
+            "tracking" : -0.02,
+            "weight" : "bold",
+            "weightValue" : 800
+          }
+        }
+      },
+      "frame" : [
+        [
+          115,
+          410
+        ],
+        [
+          557,
+          116
+        ]
+      ],
+      "id" : "9DAF48C6-8232-4EEC-B7CC-247E93A4B469",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Shot 4 headline",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 13898,
+        "outMS" : 17966
+      },
+      "trackID" : "C7085B88-9CA7-4429-9636-C5FF9FEAA711",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "left",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 35,
+            "reveal" : {
+              "amount" : 35,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 100,
+              "startMS" : 0,
+              "style" : "riseAndFade",
+              "unit" : "line"
+            },
+            "string" : "Every note lands in key.",
+            "weight" : "regular"
+          }
+        }
+      },
+      "frame" : [
+        [
+          115,
+          558
+        ],
+        [
+          557,
+          46
+        ]
+      ],
+      "id" : "E38BC89D-E7D6-44A5-AF75-0F74C032DEA2",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Shot 4 line",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 13898,
+        "outMS" : 17966
+      },
+      "trackID" : "E38BC89D-E7D6-44A5-AF75-0F74C032DEA2",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "center",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 92,
+            "lineHeight" : 0.95,
+            "reveal" : {
+              "amount" : 0,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 70,
+              "startMS" : 0,
+              "style" : "maskReveal",
+              "unit" : "word"
+            },
+            "string" : "Your song is the link",
+            "tracking" : -0.02,
+            "weight" : "bold",
+            "weightValue" : 800
+          }
+        }
+      },
+      "frame" : [
+        [
+          192,
+          246
+        ],
+        [
+          1536,
+          116
+        ]
+      ],
+      "id" : "53AF7AF0-83B2-4337-BF25-7619752FB243",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 100
+            }
+          },
+          "id" : "5193F7D5-12EB-4D3A-AF04-93972B18938C",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "timing" : {
+            "durationMS" : 400,
+            "startMS" : 2261
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          }
+        }
+      ],
+      "name" : "Shot 6 headline",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 22033,
+        "outMS" : 26600
+      },
+      "trackID" : "E38BC89D-E7D6-44A5-AF75-0F74C032DEA2",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "center",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 35,
+            "reveal" : {
+              "amount" : 35,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 600,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 100,
+              "startMS" : 0,
+              "style" : "riseAndFade",
+              "unit" : "line"
+            },
+            "string" : "Paste it to save and share.",
+            "weight" : "regular"
+          }
+        }
+      },
+      "frame" : [
+        [
+          192,
+          394
+        ],
+        [
+          1536,
+          46
+        ]
+      ],
+      "id" : "5C301DF2-9546-4E38-8EAE-44EEA3F2E6C5",
+      "isLocked" : false,
+      "isVisible" : true,
+      "motions" : [
+        {
+          "curve" : {
+            "easeInOut" : {
+
+            }
+          },
+          "from" : {
+            "number" : {
+              "_0" : 100
+            }
+          },
+          "id" : "8FC87993-7ECD-4268-9ED7-C19AE7FD1E39",
+          "isOn" : true,
+          "property" : "opacity",
+          "repeats" : {
+            "once" : {
+
+            }
+          },
+          "timing" : {
+            "durationMS" : 400,
+            "startMS" : 2261
+          },
+          "to" : {
+            "number" : {
+              "_0" : 0
+            }
+          }
+        }
+      ],
+      "name" : "Shot 6 line",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                2
+              ],
+              "opacity" : 0.75,
+              "radius" : 18,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            2
+          ],
+          "opacity" : 0.75,
+          "radius" : 18,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 22033,
+        "outMS" : 26600
+      },
+      "trackID" : "5C301DF2-9546-4E38-8EAE-44EEA3F2E6C5",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "group" : {
+          "_0" : {
+            "children" : [
+              {
+                "content" : {
+                  "annotation" : {
+                    "_0" : {
+                      "arrowStyle" : "clean",
+                      "arrowheadScale" : 1,
+                      "arrowheadStyle" : "triangle",
+                      "captionFontSize" : 20,
+                      "captionPinned" : false,
+                      "captionRoundness" : 1,
+                      "colorHex" : "#0E1030",
+                      "cornerRadius" : 0,
+                      "end" : [
+                        1920,
+                        1080
+                      ],
+                      "fillColorHex" : "#0E1030",
+                      "headColorHex" : "#000000",
+                      "lineEnd" : "round",
+                      "shape" : "rectangle",
+                      "start" : [
+                        0,
+                        0
+                      ],
+                      "strokePosition" : "inside",
+                      "strokeWidth" : 0,
+                      "styleSeed" : 0
+                    }
+                  }
+                },
+                "frame" : [
+                  [
+                    0,
+                    0
+                  ],
+                  [
+                    1920,
+                    1080
+                  ]
+                ],
+                "id" : "DF83313F-10F8-4850-838A-22746C1EFB7F",
+                "isLocked" : false,
+                "isVisible" : false,
+                "name" : "Background",
+                "style" : {
+                  "blendMode" : "normal",
+                  "blurRadius" : 0,
+                  "borderColorHex" : "#000000",
+                  "borderWidth" : 0,
+                  "cornerRadius" : 0,
+                  "opacity" : 1,
+                  "ringIsAnEffect" : true
+                },
+                "transform" : {
+                  "flipHorizontal" : false,
+                  "flipVertical" : false,
+                  "rotation" : 0,
+                  "skewX" : 0,
+                  "skewY" : 0
+                }
+              },
+              {
+                "content" : {
+                  "text" : {
+                    "_0" : {
+                      "alignment" : "center",
+                      "colorFlow" : {
+                        "behaviour" : "flow",
+                        "direction" : "leftToRight",
+                        "speed" : 40
+                      },
+                      "colorHex" : "#FFFFFF",
+                      "fill" : {
+                        "angle" : 90,
+                        "cx" : 0.5,
+                        "cy" : 0.5,
+                        "hex" : "#C959DD",
+                        "kind" : "linear",
+                        "stops" : [
+                          {
+                            "hex" : "#0894FF",
+                            "position" : 0
+                          },
+                          {
+                            "hex" : "#C959DD",
+                            "position" : 0.32
+                          },
+                          {
+                            "hex" : "#FF2E54",
+                            "position" : 0.66
+                          },
+                          {
+                            "hex" : "#FF9004",
+                            "position" : 1
+                          }
+                        ]
+                      },
+                      "fillLength" : 1,
+                      "fillShift" : 0,
+                      "fontName" : "SF Pro",
+                      "fontSize" : 172,
+                      "lineHeight" : 1.05,
+                      "string" : "BeepBox",
+                      "tracking" : -0.03,
+                      "weight" : "semibold"
+                    }
+                  }
+                },
+                "frame" : [
+                  [
+                    193,
+                    438
+                  ],
+                  [
+                    1536,
+                    209
+                  ]
+                ],
+                "id" : "9A5BE386-1D33-418B-AF4C-A92DA48D547A",
+                "isLocked" : false,
+                "isVisible" : true,
+                "motions" : [
+                  {
+                    "curve" : {
+                      "easeInOut" : {
+
+                      }
+                    },
+                    "from" : {
+                      "number" : {
+                        "_0" : 100
+                      }
+                    },
+                    "fromCurve" : {
+                      "linear" : {
+
+                      }
+                    },
+                    "id" : "FF921328-3530-4CDD-82B1-682C19D94644",
+                    "isOn" : true,
+                    "property" : "gradientShift",
+                    "repeats" : {
+                      "forever" : {
+
+                      }
+                    },
+                    "timing" : {
+                      "durationMS" : 9051,
+                      "startMS" : 0
+                    },
+                    "to" : {
+                      "number" : {
+                        "_0" : 0
+                      }
+                    }
+                  },
+                  {
+                    "curve" : {
+                      "easeInOut" : {
+
+                      }
+                    },
+                    "from" : {
+                      "number" : {
+                        "_0" : 16
+                      }
+                    },
+                    "fromCurve" : {
+                      "easeOutExpo" : {
+
+                      }
+                    },
+                    "id" : "5466EBC5-6D78-4AB2-BCD8-DB9064AC5890",
+                    "isOn" : true,
+                    "property" : "blur",
+                    "repeats" : {
+                      "once" : {
+
+                      }
+                    },
+                    "stops" : [
+                      {
+                        "atMS" : 900,
+                        "value" : {
+                          "number" : {
+                            "_0" : 0
+                          }
+                        }
+                      },
+                      {
+                        "atMS" : 2980,
+                        "curve" : {
+                          "easeInOutSine" : {
+
+                          }
+                        },
+                        "value" : {
+                          "number" : {
+                            "_0" : 0
+                          }
+                        }
+                      }
+                    ],
+                    "timing" : {
+                      "durationMS" : 3400,
+                      "startMS" : 0
+                    },
+                    "to" : {
+                      "number" : {
+                        "_0" : 10
+                      }
+                    }
+                  },
+                  {
+                    "curve" : {
+                      "easeInOut" : {
+
+                      }
+                    },
+                    "from" : {
+                      "number" : {
+                        "_0" : 0
+                      }
+                    },
+                    "fromCurve" : {
+                      "easeOutExpo" : {
+
+                      }
+                    },
+                    "id" : "A215829C-9337-41C0-9FF3-4AC2F83F5D92",
+                    "isOn" : true,
+                    "property" : "opacity",
+                    "repeats" : {
+                      "once" : {
+
+                      }
+                    },
+                    "stops" : [
+                      {
+                        "atMS" : 900,
+                        "value" : {
+                          "number" : {
+                            "_0" : 100
+                          }
+                        }
+                      },
+                      {
+                        "atMS" : 2980,
+                        "curve" : {
+                          "easeInOutSine" : {
+
+                          }
+                        },
+                        "value" : {
+                          "number" : {
+                            "_0" : 100
+                          }
+                        }
+                      }
+                    ],
+                    "timing" : {
+                      "durationMS" : 3400,
+                      "startMS" : 0
+                    },
+                    "to" : {
+                      "number" : {
+                        "_0" : 0
+                      }
+                    }
+                  },
+                  {
+                    "curve" : {
+                      "easeInOut" : {
+
+                      }
+                    },
+                    "from" : {
+                      "number" : {
+                        "_0" : 102
+                      }
+                    },
+                    "fromCurve" : {
+                      "easeOutExpo" : {
+
+                      }
+                    },
+                    "id" : "71817364-0217-4B15-81EE-0E73F5301962",
+                    "isOn" : true,
+                    "property" : "scale",
+                    "repeats" : {
+                      "once" : {
+
+                      }
+                    },
+                    "timing" : {
+                      "durationMS" : 900,
+                      "startMS" : 0
+                    },
+                    "to" : {
+                      "number" : {
+                        "_0" : 100
+                      }
+                    }
+                  }
+                ],
+                "name" : "Title",
+                "style" : {
+                  "blendMode" : "normal",
+                  "blurRadius" : 0,
+                  "borderColorHex" : "#000000",
+                  "borderWidth" : 0,
+                  "cornerRadius" : 0,
+                  "effects" : [
+                    {
+                      "kind" : "shadow",
+                      "shadow" : {
+                        "colorHex" : "#000000",
+                        "offset" : [
+                          0,
+                          2
+                        ],
+                        "opacity" : 0.8,
+                        "radius" : 20,
+                        "spread" : 0
+                      }
+                    }
+                  ],
+                  "opacity" : 1,
+                  "ringIsAnEffect" : true,
+                  "shadow" : {
+                    "colorHex" : "#000000",
+                    "offset" : [
+                      0,
+                      2
+                    ],
+                    "opacity" : 0.8,
+                    "radius" : 20,
+                    "spread" : 0
+                  }
+                },
+                "transform" : {
+                  "flipHorizontal" : false,
+                  "flipVertical" : false,
+                  "rotation" : 0,
+                  "skewX" : 0,
+                  "skewY" : 0
+                }
+              }
+            ],
+            "title" : {
+              "background" : "solid",
+              "backgroundOpacity" : 1,
+              "design" : {
+                "parts" : [
+                  {
+                    "hold" : {
+                      "amount" : 0,
+                      "direction" : "up",
+                      "kind" : "none"
+                    },
+                    "path" : "Background",
+                    "role" : "background"
+                  },
+                  {
+                    "hold" : {
+                      "amount" : 0,
+                      "direction" : "up",
+                      "kind" : "none"
+                    },
+                    "in" : {
+                      "amount" : 16,
+                      "curve" : {
+                        "easeOutExpo" : {
+
+                        }
+                      },
+                      "delayMS" : 0,
+                      "direction" : "up",
+                      "kind" : "blurIn",
+                      "lengthMS" : 900,
+                      "scale" : 102
+                    },
+                    "out" : {
+                      "amount" : 10,
+                      "curve" : {
+                        "easeInOutSine" : {
+
+                        }
+                      },
+                      "delayMS" : 0,
+                      "direction" : "up",
+                      "kind" : "blurIn",
+                      "lengthMS" : 420
+                    },
+                    "path" : "Title",
+                    "role" : "headline"
+                  }
+                ]
+              },
+              "drawnEffects" : {
+                "" : [
+                  {
+                    "kind" : "motionBlur",
+                    "motionBlur" : {
+                      "isOn" : true,
+                      "shutterAngle" : 180
+                    }
+                  }
+                ],
+                "Background" : [
+
+                ],
+                "Title" : [
+
+                ]
+              },
+              "energy" : "normal",
+              "fonts" : {
+                "display" : "SF Pro",
+                "displayWeight" : "semibold",
+                "id" : "original",
+                "name" : "Original",
+                "text" : "SF Pro",
+                "textWeight" : "regular"
+              },
+              "intensity" : 100,
+              "keyedOver" : {
+                "clockMS" : 0,
+                "lengthMS" : 3400
+              },
+              "laidHeights" : {
+                "Title" : 209
+              },
+              "looks" : [
+
+              ],
+              "originalBackground" : "solid",
+              "originalFonts" : {
+                "display" : "SF Pro",
+                "displayWeight" : "semibold",
+                "id" : "original",
+                "name" : "Original",
+                "text" : "SF Pro",
+                "textWeight" : "regular"
+              },
+              "originalTheme" : {
+                "accent" : "#C959DD",
+                "backgrounds" : [
+                  "#000000"
+                ],
+                "id" : "original",
+                "name" : "Original",
+                "primary" : "#C959DD",
+                "secondary" : "#C959DD"
+              },
+              "showsBackground" : false,
+              "theme" : {
+                "accent" : "#E58CFF",
+                "backgrounds" : [
+                  "#0E1030",
+                  "#3A1F8F",
+                  "#8C2B6B"
+                ],
+                "id" : "aurora",
+                "name" : "Aurora",
+                "primary" : "#FFFFFF",
+                "secondary" : "#D4CCF2"
+              }
+            }
+          }
+        }
+      },
+      "frame" : [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "id" : "06919102-DD1D-4F12-9EBE-7AB51169BD05",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "Title Page",
+      "pictureFade" : {
+        "inMS" : 0,
+        "outMS" : 500
+      },
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "motionBlur",
+            "motionBlur" : {
+              "isOn" : true,
+              "shutterAngle" : 180
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true
+      },
+      "time" : {
+        "inMS" : 26600,
+        "outMS" : 30000
+      },
+      "trackID" : "06919102-DD1D-4F12-9EBE-7AB51169BD05",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    },
+    {
+      "content" : {
+        "text" : {
+          "_0" : {
+            "alignment" : "center",
+            "colorHex" : "#FFFFFF",
+            "fontName" : "SF Pro",
+            "fontSize" : 48,
+            "reveal" : {
+              "amount" : 0,
+              "curve" : {
+                "easeOutExpo" : {
+
+                }
+              },
+              "direction" : "up",
+              "lengthMS" : 500,
+              "order" : "forward",
+              "seed" : 1,
+              "staggerMS" : 50,
+              "startMS" : 0,
+              "style" : "maskReveal",
+              "unit" : "word"
+            },
+            "string" : "Free chiptune music for your jam game · beepbox.co",
+            "weight" : "medium"
+          }
+        }
+      },
+      "frame" : [
+        [
+          193,
+          680
+        ],
+        [
+          1536,
+          61
+        ]
+      ],
+      "id" : "5A89378E-E5CB-4D3A-96BD-CA4CEFECDBB0",
+      "isLocked" : false,
+      "isVisible" : true,
+      "name" : "End subtitle",
+      "style" : {
+        "blendMode" : "normal",
+        "blurRadius" : 0,
+        "borderColorHex" : "#000000",
+        "borderWidth" : 0,
+        "cornerRadius" : 0,
+        "effects" : [
+          {
+            "kind" : "shadow",
+            "shadow" : {
+              "colorHex" : "#000000",
+              "offset" : [
+                0,
+                1
+              ],
+              "opacity" : 0.6,
+              "radius" : 2,
+              "spread" : 0
+            }
+          }
+        ],
+        "opacity" : 1,
+        "ringIsAnEffect" : true,
+        "shadow" : {
+          "colorHex" : "#000000",
+          "offset" : [
+            0,
+            1
+          ],
+          "opacity" : 0.6,
+          "radius" : 2,
+          "spread" : 0
+        }
+      },
+      "time" : {
+        "inMS" : 27100,
+        "outMS" : 29600
+      },
+      "trackID" : "5A89378E-E5CB-4D3A-96BD-CA4CEFECDBB0",
+      "transform" : {
+        "flipHorizontal" : false,
+        "flipVertical" : false,
+        "rotation" : 0,
+        "skewX" : 0,
+        "skewY" : 0
+      }
+    }
+  ],
+  "light" : {
+    "altitude" : 50,
+    "angle" : 128,
+    "bounce" : 0.3,
+    "haze" : 0.2,
+    "shadowColorHex" : "#05060F",
+    "softness" : 0.5,
+    "strength" : 0.85
+  },
+  "markers" : [
+    {
+      "atMS" : 26600,
+      "id" : "80CDFEEF-A8D7-4520-958B-F727959ED924",
+      "name" : "Reveal"
+    }
+  ],
+  "media" : [
+    {
+      "media" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 30000,
+            "id" : "13F6DC7E-1A05-4EEB-A614-2969B3BA87C8"
+          }
+        }
+      },
+      "name" : "preset-fun-30.000-cue24.07.wav"
+    },
+    {
+      "media" : {
+        "picture" : {
+          "_0" : {
+            "id" : "E34DF2EA-5DAA-49DB-8E7D-67A9F3CA831F",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "name" : "screenshot-1.png"
+    },
+    {
+      "media" : {
+        "picture" : {
+          "_0" : {
+            "id" : "EE381835-4160-4085-ACC8-B016B5A49DCE",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "name" : "screenshot-2.png"
+    },
+    {
+      "media" : {
+        "picture" : {
+          "_0" : {
+            "id" : "3E2BF1A0-2F31-4E74-83BA-168903F27198",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "name" : "screenshot-3.png"
+    },
+    {
+      "media" : {
+        "picture" : {
+          "_0" : {
+            "id" : "C327F2BD-D55B-48A0-9486-624E7BD90CC3",
+            "pixelSize" : [
+              3840,
+              2160
+            ]
+          }
+        }
+      },
+      "name" : "screenshot-4.png"
+    },
+    {
+      "media" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 30000,
+            "id" : "78D64EE6-59C1-462C-B52D-8C0C9EE7D295"
+          }
+        }
+      },
+      "name" : "music-20261213-065711-1.wav"
+    },
+    {
+      "media" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 30000,
+            "id" : "8B6A4F01-4904-4459-9718-BDCFD2C0512F"
+          }
+        }
+      },
+      "name" : "music-20261213-065711-1-drums.wav"
+    },
+    {
+      "media" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 30000,
+            "id" : "C5EE3F9E-CDC4-4050-927C-C791B6B99E75"
+          }
+        }
+      },
+      "name" : "music-20261213-065711-1-chords.wav"
+    },
+    {
+      "media" : {
+        "sound" : {
+          "_0" : {
+            "durationMS" : 3150,
+            "id" : "C36F08DC-50C7-44BD-A0F0-741F94DFF24E"
+          }
+        }
+      },
+      "name" : "Hit"
+    }
+  ],
+  "pixelScale" : 1,
+  "tracks" : [
+    {
+      "id" : "5A89378E-E5CB-4D3A-96BD-CA4CEFECDBB0",
+      "kind" : "video",
+      "name" : "Title 7"
+    },
+    {
+      "id" : "06919102-DD1D-4F12-9EBE-7AB51169BD05",
+      "kind" : "video",
+      "name" : "Title 6"
+    },
+    {
+      "id" : "5C301DF2-9546-4E38-8EAE-44EEA3F2E6C5",
+      "kind" : "video",
+      "name" : "Title 5"
+    },
+    {
+      "id" : "E38BC89D-E7D6-44A5-AF75-0F74C032DEA2",
+      "kind" : "video",
+      "name" : "Title 4"
+    },
+    {
+      "id" : "C7085B88-9CA7-4429-9636-C5FF9FEAA711",
+      "kind" : "video",
+      "name" : "Pointer 2"
+    },
+    {
+      "id" : "BB9F1E19-3BCE-4F58-B582-C72F5F7ECE26",
+      "kind" : "video",
+      "name" : "Pointer"
+    },
+    {
+      "id" : "45704AFF-E84F-4037-9DF4-22F239928447",
+      "kind" : "video",
+      "name" : "Title 3"
+    },
+    {
+      "id" : "240B4B6C-3529-4341-A187-4C082D963B80",
+      "kind" : "video",
+      "name" : "Title 2"
+    },
+    {
+      "id" : "5B0DEB28-B13B-4B63-940C-948A187FB176",
+      "kind" : "video",
+      "name" : "Title"
+    },
+    {
+      "id" : "47D76C09-A46D-46C3-89F7-0646D925B409",
+      "kind" : "video",
+      "name" : "Gfx 2"
+    },
+    {
+      "id" : "4DA2DF26-80CF-4726-918F-031B74F4A1D3",
+      "kind" : "video",
+      "name" : "V1"
+    },
+    {
+      "id" : "BDE34478-E502-4503-B1BE-92CFC2CEDE3D",
+      "kind" : "video",
+      "name" : "Gfx"
+    },
+    {
+      "id" : "832333AD-0A17-411C-AE88-244EC71807C1",
+      "kind" : "audio",
+      "name" : "Audio"
+    },
+    {
+      "id" : "AFC2A16C-66DD-4479-88E5-531B07C63F79",
+      "kind" : "audio",
+      "name" : "Sound Effects"
+    }
+  ]
+}

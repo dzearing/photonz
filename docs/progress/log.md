@@ -24539,3 +24539,15 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Check: watch_video `softWords` (against the frame drawn flat), `Scripts/reel-sharpness.mjs`, floor 12 of `Scripts/reel-floors.mjs`. Skill floor 9 and the lens paragraph updated.
 - Lamplighter pass 8 (final, sharp) re-rendered at 720p from the approved draft 2 with only readability changed; on the Reels page.
 - Next: a flat end card over a lit scene would make the link truly white (folded into a-reel-can-dip-to-black-or-cross-dissolve-inside).
+
+## 2026-12-13 — Every transition is one continuous tween
+
+- Reproduced on the BeepBox reel: in the first push in depth the old shot held full opacity and vanished at 5.167 s, and its caption vanished at 4.767 s. In the whip, the card was cropped into a flat window from 13.700 to 14.100 s. The slide shot and its shade vanished at 18.233 s, and the second push's outgoing shot vanished at 22.433 s. The preview flicker the user saw did not show in the export path (logged on every-frame-the-whole-reference-edit-plays-is-th).
+- New check: `TransitionContinuity.swift` (core rules: pops, reversals, clip on/off, blur snaps) and `TransitionContinuitySampler.swift` (draws each piece alone per frame). It runs in tests against the BeepBox document fixture and against every kind between full frame shots and between tilted cards, and in `watch_video` as `weirdFrames`. Skill floor 11.
+- Fixes:
+  - pushInDepth fades the outgoing shot;
+  - modern kinds take no window when the shots stand apart, and turn the window with the card when they sit alike;
+  - fades ride the clock and moves ride the curve;
+  - dips and dissolves fade the shot under;
+  - TransitionCarry only counts a same-track layer as taking over when it stands in the same place.
+- Next: give `everyKind` an enlarged/cropped layout (a-push-between-enlarged-or-cropped-clips-slides), and sample the preview path.

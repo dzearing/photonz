@@ -59,6 +59,12 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
         public var blanks: [Blank]
         /// The frame that changes most, outside the cuts.
         public var busiestSeconds: Double?
+
+        public init(hitches: [Hitch], blanks: [Blank], busiestSeconds: Double?) {
+            self.hitches = hitches
+            self.blanks = blanks
+            self.busiestSeconds = busiestSeconds
+        }
     }
 
     public struct Cut: Codable, Hashable, Sendable {
@@ -182,6 +188,27 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
     /// a glow, a bloom or a smear on words meant to be read), the softest
     /// reading of each; nil where none are (`LetterSharpness`).
     public var softWords: [SoftWords]?
+    /// Frames of a transition where a piece pops, flickers, has its clip
+    /// switched on or off or snaps out of a blur, each piece judged drawn on
+    /// its own (`TransitionContinuity`); nil where every transition is one
+    /// continuous tween.
+    public var weirdFrames: [WeirdFrame]? = nil
+
+    public struct WeirdFrame: Codable, Hashable, Sendable {
+        /// The transition, in words: its kind, its two shots and its stretch.
+        public var transition: String
+        public var piece: String
+        public var atSeconds: Double
+        /// What happens to it, in words.
+        public var what: String
+
+        public init(transition: String, piece: String, atSeconds: Double, what: String) {
+            self.transition = transition
+            self.piece = piece
+            self.atSeconds = atSeconds
+            self.what = what
+        }
+    }
 
     public struct SoftWords: Codable, Hashable, Sendable {
         public var text: String
@@ -209,9 +236,15 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
     /// The report's sentences: what an agent should fix, each naming where
     /// and by how much.
     public static func problems(motion: Motion, cuts: [Cut], text: [Line], sound: Sound?,
-                                softWords: [SoftWords] = []) -> [String] {
+                                softWords: [SoftWords] = [], weirdFrames: [WeirdFrame] = []) -> [String] {
         var said: [String] = []
         func s(_ value: Double) -> String { String(format: "%.2f s", value) }
+        for weird in weirdFrames.prefix(6) {
+            said.append("A weird frame in the \(weird.transition): \(weird.what). Nothing in a transition may switch:"
+                + " key its opacity, size, crop or blur across the transition instead of jumping it, and end a"
+                + " piece on the cut so the transition carries it out rather than keys that change in one frame.")
+        }
+        if weirdFrames.count > 6 { said.append("\(weirdFrames.count - 6) more weird frames in transitions.") }
         for soft in softWords.prefix(6) {
             let name = "\"" + (soft.text.count > 40 ? String(soft.text.prefix(39)) + "…" : soft.text) + "\""
             said.append("\(name) is soft at \(s(soft.atSeconds)): its letters' edges are "
@@ -427,6 +460,9 @@ extension VideoWatchReport {
         public var levelJumps: [VideoWatch.LevelJump] = []
         /// Lines of words drawn softer than drawn flat (`VideoWatch.softWords`).
         public var softWords: [VideoWatch.SoftWords] = []
+        /// Every weird frame of every transition in the stretch, with the
+        /// transition it is in.
+        public var weirdFrames: [(stretch: TransitionStretch, fault: ContinuityFault)] = []
 
         public init(fromMS: Int, toMS: Int, fps: Double, frameMS: Int, timesMS: [Int], changes: [Double],
                     tones: [VideoWatch.Tone], meant: [ClosedRange<Int>], cuts: [Cut], beatsMS: [Int], barsMS: [Int],
@@ -541,19 +577,31 @@ extension VideoWatchReport {
                       allowedPixels: tidy($0.allowed), frameHeight: $0.frameHeight)
         }
         problemsAt += softest.values.map { ($0.atMS, .text) }
+        // One weird frame per piece per transition, the first.
+        var seenWeird: Set<String> = []
+        let weird = m.weirdFrames.compactMap { found -> WeirdFrame? in
+            let key = "\(found.stretch.startMS) \(found.fault.piece)"
+            guard seenWeird.insert(key).inserted else { return nil }
+            let kind = found.stretch.kind.title.lowercased()
+            return WeirdFrame(transition: String(format: "%@ at %.2f s", kind, s(found.stretch.cutAtMS)),
+                              piece: found.fault.piece, atSeconds: s(found.fault.ms), what: found.fault.summary)
+        }
+        problemsAt += m.weirdFrames.map { ($0.fault.ms, .hitch) }
         let moments = m.pictures
             ? VideoWatch.moments(cutsMS: (m.cutPicturesMS ?? m.cuts.map(\.atMS)).map { $0 - m.frameMS }, partsMS: m.parts.map(\.ms), problemsMS: problemsAt,
                                  changes: m.changes, timesMS: m.timesMS, meant: m.meant, frameMS: m.frameMS)
             : []
         let report = VideoWatchReport(
-            problems: problems(motion: motion, cuts: cuts, text: lines, sound: sound, softWords: soft),
+            problems: problems(motion: motion, cuts: cuts, text: lines, sound: sound, softWords: soft,
+                               weirdFrames: weird),
             span: Span(fromSeconds: s(m.fromMS), toSeconds: s(m.toMS), frames: m.timesMS.count, fps: m.fps),
             motion: motion, cuts: cuts, text: lines,
             beats: Beats(source: m.beatSource, bpm: m.bpm.map { tidy($0, places: 10) },
                          count: m.beatsMS.filter { $0 >= m.fromMS && $0 < m.toMS }.count),
             parts: m.parts.map { Part(kind: $0.kind, atSeconds: s($0.ms)) }, sound: sound,
             pictures: moments.map { Picture(atSeconds: s($0.ms), why: $0.why.rawValue) },
-            softWords: soft.isEmpty ? nil : soft)
+            softWords: soft.isEmpty ? nil : soft,
+            weirdFrames: weird.isEmpty ? nil : weird)
         return (report, moments)
     }
 }

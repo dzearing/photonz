@@ -1,0 +1,51 @@
+{
+  "feature": "Every transition is one continuous tween: nothing pops, vanishes or switches on or off in a single frame",
+  "epic": "reels",
+  "task": "every-transition-is-one-continuous-tween-nothing",
+  "summary": "Every built in transition now tweens everything it changes. The old shot fades or moves out instead of vanishing on the frame after the transition, captions that end on a cut are carried out with it, a whip between two tilted cards no longer crops and flattens them into a window that switches on and off, and a dip or dissolve fades the old shot under the new one instead of dropping it. A continuity check draws every piece of every transition on its own, frame by frame, and fails on any pop, reversal, clip switching on or off, brightness flicker or blur snap. It runs in the test suite against the BeepBox reel and against every kind of transition between full frame shots and between tilted cards, and watch_video now reports any weird frame in a reel an agent makes.",
+  "setup": "The BeepBox reel a fresh agent made on 2026-12-13 (queue/reels/2026-12-13-beepbox-game-jam-reel-a-fresh-agent-from-the-split-reel-skil.mp4). Before and after are drawn through the same harness (PhotonzDocument.drawn(atTimeMS:) and the document renderer, what the export draws), the before from the transition code at 1b3856210, the after from this commit, 960x540. Release Next, no switch changed. The check is Sources/PhotonzCore/TransitionContinuity.swift (the rules) and Sources/PhotonzRender/TransitionContinuitySampler.swift (draws each piece alone and measures it); its tests are Tests/PhotonzCoreTests/TransitionContinuityTests.swift and Tests/PhotonzRenderTests/TransitionContinuityRenderTests.swift.",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the Reels page play \"BeepBox transitions before and after: every change tweens\". Left is the old code, right is the new, full speed then quarter speed: the push in depth at 4.35 s, then the whip at 13.7 s.",
+      "shot": "2026-12-13-every-transition-tweens-push-in-depth-before-sheet.png",
+      "shotNote": "Before, push in depth, 4.2 to 5.4 s at 10 fps: the blank grid (Shot 1) stays at full opacity under the incoming shot for the whole 800 ms and is gone on the frame after the transition ends (5.167 s). Its caption \"Shot 1 line\" vanishes in one frame at 4.767 s."
+    },
+    {
+      "do": "Compare the same stretch after.",
+      "shot": "2026-12-13-every-transition-tweens-push-in-depth-after-sheet.png",
+      "shotNote": "After: the grid fades as it slides back (opacity 1 to 0 between 30 and 92 percent of the push) and the caption is carried out with it. The incoming shot rises monotonically from 5 to 75 percent of the push."
+    },
+    {
+      "do": "Step the whip at 13.7 s frame by frame.",
+      "shot": "2026-12-13-every-transition-tweens-whip-before-sheet.png",
+      "shotNote": "Before, 13.5 to 14.4 s: on the third frame (13.700 s) the outgoing BeepBox card is cut into a flat window (its left edge is cropped, the tilt is gone; its coverage drops from 0.635 to 0.443 in one frame), the incoming panel appears inside that window at 13.900 s, and the window is taken away at 14.100 s so the panel snaps to its own tilted shape and sharpness."
+    },
+    {
+      "do": "Compare the whip after.",
+      "shot": "2026-12-13-every-transition-tweens-whip-after-sheet.png",
+      "shotNote": "After: the card keeps its whole tilted shape, the motion smear grows and tapers off, the outgoing card fades on the clock while the incoming panel fades in, and nothing is ever clipped."
+    },
+    {
+      "do": "Run the check: Scripts/test.sh --filter TransitionContinuity. The BeepBox test reads the reel's own document (Tests/PhotonzRenderTests/Fixtures/beepbox-reel-document.json) with stand-in pictures and expects its four transitions (push in depth, whip, slide, push in depth) to have zero faults; the every-kind test runs every built in transition between full frame shots and between tilted cards at different places.",
+      "shotNote": "Before this commit the same tests read 50 faults across the kinds between full frame shots, 58 between tilted cards, and on BeepBox: push in depth 1 (Shot 1 vanishes 5.167 s, Shot 1 line vanishes 4.767 s), whip (window on at 13.700 s, panel appears 13.900 s, window off 14.100 s), slide (outgoing shot and its shade vanish at 18.233 s), push in depth 2 (Shot 5 vanishes 22.433 s). After: zero everywhere."
+    },
+    {
+      "do": "Ask an agent to watch_video a reel with a transition that still jumps (for example a shot whose opacity key drops to 0 in one frame).",
+      "shotNote": "The report lists it under weirdFrames (\"A weird frame in the whip pan at 13.70 s: ...\") and tells the agent to key the change across the transition or end the piece on the cut so the transition carries it out. Recordings are skipped: their own frames change every frame."
+    }
+  ],
+  "evaluate": [
+    "Old shot leaves by fading or moving, never by vanishing: met for every built in kind (the check fails any piece whose opacity or coverage drops in one frame).",
+    "Incoming opacity rises monotonically, no brightness flicker: met in the export path; the check fails an opacity that turns back and a brightness that turns back more than once.",
+    "No crop switching on or off, blur eases out, the incoming panel never appears clipped and then pops crisp: met; the whip no longer uses a window when the shots stand apart, and when they sit alike the window turns with the card instead of flattening it.",
+    "The handover between two angles reads as one move: the outgoing card keeps its tilt through the whip and spin, and a light sweep or circle opens in the incoming card's own plane.",
+    "Every built in transition and handover recipe passes the check, between full frame shots and between tilted cards.",
+    "Not reproduced: the opacity going back and forth and the brightness flicker the user saw. In the export path the incoming shot rose 0.22, 0.45, 0.70, 0.90, 0.99 across push in depth 1 and brightness was steady; what they stepped may be the editor preview while scrubbing, which this task did not measure (filed as a follow up)."
+  ],
+  "rough": [
+    "The editor preview while scrubbing was not measured by the check; if the opacity reversal the user saw lives there it needs its own repro.",
+    "Fades ride the clock while moves ride the curve, so a fade can read a touch earlier than the move on the slowest curves; nothing pops, but a designer may want to tune where each fade sits.",
+    "The check samples at 30 fps; a reel exported at 60 fps could hide a half-frame jump between samples."
+  ]
+}

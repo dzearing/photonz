@@ -161,6 +161,10 @@ enum AgentWatchWork {
         measured.withTheirPicture = withTheirPicture
         measured.softWords = await softWords(in: document, store: editor.store, from: from, to: to,
                                              exportWidth: plan.size.width)
+        // Every transition as one continuous tween: each piece of it drawn on
+        // its own, frame by frame (`TransitionContinuitySampler`).
+        measured.weirdFrames = await weirdFrames(in: document, store: editor.store, from: from, to: to,
+                                                 fps: plan.fps)
         // A hit made by turning the music up rather than by the music.
         measured.levelJumps = VideoWatch.levelJumps(document.audioMix(), fromMS: from, toMS: to)
         let (report, moments) = VideoWatchReport.make(measured)
@@ -321,6 +325,31 @@ enum AgentWatchWork {
                                           height: drawn.height, atMS: ms)
         }
         return found
+    }
+
+    /// Every weird frame of every transition that runs in the stretch: a
+    /// piece that pops, flickers, has its clip switched or snaps out of a
+    /// blur, judged with everything else hidden, at the export's rate, drawn
+    /// small (a fifth of the canvas is plenty to see a jump). Off the main
+    /// thread: a reel's worth is a few seconds of drawing.
+    ///
+    /// Between two pictures (screenshots, stills, titles) only: a recording's
+    /// frames are read as it plays, and a measure that met one half read
+    /// would call the gap a pop. Every built-in transition is held to the
+    /// same rule on recordings by `TransitionContinuityRenderTests`.
+    private static func weirdFrames(in document: PhotonzDocument, store: ImageStore, from: Int, to: Int,
+                                    fps: Double) async -> [(stretch: TransitionStretch, fault: ContinuityFault)] {
+        let stretches = document.transitionStretches.filter {
+            $0.endMS > from && $0.startMS < to && !$0.readsRecordings
+        }
+        guard !stretches.isEmpty else { return [] }
+        return await Task.detached(priority: .userInitiated) {
+            stretches.flatMap { stretch in
+                let pieces = TransitionContinuitySampler.pieces(of: document, over: stretch, store: store,
+                                                                fps: max(fps, 1), scale: 0.2)
+                return TransitionContinuity.faults(in: pieces).map { (stretch: stretch, fault: $0) }
+            }
+        }.value
     }
 
     // MARK: The sheet

@@ -195,6 +195,14 @@ it on the frames named, not on the plan.
 10. **The camera does not yo-yo.** Pushing in, pulling out and centring are
     good for flow and emphasis; the defect is in, out, in, out by habit with
     no time to read (no more than one reversal of distance in any 6 s).
+11. **Every change tweens; nothing is hidden by hoping it is covered.** A
+    piece leaving fades or moves out on its own, a clip or crop grows or
+    shrinks, blur eases down, opacity never goes back and forth inside one
+    handover. The built-in transitions do this for both shots and for any
+    layer that ends or starts on their cut; what breaks it is your own keys:
+    two opacity keys a frame apart, a crop or size keyed to jump, a layer
+    switched off instead of faded. Check: `watch_video`'s `weirdFrames` (each
+    piece of each transition drawn alone, frame by frame) is empty.
 
 ## Watch, judge, rework, then export
 

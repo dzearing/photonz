@@ -167,6 +167,17 @@ until watch_video measures them.
     visibility tweens, clipping tweens. we don't hope that something is
     covered up before removing it. We tween it out. smooth and graceful, no
     frame is 'weird'".
+    Landed 2026-12-13 (task every-transition-is-one-continuous-tween-nothing):
+    in the app, every built-in transition tweens both shots out and in on
+    their own (push in depth's outgoing shot fades, the modern set never cuts
+    two cards apart to a flat window, a dissolve's outgoing shot goes down
+    over its last fifth, a dip fades the shot under its colour, a layer ending
+    on the cut on another place of its track is carried out), fades ride the
+    clock while moves ride the curve; the check is `TransitionContinuity`
+    (PhotonzCore) drawn by `TransitionContinuitySampler` (each piece alone,
+    frame by frame), held on every kind by `TransitionContinuityRenderTests`
+    and reported by watch_video as `weirdFrames`; in the skill, floor 11 of
+    `recipes/reels.md`.
 12. **Words meant to be read are in focus.** Focus, depth of field, blur,
     glow and bloom are good for softening what the viewer should not dwell
     on; they never fall on a line the viewer must read, in its reading time,

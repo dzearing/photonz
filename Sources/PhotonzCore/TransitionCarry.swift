@@ -53,11 +53,11 @@ extension PhotonzDocument {
                 if abs(time.outMS - cut) <= tolerance, ms < time.outMS,
                    !anotherStarts(onTrackOf: layer, atMS: time.outMS) {
                     let window = max(1, min(outWindow, time.lengthMS / 2))
-                    amount = Double(time.outMS - ms) / Double(window)
+                    amount = Self.carryEase(Double(time.outMS - ms) / Double(window))
                 } else if abs(time.inMS - back) <= tolerance, ms >= time.inMS,
                           !anotherEnds(onTrackOf: layer, atMS: time.inMS) {
                     let window = max(1, min(inWindow, time.lengthMS / 2))
-                    amount = Double(ms - time.inMS) / Double(window)
+                    amount = Self.carryEase(Double(ms - time.inMS) / Double(window))
                 }
                 guard let amount, amount < 1 else { continue }
                 amounts[layer.id] = min(amounts[layer.id] ?? 1, max(0, amount))
@@ -83,6 +83,13 @@ extension PhotonzDocument {
         }
     }
 
+    /// Eased both ways, so a layer carried out starts going down gently and
+    /// lands on nothing gently, the way the transition's own shots move.
+    static func carryEase(_ x: Double) -> Double {
+        let t = min(max(x, 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
     /// `shown` with each layer a transition carries drawn as far up as it is.
     func withTransitionCarryShown(_ shown: PhotonzDocument, atMS ms: Int) -> PhotonzDocument {
         let carried = transitionCarry(atMS: ms)
@@ -95,12 +102,19 @@ extension PhotonzDocument {
         return shown
     }
 
+    /// Whether something on this layer's track takes over from it at `ms`
+    /// IN ITS PLACE: a cut straight to the next picture where this one
+    /// stood, which fading both would dip through what is under it. Two
+    /// things that only share a track (a line of words on the left handing
+    /// over to a headline on the right, the BeepBox reel of 2026-12-13) do
+    /// not: there the old one vanished on the cut, so each is carried on its
+    /// own.
     private func anotherStarts(onTrackOf layer: Layer, atMS ms: Int) -> Bool {
         guard let track = trackID(ofClip: layer.id) else { return false }
         return layers.contains { other in
             guard other.id != layer.id, let time = other.time,
                   abs(time.inMS - ms) <= Self.carryToleranceMS else { return false }
-            return trackID(ofClip: other.id) == track
+            return trackID(ofClip: other.id) == track && Self.standInEachOthersPlace(layer, other)
         }
     }
 
@@ -109,7 +123,18 @@ extension PhotonzDocument {
         return layers.contains { other in
             guard other.id != layer.id, let time = other.time,
                   abs(time.outMS - ms) <= Self.carryToleranceMS else { return false }
-            return trackID(ofClip: other.id) == track
+            return trackID(ofClip: other.id) == track && Self.standInEachOthersPlace(layer, other)
         }
+    }
+
+    /// Whether two layers cover much the same part of the frame: half the
+    /// smaller one or more. A layer with no box of its own (a group, a
+    /// sound) is taken to stand anywhere.
+    static func standInEachOthersPlace(_ a: Layer, _ b: Layer) -> Bool {
+        let one = a.isGroup ? a.localBounds : a.frame, two = b.isGroup ? b.localBounds : b.frame
+        guard one.width > 0, one.height > 0, two.width > 0, two.height > 0 else { return true }
+        let shared = one.intersection(two)
+        guard !shared.isNull else { return false }
+        return shared.width * shared.height >= 0.5 * min(one.width * one.height, two.width * two.height)
     }
 }

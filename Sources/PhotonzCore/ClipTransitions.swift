@@ -908,7 +908,8 @@ extension Layer {
             }
         }
         guard let hex = moment.dipColorHex else { return [drawn] }
-        return [drawn, drawn.dipPanel(hex: hex, amount: moment.dipOpacity, blend: moment.kind?.dipBlend ?? .normal)]
+        return [drawn.underDip(moment.dipOpacity),
+                drawn.dipPanel(hex: hex, amount: moment.dipOpacity, blend: moment.kind?.dipBlend ?? .normal)]
     }
 
     /// This layer as the second picture of a transition: the same look and
@@ -961,7 +962,9 @@ extension Layer {
     func dipPanel(hex: String, amount: Double, over box: CGRect? = nil, blend: BlendMode = .normal) -> Layer {
         let area = box ?? frame
         var dip = Layer(id: Layer.transitionPartnerID(of: id),
-                        name: "\(name) dip",
+                        // One name whichever shot it stands over, so the
+                        // panel is one piece across the cut.
+                        name: Layer.dipPanelName,
                         content: .annotation(AnnotationContent(
                             shape: .rectangle, strokeWidth: 0,
                             start: .zero,
@@ -975,6 +978,30 @@ extension Layer {
         dip.style.opacity = amount
         dip.style.blendMode = blend
         return dip
+    }
+
+    /// How strongly the outgoing shot of a dissolve between two shots in one
+    /// box is drawn under the incoming one at `p`: whole until four fifths of
+    /// the way, then down to nothing by the end, eased.
+    static func underDissolve(_ p: Double) -> Double {
+        guard p > 0.8 else { return 1 }
+        let x = min((p - 0.8) / 0.2, 1)
+        return 1 - x * x
+    }
+
+    /// What a dip's panel is called, whichever shot it stands over.
+    static let dipPanelName = "Dip"
+
+    /// This shot under a dip `amount` of the way to its colour: going down
+    /// on its own as the colour comes up, and gone when the colour is whole,
+    /// so the two shots hand over at the cut with nothing taken away whole
+    /// (task `every-transition-is-one-continuous-tween-nothing`). It goes
+    /// down late, by the square, so the colour does the dipping.
+    func underDip(_ amount: Double) -> Layer {
+        var under = self
+        let a = min(max(amount, 0), 1)
+        under.style.opacity = style.opacity * (1 - a * a)
+        return under
     }
 
     /// Whether this shot and `other` are drawn in the same place, the same
@@ -1101,14 +1128,21 @@ extension Layer {
         var out = outgoing, into = incoming
         // Two shots in the same box, neither keyed: the incoming one covers
         // the outgoing one as it comes up, so laying it over at its share is
-        // already exact, and costs the renderer no card. Every cut inside one
+        // nearly exact, and costs the renderer no card. Every cut inside one
         // recording, and every cut between two full frame clips, is this.
         // Not when they are turned differently: the outgoing one would stand
         // out past the incoming one whole, and go in one frame at the end.
+        //
+        // The outgoing one is never left whole and taken away when the
+        // dissolve ends, though (the user, 2026-12-13: "we don't hope that
+        // something is covered up before removing it. We tween it out"): it
+        // goes down on its own over the last fifth, by when the incoming one
+        // is so nearly whole that what shows through is three percent at most.
         if outgoing.sitsLike(incoming), outgoing.spaceTurn == incoming.spaceTurn,
            outgoing.style.key == nil, incoming.style.key == nil {
             into.style.opacity = incoming.style.opacity * p
-            return [outgoing, into]
+            out.style.opacity = outgoing.style.opacity * Self.underDissolve(p)
+            return out.style.opacity > 0.0005 ? [out, into] : [into]
         }
         guard p > 0 else { return [outgoing] }
         guard p < 1 else { return [incoming] }

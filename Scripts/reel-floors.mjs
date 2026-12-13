@@ -13,6 +13,9 @@
 // where each face, floor and control is. Dust (6) is not read here: a disc
 // finder on the pictures took terminal letters and faint specks for motes
 // (2026-12-13), so it waits for the dust task's measure of a mote's disc.
+// Every change tweening through a transition (11) is watch_video's too: it
+// draws each piece of each transition on its own (TransitionContinuity), which
+// a finished export cannot be taken apart to do, and lists weirdFrames.
 //
 // Floors read here (numbers are the ledger's):
 //   4 light     the room's light holds: no fall of more than a fifth in mean

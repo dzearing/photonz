@@ -360,6 +360,7 @@ extension PhotonzDocument {
             if moment.isHolding, let hex = moment.transition.kind.dipColorHex {
                 guard layer(id: moment.onScreen)?.isVisible == true,
                       !layersOffScreenByTrack().contains(moment.onScreen) else { continue }
+                shown.layers[index] = shown.layers[index].underDip(1)
                 shown.layers.insert(shown.layers[index].dipPanel(hex: hex, amount: 1,
                                                                  over: dipBox(shown, moment),
                                                                  blend: moment.transition.kind.dipBlend),
@@ -369,6 +370,7 @@ extension PhotonzDocument {
             guard shown.layers[index].isVisible else { continue }
             let onScreen = shown.layers[index]
             if let hex = moment.transition.kind.dipColorHex {
+                shown.layers[index] = onScreen.underDip(moment.dipAmount)
                 shown.layers.insert(onScreen.dipPanel(hex: hex, amount: moment.dipAmount,
                                                       over: dipBox(shown, moment),
                                                       blend: moment.transition.kind.dipBlend), at: index + 1)
