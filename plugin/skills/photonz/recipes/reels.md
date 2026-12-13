@@ -186,8 +186,12 @@ it on the frames named, not on the plan.
    of the press and half a second after.
 8. **The closing link is readable**, strong against what is behind it (4.5 to
    1) for 2 s or more.
-9. **Everything meant to be read can be read** at its size and for its time.
-   Check: `watch_video`'s line problems.
+9. **Everything meant to be read can be read** at its size and for its time,
+   and sharp: focus, glow, bloom and smear soften what the viewer should not
+   dwell on, never a line they read, never the link. Check: `watch_video`'s
+   line problems and its `softWords` (edges against the frame drawn flat);
+   off an export `node Scripts/reel-sharpness.mjs --reel <mp4>`. A 256 px
+   contact sheet hides blur: judge words from full size crops.
 10. **The camera does not yo-yo.** Pushing in, pulling out and centring are
     good for flow and emphasis; the defect is in, out, in, out by habit with
     no time to read (no more than one reversal of distance in any 6 s).

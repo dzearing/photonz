@@ -96,7 +96,7 @@ backdrop and palette.
 Each is a defect in any reel. Check in brackets. All ten are in the skill as
 "Floors no reel goes under" (`recipes/reels.md`, 2026-12-13), each with the
 frame to look at. `node Scripts/reel-floors.mjs <reel.mp4> --frames <dir>`
-measures 3, 4, 8, 9 and 10 off an export and writes the frames of each
+measures 3, 4, 8, 9, 10 and 12 off an export and writes the frames of each
 finding; 1, 2, 5 and 7 need the document (where each face, floor and control
 is) and 6 needs the dust task's mote measure, so those are checked by eye
 until watch_video measures them.
@@ -177,4 +177,13 @@ until watch_video measures them.
     give a feeling or help deemphasize some things, but you can never do that
     on critical things a user should be able to read!" and "if an ad agency
     shipped that they'd be ask to redo it or be fired."
+    Landed 2026-12-13 (task words-meant-to-be-read-are-always-in-focus-lens):
+    in the app, the camera keeps every line being read in focus by
+    construction (focus eases onto it, stops down for lines at two depths,
+    the smear is cut while reading; `WordsInFocus.swift`, `set_layer` `read`
+    for type kept as texture or a screenshot's words); the check is
+    watch_video's `softWords` (edges against the same frame drawn flat) and
+    `node Scripts/reel-sharpness.mjs --reel <mp4>`, also run by
+    `Scripts/reel-floors.mjs` as `12 in focus`; in the skill, floor 9 of
+    `recipes/reels.md` and the lens paragraph of `recipes/reel-sets.md`.
 

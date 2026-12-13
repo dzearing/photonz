@@ -144,7 +144,7 @@ public enum AskTools {
     /// setting a reel's type (`KineticType.swift`): a reveal, words set
     /// apart, tracking, line height and a ramp are for an agent making a reel.
     static let outsideOnly: [String: Set<String>] = [
-        "set_layer": Set(["rotation", "tip", "swing", "depth", "keepThroughTransitions"]).union(kineticTypeFields).union(["weight"]),
+        "set_layer": Set(["rotation", "tip", "swing", "depth", "keepThroughTransitions", "read"]).union(kineticTypeFields).union(["weight"]),
         "add_text": kineticTypeFields,
         "add_drawing": ["forMotion"],
     ]

@@ -245,6 +245,8 @@ public struct AgentLayerChange: Hashable, Sendable {
     /// it ends or starts on, rather than leaving or arriving with it
     /// (`TransitionCarry.swift`).
     public var keepThroughTransitions: Bool?
+    /// Whether its words are meant to be read (`WordsInFocus.swift`).
+    public var read: Bool?
     /// A text's weight, spacing, ramp, words set apart and reveal
     /// (`KineticType.swift`).
     public var type = AgentTypeSetting()
@@ -403,6 +405,11 @@ public enum AgentDrawing {
         var layer = layer
         if let keep = change.keepThroughTransitions {
             layer.keepsThroughTransitions = keep ? true : nil
+        }
+        if let read = change.read {
+            // Said the way the layer already is, it goes back to its own kind.
+            layer.meantToBeRead = nil
+            if layer.readsAsWords != read { layer.meantToBeRead = read }
         }
         if change.movesOrSizes {
             let box = box(of: layer)

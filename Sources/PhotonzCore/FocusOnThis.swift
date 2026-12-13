@@ -24,7 +24,7 @@ extension PhotonzDocument {
     /// the canvas for one drawn flat on it.
     public func cameraDistance(of id: UUID, atMS ms: Int) -> Double? {
         guard layer(id: id) != nil else { return nil }
-        let posed = drawn(atTimeMS: ms)
+        let posed = drawnAsKeyed(atTimeMS: ms)
         let depth = posed.isSeenInSpace ? posed.focusDepth(of: id) ?? 0 : 0
         let camera = posed.camera ?? .default
         return camera.distance(ofDepth: depth, canvas: canvasSize)
@@ -34,7 +34,7 @@ extension PhotonzDocument {
     /// away at `ms`: what blurs half a metre off by `emphasisBlur` at 1080,
     /// or the lens as it is where it is already open wider.
     public func emphasisAperture(focus metres: Double, atMS ms: Int) -> Double {
-        let camera = drawn(atTimeMS: ms).camera ?? .default
+        let camera = drawnAsKeyed(atTimeMS: ms).camera ?? .default
         let needed = CameraLens.aperture(blurring: Self.emphasisBlur, at: Self.emphasisReach,
                                          focalLength: camera.focalLength, focus: metres, frameHeight: 1080,
                                          zoom: max(camera.zoom, SceneCamera.narrowestZoom) / 100)

@@ -497,6 +497,7 @@ public enum AgentTools {
                 "swing": ["type": "number", "description": "3D swing, degrees; + right away."],
                 "depth": ["type": "number", "description": "3D depth, points; - is back."],
                 "keepThroughTransitions": ["type": "boolean", "description": "Video: a layer that ends or starts on a cut with a transition fades out or in with it. True keeps it at full strength instead."],
+                "read": ["type": "boolean", "description": "Whether its words are meant to be read. While they are on, the camera keeps them in focus and unsmeared, pulling focus to them and stopping down as needed (text: true already). false lets focus soften words kept as texture; true holds a picture's words (a screenshot on a pane) as sharp as text."],
                 "flip": ["type": "string", "enum": ["horizontal", "vertical", "both"],
                          "description": "Mirror it about its own middle, as Edit > Transform > Flip does: horizontal left to right, vertical top to bottom. Each call flips again, so twice puts it back. Mirror Across Center makes a mirrored copy instead."],
             ]) { $1 }.merging(arrowLabelProperties) { $1 }.merging(typeSettingProperties) { $1 }, required: ["layer"])),
@@ -996,6 +997,7 @@ public enum AgentTools {
                 change.swing = args["swing"]?.doubleValue
                 change.depth = args["depth"]?.doubleValue
                 change.keepThroughTransitions = args["keepThroughTransitions"]?.boolValue
+                change.read = args["read"]?.boolValue
                 switch typeSetting(args, tool: name, words: args["text"]?.stringValue) {
                 case .failure(let error): return .failure(error)
                 case .success(let type): change.type = type

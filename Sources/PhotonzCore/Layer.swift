@@ -2180,6 +2180,14 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// document written before this existed: they leave with the transition.
     public var keepsThroughTransitions: Bool?
 
+    /// Whether this layer's words are meant to be read, said outright
+    /// (`WordsInFocus.swift`): false lets the lens, its smear and its glow
+    /// soften a line kept only for texture; true holds a picture's words
+    /// (a screenshot on a pane) as sharp as a line of type. Nil is the
+    /// layer's own kind: words are read, anything else is not. Every layer
+    /// written before this existed is nil.
+    public var meantToBeRead: Bool?
+
     /// Set on a recording framed by a look (`RecordingFraming.swift`): which
     /// one. Its card is its own frame, corners and shadows; this only says
     /// which look made them, for the panel and read_document. Nil is every
@@ -2351,6 +2359,7 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
         copy.soundStems = soundStems
         copy.pictureFade = pictureFade
         copy.keepsThroughTransitions = keepsThroughTransitions
+        copy.meantToBeRead = meantToBeRead
         copy.framing = framing
         copy.framingChoices = framingChoices
         // ...and sits on the same track.

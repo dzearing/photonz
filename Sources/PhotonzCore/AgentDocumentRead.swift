@@ -257,6 +257,10 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         /// Where the camera wears a lens: how far from it the layer stands, in
         /// metres, the focusDistance that holds it sharp.
         public var focusDistance: Double?
+        /// Whether its words are meant to be read, where that was said
+        /// against its kind (set_layer read): false for words left to the
+        /// lens, true for a picture whose words are held sharp.
+        public var read: Bool?
         /// Set on the edit's backdrop: the look it is painted for.
         public var backdrop: String?
         /// "picture" where the backdrop is a picture rather than the look's
@@ -861,6 +865,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         node.model = model(of: layer)
         node.solid = solid(of: layer)
         node.device = device(of: layer)
+        node.read = layer.meantToBeRead
         node.framing = layer.framing?.rawValue
         node.framingInset = layer.framingChoices?.inset.map { ($0 * 1000).rounded() / 10 }
         node.framingZoom = layer.framingChoices?.zoomFillsFrame == true ? "fill" : nil

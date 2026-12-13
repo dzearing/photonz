@@ -159,6 +159,8 @@ enum AgentWatchWork {
                                            frameMS: frameMS, entrances: entrances)
             })
         measured.withTheirPicture = withTheirPicture
+        measured.softWords = await softWords(in: document, store: editor.store, from: from, to: to,
+                                             exportWidth: plan.size.width)
         // A hit made by turning the music up rather than by the music.
         measured.levelJumps = VideoWatch.levelJumps(document.audioMix(), fromMS: from, toMS: to)
         let (report, moments) = VideoWatchReport.make(measured)
@@ -280,6 +282,45 @@ enum AgentWatchWork {
         // Letters that touch cannot be followed one by one.
         guard read.unread * 2 < marks.count else { return nil }
         return read.slip
+    }
+
+    // MARK: Words in focus
+
+    /// How often words are read for sharpness, and the most moments read.
+    static let sharpnessEveryMS = 500
+    static let mostSharpnessMoments = 60
+    /// The widest frame they are read on: the export's own size up to 720p,
+    /// where a soft line is plainly soft.
+    static let sharpnessWidth: CGFloat = 1280
+
+    /// Every line of words drawn softer than the same moment drawn flat
+    /// (`LetterSharpness`, `PhotonzDocument.drawnFlatForReading`): read every
+    /// half second where the camera can soften anything at all, the lines
+    /// found by the recogniser on the flat frame so a line too soft to read
+    /// is still found where it stands.
+    private static func softWords(in document: PhotonzDocument, store: ImageStore, from: Int, to: Int,
+                                  exportWidth: CGFloat) async -> [VideoWatch.SoftWords] {
+        let canvas = document.canvasSize
+        guard canvas.width > 0 else { return [] }
+        let scale = min(exportWidth, sharpnessWidth) / canvas.width
+        let flat = document.drawnFlatForReading()
+        var found: [VideoWatch.SoftWords] = []
+        var ms = from + sharpnessEveryMS / 2, read = 0
+        while ms < to, read < mostSharpnessMoments {
+            defer { ms += sharpnessEveryMS }
+            guard document.drawn(atTimeMS: ms).cameraSoftens else { continue }
+            read += 1
+            guard let drawn = await AgentWork.frame(of: document, store: store, atMS: ms, scale: scale),
+                  let crisp = await AgentWork.frame(of: flat, store: store, atMS: ms, scale: scale),
+                  drawn.width == crisp.width, drawn.height == crisp.height else { continue }
+            let lines = TextReader.readLines(in: crisp).map { (text: $0.words, box: $0.frame) }
+            guard !lines.isEmpty else { continue }
+            let size = CGSize(width: drawn.width, height: drawn.height)
+            found += VideoWatch.softWords(lines: lines, frame: grey(drawn, size: size).values,
+                                          flat: grey(crisp, size: size).values, width: drawn.width,
+                                          height: drawn.height, atMS: ms)
+        }
+        return found
     }
 
     // MARK: The sheet

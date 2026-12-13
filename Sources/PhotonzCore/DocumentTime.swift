@@ -225,6 +225,15 @@ extension PhotonzDocument {
     /// out, every clip points at exactly the frame at the moment, which is
     /// what an export wants: it waits for each frame it writes.
     public func drawn(atTimeMS ms: Int, framesInHand: MovieFramesInHand? = nil) -> PhotonzDocument {
+        // ...and, last, the camera keeps every line being read in focus and
+        // unsmeared (`WordsInFocus.swift`).
+        drawnAsKeyed(atTimeMS: ms, framesInHand: framesInHand).keepingWordsSharp()
+    }
+
+    /// The moment exactly as its keys have it, before the camera is told to
+    /// keep the words being read sharp: what a step that keys the lens reads
+    /// (Focus on This opens from the lens as keyed, not as drawn).
+    func drawnAsKeyed(atTimeMS ms: Int, framesInHand: MovieFramesInHand? = nil) -> PhotonzDocument {
         guard hasTime else { return moved(toMotionTimeMS: ms) }
         let moment = min(max(0, ms), lastDrawableTimeMS)
         var shown = self

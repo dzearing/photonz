@@ -134,6 +134,8 @@ if (HERO) {
   // Sized to the pane BEFORE it goes on the face (a picture attached at its
   // own size grows the pane to it and sinks it into the floor).
   await must("set_layer", on({ layer: shot, ...g }));
+  // Its words are meant to be read: the camera holds them sharp while it is on.
+  await must("set_layer", on({ layer: shot, read: true }));
   await must("set_model", on({ layer: hero, surface: "Front", show: shot }));
 }
 
@@ -152,8 +154,11 @@ await must("set_layer", on({ layer: dark, depth: s(500) }));
 await must("set_keys", on({ layer: dark, property: "opacity", keys: [
   { seconds: CUT - DIP, value: 0, curve: "Ease in out" }, { seconds: CUT, value: 100, curve: "Ease in out" }, { seconds: CUT + DIP, value: 0, curve: "Hold" },
   { seconds: END, value: 0, curve: "Ease in out" }, { seconds: URL_AT, value: 100 }] }));
+// White letters: the room's light dims a card standing at the camera to a cool
+// grey (#ECE6DA came out 6.8 to 1); white reads 8.2 to 1 (2026-12-13, the
+// readability pass, task words-meant-to-be-read-are-always-in-focus-lens).
 const url = idOf(await must("add_text", on({ text: "dzearing.github.io/ghoztty", x: s(960 - 122), y: s(540 - 11), fontSize: s(18), weight: 500,
-  color: "#ECE6DA", shadow: false, fontName: "SF Pro Display", name: "Link", seconds: URL_AT, lengthSeconds: LENGTH - URL_AT, tracking: 0.01 })));
+  color: "#FFFFFF", shadow: false, fontName: "SF Pro Display", name: "Link", seconds: URL_AT, lengthSeconds: LENGTH - URL_AT, tracking: 0.01 })));
 await must("set_layer", on({ layer: url, depth: s(520) }));
 await must("set_keys", on({ layer: url, property: "opacity", keys: [{ seconds: URL_AT + 0.1, value: 0 }, { seconds: URL_AT + 0.7, value: 100, curve: "Ease in out" }] }));
 

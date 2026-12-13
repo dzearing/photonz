@@ -119,8 +119,12 @@ natural, 85 to 135 for a product; the camera stands back for it (a flight's
 sharp and the `aperture` opens till half a metre off is soft (`blades` 7,
 `catsEye` 0.3). A pull is one call: `seconds`, `duration`, `pullFrom` A,
 `focusOn` B (near the wall they barely part: rack in from `focusDistance`
-1.5); `follow` tracks; `aperture` 0 is no lens. `move` `dollyZoom` once, at a
-reveal. A flat backdrop goes soft once it has a depth (`set_layer` `depth`
+1.5); `follow` tracks; `aperture` 0 is no lens. Focus softens what the eye
+should leave, never words being read: while a line is on, the camera pulls
+focus to it, stops down for two lines at different depths and shortens its
+smear, so key the look you want and leave the words to it. A screenshot whose
+words matter gets `set_layer` `read` true; words kept as texture `read` false.
+`move` `dollyZoom` once, at a reveal. A flat backdrop goes soft once it has a depth (`set_layer` `depth`
 -40). The same light dresses the set: `set_light` `window` 0.5 to 0.7 throws
 a window's panes across it, bent over pieces standing forward, `shimmer` 0.25
 to 0.4 a caustic off glass or water, `bounce` 0.3 to 0.5 the colours of what

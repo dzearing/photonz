@@ -37,6 +37,12 @@
 //   9 words     every line of display type (its line 4 percent of the frame
 //               or more) is on screen for its reading time (0.4 s and 0.3 s a
 //               word) and at 3 to 1 or more against what is behind it.
+//   12 in focus every line of words, read every half second at the reel's own
+//               size, has letters whose edges (10 to 90 percent rise) are no
+//               more than 1.5 px at 1080 wider than crisp type's: a lens, glow,
+//               bloom or smear softening words meant to be read fails here
+//               (Scripts/reel-sharpness.mjs, which also judges a frame against
+//               the same frame drawn flat). --no-words skips it too.
 // Sameness (creative direction, never pass or fail): the form (cuts a minute,
 // longest shot, share moving), the backdrop (the colour of the frame's edge)
 // and the palette (hue and brightness) of each reel, against every --against
@@ -45,6 +51,7 @@ import { spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import { reelSharpness } from './reel-sharpness.mjs';
 
 const argv = process.argv.slice(2);
 const reels = [], against = [];
@@ -354,6 +361,7 @@ for (const { name, file } of reels) {
   const r = { name, file, seconds: r1(len), form: { ...base.form, kind: formOf(base.form) }, light: base.light,
     yoyo: yoyo(g, 96, 54, fps, base.cuts), jumpBack: jumpBack(g, 96, 54, fps, base.cuts) };
   if (words) Object.assign(r, wordsAndLink(file, len));
+  if (words) r.focus = reelSharpness(file);
   const sig = signature(file);
   r.sameness = prior.map(p => {
     const palette = lookDistance(sig.palette, p.sig.palette), backdrop = lookDistance(sig.backdrop, p.sig.backdrop);
@@ -374,6 +382,8 @@ for (const r of report) {
   line('10 yo-yo', r.yoyo.findings, x => `${x.pattern} from ${x.at} to ${x.until} s`);
   line('3 jump back', r.jumpBack.findings, x => `${x.parts} parts at ${x.at} s`);
   if (r.link) console.log(`  ${'8 link'.padEnd(12)}${r.link.length ? r.link.map(l => `"${l.text}" ${l.heldSeconds} s at ${l.contrast}:1 ${l.ok ? 'ok' : 'FAILS'}`).join('; ') : 'no address in the closing stretch: the film never says where to go next'}`);
+  if (r.focus) line('12 in focus', r.focus.findings.slice(0, 6), x => `"${x.text}" ${x.edge} px (crisp ${x.allowed} at most) at ${x.at} s`);
+  if (r.focus?.soft > 6) console.log(`  ${''.padEnd(12)}...and ${r.focus.soft - 6} more of ${r.focus.readings} readings`);
   if (r.words) line('9 words', r.words.findings, x => x.kind === 'too short' ? `"${x.text}" ${x.heldSeconds} s of ${x.needs} at ${x.at} s` : `"${x.text}" ${x.contrast}:1 at ${x.at} s`);
   if (r.sameness.length) console.log(`  ${'sameness'.padEnd(12)}${r.sameAs.length ? 'same form, backdrop and palette as ' + r.sameAs.join(', ') : 'unlike every reel compared'} (${r.sameness.length} compared)`);
 }
@@ -394,6 +404,7 @@ if (framesDir) {
     r.jumpBack.findings.forEach((x, i) => strip(r.file, [x.at - 0.4, x.at, x.at + 0.6], `${base}-jump-${i + 1}.png`));
     (r.words?.findings || []).forEach((x, i) => strip(r.file, [x.at], `${base}-words-${i + 1}.png`));
     (r.link || []).filter(l => !l.ok).forEach((x, i) => strip(r.file, [x.at], `${base}-link-${i + 1}.png`));
+    [...new Set((r.focus?.findings || []).map(x => x.at))].forEach((at, i) => strip(r.file, [at], `${base}-focus-${i + 1}.png`));
   }
 }
 if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(report, null, 1));

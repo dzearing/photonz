@@ -178,6 +178,21 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
     public var sound: Sound?
     /// The frames on the sheet, in its order.
     public var pictures: [Picture]
+    /// Lines of words drawn softer than the same moment drawn flat (a lens,
+    /// a glow, a bloom or a smear on words meant to be read), the softest
+    /// reading of each; nil where none are (`LetterSharpness`).
+    public var softWords: [SoftWords]?
+
+    public struct SoftWords: Codable, Hashable, Sendable {
+        public var text: String
+        public var atSeconds: Double
+        /// Its letters' edge width as drawn, drawn flat and the most allowed,
+        /// in pixels of the frame it was read on, `frameHeight` tall.
+        public var edgePixels: Double
+        public var flatPixels: Double
+        public var allowedPixels: Double
+        public var frameHeight: Int
+    }
 
     public static let slipBar = 0.1
 
@@ -193,9 +208,19 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
 
     /// The report's sentences: what an agent should fix, each naming where
     /// and by how much.
-    public static func problems(motion: Motion, cuts: [Cut], text: [Line], sound: Sound?) -> [String] {
+    public static func problems(motion: Motion, cuts: [Cut], text: [Line], sound: Sound?,
+                                softWords: [SoftWords] = []) -> [String] {
         var said: [String] = []
         func s(_ value: Double) -> String { String(format: "%.2f s", value) }
+        for soft in softWords.prefix(6) {
+            let name = "\"" + (soft.text.count > 40 ? String(soft.text.prefix(39)) + "…" : soft.text) + "\""
+            said.append("\(name) is soft at \(s(soft.atSeconds)): its letters' edges are "
+                + String(format: "%.1f px against %.1f px drawn flat (bar %.1f px)", soft.edgePixels, soft.flatPixels,
+                         soft.allowedPixels)
+                + ". Focus, a glow or the camera's smear is on words meant to be read: set_camera focusOn them,"
+                + " or set_layer read true on the picture they are part of; read false only if they are texture.")
+        }
+        if softWords.count > 6 { said.append("\(softWords.count - 6) more lines of words are soft.") }
         for blank in motion.blanks {
             said.append(blank.kind == "flash"
                 ? "A flash from \(s(blank.fromSeconds)) to \(s(blank.toSeconds)): the picture jumps in brightness for a frame or two."
@@ -400,6 +425,8 @@ extension VideoWatchReport {
         /// Where a layer's level line turns its whole sound up at once, on
         /// the document's clock (`VideoWatch.levelJumps`).
         public var levelJumps: [VideoWatch.LevelJump] = []
+        /// Lines of words drawn softer than drawn flat (`VideoWatch.softWords`).
+        public var softWords: [VideoWatch.SoftWords] = []
 
         public init(fromMS: Int, toMS: Int, fps: Double, frameMS: Int, timesMS: [Int], changes: [Double],
                     tones: [VideoWatch.Tone], meant: [ClosedRange<Int>], cuts: [Cut], beatsMS: [Int], barsMS: [Int],
@@ -504,18 +531,29 @@ extension VideoWatchReport {
         problemsAt += m.lines.compactMap { line in
             m.contrast[line.layer].flatMap { $0.read.passes ? nil : ($0.atMS, .text) }
         }
+        // Each soft line once, at its softest reading.
+        var softest: [String: VideoWatch.SoftWords] = [:]
+        for soft in m.softWords where (softest[soft.text].map { soft.edge - soft.flat > $0.edge - $0.flat } ?? true) {
+            softest[soft.text] = soft
+        }
+        let soft = softest.values.sorted { ($0.edge - $0.flat, $1.atMS) > ($1.edge - $1.flat, $0.atMS) }.map {
+            SoftWords(text: $0.text, atSeconds: s($0.atMS), edgePixels: $0.edge, flatPixels: $0.flat,
+                      allowedPixels: tidy($0.allowed), frameHeight: $0.frameHeight)
+        }
+        problemsAt += softest.values.map { ($0.atMS, .text) }
         let moments = m.pictures
             ? VideoWatch.moments(cutsMS: (m.cutPicturesMS ?? m.cuts.map(\.atMS)).map { $0 - m.frameMS }, partsMS: m.parts.map(\.ms), problemsMS: problemsAt,
                                  changes: m.changes, timesMS: m.timesMS, meant: m.meant, frameMS: m.frameMS)
             : []
         let report = VideoWatchReport(
-            problems: problems(motion: motion, cuts: cuts, text: lines, sound: sound),
+            problems: problems(motion: motion, cuts: cuts, text: lines, sound: sound, softWords: soft),
             span: Span(fromSeconds: s(m.fromMS), toSeconds: s(m.toMS), frames: m.timesMS.count, fps: m.fps),
             motion: motion, cuts: cuts, text: lines,
             beats: Beats(source: m.beatSource, bpm: m.bpm.map { tidy($0, places: 10) },
                          count: m.beatsMS.filter { $0 >= m.fromMS && $0 < m.toMS }.count),
             parts: m.parts.map { Part(kind: $0.kind, atSeconds: s($0.ms)) }, sound: sound,
-            pictures: moments.map { Picture(atSeconds: s($0.ms), why: $0.why.rawValue) })
+            pictures: moments.map { Picture(atSeconds: s($0.ms), why: $0.why.rawValue) },
+            softWords: soft.isEmpty ? nil : soft)
         return (report, moments)
     }
 }
