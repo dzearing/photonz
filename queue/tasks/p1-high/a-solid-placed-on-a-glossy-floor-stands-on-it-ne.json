@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:15:10.562Z",
-  "updated": "2026-12-12T22:27:56.058Z",
+  "updated": "2026-12-13T01:33:54.229Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, with a screenshot of pass 7 at 0:24 (queue/audits/2026-12-12-window-sunk-user.png): \"i do looove the glossy surface under the screenshot, reflecting, but also, it seems like the screenshot is sunken into the floor because the window is clipped. It probably should not clip.\" Keep the glossy floor and its reflection exactly as they are. Checked in intake: the hero still (Scripts/ghoztty-hero-still.mjs, 2760 x 1506) and the box face (916 x 500) are the same aspect, 1.83, so it is not the picture being cropped.",
@@ -60,6 +60,10 @@
     {
       "t": "2026-12-12T22:27:56.057Z",
       "note": "ran out of turn with 1 file(s) still changed: Tests/PhotonzRenderTests/FloorProbeTmpTests.swift. Put aside so the next task started clean; restore with `git stash apply 6b1929abdb14633e2545ab3eefd19c4a9d5bc8e2` before carrying on."
+    },
+    {
+      "t": "2026-12-13T01:33:54.228Z",
+      "note": "CAUSE FOUND (Lamplighter pass 8 runner, 2026-12-12 17:35): it is the app, not the floor. set_model {surface: Front, show: <image clip>} grows the solid to the shown layer's OWN frame at the moment it is attached. add_clip of a PNG makes a canvas-filling image layer (480x262 on a 480x270 video), so a 229x125 box at (125,95) renders as a 480x262 window whose bottom runs ~45 points through the floor (read_document still reports the box frame 229x125). Repro: new_video 480x270; add_solid box frame {125.5,95,229,125}; add_clip /tmp/lamp8/hero.png; set_model show; video_frame at 3 s -> window fills the frame (queue/audits/2026-12-12-picture-on-face-grows-solid-repro.png, three variants: clip at 0 s, at 2 s, and a 1920 canvas, all the same). Same steps with set_layer {layer: clip, x,y,width,height = the box frame} BEFORE set_model -> the window is its own size and stands on the floor (queue/audits/2026-12-12-picture-on-face-sized-first.png). Resizing the clip AFTER attaching does not help (the solid keeps the size it took). Pass 7's window (HERO_DEPTH -200: the camera had to pull back to fit it) was this. Lamplighter pass 8 works round it in Scripts/lamplighter-pass8.mjs; the fix in the app is that a shown layer is fitted to the face and never resizes the solid."
     }
   ],
   "started": "2026-12-12T22:09:14.859Z",

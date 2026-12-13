@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T18:40:43.702Z",
-  "updated": "2026-12-13T00:59:52.710Z",
+  "updated": "2026-12-13T01:44:22.676Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user on one-take draft 2 (2026-12-12 ~10:45), verbatim: 'draft 2 is shit. It doesn't follow any of my requests. It speeds everything up. Doesn't have the link in the end. The panes should probably reveal from the floor in place, not slide right, and slow. The camera should slowly pan out to reveal them expanding and then glide by them as text appears in each. Each glass panel should be frosted, not clear. And they're not each glowing a different color when the text appears. Things feel way too fast, not fluid, rushed, and blurry throughout. The motion makes it feel panicky and anxiety inducing, even though the music is calm. And it doesn't end on where to go. IT's an utterly messy production that doesn't really communicate anything because things aren't polished, tehy're distracting, they don't convey a message.. even the screenshot is STILL clipped into the floor (i can't see the bottom border of the window). EVERYTHING i asked for was ignored and replaced with things i did not ask for'.\n\nEarlier direction on pass 7 (same day): frosted panes with a coloured glow each representing the window's colour shifting; environmental light should stay the same (it dims around 8 s when the 3rd pane gets text); the glow should add to the surrounding light; the window is sunk into the floor (clipped); after the Ghoztty slide, transition to the link https://dzearing.github.io/ghoztty.\n\nWhy draft 2 failed: the direction was spread across four tasks (glow, floor, this film on the sizzle task's log, the flight tool) and the runner building the flight tool re-cut Lamplighter as its demo with none of it, flying 13 stops in 22 s. Frames: queue/audits/2026-12-12-lamplighter-one-take-draft-2-rejected-1s-sheet.png. Drafts on the Reels page: 'Lamplighter one take, draft 1/2 (in progress)'. Reference to beat: queue/reels/2026-12-12-lamplighter-ghoztty-pass-7-a-staged-window-as-the-hero-shot.mp4.\n\nTools: Scripts/lamplighter-reel.mjs (has uncommitted runner edits from the flight task; check git stash list for 'photonz leftovers'), fly_camera (916005cf2) for the slow pull-back and glide. The frosted glow and floor work are the two dep tasks; do them first if not done, or within this task if they are small. Lit glass exports take about an hour at 720p: make the draft at 480p first.\n\nThe user, 2026-12-12 (right after filing): 'just so much zooming, too quick, things should feel fluid and slow enough to read and enjoy, and not zoom in and out and in and out. be graceful'. Then: 'zooming in and out or centering the camera can be all good for fluidity or emphasis. Just not repetitive zoom in/out/in/out/in/out etc. Which is what i saw a lot of in draft 2.'\n\nThe user, 2026-12-12: 'oh, and also, lighting changes at ~10s. I asked to not change the global lighting but instead to have the cards glow a color when text shows up on the FROSTED glass pane. I keep saying frosted because the shadows appear behind the perfectly clear glass and distract'. Measured on one-take draft 2 (mean luma, 0 to 255, every 0.5 s): 42 at 9.5 s, 28 at 10.0 s (a third darker), then 28 to 73 by 13.5 s and 45 to 71 through 16 s.\n\nThe user, 2026-12-12: 'i liked the terminal text showing up in the terminal font. Would be nice to have some sort of claude code prompt or bash or run tests or pnpm dev or things more realistic for terminal use'. Today's pane text (Scripts/lamplighter-reel.mjs) is stand-in lines such as '$ agent split right', '$ agent review', 'ssh studio'. The user asked for a Claude Code session by name: make it look like the real CLI's prompt and output, accurate, without implying anything beyond someone using it in Ghoztty.\n\nThe user, 2026-12-12: 'the frosted glass shouldn't be textured, just translucent'.\n\nThe user, 2026-12-12: 'i think what i really want is glossy but blurred or semi transparent glass, so that the background more diffused'. This supersedes any reading of 'frosted' as a matte face.",
@@ -53,6 +53,56 @@
     {
       "t": "2026-12-13T00:59:52.709Z",
       "note": "USER (16:59) approved the glass pane test draft 4 and asked for the full reel now. The pane look is DONE and is the reference: queue/reels/2026-12-13-glass-pane-test-draft-4.mp4 (and the test script Scripts/glass-pane-test.mjs for its settings: rise from the floor, SF Mono text typing, colour ramping in with the text, strong glow, smooth base). Use exactly those materials and timings for every pane, each in its own colour; do not retune them. Speed: first draft of the whole 30 s at 240p stretched to 480p (scene frame 426x240, export full, ffmpeg lanczos 2x), posted via reel-add as Lamplighter pass 8 (draft N) the minute it exists; expect about a sixth of a 720p render. The user is waiting: no test suite before a draft. Only after the user approves a draft, render the final 720p. Re-sequenced to 0.35 so it claims right after the glow task closes."
+    },
+    {
+      "t": "2026-12-13T01:04:42.021Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T01:13:56.830Z",
+      "note": "Draft 1 export started 17:3x at 240p (480x270 scene, stretched 2x), about 15 min; Scripts/lamplighter-pass8.mjs with the approved pane look, music take 3 as pass 7."
+    },
+    {
+      "t": "2026-12-13T01:36:38.202Z",
+      "note": "Draft 1 on the Reels page 17:37 (Lamplighter pass 8 (draft 1), 240p stretched 2x; export took 1343 s at 480x270). Plan in queue/audits/2026-12-12-lamplighter-pass-8.json."
+    },
+    {
+      "t": "2026-12-13T01:37:22.011Z",
+      "note": "Intake window on draft 1 (posted ~17:35, 960x540, ~25 min, not the 240p asked for): opened for the user. Measured mean luma per second: 55 56 66 74 86 84 85 102 111 127 128 127 113 76 45 50 64 63 60 64 87 103 76 75 75 78 89 84 84 86, so the room still swings 128 -> 45 between 11 and 14 s (lantern leaves frame / dims), against the never-change-the-global-light ask. At 18 to 20 s the panes float at different heights in mid air and rearrange into a grid (not risen from the floor in place). In the final window shots the window's bottom edge runs off the bottom of the frame. Wait for the user's notes before draft 2; next drafts at 240p as asked."
+    },
+    {
+      "t": "2026-12-13T01:39:58.866Z",
+      "note": "Draft 1 measured: mean motion 2.42 (draft 2 of the one take 3.37, bar 1.69: FAIL), a single-frame jump of 38.8 at 21.6 s (the window popped in: keyed opacity on a solid does nothing), mean luma 128 -> 30 at 12-14 s as the glide reached three unlit panes. Draft 2 export started ~17:50 (about 22 min): panes 4-6 type and light as the glide brings them in; the gather happens with the camera still; the window rises out of the floor in front of the gathered six (their glow round it); lines fade instead of popping."
+    },
+    {
+      "t": "2026-12-13T01:42:12.811Z",
+      "note": "Draft 2 restarted at true 240p (426x240 scene) after the intake's notes on draft 1: no gather (the six stay where they rose, nothing floats or rearranges), the window rises out of the floor in front of the lit row on the music's peak (19.6-21.8 s) with the panes glowing either side, bottom border and reflection in frame; panes 4-6 light as the glide reaches them. Export started 17:42, expect ~18 min."
+    },
+    {
+      "t": "2026-12-13T01:42:56.171Z",
+      "note": "left rough: a solid nearer the camera than its neighbours shows through the glossy floor while it waits below it (the window at depth 140 from 0 s was visible under the floor at 20 s); it rises cleanly when it only comes on at the moment it starts rising. And fly_camera with point stops framed about twice as tight as asked (the stop for the whole 1920 row showed about half). Neither reproduced in isolation, so not filed."
+    },
+    {
+      "t": "2026-12-13T01:44:16.000Z",
+      "note": "USER on draft 1 (17:45), THIS IS THE NEW STORYBOARD AND REPLACES THE OLD STRUCTURE: \"kind of terrible. The panes are too colorful, we should have started with creating the panes and then maybe we do need a camera shift, i don't know, but we should be moving in a single flowing way, not stopping every 3 cards, but they light up as we look at them and then we gracefully zoom out as they click into place. Then we do a quick transition to the real app, hovering slightly above a smooth surface and such. and we move to Ghoztty title. Then tagline shows. Then whole page transitions to the url centered and dark background.\"\nBeats, in order:\n1. The panes are created first: all of them rise from the floor in place before any text appears (no headline over this).\n2. One continuous, flowing camera move past the row. It never stops or pauses between cards (draft 1 stopped every 3 cards). Each pane lights up (its text types on and its glow comes in) as the camera arrives at it.\n3. The camera gracefully zooms out while the panes click into place as the Ghoztty layout (one smooth settle, panes stay on or near the floor, no mid-air floating like draft 1 at 18 to 20 s).\n4. A quick transition to the real app window, hovering slightly above a smooth glossy surface (its bottom border visible, its reflection below).\n5. The camera moves to the \"Ghoztty\" title. Then the tagline shows.\n6. The whole frame transitions to the URL dzearing.github.io/ghoztty, centred, on a dark background, held at least 2 s.\nColour: the panes are too colourful. Mute them: keep a different hue per pane, but desaturated and subtle (tinted glass, not candy), so they read as glass first. Measure mean saturation of the pane faces and show it well under draft 1's.\nStill binding: room light holds (draft 1 swung 128 -> 45 at 11 to 14 s), calm pace, no zoom yo-yo, realistic terminal text. Next draft at 240p stretched, posted the minute it exists."
+    },
+    {
+      "t": "2026-12-13T01:44:21.825Z",
+      "note": "Runner stopped by a person, not a failure: user rejected draft 1 and gave a new storyboard; draft 2 was rendering the old structure"
+    },
+    {
+      "t": "2026-12-13T01:44:21.901Z",
+      "note": "runner failed (exit 143, attempt undefined): ▸ Bash for i in $(seq 1 115); do grep -q \"exported\\|rror\" /tmp/lamp8/draft2.log && break; sleep 5; done; cat /tmp/la…"
+    },
+    {
+      "t": "2026-12-13T01:44:22.675Z",
+      "note": "ran out of turn with 3 file(s) still changed: Scripts/ghoztty-hero-still.mjs, plugin/skills/photonz/recipes/reels.md, Scripts/lamplighter-pass8.mjs. Put aside so the next task started clean; restore with `git stash apply 06d684f316320e0a1685c20de5a61cd7d38c993b` before carrying on."
     }
-  ]
+  ],
+  "started": "2026-12-13T01:04:42.020Z",
+  "lastError": {
+    "at": "2026-12-13T01:44:21.900Z",
+    "exit": 143,
+    "message": "▸ Bash for i in $(seq 1 115); do grep -q \"exported\\|rror\" /tmp/lamp8/draft2.log && break; sleep 5; done; cat /tmp/la…"
+  }
 }

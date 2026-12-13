@@ -23736,3 +23736,18 @@
 {"t":"2026-12-13T01:00:17.978Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-13T01:01:51.956Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-13T01:02:22.673Z","ev":"task_pending","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":"in_progress","note":"Committed 731a138e5 (glow as real light, glossy blurred frosted glass, no sparkles at a pane's foot, test-clip script; full suite green). Drafts 3 and 4 of the one-pane test are on the Reels page; awaiting the user's read of draft 4. Still open: the bar on Lamplighter panes in front of the lantern (1.0x, not 3x), the pane reading as a dark slab while it rises before its glow, and the 480p check once the look is approved."}
+{"t":"2026-12-13T01:04:41.810Z","ev":"slice_pass","walks":4,"passed":4,"failed":0,"seconds":84,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":180,"to":182,"moved":2}
+{"t":"2026-12-13T01:04:42.027Z","ev":"task_started","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","title":"Lamplighter pass 8: exactly the film the user directed, frosted glowing panes rising in place, a slow calm camera, the window on the floor, ending on the link","priority":"p1-high"}
+{"t":"2026-12-13T01:13:56.832Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:33:54.230Z","ev":"task_note","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne"}
+{"t":"2026-12-13T01:36:38.204Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:37:22.013Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:39:58.868Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:42:12.813Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:42:24.365Z","ev":"task_created","id":"a-3d-pane-fades-in-and-out-when-its-opacity-is-k","priority":"p2-normal","title":"A 3D pane fades in and out when its opacity is keyed"}
+{"t":"2026-12-13T01:42:38.354Z","ev":"task_note","id":"a-solid-showing-a-picture-on-its-face-is-drawn-a"}
+{"t":"2026-12-13T01:42:56.173Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:44:16.002Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:44:21.827Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T01:44:21.906Z","ev":"runner_failed","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 115); do grep -q \"exported\\|rror\" /tmp/lamp8/draft2.log && break; sleep 5; done; cat /tmp/la…"}
+{"t":"2026-12-13T01:44:22.630Z","ev":"leftovers","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","task":"lamplighter-pass-8-exactly-the-film-the-user-dir","state":"stashed","count":3,"stash":"06d684f316320e0a1685c20de5a61cd7d38c993b"}
