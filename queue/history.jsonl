@@ -24213,3 +24213,19 @@
 {"t":"2026-12-13T22:54:54.892Z","ev":"task_resequenced","id":"a-person-can-shape-a-3d-shape-a-plinth-taller-a","from":550,"to":5}
 {"t":"2026-12-13T22:55:47.522Z","ev":"manager","filed":9,"readyBefore":154,"readyAfter":157,"report":"queue/manager/2026-12-13-1455.md"}
 {"t":"2026-12-13T22:56:07.167Z","ev":"objectives_updated","by":"manager","change":"modeler-3d success: restored the intake list of 14:50 that the manager pass overwrote by a race, plus one item on Textured matching the real-light render"}
+{"t":"2026-12-13T22:56:22.009Z","ev":"manager_pass","exit":0,"ready":156}
+{"t":"2026-12-13T22:56:22.105Z","ev":"task_started","id":"the-modelling-view-is-drawn-in-the-mocks-its-vie","title":"The modelling view is drawn in the mocks: its viewport header, display modes, four viewports and the panel while modelling","priority":"p1-high"}
+{"t":"2026-12-13T23:07:14.999Z","ev":"task_created","id":"the-modelling-view-has-an-arc-tool-on-a","priority":"p2-normal","title":"The modelling view has an Arc tool on A"}
+{"t":"2026-12-13T23:07:21.806Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T23:07:21.896Z","ev":"task_dropped","id":"the-modelling-view-has-an-arc-tool-on-a","from":"pending","note":"folded into a-3d-modeler-part-1-open-any-solid-and-edit-its, whose acceptance already names the arc tool and its key"}
+{"t":"2026-12-13T23:07:33.451Z","ev":"task_note","id":"the-modelling-view-s-header-picks-standard-views"}
+{"t":"2026-12-13T23:07:33.540Z","ev":"task_note","id":"the-modelling-view-shows-a-model-as-wireframe-sh"}
+{"t":"2026-12-13T23:07:33.627Z","ev":"task_note","id":"four-viewports-at-once-in-the-modelling-view-eac"}
+{"t":"2026-12-13T23:07:33.715Z","ev":"task_note","id":"while-modelling-the-panel-shows-the-picked-face"}
+{"t":"2026-12-13T23:07:33.801Z","ev":"task_note","id":"move-rotate-and-scale-in-the-modelling-view-with"}
+{"t":"2026-12-13T23:08:03.254Z","ev":"task_note","id":"the-modelling-view-is-drawn-in-the-mocks-its-vie"}
+{"t":"2026-12-13T23:08:03.342Z","ev":"task_note","id":"the-modelling-view-is-drawn-in-the-mocks-its-vie"}
+{"t":"2026-12-13T23:08:03.430Z","ev":"task_note","id":"the-modelling-view-is-drawn-in-the-mocks-its-vie"}
+{"t":"2026-12-13T23:26:11.438Z","ev":"task_note","id":"the-modelling-view-is-drawn-in-the-mocks-its-vie"}
+{"t":"2026-12-13T23:26:11.526Z","ev":"task_walks","id":"the-modelling-view-is-drawn-in-the-mocks-its-vie","walks":[]}
+{"t":"2026-12-13T23:26:11.633Z","ev":"task_done","id":"the-modelling-view-is-drawn-in-the-mocks-its-vie","from":"in_progress","note":"Mock page docs/design/mocks/pages/modeler.html (dashboard #modeler): the modelling view with a slim header per viewport (view, projection with field of view, display, show, frame all, frame selection, one or four), tool bar as built plus Arc, Move, Rotate, Scale, and the panel while modelling (Face with its name or none, Edge, Model; no picture sections). Four states: Shaded with a face picked, Wireframe with an edge picked, Textured, four viewports with the active one outlined. UX-PATTERNS: Viewport header row in the placement table; section 7 'The modelling view's keys' (views on ⌥⌘ + Blender digits since bare digits are typed sizes, display ⌃1-⌃4, ⌃⌥Q, ⌘0, ⇧⌘0). Mock checks raise nothing on the page; pictures and audit in queue/audits/2026-12-13-modeler-mock-*.png and 2026-12-13-the-modelling-view-is-drawn-in-the-mocks-its-vie.json; test.sh green."}
