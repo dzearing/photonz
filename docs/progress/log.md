@@ -24551,3 +24551,16 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
   - dips and dissolves fade the shot under;
   - TransitionCarry only counts a same-track layer as taking over when it stands in the same place.
 - Next: give `everyKind` an enlarged/cropped layout (a-push-between-enlarged-or-cropped-clips-slides), and sample the preview path.
+
+## 2026-12-13 (afternoon): reel floors 1, 2 and 5 measured in watch_video
+
+- `StageFloors` (PhotonzCore) + watch_video's `stageFloors`: words laid over a
+  solid instead of on its face (1), a piece standing still cut by the floor line
+  (2, read off `StageFloors.litRoom`, the renderer's room without pictures), and
+  glass that lets what is behind show through unchanged (5, drawn with and
+  without the pane at 320 wide). Calibrated on real traces
+  (`StageFloorsRenderTests`, opt-in `PHOTONZ_STAGE_FLOORS_DOCS` for saved films).
+- Next: floor 7 (clicks) on the pointer task, floor 6 (dust) on the dust task;
+  the reel lessons task waits on both as deps.
+- Open: watch_video traces every frame of a lit film (a whole 30 s lit reel takes
+  over 10 minutes); agents should watch a stretch.

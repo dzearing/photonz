@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:37:14.723Z",
-  "updated": "2026-12-13T14:50:47.347Z",
+  "updated": "2026-12-13T20:59:08.851Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"in nearly every reel i see the mouse cursor with the clicks. 1. the mouse cursor is identical every time. Could we maybe not have a canned cursor but design things appropriate to the video 2. it clicks on non clickable entities- we should be clicking on buttons and those buttons or switches or whatnot should show interactivity - they should react to the hover, the click, whatever. Clicking on a box feels pointless. 3. not every video needs a cursor. It depends on the content, the vibe.\"\n\nCAUSE (read): the skill tells agents 'Give each beat a click on the control or row its line is about' (plugin/skills/photonz/recipes/reel-from-screenshots.md ~65), and make_reel spreads a shot's clicks through the beat (Sources/PhotonzCore/AgentMakeReel.swift ~557, ~615). Pointer looks today: PointerRig (Sources/PhotonzCore/PointerRig.swift) has glass, white, black. Related: clicking-a-rebuilt-switch-checkbox-or-segment-tu (p2, the control answering), a-press-that-ripples-the-surface-under-a-click-o, an-agent-can-record-the-most-credible-moments-of.",
@@ -22,6 +22,7 @@
     "A reel test: two reels for different apps, one with no pointer at all and one where the pointer drives two real actions that visibly change the app; contact sheets under queue/audits/.",
     "The Photonz skill teaches it in the same commit; AgentSkillCoverageTests green.",
     "Measured, from the folded switch task: 0.3 s after a click on an off switch on a rebuilt screen, its track is the on colour of the switches near it (hue within 10 degrees) and its knob has moved to the other end; a clicked checkbox shows a tick and a clicked segment becomes the picked one by the same measure (reproduction in this task's log, 2026-12-12 triage entry)",
+    "watch_video names reel floor 7 in its stageFloors (StageFloors.swift): a click whose point is not on a control, or a control that shows no new state half a second after the press, with the click's time and target, so the-reel-lessons-the-user-taught-on-2026-12-12-a can close.",
     "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
   ],
   "log": [
@@ -52,6 +53,10 @@
     {
       "t": "2026-12-13T14:50:47.346Z",
       "note": "2026-12-13, from the-reel-lessons-the-user-taught-on-2026-12-12-a: the skill now says a pointer only where a person's action is the point, each press on a real control that answers in the next frames (reel-edit.md 'A pointer only where...', reel-sets.md click_it and move_piece click: true, reel-from-screenshots.md clicks only on such beats). Floor 7 (a click lands on a control and the control answers) still has no measure: Scripts/reel-floors.mjs cannot tell a control from a box in an export, so measuring it (watch_video, which knows each click's target layer) belongs here."
+    },
+    {
+      "t": "2026-12-13T20:59:08.850Z",
+      "note": "2026-12-13, from the-reel-lessons-the-user-taught-on-2026-12-12-a: floors 1, 2 and 5 are now measured in watch_video's stageFloors (StageFloors.swift, AgentWatchWork.belowTheFloor/glass); floor 7 belongs beside them, added to this checklist."
     }
   ]
 }

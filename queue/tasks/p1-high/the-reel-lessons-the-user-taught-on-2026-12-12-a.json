@@ -9,8 +9,11 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:45:13.199Z",
-  "updated": "2026-12-13T15:23:28.252Z",
-  "deps": [],
+  "updated": "2026-12-13T20:59:27.110Z",
+  "deps": [
+    "dust-in-the-light-stays-fine-and-natural-when-th",
+    "a-pointer-only-when-the-story-needs-one-designed"
+  ],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"as we adjust these mistakes, can we learn from them and adjust skills that would create these reels\". The ledger queue/reel-lessons.md was written by the intake window the same day from the user's corrections; the runner prompt now requires every future reel correction to land in the ledger, the skill and the checks in the same commit. Overlaps a-sizzle-reel-skill-how-an-agent-plans-paces-and (the planning process) and a-pointer-only-when-the-story-needs-one-designed (the pointer tool): those build the tools and the planning section; this task makes sure every correction is in the skill and measured. Coordinate rather than write the same section twice. User, 2026-12-12, on this: \"I don't necessarily want a fixed process or hard rules about things. I specifically said the path fly thing, for example, because every single video felt like the same glorified slide deck. Consider how to be creative.\" So the camera flight is one tool in the palette, not the default, and no reel is judged on its cut count.",
   "acceptance": [
@@ -64,7 +67,19 @@
     {
       "t": "2026-12-13T15:23:28.251Z",
       "note": "Landed 2a056a745: items 1, 2, 4 and 5 met (skill split and rewritten with the ledger's two kinds, coverage and budgets green, two fresh-agent BeepBox reels with plans and floor results in queue/audits/2026-12-13-the-reel-lessons-in-the-skill.json, follow-ups folded). Item 3 is partly met: Scripts/reel-floors.mjs measures floors 3 (jump back), 4 (light), 8 (closing link), 9 (words) and 10 (yo-yo) plus sameness, run on Lamplighter pass 7 and the Ghoztty make_reel round 20 film. LEFT: floors 1 (words off their face), 2 (a piece below the floor), 5 (glass reading as glass) and 7 (a click on a control that answers) need the document, so measure them in watch_video (it knows each face, floor, solid and click target; TDD in PhotonzCore); floor 6 (dust) waits on dust-in-the-light-stays-fine-and-natural-when-th's mote measure, then goes into reel-floors.mjs."
+    },
+    {
+      "t": "2026-12-13T19:10:00.647Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T20:59:27.017Z",
+      "note": "Landed e0574ccd1: watch_video's stageFloors measures floors 1 (words laid over a solid, not on its face), 2 (a piece standing still cut by the floor line, off the renderer's own lit room) and 5 (clear glass that lets what is behind show through unchanged, drawn with and without it). Calibrated on real traces; in the probe the pass 7 cards set gets 6 terminals and 5 clear panes named, approved pass 8 reads clean at 0-5, 9-9.5 and 21-21.5 s, and a pass 8 pane keyed a third into the floor is named (34%, 10.40 to 12.20 s). Skill reels.md, ledger and audit updated; full Scripts/test.sh green. Chose to judge glass only with 6+ levels of detail behind over judging every pane, because in pass 8's dark opening clear and frosted panes measure alike and the approved film would read as broken. LEFT for item 3: floor 7 (clicks on controls that answer) and floor 6 (dust); each is now an acceptance item on its owner (a-pointer-only-when-the-story-needs-one-designed, dust-in-the-light-stays-fine-and-natural-when-th), set as this task's deps, so it waits pending until they land. Left rough, not filed: watch_video traces every frame of a lit film, so a whole 30 s lit reel takes over 10 minutes (watch a stretch); noted in the audit."
+    },
+    {
+      "t": "2026-12-13T20:59:27.109Z",
+      "note": "floors 1, 2, 5 measured in watch_video (e0574ccd1); waits on the pointer and dust tasks for floors 7 and 6"
     }
   ],
-  "started": "2026-12-13T14:34:09.763Z"
+  "started": "2026-12-13T19:10:00.646Z"
 }
