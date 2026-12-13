@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.528Z",
-  "updated": "2026-12-13T22:54:09.032Z",
+  "updated": "2026-12-13T23:07:33.800Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of a-3d-modeler-part-1 ('Select, move, rotate and scale with snapping; copy while moving and type a count to make an array'). Part 1 run 5's next-runner note: 'Select picks faces/edges, then Move (M) and Rotate (Q) with the same inference (pass from: the grab point to picker.infer), copy with Option and type x5 or /5 for arrays'. Kernel: ModelerBody, ModelerInference, ModelerSession (PhotonzCore, TDD first). Read the session outside change{} in any new mouse handler (crash noted in part 1 log 14:31). Part 1 log also: snapPoints are rebuilt on every pointer move; cache per plane if a move makes it slow.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-13T22:54:09.031Z",
       "note": "seq 219.84375 -> 6"
+    },
+    {
+      "t": "2026-12-13T23:07:33.799Z",
+      "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view). Tool bar order: Select | Line, Arc, Rectangle, Circle | Push Pull, Move (M), Rotate (Q), Scale (S) | Eraser | Done."
     }
   ]
 }

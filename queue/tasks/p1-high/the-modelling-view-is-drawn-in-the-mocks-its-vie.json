@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 1,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "mocks",
   "created": "2026-12-13T22:53:35.772Z",
-  "updated": "2026-12-13T22:54:08.594Z",
+  "updated": "2026-12-13T23:26:11.632Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of a-3d-modeler-part-1 by the manager pass 2026-12-13. Why: the design review on 2026-12-13 (part 1 log, 14:32) said no mock covers the modelling view and to draw it before the panel work (mocks are the floor). spec.mocks of modeler-3d in queue/objectives.json now names this page. Floor: queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png. Competitor references for the header only (never copy their look): Blender's viewport header, Cinema 4D's view panel menus, Shapr3D's view cube. The user, 2026-12-13: 'viewport configuration ... wireframe mode, shaded, and textured modes'. Part 1's acceptance item on viewport configuration says: a slim header on each viewport, never in the picture tool bar. Keep it short: this is about an hour, mocks only, no Sources changes.",
@@ -29,6 +29,37 @@
     {
       "t": "2026-12-13T22:54:08.593Z",
       "note": "seq 215 -> 1"
+    },
+    {
+      "t": "2026-12-13T22:56:22.103Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T23:08:03.252Z",
+      "note": "Review before drawing: the floor's panel shows picture sections and Face9; the header must not touch the tool bar (user 2026-12-13). Found a key clash the plan did not name: in the modelling view a bare digit starts a typed size (SketchUp; ModelerController Space handling checks session.typed), so Blender's number pad view keys, its period (Frame Selected) and Maya's F (feet) cannot be bare. Chose ⌥⌘ + Blender's digits for views, ⌃1-⌃4 for display modes, ⌃⌥Q for one/four (Blender's ⌃Space is macOS input source), Frame All on Zoom to Fit's ⌘0, Frame Selection ⇧⌘0, because each is free in Photonz and Photoshop and keeps Blender's layout learnable."
+    },
+    {
+      "t": "2026-12-13T23:08:03.340Z",
+      "note": "Built docs/design/mocks/pages/modeler.html from the shared shell and components (.win shell, .select, .seg, .btn, .tool, .stepper, .section/.irow, .lrow, .popover.menu): four states via ?state=shaded|wire|tex|quad, header menus that open and change the viewport, specimens of the four menus, and the two key tables. The house is page artwork projected by a small script so every view and mode is the same model. Registered in the mock index. UX-PATTERNS: placement table gains the Viewport header row; section 7 gains The modelling view's keys. Mock checks: none mentions the new page (check-reserved, a11y, elevation keep their old failures on other pages). Pictures: queue/audits/2026-12-13-modeler-mock-{shaded,wire,tex,quad,display-menu}.png, all opened and read: each state shows its mode, the pick and the matching panel; four-up headers first truncated, fixed with a compact header and checked again."
+    },
+    {
+      "t": "2026-12-13T23:08:03.428Z",
+      "note": "Follow-ups: Arc had no tool task in my search at first, but part 1's acceptance names it; filed then dropped the-modelling-view-has-an-arc-tool-on-a as folded into part 1. Mock details folded into the header, display, four-up, panel and move/rotate/scale tasks' logs. Left rough, no task: the tool bar crosses the lower seam in four-up (the window has one tool bar); Spaces users lose ⌃1-⌃4 while modelling."
+    },
+    {
+      "t": "2026-12-13T23:26:11.436Z",
+      "note": "Scripts/test.sh green before commit (exit 0; 1669 + 16586 + 113 + 419 + 43 perf tests). Main's red CI (slice 3, run 49128448621) is owned by main-s-ci-goes-green-again-a-glass-test-that-fai; this change touches only docs and the queue."
+    },
+    {
+      "t": "2026-12-13T23:26:11.524Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-13T23:26:11.630Z",
+      "note": "Mock page docs/design/mocks/pages/modeler.html (dashboard #modeler): the modelling view with a slim header per viewport (view, projection with field of view, display, show, frame all, frame selection, one or four), tool bar as built plus Arc, Move, Rotate, Scale, and the panel while modelling (Face with its name or none, Edge, Model; no picture sections). Four states: Shaded with a face picked, Wireframe with an edge picked, Textured, four viewports with the active one outlined. UX-PATTERNS: Viewport header row in the placement table; section 7 'The modelling view's keys' (views on ⌥⌘ + Blender digits since bare digits are typed sizes, display ⌃1-⌃4, ⌃⌥Q, ⌘0, ⇧⌘0). Mock checks raise nothing on the page; pictures and audit in queue/audits/2026-12-13-modeler-mock-*.png and 2026-12-13-the-modelling-view-is-drawn-in-the-mocks-its-vie.json; test.sh green."
     }
-  ]
+  ],
+  "started": "2026-12-13T22:56:22.102Z",
+  "walks": [],
+  "completed": "2026-12-13T23:26:11.631Z"
 }

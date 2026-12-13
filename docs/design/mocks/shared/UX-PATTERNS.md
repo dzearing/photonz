@@ -25,6 +25,7 @@ document disagrees with this table, the table wins.
 | **Tool bar** (floating, bottom of the canvas) | Pick the thing you will use on the canvas | Tools only (something you pick, then use on the canvas), plus the colour pair a painting tool uses, plus More for the tools that do not fit, plus Info at its right end while something is picked (named exception below) | Zoom, view options (grid, rulers), readouts, settings, one-shot commands |
 | **Tool options** (the capsule over the tool bar) | Tune the tool in your hand | The settings of the tool in hand, only while it is in hand, and its commit / cancel while a tool is mid-edit (Crop's tick and cross) | Anything about the selection or the document |
 | **Canvas** | The work, handled directly | The document, handles, guides, measurements drawn on the work, a readout only while a drag is live | Persistent panels, buttons, status pills |
+| **Viewport header** (3D, the slim strip across the top of each viewport in the modelling view) | How you look at the model | The view (Iso, Top, Front, Right, Back, Left, Bottom, saved views), perspective or parallel with its field of view, the display mode (Wireframe, Shaded, Textured, X-ray), what else shows (grid, axes, ground shadow, edges), Frame All and Frame Selection, and one or four viewports; in four viewports each has its own header and the active one is outlined. Every row is also in View with its key (§7, "The modelling view's keys"). The user, 2026-12-13: viewport configuration with wireframe, shaded and textured modes, on the viewport, never in the tool bar. Drawn in `pages/modeler.html` | Tools, the pick's properties, document commands, readouts. Nothing about how you look at the model goes in the tool bar |
 | **Inspector** (right panel) | What the selection IS | Properties of the selection as label / value rows; the dock's other groups list the document's parts (Layers) and what you can add (Library), and a list may carry its own +. A section shows only when it applies to the picked thing or to the tool in hand: a tool's settings only while that tool is in hand, directly above the pick's own sections, never with another tool in hand (`PanelToolSettings`); the document's own settings (Canvas) only when the document itself is what is picked; a row only on a layer it means something on (no Masked by or Key on a measurement). The panel reads top to bottom (the user, 2026-10-18, reversing their 2026-10-13 card answer "Pick on top, lists in a pane at the bottom"): Layers with its search in a pane at the top, then Measurements when the document has any, then a visible divider the person drags (remembered per kind of document, double click resets), then the pick's sections and the tool in hand's, scrolling, and the Library last when it is shown, in a pane of its own at the foot with a divider over it, so nothing the pick does moves a tile (`PanelListsPane`, `PanelShelfPane`, 2026-10-19). No empty bands: the pane hugs a short or folded Layers so the sections below meet it, and with nothing picked Layers is the whole panel. In a picture (Image, Icon) the Library is hidden until turned on there; Design and video keep their own default. On a video the timeline is the layer list, so the sections start at the top; Captions shows with nothing or the captions picked, and the Transitions tiles with a cut picked (shell item 6). | A second one-shot verb in a section: a section keeps at most one main action, the verb it exists for (Add Captions, Normalize, Copy Measurement, Key It, Canvas Size…, Add transition; one button whose words change with the state, Rewrite or Cancel, is still one), and every other verb (Flatten Level, Clear, Earlier and Later, Export, Reset) is on the right-click menu of the thing it acts on and in the menu bar. Verbs or readouts on a bar over a track (it says what the track is). Explanations, document commands. (The card "How many buttons may the right hand panel keep?", taken as recommended 2026-10-20; `PanelKeepsOneMainActionTests`.) |
 | **Transport** (video) | Play the time | Play / pause, step, scrubber, time, volume, full screen, the timeline toggle | Edit actions, meters, export, anything that is not playback |
 | **Timeline** (video) | Time and tracks | Tracks, clips, cuts, keys, the key overlay on a picked key (named exception below), the ruler, and its own bar as `video.html` draws it: the timeline's tools (Select, Track Select, Range, Blade), snapping, Easing while keys are picked, what letting go of a drag will do; add track. **The timeline is the layers list with a time axis** (the user, 2026-10-17): the same rows, nesting, order, names and icons, so anything made of parts opens by an arrow into a row per part, one step in per level, each with its own bar for when it is on screen and its in and out; opening a group in one opens it in the other | Readouts that are not time, meters, a close button (the transport's toggle opens and closes it), zoom sliders |
@@ -1961,6 +1962,35 @@ another command loses that key, and its command moves.
   Everything keeps Premiere's ⇧⌘K, which Ask does not want. Parity is for keys, not behaviour: where
   Photoshop's interaction is clumsy the user overrides it (a marquee drag moves
   the pixels here, ⌘-drag moves the outline).
+
+
+### The modelling view's keys
+
+Neither Photoshop nor Premiere has a modelling view, so inside it the
+modeller's grown-up tools decide: **SketchUp for the tools, Blender for the
+viewport** (2026-12-13, `pages/modeler.html`). Two things narrow that:
+
+- **A typed size owns bare digits and letters.** As in SketchUp, typing a
+  number at any moment sizes the line, box or move in hand (`2.5`, `3m`, `x5`),
+  so no view or display key is a bare digit, a period or a unit letter
+  (Blender's number pad keys, its period and Maya's F would all be typed into a
+  size). While a size is being typed every letter belongs to it, Space included.
+- **Tool letters are live only while the modelling view is up**, the way L, R,
+  C, P and E already are. Arc A, Move M, Rotate Q and Scale S take SketchUp's
+  letters there; on the picture they stay Photoshop's (Path Selection, Marquee,
+  Quick Mask, Clone Stamp).
+
+| View row | Key | Where it comes from |
+| --- | --- | --- |
+| Standard View ▸ Front, Right, Top | ⌥⌘1, ⌥⌘3, ⌥⌘7 | Blender's number pad layout, with ⌥⌘ because a bare digit is a typed size |
+| Standard View ▸ Back, Left, Bottom | ⇧⌥⌘1, ⇧⌥⌘3, ⇧⌥⌘7 | Blender's opposites (it uses Control) |
+| Standard View ▸ Iso (also resets the view) | ⌥⌘0 | Blender's 0. Photoshop's second 100% key; Photonz prints Actual Size on ⌘1 only, so nothing moves |
+| Perspective / Parallel | ⌥⌘5 | Blender's 5 |
+| Display ▸ Wireframe, Shaded, Textured, X-ray | ⌃1, ⌃2, ⌃3, ⌃4 | No grown-up key survives typed sizes (Maya's are bare 4 to 7), so ⌃ and the menu order. macOS takes ⌃1 to ⌃4 only when a person turns on its Spaces keys |
+| Four Viewports (from four: the active one alone) | ⌃⌥Q | Blender's Toggle Quad View; one key splits and maximises, since Blender's ⌃Space is macOS's input source key |
+| Frame All | ⌘0 | Zoom to Fit's own row and key, renamed while modelling |
+| Frame Selection | ⇧⌘0 | Free in Photonz and Photoshop |
+| Show ▸ Grid | ⌘' | The picture's Show Grid, Photoshop's key |
 
 ---
 

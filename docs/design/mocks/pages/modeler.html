@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photonz · modeler</title>
+<link rel="stylesheet" href="/shared/photonz-ds.css">
+<style>
+/* modeler · the modelling view, drawn before it grows its viewport controls.
+   Written 2026-12-13 for task the-modelling-view-is-drawn-in-the-mocks-its-vie.
+   Floor: queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png (the view as
+   built). Every control here is a shared one (.select, .btn, .tool, .seg,
+   .stepper, .section, .irow, .lrow, .popover.menu); the page only lays them
+   out. The model in the viewports is ARTWORK: one small house projected by the
+   script below, so each view, projection and display mode is the same model
+   seen another way rather than four hand-drawn pictures. Every local class
+   carries the md- prefix (AGENTS.md, "PREFIX every page-local class"). */
+
+#modeler .md-states{display:flex;align-items:center;gap:var(--s3);margin:var(--s3) 0 var(--s4)}
+#modeler .md-states .md-lab{font-size:11px;color:var(--dim)}
+#modeler .md-win{height:760px}
+#modeler .md-cv{display:block;padding:0;min-height:0;flex:1}
+#modeler .md-vps{position:absolute;inset:0;display:grid;grid-template-columns:1fr;grid-template-rows:1fr;gap:2px;background:#0d0e10}
+#modeler .md-vps.md-quad{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+#modeler .md-vp{position:relative;overflow:hidden;background:#1f2023;min-width:0;min-height:0}
+#modeler .md-vp.md-active::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--accent);pointer-events:none;z-index:3}
+#modeler .md-vp svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* THE VIEWPORT HEADER. One slim glass strip across the top of each viewport:
+   how you look at the model, and nothing else (UX-PATTERNS placement table,
+   the "Viewport header" row). Left: view, projection, display, what is shown.
+   Right: frame all, frame the pick, one or four viewports. */
+#modeler .md-vph{position:absolute;left:0;right:0;top:0;height:30px;z-index:4;display:flex;align-items:center;gap:var(--s1);
+  padding:0 var(--s2);background:var(--glass-chrome);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  border-bottom:1px solid var(--edge-lo);box-shadow:inset 0 1px 0 var(--edge-hi)}
+#modeler .md-vph .select.sm{flex:none;height:22px;min-width:0;border-color:transparent;background:transparent;box-shadow:none}
+#modeler .md-vph .select.sm:hover{background:var(--glass-thin);border-color:var(--line)}
+#modeler .md-vph .select.sm.md-open{background:var(--accent-soft);border-color:var(--accent-line)}
+#modeler .md-vph .md-sp{flex:1}
+#modeler .md-vph .md-div{width:1px;height:14px;background:var(--line);margin:0 2px}
+#modeler .md-vph .btn.icon.sm{width:24px;min-width:24px;height:22px}
+#modeler .md-vph .btn.icon.sm.on{color:var(--accent)}
+
+/* the header's menus drop from the control that opened them */
+#modeler .md-pop{position:absolute;z-index:20;min-width:196px}
+#modeler .md-ck{visibility:hidden;color:var(--accent)!important}
+#modeler .menuitem.md-on .md-ck{visibility:visible}
+#modeler .md-fov{display:flex;align-items:center;gap:var(--s2);padding:var(--gap-sm) var(--pad-sm);font-size:12px}
+#modeler .md-fov .stepper{margin-left:auto;width:72px}
+
+/* the specimens: each header menu drawn open, for the record */
+#modeler .md-specs{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s4);margin:var(--s5) 0 var(--s4);align-items:start}
+#modeler .md-spec .popover.menu{position:static;display:block}
+#modeler .md-spech{font-size:11px;color:var(--dim);margin-bottom:var(--s2)}
+
+#modeler table.md-tab{width:100%;border-collapse:collapse;font-size:12px;margin:var(--s3) 0 var(--s6)}
+#modeler table.md-tab th{text-align:left;color:var(--dim);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line-strong)}
+#modeler table.md-tab td{padding:6px 8px;border-bottom:1px solid var(--edge-lo);vertical-align:top}
+#modeler table.md-tab td.md-key{font-family:var(--mono);white-space:nowrap;color:var(--ink)}
+#modeler table.md-tab td.md-why{color:var(--dim)}
+#modeler .md-h3{font-size:13px;font-weight:600;margin:var(--s6) 0 var(--s2)}
+
+/* the panel while modelling */
+#modeler .md-ro{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:right}
+#modeler .md-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+</style>
+</head>
+<body class="page">
+<main class="stage">
+<section class="screen on" id="modeler">
+  <div class="scen-head"><span class="pip" style="background:#6fb3ff"></span><h2>The modelling view: a header on every viewport, four ways to draw the model, one or four views</h2><span class="k">· Layer ▸ Model a Solid, as the next modeler tasks build it</span></div>
+
+  <div class="caption">
+    <div class="c"><div class="lab">The rule</div><p>How you <b>look</b> at the model lives in a slim header across the top of each viewport: which view, perspective or parallel, how it is drawn, what else shows, framing, and one or four viewports. The tool bar keeps tools only. Every header row is also in <b>View</b> with its key.</p></div>
+    <div class="c"><div class="lab g2">What a 3D user expects</div><p>Blender and Cinema 4D put the view, the shading and the layout on a strip over each viewport; SketchUp users expect L, R, C, P, E, M, Q, S, A for tools and to type a size at any moment. Both hold here, so the view keys carry modifiers and bare letters stay the tools'.</p></div>
+    <div class="c"><div class="lab g2">The panel while modelling</div><p>The pick is a face, an edge or nothing in the model, so the panel says that: its name (Front, Top, or none for a slanted face), its size as numbers you type, its finish. The picture layer's own sections (Opacity, Blending, Masked by, Key It, Corner Radius, Effects, Motion) are not shown until Done.</p></div>
+  </div>
+
+  <div class="md-states">
+    <span class="md-lab">State</span>
+    <span class="seg sm" id="mdStates" role="radiogroup" aria-label="State">
+      <button data-md-state="shaded" class="on">Shaded, a face picked</button>
+      <button data-md-state="wire">Wireframe, an edge picked</button>
+      <button data-md-state="tex">Textured</button>
+      <button data-md-state="quad">Four viewports</button>
+    </span>
+  </div>
+
+  <div class="win tall cq shell md-win" data-shell="small-house · 1200 × 800" data-ws="image" id="mdWin">
+    <div class="edit lean" id="mdShell" data-dock="open">
+      <div class="cnv" id="mdCnv">
+        <div class="canvas md-cv">
+          <div class="md-vps" id="mdVps"></div>
+        </div>
+        <div class="tbar">
+          <span class="tstrip" data-radio=".tool">
+            <button class="tool on" title="Select (Space)"><i class="ic sm ic-cursor"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Line (L)"><i class="ic sm ic-line"></i></button>
+            <button class="tool" title="Arc (A)"><i class="ic sm ic-bezier"></i></button>
+            <button class="tool" title="Rectangle (R)"><i class="ic sm ic-square"></i></button>
+            <button class="tool" title="Circle (C)"><i class="ic sm ic-circle"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Push Pull (P)"><i class="ic sm ic-layers"></i></button>
+            <button class="tool" title="Move (M)"><i class="ic sm ic-move"></i></button>
+            <button class="tool" title="Rotate (Q)"><i class="ic sm ic-rotate-right"></i></button>
+            <button class="tool" title="Scale (S)"><i class="ic sm ic-scale"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Eraser (E)"><i class="ic sm ic-eraser"></i></button>
+            <span class="tsep"></span>
+            <button class="btn primary sm" title="Back to the picture (Esc)">Done</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="pdock" id="mdDock">
+        <div class="dgrp" data-grp="layers">
+          <div class="dgrp-h"><span class="ttl">Layers</span><span class="cnt">2</span></div>
+          <div class="dgrp-b" style="padding:var(--s1)">
+            <div class="lrow sel"><i class="ic ic-layers"></i><span class="nm">Small House</span><i class="ic sm ic-eye eye"></i></div>
+            <div class="lrow"><i class="ic ic-image"></i><span class="nm">Background</span><i class="ic sm ic-lock"></i></div>
+          </div>
+        </div>
+        <div class="dgrp grow" data-grp="props">
+          <div class="dgrp-h"><span class="ttl">Properties</span><span class="cnt" id="mdPickKind">Face</span></div>
+          <div class="dgrp-b" style="padding:0" id="mdProps"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="md-h3">The header's four menus, drawn open</div>
+  <div class="md-specs" id="mdSpecs"></div>
+
+  <div class="md-h3">View menu rows while the modelling view is up</div>
+  <table class="md-tab">
+    <thead><tr><th>Row</th><th>Key</th><th>Why that key (UX-PATTERNS §7)</th></tr></thead>
+    <tbody>
+      <tr><td>Standard View ▸ Front</td><td class="md-key">⌥⌘1</td><td class="md-why" rowspan="3">Blender's number pad layout (1 front, 3 right, 7 top). Bare digits are taken: in the modelling view a digit starts a typed size, as in SketchUp, and on a picture Photoshop gives them to layer opacity. So the layout keeps its digits and gains ⌥⌘, which nothing in Photonz or Photoshop uses with 1, 3, 5 or 7.</td></tr>
+      <tr><td>Standard View ▸ Right</td><td class="md-key">⌥⌘3</td></tr>
+      <tr><td>Standard View ▸ Top</td><td class="md-key">⌥⌘7</td></tr>
+      <tr><td>Standard View ▸ Back · Left · Bottom</td><td class="md-key">⇧⌥⌘1 · ⇧⌥⌘3 · ⇧⌥⌘7</td><td class="md-why">Blender puts the opposite view on Control with the same digit; here Shift, since ⌃⌥⌘ is a three finger reach.</td></tr>
+      <tr><td>Standard View ▸ Iso (also resets the view)</td><td class="md-key">⌥⌘0</td><td class="md-why">Blender's 0 is the camera view. ⌥⌘0 is Photoshop's second key for 100%; Photonz prints Actual Size on ⌘1 only, so nothing moves.</td></tr>
+      <tr><td>Perspective / Parallel</td><td class="md-key">⌥⌘5</td><td class="md-why">Blender's 5 toggles the projection.</td></tr>
+      <tr><td>Display ▸ Wireframe · Shaded · Textured · X-ray</td><td class="md-key">⌃1 · ⌃2 · ⌃3 · ⌃4</td><td class="md-why">Neither Photoshop nor Premiere has these. Maya's own keys are bare 4 to 7, taken here by typed sizes, so the four modes take ⌃ and one digit each, in menu order. macOS gives ⌃1 to ⌃4 to Spaces only when a person turns that on.</td></tr>
+      <tr><td>Four Viewports (from four, shows the active one alone)</td><td class="md-key">⌃⌥Q</td><td class="md-why">Blender's Toggle Quad View. One key both splits and maximises, since Blender's ⌃Space is macOS's input source switch.</td></tr>
+      <tr><td>Frame All (Zoom to Fit's row, renamed)</td><td class="md-key">⌘0</td><td class="md-why">The same row and key as on a picture: fit the work to the window.</td></tr>
+      <tr><td>Frame Selection</td><td class="md-key">⇧⌘0</td><td class="md-why">Free in Photonz and Photoshop. Blender's number pad period and Maya's F would both be typed into a size (a decimal, feet).</td></tr>
+      <tr><td>Show ▸ Grid</td><td class="md-key">⌘'</td><td class="md-why">The picture's Show Grid row, Photoshop's key; here it shows the ground grid.</td></tr>
+      <tr><td>Show ▸ Axes · Ground Shadow · Edges</td><td class="md-key">none</td><td class="md-why">Rarely changed; the header and View carry them.</td></tr>
+      <tr><td>Save View… · Saved Views ▸</td><td class="md-key">none</td><td class="md-why">A name is typed, so a sheet asks for it.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="md-h3">Tool keys in the modelling view</div>
+  <table class="md-tab">
+    <thead><tr><th>Tool</th><th>Key</th><th>The clash it settles</th></tr></thead>
+    <tbody>
+      <tr><td>Select · Line · Rectangle · Circle · Push Pull · Eraser</td><td class="md-key">Space · L · R · C · P · E</td><td class="md-why">As built: SketchUp's letters, live only while the modelling view is up.</td></tr>
+      <tr><td>Arc</td><td class="md-key">A</td><td class="md-why">SketchUp's. Photoshop's Path Selection keeps A on the picture; inside the modelling view the modeller's letter wins, as L, R, C, P and E already do.</td></tr>
+      <tr><td>Move</td><td class="md-key">M</td><td class="md-why">SketchUp's. Photoshop's Marquee keeps M on the picture.</td></tr>
+      <tr><td>Rotate</td><td class="md-key">Q</td><td class="md-why">SketchUp's. Photoshop's Quick Mask keeps Q on the picture.</td></tr>
+      <tr><td>Scale</td><td class="md-key">S</td><td class="md-why">SketchUp's. Photoshop's Clone Stamp keeps S on the picture.</td></tr>
+      <tr><td>While a size is being typed</td><td class="md-key">any letter</td><td class="md-why">Belongs to the size (m, cm, ft, x5), as Space already does: the tool letters wait until Return.</td></tr>
+    </tbody>
+  </table>
+</section>
+</main>
+<script src="/shared/photonz-ds.js"></script>
+<script>
+(() => {
+  const root = document.getElementById('modeler');
+  const vpsEl = document.getElementById('mdVps');
+  const props = document.getElementById('mdProps');
+  const kindEl = document.getElementById('mdPickKind');
+  const SVGNS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- the model: a small house, metres, z up ---------- */
+  const W = 5, D = 4, H = 2.6, R = 4;            // width, depth, eave, ridge
+  const P = (x, y, z) => [x, y, z];
+  const faces = [
+    { id: 'front', name: 'Front', pts: [P(0,0,0),P(W,0,0),P(W,0,H),P(0,0,H)], fin: 'wall' },
+    { id: 'back',  name: 'Back',  pts: [P(W,D,0),P(0,D,0),P(0,D,H),P(W,D,H)], fin: 'wall' },
+    { id: 'left',  name: 'Left',  pts: [P(0,D,0),P(0,0,0),P(0,0,H),P(0,D/2,R),P(0,D,H)], fin: 'wall' },
+    { id: 'right', name: 'Right', pts: [P(W,0,0),P(W,D,0),P(W,D,H),P(W,D/2,R),P(W,0,H)], fin: 'wall' },
+    { id: 'roofF', name: null,    pts: [P(0,0,H),P(W,0,H),P(W,D/2,R),P(0,D/2,R)], fin: 'roof' },
+    { id: 'roofB', name: null,    pts: [P(W,D,H),P(0,D,H),P(0,D/2,R),P(W,D/2,R)], fin: 'roof' },
+    { id: 'floor', name: 'Bottom', pts: [P(0,D,0),P(W,D,0),P(W,0,0),P(0,0,0)], fin: 'wall' },
+  ];
+  // openings drawn on the front wall, the way a rectangle drawn on a face splits it
+  const rectOn = (x0, x1, z0, z1) => [P(x0,0,z0),P(x1,0,z0),P(x1,0,z1),P(x0,0,z1)];
+  const openings = [
+    { kind: 'door', pts: rectOn(2.1, 2.9, 0, 2.0) },
+    { kind: 'win',  pts: rectOn(0.6, 1.5, 1.1, 1.9) },
+    { kind: 'win',  pts: rectOn(3.5, 4.4, 1.1, 1.9) },
+  ];
+  const ridge = [P(0,D/2,R), P(W,D/2,R)];
+
+  const sub = (a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+  const dot = (a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross = (a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const norm = a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+  const normalOf = pts => norm(cross(sub(pts[1],pts[0]), sub(pts[2],pts[0])));
+  faces.forEach(f => f.n = normalOf(f.pts));
+  const LIGHT = norm([0.55,-0.6,0.7]);
+
+  /* ---------- cameras ---------- */
+  const TARGET = [W/2, D/2, 1.6];
+  function orbit(azDeg, elDeg, dist) {
+    const az = azDeg*Math.PI/180, el = elDeg*Math.PI/180;
+    const eye = [TARGET[0]+dist*Math.cos(el)*Math.sin(az), TARGET[1]-dist*Math.cos(el)*Math.cos(az), TARGET[2]+dist*Math.sin(el)];
+    return eye;
+  }
+  const VIEWS = {
+    iso:    { label: 'Iso',    eye: orbit(-38, 24, 16), up: [0,0,1] },
+    top:    { label: 'Top',    eye: [W/2, D/2, 30],     up: [0,1,0] },
+    front:  { label: 'Front',  eye: [W/2, -30, 1.6],    up: [0,0,1] },
+    right:  { label: 'Right',  eye: [30, D/2, 1.6],     up: [0,0,1] },
+  };
+  function camera(viewKey, persp) {
+    const v = VIEWS[viewKey];
+    const tgt = viewKey === 'iso' ? TARGET : (viewKey==='top' ? [W/2,D/2,0] : [v.eye[0]==30?0:W/2, v.eye[1]==-30?0:D/2, 1.6]);
+    const f = norm(sub(tgt, v.eye));
+    const r = norm(cross(f, v.up));
+    const u = cross(r, f);
+    return { eye: v.eye, f, r, u, persp };
+  }
+  function toView(cam, p) { const q = sub(p, cam.eye); return [dot(q,cam.r), dot(q,cam.u), dot(q,cam.f)]; }
+
+  /* ---------- one viewport, drawn ---------- */
+  function draw(svg, opts) {
+    const box = svg.getBoundingClientRect();
+    const Wpx = Math.max(10, box.width), Hpx = Math.max(10, box.height);
+    svg.setAttribute('viewBox', `0 0 ${Wpx} ${Hpx}`);
+    svg.textContent = '';
+    const cam = camera(opts.view, opts.persp);
+    const headerH = 30, footer = opts.quad ? 0 : 64;
+    // fit the house
+    const all = faces.flatMap(f => f.pts).map(p => toView(cam, p));
+    const pr = v => cam.persp ? [v[0]/v[2], v[1]/v[2]] : [v[0], v[1]];
+    const xs = all.map(v=>pr(v)[0]), ys = all.map(v=>pr(v)[1]);
+    const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+    const availW = Wpx*0.62, availH = (Hpx-headerH-footer)*0.62;
+    const S = Math.min(availW/(maxx-minx), availH/(maxy-miny));
+    const cx = Wpx/2 - S*(minx+maxx)/2, cy = headerH + (Hpx-headerH-footer)/2 + S*(miny+maxy)/2;
+    const proj = p => { const v = toView(cam, p); if (cam.persp && v[2] < 0.5) return null; const q = pr(v); return [cx + S*q[0], cy - S*q[1]]; };
+    const facing = f => cam.persp ? dot(f.n, sub(cam.eye, f.pts[0])) > 0 : dot(f.n, cam.f) < -1e-6;
+    const el = (tag, attrs, parent=svg) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+    const ptsAttr = pts => pts.map(p => proj(p)).filter(Boolean).map(q => q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+    const line = (a, b, attrs) => { const A = proj(a), B = proj(b); if (!A || !B) return; el('line', Object.assign({x1:A[0],y1:A[1],x2:B[0],y2:B[1]}, attrs)); };
+
+    // defs: a soft blur for the ground shadow
+    const defs = el('defs', {});
+    const flt = el('filter', {id: opts.uid+'-soft', x:'-20%', y:'-20%', width:'140%', height:'140%'}, defs);
+    el('feGaussianBlur', {stdDeviation: 6}, flt);
+
+    el('rect', {x:0,y:0,width:Wpx,height:Hpx,fill: '#1f2023'});
+
+    // ground grid and axes (Show ▸ Grid, Show ▸ Axes)
+    if (opts.view === 'iso' || opts.view === 'top') {
+      for (let i = -8; i <= 13; i++) {
+        const major = i % 5 === 0;
+        const st = {stroke: major ? 'rgba(255,255,255,.075)' : 'rgba(255,255,255,.04)', 'stroke-width': 1};
+        for (let t = -7; t < 12; t += 0.5) { line(P(i,t,0), P(i,t+0.5,0), st); line(P(t,i,0), P(t+0.5,i,0), st); }
+      }
+    }
+    const axis = (dir, color) => {
+      const dash = {stroke: color, 'stroke-width': 1, 'stroke-dasharray': '5 5', opacity: .55};
+      const solid = {stroke: color, 'stroke-width': 1, opacity: .7};
+      for (let t = 0; t < 40; t += 0.5) line(dir.map(c=>c*t), dir.map(c=>c*(t+0.5)), solid);
+      for (let t = 0; t > -40; t -= 0.5) line(dir.map(c=>c*t), dir.map(c=>c*(t-0.5)), dash);
+    };
+    axis([1,0,0], '#e0564f'); axis([0,1,0], '#4fbf63');
+    if (opts.view !== 'top') { for (let t = 0; t < 40; t += 0.5) line(P(0,0,t), P(0,0,t+0.5), {stroke:'#4f7fe0','stroke-width':1,opacity:.7}); }
+
+    // ground shadow (Show ▸ Ground Shadow), solid modes only
+    if (opts.mode !== 'wire' && opts.mode !== 'xray' && opts.view === 'iso') {
+      const verts = faces.flatMap(f=>f.pts).map(p => [p[0]-LIGHT[0]*p[2]/LIGHT[2]*0.55, p[1]-LIGHT[1]*p[2]/LIGHT[2]*0.55, 0]);
+      const sp = hull(verts.map(proj).filter(Boolean));
+      el('polygon', {points: sp.map(q=>q.join(',')).join(' '), fill:'rgba(0,0,0,.42)', filter:`url(#${opts.uid}-soft)`});
+    }
+
+    const FIN = {
+      wall: { shaded: [216,213,206], tex: [196,166,128] },
+      roof: { shaded: [216,213,206], tex: [82,88,98] },
+    };
+    const shade = (rgb, n) => { const k = 0.52 + 0.48*Math.max(0, dot(n, LIGHT)); return `rgb(${rgb.map(c=>Math.round(c*k)).join(',')})`; };
+    const edge = opts.mode === 'tex' ? 'rgba(20,18,16,.85)' : '#111214';
+
+    const front = faces.filter(facing), back = faces.filter(f => !facing(f));
+    const frontWallFacing = facing(faces[0]);
+
+    if (opts.mode === 'wire' || opts.mode === 'xray') {
+      if (opts.mode === 'xray') {
+        for (const f of [...back, ...front]) el('polygon', {points: ptsAttr(f.pts), fill: 'rgba(214,211,204,.16)'});
+      }
+      const hiddenSt = {stroke: 'rgba(225,228,235,.38)', 'stroke-width': 1, 'stroke-dasharray': '4 4', fill: 'none'};
+      const shownSt  = {stroke: '#e8ebf1', 'stroke-width': 1.25, fill: 'none'};
+      for (const f of back) el('polygon', Object.assign({points: ptsAttr(f.pts)}, hiddenSt));
+      for (const o of openings) el('polygon', Object.assign({points: ptsAttr(o.pts)}, frontWallFacing ? shownSt : hiddenSt));
+      for (const f of front) el('polygon', Object.assign({points: ptsAttr(f.pts)}, shownSt));
+    } else {
+      for (const f of front) {
+        const tex = opts.mode === 'tex';
+        el('polygon', {points: ptsAttr(f.pts), fill: shade(FIN[f.fin][tex ? 'tex' : 'shaded'], f.n), stroke: edge, 'stroke-width': 1, 'stroke-linejoin': 'round'});
+        if (tex) texture(f);
+        if (opts.pickFace === f.id) {
+          el('polygon', {points: ptsAttr(f.pts), fill: 'rgba(10,132,255,.22)', stroke: '#0a84ff', 'stroke-width': 2, 'stroke-linejoin': 'round'});
+        }
+      }
+      if (frontWallFacing) for (const o of openings) {
+        const tex = opts.mode === 'tex';
+        let fill;
+        if (o.kind === 'door') fill = tex ? shade([122,76,46], faces[0].n) : shade([190,187,180], faces[0].n);
+        else fill = tex ? '#8fb6d4' : shade([170,176,184], faces[0].n);
+        el('polygon', {points: ptsAttr(o.pts), fill, stroke: edge, 'stroke-width': 1});
+        if (tex && o.kind === 'win') {
+          const [a,b,c,d] = o.pts; const mid = (p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2];
+          line(mid(a,b), mid(d,c), {stroke:'#f3f1ec','stroke-width':2}); line(mid(a,d), mid(b,c), {stroke:'#f3f1ec','stroke-width':2});
+          el('polygon', {points: ptsAttr([a, P(a[0]+0.35,0,a[2]), P(a[0]+0.08,0,d[2]), d]), fill:'rgba(255,255,255,.18)'});
+        }
+        if (tex && o.kind === 'door') {
+          const [a,b] = o.pts;
+          for (const x of [a[0]+0.27, a[0]+0.53]) line(P(x,0,0.05), P(x,0,1.95), {stroke:'rgba(0,0,0,.25)','stroke-width':1});
+          const k = proj(P(b[0]-0.12,0,1.0)); if (k) el('circle', {cx:k[0], cy:k[1], r: 3.5, fill:'#d8b25a'});
+        }
+      }
+    }
+
+    function texture(f) {
+      if (f.fin === 'wall' && f.id !== 'floor') {
+        // lap siding: a course every 22 cm, run across the face
+        for (let z = 0.22; z < R; z += 0.22) {
+          const seg = wallSpan(f, z); if (!seg) continue;
+          line(seg[0], seg[1], {stroke:'rgba(60,40,20,.28)','stroke-width':1});
+        }
+      } else if (f.fin === 'roof') {
+        // standing seams of the metal roof, running down the slope
+        const [a,b,c,d] = f.pts; // eave a-b, ridge c-d (c over b, d over a)
+        for (let t = 0.04; t < 1; t += 0.06) {
+          const lerp=(p,q)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];
+          line(lerp(a,b), lerp(d,c), {stroke:'rgba(255,255,255,.14)','stroke-width':1});
+        }
+      }
+    }
+    function wallSpan(f, z) {
+      if (f.id === 'front' || f.id === 'back') { if (z >= H) return null; const y = f.id==='front'?0:D; return [P(0,y,z),P(W,y,z)]; }
+      const x = f.id === 'left' ? 0 : W;
+      if (z < H) return [P(x,0,z),P(x,D,z)];
+      const k = (z-H)/(R-H)*(D/2); if (k >= D/2) return null;
+      return [P(x,k,z),P(x,D-k,z)];
+    }
+
+    if (opts.pickEdge) {
+      const A = proj(ridge[0]), B = proj(ridge[1]);
+      el('line', {x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:'#0a84ff','stroke-width':3,'stroke-linecap':'round'});
+      for (const q of [A,B]) el('circle', {cx:q[0],cy:q[1],r:4,fill:'#fff',stroke:'#0a84ff','stroke-width':2});
+    }
+  }
+  function hull(pts) {
+    pts = pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    const cr = (o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+    const lo=[],up=[];
+    for (const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+    for (const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
+    return lo.slice(0,-1).concat(up.slice(0,-1));
+  }
+
+  /* ---------- the header ---------- */
+  const MODES = { wire: 'Wireframe', shaded: 'Shaded', tex: 'Textured', xray: 'X-ray' };
+  const MENUS = {
+    view: { title: 'View', rows: [
+      ['iso','Iso','⌥⌘0'], ['top','Top','⌥⌘7'], ['front','Front','⌥⌘1'], ['right','Right','⌥⌘3'],
+      ['back','Back','⇧⌥⌘1'], ['left','Left','⇧⌥⌘3'], ['bottom','Bottom','⇧⌥⌘7'], '-',
+      ['saved','Porch Corner',''], ['save','Save View…',''] ] },
+    proj: { title: 'Projection', rows: [ ['p','Perspective','⌥⌘5'], ['o','Parallel','⌥⌘5'], 'fov' ] },
+    disp: { title: 'Display', rows: [ ['wire','Wireframe','⌃1'], ['shaded','Shaded','⌃2'], ['tex','Textured','⌃3'], ['xray','X-ray','⌃4'] ] },
+    show: { title: 'Show', rows: [ ['grid','Grid','⌘\''], ['axes','Axes',''], ['shadow','Ground Shadow',''], ['edges','Edges',''] ], multi: true },
+  };
+  function menuEl(key, current) {
+    const m = document.createElement('div');
+    m.className = 'popover menu';
+    for (const r of MENUS[key].rows) {
+      if (r === '-') { const s = document.createElement('div'); s.className = 'menu-sep'; m.appendChild(s); continue; }
+      if (r === 'fov') {
+        const s = document.createElement('div'); s.className = 'menu-sep'; m.appendChild(s);
+        const f = document.createElement('div'); f.className = 'md-fov';
+        f.innerHTML = '<span>Field of View</span><span class="stepper sm"><input value="40" aria-label="Field of view, degrees"><span class="u">°</span></span>';
+        m.appendChild(f); continue;
+      }
+      const on = MENUS[key].multi ? current.includes(r[0]) : r[0] === current;
+      const it = document.createElement('div');
+      it.className = 'menuitem' + (on ? ' md-on' : '');
+      it.tabIndex = 0; it.dataset.mdPick = r[0];
+      it.innerHTML = `<i class="ic xs ic-check md-ck"></i>${r[1]}${r[2] ? `<span class="sc">${r[2]}</span>` : ''}`;
+      m.appendChild(it);
+    }
+    return m;
+  }
+  function header(vp, i) {
+    const h = document.createElement('div');
+    h.className = 'md-vph';
+    const sel = (key, text) => `<span class="select sm" tabindex="0" role="button" title="${MENUS[key].title}" data-md-menu="${key}" data-md-vp="${i}"><span class="lead">${text}</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span>`;
+    const selIcon = key => `<span class="select sm" tabindex="0" role="button" title="${MENUS[key].title}" data-md-menu="${key}" data-md-vp="${i}"><span class="lead"><i class="ic xs ic-eye"></i></span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span>`;
+    h.innerHTML =
+      sel('view', VIEWS[vp.view].label) +
+      sel('proj', vp.persp ? 'Perspective' : 'Parallel') +
+      sel('disp', MODES[vp.mode]) +
+      (state.quad ? selIcon('show') : sel('show', 'Show')) +
+      '<span class="md-sp"></span>' +
+      '<button class="btn ghost icon sm" title="Frame All (⌘0)"><i class="ic sm ic-zoom-fit"></i></button>' +
+      (state.quad ? '' : '<button class="btn ghost icon sm" title="Frame Selection (⇧⌘0)"><i class="ic sm ic-zoom-in"></i></button>') +
+      '<span class="md-div"></span>' +
+      (state.quad
+        ? `<button class="btn ghost icon sm" title="Show This Viewport Alone (⌃⌥Q)" data-md-layout="one" data-md-vp="${i}"><i class="ic sm ic-square"></i></button>`
+        : '<button class="btn ghost icon sm" title="Four Viewports (⌃⌥Q)" data-md-layout="four"><i class="ic sm ic-canvas-grid"></i></button>');
+    return h;
+  }
+
+  /* ---------- the panel while modelling ---------- */
+  const row = (label, control) => `<div class="irow"><span class="rl">${label}</span>${control}</div>`;
+  const num = (v, unit, name) => `<span class="stepper sm block"><input value="${v}" aria-label="${name}"><span class="u">${unit}</span></span>`;
+  const select = (v) => `<span class="select sm block" tabindex="0" role="button"><span class="lead">${v}</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span>`;
+  const ro = v => `<span class="md-ro">${v}</span>`;
+  const PANELS = {
+    face: { kind: 'Face', html:
+      `<div class="section"><div class="sec-h">Face<span class="mut">Front</span></div>
+        ${row('Width', num('5', 'm', 'Width'))}
+        ${row('Height', num('2.6', 'm', 'Height'))}
+        ${row('Area', ro('9.96 m²'))}
+      </div>
+      <div class="section"><div class="sec-h">Finish</div>
+        ${row('Finish', select('Raw Wood'))}
+        ${row('Shows', select('Nothing'))}
+      </div>` },
+    roof: { kind: 'Face', html:
+      `<div class="section"><div class="sec-h">Face</div>
+        ${row('Width', num('5', 'm', 'Width'))}
+        ${row('Height', num('2.44', 'm', 'Height'))}
+        ${row('Area', ro('12.2 m²'))}
+        ${row('Slope', ro('35°'))}
+      </div>
+      <div class="section"><div class="sec-h">Finish</div>
+        ${row('Finish', select('Polished Steel'))}
+        ${row('Shows', select('Nothing'))}
+      </div>` },
+    edge: { kind: 'Edge', html:
+      `<div class="section"><div class="sec-h">Edge<span class="mut">Ridge</span></div>
+        ${row('Length', num('5', 'm', 'Length'))}
+        ${row('Ends', ro('0, 2, 4 → 5, 2, 4 m'))}
+      </div>` },
+    none: { kind: 'Model', html:
+      `<div class="section"><div class="sec-h">Model<span class="mut">10 faces</span></div>
+        ${row('Width', num('5', 'm', 'Width'))}
+        ${row('Depth', num('4', 'm', 'Depth'))}
+        ${row('Height', num('4', 'm', 'Height'))}
+      </div>
+      <div class="section"><div class="sec-h">Finish</div>
+        ${row('Finish', select('Several'))}
+      </div>` },
+  };
+
+  /* ---------- state ---------- */
+  const STATES = {
+    shaded: { quad: false, pick: 'face', vps: [{ view: 'iso', persp: true, mode: 'shaded', pickFace: 'front' }] },
+    wire:   { quad: false, pick: 'edge', vps: [{ view: 'iso', persp: true, mode: 'wire', pickEdge: true }] },
+    tex:    { quad: false, pick: 'roof', vps: [{ view: 'iso', persp: true, mode: 'tex', pickFace: 'roofF' }] },
+    quad:   { quad: true,  pick: 'none', active: 3, vps: [
+      { view: 'top', persp: false, mode: 'wire' },
+      { view: 'front', persp: false, mode: 'wire' },
+      { view: 'right', persp: false, mode: 'wire' },
+      { view: 'iso', persp: true, mode: 'shaded' } ] },
+  };
+  let state = null, stateKey = 'shaded';
+  function apply(key) {
+    stateKey = key;
+    state = JSON.parse(JSON.stringify(STATES[key]));
+    root.querySelectorAll('[data-md-state]').forEach(b => b.classList.toggle('on', b.dataset.mdState === key));
+    render();
+  }
+  function render() {
+    closeMenu();
+    vpsEl.classList.toggle('md-quad', state.quad);
+    vpsEl.textContent = '';
+    state.vps.forEach((vp, i) => {
+      const box = document.createElement('div');
+      box.className = 'md-vp' + (state.quad && state.active === i ? ' md-active' : '');
+      const svg = document.createElementNS(SVGNS, 'svg');
+      svg.setAttribute('aria-label', `${VIEWS[vp.view].label} viewport, ${MODES[vp.mode]}`);
+      box.appendChild(svg);
+      box.appendChild(header(vp, i));
+      vpsEl.appendChild(box);
+    });
+    requestAnimationFrame(() => {
+      vpsEl.querySelectorAll('svg').forEach((svg, i) => draw(svg, Object.assign({ quad: state.quad, uid: 'md' + i }, state.vps[i])));
+    });
+    const p = PANELS[state.pick];
+    kindEl.textContent = p.kind;
+    props.innerHTML = p.html;
+  }
+
+  /* header menus: open under the control, pick a row, the viewport changes */
+  let openMenu = null;
+  function closeMenu() { if (openMenu) { openMenu.el.remove(); openMenu.anchor.classList.remove('md-open'); openMenu = null; } }
+  root.addEventListener('click', e => {
+    const st = e.target.closest('[data-md-state]');
+    if (st) { apply(st.dataset.mdState); return; }
+    const lay = e.target.closest('[data-md-layout]');
+    if (lay) {
+      if (lay.dataset.mdLayout === 'four') apply('quad');
+      else { const vp = state.vps[+lay.dataset.mdVp]; state = { quad: false, pick: state.pick, vps: [Object.assign({}, vp)] }; render(); }
+      return;
+    }
+    const pick = e.target.closest('[data-md-pick]');
+    if (pick && openMenu) {
+      const vp = state.vps[openMenu.vp], k = openMenu.key, v = pick.dataset.mdPick;
+      if (k === 'view' && VIEWS[v]) { vp.view = v; vp.persp = v === 'iso'; }
+      if (k === 'proj') vp.persp = v === 'p';
+      if (k === 'disp') vp.mode = v;
+      render(); return;
+    }
+    const sel = e.target.closest('[data-md-menu]');
+    if (sel) {
+      const was = openMenu && openMenu.anchor === sel; closeMenu(); if (was) return;
+      const vp = state.vps[+sel.dataset.mdVp], key = sel.dataset.mdMenu;
+      const cur = key === 'view' ? vp.view : key === 'proj' ? (vp.persp ? 'p' : 'o') : key === 'disp' ? vp.mode : ['grid','axes','shadow','edges'];
+      const m = menuEl(key, cur); m.classList.add('md-pop');
+      const host = sel.closest('.md-vp'); host.appendChild(m);
+      const hb = host.getBoundingClientRect(), sb = sel.getBoundingClientRect();
+      m.style.left = (sb.left - hb.left) + 'px'; m.style.top = (sb.bottom - hb.top + 4) + 'px';
+      sel.classList.add('md-open');
+      openMenu = { el: m, anchor: sel, vp: +sel.dataset.mdVp, key };
+      return;
+    }
+    if (!e.target.closest('.md-pop')) closeMenu();
+  });
+  root.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeMenu();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-md-menu],[data-md-pick]')) { e.preventDefault(); e.target.click(); }
+  });
+  window.addEventListener('resize', () => render());
+
+  /* the specimens */
+  const specs = document.getElementById('mdSpecs');
+  [['view','iso','View picker'],['proj','p','Projection'],['disp','shaded','Display'],['show',['grid','axes','shadow','edges'],'Show']].forEach(([k, cur, lab]) => {
+    const d = document.createElement('div'); d.className = 'md-spec';
+    d.innerHTML = `<div class="md-spech">${lab}</div>`;
+    d.appendChild(menuEl(k, cur)); specs.appendChild(d);
+  });
+
+  const q = new URLSearchParams(location.search).get('state');
+  apply(STATES[q] ? q : 'shaded');
+})();
+</script>
+</body>
+</html>

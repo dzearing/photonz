@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.372Z",
-  "updated": "2026-12-13T22:54:08.944Z",
+  "updated": "2026-12-13T23:07:33.714Z",
   "deps": [
     "the-modelling-view-is-drawn-in-the-mocks-its-vie"
   ],
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-13T22:54:08.943Z",
       "note": "seq 219.6875 -> 5"
+    },
+    {
+      "t": "2026-12-13T23:07:33.713Z",
+      "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view). Face picked: Properties count chip says Face; section Face with its name at the right (Front), Width and Height typeable, Area read only; section Finish with Finish and Shows. A slanted face (roof) has no name and adds Slope read only. Edge: section Edge (Ridge), Length typeable, Ends read only. Nothing picked: section Model (10 faces) Width, Depth, Height typeable, Finish (Several). No Opacity, Blending, Key It, Masked by, Corner Radius, Effects or Motion while modelling."
     }
   ]
 }

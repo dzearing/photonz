@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:35.930Z",
-  "updated": "2026-12-13T22:54:08.681Z",
+  "updated": "2026-12-13T23:07:33.539Z",
   "deps": [
     "the-modelling-view-is-drawn-in-the-mocks-its-vie"
   ],
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-13T22:54:08.680Z",
       "note": "seq 217.5 -> 2"
+    },
+    {
+      "t": "2026-12-13T23:07:33.538Z",
+      "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view) (states Shaded, Wireframe with hidden edges dashed, Textured; X-ray in the Display menu). Display keys: ⌃1 Wireframe, ⌃2 Shaded, ⌃3 Textured, ⌃4 X-ray (UX-PATTERNS section 7, The modelling view's keys). The header is a slim glass strip across the top of the viewport; the placement table has a Viewport header row now."
     }
   ]
 }

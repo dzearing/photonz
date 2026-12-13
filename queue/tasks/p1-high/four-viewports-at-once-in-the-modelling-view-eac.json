@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.223Z",
-  "updated": "2026-12-13T22:54:08.856Z",
+  "updated": "2026-12-13T23:07:33.626Z",
   "deps": [
     "the-modelling-view-s-header-picks-standard-views"
   ],
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-13T22:54:08.855Z",
       "note": "seq 219.375 -> 4"
+    },
+    {
+      "t": "2026-12-13T23:07:33.625Z",
+      "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view), state Four viewports: Top, Front, Right parallel wireframe, Iso perspective shaded, active one outlined in accent. Each header is compact in four-up (Show becomes an eye icon, Frame Selection lives in View only); the layout button reads Show This Viewport Alone. Key ⌃⌥Q both splits and maximises the active one (Blender's ⌃Space is the macOS input source key)."
     }
   ]
 }

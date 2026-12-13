@@ -1,0 +1,32 @@
+{
+  "id": "the-modelling-view-has-an-arc-tool-on-a",
+  "title": "The modelling view has an Arc tool on A",
+  "goal": "A person modelling can draw a curved edge (a doorway arch, a rounded corner of a floor plan) with an Arc tool in the modelling tool bar, the way SketchUp users expect, and push-pull the shape it closes.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 112.5,
+  "status": "dropped",
+  "release": "next",
+  "area": "modeler",
+  "created": "2026-12-13T23:07:14.995Z",
+  "updated": "2026-12-13T23:07:21.895Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Filed by the modeler mock task 2026-12-13: the mock (docs/design/mocks/pages/modeler.html) puts Arc (A, SketchUp key) in the tool bar; no open task owned it (part 1 builds Line/Rectangle/Circle/Push Pull/Eraser, Move/Rotate/Scale task builds those three, part 2 builds follow-me/offset/booleans). ModelerBody already keeps true arcs (part 1 log), so this is a tool over existing geometry. Key: A is Photoshop Path Selection on the picture, the modeller letter wins only while the modelling view is up (UX-PATTERNS section 7, The modelling view keys).",
+  "acceptance": [
+    "Next, Layer > Model a Solid: the tool bar shows Arc between Line and Rectangle, as pages/modeler.html draws it, picked by A (live only in the modelling view) and listed in Edit > Tools",
+    "Two clicks set the chord and a third sets the bulge, with the same snapping hints as Line, and a typed radius or bulge is used exactly",
+    "An arc that closes a shape on a face splits the face, and the new face push-pulls into a true round solid (stays an arc, not a polyline, in the kernel)",
+    "A walk draws an arched doorway on a wall and pushes it through, and photographs it; audit written under queue/audits/"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T23:07:14.997Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-13T23:07:21.894Z",
+      "note": "folded into a-3d-modeler-part-1-open-any-solid-and-edit-its, whose acceptance already names the arc tool and its key"
+    }
+  ]
+}

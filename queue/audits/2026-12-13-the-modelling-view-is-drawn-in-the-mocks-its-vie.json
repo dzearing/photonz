@@ -1,0 +1,33 @@
+{
+  "feature": "The modelling view, drawn: viewport header, display modes, four viewports and the panel while modelling",
+  "epic": "modeler-3d",
+  "summary": "There is now a mock page of the modelling view that the next modeler tasks build to: a slim header across the top of each viewport for how you look at the model, Wireframe, Shaded and Textured drawn from one small house, four viewports with the active one outlined, and a panel that describes the picked face, edge or model instead of the picture layer.",
+  "setup": "A mock page, not the app: open the design dashboard at http://127.0.0.1:8791/index.html#modeler (Prototype, video group, 3D modelling view). Nothing in the app changed. Pictures were taken of the page in Chrome, dark, at 2x.",
+  "switched": {},
+  "try": [
+    { "do": "Open http://127.0.0.1:8791/index.html#modeler and look at the Shaded state: the front wall is picked and the panel says Face, Front, its width, height, area and finish.", "shot": "2026-12-13-modeler-mock-shaded.png" },
+    { "do": "Click Wireframe, an edge picked above the window: hidden edges are dashed and the panel shows the ridge's length.", "shot": "2026-12-13-modeler-mock-wire.png" },
+    { "do": "Click Textured: siding, a metal roof, a wood door and glass, with the slanted roof picked and no name for it.", "shot": "2026-12-13-modeler-mock-tex.png" },
+    { "do": "Click Four viewports: Top, Front and Right in parallel wireframe, Iso shaded and outlined as the active one.", "shot": "2026-12-13-modeler-mock-quad.png" },
+    { "do": "Click Shaded in a viewport's header: the Display menu drops with each mode and its key; pick one and that viewport redraws.", "shot": "2026-12-13-modeler-mock-display-menu.png" },
+    { "do": "Scroll down to the two key tables: View rows while modelling, and the tool letters." }
+  ],
+  "evaluate": [
+    "Does a header across the top of each viewport read as the place for how you look at the model, apart from the tool bar at the bottom?",
+    "Are four dropdowns (view, projection, display, show) plus three buttons the right amount for that strip, or should projection fold into the view picker?",
+    "Is ⌥⌘ with Blender's number pad digits (1 front, 3 right, 7 top) an acceptable price for keeping bare digits free for typed sizes?",
+    "Does the panel while modelling (Face, its name, sizes you type, Finish) say what you picked clearly enough to stop reaching for the layer's settings?"
+  ],
+  "rough": [
+    "The page draws the house with a small projector in the page itself, not the app's renderer, so lighting, edges and the Textured look are a stand-in for what the-modelling-view-shows-a-model-as-wireframe-sh builds.",
+    "Matches the floor where the floor already has it: title bar, Layers at the top, the tool bar's six built tools and Done (queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png).",
+    "Differs from the floor: the viewport header does not exist in the app yet; the-modelling-view-shows-a-model-as-wireframe-sh builds the header and display modes, the-modelling-view-s-header-picks-standard-views the views, projection and framing.",
+    "Differs from the floor: four viewports do not exist in the app yet; four-viewports-at-once-in-the-modelling-view-eac builds them.",
+    "Differs from the floor: the app's panel still shows Appearance, Effects, Motion and a face called Face9 while modelling; while-modelling-the-panel-shows-the-picked-face builds the Face, Edge and Model sections drawn here.",
+    "Differs from the floor: Move, Rotate and Scale are not in the app's tool bar; move-rotate-and-scale-in-the-modelling-view-with builds them. Arc is not either; a-3d-modeler-part-1-open-any-solid-and-edit-its already owns it.",
+    "Blender's bare number pad keys for views moved to ⌥⌘ with the same digits, because in the modelling view a bare digit starts a typed size as in SketchUp (UX-PATTERNS §7, The modelling view's keys).",
+    "Display modes take ⌃1 to ⌃4; a person who turned on macOS's Spaces keys loses those four in the modelling view (UX-PATTERNS §7, The modelling view's keys).",
+    "In four viewports the header is compact: Show becomes an eye icon and Frame Selection lives only in View and on ⇧⌘0, so the strip fits a quarter of the window.",
+    "The tool bar sits across the seam of the two lower viewports in four-up; it is the window's one tool bar, not one per viewport."
+  ]
+}
