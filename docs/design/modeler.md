@@ -1,8 +1,8 @@
 # The 3D modeler's kernel
 
 Status: kernel, store, model layer and the model_solid agent tool landed
-2026-12-12 (task `a-3d-modeler-part-1-open-any-solid-and-edit-its`). No
-modelling view yet.
+2026-12-12; the first modelling view (Next, `next-modeler`) landed 2026-12-13
+(task `a-3d-modeler-part-1-open-any-solid-and-edit-its`).
 
 ## What it is for
 
@@ -106,6 +106,38 @@ answered with every face (id, centre, facing, size, area, holes), the volume
 and the bounds. A rectangle on a standing face runs level across it and up it
 (`ModelerPlane.drawingAxes`). Checked live on the probe on 2026-12-12: a block
 with a door pocket, a round window and a chimney, one undo for the three.
+
+## The modelling view (built 2026-12-13)
+
+Layer > Model a Solid (command `model_a_solid`, Next only behind
+`next-modeler`, on by default there) swaps the canvas for a 3D view: one
+area, one purpose. On a picked modelled solid it opens that one; otherwise it
+starts a new one, whose layer is made by the first step.
+
+* **Everything it decides is pure and tested** (`ModelerSession.swift`,
+  `ModelerSessionTests`): the camera (an orbit about a target, its rays and
+  projection), what a ray lands on (nearest face, else the ground), the grid,
+  typed sizes ("2.5", "250cm", "3,2", "3x2", "12in", "2'"), the tools and
+  their keys, and the session that turns press, drag, release, click-move-click,
+  double click and typing into `ModelerStep`s. The app only draws what it says
+  and runs the steps through `EditorState.modelSolid`, so each is one undo.
+* **The picture** is a SceneKit view (`Sources/Photonz/Modeler/`) drawn
+  through the session's camera, so a ray cast from a point lands on what is
+  drawn there: the body's faces (`ModelerBody.mesh`), its edges
+  (`edgeLines`, the seam of a round face left out), a faint metre grid on the
+  ground with red, blue and green axes, the shape being drawn in the redline
+  red, and a patch of the fine grid on the plane being drawn on. This is the
+  working view; the canvas still renders the layer under real light.
+* **Tools and keys** (live only while the view is up; it takes every plain key
+  through `TimelineKeyRouter`, so no picture tool's letter fires under it):
+  Select (Space; its drag orbits, Shift pans), Rectangle (R), Circle (C),
+  Push Pull (P; Option copies the face out; a double click repeats the last
+  distance). Esc drops what is being drawn, or leaves the view. Two fingers
+  orbit, Shift pans, a pinch or wheel zooms toward the pointer; the middle
+  button orbits.
+* **A push that would run into something stops short of it** rather than
+  failing (`ModelerSession.settledDistance`): the clean distance the kernel
+  reports, less a millimetre when the full clean distance itself touches.
 
 ## Not yet (in order)
 

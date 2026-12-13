@@ -105,6 +105,15 @@ public struct ModelerStepFailure: Error, Hashable, Sendable {
     /// Which step, counting from 1.
     public var step: Int
     public var words: String
+    /// What the kernel refused, when it was the kernel (the modelling view
+    /// shows it as a short label, `ModelerSession.label(for:)`).
+    public var reason: ModelerError?
+
+    public init(step: Int, words: String, reason: ModelerError? = nil) {
+        self.step = step
+        self.words = words
+        self.reason = reason
+    }
 }
 
 extension ModelerPlane {
@@ -133,10 +142,11 @@ extension ModelerBody {
                 made.append(try runOne(step, last: made.last))
             } catch let error as ModelerError {
                 self = saved
-                throw ModelerStepFailure(step: i + 1, words: Self.words(for: error, in: step, last: made.last))
+                throw ModelerStepFailure(step: i + 1, words: Self.words(for: error, in: step, last: made.last),
+                                         reason: error)
             } catch let failure as ModelerStepFailure {
                 self = saved
-                throw ModelerStepFailure(step: i + 1, words: failure.words)
+                throw ModelerStepFailure(step: i + 1, words: failure.words, reason: failure.reason)
             }
         }
         return made

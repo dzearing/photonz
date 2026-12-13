@@ -1457,6 +1457,15 @@ private final class Run {
             }
 
         case .move(let target, let modifiers):
+            if case .point(let at) = target, let scene = modelerScene() {
+                let p = modelerPoint(at, in: scene)
+                if let e = mouseEvent(.mouseMoved, at: p, on: scene, flags: eventFlags(modifiers), clicks: 0) {
+                    scene.mouseMoved(with: e)
+                }
+                await sleep(0.05)
+                note(number, step.name, "to \(short(at.point)) in the modelling view")
+                break
+            }
             let canvas = try requireCanvas()
             let flags = eventFlags(modifiers)
             // Where the pointer is going, and what to call the place in the
@@ -1616,6 +1625,19 @@ private final class Run {
                  state: describe())
 
         case .click(let at, let count, let modifiers):
+            // The modelling view takes the place of the canvas: the click is
+            // its own (`ModelerSceneNSView`).
+            if let scene = modelerScene() {
+                let p = modelerPoint(at, in: scene)
+                let flags = eventFlags(modifiers)
+                for click in 1...max(count, 1) {
+                    if let e = mouseEvent(.leftMouseDown, at: p, on: scene, flags: flags, clicks: click) { scene.mouseDown(with: e) }
+                    if let e = mouseEvent(.leftMouseUp, at: p, on: scene, flags: flags, clicks: click) { scene.mouseUp(with: e) }
+                }
+                await sleep(0.05)
+                note(number, step.name, "at \(short(at.point)) in the modelling view", state: describe())
+                break
+            }
             let canvas = try requireCanvas()
             let p = try viewPoint(at)
             // The press below goes to the canvas view itself, and the canvas
@@ -1671,6 +1693,26 @@ private final class Run {
         case .drag(let from, let to, let steps, let modifiers, let halfway, let hold,
                    let readout, let wobble, let cancel, let showsBox, let expectFresh, let landsAsHeld,
                    let pause, let placeTag):
+            if let scene = modelerScene() {
+                let a = modelerPoint(from, in: scene), b = modelerPoint(to, in: scene)
+                let flags = eventFlags(modifiers)
+                let later = halfway.map { eventFlags($0) } ?? flags
+                if let e = mouseEvent(.mouseMoved, at: a, on: scene, flags: flags, clicks: 0) { scene.mouseMoved(with: e) }
+                if let e = mouseEvent(.leftMouseDown, at: a, on: scene, flags: flags) { scene.mouseDown(with: e) }
+                for i in 1...max(steps, 1) {
+                    let t = CGFloat(i) / CGFloat(max(steps, 1))
+                    let p = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+                    if let e = mouseEvent(.leftMouseDragged, at: p, on: scene, flags: t > 0.5 ? later : flags) {
+                        scene.mouseDragged(with: e)
+                    }
+                    await sleep(0.01)
+                }
+                if let e = mouseEvent(.leftMouseUp, at: b, on: scene, flags: later) { scene.mouseUp(with: e) }
+                await sleep(0.05)
+                note(number, step.name, "\(short(from.point)) to \(short(to.point)) in the modelling view in \(steps) moves",
+                     state: describe())
+                break
+            }
             let canvas = try requireCanvas()
             let a = try viewPoint(from), b = try viewPoint(to)
             let flags = eventFlags(modifiers)
@@ -21437,6 +21479,28 @@ private final class Run {
             throw Failure(description: "no window called \"\(title)\" is open; these are: \(names)")
         }
         return found
+    }
+
+    /// The modelling view's 3D picture, while it is up in the canvas's place.
+    private func modelerScene() -> ModelerSceneNSView? {
+        guard editor?.modeler != nil, let content = window?.contentView else { return nil }
+        func find(_ view: NSView) -> ModelerSceneNSView? {
+            if let scene = view as? ModelerSceneNSView { return scene }
+            for sub in view.subviews { if let hit = find(sub) { return hit } }
+            return nil
+        }
+        return find(content)
+    }
+
+    /// A walk's point in the modelling view: window points from the top left
+    /// with `"space": "window"`, otherwise points from the top left of the
+    /// modelling view itself. Returned in the view's own (AppKit) terms.
+    private func modelerPoint(_ at: PlaytestPoint, in scene: ModelerSceneNSView) -> CGPoint {
+        if at.space == .window, let content = scene.window?.contentView {
+            let y = content.isFlipped ? at.point.y : content.bounds.height - at.point.y
+            return scene.convert(content.convert(CGPoint(x: at.point.x, y: y), to: nil), from: nil)
+        }
+        return CGPoint(x: at.point.x, y: scene.bounds.height - at.point.y)
     }
 
     private func requireCanvas() throws -> CanvasNSView {

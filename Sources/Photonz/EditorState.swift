@@ -4126,6 +4126,10 @@ final class EditorState {
     /// knows what is picked, not how it got there (`PathEditHint.justTurned`).
     var turnedIntoPathNotice: String?
 
+    /// The modelling view, while it is up in place of the canvas
+    /// (`ModelingView`, `next-modeler`).
+    var modeler: ModelerController?
+
     /// Next (`next-measure-panel`): the "Copied" notice that is up right now,
     /// if any. Raised by Copy as Spec List, Copy Measurement and Copy Image,
     /// and dropped

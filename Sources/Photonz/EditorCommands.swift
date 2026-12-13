@@ -2154,6 +2154,13 @@ struct EditorCommands: Commands {
             // Both rows, always, the one that cannot act dimmed: a row that
             // swapped its words for its opposite moved under the pointer
             // (`pages/scene-controls.html`).
+            // A 3D view in place of the canvas, for drawing on the ground or a
+            // face and push-pulling it into a solid (`ModelingView`). With a
+            // modelled solid picked it opens that one.
+            if Experiments.shared.modelerEnabled {
+                Button("Model a Solid") { editor?.run(.modelASolid) }
+                    .disabled(!(editor?.canRun(.modelASolid) ?? false))
+            }
             Button("New 3D Extrusion from Selected Layer") { editor?.run(.new3DExtrusion) }
                 .disabled(!(editor?.canRun(.new3DExtrusion) ?? false))
             Button("Remove 3D Extrusion") { editor?.run(.remove3DExtrusion) }

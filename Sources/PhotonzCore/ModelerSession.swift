@@ -1,0 +1,772 @@
+import CoreGraphics
+import Foundation
+
+// MARK: - The modelling view's working parts
+//
+// Everything the modelling view decides, kept pure so it is tested here and
+// the app only draws what it says: the camera (an orbit about a target) and
+// the ray under the pointer, what a ray lands on (the nearest face, or the
+// ground), the grid, sizes typed while drawing, and the session that turns a
+// press, a drag, a click and typing into model steps (`ModelerStep`). The app
+// runs those steps as one undo each (`EditorState.modelSolid`) and hands the
+// body back with `replaceBody`.
+//
+// Coordinates are the body's: metres, y up, the ground the plane y = 0.
+
+/// A ray from the eye through a point of the view.
+public struct ModelerRay: Hashable, Sendable {
+    public var origin: Vec3
+    /// Unit length.
+    public var direction: Vec3
+
+    public init(origin: Vec3, direction: Vec3) {
+        self.origin = origin
+        self.direction = direction.normalized
+    }
+
+    public func point(at t: Double) -> Vec3 { origin + direction * t }
+
+    /// How far along the ray it meets `plane`, ahead of its origin; nil when
+    /// it runs alongside it or away from it.
+    public func hit(_ plane: ModelerPlane) -> Double? {
+        let d = direction.dot(plane.normal)
+        guard abs(d) > 1e-9 else { return nil }
+        let t = (plane.origin - origin).dot(plane.normal) / d
+        return t > 1e-9 ? t : nil
+    }
+}
+
+/// The modelling view's camera: it looks at `target` from `distance` away,
+/// turned `yaw` about the upright and tipped `pitch` above level.
+public struct ModelerCamera: Hashable, Codable, Sendable {
+    public var target: Vec3
+    public var yaw: Double
+    public var pitch: Double
+    public var distance: Double
+    /// Top to bottom of the view, in degrees.
+    public var fieldOfView: Double
+
+    /// How far over the top or under the bottom it may tip: never straight
+    /// down, where across and up would be lost.
+    public static let pitchLimit = 1.55
+    public static let nearest = 0.05
+    public static let furthest = 2_000.0
+    /// Radians turned per point dragged.
+    public static let orbitRate = 0.008
+
+    /// Looking down on the ground from the front and a little to the right.
+    public static let start = ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 0.6, pitch: 0.45, distance: 10)
+
+    public init(target: Vec3, yaw: Double, pitch: Double, distance: Double, fieldOfView: Double = 40) {
+        self.target = target
+        self.yaw = yaw
+        self.pitch = pitch
+        self.distance = distance
+        self.fieldOfView = fieldOfView
+    }
+
+    public var eye: Vec3 {
+        target + Vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch)) * distance
+    }
+
+    public var forward: Vec3 { (target - eye).normalized }
+
+    public var right: Vec3 {
+        let r = forward.cross(Vec3(0, 1, 0))
+        return r.length < 1e-9 ? Vec3(cos(yaw), 0, -sin(yaw)) : r.normalized
+    }
+
+    public var up: Vec3 { right.cross(forward) }
+
+    private var halfHeight: Double { tan(fieldOfView * .pi / 360) }
+
+    /// The ray through `point` of a view `size` big, top-left origin.
+    public func ray(at point: CGPoint, in size: CGSize) -> ModelerRay {
+        let w = max(Double(size.width), 1), h = max(Double(size.height), 1)
+        let nx = (2 * Double(point.x) / w - 1) * halfHeight * (w / h)
+        let ny = (1 - 2 * Double(point.y) / h) * halfHeight
+        return ModelerRay(origin: eye, direction: forward + right * nx + up * ny)
+    }
+
+    /// Where `world` shows in a view `size` big; nil behind the eye.
+    public func project(_ world: Vec3, in size: CGSize) -> CGPoint? {
+        let w = max(Double(size.width), 1), h = max(Double(size.height), 1)
+        let d = world - eye
+        let depth = d.dot(forward)
+        guard depth > 1e-6 else { return nil }
+        let x = d.dot(right) / (depth * halfHeight * (w / h))
+        let y = d.dot(up) / (depth * halfHeight)
+        return CGPoint(x: (x + 1) / 2 * w, y: (1 - y) / 2 * h)
+    }
+
+    /// Turns about the target by a drag of `dx`, `dy` points: right turns
+    /// the model right, down tips its top toward you.
+    public mutating func orbit(by dx: Double, _ dy: Double) {
+        yaw -= dx * Self.orbitRate
+        pitch = min(max(pitch + dy * Self.orbitRate, -Self.pitchLimit), Self.pitchLimit)
+    }
+
+    /// Slides the view so what is at the target's depth follows a drag of
+    /// `dx`, `dy` points.
+    public mutating func pan(by dx: Double, _ dy: Double, in size: CGSize) {
+        let perPoint = 2 * distance * halfHeight / max(Double(size.height), 1)
+        target = target - right * (dx * perPoint) + up * (dy * perPoint)
+    }
+
+    /// Moves in (`factor` under 1) or out, keeping what is under `point`
+    /// where it is on screen.
+    public mutating func zoom(by factor: Double, toward point: CGPoint?, in size: CGSize) {
+        guard factor.isFinite, factor > 0 else { return }
+        let f = min(max(distance * factor, Self.nearest), Self.furthest) / distance
+        guard let point else {
+            distance *= f
+            return
+        }
+        let ray = ray(at: point, in: size)
+        let along = ray.direction.dot(forward)
+        guard along > 1e-6 else { return }
+        let q = ray.point(at: distance / along)
+        target = q + (target - q) * f
+        distance *= f
+    }
+
+    /// A camera at the starting angle that sees all of the box `lo`...`hi`.
+    public static func framing(_ lo: Vec3, _ hi: Vec3) -> ModelerCamera {
+        var camera = start
+        let centre = (lo + hi) * 0.5
+        let radius = max((hi - lo).length / 2, 0.5)
+        camera.target = centre
+        let half = camera.fieldOfView * .pi / 360
+        camera.distance = radius / sin(half) * 1.15
+        return camera
+    }
+}
+
+// MARK: What a ray lands on
+
+/// Where the pointer is on the model: a face of it, or the ground.
+public struct ModelerSurfaceHit: Hashable, Sendable {
+    /// nil on the ground.
+    public var face: Int?
+    public var point: Vec3
+    /// The plane to draw on; nil on a round face.
+    public var plane: ModelerPlane?
+}
+
+/// A body's triangles kept for finding what is under the pointer.
+public struct ModelerPicker: Sendable {
+    public let triangles: [ModelerTriangle]
+    private let planes: [Int: ModelerPlane]
+
+    public init(_ body: ModelerBody, detail: ModelerDetail = .standard) {
+        triangles = body.triangles(detail: detail)
+        var planes: [Int: ModelerPlane] = [:]
+        for (id, face) in body.faces {
+            if case .plane(let p) = face.surface { planes[id] = p }
+        }
+        self.planes = planes
+    }
+
+    /// The nearest face along `ray`, seen from either side.
+    public func face(along ray: ModelerRay) -> (face: Int, t: Double)? {
+        var best: (face: Int, t: Double)?
+        for tri in triangles {
+            guard let t = Self.hit(ray, tri.a, tri.b, tri.c), t < (best?.t ?? .infinity) else { continue }
+            best = (tri.face, t)
+        }
+        return best
+    }
+
+    /// The nearest face along `ray`, or the ground where the ray meets it
+    /// first; nil when it meets neither.
+    public func surface(along ray: ModelerRay) -> ModelerSurfaceHit? {
+        let onFace = face(along: ray)
+        let ground = ray.hit(.ground)
+        if let onFace, onFace.t <= (ground ?? .infinity) + 1e-6 {
+            let plane = planes[onFace.face]
+            var point = ray.point(at: onFace.t)
+            if let plane { point = plane.project(point) }
+            return ModelerSurfaceHit(face: onFace.face, point: point, plane: plane)
+        }
+        guard let ground else { return nil }
+        let p = ray.point(at: ground)
+        return ModelerSurfaceHit(face: nil, point: Vec3(p.x, 0, p.z), plane: .ground)
+    }
+
+    /// Möller and Trumbore's ray and triangle test.
+    static func hit(_ ray: ModelerRay, _ a: Vec3, _ b: Vec3, _ c: Vec3) -> Double? {
+        let e1 = b - a, e2 = c - a
+        let p = ray.direction.cross(e2)
+        let det = e1.dot(p)
+        guard abs(det) > 1e-14 else { return nil }
+        let inv = 1 / det
+        let s = ray.origin - a
+        let u = s.dot(p) * inv
+        guard u >= -1e-9, u <= 1 + 1e-9 else { return nil }
+        let q = s.cross(e1)
+        let v = ray.direction.dot(q) * inv
+        guard v >= -1e-9, u + v <= 1 + 1e-9 else { return nil }
+        let t = e2.dot(q) * inv
+        return t > 1e-9 ? t : nil
+    }
+}
+
+/// Snapping a point or a distance.
+public enum ModelerSnap {
+    /// `p` moved onto the nearest crossing of a grid `spacing` apart on
+    /// `plane`, run along the plane's own across and up from where the
+    /// origin falls on it. A spacing of 0 is no grid.
+    public static func grid(_ p: Vec3, on plane: ModelerPlane, spacing: Double) -> Vec3 {
+        guard spacing > 0, spacing.isFinite else { return p }
+        let (across, up) = plane.drawingAxes
+        let o = plane.project(.zero)
+        let d = plane.project(p) - o
+        let a = (d.dot(across) / spacing).rounded() * spacing
+        let b = (d.dot(up) / spacing).rounded() * spacing
+        return o + across * a + up * b
+    }
+
+    /// `d` to the nearest multiple of `spacing` (unchanged with no grid).
+    public static func grid(_ d: Double, spacing: Double) -> Double {
+        guard spacing > 0, spacing.isFinite else { return d }
+        return (d / spacing).rounded() * spacing
+    }
+
+    /// How far along the line from `anchor` in the direction `normal` the
+    /// pointer's ray passes nearest it; nil when the ray runs along it.
+    public static func pullDistance(_ ray: ModelerRay, from anchor: Vec3, along normal: Vec3) -> Double? {
+        let n = normal.normalized
+        let w0 = anchor - ray.origin
+        let b = n.dot(ray.direction)
+        let denominator = 1 - b * b
+        guard denominator > 1e-9 else { return nil }
+        let d = n.dot(w0), e = ray.direction.dot(w0)
+        return (b * e - d) / denominator
+    }
+}
+
+extension ModelerSnap {
+    /// The grid lines to show faintly while drawing on `plane`: a patch
+    /// `reach` either way of `centre`, `spacing` apart, cut to `outline`
+    /// (a face's outline, in order) when there is one, so the grid lies on
+    /// the face and never across what stands in front of it.
+    public static func gridLines(on plane: ModelerPlane, around centre: Vec3, spacing: Double, reach: Double,
+                                 inside outline: [Vec3]?) -> [[Vec3]] {
+        guard spacing > 0, reach > 0 else { return [] }
+        let (across, up) = plane.drawingAxes
+        let origin = grid(centre, on: plane, spacing: spacing)
+        let n = min(Int((reach / spacing).rounded(.up)), 80)
+        let r = Double(n) * spacing
+        var segments: [(Vec3, Vec3)] = []
+        for i in -n...n {
+            let k = Double(i) * spacing
+            segments.append((origin + across * k - up * r, origin + across * k + up * r))
+            segments.append((origin + up * k - across * r, origin + up * k + across * r))
+        }
+        guard let outline, outline.count >= 3 else { return segments.map { [$0.0, $0.1] } }
+        let flat = outline.map { p -> (Double, Double) in let d = p - origin; return (d.dot(across), d.dot(up)) }
+        func local(_ p: Vec3) -> (Double, Double) { let d = p - origin; return (d.dot(across), d.dot(up)) }
+        func inside(_ p: (Double, Double)) -> Bool {
+            var odd = false
+            var j = flat.count - 1
+            for i in flat.indices {
+                let a = flat[i], b = flat[j]
+                if (a.1 > p.1) != (b.1 > p.1), p.0 < (b.0 - a.0) * (p.1 - a.1) / (b.1 - a.1) + a.0 { odd.toggle() }
+                j = i
+            }
+            return odd
+        }
+        var out: [[Vec3]] = []
+        for (a, b) in segments {
+            let pa = local(a), pb = local(b)
+            var cuts: [Double] = [0, 1]
+            var j = flat.count - 1
+            for i in flat.indices {
+                let c = flat[j], d = flat[i]
+                j = i
+                let rx = pb.0 - pa.0, ry = pb.1 - pa.1, sx = d.0 - c.0, sy = d.1 - c.1
+                let den = rx * sy - ry * sx
+                guard abs(den) > 1e-12 else { continue }
+                let t = ((c.0 - pa.0) * sy - (c.1 - pa.1) * sx) / den
+                let u = ((c.0 - pa.0) * ry - (c.1 - pa.1) * rx) / den
+                if t > 0, t < 1, u >= 0, u <= 1 { cuts.append(t) }
+            }
+            cuts.sort()
+            for k in 0..<(cuts.count - 1) where cuts[k + 1] - cuts[k] > 1e-9 {
+                let m = (cuts[k] + cuts[k + 1]) / 2
+                guard inside((pa.0 + (pb.0 - pa.0) * m, pa.1 + (pb.1 - pa.1) * m)) else { continue }
+                out.append([a + (b - a) * cuts[k], a + (b - a) * cuts[k + 1]])
+            }
+        }
+        return out
+    }
+}
+
+// MARK: Typed sizes
+
+/// Sizes typed while drawing: "2.5", "250cm", "3, 2", "3x2", "12in", "2'".
+public enum ModelerTyped {
+    static let units: [(String, Double)] = [
+        ("mm", 0.001), ("cm", 0.01), ("km", 1000), ("m", 1), ("in", 0.0254), ("ft", 0.3048),
+        ("\"", 0.0254), ("'", 0.3048),
+    ]
+
+    /// The sizes typed, in metres; nil when it does not read as sizes.
+    public static func values(_ text: String) -> [Double]? {
+        let unified = text.lowercased()
+            .replacingOccurrences(of: "×", with: ",")
+            .replacingOccurrences(of: "x", with: ",")
+            .replacingOccurrences(of: ";", with: ",")
+        let parts = unified.split(separator: ",", omittingEmptySubsequences: false)
+        guard !parts.isEmpty else { return nil }
+        var out: [Double] = []
+        for raw in parts {
+            var part = raw.trimmingCharacters(in: .whitespaces)
+            guard !part.isEmpty else { return nil }
+            var scale = 1.0
+            for (unit, k) in units where part.hasSuffix(unit) {
+                part = String(part.dropLast(unit.count)).trimmingCharacters(in: .whitespaces)
+                scale = k
+                break
+            }
+            guard !part.isEmpty, part.allSatisfy({ "0123456789.-+".contains($0) }), let n = Double(part),
+                  n.isFinite else { return nil }
+            out.append(n * scale)
+        }
+        return out
+    }
+
+    /// A length in metres as the view shows it: "2.5 m", "1.235 m".
+    public static func words(_ metres: Double) -> String {
+        "\(number(metres)) m"
+    }
+
+    static func number(_ v: Double) -> String {
+        var s = String(format: "%.3f", (v * 1000).rounded() / 1000)
+        while s.contains("."), s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s == "-0" ? "0" : s
+    }
+}
+
+// MARK: Tools
+
+/// The modelling view's tools. Each but Select has one letter, live only
+/// in the modelling view; Space returns to Select.
+public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
+    case select, rectangle, circle, pushPull
+
+    public var title: String {
+        switch self {
+        case .select: "Select"
+        case .rectangle: "Rectangle"
+        case .circle: "Circle"
+        case .pushPull: "Push Pull"
+        }
+    }
+
+    public var letter: Character? {
+        switch self {
+        case .select: nil
+        case .rectangle: "r"
+        case .circle: "c"
+        case .pushPull: "p"
+        }
+    }
+
+    /// The key as a menu and a tooltip print it.
+    public var keyName: String { letter.map { String($0).uppercased() } ?? "Space" }
+
+    /// The tooltip: its title and its key.
+    public var help: String { "\(title) (\(keyName))" }
+
+    public var symbol: String {
+        switch self {
+        case .select: "cursorarrow"
+        case .rectangle: "rectangle"
+        case .circle: "circle"
+        case .pushPull: "square.stack.3d.up"
+        }
+    }
+
+    public static func tool(forLetter letter: Character) -> ModelerTool? {
+        allCases.first { $0.letter.map { String($0) == letter.lowercased() } ?? false }
+    }
+}
+
+// MARK: What is being drawn
+
+/// A shape or a push-pull under way.
+public enum ModelerDraft: Hashable, Sendable {
+    case rectangle(face: Int?, plane: ModelerPlane, from: Vec3, to: Vec3)
+    case circle(face: Int?, plane: ModelerPlane, centre: Vec3, rim: Vec3)
+    case pull(face: Int, anchor: Vec3, normal: Vec3, distance: Double)
+
+    /// A rectangle's two sides along its plane's across and up, signed the
+    /// way it was pulled.
+    var sides: (Double, Double) {
+        guard case .rectangle(_, let plane, let a, let b) = self else { return (0, 0) }
+        let (across, up) = plane.drawingAxes
+        return ((b - a).dot(across), (b - a).dot(up))
+    }
+
+    /// The outline to draw while it is under way, closed.
+    public var outline: [Vec3] {
+        switch self {
+        case .rectangle(_, let plane, let a, _):
+            let (across, up) = plane.drawingAxes
+            let (w, h) = sides
+            return [a, a + across * w, a + across * w + up * h, a + up * h, a]
+        case .circle(_, let plane, let c, let rim):
+            let r = (rim - c).length
+            let (across, up) = plane.drawingAxes
+            return (0...96).map { i in
+                let t = Double(i) / 96 * 2 * .pi
+                return c + across * (cos(t) * r) + up * (sin(t) * r)
+            }
+        case .pull:
+            return []
+        }
+    }
+
+    /// The measurement shown beside it.
+    public var readout: String {
+        switch self {
+        case .rectangle:
+            let (w, h) = sides
+            return "\(ModelerTyped.number(abs(w))) × \(ModelerTyped.number(abs(h))) m"
+        case .circle(_, _, let c, let rim):
+            return "r \(ModelerTyped.words((rim - c).length))"
+        case .pull(_, _, _, let d):
+            return ModelerTyped.words(d)
+        }
+    }
+
+    /// The same draft at the sizes typed, kept going the way it was going.
+    func sized(_ values: [Double]) -> ModelerDraft {
+        guard let first = values.first else { return self }
+        func signed(_ v: Double, like s: Double) -> Double { s < 0 && v > 0 ? -v : v }
+        switch self {
+        case .rectangle(let face, let plane, let a, _):
+            let (across, up) = plane.drawingAxes
+            let (w, h) = sides
+            let w2 = signed(first, like: w)
+            let h2 = values.count > 1 ? signed(values[1], like: h) : h
+            return .rectangle(face: face, plane: plane, from: a, to: a + across * w2 + up * h2)
+        case .circle(let face, let plane, let c, let rim):
+            let (across, _) = plane.drawingAxes
+            let dir = (rim - c).length > 1e-9 ? (rim - c).normalized : across
+            return .circle(face: face, plane: plane, centre: c, rim: c + dir * abs(first))
+        case .pull(let face, let anchor, let normal, let d):
+            return .pull(face: face, anchor: anchor, normal: normal, distance: signed(first, like: d))
+        }
+    }
+
+    /// The steps it makes; nil while it has no size.
+    func steps(copyFace: Bool) -> [ModelerStep]? {
+        let tiny = ModelerBody.tolerance * 100
+        switch self {
+        case .rectangle(let face, let plane, let a, _):
+            let (across, up) = plane.drawingAxes
+            let (w, h) = sides
+            guard abs(w) > tiny, abs(h) > tiny else { return nil }
+            let centre = a + across * (w / 2) + up * (h / 2)
+            return [.draw(.rectangle(center: centre, width: abs(w), height: abs(h)), on: face.map { .id($0) })]
+        case .circle(let face, _, let c, let rim):
+            let r = (rim - c).length
+            guard r > tiny else { return nil }
+            return [.draw(.circle(center: c, radius: r), on: face.map { .id($0) })]
+        case .pull(let face, _, _, let d):
+            guard abs(d) > tiny else { return nil }
+            return [.pushPull(.id(face), by: d, newFace: copyFace)]
+        }
+    }
+}
+
+// MARK: The session
+
+/// One sitting in the modelling view: the body as it is, the tool in hand,
+/// the camera, and whatever is being drawn.
+public struct ModelerSession: Sendable {
+    public private(set) var body: ModelerBody
+    public private(set) var picker: ModelerPicker
+    public private(set) var tool: ModelerTool
+    public var camera: ModelerCamera
+    /// The grid's spacing in metres; 0 is no grid.
+    public var grid: Double = 0.25
+    /// Option held: a push-pull copies the face out and leaves its outline.
+    public var copyFace = false
+    public private(set) var draft: ModelerDraft?
+    public private(set) var typed = ""
+    public private(set) var hover: ModelerSurfaceHit?
+    /// The body as the push-pull under way would leave it.
+    public private(set) var preview: ModelerBody?
+    /// The last push-pull's distance, which a double click repeats.
+    public private(set) var lastPull: Double?
+    private var pressedAt: CGPoint?
+    private var dragged = false
+
+    /// How far the pointer moves before a press is a drag, in points.
+    public static let dragSlop = 4.0
+
+    public init(body: ModelerBody) {
+        self.body = body
+        picker = ModelerPicker(body)
+        // An empty model starts with a shape to draw; a made one with Select.
+        tool = body.faces.isEmpty ? .rectangle : .select
+        if let (lo, hi) = body.bounds() {
+            camera = .framing(lo, hi)
+        } else {
+            camera = .start
+        }
+    }
+
+    /// The body after a step landed (or an undo), kept from now on.
+    public mutating func replaceBody(_ body: ModelerBody) {
+        self.body = body
+        picker = ModelerPicker(body)
+        draft = nil
+        preview = nil
+        typed = ""
+        if let face = hover?.face, body.faces[face] == nil { hover = nil }
+    }
+
+    public mutating func setTool(_ tool: ModelerTool) {
+        cancel()
+        self.tool = tool
+    }
+
+    /// Drops what is being drawn, and anything typed for it.
+    public mutating func cancel() {
+        draft = nil
+        preview = nil
+        typed = ""
+        pressedAt = nil
+        dragged = false
+    }
+
+    /// The measurement beside what is being drawn: what was typed while it
+    /// is being typed, its size otherwise.
+    public var readout: String? {
+        guard let draft else { return nil }
+        if !typed.isEmpty { return typed }
+        return draft.readout
+    }
+
+    /// Where the readout sits: the far corner of a shape, the moved face.
+    public var readoutAnchor: Vec3? {
+        switch draft {
+        case .rectangle(_, _, _, let to)?: return to
+        case .circle(_, _, _, let rim)?: return rim
+        case .pull(_, let anchor, let normal, let d)?: return anchor + normal * d
+        case nil: return nil
+        }
+    }
+
+    // MARK: Pointer
+
+    /// The pointer moved with no button down.
+    public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
+        hover = picker.surface(along: ray)
+        follow(ray)
+    }
+
+    /// A press. Returns steps when it finishes a shape begun with a click.
+    @discardableResult
+    public mutating func press(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
+        hover = picker.surface(along: ray)
+        if draft != nil {
+            follow(ray)
+            return commit()
+        }
+        pressedAt = point
+        dragged = false
+        guard let hit = hover else { return nil }
+        switch tool {
+        case .select:
+            return nil
+        case .rectangle:
+            guard let plane = hit.plane else { return nil }
+            let p = ModelerSnap.grid(hit.point, on: plane, spacing: grid)
+            draft = .rectangle(face: hit.face, plane: plane, from: p, to: p)
+        case .circle:
+            guard let plane = hit.plane else { return nil }
+            let p = ModelerSnap.grid(hit.point, on: plane, spacing: grid)
+            draft = .circle(face: hit.face, plane: plane, centre: p, rim: p)
+        case .pushPull:
+            guard let face = hit.face, let plane = hit.plane else { return nil }
+            draft = .pull(face: face, anchor: hit.point, normal: plane.normal, distance: 0)
+            preview = nil
+        }
+        return nil
+    }
+
+    /// The pointer moved with the button down.
+    public mutating func drag(_ ray: ModelerRay, at point: CGPoint) {
+        if let start = pressedAt, hypot(Double(point.x - start.x), Double(point.y - start.y)) > Self.dragSlop {
+            dragged = true
+        }
+        follow(ray)
+    }
+
+    /// The button came up. A drag finishes its shape; a click leaves it
+    /// following the pointer until the next click.
+    public mutating func release(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
+        drag(ray, at: point)
+        defer { pressedAt = nil }
+        guard draft != nil, dragged else { return nil }
+        return commit()
+    }
+
+    /// A double click: with Push Pull, the last distance again on the face
+    /// clicked.
+    public mutating func doubleClick(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
+        cancel()
+        guard tool == .pushPull, let lastPull, let hit = picker.surface(along: ray), let face = hit.face,
+              hit.plane != nil else { return nil }
+        return settled(.pull(face: face, anchor: hit.point, normal: hit.plane?.normal ?? .zero, distance: lastPull))
+    }
+
+    private mutating func follow(_ ray: ModelerRay) {
+        guard typed.isEmpty, let draft else { return }
+        switch draft {
+        case .rectangle(let face, let plane, let a, _):
+            guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
+            let p = ModelerSnap.grid(plane.project(ray.point(at: t)), on: plane, spacing: grid)
+            self.draft = .rectangle(face: face, plane: plane, from: a, to: p)
+        case .circle(let face, let plane, let c, _):
+            guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
+            let p = plane.project(ray.point(at: t))
+            let r = ModelerSnap.grid((p - c).length, spacing: grid)
+            let dir = (p - c).length > 1e-9 ? (p - c).normalized : plane.drawingAxes.across
+            self.draft = .circle(face: face, plane: plane, centre: c, rim: c + dir * r)
+        case .pull(let face, let anchor, let normal, _):
+            guard let d = ModelerSnap.pullDistance(ray, from: anchor, along: normal) else { return }
+            self.draft = .pull(face: face, anchor: anchor, normal: normal, distance: ModelerSnap.grid(d, spacing: grid))
+            updatePreview()
+        }
+    }
+
+    private mutating func updatePreview() {
+        guard case .pull(let face, _, _, let d)? = draft, abs(d) > 1e-9 else {
+            preview = nil
+            return
+        }
+        var trial = body
+        if (try? trial.pushPull(face, by: settledDistance(face, d), newFace: copyFace)) != nil {
+            preview = trial
+        } else {
+            preview = nil
+        }
+    }
+
+    /// How far a push-pull of `d` can really go: the whole way, or up to
+    /// where it would run into or cut across something.
+    func settledDistance(_ face: Int, _ d: Double) -> Double {
+        var trial = body
+        do {
+            try trial.pushPull(face, by: d, newFace: copyFace)
+            return d
+        } catch ModelerError.blocked(let at), ModelerError.wouldCut(let at) {
+            let sign = d < 0 ? -1.0 : 1.0
+            for margin in [0, 1e-3 * max(1, at)] where at - margin > ModelerBody.tolerance * 100 {
+                var again = body
+                if (try? again.pushPull(face, by: sign * (at - margin), newFace: copyFace)) != nil {
+                    return sign * (at - margin)
+                }
+            }
+            return 0
+        } catch {
+            return 0
+        }
+    }
+
+    private mutating func settled(_ draft: ModelerDraft) -> [ModelerStep]? {
+        var draft = draft
+        if case .pull(let face, let anchor, let normal, let d) = draft {
+            draft = .pull(face: face, anchor: anchor, normal: normal, distance: settledDistance(face, d))
+        }
+        guard let steps = draft.steps(copyFace: copyFace) else { return nil }
+        if case .pull(_, _, _, let d) = draft { lastPull = d }
+        return steps
+    }
+
+    private mutating func commit() -> [ModelerStep]? {
+        guard let draft else { return nil }
+        let steps = settled(draft)
+        cancel()
+        return steps
+    }
+
+    // MARK: Typing
+
+    /// Characters that go to a size while something is being drawn.
+    static let sizeCharacters = Set("0123456789.,-+x×mcikftn'\" ")
+
+    /// A character typed. True when it went to the size being typed; false
+    /// when nothing is being drawn, so the key is the app's (a tool's letter).
+    public mutating func type(_ ch: Character) -> Bool {
+        guard draft != nil, let lower = ch.lowercased().first, Self.sizeCharacters.contains(lower) else { return false }
+        if typed.isEmpty, ch == " " { return true }
+        typed.append(ch)
+        return true
+    }
+
+    public mutating func deleteTyped() {
+        if !typed.isEmpty { typed.removeLast() }
+    }
+
+    /// Return: the size typed (or the shape as drawn) lands.
+    public mutating func enter() -> [ModelerStep]? {
+        guard var draft else { return nil }
+        if !typed.isEmpty {
+            guard let values = ModelerTyped.values(typed) else {
+                typed = ""
+                return nil
+            }
+            draft = draft.sized(values)
+        }
+        self.draft = draft
+        return commit()
+    }
+
+    // MARK: Words
+
+    /// What the kernel refused, as a short label for the view.
+    public static func label(for error: ModelerError) -> String {
+        switch error {
+        case .tooFewCorners: "Too small to make a face"
+        case .notFlat: "Not flat"
+        case .outsideFace: "Keep it inside the face"
+        case .noSuchFace: "That face is gone"
+        case .notAFlatFace: "Draw on a flat face"
+        case .zeroDistance: "Nothing moved"
+        case .blocked: "Something is in the way"
+        case .wouldCut: "It would cut a line beside it"
+        case .wouldBreak: "That would break the solid"
+        }
+    }
+}
+
+// MARK: Edges to draw
+
+extension ModelerBody {
+    /// A face's outline as a closed run of points (the first not repeated).
+    public func outline(of faceID: Int, detail: ModelerDetail = .coarse) -> [Vec3]? {
+        guard let loop = faces[faceID]?.loops.first else { return nil }
+        return polygon(of: loop, detail: detail)
+    }
+
+    /// Every edge as a run of points to draw as a line, leaving out the seam
+    /// a round face is closed along (it is not an edge a person sees).
+    public func edgeLines(detail: ModelerDetail) -> [[Vec3]] {
+        let uses = edgeUses()
+        var out: [[Vec3]] = []
+        for id in edges.keys.sorted() {
+            let faces = Set((uses[id] ?? []).map(\.face))
+            if faces.count == 1, (uses[id]?.count ?? 0) > 1 { continue }
+            out.append(samples(of: id, detail: detail))
+        }
+        return out
+    }
+}

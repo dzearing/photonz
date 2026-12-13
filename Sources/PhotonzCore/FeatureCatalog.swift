@@ -70,6 +70,12 @@ public enum FeatureCatalog {
     /// (`NaturalMaterial.swift`).
     public static let naturalMaterialsFlag = "next-natural-materials"
 
+    /// The modelling view: Layer > Model a Solid swaps the canvas for a 3D
+    /// view with an orbiting camera, a ground grid and axes, where a person
+    /// draws rectangles and circles on the ground or on faces and push-pulls
+    /// them into solids (`ModelerSession.swift`, `Sources/Photonz/Modeler`).
+    public static let modelerFlag = "next-modeler"
+
     /// The reworked selection (`selection-transform.html`, approved
     /// 2026-11-01): white corner squares and edge pills, a knob with a
     /// clockwise arrow on a dotted stem, a chip beside it for Size and 3D, a
@@ -553,6 +559,16 @@ public enum FeatureCatalog {
                     title: "Turn layers in 3D",
                     description: "Rest on a picked layer's turn knob for two arcs that tip or swing it in 3D, with an arrow to push it away and 3D and Camera panel sections. Off means layers turn flat only.",
                     area: .selecting,
+                    isEnabled: false,
+                    parameters: []),
+                releases: [.next],
+                enabledByDefaultIn: [.next]),
+            Definition(
+                flag: FeatureFlag(
+                    name: modelerFlag,
+                    title: "Model solids in 3D",
+                    description: "Layer > Model a Solid opens a 3D view: draw rectangles and circles on the ground or a face, then push or pull them into solids, snapped to a grid, at typed sizes. Off hides the row.",
+                    area: .layers,
                     isEnabled: false,
                     parameters: []),
                 releases: [.next],

@@ -1,0 +1,33 @@
+{
+  "feature": "A 3D modelling view: draw on the ground or a face and push-pull it into a solid",
+  "epic": "video-sizzle",
+  "summary": "Layer > Model a Solid now opens a 3D view in place of the canvas. You draw rectangles and circles on the ground or on any flat face, then push or pull them into solids. Points snap to a grid and you can type exact sizes. Every step is one undo, and Done takes you back to the canvas with the solid on it.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default (the modelling view's switch, Model solids in 3D, is on by default in Next). Any picture open, for example File > New > Image. Pictures are from the walk modeler-first-solid-walk on the probe, screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    { "do": "Choose Layer > Model a Solid. The canvas turns into a 3D view with a ground grid, red, green and blue axes, and its own tool bar with Rectangle already in hand.", "shot": "2026-12-13-modeler-view-1-empty-sc.png" },
+    { "do": "Click on the ground, move the pointer away, type 4,3 and press Return. The red outline and its size tag follow you, then a 4 by 3 floor lands.", "shot": "2026-12-13-modeler-view-2-rectangle-typed-sc.png" },
+    { "do": "Press P, rest on the floor (it tints blue), click it, type 2.5 and press Return. The floor rises into a block.", "shot": "2026-12-13-modeler-view-3-block-sc.png" },
+    { "do": "Press C, click the middle of the top, move out, type .6 and press Return. Then press P and drag the circle upward: a round chimney grows in 0.25 m steps.", "shot": "2026-12-13-modeler-view-4-chimney-sc.png" },
+    { "do": "Press R, click on the front wall, move, type 1,.8 and press Return. Then press P, click inside the new rectangle, type -.2 and press Return to push in a window.", "shot": "2026-12-13-modeler-view-5-window-sc.png" },
+    { "do": "Press Space and drag to orbit; use two fingers on the trackpad to orbit, Shift with two fingers to pan, and pinch to zoom.", "shot": "2026-12-13-modeler-view-6-orbited-sc.png" },
+    { "do": "Press Command-Z. The window goes, the rest stays.", "shot": "2026-12-13-modeler-view-7-undone-sc.png" },
+    { "do": "Click Done (or press Escape with nothing being drawn). You are back on the canvas with the solid picked.", "shot": "2026-12-13-modeler-view-8-back-sc.png" }
+  ],
+  "evaluate": [
+    "Does starting with Rectangle in hand on an empty grid make the first move obvious?",
+    "Is click, move, then type a size, then Return a natural way to get exact sizes, or do you expect to type before clicking?",
+    "Do two fingers to orbit and Space plus drag to orbit feel right on your trackpad, or do you expect two fingers to pan?",
+    "Is the red size tag in the redline look easy to read while you drag?",
+    "Does a push that runs into the floor stopping just short of it, rather than refusing, feel right?"
+  ],
+  "rough": [
+    "No mock page covers the modelling view, so placement follows the UX-PATTERNS placement contract: the modelling tools sit in a tool bar where the editor's own bar sits, in the same glass, and nothing went into the panel.",
+    "Back on the canvas the solid is drawn straight on and under the scene light, not from the angle you modelled it at, so a block reads as a flat rectangle until you turn it. This task's own checklist item 'renders exactly as in the modelling view' covers it (a-3d-modeler-part-1-open-any-solid-and-edit-its).",
+    "Shapes still have to sit wholly inside a face: a door that touches the floor edge of its wall is refused with 'Keep it inside the face'. This is the in-plane arrangement still to build in this task (a-3d-modeler-part-1-open-any-solid-and-edit-its).",
+    "Snapping is to the grid only. There are no point, edge, midpoint or axis hints yet, no axis lock, and no line, arc, polygon, eraser, move, rotate, scale, groups or measure tools. All of these are still open on this task's checklist (a-3d-modeler-part-1-open-any-solid-and-edit-its).",
+    "Faces are shaded with a plain light in the modelling view, not the real-light renderer the canvas uses. The two-paths-within-2-per-cent bar is still open on this task (a-3d-modeler-part-1-open-any-solid-and-edit-its).",
+    "The panel's Model section still names a face 'Face9', which means nothing to a person. That predates this view and is left in the task log.",
+    "No screen reel yet. The house walk's reel is part of this task's last checklist item."
+  ]
+}

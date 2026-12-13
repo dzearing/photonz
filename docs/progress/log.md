@@ -24493,3 +24493,20 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Kernel spike logged in `docs/design/modeler.md`: crossing cylinders joined and filleted are watertight with no slivers. Nothing vendored.
 - Fuzz of 10,000 steps: 0 faces failed, 0 inside out, 0 broken solids, 0 volume misses.
 - Next: body behind a ref on a model layer + agent tools, then in-plane intersection, then the modelling view.
+
+## 2026-12-13 — 3D modeler, run 3: the first modelling view
+
+- Layer > Model a Solid (Next, `next-modeler`, on by default) swaps the canvas
+  for a 3D view: orbit, pan and zoom on trackpad and mouse, a ground grid with
+  red, blue and green axes, its own tool bar (Select Space, Rectangle R,
+  Circle C, Push Pull P, Done), grid snap, sizes typed while drawing in the
+  redline red, Option copies a face, double click repeats a pull. Each step is
+  one undo through `EditorState.modelSolid`.
+- All its decisions are pure in `Sources/PhotonzCore/ModelerSession.swift`
+  (21 tests); the app side is `Sources/Photonz/Modeler/`. The walk harness now
+  hands click, move and drag steps to the modelling view while it is up.
+- Walk `modeler-first-solid-walk` builds a block with a round chimney and a
+  window pocket, undoes the pocket, and returns to the canvas.
+- Next: in-plane arrangement (shapes touching a face's edge, eraser, trim),
+  inference snapping with hints, line/arc/polygon tools, move/rotate/scale,
+  render parity with the canvas, the floor option for modelled solids.

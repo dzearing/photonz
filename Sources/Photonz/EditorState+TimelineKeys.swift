@@ -417,6 +417,11 @@ enum TimelineKeyRouter {
         // A field being typed in keeps every key: that is typing, never a
         // shortcut. So does a sheet up over the window.
         if window.firstResponder is NSText || window.attachedSheet != nil { return false }
+        // The modelling view has every plain key while it is up, so a
+        // picture tool's letter never fires under it (`ModelerController`).
+        if let modeler = editor.modeler {
+            return event.type == .keyDown ? modeler.keyDown(event) : false
+        }
         // A dropdown a person has tabbed to opens on Space, as every macOS
         // pop-up button does; Space plays only when nothing like that has
         // the keyboard.

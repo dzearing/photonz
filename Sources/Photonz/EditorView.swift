@@ -148,7 +148,8 @@ struct EditorView: View {
                         // Kept behind View once built, out of sight below
                         // the canvas, so Edit only has to slide it up.
                         let toolBarHidden = editorState.isWatching
-                        if editorState.editArrival.showsToolBar, !showsFrontDoor,
+                        // The modelling view brings its own bar.
+                        if editorState.editArrival.showsToolBar, !showsFrontDoor, editorState.modeler == nil,
                            !toolBarHidden || editorState.isEditorKeptBehindView {
                         AsleepBehindView(asleep: editorState.editPiecesAsleep) {
                         VStack(spacing: EditorChromeLayout.toolBarStackGap) {
@@ -555,7 +556,11 @@ struct EditorView: View {
 
     @ViewBuilder
     private var canvas: some View {
-        if editorState.hasDocument {
+        if editorState.hasDocument, let modeler = editorState.modeler {
+            // Layer > Model a Solid: the modelling view in the canvas's place,
+            // with its own tool bar (`ModelingView`, `next-modeler`).
+            ModelingView(controller: modeler)
+        } else if editorState.hasDocument {
             EditorCanvasSurface()
                 // The safe-area guides and the AUTO · EN badge, under the word
                 // field so a word open for typing is never behind a guide.

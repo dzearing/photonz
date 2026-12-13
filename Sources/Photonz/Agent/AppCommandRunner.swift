@@ -367,6 +367,7 @@ extension EditorState {
         case .new3DLayerFromFile:
             if let path = call.word("path") { addModel(from: URL(fileURLWithPath: path)) } else { addModelFromPanel() }
         case .new3DExtrusion: extrudeSelectedLayer()
+        case .modelASolid: openModeler()
         case .remove3DExtrusion: removeExtrusionFromSelectedLayer()
         case .showInDevice: if let kind = call.word("device").flatMap(DeviceKind.init(rawValue:)) { showSelectedLayerInDevice(kind) }
         case .removeFromDevice: removeSelectedLayerFromDevice()
@@ -645,6 +646,7 @@ extension EditorState {
         case .selectAll, .newLayer, .newCollageLayer, .newProp: return hasDocument
         case .new3DLayerFromFile: return hasDocument && Experiments.shared.droppingMedia
         case .new3DShape: return hasDocument
+        case .modelASolid: return hasDocument && Experiments.shared.modelerEnabled && modeler == nil
         case .new3DExtrusion: return Experiments.shared.droppingMedia && canExtrudeSelectedLayer
         case .remove3DExtrusion: return Experiments.shared.droppingMedia && selectedLayerIsExtruded
         case .showInDevice: return Experiments.shared.droppingMedia && canShowSelectedLayerInDevice

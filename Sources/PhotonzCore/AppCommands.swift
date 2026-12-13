@@ -207,6 +207,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case new3DLayerFromFile = "new_3d_layer_from_file"
     case new3DShape = "new_3d_shape"
     case new3DExtrusion = "new_3d_extrusion"
+    case modelASolid = "model_a_solid"
     case remove3DExtrusion = "remove_3d_extrusion"
     case showInDevice = "show_in_device"
     case removeFromDevice = "remove_from_device"
@@ -853,6 +854,8 @@ public enum AppCommandTable {
                                  "The solid, made from numbers and lit by a real light: sphere, box (rounded), cylinder, cone, torus, pedestal, arch, cloth (draped over a plinth) or curtain.",
                                  required: true)],
                  also: ["New Mesh Preset", "Sphere", "Pedestal", "Cloth", "Primitive"]),
+            make(.modelASolid, "Model a Solid", layer, .layers, needs: "a document",
+                 also: ["Modeler", "3D Modeler", "Push Pull", "Edit Solid", "Draw in 3D"]),
             make(.new3DExtrusion, "New 3D Extrusion from Selected Layer", layer, .layers,
                  needs: "words, a shape or a still picture picked", picks: .layers),
             make(.showInDevice, "Show in Device", "Layer > Show in Device", .layers,
