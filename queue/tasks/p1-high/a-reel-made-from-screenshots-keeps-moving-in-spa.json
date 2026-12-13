@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-09T22:18:06.960Z",
-  "updated": "2026-12-13T14:31:58.357Z",
+  "updated": "2026-12-13T22:49:40.887Z",
   "deps": [
     "a-reel-that-flies-one-seamless-path-through-a-3d"
   ],
@@ -72,14 +72,38 @@
     {
       "t": "2026-12-13T14:31:58.356Z",
       "note": "seq 20 -> 60"
+    },
+    {
+      "t": "2026-12-13T22:04:55.503Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T22:04:55.508Z",
+      "note": "a previous attempt at this task left 8 file(s) changed; they are set aside. Restore them with `git stash apply 233b39f98ae5e5a577b24a017d99a4bd55b4782e` and carry on, or start over and leave the stash alone."
+    },
+    {
+      "t": "2026-12-13T22:31:48.386Z",
+      "note": "Starting over rather than applying stash 233b39f9: that stash raised per-beat travel inside the card layout, the approach the user rejected ('slide by slide still'). Left it alone. Adversarial read before building: a first-time agent reaches for make_reel's defaults, so a default form would recreate the slide deck; form is therefore REQUIRED, with each form's one-line meaning in the schema. A backdrop is a plane in the set, so a flying camera saw its edges (measured on the probe: black beyond the frame-sized Light Leaks at t=0.5 and 3.5 s); journey and hero stand it far back and huge as a sky (0.3 to 0.5 s a frame at 960 px). A Premiere/AE editor would build this as a 3D camera through placed comps (journey), a cut sequence on the beat (cuts), or a camera move over one hero comp with callouts (hero): those are the three new forms."
+    },
+    {
+      "t": "2026-12-13T22:49:40.004Z",
+      "note": "runner failed (exit 143, attempt 2): ▸ Bash for i in $(seq 1 57); do pgrep -f \"build-app.sh --probe\" >/dev/null || break; /bin/sleep 10; done; tail -2 /t…"
+    },
+    {
+      "t": "2026-12-13T22:49:40.778Z",
+      "note": "Runner stopped by a person, not a failure: user: stop the reels, work on the 3D modeler"
+    },
+    {
+      "t": "2026-12-13T22:49:40.886Z",
+      "note": "ran out of turn with 9 file(s) still changed: Sources/Photonz/Agent/AgentMakeReelWork.swift, Sources/PhotonzCore/AgentMakeReel.swift, Tests/PhotonzCoreTests/AgentMakeReelTests.swift, plugin/skills/photonz/SKILL.md, plugin/skills/photonz/recipes/reel-from-screenshots.md, plugin/skills/photonz/recipes/reels.md, Sources/Photonz/Agent/AgentReelFormsWork.swift, Sources/PhotonzCore/ReelForms.swift, Tests/PhotonzCoreTests/ReelFormsTests.swift. Put aside so the next task started clean; restore with `git stash apply d5ea65f79b0ee2770585a47bbdff00e0ff914faa` before carrying on."
     }
   ],
   "source": "user",
-  "started": "2026-12-12T12:40:27.965Z",
-  "failures": 1,
+  "started": "2026-12-13T22:04:55.502Z",
+  "failures": 2,
   "lastError": {
-    "at": "2026-12-12T14:08:02.787Z",
+    "at": "2026-12-13T22:49:40.003Z",
     "exit": 143,
-    "message": "▸ Bash cd /tmp/reelmotion && perl -e 'alarm shift; exec @ARGV' 560 node replay.mjs after2 E4.json E6.json 2>&1 | gre…"
+    "message": "▸ Bash for i in $(seq 1 57); do pgrep -f \"build-app.sh --probe\" >/dev/null || break; /bin/sleep 10; done; tail -2 /t…"
   }
 }
