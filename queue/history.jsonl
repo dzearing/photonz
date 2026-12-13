@@ -23711,3 +23711,16 @@
 {"t":"2026-12-12T22:27:55.278Z","ev":"task_note","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne"}
 {"t":"2026-12-12T22:27:55.344Z","ev":"task_reset","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","attempt":1}
 {"t":"2026-12-12T22:27:56.009Z","ev":"leftovers","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","task":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","state":"stashed","count":1,"stash":"6b1929abdb14633e2545ab3eefd19c4a9d5bc8e2"}
+{"t":"2026-12-12T22:28:29.514Z","ev":"leftovers_handed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","count":1}
+{"t":"2026-12-12T22:28:29.516Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
+{"t":"2026-12-12T22:31:24.780Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T23:28:23.734Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T23:34:10.296Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T23:35:10.491Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T23:35:10.821Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-12T23:36:25.455Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-12T23:46:26.405Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-13T00:22:50.498Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-13T00:22:51.146Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
+{"t":"2026-12-13T00:22:51.206Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"Adding the draft 2 contact sheet and test-video steps to the audit before committing."}
+{"t":"2026-12-13T00:22:52.064Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"stashed","count":7,"stash":"25b135b682c6e00b451e4dacaf4e312b379d1a8c"}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:12:01.751Z",
-  "updated": "2026-12-12T22:27:54.563Z",
+  "updated": "2026-12-13T00:22:52.113Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.\n\nThe user, 2026-12-12: 'oh, and also, lighting changes at ~10s. I asked to not change the global lighting but instead to have the cards glow a color when text shows up on the FROSTED glass pane. I keep saying frosted because the shadows appear behind the perfectly clear glass and distract'. Measured on one-take draft 2 (mean luma, 0 to 255, every 0.5 s): 42 at 9.5 s, 28 at 10.0 s (a third darker), then 28 to 73 by 13.5 s and 45 to 71 through 16 s.\n\nThe user, 2026-12-12: 'the frosted glass shouldn't be textured, just translucent'.\n\nThe user, 2026-12-12: 'i think what i really want is glossy but blurred or semi transparent glass, so that the background more diffused'. This supersedes any reading of 'frosted' as a matte face.",
@@ -142,15 +142,59 @@
     {
       "t": "2026-12-12T22:27:54.562Z",
       "note": "Unparked by the intake window: the three stops were the user redirecting it, not failures. Next deliverable: the 5 s one-pane test video (see the first acceptance item)."
+    },
+    {
+      "t": "2026-12-12T22:28:29.508Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-12T22:28:29.513Z",
+      "note": "a previous attempt at this task left 2 file(s) changed; they are set aside. Restore them with `git stash apply c85bb9bcddaa57674ae90313e13085df2870b995` and carry on, or start over and leave the stash alone."
+    },
+    {
+      "t": "2026-12-12T22:31:24.778Z",
+      "note": "One-pane test (Scripts/glass-pane-test.mjs): 480p export of draft 1 started 14:35 (one frosted pane in the Lamplighter room, rising out of the floor 0 to 1.8 s, SF Mono text typing from 2 s, violet glow at strength 20 from 3.4 s, still camera with the lantern haze behind the pane so the blurred see-through reads). Goes on the Reels page the minute it lands."
+    },
+    {
+      "t": "2026-12-12T23:28:23.732Z",
+      "note": "Draft 1 (posted 14:38) showed the floor rising WITH the pane, so the glass never came out of the ground: the floor stood at the lowest piece's foot at every moment, and the 480p export scaled frames but not position keys. Fixed (floor stands where a keyed piece's keys hold it longest, Layer.restingFrame; scaled documents scale position keys). Draft 2 export started 15:28, about 7 minutes."
+    },
+    {
+      "t": "2026-12-12T23:34:10.294Z",
+      "note": "Intake window looked at draft 1 (14:38): beyond the floor bug, the pane reads as a dark opaque slab, not glossy translucent glass (the lantern haze behind it should show through softened), and the glow is only a thin violet rim at the edges, not the pane lighting up in its colour. Draft 2 must show: light from behind passing through blurred, and the whole face glowing violet once the text is on, adding light to the floor. Keep it a 5 s 480p clip."
+    },
+    {
+      "t": "2026-12-12T23:35:10.489Z",
+      "note": "USER on draft 2 (15:40): \"can you have the color come in while the text does and increase the glow intenity\". Draft 3: the glow starts ramping when the first character types and reaches full as the last line lands (no gap between text and colour); glow intensity clearly stronger than draft 2's strength 20, the whole face lit violet and light spilling onto the floor, while white text stays readable (at least 4.5:1). Keep the rise fix from draft 2. Post as Glass pane test (draft 3)."
+    },
+    {
+      "t": "2026-12-12T23:36:25.453Z",
+      "note": "USER on draft 2 (screenshot 15:35): \"what are the weird artifacts at the bottom of the pane\". Reproduced: a speckled, sparkling band across the pane's lower edge at the floor line (queue/audits/2026-12-12-glass-pane-test-draft-2-speckled-base-band.png, frame at 4.5 s, 4x crop). Suspect (not confirmed): the bright floor/wall seam behind the pane seen through the frosted glass, blurred by random samples that have not converged, i.e. the same grain the user already rejected, plus glass/floor contact bounce. Draft 3 must show that band smooth: measure pixel noise (std dev of luma in a 40x6 px strip at the base) against draft 2's, and post the crop. If it is noise from too few samples, fix how frosted glass blurs (smooth, not sampled grain), not by adding samples."
+    },
+    {
+      "t": "2026-12-12T23:46:26.403Z",
+      "note": "USER (15:47): \"can we render it in lower res to speed it up and stretch\". From draft 3 on, render the test clip at 240p and stretch it to 480p for viewing. Export has no size below 480p, so make the scene's frame itself 426x240 in Scripts/glass-pane-test.mjs and export size full, then upscale 2x with ffmpeg (lanczos) before reel-add. Render time scales with pixels, so expect about a quarter of draft 2's 6 minutes; log the measured time. Text will be soft at 240p: that is fine for judging rise, glass and glow; one 480p check only once the look is approved. Do not lower samples to get speed (that brings the grain back)."
+    },
+    {
+      "t": "2026-12-13T00:22:50.496Z",
+      "note": "USER (16:22): stop testing, make the draft. NEXT ACTION for whoever claims this: restore the set-aside work (git stash apply, see the leftovers note), then make draft 3 at once from the uncommitted tree, no Scripts/test.sh first: 240p scene stretched to 480p, colour ramping in while the text types, stronger glow filling the face, the base band smooth. Post it via reel-add as Glass pane test (draft 3). Target: posted within 10 minutes of claiming. The previous runner had fixed a canvas-busy deadlock and moved aPanesLightIsCountedOnceWhetherSampledOrMetByABounce into its own serialized suite; test and commit those only after the draft is posted."
+    },
+    {
+      "t": "2026-12-13T00:22:51.201Z",
+      "note": "runner failed (exit 143, attempt 1): Adding the draft 2 contact sheet and test-video steps to the audit before committing."
+    },
+    {
+      "t": "2026-12-13T00:22:52.112Z",
+      "note": "ran out of turn with 7 file(s) still changed: Sources/PhotonzCore/DocumentMagnification.swift, Sources/PhotonzCore/LayerMotion.swift, Tests/PhotonzCoreTests/LitStageMovingPiecesTests.swift, Tests/PhotonzRenderTests/RealLightPlaysMovingTests.swift, Scripts/glass-pane-test.mjs, Scripts/glass-panes-still.mjs, Tests/PhotonzRenderTests/FrostedGlassLookTests.swift. Put aside so the next task started clean; restore with `git stash apply 25b135b682c6e00b451e4dacaf4e312b379d1a8c` before carrying on."
     }
   ],
-  "started": "2026-12-12T21:48:01.377Z",
+  "started": "2026-12-12T22:28:29.507Z",
   "walks": [],
-  "failures": 0,
+  "failures": 1,
   "lastError": {
-    "at": "2026-12-12T22:08:40.212Z",
+    "at": "2026-12-13T00:22:51.200Z",
     "exit": 143,
-    "message": "▸ Bash date; cd /Users/dzearing/git/photonz && Scripts/test.sh 2>&1 | tail -25"
+    "message": "Adding the draft 2 contact sheet and test-video steps to the audit before committing."
   },
   "parked": false,
   "parkReason": ""
