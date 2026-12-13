@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:03:43.087Z",
-  "updated": "2026-12-13T14:31:58.531Z",
+  "updated": "2026-12-13T14:50:27.441Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". CAUSE (read): make_reel defaults backdrop to .aurora (Sources/PhotonzCore/AgentMakeReel.swift:92 'backdrop: LiveLook? = .aurora', and its schema at ~408 says 'Aurora when left out'); the skill lists Aurora first as 'calm' (plugin/skills/photonz/recipes/reel-from-screenshots.md:38) and first in reels.md:218. LiveLook has nine kinds today (Sources/PhotonzCore/LiveBackdrop.swift:22 to 30): aurora, energyStreams, colorBubbles, lightRays, lightLeaks, sketch, particles, liquidGradient, gridHorizon.",
@@ -40,6 +40,10 @@
     {
       "t": "2026-12-13T14:31:58.530Z",
       "note": "seq 40 -> 80"
+    },
+    {
+      "t": "2026-12-13T14:50:27.440Z",
+      "note": "2026-12-13, from the-reel-lessons-the-user-taught-on-2026-12-12-a: the skill half is in. reel-from-screenshots.md no longer lists Aurora first as the calm choice (it is named as the one every reel reached for, only when calm is the point; choose a backdrop for this film and unlike the last), reel-edit.md offers a dark or flat fill, the product's colour or a real room before any moving background, and reel-type.md lists aurora last. make_reel's own default is still this task's. Scripts/reel-floors.mjs --against <earlier reels> now measures backdrop and palette sameness: the Ghoztty make_reel round 20 film reads the same form, backdrop and palette as three earlier make_reel films."
     }
   ]
 }

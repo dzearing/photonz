@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:45:13.199Z",
-  "updated": "2026-12-13T14:31:58.008Z",
+  "updated": "2026-12-13T15:00:26.077Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"as we adjust these mistakes, can we learn from them and adjust skills that would create these reels\". The ledger queue/reel-lessons.md was written by the intake window the same day from the user's corrections; the runner prompt now requires every future reel correction to land in the ledger, the skill and the checks in the same commit. Overlaps a-sizzle-reel-skill-how-an-agent-plans-paces-and (the planning process) and a-pointer-only-when-the-story-needs-one-designed (the pointer tool): those build the tools and the planning section; this task makes sure every correction is in the skill and measured. Coordinate rather than write the same section twice. User, 2026-12-12, on this: \"I don't necessarily want a fixed process or hard rules about things. I specifically said the path fly thing, for example, because every single video felt like the same glorified slide deck. Consider how to be creative.\" So the camera flight is one tool in the palette, not the default, and no reel is judged on its cut count.",
@@ -40,6 +40,23 @@
     {
       "t": "2026-12-13T14:31:58.007Z",
       "note": "seq 1.1 -> 20"
+    },
+    {
+      "t": "2026-12-13T14:34:09.764Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T14:41:31.756Z",
+      "note": "Chose a per-recipe budget (22,000 bytes each, whole skill ceiling 110,000) over trimming, because no agent reads every recipe: the 44 KB reels.md is split by the work an agent starts into reels.md (what the film says, its form as a palette, the ten floors with checks, the review), reel-edit.md (footage, pointer, time, finish, music, watch), reel-sets.md (pieces, camera and one take, light, glass, lens, solids, demo moves) and reel-type.md (type, end card). SKILL.md points to all four. AgentSkillCoverageTests green."
+    },
+    {
+      "t": "2026-12-13T14:50:27.232Z",
+      "note": "Started 06:50 a fresh agent (claude -p, a copy of the new skill only, the probe) on the BeepBox game jam brief from sizzle eval 4, bounded at 35 minutes (Scripts/sizzle-cost-eval.sh asis). Its reel goes on the Reels page as a sample the minute it exists."
+    },
+    {
+      "t": "2026-12-13T15:00:26.076Z",
+      "note": "Fresh agent 1 (06:50 to 06:58, 8 min, the split skill): planned in writing with a form field and two forms weighed, chose Color Bubbles over Aurora, removed a pointer that landed on the File menu, link held 2.5 s at 18:1. But it chose make_reel and made the same film as the 2026-12-09 BeepBox eval reel (reel-floors: same form, backdrop and palette; the contact sheets match beat for beat, even 'A blank grid' and 'Scale: easy :)'). Cause: SKILL.md's map sent 'a reel of an app from its screenshots' straight to the make_reel recipe. Rerouted every reel through reels.md first and made make_reel's layout a form to argue for; fresh agent 2 started 07:05 on the same brief."
     }
-  ]
+  ],
+  "started": "2026-12-13T14:34:09.763Z"
 }

@@ -1,0 +1,37 @@
+{
+  "id": "every-transition-is-one-continuous-tween-nothing",
+  "title": "Every transition is one continuous tween: nothing pops, flickers, clips on and off, or snaps out of blur",
+  "goal": "When one shot hands over to the next, every property (opacity, position, size, clipping, blur, brightness) moves smoothly from where it was to where it ends, with no single-frame jumps. The user went through the BeepBox reel frame by frame and found the old picture vanishing in one frame, opacity going back and forth, brightness flickering, a crop switching on, and motion blur cutting off instead of easing out.",
+  "epic": "reels",
+  "priority": "p1-high",
+  "seq": 0.45,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T15:06:00.386Z",
+  "updated": "2026-12-13T15:06:05.261Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-13 07:02, stepping the BeepBox reel in the probe frame by frame: \"the new window starts transparent and quickly goes to opaque overlay while the old window is in full opacity the entire time ... At some point both are full opacity and then next frame, new window is slightly transparent again! then not! and it gets darker! then next frame, lighter! ... and next frame, the old image disappears! It is extremely clear you are not grading these transitions on smoothness ... next transition we start zooming in and then immediately the image disappears into a half faded in ... we land here before the next transition and then immediately the image crops (WRONG!) starts motion blur sliding left in place and the new window slides in in the same area, gets clipped within the region, then next frame gets crisp and unclipped ... we should never turn on and off clipping like this and clip the main elements. we should not suddenly turn off blur, we should be gracefully slowing it down and transitioning to the end state ... If you need to tween a shape from one to another, you do that. if you need to clip, you don't turn clip on and off you tween it and expand as needed so there are no abrupt transitions. you should never be occilating between transparent and not, it's as if your tweening computations are wrong. I don't know if this is the baked in transitions fault or what.\"\nIntake window reproduced two of them in the exported MP4 (10 fps sheets): queue/audits/2026-12-13-beepbox-transition-1-pops-10fps.png (old grid full opacity until it vanishes between 4.6 and 4.7 s, new window translucent over it) and queue/audits/2026-12-13-beepbox-transition-2-clip-and-blur-snap-10fps.png (13.7 s: window cropped to a hard rectangle, blurred slide inside it, new panel arrives clipped, then crisp). Mean luma barely moves over transition 1 (44 to 52), so the brightness flicker the user saw may be local to the window or an editor-preview effect: not confirmed in the export.\nSuspects, NOT confirmed: the user stepped the probe editor's preview, which may show progressive or reduced-quality frames while scrubbing; check every defect in the EXPORT as well as the preview and say which is which (a preview-only defect is still a defect). The timeline shows Title 4 and Title 5 opacity keys as two diamonds at almost the same time, which would make a step, and camera keys at about 7.5, 9.8, 24.3 and 26.6 s. A push between enlarged or cropped clips (task a-push-between-enlarged-or-cropped-clips-slides) and a pane turning square-on dropping brightness in one frame (a-glass-pane-turning-toward-square-on-keeps-its) and preview vs export (every-frame-the-whole-reference-edit-plays-is-th) overlap: this task owns the general continuity rule and check; fold their fixes in or close them against it, and say which. Do not fix by adding more keys in this one reel: fix the transitions and tweening so any reel gets it right.",
+  "acceptance": [
+    "Reproduce first: export or open queue/reels/2026-12-13-beepbox-game-jam-reel-a-fresh-agent-from-the-split-reel-skil.mp4's document and confirm each defect below at 30 fps (frame numbers in the audit), and say which built-in transition, keyed property or preset produces each. The reel was made at 06:59 on 2026-12-13 by a fresh agent from the shipped reel skill, so this is today's app, not an old build",
+    "A continuity check exists and runs on any video: for every on-screen piece through every transition, per-frame opacity, position, scale, clip rectangle, blur radius and mean brightness are sampled, and it fails on (a) any property changing more than a set small step in one frame where its neighbours change far less (a pop), (b) any property reversing direction inside one transition (opacity 0.6 -> 1 -> 0.8 -> 1 is a fail), (c) a clip or mask that switches on or off instead of growing or shrinking, (d) blur that drops to zero in one frame instead of easing out. It runs in the test suite against the BeepBox document and today's version FAILS it",
+    "Transition 1 (about 4.4 to 5.2 s): the outgoing grid fades or moves out over the transition instead of staying fully opaque and vanishing in one frame (today: gone between 4.6 and 4.7 s); the incoming window's opacity rises monotonically (today it goes translucent, opaque, translucent, opaque); scene brightness does not flicker darker and lighter frame to frame",
+    "Transition 2 (about 13.7 to 14.1 s): the window is never cropped to a cut-out rectangle that switches on and off; if a clip is needed it is tweened (grows or shrinks) and never cuts into the main subject; motion blur eases down as the motion slows and is never switched off in one frame; the incoming panel does not appear clipped and then pop to crisp and unclipped",
+    "Where a transition's two pieces come from different angles by default, the handover reads as one move (the user called the first one \"not wrong but awkward\")",
+    "Every built-in transition and the reel skill's handover recipes pass the continuity check, not just the two above; any that cannot is fixed or removed from what the skill offers",
+    "A before/after reel of both BeepBox transitions at full speed and a 10 fps contact sheet of each, named in the audit; the same frames the user screenshotted shown fixed",
+    "The shipped skill tells agents nothing they could key would reintroduce these (or the app prevents it), and the reel checker runs the continuity check on every reel",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T15:06:00.388Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T15:06:05.260Z",
+      "note": "seq 4110 -> 0.45"
+    }
+  ]
+}

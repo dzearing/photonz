@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-13T14:31:58.618Z",
+  "updated": "2026-12-13T14:50:27.354Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -404,6 +404,10 @@
     {
       "t": "2026-12-13T14:31:58.617Z",
       "note": "seq 50 -> 90"
+    },
+    {
+      "t": "2026-12-13T14:50:27.353Z",
+      "note": "2026-12-13, from the-reel-lessons-the-user-taught-on-2026-12-12-a: the skill-room item is done. The 44 KB recipes/reels.md is split by the work an agent starts into reels.md (what the film says, its form as a palette, the floors, the review; 12 KB), reel-edit.md (footage, pointer, time, finish, music, watch; 10 KB), reel-sets.md (pieces, camera and one take, light, glass, lens, solids, demo moves; 14 KB) and reel-type.md (type, end card; 8 KB). New budget: 22,000 bytes a recipe (AgentSkillCoverage.recipeBudgetBytes), the whole skill ceiling raised from 80,000 to 110,000 because no agent reads every recipe. The 'step 8 of Making a reel' pointer is gone (it names 'Watch it, every time' in reel-edit.md)."
     }
   ],
   "source": "user",
