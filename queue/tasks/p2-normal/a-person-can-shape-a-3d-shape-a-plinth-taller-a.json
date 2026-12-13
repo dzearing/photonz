@@ -2,14 +2,14 @@
   "id": "a-person-can-shape-a-3d-shape-a-plinth-taller-a",
   "title": "A person can shape a 3D shape: a plinth taller, a box rounder, cloth over a ball",
   "goal": "Layer > New 3D Shape adds a sphere, plinth, box, cloth and more, but only an agent (add_solid with a layer) can change one after: how tall a plinth is, how round a box, what a cloth drapes over and how it falls, a turned shape's outline. A person sees a Model section with Surface, Shows and Finish and nothing about the shape itself, so a plinth they added stays the standard one.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 550,
+  "seq": 5,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T12:16:31.985Z",
-  "updated": "2026-12-12T14:25:16.406Z",
+  "updated": "2026-12-13T22:54:54.891Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed 2026-12-10 by things-to-light-beyond-a-laptop-pedestals-sphere. Shape numbers live on ModelContent.primitive (SolidPrimitive); AgentDocumentRead.shape(of:) already reads them for agents; EditorState.reshapeSolid makes a new asset and keeps worn materials.",
@@ -17,6 +17,7 @@
     "The Model section of a solid made from numbers shows its shape rows: Height, Roundness and Depth where its kind has them, Square for a pedestal, Over (box, drum, ball) and a new fall for cloth, each one undo step through EditorState.reshapeSolid.",
     "Changing a row keeps the width and bottom edge and grows the box to the new shape, so what rests on it follows (as add_solid does).",
     "The Layer menu reads clearly with both New Prop (painted shapes) and New 3D Shape (real solids): one Sphere a person can tell apart, or New Prop folded in, decided and logged.",
+    "A shape added from Layer > New 3D Shape (box, plinth, cylinder and the others the kernel can hold exactly) opens in the modelling view with Model a Solid as editable faces, keeping its size and finish; a shape the kernel cannot hold (cloth, curtain) says so in plain words instead",
     "A walk at Next defaults changes a plinth's height from the panel and snapshots it."
   ],
   "log": [
@@ -35,6 +36,26 @@
     {
       "t": "2026-12-12T14:25:16.405Z",
       "note": "seq 580 -> 550"
+    },
+    {
+      "t": "2026-12-13T22:54:26.580Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-13T22:54:26.669Z",
+      "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-13T22:54:54.711Z",
+      "note": "priority p3-low -> p2-normal"
+    },
+    {
+      "t": "2026-12-13T22:54:54.801Z",
+      "note": "manager pass 2026-12-13: moved to modeler-3d at p2. Part 1 of the modeler is named 'open any solid and edit its' and its notes say existing solids should open in the modeler as editable geometry, but no acceptance item anywhere carried it; added here, since a person editing a plinth's shape is the same need."
+    },
+    {
+      "t": "2026-12-13T22:54:54.890Z",
+      "note": "seq 550 -> 5"
     }
   ]
 }

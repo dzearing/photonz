@@ -1,0 +1,36 @@
+{
+  "id": "groups-and-components-in-the-modelling-view-sepa",
+  "title": "Groups and components in the modelling view: separate things never stick together, and copies of a component change together",
+  "goal": "A person can keep a table and a chair as separate things that never merge when they touch, and make a window a component so changing one window changes all of them.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 8,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T22:53:36.678Z",
+  "updated": "2026-12-13T22:54:09.207Z",
+  "deps": [
+    "move-rotate-and-scale-in-the-modelling-view-with"
+  ],
+  "blockedBy": [],
+  "notes": "Split out of a-3d-modeler-part-1 ('Groups keep their geometry apart ... a group can become a component whose copies all change together (reuse Photonz components where it fits)'). The user's SketchUp complaint: loose geometry sticking together by surprise. Kernel: one ModelerBody per group, kept behind the ModelRef store (never inline, part 1 decision); a component is one body referenced by several placements. Photonz components: Sources/PhotonzCore component model (search ComponentDefinition) and the Layers list nesting rule (timeline is the layer list). Depends on the move task (copies need Move).",
+  "acceptance": [
+    "Next, Layer > Model a Solid: Make Group (Cmd G) wraps the pick; geometry in different groups never merges, and drawing or pushing inside one never changes another (fuzz test extended with groups: 0 merges across groups)",
+    "Double click enters a group to edit it, everything else dims, Esc leaves; the panel says which group you are in",
+    "Make Component turns a group into a component; its copies follow every change to one of them; a copy can be made unique",
+    "Groups and components show in the Layers list as rows under the model, by the same rules as picture groups and components where they fit, and are agent steps listed in the shipped skill",
+    "A walk makes a window a component, places three copies, changes one and photographs all three changed; audit written under queue/audits/",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:36.680Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T22:54:09.206Z",
+      "note": "seq 219.921875 -> 8"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "the-modelling-view-is-drawn-in-the-mocks-its-vie",
+  "title": "The modelling view is drawn in the mocks: its viewport header, display modes, four viewports and the panel while modelling",
+  "goal": "Before the modelling view grows its viewport controls, draw the screen it is growing into, so every modeler task that follows builds to a picture instead of guessing where things go.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 1,
+  "status": "pending",
+  "release": "next",
+  "area": "mocks",
+  "created": "2026-12-13T22:53:35.772Z",
+  "updated": "2026-12-13T22:54:08.594Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Split out of a-3d-modeler-part-1 by the manager pass 2026-12-13. Why: the design review on 2026-12-13 (part 1 log, 14:32) said no mock covers the modelling view and to draw it before the panel work (mocks are the floor). spec.mocks of modeler-3d in queue/objectives.json now names this page. Floor: queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png. Competitor references for the header only (never copy their look): Blender's viewport header, Cinema 4D's view panel menus, Shapr3D's view cube. The user, 2026-12-13: 'viewport configuration ... wireframe mode, shaded, and textured modes'. Part 1's acceptance item on viewport configuration says: a slim header on each viewport, never in the picture tool bar. Keep it short: this is about an hour, mocks only, no Sources changes.",
+  "acceptance": [
+    "A mock page docs/design/mocks/pages/modeler.html built from the shared shell and components (no new one-off controls): the modelling view with a slim header on the viewport (view picker, perspective or parallel, display mode, one or four viewports, frame), the modelling tool bar as built today plus Move, Rotate, Scale and Arc, and the right panel while a face is picked",
+    "Four states drawn: one viewport Shaded with a face picked; Wireframe; Textured under a material; four viewports (Top, Front, Right, Perspective) with the active one outlined",
+    "The panel while modelling shows what is picked in the model (face or edge, its size, its finish, a human name such as Top or Front or none) and none of the picture layer's sections (Corner Radius, Blending, Masked by, Key It)",
+    "The placement table at the top of UX-PATTERNS.md gains a row for the viewport header (its one purpose: how you look at the model; the user's own words of 2026-12-13 put it there, never in the tool bar), and the View menu rows for the modelling view are listed with their keys, chosen by the key rule in UX-PATTERNS section 7 with any clash and its move written down",
+    "The mock checks in docs/design/mocks/shared pass on the new page; a screenshot of each state is in the audit under queue/audits/",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:35.774Z",
+      "note": "created (manager)"
+    },
+    {
+      "t": "2026-12-13T22:54:08.593Z",
+      "note": "seq 215 -> 1"
+    }
+  ]
+}

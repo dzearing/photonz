@@ -1,0 +1,36 @@
+{
+  "id": "four-viewports-at-once-in-the-modelling-view-eac",
+  "title": "Four viewports at once in the modelling view, each with its own view and display mode",
+  "goal": "A person can split the modelling view into Top, Front, Right and Perspective at once, each with its own way of drawing the model, so they can place things exactly in one view and see the result in another.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T22:53:36.223Z",
+  "updated": "2026-12-13T22:54:08.856Z",
+  "deps": [
+    "the-modelling-view-s-header-picks-standard-views"
+  ],
+  "blockedBy": [],
+  "notes": "Split out of a-3d-modeler-part-1 ('one viewport or four (Top, Front, Right, Perspective), each with its own view and display mode, the active one outlined'). Depends on the standard views task. Four SCNViews sharing one scene is the cheap path; watch the 60 fps bar, the shared tessellation must not be rebuilt per view. Blender's Ctrl+Alt+Q (quad view) and Space/Ctrl+Space (maximise) are the reference; pick keys by the UX-PATTERNS section 7 rule and log.",
+  "acceptance": [
+    "Next, Layer > Model a Solid: the header's layout control switches between one viewport and four (Top, Front, Right, Perspective); each viewport has its own slim header, its own view and display mode, and the active one is outlined; a key and View switch it, and maximising one viewport and back is one key",
+    "Drawing, push-pull and snapping work in every viewport, and a change shows in all four on the same frame",
+    "The layout is kept with the document and an agent tool sets it (listed in the shipped skill)",
+    "Measured: orbiting in four-up on a 20k face model holds 60 fps (frame times in the audit)",
+    "A walk draws a box in Top, pulls it up in Front and photographs the four-up window; audit written under queue/audits/",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:36.225Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T22:54:08.855Z",
+      "note": "seq 219.375 -> 4"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "a-modelled-solid-looks-the-same-in-the-modelling",
+  "title": "A modelled solid looks the same in the modelling view's Textured mode as in its real-light picture, and stays at 60 fps at 20k faces",
+  "goal": "What a person sees while modelling is what they get in the finished picture or video, and modelling a big object stays smooth.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 9,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T22:53:36.833Z",
+  "updated": "2026-12-13T22:54:09.294Z",
+  "deps": [
+    "the-modelling-view-shows-a-model-as-wireframe-sh"
+  ],
+  "blockedBy": [],
+  "notes": "Split out of a-3d-modeler-part-1 (items: render parity under 2 per cent; 20k faces at 60 fps; run 5 next-runner item 4 'the solid on the canvas from the modelling view's angle'). Part 1 log 09:33: 'the modelling view shades with a plain light, not the real-light renderer'. Perf: snapPoints rebuilt every pointer move (part 1 log 12:08), tessellation per change; renderer changes on the composite path need a perf note in the commit. Depends on the display modes task (Textured).",
+  "acceptance": [
+    "Measured on three models (a plain box, the house, a 20k face model) from one camera: the modelling view in Textured against the real-light picture of the same layer, under 2 per cent mean pixel difference, numbers in the audit",
+    "Measured on the 20k face model: orbit and a push-pull drag hold 60 fps in Shaded and Textured (frame times in the audit, longest frame named)",
+    "Leaving the modelling view shows the solid on the canvas from the angle it was modelled at, not a different one",
+    "Audit written under queue/audits/ with the side-by-side pictures",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:36.835Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T22:54:09.293Z",
+      "note": "seq 219.9609375 -> 9"
+    }
+  ]
+}

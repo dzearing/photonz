@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T22:50:09.507Z",
+  "updated": "2026-12-13T22:52:12.959Z",
   "focus": "modeler-3d",
   "principles": [
     "Feature work dominates. Foundational work earns its place by unblocking the feature in focus, and says which one in its goal.",
@@ -23,7 +23,7 @@
       "children": [],
       "spec": {
         "mocks": [
-          "none yet: the modelling view as built (queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png and the other modeler audits) is the floor; a viewport header and display-mode mock is part of the modeler part 1 task"
+          "pages/modeler.html (to be drawn by the first modeler task): the modelling view with its viewport header, display modes, four-up layout, the modelling tool bar and the panel while modelling. Until it lands, the modelling view as built (queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png) is the floor."
         ],
         "competitors": [
           "SketchUp: draw on faces, push-pull, inference snapping, typed sizes; the workflow to match and beat",
@@ -34,10 +34,11 @@
         "workflow": "From an empty ground: draw a rectangle, push-pull it into a box, draw on its top face, push a hole through, type exact sizes, switch to four-up and wireframe, then textured, and render it under real light. Count the steps against SketchUp."
       },
       "success": [
-        "A SketchUp user builds a small house (floor, walls, a door through, a roof, a window array) in the modelling view at Next defaults without being taught, in fewer steps than in SketchUp, walked by a playtest",
-        "The viewport can be set up like a pro 3D app: standard views, perspective or flat, one or four viewports, and Wireframe, Shaded, Textured and X-ray modes, each switching in one frame and holding 60 fps on a 20k face model",
-        "Round things stay round, booleans and fillets on curved solids stay watertight (the part 2 test set), and sculpting holds 60 fps on 200k triangles",
-        "The user has watched a workflow video of a real modelling session and seen at least three showcase objects built only with the modeler, judged sharp at full size"
+        "From an empty ground at Next defaults, a person builds a box with a hole pushed through its top, every size typed, in no more steps than SketchUp takes for the same thing, and nothing fails to form, merges by surprise or turns inside out (a walk counts the steps and checks the solid is watertight).",
+        "The viewport has its own slim header: Top, Front, Right, Left, Back, Bottom and Iso views on keys, perspective or parallel, one viewport or four, frame all and frame selection; it is kept with the document and every control is in View with its key.",
+        "Wireframe, Shaded, Textured and X-ray switch in one frame from the header, a key or View, and each holds 60 fps orbiting a 20k face model (frame times in an audit); Textured matches the real-light render within 2 per cent mean pixel difference.",
+        "Round things stay round: circles, arcs and cylinders are true curves, and joining or rounding them gives a watertight solid with no slivers (measured on the tee pipe set).",
+        "A workflow video of the modelling view and at least three showcase objects built only with the modeler's tools (by walk or agent script), each shown in wireframe, shaded and textured with a turntable, are on the Reels page and pass the agency bar."
       ]
     },
     {

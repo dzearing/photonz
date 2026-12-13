@@ -1,0 +1,43 @@
+{
+  "id": "add-callout-is-in-the-menu-bar-as-well-as-on-a-r",
+  "title": "Add Callout is in the menu bar as well as on a recording's right-click",
+  "goal": "Pinning a callout to a spot in a screen recording can only be found by right-clicking the recording. Every command is also meant to be in the menu bar with its shortcut, so a person who looks under Clip for it finds it there too, pinned at the middle of the frame or at the picked spot.",
+  "epic": "video-sizzle",
+  "priority": "p3-low",
+  "seq": 360,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-08T02:03:56.416Z",
+  "updated": "2026-12-13T22:54:31.592Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by task the-3d-scene-controls-live-where-a-video-editor (pages/scene-controls.html, table row Add Callout). Evidence 2026-12-08: grep -rn \"Add Callout\\|addCallout\" Sources/Photonz prints only LayerCommandMenu.swift:62 (the right-click row, Callout.title) and EditorState+Keycaps.swift; EditorCommands.swift has no row. UX-PATTERNS placement contract, Menu bar row: a command reachable only from a right-click is a bug. Needs a spot: use the frame middle, as Add Pointer Click does at the playhead.",
+  "acceptance": [
+    "Clip menu holds Add Callout, enabled when a recording is under the playhead, and it pins a callout as the right-click row does",
+    "A walk at Next defaults chooses Clip > Add Callout and sees the callout land",
+    "EveryMenuCommandHasANameTests and AgentReachTests stay green"
+  ],
+  "log": [
+    {
+      "t": "2026-12-08T02:03:56.418Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-08T14:41:00.355Z",
+      "note": "seq 359.375 -> 390"
+    },
+    {
+      "t": "2026-12-12T14:25:14.899Z",
+      "note": "seq 390 -> 360"
+    },
+    {
+      "t": "2026-12-13T22:54:31.498Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-13T22:54:31.591Z",
+      "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "three-showcase-objects-and-a-workflow-video-buil",
+  "title": "Three showcase objects and a workflow video, built only with the modeler's own tools",
+  "goal": "The user sees what the modeler can really do: a screen recording of building something from an empty ground, and three objects a person would be proud to show, each in wireframe, shaded and textured with a turntable.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 10,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T22:53:36.981Z",
+  "updated": "2026-12-13T22:54:09.383Z",
+  "deps": [
+    "a-3d-modeler-part-1-open-any-solid-and-edit-its",
+    "move-rotate-and-scale-in-the-modelling-view-with",
+    "groups-and-components-in-the-modelling-view-sepa",
+    "four-viewports-at-once-in-the-modelling-view-eac"
+  ],
+  "blockedBy": [],
+  "notes": "Split out of a-3d-modeler-part-1 (items: workflow video, 'amazing things built with it', the house walk). The user, 2026-12-13: 'a video of the workflow, and amazing things built with it'. Judge at the agency bar (memory: judge reels at full size and frame by frame; reel lessons floors 9, 11 and 12 in queue/reel-lessons.md). This is NOT a sizzle reel: no music build, no reveal; a plain, sharp screen recording and clean turntables. No stored models: each object is a script of tool steps. Depends on part 1's remaining drawing tools, move, groups, display modes and four-up.",
+  "acceptance": [
+    "A workflow video: a real screen recording of the modelling view at full size (not a reel of stills) building something from an empty ground to a finished textured object, showing four-up, the display modes, drawing on faces, push-pull, typed sizes and snapping hints; every label and typed number sharp and readable at full size, nothing popping (checked frame by frame, crops in the audit)",
+    "Three objects (for example a modern house with a deck and windows, a piece of furniture, a small product such as a speaker), each built by a walk or agent script that drives the modeler's tools, never geometry written into a file; the small house walk from part 1 (floor, walls, a door pushed through, a roof, a window array) is one of them or a fourth",
+    "Each shown under real light in wireframe, shaded and textured, and as a turntable; stills and turntables posted with queue/bin/reel-add.mjs and named in the audit",
+    "Everything a showcase needed that the tools could not do is listed in the audit, and each one that clears the follow-up bar is filed against modeler-3d",
+    "Audit written under queue/audits/",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:36.983Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T22:54:09.382Z",
+      "note": "seq 219.98046875 -> 10"
+    }
+  ]
+}

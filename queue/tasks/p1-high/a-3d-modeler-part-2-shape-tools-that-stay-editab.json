@@ -4,12 +4,12 @@
   "goal": "Add the tools that turn simple pushed-and-pulled shapes into finished objects: sweep a face along a path (follow-me), offset a face's edge inwards or outwards, combine solids by adding, cutting, intersecting and splitting, round or chamfer edges, bend, twist and taper a whole object, and smooth a blocky object by subdivision. Agents can use every one.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 2,
+  "seq": 11,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.716Z",
-  "updated": "2026-12-13T22:49:48.865Z",
+  "updated": "2026-12-13T22:54:09.472Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-13T22:49:48.864Z",
       "note": "seq 30 -> 2"
+    },
+    {
+      "t": "2026-12-13T22:54:09.471Z",
+      "note": "seq 2 -> 11"
     }
   ]
 }

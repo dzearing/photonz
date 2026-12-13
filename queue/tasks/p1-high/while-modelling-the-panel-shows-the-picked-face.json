@@ -1,0 +1,35 @@
+{
+  "id": "while-modelling-the-panel-shows-the-picked-face",
+  "title": "While modelling, the panel shows the picked face or edge, its size and finish, under a human name",
+  "goal": "When a person picks a face or an edge in the modelling view, the right panel tells them what they picked and lets them change it, instead of showing a picture layer's settings and a face called Face9.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T22:53:36.372Z",
+  "updated": "2026-12-13T22:54:08.944Z",
+  "deps": [
+    "the-modelling-view-is-drawn-in-the-mocks-its-vie"
+  ],
+  "blockedBy": [],
+  "notes": "From the part 1 design review 2026-12-13 14:32 (picture: queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png): panel shows Opacity/Blending/Key It/Masked by/Corner Radius/Effects/Motion and the Model section names the face 'Face9'. Inspector is 'what the selection IS' (UX-PATTERNS placement table): while the modelling view is up, the selection is the model's face or edge. Face names: derive from normal (Top, Bottom, Front, Back, Left, Right) and number repeats; the Face<id> surface name stays internal (it is how SceneKit tells faces apart, part 1 log 07:51). Code: Sources/Photonz/ModelInspector.swift, InspectorPanel.swift, Modeler/. Depends on the modeler mock task.",
+  "acceptance": [
+    "Next, Layer > Model a Solid, pick a face: the panel shows that face (a human name such as Top, Front or Side 2, or none), its width, height and area as numbers you can type to change, and its finish; Corner Radius, Blending, Masked by, Key It and Motion are not shown while modelling, as the mock draws it",
+    "Pick an edge: its length, typeable; pick nothing: the model's overall size",
+    "Typing a size is one undo through History and the same step an agent can take",
+    "A walk picks a face, an edge and nothing, and photographs the panel each time; the pictures are in the audit beside the mock's; audit written under queue/audits/",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:36.374Z",
+      "note": "created (manager)"
+    },
+    {
+      "t": "2026-12-13T22:54:08.943Z",
+      "note": "seq 219.6875 -> 5"
+    }
+  ]
+}

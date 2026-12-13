@@ -1,0 +1,55 @@
+{
+  "id": "pull-apart-works-on-a-set-you-have-already-turne",
+  "title": "Pull Apart works on a set you have already turned, and says why when it cannot",
+  "goal": "Pull Apart refuses a set of pieces that has been turned in 3D, and the refusal says no group is picked when the group is picked, so a person or an agent cannot tell what to do. It should pull the turned set apart, or say plainly that the set is already apart.",
+  "epic": "video-sizzle",
+  "priority": "p3-low",
+  "seq": 180,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T03:37:22.259Z",
+  "updated": "2026-12-13T22:54:33.406Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-03 in the Photonz reel: group redline pieces (C5B98D97) with rotationY/rotationX keys; set_playhead 19.5; run_command pull_apart {layers:[that id]} answered \"Pull Apart cannot run now: it needs a group picked.\" while read_document selected was that group. Cause in EditorState+Pieces.swift: canPullApart is false when isPulledApart, and isPulledApart counts the group own rotation (MotionProperty.spaceProperties). Workaround: remove the turn, pull apart, key the turn again. Pull Apart also keys the set own depth from 0 to -640 over its second, pushing the whole window away, which a reel rarely wants.",
+  "acceptance": [
+    "Pull Apart on a picked group with rotationY keys runs, keeping the turn",
+    "When it truly cannot run, the menu row and the agent answer name the real reason"
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T03:37:22.261Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-04T13:16:38.750Z",
+      "note": "seq 119.6875 -> 160"
+    },
+    {
+      "t": "2026-12-07T14:21:15.828Z",
+      "note": "seq 160 -> 160"
+    },
+    {
+      "t": "2026-12-08T14:40:58.497Z",
+      "note": "seq 160 -> 170"
+    },
+    {
+      "t": "2026-12-09T13:36:13.070Z",
+      "note": "seq 170 -> 190"
+    },
+    {
+      "t": "2026-12-12T14:25:13.444Z",
+      "note": "seq 190 -> 180"
+    },
+    {
+      "t": "2026-12-13T22:54:33.316Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-13T22:54:33.405Z",
+      "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    }
+  ],
+  "walks": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "the-modelling-view-s-header-picks-standard-views",
+  "title": "The modelling view's header picks standard views, perspective or parallel, and frames the model",
+  "goal": "A person can jump to looking straight down, straight at the front or side, or a three-quarter view with one key, switch between perspective and a flat parallel view, and frame the whole model or just what is picked, the way grown-up 3D apps let you.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T22:53:36.077Z",
+  "updated": "2026-12-13T22:54:08.768Z",
+  "deps": [
+    "the-modelling-view-shows-a-model-as-wireframe-sh"
+  ],
+  "blockedBy": [],
+  "notes": "Split out of a-3d-modeler-part-1 ('Viewport configuration' acceptance item; the user, 2026-12-13: 'i would love to see viewport configuration'). Builds on the header from the display modes task (dep). ModelerCamera lives in the modeler session; parallel projection is SCNCamera.usesOrthographicProjection with orthographicScale matched to the perspective view's framing so the switch does not jump. Blender's numpad keys (1 front, 3 right, 7 top, Ctrl for the opposites, 5 toggles projection) are the reference for the layout; check them against the modelling view's tool keys and the key rule in UX-PATTERNS section 7, log the choice. Part 1 log: 'no ViewCube or reset view' was left open.",
+  "acceptance": [
+    "Next, Layer > Model a Solid: the viewport header gains a view picker (Top, Front, Right, Left, Back, Bottom, Iso), a perspective or parallel switch with a field of view, Frame All and Frame Selection, and grid, axes and ground shadow toggles, laid out as the mock draws them",
+    "Each view moves the camera there with a short eased move (no jump), on number-pad style keys and in View with the keys shown; a reset view is there too",
+    "Views can be saved by name and returned to, by a person and by an agent tool listed in the shipped skill; the current view and saved views are kept with the document",
+    "A walk visits every standard view and both projections on one small house and photographs each; Top in parallel shows the floor plan square-on (measured: a square floor is square in the picture within 1 px); audit written under queue/audits/",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:36.079Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T22:54:08.767Z",
+      "note": "seq 218.75 -> 3"
+    }
+  ]
+}

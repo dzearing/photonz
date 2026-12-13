@@ -1,0 +1,36 @@
+{
+  "id": "the-modelling-view-shows-a-model-as-wireframe-sh",
+  "title": "The modelling view shows a model as Wireframe, Shaded, Textured or X-ray, switched from its own viewport header",
+  "goal": "A person modelling can see through a model to its hidden edges, see it as plain lit solid, or see it with its real colours and pictures, and flip between them instantly. This is the first piece of the viewport header the user asked for.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 2,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T22:53:35.930Z",
+  "updated": "2026-12-13T22:54:08.681Z",
+  "deps": [
+    "the-modelling-view-is-drawn-in-the-mocks-its-vie"
+  ],
+  "blockedBy": [],
+  "notes": "Split out of a-3d-modeler-part-1 (its 'Display modes' acceptance item, the user's ask of 2026-12-13: 'Would love wireframe mode, shaded, and textured modes'). Depends on the modeler mock task for the header's look. Code: Sources/Photonz/Modeler/ModelerSceneView.swift (SceneKit view; SCNDebugOptions/renderingMode or a second edge pass), ModelingView.swift, ModelerController.swift; body geometry in PhotonzCore ModelerBody/ModelerTessellate (edges are true curves, tessellate them for wire). Keep the mode as a value in the document (PhotonzCore, Codable) so it persists; Next only, through ReleaseExperience. Textured must use the same materials as the real-light path (ModelRenderer/LitMesh); exact parity to 2 per cent is the later render-parity task, here it must at least show colours, finishes and pictures. Keys: scoped to the modelling view, must not clash with the modelling tools (L R C P E M Q S, Space, Esc); pick and log. Part 1 log says edges are drawn 1 pt wide today: fine for Shaded, judge Wireframe at 2x.",
+  "acceptance": [
+    "Next, next-modeler on (it is on by default): Layer > Model a Solid shows a slim header across the top of the viewport, as the mock draws it, holding a display mode control; nothing new appears in the tool bar",
+    "Wireframe draws every edge including hidden ones and no faces; Shaded draws lit solid colour with edges on or off; Textured draws the faces' colours, finishes and pictures as the real-light picture shows them; X-ray makes faces see-through so a hidden edge can be picked and push-pulled",
+    "Each mode is also in View with its key and an agent tool (model view settings in the shipped skill); the mode is kept with the document and comes back on reopen",
+    "Measured, numbers in the audit: switching mode shows the new mode on the next frame; orbiting a 20k face model holds 60 fps in each mode",
+    "A walk sets each mode on one small house and photographs it; the four pictures are in the audit and judged at full size (edges crisp at 2x, hidden edges visibly dashed or dimmer in Wireframe and X-ray); audit written under queue/audits/",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T22:53:35.932Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T22:54:08.680Z",
+      "note": "seq 217.5 -> 2"
+    }
+  ]
+}

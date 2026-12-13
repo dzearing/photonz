@@ -1,0 +1,55 @@
+{
+  "id": "grouping-clips-from-several-tracks-keeps-the-gro",
+  "title": "Grouping clips from several tracks keeps the group on the timeline where they were",
+  "goal": "When a person groups layers that sit on different video tracks, the new group should sit on one track in the stack where its pieces were, with a bar on the timeline. Today it lands on a new track at the very top whose row shows no clip, so it draws over everything and cannot be moved down.",
+  "epic": "video-sizzle",
+  "priority": "p3-low",
+  "seq": 200,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-04T03:57:04.569Z",
+  "updated": "2026-12-13T22:54:27.250Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-03 on Photonz Probe at main 2da1de71a through the agent tools (the Photonz reel take 2, /tmp/psz2/grp.mjs): four props from Layer > New Prop, each on its own track below Gfx 3, run_command group {layers:[4 ids]} -> picked 82430BEF.... read_document then: no track lists a clip with that layer, a new track named V1 with id 82430B... sits at the top of the stack with clips [], and video_frame at 3, 13, 20.6 s draws the four props over the editor window. run_command put_on_timeline {layers:[group]} refuses: \"it needs a layer on no track, in a video\". move_clip cannot name it either. run_command ungroup put each prop back on its own new track. Frames: the grid in the reel task log (grid1.png in /tmp/psz2, not kept).",
+  "acceptance": [
+    "Grouping four clips that sit on four tracks under the main picture leaves one group clip on a track at the lowest of their places, not above every other track",
+    "The group shows as a bar on its track and Move Clip and Put on Timeline both reach it",
+    "A unit test covers grouping clips that span several tracks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-04T03:57:04.571Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-04T13:16:38.913Z",
+      "note": "seq 119.921875 -> 180"
+    },
+    {
+      "t": "2026-12-07T14:21:15.914Z",
+      "note": "seq 180 -> 180"
+    },
+    {
+      "t": "2026-12-08T14:40:58.665Z",
+      "note": "seq 180 -> 190"
+    },
+    {
+      "t": "2026-12-09T13:36:13.241Z",
+      "note": "seq 190 -> 210"
+    },
+    {
+      "t": "2026-12-12T14:25:13.601Z",
+      "note": "seq 210 -> 200"
+    },
+    {
+      "t": "2026-12-13T22:54:27.143Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-13T22:54:27.249Z",
+      "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    }
+  ]
+}

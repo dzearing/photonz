@@ -1,0 +1,43 @@
+{
+  "id": "a-glossy-floor-s-reflection-fades-with-distance",
+  "title": "A glossy floor's reflection fades with distance, like black glass under a product shot",
+  "goal": "A Glossy or Mirror floor reflects a piece at full strength all the way down, which a blind judge called a dated mirrored logo on Measured in light; real product floors fade the reflection out a short way below the piece.",
+  "epic": "video-sizzle",
+  "priority": "p3-low",
+  "seq": 470,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-09T13:02:08.983Z",
+  "updated": "2026-12-13T22:54:27.043Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (Measured in light pass 3, judge-3 and judge-4 in queue/reels/private/sizzle-vfx-reel-1/): both blind passes asked to drop the mirrored reflection of the wordmark (floor mirror). The floor is one box in LitStage.floor (roughness 0.9 to 0.03 by gloss); a fade likely needs roughness that grows with distance from what is reflected, or a reflection falloff in the shader (LightTransportShaders.swift).",
+  "acceptance": [
+    "On a rendered frame, a card's reflection one card-height below its foot reads under 30% of its brightness right at the foot on a Glossy floor (today about the same)",
+    "Mirror keeps a full reflection; Glossy and Satin fade",
+    "The Light section and set_light gain no new control unless the fade needs one, and the skill says which finish to pick"
+  ],
+  "log": [
+    {
+      "t": "2026-12-09T13:02:08.985Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-09T13:36:14.723Z",
+      "note": "seq 449.84375 -> 500"
+    },
+    {
+      "t": "2026-12-12T14:25:15.781Z",
+      "note": "seq 500 -> 470"
+    },
+    {
+      "t": "2026-12-13T22:54:26.946Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-13T22:54:27.042Z",
+      "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    }
+  ]
+}

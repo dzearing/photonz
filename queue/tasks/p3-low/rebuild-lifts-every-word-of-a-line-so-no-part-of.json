@@ -1,0 +1,58 @@
+{
+  "id": "rebuild-lifts-every-word-of-a-line-so-no-part-of",
+  "title": "Rebuild lifts every word of a line, so no part of a label stays painted on the capture",
+  "goal": "When a screenshot is rebuilt as pieces, some words in the middle of a line are left painted on the picture while the words either side become text, so after Simplify or a resize the line reads in two sizes (Record Screen / Video... on the Settings capture). Every word of a line should come out together.",
+  "epic": "video-sizzle",
+  "priority": "p3-low",
+  "seq": 140,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T17:42:51.649Z",
+  "updated": "2026-12-13T22:54:34.662Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen 2026-12-03 by the runner on a-rebuilt-screen-stays-whole-and-readable-when-i: queue/audits/2026-12-03-rebuilt-screen-whole-simplify-dark.png shows Record and Screen / small (left on the capture) beside Video... grown. Reproduce: separate_into_layers / rebuild_as_pieces on queue/audits/2026-12-02-rebuild-live-0-settings-shot.png, Record row y about 959 px: TextRunSweep found no run over Screen /. The same runner saw Capture FullScreen (space dropped between two runs) at rest and when resized. Not the busy-page box pass (LayerSeparator+BusyGround), which only runs after the text.",
+  "acceptance": [
+    "Rebuild on the dark Settings capture lifts Record Screen / Video... as words with nothing of it left on the capture",
+    "After Simplify that row reads at one size, like its neighbours",
+    "No line on that capture loses the space between two of its words"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T17:42:51.651Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-04T13:16:38.415Z",
+      "note": "seq 115 -> 120"
+    },
+    {
+      "t": "2026-12-07T14:21:15.652Z",
+      "note": "seq 120 -> 120"
+    },
+    {
+      "t": "2026-12-08T14:40:58.158Z",
+      "note": "seq 120 -> 130"
+    },
+    {
+      "t": "2026-12-09T13:36:12.728Z",
+      "note": "seq 130 -> 150"
+    },
+    {
+      "t": "2026-12-12T14:25:13.118Z",
+      "note": "seq 150 -> 140"
+    },
+    {
+      "t": "2026-12-13T22:54:34.571Z",
+      "note": "priority p2-normal -> p3-low"
+    },
+    {
+      "t": "2026-12-13T22:54:34.661Z",
+      "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    }
+  ],
+  "walks": [
+    "rebuild-as-pieces-walk"
+  ]
+}
