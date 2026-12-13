@@ -26,7 +26,15 @@ RUNNER=$(ps -axo pid=,ppid=,command= | awk -v loops=" $LOOPS" 'index(loops, " " 
 
 TASK=$(node -e 'try{const s=require("./queue/status.json");process.stdout.write((s.task&&s.task.id)||"")}catch{}')
 MARK=$(( $(wc -l < queue/loop.log) + 0 ))
+# Everything the runner started dies with it. A background command it left
+# running (an export) is handed to launchd when the runner dies and runs on:
+# on 2026-12-12 a stopped runner's 240p export kept the GPU busy for 36 minutes
+# beside the next runner's, so the draft the user was waiting on took twice as
+# long. Take the whole tree now, while it still hangs off the runner.
+tree_of() { local p; for p in $(pgrep -P "$1"); do print "$p"; tree_of "$p"; done; }
+KIN=$(tree_of "$RUNNER" | tr '\n' ' ')
 kill "$RUNNER"
+[[ -n "$KIN" ]] && kill ${=KIN} 2>/dev/null
 for i in {1..60}; do
   tail -n +"$MARK" queue/loop.log | grep -aq "runner exited" && break
   sleep 1
