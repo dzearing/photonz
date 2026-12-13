@@ -23810,3 +23810,13 @@
 {"t":"2026-12-13T10:54:49.394Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T10:54:49.481Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T10:54:49.568Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Fourth slice landed (d5c48c926): shapes and lines across a face's edges, Line and Eraser tools, agent line/erase steps, walk + audit. Inference hints, menu entries, move/rotate/scale, groups, render parity, perf and the house reel are still open."}
+{"t":"2026-12-13T11:18:08.312Z","ev":"slice_pass","walks":10,"passed":10,"failed":0,"seconds":647,"of":1293,"couldNotRun":0,"timedOut":false,"rotating":true,"from":185,"to":188,"moved":3}
+{"t":"2026-12-13T11:18:08.524Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
+{"t":"2026-12-13T12:07:45.737Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":["modeler-first-solid-walk","modeler-door-line-eraser-walk","modeler-snap-hints-walk"]}
+{"t":"2026-12-13T12:08:18.180Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T12:08:18.265Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T12:08:18.349Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T12:08:18.439Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T12:08:18.536Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T12:08:18.621Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T12:08:43.458Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Fifth slice landed (4f9250033): snapping hints (endpoint, midpoint, center, on edge, on face, coloured axes, parallel, perpendicular), arrow-key and Shift locks, push-pull to a corner's level, modelling tools and axis locks in Edit > Tools; walk modeler-snap-hints-walk + audit. Select/move/rotate/scale, arrays, divide, more draw tools, groups, render parity, perf and the house reel are still open."}
