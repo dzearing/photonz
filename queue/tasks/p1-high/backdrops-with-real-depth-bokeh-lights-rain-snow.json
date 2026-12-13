@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 100,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:03:43.334Z",
-  "updated": "2026-12-13T21:53:26.698Z",
+  "updated": "2026-12-13T22:49:57.051Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". No stored subjects or pictures (objectives principle 2026-10-20): everything generated from parameters. Related: particles-that-belong-to-a-shot-a-burst-of-confe (bursts and falling petals or flakes from a point: share the particle system, do not build two), energy-ribbons-a-swoosh-or-paint-stroke-that-tra, the light-all-round task (environment light; a 3D backdrop should light the set through it where it glows), and the Library task the-library-and-title-restyle-stop-offering-back (stock looking backgrounds). Rain and snow should also work as a weather layer over a lit set, not only as a backdrop.",
@@ -46,6 +46,10 @@
     {
       "t": "2026-12-13T21:53:26.697Z",
       "note": "From the one-take flight test film (a-reel-that-flies-one-seamless-path-through-a-3d, 2026-12-13): a flight through dark space needed points at many depths for parallax; there is no field of them, so Scripts/one-take-flight-reel.mjs adds 110 ellipses one add_shape and one set_layer call each (220 calls). A depth field an agent places in one call, spread over the route, is what the flight wanted."
+    },
+    {
+      "t": "2026-12-13T22:49:57.050Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ]
 }

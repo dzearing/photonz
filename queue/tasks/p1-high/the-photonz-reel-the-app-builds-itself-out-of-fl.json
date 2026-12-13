@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 140,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T01:31:15.790Z",
-  "updated": "2026-12-13T14:31:59.054Z",
+  "updated": "2026-12-13T22:49:57.795Z",
   "deps": [
     "a-camera-for-the-whole-edit-drift-push-in-whip-p",
     "light-shafts-and-lens-effects-drawn-per-pixel-go",
@@ -261,6 +261,10 @@
     {
       "t": "2026-12-13T14:31:59.053Z",
       "note": "seq 130 -> 140"
+    },
+    {
+      "t": "2026-12-13T22:49:57.794Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ],
   "started": "2026-12-08T01:22:44.707Z",

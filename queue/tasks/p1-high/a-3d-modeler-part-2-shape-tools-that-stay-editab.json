@@ -2,14 +2,14 @@
   "id": "a-3d-modeler-part-2-shape-tools-that-stay-editab",
   "title": "A 3D modeler, part 2: follow a path, offset, combine solids, bend, twist and smooth",
   "goal": "Add the tools that turn simple pushed-and-pulled shapes into finished objects: sweep a face along a path (follow-me), offset a face's edge inwards or outwards, combine solids by adding, cutting, intersecting and splitting, round or chamfer edges, bend, twist and taper a whole object, and smooth a blocky object by subdivision. Agents can use every one.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 30,
+  "seq": 2,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.716Z",
-  "updated": "2026-12-13T14:31:58.096Z",
+  "updated": "2026-12-13T22:49:48.865Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-13T14:31:58.095Z",
       "note": "seq 3.6 -> 30"
+    },
+    {
+      "t": "2026-12-13T22:49:48.864Z",
+      "note": "seq 30 -> 2"
     }
   ]
 }

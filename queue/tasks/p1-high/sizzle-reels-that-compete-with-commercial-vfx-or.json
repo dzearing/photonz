@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 130,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-13T14:31:58.963Z",
+  "updated": "2026-12-13T22:49:57.709Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -114,13 +114,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-13T14:31:58.962Z",
-      "note": "... 27 earlier entries elided",
-      "elided": 27
-    },
-    {
-      "t": "2026-12-09T13:02:09.113Z",
-      "note": "Measured in light pass 3 (task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig): rim light + mirror floor. Blind judge (judge-3, judge-4 under queue/reels/private/sizzle-vfx-reel-1/) 6/5/4/3/4/4/3 and 6/5/4/3/4/4/4 against pass 2 in the same runs 6/4/4/3/4/4/3 and 5/4/4/3/4/4/3. Both judges still ask for the real app on screen and call out the wordmark's doubled shadow (the key's shadow at a low angle reading as a ghost copy) plus its mirrored reflection."
+      "t": "2026-12-13T22:49:57.708Z",
+      "note": "... 28 earlier entries elided",
+      "elided": 28
     },
     {
       "t": "2026-12-09T13:36:09.253Z",
@@ -513,6 +509,10 @@
     {
       "t": "2026-12-13T14:31:58.961Z",
       "note": "seq 120 -> 130"
+    },
+    {
+      "t": "2026-12-13T22:49:57.707Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ],
   "started": "2026-12-12T11:21:21.357Z",

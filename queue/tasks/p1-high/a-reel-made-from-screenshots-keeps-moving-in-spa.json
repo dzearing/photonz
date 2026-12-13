@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 60,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T22:18:06.960Z",
-  "updated": "2026-12-13T22:49:40.887Z",
+  "updated": "2026-12-13T22:49:56.868Z",
   "deps": [
     "a-reel-that-flies-one-seamless-path-through-a-3d"
   ],
@@ -96,6 +96,10 @@
     {
       "t": "2026-12-13T22:49:40.886Z",
       "note": "ran out of turn with 9 file(s) still changed: Sources/Photonz/Agent/AgentMakeReelWork.swift, Sources/PhotonzCore/AgentMakeReel.swift, Tests/PhotonzCoreTests/AgentMakeReelTests.swift, plugin/skills/photonz/SKILL.md, plugin/skills/photonz/recipes/reel-from-screenshots.md, plugin/skills/photonz/recipes/reels.md, Sources/Photonz/Agent/AgentReelFormsWork.swift, Sources/PhotonzCore/ReelForms.swift, Tests/PhotonzCoreTests/ReelFormsTests.swift. Put aside so the next task started clean; restore with `git stash apply d5ea65f79b0ee2770585a47bbdff00e0ff914faa` before carrying on."
+    },
+    {
+      "t": "2026-12-13T22:49:56.867Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ],
   "source": "user",

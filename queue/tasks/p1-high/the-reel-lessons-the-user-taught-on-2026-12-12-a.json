@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:45:13.199Z",
-  "updated": "2026-12-13T21:53:26.782Z",
+  "updated": "2026-12-13T22:49:57.883Z",
   "deps": [
     "dust-in-the-light-stays-fine-and-natural-when-th",
     "a-pointer-only-when-the-story-needs-one-designed"
@@ -83,6 +83,10 @@
     {
       "t": "2026-12-13T21:53:26.781Z",
       "note": "Seen on the one-take flight test film (2026-12-13): Scripts/reel-floors.mjs reads a one take's arrive-and-leave at each stop as a yo-yo ('out, in, out from 3 to 8.6 s') and the fast first departure as cuts ('beats, 10 cuts a minute') while reel-flow finds 0 cuts in 18 s. Its yo-yo and form readings treat a flight's stops as zoom habit; a person running it on a one take sees the wrong verdict."
+    },
+    {
+      "t": "2026-12-13T22:49:57.882Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ],
   "started": "2026-12-13T19:10:00.646Z"

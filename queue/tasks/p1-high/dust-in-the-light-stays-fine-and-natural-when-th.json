@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 120,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T13:03:43.573Z",
-  "updated": "2026-12-13T20:59:08.766Z",
+  "updated": "2026-12-13T22:49:57.275Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also the northern lights background is a bit repetitive. What about bokeh? What about true 3d bgs? I see dust in the light sometimes, but it's horrible when zoomed in to circles and i dunno how to fix that. But i love 3d effects, rain, snow, energy, abstract 2d that is more colorful/ambient. Every signle time, a purple northern lights bg. It feels extremely ameteur\". Where: motes are a separate pass in Sources/PhotonzRender/LightTransport.swift (motesPipe ~74, dustBounds ~273) and LightTransportShaders.swift (MoteIn pos + radius, MoteOut screen x, y, radius px, depth ~96 to 97; aperture uniform ~66: radius m, focus distance, blades, cat's eye). Suspect, unconfirmed: each mote is drawn as a screen disc whose radius grows with defocus without its brightness spreading over the disc, and near motes are not culled, so a close or wide-open shot turns a mote into a big bright coin; the noisy grey discs seen in Lamplighter pass 2 floor reflections (queue/audits/2026-12-10-panes-pop-back-17s-30fps.png) may be the same thing reflected. Related: real-light-in-a-furnished-room-scores-closer-to (dusty sunlight look bar).",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-13T20:59:08.765Z",
       "note": "2026-12-13, from the-reel-lessons-the-user-taught-on-2026-12-12-a: floors 1, 2 and 5 are now measured in watch_video (stageFloors, StageFloors.swift); floor 6 is the one waiting on this task's mote measure, added to this checklist."
+    },
+    {
+      "t": "2026-12-13T22:49:57.274Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ]
 }

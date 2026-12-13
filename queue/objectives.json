@@ -1,6 +1,6 @@
 {
-  "updated": "2026-11-28T22:13:42.600Z",
-  "focus": "video-sizzle",
+  "updated": "2026-12-13T22:50:09.507Z",
+  "focus": "modeler-3d",
   "principles": [
     "Feature work dominates. Foundational work earns its place by unblocking the feature in focus, and says which one in its goal.",
     "Every area of the window has one purpose, and everything in it serves that purpose. Putting a control in an area whose purpose it does not share (zoom in the tool bar, a meter in the timeline bar, a sentence in the chrome) confuses people, however useful the control is. Elegant, easy to understand and sensible to an end user beats complete. (The user, 2026-09-29.)",
@@ -15,6 +15,25 @@
     "Photonz is light on memory. The app stays small however long it is open, every cache has a limit and lets go under pressure, and anything big a feature loads (a model) is let go when it is not in use. A memory budget is measured, not assumed. (The user, 2026-10-23.)"
   ],
   "epics": [
+    {
+      "id": "modeler-3d",
+      "title": "A 3D modeler: draw, push-pull, shape and sculpt real solids",
+      "note": "The user, 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Wants viewport configuration, wireframe, shaded and textured modes, a video of the workflow and amazing things built with it. No new reel tasks while this is the focus.",
+      "stage": "now",
+      "children": [],
+      "spec": {
+        "mocks": [
+          "none yet: the modelling view as built (queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png and the other modeler audits) is the floor; a viewport header and display-mode mock is part of the modeler part 1 task"
+        ],
+        "competitors": [
+          "SketchUp: draw on faces, push-pull, inference snapping, typed sizes; the workflow to match and beat",
+          "Shapr3D: a modern, polished Mac-native direct modeller; the bar for feel",
+          "Blender and Cinema 4D: viewport headers, four-up views, wireframe, solid, material preview and X-ray display modes; the bar for viewport configuration",
+          "Rhino: true curves and robust solid booleans; the bar for round things staying round"
+        ],
+        "workflow": "From an empty ground: draw a rectangle, push-pull it into a box, draw on its top face, push a hole through, type exact sizes, switch to four-up and wireframe, then textured, and render it under real light. Count the steps against SketchUp."
+      }
+    },
     {
       "id": "agent-drivable",
       "title": "Make Photonz completely drivable by an AI agent",
@@ -165,7 +184,7 @@
         {
           "id": "video-sizzle",
           "title": "Sizzle reels: an agent makes a high energy launch video that builds to a reveal",
-          "stage": "now",
+          "stage": "later",
           "note": "The user, 2026-11-24: agents should make sizzle reels with Apple smoothness, high energy music that builds, the most credible moments of an app and crescendos that reveal something massive. The focus since 2026-11-28 (the user: \"I'd like you to focus on the sizzle reel efforts. I'd like to be seeing a plethora of examples, assessments, feature gaps and fills to make the absolutely highest quality sizzle reels. There's a lot I see out there that we just do not have.\"). Perf that is good enough waits at p2. Every reel goes on the Reels page (queue/bin/reel-add.mjs).",
           "success": [
             "An agent, with only the Photonz tools and skill, makes a 30 to 60 second reel of any app that scores close to the reference board's real launch films on a blind rubric.",

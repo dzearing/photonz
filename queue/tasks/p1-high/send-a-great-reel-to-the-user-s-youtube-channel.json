@@ -5,11 +5,11 @@
   "epic": "video-share",
   "priority": "p1-high",
   "seq": 110,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T12:54:15.817Z",
-  "updated": "2026-12-13T14:31:58.789Z",
+  "updated": "2026-12-13T22:49:57.621Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: \"also on the reels, i'd like to have some way to upload to my youtube account for the really good ones\". Dashboard work (docs/design/mocks), not the app. Reels are listed by serveReels in docs/design/mocks/dev-server.mjs (~356), private ones flagged private: true (~364). The repo is PUBLIC and brand spec ads must never leave this Mac (queue/reels/private/, ~/Movies/Photonz Sizzle Masters): treat a leak as the worst failure of this task. YouTube's API daily quota allows about six uploads a day on a new project (1,600 units each); say so on the guide.",
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-13T14:31:58.788Z",
       "note": "seq 90 -> 110"
+    },
+    {
+      "t": "2026-12-13T22:49:57.620Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ]
 }

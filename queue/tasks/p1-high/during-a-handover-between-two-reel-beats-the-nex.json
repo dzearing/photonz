@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 250,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T22:18:07.096Z",
-  "updated": "2026-12-13T14:32:00.009Z",
+  "updated": "2026-12-13T22:49:57.148Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-09 by the sizzle skill task (claim 4), eval 4: film 6 (Photonz, 60 s, Aurora) at 44.2 to 44.4 s, the slide or pushInDepth into Fifty tracks, no sweat: the outgoing timeline strip lies over the incoming headline for about 3 frames (queue/audits/2026-12-09-sizzle-eval-4-handover-covers-headline.jpg, top row, third frame). Film 2 (Hoppscotch, 9:16) at about 9 s: the outgoing JSON screen covers Headers, auth (queue/reels/private/2026-12-09-sizzle-eval-4-vertical-feed-reel.jpg (this Mac only: a real product), seventh frame). Both blind judges named film 6s moment as a worst moment (titles collide mid-transition). Likely cause: make_reel lays each beat on its own tracks and draw order is track order, so during a transition the outgoing beats screen track sits above the incoming words. Saved calls: /tmp/sizzle-eval-4/roundE/{2,6}/transcript.jsonl.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-13T14:32:00.008Z",
       "note": "seq 230 -> 250"
+    },
+    {
+      "t": "2026-12-13T22:49:57.147Z",
+      "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
     }
   ]
 }

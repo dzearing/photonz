@@ -2,7 +2,7 @@
   "id": "a-3d-modeler-part-1-open-any-solid-and-edit-its",
   "title": "A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes",
   "goal": "Build modelling the way the best direct modellers work: draw lines, rectangles, circles and Pen shapes on the ground or on any face, and a closed shape becomes a face; pull or push a face to make or cut a solid; everything snaps to the axes, to points, edges, midpoints and faces already there, with coloured hints saying what it snapped to; type an exact size while dragging. It should feel like the best of that kind of tool, without its bugs: faces that never fail to form, no geometry sticking together by surprise, no inside-out faces.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 1,
   "status": "pending",
