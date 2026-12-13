@@ -32,7 +32,13 @@
           "Rhino: true curves and robust solid booleans; the bar for round things staying round"
         ],
         "workflow": "From an empty ground: draw a rectangle, push-pull it into a box, draw on its top face, push a hole through, type exact sizes, switch to four-up and wireframe, then textured, and render it under real light. Count the steps against SketchUp."
-      }
+      },
+      "success": [
+        "A SketchUp user builds a small house (floor, walls, a door through, a roof, a window array) in the modelling view at Next defaults without being taught, in fewer steps than in SketchUp, walked by a playtest",
+        "The viewport can be set up like a pro 3D app: standard views, perspective or flat, one or four viewports, and Wireframe, Shaded, Textured and X-ray modes, each switching in one frame and holding 60 fps on a 20k face model",
+        "Round things stay round, booleans and fillets on curved solids stay watertight (the part 2 test set), and sculpting holds 60 fps on 200k triangles",
+        "The user has watched a workflow video of a real modelling session and seen at least three showcase objects built only with the modeler, judged sharp at full size"
+      ]
     },
     {
       "id": "agent-drivable",
