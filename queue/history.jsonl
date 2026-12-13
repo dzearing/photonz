@@ -23996,3 +23996,15 @@
 {"t":"2026-12-13T20:59:08.852Z","ev":"task_note","id":"a-pointer-only-when-the-story-needs-one-designed"}
 {"t":"2026-12-13T20:59:27.019Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
 {"t":"2026-12-13T20:59:27.111Z","ev":"task_pending","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","from":"in_progress","note":"floors 1, 2, 5 measured in watch_video (e0574ccd1); waits on the pointer and dust tasks for floors 7 and 6"}
+{"t":"2026-12-13T21:13:48.993Z","ev":"slice_pass","walks":15,"passed":15,"failed":0,"seconds":689,"of":1294,"couldNotRun":0,"timedOut":false,"rotating":true,"from":190,"to":200,"moved":10}
+{"t":"2026-12-13T21:13:49.226Z","ev":"leftovers_handed","id":"a-reel-that-flies-one-seamless-path-through-a-3d","task":"a-reel-that-flies-one-seamless-path-through-a-3d","count":1}
+{"t":"2026-12-13T21:13:49.228Z","ev":"task_started","id":"a-reel-that-flies-one-seamless-path-through-a-3d","title":"A camera can fly one seamless path through a 3D world, from one thing to the next, when a film wants that","priority":"p1-high"}
+{"t":"2026-12-13T21:38:40.430Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-13T21:51:04.241Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":10,"to":1}
+{"t":"2026-12-13T21:53:26.699Z","ev":"task_note","id":"backdrops-with-real-depth-bokeh-lights-rain-snow"}
+{"t":"2026-12-13T21:53:26.783Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
+{"t":"2026-12-13T21:54:18.990Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-13T21:54:19.076Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-13T21:54:19.169Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-13T21:54:19.256Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
+{"t":"2026-12-13T21:54:40.304Z","ev":"task_done","id":"a-reel-that-flies-one-seamless-path-through-a-3d","from":"in_progress","note":"Camera flight (fly_camera) drawn as a path with numbered stops on the canvas, edited by dragging its diamonds on the Camera row, one undo; read back with roughness, travel, depth, turn. Test film (not Lamplighter) Scripts/one-take-flight-reel.mjs: 18 s, 0 cuts, roughness 0.064, depth 3,568 pt, turn 116 degrees vs pass 7's 12 cuts in 30 s; five drafts on the Reels page; audit queue/audits/2026-12-13-camera-flight-one-take.json. Verified: camera-flight-walk at Next defaults (real captures), CameraFlight tests, full Scripts/test.sh green, d0746dde2."}
