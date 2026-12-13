@@ -1,622 +1,209 @@
-# Reels: a sizzle, demo or launch reel
+# Reels: a sizzle, demo or launch film
 
-## The quick path: a reel of an app from its screenshots
+This page is how to think about a film: what it says, the form that says it,
+the floors no reel goes under, and the review. The tools live beside it, read
+the ones this film needs:
+- `recipes/reel-from-screenshots.md`: `make_reel`, a plan built in one call.
+- `recipes/reel-edit.md`: recordings and stills on a timeline, pointing the
+  eye, time, the finish, music and sound, and watching it.
+- `recipes/reel-sets.md`: a built set in 3D: screens as pieces, the camera
+  and a one take flight, real light, glass, lens, solids, devices, moves.
+- `recipes/reel-type.md`: words that hit and the end card.
 
-`recipes/reel-from-screenshots.md` is the whole build: a written plan, then
-`make_reel` in one call. This page is for what it does not make: a recording
-(`set_framing`, `lift_out`), pieces that move on their own (`move_piece`), a
-device, a camera move across the set, and a brief that is more than a tour.
-
-## A sizzle reel: the brief, the storyboard, the build, the review
+## What it has to say, before what it looks like
 
 "Make a sizzle reel of X", "a launch video", "a reel out of these": the person
-wants a film that carries one message to one audience. It is not screenshots
-with words, music and transitions; that is a slideshow, and a slideshow fails
-however polished each slide is. Every reel is designed for what it has to say, to whom, and where, so
-two reels never come out the same. Plan in writing before any tool call; the
-tools are in the sections below.
+wants a film that carries one message to one audience. Screenshots with words,
+music and transitions is a slideshow, and a slideshow fails however polished
+each slide is. Plan in writing before any tool call.
 
-**First, understand what this film is for.** Look at everything you were given
-(`list_history`, the screenshots and recordings, the product's own site if they
-named one): every still, and frames from every recording, so you know what is
-really there. Then answer, in a line each:
-- **Who sees it, where, and how.** A homepage visitor who has never heard of
-  the product, a person who already uses it every day, a room at a talk, a
-  thumb scrolling a phone, someone reading an email. Where it plays decides
-  most of the form before any idea does: whether there is sound, which way the
-  frame faces, how long anyone will watch, whether it ends or repeats, whether
-  anything may sit where the page puts its own words.
-- **The one thing they should come away with**, in a sentence: what they will
-  believe, feel or do afterwards. Not a list of features; the change in their
-  mind.
-- **What is implied but unsaid.** Read the ask for what it takes for granted.
-  People who already own the product do not need it revealed or branded at
-  them; they need to see what they did not know it does. Footage from one side
-  of a product shown to people on the other side means the same pictures must
-  mean something else. A feeling named in the ask (pride, calm, relief) is the
-  film's tone, and the film's own look has to agree with it: lit glass and a
-  big hit say "new and premium", which is wrong for a message about
-  looseness, warmth or quiet. Write down each thing you took to be true and
-  what you took it from.
+**Understand what it is for.** Look at everything you were given
+(`list_history`, the screenshots and recordings, the product's own site if
+they named one): every still and frames from every recording. Then a line each:
+- **Who sees it, where, how.** A homepage visitor who never heard of it, a
+  daily user, a room at a talk, a thumb on a phone, an email. Where it plays
+  decides much of the form: sound or not, which way the frame faces, how long
+  anyone watches, whether it ends or repeats.
+- **The one thing they come away with**, in a sentence: the change in their
+  mind, not a list of features.
+- **What is implied but unsaid.** People who own the product need to see what
+  they did not know it does, not a reveal. A feeling named in the ask (pride,
+  calm, relief) is the film's tone, and its look must agree: lit glass and a
+  big hit say "new and premium", wrong for warmth or quiet. Write down each
+  assumption and what you took it from.
 
-**Ask only when you cannot tell.** If the ask and the materials do not say
-who it is for, where it plays or what it should get people to do, ask before
-planning: at most three short questions, each saying how the answer changes
-the film. Anything you can infer or live with is an assumption written down.
+If the ask and materials do not say who it is for, where it plays or what it
+should get people to do, ask: at most three short questions, each saying how
+the answer changes the film.
 
-**Then design the film for that message.** Every choice below follows from the
-understanding, and the plan says why for each:
-- **The form.** Length, aspect, sound, and the shape: a build to a reveal,
-  one continuous move, a change of mind, or a loop with no beginning or end.
-  Sixteen launch films share one shape (a short hook, a long build, a peak,
-  sometimes a dip of about a second, the reveal at about three quarters on
-  the music's biggest hit, a long quiet end card) because a launch to people
-  who have never seen the product, sound on, earns a withheld reveal. When
-  the audience already has it, the sound is off, the film repeats, or the
-  message is an attitude, that reason is gone and so is the shape. A film
-  behind other words is atmosphere: one slow motion, nothing to read.
-- **The idea**: one thread the whole film follows (a task carried through, a
-  doubt answered, one object travelling, the familiar turning new). Weigh two
-  or three for this message and say why yours fits best. Each beat leaves the
-  viewer knowing or feeling something the next one needs; two beats that
-  could swap places are saying the same thing, so one goes.
-- **What to show.** What proves the message on screen rather than in words:
-  the claim visibly happening. Of a dozen things the product does, show the
-  two or three that carry the point. Plan only from what is in the materials
-  and what the tools below can make: a logo, a screen or a moment you do not
-  have is not in the plan unless you say where it comes from.
-- **The pace** follows the meaning: it rushes where the story gathers
-  momentum and breathes where the viewer must take something in. A film meant
-  to calm moves slowly and evenly; a brag can burst. A 3D set is one flight
-  (One take, below), cut only where the story jumps; flat recordings cut
-  about every 1.3 s in the build and hold the reveal on long shots.
-- **The opening and the ending.** Frame 1 is one full-frame subject already
-  moving, never a small strip, a blank page or a wall of words. The ending is
-  where the message lands, so it is shaped by what the viewer should do next:
-  the product's mark and a line when the film introduces it, the action to
-  take when they already have it, nothing at all when the film repeats (its
-  last frame flows into its first). Show the mark at most once.
-- **Words.** A muted film tells its story in its words, so they are written
-  for that; a film with sound can leave more to the picture and the music. At
-  most four words a card, set as "Type that hits" says.
+**Imagine the film first, then build what you can.** Write in a few lines the
+film you would make if the tools could do anything, then the one you can make
+today. Where the second is smaller, say so in your notes; never shrink the
+idea silently to fit the tools.
 
-**Handovers carry the story.** A handover is how one beat becomes the next,
-and it comes from what is on screen at both ends, never from a list. Look at
-the last frame of one beat and the first of the next and find what they share:
-a shape (match cut), a piece that carries forward, a move that continues, a
-push into a control until it fills the frame, the next shot inside a shape of
-this one (`set_mask` `maskedBy`), a set assembling into the next screen, the
-press and its result (cut on the action), the grade turning on a hit, a
-word held while the picture changes. A plain
-cut with its reason is the usual handover between recordings; a designed one
-is spent where the story turns, or it is decoration.
+## The form is invented for each film
+
+The failure to avoid is sameness: a screen on a card, a headline beside it, a
+pointer clicking, a purple aurora behind, cut to the next card. Each choice is
+fine alone; made by default every time they read as a template, cookie cutter
+and amateur. The answer is not a better template: decide each film fresh.
+
+Start from the message, then ask what form would carry THIS message for THIS
+product, and weigh several before picking. A film about panes of a terminal
+was shot as glass panes lit in a dark hall, music cut to them, and read as
+made for its subject; the same tools on a cards-and-headline layout read as a
+slide deck. The form came from the product.
+
+**A palette, not a recipe.** Any of these can be right, alone or mixed:
+- hard cuts between composed frames, when the rhythm wants it;
+- one camera flight through a world built from the product (`fly_camera`,
+  `recipes/reel-sets.md`), the stage built first and things waking as the
+  camera reaches them, never stopping on groups;
+- a transition invented for this film: a pane becomes the next shot, a line
+  of text turns into a road, a control pushed into until it is the frame;
+- one hero object studied in light;
+- a typographic piece, where the words are the picture;
+- a real recording of someone using it, simply playing;
+- the screen mocked up cleanly (a web page with `preview_web_page`, or a
+  `new_picture`) and shot, so each key shot holds exactly what the story
+  needs rather than what a screenshot happened to contain.
+Notice when you reach for what you used last time; if the last film's viewer
+would know this one as the same format, say why that is right here. Screens
+as materials do not make it a screens-on-cards film: a screen can be the
+world flown through, the object lit, the thing mocked up and shot close, or
+the words. `make_reel`'s layout (`recipes/reel-from-screenshots.md`) is the
+one agents have reached for every time, so it is chosen only with a reason
+another form could not answer.
+
+**The shape.** A build to a reveal, one continuous move, a change of mind, or
+a loop. The launch shape (a short hook, a long build, a peak at about three
+quarters on the music's biggest hit, a quiet end card) is for people who have
+never seen the product, sound on. When they already have it, the sound is off,
+it repeats, or the message is an attitude, the shape goes too. A film behind
+other words is atmosphere: one slow motion, nothing to read.
+
+**The idea** is one thread the film follows (a task carried through, a doubt
+answered, one object travelling, the familiar turning new). Weigh two or
+three. Each beat leaves the viewer knowing something the next needs; two
+beats that could swap say the same thing, so one goes.
+
+**What to show** proves the message on screen: the claim visibly happening.
+Of a dozen things the product does, the two or three that carry the point.
+Plan only from the materials and what the tools can make.
+
+**The pace follows the meaning**, never a cut rate: it rushes where the story
+gathers and breathes where the viewer must take something in. A calming film
+moves slowly and evenly; a brag can burst. Count words, not cuts: each line
+holds still and sharp for its reading time.
+
+**The opening and the ending.** Frame 1 is one full-frame subject already
+moving, never a blank page or a wall of words. The ending is where the viewer
+should go next: the mark and a line when the film introduces the product
+(`recipes/reel-type.md`), the action to take when they have it, nothing when
+it loops. The product's link, when there is one, held readable for 2 s or more.
+
+**Questions worth asking each time**
+- Does each moment show one thing, in the order a reader takes it in (left
+  to right, top to bottom)? Is anything on screen that need not be?
+- Are the camera, light, material, focus and grade saying something, or just
+  there?
+- Is the pointer there because a person's action is the point, or by habit?
+  Not every film needs one. When it clicks, it clicks a real control and the
+  control answers in the next frames.
+- Is the backdrop chosen for this film, or left on a default? A dark set, the
+  product's own colour, paper, a real room or no backdrop at all are as
+  available as any moving one.
+- Does a change arrive with its cause? A pane that glows after its words have
+  typed reads as late: the colour comes in as the words do.
+- Is the colour quiet enough that the material reads first?
+- When someone says it reads as a slideshow, did the structure change, or
+  only a number inside the same structure?
+
+## Handovers carry the story
+
+A handover is how one beat becomes the next, and it comes from what is on
+screen at both ends, never from a list. Find what the last frame of one beat
+and the first of the next share: a shape (match cut), a piece that carries
+forward, a move that continues, a push into a control until it fills the
+frame, the next shot inside a shape of this one (`set_mask` `maskedBy`), a
+set assembling into the next screen, the press and its result (cut on the
+action), the grade turning on a hit, a word held while the picture changes. A
+plain cut with its reason is the usual handover; a designed one is spent where
+the story turns, or it is decoration.
 `set_transition`'s kinds (the table on the map) are for when the content gives
-one a reason, never a default on every cut: one call per cut, `seconds` from
-`read_document`'s `cuts`, `lengthSeconds` about 0.4, `direction` (`left`,
-`right`, `up`, `down`) the way the outgoing shot leaves. Turns in depth
-(`flip`, `cube`, `swing`, `doorway`, `revolve`, `pushInDepth`) read as a set
-changing; `matchCut` is the morph: one thing (a button, a card) flies and grows
-into its place in the next shot, solid, as the rest dissolves (`from`/`to` are
-shares of each shot; between title pages, layers named alike move into place).
-`dissolve`, `blurThrough`, `dipToBlack` and `dipToWhite` read as calm; `push`
-and `wipe` as plain. A word card meant to hold across a transition keeps its
-strength with `set_layer` `keepThroughTransitions: true`.
+one a reason: one call per cut, `seconds` from `read_document`'s `cuts`,
+`lengthSeconds` about 0.4, `direction` (`left`, `right`, `up`, `down`) the
+way the outgoing shot leaves. Turns in depth (`flip`, `cube`, `swing`,
+`doorway`, `revolve`, `pushInDepth`) read as a set changing; `matchCut` is
+the morph: one thing flies and grows into its place in the next shot as the
+rest dissolves (`from`/`to` are shares of each shot; between title pages,
+layers named alike move into place). `dissolve`, `blurThrough`, `dipToBlack`
+and `dipToWhite` read as calm; `push` and `wipe` as plain. A word card meant to
+hold across a transition keeps its strength with `set_layer`
+`keepThroughTransitions: true`.
 
-**The look serves the message too.** Pieces in depth, lit, a glass pointer
-pressing and a moving camera are the look of a premium launch and say "new,
-precise, polished": use as little of it as the message needs (a recording
-simply playing, a still with a slow push, a tight crop, a flat card). Never
-float props (spheres, rings, pills, blocks) round the product; viewers read
-them as clip art. Atmosphere comes from `set_light` (`window`, `shimmer`,
-`bounce`, `haze`), slow and soft. One device per film (a run of one-word
-cards, a word set apart, a press with a ring), not all of them. The story
-agrees with itself: what is typed is what is found, and a line that names an
-action (tap, press, drag) has it happen on screen in the same beat. Words come
-from the product's own language, never reel habits: imperative pairs ("Type
-it. See it."), "Your turn." as the last line, a caption restating the picture.
+## The look serves the message
+
+Pieces in depth, lit, a glass pointer pressing and a moving camera say "new,
+precise, polished": use as little as the message needs (a recording simply
+playing, a still with a slow push, a tight crop, a flat card). Never float
+props (spheres, rings, pills, blocks) round the product; they read as clip
+art. Atmosphere comes from `set_light`, slow and soft. One device per film (a
+run of one-word cards, a word set apart, a press with a ring), not all. The
+story agrees with itself: what is typed is what is found, and a line that
+names an action has it happen in the same beat. Words come from the product's
+own language, never reel habits: imperative pairs ("Type it. See it."), "Your
+turn." as the last line, a caption restating the picture.
 
 **Write the storyboard before building**, as `<reel name>.storyboard.json`
-beside the export: `idea`, `opening`, `endCard`, and `beats` with `seconds`,
-`shows` (which pieces of which screen), `moves`, `camera`, `words`,
-`handover` (with its reason) and `why`. Another take reads the earlier
-storyboard first and changes the idea, opening, ending, order and most
-handovers; new music on the same story is the same film.
+beside the export: `who`, `oneThing`, `idea` (and the ones turned down),
+`form` (and the others weighed), `opening`, `endCard`, and `beats` with
+`seconds`, `shows`, `moves`, `camera`, `words`, `handover` (with its reason)
+and `why`. Another take reads the earlier storyboard first and changes the
+form, idea, opening, ending, order and most handovers; new music on the same
+story is the same film.
 
-**Pieces, shots and clicks, when the look calls for them.** `run_command
-rebuild_as_pieces` (`layers` [a still's clip]) turns a screen into panels,
-cards, controls and real text lined up with the capture (`read_document`
-names them). Only a picture is rebuilt, never a recording, and a whole-window
-capture brings its chrome as pieces too: crop first or `simplify_pieces` it
-away, and look at a frame. `pull_apart` parts every level in depth (a panel's
-rows leave it), so lift one card whole by keying its own `depth` and `scale`;
-`put_back_together` flattens the set. `run_command compose_shot` (`layers`
-[the piece], `composition`, `lasting` [the shot's length, always]) frames what
-the shot needs and moves the camera up to the cut: `hero` (one control),
-`spotlight` (one panel), `macro` (a detail, or words passed as `layers`),
-`stack` (steps), `fan` (choices), `line_up` (a flow, a before and after),
-`flat_lay` (an overview), `title_room` (the words carry it), `turntable` (an
-object, an end); pick the piece yourself, never repeat a
-composition twice running, and give a tall narrow panel `macro` or
-`spotlight`. A click on a rebuilt screen is `run_command click_it` (`layers`
-[the piece or its words]): pointer, press, pop and camera in one step, landing
-1.5 s after the playhead; leave 2 s between clicks on one set. The camera sees
-words and backdrop too: place words where it will show them, and scale a
-moving backdrop to 130 to 150 percent.
+## Floors no reel goes under
 
-**What bites on a built set.** Each of these cost a reel a take:
-- `rebuild_as_pieces` gives small parts (buttons, labels, rows) and a tool bar
-  as one picture, never a whole panel. For a panel or a single tool that must
-  move on its own, `duplicate_layer` the capture and key its `cropLeft`,
-  `cropTop`, `cropRight`, `cropBottom` (percent of the picture; pictures only,
-  not shapes). A wide thin strip (a timeline, a tab bar) reads better as one
-  cropped still tipped back and skimmed than as pieces.
-- Draw order is track order, not depth: a piece behind a window goes on a
-  track under it. Perspective pushes a piece brought forward out from the
-  middle: place it by where it lands on screen.
-- Camera keys on `Ease in out` stop at every key: `ease` `autoBezier` glides.
-- `click_it` wants about a second of the set on screen before it, and
-  `compose_shot` straight before a `click_it` on another piece leaves the
-  pressed one out of focus: one or the other per moment.
-- Start `set_light` `shafts` only after any piece that fills the frame has
-  settled, or the rays jump.
-- Solids at one depth pass through each other: to gather a row into a grid,
-  lift the ones changing rows up, then slide all on one curve.
-- Key a travelling `set_light` after the camera: a `set_camera` `curve` also
-  lands on the light's stretch it falls in.
-- A spotlight `add_lens` over the hero of a dense capture (ellipse, `dim` about
-  30, soft and feathered) reads as a pool of light and quietens the rest; put it
-  on a track under the words or it softens them too.
-- A clip that fades in from nothing at a cut, or a card faded to black before
-  one, leaves blank frames in the file: cut in at full. `add_clip` over a clip
-  brings the new clip's own sound back at full: silence it again.
-- `set_layer` `opacity` runs 0 to 1, `set_keys` `opacity` 0 to 100.
-  `remove_keys` leaves the layer at the value it had at the playhead (opacity 0 if
-  it was fading in there): `set_layer` the value you want right after.
-- Add, then `trim`, then `set_speed`, and never trim a clip whose speed you have
-  changed: the trim reads the wrong clock. To re-cut one, delete it and lay it again.
-- Check the exported file, not only the document: `watch_video` on the export
-  (`open_document` it) catches a held or black frame the edit does not show. A
-  file makes every hard cut read as a jump: judge cuts on the document.
-- A shot held over about three seconds needs something new in it (a press, a
-  change, a reveal), not only a slow push.
+Whatever the idea, a finished reel has none of these. Each has a check; run
+it on the frames named, not on the plan.
+1. **Words on an object stay on it** through the lens and every move. Check:
+   `video_frame` at the closest and the most turned moment; no letter past
+   the face's edge.
+2. **Things on a floor stand on it**, never sliced into it; a reflection
+   starts at the bottom edge. Check: `video_frame` where each piece lands.
+3. **Moving pieces never jump back or pass through each other.** Check:
+   `watch_video` (a jump is a hitch) and frames where pieces cross.
+4. **The light does not change by accident.** It holds from shot to shot
+   (within about a fifth in brightness) unless the plan says it changes, and
+   something switching on adds light, never takes it away. Check: frames
+   either side of each cut and each switch-on.
+5. **Glass reads as an object**: its face clearly brighter or different from
+   what is behind it, what is behind it diffused, the face smooth (no grain,
+   no sparkle at its foot). Check: `video_frame` close on the face.
+6. **Dust stays a glint up close**, never a disc. Check: the closest frame.
+7. **A click lands on a control and the control answers.** Check: the frame
+   of the press and half a second after.
+8. **The closing link is readable**, strong against what is behind it (4.5 to
+   1) for 2 s or more.
+9. **Everything meant to be read can be read** at its size and for its time.
+   Check: `watch_video`'s line problems.
+10. **The camera does not yo-yo.** Pushing in, pulling out and centring are
+    good for flow and emphasis; the defect is in, out, in, out by habit with
+    no time to read (no more than one reversal of distance in any 6 s).
 
-**Sound, when there is sound.** Music sets the energy and the cuts follow it:
-`make_music` at the length with `peakSeconds` at the biggest moment (or
-`steady: true`), sync the big moments to its `sections` and `beats`, not every
-cut. Takes do not always hit where asked: `watch_video` with `revealSeconds`
-there, and if the sound does not lift, `place_music` another take or move the
-moment to the take's hit. Never fake the hit by dipping the level and turning
-it back up (it is heard as the volume cranking); bring a stem in on the beat
-instead. A muted film's time comes from the picture and its words.
+## Watch, judge, rework, then export
 
-**Watch, judge, rework, then export.** `watch_video` the whole film and fix
-every line of its `problems` (step 8 of "Making a reel"). Then watch it as the
-viewer named in your understanding, knowing nothing: write in a sentence what
-the film told you, and compare it with the message. If they differ, the film
-is not done, however good it looks. Then judge the craft, 0 to 5, on each
-quality this film's form uses (the pointer and the press, camera and depth,
-light, materials, spring timing, clean pieces, pacing, type, how it opens and
-ends); score what is on screen, not what was planned, and call a quality n/a
-when the film has no place for it. No quality under 3, an average of 3.5 or
-more; rework the lowest first, and if a tool is missing to move one, say
-which. Your own scores run high (about a point over a blind judge's on the
-same film): score from a contact sheet beside a reference you admire, not from
-memory of the plan, and when you can, have someone who has not seen the plan
-score it. Then `export` (a lit set: trial cuts with `draft: true`, minutes; the
-final once without) and `run_command save_as` the `.photonz` beside it.
-
-## Making a reel
-
-Each technique below works on any footage:
-
-1. **One frame, filled.** `new_video` 1920 by 1080 with the length you planned. A
-   backdrop first: `add_clip` `background` (Aurora, Light Leaks, Liquid Gradient and
-   the rest: a moving one) with `behind: true` and `lengthSeconds` the whole reel lays
-   it under every picture track in one call. For a flat or gradient fill instead,
-   `add_shape` a rectangle over the whole frame (`set_layer` `gradient` with two or
-   three brand colours and `gradientAngle` makes it a ramp), then `run_command add_track_below`
-   V1 (its answer's `addedTracks` gives the id) and `move_clip` it there. Put each
-   recording on with `add_clip` `seconds` and
-   `lengthSeconds` (it keeps that much of its start and covers nothing after), then
-   `trim` `fromSeconds` to its best moment; `set_layer` `cornerRadius` and `shadow`
-   float it above the backdrop. Check each answer's `replaced`: an `add_clip` over a
-   clip cuts it.
-   **Stills are pictures, never movies.** An art card, a dialog, a logo or an end
-   lockup you have as a PNG, JPEG or SVG goes on with `add_clip` `path` (a screenshot
-   in History by `historyIndex`), `seconds` and `lengthSeconds`: it lands over the
-   footage, fitted to the frame, and cards one after another share one row. Name a
-   picture `track` to cut it in between two recordings instead. Then keep it alive:
-   `set_keys` a slow push on its scale, never a still held dead.
-   A screen recording never sits between black bars: `set_framing` once frames every
-   recording as a card on a moving backdrop (floating for a tilted, drifting card).
-2. **Point the eye.** `add_lens` `does: spotlight` round the one control that matters
-   (`shape: ellipse`, `dim` 60 to 75, `feather` 30 or more), for just the seconds it
-   matters. `run_command punch_in` or `add_zoom` push in on it; `apply_zooms` follows
-   the recorded clicks; `set_clip` `clicks: true` marks each click a recording kept,
-   in the brand's accent (`clickColor`, `clickSize`), `clickStyle` ripple for a tap, pulse for a
-   press that matters, spotlight to dim the rest round it. A recording made with
-   Keep Shortcuts shows each shortcut pressed as keycaps with `set_clip`
-   `keycaps: true` (`keycapLook` dark or light; `keycapPlace` auto keeps them off
-   the clicks). To name a control while the camera moves, pin a callout to it:
-   `set_clip` `callout` (two or three words), `calloutX`/`calloutY` (the spot as
-   fractions of the recording, a click's x and y over its size), `calloutSeconds`,
-   `calloutDuration`, dressed in the brand's accent with `calloutColor` and one
-   arrow-label style as `calloutChip`. Its tip stays on the spot through zooms, moves and a
-   lift. To lift a card, a
-   field or a control OUT of a recording (it floats forward with a soft shadow
-   and a rim of light while the rest dims, then settles back), draw a
-   `spotlight` exactly round it with `add_lens` (`radius` its own corner radius,
-   `seconds`/`lengthSeconds` the stretch it stays up, 2 to 4 s), then
-   `run_command lift_out` with that lens in `layers`. Two to five spotlights in
-   `layers` lift together as an exploded view, each at its own depth, while the
-   camera sways slowly round them. Lift from a recording filling the frame
-   flat (no `set_framing`, zoom or keys on it, before or after). For a
-   product shot (a window turned in space on a set, the way launch films show an
-   app), `add_pointer` puts a big glass pointer over it that flies in turning,
-   presses each spot and sends a ring out: give `clicks` (`seconds`, `x`, `y`, the
-   spot its tip presses on the canvas, at least 0.45 s apart), or `fromClip` to make
-   the clicks a recording kept (`ripple` false for a quiet press). On a turned window, aim where the button lands on
-   screen. On a screen rebuilt as pieces, click
-   with `run_command click_it` instead: it plays the whole performance (way in,
-   lean, pop, shadow, neighbours, camera) in one step.
-3. **Moves that land.** `set_keys` scale, position, opacity, blur or `rotationY` with
-   curves that settle: `Ease out expo` for a quick arrival, `Ease out back` for a
-   small overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:
-   a 100 to 104 percent push keeps a held shot alive. Move
-   the camera, not every layer. A named move
-   is one call: `set_camera` `seconds` 2 `move` `pushIn` (or `pullOut`, `drift`
-   for a slow creep under a held shot, `orbit` round the set, `shake` for a hit,
-   and `whipLeft`, `whipRight`, `whipUp`, `whipDown` centred on a cut so it hides
-   the join), with `duration` to stretch or shorten it; fast moves smear by
-   themselves (`shutter`). Keys are a path of your own: `set_camera`
-   `seconds` with `depth`, `roll`, `tip`, `swing`, `curve`; `reset` clears.
-   A key's `curve` is the move into it: a cut is the next shot's first key
-   with `curve` `Hold`, to a framing that looks different.
-   **One take.** A 3D set is one flight, never a box a beat: lay the set out
-   along a route, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s,
-   `layer`, `layers` or `x` `y` `z`, `fill` 0.9 close to 0.3 roomy, `swing`
-   and `tip` varied so it arcs, `roll`). It eases, banks (`bank`), rises
-   (`arc`), dodges pieces; `ease`, `creep` tune it; `stop` ends it. The
-   lens stays `set_camera`'s. Change the set mid-flight.
-   Layers turned in 3D (`set_layer` `swing`, `tip`, `depth`) part around
-   it. Lit (`set_light` `on` true, a deep
-   `shadowColor` of the set's tone), each piece shadows what is behind it,
-   softer further forward: leave drop shadows off.
-   For a set that looks shot, a real light: `kind` `spot`, `bulb`, `sun` (hard)
-   or `window` (soft); each piece stands off the wall by its depth with a real
-   shadow; `dust` 0.2 to 0.4 sets motes. `global` is the painted light.
-   `cone` 5 to 10 is a blade (34 standard); `rim` true adds a
-   cool light from the other side (`rimAngle`, `rimAltitude` 90 is a top light,
-   `rimStrength`, `rimColor`).
-   `rimSoftness` 0.4 is a glint on glass, 1 a broad disc (by any face that
-   meets the lens, `rimAltitude` 40 or lower); `floor` `glossy` or `mirror` is black glass under the lowest piece
-   where it rests (a pane keyed up from below rises out of it) (`matte`, `satin`, `off`, `floorColor`, `floorGloss`; a cyc and plinths:
-   `recipes/product-shots.md`).
-   Keep the set dark. A pane lit from within: `add_solid` `material`
-   `frosted-glass` (glossy, blurs what's behind), `glow` #RRGGBB,
-   `glowStrength` (about 40: a muted tint), `glowReach` (20
-   pools), `glowCycle` every `glowCycleSeconds`; key
-   `glowOpacity` from first letter to last. It only adds light.
-   Metal or gloss looks photographed with `environment` (`studio`,
-   `overcast`, `sunset`, `window room`, an `.hdr`/`.exr`) lighting all round,
-   in reflections; `environmentTurn`, `environmentStrength` 1.
-   The light keys like the camera: `seconds` 0 `angle` 150, then `seconds` 4
-   `angle` 60 sweeps the shadows (`ease`). Depth 0 stands off the wall: words lie on it at
-   depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
-   Solids ignore opacity keys; to dip to dark, key a huge dark box at `depth` 500.
-   **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
-   natural, 85 to 135 for a product; the camera stands back for it (a flight's
-   `fill` frames it at any lens). `focusOn` a
-   layer points the eye: it stays sharp and the `aperture` opens till half a
-   metre off is soft (`blades` 7, `catsEye` 0.3). A pull is one call: `seconds`,
-   `duration`, `pullFrom` A, `focusOn` B (near the wall they barely part: rack
-   in from `focusDistance` 1.5); `follow` tracks; `aperture`
-   0 is no lens. `move` `dollyZoom` once, at a reveal.
-   A flat backdrop goes soft once it has a depth (`set_layer` `depth` -40). The same
-   light dresses the set: `set_light` `window` 0.5 to 0.7 throws a window's panes
-   across it, bent over pieces standing forward, `shimmer` 0.25 to 0.4 a caustic
-   off glass or water, `bounce` 0.3 to 0.5 the colours of what is near, `haze`
-   0.2 to 0.4 lit air at the edges, and `shafts` 0.5 to 0.7 god rays every piece
-   cuts a gap in (best on a dark set; `shaftLength` their reach, `shaftColor`
-   their tint). They key with `seconds` (key `angle` to sweep the
-   rays); keep the words over them legible. The
-   finish is a Look, the one home of Bloom a person also tunes:
-   `run_command` `add_look` with `look` (`cinematicDark`, `neonNight`,
-   `warmFilm`, `cleanBright`, `editorialPaper`, `monoAccent`) lays a grade, a
-   bloom and grain over the whole edit; `set_effect` on that track's Bloom sets
-   `amount` 25 to 40 (a soft glow), `halation` 20
-   to 30 (a warm red fringe) and `fringe`, and `set_keys` swells it on
-   a beat. On a light set keep the bloom low: white on white cannot glow. Add no props. A painted solid is
-   `add_effect` `kind` `material` (`set_effect` `finish`, `roundness` -1 a
-   sphere, `thickness`); a real one is `add_solid`. `set_effect` takes
-   the `effect` by its place in `read_document`'s list; `set_keys` and `remove_keys`
-   with the same `effect` key one of its values (a bloom's `fringe`, a glow's size).
-   A real object (a laptop, a product) is `add_model` (the `path` of a USDZ,
-   USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
-   `tip`, `depth` (a group too: lit, it turns as one); `set_model` `surface` (read_document's `model.surfaces`)
-   with `show` (a clip's id) plays a recording on it, `material` dresses it;
-   a box's `model.faces` (`Front`) carry words or a screenshot (`add_clip`,
-   fitted on). `add_solid` `floor` true stands it on the floor, any turn.
-   Stage the app's shot: its window drawn in a `new_picture` (big type, short
-   lines) as a PNG. Key low.
-   Only models the person has the right to.
-   A device: `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
-   `finish` light (aluminium; dark reads as a slab under a real light). The
-   clip plays on its screen (`fit` auto, fill or fit); feed it 1920 px wide
-   or more. Lit: aim the key at
-   it, key and rim near white, close screen shots keyed from the side,
-   `blur` 0.5 at most. Key a turn with `set_keys`
-   `rotationY` (`rotationX` negative looks down) over 3 to 4 s.
-   Words, a shape or a logo become a real block with `extrude`: `look` satin,
-   brushed, glass or graphite sizes the depth and a thin chamfer in one call
-   (`depth`, `bevel`, `edge`, `finish` adjust it; `look` flat or `depth` 0
-   undoes it; words stay editable). Read "3D type, rarely" first. `material`
-   makes it real under a real light, one or two a film; fur, plush or felt
-   grow strands that glow lit from behind (a rim light; `fibres` tunes them).
-4. **Words in time.** `add_text` with `seconds` and `lengthSeconds` for every card,
-   four words at most; cards one after another share one track by themselves. Set
-   them as a commercial does, never as captions (see "Type that hits" below): big,
-   heavy, the key word set apart, a different place and entrance each beat. `add_title`
-   with a style from `list_titles` for title pages and the end card, then make it
-   the reel's own with `restyle_title`: a `theme` in the brand's colours (`recording`
-   takes them from the footage under it), a `fonts` pair, `energy` punchy for a fast
-   reel and calm for a quiet one, and a moving `background` (aurora, lightRays,
-   liquidGradient and the rest) with `backgroundSpeed` slowed to 40 to 70 under a
-   still end card so it breathes rather than busies. Every title of one reel wears the
-   same theme and fonts. For footage inside big words, put the words on the track
-   under the footage and `set_mask` the footage `maskedBy` shape; a talking head shot
-   on a green screen loses its wall with `set_mask` `key` `color` (the wall's colour,
-   read off a `video_frame`). Give each part its own beat with `restyle_title` `part` (a
-   name or number from the title's `parts` in `read_document`): the headline
-   `partIn` `kind` maskReveal `by` word, the line under it a `delaySeconds` later,
-   and `partHold` `kind` push `amount` 3 on the end card so it keeps moving while
-   it holds; `partOut` is how it leaves. `intensity` sets how big the moves are,
-   `backgroundStrength`, `backgroundScale` and `backgroundShape` tune a moving
-   background (`showBackground: false` leaves the words over the picture), and
-   `sounds: true` lays the title's own whoosh and ticks under it.
-5. **Time.** `run_command set_speed` and `add_speed_stop` ramp a dull stretch
-   (`set_clip` `rampBlend` ramp glides between the speeds, hold jumps; `piece`
-   names which ramp);
-   `freeze_frame` holds the reveal. A fade from `run_command set_fade` lands softer
-   on `set_clip` `fadeCurve` `Ease out`. Handovers: "Handovers carry the story" above.
-6. **Finish.** `run_command add_color_grade` (then `set_keys` gradeContrast,
-   gradeSaturation, gradeTemperature on it; `read_document` gives its values back
-   in the same names) gives one look across every shot;
-   `run_command add_effect` grain then `set_effect` `amount` 10 to 20 takes the digital
-   edge off; glow on the end card's words; motion blur on anything that moves fast.
-7. **Sound.** `make_music` writes the score to the reel's length: describe the mood,
-   instruments and energy in words ("bright, confident synths and claps that build"),
-   and give `peakSeconds` where the reveal or the end card starts, so its biggest
-   moment lands there and it ends on the reel's last frame. The music is one piece
-   shaped round that moment: it opens held back, builds with a riser, hits on the
-   bar line nearest `peakSeconds`, and when there is room drops back to let a
-   feature breathe and lifts bigger to the end, so put the quiet shots in its open
-   and the reveal on the hit. A calm reel with no big moment (ambient under a set
-   of screens) passes `steady: true` and stays even. Listen through the takes
-   with `list_music_takes` and `place_music` a better one if it fits the cut better;
-   cut on the `beats` it answers. Any music on the timeline is heard: `read_document`
-   gives its `bars`, `beats` and `sections` (intro, build, drop) on the video's clock,
-   every tool that takes seconds also takes `"bar 9 beat 1"`, and `run_command`
-   `cut_on_every_bar` (or `cut_on_every_beat`) cuts the picked clips, else every clip
-   but the music, on the music, inside the In and Out when both are set. Only when the music model is not set up (its
-   answer says so; Settings > Music downloads it once), `add_clip` a loop with
-   `seconds` 0 and `untilSeconds` the reel's end instead. Then `set_sound`
-   `fadeInSeconds`, and a `level` that dips 10 to 14 dB under a voice, each point's
-   `curve` `Ease in out` so the dip glides rather than steps. A voice over sounds
-   finished with `set_sound` `eq` (`lowCutHz` 80 to 100), `compressor` (`ratio` 3)
-   and `noiseReduction` light. Silence a
-   recording's own sound with `set_sound` `volumeDB` -96. With captions,
-   `run_command duck_under_speech` lowers the music under the voice, and
-   `set_captions` dresses them for a reel rather than a lecture: `style` boldPop or
-   karaoke, `show` oneWord or twoWords, a `wordColor` in the brand's accent, `size`
-   60 or more on a 1080 frame.
-   **Sound effects belong to the music.** Use few: the reveal, a send, a press
-   that matters, a change of scene, never every tap, and at most one a bar
-   outside the build into the reveal. `add_sound_effect` cuts each from the
-   music under the video, in its key and sound, never the same twice, at its
-   level against the song: `kind` tap (a press, a send), whoosh (a cut: it
-   peaks on `seconds`), riser (it ends on `seconds`) or hit (the reveal). Lay
-   the music first. Never `make_music` an effect or synthesise a beep or noise
-   burst; a title's `sounds: true` cuts its whoosh and taps from the music too.
-8. **Watch it, every time.** After every meaningful change to a reel (a cut moved,
-   music placed, titles added or retimed, a transition or a camera move), run
-   `watch_video` on the whole reel, or on the stretch you changed (at most 120 s a
-   call), and fix each line of its `problems` before you export. Stills cannot show
-   what it measures: a frame that stutters or jumps, letters that jitter apart, blank
-   or flashing frames, a transition that blinks (a frame out and back, or a
-   cut in one frame), cuts and lines of type off the beat, a line gone before it can be read
-   or too faint over what is behind it (3:1 at its worst tenth for display type), and
-   the sound: silent stretches, clipping, loudness against -14 LUFS, whether the
-   music rings out or is cut off at the end, and whether a hit lands and the sound
-   lifts on the reveal (`revealSeconds`, else a marker named Drop or Reveal). Its sheet
-   shows the frames that matter (each cut, each part of the music, every problem and
-   the busiest motion), so look at it. A finding that is the design (a dark beat
-   between two lines, a line meant to flash by) may stay; say why in your notes.
-   Never leave Photonz for ffmpeg to judge a reel: if `watch_video` cannot measure
-   something you need, say so.
-9. **Check like a viewer.** `contact_sheet` the whole reel, `video_frame` the
-   hook, the peak and the end card, and `read_document` for each clip's
-   `sound`, `fade`, `speeds`, titles and the `camera`; fix, then `export` mp4
-   and `run_command save_as` a `.photonz` so the edit can be reopened.
-
-## A demo reel of an app or a set of its features
-
-A demo reel takes the app's REAL interface apart and moves the pieces in 3D:
-the part in question lifts off the screen, a pointer clicks it and it
-reacts as a real thing would. Pieces come from `rebuild_as_pieces`
-("Pieces, shots and clicks" above), lit by `set_light` under `set_camera`; each
-moves by `move_piece`, the pointer presses with `run_command click_it`, a part of
-a recording floats out with `lift_out`, the app sits in a device with
-`set_device`, and a beat from a screenshot is `add_shot`.
-
-1. **Screens first.** One screenshot per feature, the feature in its most telling
-   state (the menu open, the picker showing, the dialog up), all at one size.
-   Write each feature's headline (about four words) and a line under it.
-   **Remaking someone's video?** Take its frames apart first (`contact_sheet`, then
-   the key frames close up), list every element and what it says, and rebuild each
-   one as a real piece; keep their words and their order, change only how it moves.
-   A video that belongs to a series keeps the series' opening and closing lines word
-   for word, each on its own slide, and each logo gets a slide of its own after
-   them: never two of these on one slide.
-2. **A motion per feature, never the same twice.** Pick from how things move in the
-   world, and fit it to what the feature does: cards dealt from a deck, a drawer
-   sliding out, a door swinging open on its hinge, tiles flipping down, a key
-   pressed, bars rising out of a chart, a name flying into a text box, a window
-   dropping in, a menu springing up from the button that opened it. Each scene
-   has a pointer that clicks the thing that matters on a beat, and the thing
-   answers the click (it lifts, flips, swings, spins). Each of these is one
-   `move_piece` call on the piece (`layer`, one piece a call): `move` `deal`, `drawer`, `hinge`, `flip`,
-   `press`, `extrude`, `fly-to` (with `toDepth`), `spring-open` or `lift` (with
-   `hold`, the seconds it stays up), and `click: true` has the `pointer` press it
-   at its start.
-3. **A lifted piece never leaves a copy of itself behind**: the spot it leaves is
-   empty until it comes back, and the piece keeps the real control's corner
-   radius, or its square crop shows when it lifts.
-4. **Music before motion.** `make_music` at the reel's planned length, `bpm` about
-   120, `peakSeconds` where the end card lands, in words that are cinematic and
-   professional ("driving strings and piano, deep cello, orchestral percussion,
-   brass swells, a quiet opening that builds to a heroic climax, wide dynamic
-   range"); dance and trance words read as cheap under a product. Take the one
-   whose loudness climbs steadily to the peak. Its `beats` set the grid: plan
-   beat 0 is the music time of a bar line (the bar line nearest `peakSeconds`
-   counts back by fours). Four bars per feature (8 s at 120 bpm) reads well;
-   three felt rushed.
-   **The ending is the music's last word.** Once the person likes a take,
-   never swap it to fix the ending; ask first. Its final hit rings out where
-   it lands on the end; where not, it fades down over two bars (answered as
-   `fadeOutSeconds`). Never hand-build a stop and reverb instead.
-5. **Choreograph in beats.** Every move starts and lands on a beat or half beat:
-   the headline in on the first beat of its bar, the click on a beat, scene to
-   scene swinging through depth across the last beat. Titles first (the name,
-   then a number that counts up), features, and the end card landing on the
-   music's peak and holding still.
-6. **Land softly, never through the page.** The easing that overshoots for life
-   (back, spring) is only for things moving UP off the surface. Anything landing
-   ON a surface decelerates into it (ease out) and never goes below it: a piece
-   that dips under the page plane even a few pixels is drawn behind it and blinks
-   out. Rotate a landing piece about the edge that keeps the rest in front of the
-   page (a pane swings on its left edge toward the camera, tiles flip down toward
-   it, a dialog tips on its top edge), keep every plate a hair behind its pieces,
-   and never animate the depth of words that have landed (they re-rasterise and
-   hop a pixel).
-   **Brand marks and typed lines.** Draw a logo from the brand's own artwork in its
-   current colours (never redraw it, and never a one-colour version of a colour
-   mark) and bring it in the way the brand's own films do; tracing its outline
-   reads as wrong. A line that types in has every letter laid out unseen from the
-   start, so a centred line never shifts as it grows; its I-beam cursor stays solid
-   while typing, blinks when idle, and waits a beat or two before a second line.
-7. **Check the beats before the whole.** `video_frame` each scene's key beats and
-   a `contact_sheet` across them before you `watch_video` the whole reel; fix every
-   problem it names, then look again where the person says it looks wrong. Only
-   the beats you highlight move: of a dozen shortcuts, play three.
-
-## Type that hits
-
-A reel's message is its type. Type that reads as captions (one small line, bottom
-centre, the same size, place and entrance every time) loses the viewer. These are
-techniques for any words and any brand, not designs to copy:
-
-- **Size is the message.** On a 1080 frame the headline's capitals are at least 75 px
-  (`fontSize` about 110 for SF Pro) and the hero line's at least 130 px (`fontSize`
-  about 190). Measure with `video_frame`: cap height is roughly 0.7 of `fontSize`.
-- **Weight.** `weight: "black"` or `"heavy"` (or a number, 100 to 900) for the
-  headline; `"light"` for a quiet second line beside it. Two weights a frame.
-- **Tight and stacked.** Big type is set tighter: `tracking` -0.02 to -0.04;
-  stacked lines `lineHeight` 0.9 to 1.0. Small labels go the other way: 0.1 to 0.2.
-- **The key word leads, when there is one.** `emphasis: [{"text": "<the word>",
-  "color": "<accent>", "weight": "black", "scale": 1.3}]` sets one word apart in
-  the same line: colour, weight, size or `fontName` (`New York` is the system
-  serif). The last word in the accent colour is the move every reel reaches for
-  (four of six in one eval), so it reads as a template: prefer weight, size or the
-  serif, and colour a word at most once in a film, where the product's own colour
-  means something.
-- **Hollow for the loud word.** `hollow: true` (or a thickness, 0.02 to 0.06 of the
-  size) draws letters as outlines only: a big hollow word behind or beside a filled
-  one, never a whole paragraph.
-- **A ramp, sparingly.** `gradient: ["#...", "#..."]` runs colour through the
-  letters, for a hero line, and `colorFlow` moves it (`settle` runs once and
-  stops, `flow` keeps going). Plain white or black otherwise, and never on 3D type
-  or the end card's name.
-
-### The end card, and 3D type, rarely
-
-Of ninety six launch film end cards studied (Google, Nike, Spotify, Airbnb,
-Microsoft and more), not one ends on extruded 3D letters. They share a shape:
-- **A small, crisp wordmark** (or the icon beside it), about a quarter of the
-  frame across at the median, centred, on a plain or softly lit backdrop, with
-  at most one short line or address under it. Never a word filling the frame.
-- **One colour.** White, black or the brand's one colour; colourful logos keep
-  their own flat colours. No gradient across the letters, no gloss.
-- **Light and motion do the work.** A slow push in, a light that travels across,
-  a few degrees of turn, the music falling away. The card holds four or five
-  seconds and keeps barely moving.
-
-So the end card is flat by default: `add_text` (or the brand's logo) at about a
-quarter of the width, `reveal` maskReveal, a slow `scale` key of 100 to 104 over
-the hold. Every agent lands there, so make it this film's own: the last beat's subject
-settles into the mark's place or hands it its colour, the mark sits where the
-film has been living, and the line under it is in the film's words. Reach for 3D only when the name should read as an object (a product
-launch about craft, a logo held like a badge), and then keep it restrained:
-- `extrude` `look` satin, brushed, glass or graphite on ONE solid colour (a light
-  neutral for satin and brushed, the brand's colour for glass). Never gloss,
-  never a gradient, never a round bevel on a heavy weight: that is the puffy
-  plastic look that reads as amateur.
-- A regular to bold weight, not black: the thin chamfer needs room to catch
-  its line of light.
-- Barely turned: `set_layer` `swing` -14 to -6 and `tip` 4 to 8, settling over
-  the hold rather than flying in from 70 degrees.
-- Let the light sweep: two `set_light` keys over the hold (angle 50 to 140,
-  altitude about 55) run a line of light along the chamfers; that is the move.
-- **The message before the UI.** On a benefit beat, the line stands alone on the
-  backdrop for half a second or more before (or after) the screenshot, never small
-  under it. Move the type round the frame between beats: top left, centre, beside
-  the product, never the same place three lines running.
-- **Every line comes in by its pieces.** `reveal` on `add_text` or `set_layer`:
-  - `{"style": "maskReveal", "unit": "line"}` rises out of its own baseline, the
-    premium headline entrance; `"unit": "word"` for a punchier one.
-  - `{"style": "riseAndFade", "unit": "word", "curve": "Ease out back"}` words that
-    pop and settle on a hit.
-  - `{"style": "trackIn", "unit": "letter"}` closes up from wide spacing, calm.
-  - `{"style": "blurIn", "unit": "letter", "order": "random"}` sharpens out of a haze.
-  - `{"style": "typewriter", "unit": "letter", "staggerSeconds": 0.04}` types a prompt.
-  - `{"style": "slamIn", "unit": "word", "landSeconds": <downbeat>}` comes down
-    onto the line from big, fast: the word that hits the drop.
-  - `{"style": "popIn", "unit": "letter"}` grows each letter past its size and
-    back; `{"style": "spinIn", "unit": "letter"}` turns each into place.
-  - `{"style": "weightIn", "unit": "letter"}` brings each letter in thin where it
-    stands and thickens it to its own weight, the variable-font entrance; set the
-    line heavy or black so there is a weight to grow to.
-  - `"fromWeight"` on any style starts every piece at that weight (a word or 100 to
-    900) and moves it to its own on the way in: `{"style": "slamIn", "unit": "word",
-    "fromWeight": "thin"}` slams in and gets heavier as it lands; `maskReveal` with
-    `"fromWeight": "light"` rises and fills out. A word set apart at black thickens
-    further than the rest. `"fromWeight": "none"` takes it off.
-  - `swingIn`, `flipUp`, `flyInFromDepth`, `tiltSettle` turn in depth; one per reel.
-  `staggerSeconds` spaces the pieces (0.03 a letter, 0.07 a word), `order` is
-  `forward`, `reverse`, `centerOut` or `random` (with `seed`).
-- **On the beat.** `"landSeconds": <a beat from make_music's beats>` makes the last
-  piece arrive on that beat (its settle runs on past it); `"seconds"` starts it there
-  instead. Use a different
-  style for the hero line than for the lines before it, so the peak feels different.
-- **Alive after it lands.** `set_keys` scale 100 to 104 (or a small position drift)
-  over the hold, so no line sits dead still. `set_keys` `tracking` (thousandths of
-  the type size, as Photoshop counts) from 0 to 150 over the hold spreads a line as
-  it breathes; 0 to 400 with opacity going out is a line that tracks out as it fades.
-- **Weight and width are dials.** The system face (and any face with the axes)
-  draws every weight between 100 and 900 and every width between 50 and 150 percent:
-  `stretch: 70` on `add_text` or `set_layer` sets a condensed headline, 125 an
-  expanded one. `set_keys` `weight` from 300 to 900 thickens a word as it lands (pair
-  it with a slam or a pop, landing on the same beat); `set_keys` `stretch` from 100 to
-  140 over the hold opens a word out wide; `set_keys` `lineHeight` (percent of the
-  size) from 90 to 140 opens a stacked headline about its middle. The box follows the
-  words, so nothing wraps on the way. One dial per line: a headline that thickens,
-  stretches and tracks at once reads as noise.
-
-- **A title page takes all of it.** After `add_title`, `read_document` names its
-  words' layers; `set_layer` on one gives it a weight, a key word, tracking or a
-  reveal, and the title keeps them when it lays itself out again.
-- **The message beside the product.** On a light backdrop, land the line big
-  on one side on a beat, then `set_keys` the product's `position` in from the
-  far side on the next beat at about half `scale`, never under the words.
-
-Check each beat with `video_frame` on it and a quarter second before: the words
+`watch_video` the whole film and fix every line of its `problems` ("Watch it,
+every time" in `recipes/reel-edit.md`). Then watch it as the viewer named in
+`who`, knowing nothing: write in a sentence what the film told you, and
+compare it with `oneThing`. If they differ, it is not done, however good it
+looks. Then judge the craft, 0 to 5, on each quality this film's form uses
+(pointer and press, camera and depth, light, materials, timing, clean pieces,
+pacing, type, opening and ending), on what is on screen, n/a where the form
+has no place for it. No quality under 3, an average of 3.5 or more; rework
+the lowest first, and if a tool is missing to move one, say which. Your own
+scores run about a point high: score from a contact sheet beside a reference
+you admire, not from memory of the plan. Then `export` (a lit set: trial cuts
+with `draft: true`; the final once without) and `run_command save_as` the
+`.photonz` beside it.

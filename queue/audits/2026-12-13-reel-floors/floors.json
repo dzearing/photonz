@@ -1,0 +1,336 @@
+[
+ {
+  "name": "lamplighter-pass-7",
+  "file": "2026-12-12-lamplighter-ghoztty-pass-7-a-staged-window-as-the-hero-shot.mp4",
+  "seconds": 30,
+  "form": {
+   "cutsPerMinute": 22,
+   "longestShot": 5.4,
+   "moving": 0.36,
+   "kind": "fast cuts"
+  },
+  "light": {
+   "findings": [
+    {
+     "at": 3,
+     "until": 6,
+     "kind": "falls across a fast move",
+     "from": 81.2,
+     "to": 36.8,
+     "change": "-42%"
+    }
+   ],
+   "dips": [],
+   "atCuts": [
+    {
+     "at": 10,
+     "from": 41.3,
+     "to": 19.2,
+     "change": "-53%"
+    },
+    {
+     "at": 12,
+     "from": 20.9,
+     "to": 44.4,
+     "change": "53%"
+    },
+    {
+     "at": 14,
+     "from": 51.9,
+     "to": 36.2,
+     "change": "-30%"
+    },
+    {
+     "at": 20,
+     "from": 51.9,
+     "to": 68,
+     "change": "24%"
+    },
+    {
+     "at": 22.4,
+     "from": 78,
+     "to": 29.8,
+     "change": "-62%"
+    },
+    {
+     "at": 24.4,
+     "from": 27.9,
+     "to": 19.6,
+     "change": "-30%"
+    },
+    {
+     "at": 26,
+     "from": 20.9,
+     "to": 40.7,
+     "change": "49%"
+    }
+   ]
+  },
+  "yoyo": {
+   "findings": [],
+   "moves": [
+    {
+     "d": "in",
+     "at": 3,
+     "until": 3.8
+    },
+    {
+     "d": "out",
+     "at": 3.8,
+     "until": 5
+    },
+    {
+     "d": "in",
+     "at": 5,
+     "until": 15.4
+    },
+    {
+     "d": "out",
+     "at": 16,
+     "until": 16.6
+    },
+    {
+     "d": "in",
+     "at": 16.6,
+     "until": 26.8
+    }
+   ]
+  },
+  "jumpBack": {
+   "findings": []
+  },
+  "words": {
+   "findings": [
+    {
+     "text": "3 notes, 8 blockers",
+     "at": 7.3,
+     "heldSeconds": 1,
+     "needs": 1.6,
+     "kind": "too short"
+    },
+    {
+     "text": "A nane",
+     "at": 12.3,
+     "heldSeconds": 0.25,
+     "needs": 1,
+     "kind": "too short"
+    },
+    {
+     "text": "71c2 new pane",
+     "at": 16.8,
+     "heldSeconds": 0.25,
+     "needs": 1.3,
+     "kind": "too short"
+    },
+    {
+     "text": "/ 42 of 42 tests pass",
+     "at": 24.5,
+     "heldSeconds": 1.5,
+     "needs": 2.2,
+     "kind": "too short"
+    }
+   ],
+   "lines": 57
+  },
+  "link": [],
+  "sameness": [
+   {
+    "against": "2026-12-12-lamplighter-ghoztty-pass-6-the-real-window-as-the-hero-shot.mp4",
+    "form": "fast cuts",
+    "sameForm": true,
+    "palette": 0.06,
+    "backdrop": 0.05,
+    "samePalette": true,
+    "sameBackdrop": true
+   },
+   {
+    "against": "2026-12-12-lamplighter-one-take-draft-1-in-progress.mp4",
+    "form": "beats",
+    "sameForm": false,
+    "palette": 0.07,
+    "backdrop": 0.09,
+    "samePalette": true,
+    "sameBackdrop": true
+   },
+   {
+    "against": "2026-12-08-ghoztty-sizzle-made-by-a-fresh-agent-with-make-reel-round-17.mp4",
+    "form": "beats",
+    "sameForm": false,
+    "palette": 0.65,
+    "backdrop": 0.7,
+    "samePalette": false,
+    "sameBackdrop": false
+   },
+   {
+    "against": "2026-12-08-photonz-sizzle-fresh-agent-with-make-reel-round-20-final.mp4",
+    "form": "beats",
+    "sameForm": false,
+    "palette": 0.7,
+    "backdrop": 0.71,
+    "samePalette": false,
+    "sameBackdrop": false
+   },
+   {
+    "against": "2026-12-09-sizzle-eval-4-photonz-60-s-beats-every-4-s-and-a-signature-h.mp4",
+    "form": "beats",
+    "sameForm": false,
+    "palette": 0.76,
+    "backdrop": 0.75,
+    "samePalette": false,
+    "sameBackdrop": false
+   },
+   {
+    "against": "2026-12-06-sizzle-eval-2-photonz-60-s.mp4",
+    "form": "beats",
+    "sameForm": false,
+    "palette": 0.92,
+    "backdrop": 1.2,
+    "samePalette": false,
+    "sameBackdrop": false
+   }
+  ],
+  "sameAs": [
+   "2026-12-12-lamplighter-ghoztty-pass-6-the-real-window-as-the-hero-shot.mp4"
+  ]
+ },
+ {
+  "name": "ghoztty-make-reel-round-20",
+  "file": "2026-12-08-ghoztty-sizzle-fresh-agent-with-make-reel-round-20-final.mp4",
+  "seconds": 30,
+  "form": {
+   "cutsPerMinute": 4,
+   "longestShot": 16.2,
+   "moving": 0.25,
+   "kind": "beats"
+  },
+  "light": {
+   "findings": [],
+   "dips": [],
+   "atCuts": []
+  },
+  "yoyo": {
+   "findings": [],
+   "moves": [
+    {
+     "d": "in",
+     "at": 3.4,
+     "until": 15.2
+    },
+    {
+     "d": "out",
+     "at": 15.2,
+     "until": 15.6
+    },
+    {
+     "d": "in",
+     "at": 24,
+     "until": 26
+    }
+   ]
+  },
+  "jumpBack": {
+   "findings": []
+  },
+  "words": {
+   "findings": [
+    {
+     "text": "so these may be its changes, not editthe working tree,",
+     "at": 10.3,
+     "contrast": 2.4,
+     "kind": "too faint"
+    },
+    {
+     "text": "L (a git step in this command can move the working tree,",
+     "at": 10.5,
+     "contrast": 2.4,
+     "kind": "too faint"
+    },
+    {
+     "text": "28:35 recc",
+     "at": 17.3,
+     "heldSeconds": 0.25,
+     "needs": 1,
+     "kind": "too short"
+    },
+    {
+     "text": "Ps High. An hour-long edlit opens in a few seconds, not two minutes of a frozen app",
+     "at": 20.8,
+     "heldSeconds": 4.75,
+     "needs": 5.5,
+     "kind": "too short"
+    }
+   ],
+   "lines": 39
+  },
+  "link": [
+   {
+    "text": "http://127.0.0.1:8791/edashboard@summary",
+    "heldSeconds": 5.5,
+    "at": 21,
+    "contrast": 4.9,
+    "ok": true
+   }
+  ],
+  "sameness": [
+   {
+    "against": "2026-12-12-lamplighter-ghoztty-pass-6-the-real-window-as-the-hero-shot.mp4",
+    "form": "fast cuts",
+    "sameForm": false,
+    "palette": 0.61,
+    "backdrop": 0.66,
+    "samePalette": false,
+    "sameBackdrop": false
+   },
+   {
+    "against": "2026-12-12-lamplighter-one-take-draft-1-in-progress.mp4",
+    "form": "beats",
+    "sameForm": true,
+    "palette": 0.66,
+    "backdrop": 0.73,
+    "samePalette": false,
+    "sameBackdrop": false
+   },
+   {
+    "against": "2026-12-08-ghoztty-sizzle-made-by-a-fresh-agent-with-make-reel-round-17.mp4",
+    "form": "beats",
+    "sameForm": true,
+    "palette": 0.02,
+    "backdrop": 0.01,
+    "samePalette": true,
+    "sameBackdrop": true
+   },
+   {
+    "against": "2026-12-08-photonz-sizzle-fresh-agent-with-make-reel-round-20-final.mp4",
+    "form": "beats",
+    "sameForm": true,
+    "palette": 0.14,
+    "backdrop": 0.06,
+    "samePalette": true,
+    "sameBackdrop": true
+   },
+   {
+    "against": "2026-12-09-sizzle-eval-4-photonz-60-s-beats-every-4-s-and-a-signature-h.mp4",
+    "form": "beats",
+    "sameForm": true,
+    "palette": 0.12,
+    "backdrop": 0.06,
+    "samePalette": true,
+    "sameBackdrop": true
+   },
+   {
+    "against": "2026-12-06-sizzle-eval-2-photonz-60-s.mp4",
+    "form": "beats",
+    "sameForm": true,
+    "palette": 1.04,
+    "backdrop": 1.19,
+    "samePalette": false,
+    "sameBackdrop": false
+   }
+  ],
+  "sameAs": [
+   "2026-12-08-ghoztty-sizzle-made-by-a-fresh-agent-with-make-reel-round-17.mp4",
+   "2026-12-08-photonz-sizzle-fresh-agent-with-make-reel-round-20-final.mp4",
+   "2026-12-09-sizzle-eval-4-photonz-60-s-beats-every-4-s-and-a-signature-h.mp4"
+  ]
+ }
+]

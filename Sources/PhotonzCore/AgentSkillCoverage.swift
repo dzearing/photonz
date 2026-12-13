@@ -13,8 +13,14 @@ public enum AgentSkillCoverage {
     /// first call; the recipes beside it only when that kind of work starts.
     /// About 6,000 tokens up front.
     public static let mainBudgetBytes = 24_000
-    /// The whole skill, every recipe included: about 20,000 tokens.
-    public static let wholeBudgetBytes = 80_000
+    /// One recipe, read when its kind of work starts: about 5,500 tokens, so
+    /// SKILL.md and the two recipes a piece of work needs stay near 17,000.
+    /// A recipe over it is split by the work an agent starts, never trimmed
+    /// of what that work needs (2026-12-13: the reel recipe was 44 KB).
+    public static let recipeBudgetBytes = 22_000
+    /// The whole skill, every recipe included: about 27,000 tokens. No agent
+    /// reads all of it; this only stops the skill sprawling.
+    public static let wholeBudgetBytes = 110_000
 
     /// The skill's text an agent can read: `SKILL.md` first, then every
     /// recipe (`recipes/*.md`), as one string for the checks.

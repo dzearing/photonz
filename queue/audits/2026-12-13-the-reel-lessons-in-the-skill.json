@@ -1,0 +1,40 @@
+{
+  "feature": "What the user taught about reels, in the skill agents use",
+  "epic": "video-sizzle",
+  "summary": "The reel teaching is split into four short recipes, every reel now starts from what the film says and a form invented for it, the ten craft floors are in the skill with checks, and a checker measures five of them off any export plus how alike a reel is to earlier ones.",
+  "setup": "Nothing to switch on. The skill ships inside the app; the two films below were made by fresh agents given only a copy of the new skill, BeepBox's four screenshots and the 2026-12-09 game jam brief (Scripts/sizzle-cost-eval.sh asis, Photonz Probe). Measured with node Scripts/reel-floors.mjs; results in queue/audits/2026-12-13-reel-floors/ (floors.txt, floors-beepbox.txt, a picture per finding).",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the Reels page, watch \"BeepBox game jam reel, a fresh agent from the split reel skill\": the first take, still routed straight to make_reel.",
+      "shot": "2026-12-13-reel-lessons-take-1-over-dec-9.png"
+    },
+    {
+      "do": "Compare its contact sheet (top two rows) with the BeepBox reel a fresh agent made on 9 December (bottom two rows): the same film, beat for beat."
+    },
+    {
+      "do": "Watch \"BeepBox game jam reel, a fresh agent after every reel starts at the film's form\": the same brief once every reel reads the form section first.",
+      "shot": "2026-12-13-reel-lessons-take-2.png"
+    },
+    {
+      "do": "Open queue/audits/2026-12-13-reel-floors/floors.txt for what the checker found on Lamplighter pass 7 and the Ghoztty make_reel round 20 film."
+    },
+    {
+      "do": "Read the 8 link line for pass 7 in floors.txt: it never shows where to go next, the closing link you asked for after the Ghoztty slide."
+    }
+  ],
+  "evaluate": [
+    "Does the second BeepBox take read as made for BeepBox, rather than the slide deck of the first?",
+    "Is anything in the second take a new habit you would not want every reel to pick up (big white type on black, cuts on every bar)?",
+    "Should every pass of Lamplighter carry its closing address, as the checker says pass 7 does not?",
+    "Are the floor findings in the frame pictures the defects you meant, or is the checker too eager?"
+  ],
+  "rough": [
+    "The second take still broke four lessons: an imperative pair ('Click a row. Hear it.'), a claim its screenshots do not show ('Export .wav.'), BeepBox's own paragraph bright on screen for 2.5 s of the 5.5 s it needs, and a spotlight that snaps on at a cut. The type recipe now repeats the first two rules where words are written; the others are floors the review is meant to catch.",
+    "The first take made the 9 December film again: the skill's map sent any reel of screenshots straight to make_reel before the form section. Every reel now reads that section first; make_reel's layout is a form to argue for.",
+    "Five floors are measured off an export (light holding, the camera yo-yo, a part jumping back, the closing link, words readable). Words on a face, a piece on the floor, glass reading as glass and a click landing on a control need the document, so they are checked by eye until watch_video measures them; this task stays open for that.",
+    "Dust (floor 6) is not measured: a disc finder took terminal letters and faint specks for motes. It waits for the dust task's mote measure (dust-in-the-light-stays-fine-and-natural-when-th).",
+    "Light falls the checker finds inside a fast move are labelled as such: on pass 7 at 3 s the frames show the camera leaving the lit wall for a dark pane (framing, not the light), and the one take draft the user flagged reads the same way, so each finding comes with its frames to judge. A part jumping back is calibrated on one known case (the Lamplighter panes that dropped back) and reads one borderline slide on the first BeepBox take.",
+    "The skill's budget is now 22,000 bytes a recipe and 110,000 for the whole skill (was 80,000 in all), since no agent reads every recipe; the reel recipes are 6 to 14 KB each."
+  ]
+}

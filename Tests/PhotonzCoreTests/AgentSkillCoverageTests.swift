@@ -160,5 +160,19 @@ struct AgentSkillCoverageTests {
                 "SKILL.md is \(skill.main.utf8.count) bytes, over its \(AgentSkillCoverage.mainBudgetBytes) budget")
         #expect(whole <= AgentSkillCoverage.wholeBudgetBytes,
                 "The skill is \(whole) bytes with its recipes, over its \(AgentSkillCoverage.wholeBudgetBytes) budget")
+        // A recipe is read when its kind of work starts, so what an agent
+        // reads at once is SKILL.md and the one or two recipes its work needs.
+        for (name, text) in skill.recipes {
+            #expect(text.utf8.count <= AgentSkillCoverage.recipeBudgetBytes,
+                    "recipes/\(name) is \(text.utf8.count) bytes, over the \(AgentSkillCoverage.recipeBudgetBytes) a recipe may be: split it by the work an agent starts")
+        }
+    }
+
+    @Test("A recipe over its budget is caught, and the skill's ceiling leaves room for the split reel teaching")
+    func recipeBudgetHasRoom() {
+        // 2026-12-13: one 44 KB reel recipe filled the whole skill to 11 bytes
+        // under its 80 KB ceiling, so each reel lesson cost another lesson.
+        #expect(AgentSkillCoverage.recipeBudgetBytes <= AgentSkillCoverage.mainBudgetBytes)
+        #expect(AgentSkillCoverage.wholeBudgetBytes >= 100_000)
     }
 }
