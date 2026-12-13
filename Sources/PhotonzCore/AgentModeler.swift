@@ -98,6 +98,12 @@ public enum ModelerStep: Hashable, Sendable {
     /// A flat face pulled out (positive) or pushed in (negative); with
     /// `newFace` a copy moves and the old outline stays as a seam.
     case pushPull(ModelerFaceChoice, by: Double, newFace: Bool)
+    /// A run of straight lines on a flat face, cut into it where it lies on
+    /// it (it may run past the face's edges): it splits whatever it divides.
+    case line(ModelerFaceChoice, points: [Vec3])
+    /// The edge passing nearest the point (within 5 cm) erased: two pieces
+    /// of one flat face join again; a lone face goes.
+    case erase(near: Vec3)
 }
 
 /// Why a run of steps stopped. Nothing of the run has landed.
@@ -196,6 +202,12 @@ extension ModelerBody {
             return try split(face(choice, last: last), from: a, to: b).0
         case .pushPull(let choice, let d, let newFace):
             return try pushPull(face(choice, last: last), by: d, newFace: newFace)
+        case .line(let choice, let points):
+            let pieces = try drawLine(points, on: face(choice, last: last))
+            return pieces.first ?? -1
+        case .erase(let p):
+            guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
+            return try erase(edge: e) ?? last ?? -1
         }
     }
 
@@ -210,7 +222,8 @@ extension ModelerBody {
         let subject: String
         switch step {
         case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
-        case .split(let c, _, _), .pushPull(let c, _, _): subject = faceName(c)
+        case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _): subject = faceName(c)
+        case .erase: subject = "the edge"
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
         switch error {
@@ -219,7 +232,7 @@ extension ModelerBody {
         case .notFlat:
             return "the shape's corners do not lie flat on \(subject)."
         case .outsideFace:
-            return "the shape runs outside \(subject), or across one of its holes or its edge; draw it inside the face."
+            return "the shape or line lies outside \(subject), or a line on it never reaches from edge to edge, so nothing was cut."
         case .noSuchFace:
             return "there is no \(subject); the last answer lists the body's faces."
         case .notAFlatFace:
@@ -232,6 +245,10 @@ extension ModelerBody {
             return "moving \(subject) further than \(amount(at)) would cut across a line beside it, which the modeler cannot join yet; move it at most \(amount(at))."
         case .wouldBreak(let why):
             return "that would leave the solid broken (\(why)), so nothing was done."
+        case .noSuchEdge:
+            return "there is no edge there; the last answer lists the body's faces and their corners."
+        case .wouldOpen:
+            return "that edge is where two faces meet at an angle, so erasing it would open the solid; nothing was erased."
         }
     }
 }
@@ -381,16 +398,18 @@ extension AgentTools {
 
     static let modelerTool = AgentTool(
         name: "model_solid",
-        description: "Model your own solid, push-pull style, in metres (y up, ground y 0): draw a rectangle, circle or polygon on the ground or a flat face, split a face, pull a face out or push it in to cut a pocket or hole. Circles stay true. All steps are one undo step, or none if one fails. The answer lists every face: id, centre, facing, size. A model layer: set_layer turns it, set_model dresses faces (Face<id>).",
+        description: "Model your own solid, push-pull style, in metres (y up, ground y 0): draw a rectangle, circle or polygon on the ground or a flat face (it may cross its edge), a line to split a face, erase a line, pull a face out or push it in (a hole). Circles stay true. All steps are one undo, or none. The answer lists every face: id, centre, facing, size. set_layer turns it, set_model dresses faces (Face<id>).",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]}, {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]} (both ends on the face's edge), or {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam}. A positive distance pulls a face out the way it faces, a negative one pushes it in (through a solid it cuts a hole).", "items": ["type": "object", "properties": [
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]}, {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, or {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam}. A positive distance pulls a face out the way it faces, a negative one pushes it in (through a solid it cuts a hole).", "items": ["type": "object", "properties": [
                 "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
                 "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, or last."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "width": ["type": "number"], "height": ["type": "number"], "radius": ["type": "number"],
                 "points": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3]],
+                "line": ["type": ["string", "integer"]],
+                "erase": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "split": ["type": ["string", "integer"]],
                 "from": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "to": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -409,7 +428,7 @@ extension AgentTools {
         var call = AgentModelerCall()
         call.layer = args["layer"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
         guard let list = args["steps"]?.arrayValue, !list.isEmpty else {
-            return fail("say steps: a list of draw, split and pushPull steps.")
+            return fail("say steps: a list of draw, line, erase, split and pushPull steps.")
         }
         for (i, item) in list.enumerated() {
             switch modelerStep(item) {
@@ -492,6 +511,24 @@ extension AgentTools {
             }
             return .success(.draw(shape, on: on))
         }
+        if step["line"] != nil {
+            guard let chosen = face(step["line"]), let f = chosen else { return fail("line is a face's id or last.") }
+            guard let rows = step["points"]?.arrayValue, rows.count >= 2 else {
+                return fail("a line needs points, at least two [x, y, z].")
+            }
+            var pts: [Vec3] = []
+            for row in rows {
+                guard let xs = row.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else {
+                    return fail("each point is [x, y, z].")
+                }
+                pts.append(Vec3(xs[0], xs[1], xs[2]))
+            }
+            return .success(.line(f, points: pts))
+        }
+        if step["erase"] != nil {
+            guard let at = point("erase"), let at else { return fail("erase is a point on the edge, [x, y, z].") }
+            return .success(.erase(near: at))
+        }
         if step["split"] != nil {
             guard let chosen = face(step["split"]), let f = chosen else { return fail("split is a face's id or last.") }
             guard let a = point("from"), let a, let b = point("to"), let b else {
@@ -506,6 +543,6 @@ extension AgentTools {
             }
             return .success(.pushPull(f, by: d, newFace: step["newFace"]?.boolValue ?? false))
         }
-        return fail("a step is a draw, a split or a pushPull.")
+        return fail("a step is a draw, a line, an erase, a split or a pushPull.")
     }
 }

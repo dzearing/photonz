@@ -1,0 +1,30 @@
+{
+  "feature": "Modelling: drawing across a face's edges, Line and Eraser",
+  "epic": "video-sizzle",
+  "summary": "In the modelling view a shape can now touch or cross a face's edge: a door drawn down to the floor splits its wall and pushes in as a doorway. A new Line tool (L) splits a face from edge to edge, and a new Eraser (E) takes a line away so the faces join again.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Proved by the walk modeler-door-line-eraser-walk (no flags); pictures are real window captures.",
+  "switched": {},
+  "try": [
+    { "do": "On a picture, choose Layer > Model a Solid, draw a rectangle on the grid (R), type 4,3 and press Return, then Push Pull (P) it up 2.5." },
+    { "do": "Press R, click on the front wall right at its bottom edge, move up and type 1,2, press Return: the door stands on the floor line.", "shot": "2026-12-13-modeler-across-edges-1-door-sc.png" },
+    { "do": "Press P, click the door, type -.4 and press Return: a doorway down to the floor.", "shot": "2026-12-13-modeler-across-edges-2-doorway-sc.png" },
+    { "do": "Press L, click on the top's left edge, then on its right edge: the top splits in two.", "shot": "2026-12-13-modeler-across-edges-3-line-sc.png" },
+    { "do": "Press E and hover that line (it lights red), then click: the top is one face again.", "shot": "2026-12-13-modeler-across-edges-4-eraser-hover-sc.png" },
+    { "do": "Press Command-Z to bring the line back, then P and pull the front half up 1.", "shot": "2026-12-13-modeler-across-edges-5-stepped-sc.png" },
+    { "do": "With E, click the raised top's front edge: it stays and a short notice says why.", "shot": "2026-12-13-modeler-across-edges-6-refused-sc.png" }
+  ],
+  "evaluate": [
+    "Does a door reaching the floor feel as easy as a window in the middle of a wall?",
+    "When a line runs past a face's edges, is it right that the overshoot simply disappears instead of staying as loose lines?",
+    "Is refusing to erase an edge where two faces meet at an angle better than opening the solid the way other modellers do?",
+    "Is the red light on the edge under the Eraser easy enough to see at 1 point wide?"
+  ],
+  "rough": [
+    "No mock covers the modelling view; tools sit in its own floating bar as before.",
+    "The Line and Eraser keys are in each button's tooltip but not yet in the menu bar; none of the modelling tools are in a menu yet.",
+    "Edges and the eraser's red highlight are drawn 1 point wide, which is thin on a busy model.",
+    "A line drawn on the ground only makes something when it closes into a loop or crosses a face already there; a line starting off a face cannot yet cut into a ground face from outside it.",
+    "The eraser takes one edge per click; sweeping over several edges is not built yet.",
+    "Snapping for the Line tool covers corners, edges and the grid only; midpoints, axes and an arrow-key axis lock with coloured hints are still to come."
+  ]
+}

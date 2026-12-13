@@ -193,8 +193,24 @@ final class ModelerSceneNSView: SCNView {
             }
         }
 
+        // The edge the eraser would take, in the redline red.
+        if session.tool == .eraser, let edge = session.hoverEdge,
+           let node = Self.lines([session.body.points(ofEdge: edge)], colour: Self.redline, onTop: true) {
+            draftNode.addChildNode(node)
+        }
+
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
-        if session.tool == .rectangle || session.tool == .circle, session.draft == nil, let hit = session.hover,
+        let corner: Vec3? = {
+            if let p = session.hoverPoint { return p }
+            if case .line(_, _, _, let to)? = session.draft { return to }
+            return nil
+        }()
+        if let p = corner {
+            let dot = SCNNode(geometry: SCNSphere(radius: CGFloat(max(camera.distance, 0.5) * 0.006)))
+            dot.geometry?.firstMaterial = Self.flat(Self.redline, onTop: true)
+            dot.simdPosition = SIMD3(Float(p.x), Float(p.y), Float(p.z))
+            pointNode.addChildNode(dot)
+        } else if session.tool == .rectangle || session.tool == .circle, session.draft == nil, let hit = session.hover,
            let plane = hit.plane {
             let p = ModelerSnap.grid(hit.point, on: plane, spacing: session.grid)
             let dot = SCNNode(geometry: SCNSphere(radius: CGFloat(max(camera.distance, 0.5) * 0.006)))
@@ -206,7 +222,7 @@ final class ModelerSceneNSView: SCNView {
 
     static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
         switch draft {
-        case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _): (face, plane)
+        case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
         case .pull: nil
         }
     }

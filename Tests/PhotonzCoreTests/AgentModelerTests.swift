@@ -125,6 +125,39 @@ struct AgentModelerTests {
         #expect(throws: ModelerStepFailure.self) { try solid.run([.pushPull(.last, by: 1, newFace: false)]) }
     }
 
+    @Test("A line across a face splits it, a door can stand on a face's edge, and erase joins faces again")
+    func linesDoorsAndErase() throws {
+        let call = try Self.call(#"""
+            {"steps": [
+              {"draw": "rectangle", "on": "ground", "center": [2, 0, 1.5], "width": 4, "height": 3},
+              {"pushPull": "last", "distance": 2.5},
+              {"line": "last", "points": [[-1, 2.5, 1], [5, 2.5, 1]]},
+              {"erase": [2, 2.5, 1]}
+            ]}
+            """#)
+        guard case .line(.last, let points)? = call.steps.dropFirst(2).first, points.count == 2,
+              case .erase(let at)? = call.steps.last else {
+            Issue.record("line and erase not read: \(call.steps)")
+            return
+        }
+        #expect(at == Vec3(2, 2.5, 1))
+        var body = ModelerBody()
+        try body.run(Array(call.steps.prefix(3)))
+        #expect(body.faces.count == 7)
+        try body.run([call.steps[3]])
+        #expect(body.faces.count == 6)
+        // A door on the front wall, standing on its bottom edge, pushed in.
+        let front = try #require(body.faces.first { _, f in
+            if case .plane(let p) = f.surface { return p.normal.z > 0.99 } else { return false }
+        }?.key)
+        try body.run([.draw(.rectangle(center: Vec3(2, 1, 3), width: 1, height: 2), on: .id(front)),
+                      .pushPull(.last, by: -0.2, newFace: false)])
+        #expect(body.check().isEmpty)
+        #expect(Self.near(body.volume(), 30 - 0.4, 1e-9))
+        #expect(try Self.refusal(#"{"steps": [{"line": 3, "points": [[0, 0, 0]]}]}"#)?.contains("two") == true)
+        #expect(try Self.refusal(#"{"steps": [{"erase": [0, 0]}]}"#)?.contains("[x, y, z]") == true)
+    }
+
     @Test("A rectangle on a wall runs across and up the wall")
     func aRectangleOnAWallStandsUp() throws {
         var body = ModelerBody()

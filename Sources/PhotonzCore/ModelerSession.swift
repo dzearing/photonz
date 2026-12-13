@@ -157,6 +157,9 @@ public struct ModelerSurfaceHit: Hashable, Sendable {
 public struct ModelerPicker: Sendable {
     public let triangles: [ModelerTriangle]
     private let planes: [Int: ModelerPlane]
+    private let body: ModelerBody
+    /// Every edge as a run of points, for finding the one under the pointer.
+    private let edgeRuns: [(edge: Int, points: [Vec3])]
 
     public init(_ body: ModelerBody, detail: ModelerDetail = .standard) {
         triangles = body.triangles(detail: detail)
@@ -165,6 +168,89 @@ public struct ModelerPicker: Sendable {
             if case .plane(let p) = face.surface { planes[id] = p }
         }
         self.planes = planes
+        self.body = body
+        edgeRuns = body.edges.keys.sorted().map { ($0, body.samples(of: $0, detail: detail)) }
+    }
+
+    /// The edge the ray passes nearest, within `angle` as seen from its
+    /// origin, and the point on it there; edges hidden behind a face are
+    /// left out.
+    public func edge(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle) -> (edge: Int, point: Vec3)? {
+        let wall = face(along: ray)?.t ?? .infinity
+        var best: (edge: Int, point: Vec3, score: Double)?
+        for run in edgeRuns {
+            for i in 0..<max(0, run.points.count - 1) {
+                let (t, q, gap) = Self.closest(ray, run.points[i], run.points[i + 1])
+                guard t > 1e-6, t <= wall * 1.01 + 1e-6 else { continue }
+                let score = gap / t
+                if score <= angle, score < (best?.score ?? .infinity) { best = (run.edge, q, score) }
+            }
+        }
+        return best.map { ($0.edge, $0.point) }
+    }
+
+    /// The nearest point on segment a-b to the ray: how far along the ray,
+    /// the point on the segment, and the gap between them.
+    static func closest(_ ray: ModelerRay, _ a: Vec3, _ b: Vec3) -> (Double, Vec3, Double) {
+        let d = ray.direction, e = b - a, w = ray.origin - a
+        let dd = d.dot(d), de = d.dot(e), ee = e.dot(e), dw = d.dot(w), ew = e.dot(w)
+        let den = dd * ee - de * de
+        var u = den > 1e-15 ? (dd * ew - de * dw) / den : 0
+        u = max(0, min(1, ee > 0 ? u : 0))
+        let q = a + e * u
+        let t = max(0, (q - ray.origin).dot(d) / dd)
+        return (t, q, (ray.point(at: t) - q).length)
+    }
+
+    /// The corner lying in `plane` nearest `p`, within `within`.
+    public func corner(near p: Vec3, within: Double, on plane: ModelerPlane) -> Vec3? {
+        var best: (Vec3, Double)?
+        for v in body.vertices.values where abs(plane.distance(to: v.position)) < 1e-6 {
+            let d = (v.position - p).length
+            if d <= within, d < (best?.1 ?? .infinity) { best = (v.position, d) }
+        }
+        return best?.0
+    }
+
+    /// The point on an edge lying in `plane` nearest `p`, within `within`:
+    /// on a round edge, on its true circle.
+    public func pointOnEdge(near p: Vec3, within: Double, on plane: ModelerPlane) -> Vec3? {
+        var best: (Vec3, Double)?
+        for run in edgeRuns {
+            guard run.points.allSatisfy({ abs(plane.distance(to: $0)) < 1e-6 }) else { continue }
+            for i in 0..<max(0, run.points.count - 1) {
+                let a = run.points[i], b = run.points[i + 1]
+                let ab = b - a
+                let len2 = ab.dot(ab)
+                let u = len2 > 0 ? max(0, min(1, (p - a).dot(ab) / len2)) : 0
+                var q = a + ab * u
+                if case .arc(let c, let axis, let r)? = body.edges[run.edge]?.curve {
+                    let flat = (q - c) - axis * (q - c).dot(axis)
+                    if flat.length > 0 { q = c + flat.normalized * r }
+                }
+                let d = (q - p).length
+                if d <= within, d < (best?.1 ?? .infinity) { best = (q, d) }
+            }
+        }
+        return best?.0
+    }
+
+    /// A flat face lying in `plane` that the run of points crosses.
+    public func flatFace(on plane: ModelerPlane, containing points: [Vec3]) -> Int? {
+        guard points.count >= 2 else { return nil }
+        for id in planes.keys.sorted() {
+            guard let fp = planes[id], fp.coincidence(with: plane), let face = body.faces[id] else { continue }
+            let loops = face.loops.map { body.polygon(of: $0, detail: .coarse).map(fp.local) }
+            guard let outer = loops.first else { continue }
+            for i in 0..<(points.count - 1) {
+                let m = fp.local((points[i] + points[i + 1]) * 0.5)
+                if ModelerTriangulate.contains(outer, m, strictly: true),
+                   !loops.dropFirst().contains(where: { ModelerTriangulate.contains($0, m, strictly: false) }) {
+                    return id
+                }
+            }
+        }
+        return nil
     }
 
     /// The nearest face along `ray`, seen from either side.
@@ -354,23 +440,27 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, rectangle, circle, pushPull
+    case select, line, rectangle, circle, pushPull, eraser
 
     public var title: String {
         switch self {
         case .select: "Select"
+        case .line: "Line"
         case .rectangle: "Rectangle"
         case .circle: "Circle"
         case .pushPull: "Push Pull"
+        case .eraser: "Eraser"
         }
     }
 
     public var letter: Character? {
         switch self {
         case .select: nil
+        case .line: "l"
         case .rectangle: "r"
         case .circle: "c"
         case .pushPull: "p"
+        case .eraser: "e"
         }
     }
 
@@ -383,9 +473,11 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
     public var symbol: String {
         switch self {
         case .select: "cursorarrow"
+        case .line: "line.diagonal"
         case .rectangle: "rectangle"
         case .circle: "circle"
         case .pushPull: "square.stack.3d.up"
+        case .eraser: "eraser"
         }
     }
 
@@ -401,6 +493,9 @@ public enum ModelerDraft: Hashable, Sendable {
     case rectangle(face: Int?, plane: ModelerPlane, from: Vec3, to: Vec3)
     case circle(face: Int?, plane: ModelerPlane, centre: Vec3, rim: Vec3)
     case pull(face: Int, anchor: Vec3, normal: Vec3, distance: Double)
+    /// A run of lines: the corners clicked so far, and where the next one
+    /// would go.
+    case line(face: Int?, plane: ModelerPlane, points: [Vec3], to: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -426,6 +521,8 @@ public enum ModelerDraft: Hashable, Sendable {
             }
         case .pull:
             return []
+        case .line(_, _, let points, let to):
+            return points + [to]
         }
     }
 
@@ -439,6 +536,8 @@ public enum ModelerDraft: Hashable, Sendable {
             return "r \(ModelerTyped.words((rim - c).length))"
         case .pull(_, _, _, let d):
             return ModelerTyped.words(d)
+        case .line(_, _, let points, let to):
+            return ModelerTyped.words(((points.last ?? to) - to).length)
         }
     }
 
@@ -459,6 +558,10 @@ public enum ModelerDraft: Hashable, Sendable {
             return .circle(face: face, plane: plane, centre: c, rim: c + dir * abs(first))
         case .pull(let face, let anchor, let normal, let d):
             return .pull(face: face, anchor: anchor, normal: normal, distance: signed(first, like: d))
+        case .line(let face, let plane, let points, let to):
+            guard let last = points.last else { return self }
+            let dir = (to - last).length > 1e-9 ? (to - last).normalized : plane.drawingAxes.across
+            return .line(face: face, plane: plane, points: points, to: last + dir * abs(first))
         }
     }
 
@@ -479,6 +582,9 @@ public enum ModelerDraft: Hashable, Sendable {
         case .pull(let face, _, _, let d):
             guard abs(d) > tiny else { return nil }
             return [.pushPull(.id(face), by: d, newFace: copyFace)]
+        case .line:
+            // A line lands as it is clicked (`ModelerSession.click`).
+            return nil
         }
     }
 }
@@ -499,6 +605,10 @@ public struct ModelerSession: Sendable {
     public private(set) var draft: ModelerDraft?
     public private(set) var typed = ""
     public private(set) var hover: ModelerSurfaceHit?
+    /// With the Eraser, the edge under the pointer.
+    public private(set) var hoverEdge: Int?
+    /// With the Line, where a click would put the first corner (snapped).
+    public private(set) var hoverPoint: Vec3?
     /// The body as the push-pull under way would leave it.
     public private(set) var preview: ModelerBody?
     /// The last push-pull's distance, which a double click repeats.
@@ -529,6 +639,7 @@ public struct ModelerSession: Sendable {
         preview = nil
         typed = ""
         if let face = hover?.face, body.faces[face] == nil { hover = nil }
+        hoverEdge = nil
     }
 
     public mutating func setTool(_ tool: ModelerTool) {
@@ -559,6 +670,7 @@ public struct ModelerSession: Sendable {
         case .rectangle(_, _, _, let to)?: return to
         case .circle(_, _, _, let rim)?: return rim
         case .pull(_, let anchor, let normal, let d)?: return anchor + normal * d
+        case .line(_, _, _, let to)?: return to
         case nil: return nil
         }
     }
@@ -568,6 +680,12 @@ public struct ModelerSession: Sendable {
     /// The pointer moved with no button down.
     public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
         hover = picker.surface(along: ray)
+        hoverEdge = tool == .eraser ? picker.edge(along: ray)?.edge : nil
+        if tool == .line, draft == nil, let hit = hover, let plane = hit.plane {
+            hoverPoint = snapForLine(ray, on: plane, near: hit.point)
+        } else {
+            hoverPoint = nil
+        }
         follow(ray)
     }
 
@@ -575,6 +693,12 @@ public struct ModelerSession: Sendable {
     @discardableResult
     public mutating func press(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
         hover = picker.surface(along: ray)
+        if case .line? = draft {
+            follow(ray)
+            pressedAt = point
+            dragged = false
+            return click()
+        }
         if draft != nil {
             follow(ray)
             return commit()
@@ -584,6 +708,15 @@ public struct ModelerSession: Sendable {
         guard let hit = hover else { return nil }
         switch tool {
         case .select:
+            return nil
+        case .eraser:
+            guard let found = picker.edge(along: ray) else { return nil }
+            hoverEdge = found.edge
+            return [.erase(near: found.point)]
+        case .line:
+            guard let plane = hit.plane else { return nil }
+            let p = snapForLine(ray, on: plane, near: hit.point)
+            draft = .line(face: hit.face, plane: plane, points: [p], to: p)
             return nil
         case .rectangle:
             guard let plane = hit.plane else { return nil }
@@ -615,6 +748,11 @@ public struct ModelerSession: Sendable {
         drag(ray, at: point)
         defer { pressedAt = nil }
         guard draft != nil, dragged else { return nil }
+        if case .line(_, _, let points, _)? = draft {
+            // A drag from the first corner: the release is the next corner.
+            guard points.count == 1 else { return nil }
+            return click()
+        }
         return commit()
     }
 
@@ -644,7 +782,49 @@ public struct ModelerSession: Sendable {
             guard let d = ModelerSnap.pullDistance(ray, from: anchor, along: normal) else { return }
             self.draft = .pull(face: face, anchor: anchor, normal: normal, distance: ModelerSnap.grid(d, spacing: grid))
             updatePreview()
+        case .line(let face, let plane, let points, _):
+            guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
+            let p = snapForLine(ray, on: plane, near: plane.project(ray.point(at: t)), first: points.count >= 3 ? points.first : nil)
+            self.draft = .line(face: face, plane: plane, points: points, to: p)
         }
+    }
+
+    /// How near the pointer's ray must pass a corner or an edge to land on
+    /// it, as an angle seen from the eye (radians).
+    public static let snapAngle = 0.01
+
+    /// Where a line's corner lands: on the first corner to close the loop,
+    /// on a corner or an edge lying in the plane, or on the grid.
+    private func snapForLine(_ ray: ModelerRay, on plane: ModelerPlane, near p: Vec3, first: Vec3? = nil) -> Vec3 {
+        let reach = Self.snapAngle * max((p - ray.origin).length, 1e-6)
+        if let first, (first - p).length <= reach { return first }
+        if let corner = picker.corner(near: p, within: reach, on: plane) { return corner }
+        if let onEdge = picker.pointOnEdge(near: p, within: reach, on: plane) { return onEdge }
+        return ModelerSnap.grid(p, on: plane, spacing: grid)
+    }
+
+    /// A click with a line under way: the corner lands. Closing on the first
+    /// corner makes a face; a run that divides a face lands as a line on it;
+    /// anything else keeps drawing from the new corner.
+    private mutating func click() -> [ModelerStep]? {
+        guard case .line(let face, let plane, var points, let to)? = draft else { return nil }
+        if let last = points.last, (last - to).length <= ModelerBody.tolerance * 100 { return nil }
+        if points.count >= 3, let first = points.first, (first - to).length <= ModelerBody.tolerance * 100 {
+            let steps: [ModelerStep] = [.draw(.polygon(points), on: face.map { .id($0) })]
+            cancel()
+            return steps
+        }
+        points.append(to)
+        typed = ""
+        if let host = face ?? picker.flatFace(on: plane, containing: points) {
+            var trial = body
+            if (try? trial.drawLine(points, on: host)) != nil {
+                cancel()
+                return [.line(.id(host), points: points)]
+            }
+        }
+        draft = .line(face: face, plane: plane, points: points, to: to)
+        return nil
     }
 
     private mutating func updatePreview() {
@@ -727,6 +907,7 @@ public struct ModelerSession: Sendable {
             draft = draft.sized(values)
         }
         self.draft = draft
+        if case .line = draft { return click() }
         return commit()
     }
 
@@ -737,13 +918,15 @@ public struct ModelerSession: Sendable {
         switch error {
         case .tooFewCorners: "Too small to make a face"
         case .notFlat: "Not flat"
-        case .outsideFace: "Keep it inside the face"
+        case .outsideFace: "Draw it on the face"
         case .noSuchFace: "That face is gone"
         case .notAFlatFace: "Draw on a flat face"
         case .zeroDistance: "Nothing moved"
         case .blocked: "Something is in the way"
         case .wouldCut: "It would cut a line beside it"
         case .wouldBreak: "That would break the solid"
+        case .noSuchEdge: "That edge is gone"
+        case .wouldOpen: "That would open the solid"
         }
     }
 }
@@ -755,6 +938,11 @@ extension ModelerBody {
     public func outline(of faceID: Int, detail: ModelerDetail = .coarse) -> [Vec3]? {
         guard let loop = faces[faceID]?.loops.first else { return nil }
         return polygon(of: loop, detail: detail)
+    }
+
+    /// One edge as a run of points from its start to its end.
+    public func points(ofEdge edgeID: Int, detail: ModelerDetail = .standard) -> [Vec3] {
+        samples(of: edgeID, detail: detail)
     }
 
     /// Every edge as a run of points to draw as a line, leaving out the seam

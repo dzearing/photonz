@@ -12,11 +12,12 @@
    (a backdrop: `set_layer` `depth` -60, no sweep), `turned` (a cup or vase:
    `profile` [radius, height] from the bottom middle, up the outside, back
    in). `material`, `color`; one part: `set_model` `surface` `Top`. On a
-   video: `lengthSeconds` (5 s unsaid). A shape of your own (a house, a slab
-   with a hole): `model_solid`, metres, y up, ground y 0. `draw`
-   `rectangle` on `ground`, `pushPull` `last` up; a `circle` drawn on a
-   face and pushed in (negative) cuts a hole. Each answer lists the faces
-   (`center`, `facing`); pass `layer` to go on.
+   video: `lengthSeconds` (5 s unsaid). Your own shape (a house):
+   `model_solid`, metres, y up. `draw` `rectangle` on `ground`,
+   `pushPull` `last` up; a `circle` pushed in cuts a hole. Shapes may
+   cross a face's edge (a door); a `line` of `points` splits a face;
+   `erase` a point on a line rejoins. Answers list faces; `layer` goes
+   on.
 3. **Placing.** A bottom near the top of what holds it (its `frame`) or
    the floor rests there, centred, as does a picture, device or model;
    one its keys move does not. Turn with `swing` only;

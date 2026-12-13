@@ -68,6 +68,11 @@ public struct ModelerPlane: Hashable, Codable, Sendable {
     public var flipped: ModelerPlane { ModelerPlane(origin: origin, normal: -normal, u: u) }
 
     public func translated(by d: Vec3) -> ModelerPlane { ModelerPlane(origin: origin + d, normal: normal, u: u) }
+
+    /// Whether `other` is the same plane, facing either way.
+    public func coincidence(with other: ModelerPlane) -> Bool {
+        abs(abs(normal.dot(other.normal)) - 1) < 1e-9 && abs(distance(to: other.origin)) < 1e-6
+    }
 }
 
 /// A cylinder's surface: an axis line, a radius, and which way its face looks
@@ -219,6 +224,11 @@ public enum ModelerError: Error, Hashable, Sendable {
     case wouldCut(at: Double)
     /// The result would not be a sound solid (named for the log).
     case wouldBreak(String)
+    /// There is no such edge.
+    case noSuchEdge
+    /// Erasing the edge would open a solid: the faces meeting there are at an
+    /// angle, so there is no flat face to join them into.
+    case wouldOpen
 }
 
 /// How finely round things are cut into triangles for drawing.

@@ -182,6 +182,8 @@ struct ModelerSessionTests {
         #expect(ModelerTool.tool(forLetter: "r") == .rectangle)
         #expect(ModelerTool.tool(forLetter: "C") == .circle)
         #expect(ModelerTool.tool(forLetter: "p") == .pushPull)
+        #expect(ModelerTool.tool(forLetter: "l") == .line)
+        #expect(ModelerTool.tool(forLetter: "e") == .eraser)
         #expect(ModelerTool.select.letter == nil)
         for tool in ModelerTool.allCases {
             #expect(tool.title.count <= 30)
@@ -347,7 +349,8 @@ struct ModelerSessionTests {
     @Test("A refusal reads as a short label, never a sentence")
     func refusalsAreShort() {
         let errors: [ModelerError] = [.tooFewCorners, .notFlat, .outsideFace, .noSuchFace, .notAFlatFace,
-                                      .zeroDistance, .blocked(at: 1), .wouldCut(at: 1), .wouldBreak("x")]
+                                      .zeroDistance, .blocked(at: 1), .wouldCut(at: 1), .wouldBreak("x"),
+                                      .noSuchEdge, .wouldOpen]
         for error in errors {
             let words = ModelerSession.label(for: error)
             #expect(!words.isEmpty && words.count <= 30 && !words.hasSuffix("."))
@@ -389,5 +392,93 @@ struct ModelerSessionTests {
         } }
         let open = ModelerSnap.gridLines(on: .ground, around: .zero, spacing: 0.5, reach: 2, inside: nil)
         #expect(open.count == 18)
+    }
+
+    // MARK: Line and Eraser
+
+    @Test("A line from one edge of a face to another snaps onto both edges and lands as one line step that splits the face")
+    func lineAcrossAFace() throws {
+        var session = ModelerSession(body: try Self.block())
+        session.setTool(.line)
+        let top = try #require(Self.top(of: session.body))
+        // Near the far edge (z = -1): the point lands on it.
+        session.move(Self.ray(down: -0.5, -0.95), at: CGPoint(x: 100, y: 100))
+        session.press(Self.ray(down: -0.5, -0.95), at: CGPoint(x: 100, y: 100))
+        #expect(session.release(Self.ray(down: -0.5, -0.95), at: CGPoint(x: 100, y: 100)) == nil)
+        guard case .line(_, _, let points, _)? = session.draft else { Issue.record("no line under way"); return }
+        #expect(Self.near(points[0], Vec3(-0.5, 1, -1)))
+        session.move(Self.ray(down: 0.3, 0.96), at: CGPoint(x: 160, y: 160))
+        #expect(session.readout != nil)
+        let made = session.press(Self.ray(down: 0.3, 0.96), at: CGPoint(x: 160, y: 160))
+        let steps = try #require(made)
+        guard case .line(.id(top), let pts)? = steps.first, pts.count == 2 else {
+            Issue.record("not a line on the top: \(steps)")
+            return
+        }
+        #expect(Self.near(pts[1], Vec3(0.3, 1, 1)))
+        #expect(session.draft == nil)
+        var body = session.body
+        try body.run(steps)
+        #expect(body.faces.count == 7)
+    }
+
+    @Test("A line that divides nothing yet keeps drawing from its last point, and closing it on its first point makes a face")
+    func lineClosesIntoAFace() throws {
+        var session = ModelerSession(body: ModelerBody())
+        session.setTool(.line)
+        session.grid = 0.5
+        for (x, z) in [(0.0, 0.0), (2.0, 0.0), (2.0, 1.0)] {
+            let r = Self.ray(down: x + 0.02, z - 0.03)
+            session.move(r, at: CGPoint(x: 100, y: 100))
+            let made = session.press(r, at: CGPoint(x: 100, y: 100))
+            #expect(made == nil)
+            _ = session.release(r, at: CGPoint(x: 100, y: 100))
+        }
+        // Typed: the next side is 2 long, the way the pointer points.
+        session.move(Self.ray(down: 1.3, 1.0), at: CGPoint(x: 100, y: 100))
+        for ch in "2" { _ = session.type(ch) }
+        #expect(session.enter() == nil)
+        guard case .line(_, _, let points, _)? = session.draft else { Issue.record("the line ended"); return }
+        #expect(points.count == 4)
+        #expect(Self.near(points[3], Vec3(0, 0, 1)))
+        // Back on the first point: a closed loop, one face.
+        let close = Self.ray(down: 0.05, 0.04)
+        session.move(close, at: CGPoint(x: 100, y: 100))
+        let made = session.press(close, at: CGPoint(x: 100, y: 100))
+        let steps = try #require(made)
+        #expect(steps == [.draw(.polygon([Vec3(0, 0, 0), Vec3(2, 0, 0), Vec3(2, 0, 1), Vec3(0, 0, 1)]), on: nil)])
+    }
+
+    @Test("The eraser lights the edge under the pointer and erases it in one step; a corner of a solid says why it stays")
+    func eraserErases() throws {
+        var body = try Self.block()
+        let top = try #require(Self.top(of: body))
+        try body.drawLine([Vec3(0, 1, -2), Vec3(0, 1, 2)], on: top)
+        #expect(body.faces.count == 7)
+        var session = ModelerSession(body: body)
+        session.setTool(.eraser)
+        session.move(Self.ray(down: 0.03, 0.3), at: CGPoint(x: 100, y: 100))
+        let edge = try #require(session.hoverEdge)
+        guard let e = session.body.edges[edge] else { Issue.record("no such edge"); return }
+        #expect(abs(session.body.vertices[e.start]?.position.x ?? 9) < 1e-9)
+        let made = session.press(Self.ray(down: 0.03, 0.3), at: CGPoint(x: 100, y: 100))
+        let steps = try #require(made)
+        var after = session.body
+        try after.run(steps)
+        #expect(after.faces.count == 6)
+
+        // The block's own corner: erasing it would open the solid.
+        session.replaceBody(try Self.block())
+        session.move(Self.ray(down: 0.98, 0.3), at: CGPoint(x: 100, y: 100))
+        let corner = session.press(Self.ray(down: 0.98, 0.3), at: CGPoint(x: 100, y: 100))
+        let cornerSteps = try #require(corner)
+        var solid = session.body
+        do {
+            try solid.run(cornerSteps)
+            Issue.record("a solid's corner edge was erased")
+        } catch let failure as ModelerStepFailure {
+            #expect(failure.reason == .wouldOpen)
+            #expect(ModelerSession.label(for: .wouldOpen) == "That would open the solid")
+        }
     }
 }

@@ -26,6 +26,7 @@ struct ModelerFuzzTests {
     struct Tally: CustomStringConvertible {
         var steps = 0
         var groundShapes = 0, insideShapes = 0, splits = 0, pushPulls = 0
+        var crossingShapes = 0, lines = 0, erased = 0, refusedOpen = 0, refusedNothing = 0
         var facesThatFailed = 0
         var insideOut = 0
         var brokenSolids = 0
@@ -36,8 +37,9 @@ struct ModelerFuzzTests {
         var clock: [String: Double] = [:]
         var description: String {
             "steps \(steps): ground shapes \(groundShapes), shapes inside faces \(insideShapes), splits \(splits), push-pulls \(pushPulls); "
+                + "shapes across edges \(crossingShapes), lines past edges \(lines), erased \(erased); "
                 + "faces that failed to form \(facesThatFailed), inside out \(insideOut), broken solids \(brokenSolids), volume misses \(volumeMisses); "
-                + "refused: blocked \(refusedBlocked), would cut a line beside it \(refusedWouldCut), line outside face \(refusedOutside), would break \(refusedWouldBreak)"
+                + "refused: blocked \(refusedBlocked), erase would open \(refusedOpen), divided nothing \(refusedNothing), would cut a line beside it \(refusedWouldCut), line outside face \(refusedOutside), would break \(refusedWouldBreak)"
         }
     }
 
@@ -90,6 +92,22 @@ struct ModelerFuzzTests {
         return .polygon([p - a * w - b * h, p + a * w - b * h, p + a * w + b * h, p - a * w + b * h])
     }
 
+    /// Whether two volumes agree. Measured coarsely first; when a round edge
+    /// is involved the coarse polygons standing in for circles change as arcs
+    /// are split, so a miss there is measured again finely before it counts.
+    static func sameVolume(_ a: ModelerBody, _ b: ModelerBody, plus expected: (ModelerDetail) -> Double = { _ in 0 }) -> Bool {
+        let coarseA = a.volume(detail: .coarse), coarseB = b.volume(detail: .coarse)
+        if abs(coarseB - coarseA - expected(.coarse)) <= 1e-6 * max(1, abs(coarseA)) { return true }
+        // A degree a segment. Polygons standing in for arcs that were split
+        // still stray from the true solid by about 2e-5 of what moved (seen:
+        // 1.06e-4 on a 6.46 pull of a cap split in three); a real miss (a
+        // piece of face lost or doubled) is percent-sized.
+        let fine = ModelerDetail(chord: 0, maxAngle: .pi / 180)
+        let fineA = a.volume(detail: fine), fineB = b.volume(detail: fine)
+        let want = expected(fine)
+        return abs(fineB - fineA - want) <= 1e-4 * max(1, abs(want)) + 2e-5 * max(1, abs(fineA))
+    }
+
     static func run(steps: Int, seed: UInt64) -> Tally {
         var rng = Seeded(state: seed)
         var tally = Tally()
@@ -110,9 +128,9 @@ struct ModelerFuzzTests {
             }
             tally.steps += 1
             let flat = body.faces.filter { if case .plane = $0.value.surface { return true } else { return false } }.keys.sorted()
-            let roll = flat.isEmpty ? 0 : rng.int(10)
+            let roll = flat.isEmpty ? 0 : rng.int(13)
             let t0 = Date()
-            defer { tally.clock["op\(roll < 2 ? 0 : roll < 5 ? 2 : roll == 5 ? 5 : 9)", default: 0] += Date().timeIntervalSince(t0) }
+            defer { tally.clock["op\(roll < 2 ? 0 : roll < 5 ? 2 : roll == 5 ? 5 : roll < 10 ? 9 : roll)", default: 0] += Date().timeIntervalSince(t0) }
             switch roll {
             case 0, 1:
                 // A shape on the ground, in a spot of its own.
@@ -173,21 +191,107 @@ struct ModelerFuzzTests {
                 } catch {
                     tally.problems.append("split: \(error)")
                 }
+            case 10:
+                // A shape across one of a face's edges: centred on a point of
+                // its outline, so part of it runs off the face.
+                let fid = flat[rng.int(flat.count)]
+                guard let f = body.faces[fid], case .plane(let plane) = f.surface, let loop = f.loops.first, !loop.isEmpty else { continue }
+                let c = loop[rng.int(loop.count)]
+                let s = body.samples(of: c, detail: .coarse)
+                guard s.count >= 2 else { continue }
+                let p = s[0] + (s[1] - s[0]) * rng.range(0.2, 0.8)
+                let size = ModelerBody.size(of: body.polygon(of: loop, detail: .coarse))
+                let outline = shape(around: p, room: size * rng.range(0.1, 0.4), on: plane, &rng)
+                let saved = body
+                ops.append("across \(fid) \(outline)")
+                do {
+                    try body.draw(outline, on: .face(fid))
+                    tally.crossingShapes += 1
+                    if !Self.sameVolume(saved, body) {
+                        tally.volumeMisses += 1
+                        tally.problems.append("a shape across face \(fid) changed the volume")
+                    }
+                } catch ModelerError.outsideFace {
+                    tally.refusedNothing += 1
+                } catch {
+                    tally.facesThatFailed += 1
+                    tally.problems.append("shape across face \(fid) failed: \(error)")
+                }
+            case 11:
+                // A line across a face from somewhere off it to somewhere off it.
+                let fid = flat[rng.int(flat.count)]
+                guard let (p, _, plane) = roomInside(body, fid, &rng), let loop = body.faces[fid]?.loops.first else { continue }
+                let size = ModelerBody.size(of: body.polygon(of: loop, detail: .coarse))
+                let angle = rng.range(0, .pi)
+                let dir = plane.u * cos(angle) + plane.v * sin(angle)
+                var pts = [p - dir * size * 1.5, p + dir * size * 1.5]
+                if rng.int(3) == 0 {
+                    // Bent once, inside the face.
+                    let bend = plane.normal.cross(dir)
+                    pts = [p - dir * size * 1.5, p, p + bend * size * 1.5]
+                }
+                let saved = body
+                ops.append("line \(fid) \(pts)")
+                do {
+                    try body.drawLine(pts, on: fid)
+                    tally.lines += 1
+                    if !Self.sameVolume(saved, body) {
+                        tally.volumeMisses += 1
+                        tally.problems.append("a line across face \(fid) changed the volume")
+                    }
+                } catch ModelerError.outsideFace {
+                    tally.refusedNothing += 1
+                } catch ModelerError.wouldBreak(let why) {
+                    tally.refusedWouldBreak += 1
+                    tally.problems.append("line would break: \(why)")
+                } catch {
+                    tally.problems.append("line: \(error)")
+                }
+            case 12:
+                // Erase an edge.
+                let ids = body.edges.keys.sorted()
+                guard !ids.isEmpty else { continue }
+                let e = ids[rng.int(ids.count)]
+                let saved = body
+                ops.append("erase \(e)")
+                do {
+                    try body.erase(edge: e)
+                    tally.erased += 1
+                    if !Self.sameVolume(saved, body) {
+                        tally.volumeMisses += 1
+                        tally.problems.append("erasing edge \(e) changed the volume")
+                    }
+                } catch ModelerError.wouldOpen, ModelerError.notAFlatFace {
+                    // An edge where faces meet at an angle, or the seam of a
+                    // round face: refused, the solid kept closed.
+                    tally.refusedOpen += 1
+                } catch ModelerError.wouldBreak(let why) {
+                    tally.refusedWouldBreak += 1
+                    tally.problems.append("erase would break: \(why)")
+                } catch {
+                    tally.problems.append("erase: \(error)")
+                }
             default:
                 let fid = flat[rng.int(flat.count)]
                 let d = rng.range(0.1, 2) * (rng.int(2) == 0 ? -1 : 1)
                 let before = body.volume(detail: .coarse)
                 let area = body.area(of: fid, detail: .coarse)
                 let lamina = body.standsAlone(fid)
+                let saved = body
                 ops.append("push \(fid) \(d)")
                 do {
                     try body.pushPull(fid, by: d)
                     tally.pushPulls += 1
                     let after = body.volume(detail: .coarse)
                     let expected = lamina ? area * abs(d) : area * d
-                    if abs(after - before - expected) > 1e-6 * max(1, abs(before)) {
+                    let moved: (ModelerDetail) -> Double = { detail in
+                        let a = saved.area(of: fid, detail: detail)
+                        return lamina ? a * abs(d) : a * d
+                    }
+                    if !Self.sameVolume(saved, body, plus: moved) {
                         tally.volumeMisses += 1
-                        tally.problems.append("push-pull of face \(fid) by \(d): volume moved \(after - before), expected \(expected)")
+                        let fine = ModelerDetail(chord: 0, maxAngle: .pi / 180)
+                        tally.problems.append("push-pull of face \(fid) by \(d): volume moved \(after - before), expected \(expected); finely \(body.volume(detail: fine) - saved.volume(detail: fine)) against \(moved(fine))")
                         if tally.volumeMisses <= 3, ProcessInfo.processInfo.environment["MODELER_FUZZ_DEBUG"] != nil {
                             print("[modeler-debug] VOLUME push \(fid) by \(d) lamina \(lamina) area \(area):\n" + body.debugDescription(around: fid))
                         }
@@ -222,7 +326,7 @@ struct ModelerFuzzTests {
 
     /// Ten thousand steps in eight slices of 1,250, each from its own seed,
     /// so the slices run side by side.
-    @Test("Ten thousand random draws, splits and push-pulls leave every solid sound", arguments: 0..<8)
+    @Test("Ten thousand random draws, shapes and lines across edges, erases and push-pulls leave every solid sound", arguments: 0..<8)
     func tenThousandStepsStaySound(slice: Int) {
         let tally = Self.run(steps: 1_250, seed: 20_261_213 &+ UInt64(slice) &* 7_919)
         print("[modeler-fuzz] slice \(slice): \(tally)")
@@ -234,7 +338,10 @@ struct ModelerFuzzTests {
         #expect(tally.brokenSolids == 0)
         #expect(tally.volumeMisses == 0)
         #expect(tally.refusedWouldBreak == 0)
-        #expect(tally.pushPulls > 250)
-        #expect(tally.insideShapes > 100)
+        #expect(tally.pushPulls > 200)
+        #expect(tally.insideShapes > 80)
+        #expect(tally.crossingShapes > 30)
+        #expect(tally.lines > 30)
+        #expect(tally.erased > 20)
     }
 }

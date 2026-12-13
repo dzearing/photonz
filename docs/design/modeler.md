@@ -139,14 +139,51 @@ starts a new one, whose layer is made by the first step.
   failing (`ModelerSession.settledDistance`): the clean distance the kernel
   reports, less a millimetre when the full clean distance itself touches.
 
+## Drawing across edges, lines and the eraser (built 2026-12-13)
+
+`ModelerImprint.swift`, tests `ModelerImprintTests` and the fuzz.
+
+* **Imprint.** A shape or a run of lines drawn on a flat face is cut into it
+  where it lies on it: the face's edges it touches or crosses are split there,
+  what runs past the face or along one of its edges is dropped, and a loose end
+  that divides nothing goes with whatever it hung from (so the overshoot of a
+  line is trimmed by itself, in one step). The face then re-forms as a planar
+  arrangement: its own edges walked the way it walks them, the new ones both
+  ways, and at each corner the next edge is the first turning clockwise from
+  straight back. Anticlockwise loops are outlines, clockwise ones holes (each
+  to the smallest outline round it), a loop passing one corner twice is split
+  there, a new edge a loop walks both ways (a bridge to a hole) is dropped and
+  the loops traced again. The largest piece keeps the face's id. Arcs meet
+  lines and arcs exactly (line and circle, circle and circle), so a circle
+  centred on an edge cuts a true half disc.
+* `draw(_:on: .face)` and `split` try the strict inside-only path first (the
+  fuzzed one) and fall back to the imprint when it says `outsideFace`;
+  `drawLine(_:on:)` is the imprint for an open run.
+* **Erase** (`erase(edge:)`): an edge between two pieces of one flat face
+  joins them (traced together the same way; lines left dangling or bridging go
+  too; straight edges meeting in line at a corner left with two edges become
+  one); the only edge of an open face takes the face; an edge where faces meet
+  at an angle is refused (`wouldOpen`), so a solid never opens by accident.
+* **In the view:** Line (L) clicks corners on a face or the ground, snapping to
+  the first corner (closing makes a face), to corners and edges lying in the
+  plane (within 0.01 rad of the eye), or the grid; a run that divides a face
+  lands as one step, otherwise it keeps drawing; a typed length sets the next
+  side. Eraser (E) lights the edge under the pointer in the redline red and
+  erases it on click. Agents: `model_solid` steps `line` and `erase`.
+* **Fuzz** (8 x 1,250): shapes across edges, lines past both sides (some bent
+  once) and erases added. Volumes are compared coarsely and, on a miss,
+  again at one degree an arc segment: splitting an arc moves a coarse
+  polygon's volume by up to 0.3 per cent with nothing wrong in the solid.
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the
    `floor` option a solid made from numbers has, so a turned modelled solid
    stands on the floor instead of tipping in the air.
-2. In-plane intersection (an arrangement): a line or shape that crosses
-   existing edges splits them, eraser and trim, and push-pulls that slide past
-   a line drawn beside them (today `wouldCut`).
+2. ~~In-plane intersection, eraser, trim~~ (done, above). Still to do:
+   push-pulls that slide past a line drawn beside them (today `wouldCut`),
+   a sweep of the eraser over several edges, lines drawn on the ground that
+   cross a ground face's edge from outside it.
 3. The modelling view (Next only): orbit, pan, zoom, ground, axes, tools with
    single keys, snapping with hints, typed sizes in the redline look.
 4. Arcs and the Pen on faces, divide into N, groups and components, move,

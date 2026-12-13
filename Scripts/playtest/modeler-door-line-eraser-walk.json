@@ -1,0 +1,463 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-door-line-eraser-walk",
+  "seed": "Drawing across a face's edges in the modelling view, at Next defaults with no flag changed (task a-3d-modeler-part-1-open-any-solid-and-edit-its, run 4). The 4 by 3 block from modeler-first-solid-walk is built the same way (x -2..2, z -1.5..1.5, 2.5 high). A 1 by 2 door is drawn on the front wall from its bottom edge and pushed in 0.4 into a doorway; Line (L) draws from the top's left edge to its right edge, splitting the top; Eraser (E) lights that line and takes it; Command-Z brings it back; the front half is pulled up 1; erasing the raised top's front edge is refused with a notice. Points are modelling-view points for a 1015 by 868 view from ModelerCamera.start, worked out with a copy of its projection.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "describe",
+      "stage": "0-1-empty",
+      "note": "the modelling view: ground grid, axes, its own tool bar with Rectangle in hand"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-1-empty"
+    },
+    {
+      "do": "move",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        520,
+        470
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "snapshot",
+      "name": "0-2-rectangle-following"
+    },
+    {
+      "do": "key",
+      "key": "4"
+    },
+    {
+      "do": "key",
+      "key": ","
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "snapshot",
+      "name": "0-2-rectangle-typed"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "describe",
+      "stage": "0-2-floor",
+      "note": "a 4 by 3 floor on the ground, a modelled solid layer made"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-2-floor"
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "move",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "snapshot",
+      "name": "0-3-pull-hover"
+    },
+    {
+      "do": "click",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "0-3-block",
+      "note": "the floor pulled up 2.5 into a block"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-3-block"
+    },
+    {
+      "do": "key",
+      "key": "r"
+    },
+    {
+      "do": "move",
+      "at": [
+        346,
+        538
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        346,
+        538
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        424,
+        457
+      ]
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": ","
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "snapshot",
+      "name": "1-door-typed"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "1-door",
+      "note": "a 1 by 2 door drawn on the front wall standing on its bottom edge: the wall splits round it"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-door"
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "click",
+      "at": [
+        391,
+        446
+      ]
+    },
+    {
+      "do": "key",
+      "key": "-"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "4"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "2-doorway",
+      "note": "the door pushed in 0.4: a doorway notch down to the floor"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-doorway"
+    },
+    {
+      "do": "key",
+      "key": "l"
+    },
+    {
+      "do": "move",
+      "at": [
+        316,
+        166
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "snapshot",
+      "name": "3-line-start"
+    },
+    {
+      "do": "click",
+      "at": [
+        316,
+        166
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        746,
+        240
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "snapshot",
+      "name": "3-line-following"
+    },
+    {
+      "do": "click",
+      "at": [
+        746,
+        240
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "3-line",
+      "note": "a line from the top's left edge to its right edge splits the top in two"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-line"
+    },
+    {
+      "do": "key",
+      "key": "e"
+    },
+    {
+      "do": "move",
+      "at": [
+        574,
+        211
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "snapshot",
+      "name": "4-eraser-hover"
+    },
+    {
+      "do": "click",
+      "at": [
+        574,
+        211
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "4-erased",
+      "note": "the eraser took the line: the top is one face again"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-erased"
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ],
+      "menuItem": "Undo"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "click",
+      "at": [
+        483,
+        228
+      ]
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "5-stepped",
+      "note": "undo brought the line back; the front half of the top pulled up 1 into a step"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-stepped"
+    },
+    {
+      "do": "key",
+      "key": "e"
+    },
+    {
+      "do": "move",
+      "at": [
+        450,
+        104
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        450,
+        104
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "describe",
+      "stage": "6-refused",
+      "note": "erasing an edge where two faces meet at an angle is refused with a short notice; the solid stays closed"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-refused"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "describe",
+      "stage": "7-back",
+      "note": "back on the canvas, the modelled solid on it"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-back"
+    }
+  ]
+}

@@ -43,9 +43,9 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         public var loops: [[Coedge]]
     }
 
-    public private(set) var vertices: [Int: Vertex] = [:]
-    public private(set) var edges: [Int: Edge] = [:]
-    public private(set) var faces: [Int: Face] = [:]
+    public internal(set) var vertices: [Int: Vertex] = [:]
+    public internal(set) var edges: [Int: Edge] = [:]
+    public internal(set) var faces: [Int: Face] = [:]
     private var nextID = 1
 
     /// Two points closer than this are the same point (metres).
@@ -60,19 +60,19 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         return nextID
     }
 
-    private mutating func addVertex(_ p: Vec3) -> Int {
+    mutating func addVertex(_ p: Vec3) -> Int {
         let id = newID()
         vertices[id] = Vertex(position: p)
         return id
     }
 
-    private mutating func addEdge(_ curve: ModelerCurve, _ s: Int, _ e: Int) -> Int {
+    mutating func addEdge(_ curve: ModelerCurve, _ s: Int, _ e: Int) -> Int {
         let id = newID()
         edges[id] = Edge(curve: curve, start: s, end: e)
         return id
     }
 
-    private mutating func addFace(_ surface: ModelerSurface, _ loops: [[Coedge]]) -> Int {
+    mutating func addFace(_ surface: ModelerSurface, _ loops: [[Coedge]]) -> Int {
         let id = newID()
         faces[id] = Face(surface: surface, loops: loops)
         return id
@@ -174,6 +174,11 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             let id = try drawUnchecked(outline, on: target)
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return id
+        } catch ModelerError.outsideFace {
+            // Touching or crossing the face's edges: cut in where it overlaps.
+            self = saved
+            guard case .face(let host)? = target else { throw ModelerError.outsideFace }
+            return try imprintOutline(outline, on: host)
         } catch {
             self = saved
             throw error
@@ -312,6 +317,13 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             let r = try splitUnchecked(faceID, from: a, to: b)
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return r
+        } catch ModelerError.outsideFace {
+            // Running past the face's edges or across a hole: cut it in where
+            // it lies on the face.
+            self = saved
+            let pieces = try drawLine([a, b], on: faceID)
+            guard pieces.count >= 2 else { throw ModelerError.outsideFace }
+            return (pieces[0], pieces[1])
         } catch {
             self = saved
             throw error
@@ -407,7 +419,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
 
     /// Splits an edge at a point on it into two edges meeting at a new corner,
     /// and every face walking it walks both.
-    private mutating func splitEdge(_ edgeID: Int, at p: Vec3) -> Int {
+    mutating func splitEdge(_ edgeID: Int, at p: Vec3) -> Int {
         guard var edge = edges[edgeID] else { return -1 }
         let v = addVertex(p)
         let oldEnd = edge.end
@@ -632,7 +644,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Cleans up after faces join: a loop that runs along an edge and straight
     /// back drops both, an edge no face uses goes, and a corner where two
     /// straight edges meet in line goes, its edges becoming one.
-    private mutating func tidy() {
+    mutating func tidy() {
         for (fid, var f) in faces {
             var changed = false
             for li in f.loops.indices {
@@ -731,7 +743,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     }
 
     /// Drops edges no face walks and corners no edge touches.
-    private mutating func removeUnused() {
+    mutating func removeUnused() {
         var used = Set<Int>()
         for f in faces.values { for l in f.loops { for c in l { used.insert(c.edge) } } }
         for id in Array(edges.keys) where !used.contains(id) { edges[id] = nil }
