@@ -24486,3 +24486,10 @@ Released v0.29.0: real modelled light (Next), looks and modern transitions, devi
 ## 2026-12-10 — release v0.30.0
 
 Released v0.30.0: real materials, fur and plush, light all round (studio, sky, sunset, window room, HDR), a real camera lens with Focus on This, parametric solids and words on a solid's face, real light playing in the editor, and the music fidelity fixes (256 kbps export, a master that keeps the range, takes that differ, fades for missed endings). Preflight in a clean worktree green (every test, DMG built). Release workflow green; slice 3 started about 18 minutes after the others. Deploy site announcing 0.30.0, latest DMG answers 200. The release app on the intake Mac is still 0.27.0, so the Photonz skill Claude Code reads there dates from 2026-10-27 until it is updated and launched.
+
+## 2026-12-12 — 3D modeler, kernel slice
+
+- Our own exact kernel (`ModelerBody`, `ModelerField`, `ModelerTessellate`, `ModelerTriangulate` in PhotonzCore): draw on the ground or inside a face, split a face with a line, push-pull into or out of solids; circles stay true circles and pull into true cylinders; triangles only when drawing.
+- Kernel spike logged in `docs/design/modeler.md`: crossing cylinders joined and filleted are watertight with no slivers. Nothing vendored.
+- Fuzz of 10,000 steps: 0 faces failed, 0 inside out, 0 broken solids, 0 volume misses.
+- Next: body behind a ref on a model layer + agent tools, then in-plane intersection, then the modelling view.

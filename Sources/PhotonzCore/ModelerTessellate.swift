@@ -1,0 +1,143 @@
+import Foundation
+
+// MARK: - The modeler's faces as triangles
+//
+// The only place exact geometry becomes triangles: for drawing, export, the
+// real-light renderer and the body's own measuring. Every edge is cut the same
+// way for both faces that share it, so neighbouring faces meet without cracks;
+// a cylinder is cut into strips round its axis, each strip running the length
+// of the face, so its outline is as smooth as `ModelerDetail` asks and its
+// shading is smooth at any detail because every corner carries the true normal.
+
+public struct ModelerTriangle: Hashable, Sendable {
+    public var face: Int
+    public var a: Vec3
+    public var b: Vec3
+    public var c: Vec3
+}
+
+extension ModelerBody {
+
+    /// Every face cut into triangles, each wound anticlockwise seen from the
+    /// side its face looks to.
+    public func triangles(detail: ModelerDetail) -> [ModelerTriangle] {
+        var out: [ModelerTriangle] = []
+        for fid in faces.keys.sorted() {
+            guard let f = faces[fid] else { continue }
+            out += faceTriangles(fid, f, detail: detail).map { ModelerTriangle(face: fid, a: $0.0, b: $0.1, c: $0.2) }
+        }
+        return out
+    }
+
+    func faceTriangles(_ fid: Int, _ f: Face, detail: ModelerDetail) -> [(Vec3, Vec3, Vec3)] {
+        let loops3D = f.loops.map { polygon(of: $0, detail: detail) }
+        guard let outer = loops3D.first, outer.count >= 3 else { return [] }
+        switch f.surface {
+        case .plane(let plane):
+            let flat = loops3D.map { $0.map(plane.local) }
+            let all = loops3D.flatMap { $0 }
+            return ModelerTriangulate.triangulate(outer: flat[0], holes: Array(flat.dropFirst())).map {
+                (all[$0.0], all[$0.1], all[$0.2])
+            }
+        case .cylinder(let c):
+            return cylinderTriangles(outer, on: c)
+        }
+    }
+
+    /// A face on a cylinder: unrolled, cut into strips at every angle a corner
+    /// of its outline sits at, each strip clipped and cut flat, then rolled
+    /// back up.
+    func cylinderTriangles(_ loop: [Vec3], on c: ModelerCylinder) -> [(Vec3, Vec3, Vec3)] {
+        var flat: [(Double, Double)] = []
+        var last: Double?
+        for p in loop {
+            var (angle, h) = c.parameters(of: p)
+            if let l = last {
+                while angle - l > .pi { angle -= 2 * .pi }
+                while angle - l < -.pi { angle += 2 * .pi }
+            }
+            last = angle
+            flat.append((angle, h))
+        }
+        var cuts: [Double] = []
+        for a in flat.map(\.0).sorted() where cuts.last.map({ a - $0 > 1e-9 }) ?? true { cuts.append(a) }
+        guard cuts.count >= 2 else { return [] }
+        var out: [(Vec3, Vec3, Vec3)] = []
+        for k in 0..<(cuts.count - 1) {
+            let lo = cuts[k], hi = cuts[k + 1]
+            var piece = Self.clip(flat, keep: { $0.0 >= lo - 1e-12 }, at: { a, b in Self.cut(a, b, angle: lo) })
+            piece = Self.clip(piece, keep: { $0.0 <= hi + 1e-12 }, at: { a, b in Self.cut(a, b, angle: hi) })
+            guard piece.count >= 3 else { continue }
+            for t in ModelerTriangulate.triangulate(outer: piece) {
+                let p = [t.0, t.1, t.2].map { c.point(angle: piece[$0].0, height: piece[$0].1) }
+                let centre = (p[0] + p[1] + p[2]) / 3
+                let n = (p[1] - p[0]).cross(p[2] - p[0])
+                if n.dot(c.normal(at: centre)) >= 0 {
+                    out.append((p[0], p[1], p[2]))
+                } else {
+                    out.append((p[0], p[2], p[1]))
+                }
+            }
+        }
+        return out
+    }
+
+    static func cut(_ a: (Double, Double), _ b: (Double, Double), angle: Double) -> (Double, Double) {
+        // The same edge cut from either strip gives the same point.
+        let (p, q) = a.0 < b.0 || (a.0 == b.0 && a.1 < b.1) ? (a, b) : (b, a)
+        let span = q.0 - p.0
+        guard abs(span) > 0 else { return (angle, p.1) }
+        let t = (angle - p.0) / span
+        return (angle, p.1 + (q.1 - p.1) * t)
+    }
+
+    /// One side of a Sutherland-Hodgman clip.
+    static func clip(_ poly: [(Double, Double)], keep: ((Double, Double)) -> Bool,
+                     at cut: ((Double, Double), (Double, Double)) -> (Double, Double)) -> [(Double, Double)] {
+        guard !poly.isEmpty else { return [] }
+        var out: [(Double, Double)] = []
+        for i in poly.indices {
+            let cur = poly[i], prev = poly[(i + poly.count - 1) % poly.count]
+            let ci = keep(cur), pi = keep(prev)
+            if ci {
+                if !pi { out.append(cut(prev, cur)) }
+                out.append(cur)
+            } else if pi {
+                out.append(cut(prev, cur))
+            }
+        }
+        return out
+    }
+
+    /// The body as a mesh the renderer draws: one named surface per face
+    /// ("face-<id>"), true normals at every corner, and texture coordinates
+    /// in metres across each face.
+    public func mesh(detail: ModelerDetail = .standard) -> PrimitiveMesh {
+        var mesh = PrimitiveMesh()
+        for fid in faces.keys.sorted() {
+            guard let f = faces[fid] else { continue }
+            let name = "face-\(fid)"
+            for t in faceTriangles(fid, f, detail: detail) {
+                var ids: [UInt32] = []
+                for p in [t.0, t.1, t.2] {
+                    let n = f.surface.normal(at: p)
+                    let uv: SIMD2<Float>
+                    switch f.surface {
+                    case .plane(let plane):
+                        let (a, b) = plane.local(p)
+                        uv = SIMD2(Float(a), Float(b))
+                    case .cylinder(let c):
+                        let (angle, h) = c.parameters(of: p)
+                        uv = SIMD2(Float(angle * c.radius), Float(h))
+                    }
+                    ids.append(mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)),
+                                           SIMD3(Float(n.x), Float(n.y), Float(n.z)), uv))
+                }
+                mesh.triangle(name, ids[0], ids[1], ids[2])
+            }
+        }
+        let (lo, hi) = mesh.bounds
+        mesh.extent = hi - lo
+        return mesh
+    }
+}
