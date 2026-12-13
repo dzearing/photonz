@@ -16,7 +16,7 @@
 //  19.7 to 20.3  a quick dip to the real Ghoztty window, hovering just above the glossy floor
 //  20.3 to 23.6  a slow push in to the window
 //  23.6 to 25.6  the camera rises to the Ghoztty title; the tagline shows at 25.2
-//  26.8 to 30.0  the whole frame goes dark and dzearing.github.io/ghoztty sits centred (full from 27.7)
+//  27.0 to 30.0  the whole frame goes dark and dzearing.github.io/ghoztty sits centred (as approved in draft 2)
 //
 //   node Scripts/lamplighter-pass8.mjs <out-folder> [--scale 0.22223] [--frames 1,6,10] [--export] [--name x]
 //        [--music <audio>] [--hero <png>] [--no-music]
@@ -66,7 +66,7 @@ const RISE = (i) => [0.3 + RISE_ORDER[i] * 0.45, 0.3 + RISE_ORDER[i] * 0.45 + 2.
 const TYPE_AT = [6.6, 7.8, 9.2, 10.6, 12.1, 13.5], TYPE_FOR = 1.4;
 const CLICK = [15.6, 18.4], CUT = 20.0, DIP = 0.3;
 const HERO_LIFT = 24; // hovering just above the floor
-const MARK_AT = 23.4, TAG_AT = 25.2, END = 26.8, URL_AT = 27.2;
+const MARK_AT = 23.4, TAG_AT = 25.2, END = 27.0, URL_AT = 27.5;
 const MUSIC_LEVEL = [[0, 0], [26.5, 0], [30, -4]];
 
 const photonz = await connect("lamplighter-pass8");
@@ -155,7 +155,7 @@ await must("set_keys", on({ layer: dark, property: "opacity", keys: [
 const url = idOf(await must("add_text", on({ text: "dzearing.github.io/ghoztty", x: s(960 - 122), y: s(540 - 11), fontSize: s(18), weight: 500,
   color: "#ECE6DA", shadow: false, fontName: "SF Pro Display", name: "Link", seconds: URL_AT, lengthSeconds: LENGTH - URL_AT, tracking: 0.01 })));
 await must("set_layer", on({ layer: url, depth: s(520) }));
-await must("set_keys", on({ layer: url, property: "opacity", keys: [{ seconds: URL_AT + 0.1, value: 0 }, { seconds: URL_AT + 0.5, value: 100, curve: "Ease in out" }] }));
+await must("set_keys", on({ layer: url, property: "opacity", keys: [{ seconds: URL_AT + 0.1, value: 0 }, { seconds: URL_AT + 0.7, value: 100, curve: "Ease in out" }] }));
 
 // One flowing camera, sampled from a smooth path (Catmull-Rom through these
 // points) and keyed every 0.2 s on straight lines, so it never stops between keys.
