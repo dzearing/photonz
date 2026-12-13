@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 0.4,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:15:10.562Z",
-  "updated": "2026-12-13T05:27:07.052Z",
+  "updated": "2026-12-13T05:27:17.449Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, with a screenshot of pass 7 at 0:24 (queue/audits/2026-12-12-window-sunk-user.png): \"i do looove the glossy surface under the screenshot, reflecting, but also, it seems like the screenshot is sunken into the floor because the window is clipped. It probably should not clip.\" Keep the glossy floor and its reflection exactly as they are. Checked in intake: the hero still (Scripts/ghoztty-hero-still.mjs, 2760 x 1506) and the box face (916 x 500) are the same aspect, 1.83, so it is not the picture being cropped.",
@@ -88,11 +88,16 @@
     {
       "t": "2026-12-13T05:27:07.051Z",
       "note": "After, measured on the pass 7 document drawn lit at 22.5 s and 24 s (queue/audits/2026-12-12-floor-pass7-*-after.png, looked at): the window's bottom edge is above the floor and its reflection begins there. Later frames of pass 7 show the end card, not the window. Lamplighter pass 8, the approved film, is untouched. Full suite green (Scripts/test.sh, 18681 tests); walks words-on-a-pane, real-light-solids, props-lit-as-solids, lit-set-rim-floor-cone pass. Left rough (log only, no new task): a glow drawn round words on a face can reach a few points past its edge; read_document does not yet say floor true on a solid."
+    },
+    {
+      "t": "2026-12-13T05:27:17.447Z",
+      "note": "A picture bigger than a pane's face is fitted onto it whole (set_model, Put on Face, and when drawn, so old documents too), so the pass 7 hero window stands on the glossy floor with its reflection from its bottom edge (measured lit at 22.5 s and 24 s, audit pictures). add_solid floor: true stands any solid on the floor at any depth, turn or key; skill says so. Unit tests reproduce the overhang on the old code; full suite and four lit walks green. Commit 17966516b."
     }
   ],
   "started": "2026-12-13T04:55:15.503Z",
   "failures": 1,
   "walks": [
     "words-on-a-pane-walk"
-  ]
+  ],
+  "completed": "2026-12-13T05:27:17.448Z"
 }
