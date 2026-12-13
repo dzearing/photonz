@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:12:01.751Z",
-  "updated": "2026-12-13T00:22:52.113Z",
+  "updated": "2026-12-13T01:02:30.653Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.\n\nThe user, 2026-12-12: 'oh, and also, lighting changes at ~10s. I asked to not change the global lighting but instead to have the cards glow a color when text shows up on the FROSTED glass pane. I keep saying frosted because the shadows appear behind the perfectly clear glass and distract'. Measured on one-take draft 2 (mean luma, 0 to 255, every 0.5 s): 42 at 9.5 s, 28 at 10.0 s (a third darker), then 28 to 73 by 13.5 s and 45 to 71 through 16 s.\n\nThe user, 2026-12-12: 'the frosted glass shouldn't be textured, just translucent'.\n\nThe user, 2026-12-12: 'i think what i really want is glossy but blurred or semi transparent glass, so that the background more diffused'. This supersedes any reading of 'frosted' as a matte face.",
@@ -186,11 +186,47 @@
     {
       "t": "2026-12-13T00:22:52.112Z",
       "note": "ran out of turn with 7 file(s) still changed: Sources/PhotonzCore/DocumentMagnification.swift, Sources/PhotonzCore/LayerMotion.swift, Tests/PhotonzCoreTests/LitStageMovingPiecesTests.swift, Tests/PhotonzRenderTests/RealLightPlaysMovingTests.swift, Scripts/glass-pane-test.mjs, Scripts/glass-panes-still.mjs, Tests/PhotonzRenderTests/FrostedGlassLookTests.swift. Put aside so the next task started clean; restore with `git stash apply 25b135b682c6e00b451e4dacaf4e312b379d1a8c` before carrying on."
+    },
+    {
+      "t": "2026-12-13T00:23:25.615Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T00:23:25.620Z",
+      "note": "a previous attempt at this task left 7 file(s) changed; they are set aside. Restore them with `git stash apply 25b135b682c6e00b451e4dacaf4e312b379d1a8c` and carry on, or start over and leave the stash alone."
+    },
+    {
+      "t": "2026-12-13T00:36:26.981Z",
+      "note": "Draft 3 export started 16:36 at quarter scale (480x270 scene, stretched 2x to 960x540): glow ramps from the first typed letter to the last (2.0 to 2.8 s), strength 55 vs draft 2's 20. The base speckle is NOT yet fixed in draft 3: it is there with glow off and with a matte floor too, so it is the frosted glass itself, not the glow or the floor's gloss; chasing it for draft 4."
+    },
+    {
+      "t": "2026-12-13T00:39:04.433Z",
+      "note": "Draft 3 posted 16:39 (export 142 s at 480x270, vs about 6 min for draft 2 at 480p): queue/reels/2026-12-13-glass-pane-test-draft-3.mp4. Colour ramps in with the typing, strength 55. Base speckle still in it; draft 4 is the speckle fix."
+    },
+    {
+      "t": "2026-12-13T00:46:01.270Z",
+      "note": "Found the base speckle: the caustics pass splats each photon onto the pixel where it lands after a depth check only (1% of depth), so light landing on the floor UNDER the glass slab, just behind its face, landed on the face's lowest pixels as sparkles. Reproduced with glow off and with a matte floor (both still speckled), band height moved with camera tilt. Fix: the photon's surface must also face the way the pixel's shown surface does (shootCaustics reads the normals guide). Draft 4 export started 16:46."
+    },
+    {
+      "t": "2026-12-13T00:48:36.299Z",
+      "note": "Draft 4 posted 16:48: queue/reels/2026-12-13-glass-pane-test-draft-4.mp4, the draft 3 look with the base band smooth. Luma std dev in 40x6 px strips just above the floor line at 4.5 s, draft 3 -> draft 4: 5.9 -> 3.7, 10.8 -> 4.6, 11.9 -> 6.2 (the strips that touch the floor line's own bright edge read about 20 in both). Crop: queue/audits/2026-12-12-glass-pane-test-draft-3-vs-4-base-band.png (left draft 3, right draft 4). A few single bright pixels remain ON the floor line itself."
+    },
+    {
+      "t": "2026-12-13T00:59:52.543Z",
+      "note": "USER approved draft 4 (16:59): \"looks good, now do the full reel\". The look is settled: glass, glow timing and strength, smooth base exactly as in queue/reels/2026-12-13-glass-pane-test-draft-4.mp4. Finish now: test, commit, close. No further tuning; the full reel is Lamplighter pass 8, which claims next."
+    },
+    {
+      "t": "2026-12-13T01:01:51.954Z",
+      "note": "left rough: while the pane rises in the test (0 to 1.8 s), before its glow, it still reads as a dark slab: the lantern behind is to its left so little light comes through. Not filed; it is this task's next tuning step if the user wants it. Looked at: draft 3 and 4 contact sheets (colour arrives with the first line, whole face violet by 2.8 s, floor under it tinted) and the 4x base crops (band gone in draft 4)."
+    },
+    {
+      "t": "2026-12-13T01:02:22.671Z",
+      "note": "Committed 731a138e5 (glow as real light, glossy blurred frosted glass, no sparkles at a pane's foot, test-clip script; full suite green). Drafts 3 and 4 of the one-pane test are on the Reels page; awaiting the user's read of draft 4. Still open: the bar on Lamplighter panes in front of the lantern (1.0x, not 3x), the pane reading as a dark slab while it rises before its glow, and the 480p check once the look is approved."
     }
   ],
-  "started": "2026-12-12T22:28:29.507Z",
+  "started": "2026-12-13T00:23:25.614Z",
   "walks": [],
-  "failures": 1,
+  "failures": 0,
   "lastError": {
     "at": "2026-12-13T00:22:51.200Z",
     "exit": 143,
