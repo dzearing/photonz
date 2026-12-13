@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 0.4,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:15:10.562Z",
-  "updated": "2026-12-13T01:33:54.229Z",
+  "updated": "2026-12-13T05:27:07.052Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, with a screenshot of pass 7 at 0:24 (queue/audits/2026-12-12-window-sunk-user.png): \"i do looove the glossy surface under the screenshot, reflecting, but also, it seems like the screenshot is sunken into the floor because the window is clipped. It probably should not clip.\" Keep the glossy floor and its reflection exactly as they are. Checked in intake: the hero still (Scripts/ghoztty-hero-still.mjs, 2760 x 1506) and the box face (916 x 500) are the same aspect, 1.83, so it is not the picture being cropped.",
@@ -64,8 +64,35 @@
     {
       "t": "2026-12-13T01:33:54.228Z",
       "note": "CAUSE FOUND (Lamplighter pass 8 runner, 2026-12-12 17:35): it is the app, not the floor. set_model {surface: Front, show: <image clip>} grows the solid to the shown layer's OWN frame at the moment it is attached. add_clip of a PNG makes a canvas-filling image layer (480x262 on a 480x270 video), so a 229x125 box at (125,95) renders as a 480x262 window whose bottom runs ~45 points through the floor (read_document still reports the box frame 229x125). Repro: new_video 480x270; add_solid box frame {125.5,95,229,125}; add_clip /tmp/lamp8/hero.png; set_model show; video_frame at 3 s -> window fills the frame (queue/audits/2026-12-12-picture-on-face-grows-solid-repro.png, three variants: clip at 0 s, at 2 s, and a 1920 canvas, all the same). Same steps with set_layer {layer: clip, x,y,width,height = the box frame} BEFORE set_model -> the window is its own size and stands on the floor (queue/audits/2026-12-12-picture-on-face-sized-first.png). Resizing the clip AFTER attaching does not help (the solid keeps the size it took). Pass 7's window (HERO_DEPTH -200: the camera had to pull back to fit it) was this. Lamplighter pass 8 works round it in Scripts/lamplighter-pass8.mjs; the fix in the app is that a shown layer is fitted to the face and never resizes the solid."
+    },
+    {
+      "t": "2026-12-13T04:55:15.504Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T04:55:15.509Z",
+      "note": "a previous attempt at this task left 1 file(s) changed; they are set aside. Restore them with `git stash apply 6b1929abdb14633e2545ab3eefd19c4a9d5bc8e2` and carry on, or start over and leave the stash alone."
+    },
+    {
+      "t": "2026-12-13T05:26:42.156Z",
+      "note": "owns these walks: words-on-a-pane-walk"
+    },
+    {
+      "t": "2026-12-13T05:27:06.891Z",
+      "note": "Reproduced: SolidFaceRenderTests.aScreenshotFillingTheCanvasIsFittedOntoAPanesFace fails on the old code with the sheet's corners hanging to y -0.45 under the pane's foot. The saved pass 7 document (/tmp/floorfix/lamp.photonz) stores the hero picture's place on the pane's Front as (-0.548, -0.728, 2.096 x 2.095) of the face: the picture hung 0.37 of the pane's height below its bottom, so the floor (at the pane's real foot) met the window 82% of the way down its picture, at agent 3's text. Cause: the app (set_model kept a canvas-sized picture at its own size on the face), not the reel's placement and not the floor height."
+    },
+    {
+      "t": "2026-12-13T05:27:06.972Z",
+      "note": "Chose to fit a picture bigger than the face onto it whole (its shape kept, as big as fits) over cropping it to the part that lay over the pane, because a screenshot put on a pane is meant to be the pane's picture; one that only hangs past an edge is slid on at its own size. Applied in set_model (SolidFace.keptOnFace in faceArea) and again when the face is drawn, so documents saved before today are fixed too. Added SolidPrimitive.standsOnFloor and add_solid floor: true (LitRest lets it fall or rise to the floor from any height, still or keyed, and a keyed one stands on the floor only); LitStageFloorStandTests turns it -20 to 15 degrees at depths 0 to 200 and takes six other panes away. Skill: reels.md face line now says fitted on and floor true (the pass 8 'set_layer it first' workaround cut)."
+    },
+    {
+      "t": "2026-12-13T05:27:07.051Z",
+      "note": "After, measured on the pass 7 document drawn lit at 22.5 s and 24 s (queue/audits/2026-12-12-floor-pass7-*-after.png, looked at): the window's bottom edge is above the floor and its reflection begins there. Later frames of pass 7 show the end card, not the window. Lamplighter pass 8, the approved film, is untouched. Full suite green (Scripts/test.sh, 18681 tests); walks words-on-a-pane, real-light-solids, props-lit-as-solids, lit-set-rim-floor-cone pass. Left rough (log only, no new task): a glow drawn round words on a face can reach a few points past its edge; read_document does not yet say floor true on a solid."
     }
   ],
-  "started": "2026-12-12T22:09:14.859Z",
-  "failures": 1
+  "started": "2026-12-13T04:55:15.503Z",
+  "failures": 1,
+  "walks": [
+    "words-on-a-pane-walk"
+  ]
 }

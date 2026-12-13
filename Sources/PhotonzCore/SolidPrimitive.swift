@@ -104,6 +104,11 @@ public struct SolidPrimitive: Hashable, Codable, Sendable {
     public var seed: Int?
     /// A turned solid's outline, bottom to top, radius then height.
     public var profile: [ProfilePoint]?
+    /// It stands on the lit set's floor (or on the solid under it) wherever
+    /// its frame lays it, at any depth and turn, still or keyed to move:
+    /// add_solid floor. Nil stands it where it is laid, resting on what is
+    /// just under it (`LitRest`).
+    public var standsOnFloor: Bool?
 
     public init(kind: SolidKind, colorHex: String = "#D9D6D0", depth: Double? = nil, roundness: Double? = nil,
                 height: Double? = nil, thickness: Double? = nil, square: Bool? = nil,

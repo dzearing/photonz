@@ -31,6 +31,9 @@ public struct AgentSolidCall: Hashable, Sendable {
     public var placement = AgentTimePlacement()
     /// Its glow from within (`AgentSolidGlow`); nil leaves it.
     public var glow: AgentSolidGlow?
+    /// It stands on the floor wherever it is laid (`SolidPrimitive.standsOnFloor`);
+    /// false lets it stand where it is laid; nil leaves it.
+    public var floor: Bool?
 
     public init(layer: String? = nil, kind: SolidKind? = nil, colorHex: String? = nil, depth: Double? = nil,
                 roundness: Double? = nil, height: Double? = nil, thickness: Double? = nil, square: Bool? = nil,
@@ -56,9 +59,13 @@ public struct AgentSolidCall: Hashable, Sendable {
     public func solid(over start: SolidPrimitive?) -> SolidPrimitive? {
         guard var made = start ?? kind.map({ SolidPrimitive(kind: $0) }) else { return nil }
         if let kind, kind != made.kind {
-            // Another kind keeps only the colour: its proportions are its own.
-            made = SolidPrimitive(kind: kind, colorHex: made.colorHex)
+            // Another kind keeps only the colour and where it stands: its
+            // proportions are its own.
+            var again = SolidPrimitive(kind: kind, colorHex: made.colorHex)
+            again.standsOnFloor = made.standsOnFloor
+            made = again
         }
+        if let floor { made.standsOnFloor = floor ? true : nil }
         if let colorHex { made.colorHex = colorHex }
         if let depth { made.depth = depth }
         if let roundness { made.roundness = roundness }
@@ -185,6 +192,7 @@ extension AgentTools {
             "over": ["type": "string", "enum": .array(DrapeSupport.allCases.map { .string($0.rawValue) }), "description": "What a cloth lies over: cylinder (a round plinth, the standard), box or sphere. Its surfaces are Cloth and Under."],
             "seed": ["type": "integer", "description": "Another number is another fall of the same cloth or curtain."],
             "profile": ["type": "array", "description": "A turned shape's outline, bottom to top, as [radius, height] pairs in any units (it is fitted to the frame): [[0,0],[0.4,0],[0.5,1],[0.45,1],[0.36,0.1],[0,0.1]] is a cup.", "items": ["type": "array", "items": ["type": "number"], "minItems": 2, "maxItems": 2]],
+            "floor": ["type": "boolean", "description": "true: it stands on the floor of the lit set (or on the solid under it) wherever frame lays it, at any depth and turn, and keeps standing there while keys turn it or others come and go, so you never work out where the floor is. Its frame then says where across and how big. false: it stands where it is laid."],
             "name": ["type": "string", "description": "The layer's name in the Layers list."],
             "glow": ["type": "string", "description": "It glows from within in this colour, #RRGGBB, under a real light: its face shines (frosted glass evenly, its rim brighter) and its light colours the floor, its neighbours and the haze, adding to the room's light. none takes it off. Its Glow in the panel; key it with set_keys glowColor and glowOpacity."],
             "glowStrength": ["type": "number", "minimum": 0, "maximum": 100, "description": "How bright the glow is, in percent: 100 is a lit panel that keeps white words on it legible. 100 when left out on a new glow."],
@@ -222,6 +230,7 @@ extension AgentTools {
             }
         }
         call.square = args["square"]?.boolValue
+        call.floor = args["floor"]?.boolValue
         if let said = args["over"]?.stringValue {
             guard let over = DrapeSupport(rawValue: said.lowercased()) else {
                 return fail("over is cylinder, box or sphere, not \(said).")

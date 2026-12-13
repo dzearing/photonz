@@ -224,8 +224,11 @@ extension LitStage {
         }
         // A piece its keys carry about stands where they put it, and nothing
         // rests on it: judged anew every frame, resting let a pane rising
-        // past another jump onto its top and off again.
-        for entry in order where !entry.piece.moves {
+        // past another jump onto its top and off again. One told to stand
+        // on the floor (`SolidPrimitive.standsOnFloor`) is stood on it
+        // every frame however its keys turn it, and on nothing else.
+        for entry in order where !entry.piece.moves || entry.mover.primitive?.standsOnFloor == true {
+            let grounded = entry.mover.primitive?.standsOnFloor == true
             var mover = solids[entry.index]
             var points = LitRest.points(of: mover, entry.mover)
             let height = LitRest.height(of: mover, entry.mover, points: points)
@@ -235,9 +238,15 @@ extension LitStage {
             // what stands over it for its holder).
             let reach = LitRest.reach * LitRest.size(of: mover, entry.mover, points: points)
             let sink = LitRest.reach * height
+            // Told to stand on the floor, it falls (or rises) to it from
+            // anywhere: nothing it was laid near decides it.
+            let fall = grounded ? Double.infinity : reach
+            let rise = grounded ? Double.infinity : sink
             // What can hold it: the other solids made from numbers. Only a
             // solid made from numbers stands on the floor.
-            let others = resting.filter { $0.index != entry.index && $0.mover.primitive != nil && !$0.piece.moves }
+            let others = entry.piece.moves ? [] : resting.filter {
+                $0.index != entry.index && $0.mover.primitive != nil && !$0.piece.moves
+            }
             let grounds = others.compactMap { other in
                 other.mover.primitive.map { (entry: other, ground: LitRest.Ground(solids[other.index], $0)) }
             }
@@ -254,7 +263,7 @@ extension LitStage {
                 let hi = Vec3(p.map(\.x).max() ?? 0, p.map(\.y).max() ?? 0, p.map(\.z).max() ?? 0)
                 // Judged where it was laid out, before it settled.
                 let laidTop = hi.y + (settled[other.index] ?? 0)
-                guard centreX >= lo.x, centreX <= hi.x, laidTop <= low + sink, laidTop >= low - reach else { continue }
+                guard centreX >= lo.x, centreX <= hi.x, laidTop <= low + sink, laidTop >= low - fall else { continue }
                 // Only over its depth too, give or take its reach: words
                 // lying on the wall are not held by a pane standing well in
                 // front of them, however near its top is on screen.
@@ -309,12 +318,12 @@ extension LitStage {
                         let dz = sweep.radius - p.z
                         y = sweep.top + sweep.radius - (max(sweep.radius * sweep.radius - dz * dz, 0)).squareRoot()
                     }
-                    if y <= ceiling, y > (under ?? -.infinity) { under = y }
+                    if y <= p.y + rise, y > (under ?? -.infinity) { under = y }
                 }
                 if let under { gap = min(gap, p.y - under) }
             }
             // Nothing near enough under it: it stays exactly where it was put.
-            guard gap.isFinite, gap <= reach, gap >= -sink else { continue }
+            guard gap.isFinite, gap <= fall, gap >= -rise else { continue }
             mover.position = Vec3(mover.position.x, mover.position.y - gap, mover.position.z)
             solids[entry.index] = mover
             settled[entry.index] = carried + gap

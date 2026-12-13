@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
+import simd
 import PhotonzCore
 @testable import PhotonzRender
 
@@ -219,5 +220,58 @@ struct SolidFaceRenderTests {
                 "the sheet \(sheet.rect) is about the words' own place \(area)")
         #expect(sheet.rect.minX > -0.2 && sheet.rect.maxX < 1.2)
         #expect(sheet.picture.width < Int(words.frame.width * 1.5))
+    }
+
+    /// A screenshot added to a video fills the canvas. Shown on a small
+    /// pane's front it kept that size, so its sheet hung past the pane and
+    /// through the floor (Lamplighter pass 7, 2026-12-12). Fitted onto the
+    /// face, the lit solid is exactly as big as the pane, set_model's place
+    /// and an older document's overhanging place alike.
+    @Test func aScreenshotFillingTheCanvasIsFittedOntoAPanesFace() throws {
+        let store = ImageStore()
+        let renderer = DocumentRenderer(forStills: true)
+        let frame = CGRect(x: 400, y: 380, width: 458, height: 250)
+        var document = try Self.scene(frame: frame, material: .clearGlass, face: nil, store: store)
+        let ref = store.register(ModelRenderTests.solid(1280, 700, red: 0.2, green: 0.9, blue: 0.4))
+        let shot = Layer(name: "Shot", content: .image(ref), frame: CGRect(x: 0, y: 10, width: 1280, height: 700))
+        document.layers.append(shot)
+        let paneID = try #require(document.layers.first { $0.name == "Pane" }?.id)
+        _ = try document.agentSetModel(AgentModelScreenCall(layer: paneID.uuidString, surface: "Front",
+                                                            show: shot.id.uuidString)).get()
+        let paneLayer = try #require(document.layer(id: paneID))
+        let bare = try #require(renderer.litMesh(for: paneLayer, in: document, store: store))
+        func check(_ document: PhotonzDocument, _ label: String) throws {
+            let pane = try #require(document.layer(id: paneID))
+            let sheets = DocumentRenderer.faceSheets(of: pane, in: document) { renderer.facePicture($0, in: document, store: store) }
+            let sheet = try #require(sheets.first, "\(label): a sheet")
+            #expect(sheet.rect.minX >= -1e-6 && sheet.rect.minY >= -1e-6 && sheet.rect.maxX <= 1 + 1e-6
+                    && sheet.rect.maxY <= 1 + 1e-6, "\(label): the sheet \(sheet.rect) is on the face")
+            let perUnit = Double(frame.width) / Double(bare.extent.x)
+            let carried = bare.carrying(sheets, unitsPerPoint: 1 / perUnit)
+            // Every corner of the sheet is within the pane's own body.
+            var lo = SIMD3<Float>(repeating: .infinity), hi = SIMD3<Float>(repeating: -.infinity)
+            for p in bare.positions { lo = simd_min(lo, p); hi = simd_max(hi, p) }
+            let slack = (hi - lo) * 0.02
+            let outside = carried.positions.filter {
+                $0.x < lo.x - slack.x || $0.x > hi.x + slack.x || $0.y < lo.y - slack.y || $0.y > hi.y + slack.y
+            }
+            #expect(outside.isEmpty, "\(label): \(outside.count) corners hang past the pane, the lowest at \(outside.map(\.y).min() ?? 0) under its foot at \(lo.y)")
+        }
+        try check(document, "set_model")
+        // As a document saved before 2026-12-12 holds it: the place it overhung.
+        var older = document
+        older.updateLayer(id: paneID) { layer in
+            layer.model?.screens = [ModelScreen(material: "Front", source: shot.id,
+                                                area: PhotonzDocument.unkeptArea(of: shot.frame, over: frame))]
+        }
+        try check(older, "an older document")
+    }
+}
+
+extension PhotonzDocument {
+    /// Where `source` lay over the box `box` as shares of it, overhang and all.
+    static func unkeptArea(of source: CGRect, over box: CGRect) -> CGRect {
+        CGRect(x: (source.minX - box.minX) / box.width, y: (source.minY - box.minY) / box.height,
+               width: source.width / box.width, height: source.height / box.height)
     }
 }

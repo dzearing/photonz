@@ -1,0 +1,25 @@
+{
+  "feature": "A pane on a glossy floor stands on it",
+  "epic": "video-sizzle",
+  "summary": "A screenshot put on the face of a 3D pane is now fitted onto that face whole, so the window no longer hangs past the pane and down through the floor; its reflection starts at its bottom edge. Agents can also stand any solid on the floor with one option (add_solid floor true).",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the saved Lamplighter pass 7 document, drawn by the real-light renderer at 22.5 s and 24 s before and after the fix; the unit tests SolidFaceRenderTests.aScreenshotFillingTheCanvasIsFittedOntoAPanesFace and LitStageFloorStandTests cover it, and words-on-a-pane-walk passes at defaults.",
+  "switched": {},
+  "try": [
+    { "do": "The pass 7 hero window at 24 s as you saw it: the floor cuts across it near agent 3's text, and the reflection starts with that text.", "shot": "2026-12-12-floor-pass7-24s-before.png" },
+    { "do": "The same document and moment with the fix: the whole window is on the pane, its bottom edge above the floor, its reflection beginning at that edge.", "shot": "2026-12-12-floor-pass7-24s-after.png" },
+    { "do": "The same at 22.5 s, the pane turned further.", "shot": "2026-12-12-floor-pass7-22s-after.png" },
+    { "do": "In Photonz Dev, make a new video, add a box solid and a screenshot, pick both and choose Layer > Put on Face > Front: the whole screenshot lands on the pane's front, whatever size it was." },
+    { "do": "Turn the real light on with a glossy floor and move the pane to the bottom of the canvas: it stands on the floor with its reflection under it." }
+  ],
+  "evaluate": [
+    "Does the window in the after picture read as standing on the polished floor rather than sunk into it?",
+    "When a screenshot bigger than the pane goes on its face, is fitting it whole onto the face what you expect, rather than showing only the part that was over the pane?",
+    "Is the glossy floor and its reflection still exactly as you liked it?"
+  ],
+  "rough": [
+    "Pass 7's camera was pulled back to fit the oversized window, so in its saved document the fixed window now reads smaller in frame. Pass 8, the film you approved, already sized its picture to the pane and is unchanged.",
+    "A picture that only hangs a little past an edge is slid onto the face at its own size; one bigger than the face is shrunk to fit, its shape kept. Nothing of it is cut off.",
+    "A soft glow drawn round words on a face can still reach a few points past the face's edge; it is drawn light, not the picture, and never reaches the floor at a normal size.",
+    "No mock covers this surface: it is how the lit set draws, not a control."
+  ]
+}

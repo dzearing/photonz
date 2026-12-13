@@ -723,7 +723,8 @@ public final class DocumentRenderer: @unchecked Sendable {
                                                       to: source.frame.insetBy(dx: -source.contentOutset,
                                                                                dy: -source.contentOutset))
             else { continue }
-            let area = screen.area ?? CGRect(x: 0, y: 0, width: 1, height: 1)
+            // Kept on the face, an older document's overhanging place too.
+            let area = SolidFace.keptOnFace(screen.area ?? CGRect(x: 0, y: 0, width: 1, height: 1))
             let kx = area.width / source.frame.width, ky = area.height / source.frame.height
             let rect = CGRect(x: area.minX + (drawn.minX - source.frame.minX) * kx,
                               y: area.minY + (drawn.minY - source.frame.minY) * ky,

@@ -157,4 +157,36 @@ struct SolidFaceTests {
         let old = try JSONDecoder().decode(ModelScreen.self, from: Data(#"{"material":"Screen","source":"\#(id.uuidString)"}"#.utf8))
         #expect(old.area == nil && old.source == id)
     }
+
+    /// A screenshot added to a video fills the canvas; shown on a small
+    /// pane's front it overhung the pane on every side, so the window it
+    /// drew hung through the floor (Lamplighter pass 7, 2026-12-12).
+    @Test("A picture bigger than the face is fitted onto it whole, never past its edges")
+    func biggerThanTheFaceIsFitted() throws {
+        var (doc, pane, _) = Self.paneAndWords()
+        let shot = Layer(name: "Shot", content: .text(TextContent(string: "window")),
+                         frame: CGRect(x: 0, y: 4, width: 1920, height: 1048))
+        doc.layers.append(shot)
+        _ = try doc.agentSetModel(AgentModelScreenCall(layer: pane.id.uuidString, surface: "Front",
+                                                       show: shot.id.uuidString)).get()
+        let area = try #require(doc.layer(id: pane.id)?.model?.screens?.first?.area)
+        #expect(area.minX >= -1e-9 && area.minY >= -1e-9 && area.maxX <= 1 + 1e-9 && area.maxY <= 1 + 1e-9,
+                "\(area) stays on the face")
+        // Its own shape kept, in points on a 300 by 250 face, as big as fits.
+        #expect(abs(area.width * 300 / (area.height * 250) - 1920.0 / 1048) < 1e-6)
+        #expect(abs(area.width - 1) < 1e-9 || abs(area.height - 1) < 1e-9)
+    }
+
+    @Test("Words hanging a little past an edge slide onto the face at their own size")
+    func overhangingWordsSlideOn() {
+        let kept = SolidFace.keptOnFace(CGRect(x: 0.8, y: -0.1, width: 0.4, height: 0.2))
+        #expect(abs(kept.width - 0.4) < 1e-9 && abs(kept.height - 0.2) < 1e-9)
+        #expect(abs(kept.maxX - 1) < 1e-9 && abs(kept.minY) < 1e-9)
+        // Already on the face: left exactly where it is.
+        let inside = CGRect(x: 0.1, y: 0.2, width: 0.5, height: 0.25)
+        #expect(SolidFace.keptOnFace(inside) == inside)
+        // An older document's overhanging place is fitted as it is read.
+        let big = SolidFace.keptOnFace(CGRect(x: -0.55, y: -0.76, width: 2.1, height: 2.1))
+        #expect(abs(big.minX) < 1e-9 && abs(big.minY) < 1e-9 && abs(big.width - 1) < 1e-9 && abs(big.height - 1) < 1e-9)
+    }
 }

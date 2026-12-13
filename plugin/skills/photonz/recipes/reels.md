@@ -336,8 +336,8 @@ Each technique below works on any footage:
    USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
    `tip`, `depth` (a group too: lit, it turns as one); `set_model` `surface` (read_document's `model.surfaces`)
    with `show` (a clip's id) plays a recording on it, `material` dresses it;
-   a box's `model.faces` (`Front`) carry words or a screenshot (`add_clip`;
-   `set_layer` it to the box frame first, or it grows the box).
+   a box's `model.faces` (`Front`) carry words or a screenshot (`add_clip`,
+   fitted on). `add_solid` `floor` true stands it on the floor, any turn.
    Stage the app's shot: its window drawn in a `new_picture` (big type, short
    lines) as a PNG. Key low.
    Only models the person has the right to.

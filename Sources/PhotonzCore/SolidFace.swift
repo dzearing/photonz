@@ -102,6 +102,27 @@ extension ModelContent {
     }
 }
 
+extension SolidFace {
+    /// `area`, a place on a face as shares of it, kept on the face: as it is
+    /// when it lies on it; slid on at its own size when it only hangs past
+    /// an edge; shrunk to fit, its own shape kept, when it is bigger than the
+    /// face. Until 2026-12-12 a screenshot filling a video's canvas, shown on
+    /// a small pane, kept its whole size: its sheet hung past the pane on
+    /// every side and through the floor of the lit set (Lamplighter pass 7).
+    public static func keptOnFace(_ area: CGRect) -> CGRect {
+        let a = area.standardized
+        guard a.width.isFinite, a.height.isFinite, a.width > 0, a.height > 0,
+              a.minX.isFinite, a.minY.isFinite else { return CGRect(x: 0, y: 0, width: 1, height: 1) }
+        let slack = 1e-9
+        if a.minX >= -slack, a.minY >= -slack, a.maxX <= 1 + slack, a.maxY <= 1 + slack { return area }
+        let k = min(1, 1 / max(a.width, a.height))
+        let w = a.width * k, h = a.height * k
+        let x = min(max(a.midX - w / 2, 0), 1 - w)
+        let y = min(max(a.midY - h / 2, 0), 1 - h)
+        return CGRect(x: x, y: y, width: w, height: h)
+    }
+}
+
 extension Layer {
     /// Whether this layer can be shown on a solid's face: words, a picture,
     /// a clip, a shape, a path or a painting, standing on its own.
@@ -119,6 +140,8 @@ extension PhotonzDocument {
     /// face (top-left origin): on the front, where it lies over the solid's
     /// box on the canvas; on the back, the same seen from behind; on any
     /// other face, its own shape as big as fits with a margin, in the middle.
+    /// Never past the face's edges (`SolidFace.keptOnFace`): a screenshot
+    /// filling the canvas, shown on a small pane, is fitted onto it whole.
     public static func faceArea(of source: CGRect, on face: SolidFace, of solid: Layer) -> CGRect {
         let box = solid.frame
         guard box.width > 0, box.height > 0, source.width > 0, source.height > 0 else {
@@ -128,9 +151,9 @@ extension PhotonzDocument {
                           width: source.width / box.width, height: source.height / box.height)
         switch face {
         case .front:
-            return over
+            return SolidFace.keptOnFace(over)
         case .back:
-            return CGRect(x: 1 - over.maxX, y: over.minY, width: over.width, height: over.height)
+            return SolidFace.keptOnFace(CGRect(x: 1 - over.maxX, y: over.minY, width: over.width, height: over.height))
         case .left, .right, .top, .bottom:
             let depth = solid.model?.primitive?.depthInPoints(width: Double(box.width)) ?? Double(box.width)
             let size = face.size(width: Double(box.width), height: Double(box.height), depth: depth)
