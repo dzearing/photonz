@@ -41,26 +41,36 @@
   ],
   "colour": "Muted per your note ('the panes are too colorful'): each hue kept, saturation cut to about 38 per cent of draft 1's and lightness evened (#C39479 #7994C3 #84B897 #C3A979 #8F79C3 #C3799C), glow strength 42 from 55.",
   "your_requests": [
-   "'The panes should probably reveal from the floor in place, not slide right, and slow': each rises straight up where it stands over 2.2 s, eased; no sideways travel.",
-   "'The camera should slowly pan out to reveal them expanding and then glide by them as text appears in each': 0 to 6 s pull-back during the rise, then two glides with the panes typing as the camera reaches them.",
-   "'Each glass panel should be frosted, not clear', 'glossy but blurred or semi transparent glass', 'shouldn't be textured, just translucent': every pane is exactly the approved glass pane test draft 4 material and glow, untouched.",
-   "'they're not each glowing a different color when the text appears' and 'have the color come in while the text does': six distinct colours, each ramping in from the first letter to the last.",
-   "'Things feel way too fast ... rushed, and blurry': the shortest camera move is 3 s, every pane is held still for 2.5 s or more after its words land.",
-   "'not zoom in and out and in and out. be graceful': three changes of direction in 30 s, never two within 6 s.",
-   "'lighting changes at ~10s. I asked to not change the global lighting': the room light is set once and never keyed; the only change is each pane's glow adding light.",
-   "'the screenshot is STILL clipped into the floor (i can't see the bottom border of the window)': found the cause (a picture put on a pane's face grew the pane to the picture's own size, so the window was bigger than its frame and ran through the floor); the picture is now sized to the pane first, and the window's bottom border and reflection are in frame.",
-   "'it doesn't end on where to go' and 'after the ghoztty slide, transition to the link': the wordmark, then dzearing.github.io/ghoztty held to the end.",
-   "'i liked the terminal text showing up in the terminal font ... claude code prompt or bash or run tests or pnpm dev': SF Mono, six real sessions, a Claude Code session first.",
-   "Kept from pass 7 as it was: the room, the lantern's place, the glossy floor, the music (take 3), the two lines, the gather into one window, the wordmark."
+   "'we should have started with creating the panes': all six rise before any words (0 to 5 s), no headline. Sheet frames 1 to 5.",
+   "'The panes should probably reveal from the floor in place, not slide right, and slow': each rises straight up where it stands over 2.2 s, eased; no sideways travel during the rise (they only move later, when they click into place). Sheet frames 1 to 5.",
+   "'moving in a single flowing way, not stopping every 3 cards, but they light up as we look at them': one camera path from 5 to 19 s, sampled from a single smooth curve every 0.2 s, never still; each pane types and lights as the camera reaches it (6.6 to 13.5 s). Sheet frames 7 to 15.",
+   "'then we gracefully zoom out as they click into place': the camera eases out 14.8 to 19 s while the six settle into a three by two layout, the top row passing behind. Sheet frames 16 to 19.",
+   "'a quick transition to the real app, hovering slightly above a smooth surface': a 0.6 s dip on the music's hit at 20.0 s to the real window hovering just above the glossy floor, its reflection under it. Sheet frames 21 to 24.",
+   "'we move to Ghoztty title. Then tagline shows.': the camera rises to the title (23.4 s), the tagline comes in word by word at 25.2 s. Sheet frames 25 to 27.",
+   "'Then whole page transitions to the url centered and dark background': the frame goes dark from 27.0 s and dzearing.github.io/ghoztty sits centred on near black to the end. Sheet frames 28 to 30.",
+   "'The panes are too colorful': tints muted, saturation 12.0 against draft 1's 19.9.",
+   "'Each glass panel should be frosted, not clear', 'glossy but blurred or semi transparent glass', 'shouldn't be textured, just translucent': the approved glass pane test draft 4 material, untouched.",
+   "'have the color come in while the text does': each pane's tint ramps in from its first letter to its last.",
+   "'not zoom in and out and in and out. be graceful': distance turns twice in 30 s, 9.8 s apart.",
+   "'i liked the terminal text showing up in the terminal font ... claude code prompt or bash or run tests or pnpm dev': SF Mono, six real sessions, a Claude Code session first; the real window shows Claude Code, pnpm dev and gh pr checks.",
+   "'lovely' (draft 2, 18:31) and 'one more high quality final take and then move on' (18:40): the final is the draft 2 scene at 720p, quality high, nothing else changed."
   ]
  },
- "setup": "Watch it on the Reels page: Lamplighter pass 8 (draft 2). Built through the agent tools on the probe with Scripts/lamplighter-pass8.mjs (and Scripts/ghoztty-hero-still.mjs for the window), release Next, no switch changed. Drafts are 240p (a 426 by 240 scene) stretched 2x for viewing.",
+ "setup": "Watch it on the Reels page: Lamplighter pass 8 (final), 720p. Built through the agent tools on the probe with Scripts/lamplighter-pass8.mjs --scale 0.66667 (and Scripts/ghoztty-hero-still.mjs for the window), release Next, no switch changed. The final export took 7266 s.",
  "switched": {},
  "try": [
   {
-   "do": "Open the Reels page and play Lamplighter pass 8 (draft 2).",
-   "shot": "2026-12-12-lamplighter-pass-8-draft-2-sheet.png",
-   "shotNote": "One frame per second of draft 2, 240p."
+   "do": "Open the Reels page and play Lamplighter pass 8 (final).",
+   "shot": "2026-12-12-lamplighter-pass-8-final-sheet.png",
+   "shotNote": "One frame per second of the final, 720p."
+  },
+  {
+   "do": "Pause at 12 s: the glide past the lit panes.",
+   "shot": "2026-12-12-lamplighter-pass-8-final-12s.png"
+  },
+  {
+   "do": "Pause at 22 s: the real window hovering above the floor, bottom border and reflection in frame.",
+   "shot": "2026-12-12-lamplighter-pass-8-final-22s.png"
   }
  ],
  "evaluate": [
@@ -70,10 +80,8 @@
   "Does the end (title, tagline, then the address alone on dark) land where you wanted?"
  ],
  "rough": [
-  "Draft at 240p: text is soft at this size by design; the final is 720p once you approve.",
+  "The final is draft 2 unchanged at 720p, as you asked: the frame still darkens through the glide as the lantern leaves it, and the address is small and at full for 1.9 s; you saw both in draft 2 and approved.",
   "The rise (0 to 5 s) is dark: the panes are unlit glass until their words arrive, so they read as dark slabs against the lantern glare.",
-  "The lantern's glare fills the left of frame at 7 to 9 s and leaves it by 14 s, so the frame darkens through the glide though the light never changes.",
-  "The address is at full for 1.9 s, just under the 2 s asked; next draft brings it in 0.3 s sooner.",
   "No mock covers this surface."
  ],
  "gaps": [
@@ -82,7 +90,8 @@
   "A window placed nearer the camera shows through the floor before it rises if it exists from the start; it rises cleanly only when it comes on at the moment it starts to rise. Logged on this task.",
   "The flight tool's point stops framed far tighter than asked here (a stop meant to show the whole 1920 row showed about half of it); framed by plain camera keys instead. Logged on this task, not reproduced in isolation.",
   "A flat layer cannot sit over a lit 3D scene: a full-frame dark rectangle added on top was drawn as a wall in the scene, so the two dips needed a huge dark plate standing just in front of the camera (depth 500) and the address on its own plate in front of that, with the camera squared up behind the dark. A dip to a colour or a cross-dissolve inside one 3D shot is what this moment needed.",
-  "Camera framing from the lens maths ran tighter than asked and the vertical centre drifted with distance (a shot asked to show 1300 wide with its centre at y 620 came out showing the window low and cropped); framed by trial frames instead."
+  "Camera framing from the lens maths ran tighter than asked and the vertical centre drifted with distance (a shot asked to show 1300 wide with its centre at y 620 came out showing the window low and cropped); framed by trial frames instead.",
+  "A 720p lit export took 7266 s for 30 s: about 39 min of it was the export's weighing pass before the write began (a photonz-weigh file grew from 18:52 to 19:31, then the export file from 19:31). Not reproduced in isolation; logged on this task."
  ],
  "measured_draft_2": {
   "motion": "Mean frame-to-frame motion 2.40 (draft 1 2.42, the one-take draft 2 3.37; the bar of half of that, 1.69, is NOT met: the camera never stops now, as you asked, so it moves for 15 s straight). Max 73 at the two dips (intended cuts).",
@@ -91,5 +100,6 @@
   "room_light": "The light is set once and never keyed. Mean luma per 0.5 s still swings with framing: 123 at 8.5 s with the lantern in frame at the row's left end, 51 at 14 s at the right end with it out of frame. Not met as you read it: the glide carries the lantern out of the frame. Open for your read.",
   "end": "dzearing.github.io/ghoztty alone, centred on near black (#ECE6DA on #07080B, far above 4.5 to 1), full from 28.1 s to 30 s (1.9 s at full, 2.5 s on screen). To lengthen in the next draft.",
   "music": "The cut to the real window lands on the music's biggest hit, 20.0 s."
- }
+ },
+ "measured_final": "Same scene as draft 2 at 1280x720, quality high: mean motion 2.37, saturation as draft 2, address centred on dark from 28.2 s to the end."
 }
