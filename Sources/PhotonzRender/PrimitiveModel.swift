@@ -48,17 +48,41 @@ public enum PrimitiveModel {
 
     /// The solid as a USDZ file. Nil where the Mac cannot write one.
     public static func make(_ solid: SolidPrimitive) -> Made? {
-        let mesh = solid.mesh(detail: .fine)
+        make(solid.mesh(detail: .fine), colorHex: solid.colorHex)
+    }
+
+    /// A drawn and push-pulled body (`ModelerBody`) as a model file, its
+    /// faces the file's surfaces (`Face<id>`), cut as finely as the screen
+    /// needs (`ModelerDetail.standard`). Nil for a body with no faces.
+    ///
+    /// Written as SceneKit's own archive, not USDZ: a USDZ written here
+    /// merges surfaces whose materials are alike and keeps one name for
+    /// them (four faces of one colour came back all named after the first,
+    /// measured 2026-12-12), and a body's faces are all one colour until
+    /// something is worn, so its faces could not be dressed one by one.
+    public static func make(_ body: ModelerBody, colorHex: String) -> Made? {
+        make(body.mesh(detail: .standard), colorHex: colorHex, fileExtension: "scn")
+    }
+
+    /// `mesh` as a model file in `colorHex`: USDZ, or `scn` (SceneKit's own
+    /// archive, which keeps every surface and its colour as given).
+    public static func make(_ mesh: PrimitiveMesh, colorHex: String, fileExtension: String = "usdz") -> Made? {
         guard mesh.triangleCount > 0 else { return nil }
         let scene = SCNScene()
-        scene.rootNode.addChildNode(node(mesh, colorHex: solid.colorHex))
+        let solid = node(mesh, colorHex: colorHex)
+        if fileExtension == "scn" {
+            // Kept as given and read back as given: the colour in sRGB.
+            let own = srgb(colorHex)
+            for material in solid.geometry?.materials ?? [] { material.diffuse.contents = own }
+        }
+        scene.rootNode.addChildNode(solid)
         let staging = FileManager.default.temporaryDirectory
-            .appendingPathComponent("photonz-solid-\(UUID().uuidString).usdz")
+            .appendingPathComponent("photonz-solid-\(UUID().uuidString).\(fileExtension)")
         defer { try? FileManager.default.removeItem(at: staging) }
         guard scene.write(to: staging, options: nil, delegate: nil, progressHandler: nil),
               let data = try? Data(contentsOf: staging) else { return nil }
         let e = mesh.extent
-        return Made(data: data, fileExtension: "usdz", materials: mesh.surfaceNames,
+        return Made(data: data, fileExtension: fileExtension, materials: mesh.surfaceNames,
                     aspect: e.y > 1e-6 ? CGFloat(e.x / e.y) : 1)
     }
 

@@ -256,7 +256,7 @@ struct ModelerBodyTests {
             Issue.record("no round side")
             return
         }
-        let points = mesh.points(of: "face-\(side.key)").filter { abs($0.y) < 1e-4 }
+        let points = mesh.points(of: "Face\(side.key)").filter { abs($0.y) < 1e-4 }
         let angles = points.map { atan2(Double($0.z), Double($0.x)) }.sorted()
         var widest = 0.0
         for i in angles.indices {
@@ -268,7 +268,7 @@ struct ModelerBodyTests {
         print("[modeler] 4K cylinder: \(angles.count) steps round, widest \(widest) rad, chord strays \(sag / pixel) px")
         #expect(sag / pixel < 0.5)
         // Every corner of the round side carries the true outward normal.
-        if let s = mesh.surfaces.first(where: { $0.name == "face-\(side.key)" }) {
+        if let s = mesh.surfaces.first(where: { $0.name == "Face\(side.key)" }) {
             for i in Set(s.indices) {
                 let p = mesh.positions[Int(i)], n = mesh.normals[Int(i)]
                 let radial = SIMD3<Float>(p.x, 0, p.z) / (p.x * p.x + p.z * p.z).squareRoot()

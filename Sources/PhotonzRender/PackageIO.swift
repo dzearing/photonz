@@ -171,9 +171,12 @@ public enum PackageIO {
     /// The model files the document's layers draw, each once.
     private static func modelRefs(in document: PhotonzDocument) -> [ModelRef] {
         var seen = Set<UUID>()
-        return document.flattenedLayers.compactMap { layer in
-            guard let ref = layer.model?.asset, seen.insert(ref.id).inserted else { return nil }
-            return ref
+        // A drawn solid's exact body rides beside its file (`ModeledSolid`).
+        return document.flattenedLayers.flatMap { layer -> [ModelRef] in
+            [layer.model?.asset, layer.model?.modeled?.body].compactMap { ref in
+                guard let ref, seen.insert(ref.id).inserted else { return nil }
+                return ref
+            }
         }
     }
 

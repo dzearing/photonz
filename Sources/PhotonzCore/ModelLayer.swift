@@ -85,6 +85,9 @@ public struct ModelContent: Hashable, Codable, Sendable {
     /// What a solid made from numbers was made from (`SolidPrimitive`), so
     /// it can be read back and made again; nil for a file a person brought.
     public var primitive: SolidPrimitive?
+    /// A solid drawn and push-pulled (`ModeledSolid`): its exact body by ref,
+    /// so it can be opened and edited again; nil for anything else.
+    public var modeled: ModeledSolid?
 
     public init(asset: ModelRef, materials: [String] = [], screens: [ModelScreen]? = nil,
                 worn: [ModelWorn]? = nil, primitive: SolidPrimitive? = nil) {

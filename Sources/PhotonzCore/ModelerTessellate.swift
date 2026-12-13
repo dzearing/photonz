@@ -110,13 +110,13 @@ extension ModelerBody {
     }
 
     /// The body as a mesh the renderer draws: one named surface per face
-    /// ("face-<id>"), true normals at every corner, and texture coordinates
+    /// ("Face<id>", a name the USDZ file keeps as it is), true normals at every corner, and texture coordinates
     /// in metres across each face.
     public func mesh(detail: ModelerDetail = .standard) -> PrimitiveMesh {
         var mesh = PrimitiveMesh()
         for fid in faces.keys.sorted() {
             guard let f = faces[fid] else { continue }
-            let name = "face-\(fid)"
+            let name = "Face\(fid)"
             for t in faceTriangles(fid, f, detail: detail) {
                 var ids: [UInt32] = []
                 for p in [t.0, t.1, t.2] {

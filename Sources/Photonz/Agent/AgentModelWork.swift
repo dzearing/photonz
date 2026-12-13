@@ -16,6 +16,8 @@ enum AgentModelWork {
             return try addModel(AgentDocuments.editor(id).get(), call)
         case .addSolid(let id, let call):
             return try addSolid(AgentDocuments.editor(id).get(), call)
+        case .modelSolid(let id, let call):
+            return try modelSolid(AgentDocuments.editor(id).get(), call)
         case .setModel(let id, let call):
             return try setModel(AgentDocuments.editor(id).get(), call)
         case .extrude(let id, let call):
@@ -98,6 +100,38 @@ enum AgentModelWork {
                                                          width: Double(layer.frame.width),
                                                          height: Double(layer.frame.height)),
                            model: model))
+    }
+
+    private static func modelSolid(_ editor: EditorState, _ call: AgentModelerCall) throws -> Answer {
+        guard let document = editor.document else { throw Failure("model_solid: no document is open.") }
+        var target: UUID?
+        if let said = call.layer {
+            guard let found = UUID(uuidString: said), document.layer(id: found) != nil else {
+                throw Failure("model_solid: no layer \(said); read_document lists them.")
+            }
+            target = found
+        }
+        let id: UUID
+        let body: ModelerBody
+        do {
+            (id, body) = try editor.modelSolid(target, steps: call.steps, colorHex: call.colorHex, frame: call.frame,
+                                               name: call.name, material: call.material)
+        } catch let failure as EditorState.ModelerFailure {
+            throw Failure("model_solid: \(failure.words) Nothing was changed.")
+        }
+        guard let layer = editor.document?.layer(id: id) else { throw Failure("model_solid: the layer went away.") }
+        return .json(Modeled(layer: id.uuidString, name: layer.name,
+                             frame: AgentDocumentRead.Rect(x: Double(layer.frame.minX), y: Double(layer.frame.minY),
+                                                           width: Double(layer.frame.width),
+                                                           height: Double(layer.frame.height)),
+                             body: ModelerRead(body)))
+    }
+
+    private struct Modeled: Encodable {
+        var layer: String
+        var name: String
+        var frame: AgentDocumentRead.Rect
+        var body: ModelerRead
     }
 
     private struct Solid: Encodable {

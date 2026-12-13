@@ -1,0 +1,200 @@
+import CoreGraphics
+import Foundation
+@testable import PhotonzCore
+import Testing
+
+/// model_solid for an agent: shapes drawn on the ground or on a face, split
+/// and push-pulled, in steps that land together or not at all, and the body
+/// read back face by face (`AgentModeler.swift`). Also where a modelled body
+/// lives on a layer (`ModeledSolid`) and how its box follows it as it grows.
+@Suite("Agent modeler")
+struct AgentModelerTests {
+
+    static func request(_ json: String) throws -> Result<AgentRequest, AgentToolError> {
+        AgentTools.request(tool: "model_solid", arguments: try AgentJSON.parse(Data(json.utf8)))
+    }
+
+    static func call(_ json: String) throws -> AgentModelerCall {
+        guard case .modelSolid(_, let call) = try request(json).get() else {
+            throw AgentToolError("not model_solid")
+        }
+        return call
+    }
+
+    static func refusal(_ json: String) throws -> String? {
+        guard case .failure(let error) = try request(json) else { return nil }
+        return error.message
+    }
+
+    static func near(_ a: Double, _ b: Double, _ tol: Double = 1e-6) -> Bool { abs(a - b) <= tol * max(1, abs(b)) }
+
+    /// A 4 by 3 floor pulled up 2.5, a round hole of radius 0.5 pushed 1 into its top.
+    static let house = #"""
+        {"steps": [
+          {"draw": "rectangle", "on": "ground", "center": [2, 0, 1.5], "width": 4, "height": 3},
+          {"pushPull": "last", "distance": 2.5},
+          {"draw": "circle", "on": "last", "center": [2, 2.5, 1.5], "radius": 0.5},
+          {"pushPull": "last", "distance": -1}
+        ], "color": "#c8b8a0", "name": "Hut"}
+        """#
+
+    // MARK: Reading the call
+
+    @Test("model_solid is a tool and reads its steps")
+    func readsItsSteps() throws {
+        #expect(AgentTools.all.contains { $0.name == "model_solid" })
+        let call = try Self.call(Self.house)
+        #expect(call.steps.count == 4)
+        #expect(call.colorHex == "#C8B8A0")
+        #expect(call.name == "Hut")
+        #expect(call.layer == nil)
+        #expect(call.steps[0] == .draw(.rectangle(center: Vec3(2, 0, 1.5), width: 4, height: 3), on: nil))
+        #expect(call.steps[1] == .pushPull(.last, by: 2.5, newFace: false))
+        #expect(call.steps[2] == .draw(.circle(center: Vec3(2, 2.5, 1.5), radius: 0.5), on: .last))
+    }
+
+    @Test("A split, a polygon and a face by number read too")
+    func splitsAndPolygons() throws {
+        let call = try Self.call(#"""
+            {"layer": "ABC", "steps": [
+              {"split": 7, "from": [0, 1, 0], "to": [4, 1, 0]},
+              {"draw": "polygon", "on": 3, "points": [[0,0,0],[1,0,0],[0,0,1]]},
+              {"pushPull": 3, "distance": 0.2, "newFace": true}
+            ]}
+            """#)
+        #expect(call.layer == "ABC")
+        #expect(call.steps[0] == .split(.id(7), from: Vec3(0, 1, 0), to: Vec3(4, 1, 0)))
+        #expect(call.steps[1] == .draw(.polygon([Vec3(0, 0, 0), Vec3(1, 0, 0), Vec3(0, 0, 1)]), on: .id(3)))
+        #expect(call.steps[2] == .pushPull(.id(3), by: 0.2, newFace: true))
+    }
+
+    @Test("A call that cannot be read says what is wrong")
+    func saysWhatIsWrong() throws {
+        #expect(try Self.refusal(#"{}"#)?.contains("steps") == true)
+        #expect(try Self.refusal(#"{"steps": []}"#)?.contains("steps") == true)
+        #expect(try Self.refusal(#"{"steps": [{"draw": "star", "center": [0,0,0]}]}"#)?.contains("rectangle") == true)
+        #expect(try Self.refusal(#"{"steps": [{"draw": "circle", "center": [0,0], "radius": 1}]}"#)?.contains("[x, y, z]") == true)
+        #expect(try Self.refusal(#"{"steps": [{"draw": "circle", "center": [0,0,0]}]}"#)?.contains("radius") == true)
+        #expect(try Self.refusal(#"{"steps": [{"pushPull": "top", "distance": 1}]}"#)?.contains("last") == true)
+        #expect(try Self.refusal(#"{"steps": [{"pushPull": 2, "distance": 0}]}"#)?.contains("distance") == true)
+        #expect(try Self.refusal(#"{"steps": [{"spin": 2}]}"#)?.contains("step 1") == true)
+        #expect(try Self.refusal(#"{"steps": [{"pushPull": 2, "distance": 1}], "color": "red"}"#)?.contains("#RRGGBB") == true)
+    }
+
+    // MARK: Running the steps
+
+    @Test("The steps make the solid they describe, round hole and all")
+    func theStepsMakeTheSolid() throws {
+        var body = ModelerBody()
+        let made = try body.run(Self.call(Self.house).steps)
+        #expect(made.count == 4)
+        #expect(body.check().isEmpty)
+        let volume = 4 * 3 * 2.5 - Double.pi * 0.25 * 1
+        #expect(Self.near(body.volume(detail: .exact), volume, 1e-5))
+        // The circle's side is one round face, not a ring of flat ones.
+        let read = ModelerRead(body)
+        #expect(read.faces.filter { $0.shape == "round" }.count == 1)
+    }
+
+    @Test("A step that cannot be done leaves the body as it was and names the step")
+    func aFailedStepChangesNothing() throws {
+        var body = ModelerBody()
+        _ = try body.run(Self.call(#"{"steps": [{"draw": "rectangle", "on": "ground", "center": [0,0,0], "width": 2, "height": 2}]}"#).steps)
+        let before = body
+        let floor = try #require(body.faces.keys.first)
+        let steps = try Self.call("""
+            {"steps": [
+              {"pushPull": \(floor), "distance": 1},
+              {"draw": "circle", "on": "last", "center": [0, 1, 0], "radius": 5}
+            ]}
+            """).steps
+        #expect(throws: ModelerStepFailure.self) { try body.run(steps) }
+        #expect(body == before)
+        do {
+            try body.run(steps)
+        } catch let failure as ModelerStepFailure {
+            #expect(failure.step == 2)
+            #expect(failure.words.contains("outside"))
+        }
+        // A face that is not there, and a round face asked to push-pull.
+        var solid = ModelerBody()
+        _ = try solid.run(Self.call(#"{"steps": [{"draw": "circle", "on": "ground", "center": [0,0,0], "radius": 1}, {"pushPull": "last", "distance": 1}]}"#).steps)
+        let round = try #require(ModelerRead(solid).faces.first { $0.shape == "round" })
+        #expect(throws: ModelerStepFailure.self) { try solid.run([.pushPull(.id(round.id), by: 1, newFace: false)]) }
+        #expect(throws: ModelerStepFailure.self) { try solid.run([.pushPull(.id(999), by: 1, newFace: false)]) }
+        #expect(throws: ModelerStepFailure.self) { try solid.run([.pushPull(.last, by: 1, newFace: false)]) }
+    }
+
+    @Test("A rectangle on a wall runs across and up the wall")
+    func aRectangleOnAWallStandsUp() throws {
+        var body = ModelerBody()
+        _ = try body.run(Self.call(#"""
+            {"steps": [
+              {"draw": "rectangle", "on": "ground", "center": [0, 0, 0], "width": 4, "height": 2},
+              {"pushPull": "last", "distance": 3}
+            ]}
+            """#).steps)
+        let front = try #require(ModelerRead(body).faces.first { $0.facing.map { Self.near($0[2], 1) } ?? false })
+        #expect(Self.near(front.center[1], 1.5))
+        // A door: 1 wide, 2 high, its foot 0.25 above the floor.
+        let made = try body.run([.draw(.rectangle(center: Vec3(0, 1.25, 1), width: 1, height: 2), on: .id(front.id))])
+        let door = try #require(made.first)
+        let doorRead = try #require(ModelerRead(body).faces.first { $0.id == door })
+        #expect(Self.near(doorRead.area, 2, 1e-9))
+        #expect(Self.near(doorRead.size[0], 1, 1e-9) && Self.near(doorRead.size[1], 2, 1e-9))
+    }
+
+    @Test("The body reads back face by face with where each is and which way it looks")
+    func theBodyReadsBack() throws {
+        var body = ModelerBody()
+        _ = try body.run(Self.call(#"{"steps": [{"draw": "rectangle", "on": "ground", "center": [2,0,1.5], "width": 4, "height": 3}, {"pushPull": "last", "distance": 2.5}]}"#).steps)
+        let read = ModelerRead(body)
+        #expect(read.faces.count == 6)
+        let top = try #require(read.faces.first { $0.facing.map { Self.near($0[1], 1) } ?? false })
+        #expect(Self.near(top.center[0], 2) && Self.near(top.center[1], 2.5) && Self.near(top.center[2], 1.5))
+        #expect(Self.near(top.area, 12))
+        #expect(Self.near(read.volume, 30, 1e-6))
+        #expect(read.bounds.min == [0, 0, 0] && read.bounds.max == [4, 2.5, 3])
+        let json = try JSONEncoder().encode(read)
+        #expect(String(decoding: json, as: UTF8.self).contains("\"facing\""))
+    }
+
+    // MARK: Where a body lives
+
+    @Test("A body is kept as bytes and comes back the same")
+    func aBodyRoundTrips() throws {
+        var body = ModelerBody()
+        _ = try body.run(Self.call(Self.house).steps)
+        let back = try #require(ModelerBody(stored: body.stored()))
+        #expect(back == body)
+        #expect(ModelerBody(stored: Data("nope".utf8)) == nil)
+    }
+
+    @Test("A model layer remembers its modelled body by ref, and older documents still open")
+    func modelContentKeepsTheBody() throws {
+        let ref = ModelRef(fileExtension: ModeledSolid.fileExtension)
+        var content = ModelContent(asset: ModelRef(fileExtension: "usdz"))
+        content.modeled = ModeledSolid(body: ref, colorHex: "#C8B8A0")
+        let back = try JSONDecoder().decode(ModelContent.self, from: JSONEncoder().encode(content))
+        #expect(back.modeled?.body == ref)
+        let old = try JSONDecoder().decode(ModelContent.self, from: JSONEncoder().encode(ModelContent(asset: ModelRef(fileExtension: "usdz"))))
+        #expect(old.modeled == nil)
+    }
+
+    @Test("A body that grows keeps its size on the canvas and its place")
+    func theBoxFollowsTheBody() {
+        // 4 wide, 2.5 tall at 100 points a metre, sitting on y = 350.
+        let old = CGRect(x: 100, y: 100, width: 400, height: 250)
+        let oldBounds = (Vec3(0, 0, 0), Vec3(4, 2.5, 3))
+        // Grows 1 up: the bottom stays put, it grows up by 100 points.
+        let taller = ModelerPlacement.frame(old, from: oldBounds, to: (Vec3(0, 0, 0), Vec3(4, 3.5, 3)))
+        #expect(taller == CGRect(x: 100, y: 0, width: 400, height: 350))
+        // Grows 2 to the right: the left edge stays put.
+        let wider = ModelerPlacement.frame(old, from: oldBounds, to: (Vec3(0, 0, 0), Vec3(6, 2.5, 3)))
+        #expect(wider == CGRect(x: 100, y: 100, width: 600, height: 250))
+        // A flat face alone still gets a box a point high, at the same scale.
+        let flat = ModelerPlacement.frame(old, from: oldBounds, to: (Vec3(0, 0, 0), Vec3(4, 0, 3)))
+        #expect(flat.width == 400 && flat.height >= 1)
+        #expect(ModelerPlacement.pointsPerUnit(old, bounds: oldBounds) == 100)
+    }
+}

@@ -1,7 +1,8 @@
 # The 3D modeler's kernel
 
-Status: kernel slice landed 2026-12-12 (task
-`a-3d-modeler-part-1-open-any-solid-and-edit-its`). No modelling view yet.
+Status: kernel, store, model layer and the model_solid agent tool landed
+2026-12-12 (task `a-3d-modeler-part-1-open-any-solid-and-edit-its`). No
+modelling view yet.
 
 ## What it is for
 
@@ -70,19 +71,47 @@ ground, shapes inside faces, splits and push-pulls): 0 faces failed to form, 0
 inside out, 0 broken solids, 0 push-pulls whose volume change was not exactly
 area times distance.
 
-## Where model data lives (decided, not built)
+## Where model data lives (built 2026-12-12)
 
 A body is value-typed and Codable, but it does not go inline in the document:
-it goes behind a ref in a store, the way pictures do (`ImageRef`) and model
-files do (`ModelRef`), keyed by content. A layer holds the ref; History holds
-refs, so undoing a push-pull swaps 16 bytes, never a mesh. The renderer reads
-`ModelerBody.mesh(detail:)`, a `PrimitiveMesh` with one named surface per face,
-so it is drawn by the existing real-light path with no second renderer.
+its bytes (`ModelerBody.stored()`, JSON) sit in the store under a `ModelRef`
+of kind `pzsolid`, the way pictures do (`ImageRef`) and model files do. The
+layer is a model layer whose `ModelContent.modeled` (`ModeledSolid`) holds
+that ref and the colour; `PackageIO` saves and opens it beside the model file.
+History holds refs, so undoing a push-pull swaps a ref, never a body, and the
+document still compares cheaply (agent tools compare documents on every call).
+
+The renderer draws `ModelerBody.mesh(detail: .standard)` through the same path
+as a solid made from numbers (`PrimitiveModel.make(_:colorHex:)`), one named
+surface per face (`Face<id>`), so faces are dressed one by one with set_model
+and lit by the real-light path with no second renderer.
+
+**The file is `.scn`, not USDZ.** SceneKit's USDZ writer merges surfaces whose
+materials are alike and keeps one name for them: 4 or 8 faces of one colour
+came back all named after the first, 5 and 6 came back in pairs (measured
+2026-12-12, `ModeledSolidRenderTests`). A body's faces are all one colour until
+something is worn, so the archive is SceneKit's own, which keeps every name
+and the colour as given (sRGB, not the linear-P3 trick a USDZ needs).
+
+As the body grows the layer's box follows it at the same points per metre and
+the same place (`ModelerPlacement`): the renderer centres a model in its box
+and fits it across and down, so the box's middle stands for the body's middle.
+
+## The agent's way in: model_solid
+
+`model_solid` (`AgentModeler.swift`, app side `EditorState+Modeler.swift`):
+steps (draw a rectangle, circle or polygon on the ground or a flat face, split,
+push-pull; a face by id or `last`) that land as one undo step or not at all,
+answered with every face (id, centre, facing, size, area, holes), the volume
+and the bounds. A rectangle on a standing face runs level across it and up it
+(`ModelerPlane.drawingAxes`). Checked live on the probe on 2026-12-12: a block
+with a door pocket, a round window and a chimney, one undo for the three.
 
 ## Not yet (in order)
 
-1. Store + layer: a modelled body behind a ref on a model layer, drawn by the
-   real-light renderer; agent tools to draw, split and push-pull.
+1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the
+   `floor` option a solid made from numbers has, so a turned modelled solid
+   stands on the floor instead of tipping in the air.
 2. In-plane intersection (an arrangement): a line or shape that crosses
    existing edges splits them, eraser and trim, and push-pulls that slide past
    a line drawn beside them (today `wouldCut`).

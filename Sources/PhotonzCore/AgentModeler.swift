@@ -1,0 +1,501 @@
+import CoreGraphics
+import Foundation
+
+// MARK: - A modelled solid on a layer, and model_solid for an agent
+//
+// A solid a person or an agent draws and push-pulls (`ModelerBody`) lands as a
+// model layer, like a solid made from numbers (`SolidPrimitive`): its faces
+// are drawn by the real-light renderer from a model file made of its
+// triangles, so it is placed, turned, dressed per face, lit and shadowed with
+// no second renderer. The exact body itself is not in the document: it sits
+// behind a ref in the store (`ModeledSolid.body`), the way a picture's pixels
+// do, so an undo of a push-pull swaps a ref and never copies a body, and the
+// document compares as cheaply as it did before.
+//
+// model_solid takes its work as steps (draw on the ground or a face, split a
+// face, push-pull a face) that land together as one undo step or not at all,
+// and answers with every face of the body: where it is, which way it looks,
+// how big it is. That read is how an agent finds the face to work on next.
+
+/// What makes a model layer a solid that was drawn and push-pulled.
+public struct ModeledSolid: Hashable, Codable, Sendable {
+    /// The exact body's bytes in the store (`ModelerBody.stored()`).
+    public var body: ModelRef
+    /// Its colour, #RRGGBB: what a material that takes a colour wears.
+    public var colorHex: String
+
+    /// The kind a body's bytes are kept as.
+    public static let fileExtension = "pzsolid"
+    /// The colour a new one comes in: a warm light grey, like card.
+    public static let defaultColor = "#D9D6D0"
+
+    public init(body: ModelRef, colorHex: String = Self.defaultColor) {
+        self.body = body
+        self.colorHex = colorHex
+    }
+}
+
+// MARK: Keeping a body
+
+extension ModelerBody {
+    /// The body as bytes to keep in the store.
+    public func stored() -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return (try? encoder.encode(self)) ?? Data()
+    }
+
+    /// A body read back from `stored()`; nil for bytes that are not one.
+    public init?(stored data: Data) {
+        guard let body = try? JSONDecoder().decode(ModelerBody.self, from: data) else { return nil }
+        self = body
+    }
+
+    /// The smallest box holding every face, as drawn at `detail`; nil for
+    /// a body with no faces.
+    public func bounds(detail: ModelerDetail = .standard) -> (Vec3, Vec3)? {
+        var lo: Vec3?
+        var hi = Vec3.zero
+        for t in triangles(detail: detail) {
+            for p in [t.a, t.b, t.c] {
+                if let l = lo {
+                    lo = Vec3(min(l.x, p.x), min(l.y, p.y), min(l.z, p.z))
+                    hi = Vec3(max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z))
+                } else {
+                    lo = p
+                    hi = p
+                }
+            }
+        }
+        return lo.map { ($0, hi) }
+    }
+}
+
+// MARK: Steps
+
+/// Which face a step works on.
+public enum ModelerFaceChoice: Hashable, Sendable {
+    case id(Int)
+    /// The face the step before made or moved.
+    case last
+}
+
+/// A shape to draw. On a face, a rectangle's width runs across the face and
+/// its height up it (`ModelerPlane.drawingAxes`); on the ground or a level
+/// face, width runs along x and height along z.
+public enum ModelerShape: Hashable, Sendable {
+    case rectangle(center: Vec3, width: Double, height: Double)
+    case circle(center: Vec3, radius: Double)
+    case polygon([Vec3])
+}
+
+/// One thing done to a body.
+public enum ModelerStep: Hashable, Sendable {
+    /// A closed shape drawn on the ground (nil) or inside a flat face.
+    case draw(ModelerShape, on: ModelerFaceChoice?)
+    /// A straight line across a flat face, edge to edge, cutting it in two.
+    case split(ModelerFaceChoice, from: Vec3, to: Vec3)
+    /// A flat face pulled out (positive) or pushed in (negative); with
+    /// `newFace` a copy moves and the old outline stays as a seam.
+    case pushPull(ModelerFaceChoice, by: Double, newFace: Bool)
+}
+
+/// Why a run of steps stopped. Nothing of the run has landed.
+public struct ModelerStepFailure: Error, Hashable, Sendable {
+    /// Which step, counting from 1.
+    public var step: Int
+    public var words: String
+}
+
+extension ModelerPlane {
+    /// The two ways a person drawing on this plane reads as across and up:
+    /// on a standing face across is level and up is as near straight up as
+    /// the face allows; on a level face across is x and up is z.
+    public var drawingAxes: (across: Vec3, up: Vec3) {
+        let level = Vec3(0, 1, 0).cross(normal)
+        if level.length < 1e-6 { return (Vec3(1, 0, 0), Vec3(0, 0, 1)) }
+        let across = level.normalized
+        return (across, normal.cross(across))
+    }
+}
+
+extension ModelerBody {
+
+    /// Does `steps` in order, all or none: a step that cannot be done leaves
+    /// the body as it was before the first, and says which and why. Returns
+    /// the face each step made or moved (a split, the half that kept its id).
+    @discardableResult
+    public mutating func run(_ steps: [ModelerStep]) throws -> [Int] {
+        let saved = self
+        var made: [Int] = []
+        for (i, step) in steps.enumerated() {
+            do {
+                made.append(try runOne(step, last: made.last))
+            } catch let error as ModelerError {
+                self = saved
+                throw ModelerStepFailure(step: i + 1, words: Self.words(for: error, in: step, last: made.last))
+            } catch let failure as ModelerStepFailure {
+                self = saved
+                throw ModelerStepFailure(step: i + 1, words: failure.words)
+            }
+        }
+        return made
+    }
+
+    private func face(_ choice: ModelerFaceChoice, last: Int?) throws -> Int {
+        switch choice {
+        case .id(let id):
+            guard faces[id] != nil else { throw ModelerError.noSuchFace }
+            return id
+        case .last:
+            guard let last else {
+                throw ModelerStepFailure(step: 0, words: "\"last\" is the face the step before made or moved, and there is no step before.")
+            }
+            return last
+        }
+    }
+
+    private mutating func runOne(_ step: ModelerStep, last: Int?) throws -> Int {
+        switch step {
+        case .draw(let shape, let on):
+            let plane: ModelerPlane
+            let target: ModelerTarget
+            if let on {
+                let id = try face(on, last: last)
+                guard case .plane(let p)? = faces[id]?.surface else { throw ModelerError.notAFlatFace }
+                plane = p
+                target = .face(id)
+            } else {
+                plane = .ground
+                target = .plane(.ground)
+            }
+            let outline: ModelerOutline
+            switch shape {
+            case .rectangle(let c, let w, let h):
+                let (across, up) = plane.drawingAxes
+                let m = plane.project(c)
+                let a = across * (w / 2), b = up * (h / 2)
+                outline = .polygon([m - a - b, m + a - b, m + a + b, m - a + b])
+            case .circle(let c, let r):
+                outline = .circle(centre: plane.project(c), radius: r)
+            case .polygon(let points):
+                outline = .polygon(points.map(plane.project))
+            }
+            return try draw(outline, on: target)
+        case .split(let choice, let a, let b):
+            return try split(face(choice, last: last), from: a, to: b).0
+        case .pushPull(let choice, let d, let newFace):
+            return try pushPull(face(choice, last: last), by: d, newFace: newFace)
+        }
+    }
+
+    /// A refusal in a person's words.
+    static func words(for error: ModelerError, in step: ModelerStep, last: Int?) -> String {
+        func faceName(_ c: ModelerFaceChoice) -> String {
+            switch c {
+            case .id(let id): return "face \(id)"
+            case .last: return last.map { "face \($0)" } ?? "the last face"
+            }
+        }
+        let subject: String
+        switch step {
+        case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
+        case .split(let c, _, _), .pushPull(let c, _, _): subject = faceName(c)
+        }
+        func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
+        switch error {
+        case .tooFewCorners:
+            return "the shape on \(subject) has no area: it needs three corners not in one line, or a radius above 0."
+        case .notFlat:
+            return "the shape's corners do not lie flat on \(subject)."
+        case .outsideFace:
+            return "the shape runs outside \(subject), or across one of its holes or its edge; draw it inside the face."
+        case .noSuchFace:
+            return "there is no \(subject); the last answer lists the body's faces."
+        case .notAFlatFace:
+            return "\(subject) is round; drawing and push-pull work on flat faces."
+        case .zeroDistance:
+            return "a distance of 0 moves nothing."
+        case .blocked(let at):
+            return "\(subject) runs into other geometry after \(amount(at)); push-pull it at most \(amount(at))."
+        case .wouldCut(let at):
+            return "moving \(subject) further than \(amount(at)) would cut across a line beside it, which the modeler cannot join yet; move it at most \(amount(at))."
+        case .wouldBreak(let why):
+            return "that would leave the solid broken (\(why)), so nothing was done."
+        }
+    }
+}
+
+// MARK: Reading a body back
+
+/// A body face by face, for an agent: what model_solid and read_document say.
+public struct ModelerRead: Encodable, Hashable, Sendable {
+    public struct Face: Encodable, Hashable, Sendable {
+        public var id: Int
+        /// flat or round.
+        public var shape: String
+        /// The middle of the face, x y z.
+        public var center: [Double]
+        /// The way a flat face looks; nil on a round one.
+        public var facing: [Double]?
+        /// A round face's axis and radius.
+        public var axis: [Double]?
+        public var radius: Double?
+        /// A flat face's size across and up it (`ModelerPlane.drawingAxes`);
+        /// a round one's width round and length along its axis.
+        public var size: [Double]
+        public var area: Double
+        /// Holes cut in it.
+        public var holes: Int
+    }
+
+    public struct Bounds: Encodable, Hashable, Sendable {
+        public var min: [Double]
+        public var max: [Double]
+    }
+
+    public var faces: [Face]
+    /// The volume of every closed solid in it; 0 while it is only faces.
+    public var volume: Double
+    public var bounds: Bounds
+
+    static func rounded(_ v: Double) -> Double {
+        let r = (v * 10_000).rounded() / 10_000
+        return r == 0 ? 0 : r
+    }
+
+    static func triple(_ v: Vec3) -> [Double] { [rounded(v.x), rounded(v.y), rounded(v.z)] }
+
+    public init(_ body: ModelerBody) {
+        var out: [Face] = []
+        for fid in body.faces.keys.sorted() {
+            guard let f = body.faces[fid] else { continue }
+            let tris = body.faceTriangles(fid, f, detail: .standard)
+            var area = 0.0
+            var centre = Vec3.zero
+            for t in tris {
+                let a = (t.1 - t.0).cross(t.2 - t.0).length / 2
+                area += a
+                centre = centre + (t.0 + t.1 + t.2) * (a / 3)
+            }
+            if area > 0 { centre = centre * (1 / area) }
+            let points = tris.flatMap { [$0.0, $0.1, $0.2] }
+            func extent(_ dir: Vec3) -> Double {
+                let ds = points.map { $0.dot(dir) }
+                return (ds.max() ?? 0) - (ds.min() ?? 0)
+            }
+            let holes = max(0, f.loops.count - 1)
+            switch f.surface {
+            case .plane(let p):
+                let (across, up) = p.drawingAxes
+                out.append(Face(id: fid, shape: "flat", center: Self.triple(centre), facing: Self.triple(p.normal),
+                                axis: nil, radius: nil, size: [Self.rounded(extent(across)), Self.rounded(extent(up))],
+                                area: Self.rounded(area), holes: holes))
+            case .cylinder(let c):
+                let length = extent(c.axis)
+                let round = length > 0 ? area / length : 0
+                out.append(Face(id: fid, shape: "round", center: Self.triple(centre), facing: nil,
+                                axis: Self.triple(c.axis), radius: Self.rounded(c.radius),
+                                size: [Self.rounded(round), Self.rounded(length)], area: Self.rounded(area), holes: holes))
+            }
+        }
+        faces = out
+        volume = Self.rounded(body.volume())
+        let (lo, hi) = body.bounds() ?? (.zero, .zero)
+        bounds = Bounds(min: Self.triple(lo), max: Self.triple(hi))
+    }
+}
+
+// MARK: Where the body sits on the canvas
+
+/// How a model layer's box follows its body as the body changes, so it keeps
+/// its size on the canvas (points per unit) and its place: the renderer
+/// centres a model in its box and fits it across and down
+/// (`ModelRenderer`), so the box's middle stands for the body's middle.
+public enum ModelerPlacement {
+
+    /// A side shorter than this share of the longest is flat, and says
+    /// nothing about scale.
+    static let flatShare = 0.01
+
+    /// Points per unit the renderer draws a body of `bounds` at in `frame`.
+    public static func pointsPerUnit(_ frame: CGRect, bounds: (Vec3, Vec3)) -> Double {
+        let ex = bounds.1.x - bounds.0.x, ey = bounds.1.y - bounds.0.y
+        let widest = max(ex, ey, bounds.1.z - bounds.0.z)
+        var k = Double.infinity
+        if ex > widest * flatShare, ex > 0 { k = min(k, Double(frame.width) / ex) }
+        if ey > widest * flatShare, ey > 0 { k = min(k, Double(frame.height) / ey) }
+        return k.isFinite ? k : 0
+    }
+
+    /// The box for a body that was `old` in `frame` and is now `new`.
+    public static func frame(_ frame: CGRect, from old: (Vec3, Vec3), to new: (Vec3, Vec3)) -> CGRect {
+        let k = pointsPerUnit(frame, bounds: old)
+        guard k > 0 else { return frame }
+        let oldMid = (old.0 + old.1) * 0.5, newMid = (new.0 + new.1) * 0.5
+        let width = max(1, ((new.1.x - new.0.x) * k).rounded())
+        let height = max(1, ((new.1.y - new.0.y) * k).rounded())
+        let midX = Double(frame.midX) + (newMid.x - oldMid.x) * k
+        // Canvas y runs down, the body's up.
+        let midY = Double(frame.midY) - (newMid.y - oldMid.y) * k
+        return CGRect(x: (midX - width / 2).rounded(), y: (midY - height / 2).rounded(), width: width, height: height)
+    }
+}
+
+// MARK: - model_solid
+
+/// A model_solid call: steps done to a new modelled solid or to `layer`'s.
+public struct AgentModelerCall: Hashable, Sendable {
+    /// The modelled solid worked on; nil starts a new one.
+    public var layer: String?
+    public var steps: [ModelerStep]
+    public var colorHex: String?
+    /// A new one's box in canvas points; nil centres it.
+    public var frame: CGRect?
+    public var name: String?
+    /// A real material for the whole solid: nil leaves it, `.some(nil)` takes it off.
+    public var material: NaturalMaterial??
+
+    public init(layer: String? = nil, steps: [ModelerStep] = [], colorHex: String? = nil, frame: CGRect? = nil,
+                name: String? = nil, material: NaturalMaterial?? = nil) {
+        self.layer = layer
+        self.steps = steps
+        self.colorHex = colorHex
+        self.frame = frame
+        self.name = name
+        self.material = material
+    }
+}
+
+extension AgentTools {
+
+    static let modelerTool = AgentTool(
+        name: "model_solid",
+        description: "Model your own solid, push-pull style, in metres (y up, ground y 0): draw a rectangle, circle or polygon on the ground or a flat face, split a face, pull a face out or push it in to cut a pocket or hole. Circles stay true. All steps are one undo step, or none if one fails. The answer lists every face: id, centre, facing, size. A model layer: set_layer turns it, set_model dresses faces (Face<id>).",
+        inputSchema: schema([
+            "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
+            "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]}, {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]} (both ends on the face's edge), or {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam}. A positive distance pulls a face out the way it faces, a negative one pushes it in (through a solid it cuts a hole).", "items": ["type": "object", "properties": [
+                "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
+                "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, or last."],
+                "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "width": ["type": "number"], "height": ["type": "number"], "radius": ["type": "number"],
+                "points": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3]],
+                "split": ["type": ["string", "integer"]],
+                "from": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "to": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "pushPull": ["type": ["string", "integer"]],
+                "distance": ["type": "number"],
+                "newFace": ["type": "boolean"],
+            ]]],
+            "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
+            "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
+            "material": ["type": "string", "enum": materialWords, "description": "A real material for the whole solid, drawn under a real light: the same list as extrude's."],
+            "name": ["type": "string", "description": "The layer's name in the Layers list."],
+        ], required: ["steps"]))
+
+    static func modelerRequest(_ args: [String: AgentJSON], document: String?) -> Result<AgentRequest, AgentToolError> {
+        func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("model_solid: \(words)")) }
+        var call = AgentModelerCall()
+        call.layer = args["layer"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+        guard let list = args["steps"]?.arrayValue, !list.isEmpty else {
+            return fail("say steps: a list of draw, split and pushPull steps.")
+        }
+        for (i, item) in list.enumerated() {
+            switch modelerStep(item) {
+            case .success(let step): call.steps.append(step)
+            case .failure(let words): return fail("step \(i + 1): \(words.message)")
+            }
+        }
+        if let said = args["color"]?.stringValue {
+            guard let hex = hexColour(said) else { return fail("color is #RRGGBB, not \(said).") }
+            call.colorHex = hex
+        }
+        if let said = args["material"]?.stringValue {
+            if said.lowercased() == "none" {
+                call.material = .some(nil)
+            } else if let known = NaturalMaterial(named: said) {
+                call.material = .some(known)
+            } else {
+                let names = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
+                return fail("material is one of \(names) or none, not \(said).")
+            }
+        }
+        if let frame = region(args["frame"]) {
+            guard frame.width >= 1, frame.height >= 1 else { return fail("the frame needs a width and height of at least 1.") }
+            call.frame = frame
+        }
+        call.name = args["name"]?.stringValue
+        return .success(.modelSolid(document: document, call: call))
+    }
+
+    private static func modelerStep(_ json: AgentJSON) -> Result<ModelerStep, AgentToolError> {
+        func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
+        guard let step = json.objectValue else { return fail("each step is an object such as {\"draw\": \"rectangle\", ...}.") }
+        func point(_ key: String) -> Vec3?? {
+            guard let raw = step[key] else { return .some(nil) }
+            guard let xs = raw.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else { return nil }
+            return .some(Vec3(xs[0], xs[1], xs[2]))
+        }
+        func face(_ raw: AgentJSON?) -> ModelerFaceChoice?? {
+            guard let raw else { return .some(nil) }
+            if let n = raw.intValue { return .some(.id(n)) }
+            if let word = raw.stringValue?.lowercased() {
+                if word == "last" { return .some(.last) }
+                if word == "ground" { return .some(nil) }
+                if let n = Int(word) { return .some(.id(n)) }
+            }
+            return nil
+        }
+        func number(_ key: String) -> Double? {
+            guard let v = step[key]?.doubleValue, v.isFinite, v > 0 else { return nil }
+            return v
+        }
+        if let kind = step["draw"]?.stringValue?.lowercased() {
+            guard let on = face(step["on"]) else { return fail("on is ground, a face's id or last.") }
+            let shape: ModelerShape
+            switch kind {
+            case "rectangle", "rect":
+                guard let c = point(step["center"] == nil ? "centre" : "center") else { return fail("center is [x, y, z].") }
+                guard let c else { return fail("say a rectangle's center, [x, y, z].") }
+                guard let w = number("width"), let h = number("height") else { return fail("a rectangle needs a width and a height above 0.") }
+                shape = .rectangle(center: c, width: w, height: h)
+            case "circle":
+                guard let c = point(step["center"] == nil ? "centre" : "center") else { return fail("center is [x, y, z].") }
+                guard let c else { return fail("say a circle's center, [x, y, z].") }
+                guard let r = number("radius") else { return fail("a circle needs a radius above 0.") }
+                shape = .circle(center: c, radius: r)
+            case "polygon":
+                guard let rows = step["points"]?.arrayValue, rows.count >= 3 else {
+                    return fail("a polygon needs points, at least three [x, y, z].")
+                }
+                var pts: [Vec3] = []
+                for row in rows {
+                    guard let xs = row.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else {
+                        return fail("each point is [x, y, z].")
+                    }
+                    pts.append(Vec3(xs[0], xs[1], xs[2]))
+                }
+                shape = .polygon(pts)
+            default:
+                return fail("draw is rectangle, circle or polygon, not \(kind).")
+            }
+            return .success(.draw(shape, on: on))
+        }
+        if step["split"] != nil {
+            guard let chosen = face(step["split"]), let f = chosen else { return fail("split is a face's id or last.") }
+            guard let a = point("from"), let a, let b = point("to"), let b else {
+                return fail("a split needs from and to, each [x, y, z] on the face's edge.")
+            }
+            return .success(.split(f, from: a, to: b))
+        }
+        if step["pushPull"] != nil {
+            guard let chosen = face(step["pushPull"]), let f = chosen else { return fail("pushPull is a face's id or last.") }
+            guard let d = step["distance"]?.doubleValue, d.isFinite, d != 0 else {
+                return fail("a pushPull needs a distance other than 0: out positive, in negative.")
+            }
+            return .success(.pushPull(f, by: d, newFace: step["newFace"]?.boolValue ?? false))
+        }
+        return fail("a step is a draw, a split or a pushPull.")
+    }
+}

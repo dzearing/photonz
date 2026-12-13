@@ -271,7 +271,7 @@ extension AgentTools {
             "remove": ["type": "boolean", "description": "true takes the picture out of its device, back where the screen was."],
         ], required: ["layer"]))
 
-    static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool, deviceTool, solidTool]).map(\.name))
+    static let modelToolNames: Set<String> = Set((modelTools + [extrudeTool, deviceTool, solidTool, modelerTool]).map(\.name))
 
     static func modelRequest(_ name: String, _ args: [String: AgentJSON],
                              document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -279,6 +279,8 @@ extension AgentTools {
         switch name {
         case "add_solid":
             return solidRequest(args, document: document)
+        case "model_solid":
+            return modelerRequest(args, document: document)
         case "set_device":
             guard let layer = args["layer"]?.stringValue, !layer.isEmpty else {
                 return fail("say layer: the id of the picture or clip from read_document.")
@@ -439,6 +441,9 @@ extension AgentDocumentRead {
         public var materials: [ModelMaterialRead]?
         /// What a solid made from numbers was made from, in add_solid's words.
         public var shape: ShapeRead?
+        /// True for a solid drawn with model_solid: give this layer to
+        /// model_solid to keep working on it (its answer lists the faces).
+        public var modeled: Bool?
         /// set_layer's 3D tip, swing and depth.
         public var tip: Double?
         public var swing: Double?
@@ -524,6 +529,7 @@ extension AgentDocumentRead {
         let worn = (model.worn ?? []).map { ModelMaterialRead(surface: $0.surface, material: $0.material.rawValue) }
         return ModelRead(surfaces: model.materials, faces: model.faceNames.isEmpty ? nil : model.faceNames, screens: screens.isEmpty ? nil : screens,
                          materials: worn.isEmpty ? nil : worn, shape: shape(of: model),
+                         modeled: model.modeled == nil ? nil : true,
                          tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY),
                          depth: said(layer.turn3D?.depth))
     }
