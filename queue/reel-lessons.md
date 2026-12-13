@@ -68,6 +68,16 @@ idea, and notice when you are reaching for what you used last time.
   `recipes/reels.md`, a pane lit from within.
 - Does it end where the viewer should go next (the product's link, held long
   enough to read)?
+- Does the camera keep flowing, or does it stop on groups? (The user on
+  Lamplighter pass 8 draft 1, which stopped on three panes at a time: "we
+  should be moving in a single flowing way, not stopping every 3 cards, but
+  they light up as we look at them".) Build the stage first, then let things
+  wake as the camera reaches them ("we should have started with creating the
+  panes"). Landed: the film's own script; a camera path sampled from one
+  smooth curve (Scripts/lamplighter-pass8.mjs).
+- Is the colour quiet enough that the material reads first? (The same note:
+  "The panes are too colorful".) Landed in the skill: `recipes/reels.md`,
+  the glowStrength line (about 40, a muted tint).
 - If the user said it reads as a slideshow, did the structure change, or only
   a number inside the same structure? (The user: "it's slide by slide still,
   no change in behavior".)

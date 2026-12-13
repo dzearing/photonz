@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 0.3,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:12:01.751Z",
-  "updated": "2026-12-13T01:02:30.653Z",
+  "updated": "2026-12-13T02:44:25.064Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, on Lamplighter pass 7: \"the glass surfaces are hard to understand because they are clear. i wish they were a bit frosted and eminated some kind of colored glow each representing the color shifting of the windows.\" Frosted glass exists as a material (Sources/PhotonzCore/NaturalMaterial.swift:310 frostedGlass); no emissive glow on solids was found (grep for emissive or glow in AgentSolid, SolidPrimitive and the material files found nothing; device screens glow, 09db34b0e, as a pattern to follow). The reel side of this is logged on sizzle-reels-that-compete-with-commercial-vfx-or.\n\nThe user, 2026-12-12: 'oh, and also, lighting changes at ~10s. I asked to not change the global lighting but instead to have the cards glow a color when text shows up on the FROSTED glass pane. I keep saying frosted because the shadows appear behind the perfectly clear glass and distract'. Measured on one-take draft 2 (mean luma, 0 to 255, every 0.5 s): 42 at 9.5 s, 28 at 10.0 s (a third darker), then 28 to 73 by 13.5 s and 45 to 71 through 16 s.\n\nThe user, 2026-12-12: 'the frosted glass shouldn't be textured, just translucent'.\n\nThe user, 2026-12-12: 'i think what i really want is glossy but blurred or semi transparent glass, so that the background more diffused'. This supersedes any reading of 'frosted' as a matte face.",
@@ -222,6 +222,10 @@
     {
       "t": "2026-12-13T01:02:22.671Z",
       "note": "Committed 731a138e5 (glow as real light, glossy blurred frosted glass, no sparkles at a pane's foot, test-clip script; full suite green). Drafts 3 and 4 of the one-pane test are on the Reels page; awaiting the user's read of draft 4. Still open: the bar on Lamplighter panes in front of the lantern (1.0x, not 3x), the pane reading as a dark slab while it rises before its glow, and the 480p check once the look is approved."
+    },
+    {
+      "t": "2026-12-13T02:44:25.062Z",
+      "note": "User approved the look (test draft 4, 16:59) and it shipped in 731a138e5; pass 8 used it and the user called draft 2 lovely."
     }
   ],
   "started": "2026-12-13T00:23:25.614Z",
@@ -233,5 +237,6 @@
     "message": "Adding the draft 2 contact sheet and test-video steps to the audit before committing."
   },
   "parked": false,
-  "parkReason": ""
+  "parkReason": "",
+  "completed": "2026-12-13T02:44:25.063Z"
 }

@@ -279,8 +279,8 @@ Each technique below works on any footage:
    and `tip` varied so it arcs, `roll`). It eases, banks (`bank`), rises
    (`arc`), dodges pieces; `ease`, `creep` tune it; `stop` ends it. The
    lens stays `set_camera`'s. Change the set mid-flight.
-   It pushes in on everything at once, and layers turned in 3D (`set_layer`
-   `swing`, `tip`, `depth`) part around it. Lit (`set_light` `on` true, a deep
+   Layers turned in 3D (`set_layer` `swing`, `tip`, `depth`) part around
+   it. Lit (`set_light` `on` true, a deep
    `shadowColor` of the set's tone), each piece shadows what is behind it,
    softer further forward: leave drop shadows off.
    For a set that looks shot, a real light: `kind` `spot`, `bulb`, `sun` (hard)
@@ -295,17 +295,16 @@ Each technique below works on any footage:
    `recipes/product-shots.md`).
    Keep the set dark. A pane lit from within: `add_solid` `material`
    `frosted-glass` (glossy, blurs what's behind), `glow` #RRGGBB,
-   `glowStrength` (45 to 55, deep hue; 70 is acrylic), `glowReach` (20
+   `glowStrength` (about 40: a muted tint), `glowReach` (20
    pools), `glowCycle` every `glowCycleSeconds`; key
    `glowOpacity` from first letter to last. It only adds light.
-   Metal or gloss reads as photographed with `environment`
-   (`studio`, `overcast`, `sunset`, `window room`, an `.hdr`/`.exr` path)
-   lights all round and shows in reflections; `environmentTurn`,
-   `environmentStrength` 1.
+   Metal or gloss looks photographed with `environment` (`studio`,
+   `overcast`, `sunset`, `window room`, an `.hdr`/`.exr`) lighting all round,
+   in reflections; `environmentTurn`, `environmentStrength` 1.
    The light keys like the camera: `seconds` 0 `angle` 150, then `seconds` 4
    `angle` 60 sweeps the shadows (`ease`). Depth 0 stands off the wall: words lie on it at
    depth -68 (1080p), solids -44 to -52; a flat headline wants a key at 60+.
-   Solids ignore opacity keys here.
+   Solids ignore opacity keys; to dip to dark, key a huge dark box at `depth` 500.
    **The lens.** `set_camera` `focalLength` 14 to 24 for space, 35 to 50
    natural, 85 to 135 for a product; the camera stands back for it (a flight's
    `fill` frames it at any lens). `focusOn` a
@@ -337,9 +336,10 @@ Each technique below works on any footage:
    USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
    `tip`, `depth` (a group too: lit, it turns as one); `set_model` `surface` (read_document's `model.surfaces`)
    with `show` (a clip's id) plays a recording on it, `material` dresses it;
-   a box's `model.faces` (`Front`) carry words or a screenshot (`add_clip`).
-   Stage the app's own shot: its window drawn in a `new_picture` (big type,
-   short lines, no raw logs), as a PNG; a raw capture reads flat. Key low.
+   a box's `model.faces` (`Front`) carry words or a screenshot (`add_clip`;
+   `set_layer` it to the box frame first, or it grows the box).
+   Stage the app's shot: its window drawn in a `new_picture` (big type, short
+   lines) as a PNG. Key low.
    Only models the person has the right to.
    A device: `set_device` on the clip: `device` `macbook-pro`, `display`, `iphone` or `ipad`,
    `finish` light (aluminium; dark reads as a slab under a real light). The

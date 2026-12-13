@@ -23,15 +23,18 @@ const out = path.resolve(process.argv[2] ?? "/tmp/ghoztty-hero.png");
 const W = 2760, H = 1506, BAR = 92, GAP = 18;
 
 const INK = "#EDE3D3", AMBER = "#FFB45E", DIM = "#A8987F", DONE = "#8FE3A0";
-// Each agent does one short piece of work. No vendor names: the agents are "agent".
+// Each pane does one short piece of real terminal work (pass 8, the user on
+// 2026-12-12: "some sort of claude code prompt or bash or run tests or pnpm
+// dev or things more realistic for terminal use"): a Claude Code session
+// fixing a flaky test, a dev server coming up, a pull request's checks.
 const PANES = [
-  { name: "agent 1", frame: { x: GAP, y: BAR, width: 1352, height: H - BAR - GAP }, size: 60, lead: 98, active: true,
-    lines: [["$ agent fix the flaky test", AMBER], ["  reading 4 files", DIM], ["  found it: a race on load", INK],
-      ["  patched GlassTests.swift", INK], ["✓ 42 of 42 tests pass", DONE], ["", INK], ["~ %", DIM]], cursor: true },
-  { name: "agent 2", frame: { x: GAP * 2 + 1352, y: BAR, width: W - 3 * GAP - 1352, height: 680 }, size: 52, lead: 86,
-    lines: [["$ agent write release notes", AMBER], ["  3 features, 2 fixes", INK], ["✓ notes.md ready", DONE]] },
-  { name: "agent 3", frame: { x: GAP * 2 + 1352, y: BAR + 680 + GAP, width: W - 3 * GAP - 1352, height: H - BAR - 680 - 2 * GAP }, size: 52, lead: 86,
-    lines: [["$ agent review pr 214", AMBER], ["  2 notes, 0 blockers", INK], ["✓ ok to merge", DONE]] },
+  { name: "claude", frame: { x: GAP, y: BAR, width: 1352, height: H - BAR - GAP }, size: 60, lead: 98, active: true,
+    lines: [["> fix the flaky glass test", AMBER], ["⏺ Read(GlassTests.swift)", INK], ["  ⎿ a race on load", DIM],
+      ["⏺ Update(GlassTests.swift)", INK], ["⏺ Bash(swift test)", INK], ["  ⎿ 42 tests passed", DONE], ["", INK], [">", DIM]], cursor: true },
+  { name: "pnpm dev", frame: { x: GAP * 2 + 1352, y: BAR, width: W - 3 * GAP - 1352, height: 680 }, size: 52, lead: 86,
+    lines: [["$ pnpm dev", AMBER], ["  VITE v6.0.3  ready", INK], ["  ➜ localhost:5173", DONE]] },
+  { name: "gh", frame: { x: GAP * 2 + 1352, y: BAR + 680 + GAP, width: W - 3 * GAP - 1352, height: H - BAR - 680 - 2 * GAP }, size: 52, lead: 86,
+    lines: [["$ gh pr checks 214", AMBER], ["✓ build    1m12s", DONE], ["✓ test     2m03s", DONE]] },
 ];
 
 const photonz = await connect("ghoztty-hero");

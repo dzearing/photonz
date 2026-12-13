@@ -1,5 +1,59 @@
 [
   {
+    "file": "2026-12-13-lamplighter-pass-8-draft-2.mp4",
+    "title": "Lamplighter pass 8 (draft 2)",
+    "added": "2026-12-13T02:29:45.121Z",
+    "task": "lamplighter-pass-8-exactly-the-film-the-user-dir",
+    "madeOn": "0.30.0 probe, uncommitted working tree",
+    "kind": "sample",
+    "notes": "Your storyboard of 17:45: panes rise with no words, one flowing glide lighting each as it arrives, zoom out as they click into a 3x2 layout, dip to the real window, title, tagline, address on dark. 240p stretched 2x."
+  },
+  {
+    "file": "2026-12-13-lamplighter-pass-8-draft-1.mp4",
+    "title": "Lamplighter pass 8 (draft 1)",
+    "added": "2026-12-13T01:36:34.331Z",
+    "task": "lamplighter-pass-8-exactly-the-film-the-user-dir",
+    "madeOn": "main + uncommitted Scripts/lamplighter-pass8.mjs, Photonz Probe",
+    "kind": "sample",
+    "notes": "240p stretched 2x. Panes rise in place while the camera pulls back, two slow glides as each pane types and lights its own colour, the window stands on the floor, ends on the link."
+  },
+  {
+    "file": "2026-12-13-glass-pane-test-draft-4.mp4",
+    "title": "Glass pane test (draft 4)",
+    "added": "2026-12-13T00:48:36.216Z",
+    "task": "a-solid-can-glow-from-within-in-a-colour-frosted",
+    "madeOn": "probe, work in progress",
+    "kind": "sample",
+    "notes": "Draft 3 with the sparkly band at the pane's base fixed (light landing under the glass was drawn on its face). Look at the pane's foot from 2 s on."
+  },
+  {
+    "file": "2026-12-13-glass-pane-test-draft-3.mp4",
+    "title": "Glass pane test (draft 3)",
+    "added": "2026-12-13T00:39:00.684Z",
+    "task": "a-solid-can-glow-from-within-in-a-colour-frosted",
+    "madeOn": "probe, work in progress",
+    "kind": "sample",
+    "notes": "Violet comes in as the text types (2.0 to 2.8 s) at strength 55, nearly 3x draft 2; rendered at 480x270 and stretched 2x. The speckle at the pane's base is not fixed yet (draft 4)."
+  },
+  {
+    "file": "2026-12-12-glass-pane-test-draft-2.mp4",
+    "title": "Glass pane test (draft 2)",
+    "added": "2026-12-12T23:34:34.033Z",
+    "task": "a-solid-can-glow-from-within-in-a-colour-frosted",
+    "madeOn": "probe, work in progress",
+    "kind": "sample",
+    "notes": "The pane now rises out of a floor that holds still (draft 1's floor rose with it); text types on, then it glows violet"
+  },
+  {
+    "file": "2026-12-12-glass-pane-test-draft-1.mp4",
+    "title": "Glass pane test (draft 1)",
+    "added": "2026-12-12T22:39:37.876Z",
+    "task": "a-solid-can-glow-from-within-in-a-colour-frosted",
+    "madeOn": "probe, work in progress",
+    "kind": "sample",
+    "notes": "One frosted pane rises out of the floor, terminal text types on, then it glows violet and lights the room"
+  },
+  {
     "file": "2026-12-12-lamplighter-one-take-draft-2-in-progress.mp4",
     "title": "Lamplighter one take, draft 2 (in progress)",
     "added": "2026-12-12T18:35:43.940Z",
