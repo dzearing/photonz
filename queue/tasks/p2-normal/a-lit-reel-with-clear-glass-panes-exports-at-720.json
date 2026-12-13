@@ -1,0 +1,26 @@
+{
+  "id": "a-lit-reel-with-clear-glass-panes-exports-at-720",
+  "title": "A lit reel with clear glass panes exports at 720p in under ten minutes",
+  "goal": "A 30 second reel lit by a real light with clear glass panes in it now exports in about 18 minutes; glass is half of that. Drawing what is seen through a clear pane more cheaply would let a person re-cut and re-export such a reel twice in the time one takes today.",
+  "epic": "video-sizzle",
+  "priority": "p2-normal",
+  "seq": 639.84375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T14:23:25.760Z",
+  "updated": "2026-12-13T14:23:25.763Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Follow-up of a-30-second-reel-lit-by-real-light-with-glass-in (2026-12-13, commit b615d59bb). Measure with PHOTONZ_LIGHT_DOC=<set>.photonz Scripts/test.sh --filter RealLightExportTimingTests (prints graphics chip ms per stage). Lamplighter 720p frame: trace 1,193 ms with clear glass, 511 ms with the panes in glossy plastic; caustics 50 ms. Levers: (1) a clear thin pane seen by the eye drawn as the room behind it (already traced) plus its reflection, instead of tracing through both faces and the shadow rays through every pane; (2) the haze march casts a shadow ray through the panes every step: a cached visibility per light along the ray; (3) fewer samples plus a denoise. The editor canvas look (12 samples x 40 air steps) is about 0.5 s a 720p frame of this set and could take the same air-step reasoning; it changes what a person sees while editing, so measure that separately.",
+  "acceptance": [
+    "The Lamplighter reel (node Scripts/lamplighter-reel.mjs <folder> --no-music --export --size 720p) exports in 10 minutes or less on this Mac, measured",
+    "Its frames read no worse by Scripts/reel-sharpness.py (crisp 0.68 at 960, 0.83 at 640 on the same frames) and against a 192 sample still (mean difference about 0.6 out of 255)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T14:23:25.762Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p1-high",
   "seq": 1.05,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T20:08:55.628Z",
-  "updated": "2026-12-12T22:09:05.459Z",
+  "updated": "2026-12-13T14:23:39.043Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Measured 2026-12-10 in task sizzle-reels-that-compete-with-commercial-vfx-or: node Scripts/lamplighter-reel.mjs /tmp/lamp/pass1 --sheet --export --size 720p printed 'wrote /tmp/lamp/pass1/lamplighter.mp4 in 6419 s' (30 s, 900 frames, quality high, about 7 s a frame). The probe sat at 0% CPU throughout with its stack in LightTransport.renderOnce waiting on the GPU (sample of pid 76148, DocumentRenderer+RealLight.swift:578 -> LightTransport.swift:1255). LightTransport.Quality.export is 48 samples, 96 air steps, 3 bounces; clear glass likely multiplies the bounce and caustic work (causticSmoothingPasses 3). For comparison the Room follows the screen reel (a laptop, no glass) exported 28 s at 720p in 15-17 min on 2026-12-09. The six panes are add_solid box, material clear-glass, depth 0.05, each with a text layer 16 points in front.",
@@ -45,6 +45,33 @@
     {
       "t": "2026-12-12T22:09:05.458Z",
       "note": "User, 2026-12-12 14:08: 'otherwise you will waste hours rendering it. I wonder ... how can we speed this up'. Levers to measure, biggest first: (1) glass is the cost (same length reel with no glass exports in 15 to 17 min, with six panes 67 to 115): draw the blurred view through glossy glass as a screen-space backdrop blur of the already-rendered room behind the pane (the look the user asked for is exactly that) plus a traced or analytic reflection, instead of tracing rough transmission; (2) far fewer samples per frame plus a denoiser (MPS or an edge-aware temporal denoise), which also removes the grain the user rejected; (3) reuse what does not change between frames: the room's indirect light is static while only camera and panes move, so cache or bake it once (extend RealLightMemo); (4) a draft export quality (480p, low samples, denoised) that takes minutes, offered in the Export sheet and the export tool, used for every test; (5) record the editor's live real-light playback as an instant rough draft. Measure each on the Lamplighter set and keep what holds the look."
+    },
+    {
+      "t": "2026-12-13T12:09:07.763Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T12:38:05.330Z",
+      "note": "Measured where a Lamplighter 720p export frame's time goes (new per-stage GPU timing in LightTransport.Frame.stagesMS, harness: PHOTONZ_LIGHT_DOC=<set>.photonz Scripts/test.sh --filter RealLightExportTimingTests). Today's quality: 3.4 s a frame = trace 3243 ms (94%), caustics 50, smoothing+frost 1, finish 0, mesh world 2, CPU (pieces, readback) ~100. Inside the trace: haze march 96 steps/sample is 57% (airSteps 24 -> trace 1416 ms), bounces 3->1 saves 25% but darkens glass, samples linear. Glass is NOT the cost (caustics 50 ms). Fidelity against a 192-sample reference (mean abs diff /255): 48x96 0.60/1.01/0.45/0.54, 48x16 0.61/1.15/0.45/0.60, 32 samples +20%, 24 samples +60%. Chose export = 48 samples x 16 air steps x 3 bounces (768 jittered points a pixel, above the canvas's 480): 1.2 s a frame in the harness. Full export in the probe started 04:3x, expected about 18-20 min."
+    },
+    {
+      "t": "2026-12-13T13:26:28.353Z",
+      "note": "Full export 1 (haze 16 steps only): 1610 s at 720p (26.8 min), of which about 8 min was the export WEIGHING the file first: it writes 7 two second stretches (14 s of the 30) to decide whether to hold the encoder to its budget, tracing ~420 frames twice. Glass is half of what is left: same set with panes in glossy plastic traces 511 ms against 1193 with clear glass. Changed: a film under a real light is written once and weighed as it lands; only if over budget is it re-encoded from itself with the hold (seconds). Export 2 started 05:26."
+    },
+    {
+      "t": "2026-12-13T14:22:09.653Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-13T14:23:38.937Z",
+      "note": "Left rough (not filed): the Export sheet has no Draft choice yet (agents have export draft: true); the canvas look's 40-step haze march (0.5 s a 720p frame of this set) could take the same reasoning but changes what a person sees while editing, noted on the follow-up a-lit-reel-with-clear-glass-panes-exports-at-720. Reels posted: the 18.5 min export (after) and the 164 s draft (sample)."
+    },
+    {
+      "t": "2026-12-13T14:23:39.041Z",
+      "note": "Lamplighter 720p export measured at 1,110 s (18.5 min) in the probe, from 4,019 s for pass 5 and 1,610 s after the first fix alone. Where the time went (measured with new per-stage GPU timing, LightTransport.Frame.stagesMS + RealLightExportTimingTests): the trace was 94% of a frame, and the haze march 57% of that (96 steps a sample, now 16); the export also traced 14 of 30 s twice to weigh the file (now weighed as it lands, re-encoded only if over budget); glass is half of what remains, caustics 50 ms, encoding nothing. Sharpness on the same 15 frames: crisp 0.68 vs 0.69 at 960, 0.83 vs 0.83 at 640 (bar 0.67/0.78); full export 0.71/0.79. Agents get export draft: true (whole reel in 164 s at 480p), taught in the reels recipe. Speed budget added (lit glass export frame 720p). Commit b615d59bb; audit queue/audits/2026-12-13-lit-glass-export-speed.json; follow-up p2 a-lit-reel-with-clear-glass-panes-exports-at-720 for under 10 min."
     }
-  ]
+  ],
+  "started": "2026-12-13T12:09:07.762Z",
+  "walks": [],
+  "completed": "2026-12-13T14:23:39.042Z"
 }
