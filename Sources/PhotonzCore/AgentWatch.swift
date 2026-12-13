@@ -193,6 +193,31 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
     /// its own (`TransitionContinuity`); nil where every transition is one
     /// continuous tween.
     public var weirdFrames: [WeirdFrame]? = nil
+    /// The craft floors only the document can show (`StageFloors`): words
+    /// laid over a pane rather than on its face (1), a piece standing still
+    /// under the floor line (2), a glass pane that reads as nothing (5);
+    /// nil where none are broken.
+    public var stageFloors: [StageFloor]? = nil
+
+    public struct StageFloor: Codable, Hashable, Sendable {
+        /// Its number in the floors no reel goes under (the skill's reels
+        /// recipe and `queue/reel-lessons.md`).
+        public var floor: Int
+        /// The layer it is about, by name, and its id.
+        public var piece: String
+        public var layer: String
+        public var atSeconds: Double
+        /// What is wrong, in words, with the numbers that say so.
+        public var what: String
+
+        public init(floor: Int, piece: String, layer: String, atSeconds: Double, what: String) {
+            self.floor = floor
+            self.piece = piece
+            self.layer = layer
+            self.atSeconds = atSeconds
+            self.what = what
+        }
+    }
 
     public struct WeirdFrame: Codable, Hashable, Sendable {
         /// The transition, in words: its kind, its two shots and its stretch.
@@ -236,9 +261,26 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
     /// The report's sentences: what an agent should fix, each naming where
     /// and by how much.
     public static func problems(motion: Motion, cuts: [Cut], text: [Line], sound: Sound?,
-                                softWords: [SoftWords] = [], weirdFrames: [WeirdFrame] = []) -> [String] {
+                                softWords: [SoftWords] = [], weirdFrames: [WeirdFrame] = [],
+                                stageFloors: [StageFloor] = []) -> [String] {
         var said: [String] = []
         func s(_ value: Double) -> String { String(format: "%.2f s", value) }
+        for floor in stageFloors.prefix(6) {
+            switch floor.floor {
+            case 1:
+                said.append("\(floor.what) from \(s(floor.atSeconds)): words laid over a pane stand apart from it and"
+                    + " slide off its face as the camera or the pane moves. Put them on the face (set_model layer"
+                    + " <the pane> surface Front show \(floor.layer)) so they move, turn and blur with it.")
+            case 2:
+                said.append("\(floor.what): the floor cuts it off. Stand it on the floor (add_solid floor true) or key it"
+                    + " to stop at the floor line; rising out of the floor while it moves is fine.")
+            default:
+                said.append("\(floor.what) at \(s(floor.atSeconds)): glass that leaves what is behind it as it was reads"
+                    + " as nothing. Frost it (material frosted-glass), light it from within (glow), or put something"
+                    + " on its face.")
+            }
+        }
+        if stageFloors.count > 6 { said.append("\(stageFloors.count - 6) more pieces break a floor.") }
         for weird in weirdFrames.prefix(6) {
             said.append("A weird frame in the \(weird.transition): \(weird.what). Nothing in a transition may switch:"
                 + " key its opacity, size, crop or blur across the transition instead of jumping it, and end a"
@@ -463,6 +505,12 @@ extension VideoWatchReport {
         /// Every weird frame of every transition in the stretch, with the
         /// transition it is in.
         public var weirdFrames: [(stretch: TransitionStretch, fault: ContinuityFault)] = []
+        /// Words laid over a pane, not on its face (`StageFloors`).
+        public var wordsOffFaces: [StageFloors.WordsOffAFace] = []
+        /// Pieces standing still under the floor line.
+        public var belowTheFloor: [StageFloors.BelowTheFloor] = []
+        /// Glass panes read against what is behind them, and when.
+        public var glass: [(layer: UUID, name: String, atMS: Int, read: StageFloors.GlassRead)] = []
 
         public init(fromMS: Int, toMS: Int, fps: Double, frameMS: Int, timesMS: [Int], changes: [Double],
                     tones: [VideoWatch.Tone], meant: [ClosedRange<Int>], cuts: [Cut], beatsMS: [Int], barsMS: [Int],
@@ -587,13 +635,30 @@ extension VideoWatchReport {
                               piece: found.fault.piece, atSeconds: s(found.fault.ms), what: found.fault.summary)
         }
         problemsAt += m.weirdFrames.map { ($0.fault.ms, .hitch) }
+        var floors: [StageFloor] = m.wordsOffFaces.map {
+            StageFloor(floor: 1, piece: $0.wordsName, layer: $0.words.uuidString, atSeconds: s(max($0.atMS, m.fromMS)),
+                       what: "\"\($0.wordsName)\" lies over \($0.solidName) but is not on its face")
+        }
+        floors += m.belowTheFloor.map {
+            StageFloor(floor: 2, piece: $0.name, layer: $0.layer.uuidString, atSeconds: s($0.fromMS),
+                       what: String(format: "%@ stands with %.0f%% of its height under the floor line from %.2f s to %.2f s",
+                                    $0.name, $0.shareBelow * 100, s($0.fromMS), s($0.toMS)))
+        }
+        floors += m.glass.filter { $0.read.readsAsNothing }.map {
+            StageFloor(floor: 5, piece: $0.name, layer: $0.layer.uuidString, atSeconds: s($0.atMS),
+                       what: String(format: "%@ is glass that reads as nothing: %.0f%% of what is behind it shows"
+                                    + " through as it was, %.2fx as bright (it reads at 0.7x or 1.3x bright, with words"
+                                    + " or a picture on it, or with half or less showing through)",
+                                    $0.name, max(0, $0.read.through) * 100, $0.read.brightness))
+        }
+        problemsAt += floors.map { (Int(($0.atSeconds * 1000).rounded()), .text) }
         let moments = m.pictures
             ? VideoWatch.moments(cutsMS: (m.cutPicturesMS ?? m.cuts.map(\.atMS)).map { $0 - m.frameMS }, partsMS: m.parts.map(\.ms), problemsMS: problemsAt,
                                  changes: m.changes, timesMS: m.timesMS, meant: m.meant, frameMS: m.frameMS)
             : []
         let report = VideoWatchReport(
             problems: problems(motion: motion, cuts: cuts, text: lines, sound: sound, softWords: soft,
-                               weirdFrames: weird),
+                               weirdFrames: weird, stageFloors: floors),
             span: Span(fromSeconds: s(m.fromMS), toSeconds: s(m.toMS), frames: m.timesMS.count, fps: m.fps),
             motion: motion, cuts: cuts, text: lines,
             beats: Beats(source: m.beatSource, bpm: m.bpm.map { tidy($0, places: 10) },
@@ -601,7 +666,8 @@ extension VideoWatchReport {
             parts: m.parts.map { Part(kind: $0.kind, atSeconds: s($0.ms)) }, sound: sound,
             pictures: moments.map { Picture(atSeconds: s($0.ms), why: $0.why.rawValue) },
             softWords: soft.isEmpty ? nil : soft,
-            weirdFrames: weird.isEmpty ? nil : weird)
+            weirdFrames: weird.isEmpty ? nil : weird,
+            stageFloors: floors.isEmpty ? nil : floors)
         return (report, moments)
     }
 }

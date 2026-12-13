@@ -97,15 +97,25 @@ Each is a defect in any reel. Check in brackets. All ten are in the skill as
 "Floors no reel goes under" (`recipes/reels.md`, 2026-12-13), each with the
 frame to look at. `node Scripts/reel-floors.mjs <reel.mp4> --frames <dir>`
 measures 3, 4, 8, 9, 10 and 12 off an export and writes the frames of each
-finding; 1, 2, 5 and 7 need the document (where each face, floor and control
-is) and 6 needs the dust task's mote measure, so those are checked by eye
-until watch_video measures them.
+finding. 1, 2 and 5 need the document (where each face, floor and pane is),
+so `watch_video` measures them and lists each in its `stageFloors`
+(`StageFloors`, 2026-12-13). 7 waits on the pointer task
+(a-pointer-only-when-the-story-needs-one-designed) and 6 on the dust task's
+mote measure; until then those two are checked by eye.
 
 1. **Words on an object stay on it** through lens and moves (text within 1 px
    of its face). User: "why is the text off the glass." Landed: 1d4c48af9.
+   Measured 2026-12-13: `watch_video` names words laid over a solid but not
+   on its face, under a real light or at another depth (`stageFloors` floor
+   1); it names all six terminals of the Lamplighter set built as cards and
+   none built on faces.
 2. **Things on a floor stand on it**, never sliced; the reflection starts at
    the bottom edge (bottom edge above the floor in every frame). User: "it
    seems like the screenshot is sunken into the floor."
+   Measured 2026-12-13: `stageFloors` floor 2 names a piece standing still
+   with part of it under the floor line, read off the room the real light
+   stands up; rising out of the floor while it moves, or waiting wholly under
+   it, is not named (pass 8's six panes rising pass).
 3. **Moving pieces never jump back or pass through each other** (no piece
    reverses along its path; no two solids intersect). User: "they keep
    popping back into their original positions", "very jank."
@@ -136,6 +146,12 @@ until watch_video measures them.
    rows at 4x; no sparkle, luma grain under 2 levels. Landed 2026-12-12 in the
    renderer (caustics land only on a surface facing the pixel's), with
    `FrostedGlassLookTests.aPaneOnTheFloorHasNoSparklesAtItsFoot`.
+   Measured 2026-12-13: `stageFloors` floor 5 draws the frame with and
+   without each glass pane and names one that lets what is behind it show
+   through as it was (correlation of the detail over 0.5 with 6 levels or
+   more of detail behind) and is neither 30 per cent brighter nor darker nor
+   carrying words: Lamplighter pass 7's clear panes let 0.99 to 1.00 through
+   and are named; pass 8's frosted panes let 0.07 through and are not.
 6. **Dust stays a glint up close** (no mote disc brighter or bigger than a
    real sunbeam photograph allows). User: "it's horrible when zoomed in to
    circles."

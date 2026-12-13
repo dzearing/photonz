@@ -165,6 +165,12 @@ enum AgentWatchWork {
         // its own, frame by frame (`TransitionContinuitySampler`).
         measured.weirdFrames = await weirdFrames(in: document, store: editor.store, from: from, to: to,
                                                  fps: plan.fps)
+        // The craft floors only the document can show (`StageFloors`): words
+        // laid over a pane, a piece under the floor line, glass that reads as
+        // nothing.
+        measured.wordsOffFaces = StageFloors.wordsOffTheirFace(in: document).filter { $0.atMS < to }
+        measured.belowTheFloor = await belowTheFloor(in: document, from: from, to: to)
+        measured.glass = await glass(in: document, store: editor.store, from: from, to: to)
         // A hit made by turning the music up rather than by the music.
         measured.levelJumps = VideoWatch.levelJumps(document.audioMix(), fromMS: from, toMS: to)
         let (report, moments) = VideoWatchReport.make(measured)
@@ -350,6 +356,66 @@ enum AgentWatchWork {
                 return TransitionContinuity.faults(in: pieces).map { (stretch: stretch, fault: $0) }
             }
         }.value
+    }
+
+    // MARK: Floors only the document can show
+
+    /// The most moments a stretch is read for pieces under the floor line,
+    /// and the closest together.
+    static let mostFloorMoments = 150
+    static let floorEveryMS = 200
+
+    /// Every piece standing still under the floor line in the stretch, read
+    /// off the room the real light stands up (`StageFloors.belowTheFloor`),
+    /// off the main thread: a few milliseconds a moment.
+    private static func belowTheFloor(in document: PhotonzDocument, from: Int,
+                                      to: Int) async -> [StageFloors.BelowTheFloor] {
+        guard document.light?.real != nil, document.light?.floor != nil else { return [] }
+        let step = max(floorEveryMS, (to - from) / mostFloorMoments)
+        let times = Array(stride(from: from, to: to, by: step))
+        return await Task.detached(priority: .userInitiated) {
+            StageFloors.belowTheFloor(in: document, timesMS: times)
+        }.value
+    }
+
+    /// How wide a frame is when a glass pane is read against what is behind
+    /// it, and the most panes read: each is two small traced frames.
+    static let glassWidth: CGFloat = 320
+    static let mostGlass = 6
+
+    /// Every glass pane under a real light read at the middle of its time
+    /// in the stretch: the frame drawn with it and without it, compared
+    /// inside where it lands (`StageFloors.glassRead`, calibrated by
+    /// `StageFloorsRenderTests`).
+    private static func glass(in document: PhotonzDocument, store: ImageStore, from: Int,
+                              to: Int) async -> [(layer: UUID, name: String, atMS: Int, read: StageFloors.GlassRead)] {
+        guard document.light?.real != nil, document.canvasSize.width > 0 else { return [] }
+        let scale = glassWidth / document.canvasSize.width
+        let size = CGSize(width: (document.canvasSize.width * scale).rounded(),
+                          height: (document.canvasSize.height * scale).rounded())
+        var found: [(layer: UUID, name: String, atMS: Int, read: StageFloors.GlassRead)] = []
+        for looks in StageFloors.glassLooks(in: document, from: from, to: to, size: size, most: mostGlass) {
+            for look in looks {
+                var without = document
+                for id in look.hide { without.updateLayer(id: id) { $0.isVisible = false } }
+                guard let with = await AgentWork.frame(of: document, store: store, atMS: look.atMS, scale: scale),
+                      let behind = await AgentWork.frame(of: without, store: store, atMS: look.atMS, scale: scale),
+                      with.width == behind.width, with.height == behind.height else { continue }
+                let drawn = CGSize(width: with.width, height: with.height)
+                let box = look.box.applying(CGAffineTransform(scaleX: drawn.width / size.width,
+                                                              y: drawn.height / size.height))
+                guard let read = StageFloors.glassRead(with: grey(with, size: drawn).values,
+                                                       without: grey(behind, size: drawn).values,
+                                                       width: with.width, height: with.height,
+                                                       box: box.insetBy(dx: box.width * 0.12, dy: box.height * 0.12))
+                      // Nothing behind to see through here: try its next moment.
+                      , read.judged
+                else { continue }
+                found.append((look.pane, look.name, look.atMS, read))
+                break
+            }
+        }
+        return found
     }
 
     // MARK: The sheet

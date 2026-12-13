@@ -1,7 +1,7 @@
 {
   "feature": "What the user taught about reels, in the skill agents use",
   "epic": "video-sizzle",
-  "summary": "The reel teaching is split into four short recipes, every reel now starts from what the film says and a form invented for it, the ten craft floors are in the skill with checks, and a checker measures five of them off any export plus how alike a reel is to earlier ones.",
+  "summary": "The reel teaching is split into four short recipes, every reel now starts from what the film says and a form invented for it, the ten craft floors are in the skill with checks, and a checker measures five of them off any export plus how alike a reel is to earlier ones. Since the second pass, watch_video also names three floors only the document can show (its stageFloors): words laid over a pane instead of on its face, a piece standing still cut by the floor line, and clear glass that lets what is behind it show through unchanged.",
   "setup": "Nothing to switch on. The skill ships inside the app; the two films below were made by fresh agents given only a copy of the new skill, BeepBox's four screenshots and the 2026-12-09 game jam brief (Scripts/sizzle-cost-eval.sh asis, Photonz Probe). Measured with node Scripts/reel-floors.mjs; results in queue/audits/2026-12-13-reel-floors/ (floors.txt, floors-beepbox.txt, a picture per finding).",
   "switched": {},
   "try": [
@@ -17,24 +17,38 @@
       "shot": "2026-12-13-reel-lessons-take-2.png"
     },
     {
-      "do": "Open queue/audits/2026-12-13-reel-floors/floors.txt for what the checker found on Lamplighter pass 7 and the Ghoztty make_reel round 20 film."
+      "do": "Look at the old Lamplighter set at 3.25 s: the \"$ agent\" line sits off its pane. watch_video now names all six terminals of that set as laid over their panes, and none of the approved pass 8 film, which puts them on the faces.",
+      "shot": "2026-12-13-stage-floors-1-words-off-the-face.png"
     },
     {
-      "do": "Read the 8 link line for pass 7 in floors.txt: it never shows where to go next, the closing link you asked for after the Ghoztty slide."
+      "do": "Look at pass 8 with one pane keyed a third into the floor at 11 s: watch_video says it stands with 34% of its height under the floor line from 10.40 s to 12.20 s. The six panes rising out of the floor at the start are not named.",
+      "shot": "2026-12-13-stage-floors-2-pane-in-the-floor.png"
+    },
+    {
+      "do": "Compare pass 7's clear panes at 12.25 s (named: 99 to 100% of what is behind them shows through as it was) with pass 8's frosted pane at 9.25 s (not named: 7% shows through).",
+      "shot": "2026-12-13-stage-floors-5-clear-panes.png"
+    },
+    {
+      "do": "Then the frosted one, for the side by side.",
+      "shot": "2026-12-13-stage-floors-5-frosted-reads.png"
+    },
+    {
+      "do": "Open queue/audits/2026-12-13-reel-floors/floors.txt for what the checker found on Lamplighter pass 7 and the Ghoztty make_reel round 20 film."
     }
   ],
   "evaluate": [
     "Does the second BeepBox take read as made for BeepBox, rather than the slide deck of the first?",
     "Is anything in the second take a new habit you would not want every reel to pick up (big white type on black, cuts on every bar)?",
     "Should every pass of Lamplighter carry its closing address, as the checker says pass 7 does not?",
-    "Are the floor findings in the frame pictures the defects you meant, or is the checker too eager?"
+    "Do pass 7's clear panes read to you as hard to understand, as the measure says, while pass 8's frosted ones read as objects?"
   ],
   "rough": [
     "The second take still broke four lessons: an imperative pair ('Click a row. Hear it.'), a claim its screenshots do not show ('Export .wav.'), BeepBox's own paragraph bright on screen for 2.5 s of the 5.5 s it needs, and a spotlight that snaps on at a cut. The type recipe now repeats the first two rules where words are written; the others are floors the review is meant to catch.",
     "The first take made the 9 December film again: the skill's map sent any reel of screenshots straight to make_reel before the form section. Every reel now reads that section first; make_reel's layout is a form to argue for.",
-    "Five floors are measured off an export (light holding, the camera yo-yo, a part jumping back, the closing link, words readable). Words on a face, a piece on the floor, glass reading as glass and a click landing on a control need the document, so they are checked by eye until watch_video measures them; this task stays open for that.",
+    "Floors 1, 2 and 5 are measured in watch_video's stageFloors. Clicks on controls that answer (floor 7) are measured by the pointer task (a-pointer-only-when-the-story-needs-one-designed), and dust (floor 6) by the dust task (dust-in-the-light-stays-fine-and-natural-when-th); this task waits on those two.",
     "Dust (floor 6) is not measured: a disc finder took terminal letters and faint specks for motes. It waits for the dust task's mote measure (dust-in-the-light-stays-fine-and-natural-when-th).",
     "Light falls the checker finds inside a fast move are labelled as such: on pass 7 at 3 s the frames show the camera leaving the lit wall for a dark pane (framing, not the light), and the one take draft the user flagged reads the same way, so each finding comes with its frames to judge. A part jumping back is calibrated on one known case (the Lamplighter panes that dropped back) and reads one borderline slide on the first BeepBox take.",
-    "The skill's budget is now 22,000 bytes a recipe and 110,000 for the whole skill (was 80,000 in all), since no agent reads every recipe; the reel recipes are 6 to 14 KB each."
+    "The skill's budget is now 22,000 bytes a recipe and 110,000 for the whole skill (was 80,000 in all), since no agent reads every recipe; the reel recipes are 6 to 14 KB each.",
+    "Glass is judged only where there is detail behind it to see through (6 levels or more): in pass 8's dark opening clear and frosted glass look alike, so a pane there is not judged. watch_video traces every frame of a lit film, so watching a whole 30 s lit reel takes over ten minutes; watch the stretch you changed."
   ]
 }

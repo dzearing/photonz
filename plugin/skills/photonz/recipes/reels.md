@@ -167,11 +167,12 @@ story is the same film.
 
 Whatever the idea, a finished reel has none of these. Each has a check; run
 it on the frames named, not on the plan.
-1. **Words on an object stay on it** through the lens and every move. Check:
-   `video_frame` at the closest and the most turned moment; no letter past
-   the face's edge.
+1. **Words on an object stay on it** through the lens and every move: put
+   them on its face. Check: `watch_video`'s `stageFloors` names any laid over
+   a solid instead (floor 1).
 2. **Things on a floor stand on it**, never sliced into it; a reflection
-   starts at the bottom edge. Check: `video_frame` where each piece lands.
+   starts at the bottom edge. Rising out of it while moving is fine. Check:
+   `stageFloors` floor 2, then `video_frame` where each piece lands.
 3. **Moving pieces never jump back or pass through each other.** Check:
    `watch_video` (a jump is a hitch) and frames where pieces cross.
 4. **The light does not change by accident.** It holds from shot to shot
@@ -180,7 +181,8 @@ it on the frames named, not on the plan.
    either side of each cut and each switch-on.
 5. **Glass reads as an object**: its face clearly brighter or different from
    what is behind it, what is behind it diffused, the face smooth (no grain,
-   no sparkle at its foot). Check: `video_frame` close on the face.
+   no sparkle at its foot). Check: `stageFloors` floor 5 (clear glass that
+   lets what is behind show through as it was), then `video_frame` close.
 6. **Dust stays a glint up close**, never a disc. Check: the closest frame.
 7. **A click lands on a control and the control answers.** Check: the frame
    of the press and half a second after.
