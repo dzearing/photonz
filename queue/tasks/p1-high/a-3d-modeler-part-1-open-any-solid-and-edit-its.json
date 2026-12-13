@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.570Z",
-  "updated": "2026-12-13T09:33:57.225Z",
+  "updated": "2026-12-13T10:54:49.567Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: 'What if we added a full 3d modeler to photonz', then 'years of work for humans, nights of work for ai...', then 'i love the idea of blending what we have, yes. I've used sketchup and it's similar to what you're describing. I LOVE sketchup, but it's buggy. I'd love a better version of that'. So this is direct modelling in the SketchUp style (push-pull, drawing on faces, inference snapping, typed measurements, groups and components), built on what Photonz has, and better than SketchUp on reliability. Do not copy SketchUp's look, names or icons; build the interaction class in Photonz's own design language.\n\nWhat exists: SolidKind (Sources/PhotonzCore/SolidPrimitive.swift:20: sphere, box, cylinder, cone, torus, pedestal, arch, turned, cloth, curtain), PrimitiveMesh.swift, LayerExtrusion.swift, SolidExtruder.swift, ModelLayer.swift (imports usdz/usd/gltf/glb/obj/stl/ply), LitMesh.swift / ModelRenderer.swift / LightTransport for real light. Existing solids and imports should be openable in the modeler as editable geometry. Do not build a second renderer.\n\nTraps: (1) SketchUp's well-known pain points are the bar to beat: faces that refuse to form from nearly-coplanar edges (use a tolerance and snap points onto the plane), loose geometry merging with neighbours (groups isolate, and say so), reversed faces (keep orientation consistent and outward), inference that fights the user (hints must be predictable, with a lock), slowness on big models. (2) Topology: use a half-edge style structure with exact or tolerance-checked predicates; test manifold-ness after every op. (3) Pixel data never lives in the document; decide and log whether mesh data is inline or behind a ref in a store like ImageRef, and keep undo from copying whole meshes. (4) Next release only, through ReleaseExperience; the modelling view is one area with one purpose. (5) No stored or hard-coded models: the modeler makes shapes and ships none. (6) Photonz's redline measurement look is a natural fit for typed sizes and dimensions; reuse it. Then, 2026-12-12: 'draw lines, snap to grid, erase the overshooting, extrude, divide into segments, nice keyboard shortcuts. Where sketchup fell short was creating round things. Or combinding round edges, it was really hard to do that without it screwing up the geometry'.\n\nThe round-things problem is the heart of it. SketchUp models everything as flat polygons, so a circle is a 24-gon, a cylinder a prism, and combining or rounding where curved faces meet produces slivers, holes and shredded faces. So the core here must keep exact geometry (lines, arcs, circles, curves, planes, cylinders, cones, spheres, tori) and tessellate only for display, export and the renderer. Before building, run a short measured spike on the kernel and log the decision: write our own exact-curve boundary model in Swift, or vendor a proven one (candidates to evaluate: Manifold, Apache 2.0, guaranteed-manifold mesh booleans, robust but faceted; OpenCASCADE, LGPL, true B-rep with fillets but large C++ and LGPL linking in a public signed app needs care; libfive, implicit, smooth blends easy, sharp edges harder). Check licences against a public repo and a shipped DMG. The spike's test: two cylinders crossing at right angles, unioned, then the meeting edge rounded with a fillet; the result must be watertight with no slivers. Whatever wins must keep PhotonzCore pure (a kernel lives in PhotonzRender or a Vendor target behind a protocol).\n\nThe user, 2026-12-12: 'i would prefer complete control over how things work, so even if we use open source, we need to derive from it, fork it, make it our own. i do not wnat to be limited by an external dependency'. So the kernel spike chooses what to DERIVE from, not what to depend on. Licence matters for that: MIT, BSD and Apache 2.0 code (Manifold is Apache 2.0) can be forked and reshaped freely with attribution kept; LGPL (OpenCASCADE) and MPL (libfive) keep obligations on modified files, so either avoid them or only learn from them (read the algorithm, write our own). Record attribution in a NOTICE or the vendored folder's licence file.",
@@ -146,10 +146,43 @@
     {
       "t": "2026-12-13T09:33:57.224Z",
       "note": "Third slice landed (a14a6cf20): the Next modelling view with rectangle, circle and push-pull by hand, grid snap, typed sizes, one undo per step, walk + audit. Arrangement, inference snapping, more tools, move/rotate/scale, groups, render parity, perf and the house reel are still open."
+    },
+    {
+      "t": "2026-12-13T09:34:27.165Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T10:18:37.404Z",
+      "note": "Run 4: kernel imprint built (ModelerImprint.swift, TDD, ModelerImprintTests 13 tests): shapes and lines touching or crossing a face's edges are cut in where they overlap (edges split, overshoot dropped, loose ends dropped, faces re-traced as a planar arrangement), so a door reaches the floor and pushes in as a notch, a circle on an edge cuts a true half disc. erase(edge:) joins two pieces of one flat face (dangling lines and bridges go too), removes a lone face, refuses an edge where faces meet at an angle (wouldOpen). draw/split fall back to it when the strict path says outsideFace. Fuzz now adds shapes across edges, lines past edges and erases: 3 runs of 10,000 green; volume compared finely (1 degree arcs) when coarse polygons of split arcs drift."
+    },
+    {
+      "t": "2026-12-13T10:53:05.058Z",
+      "note": "walks modeler-first-solid-walk -> modeler-first-solid-walk, modeler-door-line-eraser-walk"
+    },
+    {
+      "t": "2026-12-13T10:54:49.218Z",
+      "note": "Landed d5c48c926: drawing across a face's edges (imprint, ModelerImprint.swift), erase(edge:), Line (L) and Eraser (E) in the modelling view, model_solid steps line and erase, skill recipe. Walk modeler-door-line-eraser-walk (no flags): door to the floor split the wall and pushed in as a doorway, a Line from edge to edge split the top, the Eraser lit and took it, undo brought it back, the front half pulled up 1, erasing a corner edge was refused with 'That would open the solid'. Pictures looked at: 1-door-typed, 2-doorway, 3-line, 4-eraser-hover, 5-stepped, 6-refused; each showed the step working. Audit queue/audits/2026-12-13-modeler-across-edges.json. Full suite green apart from the model_solid description running over 400 characters, fixed and its suites rerun green."
+    },
+    {
+      "t": "2026-12-13T10:54:49.305Z",
+      "note": "Acceptance now: MET no external dependency; round things stay round; fuzz bar (now incl. shapes across edges, lines past edges, erases: 3 x 10,000 green). PARTLY: modelling view (no reset view); draw on ground or face (line, rectangle, circle; a line across a face splits it; no rotated rectangle, polygon, arc, Pen); push-pull (no through-holes, wouldCut beside a line remains); erase/trim (click erase and automatic overshoot trim done; no sweep); grid snap (spacing not typeable); shortcuts (6 of 12 tools, tooltips only, none in the menu bar yet); snapping (corner, on edge, first point, grid; no midpoint, axes, hints, lock); typed sizes (draw, line length, push-pull). NOT STARTED: divide N, move/rotate/scale/arrays, groups/components, render parity, 20k-face 60 fps, house walk reel."
+    },
+    {
+      "t": "2026-12-13T10:54:49.392Z",
+      "note": "Next runner, in order: (1) inference hints in the view: midpoint, on axis (coloured red/green/blue), parallel/perpendicular, arrow-key axis lock, drawn as small labelled markers; (2) the modelling tools in the menu bar with their keys, active only while the view is up; (3) push-pulls that slide past a line drawn beside them (clear wouldCut by imprinting the moved face's sides onto the neighbour); (4) move/rotate with snapping, then divide N and arrays. Walk points: python copy of ModelerCamera projection, see /Scripts/playtest/modeler-door-line-eraser-walk.json seed."
+    },
+    {
+      "t": "2026-12-13T10:54:49.479Z",
+      "note": "left rough (in this task's own scope, not filed): edges and the eraser highlight are 1 pt wide; a line on the ground cannot start off a ground face and cut into it; a fuzz run is not fully repeatable because the body's dictionaries iterate in a different order each process (seeds alone do not replay a failure)."
+    },
+    {
+      "t": "2026-12-13T10:54:49.566Z",
+      "note": "Fourth slice landed (d5c48c926): shapes and lines across a face's edges, Line and Eraser tools, agent line/erase steps, walk + audit. Inference hints, menu entries, move/rotate/scale, groups, render parity, perf and the house reel are still open."
     }
   ],
-  "started": "2026-12-13T08:01:11.526Z",
+  "started": "2026-12-13T09:34:27.164Z",
   "walks": [
-    "modeler-first-solid-walk"
+    "modeler-first-solid-walk",
+    "modeler-door-line-eraser-walk"
   ]
 }

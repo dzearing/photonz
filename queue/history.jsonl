@@ -23802,3 +23802,11 @@
 {"t":"2026-12-13T09:33:57.145Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T09:33:57.226Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Third slice landed (a14a6cf20): the Next modelling view with rectangle, circle and push-pull by hand, grid snap, typed sizes, one undo per step, walk + audit. Arrangement, inference snapping, more tools, move/rotate/scale, groups, render parity, perf and the house reel are still open."}
 {"t":"2026-12-13T09:34:13.077Z","ev":"task_created","id":"the-app-crashed-in-modelercontroller-session-get","priority":"p1-high","title":"The app crashed in ModelerController.session.getter"}
+{"t":"2026-12-13T09:34:27.170Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
+{"t":"2026-12-13T10:18:37.406Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T10:53:05.060Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":["modeler-first-solid-walk","modeler-door-line-eraser-walk"]}
+{"t":"2026-12-13T10:54:49.220Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T10:54:49.307Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T10:54:49.394Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T10:54:49.481Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T10:54:49.568Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Fourth slice landed (d5c48c926): shapes and lines across a face's edges, Line and Eraser tools, agent line/erase steps, walk + audit. Inference hints, menu entries, move/rotate/scale, groups, render parity, perf and the house reel are still open."}
