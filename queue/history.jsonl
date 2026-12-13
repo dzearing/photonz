@@ -23790,3 +23790,15 @@
 {"t":"2026-12-13T07:51:06.744Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T07:51:06.836Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T07:51:06.926Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Second slice landed (2849323a3): modelled body on a model layer, rendered under real light, model_solid agent tool + skill, verified live on the probe. The modelling view, drawing tools, snapping, typed sizes, groups, perf, house walk and audit are still to build."}
+{"t":"2026-12-13T08:01:11.533Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
+{"t":"2026-12-13T08:01:36.897Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-13T08:35:12.376Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T09:15:41.970Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":["modeler-first-solid-walk"]}
+{"t":"2026-12-13T09:33:18.543Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-13T09:33:56.813Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T09:33:56.901Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T09:33:56.983Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T09:33:57.065Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T09:33:57.145Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T09:33:57.226Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Third slice landed (a14a6cf20): the Next modelling view with rectangle, circle and push-pull by hand, grid snap, typed sizes, one undo per step, walk + audit. Arrangement, inference snapping, more tools, move/rotate/scale, groups, render parity, perf and the house reel are still open."}
+{"t":"2026-12-13T09:34:13.077Z","ev":"task_created","id":"the-app-crashed-in-modelercontroller-session-get","priority":"p1-high","title":"The app crashed in ModelerController.session.getter"}

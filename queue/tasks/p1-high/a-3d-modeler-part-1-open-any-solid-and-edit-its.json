@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.570Z",
-  "updated": "2026-12-13T07:51:06.925Z",
+  "updated": "2026-12-13T09:33:57.225Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: 'What if we added a full 3d modeler to photonz', then 'years of work for humans, nights of work for ai...', then 'i love the idea of blending what we have, yes. I've used sketchup and it's similar to what you're describing. I LOVE sketchup, but it's buggy. I'd love a better version of that'. So this is direct modelling in the SketchUp style (push-pull, drawing on faces, inference snapping, typed measurements, groups and components), built on what Photonz has, and better than SketchUp on reliability. Do not copy SketchUp's look, names or icons; build the interaction class in Photonz's own design language.\n\nWhat exists: SolidKind (Sources/PhotonzCore/SolidPrimitive.swift:20: sphere, box, cylinder, cone, torus, pedestal, arch, turned, cloth, curtain), PrimitiveMesh.swift, LayerExtrusion.swift, SolidExtruder.swift, ModelLayer.swift (imports usdz/usd/gltf/glb/obj/stl/ply), LitMesh.swift / ModelRenderer.swift / LightTransport for real light. Existing solids and imports should be openable in the modeler as editable geometry. Do not build a second renderer.\n\nTraps: (1) SketchUp's well-known pain points are the bar to beat: faces that refuse to form from nearly-coplanar edges (use a tolerance and snap points onto the plane), loose geometry merging with neighbours (groups isolate, and say so), reversed faces (keep orientation consistent and outward), inference that fights the user (hints must be predictable, with a lock), slowness on big models. (2) Topology: use a half-edge style structure with exact or tolerance-checked predicates; test manifold-ness after every op. (3) Pixel data never lives in the document; decide and log whether mesh data is inline or behind a ref in a store like ImageRef, and keep undo from copying whole meshes. (4) Next release only, through ReleaseExperience; the modelling view is one area with one purpose. (5) No stored or hard-coded models: the modeler makes shapes and ships none. (6) Photonz's redline measurement look is a natural fit for typed sizes and dimensions; reuse it. Then, 2026-12-12: 'draw lines, snap to grid, erase the overshooting, extrude, divide into segments, nice keyboard shortcuts. Where sketchup fell short was creating round things. Or combinding round edges, it was really hard to do that without it screwing up the geometry'.\n\nThe round-things problem is the heart of it. SketchUp models everything as flat polygons, so a circle is a 24-gon, a cylinder a prism, and combining or rounding where curved faces meet produces slivers, holes and shredded faces. So the core here must keep exact geometry (lines, arcs, circles, curves, planes, cylinders, cones, spheres, tori) and tessellate only for display, export and the renderer. Before building, run a short measured spike on the kernel and log the decision: write our own exact-curve boundary model in Swift, or vendor a proven one (candidates to evaluate: Manifold, Apache 2.0, guaranteed-manifold mesh booleans, robust but faceted; OpenCASCADE, LGPL, true B-rep with fillets but large C++ and LGPL linking in a public signed app needs care; libfive, implicit, smooth blends easy, sharp edges harder). Check licences against a public repo and a shipped DMG. The spike's test: two cylinders crossing at right angles, unioned, then the meeting edge rounded with a fillet; the result must be watertight with no slivers. Whatever wins must keep PhotonzCore pure (a kernel lives in PhotonzRender or a Vendor target behind a protocol).\n\nThe user, 2026-12-12: 'i would prefer complete control over how things work, so even if we use open source, we need to derive from it, fork it, make it our own. i do not wnat to be limited by an external dependency'. So the kernel spike chooses what to DERIVE from, not what to depend on. Licence matters for that: MIT, BSD and Apache 2.0 code (Manifold is Apache 2.0) can be forked and reshaped freely with attribution kept; LGPL (OpenCASCADE) and MPL (libfive) keep obligations on modified files, so either avoid them or only learn from them (read the algorithm, write our own). Record attribution in a NOTICE or the vendored folder's licence file.",
@@ -110,8 +110,46 @@
     {
       "t": "2026-12-13T07:51:06.924Z",
       "note": "Second slice landed (2849323a3): modelled body on a model layer, rendered under real light, model_solid agent tool + skill, verified live on the probe. The modelling view, drawing tools, snapping, typed sizes, groups, perf, house walk and audit are still to build."
+    },
+    {
+      "t": "2026-12-13T08:01:11.527Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T08:35:12.374Z",
+      "note": "Run 3 plan: the first modelling view (Next, next-modeler, on by default): Layer > Model a Solid swaps the canvas for a 3D view (orbit/pan/zoom on trackpad and mouse, ground grid, red/blue/green axes), its own tool bar (Select Space, Rectangle R, Circle C, Push Pull P, Done), click-move-click or drag, grid snap, sizes typed while drawing in the redline red, Option copies a face, double click repeats a pull; each step one undo through model_solid's path. Chose this over the floor option and the in-plane arrangement because without a view no person can model at all, and the user asked to move on to 3D. Adversarial pass: a first-time user lands on an empty grid with Rectangle already in hand (empty model), so the first drag makes a face; a Premiere/Photoshop user expects Escape to back out and Command-Z to undo, both kept (Esc drops a draft, then leaves; Command keys go to the menus); bare letters would fire picture tools under the view, so the view takes every plain key through the window's key router; a push past the floor would refuse, so it stops at the furthest clean distance. Gap the mock cannot settle: there is no modeler mock page, so placement follows UX-PATTERNS (tools in the bar where the editor's bar sits, nothing in the panel)."
+    },
+    {
+      "t": "2026-12-13T09:15:41.968Z",
+      "note": "walks none -> modeler-first-solid-walk"
+    },
+    {
+      "t": "2026-12-13T09:33:56.811Z",
+      "note": "Landed a14a6cf20: the modelling view (Next, next-modeler on by default). Layer > Model a Solid; orbit (two fingers, middle drag, Select drag), pan (Shift), zoom (pinch, wheel, toward the pointer); ground grid + axes; tool bar Select (Space), Rectangle (R), Circle (C), Push Pull (P), Done; grid snap with a faint grid clipped to the face being drawn on; typed sizes in the redline red; Option copies the face; double click repeats a pull; a push into something stops at the furthest clean distance; Esc drops a draft then leaves. Pure session in PhotonzCore/ModelerSession.swift (21 tests), app in Sources/Photonz/Modeler. Walk modeler-first-solid-walk (no flags) builds a block, a round chimney (typed circle, dragged pull) and a window pocket, undoes the pocket, returns: 12 real window pictures, audit queue/audits/2026-12-13-modeler-view.json. Pictures looked at: 1-empty (grid, axes, bar), 2-rectangle-typed (outline + '4,3' tag), 4-circle-typed (grid now on the top face only, was spilling over the walls before the fix), 5-window (pocket visible), 7-undone (pocket gone), 8-back (canvas, solid picked). Full suite green except the flat-ms dome grain test, which passed alone (folded into the CI task)."
+    },
+    {
+      "t": "2026-12-13T09:33:56.899Z",
+      "note": "Found and fixed on the way: reading the session's camera inside a session change trapped Swift's exclusivity check on the first mouse move (walk CRASHED in ModelerController.session.getter < ray); rays are now read before the change."
+    },
+    {
+      "t": "2026-12-13T09:33:56.981Z",
+      "note": "Acceptance now: MET no external dependency; round things stay round; fuzz bar (kernel). PARTLY: Next modelling view with orbit/pan/zoom, ground, axes (done; no ViewCube or reset view); draw on ground or face (rectangle, circle only; no rotated rectangle, polygon, arc, Pen, splitting line); push-pull (done incl. Option and double click; no through-holes); grid snap (done, but spacing not typeable in the UI, fixed 0.25 m); shortcuts (4 of 12 tools); typed sizes (draw and push-pull; not move/angles/copies); every step one undo (done) and an agent tool (model_solid). NOT STARTED: eraser/trim, divide, inference hints and axis lock, move/rotate/scale/arrays, groups/components, render parity, 20k-face 60 fps, house walk reel."
+    },
+    {
+      "t": "2026-12-13T09:33:57.063Z",
+      "note": "Next runner, in order: (1) in-plane arrangement in the kernel so a shape touching or crossing a face's edge splits it (a door down to the floor), plus Line (L) with a splitting line, eraser (E) and trim; (2) inference snapping: endpoints, midpoints, on edge, on face, axes coloured, arrow-key axis lock, hints drawn in the view; (3) the solid on the canvas shown from the modelling view's angle when you press Done (today it is straight on, so a block reads as a rectangle), toward the render-parity item; (4) floor option for modelled solids. Walk points come from ModelerCamera.start for a 1015x868 view: the walk's seed says how; a python copy of the projection is the quickest way to get new points."
+    },
+    {
+      "t": "2026-12-13T09:33:57.143Z",
+      "note": "left rough (in this task's own scope, not filed): the panel's Model section names faces 'Face9', meaningless to a person; Esc with nothing drawn leaves the view (Photoshop-like) where some may expect it to do nothing; edges are drawn 1 px; the modelling view shades with a plain light, not the real-light renderer."
+    },
+    {
+      "t": "2026-12-13T09:33:57.224Z",
+      "note": "Third slice landed (a14a6cf20): the Next modelling view with rectangle, circle and push-pull by hand, grid snap, typed sizes, one undo per step, walk + audit. Arrangement, inference snapping, more tools, move/rotate/scale, groups, render parity, perf and the house reel are still open."
     }
   ],
-  "started": "2026-12-13T07:03:37.978Z",
-  "walks": []
+  "started": "2026-12-13T08:01:11.526Z",
+  "walks": [
+    "modeler-first-solid-walk"
+  ]
 }

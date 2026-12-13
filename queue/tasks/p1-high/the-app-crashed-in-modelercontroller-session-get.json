@@ -1,0 +1,27 @@
+{
+  "id": "the-app-crashed-in-modelercontroller-session-get",
+  "title": "The app crashed in ModelerController.session.getter",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-13 00:57:27.00 -0800: EXC_CRASH (SIGABRT) in ModelerController.session.getter < ModelerSceneNSView.ray(_:) < closure #1 in ModelerSceneNSView.mouseMoved(with:). Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T09:34:13.073Z",
+  "updated": "2026-12-13T09:34:13.076Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-13-005727.ips\nException: EXC_CRASH SIGABRT\nMessages: \nStack (app frames):\nModelerController.session.getter (@__swiftmacro_7Photonz17ModelerControllerC7session18ObservationTrackedfMa_.swift:8)\nModelerSceneNSView.ray(_:) (ModelerSceneView.swift:148)\nclosure #1 in ModelerSceneNSView.mouseMoved(with:) (ModelerSceneView.swift:317)\nModelerController.change(_:) (ModelerController.swift:47)\nModelerSceneNSView.mouseMoved(with:) (ModelerSceneView.swift:315)\nRun.perform(_:number:) (PlaytestHarness.swift:1463)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T09:34:13.075Z",
+      "note": "created (crash-watch)"
+    }
+  ]
+}
