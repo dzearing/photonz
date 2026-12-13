@@ -23751,3 +23751,17 @@
 {"t":"2026-12-13T01:44:21.827Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
 {"t":"2026-12-13T01:44:21.906Z","ev":"runner_failed","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 115); do grep -q \"exported\\|rror\" /tmp/lamp8/draft2.log && break; sleep 5; done; cat /tmp/la…"}
 {"t":"2026-12-13T01:44:22.630Z","ev":"leftovers","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","task":"lamplighter-pass-8-exactly-the-film-the-user-dir","state":"stashed","count":3,"stash":"06d684f316320e0a1685c20de5a61cd7d38c993b"}
+{"t":"2026-12-13T01:44:56.371Z","ev":"leftovers_handed","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","task":"lamplighter-pass-8-exactly-the-film-the-user-dir","count":1}
+{"t":"2026-12-13T01:44:56.373Z","ev":"task_started","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","title":"Lamplighter pass 8: exactly the film the user directed, frosted glowing panes rising in place, a slow calm camera, the window on the floor, ending on the link","priority":"p1-high"}
+{"t":"2026-12-13T01:52:31.873Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T02:02:30.035Z","ev":"task_created","id":"a-reel-can-dip-to-black-or-cross-dissolve-inside","priority":"p2-normal","title":"A reel can dip to black or cross-dissolve inside one lit 3D shot"}
+{"t":"2026-12-13T02:29:48.812Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T02:43:53.926Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T02:44:25.065Z","ev":"task_done","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":"pending","note":"User approved the look (test draft 4, 16:59) and it shipped in 731a138e5; pass 8 used it and the user called draft 2 lovely."}
+{"t":"2026-12-13T02:44:34.519Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":3.5,"to":0.5}
+{"t":"2026-12-13T02:44:34.605Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T02:44:34.702Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T02:52:59.111Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T02:53:17.390Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T04:54:47.118Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
+{"t":"2026-12-13T04:54:47.213Z","ev":"task_done","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","from":"in_progress","note":"Final 720p of the approved draft 2 on the Reels page as 'Lamplighter pass 8 (final)' (queue/reels/2026-12-13-lamplighter-pass-8-final.mp4), made with Scripts/lamplighter-pass8.mjs to the user's 17:45 storyboard: panes rise first, one flowing glide lighting each, click into a 3x2 layout, dip to the real window hovering on the glossy floor, title, tagline, address centred on dark. Audit queue/audits/2026-12-12-lamplighter-pass-8.json with contact sheet; lessons in reel-lessons.md and the skill; dip gap filed (a-reel-can-dip-to-black-or-cross-dissolve-inside). Full suite green at c966f04d5."}
