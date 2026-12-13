@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.570Z",
-  "updated": "2026-12-13T06:53:23.903Z",
+  "updated": "2026-12-13T07:51:06.925Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12: 'What if we added a full 3d modeler to photonz', then 'years of work for humans, nights of work for ai...', then 'i love the idea of blending what we have, yes. I've used sketchup and it's similar to what you're describing. I LOVE sketchup, but it's buggy. I'd love a better version of that'. So this is direct modelling in the SketchUp style (push-pull, drawing on faces, inference snapping, typed measurements, groups and components), built on what Photonz has, and better than SketchUp on reliability. Do not copy SketchUp's look, names or icons; build the interaction class in Photonz's own design language.\n\nWhat exists: SolidKind (Sources/PhotonzCore/SolidPrimitive.swift:20: sphere, box, cylinder, cone, torus, pedestal, arch, turned, cloth, curtain), PrimitiveMesh.swift, LayerExtrusion.swift, SolidExtruder.swift, ModelLayer.swift (imports usdz/usd/gltf/glb/obj/stl/ply), LitMesh.swift / ModelRenderer.swift / LightTransport for real light. Existing solids and imports should be openable in the modeler as editable geometry. Do not build a second renderer.\n\nTraps: (1) SketchUp's well-known pain points are the bar to beat: faces that refuse to form from nearly-coplanar edges (use a tolerance and snap points onto the plane), loose geometry merging with neighbours (groups isolate, and say so), reversed faces (keep orientation consistent and outward), inference that fights the user (hints must be predictable, with a lock), slowness on big models. (2) Topology: use a half-edge style structure with exact or tolerance-checked predicates; test manifold-ness after every op. (3) Pixel data never lives in the document; decide and log whether mesh data is inline or behind a ref in a store like ImageRef, and keep undo from copying whole meshes. (4) Next release only, through ReleaseExperience; the modelling view is one area with one purpose. (5) No stored or hard-coded models: the modeler makes shapes and ships none. (6) Photonz's redline measurement look is a natural fit for typed sizes and dimensions; reuse it. Then, 2026-12-12: 'draw lines, snap to grid, erase the overshooting, extrude, divide into segments, nice keyboard shortcuts. Where sketchup fell short was creating round things. Or combinding round edges, it was really hard to do that without it screwing up the geometry'.\n\nThe round-things problem is the heart of it. SketchUp models everything as flat polygons, so a circle is a 24-gon, a cylinder a prism, and combining or rounding where curved faces meet produces slivers, holes and shredded faces. So the core here must keep exact geometry (lines, arcs, circles, curves, planes, cylinders, cones, spheres, tori) and tessellate only for display, export and the renderer. Before building, run a short measured spike on the kernel and log the decision: write our own exact-curve boundary model in Swift, or vendor a proven one (candidates to evaluate: Manifold, Apache 2.0, guaranteed-manifold mesh booleans, robust but faceted; OpenCASCADE, LGPL, true B-rep with fillets but large C++ and LGPL linking in a public signed app needs care; libfive, implicit, smooth blends easy, sharp edges harder). Check licences against a public repo and a shipped DMG. The spike's test: two cylinders crossing at right angles, unioned, then the meeting edge rounded with a fillet; the result must be watertight with no slivers. Whatever wins must keep PhotonzCore pure (a kernel lives in PhotonzRender or a Vendor target behind a protocol).\n\nThe user, 2026-12-12: 'i would prefer complete control over how things work, so even if we use open source, we need to derive from it, fork it, make it our own. i do not wnat to be limited by an external dependency'. So the kernel spike chooses what to DERIVE from, not what to depend on. Licence matters for that: MIT, BSD and Apache 2.0 code (Manifold is Apache 2.0) can be forked and reshaped freely with attribution kept; LGPL (OpenCASCADE) and MPL (libfive) keep obligations on modified files, so either avoid them or only learn from them (read the algorithm, write our own). Record attribution in a NOTICE or the vendored folder's licence file.",
@@ -78,8 +78,40 @@
     {
       "t": "2026-12-13T06:53:23.902Z",
       "note": "Kernel slice landed (7d0de61d5); view, tools, layer/render, agent tools and audit still to build"
+    },
+    {
+      "t": "2026-12-13T07:03:37.979Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T07:05:40.775Z",
+      "note": "Run 2 plan (slice 1 of the 'next runner' list): a modelled body on a model layer, its exact body behind a ModelRef in the store (never inline), drawn through the same USDZ + real-light path solids use, one agent tool model_solid (draw rectangle/circle/polygon on the ground or a face, split, push-pull, steps in one undo) answering with every face's id, centre, normal and area, and the skill updated. Edits keep the body's scale (points per metre) and its place on the canvas. Adversarial pass on the idea: an agent cannot see face ids, so every answer must list faces with where they are and which way they look; a pulled face from the ground is invisible edge-on from the default camera until pulled up, so the answer says the volume and the box; wouldCut/blocked must come back as plain words with the clean distance so the agent can retry."
+    },
+    {
+      "t": "2026-12-13T07:51:06.493Z",
+      "note": "Landed 2849323a3: a modelled body on a model layer (ModeledSolid: body bytes behind a ModelRef 'pzsolid' in the store, saved by PackageIO; never inline), drawn by the existing real-light path one surface per face (Face<id>), and the agent tool model_solid (draw rectangle/circle/polygon on ground or a face, split, push-pull, by face id or 'last'; all steps one undo or none; answers every face with id, centre, facing, size, area, plus volume and bounds). Layer box keeps points-per-metre and place as the body grows (ModelerPlacement). Skill: SKILL.md map + recipes/product-shots.md (trimmed other SKILL.md prose to stay inside the 80,000 byte budget). Tests: AgentModelerTests (core, TDD), ModeledSolidRenderTests (file names every face, lit render, package round trip). Full suite green."
+    },
+    {
+      "t": "2026-12-13T07:51:06.576Z",
+      "note": "Found and fixed on the way: SceneKit's USDZ writer merges surfaces whose materials match and keeps one name (8 faces of one colour came back all 'Face9'; 5 and 6 in pairs), so a body's file is .scn (keeps every name; colour written as plain sRGB). Solid boxes made from numbers checked and unaffected (test added)."
+    },
+    {
+      "t": "2026-12-13T07:51:06.659Z",
+      "note": "Verified live on the probe through Scripts/mcp-call.mjs: new_picture, model_solid 4x3 floor pulled 2.5 (6 faces, volume 30), then door pocket + round window pocket on face 22 and a chimney on the top in one call (18 faces, 1 round), turned and lit: queue/audits/2026-12-12-model-solid-house-probe.png; a red block with a round pocket from the render test: 2026-12-12-model-solid-block-turned.png. Three undos took back light, turn and the whole door/window/chimney call; a further pull after undo built on the restored body (volume 42 = 4x3x3.5). A circle too big for its face is refused: 'step 1: the shape runs outside face 22 ... Nothing was changed.'"
+    },
+    {
+      "t": "2026-12-13T07:51:06.742Z",
+      "note": "Gaps seen (all inside this task's own scope, so logged, not filed): (1) a door cannot touch the floor edge of its wall, shapes must sit strictly inside a face, which needs the in-plane arrangement (next step 2); (2) a turned modelled solid tips in the air: it needs add_solid's floor option (stands on the floor) wired for modelled solids; (3) no gable roof yet: drawing only on the ground or a face, so a roof needs a drawn plane off a face or a move/rotate of edges (step 4). model_solid is not gated to Next, like add_solid and every other agent tool; the modelling view will be Next only."
+    },
+    {
+      "t": "2026-12-13T07:51:06.834Z",
+      "note": "Next runner, in order: (a) floor option for modelled solids; (b) planar arrangement: shapes and lines crossing or touching a face's edge split it (door to the floor), eraser and trim, wouldCut pushes that intersect; (c) the Next-only modelling view (orbit/pan/zoom, ground, axes, single-key tools, snapping with hints, typed sizes in the redline look). Acceptance items still open: everything but 'no external dependency' and 'round things stay round' (kernel), the fuzz bar (kernel), and the first half of 'every step one undo / every tool an agent tool'."
+    },
+    {
+      "t": "2026-12-13T07:51:06.924Z",
+      "note": "Second slice landed (2849323a3): modelled body on a model layer, rendered under real light, model_solid agent tool + skill, verified live on the probe. The modelling view, drawing tools, snapping, typed sizes, groups, perf, house walk and audit are still to build."
     }
   ],
-  "started": "2026-12-13T05:39:28.955Z",
+  "started": "2026-12-13T07:03:37.978Z",
   "walks": []
 }

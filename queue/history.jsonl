@@ -23782,3 +23782,11 @@
 {"t":"2026-12-13T06:53:23.725Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T06:53:23.813Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":[]}
 {"t":"2026-12-13T06:53:23.905Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Kernel slice landed (7d0de61d5); view, tools, layer/render, agent tools and audit still to build"}
+{"t":"2026-12-13T07:03:37.985Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
+{"t":"2026-12-13T07:05:40.777Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T07:51:06.495Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T07:51:06.578Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T07:51:06.661Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T07:51:06.744Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T07:51:06.836Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-13T07:51:06.926Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Second slice landed (2849323a3): modelled body on a model layer, rendered under real light, model_solid agent tool + skill, verified live on the probe. The modelling view, drawing tools, snapping, typed sizes, groups, perf, house walk and audit are still to build."}
