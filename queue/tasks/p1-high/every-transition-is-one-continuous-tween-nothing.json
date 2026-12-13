@@ -5,11 +5,11 @@
   "epic": "reels",
   "priority": "p1-high",
   "seq": 0.45,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T15:06:00.386Z",
-  "updated": "2026-12-13T18:55:43.431Z",
+  "updated": "2026-12-13T18:56:41.962Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-13 07:02, stepping the BeepBox reel in the probe frame by frame: \"the new window starts transparent and quickly goes to opaque overlay while the old window is in full opacity the entire time ... At some point both are full opacity and then next frame, new window is slightly transparent again! then not! and it gets darker! then next frame, lighter! ... and next frame, the old image disappears! It is extremely clear you are not grading these transitions on smoothness ... next transition we start zooming in and then immediately the image disappears into a half faded in ... we land here before the next transition and then immediately the image crops (WRONG!) starts motion blur sliding left in place and the new window slides in in the same area, gets clipped within the region, then next frame gets crisp and unclipped ... we should never turn on and off clipping like this and clip the main elements. we should not suddenly turn off blur, we should be gracefully slowing it down and transitioning to the end state ... If you need to tween a shape from one to another, you do that. if you need to clip, you don't turn clip on and off you tween it and expand as needed so there are no abrupt transitions. you should never be occilating between transparent and not, it's as if your tweening computations are wrong. I don't know if this is the baked in transitions fault or what.\"\nIntake window reproduced two of them in the exported MP4 (10 fps sheets): queue/audits/2026-12-13-beepbox-transition-1-pops-10fps.png (old grid full opacity until it vanishes between 4.6 and 4.7 s, new window translucent over it) and queue/audits/2026-12-13-beepbox-transition-2-clip-and-blur-snap-10fps.png (13.7 s: window cropped to a hard rectangle, blurred slide inside it, new panel arrives clipped, then crisp). Mean luma barely moves over transition 1 (44 to 52), so the brightness flicker the user saw may be local to the window or an editor-preview effect: not confirmed in the export.\nSuspects, NOT confirmed: the user stepped the probe editor's preview, which may show progressive or reduced-quality frames while scrubbing; check every defect in the EXPORT as well as the preview and say which is which (a preview-only defect is still a defect). The timeline shows Title 4 and Title 5 opacity keys as two diamonds at almost the same time, which would make a step, and camera keys at about 7.5, 9.8, 24.3 and 26.6 s. A push between enlarged or cropped clips (task a-push-between-enlarged-or-cropped-clips-slides) and a pane turning square-on dropping brightness in one frame (a-glass-pane-turning-toward-square-on-keeps-its) and preview vs export (every-frame-the-whole-reference-edit-plays-is-th) overlap: this task owns the general continuity rule and check; fold their fixes in or close them against it, and say which. Do not fix by adding more keys in this one reel: fix the transitions and tweening so any reel gets it right.",
@@ -73,8 +73,13 @@
     {
       "t": "2026-12-13T18:55:43.430Z",
       "note": "Correction to the previous line: everyKind draws its transitions between still pictures, not recordings, so a transition between two recordings is checked by neither the suite nor watch_video today; the transition code is the same for both."
+    },
+    {
+      "t": "2026-12-13T18:56:41.960Z",
+      "note": "Every built in transition now tweens what it changes (d2a764a0b). Reproduced on BeepBox: old shots vanished the frame after push in depth (5.167 s, 22.433 s) and slide (18.233 s), a caption at 4.767 s, and the whip cropped the card into a window from 13.700 to 14.100 s. All fixed. A continuity check fails pops, reversals, clip switches, brightness flicker and blur snaps: in the suite (BeepBox plus every kind, 50 and 58 faults before, 0 after) and in watch_video as weirdFrames; skill floor 11. Before/after reel and contact sheets in queue/audits/2026-12-13-every-transition-is-one-continuous-tween.json. Not reproduced in the export: the opacity back and forth and brightness flicker; logged on every-frame-the-whole-reference-edit-plays-is-th. Main CI was red from a slice 3 timeout, not a test, logged on main-s-ci-goes-green-again-a-glass-test-that-fai; this commit is not CI-verified yet."
     }
   ],
   "started": "2026-12-13T17:42:04.390Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-13T18:56:41.961Z"
 }
