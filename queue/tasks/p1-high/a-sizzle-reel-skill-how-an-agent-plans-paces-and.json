@@ -4,12 +4,12 @@
   "goal": "With the tools in place, agents still need the craft: how to pick an app's most impressive moments, structure a reel (hook, build, crescendo, reveal, end card), pace cuts to the music's energy, and keep it smooth and readable. Write that craft into the Photonz skill so any agent can make a reel that gets people excited, for any app.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 50,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.876Z",
-  "updated": "2026-12-12T14:26:00.150Z",
+  "updated": "2026-12-13T14:31:58.618Z",
   "deps": [
     "a-rebuilt-screen-stays-whole-and-readable-when-i",
     "watching-a-reel-judges-a-rebuilt-word-against-th",
@@ -400,6 +400,10 @@
     {
       "t": "2026-12-12T14:26:00.149Z",
       "note": "triage 2026-12-12 design review: the whole skill sits at 79,983 of 80,000 bytes (wc -c plugin/skills/photonz/SKILL.md recipes/*.md), and five of today's asks (seamless flight, pointer, backdrops, glow, aurora) each require the skill to teach them in the same commit. Runner logs on sizzle-reels-that-compete-with-commercial-vfx-or show passes 3, 6 and 7 trimming sentences to pay for each addition. Added an acceptance item: give the reel teaching room before this recipe is written."
+    },
+    {
+      "t": "2026-12-13T14:31:58.617Z",
+      "note": "seq 50 -> 90"
     }
   ],
   "source": "user",

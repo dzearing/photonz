@@ -4,12 +4,12 @@
   "goal": "After clear-glass-under-a-real-light-renders-clean-wit, the Lamplighter panes read as clean glass except a fine grain at the foot of a pane, where it meets the glossy floor (18.5 s), and on pane 4 at 11 s. It should be as smooth as the rest of the pane.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 610,
+  "seq": 600,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T08:47:58.613Z",
-  "updated": "2026-12-12T14:25:16.875Z",
+  "updated": "2026-12-13T14:32:01.914Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduce: build the set with node Scripts/lamplighter-reel.mjs <folder> --no-music --save <folder>/lamp.photonz (or use Tests/PhotonzRenderTests/Fixtures/lamplighter-glass.photonz), then PHOTONZ_LAMP_DOC=<file> PHOTONZ_LAMP_OUT=<folder> Scripts/test.sh --filter GlassSpeckleTests/lamplighterFrames. On 2026-12-11 it printed pane 27.7 at 18.5 s and pane 4 28.4 at 11 s (frame 1280 wide; 95 and 115 before that task). Picture: queue/audits/2026-12-11-glass-speckle-pane-18-5s.png (right half). Not yet known which path carries it: the first two glass meetings are already stratified and weighted (mirrorShare in LightTransportShaders.swift), so look at the third and later meetings, the glossy floor seen through the pane, and the rim light sampled from the floor behind glass.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-12T14:25:16.874Z",
       "note": "seq 589.84375 -> 610"
+    },
+    {
+      "t": "2026-12-13T14:32:01.913Z",
+      "note": "seq 610 -> 600"
     }
   ]
 }

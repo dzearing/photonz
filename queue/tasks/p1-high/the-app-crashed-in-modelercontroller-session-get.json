@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p1-high",
   "seq": 4100,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T09:34:13.073Z",
-  "updated": "2026-12-13T09:34:13.076Z",
+  "updated": "2026-12-13T14:31:12.060Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-13-005727.ips\nException: EXC_CRASH SIGABRT\nMessages: \nStack (app frames):\nModelerController.session.getter (@__swiftmacro_7Photonz17ModelerControllerC7session18ObservationTrackedfMa_.swift:8)\nModelerSceneNSView.ray(_:) (ModelerSceneView.swift:148)\nclosure #1 in ModelerSceneNSView.mouseMoved(with:) (ModelerSceneView.swift:317)\nModelerController.change(_:) (ModelerController.swift:47)\nModelerSceneNSView.mouseMoved(with:) (ModelerSceneView.swift:315)\nRun.perform(_:number:) (PlaytestHarness.swift:1463)",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-13T09:34:13.075Z",
       "note": "created (crash-watch)"
+    },
+    {
+      "t": "2026-12-13T14:31:12.059Z",
+      "note": "not on main: the crash came from the 3D modeler runner's half-built probe at 00:57; the first commit of that code (a14a6cf20, 01:33) already reads the ray before change{} (ModelerSceneView.swift:361-367). No report with this signature since. Logged on a-3d-modeler-part-1 and on a-crash-in-a-runner-s-own-half-built-probe-is-lo, which owns the misfiling."
     }
   ]
 }

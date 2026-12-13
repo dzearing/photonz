@@ -4,12 +4,12 @@
   "goal": "When a reel is one continuous lit 3D shot, an agent or a person can fade the whole frame to a colour and back (a dip) or lay a flat card over it, the way an editor dips between two moments, without building a dark wall in front of the camera.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 639.6875,
+  "seq": 670,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T02:02:30.031Z",
-  "updated": "2026-12-13T02:02:30.034Z",
+  "updated": "2026-12-13T14:32:02.542Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Lamplighter pass 8 draft 2 (2026-12-12), the cut to the real window at 20.0 s and the end card at 27 s. Reproduced: Scripts/lamplighter-pass8.mjs with the Dip rectangle added via add_shape (frame 0,0,W,H, no depth) and opacity keyed 0 to 100 from 27.0 to 27.5; video_frame at 28.8 s (/tmp/lamp8/t1/f-28.8.png) showed the lit wall and the lantern glow unchanged, no darkening, and the address text (no depth) was nowhere in frame: flat layers are placed in the scene as walls and the camera frames them. Workaround used: a 7x canvas dark rectangle at set_layer depth 500 (in front of the camera path), the address at depth 520, and the camera squared to the canvas centre (tip 0, swing 0) while the frame is dark.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-13T02:02:30.033Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-13T14:32:02.541Z",
+      "note": "seq 639.6875 -> 670"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "Settle whether a different open model, or the same model run differently, makes clearer and more musical cues than what ships today, by measurement and by the user's ear, so the app uses the best one it may legally ship.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 190,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.670Z",
-  "updated": "2026-12-12T14:25:09.998Z",
+  "updated": "2026-12-13T14:31:59.492Z",
   "deps": [
     "music-sounds-crisp-and-open-our-processing-stops"
   ],
@@ -39,6 +39,14 @@
     {
       "t": "2026-12-12T14:25:09.997Z",
       "note": "seq 4 -> 100"
+    },
+    {
+      "t": "2026-12-13T14:31:53.483Z",
+      "note": "triage 2026-12-13: still no votes in Listen since 2026-12-06; moved to the end of the user's block beside the other two music asks waiting on grades."
+    },
+    {
+      "t": "2026-12-13T14:31:59.491Z",
+      "note": "seq 100 -> 190"
     }
   ]
 }

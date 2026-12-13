@@ -4,12 +4,12 @@
   "goal": "A person, not only an agent, makes and reshapes a one take camera flight: with a layer picked, one command adds a flight stop at the playhead framing it, and the numbered stops drawn on the canvas can be dragged to move where the camera looks.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 638.75,
+  "seq": 650,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T17:10:25.448Z",
-  "updated": "2026-12-12T17:10:25.451Z",
+  "updated": "2026-12-13T14:32:02.352Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left over from a-reel-that-flies-one-seamless-path-through-a-3d (2026-12-12). Today a flight (SceneCamera.flight, CameraFlight.swift) is made only by the fly_camera agent tool. A person sees it drawn on the canvas (CameraFlightOverlay.swift, dashed path and numbered stops, hit testing off) and can retime or remove it on the Camera row (CameraRow.swift moveFlightMoment and removeFlightMoment: an arrival diamond moves the stop with its hold, a leave diamond changes the hold), but cannot add a stop or change what one frames. Walk: Scripts/playtest/camera-flight-walk.json.",
@@ -24,6 +24,10 @@
     {
       "t": "2026-12-12T17:10:25.450Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-13T14:32:02.351Z",
+      "note": "seq 638.75 -> 650"
     }
   ]
 }

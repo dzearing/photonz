@@ -4,12 +4,12 @@
   "goal": "A camera flown through stops (fly_camera) keeps the thing each stop looks at sharp under a shallow lens, pulling focus along the flight, so an agent or a person does not key Focus distance stop by stop.",
   "epic": "video-sizzle",
   "priority": "p2-normal",
-  "seq": 637.5,
+  "seq": 640,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T17:10:16.792Z",
-  "updated": "2026-12-12T17:10:16.795Z",
+  "updated": "2026-12-13T14:32:02.263Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left over from a-reel-that-flies-one-seamless-path-through-a-3d (2026-12-12). The Lamplighter one take (Scripts/lamplighter-reel.mjs --flight, flyCamera) keys focusDistance once per stop beside the fly_camera call, 13 keys by hand, because the flight writes place and aim but not focus; with a 35 mm f/2.8 lens a stop whose focus key is off by half a metre reads soft. The flight knows each stop target and the eye at every moment (CameraFlight.pose), so the focus distance can come from the eye to target distance.",
@@ -24,6 +24,10 @@
     {
       "t": "2026-12-12T17:10:16.794Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-13T14:32:02.262Z",
+      "note": "seq 637.5 -> 640"
     }
   ]
 }

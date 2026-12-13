@@ -4,12 +4,12 @@
   "goal": "Make a set of sizzle reels that use everything Photonz now has in 3D (real light, spot and omni lights, dusty beams, shadows that move, gleaming bevels, reflections, 3D models, extruded type, the camera and its moves) and that stand next to high-end commercial product films and hold up. Each reel starts from its own original idea for its product, not from the layout, beats or look of an earlier Photonz reel or a reference ad.",
   "epic": "video-sizzle",
   "priority": "p1-high",
-  "seq": 120,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T15:48:04.582Z",
-  "updated": "2026-12-12T14:26:00.308Z",
+  "updated": "2026-12-13T14:31:58.963Z",
   "deps": [
     "real-light-a-scene-rendered-by-modelled-light-wi",
     "depth-of-field-and-motion-blur-on-a-scene-lit-by",
@@ -114,13 +114,9 @@
       "note": "Measured on pass 2: originality 0.475 max (photonz-reel-7; bar 0.70) PASS; craft hold 0.3 s, jump 4.5 LU at 22.9 s PASS (loudest at 27.7 s, end card); VFX via new Scripts/reel-vfx.py: beam pool 300x, wordmark shadow swings 273 px against the type, DoF rib 78x the card edge, whip smear 3.8x PASS; travelling gleam FAIL (bracket highlight stays at 0.16-0.20 of the bar); focus pull racks across a cut so not measured; no reflection (no floor in a document)."
     },
     {
-      "t": "2026-12-12T14:26:00.307Z",
-      "note": "... 26 earlier entries elided",
-      "elided": 26
-    },
-    {
-      "t": "2026-12-09T09:17:19.664Z",
-      "note": "Reel 2 climbed to 4 overall against films at 8 (passes 3 and 4: nine beat-cut shots, the editor playing on the laptop); ship bar not met. Close-up device screens measured soft (0.32 contrast, 0.031 lit): filed a-device-s-screen-stays-sharp-when-the-camera-pu. Waits on that, the lit-screen blacks and the key/rim/floor tasks (deps, sequenced ahead). Audit queue/audits/2026-12-09-room-follows-the-screen-pass4.json."
+      "t": "2026-12-13T14:31:58.962Z",
+      "note": "... 27 earlier entries elided",
+      "elided": 27
     },
     {
       "t": "2026-12-09T13:02:09.113Z",
@@ -513,6 +509,10 @@
     {
       "t": "2026-12-12T14:26:00.306Z",
       "note": "triage 2026-12-12 design review: the loop's judge and the user pulled opposite ways this week. The judge's pacing axis says 'cuts on a rhythm' and its references (Pixel 11, 10 to 12 cuts) are cut-heavy; passes 2 to 7 climbed toward 13 beat-cut shots and the 12-12 cut-finder fix counted more cuts, while the user's notes of 2026-12-08 ('slide to slide') and 2026-12-12 ('I see box. Then immediate transition to another box') ask for one continuous move. Passes 3 and 7 scored best-yet 6 and 6 on the same day the user called the reel box after box. Added an acceptance item so the judge stops rewarding cuts before the next pass is scored."
+    },
+    {
+      "t": "2026-12-13T14:31:58.961Z",
+      "note": "seq 120 -> 130"
     }
   ],
   "started": "2026-12-12T11:21:21.357Z",
