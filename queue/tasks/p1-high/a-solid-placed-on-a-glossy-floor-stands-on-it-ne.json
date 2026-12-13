@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T14:15:10.562Z",
-  "updated": "2026-12-13T05:27:17.449Z",
+  "updated": "2026-12-13T05:27:46.839Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-12, with a screenshot of pass 7 at 0:24 (queue/audits/2026-12-12-window-sunk-user.png): \"i do looove the glossy surface under the screenshot, reflecting, but also, it seems like the screenshot is sunken into the floor because the window is clipped. It probably should not clip.\" Keep the glossy floor and its reflection exactly as they are. Checked in intake: the hero still (Scripts/ghoztty-hero-still.mjs, 2760 x 1506) and the box face (916 x 500) are the same aspect, 1.83, so it is not the picture being cropped.",
@@ -95,7 +95,7 @@
     }
   ],
   "started": "2026-12-13T04:55:15.503Z",
-  "failures": 1,
+  "failures": 0,
   "walks": [
     "words-on-a-pane-walk"
   ],
