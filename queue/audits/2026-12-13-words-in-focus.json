@@ -1,0 +1,47 @@
+{
+  "feature": "Words meant to be read are always in focus",
+  "epic": "reels",
+  "task": "words-meant-to-be-read-are-always-in-focus-lens",
+  "summary": "The camera now keeps any words being read sharp on its own: the focus eases onto them as they type, fade or slide in, the lens stops down only when two lines stand at different depths, and a camera glide no longer smears them. Lamplighter pass 8 is re-rendered from the approved draft 2 with only that changed (and the closing link in white): every pane, the window, the title, the tagline and the link are sharp.",
+  "setup": "Watch it on the Reels page: Lamplighter pass 8 (final, sharp), 720p, made on the probe at main e403909c8 with Scripts/lamplighter-pass8.mjs --scale 0.66667 (the approved draft 2 scene; the export took 1846 s). Sharpness is each line's letter edge width (10 to 90 percent rise, in pixels) from Scripts/reel-sharpness.mjs, against the same frame drawn with the lens, bloom and smear off. Release Next, no switch changed.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open the Reels page and play Lamplighter pass 8 (final, sharp); pause at 10 s on the blue and green panes.",
+      "shot": "2026-12-13-words-in-focus-after-pane-10s-2x.png",
+      "shotNote": "2x crop of the new final at 10 s: edges 2.3 to 2.5 px, the same as drawn flat (2.2 to 2.4)."
+    },
+    {
+      "do": "Compare with the same moment in the old final.",
+      "shot": "2026-12-13-words-in-focus-before-pane-10s-2x.png",
+      "shotNote": "2x crop of Lamplighter pass 8 (final) at 10 s: edges 8.0 to 9.3 px."
+    },
+    {
+      "do": "Pause at 12.5 s, the sand pane mid glide.",
+      "shot": "2026-12-13-words-in-focus-after-pane-12s-2x.png",
+      "shotNote": "Before: 2026-12-13-words-in-focus-before-pane-12s-2x.png (8.3 to 9.5 px)."
+    },
+    {
+      "do": "Pause at 29 s on the address.",
+      "shot": "2026-12-13-words-in-focus-after-link-29s-2x.png",
+      "shotNote": "Edge 1.6 px (was 5.6, 2026-12-13-words-in-focus-before-link-29s-2x.png); white letters 8.2 to 1 against the dark (was 6.8); held 2.25 s; cap height about 25 px at 720p."
+    },
+    {
+      "do": "Scrub the whole film at full screen and read every line as it comes up."
+    }
+  ],
+  "evaluate": [
+    "Is every line you are meant to read sharp the moment you look at it, including the panes as the camera glides past?",
+    "Does the room behind the panes still feel soft and deep, or did the film lose its depth now that the focus sits on the words?",
+    "Is the white address bright enough on the dark, or should the end card become a flat dark frame with the address drawn on it (a separate tool, see rough)?",
+    "Anything about the film other than sharpness that looks different from the draft 2 you approved?"
+  ],
+  "rough": [
+    "Why it shipped soft: the lens had been opened to f/1.2 by Focus on This and its focus keyed to fixed distances (2.1 m easing to 3.7 m across the glide, 1.2 m for the address keyed while the camera was still arriving), so the moving camera never matched them. Bloom and halation changed nothing (edges within 0.05 px with them off); the 180 degree shutter on the glide added about 1 px and is now cut while words are read.",
+    "Chose the focus following the words being read over exempting words from blur, because that is how a pro tool keeps type sharp (After Effects' Link Focus Distance to Layer, a focus puller on set) and sharp letters on a blurred pane would look pasted on. Type kept as texture says read false; a screenshot whose words matter says read true.",
+    "The address is white now and reads 8.2 to 1, but it is still a card in the lit room, so it can only be as bright as the room's light makes it (a cool light grey, not pure white). A flat end card drawn over the lit scene would make it truly bright; that is the open task a-reel-can-dip-to-black-or-cross-dissolve-inside.",
+    "Not sharpness, and left as you approved it: the top row's blue pane at about 8 s and 18 s sits in the lantern's glare, and its words read 2.6 to 1 there (the reel checker's floor 9 names it). Changing the pane tint or the lantern would change the film, so it is noted, not fixed.",
+    "watch_video now reports softWords (each line's edges against the same moment drawn flat). Checked live on the probe: the film as built reads clean from 5 to 30 s; with the window's focus thrown off it, it names the window's lines at 20 to 24 s (edges 10 to 22 px against 1.6 flat). It reads two lit frames every half second where the camera can soften anything, so watching 14 s of this lit glass film took 276 s.",
+    "Off an export (Scripts/reel-sharpness.mjs --reel, floor 12 of Scripts/reel-floors.mjs) there is no flat frame, so a line blurred past recognition is not found at all; watch_video, which reads the lines on the flat frame, is the check that catches those."
+  ]
+}

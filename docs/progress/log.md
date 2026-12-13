@@ -24531,3 +24531,11 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Every reel now starts from what it says and a form invented for it; make_reel's layout is one form to argue for. A fresh agent on the BeepBox brief remade the 9 December film before the map change and made a different one after it.
 - `Scripts/reel-floors.mjs` measures five of the ten craft floors off an export, plus sameness against earlier reels.
 - Next: floors 1, 2, 5 and 7 in watch_video (they need the document); dust waits on the dust task's measure.
+
+## 2026-12-13 — Words meant to be read are always in focus
+
+- Reproduced the blurred Lamplighter final: pane words 8 to 9 px letter edges, the link 5.6 px, against 1.6 to 2.4 px with the lens off. Cause: depth of field alone (Focus on This opened f/1.2; focus keyed to distances the moving camera never matched). Bloom and halation: no effect.
+- `WordsInFocus.swift`: every drawn moment keeps the lines being read in focus (focus eases onto them, stops down for two depths, smear cut while reading). `set_layer read` marks type as texture (false) or a screenshot's words (true).
+- Check: watch_video `softWords` (against the frame drawn flat), `Scripts/reel-sharpness.mjs`, floor 12 of `Scripts/reel-floors.mjs`. Skill floor 9 and the lens paragraph updated.
+- Lamplighter pass 8 (final, sharp) re-rendered at 720p from the approved draft 2 with only readability changed; on the Reels page.
+- Next: a flat end card over a lit scene would make the link truly white (folded into a-reel-can-dip-to-black-or-cross-dissolve-inside).

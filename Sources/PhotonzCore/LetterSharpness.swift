@@ -107,9 +107,14 @@ extension VideoWatch {
             guard line.text.trimmingCharacters(in: .whitespaces).count >= 3 else { return nil }
             let pad = max(2, line.box.height * 0.2)
             let box = line.box.insetBy(dx: -pad, dy: -pad)
-            guard let seen = LetterSharpness.edgeWidth(grey: frame, width: width, height: height, box: box),
-                  let drawn = LetterSharpness.edgeWidth(grey: flat, width: width, height: height, box: box),
-                  seen > LetterSharpness.allowed(flat: drawn, frameHeight: height) else { return nil }
+            guard let drawn = LetterSharpness.edgeWidth(grey: flat, width: width, height: height, box: box)
+            else { return nil }
+            // Blurred until no letter has an edge left to measure is the
+            // softest of all, not nothing to say: read as an edge as wide as
+            // the line is tall.
+            let seen = LetterSharpness.edgeWidth(grey: frame, width: width, height: height, box: box)
+                ?? Double(line.box.height)
+            guard seen > LetterSharpness.allowed(flat: drawn, frameHeight: height) else { return nil }
             return SoftWords(text: line.text, atMS: atMS, edge: (seen * 100).rounded() / 100,
                              flat: (drawn * 100).rounded() / 100, frameHeight: height)
         }

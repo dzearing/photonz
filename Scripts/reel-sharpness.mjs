@@ -125,9 +125,11 @@ export function judge(frame, lines, flat) {
     // A little room round the box Vision draws, so the outer edges count.
     const pad = Math.max(2, l.box[3] * frame.height * 0.2);
     const box = [l.box[0] * frame.width - pad, l.box[1] * frame.height - pad, l.box[2] * frame.width + 2 * pad, l.box[3] * frame.height + 2 * pad];
-    const seen = edgeWidth(frame, box);
-    if (!seen) continue;
     const ref = flat ? edgeWidth(flat, box) : null;
+    // Against a flat frame, letters blurred until no edge is left to measure
+    // are the softest of all: read as an edge as wide as the line is tall.
+    const seen = edgeWidth(frame, box) ?? (ref ? { width: l.box[3] * frame.height } : null);
+    if (!seen) continue;
     const allowed = (ref ? ref.width : CRISP_EDGE) + FLAT_MARGIN * at1080;
     out.push({ text: l.text, box: box.map(Math.round), edge: r2(seen.width), flat: ref ? r2(ref.width) : null,
       allowed: r2(allowed), sharp: seen.width <= allowed });

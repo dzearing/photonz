@@ -63,6 +63,17 @@ struct LetterSharpnessTests {
         #expect(VideoWatch.softWords(lines: line, frame: flat, flat: flat, width: 120, height: 40, atMS: 0).isEmpty)
     }
 
+    @Test("Words blurred past having any edge at all are named, not passed over")
+    func blurredPastReading() {
+        // Dim strokes on a dark window, blurred until no edge rises far
+        // enough to measure (the Lamplighter window with focus thrown off it).
+        let flat = Self.strokes().map { $0 > 100 ? UInt8(90) : UInt8(20) }, gone = Self.blurred(flat, radius: 14)
+        #expect(LetterSharpness.edgeWidth(grey: gone, width: 120, height: 40, box: Self.box) == nil)
+        let line = [(text: "pnpm dev", box: CGRect(x: 6, y: 8, width: 108, height: 24))]
+        let named = VideoWatch.softWords(lines: line, frame: gone, flat: flat, width: 120, height: 40, atMS: 0)
+        #expect(named.count == 1)
+    }
+
     @Test("Drawn flat for reading: no lens, bloom or smear, and words not to be read are taken out")
     func drawnFlat() throws {
         var doc = WordsInFocusTests.wallAndWords()
