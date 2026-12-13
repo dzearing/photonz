@@ -338,12 +338,13 @@ extension EditorState {
                     captions: CaptionExport = .burnedIn,
                     range: VideoExportRange = .marked,
                     mayCopyPieces: Bool = true,
+                    draft: Bool = false,
                     onProgress: (@Sendable (Double) -> Void)? = nil) async throws -> VideoWriteRoute {
         guard let document else { throw CocoaError(.fileNoSuchFile) }
         return try await Self.writeVideo(of: document, pictures: store, format: format,
                                          quality: quality, size: size, codec: codec, to: url,
                                          captions: captions,
-                                         range: range, mayCopyPieces: mayCopyPieces,
+                                         range: range, mayCopyPieces: mayCopyPieces, draft: draft,
                                          onProgress: onProgress)
     }
 
@@ -364,6 +365,7 @@ extension EditorState {
                            range: VideoExportRange = .marked,
                            mayCopyPieces: Bool = true,
                            throughPictures: Bool = false,
+                           draft: Bool = false,
                            onProgress: (@Sendable (Double) -> Void)? = nil) async throws -> VideoWriteRoute {
         // Work a person asked for and is waiting on, said so to the system,
         // so a long export left running while they step away is neither
@@ -379,7 +381,7 @@ extension EditorState {
             try await writeVideoUnswapped(
                 of: document, pictures: store, format: format, quality: quality, size: size,
                 codec: codec, to: scratch, captions: captions, range: range, mayCopyPieces: mayCopyPieces,
-                throughPictures: throughPictures, onProgress: onProgress)
+                throughPictures: throughPictures, draft: draft, onProgress: onProgress)
         }
     }
 
@@ -389,6 +391,7 @@ extension EditorState {
                                             captions: CaptionExport, range: VideoExportRange,
                                             mayCopyPieces: Bool,
                                             throughPictures: Bool,
+                                            draft: Bool = false,
                                             onProgress: (@Sendable (Double) -> Void)?) async throws -> VideoWriteRoute {
         let document = document.forExport(captions: captions)
         guard document.hasTime else { throw CocoaError(.fileNoSuchFile) }
@@ -472,7 +475,7 @@ extension EditorState {
                                       movieURLs: MovieLibrary.shared.urls(in: document),
                                       size: plan.size, streaming: true,
                                       smoothsStreamed: quality == .high && format == .mp4,
-                                      readsSurfaces: !throughPictures)
+                                      readsSurfaces: !throughPictures, finishesRealLight: !draft)
         let frames: DocumentMovieWriter.FrameSource = { ms in await pictures.frame(atMS: ms) }
         defer { pictures.putTheStoreBack() }
 
@@ -482,8 +485,13 @@ extension EditorState {
             let drawn: DocumentMovieWriter.Pictures = throughPictures ? .images(frames) : .drawnInto { ms, buffer in
                 await pictures.draw(atMS: ms, into: buffer)
             }
+            // A set under a real light takes about a second a frame: it is
+            // written once and weighed as it lands, never weighed first by
+            // drawing stretches of it (`DocumentMovieWriter.write`).
             try await DocumentMovieWriter.write(plan: plan, mix: mix, soundURLs: soundURLs,
-                                                to: url, pictures: drawn, onProgress: onProgress)
+                                                to: url, pictures: drawn,
+                                                slowPictures: document.light?.real != nil,
+                                                onProgress: onProgress)
         } else {
             try await DocumentMovieWriter.writeAnimated(plan: plan, format: format, to: url,
                                                         frames: frames, onProgress: onProgress)
@@ -655,11 +663,9 @@ final class DocumentFrames: @unchecked Sendable {
     private let movieURLs: [UUID: URL]
     /// A file written is a finished picture: a scene a real light is traced
     /// through gets every sample (`finishesRealLight`).
-    private let renderer: DocumentRenderer = {
-        let renderer = DocumentRenderer()
-        renderer.finishesRealLight = true
-        return renderer
-    }()
+    /// A draft (`finishesRealLight` false at init) traces it as the canvas
+    /// shows it instead: a quick look at a whole lit reel.
+    private let renderer = DocumentRenderer()
     /// How many output pixels per document point, 1 for the canvas's own size.
     private let scale: CGFloat
     /// Whether clips are read front to back (`MovieFrameStream`) rather than
@@ -703,8 +709,9 @@ final class DocumentFrames: @unchecked Sendable {
     ///   out. The document is drawn AT that size, never drawn big and shrunk.
     init(document: PhotonzDocument, store: ImageStore, movieURLs: [UUID: URL],
          size: CGSize? = nil, streaming: Bool = false, smoothsStreamed: Bool = false,
-         readsSurfaces: Bool = true) {
+         readsSurfaces: Bool = true, finishesRealLight: Bool = true) {
         self.readsSurfaces = readsSurfaces
+        renderer.finishesRealLight = finishesRealLight
         self.document = document
         self.store = store
         self.movieURLs = movieURLs

@@ -669,9 +669,22 @@ final class RealLightMemo: @unchecked Sendable {
             lane.lock.unlock()
             if !finished { canvasTracing(false) }
         }
-        return lane.tracer()?.render(scene, size: size, quality: quality,
-                                     pictures: pictures, meshes: meshes, depths: depths)
+        let frame = lane.tracer()?.render(scene, size: size, quality: quality,
+                                          pictures: pictures, meshes: meshes, depths: depths)
+        // Under a lock of its own: `lock` is held by `letGo` while it waits
+        // for this tracer, so taking it here, with the lane held, stopped both.
+        if finished, let frame {
+            statsLock.withLock { lastFinished = frame.stagesMS.merging(["wall": frame.wallMS]) { a, _ in a } }
+        }
+        return frame
     }
+
+    /// The last finished frame's graphics-chip time by stage
+    /// (`LightTransport.Frame.stagesMS`) and its tracer's wall time, for
+    /// measuring where an export's time goes.
+    private var lastFinished: [String: Double] = [:]
+    private let statsLock = NSLock()
+    var lastFinishedStagesMS: [String: Double] { statsLock.withLock { lastFinished } }
 
     /// Runs `body` while the finished frames' tracer is held, as a long
     /// export frame holds it. For tests.

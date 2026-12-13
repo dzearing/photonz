@@ -175,9 +175,8 @@ moving backdrop to 130 to 150 percent.
 - Add, then `trim`, then `set_speed`, and never trim a clip whose speed you have
   changed: the trim reads the wrong clock. To re-cut one, delete it and lay it again.
 - Check the exported file, not only the document: `watch_video` on the export
-  (`open_document` it) catches a held or black frame the edit does not show. In a file
-  every hard cut reads as a jump: read the export for blank and held frames and
-  the sound, and judge the cuts on the document.
+  (`open_document` it) catches a held or black frame the edit does not show. A
+  file makes every hard cut read as a jump: judge cuts on the document.
 - A shot held over about three seconds needs something new in it (a press, a
   change, a reveal), not only a slow push.
 
@@ -203,8 +202,8 @@ more; rework the lowest first, and if a tool is missing to move one, say
 which. Your own scores run high (about a point over a blind judge's on the
 same film): score from a contact sheet beside a reference you admire, not from
 memory of the plan, and when you can, have someone who has not seen the plan
-score it. Then `export` and `run_command save_as` the `.photonz` beside it, with
-the storyboard.
+score it. Then `export` (a lit set: trial cuts with `draft: true`, minutes; the
+final once without) and `run_command save_as` the `.photonz` beside it.
 
 ## Making a reel
 

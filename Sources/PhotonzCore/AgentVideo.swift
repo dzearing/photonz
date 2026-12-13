@@ -374,7 +374,8 @@ extension AgentTools {
         if args["scale"] != nil || args["background"] != nil {
             return .failure(AgentToolError("export: scale and background are for a picture; an MP4 takes size and quality."))
         }
-        let size = args["size"]?.stringValue.flatMap(AgentVideoSize.init(rawValue:)) ?? .full
+        let draft = args["draft"]?.boolValue ?? false
+        let size = args["size"]?.stringValue.flatMap(AgentVideoSize.init(rawValue:)) ?? (draft ? .p480 : .full)
         let quality = args["quality"]?.stringValue.flatMap(VideoExportQuality.init(rawValue:)) ?? .high
         var codec = VideoCodec.h264
         if let asked = args["codec"]?.stringValue {
@@ -384,7 +385,7 @@ extension AgentTools {
             codec = named
         }
         return .success(.exportVideo(document: document, path: path, size: size.exportSize, quality: quality,
-                                     codec: codec))
+                                     codec: codec, draft: draft))
     }
 }
 

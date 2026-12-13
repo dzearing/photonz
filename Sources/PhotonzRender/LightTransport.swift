@@ -35,7 +35,14 @@ public final class LightTransport {
         }
 
         public static let preview = Quality(samples: 4, airSteps: 40, bounces: 1, samplesPerPass: 4)
-        public static let export = Quality(samples: 48, airSteps: 96, bounces: 3, samplesPerPass: 4)
+        /// A video frame: 48 samples, each marching the haze in 16 steps.
+        /// The samples' jitter walks the golden ratio down the ray, so a
+        /// pixel's 768 points in all lie evenly along it; at 96 steps a
+        /// sample the march was 57 per cent of a lit glass reel's export
+        /// (3.3 s a 720p frame of Lamplighter, 1.2 s at 16) and the frames
+        /// read the same against a 192-sample still (mean difference 0.60
+        /// against 0.61 out of 255, measured 2026-12-13).
+        public static let export = Quality(samples: 48, airSteps: 16, bounces: 3, samplesPerPass: 4)
         /// A finished still picture (an exported or copied picture, what an
         /// agent looks at): four times a video frame's samples. A frame of
         /// a video is seen for a thirtieth of a second and thousands are
@@ -66,6 +73,12 @@ public final class LightTransport {
         /// metres, row by row from the top; far beyond the room where it saw
         /// nothing. What depth of field is worked out from.
         public var depth: [Float]?
+        /// Graphics-chip time by stage, in milliseconds: `world` (meshes
+        /// placed), `trace` (every pass of samples), `smooth` (bounced light
+        /// and frosted glass smoothed), `caustics` (photons thrown through
+        /// glass) and `finish` (dust, lens, bloom and the picture). They add
+        /// up to `gpuMS`.
+        public var stagesMS: [String: Double] = [:]
     }
 
     private let device: MTLDevice
@@ -258,10 +271,10 @@ public final class LightTransport {
         return SIMD4(Float(f.curl), Float(f.clumping), steps == 0 ? Float(f.variation) : (shellOnly ? 1 : 0),
                      Float(steps))
     }
-    /// Steps across a fibre shell: fewer while the playhead moves, more for
-    /// a finished frame.
+    /// Steps across a fibre shell: fewer while the playhead moves, the
+    /// most for a finished frame (every bounce), whatever its haze's march.
     static func fibreSteps(_ quality: Quality) -> Int {
-        quality.airSteps <= 28 ? 14 : (quality.airSteps <= 40 ? 24 : 40)
+        quality.bounces >= 2 ? 40 : (quality.airSteps <= 28 ? 14 : 24)
     }
 
     /// The meshes' real materials: their entries, and for each solid and
@@ -1038,11 +1051,16 @@ public final class LightTransport {
         let meshNatures = Self.meshNatures(meshSolids, glowLights: glowSlots)
         var natures = meshNatures.entries
         var world: MeshWorld?
+        var stages: [String: Double] = [:]
+        func timed(_ stage: String, _ cb: MTLCommandBuffer) {
+            stages[stage, default: 0] += max(cb.gpuEndTime - cb.gpuStartTime, 0) * 1000
+        }
         if meshPipes != nil, let cb = queue.makeCommandBuffer() {
             world = meshWorld(for: meshSolids, natures: meshNatures.slots, cb: cb)
             cb.commit()
             cb.waitUntilCompleted()
             if dropped(cb) { lastMeshWorld = nil; return nil }
+            timed("world", cb)
         }
         let trace = world == nil ? tracePipe : (meshPipes?.trace ?? tracePipe)
         let motesP = world == nil ? motesPipe : (meshPipes?.motes ?? motesPipe)
@@ -1296,7 +1314,6 @@ public final class LightTransport {
             return (MTLSize(width: (w + per.width - 1) / per.width, height: (h + per.height - 1) / per.height, depth: 1), per)
         }
 
-        var gpuMS = 0.0
         let passes = max(1, (quality.samples + max(quality.samplesPerPass, 1) - 1) / max(quality.samplesPerPass, 1))
         // Each pass after the first traces into `pass` and is folded into
         // the running average in `accum`, one command buffer per pass.
@@ -1337,10 +1354,20 @@ public final class LightTransport {
             cb.commit()
             cb.waitUntilCompleted()
             if dropped(cb) { return nil }
-            gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
+            timed("trace", cb)
         }
 
-        guard let cb = queue.makeCommandBuffer() else { return nil }
+        // What follows the trace goes in three command buffers, one a stage,
+        // so each stage's time on the graphics chip can be read.
+        var staged: [(String, MTLCommandBuffer)] = []
+        guard var cb = queue.makeCommandBuffer() else { return nil }
+        func nextStage(_ name: String) -> Bool {
+            cb.commit()
+            staged.append((name, cb))
+            guard let next = queue.makeCommandBuffer() else { return false }
+            cb = next
+            return true
+        }
         // The bounced light smoothed along surfaces (ping-ponging between
         // `bounced` and `bouncedPass`), then added back over its colours.
         if let smooth = cb.makeComputeCommandEncoder() {
@@ -1384,6 +1411,7 @@ public final class LightTransport {
             smooth.dispatchThreadgroups(fm, threadsPerThreadgroup: fmper)
             smooth.endEncoding()
         }
+        guard nextStage("smooth") else { return nil }
         // Light gathered by glass: photons thrown at each glass solid from
         // each light, summed where they land, smoothed along the surfaces
         // like the bounced light (reusing its textures), and added.
@@ -1447,6 +1475,7 @@ public final class LightTransport {
                 shoot.endEncoding()
             }
         }
+        guard nextStage("caustics") else { return nil }
         guard let enc = cb.makeComputeCommandEncoder() else { return nil }
         if !motes.isEmpty {
             enc.setComputePipelineState(motesP)
@@ -1512,9 +1541,13 @@ public final class LightTransport {
             depthOut = readBack
         }
         cb.commit()
-        cb.waitUntilCompleted()
-        if dropped(cb) { return nil }
-        gpuMS += (cb.gpuEndTime - cb.gpuStartTime) * 1000
+        staged.append(("finish", cb))
+        for (stage, buffer) in staged {
+            buffer.waitUntilCompleted()
+            if dropped(buffer) { return nil }
+            timed(stage, buffer)
+        }
+        let gpuMS = stages.values.reduce(0, +)
 
         guard let image = Self.image(from: outTex, width: W, height: H) else { return nil }
         let depthRead = depthOut.map { buffer in
@@ -1522,7 +1555,7 @@ public final class LightTransport {
                                       count: W * H))
         }
         return Frame(image: image, gpuMS: gpuMS, wallMS: (CFAbsoluteTimeGetCurrent() - started) * 1000,
-                     depth: depthRead)
+                     depth: depthRead, stagesMS: stages)
     }
 
     // MARK: The cutouts' atlas

@@ -128,6 +128,12 @@ struct AgentVideoTests {
                 == .exportVideo(document: nil, path: "/tmp/m.mp4", size: .full, quality: .high, codec: .h264))
         #expect(try Self.refusal("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "codec": "prores"}"#) != nil)
         #expect(try Self.refusal("export", #"{"format": "png", "path": "/tmp/m.png", "codec": "hevc"}"#) != nil)
+        // A draft: the canvas's look of a real light, at 480p unless a size is given.
+        #expect(try Self.request("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "draft": true}"#).get()
+                == .exportVideo(document: nil, path: "/tmp/m.mp4", size: .p480, quality: .high, draft: true))
+        #expect(try Self.request("export", #"{"format": "mp4", "path": "/tmp/m.mp4", "draft": true, "size": "720p"}"#).get()
+                == .exportVideo(document: nil, path: "/tmp/m.mp4", size: .p720, quality: .high, draft: true))
+        #expect(try Self.refusal("export", #"{"format": "png", "path": "/tmp/m.png", "draft": true}"#) != nil)
     }
 
     // MARK: The timeline arithmetic

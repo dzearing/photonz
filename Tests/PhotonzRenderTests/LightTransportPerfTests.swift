@@ -68,6 +68,25 @@ struct LightTransportPerfTests {
         print(String(format: "[light] fur, plush and felt while playing, 1280 by 720: median %.1f ms", median))
     }
 
+    /// The glass reel's set (a glass block and a ball in dusty air under a
+    /// spot) as an export frame at 720p: every sample and bounce, the haze
+    /// marched in 16 steps a sample. 262 ms median on the baseline machine
+    /// (2026-12-13); at 96 steps a sample it was 499 ms, which this budget
+    /// (1.6 times, 427 ms) fails. A lit
+    /// glass reel's export is these frames, 900 of them for 30 seconds
+    /// (`a-30-second-reel-lit-by-real-light-with-glass-in`).
+    @Test func aLitGlassExportFrameAt720pStaysInsideItsBudget() throws {
+        let lt = try #require(LightTransport())
+        let scene = LitStudio.glassScene(lightX: -0.6)
+        var failed = false
+        let median = MachineSpeed.checkInterleaved("Real light glass export frame, 720p", baselineMS: 262,
+                                                   yardstick: .pixelPush, rounds: 5, tolerance: 1.6) {
+            if lt.render(scene, size: CGSize(width: 1280, height: 720), quality: .export) == nil { failed = true }
+        }
+        #expect(!failed)
+        print(String(format: "[light] glass export frame 720p: median %.1f ms", median))
+    }
+
     @Test func anExportFrameIsTimed() throws {
         let lt = try #require(LightTransport())
         let frame = try #require(lt.render(LitStudio.spotScene(), size: Self.hd, quality: .export))

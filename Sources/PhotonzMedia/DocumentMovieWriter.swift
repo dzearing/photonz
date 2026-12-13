@@ -112,15 +112,22 @@ public enum DocumentMovieWriter {
     }
 
     /// The same, with the pictures drawn however `pictures` says.
+    ///
+    /// - slowPictures: the pictures are slow to make (a set under a real
+    ///   light, about a second a frame at 720p). The file is written once,
+    ///   unheld, and weighed as it lands rather than weighed first by
+    ///   writing stretches of it, which drew about half a 30 second film a
+    ///   second time; one that lands over its budget is written again from
+    ///   itself, held to it (`heldToBudget`).
     public static func write(plan: VideoFramePlan, mix: [AudioMixSegment],
                              soundURLs: [UUID: URL], to destination: URL,
-                             pictures frames: Pictures,
+                             pictures frames: Pictures, slowPictures: Bool = false,
                              onProgress: (@Sendable (Double) -> Void)? = nil) async throws {
         guard !plan.isEmpty else { throw WriteError.nothingToWrite }
         // Weighing the stretches is the first twentieth of the bar, so a long
         // document's card is seen moving from the start.
-        let weighShare = 0.05
-        let holds = try await holdsToBudget(plan: plan, frames: frames) { done in
+        let weighShare = slowPictures ? 0 : 0.05
+        let holds = slowPictures ? false : try await holdsToBudget(plan: plan, frames: frames) { done in
             onProgress?(done * weighShare)
         }
         let scratch = FileManager.default.temporaryDirectory
@@ -139,6 +146,10 @@ public enum DocumentMovieWriter {
                 onProgress?(weighShare + done * (pictureShare - weighShare))
             }
             try Task.checkCancellation()
+            if slowPictures {
+                try await heldToBudget(silent, plan: plan, scratch: scratch)
+                try Task.checkCancellation()
+            }
             guard !mix.isEmpty else {
                 try FileManager.default.moveItem(at: silent, to: destination)
                 onProgress?(1)
@@ -153,6 +164,34 @@ public enum DocumentMovieWriter {
             try? FileManager.default.removeItem(at: destination)
             throw error
         }
+    }
+
+    /// A picture written unheld that landed over its budget
+    /// (`VideoExportSample.holdsToBudget`), written again from its own frames
+    /// with the encoder held to it, in place. One under its budget is left
+    /// as it is. Reading the frames back is seconds; drawing them was the
+    /// slow part, and is not done again.
+    static func heldToBudget(_ picture: URL, plan: VideoFramePlan, scratch: URL) async throws {
+        let landed = (try? picture.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard VideoExportSample.holdsToBudget(pictureBytes: landed, budgetBytes: pictureBudget(plan)),
+              let stream = await MovieFrameStream(url: picture) else { return }
+        let reading = StreamBox(stream)
+        let held = scratch.appendingPathComponent("picture-held.mp4")
+        let start = plan.startMS
+        try await writeSilentMovie(plan: plan, to: held,
+                                   frames: .images { ms in reading.frame(atMS: ms - start) },
+                                   holdsToBudget: true, onProgress: nil)
+        try FileManager.default.removeItem(at: picture)
+        try FileManager.default.moveItem(at: held, to: picture)
+    }
+
+    /// A pass through a file read one frame after another by the one write
+    /// asking for them in order, so never by two at once: the `@unchecked`
+    /// is that promise.
+    private final class StreamBox: @unchecked Sendable {
+        let stream: MovieFrameStream
+        init(_ stream: MovieFrameStream) { self.stream = stream }
+        func frame(atMS ms: Int) -> CGImage? { stream.frame(atMS: ms) }
     }
 
     /// What an MP4 of `span` of the document will weigh at this choice, found

@@ -1,0 +1,34 @@
+{
+  "feature": "A lit glass reel exports in minutes, not hours",
+  "epic": "video-sizzle",
+  "task": "a-30-second-reel-lit-by-real-light-with-glass-in",
+  "summary": "The 30 second Lamplighter reel (six clear glass panes under a real light) now exports at 720p in 18.5 minutes, down from 67 for pass 5 and 107 for pass 1, with frames that read the same. Agents also get a draft export of a lit reel that takes under 3 minutes, for trial cuts.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured in the probe on this Mac (M4 Max) with node Scripts/lamplighter-reel.mjs <folder> --no-music --export --size 720p, and frame by frame with PHOTONZ_LIGHT_DOC=<set>.photonz Scripts/test.sh --filter RealLightExportTimingTests, which prints each frame's graphics chip time by stage.",
+  "switched": {},
+  "try": [
+    { "do": "Open a reel lit by a real light with glass in it (any of the Lamplighter files) in Photonz Dev.", "shot": "2026-12-13-lit-glass-export-final-sheet.png" },
+    { "do": "Choose File > Export, MP4, Size 720p, and export it. Note how long it takes: about 1.2 s a frame, so about 18 minutes for 30 seconds." },
+    { "do": "Watch it on the Reels page: 'Lamplighter set, full 720p export in 18.5 minutes'. Look at the glass and the haze for any new grain." },
+    { "do": "Watch 'Lamplighter set, draft export at 480p in 2.7 minutes' beside it: the draft an agent now makes before the final.", "shot": "2026-12-13-lit-glass-export-draft-sheet.png" },
+    { "do": "Look at the haze check: a 192 sample still, the new export, and a march too coarse to pass, left to right.", "shot": "2026-12-13-lit-glass-export-haze-check.png" }
+  ],
+  "evaluate": [
+    "Does the 18.5 minute export look as clean as the 67 minute pass 5 did, glass and haze included?",
+    "Is a grainy draft at 480p in under 3 minutes good enough to judge a cut before the final is made?",
+    "Is about 18 minutes for a 30 second lit glass reel at 720p fast enough, or do you want the final itself faster still?"
+  ],
+  "where the time went": {
+    "before (one 720p frame, 3.4 s)": "trace 3,243 ms (94 per cent), photons through glass 50, smoothing and frosted glass 1, lens and bloom under 1, placing meshes 2, the rest (pieces, reading back) about 100. Video encoding is not a cost: the probe sat waiting on the graphics chip.",
+    "inside the trace": "the haze march was 57 per cent: 96 steps along every ray of every sample, while the 48 samples' jitter already spreads them 4,608 deep. 24 steps made the trace 1,416 ms, 16 made it 1,193 ms, with mean error against a 192 sample reference 0.61 against 0.60 (out of 255). Bounces 3 to 1 saved 25 per cent but darkened the glass, so kept at 3.",
+    "glass": "is half of what is left: the same set with the panes in glossy plastic traces 511 ms against 1,193 with clear glass (every ray and every shadow ray in the haze crosses up to twelve pane faces). Caustics are only 50 ms.",
+    "a hidden second pass": "before writing, the export weighed the file by writing 7 two second stretches (14 of the 30 seconds) to decide whether to hold the encoder to its budget: about 420 lit frames traced twice, 8 of the 27 minutes of the first timed export. A lit film is now written once and weighed as it lands; only one over its budget is re-encoded from itself, held (seconds).",
+    "timed exports": "pass 5: 4,019 s. After the haze change only: 1,610 s (8 min weighing, 18.5 min writing). After both: 1,110 s (18.5 min). Draft at 480p: 164 s."
+  },
+  "sharpness": "Scripts/reel-sharpness.py on the 1,610 s export: crisp 0.71 at 960 px and 0.79 at 640 (the bar: 0.67 and 0.78). On the same 15 frames of the set rendered both ways: crisp 0.69 old against 0.68 new at 960, 0.83 against 0.83 at 640, edges 187 against 186.",
+  "rough": [
+    "Glass is still half of each frame's trace. Drawing the view through a pane as a blur of the room already traced behind it, instead of tracing through, is the next big lever; not done here because the numbers are under the bar.",
+    "The draft is for agents only (the export tool's draft argument). The Export sheet has no Draft choice yet; no mock covers one.",
+    "The editor's own canvas look still marches 40 steps a sample (about 0.5 s a 720p frame of this set): the same reasoning would make it faster, but it changes what a person sees while editing, so it was left alone.",
+    "No picture of the app window: nothing on screen changed. The pictures are frames of the exported files."
+  ]
+}

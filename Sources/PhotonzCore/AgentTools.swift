@@ -102,8 +102,10 @@ public enum AgentRequest: Hashable, Sendable {
     case recommendedZooms(document: String?, clip: String?)
     case applyZooms(document: String?, clip: String?)
     case setPlayhead(document: String?, atMS: Int)
+    /// `draft`: a set under a real light traced with the canvas's samples
+    /// rather than a finished frame's, for a quick look at a whole reel.
     case exportVideo(document: String?, path: String, size: VideoExportSize, quality: VideoExportQuality,
-                     codec: VideoCodec = .h264)
+                     codec: VideoCodec = .h264, draft: Bool = false)
     // Design systems (`AgentDesign.swift`)
     case listStyles(document: String?)
     case addStyle(document: String?, style: AgentNewStyle)
@@ -590,6 +592,7 @@ public enum AgentTools {
                             "description": "MP4 only: high (smoothest, biggest), standard or small. high when left out."],
                 "codec": ["type": "string", "enum": .array(VideoCodec.allCases.map { .string($0.rawValue) }),
                           "description": "MP4 only: h264 plays everywhere; hevc is 10-bit, so a soft dark gradient keeps no bands. h264 when left out."],
+                "draft": ["type": "boolean", "description": "MP4 only: a quick draft of a set under a real light, traced as the canvas shows it and 480p unless a size is given: minutes where the finished film takes tens of minutes. For every trial cut; leave it out for the finished file."],
             ], required: ["format", "path"])),
         AgentTool(
             name: "preview_web_page",
@@ -1062,8 +1065,8 @@ public enum AgentTools {
                 return fail("a \(format.rawValue) file's path ends .\(format.rawValue).")
             }
             if format == .mp4 { return videoExportRequest(args, document: document, path: path.expandingTildeInPath) }
-            if args["size"] != nil || args["quality"] != nil || args["codec"] != nil {
-                return fail("size, quality and codec are for an MP4.")
+            if args["size"] != nil || args["quality"] != nil || args["codec"] != nil || args["draft"] != nil {
+                return fail("size, quality, codec and draft are for an MP4.")
             }
             if format == .svg, args["scale"] != nil { return fail("scale only applies to a PNG.") }
             if format != .svg, args["plays"] != nil || args["colour"] != nil {
