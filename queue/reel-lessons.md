@@ -167,3 +167,14 @@ until watch_video measures them.
     visibility tweens, clipping tweens. we don't hope that something is
     covered up before removing it. We tween it out. smooth and graceful, no
     frame is 'weird'".
+12. **Words meant to be read are in focus.** Focus, depth of field, blur,
+    glow and bloom are good for softening what the viewer should not dwell
+    on; they never fall on a line the viewer must read, in its reading time,
+    and never on the closing link (letters' edges within a small margin of
+    the same words rendered flat, measured at full resolution; a 256 px
+    contact sheet cannot show blur, so judge text from full size crops).
+    User: "You can use focal effects to diminish and/or highlight things to
+    give a feeling or help deemphasize some things, but you can never do that
+    on critical things a user should be able to read!" and "if an ad agency
+    shipped that they'd be ask to redo it or be fired."
+

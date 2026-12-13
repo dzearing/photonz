@@ -1,0 +1,35 @@
+{
+  "id": "words-meant-to-be-read-are-always-in-focus-lens",
+  "title": "Words meant to be read are always in focus: lens blur, depth of field and glow never soften them, and the Lamplighter final is redone sharp",
+  "goal": "Focus and blur may soften backgrounds and things the viewer should not dwell on, but never words the viewer is meant to read. The Lamplighter final shipped with the terminal text on the panes and even the closing link visibly blurred, which no agency would deliver.",
+  "epic": "reels",
+  "priority": "p1-high",
+  "seq": 0.42,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-13T15:33:19.032Z",
+  "updated": "2026-12-13T15:33:19.179Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-13: \"in the lamplighter set, many of the critical screens showing text were blurry as if focal lens was incorrectly set. Even the very last slide with the url was blurry. This is a grave mistake. You can use focal effects to diminish and/or highlight things to give a feeling or help deemphasize some things, but you can never do that on critical things a user should be able to read! Is this a skill problem? How come you didn't think of the readability? ... if an ad agency shipped that they'd be ask to redo it or be fired.\"\nWhy it shipped: floor 9 (everything meant to be read can be read) is checked by watch_video's line problems, which judge a text layer's time on screen and opacity (Sources/PhotonzCore/VideoWatch.swift around line 395), never its sharpness; and the pane terminal text is a picture on a solid, so no text check sees it at all. Floor 8 (closing link) checks contrast only. The intake window and the runner both judged the reel from 256 px contact sheets, where blur cannot be seen. Suspects for the link, not confirmed: the lens pull or glow/bloom on the end card, or the dark card rendered through the lit pipeline. Related: every-transition-is-one-continuous-tween (transitions); the reel-lessons floor 12 states the rule.",
+  "acceptance": [
+    "Reproduce first: in queue/reels/2026-12-13-lamplighter-pass-8-final.mp4 measure the sharpness of each readable line (the pane terminal text, the window text, the title, tagline and the closing link) at full resolution, as the edge width of its letters (10 to 90 percent rise, in pixels) against the same words rendered flat with no lens, glow or bloom. Name what softens each one (depth of field, the lens pull, glow or bloom spilling over the letters, halation, motion blur, the 240p-era scale, encoding). Known from the intake window's crops: pane text at 10 s badly blurred, the closing link at 29 s soft and grey (queue/audits/2026-12-13-lamplighter-pass-8-final-*-2x.png)",
+    "A sharpness check exists for every reel and runs in the reel checker and watch_video's problems: every line meant to be read (text layers AND words that are part of a picture on a solid, such as terminal text on a pane) is measured while it is on screen for reading, and it fails when its letters' edges are more than a small margin wider than the flat render (set the margin from measurement, e.g. at most 1.5 px wider at 1080p). Today's Lamplighter final FAILS it on the panes and the link",
+    "The app protects readable words by construction, not by luck: the lens and depth of field keep the plane of the words being read in focus during their reading time (focus follows the line that is on), or words can be marked to read so blur, glow and bloom do not fall on them; decide which from what a pro tool does, and log the decision. Focal effects on things not meant to be read stay available and are encouraged",
+    "The closing link sits on its own on the dark end card sharp and bright: crisp letters (passes the check), at least 7 to 1 contrast (not dim grey), large enough to read on a phone, held 2 s or more",
+    "Lamplighter pass 8 is re-rendered at 720p from the approved draft 2 scene with ONLY the readability fixed (every readable line sharp in its reading time, the link crisp and bright); nothing else about the film changes. Posted as Lamplighter pass 8 (final, sharp); before and after crops of each line at 2x in the audit",
+    "The shipped skill (plugin/skills/photonz/recipes/reels.md, the lens and focus guidance and floor 9) says plainly: blur and focus de-emphasise, never on words meant to be read, and its check is the new sharpness check, not watch_video's timing alone",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-13T15:33:19.034Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-13T15:33:19.178Z",
+      "note": "seq 4110 -> 0.42"
+    }
+  ]
+}
