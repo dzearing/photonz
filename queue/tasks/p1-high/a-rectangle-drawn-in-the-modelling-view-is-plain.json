@@ -1,0 +1,36 @@
+{
+  "id": "a-rectangle-drawn-in-the-modelling-view-is-plain",
+  "title": "A rectangle drawn in the modelling view is plainly visible the moment it is finished: a light face with crisp dark edges, never dark on dark",
+  "goal": "When a person draws a rectangle (or any flat shape) on the ground in the modelling view, it disappears once finished: the face is drawn almost exactly the colour of the ground and has no outline. A finished shape must stand out clearly at once, the way SketchUp shows a new face, in every display mode.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.1,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T22:39:22.533Z",
+  "updated": "2026-12-14T22:39:22.676Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-14, trying the modeler in Photonz Dev for the first time: \"i drew a rectnalge. I can't see it\". Reproduced from here on the same build (probe built 13:55, the dev app the user is running): Scripts/playtest/modeler-first-solid-walk.json step 2-floor, the panel says Model 1 face, 4 by 3 m, yet the viewport shows nothing; contrast stretched (queue/audits/2026-12-14-modeler-drawn-rectangle-invisible-contrast-stretched.png) the face is a slightly darker patch with no outline, and the ground grid and the blue axis draw over it. While drawing, the red outline shows (2-rectangle-following-sc.png), so it vanishes only on commit. Related, not the same: the-modelling-view-draws-its-edges-at-the-mock-s (edge weight to the mock) is later in the queue; this is the first thing a new user hits, so it goes first, and that task builds on this one. Suspect, not confirmed: a zero-height solid's face is lit edge-on or its normal faces down, and edges are only drawn for solids with height.",
+  "acceptance": [
+    "Reproduced first: the first-solid walk's floor picture (queue/audits/2026-12-14-modeler-drawn-rectangle-invisible.png) shows the finished 4 by 3 face at mean luma 32 against the ground's 33 and no edge drawn; the test or walk added here fails on today's build",
+    "A finished flat face on the ground reads at once: face against ground at least 3 to 1 contrast in Shaded, its edges drawn as crisp lines at least 4.5 to 1 against both face and ground, measured on the walk picture",
+    "The ground grid and axes never draw over a face (they sit under it, or stop at it), measured: no grid line pixels inside the face's outline",
+    "Edges of every face, flat or on a solid, are drawn in Shaded (with edges on), Textured and X-ray as the display modes promise; check Wireframe still shows them",
+    "The face's front and back are told apart (a flat face seen from below is visibly its back), like SketchUp",
+    "The same holds in each viewport of four-up and at the far zoom of Frame All (edge lines never thinner than 1 point)",
+    "A walk draws a rectangle, a circle and a Pen shape on the ground and on a box's top, and photographs each just after it is finished; all pass the numbers above; pictures in the audit judged at full size",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T22:39:22.535Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-14T22:39:22.675Z",
+      "note": "seq 195 -> 0.1"
+    }
+  ]
+}
