@@ -20,7 +20,11 @@
    `distance` insets it (`round` corners) to push in, a frame or recess. A
    `polygon` `on` `air` stands where its points are (anticlockwise from the
    side it faces): a roof's end or an overhanging storey, pulled to sit on
-   the walls. Answers list faces, each `name`d
+   the walls. `move` a face (`by` [x,y,z]), `rotate` (`center`, `angle`)
+   or `scale` (`center`, `factor`) it and what it joins stretches; `whole`
+   takes its solid; `copies` 5 makes a row (windows along a wall: draw
+   one, then `move` it with `copies`), `between` divides the run. Answers
+   list faces, each `name`d
    as the panel names it (Top, Front, Front 2; none if slanted): to make
    one wider, `pushPull` the face beside it. `layer` goes on.
 3. **Placing.** A bottom near the top of what holds it (its `frame`) or

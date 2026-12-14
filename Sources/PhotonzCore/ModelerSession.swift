@@ -538,7 +538,7 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, pushPull, offset, eraser, tape, protractor
+    case select, line, rectangle, circle, pushPull, move, rotate, scale, offset, eraser, tape, protractor
 
     public var title: String {
         switch self {
@@ -547,6 +547,9 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rectangle: "Rectangle"
         case .circle: "Circle"
         case .pushPull: "Push Pull"
+        case .move: "Move"
+        case .rotate: "Rotate"
+        case .scale: "Scale"
         case .offset: "Offset"
         case .eraser: "Eraser"
         case .tape: "Tape Measure"
@@ -561,6 +564,11 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rectangle: "r"
         case .circle: "c"
         case .pushPull: "p"
+        // SketchUp's letters (UX-PATTERNS §7: Photoshop keeps M, Q and S on
+        // the picture; the modelling view takes them while it is up).
+        case .move: "m"
+        case .rotate: "q"
+        case .scale: "s"
         case .offset: "f"
         case .eraser: "e"
         case .tape: "t"
@@ -583,6 +591,9 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rectangle: "rectangle"
         case .circle: "circle"
         case .pushPull: "square.stack.3d.up"
+        case .move: "arrow.up.and.down.and.arrow.left.and.right"
+        case .rotate: "rotate.right"
+        case .scale: "arrow.up.left.and.arrow.down.right"
         case .offset: "square.dashed.inset.filled"
         case .eraser: "eraser"
         case .tape: "ruler"
@@ -617,6 +628,16 @@ public enum ModelerDraft: Hashable, Sendable {
     /// before it is set, at the angle the guide swings to after
     /// (`ModelerProtractor.swift`).
     case protractor(plane: ModelerPlane, centre: Vec3, base: Vec3?, to: Vec3)
+    /// Move: from the point grabbed to where it goes; `plane` is the one
+    /// through the grab it slides on when nothing else holds it.
+    case move(grab: Vec3, plane: ModelerPlane, to: Vec3)
+    /// Rotate: a protractor (centre, base once set, where the pointer is)
+    /// that turns what is picked as it swings.
+    case rotate(plane: ModelerPlane, centre: Vec3, base: Vec3?, to: Vec3)
+    /// Scale: about `anchor` (the far side of what is picked, or its
+    /// middle), the grabbed point pulled along the line from it, and the
+    /// factors along x, y and z it scales by.
+    case scale(anchor: Vec3, grab: Vec3, factors: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -648,18 +669,31 @@ public enum ModelerDraft: Hashable, Sendable {
             return [start.foot(of: to), to]
         case .offset(_, _, _, _, let outline, _):
             return outline
-        case .protractor(_, let centre, let base, let to):
+        case .protractor(_, let centre, let base, let to), .rotate(_, let centre, let base, let to):
             // The base being set; after, the view draws the dial and wedge.
             return base == nil ? [centre, to] : []
+        case .move(let grab, _, let to):
+            return [grab, to]
+        case .scale(let anchor, let grab, let f):
+            return [anchor, anchor + ModelerMotion.stretch(grab - anchor, f)]
+        }
+    }
+
+    /// A protractor or Rotate's dial: its plane, centre, base and where the
+    /// pointer is.
+    public var dial: (plane: ModelerPlane, centre: Vec3, base: Vec3?, to: Vec3)? {
+        switch self {
+        case .protractor(let plane, let centre, let base, let to), .rotate(let plane, let centre, let base, let to):
+            return (plane, centre, base, to)
+        default:
+            return nil
         }
     }
 
     /// The protractor's swing from its base, in degrees (-180 to 180); nil
     /// before the base is set or for any other draft.
     public var protractorAngle: Double? {
-        guard case .protractor(let plane, let centre, let base?, let to) = self, (to - centre).length > 1e-9 else {
-            return nil
-        }
+        guard let (plane, centre, base, to) = dial, let base, (to - centre).length > 1e-9 else { return nil }
         return ModelerProtractor.degrees(from: base, to: (to - centre).normalized, plane: plane)
     }
 
@@ -679,8 +713,12 @@ public enum ModelerDraft: Hashable, Sendable {
             return units.words((to - start.foot(of: to)).length)
         case .offset(_, _, let d, _, _, _):
             return units.words(abs(d)) + (d < 0 ? " in" : " out")
-        case .protractor:
+        case .protractor, .rotate:
             return protractorAngle.map(ModelerAngle.words) ?? ""
+        case .move(let grab, _, let to):
+            return units.words((to - grab).length)
+        case .scale(_, _, let f):
+            return ModelerDraft.factorWords(f)
         }
     }
 
@@ -714,9 +752,13 @@ public enum ModelerDraft: Hashable, Sendable {
             // The way the pointer went; inside before it has gone either way.
             return .offset(face: face, plane: plane, distance: signed(first, like: d == 0 ? -1 : d), round: round,
                            outline: outline, to: to)
-        case .protractor:
-            // An angle, not a length: `ModelerSession.enter` reads it.
+        case .protractor, .rotate, .scale:
+            // An angle or a factor, not a length: `ModelerSession.enter`
+            // reads it.
             return self
+        case .move(let grab, let plane, let to):
+            let dir = (to - grab).length > 1e-9 ? (to - grab).normalized : plane.u
+            return .move(grab: grab, plane: plane, to: grab + dir * abs(first))
         }
     }
 
@@ -740,7 +782,7 @@ public enum ModelerDraft: Hashable, Sendable {
         case .offset(let face, _, let d, let round, _, _):
             guard abs(d) > tiny else { return nil }
             return [.offset(.id(face), by: d, round: round)]
-        case .line, .tape, .protractor:
+        case .line, .tape, .protractor, .move, .rotate, .scale:
             // A line lands as it is clicked (`ModelerSession.click`); the
             // tape and the protractor lay a guide, which is no step of the
             // body.
@@ -770,21 +812,21 @@ public struct ModelerSession: Sendable {
     /// Faces hide nothing from the pointer (X-ray, Wireframe:
     /// `ModelerDisplay.picksThroughFaces`): an edge behind one can be picked.
     public var seesThrough = false
-    public private(set) var draft: ModelerDraft?
-    public private(set) var typed = ""
-    public private(set) var hover: ModelerSurfaceHit?
+    public internal(set) var draft: ModelerDraft?
+    public internal(set) var typed = ""
+    public internal(set) var hover: ModelerSurfaceHit?
     /// With the Eraser, the edge under the pointer.
     public private(set) var hoverEdge: Int?
     /// With the Line, where a click would put the first corner (snapped).
     public private(set) var hoverPoint: Vec3?
     /// What the point being drawn (or about to be) snapped to, for the view
     /// to show: a corner, a middle, an axis (`ModelerInference`).
-    public private(set) var inference: ModelerInference?
+    public internal(set) var inference: ModelerInference?
     /// A direction held while a line is drawn: an arrow key's axis, or the
     /// way it pointed when Shift went down.
-    public private(set) var lock: ModelerLock?
+    public internal(set) var lock: ModelerLock?
     /// The body as the push-pull under way would leave it.
-    public private(set) var preview: ModelerBody?
+    public internal(set) var preview: ModelerBody?
     /// The last push-pull's distance, which a double click repeats.
     public private(set) var lastPull: Double?
     /// The last offset's distance, which a double click repeats.
@@ -811,8 +853,14 @@ public struct ModelerSession: Sendable {
     /// The guide Select last clicked, by its place in `guides`: what Delete
     /// takes.
     public private(set) var pickedGuide: Int?
-    private var pressedAt: CGPoint?
-    private var dragged = false
+    var pressedAt: CGPoint?
+    var dragged = false
+    /// What Move, Rotate or Scale is moving: the pick when it pressed, else
+    /// what was under the pointer.
+    public internal(set) var moving: [ModelerPick] = []
+    /// The copy Move or Rotate just made with Option, which typing x5 or /5
+    /// then repeats (`ModelerSession+Move.swift`).
+    public internal(set) var lastCopy: ModelerCopyMade?
 
     /// How far the pointer moves before a press is a drag, in points.
     public static let dragSlop = 4.0
@@ -839,6 +887,11 @@ public struct ModelerSession: Sendable {
             if let now = ModelerPickFacts.following(pick, from: self.body, to: body), !kept.contains(now) { kept.append(now) }
         }
         picks = kept
+        if var made = lastCopy {
+            made.picks = made.picks.compactMap { ModelerPickFacts.following($0, from: self.body, to: body) }
+            lastCopy = made.picks.isEmpty ? nil : made
+        }
+        moving = []
         self.body = body
         picker = ModelerPicker(body)
         draft = nil
@@ -1021,6 +1074,9 @@ public struct ModelerSession: Sendable {
         draft = nil
         preview = nil
         typed = ""
+        moving = []
+        lastCopy = nil
+        if [.move, .rotate].contains(tool) { copyFace = false }
         lock = nil
         inference = nil
         pressedAt = nil
@@ -1030,7 +1086,7 @@ public struct ModelerSession: Sendable {
     /// The measurement beside what is being drawn: what was typed while it
     /// is being typed, its size otherwise.
     public var readout: String? {
-        guard let draft else { return nil }
+        guard let draft else { return takesArrayCount && !typed.isEmpty ? typed : nil }
         if !typed.isEmpty { return typed }
         let words = draft.readout(units)
         return words.isEmpty ? nil : words
@@ -1045,8 +1101,9 @@ public struct ModelerSession: Sendable {
         case .line(_, _, _, let to)?: return to
         case .tape(_, let to)?: return to
         case .offset(_, _, _, _, _, let to)?: return to
-        case .protractor(_, _, _, let to)?: return to
-        case nil: return nil
+        case .protractor(_, _, _, let to)?, .rotate(_, _, _, let to)?, .move(_, _, let to)?: return to
+        case .scale(let anchor, let grab, let f)?: return anchor + ModelerMotion.stretch(grab - anchor, f)
+        case nil: return lastCopy?.at
         }
     }
 
@@ -1087,6 +1144,13 @@ public struct ModelerSession: Sendable {
             setProtractorBase()
             return nil
         }
+        if case .rotate(_, _, nil, _)? = draft {
+            follow(ray)
+            pressedAt = point
+            dragged = false
+            setRotateBase()
+            return nil
+        }
         if draft != nil {
             follow(ray)
             return commit()
@@ -1094,8 +1158,9 @@ public struct ModelerSession: Sendable {
         pressedAt = point
         dragged = false
         guard let hit = hover else { return nil }
+        if pressToMove(ray, hit: hit) { return nil }
         switch tool {
-        case .select:
+        case .select, .move, .rotate, .scale:
             return nil
         case .eraser:
             guard let found = picker.edge(along: ray, throughFaces: seesThrough) else { return nil }
@@ -1201,6 +1266,10 @@ public struct ModelerSession: Sendable {
             setProtractorBase()
             return nil
         }
+        if case .rotate(_, _, nil, _)? = draft {
+            setRotateBase()
+            return nil
+        }
         if case .line(_, _, let points, _)? = draft {
             // A drag from the first corner: the release is the next corner.
             guard points.count == 1 else { return nil }
@@ -1224,6 +1293,10 @@ public struct ModelerSession: Sendable {
 
     private mutating func follow(_ ray: ModelerRay) {
         guard typed.isEmpty, let draft else { return }
+        if movesSomething {
+            followMove(ray)
+            return
+        }
         switch draft {
         case .rectangle(let face, let plane, let a, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
@@ -1315,6 +1388,8 @@ public struct ModelerSession: Sendable {
                 let dir = ModelerProtractor.direction(base: base, plane: plane, degrees: deg)
                 self.draft = .protractor(plane: plane, centre: centre, base: base, to: centre + dir * reach)
             }
+        case .move, .rotate, .scale:
+            break
         }
     }
 
@@ -1324,7 +1399,7 @@ public struct ModelerSession: Sendable {
 
     /// Where a point being drawn lands (`ModelerPicker.infer`), with the
     /// reach the pointer's ray gives at that depth.
-    private func infer(_ ray: ModelerRay, on plane: ModelerPlane, near p: Vec3, from: Vec3? = nil,
+    func infer(_ ray: ModelerRay, on plane: ModelerPlane, near p: Vec3, from: Vec3? = nil,
                        extra: [Vec3] = [], onFace: Bool, grid: Double? = nil) -> ModelerInference {
         let reach = Self.snapAngle * max((p - ray.origin).length, 1e-6)
         return picker.infer(p, on: plane, reach: reach, grid: grid ?? self.grid, from: from, extra: extra,
@@ -1348,6 +1423,19 @@ public struct ModelerSession: Sendable {
             inference = nil
             return true
         }
+        if case .rotate(let plane, let centre, nil, _)? = draft {
+            // Rotate's protractor stands across the axis, as SketchUp's.
+            let n = axis.direction
+            let u = abs(plane.u.dot(n)) < 1e-6 ? plane.u : n.anyPerpendicular
+            draft = .rotate(plane: ModelerPlane(origin: centre, normal: n, u: u), centre: centre, base: nil, to: centre)
+            inference = nil
+            return true
+        }
+        if case .move? = draft {
+            // Any axis: Up lifts what moves.
+            lock = lock?.guide == .axis(axis) ? nil : ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
+            return true
+        }
         guard case .line(_, let plane, _, _)? = draft else { return false }
         if lock?.guide == .axis(axis) {
             lock = nil
@@ -1362,7 +1450,7 @@ public struct ModelerSession: Sendable {
     /// protractor whose base is not set yet (it turns to stand across it).
     public var holdsAnAxis: Bool {
         switch draft {
-        case .line?, .protractor(_, _, nil, _)?: true
+        case .line?, .protractor(_, _, nil, _)?, .move?, .rotate(_, _, nil, _)?: true
         default: false
         }
     }
@@ -1377,6 +1465,12 @@ public struct ModelerSession: Sendable {
     public mutating func setShift(_ down: Bool) {
         guard down else {
             if lock?.byShift == true { lock = nil }
+            return
+        }
+        if lock == nil, case .move(let grab, _, let to)? = draft, (to - grab).length > 1e-9 {
+            var guide = ModelerInference.Guide.held
+            if let g = inference?.guide { guide = g }
+            lock = ModelerLock(guide: guide, direction: (to - grab).normalized, byShift: true)
             return
         }
         guard lock == nil, case .line(_, _, let points, let to)? = draft, let last = points.last,
@@ -1459,6 +1553,10 @@ public struct ModelerSession: Sendable {
 
     private mutating func commit() -> [ModelerStep]? {
         guard let draft else { return nil }
+        if movesSomething {
+            if case .rotate(_, _, nil, _) = draft { return nil }
+            return commitMove()
+        }
         if case .tape = draft {
             if let guide = layingGuide { guides.append(guide.normalized) }
             cancel()
@@ -1478,12 +1576,13 @@ public struct ModelerSession: Sendable {
     // MARK: Typing
 
     /// Characters that go to a size while something is being drawn.
-    static let sizeCharacters = Set("0123456789.,-+x×mcikftn'\" /:°")
+    static let sizeCharacters = Set("0123456789.,-+x×*mcikftn'\" /:°")
 
     /// A character typed. True when it went to the size being typed; false
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
     public mutating func type(_ ch: Character) -> Bool {
-        guard draft != nil, let lower = ch.lowercased().first, Self.sizeCharacters.contains(lower) else { return false }
+        guard draft != nil || takesArrayCount, let lower = ch.lowercased().first,
+              Self.sizeCharacters.contains(lower) else { return false }
         if typed.isEmpty, ch == " " { return true }
         typed.append(ch)
         return true
@@ -1495,6 +1594,8 @@ public struct ModelerSession: Sendable {
 
     /// Return: the size typed (or the shape as drawn) lands.
     public mutating func enter() -> [ModelerStep]? {
+        if takesArrayCount { return enterArray() }
+        if movesSomething { return enterMove() }
         guard var draft else { return nil }
         if case .protractor(let plane, let centre, let base, let to) = draft {
             // An angle (45) or a slope (1:2), the way the pointer swung.
@@ -1544,6 +1645,9 @@ public struct ModelerSession: Sendable {
         case .wouldBreak: "That would break the solid"
         case .noSuchEdge: "That edge is gone"
         case .wouldOpen: "That would open the solid"
+        case .nothingPicked: "Pick something first"
+        case .wouldBend: "A face beside it would bend"
+        case .cannotCopy: "Copy the whole solid"
         }
     }
 }

@@ -428,6 +428,11 @@ final class ModelerController {
         guard down != optionDown else { return }
         optionDown = down
         if down, session.tool == .offset { toggleRoundCorners() }
+        // Move and Rotate copy with Option held; the preview shows which.
+        if down, [.move, .rotate].contains(session.tool) {
+            change { $0.toggleCopying() }
+            say(session.copyFace ? "Copy" : "Move")
+        }
     }
 
     /// Edit ▸ Tools ▸ Round Corners, and Option with Offset in hand.
@@ -552,10 +557,14 @@ final class ModelerController {
             }
         }
         guard flags.intersection([.command, .control]).isEmpty else { return false }
-        change { $0.copyFace = event.modifierFlags.contains(.option) }
+        change { $0.holdOption(event.modifierFlags.contains(.option)) }
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, or leave the view
-            if session.draft != nil { change { $0.cancel() } } else { editor?.closeModeler() }
+            if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil {
+                change { $0.cancel() }
+            } else {
+                editor?.closeModeler()
+            }
             return true
         case 36, 76: // Return, Enter
             act { $0.enter() }

@@ -24676,3 +24676,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 
 - Protractor (D) in the modelling view: click a centre, click a base (axes and edges snap it; an arrow key turns it across an axis first), swing in 15 degree steps or type an angle (35) or a slope (1:2) and Return to lay a guide through the centre. New lines snap to it like tape guides. `Sources/PhotonzCore/ModelerProtractor.swift` (ModelerAngle is shared with the coming Rotate tool), walk `modeler-protractor-walk`, audit `queue/audits/2026-12-14-modeler-protractor.json`.
 - Next on the precise-modelling task: box-drag picking, edge-loop offset, divide points, tape scale-to-length; Rotate's typed angle lands with move-rotate-and-scale.
+
+## 2026-12-14 — modeler Move, Rotate and Scale
+
+- Move (M), Rotate (Q) and Scale (S) in the modelling view act on the pick (or what is under the pointer), with the drawing tools' inference hints, arrow key axis locks, typed distances, angles (and slopes, through ModelerAngle) and factors. Option toggles copying; x5 after a copy makes a row, /5 puts copies between. Moving a face or edge stretches its neighbours; a move that would bend one is refused. Kernel: `Sources/PhotonzCore/ModelerTransform.swift` (ModelerMotion, transform, copy); session: `Sources/PhotonzCore/ModelerSession+Move.swift`. Agents: model_solid `move` / `rotate` / `scale` steps with `whole`, `copies`, `between`.
+- `ModelerPicking.connected` now joins through hole loops (a window cut into a wall belongs to the wall's solid).
+- Tests: ModelerTransformTests, ModelerMoveSessionTests, ModelerMoveFuzzTests (10,000 random moves and copies, 0 inside out, 0 open). Walk `modeler-window-row-walk`; audit `queue/audits/2026-12-14-move-rotate-and-scale-in-the-modelling-view-with.json`.
+- Open: whether x5 should mean five in all rather than five more (audit evaluate question); single-face copies drop holes (task log).

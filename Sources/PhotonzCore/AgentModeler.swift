@@ -114,6 +114,13 @@ public enum ModelerStep: Hashable, Sendable {
     /// A flat face's outline copied this far outside it (positive) or
     /// inside it (negative), corners sharp or rounded (`ModelerOffset.swift`).
     case offset(ModelerFaceChoice, by: Double, round: Bool)
+    /// What is picked moved, turned or sized (`ModelerTransform.swift`),
+    /// stretching what it is joined to; with `copies` it stays and a copy is
+    /// made for each share of the motion ([1] one copy, [1, 2, 3] three
+    /// spaced alike, [0.5, 1] two dividing it).
+    case transform([ModelerPick], ModelerMotion, copies: [Double] = [])
+    /// The whole solid joined to a face moved, turned or sized, or copied.
+    case transformSolid(ModelerFaceChoice, ModelerMotion, copies: [Double] = [])
 }
 
 /// Why a run of steps stopped. Nothing of the run has landed.
@@ -225,6 +232,22 @@ extension ModelerBody {
             return try erase(edge: e) ?? last ?? -1
         case .offset(let choice, let d, let round):
             return try offset(face(choice, last: last), by: d, round: round)
+        case .transform(let picks, let motion, let copies):
+            for case .face(let id) in picks where faces[id] == nil { throw ModelerError.noSuchFace }
+            if copies.isEmpty {
+                try transform(picks, motion)
+                return picks.lazy.compactMap { if case .face(let id) = $0 { id } else { nil } }.first ?? last ?? -1
+            }
+            return try copy(picks, motion, shares: copies).first ?? last ?? -1
+        case .transformSolid(let choice, let motion, let copies):
+            let fid = try face(choice, last: last)
+            let all = ModelerPicking.connected(to: .face(fid), in: self)
+            let picks = all.faces.map { ModelerPick.face($0) } + all.edges.map { .edge($0) }
+            if copies.isEmpty {
+                try transform(picks, motion)
+                return fid
+            }
+            return try copy(picks, motion, shares: copies).first ?? fid
         }
     }
 
@@ -242,6 +265,8 @@ extension ModelerBody {
         case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
         case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _): subject = faceName(c)
         case .erase: subject = "the edge"
+        case .transform: subject = "what was picked"
+        case .transformSolid(let c, _, _): subject = "the solid with " + faceName(c)
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
         switch error {
@@ -267,6 +292,12 @@ extension ModelerBody {
             return "there is no edge there; the last answer lists the body's faces and their corners."
         case .wouldOpen:
             return "that edge is where two faces meet at an angle, so erasing it would open the solid; nothing was erased."
+        case .nothingPicked:
+            return "nothing is picked to move: name faces (and edges or corners) that are in the body; a copy needs at least one face."
+        case .wouldBend:
+            return "a face joined to \(subject) would have to bend to follow it (a corner lifted alone, the side of a cylinder slid sideways, a circle stretched into an oval), so nothing moved."
+        case .cannotCopy:
+            return "a face whose outline mixes straight sides and arcs is copied only with its whole solid: add \"whole\": true."
         }
     }
 }
@@ -424,7 +455,7 @@ extension AgentTools {
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
                 "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
                 "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -440,6 +471,18 @@ extension AgentTools {
                 "newFace": ["type": "boolean"],
                 "offset": ["type": ["string", "integer"]],
                 "round": ["type": "boolean"],
+                "move": ["type": ["string", "integer", "array"]],
+                "rotate": ["type": ["string", "integer", "array"]],
+                "scale": ["type": ["string", "integer", "array"]],
+                "by": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "axis": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "angle": ["type": "number"],
+                "factor": ["type": ["number", "array"]],
+                "edges": ["type": "array", "items": ["type": "integer"]],
+                "corners": ["type": "array", "items": ["type": "integer"]],
+                "whole": ["type": "boolean"],
+                "copies": ["type": "integer", "minimum": 1],
+                "between": ["type": "integer", "minimum": 1],
             ]]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
@@ -452,7 +495,7 @@ extension AgentTools {
         var call = AgentModelerCall()
         call.layer = args["layer"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
         guard let list = args["steps"]?.arrayValue, !list.isEmpty else {
-            return fail("say steps: a list of draw, line, erase, split, pushPull and offset steps.")
+            return fail("say steps: a list of draw, line, erase, split, pushPull, offset, move, rotate and scale steps.")
         }
         for (i, item) in list.enumerated() {
             switch modelerStep(item) {
@@ -578,6 +621,89 @@ extension AgentTools {
             }
             return .success(.offset(f, by: d, round: step["round"]?.boolValue ?? false))
         }
-        return fail("a step is a draw, a line, an erase, a split, a pushPull or an offset.")
+        for kind in ["move", "rotate", "scale"] where step[kind] != nil {
+            return transformStep(kind, step)
+        }
+        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate or a scale.")
+    }
+
+    /// {"move" | "rotate" | "scale": face or [faces], ...}: what moves, the
+    /// motion, and any copies.
+    private static func transformStep(_ kind: String, _ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError> {
+        func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
+        func vector(_ key: String) -> Vec3?? {
+            guard let raw = step[key] else { return .some(nil) }
+            guard let xs = raw.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else { return nil }
+            return .some(Vec3(xs[0], xs[1], xs[2]))
+        }
+        func ids(_ key: String) -> [Int]? {
+            guard let raw = step[key] else { return [] }
+            if let n = raw.intValue { return [n] }
+            guard let list = raw.arrayValue else { return nil }
+            let out = list.compactMap(\.intValue)
+            return out.count == list.count ? out : nil
+        }
+        // What moves: faces by id (or last), edges and corners by id.
+        var chosen: [ModelerFaceChoice] = []
+        if let word = step[kind]?.stringValue?.lowercased(), word == "last" {
+            chosen = [.last]
+        } else if let word = step[kind]?.stringValue, let n = Int(word) {
+            chosen = [.id(n)]
+        } else if let list = ids(kind) {
+            chosen = list.map { .id($0) }
+        } else {
+            return fail("\(kind) is a face's id, a list of them, or last.")
+        }
+        guard let edges = ids("edges"), let corners = ids("corners") else { return fail("edges and corners are lists of ids.") }
+        let motion: ModelerMotion
+        switch kind {
+        case "move":
+            guard let by = vector("by"), let by else { return fail("a move needs by: [x, y, z] in metres.") }
+            motion = .move(by)
+        case "rotate":
+            guard let c = vector(step["center"] == nil ? "centre" : "center"), let c else {
+                return fail("a rotate needs a center, [x, y, z], on the line it turns round.")
+            }
+            guard let axis = vector("axis") else { return fail("axis is [x, y, z].") }
+            guard let angle = step["angle"]?.doubleValue, angle.isFinite, angle != 0 else {
+                return fail("a rotate needs an angle in degrees other than 0, anticlockwise seen from the axis's tip.")
+            }
+            let a = axis ?? Vec3(0, 1, 0)
+            guard a.length > 1e-9 else { return fail("axis cannot be [0, 0, 0].") }
+            motion = .rotate(centre: c, axis: a, degrees: angle)
+        default:
+            guard let c = vector(step["center"] == nil ? "centre" : "center"), let c else {
+                return fail("a scale needs a center, [x, y, z], that stays put.")
+            }
+            let factors: Vec3
+            if let k = step["factor"]?.doubleValue {
+                factors = Vec3(k, k, k)
+            } else if let f = vector("factor"), let f {
+                factors = f
+            } else {
+                return fail("a scale needs a factor: a number, or [x, y, z].")
+            }
+            guard factors.x > 0, factors.y > 0, factors.z > 0 else { return fail("every factor is above 0.") }
+            motion = .scale(centre: c, factors: factors)
+        }
+        var shares: [Double] = []
+        if let n = step["copies"]?.intValue {
+            guard n >= 1, n <= 500 else { return fail("copies is 1 to 500.") }
+            shares = (1...n).map(Double.init)
+        } else if let n = step["between"]?.intValue {
+            guard n >= 1, n <= 500 else { return fail("between is 1 to 500.") }
+            shares = (1...n).map { Double($0) / Double(n) }
+        }
+        if kind == "scale", !shares.isEmpty { return fail("scale makes no copies; move or rotate does.") }
+        if step["whole"]?.boolValue == true {
+            guard chosen.count == 1, let face = chosen.first else { return fail("whole takes one face of the solid.") }
+            return .success(.transformSolid(face, motion, copies: shares))
+        }
+        if chosen.contains(.last) {
+            return fail("last works with whole: true; otherwise name the faces by id.")
+        }
+        let picks = chosen.compactMap { c -> ModelerPick? in if case .id(let n) = c { .face(n) } else { nil } }
+            + edges.map { .edge($0) } + corners.map { .vertex($0) }
+        return .success(.transform(picks, motion, copies: shares))
     }
 }

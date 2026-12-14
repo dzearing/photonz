@@ -1,0 +1,32 @@
+{
+  "feature": "Move (M), Rotate (Q) and Scale (S) in the modelling view, with Option to copy and x5 or /5 rows",
+  "epic": "modeler-3d",
+  "task": "move-rotate-and-scale-in-the-modelling-view-with",
+  "summary": "Pick a face, an edge or a whole solid and press M, Q or S. Move follows the same snapping hints and arrow key axis locks as drawing; Rotate swings in 15 degree steps and reads a typed angle or a slope through the protractor's reader; Scale grows from the opposite corner (Option grows from the middle) and reads one factor or three. Moving one face or edge stretches the faces beside it and the solid stays closed. Option while moving makes a copy, and typing x5 after it makes five copies spaced alike (/5 puts them between). Each step is one undo, and agents get the same through model_solid.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any picture: Layer > Model a Solid. Verified by Scripts/playtest/modeler-window-row-walk.json (6 real window pictures, Screen Recording granted, screen unlocked), ModelerTransformTests, ModelerMoveSessionTests and ModelerMoveFuzzTests (10,000 random moves and copies: 0 inside out, 0 open, 0 broken, 0 changed when refused).",
+  "switched": {},
+  "try": [
+    { "do": "Make a wall (draw a 6 m by 0.2 m rectangle and push it up 2.5 m), then draw a small rectangle on its face: a window. Double click the window to pick it with its edges.", "shot": "2026-12-14-modeler-move-0-window-picked-sc.png" },
+    { "do": "Press M, press Option (the tag says Copy), click a corner of the window and move right: a copy follows with the distance and an On red axis hint.", "shot": "2026-12-14-modeler-move-1-copy-follows-sc.png" },
+    { "do": "Type 1 and press Return: the copy lands exactly 1 m along.", "shot": "2026-12-14-modeler-move-2-copy-landed-sc.png" },
+    { "do": "Now type x5 and press Return: five copies in all, 1 m apart, a row of six windows. Triple click the wall to see 12 faces.", "shot": "2026-12-14-modeler-move-3-row-of-windows-sc.png" },
+    { "do": "Command Z: the four extra copies come off in one step, the first copy stays.", "shot": "2026-12-14-modeler-move-4-array-undone-sc.png" },
+    { "do": "Shift Command Z brings the row back. Turn to the iso view: each window is a face cut into the wall.", "shot": "2026-12-14-modeler-move-5-row-iso-sc.png" },
+    { "do": "Draw a box, pick its top face, press M and press Up: the top only goes up and the sides stretch with it. Type 0.75 and Return." },
+    { "do": "Pick a whole box (triple click), press Q, click a centre and a base, swing round: it steps by 15 degrees. Type 1:2 and Return for a slope. Then press S, drag a corner and type 2, 1, 3 for red, green and blue factors." }
+  ],
+  "evaluate": [
+    "Should x5 mean five copies after the first (six windows, as here and as SketchUp does) or five windows in all?",
+    "Option toggles copying on for the rest of the move (it does not have to be held). Is that what you expect, or should letting go of Option go back to a plain move?",
+    "When a move would bend a face beside it (a lone corner of a box, say), the move is refused and the outline vanishes. Is that clear enough, or do you want the words to show at the pointer?",
+    "Is Scale growing from the opposite corner by default, and from the middle with Option, the right way round?"
+  ],
+  "rough": [
+    "The mock's tool bar has an Arc tool between Line and Rectangle; the modelling view has no Arc tool yet. That is a-3d-modeler-part-1-open-any-solid-and-edit-its's drawing checklist item.",
+    "The mock's tool bar ends Push Pull, Move, Rotate, Scale | Eraser; ours also has Offset after Scale, and Tape Measure and Protractor after Eraser. Those came from precise-modelling-the-sketchup-way-a-tape-measur, which placed them by the UX-PATTERNS placement contract (tool bar).",
+    "Copying a single face redraws its outline only, so a face with holes copies without them, and a face with both arcs and straight sides copies only as part of a whole solid (Copy the whole solid). Whole solids copy with everything.",
+    "A move that would bend a neighbouring face is refused rather than folding the face into triangles. SketchUp folds; we keep faces flat and exact. Kept as a decision in this task's log.",
+    "Copies that overlap another solid sit inside it and are not joined or cut. Combining solids belongs to a-3d-modeler-part-2-shape-tools-that-stay-editab.",
+    "The walk drives Move only. Rotate and Scale are covered by ModelerMoveSessionTests (snaps, typed angle and slope, typed factors) and the fuzz test, not by a walk picture."
+  ]
+}

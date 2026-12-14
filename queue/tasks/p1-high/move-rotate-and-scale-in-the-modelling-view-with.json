@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.528Z",
-  "updated": "2026-12-14T13:16:30.693Z",
+  "updated": "2026-12-14T14:39:28.298Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of a-3d-modeler-part-1 ('Select, move, rotate and scale with snapping; copy while moving and type a count to make an array'). Part 1 run 5's next-runner note: 'Select picks faces/edges, then Move (M) and Rotate (Q) with the same inference (pass from: the grab point to picker.infer), copy with Option and type x5 or /5 for arrays'. Kernel: ModelerBody, ModelerInference, ModelerSession (PhotonzCore, TDD first). Read the session outside change{} in any new mouse handler (crash noted in part 1 log 14:31). Part 1 log also: snapPoints are rebuilt on every pointer move; cache per plane if a move makes it slow.",
@@ -46,6 +46,34 @@
     {
       "t": "2026-12-14T13:16:30.692Z",
       "note": "seq 20 -> 20"
+    },
+    {
+      "t": "2026-12-14T13:19:14.001Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T14:26:56.638Z",
+      "note": "owns these walks: modeler-window-row-walk"
+    },
+    {
+      "t": "2026-12-14T14:39:28.036Z",
+      "note": "Decision: a move that would bend a face beside it (a lone corner, a slanted plane that cannot stay flat) is refused with 'A face beside it would bend' rather than folding the face into triangles as SketchUp does. Faces stay exact and flat; revisit only if people ask for free corner moves."
+    },
+    {
+      "t": "2026-12-14T14:39:28.124Z",
+      "note": "Rough, below the follow-up bar: copying a single face redraws its outline only, so its holes are not copied, and a face mixing arcs and straight sides copies only with the whole solid (Copy the whole solid). Whole-solid copies carry everything."
+    },
+    {
+      "t": "2026-12-14T14:39:28.209Z",
+      "note": "Option during Move or Rotate turns copying on for the rest of that move (a toggle, as SketchUp does), because any key typed mid-move used to drop it. x5 after a copy makes five copies (six in a row with the original), /5 puts four between."
+    },
+    {
+      "t": "2026-12-14T14:39:28.297Z",
+      "note": "ModelerPicking.connected now joins through hole loops, so triple click picks a recess or window cut into a face with the rest of its solid. The broader face check after a transform is local to ModelerTransform.swift (movedProblems); widening ModelerBody.check(changedSince:) globally broke ModelerFuzzTests because nested operations check part-way states."
     }
+  ],
+  "started": "2026-12-14T13:19:14.000Z",
+  "walks": [
+    "modeler-window-row-walk"
   ]
 }

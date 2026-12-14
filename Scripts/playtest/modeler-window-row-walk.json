@@ -1,0 +1,395 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-window-row-walk",
+  "seed": "Move (M) with Option and x5 in the modelling view, at Next defaults with no flag changed (task move-rotate-and-scale-in-the-modelling-view-with). A wall 6 by 2.5 by 0.2 is made by model_solid and opened with Layer > Model a Solid, seen from the front. Rectangle (R) draws a window 0.5 by 0.75 on the wall from two grid corners. Select's double click picks the window and its edges. Move (M) with Option held grabs the window's bottom left corner and follows the pointer right along the red axis: the copy shows where it will land and the original stays. 1 typed and Return lands the copy exactly 1 m along; x5 typed and Return makes five copies in all, spaced 1 m, cut into the wall: six windows. A triple click on the wall counts its faces at each stage (the wall's six, then one more per window). Command Z takes the four the array added off in one step; Shift Command Z puts them back. Points are model points (space model).",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [3, 0, 0.1], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}]}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "key",
+      "key": "r"
+    },
+    {
+      "do": "move",
+      "at": [
+        0.25,
+        1.0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        0.25,
+        1.0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        0.75,
+        1.75,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "click",
+      "at": [
+        0.75,
+        1.75,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "click",
+      "at": [
+        5.9,
+        0.3,
+        0.2
+      ],
+      "space": "model",
+      "count": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Faces",
+      "reads": "7"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "click",
+      "at": [
+        0.5,
+        1.4,
+        0.2
+      ],
+      "space": "model",
+      "count": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "1 face, 4 edges"
+    },
+    {
+      "do": "describe",
+      "stage": "0-window-picked",
+      "note": "a window 0.5 by 0.75 drawn on the wall with Rectangle, picked with its edges by a double click"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-window-picked"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "move",
+      "at": [
+        0.25,
+        1.0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        0.25,
+        1.0,
+        0.2
+      ],
+      "space": "model",
+      "modifiers": [
+        "option"
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        1.2,
+        1.0,
+        0.2
+      ],
+      "space": "model",
+      "modifiers": [
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "expect",
+      "control": "Size",
+      "reads": "1 m"
+    },
+    {
+      "do": "describe",
+      "stage": "1-copy-follows",
+      "note": "Move (M) with Option: grabbed by its bottom left corner, the copy follows the pointer along the red axis, 1 m from the window, which stays where it was"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-copy-follows"
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "2-copy-landed",
+      "note": "1 typed and Return: the copy lands exactly 1 m along, a second window cut into the wall"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-copy-landed"
+    },
+    {
+      "do": "key",
+      "key": "x"
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "expect",
+      "control": "Size",
+      "reads": "x5"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "click",
+      "at": [
+        5.9,
+        0.3,
+        0.2
+      ],
+      "space": "model",
+      "count": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Faces",
+      "reads": "12"
+    },
+    {
+      "do": "describe",
+      "stage": "3-row-of-windows",
+      "note": "x5 and Return: five copies in all, 1 m apart, each cut into the wall: the window and five copies in a row"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-row-of-windows"
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ],
+      "menuItem": "Undo"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "click",
+      "at": [
+        5.9,
+        0.3,
+        0.2
+      ],
+      "space": "model",
+      "count": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Faces",
+      "reads": "8"
+    },
+    {
+      "do": "describe",
+      "stage": "4-array-undone",
+      "note": "Command Z: the four copies the array added come off in one step, the first copy stays"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-array-undone"
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command",
+        "shift"
+      ],
+      "menuItem": "Redo"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "click",
+      "at": [
+        5.9,
+        0.3,
+        0.2
+      ],
+      "space": "model",
+      "count": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Faces",
+      "reads": "12"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "5-row-iso",
+      "note": "the row of six windows seen from the corner after Shift Command Z put the array back"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-row-iso"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    }
+  ]
+}

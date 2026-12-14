@@ -229,6 +229,14 @@ public enum ModelerError: Error, Hashable, Sendable {
     /// Erasing the edge would open a solid: the faces meeting there are at an
     /// angle, so there is no flat face to join them into.
     case wouldOpen
+    /// Move, Rotate or Scale with nothing picked, or a copy with no face.
+    case nothingPicked
+    /// A face joined to what moved would have to bend (or a circle become
+    /// an ellipse) to follow it.
+    case wouldBend
+    /// A face whose outline mixes straight sides and arcs is copied only
+    /// with the whole solid it belongs to.
+    case cannotCopy
 }
 
 /// How finely round things are cut into triangles for drawing.

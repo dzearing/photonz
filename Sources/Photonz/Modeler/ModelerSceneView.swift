@@ -385,9 +385,10 @@ final class ModelerStage {
         if let laying = session.layingGuide, let node = Self.lines(runs(laying), colour: Self.redline, onTop: true) {
             draftNode.addChildNode(node)
         }
-        // The protractor: its dial of 15 degree ticks round the centre, and
-        // the wedge from the base to the guide, sized for the viewport.
-        if case .protractor(let plane, let centre, let base, let to)? = session.draft {
+        // The protractor (and Rotate's): its dial of 15 degree ticks round
+        // the centre, and the wedge from the base to the guide, sized for
+        // the viewport.
+        if let (plane, centre, base, to) = session.draft?.dial {
             let radius = distance * 0.09
             let start = base ?? ((to - centre).length > 1e-9 ? (to - centre).normalized : plane.u)
             let dial = ModelerProtractor.dial(centre: centre, plane: plane, base: start, radius: radius)
@@ -409,7 +410,7 @@ final class ModelerStage {
     static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
         switch draft {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
-        case .pull, .tape, .offset, .protractor: nil
+        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale: nil
         }
     }
 
@@ -633,7 +634,7 @@ final class ModelerSceneNSView: SCNView {
         let r = ray(p)
         let through = controller.view.panes.indices.contains(pane) && controller.view.panes[pane].display.picksThroughFaces
         controller.change {
-            $0.copyFace = event.modifierFlags.contains(.option)
+            $0.holdOption(event.modifierFlags.contains(.option))
             $0.seesThrough = through
             $0.move(r, at: p)
         }
@@ -655,7 +656,7 @@ final class ModelerSceneNSView: SCNView {
             return
         }
         controller.act {
-            $0.copyFace = event.modifierFlags.contains(.option)
+            $0.holdOption(event.modifierFlags.contains(.option))
             return $0.press(r, at: p)
         }
     }
@@ -668,7 +669,7 @@ final class ModelerSceneNSView: SCNView {
         }
         let r = ray(p)
         controller.change {
-            $0.copyFace = event.modifierFlags.contains(.option)
+            $0.holdOption(event.modifierFlags.contains(.option))
             $0.drag(r, at: p)
         }
     }
@@ -696,7 +697,7 @@ final class ModelerSceneNSView: SCNView {
         }
         let r = ray(p)
         controller.act {
-            $0.copyFace = event.modifierFlags.contains(.option)
+            $0.holdOption(event.modifierFlags.contains(.option))
             return $0.release(r, at: p)
         }
     }

@@ -288,4 +288,31 @@ struct AgentModelerTests {
         #expect(flat.width == 400 && flat.height >= 1)
         #expect(ModelerPlacement.pointsPerUnit(old, bounds: oldBounds) == 100)
     }
+
+    @Test("Move, rotate and scale read as steps, with copies spaced or dividing, and run as the person's tools do")
+    func movesRotatesAndScales() throws {
+        let row = try Self.call(#"{"steps": [{"move": 9, "by": [1, 0, 0], "copies": 5}]}"#)
+        #expect(row.steps == [.transform([.face(9)], .move(Vec3(1, 0, 0)), copies: [1, 2, 3, 4, 5])])
+        let split = try Self.call(#"{"steps": [{"move": [9, 10], "edges": [3], "by": [0, 0, 4], "between": 4}]}"#)
+        #expect(split.steps == [.transform([.face(9), .face(10), .edge(3)], .move(Vec3(0, 0, 4)), copies: [0.25, 0.5, 0.75, 1])])
+        let turn = try Self.call(#"{"steps": [{"rotate": "last", "whole": true, "center": [0, 0, 0], "angle": 90, "copies": 3}]}"#)
+        #expect(turn.steps == [.transformSolid(.last, .rotate(centre: .zero, axis: Vec3(0, 1, 0), degrees: 90), copies: [1, 2, 3])])
+        let grow = try Self.call(#"{"steps": [{"scale": 4, "center": [0, 0, 0], "factor": [2, 1, 1]}]}"#)
+        #expect(grow.steps == [.transform([.face(4)], .scale(centre: .zero, factors: Vec3(2, 1, 1)), copies: [])])
+        #expect(try Self.refusal(#"{"steps": [{"move": 9}]}"#)?.contains("by") == true)
+        #expect(try Self.refusal(#"{"steps": [{"scale": 9, "center": [0,0,0], "factor": 2, "copies": 2}]}"#)?.contains("no copies") == true)
+        #expect(try Self.refusal(#"{"steps": [{"rotate": 9, "center": [0,0,0]}]}"#)?.contains("angle") == true)
+
+        // A box, its top lifted, then the whole box copied twice along x.
+        var body = ModelerBody()
+        try body.run([.draw(.rectangle(center: .zero, width: 2, height: 2), on: nil), .pushPull(.last, by: 1, newFace: false)])
+        let top = try #require(ModelerTransformTests.top(body))
+        let more = try Self.call(#"{"steps": [{"move": \#(top), "by": [0, 1, 0]}, {"move": \#(top), "whole": true, "by": [3, 0, 0], "copies": 2}]}"#)
+        try body.run(more.steps)
+        #expect(body.check().isEmpty)
+        #expect(Self.near(body.volume(), 24))
+        // A face that is not there says so.
+        var again = body
+        #expect(throws: ModelerStepFailure.self) { try again.run([.transform([.face(9_999)], .move(Vec3(1, 0, 0)))]) }
+    }
 }

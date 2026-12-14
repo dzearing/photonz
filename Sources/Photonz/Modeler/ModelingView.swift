@@ -301,7 +301,8 @@ struct ModelerPickMarks: View {
         let camera = controller.camera(of: pane)
         let corners = session.pickMode == .vertex && session.tool == .select
             ? controller.visibleCorners(pane: pane, size: size) : []
-        let marks = Self.marks(session.picks, in: session.body)
+        // While Move, Rotate or Scale is under way the picks ride along.
+        let marks = Self.marks(session.picks, in: session.preview ?? session.body)
         let hover = session.hoverPick.map { Self.marks([$0], in: session.body) }
         let pickedText = ModelerPickFacts.countText(session.picks)
         // Behind a face (unless the view sees through) a pick is drawn

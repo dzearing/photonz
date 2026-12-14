@@ -159,12 +159,23 @@ public enum ModelerPicking {
             byVertex[e.start, default: []].append(id)
             if e.end != e.start { byVertex[e.end, default: []].append(id) }
         }
+        // A face joins its outline to its holes, which share no edge with
+        // it: a recess in a top is part of the box.
+        var facesByEdge: [Int: [Int]] = [:]
+        for (fid, f) in body.faces {
+            for loop in f.loops { for c in loop { facesByEdge[c.edge, default: []].append(fid) } }
+        }
         var seen = Set(seeds)
         var edgeSet: Set<Int> = []
+        var facesSeen: Set<Int> = []
         while let v = seeds.popLast() {
             for id in byVertex[v] ?? [] {
                 edgeSet.insert(id)
-                for w in ends(of: id, in: body) where !seen.contains(w) {
+                var next = ends(of: id, in: body)
+                for fid in facesByEdge[id] ?? [] where facesSeen.insert(fid).inserted {
+                    next += vertices(of: fid, in: body)
+                }
+                for w in next where !seen.contains(w) {
                     seen.insert(w)
                     seeds.append(w)
                 }
