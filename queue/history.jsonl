@@ -24524,3 +24524,13 @@
 {"t":"2026-12-14T13:17:38.375Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":210,"to":220}
 {"t":"2026-12-14T13:18:54.122Z","ev":"triage","summary":"settled the parked sizzle work: dropped 36 later-epic reel features, folded 1, retagged 37 broken things and 7 p1 tasks to now epics (6 user asks kept); 1 p3 bug to p2 (export sound 44 ms late); filed 1 focus task (door into 3D); 1 leftover settled (stash kept); 0 reset; renumbered p1/p2/p3; open 170 -> 135"}
 {"t":"2026-12-14T13:18:54.153Z","ev":"digest","file":"2026-12-14.md"}
+{"t":"2026-12-14T13:19:14.006Z","ev":"task_started","id":"move-rotate-and-scale-in-the-modelling-view-with","title":"Move, rotate and scale in the modelling view, with snapping, copies and typed arrays","priority":"p1-high"}
+{"t":"2026-12-14T13:33:25.993Z","ev":"task_created","id":"sweep-a-curved-profile-along-any-curved-path-the","priority":"p1-high","title":"Sweep a curved profile along any curved path, the way SketchUp's Follow Me should work: clean mitred corners, no twist, no broken geometry on tight bends, a handrail down a spiral"}
+{"t":"2026-12-14T13:33:26.152Z","ev":"task_resequenced","id":"sweep-a-curved-profile-along-any-curved-path-the","from":195,"to":25}
+{"t":"2026-12-14T13:33:26.241Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
+{"t":"2026-12-14T14:26:56.640Z","ev":"task_walks","id":"move-rotate-and-scale-in-the-modelling-view-with","walks":["modeler-window-row-walk"]}
+{"t":"2026-12-14T14:39:28.038Z","ev":"task_note","id":"move-rotate-and-scale-in-the-modelling-view-with"}
+{"t":"2026-12-14T14:39:28.126Z","ev":"task_note","id":"move-rotate-and-scale-in-the-modelling-view-with"}
+{"t":"2026-12-14T14:39:28.211Z","ev":"task_note","id":"move-rotate-and-scale-in-the-modelling-view-with"}
+{"t":"2026-12-14T14:39:28.299Z","ev":"task_note","id":"move-rotate-and-scale-in-the-modelling-view-with"}
+{"t":"2026-12-14T14:40:09.991Z","ev":"task_done","id":"move-rotate-and-scale-in-the-modelling-view-with","from":"in_progress","note":"Move (M), Rotate (Q), Scale (S) in the Next modelling view, commit f004c340e: ModelerTransform.swift (exact moves, turns, scales, copies; neighbours stretch, bends refused), ModelerSession+Move.swift (inference, axis locks, typed distance/angle/slope/factors, Option copy toggle, x5 and /5 rows), model_solid move/rotate/scale steps with whole/copies/between (skill updated). Verified: full Scripts/test.sh green, ModelerMoveFuzzTests 10,000 moves 0 inside out 0 open, walk modeler-window-row-walk green with 6 real window pictures, audit queue/audits/2026-12-14-move-rotate-and-scale-in-the-modelling-view-with.json."}
