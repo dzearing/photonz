@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:09:58.313Z",
-  "updated": "2026-12-14T13:16:30.604Z",
+  "updated": "2026-12-14T22:40:38.402Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
@@ -215,6 +215,10 @@
     {
       "t": "2026-12-14T13:16:30.603Z",
       "note": "seq 10 -> 10"
+    },
+    {
+      "t": "2026-12-14T22:40:38.401Z",
+      "note": "USER 2026-12-14 hit the missing box pick in the dev app; box-drag picking moved to drag-with-select-to-pick-a-group-of-things-in-th (seq 0.2, gesture decided there: Select drag = box, orbit on Space-drag, two fingers, middle button, O). Skip it here."
     }
   ],
   "started": "2026-12-14T12:21:48.910Z",

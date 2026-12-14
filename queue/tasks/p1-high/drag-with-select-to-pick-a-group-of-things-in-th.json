@@ -1,0 +1,36 @@
+{
+  "id": "drag-with-select-to-pick-a-group-of-things-in-th",
+  "title": "Drag with Select to pick a group of things in the modelling view: left to right picks what is inside, right to left picks what it touches",
+  "goal": "In the modelling view, dragging with the Select tool orbits the camera instead of drawing a selection box, so a person cannot pick several things at once. Dragging on empty space with Select should draw a box that picks everything in it, the way SketchUp does, while orbit stays one gesture away.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.2,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T22:40:38.153Z",
+  "updated": "2026-12-14T22:40:38.301Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-14, trying the modeler in Photonz Dev: \"with the selection tool, I can't select a group of things\". Cause found in the task log, not yet reproduced on screen: precise-modelling-the-sketchup-way-a-tape-measur shipped point, edge and face picking (dd8a2283f) and left box-drag picking open because 'Select's drag orbits in this view (a trackpad has no middle button), so a box drag needs a gesture choice'. Decided here, as SketchUp does: Select drag on empty space is the box; orbit moves to Space-drag (already works, modeler-first-solid-walk), two-finger drag, middle button and an O tool. This task takes box picking out of that task's open list; log there.",
+  "acceptance": [
+    "Reproduced first: a walk drags with Select across two faces and an edge on today's build and shows the camera turning and nothing picked; that walk fails before and passes after",
+    "Select drag on empty space draws a box: left to right (solid outline) picks only what lies wholly inside; right to left (dashed outline) picks everything it touches, as in SketchUp; the box is drawn in the house selection style, never covering the pick hints",
+    "It follows the pick mode: in point, edge or face mode it picks only that kind; with no mode it picks faces and edges (and whole groups or solids when those exist, the groups and components task)",
+    "Shift adds to the pick, Command removes, Shift and Command together toggles, matching the click rules that already shipped (dd8a2283f)",
+    "Orbit is never lost: Space-drag, a two-finger trackpad drag, the middle mouse button and an Orbit tool (O) all still orbit; a drag that starts on a thing with Select moves nothing by surprise (it starts a box from there only if nothing is under the pointer, else it picks that thing); the tooltip and the Edit > Tools menu name each gesture",
+    "Measured: a box over 10,000 faces picks in under 16 ms (number in the audit)",
+    "The pick is one step: Command-Z restores the previous pick if picks are undoable in this view, otherwise say so in the audit; agent tool: pick by a box in view points, listed in the shipped skill",
+    "A walk picks a group of faces on the house and a ring of edges by each box direction, with pictures judged at full size; audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T22:40:38.155Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-14T22:40:38.300Z",
+      "note": "seq 195 -> 0.2"
+    }
+  ]
+}
