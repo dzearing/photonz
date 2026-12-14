@@ -3113,6 +3113,15 @@ struct EditorCommands: Commands {
                     set: { _ in editor?.run(.modelerShowGuides) }))
                 .keyboardShortcut(";", modifiers: .command)
             }
+            // The unit sizes are read and typed in (`ModelerUnits.swift`);
+            // its precision is the panel's, under Units.
+            Menu("Units") {
+                ForEach(ModelerUnit.allCases, id: \.self) { unit in
+                    Toggle(unit.title, isOn: Binding(
+                        get: { editor?.modelerView.units.unit == unit },
+                        set: { _ in editor?.run(.modelerUnits, ["unit": .string(unit.rawValue)]) }))
+                }
+            }
             // One viewport or four; from four, the active one alone. One key
             // both ways, Blender's Toggle Quad View (UX-PATTERNS §7, the
             // modelling view's keys; `pages/modeler.html`).

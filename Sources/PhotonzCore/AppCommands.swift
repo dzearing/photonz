@@ -310,6 +310,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerDeleteGuides = "modeler_delete_guides"
     case modelerRoundCorners = "modeler_round_corners"
     case modelerPickMode = "modeler_pick_mode"
+    case modelerUnits = "modeler_units"
 }
 
 /// One thing a command can be told besides its name.
@@ -1135,6 +1136,15 @@ public enum AppCommandTable {
                                  required: true)],
                  also: ["Vertex Select", "Edge Select", "Face Select", "Select Mode", "Pick Points", "Pick Edges",
                         "Pick Faces", "Loop Select", "Edge Loop"]),
+            // The unit sizes are read and typed in, and how finely
+            // (`ModelerUnits.swift`): SketchUp's Model Info > Units.
+            make(.modelerUnits, "Units", "View > Units", .view, needs: modelingView,
+                 options: [.init("unit", .choice(ModelerUnit.allCases.map(\.rawValue)),
+                                 "The unit the modelling view reads and takes sizes in: mm, cm, m, in, or ftin (feet and inches, 8' 2 1/2\"). A bare typed number is in it; a number with its own unit converts. The snapping grid follows it. Agent tools still take metres."),
+                           .init("precision", .amount(minimum: 0, maximum: 6),
+                                 "How finely sizes read: decimal places, or for ftin the inch split into 2 to this power (3 is 1/8\"). Left out, the unit's usual one.")],
+                 also: ["Model Units", "Millimetres", "Centimetres", "Metres", "Inches", "Feet", "Imperial", "Metric",
+                        "Precision", "Model Info"]),
             make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
                  needs: "guides laid with the Tape Measure in the modelling view",
                  also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),

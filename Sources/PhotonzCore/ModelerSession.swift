@@ -453,8 +453,10 @@ public enum ModelerTyped {
         ("\"", 0.0254), ("'", 0.3048),
     ]
 
-    /// The sizes typed, in metres; nil when it does not read as sizes.
-    public static func values(_ text: String) -> [Double]? {
+    /// The sizes typed, in metres; nil when it does not read as sizes. A
+    /// bare number is `bare` metres (the model's unit, `ModelerUnits`); a
+    /// number with a unit of its own is in that unit.
+    public static func values(_ text: String, bare: Double = 1) -> [Double]? {
         let unified = text.lowercased()
             .replacingOccurrences(of: "×", with: ",")
             .replacingOccurrences(of: "x", with: ",")
@@ -469,21 +471,42 @@ public enum ModelerTyped {
                 out.append(feetAndInches)
                 continue
             }
-            var scale = 1.0
+            var scale = bare
             for (unit, k) in units where part.hasSuffix(unit) {
                 part = String(part.dropLast(unit.count)).trimmingCharacters(in: .whitespaces)
                 scale = k
                 break
             }
-            guard !part.isEmpty, part.allSatisfy({ "0123456789.-+".contains($0) }), let n = Double(part),
-                  n.isFinite else { return nil }
+            guard let n = Self.amount(part) else { return nil }
             out.append(n * scale)
         }
         return out
     }
 
-    /// Feet and inches together, as a builder writes them: 1' 6", 1'6, in
-    /// metres; nil for anything else.
+    /// A number as typed, with a fraction a builder writes: 2.5, -3,
+    /// 1/2, 2 1/2; nil for anything else.
+    static func amount(_ part: String) -> Double? {
+        let words = part.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+        func plain(_ w: String) -> Double? {
+            guard !w.isEmpty, w.allSatisfy({ "0123456789.-+".contains($0) }), let n = Double(w), n.isFinite else { return nil }
+            return n
+        }
+        func fraction(_ w: String) -> Double? {
+            let p = w.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+            guard p.count == 2, let a = plain(p[0]), let b = plain(p[1]), b != 0, a >= 0, b > 0 else { return nil }
+            return a / b
+        }
+        switch words.count {
+        case 1: return plain(words[0]) ?? fraction(words[0])
+        case 2:
+            guard let whole = plain(words[0]), let f = fraction(words[1]) else { return nil }
+            return whole < 0 || words[0].hasPrefix("-") ? whole - f : whole + f
+        default: return nil
+        }
+    }
+
+    /// Feet and inches together, as a builder writes them: 1' 6", 1'6,
+    /// 8' 2 1/2", in metres; nil for anything else.
     static func feetAndInches(_ part: String) -> Double? {
         let pieces = part.split(separator: "'", maxSplits: 1, omittingEmptySubsequences: false)
         guard pieces.count == 2 else { return nil }
@@ -492,9 +515,9 @@ public enum ModelerTyped {
         if inches.hasSuffix("\"") { inches = String(inches.dropLast()).trimmingCharacters(in: .whitespaces) }
         if inches.hasSuffix("in") { inches = String(inches.dropLast(2)).trimmingCharacters(in: .whitespaces) }
         let feet = pieces[0].trimmingCharacters(in: .whitespaces)
-        guard feet.allSatisfy({ "0123456789.".contains($0) }), inches.allSatisfy({ "0123456789.".contains($0) }),
-              let f = Double(feet), let i = Double(inches), f.isFinite, i.isFinite else { return nil }
-        return f * 0.3048 + i * 0.0254
+        guard feet.allSatisfy({ "0123456789.-".contains($0) }), let f = Double(feet), f.isFinite,
+              let i = amount(inches), i >= 0 else { return nil }
+        return f < 0 || feet.hasPrefix("-") ? f * 0.3048 - i * 0.0254 : f * 0.3048 + i * 0.0254
     }
 
     /// A length in metres as the view shows it: "2.5 m", "1.235 m".
@@ -618,22 +641,22 @@ public enum ModelerDraft: Hashable, Sendable {
         }
     }
 
-    /// The measurement shown beside it.
-    public var readout: String {
+    /// The measurement shown beside it, in the model's units.
+    public func readout(_ units: ModelerUnits = ModelerUnits()) -> String {
         switch self {
         case .rectangle:
             let (w, h) = sides
-            return "\(ModelerTyped.number(abs(w))) × \(ModelerTyped.number(abs(h))) m"
+            return units.words([abs(w), abs(h)], separator: " × ")
         case .circle(_, _, let c, let rim):
-            return "r \(ModelerTyped.words((rim - c).length))"
+            return "r \(units.words((rim - c).length))"
         case .pull(_, _, _, let d):
-            return ModelerTyped.words(d)
+            return units.words(d)
         case .line(_, _, let points, let to):
-            return ModelerTyped.words(((points.last ?? to) - to).length)
+            return units.words(((points.last ?? to) - to).length)
         case .tape(let start, let to):
-            return ModelerTyped.words((to - start.foot(of: to)).length)
+            return units.words((to - start.foot(of: to)).length)
         case .offset(_, _, let d, _, _, _):
-            return ModelerTyped.words(abs(d)) + (d < 0 ? " in" : " out")
+            return units.words(abs(d)) + (d < 0 ? " in" : " out")
         }
     }
 
@@ -709,6 +732,11 @@ public struct ModelerSession: Sendable {
     public var camera: ModelerCamera
     /// The grid's spacing in metres; 0 is no grid.
     public var grid: Double = 0.25
+    /// The unit sizes are read and typed in (`ModelerUnits`); the grid
+    /// follows it.
+    public var units = ModelerUnits() {
+        didSet { if units.unit != oldValue.unit { grid = units.grid } }
+    }
     /// Option held: a push-pull copies the face out and leaves its outline.
     public var copyFace = false
     /// Faces hide nothing from the pointer (X-ray, Wireframe:
@@ -969,7 +997,7 @@ public struct ModelerSession: Sendable {
     public var readout: String? {
         guard let draft else { return nil }
         if !typed.isEmpty { return typed }
-        return draft.readout
+        return draft.readout(units)
     }
 
     /// Where the readout sits: the far corner of a shape, the moved face.
@@ -1335,7 +1363,7 @@ public struct ModelerSession: Sendable {
     // MARK: Typing
 
     /// Characters that go to a size while something is being drawn.
-    static let sizeCharacters = Set("0123456789.,-+x×mcikftn'\" ")
+    static let sizeCharacters = Set("0123456789.,-+x×mcikftn'\" /")
 
     /// A character typed. True when it went to the size being typed; false
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
@@ -1354,7 +1382,7 @@ public struct ModelerSession: Sendable {
     public mutating func enter() -> [ModelerStep]? {
         guard var draft else { return nil }
         if !typed.isEmpty {
-            guard let values = ModelerTyped.values(typed) else {
+            guard let values = units.values(typed) else {
                 typed = ""
                 return nil
             }

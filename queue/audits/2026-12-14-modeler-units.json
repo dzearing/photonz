@@ -1,0 +1,30 @@
+{
+  "feature": "Units and precision in the modelling view",
+  "epic": "modeler-3d",
+  "summary": "A model can now be read and typed in millimetres, centimetres, metres, inches or feet and inches, as finely as you choose. Every size in the panel, the tag beside the pointer and every typed number use it, a number with its own unit still converts (2' in a millimetre model), the snapping grid steps in round numbers of the unit, and the choice is kept with the document.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from the walk Scripts/playtest/modeler-units-walk.json (real window captures, screen unlocked).",
+  "switched": {},
+  "try": [
+    { "do": "Layer > Model a Solid on a modelled solid, press Space and click empty ground so nothing is picked: under the model's size the panel now has a Units section.", "shot": "2026-12-14-modeler-units-1-metres-sc.png" },
+    { "do": "Pick Millimetres from Units (or View > Units > Millimetres): the sizes read 4000 mm, 2500 mm.", "shot": "2026-12-14-modeler-units-2-millimetres-sc.png" },
+    { "do": "Type 2' into Width and press Return: the wall becomes two feet wide and reads 610 mm.", "shot": "2026-12-14-modeler-units-3-typed-feet-sc.png" },
+    { "do": "Pick 0.1 mm from Precision: the same width reads 609.6 mm. Command Z takes the width back and leaves the unit alone.", "shot": "2026-12-14-modeler-units-4-finer-sc.png" },
+    { "do": "Pick Feet and Inches: sizes read 13' 1 1/2\" and 8' 2 3/8\", to the eighth of an inch.", "shot": "2026-12-14-modeler-units-5-feet-and-inches-sc.png" },
+    { "do": "Press T, click the wall's left edge and move right: the tag reads feet, stepping a foot at a time.", "shot": "2026-12-14-modeler-units-6-tape-in-feet-sc.png" },
+    { "do": "Type 36 and press Return (a bare number is inches here), then press R and start a rectangle on the guide: its tag reads 4' × 3' 4 3/8\".", "shot": "2026-12-14-modeler-units-7-rectangle-in-feet-sc.png" },
+    { "do": "Click Done, then Layer > Model a Solid again: the model still reads in feet and inches.", "shot": "2026-12-14-modeler-units-8-kept-sc.png" }
+  ],
+  "evaluate": [
+    "Is the panel, under the model's size when nothing is picked, where you would look for units, or do you want them somewhere else as well?",
+    "In feet and inches, does a bare number meaning inches match how you type sizes?",
+    "Should areas in a millimetre model read in m² (as now) or in the unit squared?",
+    "Is a 100 mm snapping step right for millimetres and centimetres, and 1' for feet and inches?"
+  ],
+  "rough": [
+    "No mock draws units; the Units section sits under the mock's Model section (modeler.html, the panel with nothing picked), which the app goes further than.",
+    "Precision is set in the panel only; View > Units lists the five units but not the precisions, to keep the menu short.",
+    "In feet and inches the ground grid draws a line every yard (3') so it looks as open as the metre grid; the snapping grid is still 1'.",
+    "Agent tools (model_solid, read_document) stay in metres whatever the person picks, so an agent's numbers never change meaning; run_command modeler_units sets the person's unit.",
+    "Still open on this task (precise-modelling-the-sketchup-way-a-tape-measur): protractor and typed rotate angle, box-drag picking, offsetting a picked edge loop, Divide's snappable points, the tape's scale-to-length, and the window walk's push all the way through (part 1's through-holes)."
+  ]
+}

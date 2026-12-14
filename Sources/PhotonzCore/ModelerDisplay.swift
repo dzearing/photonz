@@ -91,6 +91,9 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
     /// The tape measure's guides, in every viewport (View ▸ Show ▸ Guides):
     /// hidden, they are neither drawn nor drawn to.
     public var showsGuides = true
+    /// The unit sizes are read and typed in, and how finely
+    /// (`ModelerUnits`): the document's, for every model in it.
+    public var units = ModelerUnits()
 
     public init(display: ModelerDisplay = .shaded, showsEdges: Bool = true, showsGrid: Bool = true,
                 showsAxes: Bool = true, showsGroundShadow: Bool = true, views: [String: ModelerModelViews] = [:]) {
@@ -133,7 +136,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views, panes, layout, active, showsGuides
+        case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views, panes, layout, active, showsGuides, units
     }
 
     /// A setting a later app added reads at its default, and a mode this app
@@ -150,6 +153,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         active = index.flatMap { (0..<Self.paneCount).contains($0) ? $0 : nil } ?? Self.mainPane
         views = (try? c.decodeIfPresent([String: ModelerModelViews].self, forKey: .views)) ?? [:]
         showsGuides = ((try? c.decodeIfPresent(Bool.self, forKey: .showsGuides)) ?? nil) ?? true
+        units = ((try? c.decodeIfPresent(ModelerUnits.self, forKey: .units)) ?? nil) ?? ModelerUnits()
         if !whole {
             let raw = try c.decodeIfPresent(String.self, forKey: .display)
             display = raw.flatMap(ModelerDisplay.init(rawValue:)) ?? .shaded
@@ -174,6 +178,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         if layout != .one { try c.encode(layout, forKey: .layout) }
         if active != Self.mainPane { try c.encode(active, forKey: .active) }
         if !showsGuides { try c.encode(showsGuides, forKey: .showsGuides) }
+        if units != ModelerUnits() { try c.encode(units, forKey: .units) }
     }
 }
 

@@ -348,6 +348,7 @@ final class ModelerController {
         change {
             $0.seesThrough = settings.display.picksThroughFaces
             $0.showsGuides = settings.showsGuides
+            $0.units = settings.units
         }
     }
 

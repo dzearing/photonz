@@ -392,6 +392,13 @@ extension EditorState {
         case .modelerRoundCorners: modeler?.toggleRoundCorners()
         case .modelerPickMode:
             if let word = call.word("mode") { modeler?.setPickMode(ModelerPickKind(rawValue: word)) }
+        case .modelerUnits:
+            guard let unit = call.word("unit").flatMap(ModelerUnit.init(rawValue:)) ?? (call.amount("precision") != nil ? modelerView.units.unit : nil) else { break }
+            let precision = call.amount("precision").map { Int($0.rounded()) }
+            changeModelerView { view in
+                let switched = view.units.switched(to: unit)
+                view.units = ModelerUnits(unit, precision: precision ?? switched.precision)
+            }
         case .modelerView:
             guard let modeler, let name = call.word("view") else { break }
             if let standard = ModelerStandardView(named: name) { modeler.show(standard) } else { modeler.showSaved(named: name) }
@@ -704,6 +711,10 @@ extension EditorState {
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerRoundCorners: return modeler != nil
+        case .modelerUnits:
+            guard modeler != nil else { return false }
+            if let word = call.word("unit") { return ModelerUnit(rawValue: word) != nil }
+            return call.amount("precision") != nil
         case .modelerPickMode:
             guard modeler != nil, let word = call.word("mode") else { return false }
             return word == "any" || ModelerPickKind(rawValue: word) != nil

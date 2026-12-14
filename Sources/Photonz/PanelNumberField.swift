@@ -103,6 +103,9 @@ struct PanelNumberField: View {
     /// shows, `*2`, `1920/2`. The transform bar's boxes do; the panel's read a
     /// leading plus as a plain number, as they always have.
     var sums = false
+    /// How the box reads what is typed in it, where it takes more than a
+    /// plain number (`NumberBox.landing`'s `read`).
+    var read: ((String) -> CGFloat?)?
     /// Whether the hand is changing this value right now, which the row look
     /// outlines (`TransformBar.liveFields`).
     var isLive = false
@@ -372,7 +375,7 @@ struct PanelNumberField: View {
     private func landDraft() -> Bool {
         switch NumberBox.landing(draft: draft, showing: showing, canClear: clear != nil,
                                  floor: floor, ceiling: ceiling, wholeNumbers: wholeNumbers,
-                                 offered: offered, sums: sums) {
+                                 offered: offered, sums: sums, read: read) {
         case .putBack:
             offer(showing.text)
             return false

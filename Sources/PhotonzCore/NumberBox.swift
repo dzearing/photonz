@@ -117,10 +117,13 @@ public enum NumberBox {
     ///     number it shows, `1920/2` worked out. The transform bar's boxes do;
     ///     the panel's read a leading plus as a plain number, as they always
     ///     have.
+    ///   - read: how this box reads what is typed in it, where it takes more
+    ///     than a plain number: the modelling view's sizes read 8' 2 1/2"
+    ///     and 300mm (`ModelerUnits.length`). Nil reads a number.
     public static func landing(draft: String, showing: Showing, canClear: Bool,
                                floor: CGFloat?, ceiling: CGFloat? = nil,
                                wholeNumbers: Bool, offered: String? = nil,
-                               sums: Bool = false) -> Landing {
+                               sums: Bool = false, read: ((String) -> CGFloat?)? = nil) -> Landing {
         if let offered, draft == offered { return .putBack }
         if draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             // Clearing takes a value away, so there has to be one. A box only
@@ -130,8 +133,9 @@ public enum NumberBox {
             guard canClear, case .number = showing else { return .putBack }
             return .clear
         }
-        let current: CGFloat? = if case .number(let text) = showing { LayerGeometry.parse(text) } else { nil }
-        guard let typed = sums ? TypedSum.value(draft, from: current) : LayerGeometry.parse(draft)
+        let parse = read ?? LayerGeometry.parse
+        let current: CGFloat? = if case .number(let text) = showing { parse(text) } else { nil }
+        guard let typed = sums ? TypedSum.value(draft, from: current) : parse(draft)
         else { return .putBack }
         return .land(held(wholeNumbers ? typed.rounded() : typed, floor: floor, ceiling: ceiling))
     }

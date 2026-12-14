@@ -213,8 +213,8 @@ public enum ModelerPickFacts {
     }
 
     /// A point as the panel reads it, in the axes' order: "0, 4, 2.6 m".
-    public static func pointText(_ p: Vec3) -> String {
-        [p.x, p.z, p.y].map(ModelerTyped.number).joined(separator: ", ") + " m"
+    public static func pointText(_ p: Vec3, _ units: ModelerUnits = ModelerUnits()) -> String {
+        units.words([p.x, p.z, p.y], separator: ", ")
     }
 
     static func faceFacts(_ id: Int, in body: ModelerBody) -> FaceFacts? {
@@ -292,13 +292,15 @@ public enum ModelerPickFacts {
 
     /// An edge's two ends as the panel reads them, in the axes' order (red,
     /// green, blue: x, z, then up): "0, 4, 2.6 → 5, 4, 2.6 m".
-    public static func endsText(_ edge: EdgeFacts) -> String {
-        func point(_ p: Vec3) -> String { [p.x, p.z, p.y].map(ModelerTyped.number).joined(separator: ", ") }
-        return "\(point(edge.start)) → \(point(edge.end)) m"
+    public static func endsText(_ edge: EdgeFacts, _ units: ModelerUnits = ModelerUnits()) -> String {
+        let (a, b) = (edge.start, edge.end)
+        return units.words([[a.x, a.z, a.y], [b.x, b.z, b.y]], separator: ", ", between: " → ")
     }
 
     /// An area: "13 m²".
-    public static func areaText(_ squareMetres: Double) -> String { "\(ModelerTyped.number(squareMetres)) m²" }
+    public static func areaText(_ squareMetres: Double, _ units: ModelerUnits = ModelerUnits()) -> String {
+        units.area(squareMetres)
+    }
 
     /// A slope to the nearest degree: "29°".
     public static func slopeText(_ degrees: Double) -> String { "\(Int(degrees.rounded()))°" }

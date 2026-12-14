@@ -22,8 +22,19 @@ struct ModelerPickInspector: View {
     /// The sections under Layers while modelling: Properties, once there is
     /// a model to say something about.
     @MainActor static func sections(_ modeler: ModelerController) -> [InspectorSectionID] {
-        if case .model(let m) = modeler.pickFacts, m.faces == 0 { return [] }
-        return [.modelerPick]
+        [.modelerPick]
+    }
+
+    /// Nothing picked: the model's Units section shows under its size, and
+    /// on an empty model alone, so the unit can be set before drawing.
+    @MainActor static func hasUnits(_ modeler: ModelerController) -> Bool {
+        if case .model = modeler.pickFacts { return true }
+        return false
+    }
+
+    @MainActor static func isEmpty(_ modeler: ModelerController) -> Bool {
+        if case .model(let m) = modeler.pickFacts { return m.faces == 0 }
+        return false
     }
 
     /// A face or the whole model has a Finish once there is a layer to dress;
@@ -59,13 +70,21 @@ struct ModelerPickInspector: View {
     var body: some View {
         if let modeler = editorState.modeler {
             VStack(alignment: .leading, spacing: 0) {
-                PropertiesSubsection(id: "modelerPick", title: Self.title(modeler), note: Self.headerName(modeler),
-                                     help: nil, isFirst: true) {
-                    rows(modeler)
+                if !Self.isEmpty(modeler) {
+                    PropertiesSubsection(id: "modelerPick", title: Self.title(modeler), note: Self.headerName(modeler),
+                                         help: nil, isFirst: true) {
+                        rows(modeler)
+                    }
                 }
-                if Self.hasFinish(modeler) {
+                if Self.hasFinish(modeler), !Self.isEmpty(modeler) {
                     PropertiesSubsection(id: "modelerFinish", title: "Finish", note: nil, help: nil, isFirst: false) {
                         ModelerFinishInspector()
+                    }
+                }
+                if Self.hasUnits(modeler) {
+                    PropertiesSubsection(id: "modelerUnits", title: "Units", note: nil, help: nil,
+                                         isFirst: Self.isEmpty(modeler)) {
+                        unitRows(modeler.view.units)
                     }
                 }
             }
@@ -74,23 +93,24 @@ struct ModelerPickInspector: View {
     }
 
     private func rows(_ modeler: ModelerController) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        let units = modeler.view.units
+        return VStack(alignment: .leading, spacing: 2) {
             switch modeler.pickFacts {
             case .face(let f):
                 size("Width", f.width, .width, typeable: f.isFlat, modeler)
                 size("Height", f.height, .height, typeable: f.isFlat, modeler)
-                readOnly("Area", ModelerPickFacts.areaText(f.area))
+                readOnly("Area", ModelerPickFacts.areaText(f.area, units))
                 if let slope = f.slope { readOnly("Slope", ModelerPickFacts.slopeText(slope)) }
             case .edge(let e):
                 size("Length", e.length, .length, typeable: e.isStraight, modeler)
-                readOnly("Ends", ModelerPickFacts.endsText(e))
+                readOnly("Ends", ModelerPickFacts.endsText(e, units))
             case .vertex(let v):
-                readOnly("Position", ModelerPickFacts.pointText(v.position))
+                readOnly("Position", ModelerPickFacts.pointText(v.position, units))
             case .several(let s):
                 if s.faces > 0 { readOnly("Faces", "\(s.faces)") }
                 if s.edges > 0 {
                     readOnly("Edges", "\(s.edges)")
-                    readOnly("Length", "\(ModelerTyped.number(s.length)) m")
+                    readOnly("Length", units.words(s.length))
                 }
                 if s.vertices > 0 { readOnly("Points", "\(s.vertices)") }
             case .model(let m):
@@ -98,6 +118,34 @@ struct ModelerPickInspector: View {
                 size("Depth", m.depth, .depth, typeable: true, modeler)
                 size("Height", m.height, .height, typeable: true, modeler)
             }
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
+    }
+
+    /// The model's unit and how finely it reads: SketchUp's Model Info >
+    /// Units, kept with the document (`ModelerViewSettings.units`).
+    private func unitRows(_ units: ModelerUnits) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            VideoKit.DropdownRow(
+                label: "Units", value: units.unit.title,
+                choices: ModelerUnit.allCases.map { unit in
+                    .item(unit.title, isOn: unit == units.unit) {
+                        editorState.run(.modelerUnits, ["unit": .string(unit.rawValue)])
+                    }
+                })
+            .panelReadout(units.unit.title)
+            .playtestField("Modeler Units")
+            VideoKit.DropdownRow(
+                label: "Precision", value: units.precisionTitle(units.precision),
+                choices: units.unit.precisions.map { p in
+                    .item(units.precisionTitle(p), isOn: p == units.precision) {
+                        editorState.run(.modelerUnits, ["unit": .string(units.unit.rawValue),
+                                                        "precision": .number(Double(p))])
+                    }
+                })
+            .panelReadout(units.precisionTitle(units.precision))
+            .playtestField("Modeler Precision")
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
@@ -119,12 +167,17 @@ struct ModelerPickInspector: View {
         .playtestField("Modeler \(label)")
     }
 
-    /// A size in metres you type over; a round face's or a curved edge's
-    /// reads only.
+    /// A size you type over, in the model's unit (`ModelerUnits`): a bare
+    /// number is in it, 2' or 300mm convert. A round face's or a curved
+    /// edge's reads only.
     @ViewBuilder
     private func size(_ label: String, _ metres: Double, _ dimension: ModelerPickFacts.Dimension, typeable: Bool,
                       _ modeler: ModelerController) -> some View {
-        let shown = ModelerTyped.number(metres)
+        let units = modeler.view.units
+        // The box holds the unit's number (inches, in feet and inches, so an
+        // arrow steps an inch); what it shows is the unit's own spelling.
+        let per = units.unit.metres
+        let shown = units.number(metres)
         if typeable {
             VideoKit.FieldRow(label: label) {
                 PanelNumberField(
@@ -133,25 +186,28 @@ struct ModelerPickInspector: View {
                     // The row says its name at the left, as the mock's
                     // stepper does: nothing repeats it inside the well.
                     leading: "",
-                    suffix: "m",
+                    suffix: units.fieldMark,
                     width: .flexible(least: 60),
-                    floor: 0.001,
+                    floor: CGFloat(0.001 / per),
                     playtest: (label, "Modeler"),
                     stepEach: { direction, coarse in
-                        land(metres + Double(direction) * (coarse ? 1 : 0.1), was: metres, dimension, modeler)
+                        let step = units.unit == .feetAndInches ? (coarse ? 0.3048 : 0.0254)
+                            : units.unit == .metres ? (coarse ? 1 : 0.1) : per * (coarse ? 10 : 1)
+                        land(metres + Double(direction) * step, was: metres, dimension, modeler)
                     },
-                    spell: { ModelerTyped.number(Double($0)) },
+                    spell: { units.number(Double($0) * per) },
                     look: .well,
+                    read: { text in units.length(text).map { CGFloat($0 / per) } },
                     land: { typed in
-                        land(Double(typed), was: metres, dimension, modeler)
+                        land(Double(typed) * per, was: metres, dimension, modeler)
                         return nil
                     })
                 .frame(maxWidth: .infinity)
             }
-            .panelReadout("\(shown) m")
+            .panelReadout(units.words(metres))
             .playtestField("Modeler \(label)")
         } else {
-            readOnly(label, "\(shown) m")
+            readOnly(label, units.words(metres))
         }
     }
 

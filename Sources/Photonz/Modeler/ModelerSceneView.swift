@@ -88,7 +88,19 @@ final class ModelerStage {
         }
         addLights(to: scene.rootNode)
         addShadowFloor()
-        let ground = ModelerSceneNSView.groundGrid()
+        layGround(controller.view.units.unit.groundLine)
+    }
+
+    /// The ground grid's line spacing now drawn: a metre, or a yard in
+    /// inches and feet (`ModelerUnit.groundLine`).
+    private var groundLine = 0.0
+
+    /// Lays the ground grid and axes at `spacing`, replacing any laid.
+    private func layGround(_ spacing: Double) {
+        guard spacing != groundLine else { return }
+        groundLine = spacing
+        gridNode.childNodes.forEach { $0.removeFromParentNode() }
+        let ground = ModelerSceneNSView.groundGrid(spacing: spacing)
         for node in ground { gridNode.addChildNode(node) }
         if let grid = gridNode.childNode(withName: ModelerSceneNSView.gridName, recursively: false) {
             ModelerViewport.setCategory(grid, ModelerViewport.Category.grid)
@@ -189,6 +201,7 @@ final class ModelerStage {
     func redraw() {
         let session = controller.session
         let view = controller.view
+        layGround(view.units.unit.groundLine)
         let shown = session.preview ?? session.body
         let hover = [.pushPull, .offset].contains(session.tool) && session.draft == nil ? session.hover?.face : nil
         let pulling: Int? = switch session.draft {
@@ -552,14 +565,14 @@ final class ModelerSceneNSView: SCNView {
         }
     }
 
-    /// The ground: a faint metre grid, and the three axes in red (across),
+    /// The ground: a faint grid (a metre, or a yard), and the three axes in red (across),
     /// blue (up) and green (in depth), each a node of its own so Show can
     /// leave one out.
-    static func groundGrid() -> [SCNNode] {
+    static func groundGrid(spacing: Double = 1) -> [SCNNode] {
         var runs: [[Vec3]] = []
-        let reach = 40.0
+        let reach = 40.0 * spacing
         for i in -40...40 where i != 0 {
-            let k = Double(i)
+            let k = Double(i) * spacing
             runs.append([Vec3(k, 0, -reach), Vec3(k, 0, reach)])
             runs.append([Vec3(-reach, 0, k), Vec3(reach, 0, k)])
         }
