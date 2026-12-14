@@ -1,5 +1,57 @@
 [
   {
+    "file": "2026-12-14-3d-modeling-progress.mp4",
+    "title": "3D modeling progress",
+    "added": "2026-12-14T13:29:49.242Z",
+    "kind": "sample",
+    "notes": "Quick progress cut from in-app walk pictures and the house turntable, 32 s, 1080p. Captions fade out before each picture changes."
+  },
+  {
+    "file": "2026-12-13-one-take-capture-to-share-through-a-built-world-draft-5-1080.mp4",
+    "title": "One take: capture to share, through a built world (draft 5, 1080p)",
+    "added": "2026-12-13T21:37:59.771Z",
+    "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+    "madeOn": "main + uncommitted flight work, Photonz Probe 0.30.0",
+    "kind": "sample",
+    "notes": "Draft 4 drawn at full size: check the words at each stop"
+  },
+  {
+    "file": "2026-12-13-one-take-capture-to-share-through-a-built-world-draft-4.mp4",
+    "title": "One take: capture to share, through a built world (draft 4)",
+    "added": "2026-12-13T21:36:08.843Z",
+    "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+    "madeOn": "main + uncommitted flight work, Photonz Probe 0.30.0",
+    "kind": "sample",
+    "notes": "Lower arc and creep: fewer reversals; the address only as the camera settles"
+  },
+  {
+    "file": "2026-12-13-one-take-capture-to-share-through-a-built-world-draft-3.mp4",
+    "title": "One take: capture to share, through a built world (draft 3)",
+    "added": "2026-12-13T21:34:36.873Z",
+    "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+    "madeOn": "main + uncommitted flight work, Photonz Probe 0.30.0",
+    "kind": "sample",
+    "notes": "Slower legs (18 s), the address comes up as the camera settles on the name"
+  },
+  {
+    "file": "2026-12-13-one-take-capture-to-share-through-a-built-world-draft-2.mp4",
+    "title": "One take: capture to share, through a built world (draft 2)",
+    "added": "2026-12-13T21:33:09.564Z",
+    "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+    "madeOn": "main + uncommitted flight work, Photonz Probe 0.30.0",
+    "kind": "sample",
+    "notes": "Shorter empty stretch between Measure and Cut; stations fade out later"
+  },
+  {
+    "file": "2026-12-13-one-take-capture-to-share-through-a-built-world-draft-1.mp4",
+    "title": "One take: capture to share, through a built world (draft 1)",
+    "added": "2026-12-13T21:31:47.545Z",
+    "task": "a-reel-that-flies-one-seamless-path-through-a-3d",
+    "madeOn": "main + uncommitted flight work, Photonz Probe 0.30.0",
+    "kind": "sample",
+    "notes": "Camera flight tool test: four stations at four depths, one fly_camera call, no cut"
+  },
+  {
     "file": "2026-12-13-beepbox-transitions-before-and-after-every-change-tweens.mp4",
     "title": "BeepBox transitions before and after: every change tweens",
     "added": "2026-12-13T18:44:25.846Z",
@@ -7,6 +59,51 @@
     "madeOn": "0.30.0 + this task, render harness (same drawn(atTimeMS:) the export draws)",
     "kind": "after",
     "notes": "Left old transition code, right new, same harness. Push in depth at 4.35 s (old grid now fades as it slides instead of vanishing at 5.17 s; its caption is carried out instead of vanishing at 4.77 s), then the whip at 13.7 s (the outgoing card keeps its tilt and whole shape instead of being cropped and flattened into a window that switches on at 13.70 s and off at 14.10 s). Full speed, then quarter speed."
+  },
+  {
+    "file": "2026-12-13-lamplighter-pass-8-final-sharp.mp4",
+    "title": "Lamplighter pass 8 (final, sharp)",
+    "added": "2026-12-13T17:01:42.601Z",
+    "task": "words-meant-to-be-read-are-always-in-focus-lens",
+    "madeOn": "0.30.0 probe, main e403909c8",
+    "kind": "after",
+    "notes": "The approved draft 2 film at 720p with only readability changed: every pane's words, the window, title, tagline and the link sharp in their reading time; the link in white."
+  },
+  {
+    "file": "2026-12-13-beepbox-game-jam-reel-a-fresh-agent-after-every-reel-starts-.mp4",
+    "title": "BeepBox game jam reel, a fresh agent after every reel starts at the film's form (2026-12-13)",
+    "added": "2026-12-13T15:10:22.649Z",
+    "task": "the-reel-lessons-the-user-taught-on-2026-12-12-a",
+    "madeOn": "main + uncommitted skill split, Photonz Probe",
+    "kind": "sample",
+    "notes": "The same brief as the first take, after the skill's map stopped sending screenshot reels straight to make_reel; compare its form with the first take"
+  },
+  {
+    "file": "2026-12-13-beepbox-game-jam-reel-a-fresh-agent-from-the-split-reel-skil.mp4",
+    "title": "BeepBox game jam reel, a fresh agent from the split reel skill (2026-12-13)",
+    "added": "2026-12-13T14:59:07.101Z",
+    "task": "the-reel-lessons-the-user-taught-on-2026-12-12-a",
+    "madeOn": "main + uncommitted skill split, Photonz Probe",
+    "kind": "sample",
+    "notes": "A fresh agent given only the new skill and a brief for an app it had not seen; look at whether it reads as the same card-per-beat film as the earlier make_reel ones"
+  },
+  {
+    "file": "2026-12-13-lamplighter-set-draft-export-at-480p-in-2-7-minutes.mp4",
+    "title": "Lamplighter set, draft export at 480p in 2.7 minutes",
+    "added": "2026-12-13T14:21:39.326Z",
+    "task": "a-30-second-reel-lit-by-real-light-with-glass-in",
+    "madeOn": "v0.30.0 + this task's uncommitted export speedups, probe",
+    "kind": "sample",
+    "notes": "The new draft export: the canvas's look, grainier, for judging cuts and timing before paying for the final"
+  },
+  {
+    "file": "2026-12-13-lamplighter-set-full-720p-export-in-18-5-minutes-speed-test-.mp4",
+    "title": "Lamplighter set, full 720p export in 18.5 minutes (speed test, no music)",
+    "added": "2026-12-13T14:21:39.269Z",
+    "task": "a-30-second-reel-lit-by-real-light-with-glass-in",
+    "madeOn": "v0.30.0 + this task's uncommitted export speedups, probe",
+    "kind": "after",
+    "notes": "Same set and quality bar as pass 5, which took 67 min; the look should read the same, the glass clean, no new grain"
   },
   {
     "file": "2026-12-13-lamplighter-pass-8-final.mp4",
