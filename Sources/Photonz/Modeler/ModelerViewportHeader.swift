@@ -14,64 +14,93 @@ import SwiftUI
 struct ModelerViewportHeader: View {
     @Environment(EditorState.self) private var editorState
     let controller: ModelerController
+    /// Which viewport's header this is, in reading order.
+    let pane: Int
+    /// Four-up: Show is an eye, Frame Selection lives in View only, and the
+    /// layout button shows this viewport alone (`pages/modeler.html`).
+    let compact: Bool
 
     static let height: CGFloat = 30
 
+    /// What the playtest register files this header's controls under: one
+    /// header alone, or which of the four.
+    private var place: String { compact ? "Viewport \(pane + 1) header" : "Viewport header" }
+
+    /// Runs `command` on this viewport: it becomes the active one first.
+    private func run(_ command: AppCommandID, _ options: [String: AgentJSON] = [:]) {
+        controller.activate(pane)
+        editorState.run(command, options)
+    }
+
     var body: some View {
-        let view = controller.view
+        let look = controller.view.panes.indices.contains(pane) ? controller.view.panes[pane] : ModelerPane.defaults[3]
+        let title = controller.viewTitles[pane]
         HStack(spacing: 4) {
             // The keys are View ▸ Standard Views' (⌥⌘ and Blender's number
             // pad digit), so the tip names them.
-            pullDown(controller.viewTitle, name: "View", tip: "View (\u{2325}\u{2318}0 Iso, 7 Top, 1 Front, 3 Right)") {
+            pullDown(title, name: "View", tip: "View (\u{2325}\u{2318}0 Iso, 7 Top, 1 Front, 3 Right)") {
                 ForEach(ModelerStandardView.allCases, id: \.self) { standard in
                     Toggle(isOn: Binding(
-                        get: { controller.viewTitle == standard.title },
-                        set: { _ in editorState.run(.modelerView, ["view": .string(standard.rawValue)]) })) {
+                        get: { controller.viewTitles[pane] == standard.title },
+                        set: { _ in run(.modelerView, ["view": .string(standard.rawValue)]) })) {
                         Text(standard.title)
                     }
                 }
                 Divider()
                 ForEach(controller.savedViews, id: \.name) { saved in
                     Toggle(isOn: Binding(
-                        get: { controller.viewTitle == saved.name },
-                        set: { _ in editorState.run(.modelerView, ["view": .string(saved.name)]) })) {
+                        get: { controller.viewTitles[pane] == saved.name },
+                        set: { _ in run(.modelerView, ["view": .string(saved.name)]) })) {
                         Text(saved.name)
                     }
                 }
-                Button("Save View\u{2026}") { editorState.run(.modelerSaveView) }
+                Button("Save View\u{2026}") { run(.modelerSaveView) }
                     .disabled(controller.layerID == nil)
             }
-            ModelerProjectionPullDown(controller: controller)
+            ModelerProjectionPullDown(controller: controller, pane: pane, place: place)
             // The keys are View ▸ Display's: no two rows print one key
             // (UX-PATTERNS, the menu bar's row), so the tip names them.
-            pullDown(view.display.title, name: "Display", tip: "Display (\u{2303}1 to \u{2303}4)") {
+            pullDown(look.display.title, name: "Display", tip: "Display (\u{2303}1 to \u{2303}4)") {
                 ForEach(ModelerDisplay.allCases, id: \.self) { mode in
                     Toggle(isOn: Binding(
-                        get: { controller.view.display == mode },
-                        set: { _ in editorState.run(.modelerDisplay, ["mode": .string(mode.rawValue)]) })) {
+                        get: { controller.view.panes[pane].display == mode },
+                        set: { _ in run(.modelerDisplay, ["mode": .string(mode.rawValue)]) })) {
                         Text(mode.title)
                     }
                 }
             }
-            pullDown("Show", name: "Show", tip: "Show") {
-                showRow("Grid", .modelerShowGrid, isOn: view.showsGrid)
-                showRow("Axes", .modelerShowAxes, isOn: view.showsAxes)
-                showRow("Ground Shadow", .modelerShowGroundShadow, isOn: view.showsGroundShadow)
+            pullDown(compact ? nil : "Show", symbol: "eye", name: "Show", tip: "Show") {
+                showRow("Grid", .modelerShowGrid, isOn: look.showsGrid)
+                showRow("Axes", .modelerShowAxes, isOn: look.showsAxes)
+                showRow("Ground Shadow", .modelerShowGroundShadow, isOn: look.showsGroundShadow)
                     // Wireframe and X-ray draw no solid to cast one.
-                    .disabled(!view.display.drawsFaces || view.display.facesSeeThrough)
-                showRow("Edges", .modelerShowEdges, isOn: view.showsEdges)
+                    .disabled(!look.display.drawsFaces || look.display.facesSeeThrough)
+                showRow("Edges", .modelerShowEdges, isOn: look.showsEdges)
                     // Wireframe and X-ray always draw their edges, so there
                     // the row stands dimmed.
-                    .disabled(!view.display.drawsFaces || view.display.facesSeeThrough)
+                    .disabled(!look.display.drawsFaces || look.display.facesSeeThrough)
             }
             Spacer(minLength: 0)
             iconButton("arrow.up.left.and.arrow.down.right", name: "Frame All", tip: "Frame All (\u{2318}0)") {
-                editorState.run(.modelerFrameAll)
+                run(.modelerFrameAll)
             }
-            iconButton("plus.magnifyingglass", name: "Frame Selection", tip: "Frame Selection (\u{21E7}\u{2318}0)") {
-                editorState.run(.modelerFrameSelection)
+            if !compact {
+                iconButton("plus.magnifyingglass", name: "Frame Selection", tip: "Frame Selection (\u{21E7}\u{2318}0)") {
+                    run(.modelerFrameSelection)
+                }
+                .disabled(!controller.hasPick)
             }
-            .disabled(!controller.hasPick)
+            Rectangle().fill(Color.primary.opacity(0.15)).frame(width: 1, height: 14).padding(.horizontal, 2)
+            if compact {
+                iconButton("square", name: "Show This Viewport Alone", tip: "Show This Viewport Alone (\u{2303}\u{2325}Q)") {
+                    controller.activate(pane)
+                    editorState.run(.modelerLayout, ["layout": .string(ModelerLayout.one.rawValue)])
+                }
+            } else {
+                iconButton("rectangle.split.2x2", name: "Four Viewports", tip: "Four Viewports (\u{2303}\u{2325}Q)") {
+                    editorState.run(.modelerLayout, ["layout": .string(ModelerLayout.four.rawValue)])
+                }
+            }
         }
         .padding(.horizontal, 8)
         .frame(height: Self.height)
@@ -81,7 +110,7 @@ struct ModelerViewportHeader: View {
             Rectangle().fill(Color.primary.opacity(0.08)).frame(height: 1)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Viewport header")
+        .accessibilityLabel(compact ? "Viewport \(pane + 1) header" : "Viewport header")
     }
 
     /// A small borderless icon button, as the mock's ghost buttons.
@@ -94,23 +123,27 @@ struct ModelerViewportHeader: View {
         .buttonStyle(.borderless)
         .help(tip)
         .accessibilityLabel(name)
-        .playtestControl(name, detail: "Viewport header")
+        .playtestControl(name, detail: place)
     }
 
     private func showRow(_ title: String, _ command: AppCommandID, isOn: Bool) -> some View {
-        Toggle(isOn: Binding(get: { editorState.isOn(command) ?? isOn },
-                             set: { _ in editorState.run(command) })) {
+        Toggle(isOn: Binding(get: { isOn }, set: { _ in run(command) })) {
             Text(title)
         }
     }
 
-    /// A pull-down wearing `value`, borderless, with its chevron.
-    private func pullDown<Rows: View>(_ value: String, name: String, tip: String,
+    /// A pull-down wearing `value` (or `symbol` when there is none),
+    /// borderless, with its chevron.
+    private func pullDown<Rows: View>(_ value: String?, symbol: String = "", name: String, tip: String,
                                       @ViewBuilder rows: () -> Rows) -> some View {
         Menu {
             rows()
         } label: {
-            Text(value).font(.system(size: 12, weight: .medium))
+            if let value {
+                Text(value).font(.system(size: 12, weight: .medium))
+            } else {
+                Image(systemName: symbol).font(.system(size: 12, weight: .medium))
+            }
         }
         .menuStyle(.button)
         .buttonStyle(.borderless)
@@ -122,7 +155,7 @@ struct ModelerViewportHeader: View {
         .contentShape(.rect)
         .help(tip)
         .accessibilityLabel(name)
-        .playtestControl(name, detail: "Viewport header")
+        .playtestControl(name, detail: place)
     }
 }
 
@@ -134,14 +167,19 @@ struct ModelerViewportHeader: View {
 struct ModelerProjectionPullDown: View {
     @Environment(EditorState.self) private var editorState
     let controller: ModelerController
+    let pane: Int
+    let place: String
     @State private var isOpen = false
 
     var body: some View {
         Button {
+            // The popover's rows act on this viewport, and its field of
+            // view is the active one's.
+            controller.activate(pane)
             isOpen.toggle()
         } label: {
             HStack(spacing: 3) {
-                Text(controller.isParallel ? "Parallel" : "Perspective").font(.system(size: 12, weight: .medium))
+                Text(controller.parallels[pane] ? "Parallel" : "Perspective").font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.primary)
                 Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)).foregroundStyle(.secondary)
             }
@@ -154,7 +192,7 @@ struct ModelerProjectionPullDown: View {
         .fixedSize()
         .help("Projection (\u{2325}\u{2318}5)")
         .accessibilityLabel("Projection")
-        .playtestControl("Projection", detail: "Viewport header")
+        .playtestControl("Projection", detail: place)
         .popover(isPresented: $isOpen, arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 row("Perspective", on: !controller.isParallel) { set(parallel: false) }

@@ -3089,6 +3089,13 @@ struct EditorCommands: Commands {
                     get: { editor?.modelerView.showsEdges ?? true },
                     set: { _ in editor?.run(.modelerShowEdges) }))
             }
+            // One viewport or four; from four, the active one alone. One key
+            // both ways, Blender's Toggle Quad View (UX-PATTERNS §7, the
+            // modelling view's keys; `pages/modeler.html`).
+            Toggle("Four Viewports", isOn: Binding(
+                get: { editor?.modelerView.layout == .four },
+                set: { _ in editor?.run(.modelerLayout) }))
+            .keyboardShortcut("q", modifiers: [.control, .option])
         }
         if Experiments.shared.canvasGridEnabled, editor?.modeler == nil {
             Divider()

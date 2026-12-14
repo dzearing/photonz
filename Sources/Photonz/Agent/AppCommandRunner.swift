@@ -11,6 +11,12 @@ import PhotonzCore
 /// does not build until it does something.
 extension EditorState {
 
+    /// The viewport a `modeler_layout` call names, by number or place.
+    static func modelerPane(_ call: AppCommandCall) -> Int? {
+        if let word = call.word("viewport") { return ModelerViewSettings.pane(named: word) }
+        return call.integer("viewport").flatMap { ModelerViewSettings.pane(named: String($0)) }
+    }
+
     // MARK: Running
 
     /// Runs a command on what is in hand, the way its menu row does.
@@ -47,6 +53,7 @@ extension EditorState {
         case .modelerShowAxes: modelerView.showsAxes
         case .modelerShowEdges: modelerView.showsEdges
         case .modelerShowGroundShadow: modelerView.showsGroundShadow
+        case .modelerLayout: modelerView.layout == .four
         case .followCursor: !pickedZooms.isEmpty && pickedZoomsReading.followsCursor == true
         case .fillTheStack: flowFillCommand.isOn
         case .surfaceBehind: surfaceCommand.isOn
@@ -392,6 +399,15 @@ extension EditorState {
             }
         case .modelerFrameAll: modeler?.frameAll()
         case .modelerFrameSelection: modeler?.frameSelection()
+        case .modelerLayout:
+            guard let modeler else { break }
+            if let pane = Self.modelerPane(call) { modeler.activate(pane) }
+            let layout = call.word("layout").flatMap(ModelerLayout.init(named:))
+            if layout != nil || Self.modelerPane(call) == nil {
+                changeModelerView { view in
+                    if let layout { view.layout = layout } else { view.toggleLayout() }
+                }
+            }
         case .modelerSaveView:
             // From the menu, no name: the sheet asks for one.
             if let name = call.word("name") { modeler?.saveView(named: name) } else { modeler?.isNamingView = true }
@@ -683,6 +699,11 @@ extension EditorState {
             return ModelerStandardView(named: name) != nil
                 || modeler.layerID.flatMap { modelerView.savedView(named: name, for: $0) } != nil
         case .modelerProjection, .modelerFrameAll: return modeler != nil
+        case .modelerLayout:
+            guard modeler != nil else { return false }
+            let named = call.word("viewport") != nil || call.integer("viewport") != nil
+            return (!named || Self.modelerPane(call) != nil)
+                && (call.word("layout") == nil || call.word("layout").flatMap(ModelerLayout.init(named:)) != nil)
         case .modelerFrameSelection: return modeler?.hasPick ?? false
         case .modelerSaveView: return modeler?.layerID != nil
         case .new3DExtrusion: return Experiments.shared.droppingMedia && canExtrudeSelectedLayer

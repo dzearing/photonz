@@ -247,4 +247,185 @@ struct ModelerViewportPerfTests {
         // This Mac, 2026-12-13: 0.30ms, debug build.
         MachineSpeed.check("Modelling view, a small house's slowest mode switch", medianMS: worst, baselineMS: 0.3)
     }
+
+    /// Four viewports drawing one scene, as the modelling view's four-up
+    /// does (`ModelerViewport.Category`): Top, Front and Right parallel in
+    /// Wireframe sharing one drawing of the model, Iso in perspective Shaded
+    /// with another, each camera drawing only its own. Each viewport is a
+    /// quarter of the Retina view at 4x multisampling.
+    final class FourUp {
+        let scene = SCNScene()
+        /// One renderer per viewport, as each viewport is its own SCNView.
+        var renderers: [SCNRenderer] = []
+        let queue: MTLCommandQueue
+        var targets: [(colour: MTLTexture, resolve: MTLTexture, depth: MTLTexture)] = []
+        var cameras: [SCNNode] = []
+        let centre: Vec3
+        let radius: Double
+        let width: Int, height: Int
+        /// The Iso camera framing the model, worked out once.
+        let framed: ModelerCamera
+
+        init?(width: Int, height: Int) {
+            guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else { return nil }
+            self.queue = queue
+            self.width = width
+            self.height = height
+            let (lo, hi) = ModelerViewportPerfTests.bounds
+            centre = (lo + hi) * 0.5
+            radius = (hi - lo).length / 2
+            framed = ModelerCamera.framing(lo, hi)
+            for (type, intensity, angles) in [(SCNLight.LightType.ambient, 420.0, SCNVector3Zero),
+                                              (.directional, 750, SCNVector3(-0.9, 0.55, 0)),
+                                              (.directional, 220, SCNVector3(-0.3, -2.4, 0))] {
+                let n = SCNNode()
+                n.light = SCNLight()
+                n.light?.type = type
+                n.light?.intensity = CGFloat(intensity)
+                n.eulerAngles = angles
+                if type == .directional, intensity == 750 { n.light?.categoryBitMask = ModelerViewport.Category.castsShadow }
+                scene.rootNode.addChildNode(n)
+            }
+            func texture(_ format: MTLPixelFormat, samples: Int, _ usage: MTLTextureUsage) -> MTLTexture? {
+                let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height,
+                                                                 mipmapped: false)
+                d.textureType = samples > 1 ? .type2DMultisample : .type2D
+                d.sampleCount = samples
+                d.usage = usage
+                d.storageMode = .private
+                return device.makeTexture(descriptor: d)
+            }
+            for _ in 0..<4 {
+                guard let t = texture(.bgra8Unorm, samples: 4, .renderTarget),
+                      let r = texture(.bgra8Unorm, samples: 1, [.renderTarget, .shaderRead]),
+                      let z = texture(.depth32Float, samples: 4, .renderTarget) else { return nil }
+                targets.append((t, r, z))
+            }
+            // The model drawn twice, as the four-up's two looks need it.
+            let settings: ModelerViewSettings = {
+                var s = ModelerViewSettings()
+                s.layout = .four
+                return s
+            }()
+            let drawings = settings.drawings
+            var hiddenAdded = false
+            for (slot, paneLook) in drawings.looks.enumerated() {
+                let look = ModelerViewport.Look(display: paneLook.display, showsEdges: paneLook.showsEdges,
+                                                colourHex: ModeledSolid.defaultColor, dark: true)
+                let made = ModelerViewport.model(ModelerViewportPerfTests.shape, look: look)
+                ModelerViewport.categorize(made, slot: slot)
+                for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
+                if look.display.showsHiddenEdges, !hiddenAdded,
+                   let hidden = ModelerViewport.hiddenEdges(made.runs, look: look, distance: radius * 2.6) {
+                    ModelerViewport.setCategory(hidden, ModelerViewport.Category.hiddenEdges)
+                    scene.rootNode.addChildNode(hidden)
+                    hiddenAdded = true
+                }
+            }
+            let bounds = (lo, hi)
+            for pane in 0..<4 {
+                let node = SCNNode()
+                let cam = SCNCamera()
+                cam.zNear = 0.01
+                cam.zFar = 5_000
+                let camera = settings.startCamera(pane: pane, bounds: bounds)
+                cam.fieldOfView = camera.fieldOfView
+                cam.usesOrthographicProjection = camera.parallel
+                cam.orthographicScale = camera.halfHeightAtTarget
+                cam.categoryBitMask = ModelerViewport.cameraCategories(slot: drawings.slot[pane] ?? 0,
+                                                                       pane: settings.panes[pane], eyeAboveGround: true)
+                node.camera = cam
+                Self.point(node, camera)
+                scene.rootNode.addChildNode(node)
+                cameras.append(node)
+                let renderer = SCNRenderer(device: device, options: nil)
+                renderer.scene = scene
+                renderer.pointOfView = node
+                renderers.append(renderer)
+            }
+        }
+
+        static func point(_ node: SCNNode, _ camera: ModelerCamera) {
+            node.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
+            let up = camera.up
+            node.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
+                          up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
+        }
+
+        /// One frame of an orbit in the Iso viewport: it turns `step` times
+        /// 3 degrees, and all four viewports are drawn, as the shared scene
+        /// changing draws them all; waited for.
+        /// How long each viewport took on its own, in the last `draw(each:)`.
+        var paneMS: [Double] = [0, 0, 0, 0]
+
+        func draw(_ step: Int, each: Bool = false) {
+            var camera = framed
+            camera.orbit(by: Double(step) * 3 / (ModelerCamera.orbitRate * 180 / .pi), 0)
+            Self.point(cameras[3], camera)
+            var last: MTLCommandBuffer?
+            for pane in 0..<4 {
+                let began = ContinuousClock.now
+                let pass = MTLRenderPassDescriptor()
+                pass.colorAttachments[0].texture = targets[pane].colour
+                pass.colorAttachments[0].resolveTexture = targets[pane].resolve
+                pass.colorAttachments[0].loadAction = .clear
+                pass.colorAttachments[0].storeAction = .multisampleResolve
+                pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.13, green: 0.13, blue: 0.13, alpha: 1)
+                pass.depthAttachment.texture = targets[pane].depth
+                pass.depthAttachment.loadAction = .clear
+                pass.depthAttachment.storeAction = .dontCare
+                guard let buffer = queue.makeCommandBuffer() else { return }
+                renderers[pane].render(atTime: CFAbsoluteTimeGetCurrent(), viewport: CGRect(x: 0, y: 0, width: width, height: height),
+                                commandBuffer: buffer, passDescriptor: pass)
+                buffer.commit()
+                last = buffer
+                if each {
+                    buffer.waitUntilCompleted()
+                    paneMS[pane] = ModelerViewportPerfTests.ms(ContinuousClock.now - began)
+                }
+            }
+            last?.waitUntilCompleted()
+        }
+
+        /// A small picture of what viewport `pane` draws.
+        func picture(_ pane: Int) -> NSImage {
+            return renderers[pane].snapshot(atTime: 0, with: CGSize(width: 254, height: 217), antialiasingMode: .none)
+        }
+    }
+
+    @Test("Orbiting it in four viewports, each a quarter of 2030 by 1736 at 4x, draws all four inside 16.7 ms")
+    func fourUpOrbitHoldsSixty() throws {
+        _ = Self.shape
+        let stage = try #require(FourUp(width: 1015, height: 868))
+        stage.draw(0)
+        stage.draw(1)
+        var frames: [Double] = []
+        // This Mac, 2026-12-14: see the [perf] line; 60 fps is 16.7ms.
+        _ = MachineSpeed.checkFrames("Modelling view four-up orbit, 20,184 faces, four 1015x868 4x MSAA",
+                                     baselineMS: 1.2, frames: 30) { step in
+            let start = ContinuousClock.now
+            stage.draw(step + 2)
+            frames.append(Self.ms(ContinuousClock.now - start))
+        }
+        frames.sort()
+        let median = frames[frames.count / 2], worst = frames[frames.count * 95 / 100]
+        stage.draw(40, each: true)
+        print("[perf] four-up, each viewport on its own: " + stage.paneMS.map { String(format: "%.2fms", $0) }.joined(separator: " "))
+        // Each viewport draws its own look: the three flat ones the
+        // wireframe, the Iso one the shaded model, and every one of them
+        // draws the model (plenty of pixels off the ground's grey).
+        var shares: [Double] = []
+        for pane in 0..<4 {
+            let picture = stage.picture(pane)
+            if let dump = ProcessInfo.processInfo.environment["PHOTONZ_MODELER_PERF_DUMP"], let tiff = picture.tiffRepresentation {
+                try? tiff.write(to: URL(fileURLWithPath: "\(dump)/four-up-\(pane).tiff"))
+            }
+            shares.append(Self.drawnShare(picture))
+        }
+        // The test model is 29 m wide and under 1 m tall, so seen flat from
+        // the front or the side it is a thin strip.
+        for (pane, share) in shares.enumerated() { #expect(share > 0.005, "viewport \(pane + 1) drew \(share) of its picture") }
+        print(String(format: "[perf] modelling view four-up, 20,184 faces, four 1015x868 4x MSAA, orbiting Iso: frame (all four) median %.2fms, 95th %.2fms; drawn %@",
+                     median, worst, shares.map { String(format: "%.0f%%", $0 * 100) }.joined(separator: " ")))
+    }
 }

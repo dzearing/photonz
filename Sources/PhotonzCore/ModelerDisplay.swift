@@ -74,49 +74,90 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
     public func drawsEdges(showEdges: Bool) -> Bool { showsHiddenEdges || showEdges }
 }
 
-/// How the modelling view looks at the model, kept with the document: the
-/// display mode, what else is shown, and each model's views
-/// (`ModelerViews.swift`).
+/// How the modelling view looks at the model, kept with the document: one
+/// viewport or four, each viewport's display mode and what else it shows
+/// (`ModelerLayout.swift`), which one is active, and each model's views
+/// (`ModelerViews.swift`). The display mode and Show rows read and write the
+/// active viewport's.
 public struct ModelerViewSettings: Hashable, Codable, Sendable {
-    public var display: ModelerDisplay
-    /// The model's edges in Shaded and Textured.
-    public var showsEdges: Bool
-    /// The ground's metre grid.
-    public var showsGrid: Bool
-    /// The three axes through the origin.
-    public var showsAxes: Bool
-    /// The model's soft shadow on the ground, in Shaded and Textured.
-    public var showsGroundShadow: Bool
-    /// Each model's last camera and saved views, by its layer's id.
+    /// The four viewports' looks, in reading order (`ModelerPane.defaults`).
+    public var panes: [ModelerPane]
+    /// One viewport (the active one, alone) or all four.
+    public var layout: ModelerLayout
+    /// The viewport View's rows act on, outlined in four-up.
+    public internal(set) var active: Int
+    /// Each model's viewports' last cameras and saved views, by its layer's id.
     public var views: [String: ModelerModelViews]
 
     public init(display: ModelerDisplay = .shaded, showsEdges: Bool = true, showsGrid: Bool = true,
                 showsAxes: Bool = true, showsGroundShadow: Bool = true, views: [String: ModelerModelViews] = [:]) {
+        panes = ModelerPane.defaults
+        layout = .one
+        active = Self.mainPane
+        self.views = views
         self.display = display
         self.showsEdges = showsEdges
         self.showsGrid = showsGrid
         self.showsAxes = showsAxes
         self.showsGroundShadow = showsGroundShadow
-        self.views = views
+    }
+
+    /// The active viewport's display mode.
+    public var display: ModelerDisplay {
+        get { panes[active].display }
+        set { panes[active].display = newValue }
+    }
+    /// The model's edges in Shaded and Textured, in the active viewport.
+    public var showsEdges: Bool {
+        get { panes[active].showsEdges }
+        set { panes[active].showsEdges = newValue }
+    }
+    /// The ground's metre grid, in the active viewport.
+    public var showsGrid: Bool {
+        get { panes[active].showsGrid }
+        set { panes[active].showsGrid = newValue }
+    }
+    /// The three axes through the origin, in the active viewport.
+    public var showsAxes: Bool {
+        get { panes[active].showsAxes }
+        set { panes[active].showsAxes = newValue }
+    }
+    /// The model's soft shadow on the ground, in Shaded and Textured, in the
+    /// active viewport.
+    public var showsGroundShadow: Bool {
+        get { panes[active].showsGroundShadow }
+        set { panes[active].showsGroundShadow = newValue }
     }
 
     private enum CodingKeys: String, CodingKey {
-        case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views
+        case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views, panes, layout, active
     }
 
     /// A setting a later app added reads at its default, and a mode this app
-    /// does not know reads as Shaded, rather than failing the whole file.
+    /// does not know reads as Shaded, rather than failing the whole file. A
+    /// file from before four viewports reads as one, its settings the Iso
+    /// viewport's.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        let raw = try c.decodeIfPresent(String.self, forKey: .display)
-        display = raw.flatMap(ModelerDisplay.init(rawValue:)) ?? .shaded
-        showsEdges = try c.decodeIfPresent(Bool.self, forKey: .showsEdges) ?? true
-        showsGrid = try c.decodeIfPresent(Bool.self, forKey: .showsGrid) ?? true
-        showsAxes = try c.decodeIfPresent(Bool.self, forKey: .showsAxes) ?? true
-        showsGroundShadow = try c.decodeIfPresent(Bool.self, forKey: .showsGroundShadow) ?? true
+        let read = (try? c.decodeIfPresent([ModelerPane].self, forKey: .panes)) ?? nil
+        let whole = read.map { $0.count == Self.paneCount } ?? false
+        panes = whole ? (read ?? ModelerPane.defaults) : ModelerPane.defaults
+        layout = (try? c.decodeIfPresent(String.self, forKey: .layout)).flatMap { $0.flatMap(ModelerLayout.init(rawValue:)) } ?? .one
+        let index = (try? c.decodeIfPresent(Int.self, forKey: .active)) ?? nil
+        active = index.flatMap { (0..<Self.paneCount).contains($0) ? $0 : nil } ?? Self.mainPane
         views = (try? c.decodeIfPresent([String: ModelerModelViews].self, forKey: .views)) ?? [:]
+        if !whole {
+            let raw = try c.decodeIfPresent(String.self, forKey: .display)
+            display = raw.flatMap(ModelerDisplay.init(rawValue:)) ?? .shaded
+            showsEdges = try c.decodeIfPresent(Bool.self, forKey: .showsEdges) ?? true
+            showsGrid = try c.decodeIfPresent(Bool.self, forKey: .showsGrid) ?? true
+            showsAxes = try c.decodeIfPresent(Bool.self, forKey: .showsAxes) ?? true
+            showsGroundShadow = try c.decodeIfPresent(Bool.self, forKey: .showsGroundShadow) ?? true
+        }
     }
 
+    /// The active viewport's settings are written where an app from before
+    /// four viewports looks for them, the four after them.
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(display, forKey: .display)
@@ -125,6 +166,9 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         try c.encode(showsAxes, forKey: .showsAxes)
         try c.encode(showsGroundShadow, forKey: .showsGroundShadow)
         if !views.isEmpty { try c.encode(views, forKey: .views) }
+        try c.encode(panes, forKey: .panes)
+        if layout != .one { try c.encode(layout, forKey: .layout) }
+        if active != Self.mainPane { try c.encode(active, forKey: .active) }
     }
 }
 

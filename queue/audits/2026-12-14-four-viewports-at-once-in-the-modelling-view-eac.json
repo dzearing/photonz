@@ -1,0 +1,54 @@
+{
+  "feature": "Four viewports at once in the modelling view",
+  "epic": "modeler-3d",
+  "summary": "The modelling view splits into Top, Front, Right and a perspective view at once, each with its own view, projection, display mode and Show settings. Draw in one and the change shows in all four on the same frame; Control Option Q switches between four and the active one alone.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Walk: modeler-four-viewports-walk (all 7 modeler walks green). Speed: ModelerViewportPerfTests, four-up orbit on a 20,184 face model.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Make a new picture, then Layer > Model a Solid. It opens as one viewport at Iso.",
+      "shot": "2026-12-14-four-viewports-1-one-sc.png"
+    },
+    {
+      "do": "Press Control Option Q (or View > Four Viewports, or the four-pane button at the right of the header). Top, Front and Right are flat wireframes; the Iso one, outlined in blue, is Shaded.",
+      "shot": "2026-12-14-four-viewports-2-four-sc.png"
+    },
+    {
+      "do": "With Rectangle in hand, click, move and click in Top (top left) to draw a square on the ground."
+    },
+    {
+      "do": "Press P, click the square in Top, then move the pointer up in Front (top right) and click: the block rises in all four as you move.",
+      "shot": "2026-12-14-four-viewports-4-pulling-in-front-sc.png"
+    },
+    {
+      "do": "Press Space and drag in the Iso viewport: only it turns, and it becomes the outlined one.",
+      "shot": "2026-12-14-four-viewports-5b-orbited-sc.png"
+    },
+    {
+      "do": "Click in Right (bottom left), then pick X-ray from its Display menu: only Right changes.",
+      "shot": "2026-12-14-four-viewports-6-right-xray-sc.png"
+    },
+    {
+      "do": "Press Control Option Q: Right fills the view alone with its full header. Press it again for four.",
+      "shot": "2026-12-14-four-viewports-7-right-alone-sc.png"
+    },
+    {
+      "do": "Click Done, then Layer > Model a Solid again: it comes back four-up with every viewport as you left it.",
+      "shot": "2026-12-14-four-viewports-9-reopened-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Is it clear which viewport is active, and that View's keys (Option Command 7, Control 1 to 4) act on that one?",
+    "Does clicking in Top and finishing the pull in Front feel natural, or would you expect each pull to stay inside one viewport?",
+    "In four-up, is the eye icon enough to find Show, and do you miss Frame Selection in each header?",
+    "Should Show This Viewport Alone on a viewport and Control Option Q both be there, or is one enough?"
+  ],
+  "rough": [
+    "Matches the mock's Four viewports state (pages/modeler.html): Top, Front, Right parallel Wireframe and Iso perspective Shaded in reading order, a 2 point dark gutter, the active one outlined in the accent, compact headers with Show as an eye, Frame All, and the Show This Viewport Alone button, with Frame Selection kept to View and the single header as drawn.",
+    "The panel still shows the picture layer's sections while modelling, unlike the mock's Model section: covered by while-modelling-the-panel-shows-the-picked-face.",
+    "The tool bar has no Arc, Move, Rotate or Scale yet, unlike the mock: covered by move-rotate-and-scale-in-the-modelling-view-with and a-3d-modeler-part-1-open-any-solid-and-edit-its.",
+    "Hidden edges are dashed at one length for every viewport, cut for the active viewport's distance; in four-up a far-out viewport's dashes can look finer than in the single view.",
+    "Speed: orbiting the Iso viewport with all four drawn, 20,184 faces, each viewport 1015 by 868 pixels at 4x multisampling: median 1.22 ms, 95th 2.04 ms for all four (60 fps is 16.7 ms). Each viewport alone 0.2 to 0.8 ms. Measured in ModelerViewportPerfTests on the scene layout the app uses (shared scene, one drawing per display look, a camera per viewport), not by timing the live window.",
+    "The orbit and the pull pictures were taken by the walk harness's synthetic pointer, not a hand; the header buttons were pressed by name."
+  ]
+}

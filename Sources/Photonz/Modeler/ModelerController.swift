@@ -26,35 +26,104 @@ final class ModelerController {
     private(set) var revision = 0
 
     @ObservationIgnored weak var editor: EditorState?
-    /// The 3D view's redraw, run after every change.
+    /// The 3D views' redraw, run after every change (`ModelerStage`).
     @ObservationIgnored var redraw: (() -> Void)?
     @ObservationIgnored private var noticeClock: Task<Void, Never>?
+    /// The scene the viewports share, made by the first of them.
+    @ObservationIgnored private(set) var stage: ModelerStage?
 
-    init(editor: EditorState, layerID: UUID?, body: ModelerBody, colorHex: String, camera: ModelerCamera? = nil) {
+    init(editor: EditorState, layerID: UUID?, body: ModelerBody, colorHex: String, settings: ModelerViewSettings) {
         self.editor = editor
         self.layerID = layerID
         self.colorHex = colorHex
         session = ModelerSession(body: body)
-        if let camera { session.camera = camera }
+        view = settings
+        activePane = settings.active
+        // Each viewport opens where it last saw this model, or at its own
+        // view framing it (`ModelerViewSettings.startCamera`).
+        let bounds = body.bounds()
+        cameras = (0..<ModelerViewSettings.paneCount).map { pane in
+            layerID.flatMap { settings.camera(for: $0, pane: pane) } ?? settings.startCamera(pane: pane, bounds: bounds)
+        }
+        session.camera = cameras[activePane]
+        refreshTitles()
+    }
+
+    /// The scene the viewports share; the first viewport makes it.
+    func sharedStage() -> ModelerStage {
+        if let stage { return stage }
+        let made = ModelerStage(controller: self)
+        stage = made
+        redraw = { [weak made] in made?.redraw() }
+        return made
     }
 
     private func bump() {
         revision &+= 1
-        let title = view.title(of: session.camera, for: layerID)
-        if title != viewTitle { viewTitle = title }
-        if session.camera.parallel != isParallel { isParallel = session.camera.parallel }
-        if session.camera.fieldOfView != fieldOfView { fieldOfView = session.camera.fieldOfView }
+        refreshTitles()
         let picks = session.picked != nil
         if picks != hasPick { hasPick = picks }
         redraw?()
     }
 
+    /// What each header wears, changed only when it reads differently, so
+    /// an orbit does not draw the headers again.
+    private func refreshTitles() {
+        let titles = (0..<ModelerViewSettings.paneCount).map { view.title(of: camera(of: $0), for: layerID) }
+        if titles != viewTitles { viewTitles = titles }
+        let flat = (0..<ModelerViewSettings.paneCount).map { camera(of: $0).parallel }
+        if flat != parallels { parallels = flat }
+        if session.camera.fieldOfView != fieldOfView { fieldOfView = session.camera.fieldOfView }
+    }
+
+    // MARK: Viewports
+
+    /// The viewport View's rows and keys act on: the session's camera is its.
+    private(set) var activePane: Int
+    /// The other viewports' cameras; the active one's is the session's.
+    @ObservationIgnored private var cameras: [ModelerCamera]
+    /// The viewport the pointer is over: where the size being drawn and the
+    /// snap hint are shown.
+    private(set) var pointerPane: Int?
+
+    /// Where viewport `pane` looks from.
+    func camera(of pane: Int) -> ModelerCamera {
+        pane == activePane ? session.camera : cameras.indices.contains(pane) ? cameras[pane] : session.camera
+    }
+
+    /// A press, a scroll or a header's control in `pane` makes it the one
+    /// View's rows act on (outlined in four-up).
+    func activate(_ pane: Int) {
+        guard pane != activePane, (0..<ModelerViewSettings.paneCount).contains(pane) else { return }
+        editor?.changeModelerView { $0.activate(pane) }
+    }
+
+    func pointer(in pane: Int?) {
+        if pane != pointerPane { pointerPane = pane }
+    }
+
+    /// The document's active viewport changed: the session takes its camera,
+    /// and the one it leaves is kept with the document.
+    private func switchActive(to pane: Int) {
+        guard pane != activePane, cameras.indices.contains(pane) else { return }
+        flight?.cancel()
+        flight = nil
+        keepCamera()
+        cameras[activePane] = session.camera
+        activePane = pane
+        session.camera = cameras[pane]
+    }
+
     // MARK: Where the view looks from
 
-    /// What the header's View pull-down wears: the standard view, a saved
-    /// view, or Custom (`ModelerViewSettings.title`).
-    private(set) var viewTitle = ModelerStandardView.iso.title
-    private(set) var isParallel = false
+    /// What each header's View pull-down wears: the standard view, a saved
+    /// view, or Custom (`ModelerViewSettings.title`), in reading order.
+    private(set) var viewTitles: [String] = Array(repeating: ModelerStandardView.iso.title, count: ModelerViewSettings.paneCount)
+    /// Which viewports are parallel, in reading order.
+    private(set) var parallels: [Bool] = Array(repeating: false, count: ModelerViewSettings.paneCount)
+    /// The active viewport's.
+    var viewTitle: String { viewTitles[activePane] }
+    var isParallel: Bool { parallels[activePane] }
     private(set) var fieldOfView = ModelerCamera.start.fieldOfView
     /// Something is picked for Frame Selection.
     private(set) var hasPick = false
@@ -107,9 +176,9 @@ final class ModelerController {
     func keepCamera() {
         keeping?.cancel()
         guard let editor, let layerID else { return }
-        let camera = session.camera
-        guard editor.modelerView.camera(for: layerID) != camera else { return }
-        editor.changeModelerView { $0.setCamera(camera, for: layerID) }
+        let camera = session.camera, pane = activePane
+        guard editor.modelerView.camera(for: layerID, pane: pane) != camera else { return }
+        editor.changeModelerView { $0.setCamera(camera, for: layerID, pane: pane) }
     }
 
     /// View ▸ Standard Views and the header's View pull-down. Iso also
@@ -190,11 +259,12 @@ final class ModelerController {
     }
 
     /// How the view looks at the model, as the document keeps it.
-    private(set) var view = ModelerViewSettings()
+    private(set) var view: ModelerViewSettings
 
     /// The document's view settings changed (or were read on opening).
     func viewChanged(_ settings: ModelerViewSettings) {
         view = settings
+        switchActive(to: settings.active)
         change { $0.seesThrough = settings.display.picksThroughFaces }
     }
 
@@ -321,6 +391,12 @@ final class ModelerController {
             editor?.run(.modelerDisplay, ["mode": .string(mode.rawValue)])
             return true
         }
+        // ⌃⌥Q, View ▸ Four Viewports: four from one, the active one alone
+        // from four (Blender's Toggle Quad View), read off the key's place.
+        if flags == [.control, .option], event.keyCode == 12 {
+            editor?.run(.modelerLayout)
+            return true
+        }
         // The same for View's camera rows: ⌥⌘ and a number pad digit for a
         // standard view (Shift for the opposite side), ⌥⌘5 the projection,
         // ⌘0 Frame All, ⇧⌘0 Frame Selection (UX-PATTERNS §7). The digit is
@@ -397,7 +473,7 @@ extension EditorState {
             colour = modeled.colorHex
         }
         modeler = ModelerController(editor: self, layerID: layerID, body: body, colorHex: colour,
-                                    camera: layerID.flatMap { modelerView.camera(for: $0) })
+                                    settings: modelerView)
         modeler?.viewChanged(modelerView)
     }
 

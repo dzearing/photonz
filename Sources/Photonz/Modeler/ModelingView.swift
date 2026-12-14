@@ -14,19 +14,31 @@ import SwiftUI
 
 struct ModelingView: View {
     @Environment(EditorState.self) private var editorState
+    @Environment(\.colorScheme) private var colorScheme
     let controller: ModelerController
     @Namespace private var toolNamespace
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .topLeading) {
-                ModelerSceneRepresentable(controller: controller, editor: editorState)
-                hint(in: geo.size)
-                readout(in: geo.size)
+        let view = controller.view
+        Group {
+            if view.layout == .four {
+                // Four viewports in reading order, 2 points apart on a dark
+                // gutter, the active one outlined in the accent
+                // (`pages/modeler.html`, state Four viewports).
+                Grid(horizontalSpacing: 2, verticalSpacing: 2) {
+                    GridRow {
+                        viewport(0, four: true)
+                        viewport(1, four: true)
+                    }
+                    GridRow {
+                        viewport(2, four: true)
+                        viewport(3, four: true)
+                    }
+                }
+                .background(colorScheme == .dark ? Color(white: 0.05) : Color(white: 0.62))
+            } else {
+                viewport(view.active, four: false)
             }
-        }
-        .overlay(alignment: .top) {
-            ModelerViewportHeader(controller: controller)
         }
         .overlay(alignment: .bottom) {
             VStack(spacing: 10) {
@@ -52,16 +64,40 @@ struct ModelingView: View {
         }
     }
 
+    /// One viewport: its 3D picture, the size being drawn and the snap hint
+    /// where the pointer is, and its own header.
+    private func viewport(_ pane: Int, four: Bool) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                ModelerSceneRepresentable(controller: controller, editor: editorState, pane: pane)
+                if !four || (controller.pointerPane ?? controller.activePane) == pane {
+                    hint(in: geo.size, pane: pane)
+                    readout(in: geo.size, pane: pane)
+                }
+            }
+        }
+        .overlay(alignment: .top) {
+            ModelerViewportHeader(controller: controller, pane: pane, compact: four)
+        }
+        .overlay {
+            if four, controller.activePane == pane {
+                Rectangle().strokeBorder(Color.accentColor, lineWidth: 2).allowsHitTesting(false)
+            }
+        }
+        .clipped()
+        .id(pane)
+    }
+
     /// The modelled layer's body as the document has it now.
     private var bodyRef: ModelRef? {
         controller.layerID.flatMap { editorState.document?.layer(id: $0)?.model?.modeled?.body }
     }
 
     @ViewBuilder
-    private func readout(in size: CGSize) -> some View {
+    private func readout(in size: CGSize, pane: Int) -> some View {
         let _ = controller.revision
         if let words = controller.session.readout, let anchor = controller.session.readoutAnchor,
-           let p = controller.session.camera.project(anchor, in: size) {
+           let p = controller.camera(of: pane).project(anchor, in: size) {
             Text(words)
                 .font(.system(size: 12, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
@@ -81,9 +117,9 @@ struct ModelingView: View {
     /// face), and a short tag saying it; along an axis the tag wears the
     /// axis's colour.
     @ViewBuilder
-    private func hint(in size: CGSize) -> some View {
+    private func hint(in size: CGSize, pane: Int) -> some View {
         let _ = controller.revision
-        if let hint = controller.session.inference, let p = controller.session.camera.project(hint.point, in: size),
+        if let hint = controller.session.inference, let p = controller.camera(of: pane).project(hint.point, in: size),
            p.x >= 0, p.y >= 0, p.x <= size.width, p.y <= size.height {
             ModelerHintMark(kind: hint.kind)
                 .position(p)

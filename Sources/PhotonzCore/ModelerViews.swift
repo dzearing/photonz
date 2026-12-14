@@ -154,23 +154,46 @@ public struct ModelerSavedView: Hashable, Codable, Sendable {
     }
 }
 
-/// What one model's views are: the camera it was last seen through, and the
-/// views saved for it.
+/// What one model's views are: the camera each viewport last saw it
+/// through, and the views saved for it.
 public struct ModelerModelViews: Hashable, Codable, Sendable {
-    public var camera: ModelerCamera?
+    /// Each viewport's camera, in reading order; nil before it looked.
+    public var cameras: [ModelerCamera?]
     public var saved: [ModelerSavedView]
 
-    public init(camera: ModelerCamera? = nil, saved: [ModelerSavedView] = []) {
-        self.camera = camera
-        self.saved = saved
+    /// The Iso viewport's camera: the single viewport's before there were four.
+    public var camera: ModelerCamera? {
+        get { cameras[ModelerViewSettings.mainPane] }
+        set { cameras[ModelerViewSettings.mainPane] = newValue }
     }
 
-    private enum CodingKeys: String, CodingKey { case camera, saved }
+    public init(camera: ModelerCamera? = nil, saved: [ModelerSavedView] = []) {
+        cameras = Array(repeating: nil, count: ModelerViewSettings.paneCount)
+        self.saved = saved
+        self.camera = camera
+    }
+
+    private enum CodingKeys: String, CodingKey { case camera, cameras, saved }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        camera = try c.decodeIfPresent(ModelerCamera.self, forKey: .camera)
+        let count = ModelerViewSettings.paneCount
+        var read = ((try? c.decodeIfPresent([ModelerCamera?].self, forKey: .cameras)) ?? nil) ?? []
+        read = Array(read.prefix(count)) + Array(repeating: nil, count: max(count - read.count, 0))
+        cameras = read
         saved = try c.decodeIfPresent([ModelerSavedView].self, forKey: .saved) ?? []
+        if camera == nil { camera = try c.decodeIfPresent(ModelerCamera.self, forKey: .camera) }
+    }
+
+    /// The Iso viewport's camera where an app from before four viewports
+    /// looks for it, and all four when another viewport has one.
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(camera, forKey: .camera)
+        if cameras.enumerated().contains(where: { $0.offset != ModelerViewSettings.mainPane && $0.element != nil }) {
+            try c.encode(cameras, forKey: .cameras)
+        }
+        try c.encode(saved, forKey: .saved)
     }
 }
 
@@ -178,11 +201,22 @@ extension ModelerViewSettings {
 
     private func key(_ model: UUID) -> String { model.uuidString }
 
-    /// The camera `model` was last seen through; nil before it was.
-    public func camera(for model: UUID) -> ModelerCamera? { views[key(model)]?.camera }
+    /// The camera the active viewport last saw `model` through; nil before it did.
+    public func camera(for model: UUID) -> ModelerCamera? { camera(for: model, pane: active) }
 
     public mutating func setCamera(_ camera: ModelerCamera, for model: UUID) {
-        views[key(model), default: ModelerModelViews()].camera = camera
+        setCamera(camera, for: model, pane: active)
+    }
+
+    /// The camera viewport `pane` last saw `model` through.
+    public func camera(for model: UUID, pane: Int) -> ModelerCamera? {
+        guard let cameras = views[key(model)]?.cameras, cameras.indices.contains(pane) else { return nil }
+        return cameras[pane]
+    }
+
+    public mutating func setCamera(_ camera: ModelerCamera, for model: UUID, pane: Int) {
+        guard (0..<Self.paneCount).contains(pane) else { return }
+        views[key(model), default: ModelerModelViews()].cameras[pane] = camera
     }
 
     /// The views saved for `model`, in the order they were saved.

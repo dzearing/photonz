@@ -4,132 +4,122 @@ import PhotonzRender
 import SceneKit
 import SwiftUI
 
-// MARK: - The modelling view's 3D picture and its pointer
+// MARK: - The modelling view's 3D pictures and their pointer
 //
-// A SceneKit view that draws what the session says (the body, its edges, the
-// ground's grid and axes, the shape being drawn) through the session's own
-// camera, so a ray the session casts from a point lands exactly on what is
-// drawn there. It turns the pointer into session calls:
+// One SceneKit scene (`ModelerStage`) holds what the session says (the body,
+// its edges, the ground's grid and axes, the shape being drawn), and each
+// viewport (`ModelerSceneNSView`, one or four of them) draws it through its
+// own camera, so a ray the session casts from a point lands exactly on what
+// is drawn there, and a change shows in every viewport on the same frame.
+// A viewport's display mode and Show rows pick which of the scene's nodes its
+// camera draws (`ModelerViewport.Category`): viewports that draw the model
+// alike share one drawing of it, so four-up in Wireframe and Shaded cuts the
+// body once and draws it twice. Each viewport turns the pointer into session
+// calls:
 //
 // * the tool in hand takes the left button: press, drag, release, or click,
 //   move, click; a double click repeats a push-pull;
 // * Select's left drag orbits, Shift pans; the middle button orbits, Shift pans;
 // * two fingers on a trackpad orbit, Shift pans; a pinch or a mouse wheel zooms
 //   toward the pointer.
+//
+// A press or a scroll in a viewport makes it the active one first.
 
 struct ModelerSceneRepresentable: NSViewRepresentable {
     let controller: ModelerController
     let editor: EditorState
+    let pane: Int
 
     func makeNSView(context: Context) -> ModelerSceneNSView {
-        let view = ModelerSceneNSView(controller: controller, editor: editor)
-        view.redraw()
+        let view = ModelerSceneNSView(stage: controller.sharedStage(), pane: pane, editor: editor)
+        view.stage.redraw()
         return view
     }
 
     func updateNSView(_ view: ModelerSceneNSView, context: Context) {}
+
+    static func dismantleNSView(_ view: ModelerSceneNSView, coordinator: ()) {
+        view.stage.forget(view)
+    }
 }
 
-final class ModelerSceneNSView: SCNView {
-    let controller: ModelerController
-    weak var editor: EditorState?
+// MARK: The scene the viewports share
+
+@MainActor
+final class ModelerStage {
+    unowned let controller: ModelerController
+    let scene = SCNScene()
 
     private let world = SCNNode()
-    private let bodyNode = SCNNode()
     private let edgeNode = SCNNode()
     private let draftNode = SCNNode()
     private let gridNode = SCNNode()
     private let pointNode = SCNNode()
-    private let cameraNode = SCNNode()
-    private let depthNode = SCNNode()
     private let hiddenNode = SCNNode()
     /// The ground the model's soft shadow falls on: shows nothing but it.
     private let shadowFloor = SCNNode()
     private let keyLight = SCNNode()
-    private var drawn: Drawn?
+    /// One drawing of the model per look the viewports on screen need
+    /// (`ModelerViewSettings.drawings`), and what each was drawn from.
+    private let drawingNodes = (0..<ModelerViewSettings.paneCount).map { _ in SCNNode() }
+    private var drawn: [Drawn?] = Array(repeating: nil, count: ModelerViewSettings.paneCount)
     /// The camera distance the hidden edges' dashes were cut for.
     private var dashedAt: Double?
     private var dashedDark: Bool?
     /// The body drawn now, cut into triangles and edges.
     private var shape: (body: ModelerBody, shape: ModelerViewport.Shape)?
-    private var orbiting: (last: CGPoint, pan: Bool)?
-    /// Where Select's press went down, until it moves far enough to be an
-    /// orbit rather than a click that picks.
-    private var pressedAt: CGPoint?
-    private var tracking: NSTrackingArea?
+    /// The studio light is up for a viewport drawn Textured.
+    private var lightsForMaterials: Bool?
+    /// The viewports drawing the scene.
+    private var views: [ObjectIdentifier: Weak] = [:]
+
+    private struct Weak {
+        weak var view: ModelerSceneNSView?
+    }
 
     /// The accent of a redline: what is being drawn, and its measurement.
-    static let redline = NSColor(srgbRed: 1, green: 0x3B / 255, blue: 0x30 / 255, alpha: 1)
+    static let redline = ModelerSceneNSView.redline
 
-    init(controller: ModelerController, editor: EditorState) {
+    init(controller: ModelerController) {
         self.controller = controller
-        self.editor = editor
-        super.init(frame: .zero, options: nil)
-        let scene = SCNScene()
-        self.scene = scene
-        allowsCameraControl = false
-        autoenablesDefaultLighting = false
-        antialiasingMode = .multisampling4X
-        rendersContinuously = false
         scene.rootNode.addChildNode(world)
-        for node in [gridNode, bodyNode, depthNode, hiddenNode, edgeNode, draftNode, pointNode] {
+        for node in [gridNode] + drawingNodes + [hiddenNode, draftNode, pointNode] {
             world.addChildNode(node)
         }
-        let camera = SCNCamera()
-        camera.zNear = 0.01
-        camera.zFar = 5_000
-        camera.projectionDirection = .vertical
-        cameraNode.camera = camera
-        scene.rootNode.addChildNode(cameraNode)
-        pointOfView = cameraNode
         addLights(to: scene.rootNode)
         addShadowFloor()
-        for node in Self.groundGrid() { gridNode.addChildNode(node) }
+        let ground = ModelerSceneNSView.groundGrid()
+        for node in ground { gridNode.addChildNode(node) }
+        if let grid = gridNode.childNode(withName: ModelerSceneNSView.gridName, recursively: false) {
+            ModelerViewport.setCategory(grid, ModelerViewport.Category.grid)
+        }
+        if let axes = gridNode.childNode(withName: ModelerSceneNSView.axesName, recursively: false) {
+            ModelerViewport.setCategory(axes, ModelerViewport.Category.axes)
+        }
         Self.castNoShadow(gridNode)
-        controller.redraw = { [weak self] in self?.redraw() }
-        setAccessibilityLabel("Model")
-        setAccessibilityRole(.group)
     }
 
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not from a nib") }
-
-    override var acceptsFirstResponder: Bool { true }
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        // Keys reach the view through the window's key router, ahead of any
-        // key equivalent (`TimelineKeyRouter`).
-        if let window, let editor { TimelineKeyRouter.register(editor, in: window) }
-        updateBackground()
+    func add(_ view: ModelerSceneNSView) {
+        views[ObjectIdentifier(view)] = Weak(view: view)
     }
 
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        updateBackground()
-        drawn = nil
+    func forget(_ view: ModelerSceneNSView) {
+        views[ObjectIdentifier(view)] = nil
+        view.detach()
+    }
+
+    private var liveViews: [ModelerSceneNSView] { views.values.compactMap(\.view) }
+
+    /// The ground's look follows the viewports' appearance.
+    private var isDark: Bool {
+        let appearance = liveViews.first?.effectiveAppearance ?? NSApp.effectiveAppearance
+        return appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+    }
+
+    /// Light and dark switched: draw the model again in the new colours.
+    func appearanceChanged() {
+        drawn = Array(repeating: nil, count: drawn.count)
         redraw()
-    }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let tracking { removeTrackingArea(tracking) }
-        let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeAlways, .inVisibleRect, .mouseEnteredAndExited],
-                                  owner: self, userInfo: nil)
-        addTrackingArea(area)
-        tracking = area
-    }
-
-    override func layout() {
-        super.layout()
-        redraw()
-    }
-
-    private var isDark: Bool { effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua }
-
-    private func updateBackground() {
-        backgroundColor = isDark ? NSColor(white: 0.13, alpha: 1) : NSColor(white: 0.93, alpha: 1)
     }
 
     private func addLights(to root: SCNNode) {
@@ -163,13 +153,13 @@ final class ModelerSceneNSView: SCNView {
         light.shadowSampleCount = 16
         light.shadowMapSize = CGSize(width: 2048, height: 2048)
         light.shadowColor = NSColor(white: 0, alpha: 0.45)
-        light.categoryBitMask = Self.castsShadow
+        light.categoryBitMask = ModelerViewport.Category.castsShadow
         let plane = SCNPlane(width: 400, height: 400)
         let material = SCNMaterial()
         material.lightingModel = .shadowOnly
         // Deferred shadows are read off the depth buffer, so the floor
-        // writes depth; it is hidden whenever the eye is under the ground,
-        // where it would hide the model.
+        // writes depth; a viewport whose eye is under the ground leaves it
+        // out, where it would hide the model.
         material.isDoubleSided = false
         plane.materials = [material]
         shadowFloor.geometry = plane
@@ -177,12 +167,9 @@ final class ModelerSceneNSView: SCNView {
         shadowFloor.position = SCNVector3(0, -0.0005, 0)
         shadowFloor.renderingOrder = -10
         shadowFloor.castsShadow = false
-        shadowFloor.categoryBitMask = Self.castsShadow
+        shadowFloor.categoryBitMask = ModelerViewport.Category.floor | ModelerViewport.Category.castsShadow
         world.addChildNode(shadowFloor)
     }
-
-    /// The category of what the key light's shadow is cast by and onto.
-    static let castsShadow = 2
 
     /// Everything under `node` cast no shadow but the model's faces.
     private static func castNoShadow(_ node: SCNNode) {
@@ -192,50 +179,68 @@ final class ModelerSceneNSView: SCNView {
 
     // MARK: Drawing
 
-    /// Points in the view, top-left origin, as the session reads them.
-    private func viewPoint(_ event: NSEvent) -> CGPoint {
-        let p = convert(event.locationInWindow, from: nil)
-        return CGPoint(x: p.x, y: bounds.height - p.y)
-    }
-
-    private func ray(_ point: CGPoint) -> ModelerRay {
-        controller.session.camera.ray(at: point, in: bounds.size)
+    /// Everything one drawing of the model depends on: drawn again only when
+    /// one of these changes, never on an orbit.
+    struct Drawn: Equatable {
+        var body: ModelerBody
+        var look: ModelerViewport.Look
     }
 
     func redraw() {
         let session = controller.session
-        let camera = session.camera
-        cameraNode.camera?.fieldOfView = camera.fieldOfView
-        // Parallel shows as much as perspective does at the target's depth,
-        // so the switch does not jump (`ModelerCamera.halfHeightAtTarget`).
-        cameraNode.camera?.usesOrthographicProjection = camera.parallel
-        cameraNode.camera?.orthographicScale = camera.halfHeightAtTarget
-        cameraNode.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
-        // The camera's own up, so a view straight down (Top, Bottom) keeps
-        // the back at the top of the view.
-        let up = camera.up
-        cameraNode.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
-                            up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
-
+        let view = controller.view
         let shown = session.preview ?? session.body
         let hover = session.tool == .pushPull && session.draft == nil ? session.hover?.face : nil
         let pulling: Int? = if case .pull(let face, _, _, _)? = session.draft { face } else { nil }
         let picked: Int? = if case .face(let face)? = session.picked { face } else { nil }
         let lit = pulling ?? hover ?? picked
-        let view = controller.view
-        let dress = view.display.wearsMaterials ? controller.dress : ModelerViewport.Dress()
-        let look = ModelerViewport.Look(display: view.display, showsEdges: view.showsEdges,
-                                        colourHex: controller.colorHex, lit: lit, dress: dress, dark: isDark)
-        let drawn = Drawn(body: shown, look: look, view: view.drawing)
-        if drawn != self.drawn {
-            self.drawn = drawn
-            drawModel(drawn)
+        let dark = isDark
+        let drawings = view.drawings
+        let wearsMaterials = drawings.looks.contains { $0.display.wearsMaterials }
+        let dress = wearsMaterials ? controller.dress : ModelerViewport.Dress()
+        // The body is cut into triangles and edges once, not again for a
+        // mode switch, a second viewport or a face lit under the pointer; a
+        // new body or a new ground colour cuts the dashes again.
+        if shape?.body != shown || dashedDark != dark {
+            hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
+            dashedAt = nil
         }
+        if shape?.body != shown { shape = (shown, ModelerViewport.Shape(shown)) }
+        for slot in drawingNodes.indices {
+            guard slot < drawings.looks.count else {
+                if drawn[slot] != nil {
+                    drawingNodes[slot].childNodes.forEach { $0.removeFromParentNode() }
+                    drawn[slot] = nil
+                }
+                continue
+            }
+            let paneLook = drawings.looks[slot]
+            let look = ModelerViewport.Look(display: paneLook.display, showsEdges: paneLook.showsEdges,
+                                            colourHex: controller.colorHex, lit: lit,
+                                            dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
+                                            dark: dark)
+            let wanted = Drawn(body: shown, look: look)
+            if wanted != drawn[slot] {
+                drawn[slot] = wanted
+                drawModel(look, slot: slot)
+            }
+        }
+        if lightsForMaterials != wearsMaterials {
+            lightsForMaterials = wearsMaterials
+            scene.lightingEnvironment.contents = wearsMaterials ? ModelRenderer.studio : nil
+            scene.lightingEnvironment.intensity = wearsMaterials ? 1.2 : 1
+        }
+
         // Hidden edges are dashed at a size that reads at the distance the
-        // camera stands: drawn again only when a zoom has moved it far.
-        if view.display.showsHiddenEdges,
-           dashedAt.map({ abs(log(camera.distance / $0)) > 0.3 }) ?? true {
-            drawHiddenEdges(drawn, distance: camera.distance)
+        // camera stands (the active viewport's, else the first that shows
+        // them): drawn again only when a zoom has moved it far.
+        let dashing = view.visiblePanes.filter { view.panes[$0].display.showsHiddenEdges }
+        if let pane = dashing.contains(controller.activePane) ? controller.activePane : dashing.first,
+           let slot = drawings.slot[pane], let look = drawn[slot]?.look {
+            let distance = controller.camera(of: pane).distance
+            if dashedAt.map({ abs(log(distance / $0)) > 0.3 }) ?? true {
+                drawHiddenEdges(look, distance: distance)
+            }
         }
 
         draftNode.childNodes.forEach { $0.removeFromParentNode() }
@@ -275,9 +280,7 @@ final class ModelerSceneNSView: SCNView {
         Self.castNoShadow(draftNode)
         Self.castNoShadow(pointNode)
 
-        // The shadow, on a solid seen from above ground.
-        shadowFloor.isHidden = !(view.showsGroundShadow && view.display.drawsFaces && !view.display.facesSeeThrough)
-            || camera.eye.y < 0
+        for viewport in liveViews { viewport.place(drawings.slot[viewport.pane] ?? 0) }
     }
 
     /// The line a hint runs along, from the corner it runs from, in its
@@ -286,20 +289,22 @@ final class ModelerSceneNSView: SCNView {
     /// right angles to is lit in the same colour.
     private func drawGuide(_ hint: ModelerInference, session: ModelerSession) {
         guard let guide = hint.guide, let from = hint.from else { return }
-        let colour = Self.colour(of: guide)
+        let colour = ModelerSceneNSView.colour(of: guide)
         let run = hint.point - from
         guard run.length > 1e-9 else { return }
         let dir = run.normalized
+        // Sized for the viewport the pointer is in.
+        let distance = controller.camera(of: controller.pointerPane ?? controller.activePane).distance
         if hint.locked {
-            let reach = max(session.camera.distance * 4, run.length * 2)
+            let reach = max(distance * 4, run.length * 2)
             if let node = Self.lines([[from - dir * reach, from + dir * reach]], colour: colour, onTop: true) {
                 pointNode.addChildNode(node)
             }
         } else {
             // Dashes run on past the pointer, where the line being drawn
             // does not cover them.
-            let dash = max(session.camera.distance * 0.012, 0.01)
-            let total = run.length + max(run.length * 0.35, session.camera.distance * 0.12)
+            let dash = max(distance * 0.012, 0.01)
+            let total = run.length + max(run.length * 0.35, distance * 0.12)
             let count = min(Int(total / dash), 600)
             var runs: [[Vec3]] = []
             for i in stride(from: 0, to: count, by: 2) {
@@ -315,6 +320,166 @@ final class ModelerSceneNSView: SCNView {
         case .axis, .held:
             break
         }
+    }
+
+    static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
+        switch draft {
+        case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
+        case .pull: nil
+        }
+    }
+
+    /// Runs of points as lines (`ModelerViewport.lines`).
+    static func lines(_ runs: [[Vec3]], colour: NSColor, onTop: Bool = false) -> SCNNode? {
+        ModelerViewport.lines(runs, colour: colour, onTop: onTop)
+    }
+
+    // MARK: The model, as each display mode draws it
+
+    private func drawModel(_ look: ModelerViewport.Look, slot: Int) {
+        let holder = drawingNodes[slot]
+        holder.childNodes.forEach { $0.removeFromParentNode() }
+        guard let cut = shape?.shape else { return }
+        let made = ModelerViewport.model(cut, look: look)
+        ModelerViewport.categorize(made, slot: slot)
+        if let faces = made.faces { holder.addChildNode(faces) }
+        if let depth = made.depth {
+            Self.castNoShadow(depth)
+            holder.addChildNode(depth)
+        }
+        if let edges = made.edges {
+            Self.castNoShadow(edges)
+            holder.addChildNode(edges)
+        }
+    }
+
+    private func drawHiddenEdges(_ look: ModelerViewport.Look, distance: Double) {
+        hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
+        dashedAt = distance
+        dashedDark = look.dark
+        if let runs = shape?.shape.runs, let node = ModelerViewport.hiddenEdges(runs, look: look, distance: distance) {
+            Self.castNoShadow(node)
+            ModelerViewport.setCategory(node, ModelerViewport.Category.hiddenEdges)
+            hiddenNode.addChildNode(node)
+        }
+    }
+}
+
+// MARK: One viewport
+
+final class ModelerSceneNSView: SCNView {
+    let stage: ModelerStage
+    /// Which of the four viewports this is, in reading order.
+    let pane: Int
+    weak var editor: EditorState?
+
+    private let cameraNode = SCNNode()
+    private var orbiting: (last: CGPoint, pan: Bool)?
+    /// Where Select's press went down, until it moves far enough to be an
+    /// orbit rather than a click that picks.
+    private var pressedAt: CGPoint?
+    private var tracking: NSTrackingArea?
+
+    var controller: ModelerController { stage.controller }
+
+    /// The accent of a redline: what is being drawn, and its measurement.
+    static let redline = NSColor(srgbRed: 1, green: 0x3B / 255, blue: 0x30 / 255, alpha: 1)
+
+    init(stage: ModelerStage, pane: Int, editor: EditorState) {
+        self.stage = stage
+        self.pane = pane
+        self.editor = editor
+        super.init(frame: .zero, options: nil)
+        scene = stage.scene
+        allowsCameraControl = false
+        autoenablesDefaultLighting = false
+        antialiasingMode = .multisampling4X
+        rendersContinuously = false
+        let camera = SCNCamera()
+        camera.zNear = 0.01
+        camera.zFar = 5_000
+        camera.projectionDirection = .vertical
+        cameraNode.camera = camera
+        stage.scene.rootNode.addChildNode(cameraNode)
+        pointOfView = cameraNode
+        stage.add(self)
+        setAccessibilityLabel(pane == ModelerViewSettings.mainPane ? "Model" : "Model, viewport \(pane + 1)")
+        setAccessibilityRole(.group)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("not from a nib") }
+
+    /// Taken off the screen: its camera leaves the shared scene.
+    func detach() {
+        cameraNode.removeFromParentNode()
+    }
+
+    override var acceptsFirstResponder: Bool { true }
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // Keys reach the view through the window's key router, ahead of any
+        // key equivalent (`TimelineKeyRouter`).
+        if let window, let editor { TimelineKeyRouter.register(editor, in: window) }
+        updateBackground()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateBackground()
+        stage.appearanceChanged()
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeAlways, .inVisibleRect, .mouseEnteredAndExited],
+                                  owner: self, userInfo: nil)
+        addTrackingArea(area)
+        tracking = area
+    }
+
+    override func layout() {
+        super.layout()
+        stage.redraw()
+    }
+
+    private var isDark: Bool { effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua }
+
+    private func updateBackground() {
+        backgroundColor = isDark ? NSColor(white: 0.13, alpha: 1) : NSColor(white: 0.93, alpha: 1)
+    }
+
+    /// Points in the view, top-left origin, as the session reads them.
+    private func viewPoint(_ event: NSEvent) -> CGPoint {
+        let p = convert(event.locationInWindow, from: nil)
+        return CGPoint(x: p.x, y: bounds.height - p.y)
+    }
+
+    private func ray(_ point: CGPoint) -> ModelerRay {
+        controller.camera(of: pane).ray(at: point, in: bounds.size)
+    }
+
+    /// Puts this viewport's camera where its camera stands, drawing the
+    /// model's drawing `slot` and what its Show rows ask for.
+    func place(_ slot: Int) {
+        let camera = controller.camera(of: pane)
+        let look = controller.view.panes.indices.contains(pane) ? controller.view.panes[pane] : ModelerPane.defaults[3]
+        guard let lens = cameraNode.camera else { return }
+        lens.fieldOfView = camera.fieldOfView
+        // Parallel shows as much as perspective does at the target's depth,
+        // so the switch does not jump (`ModelerCamera.halfHeightAtTarget`).
+        lens.usesOrthographicProjection = camera.parallel
+        lens.orthographicScale = camera.halfHeightAtTarget
+        lens.categoryBitMask = ModelerViewport.cameraCategories(slot: slot, pane: look, eyeAboveGround: camera.eye.y >= 0)
+        cameraNode.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
+        // The camera's own up, so a view straight down (Top, Bottom) keeps
+        // the back at the top of the view.
+        let up = camera.up
+        cameraNode.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
+                            up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
     }
 
     static let axisColours: [ModelerAxis: NSColor] = [
@@ -335,74 +500,9 @@ final class ModelerSceneNSView: SCNView {
         }
     }
 
-    static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
-        switch draft {
-        case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
-        case .pull: nil
-        }
-    }
-
-    /// Runs of points as lines (`ModelerViewport.lines`).
-    static func lines(_ runs: [[Vec3]], colour: NSColor, onTop: Bool = false) -> SCNNode? {
-        ModelerViewport.lines(runs, colour: colour, onTop: onTop)
-    }
-
-    // MARK: The model, as the display mode draws it
-
-    /// Everything the model's drawing depends on: drawn again only when one
-    /// of these changes, never on an orbit.
-    struct Drawn: Equatable {
-        var body: ModelerBody
-        var look: ModelerViewport.Look
-        var view: ModelerViewSettings
-    }
-
-    private func drawModel(_ drawn: Drawn) {
-        for node in [bodyNode, depthNode, edgeNode] { node.childNodes.forEach { $0.removeFromParentNode() } }
-        let display = drawn.view.display
-        // The dashes are kept across a switch between modes; a new body or
-        // a new ground colour cuts them again.
-        if shape?.body != drawn.body || dashedDark != drawn.look.dark {
-            hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
-            dashedAt = nil
-        }
-        hiddenNode.isHidden = !display.showsHiddenEdges
-        gridNode.childNode(withName: Self.gridName, recursively: false)?.isHidden = !drawn.view.showsGrid
-        gridNode.childNode(withName: Self.axesName, recursively: false)?.isHidden = !drawn.view.showsAxes
-        scene?.lightingEnvironment.contents = display.wearsMaterials ? ModelRenderer.studio : nil
-        scene?.lightingEnvironment.intensity = display.wearsMaterials ? 1.2 : 1
-        // The body is cut into triangles and edges once, not again for a
-        // mode switch or a face lit under the pointer.
-        if shape?.body != drawn.body { shape = (drawn.body, ModelerViewport.Shape(drawn.body)) }
-        guard let cut = shape?.shape else { return }
-        let made = ModelerViewport.model(cut, look: drawn.look)
-        if let faces = made.faces {
-            Self.inShadowCategory(faces)
-            bodyNode.addChildNode(faces)
-        }
-        if let depth = made.depth {
-            Self.castNoShadow(depth)
-            depthNode.addChildNode(depth)
-        }
-        if let edges = made.edges {
-            Self.castNoShadow(edges)
-            edgeNode.addChildNode(edges)
-        }
-    }
-
-    private func drawHiddenEdges(_ drawn: Drawn, distance: Double) {
-        hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
-        dashedAt = distance
-        dashedDark = drawn.look.dark
-        if let runs = shape?.shape.runs, let node = ModelerViewport.hiddenEdges(runs, look: drawn.look, distance: distance) {
-            Self.castNoShadow(node)
-            hiddenNode.addChildNode(node)
-        }
-    }
-
     /// The ground: a faint metre grid, and the three axes in red (across),
     /// blue (up) and green (in depth), each a node of its own so Show can
-    /// hide one.
+    /// leave one out.
     static func groundGrid() -> [SCNNode] {
         var runs: [[Vec3]] = []
         let reach = 40.0
@@ -411,21 +511,17 @@ final class ModelerSceneNSView: SCNView {
             runs.append([Vec3(k, 0, -reach), Vec3(k, 0, reach)])
             runs.append([Vec3(-reach, 0, k), Vec3(reach, 0, k)])
         }
-        let grid = lines(runs, colour: NSColor(white: 0.5, alpha: 0.22)) ?? SCNNode()
+        let grid = ModelerViewport.lines(runs, colour: NSColor(white: 0.5, alpha: 0.22)) ?? SCNNode()
         grid.name = gridName
         let axes = SCNNode()
         axes.name = axesName
         for axis in ModelerAxis.allCases {
             let d = axis.direction
-            if let line = lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? redline) { axes.addChildNode(line) }
+            if let line = ModelerViewport.lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? redline) {
+                axes.addChildNode(line)
+            }
         }
         return [grid, axes]
-    }
-
-    /// The model's faces: lit by the key light and casting its shadow.
-    private static func inShadowCategory(_ node: SCNNode) {
-        node.categoryBitMask |= castsShadow
-        node.childNodes.forEach(inShadowCategory)
     }
 
     static let gridName = "Ground grid"
@@ -438,20 +534,30 @@ final class ModelerSceneNSView: SCNView {
         controller.shift(event.modifierFlags.contains(.shift))
     }
 
+    override func mouseEntered(with event: NSEvent) {
+        controller.pointer(in: pane)
+    }
+
     override func mouseMoved(with event: NSEvent) {
+        controller.pointer(in: pane)
         controller.shift(event.modifierFlags.contains(.shift))
         let p = viewPoint(event)
         // The ray is read before the change: the session cannot be read
-        // while it is being changed.
+        // while it is being changed. An edge behind a face can be found in
+        // a viewport drawn see-through, whichever is active.
         let r = ray(p)
+        let through = controller.view.panes.indices.contains(pane) && controller.view.panes[pane].display.picksThroughFaces
         controller.change {
             $0.copyFace = event.modifierFlags.contains(.option)
+            $0.seesThrough = through
             $0.move(r, at: p)
         }
     }
 
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
+        controller.activate(pane)
+        controller.pointer(in: pane)
         let p = viewPoint(event)
         if controller.session.tool == .select || event.modifierFlags.contains(.control) {
             orbiting = (p, event.modifierFlags.contains(.shift))
@@ -503,6 +609,7 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func otherMouseDown(with event: NSEvent) {
+        controller.activate(pane)
         orbiting = (viewPoint(event), event.modifierFlags.contains(.shift))
     }
 
@@ -530,6 +637,7 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        controller.activate(pane)
         controller.cameraMovedByHand()
         let p = viewPoint(event)
         let size = bounds.size
@@ -550,6 +658,7 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func magnify(with event: NSEvent) {
+        controller.activate(pane)
         controller.cameraMovedByHand()
         let p = viewPoint(event)
         let size = bounds.size

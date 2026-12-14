@@ -24608,3 +24608,30 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
   the 4 × 4 floor.
 - Next: four viewports (its own task); multi-pick and move belong to the move
   task.
+
+## 2026-12-14 — Four viewports in the modelling view
+
+- One viewport or four (Top, Front, Right parallel Wireframe; Iso perspective
+  Shaded), each with its own camera, view, projection, display mode and Show
+  rows; the active one is outlined and is what View's rows, keys and agent
+  commands act on. ⌃⌥Q (View ▸ Four Viewports) splits, and from four shows the
+  active one alone; header buttons Four Viewports / Show This Viewport Alone.
+  Four-up headers are compact (Show as an eye, no Frame Selection), per mock.
+- Core: `ModelerLayout.swift` (`ModelerLayout`, `ModelerPane`, `drawings`:
+  one model drawing per distinct look); `ModelerViewSettings` now holds four
+  panes + layout + active, with display/show properties forwarding to the
+  active pane and the old top-level keys still written for older readers;
+  `ModelerModelViews.cameras` per pane (pane 3 = old `camera`).
+  Tests: `ModelerLayoutTests`.
+- App: `ModelerStage` (one SCNScene shared by all viewports) +
+  `ModelerSceneNSView(pane:)`; each viewport's SCNCamera.categoryBitMask picks
+  its drawing, grid, axes, floor and hidden edges (`ModelerViewport.Category`).
+  Controller keeps per-pane cameras; the session's camera is the active pane's.
+  A press/scroll in a viewport activates it; hover rays use that pane's camera,
+  so a pull clicked in Top can be finished in Front. Harness maps walk points
+  across the four viewports.
+- Agents: `run_command modeler_layout` (`layout` four|one, `viewport` 1-4).
+- Perf: four-up orbit, 20,184 faces, four 1015×868 4x MSAA: median 1.22 ms,
+  95th 2.04 ms for all four (`ModelerViewportPerfTests.fourUpOrbitHoldsSixty`).
+- Walk: modeler-four-viewports-walk. Next: move/rotate/scale, panel while
+  modelling.

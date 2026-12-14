@@ -305,6 +305,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerFrameAll = "modeler_frame_all"
     case modelerFrameSelection = "modeler_frame_selection"
     case modelerSaveView = "modeler_save_view"
+    case modelerLayout = "modeler_layout"
 }
 
 /// One thing a command can be told besides its name.
@@ -1133,6 +1134,16 @@ public enum AppCommandTable {
             make(.modelerSaveView, "Save View\u{2026}", "View > Standard Views", .view, needs: modelingView + ", with a model made",
                  options: [.init("name", .text, "The view's name; saving a name again replaces it.", required: true)],
                  also: ["Save View", "Add Scene"]),
+            // One viewport or four (`ModelerLayout.swift`): ⌃⌥Q, Blender's
+            // Toggle Quad View (UX-PATTERNS §7, the modelling view's keys).
+            make(.modelerLayout, "Four Viewports", "View", .view, needs: modelingView,
+                 options: [.init("layout", .choice(ModelerLayout.allCases.map(\.rawValue)),
+                                 "four (Top, Front, Right and a perspective view at once, each with its own view and display mode) or one (the active viewport alone). Left out, it switches to the other."),
+                           .init("viewport", .text,
+                                 "The viewport to make active, by its number in reading order (1 top left, 2 top right, 3 bottom left, 4 bottom right) or its place (\"top left\"). modeler_view, modeler_projection, modeler_display and the Show commands act on the active viewport; with layout one it is the one shown alone.")],
+                 also: ["Quad View", "Four Up", "Toggle Quad View", "Show This Viewport Alone", "Maximize Viewport",
+                        "Viewport Layout", "Split Viewports"],
+                 toggle: true),
             // Layer ▸ Reset Camera since 2026-12-08 (`pages/scene-controls.html`).
             make(.resetCamera, "Reset Camera", "Layer", .layers, needs: "a camera moved"),
         ]

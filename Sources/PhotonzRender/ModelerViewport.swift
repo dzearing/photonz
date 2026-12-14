@@ -339,3 +339,56 @@ public enum ModelerViewport {
         return node
     }
 }
+
+// MARK: Four viewports, one scene
+
+extension ModelerViewport {
+
+    /// Which viewports draw a node. The viewports share one scene; each
+    /// one's camera draws only the nodes whose category it carries
+    /// (`SCNCamera.categoryBitMask`), so one model drawn in Wireframe and
+    /// once Shaded serves four views without cutting the body four times.
+    public enum Category {
+        /// Every viewport: what is being drawn, snap guides.
+        public static let shared = 1
+        /// What the key light lights and shadows: the model's faces and the
+        /// floor its shadow falls on.
+        public static let castsShadow = 2
+        /// One drawing of the model (`ModelerViewSettings.drawings`), 0 to 3.
+        public static func drawing(_ slot: Int) -> Int { 1 << (4 + min(max(slot, 0), 3)) }
+        public static let grid = 1 << 8
+        public static let axes = 1 << 9
+        public static let floor = 1 << 10
+        public static let hiddenEdges = 1 << 11
+    }
+
+    /// Puts `node` and everything under it in `category` alone.
+    public static func setCategory(_ node: SCNNode, _ category: Int) {
+        node.categoryBitMask = category
+        for child in node.childNodes { setCategory(child, category) }
+    }
+
+    /// Puts a drawing of the model (`model`) in its slot's category, the
+    /// faces in the key light's too.
+    public static func categorize(_ made: Model, slot: Int) {
+        let bit = Category.drawing(slot)
+        if let faces = made.faces { setCategory(faces, bit | Category.castsShadow) }
+        if let depth = made.depth { setCategory(depth, bit) }
+        if let edges = made.edges { setCategory(edges, bit) }
+    }
+
+    /// What viewport `pane`'s camera draws: everything shared, its drawing
+    /// of the model, and what its Show rows and display mode put round it.
+    /// The shadow's floor only with the eye above the ground, where it
+    /// would otherwise hide the model.
+    public static func cameraCategories(slot: Int, pane: ModelerPane, eyeAboveGround: Bool) -> Int {
+        var mask = Category.shared | Category.drawing(slot)
+        if pane.showsGrid { mask |= Category.grid }
+        if pane.showsAxes { mask |= Category.axes }
+        if pane.display.showsHiddenEdges { mask |= Category.hiddenEdges }
+        if pane.showsGroundShadow, pane.display.drawsFaces, !pane.display.facesSeeThrough, eyeAboveGround {
+            mask |= Category.floor
+        }
+        return mask
+    }
+}

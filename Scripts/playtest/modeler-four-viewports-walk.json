@@ -1,0 +1,370 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-four-viewports-walk",
+  "seed": "Four viewports in the modelling view, at Next defaults with no flag changed (task four-viewports-at-once-in-the-modelling-view-eac). Control Option Q splits the view into Top, Front, Right and Iso; a 2 by 2 square is drawn in Top by click, move, click; Push Pull clicks it in Top and the pointer sets its height in Front, so the box rises in all four at once; an agent makes Right active and X-ray; Control Option Q shows the active one alone, the header's Four Viewports and Show This Viewport Alone switch back and forth; the layout is kept with the document. Points are modelling-view points from its top left for a 1015 by 868 view: in four-up each viewport is about 506 by 433, Top at the top left (its centre, the origin, at 253, 216), Front at the top right (the ground 0.5 m under its centre, 59.5 points a metre).",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "expect",
+      "menu": "Iso",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "1-one",
+      "note": "The modelling view opens as one viewport at Iso; the header's right end has the Four Viewports button"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-one"
+    },
+    {
+      "do": "key",
+      "key": "q",
+      "modifiers": [
+        "control",
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "menu": "Top",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "menu": "Front",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "menu": "Right",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "menu": "Iso",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "2-four",
+      "note": "Control Option Q: four viewports, Top, Front and Right parallel in Wireframe and Iso in perspective Shaded, each with its own compact header; the Iso one outlined in the accent"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-four"
+    },
+    {
+      "do": "move",
+      "at": [
+        193,
+        276
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        193,
+        276
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        313,
+        156
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "describe",
+      "stage": "3-drawing-in-top",
+      "note": "Rectangle drawn in Top (top left, now outlined): the square follows the pointer there and shows in Front, Right and Iso at once"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-drawing-in-top"
+    },
+    {
+      "do": "click",
+      "at": [
+        313,
+        156
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "move",
+      "at": [
+        253,
+        216
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        253,
+        216
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        761,
+        157
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "describe",
+      "stage": "4-pulling-in-front",
+      "note": "Push Pull: the square clicked in Top, the pointer in Front (top right) sets the height; the block rises in all four viewports on the same frame"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-pulling-in-front"
+    },
+    {
+      "do": "click",
+      "at": [
+        761,
+        157
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "5-box",
+      "note": "The box, pulled up in Front, seen in Top (a square), Front and Right (rectangles) and Iso (a block); Front now outlined as the active viewport"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-box"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "drag",
+      "from": [
+        900,
+        640
+      ],
+      "to": [
+        800,
+        670
+      ],
+      "steps": 10
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "5b-orbited",
+      "note": "Space, then a drag in Iso (bottom right): Iso becomes active and turns round the box; Top, Front and Right stay where they are"
+    },
+    {
+      "do": "snapshot",
+      "name": "5b-orbited"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"viewport\": \"3\"}}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"xray\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "expect",
+      "menu": "X-ray",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "6-right-xray",
+      "note": "An agent made Right (bottom left) active and set it to X-ray: only that viewport changed"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-right-xray"
+    },
+    {
+      "do": "key",
+      "key": "q",
+      "modifiers": [
+        "control",
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Right",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "menu": "Top",
+      "present": false
+    },
+    {
+      "do": "describe",
+      "stage": "7-right-alone",
+      "note": "Control Option Q from four: Right shown alone, in X-ray, with the full header and the Four Viewports button"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-right-alone"
+    },
+    {
+      "do": "press",
+      "control": "Four Viewports"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Top",
+      "present": true
+    },
+    {
+      "do": "press",
+      "control": "Show This Viewport Alone",
+      "in": "Viewport 4 header"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "menu": "Custom",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "menu": "Top",
+      "present": false
+    },
+    {
+      "do": "describe",
+      "stage": "8-iso-alone",
+      "note": "Four Viewports in the header, then Show This Viewport Alone on the orbited one's: it fills the view alone, Shaded, its View reading Custom"
+    },
+    {
+      "do": "snapshot",
+      "name": "8-iso-alone"
+    },
+    {
+      "do": "key",
+      "key": "q",
+      "modifiers": [
+        "control",
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "key",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "expect",
+      "menu": "Top",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "menu": "X-ray",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "9-reopened",
+      "note": "Left with Escape in four-up and opened again: still four viewports, Right still X-ray, each camera where it was"
+    },
+    {
+      "do": "snapshot",
+      "name": "9-reopened"
+    }
+  ]
+}

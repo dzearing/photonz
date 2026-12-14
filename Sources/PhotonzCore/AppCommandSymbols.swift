@@ -302,6 +302,7 @@ extension AppCommandID {
         case .modelerFrameAll: "viewfinder.rectangular"
         case .modelerFrameSelection: "dot.viewfinder"
         case .modelerSaveView: "bookmark.square"
+        case .modelerLayout: "rectangle.split.2x2"
         }
     }
 }
