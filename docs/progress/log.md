@@ -24647,3 +24647,9 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
   answer carries each face's `name`.
 - Walk: modeler-panel-shows-the-pick-walk. Next: fold arrows inside
   Properties (p2), the picked edge's viewport look (precise-modelling task).
+
+## 2026-12-13 — Tape measure and guides in the modelling view
+
+- Changed: Tape Measure (T) in the modelling view lays guides parallel to an edge at a typed distance (mm, cm, m, in, ft, and 1' 6" together) or guide points from a point; guides snap (Guide crossing, Guide meets edge, Guide point, On guide), live on `ModeledSolid.guides` (one undo each), can be picked and deleted, hidden (View > Show > Guides, ⌘;) and cleared (Edit > Delete Guides). Walk points may now be model points (`"space": "model"`). New walk `modeler-tape-measure-walk`.
+- Next: the rest of `precise-modelling-the-sketchup-way-a-tape-measur` (protractor, units, pick modes, loop select, offset, divide).
+- Open question: guides draw over faces rather than hiding behind them.

@@ -32,11 +32,14 @@ final class ModelerController {
     /// The scene the viewports share, made by the first of them.
     @ObservationIgnored private(set) var stage: ModelerStage?
 
-    init(editor: EditorState, layerID: UUID?, body: ModelerBody, colorHex: String, settings: ModelerViewSettings) {
+    init(editor: EditorState, layerID: UUID?, body: ModelerBody, guides: [ModelerGuide] = [], colorHex: String,
+         settings: ModelerViewSettings) {
         self.editor = editor
         self.layerID = layerID
         self.colorHex = colorHex
-        session = ModelerSession(body: body)
+        let opened = ModelerSession(body: body, guides: guides)
+        session = opened
+        keptGuides = opened.guides
         view = settings
         activePane = settings.active
         // Each viewport opens where it last saw this model, or at its own
@@ -59,7 +62,12 @@ final class ModelerController {
         return made
     }
 
+    /// The guides as the document has them: when the session's differ, the
+    /// tape measure laid one or Delete took one, and the document is told.
+    @ObservationIgnored private var keptGuides: [ModelerGuide] = []
+
     private func bump() {
+        if session.guides != keptGuides { keepGuides() }
         revision &+= 1
         refreshTitles()
         refreshPickFacts()
@@ -294,7 +302,10 @@ final class ModelerController {
     func viewChanged(_ settings: ModelerViewSettings) {
         view = settings
         switchActive(to: settings.active)
-        change { $0.seesThrough = settings.display.picksThroughFaces }
+        change {
+            $0.seesThrough = settings.display.picksThroughFaces
+            $0.showsGuides = settings.showsGuides
+        }
     }
 
     /// The layer's materials and pictures, for Textured: what it wears and
@@ -369,10 +380,28 @@ final class ModelerController {
         }
     }
 
+    /// Writes the session's guides into the document, one undo step. A model
+    /// with no layer yet keeps them until its first step makes one.
+    private func keepGuides() {
+        guard let editor, let layerID, editor.setModelerGuides(layerID, session.guides) else { return }
+        keptGuides = session.guides
+    }
+
+    /// Edit ▸ Delete Guides.
+    func deleteAllGuides() {
+        change { $0.deleteAllGuides() }
+    }
+
     /// The body as the document now has it, after an undo or a redo.
     func syncFromDocument() {
         guard let editor else { return }
         guard let layerID else { return }
+        let guides = editor.document?.layer(id: layerID)?.model?.modeled?.guides ?? []
+        if guides != keptGuides || guides != session.guides {
+            keptGuides = guides
+            session.replaceGuides(guides)
+            bump()
+        }
         guard let layer = editor.document?.layer(id: layerID), layer.model?.modeled != nil else {
             // Undone past the first step: the layer is gone, so a new one
             // starts with the next step.
@@ -455,8 +484,12 @@ final class ModelerController {
         case 36, 76: // Return, Enter
             act { $0.enter() }
             return true
-        case 51, 117: // Delete
-            change { $0.deleteTyped() }
+        case 51, 117: // Delete: what was typed, else the picked guide
+            if session.draft == nil, session.pickedGuide != nil {
+                change { $0.deletePickedGuide() }
+            } else {
+                change { $0.deleteTyped() }
+            }
             return true
         case 124, 123, 126: // Right, Left, Up: hold the red, green or blue axis
             let axis: ModelerAxis = event.keyCode == 124 ? .red : event.keyCode == 123 ? .green : .blue
@@ -495,13 +528,15 @@ extension EditorState {
         var layerID: UUID?
         var body = ModelerBody()
         var colour = ModeledSolid.defaultColor
+        var guides: [ModelerGuide] = []
         if let id = selectedLayerID, let layer = document?.layer(id: id), let modeled = layer.model?.modeled,
            let start = modeledBody(of: layer) {
             layerID = id
             body = start
             colour = modeled.colorHex
+            guides = modeled.guides ?? []
         }
-        modeler = ModelerController(editor: self, layerID: layerID, body: body, colorHex: colour,
+        modeler = ModelerController(editor: self, layerID: layerID, body: body, guides: guides, colorHex: colour,
                                     settings: modelerView)
         modeler?.viewChanged(modelerView)
     }

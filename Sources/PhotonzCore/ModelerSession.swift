@@ -463,6 +463,10 @@ public enum ModelerTyped {
         for raw in parts {
             var part = raw.trimmingCharacters(in: .whitespaces)
             guard !part.isEmpty else { return nil }
+            if let feetAndInches = Self.feetAndInches(part) {
+                out.append(feetAndInches)
+                continue
+            }
             var scale = 1.0
             for (unit, k) in units where part.hasSuffix(unit) {
                 part = String(part.dropLast(unit.count)).trimmingCharacters(in: .whitespaces)
@@ -474,6 +478,21 @@ public enum ModelerTyped {
             out.append(n * scale)
         }
         return out
+    }
+
+    /// Feet and inches together, as a builder writes them: 1' 6", 1'6, in
+    /// metres; nil for anything else.
+    static func feetAndInches(_ part: String) -> Double? {
+        let pieces = part.split(separator: "'", maxSplits: 1, omittingEmptySubsequences: false)
+        guard pieces.count == 2 else { return nil }
+        var inches = pieces[1].trimmingCharacters(in: .whitespaces)
+        guard !inches.isEmpty else { return nil }
+        if inches.hasSuffix("\"") { inches = String(inches.dropLast()).trimmingCharacters(in: .whitespaces) }
+        if inches.hasSuffix("in") { inches = String(inches.dropLast(2)).trimmingCharacters(in: .whitespaces) }
+        let feet = pieces[0].trimmingCharacters(in: .whitespaces)
+        guard feet.allSatisfy({ "0123456789.".contains($0) }), inches.allSatisfy({ "0123456789.".contains($0) }),
+              let f = Double(feet), let i = Double(inches), f.isFinite, i.isFinite else { return nil }
+        return f * 0.3048 + i * 0.0254
     }
 
     /// A length in metres as the view shows it: "2.5 m", "1.235 m".
@@ -494,7 +513,7 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, pushPull, eraser
+    case select, line, rectangle, circle, pushPull, eraser, tape
 
     public var title: String {
         switch self {
@@ -504,6 +523,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .circle: "Circle"
         case .pushPull: "Push Pull"
         case .eraser: "Eraser"
+        case .tape: "Tape Measure"
         }
     }
 
@@ -515,6 +535,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .circle: "c"
         case .pushPull: "p"
         case .eraser: "e"
+        case .tape: "t"
         }
     }
 
@@ -532,6 +553,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .circle: "circle"
         case .pushPull: "square.stack.3d.up"
         case .eraser: "eraser"
+        case .tape: "ruler"
         }
     }
 
@@ -550,6 +572,9 @@ public enum ModelerDraft: Hashable, Sendable {
     /// A run of lines: the corners clicked so far, and where the next one
     /// would go.
     case line(face: Int?, plane: ModelerPlane, points: [Vec3], to: Vec3)
+    /// The tape measure, from an edge or a point to where the pointer is
+    /// (`ModelerGuides.swift`).
+    case tape(ModelerTapeStart, to: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -577,6 +602,8 @@ public enum ModelerDraft: Hashable, Sendable {
             return []
         case .line(_, _, let points, let to):
             return points + [to]
+        case .tape(let start, let to):
+            return [start.foot(of: to), to]
         }
     }
 
@@ -592,6 +619,8 @@ public enum ModelerDraft: Hashable, Sendable {
             return ModelerTyped.words(d)
         case .line(_, _, let points, let to):
             return ModelerTyped.words(((points.last ?? to) - to).length)
+        case .tape(let start, let to):
+            return ModelerTyped.words((to - start.foot(of: to)).length)
         }
     }
 
@@ -616,6 +645,11 @@ public enum ModelerDraft: Hashable, Sendable {
             guard let last = points.last else { return self }
             let dir = (to - last).length > 1e-9 ? (to - last).normalized : plane.drawingAxes.across
             return .line(face: face, plane: plane, points: points, to: last + dir * abs(first))
+        case .tape(let start, let to):
+            // The same way it was going, that far.
+            let foot = start.foot(of: to)
+            guard (to - foot).length > 1e-9 else { return self }
+            return .tape(start, to: foot + (to - foot).normalized * abs(first))
         }
     }
 
@@ -636,8 +670,9 @@ public enum ModelerDraft: Hashable, Sendable {
         case .pull(let face, _, _, let d):
             guard abs(d) > tiny else { return nil }
             return [.pushPull(.id(face), by: d, newFace: copyFace)]
-        case .line:
-            // A line lands as it is clicked (`ModelerSession.click`).
+        case .line, .tape:
+            // A line lands as it is clicked (`ModelerSession.click`); the
+            // tape lays a guide, which is no step of the body.
             return nil
         }
     }
@@ -678,14 +713,23 @@ public struct ModelerSession: Sendable {
     public private(set) var lastPull: Double?
     /// The face or edge Select last clicked: what Frame Selection frames.
     public private(set) var picked: ModelerPick?
+    /// The guides laid with the tape measure, kept with the model
+    /// (`ModeledSolid.guides`).
+    public private(set) var guides: [ModelerGuide] = []
+    /// Guides are drawn and drawn to; hidden, they are neither.
+    public var showsGuides = true
+    /// The guide Select last clicked, by its place in `guides`: what Delete
+    /// takes.
+    public private(set) var pickedGuide: Int?
     private var pressedAt: CGPoint?
     private var dragged = false
 
     /// How far the pointer moves before a press is a drag, in points.
     public static let dragSlop = 4.0
 
-    public init(body: ModelerBody) {
+    public init(body: ModelerBody, guides: [ModelerGuide] = []) {
         self.body = body
+        self.guides = guides.map(\.normalized)
         picker = ModelerPicker(body)
         // An empty model starts with a shape to draw; a made one with Select.
         tool = body.faces.isEmpty ? .rectangle : .select
@@ -719,9 +763,16 @@ public struct ModelerSession: Sendable {
     /// it lands on, else nothing. Any other tool in hand leaves the pick be.
     public mutating func pick(_ ray: ModelerRay) {
         guard tool == .select else { return }
+        pickedGuide = nil
+        let face = picker.face(along: ray)
         if let edge = picker.edge(along: ray, throughFaces: seesThrough) {
             picked = .edge(edge.edge)
-        } else if let face = picker.face(along: ray) {
+        } else if showsGuides, let guide = ModelerPicker.guide(along: ray, in: guides),
+                  seesThrough || guide.t <= (face?.t ?? .infinity) * 1.01 + 1e-6 {
+            // A guide on its own: in front of the face, or on it.
+            picked = nil
+            pickedGuide = guide.index
+        } else if let face {
             picked = .face(face.face)
         } else {
             picked = nil
@@ -729,7 +780,43 @@ public struct ModelerSession: Sendable {
     }
 
     /// Lets go of the pick.
-    public mutating func clearPick() { picked = nil }
+    public mutating func clearPick() {
+        picked = nil
+        pickedGuide = nil
+    }
+
+    // MARK: Guides
+
+    /// The guides as the document has them (on opening, after an undo).
+    public mutating func replaceGuides(_ guides: [ModelerGuide]) {
+        self.guides = guides.map(\.normalized)
+        if let i = pickedGuide, !self.guides.indices.contains(i) { pickedGuide = nil }
+    }
+
+    /// Delete with a guide picked: that guide goes. False with none picked.
+    @discardableResult
+    public mutating func deletePickedGuide() -> Bool {
+        guard let i = pickedGuide, guides.indices.contains(i) else { return false }
+        guides.remove(at: i)
+        pickedGuide = nil
+        return true
+    }
+
+    /// Edit ▸ Delete Guides: every guide goes.
+    public mutating func deleteAllGuides() {
+        guides = []
+        pickedGuide = nil
+    }
+
+    /// The guide the tape measure would lay now; nil while it is not under
+    /// way or too short.
+    public var tapeGuide: ModelerGuide? {
+        guard case .tape(let start, let to)? = draft else { return nil }
+        return start.guide(to: to)
+    }
+
+    /// The guides that are drawn to: none while they are hidden.
+    private var snapGuides: [ModelerGuide] { showsGuides ? guides : [] }
 
     /// The box round what is picked; nil with nothing picked.
     public func pickedBounds() -> (Vec3, Vec3)? {
@@ -779,6 +866,7 @@ public struct ModelerSession: Sendable {
         case .circle(_, _, _, let rim)?: return rim
         case .pull(_, let anchor, let normal, let d)?: return anchor + normal * d
         case .line(_, _, _, let to)?: return to
+        case .tape(_, let to)?: return to
         case nil: return nil
         }
     }
@@ -792,7 +880,7 @@ public struct ModelerSession: Sendable {
         hoverPoint = nil
         if draft == nil {
             inference = nil
-            if [.line, .rectangle, .circle].contains(tool), let hit = hover, let plane = hit.plane {
+            if [.line, .rectangle, .circle, .tape].contains(tool), let hit = hover, let plane = hit.plane {
                 let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
                 inference = found
                 if tool == .line { hoverPoint = found.point }
@@ -845,8 +933,35 @@ public struct ModelerSession: Sendable {
             guard let face = hit.face, let plane = hit.plane else { return nil }
             draft = .pull(face: face, anchor: hit.point, normal: plane.normal, distance: 0)
             preview = nil
+        case .tape:
+            guard let start = tapeStart(ray, hit: hit) else { return nil }
+            draft = .tape(start, to: start.foot(of: hit.point))
+            inference = nil
         }
         return nil
+    }
+
+    /// What the tape measure starts from under the pointer: a point worth
+    /// landing on, else an edge or a guide line (guides then run parallel
+    /// to it), else the place on the face or ground.
+    private func tapeStart(_ ray: ModelerRay, hit: ModelerSurfaceHit) -> ModelerTapeStart? {
+        let points: Set<ModelerInference.Kind> = [.endpoint, .midpoint, .center, .guideCrossing, .guideEdge, .guidePoint]
+        if let plane = hit.plane {
+            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil, grid: 0)
+            if points.contains(found.kind) { return .point(found.point) }
+        }
+        if let found = picker.edge(along: ray, throughFaces: seesThrough), let edge = body.edges[found.edge],
+           case .line = edge.curve {
+            let a = body.position(edge.start), b = body.position(edge.end)
+            if (b - a).length > 1e-9 { return .edge(through: a, along: (b - a).normalized) }
+        }
+        if let guide = ModelerPicker.guide(along: ray, in: snapGuides) {
+            switch guides[guide.index] {
+            case .line(let through, let along): return .edge(through: through, along: along)
+            case .point(let p): return .point(p)
+            }
+        }
+        return .point(hit.point)
     }
 
     /// The pointer moved with the button down.
@@ -917,6 +1032,26 @@ public struct ModelerSession: Sendable {
                               extra: points.count >= 3 ? [points[0]] : [], onFace: face != nil)
             inference = found
             self.draft = .line(face: face, plane: plane, points: points, to: found.point)
+        case .tape(let start, _):
+            guard let hit = picker.surface(along: ray) else { return }
+            var p = hit.point
+            var exact = false
+            inference = nil
+            if let plane = hit.plane {
+                var from: Vec3?
+                if case .point(let a) = start { from = a }
+                let found = infer(ray, on: plane, near: hit.point, from: from, onFace: hit.face != nil, grid: 0)
+                p = found.point
+                exact = found.kind != .grid && found.kind != .onFace
+                if exact || found.guide != nil { inference = found }
+            }
+            // Off a point of the model, the distance keeps to the grid.
+            let foot = start.foot(of: p)
+            let run = p - foot
+            if !exact, grid > 0, run.length > 1e-9 {
+                p = foot + run.normalized * ModelerSnap.grid(run.length, spacing: grid)
+            }
+            self.draft = .tape(start, to: p)
         }
     }
 
@@ -927,10 +1062,10 @@ public struct ModelerSession: Sendable {
     /// Where a point being drawn lands (`ModelerPicker.infer`), with the
     /// reach the pointer's ray gives at that depth.
     private func infer(_ ray: ModelerRay, on plane: ModelerPlane, near p: Vec3, from: Vec3? = nil,
-                       extra: [Vec3] = [], onFace: Bool) -> ModelerInference {
+                       extra: [Vec3] = [], onFace: Bool, grid: Double? = nil) -> ModelerInference {
         let reach = Self.snapAngle * max((p - ray.origin).length, 1e-6)
-        return picker.infer(p, on: plane, reach: reach, grid: grid, from: from, extra: extra,
-                            lock: from == nil ? nil : lock, onFace: onFace)
+        return picker.infer(p, on: plane, reach: reach, grid: grid ?? self.grid, from: from, extra: extra,
+                            lock: from == nil ? nil : lock, onFace: onFace, guides: snapGuides)
     }
 
     // MARK: Holding a direction
@@ -1042,6 +1177,11 @@ public struct ModelerSession: Sendable {
 
     private mutating func commit() -> [ModelerStep]? {
         guard let draft else { return nil }
+        if case .tape(let start, let to) = draft {
+            if let guide = start.guide(to: to) { guides.append(guide.normalized) }
+            cancel()
+            return nil
+        }
         let steps = settled(draft)
         cancel()
         return steps

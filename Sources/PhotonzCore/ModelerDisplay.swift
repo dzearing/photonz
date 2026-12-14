@@ -88,6 +88,9 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
     public internal(set) var active: Int
     /// Each model's viewports' last cameras and saved views, by its layer's id.
     public var views: [String: ModelerModelViews]
+    /// The tape measure's guides, in every viewport (View ▸ Show ▸ Guides):
+    /// hidden, they are neither drawn nor drawn to.
+    public var showsGuides = true
 
     public init(display: ModelerDisplay = .shaded, showsEdges: Bool = true, showsGrid: Bool = true,
                 showsAxes: Bool = true, showsGroundShadow: Bool = true, views: [String: ModelerModelViews] = [:]) {
@@ -130,7 +133,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views, panes, layout, active
+        case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views, panes, layout, active, showsGuides
     }
 
     /// A setting a later app added reads at its default, and a mode this app
@@ -146,6 +149,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         let index = (try? c.decodeIfPresent(Int.self, forKey: .active)) ?? nil
         active = index.flatMap { (0..<Self.paneCount).contains($0) ? $0 : nil } ?? Self.mainPane
         views = (try? c.decodeIfPresent([String: ModelerModelViews].self, forKey: .views)) ?? [:]
+        showsGuides = ((try? c.decodeIfPresent(Bool.self, forKey: .showsGuides)) ?? nil) ?? true
         if !whole {
             let raw = try c.decodeIfPresent(String.self, forKey: .display)
             display = raw.flatMap(ModelerDisplay.init(rawValue:)) ?? .shaded
@@ -169,6 +173,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         try c.encode(panes, forKey: .panes)
         if layout != .one { try c.encode(layout, forKey: .layout) }
         if active != Self.mainPane { try c.encode(active, forKey: .active) }
+        if !showsGuides { try c.encode(showsGuides, forKey: .showsGuides) }
     }
 }
 

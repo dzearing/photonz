@@ -306,6 +306,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerFrameSelection = "modeler_frame_selection"
     case modelerSaveView = "modeler_save_view"
     case modelerLayout = "modeler_layout"
+    case modelerShowGuides = "modeler_show_guides"
+    case modelerDeleteGuides = "modeler_delete_guides"
 }
 
 /// One thing a command can be told besides its name.
@@ -1115,6 +1117,13 @@ public enum AppCommandTable {
                  toggle: true),
             make(.modelerShowGroundShadow, "Ground Shadow", "View > Show", .view, needs: modelingView,
                  also: ["Shadow"], toggle: true),
+            // The tape measure's guides (`ModelerGuides.swift`): shown or
+            // hidden in every viewport, and all deleted at once.
+            make(.modelerShowGuides, "Guides", "View > Show", .view, needs: modelingView,
+                 also: ["Show Guides", "Hide Guides", "Construction Lines", "Guide Lines"], toggle: true),
+            make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
+                 needs: "guides laid with the Tape Measure in the modelling view",
+                 also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),
             // Where the modelling view looks from (`ModelerViews.swift`).
             make(.modelerView, "Standard View", "View > Standard Views", .view, needs: modelingView,
                  options: [.init("view", .text,

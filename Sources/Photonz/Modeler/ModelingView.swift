@@ -57,6 +57,8 @@ struct ModelingView: View {
         }
         // An undo or redo from the menu changes the document under the view.
         .onChange(of: bodyRef) { _, _ in controller.syncFromDocument() }
+        // An undo of a guide laid or deleted changes no body.
+        .onChange(of: documentGuides) { _, _ in controller.syncFromDocument() }
         // View ▸ Standard Views ▸ Save View…: a name is typed, so a sheet
         // asks for it (`pages/modeler.html`).
         .sheet(isPresented: Binding(get: { controller.isNamingView }, set: { controller.isNamingView = $0 })) {
@@ -86,6 +88,11 @@ struct ModelingView: View {
         }
         .clipped()
         .id(pane)
+    }
+
+    /// The modelled layer's guides as the document has them now.
+    private var documentGuides: [ModelerGuide]? {
+        controller.layerID.flatMap { editorState.document?.layer(id: $0)?.model?.modeled?.guides }
     }
 
     /// The modelled layer's body as the document has it now.
@@ -206,6 +213,27 @@ struct ModelerHintMark: View {
                 Rectangle().stroke(red, lineWidth: 1.5).frame(width: 8, height: 8)
             case .grid:
                 Circle().fill(red).frame(width: 6, height: 6)
+            case .guideCrossing:
+                ZStack {
+                    Rectangle().fill(.white).frame(width: 3.5, height: 13)
+                    Rectangle().fill(.white).frame(width: 13, height: 3.5)
+                    Rectangle().fill(red).frame(width: 2, height: 12)
+                    Rectangle().fill(red).frame(width: 12, height: 2)
+                }
+                .rotationEffect(.degrees(45))
+            case .guideEdge:
+                Rectangle().fill(red).frame(width: 7, height: 7)
+                    .overlay(Rectangle().stroke(.white, lineWidth: 1))
+                    .rotationEffect(.degrees(45))
+            case .guidePoint:
+                ZStack {
+                    Rectangle().fill(.white).frame(width: 3.5, height: 13)
+                    Rectangle().fill(.white).frame(width: 13, height: 3.5)
+                    Rectangle().fill(red).frame(width: 2, height: 12)
+                    Rectangle().fill(red).frame(width: 12, height: 2)
+                }
+            case .onGuide:
+                Circle().stroke(red, lineWidth: 1.5).frame(width: 8, height: 8)
             }
         }
         .shadow(color: .black.opacity(0.35), radius: 1)

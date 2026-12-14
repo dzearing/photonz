@@ -24,6 +24,19 @@ extension EditorState {
         return ModelerBody(stored: data)
     }
 
+    /// The tape measure's guides on `layerID`'s modelled solid, as one undo
+    /// step (`ModelerGuides.swift`). False when it is no modelled solid.
+    @discardableResult
+    func setModelerGuides(_ layerID: UUID, _ guides: [ModelerGuide]) -> Bool {
+        guard let layer = document?.layer(id: layerID), layer.model?.modeled != nil else { return false }
+        let kept = guides.isEmpty ? nil : guides
+        guard layer.model?.modeled?.guides != kept else { return true }
+        perform { doc in
+            doc.updateLayer(id: layerID) { $0.model?.modeled?.guides = kept }
+        }
+        return true
+    }
+
     /// Does `steps` to `layerID`'s modelled solid, or to a new one when nil,
     /// as one undo step. Returns the layer and the body as it now is. Nothing
     /// changes when a step cannot be done.
@@ -55,7 +68,9 @@ extension EditorState {
         store.register(model: made.data, as: asset)
         let bodyRef = ModelRef(fileExtension: ModeledSolid.fileExtension)
         store.register(model: body.stored(), as: bodyRef)
-        let modeled = ModeledSolid(body: bodyRef, colorHex: colour)
+        var modeled = ModeledSolid(body: bodyRef, colorHex: colour)
+        // The tape measure's guides stay as the body changes under them.
+        modeled.guides = existing?.model?.modeled?.guides
         let light = document.light ?? SceneLight()
 
         if let layer = existing, var model = layer.model {

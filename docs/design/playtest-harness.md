@@ -348,6 +348,12 @@ the picture, like the right hand panel or the chrome beside it; the `blank` and
 where the panel starts. The `open` entry also states the document size and pixel
 scale so you can read coordinates straight off the fixture.
 
+In the modelling view a `move`, `click` or `windowDrag` point can also be a
+point of the model: `"at": [x, y, z]` with `"space": "model"`, in metres with y
+up, is aimed at wherever the active viewport's camera shows that point when the
+step runs (`modeler-tape-measure-walk.json`). It survives a change of view or
+window size, which hand-worked view points do not.
+
 ### What a walk needs set up, in the walk
 
 The probe keeps its settings between runs on purpose: that is what a person's

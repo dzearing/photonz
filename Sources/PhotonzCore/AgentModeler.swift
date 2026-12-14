@@ -23,6 +23,9 @@ public struct ModeledSolid: Hashable, Codable, Sendable {
     public var body: ModelRef
     /// Its colour, #RRGGBB: what a material that takes a colour wears.
     public var colorHex: String
+    /// The guides laid on it in the modelling view (`ModelerGuide`): drawing
+    /// aids, never drawn on the canvas. Nil is none.
+    public var guides: [ModelerGuide]?
 
     /// The kind a body's bytes are kept as.
     public static let fileExtension = "pzsolid"

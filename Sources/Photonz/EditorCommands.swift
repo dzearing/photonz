@@ -539,6 +539,12 @@ struct EditorCommands: Commands {
                 Divider()
                 toolsMenu
             }
+            // The tape measure's guides, all at once (SketchUp's Edit ▸
+            // Delete Guides); one undo.
+            if editor?.modeler != nil {
+                Button("Delete Guides") { editor?.run(.modelerDeleteGuides) }
+                    .disabled(!(editor?.canRun(.modelerDeleteGuides) ?? false))
+            }
         }
 
         // Must REPLACE, not append: SwiftUI's built-in .undoRedo items carry the
@@ -3088,6 +3094,11 @@ struct EditorCommands: Commands {
                 Toggle("Edges", isOn: Binding(
                     get: { editor?.modelerView.showsEdges ?? true },
                     set: { _ in editor?.run(.modelerShowEdges) }))
+                // Photoshop's ⌘; for its guides.
+                Toggle("Guides", isOn: Binding(
+                    get: { editor?.modelerView.showsGuides ?? true },
+                    set: { _ in editor?.run(.modelerShowGuides) }))
+                .keyboardShortcut(";", modifiers: .command)
             }
             // One viewport or four; from four, the active one alone. One key
             // both ways, Blender's Toggle Quad View (UX-PATTERNS §7, the

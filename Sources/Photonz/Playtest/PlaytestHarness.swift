@@ -21513,6 +21513,12 @@ private final class Run {
 
     /// A walk's point in the modelling view in window (AppKit) terms.
     private func modelerWindowPoint(_ at: PlaytestPoint, scenes: [ModelerSceneNSView]) -> CGPoint {
+        // A point of the model: where the active viewport's camera shows it.
+        if at.space == .model, let world = at.world, let modeler = editor?.modeler,
+           let scene = scenes.first(where: { $0.pane == modeler.activePane }) ?? scenes.first,
+           let p = modeler.camera(of: scene.pane).project(world, in: scene.bounds.size) {
+            return scene.convert(CGPoint(x: p.x, y: scene.bounds.height - p.y), to: nil)
+        }
         if at.space == .window, let content = scenes.first?.window?.contentView {
             let y = content.isFlipped ? at.point.y : content.bounds.height - at.point.y
             return content.convert(CGPoint(x: at.point.x, y: y), to: nil)
@@ -21535,6 +21541,8 @@ private final class Run {
             return viewport.viewPoint(fromDocument: at.point)
         case .window, .lane:
             return try requireCanvas().convert(windowPoint(at), from: nil)
+        case .model:
+            throw Failure(description: "a point of the model is aimed at only in the modelling view")
         }
     }
 
@@ -21644,7 +21652,7 @@ private final class Run {
         switch at.space {
         case .document:
             return at.point
-        case .view, .window, .lane:
+        case .view, .window, .lane, .model:
             guard let viewport = try requireEditor().viewport else { throw Failure(description: "the editor has no viewport yet") }
             return viewport.documentPoint(fromView: try viewPoint(at))
         }

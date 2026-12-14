@@ -303,6 +303,8 @@ extension AppCommandID {
         case .modelerFrameSelection: "dot.viewfinder"
         case .modelerSaveView: "bookmark.square"
         case .modelerLayout: "rectangle.split.2x2"
+        case .modelerShowGuides: "line.3.horizontal.decrease"
+        case .modelerDeleteGuides: "eraser.line.dashed"
         }
     }
 }

@@ -53,6 +53,7 @@ extension EditorState {
         case .modelerShowAxes: modelerView.showsAxes
         case .modelerShowEdges: modelerView.showsEdges
         case .modelerShowGroundShadow: modelerView.showsGroundShadow
+        case .modelerShowGuides: modelerView.showsGuides
         case .modelerLayout: modelerView.layout == .four
         case .followCursor: !pickedZooms.isEmpty && pickedZoomsReading.followsCursor == true
         case .fillTheStack: flowFillCommand.isOn
@@ -385,6 +386,8 @@ extension EditorState {
         case .modelerShowAxes: changeModelerView { $0.showsAxes.toggle() }
         case .modelerShowEdges: changeModelerView { $0.showsEdges.toggle() }
         case .modelerShowGroundShadow: changeModelerView { $0.showsGroundShadow.toggle() }
+        case .modelerShowGuides: changeModelerView { $0.showsGuides.toggle() }
+        case .modelerDeleteGuides: modeler?.deleteAllGuides()
         case .modelerView:
             guard let modeler, let name = call.word("view") else { break }
             if let standard = ModelerStandardView(named: name) { modeler.show(standard) } else { modeler.showSaved(named: name) }
@@ -693,7 +696,9 @@ extension EditorState {
         case .modelASolid: return hasDocument && Experiments.shared.modelerEnabled && modeler == nil
         case .modelerDisplay:
             return modeler != nil && call.word("mode").flatMap(ModelerDisplay.init(named:)) != nil
-        case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow: return modeler != nil
+        case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow, .modelerShowGuides:
+            return modeler != nil
+        case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerView:
             guard let modeler, let name = call.word("view") else { return false }
             return ModelerStandardView(named: name) != nil

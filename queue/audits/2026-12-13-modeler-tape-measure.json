@@ -1,0 +1,57 @@
+{
+  "feature": "Tape measure and guides in the modelling view",
+  "epic": "modeler-3d",
+  "task": "precise-modelling-the-sketchup-way-a-tape-measur",
+  "summary": "SketchUp's tape measure, in the modelling view: click an edge, move off it and type a distance to lay a dashed guide exactly that far away; new shapes snap to guides, to where two cross and to where a guide meets an edge. Guides are kept with the model, undo one at a time, hide with Command ; and all go with Edit > Delete Guides.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Make any solid, pick it and choose Layer > Model a Solid. Walk: Scripts/playtest/modeler-tape-measure-walk.json.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Pick a modelled solid, choose Layer > Model a Solid and press T for the Tape Measure (the ruler at the end of the tool bar).",
+      "shot": "2026-12-13-tape-0-wall-sc.png"
+    },
+    {
+      "do": "Click the solid's left edge away from its middle and move the pointer right: a red dashed guide follows, parallel to the edge, with the distance in a red tag.",
+      "shot": "2026-12-13-tape-1-tape-from-edge-sc.png"
+    },
+    {
+      "do": "Type 900mm and press Return to lay the guide exactly 900 mm in. Lay three more the same way from the other edges.",
+      "shot": "2026-12-13-tape-2-typed-sc.png"
+    },
+    {
+      "do": "Press R and hover where two guides cross: a red cross and the tag Guide crossing.",
+      "shot": "2026-12-13-tape-4-crossing-sc.png"
+    },
+    {
+      "do": "Draw the rectangle crossing to crossing, press P, click it, type -200mm and press Return: a window through the wall.",
+      "shot": "2026-12-13-tape-6-window-sc.png"
+    },
+    {
+      "do": "Press Space, click one guide (it turns blue) and press Delete; Command Z brings it back.",
+      "shot": "2026-12-13-tape-7-guide-picked-sc.png"
+    },
+    {
+      "do": "Choose Edit > Delete Guides, then Command Z: all of them come back. View > Show > Guides (Command ;) hides them.",
+      "shot": "2026-12-13-tape-12-all-back-sc.png"
+    },
+    {
+      "do": "Press Done: back on the picture, where guides are never drawn.",
+      "shot": "2026-12-13-tape-13-back-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Does the guide following the pointer, parallel to the edge you clicked, read as SketchUp's tape measure to you?",
+    "Is typing 900mm then Return the way you expected to set the distance, and is the red tag readable while you type?",
+    "Does the cross mark with Guide crossing make it obvious the rectangle's corner landed where two guides meet?",
+    "Are the dark and light dashed guides quiet enough to work over, yet easy to find and click when you want to delete one?"
+  ],
+  "rough": [
+    "No mock covers the tape measure or guides; it sits on the modelling tool bar after Eraser, key T as in SketchUp.",
+    "Only part of this task is built: the protractor, a document unit setting, vertex, edge and face pick modes, double click loop select, Offset and Divide are not built yet, and the task stays open for them.",
+    "Clicking from a point lays a guide point and reads the distance, but typing a new length does not yet offer to scale the model (SketchUp does).",
+    "Guides are drawn over everything, so a guide behind the model shows through it; SketchUp hides it behind faces.",
+    "Moving freely, the tape's distance keeps to the 0.25 m grid (it read 0.5 m in the second picture); a typed value or a snap to a corner is exact.",
+    "The walk hid and showed guides through the command rather than Command ;, because the menu bar is frozen in a walk; the menu row and its key were not pressed by a walk.",
+    "Agents get show/hide and Delete Guides as commands but no tape measure of their own: model_solid already takes exact coordinates."
+  ]
+}

@@ -780,6 +780,10 @@ public enum PlaytestSpace: String, Hashable, Codable, Sendable {
     /// (`PlaytestLaneSpot`), worked out where the lane is drawn when the step
     /// runs, so a walk follows the lane wherever a layout change puts it.
     case document, view, window, lane
+    /// `model` is a point of the model in the modelling view, `[x, y, z]` in
+    /// metres (y up), aimed at where the active viewport's camera shows it
+    /// when the step runs, so a walk follows the model through any view.
+    case model
 }
 
 /// A spot on the timeline by name: the middle of a lane (a track's name,
@@ -813,6 +817,8 @@ public struct PlaytestPoint: Hashable, Sendable {
     public var space: PlaytestSpace
     /// Where it is when `space` is `lane`, nil otherwise.
     public var lane: PlaytestLaneSpot?
+    /// Where it is when `space` is `model`, nil otherwise.
+    public var world: Vec3?
 
     public init(_ point: CGPoint, space: PlaytestSpace = .document) {
         self.point = point
@@ -823,6 +829,12 @@ public struct PlaytestPoint: Hashable, Sendable {
         self.point = .zero
         self.space = .lane
         self.lane = spot
+    }
+
+    public init(world: Vec3) {
+        self.point = .zero
+        self.space = .model
+        self.world = world
     }
 }
 
@@ -7588,17 +7600,23 @@ public enum PlaytestStep: Sendable, Equatable {
         }
 
         func point(_ field: String) throws -> PlaytestPoint {
-            guard let pair = fields[field] as? [NSNumber], pair.count == 2 else {
-                throw invalid(field, "must be a pair of numbers, [x, y]")
-            }
             let space: PlaytestSpace
             if let rawSpace = fields["space"] {
                 guard let text = rawSpace as? String, let parsed = PlaytestSpace(rawValue: text) else {
-                    throw invalid("space", "must be document, view or window")
+                    throw invalid("space", "must be document, view, window or model")
                 }
                 space = parsed
             } else {
                 space = .document
+            }
+            if space == .model {
+                guard let xyz = fields[field] as? [NSNumber], xyz.count == 3 else {
+                    throw invalid(field, "must be a point of the model, [x, y, z] in metres, with \"space\": \"model\"")
+                }
+                return PlaytestPoint(world: Vec3(xyz[0].doubleValue, xyz[1].doubleValue, xyz[2].doubleValue))
+            }
+            guard let pair = fields[field] as? [NSNumber], pair.count == 2 else {
+                throw invalid(field, "must be a pair of numbers, [x, y]")
             }
             return PlaytestPoint(CGPoint(x: pair[0].doubleValue, y: pair[1].doubleValue), space: space)
         }

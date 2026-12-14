@@ -79,6 +79,8 @@ struct ModelerViewportHeader: View {
                     // Wireframe and X-ray always draw their edges, so there
                     // the row stands dimmed.
                     .disabled(!look.display.drawsFaces || look.display.facesSeeThrough)
+                // The tape measure's guides, in every viewport at once.
+                showRow("Guides", .modelerShowGuides, isOn: controller.view.showsGuides)
             }
             Spacer(minLength: 0)
             iconButton("arrow.up.left.and.arrow.down.right", name: "Frame All", tip: "Frame All (\u{2318}0)") {

@@ -261,6 +261,8 @@ final class ModelerStage {
             }
         }
 
+        drawGuides(session)
+
         // The edge the eraser would take, in the redline red.
         if session.tool == .eraser, let edge = session.hoverEdge,
            let node = Self.lines([session.body.points(ofEdge: edge)], colour: Self.redline, onTop: true) {
@@ -322,10 +324,61 @@ final class ModelerStage {
         }
     }
 
+    /// The tape measure's guides, dashed dark and light by turns so a guide
+    /// reads over a pale face and the dark ground alike (the picked one in
+    /// the accent), and the guide the tape is about to lay, dashed in the
+    /// redline red. A guide point is a small cross. Dashes are sized for the
+    /// viewport the pointer is in, and a line runs well past the view.
+    private func drawGuides(_ session: ModelerSession) {
+        let distance = controller.camera(of: controller.pointerPane ?? controller.activePane).distance
+        let dash = max(distance * 0.012, 0.01)
+        let reach = max(distance * 4, 20)
+        let ink = NSColor(white: 0.16, alpha: 1)
+        let paper = NSColor(white: 0.92, alpha: 1)
+        func runs(_ guide: ModelerGuide) -> [[Vec3]] {
+            switch guide.normalized {
+            case .line(let through, let along):
+                // Centred where the line passes nearest what the view looks at.
+                let target = controller.camera(of: controller.pointerPane ?? controller.activePane).target
+                let mid = through + along * (target - through).dot(along)
+                return ModelerDisplay.dashes([[mid - along * reach, mid + along * reach]], length: dash, limit: 4_000)
+            case .point(let p):
+                let k = distance * 0.012
+                return [[p - Vec3(k, 0, 0), p + Vec3(k, 0, 0)], [p - Vec3(0, k, 0), p + Vec3(0, k, 0)],
+                        [p - Vec3(0, 0, k), p + Vec3(0, 0, k)]]
+            }
+        }
+        if session.showsGuides {
+            var inked: [[Vec3]] = []
+            var papered: [[Vec3]] = []
+            var picked: [[Vec3]] = []
+            for (i, guide) in session.guides.enumerated() {
+                if i == session.pickedGuide {
+                    picked += runs(guide)
+                } else if case .point = guide {
+                    inked += runs(guide)
+                } else {
+                    // The dashes in ink, the gaps between them in paper.
+                    let dashes = runs(guide)
+                    inked += dashes
+                    for (a, b) in zip(dashes, dashes.dropFirst()) {
+                        if let end = a.last, let start = b.first { papered.append([end, start]) }
+                    }
+                }
+            }
+            if let node = Self.lines(papered, colour: paper, onTop: true) { draftNode.addChildNode(node) }
+            if let node = Self.lines(inked, colour: ink, onTop: true) { draftNode.addChildNode(node) }
+            if let node = Self.lines(picked, colour: .controlAccentColor, onTop: true) { draftNode.addChildNode(node) }
+        }
+        if let laying = session.tapeGuide, let node = Self.lines(runs(laying), colour: Self.redline, onTop: true) {
+            draftNode.addChildNode(node)
+        }
+    }
+
     static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
         switch draft {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
-        case .pull: nil
+        case .pull, .tape: nil
         }
     }
 

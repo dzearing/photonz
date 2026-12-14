@@ -52,6 +52,10 @@ public struct ModelerInference: Hashable, Sendable {
         case endpoint, midpoint, center, onEdge, onFace
         /// On the grid, or where the pointer is with no grid.
         case grid
+        /// Where two guides cross, where a guide meets an edge, a guide
+        /// point (or where a guide stands through the plane), and anywhere
+        /// on a guide line (`ModelerGuides.swift`).
+        case guideCrossing, guideEdge, guidePoint, onGuide
     }
 
     /// The direction it runs from the last corner, when it runs along one.
@@ -89,6 +93,10 @@ public struct ModelerInference: Hashable, Sendable {
         case .midpoint: return "Midpoint"
         case .center: return "Center"
         case .onEdge: return "On edge"
+        case .guideCrossing: return "Guide crossing"
+        case .guideEdge: return "Guide meets edge"
+        case .guidePoint: return "Guide point"
+        case .onGuide: return "On guide"
         case .onFace, .grid: break
         }
         switch guide {
@@ -228,11 +236,15 @@ extension ModelerPicker {
     /// - `extra`: corners drawn so far that are not in the body yet.
     /// - `lock`: a held direction from `from`.
     /// - `onFace`: the pointer is over a face, not the ground.
+    /// - `guides`: the guides shown, which snap like geometry.
     public func infer(_ p: Vec3, on plane: ModelerPlane, reach: Double, grid spacing: Double,
                       from: Vec3? = nil, extra: [Vec3] = [], lock: ModelerLock? = nil,
-                      onFace: Bool = false) -> ModelerInference {
+                      onFace: Bool = false, guides: [ModelerGuide] = []) -> ModelerInference {
         var points = snapPoints(on: plane)
         points.insert(contentsOf: extra.map { SnapPoint(point: $0, kind: .endpoint) }, at: 0)
+        let guided: (lines: [(through: Vec3, along: Vec3)], points: [SnapPoint]) =
+            guides.isEmpty ? ([], []) : guideSnaps(guides, on: plane)
+        points.append(contentsOf: guided.points)
         if let from { points.removeAll { ($0.point - from).length < 1e-9 } }
 
         // A held direction: everything lands on its line.
@@ -249,6 +261,10 @@ extension ModelerPicker {
                 found.point = cross.point
                 found.kind = .onEdge
                 found.edge = cross.edge
+            } else if let cross = Self.guideCrossing(from: from, along: dir, lines: guided.lines, near: q, reach: reach,
+                                                     normal: plane.normal) {
+                found.point = cross
+                found.kind = .onGuide
             } else {
                 found.point = from + dir * ModelerSnap.grid((p - from).dot(dir), spacing: spacing)
             }
@@ -256,7 +272,7 @@ extension ModelerPicker {
         }
 
         // A point: the nearest of the first kind within reach.
-        for kind in [ModelerInference.Kind.endpoint, .midpoint, .center] {
+        for kind in [ModelerInference.Kind.endpoint, .guideCrossing, .guideEdge, .midpoint, .guidePoint, .center] {
             let near = points.filter { $0.kind == kind && ($0.point - p).length <= reach }
             if let hit = near.min(by: { ($0.point - p).length < ($1.point - p).length }) {
                 return Self.withAxis(ModelerInference(point: hit.point, kind: kind, edge: hit.edge), from: from)
@@ -264,6 +280,9 @@ extension ModelerPicker {
         }
         if let on = pointOnEdge(near: p, within: reach, on: plane) {
             return Self.withAxis(ModelerInference(point: on, kind: .onEdge), from: from)
+        }
+        if let on = Self.onGuide(p, lines: guided.lines, reach: reach) {
+            return Self.withAxis(ModelerInference(point: on, kind: .onGuide), from: from)
         }
 
         // A direction from the last corner.
@@ -287,6 +306,10 @@ extension ModelerPicker {
                 let q = from + dir * (p - from).dot(dir)
                 if let cross = crossing(from: from, along: dir, near: q, reach: reach, on: plane) {
                     return ModelerInference(point: cross.point, kind: .onEdge, guide: guide, from: from, edge: cross.edge)
+                }
+                if let cross = Self.guideCrossing(from: from, along: dir, lines: guided.lines, near: q, reach: reach,
+                                                  normal: plane.normal) {
+                    return ModelerInference(point: cross, kind: .onGuide, guide: guide, from: from)
                 }
                 let length = ModelerSnap.grid((p - from).dot(dir), spacing: spacing)
                 return ModelerInference(point: from + dir * length, kind: onFace ? .onFace : .grid, guide: guide, from: from,
