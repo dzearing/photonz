@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:09:58.313Z",
-  "updated": "2026-12-14T06:05:29.753Z",
+  "updated": "2026-12-14T07:18:07.954Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
@@ -39,6 +39,62 @@
     {
       "t": "2026-12-14T06:05:29.752Z",
       "note": "From while-modelling-the-panel-shows-the-picked-face (2026-12-13): a picked edge is drawn as a thin 1px blue line in the viewport (queue/audits/2026-12-13-modeler-panel-5-edge-picked-sc.png), where modeler.html draws it 3px with a white dot at each end (queue/audits/2026-12-13-modeler-mock-wire.png). The panel now names and sizes the picked edge; the viewport's highlight is what is left."
+    },
+    {
+      "t": "2026-12-14T06:18:49.146Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T06:48:09.931Z",
+      "note": "Before (reproduced by reading the shipped tool bar and walks modeler-snap-hints-walk / modeler-panel-shows-the-pick-walk): the modelling view has Select, Line, Rectangle, Circle, Push Pull, Eraser and nothing else. No tape measure, no guide of any kind, no protractor, no document unit, no vertex/edge/face pick mode, no loop select, no offset, no divide. Snap kinds were endpoint, midpoint, center, on edge, on face, axis/parallel/perpendicular. Typed sizes parsed mm/cm/m/in/ft but not 1' 6\" together."
+    },
+    {
+      "t": "2026-12-14T06:48:10.025Z",
+      "note": "Scope of this run: the tape measure and guides (the user's headline 'ruler' mechanic), end to end. Protractor, units setting, pick modes 1/2/3, loop select, offset and divide stay open on this task; the task goes back to pending with them listed."
+    },
+    {
+      "t": "2026-12-14T06:48:10.117Z",
+      "note": "Adversarial review before building: (1) a person clicking an edge's middle expects a guide off the edge but SketchUp starts from the midpoint point there; kept SketchUp's rule (points win, then the edge), and the walk clicks edges away from their middles. (2) Guides on a face plane z-fight if depth-tested; drew them on top like the snap guides, so a guide behind the model shows through (SketchUp hides it). (3) T is free in the modelling view (the view takes every plain key), SketchUp's own key, so no clash rule needed. (4) No mock covers the tape measure; placed it on the modelling tool bar after Eraser (a tool you pick then use on the model, UX-PATTERNS placement: tool bar)."
+    },
+    {
+      "t": "2026-12-14T06:48:10.208Z",
+      "note": "Chose to keep guides on the modelled solid (ModeledSolid.guides) over the document's view settings because SketchUp keeps them in the model and Delete/Delete Guides must be undoable; Show Guides is a way of looking, so it lives in the view settings and is no undo step, like Show Grid."
+    },
+    {
+      "t": "2026-12-14T06:48:10.301Z",
+      "note": "Chose ⌘; for View > Show > Guides (Photoshop's Show Guides key) and no key for Edit > Delete Guides (SketchUp gives it none)."
+    },
+    {
+      "t": "2026-12-14T06:48:10.393Z",
+      "note": "Chose not to give model_solid a guides argument: an agent already places every corner by exact coordinates, so a guide adds nothing for it; agents get run_command modeler_show_guides and modeler_delete_guides, named in SKILL.md."
+    },
+    {
+      "t": "2026-12-14T07:17:35.872Z",
+      "note": "owns these walks: modeler-tape-measure-walk"
+    },
+    {
+      "t": "2026-12-14T07:17:46.477Z",
+      "note": "Built and verified (walk modeler-tape-measure-walk green at Next defaults, 14 real window pictures, Scripts/test.sh green): Tape Measure (T) from an edge lays a parallel guide at a typed or dragged distance (300, 30cm, 2.5m, 1' 6\"), from a point a guide point; guides snap as Guide crossing, Guide meets edge, Guide point (also where a guide stands through the plane), On guide; kept on the modelled solid, one undo per lay/delete; Select picks a guide alone (accent), Delete takes it; View > Show > Guides (⌘;, also in each viewport's Show menu) hides them; Edit > Delete Guides. Walk points can now be model points (space model). Audit: queue/audits/2026-12-13-modeler-tape-measure.json. Pictures looked at: 1 (red dashed guide + 0.5 m tag), 2 (900mm tag sharp), 3 (four guides, readable over face and ground after the dark/light dash fix), 4 (Guide crossing hint), 6 (window through the wall, iso), 7 (picked guide in blue), 8/9 (delete then undo restores it), 11/12 (Delete Guides then undo restores all four), 13 (picture canvas shows no guides)."
+    },
+    {
+      "t": "2026-12-14T07:17:46.561Z",
+      "note": "Found and fixed while walking: guides were light grey and vanished over a pale face (now dark and light dashes by turns); Command Z did not bring a deleted guide back because the view only re-read the document when the body changed (now it also watches the guides)."
+    },
+    {
+      "t": "2026-12-14T07:17:46.658Z",
+      "note": "Left rough, in this task's log (none clears the follow-up bar on its own, all are this task's own remaining scope): guides draw over faces instead of hiding behind them; the tape's free distance keeps to the 0.25 m grid; point-to-point typed length does not offer to scale the model yet; ⌘; row not pressed by a walk (menu bar frozen in walks)."
+    },
+    {
+      "t": "2026-12-14T07:17:46.749Z",
+      "note": "Still to build on this task: protractor (and typed rotate angle via the rotate task's tool), document unit and precision setting with grid following it, vertex/edge/face pick modes (1, 2, 3), double click loop select and triple click connected, Offset (F), Divide's snappable points, scale-to-typed-length from the tape, the picked edge drawn 3px with end dots (log of 2026-12-14T06:05), and the window walk's 50 mm offset step."
+    },
+    {
+      "t": "2026-12-14T07:18:07.953Z",
+      "note": "Tape measure and guides shipped in 2e594af4b (walk modeler-tape-measure-walk green at Next defaults, audit 2026-12-13-modeler-tape-measure.json, test.sh green). Not done: protractor, units setting, vertex/edge/face pick modes, loop select, offset, divide, tape scale-to-length, the window walk's offset step; the task stays open for those."
     }
+  ],
+  "started": "2026-12-14T06:18:49.145Z",
+  "walks": [
+    "modeler-tape-measure-walk"
   ]
 }
