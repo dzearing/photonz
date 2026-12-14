@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:33:25.989Z",
-  "updated": "2026-12-14T13:33:26.151Z",
+  "updated": "2026-12-14T16:07:59.335Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"I want to be able to creat a complex bezier shape with curves and such. Then I want to create a line fro one of its points perpendicular along a path I want it to travel. Then I want to press a button to extrude it along that path. I can't remember what it's called in sketchup. However, sketchup does this really badly for curved scenarios and I want you to nail it. Consider some moulding in a partiular shape with curves (a bevel, chamfer, another curve, but it creates a plane.) Then i want to be able to create a curve from point a to be using bezier curves. Then extrude that shape along the line. We may have 90 degree turns inner or outer that we need to create proper geometry for, and there are edge cases like it bending into itself, that we need to handle. Consider cases like a spiral staircase handle that needs to go down a spiral path.\"\n\nSketchUp calls it Follow Me. This task takes the sweep item from a-3d-modeler-part-2-shape-tools-that-stay-editab (its first acceptance line); part 2's runner skips it and keeps the spin-round-an-axis part. Technique pointers, not a design: a rotation-minimising frame (double reflection, Wang et al. 2008) for no twist; a fixed up vector for the level handrail; mitre on the bisector plane at corners; the inner-side fold when the bend radius is under the profile's reach is the hard case (offset curves and clipping the swept volume, or sweeping per segment and unioning with the solid tools); the solid tools themselves are part 2, so if they are not there yet, the trim must still be watertight by its own means. Today the modeler has no Bezier drawing that I found (no bezier or cubic in Sources/PhotonzCore/Modeler*.swift), though part 1 named the existing Pen as a draw tool: check what landed. Own the code: any open-source geometry brought in as source we own (Vendor/ or ported), per part 1's first acceptance line.",
@@ -38,6 +38,34 @@
     {
       "t": "2026-12-14T13:33:26.150Z",
       "note": "seq 195 -> 25"
+    },
+    {
+      "t": "2026-12-14T14:40:39.430Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T16:07:58.983Z",
+      "note": "owns these walks: modeler-follow-path-walk"
+    },
+    {
+      "t": "2026-12-14T16:07:59.071Z",
+      "note": "Adversarial pass before building: a person cannot yet draw a profile or path in the modelling view (no Pen, no curves there: ModelerCurve is line or arc only), so the hand workflow needs the Pen ported first; the kernel had to come first either way. A U-turn narrower than the moulding is not a fold but an overlap of two runs, which only booleans can join (part 2's solid tools): chose to refuse it with words over leaving tangled geometry, because a tangled solid breaks every later step."
+    },
+    {
+      "t": "2026-12-14T16:07:59.159Z",
+      "note": "Slice 1 landed in b4ec369f4: ModelerSweep kernel (RMF or level frame, bisector mitres, per-track fold trim, caps with holes, closed-path twist spread, self-crossing refusal), sweeps kept on ModelerBody and drawn as Sweep<id>, model_solid followPath step, skill updated, 24 tests (ten-case set watertight with no self-crossings; helix twist within 1 degree; square cut within 0.1 percent; 200 stretch sweep 80 ms debug), walk modeler-follow-path-walk (ok, 11 real captures), audit 2026-12-14-sweep-a-curved-profile-along-any-curved-path-the.json. Done acceptance: kernel parts of the no-twist, mitre, fold, ends, test-set, speed (sweep), agent tool, audit items."
+    },
+    {
+      "t": "2026-12-14T16:07:59.246Z",
+      "note": "Still open (next runner): the Pen in the modelling view with smooth and corner points (reuse Photonz's Pen), true cubic edges in the B-rep so a curved closed shape becomes a face; drawing a path from a profile's point with the perpendicular-to-face snap; a helix tool (radius, rise, turns, hand); the Follow Path command (key, Tools menu, right-click on a picked face) with the offer to stand the profile square; picking a drawn face and path as the sweep's inputs; reshaping by dragging a path point at 60 fps (kernel re-sweep is 0.35 ms for a room); a walk of the user's hand workflow; SketchUp failures are written from documentation, not run (not on this Mac). Left rough, not filed: the walk's 'top' view after Frame All stayed Iso; sweeps are invisible to Push Pull, picking and Move."
+    },
+    {
+      "t": "2026-12-14T16:07:59.334Z",
+      "note": "Slice 1 (the sweep kernel and the agent step) shipped in b4ec369f4; the hand tools (Pen and paths in the modelling view, helix tool, Follow Path command, drag to reshape) are still to build, see log."
     }
+  ],
+  "started": "2026-12-14T14:40:39.429Z",
+  "walks": [
+    "modeler-follow-path-walk"
   ]
 }

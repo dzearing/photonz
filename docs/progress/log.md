@@ -24683,3 +24683,8 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - `ModelerPicking.connected` now joins through hole loops (a window cut into a wall belongs to the wall's solid).
 - Tests: ModelerTransformTests, ModelerMoveSessionTests, ModelerMoveFuzzTests (10,000 random moves and copies, 0 inside out, 0 open). Walk `modeler-window-row-walk`; audit `queue/audits/2026-12-14-move-rotate-and-scale-in-the-modelling-view-with.json`.
 - Open: whether x5 should mean five in all rather than five more (audit evaluate question); single-face copies drop holes (task log).
+
+## 2026-12-14 — Follow Path, slice 1 (task sweep-a-curved-profile-along-any-curved-path-the)
+
+- Landed the sweep kernel (`ModelerSweep.swift`): curved profile along lines, Beziers, arcs and helices; no twist (rotation-minimising) or held level; mitres; tight bends trimmed; caps with holes; closed paths seamless; overlaps refused. Kept on the body as curves, drawn as `Sweep<id>`. Agents: `model_solid` `followPath`. Ten-case test set watertight, no self-crossings.
+- Next: the hand tools in the modelling view (Pen with curves, path from a profile point, helix tool, Follow Path command, drag to reshape). Joining self-overlapping sweeps waits on booleans (part 2).
