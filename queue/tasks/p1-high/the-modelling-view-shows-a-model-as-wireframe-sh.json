@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 2,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:35.930Z",
-  "updated": "2026-12-14T01:18:23.793Z",
+  "updated": "2026-12-14T01:18:58.540Z",
   "deps": [
     "the-modelling-view-is-drawn-in-the-mocks-its-vie"
   ],
@@ -59,11 +59,16 @@
     {
       "t": "2026-12-14T01:18:23.792Z",
       "note": "Rough items: edge weight filed as the-modelling-view-draws-its-edges-at-the-mock-s; rest of the header and Ground Shadow logged on the-modelling-view-s-header-picks-standard-views; raw wood grain logged on a-modelled-solid-looks-the-same-in-the-modelling. mock-check: every difference names what settles it."
+    },
+    {
+      "t": "2026-12-14T01:18:58.538Z",
+      "note": "Shipped in 12e88ade2: viewport header (ModelerViewportHeader.swift) with Display (Wireframe, Shaded, Textured, X-ray; Control-1 to Control-4, View > Display) and Show (Grid, Axes, Edges); drawing in PhotonzRender/ModelerViewport.swift; mode kept on the document (modelerView); agent run_command modeler_display / modeler_show_*, in the shipped skill. X-ray Eraser picks through faces. Verified: ModelerDisplayTests, ModelerViewportPerfTests (20k faces orbit under 0.5 ms median every mode, switch 32 to 80 ms debug, 0.3 ms small house), full Scripts/test.sh green, walks modeler-display-modes-walk and modeler-display-on-a-click-walk ok, pictures judged at full size in queue/audits/2026-12-13-modeler-display-modes.json. Main CI was already red (slice 3 timeout), so not verified by CI. Follow-up: the-modelling-view-draws-its-edges-at-the-mock-s."
     }
   ],
   "started": "2026-12-13T23:26:54.496Z",
   "walks": [
     "modeler-display-modes-walk",
     "modeler-display-on-a-click-walk"
-  ]
+  ],
+  "completed": "2026-12-14T01:18:58.539Z"
 }
