@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.981Z",
-  "updated": "2026-12-13T22:54:09.383Z",
+  "updated": "2026-12-14T07:23:55.197Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its",
     "move-rotate-and-scale-in-the-modelling-view-with",
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-13T22:54:09.382Z",
       "note": "seq 219.98046875 -> 10"
+    },
+    {
+      "t": "2026-12-14T07:23:55.196Z",
+      "note": "The elaborate house (an-elaborate-house-built-now-with-the-modeler-s, user ask 2026-12-13) can count as one of the three."
     }
   ]
 }
