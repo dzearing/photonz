@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 680,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T14:23:25.760Z",
-  "updated": "2026-12-13T22:54:29.775Z",
+  "updated": "2026-12-14T13:15:24.560Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Follow-up of a-30-second-reel-lit-by-real-light-with-glass-in (2026-12-13, commit b615d59bb). Measure with PHOTONZ_LIGHT_DOC=<set>.photonz Scripts/test.sh --filter RealLightExportTimingTests (prints graphics chip ms per stage). Lamplighter 720p frame: trace 1,193 ms with clear glass, 511 ms with the panes in glossy plastic; caustics 50 ms. Levers: (1) a clear thin pane seen by the eye drawn as the room behind it (already traced) plus its reflection, instead of tracing through both faces and the shadow rays through every pane; (2) the haze march casts a shadow ray through the panes every step: a cached visibility per light along the ray; (3) fewer samples plus a denoise. The editor canvas look (12 samples x 40 air steps) is about 0.5 s a 720p frame of this set and could take the same air-step reasoning; it changes what a person sees while editing, so measure that separately.",
@@ -33,6 +33,10 @@
     {
       "t": "2026-12-13T22:54:29.774Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:24.559Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

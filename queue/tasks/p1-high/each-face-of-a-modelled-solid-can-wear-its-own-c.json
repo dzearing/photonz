@@ -4,12 +4,12 @@
   "goal": "A person modelling a house can make the lawn green, the roof dark and the walls white in one model. Today a modelled solid has one colour for every face, so anything that takes a colour (ceramic, plastic, fabric, glass) is the same colour everywhere.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 225,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T09:08:41.815Z",
-  "updated": "2026-12-14T09:08:41.818Z",
+  "updated": "2026-12-14T13:16:31.124Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found building the house showcase on 2026-12-14 (task an-elaborate-house-built-now-with-the-modeler-s). ModelWorn (Sources/PhotonzCore/ModelLayer.swift) carries a surface and a material only; ModeledSolid.colorHex is the one colour every colour-taking material wears. The house had to pick materials that bring their own colour (wood, bare metal) to tell parts apart, and its ground is the same warm white as its walls (queue/audits/2026-12-14-house-1-front-right-textured-sc.png).",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-14T09:08:41.817Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-14T13:16:12.561Z",
+      "note": "seq 225 -> 100"
+    },
+    {
+      "t": "2026-12-14T13:16:31.123Z",
+      "note": "seq 100 -> 70"
     }
   ],
   "walks": [

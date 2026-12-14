@@ -23361,38 +23361,25 @@
 {"t":"2026-12-11T21:51:01.436Z","ev":"sweep_pass","walks":316,"seconds":5406,"resumed":true,"answered":622,"parts":3,"passed":609,"failed":13,"complete":false,"total":1291,"interrupted":true,"stoppedBy":"sitting"}
 {"t":"2026-12-11T21:51:07.100Z","ev":"digest_deferred","reason":"spend"}
 {"t":"2026-12-12T01:25:04.475Z","ev":"sweep_pass","walks":682,"seconds":11029,"resumed":true,"answered":1291,"parts":4,"passed":1260,"failed":31,"complete":true,"total":1291}
-{"t":"2026-12-12T01:25:07.000Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":14,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
+{"t":"2026-12-12T01:25:07.000Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":14,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)","repeats":14,"until":"2026-12-12T07:44:07.360Z","rolledUp":true}
 {"t":"2026-12-12T01:25:07.115Z","ev":"digest_deferred","reason":"spend"}
 {"t":"2026-12-12T01:41:51.149Z","ev":"stall_notified","reason":"spend","hours":12,"on":"return"}
-{"t":"2026-12-12T01:43:54.114Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":15,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T01:43:54.219Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T02:14:03.158Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":16,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T02:14:03.258Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T02:44:12.490Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":17,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T02:44:12.589Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T03:14:22.103Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":18,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T03:14:22.204Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T03:44:31.428Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":19,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T03:44:31.530Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T04:14:41.183Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":20,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T04:14:41.286Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T04:44:50.702Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":21,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T04:44:50.802Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T05:15:00.296Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":22,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T05:15:00.399Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T05:45:09.948Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":23,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T05:45:10.048Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T06:15:18.996Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":24,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T06:15:19.096Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T06:45:28.992Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":25,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T06:45:29.093Z","ev":"digest_deferred","reason":"spend"}
-{"t":"2026-12-12T07:15:38.308Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":26,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T07:15:38.410Z","ev":"digest_deferred","reason":"spend"}
 {"t":"2026-12-12T07:42:04.668Z","ev":"stall_notified","reason":"spend","hours":18,"on":"return"}
-{"t":"2026-12-12T07:44:07.360Z","ev":"runner_failed","id":null,"kind":"digest","exit":1,"consecutive":27,"outcome":"spend","environment":true,"signIn":false,"reason":"spend","error":"You've hit your weekly limit · resets 12am (America/Los_Angeles)"}
 {"t":"2026-12-12T07:44:07.473Z","ev":"digest_deferred","reason":"spend"}
 {"t":"2026-12-12T08:14:14.805Z","ev":"leftovers_handed","id":"sizzle-reels-that-compete-with-commercial-vfx-or","task":"sizzle-reels-that-compete-with-commercial-vfx-or","count":1}
-{"t":"2026-12-12T08:14:14.807Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
+{"t":"2026-12-12T08:14:14.807Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high","repeats":3,"until":"2026-12-12T11:21:21.363Z","rolledUp":true}
 {"t":"2026-12-12T08:35:37.288Z","ev":"task_note","id":"the-light-all-round-grain-test-judges-its-speed"}
 {"t":"2026-12-12T08:38:08.812Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T08:38:08.892Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
@@ -23404,7 +23391,6 @@
 {"t":"2026-12-12T09:46:45.379Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T09:47:14.801Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 5 shot and judged: 5 and 6 overall against films at 8, lighting within 1; ship bar not met. Pass 4 committed (c1f2e71d1), pass 5 and the judge's cut-finder fix committed (8ee101a3a). Next: a real Ghoztty window as the hero shot on a pane's face, fewer amber-pane shots, brighter terminal text. Audit queue/audits/2026-12-12-lamplighter-reel-pass5.json."}
 {"t":"2026-12-12T10:01:13.948Z","ev":"slice_pass","walks":7,"passed":7,"failed":0,"seconds":677,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":175,"to":177,"moved":2}
-{"t":"2026-12-12T10:01:14.158Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
 {"t":"2026-12-12T10:12:17.763Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T10:12:17.846Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T10:12:17.928Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
@@ -23415,7 +23401,6 @@
 {"t":"2026-12-12T11:20:24.584Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T11:20:24.668Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T11:20:57.438Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 6 shot and judged: a real Ghoztty window as the hero shot made it worse, 4 and 3 overall against films at 8 (pass 5 5 and 4 in the same runs); both judges: a raw, flat screen recording of developer logs. Ship bar not met. Commit 7e5d0e3a2, audit queue/audits/2026-12-12-lamplighter-reel-pass6.json. Filed an-agent-can-photograph-one-app-window-for-a-ree (p2). Next: a staged hero (large type, readable agent work, the set's colours) on pass 5's shots, or a fourth reel."}
-{"t":"2026-12-12T11:21:21.363Z","ev":"task_started","id":"sizzle-reels-that-compete-with-commercial-vfx-or","title":"Sizzle reels that compete with commercial VFX: original concepts shot in real 3D with real light, not riffs on earlier reels","priority":"p1-high"}
 {"t":"2026-12-12T11:22:57.916Z","ev":"task_created","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","priority":"p1-high","title":"Main's CI goes green again: a glass test that fails only on the runner, and a slice that stalls until the 30 minute timeout"}
 {"t":"2026-12-12T11:24:39.085Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T11:24:39.168Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
@@ -23428,7 +23413,7 @@
 {"t":"2026-12-12T12:39:38.206Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T12:39:38.286Z","ev":"task_note","id":"sizzle-reels-that-compete-with-commercial-vfx-or"}
 {"t":"2026-12-12T12:40:01.463Z","ev":"task_pending","id":"sizzle-reels-that-compete-with-commercial-vfx-or","from":"in_progress","note":"Lamplighter pass 7: a staged Ghoztty window as the hero shot (built in Photonz, big warm type, three agents' short work) judged 6 and 6 overall against films at 8 (pass 5 5 and 5, pass 6 4 and 3); polish back to 6, best Lamplighter yet. Ship bar not met. Commit 4fdc5a0d3, audit queue/audits/2026-12-12-lamplighter-reel-pass7.json. Next: the product earlier and longer, fewer pane-wall shots 12-20 s. Filed main-s-ci-goes-green-again-a-glass-test-that-fai (p1) for main's red CI."}
-{"t":"2026-12-12T12:40:27.972Z","ev":"task_started","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","title":"A reel made from screenshots keeps moving in space from first frame to last, instead of going slide to slide","priority":"p1-high"}
+{"t":"2026-12-12T12:40:27.972Z","ev":"task_started","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","title":"A reel made from screenshots keeps moving in space from first frame to last, instead of going slide to slide","priority":"p1-high","repeats":1,"until":"2026-12-12T12:40:27.972Z","rolledUp":true}
 {"t":"2026-12-12T12:41:10.391Z","ev":"task_note","id":"main-goes-green-again-ci-slice-2-stops-running-o"}
 {"t":"2026-12-12T12:53:46.538Z","ev":"task_created","id":"a-reel-that-flies-one-seamless-path-through-a-3d","priority":"p1-high","title":"A reel that flies one seamless path through a 3D world, from the first thing to the last, instead of cutting between boxes"}
 {"t":"2026-12-12T12:53:46.682Z","ev":"task_resequenced","id":"a-reel-that-flies-one-seamless-path-through-a-3d","from":4110,"to":1}
@@ -24335,3 +24320,207 @@
 {"t":"2026-12-14T13:10:51.706Z","ev":"task_walks","id":"precise-modelling-the-sketchup-way-a-tape-measur","walks":["modeler-tape-measure-walk","modeler-offset-walk","modeler-pick-modes-walk","modeler-units-walk","modeler-protractor-walk"]}
 {"t":"2026-12-14T13:10:51.792Z","ev":"task_note","id":"move-rotate-and-scale-in-the-modelling-view-with"}
 {"t":"2026-12-14T13:11:22.416Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Protractor (D) shipped in 7fee1f275 (walk modeler-protractor-walk, audit 2026-12-14-modeler-protractor.json, test.sh green). Still open: Rotate's typed angle (with move-rotate-and-scale, sharing ModelerAngle), box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, the window walk's push through (part 1's through-holes)."}
+{"t":"2026-12-14T13:14:28.770Z","ev":"task_note","id":"a-reel-made-from-screenshots-keeps-moving-in-spa"}
+{"t":"2026-12-14T13:14:28.802Z","ev":"leftovers_cleared","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","task":"a-reel-made-from-screenshots-keeps-moving-in-spa","why":"task dropped on the user's no-more-reels call; looked at the stash (reel forms for make_reel, 1355 lines), not committed; stash kept in git stash list and its sha logged on the dropped task for recovery if reels come back"}
+{"t":"2026-12-14T13:15:24.202Z","ev":"task_dropped","id":"a-3d-model-made-from-a-description-on-this-mac-w","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.288Z","ev":"task_dropped","id":"a-glossy-floor-s-reflection-fades-with-distance","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.373Z","ev":"task_dropped","id":"a-laptop-screen-under-a-real-light-is-as-sharp-a","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.459Z","ev":"task_dropped","id":"a-light-sweep-between-big-shots-in-a-3d-scene-cr","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.561Z","ev":"task_dropped","id":"a-lit-reel-with-clear-glass-panes-exports-at-720","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.646Z","ev":"task_dropped","id":"a-match-cut-handover-in-make-reel-carries-the-th","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.734Z","ev":"task_dropped","id":"a-model-file-dressed-in-fur-plush-or-felt-grows","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.840Z","ev":"task_dropped","id":"a-person-can-build-a-camera-flight-by-hand-add-a","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:24.925Z","ev":"task_dropped","id":"a-press-that-ripples-the-surface-under-a-click-o","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.013Z","ev":"task_dropped","id":"a-reel-can-dip-to-black-or-cross-dissolve-inside","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.100Z","ev":"task_dropped","id":"a-reel-s-dive-and-push-keep-the-whole-screen-in","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.187Z","ev":"task_dropped","id":"a-rim-light-and-a-floor-can-be-keyed-so-a-top-li","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.277Z","ev":"task_dropped","id":"an-agent-can-frame-a-piece-with-the-camera-in-on","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.366Z","ev":"task_dropped","id":"an-agent-can-photograph-one-app-window-for-a-ree","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.455Z","ev":"task_dropped","id":"an-iridescent-finish-a-solid-whose-colour-shifts","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.555Z","ev":"task_dropped","id":"chromatic-aberration-can-be-found-by-its-name-in","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.642Z","ev":"task_dropped","id":"energy-ribbons-a-swoosh-or-paint-stroke-that-tra","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.728Z","ev":"task_dropped","id":"gltf-and-glb-models-open-in-photonz-without-conv","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.820Z","ev":"task_dropped","id":"grain-left-at-the-foot-of-a-clear-glass-pane-und","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.906Z","ev":"task_dropped","id":"lens-shape-options-a-person-can-reach-iris-blade","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:25.992Z","ev":"task_dropped","id":"lift-out-works-on-a-recording-framed-as-a-card-z","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.077Z","ev":"task_dropped","id":"one-window-out-of-a-whole-screen-recording-becom","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.162Z","ev":"task_dropped","id":"particles-that-belong-to-a-shot-a-burst-of-confe","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.247Z","ev":"task_dropped","id":"pick-what-a-match-cut-carries-by-drawing-a-box-o","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.332Z","ev":"task_dropped","id":"pieces-flown-into-a-turned-window-land-in-their","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.419Z","ev":"task_dropped","id":"pull-apart-works-on-a-set-you-have-already-turne","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.505Z","ev":"task_dropped","id":"real-light-in-a-furnished-room-scores-closer-to","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.591Z","ev":"task_dropped","id":"real-light-materials-are-re-judged-against-photo","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.676Z","ev":"task_dropped","id":"rebuild-lifts-every-word-of-a-line-so-no-part-of","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.761Z","ev":"task_dropped","id":"rebuilt-words-come-back-in-the-weight-the-window","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.853Z","ev":"task_dropped","id":"syncopated-hip-hop-and-played-drums-are-heard-on","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:26.938Z","ev":"task_dropped","id":"the-focus-follows-a-camera-flight-each-stop-is-i","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:27.024Z","ev":"task_dropped","id":"the-light-section-groups-its-many-rows-the-way-a","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:27.109Z","ev":"task_dropped","id":"the-sizzle-plan-judge-checks-that-captured-scree","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:27.194Z","ev":"task_dropped","id":"window-light-shows-on-a-dark-set-not-only-a-ligh","from":"pending","note":"triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"}
+{"t":"2026-12-14T13:15:32.941Z","ev":"task_note","id":"music-presets-that-build-a-library-of-scored-tra"}
+{"t":"2026-12-14T13:15:33.028Z","ev":"task_dropped","id":"heroic-epic-dark-epic-and-emotional-epic-join-th","from":"pending","note":"triage 2026-12-14: folded into music-presets-that-build-a-library-of-scored-tra, which owns the preset library"}
+{"t":"2026-12-14T13:15:33.113Z","ev":"task_note","id":"an-agent-can-record-the-most-credible-moments-of"}
+{"t":"2026-12-14T13:15:33.198Z","ev":"task_note","id":"a-3d-pane-fades-in-and-out-when-its-opacity-is-k"}
+{"t":"2026-12-14T13:16:01.028Z","ev":"task_reprioritized","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":"p3-low","to":"p2-normal"}
+{"t":"2026-12-14T13:16:01.112Z","ev":"task_note","id":"an-exported-video-s-sound-lines-up-with-the-pict"}
+{"t":"2026-12-14T13:16:11.750Z","ev":"task_resequenced","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":5.5,"to":10}
+{"t":"2026-12-14T13:16:11.836Z","ev":"task_resequenced","id":"move-rotate-and-scale-in-the-modelling-view-with","from":6,"to":20}
+{"t":"2026-12-14T13:16:11.926Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":7,"to":30}
+{"t":"2026-12-14T13:16:12.013Z","ev":"task_resequenced","id":"groups-and-components-in-the-modelling-view-sepa","from":8,"to":40}
+{"t":"2026-12-14T13:16:12.100Z","ev":"task_resequenced","id":"a-modelled-solid-looks-the-same-in-the-modelling","from":9,"to":50}
+{"t":"2026-12-14T13:16:12.186Z","ev":"task_resequenced","id":"three-showcase-objects-and-a-workflow-video-buil","from":10,"to":60}
+{"t":"2026-12-14T13:16:12.306Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":11,"to":70}
+{"t":"2026-12-14T13:16:12.391Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":12,"to":80}
+{"t":"2026-12-14T13:16:12.478Z","ev":"task_resequenced","id":"the-modelling-view-draws-its-edges-at-the-mock-s","from":220,"to":90}
+{"t":"2026-12-14T13:16:12.563Z","ev":"task_resequenced","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","from":225,"to":100}
+{"t":"2026-12-14T13:16:12.649Z","ev":"task_resequenced","id":"draw-a-standing-shape-off-any-face-in-the-modell","from":227.5,"to":110}
+{"t":"2026-12-14T13:16:12.733Z","ev":"task_resequenced","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":4110,"to":120}
+{"t":"2026-12-14T13:16:12.819Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":150,"to":130}
+{"t":"2026-12-14T13:16:12.905Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":160,"to":140}
+{"t":"2026-12-14T13:16:12.992Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":180,"to":150}
+{"t":"2026-12-14T13:16:13.078Z","ev":"task_resequenced","id":"a-music-model-bake-off-by-ear-today-s-model-agai","from":190,"to":160}
+{"t":"2026-12-14T13:16:13.163Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":200,"to":170}
+{"t":"2026-12-14T13:16:13.249Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":210,"to":180}
+{"t":"2026-12-14T13:16:13.332Z","ev":"task_resequenced","id":"the-text-flipping-frame-budget-passes-alone-and","from":230,"to":190}
+{"t":"2026-12-14T13:16:13.420Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":240,"to":200}
+{"t":"2026-12-14T13:16:13.505Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":420,"to":210}
+{"t":"2026-12-14T13:16:13.592Z","ev":"task_resequenced","id":"a-person-can-shape-a-3d-shape-a-plinth-taller-a","from":5,"to":10}
+{"t":"2026-12-14T13:16:13.678Z","ev":"task_resequenced","id":"the-sections-inside-properties-fold-like-the-moc","from":112.5,"to":20}
+{"t":"2026-12-14T13:16:13.764Z","ev":"task_resequenced","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":70,"to":30}
+{"t":"2026-12-14T13:16:13.849Z","ev":"task_resequenced","id":"a-keyed-scene-light-glides-between-its-keys-inst","from":220,"to":40}
+{"t":"2026-12-14T13:16:13.935Z","ev":"task_resequenced","id":"real-light-lights-a-finished-edit-turned-windows","from":270,"to":50}
+{"t":"2026-12-14T13:16:14.021Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":280,"to":60}
+{"t":"2026-12-14T13:16:14.106Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":290,"to":70}
+{"t":"2026-12-14T13:16:14.203Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":300,"to":80}
+{"t":"2026-12-14T13:16:14.289Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":320,"to":90}
+{"t":"2026-12-14T13:16:14.375Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":330,"to":100}
+{"t":"2026-12-14T13:16:14.459Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":340,"to":110}
+{"t":"2026-12-14T13:16:14.557Z","ev":"task_resequenced","id":"a-turned-window-stays-on-screen-when-the-camera","from":360,"to":120}
+{"t":"2026-12-14T13:16:14.644Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":690,"to":130}
+{"t":"2026-12-14T13:16:14.732Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":700,"to":140}
+{"t":"2026-12-14T13:16:14.834Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":710,"to":150}
+{"t":"2026-12-14T13:16:14.921Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":720,"to":160}
+{"t":"2026-12-14T13:16:15.008Z","ev":"task_resequenced","id":"find-out-why-the-title-rows-walk-starts-a-part-h","from":730,"to":170}
+{"t":"2026-12-14T13:16:15.095Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":740,"to":180}
+{"t":"2026-12-14T13:16:15.181Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":750,"to":190}
+{"t":"2026-12-14T13:16:15.267Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":760,"to":200}
+{"t":"2026-12-14T13:16:15.355Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":770,"to":210}
+{"t":"2026-12-14T13:16:15.442Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":780,"to":220}
+{"t":"2026-12-14T13:16:15.539Z","ev":"task_resequenced","id":"find-out-why-the-ruler-right-click-in-the-transi","from":790,"to":230}
+{"t":"2026-12-14T13:16:15.638Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":800,"to":240}
+{"t":"2026-12-14T13:16:15.724Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":810,"to":250}
+{"t":"2026-12-14T13:16:15.815Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":820,"to":260}
+{"t":"2026-12-14T13:16:15.909Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":830,"to":270}
+{"t":"2026-12-14T13:16:15.996Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":840,"to":280}
+{"t":"2026-12-14T13:16:16.082Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":850,"to":290}
+{"t":"2026-12-14T13:16:16.166Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":860,"to":300}
+{"t":"2026-12-14T13:16:16.251Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":870,"to":310}
+{"t":"2026-12-14T13:16:16.337Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":880,"to":320}
+{"t":"2026-12-14T13:16:16.425Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":890,"to":330}
+{"t":"2026-12-14T13:16:16.511Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":900,"to":340}
+{"t":"2026-12-14T13:16:16.596Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":910,"to":350}
+{"t":"2026-12-14T13:16:16.681Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":920,"to":360}
+{"t":"2026-12-14T13:16:16.767Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":930,"to":370}
+{"t":"2026-12-14T13:16:16.858Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":940,"to":380}
+{"t":"2026-12-14T13:16:16.943Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":950,"to":390}
+{"t":"2026-12-14T13:16:17.030Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":960,"to":400}
+{"t":"2026-12-14T13:16:17.116Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":970,"to":410}
+{"t":"2026-12-14T13:16:17.201Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":980,"to":420}
+{"t":"2026-12-14T13:16:17.287Z","ev":"task_resequenced","id":"where-the-loop-s-day-went-counts-a-resumed-walk","from":990,"to":430}
+{"t":"2026-12-14T13:16:17.373Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":1000,"to":440}
+{"t":"2026-12-14T13:16:17.457Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":1010,"to":450}
+{"t":"2026-12-14T13:16:17.543Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":1020,"to":460}
+{"t":"2026-12-14T13:16:17.628Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":1030,"to":470}
+{"t":"2026-12-14T13:16:17.713Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":1040,"to":480}
+{"t":"2026-12-14T13:16:17.799Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":1050,"to":490}
+{"t":"2026-12-14T13:16:17.884Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":1060,"to":500}
+{"t":"2026-12-14T13:16:17.970Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":1070,"to":510}
+{"t":"2026-12-14T13:16:18.057Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":1080,"to":520}
+{"t":"2026-12-14T13:16:18.144Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":1090,"to":530}
+{"t":"2026-12-14T13:16:18.229Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":1100,"to":540}
+{"t":"2026-12-14T13:16:18.317Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":1110,"to":550}
+{"t":"2026-12-14T13:16:18.403Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":1120,"to":560}
+{"t":"2026-12-14T13:16:18.489Z","ev":"task_resequenced","id":"the-title-presets-walk-pulls-film-super-off-the","from":1130,"to":570}
+{"t":"2026-12-14T13:16:18.576Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":1140,"to":580}
+{"t":"2026-12-14T13:16:18.661Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":1150,"to":590}
+{"t":"2026-12-14T13:16:18.747Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":1160,"to":600}
+{"t":"2026-12-14T13:16:18.832Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":1170,"to":610}
+{"t":"2026-12-14T13:16:18.917Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":1180,"to":620}
+{"t":"2026-12-14T13:16:19.003Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":1190,"to":630}
+{"t":"2026-12-14T13:16:19.088Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":1200,"to":640}
+{"t":"2026-12-14T13:16:19.184Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":1210,"to":650}
+{"t":"2026-12-14T13:16:19.272Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":1220,"to":660}
+{"t":"2026-12-14T13:16:19.361Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":1230,"to":670}
+{"t":"2026-12-14T13:16:19.445Z","ev":"task_resequenced","id":"an-agent-sees-the-new-tools-the-first-time-it-st","from":1240,"to":680}
+{"t":"2026-12-14T13:16:19.547Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":1250,"to":690}
+{"t":"2026-12-14T13:16:19.637Z","ev":"task_resequenced","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","from":1260,"to":700}
+{"t":"2026-12-14T13:16:19.722Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":1270,"to":710}
+{"t":"2026-12-14T13:16:19.829Z","ev":"task_resequenced","id":"light-shafts-do-not-flash-off-a-piece-the-moment","from":300,"to":10}
+{"t":"2026-12-14T13:16:19.920Z","ev":"task_resequenced","id":"a-recording-on-a-3d-model-s-screen-shows-at-its","from":310,"to":20}
+{"t":"2026-12-14T13:16:20.008Z","ev":"task_resequenced","id":"a-glass-pane-turning-toward-square-on-keeps-its","from":330,"to":30}
+{"t":"2026-12-14T13:16:20.094Z","ev":"task_resequenced","id":"a-real-light-set-shows-no-seam-across-a-spot-s-p","from":490,"to":40}
+{"t":"2026-12-14T13:16:20.180Z","ev":"task_resequenced","id":"an-environment-picture-travels-with-the-document","from":520,"to":50}
+{"t":"2026-12-14T13:16:20.268Z","ev":"task_resequenced","id":"a-lit-scene-reads-the-focal-length-it-is-drawn-w","from":530,"to":60}
+{"t":"2026-12-14T13:16:20.356Z","ev":"task_resequenced","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o","from":560,"to":70}
+{"t":"2026-12-14T13:16:20.445Z","ev":"task_resequenced","id":"a-camera-focused-very-close-blurs-the-picture-in","from":580,"to":80}
+{"t":"2026-12-14T13:16:20.536Z","ev":"task_resequenced","id":"a-solid-showing-a-picture-on-its-face-is-drawn-a","from":630,"to":90}
+{"t":"2026-12-14T13:16:20.635Z","ev":"task_resequenced","id":"a-3d-pane-fades-in-and-out-when-its-opacity-is-k","from":660,"to":100}
+{"t":"2026-12-14T13:16:20.722Z","ev":"task_resequenced","id":"find-out-whether-grid-settings-is-hard-to-read-i","from":10,"to":110}
+{"t":"2026-12-14T13:16:20.809Z","ev":"task_resequenced","id":"the-caption-preview-s-word-is-found-by-the-legib","from":10,"to":120}
+{"t":"2026-12-14T13:16:20.896Z","ev":"task_resequenced","id":"an-agent-call-with-no-document-named-lands-in-th","from":20,"to":130}
+{"t":"2026-12-14T13:16:20.982Z","ev":"task_resequenced","id":"the-ask-scoring-run-refuses-to-score-when-the-mo","from":20,"to":140}
+{"t":"2026-12-14T13:16:21.069Z","ev":"task_resequenced","id":"a-painted-drawing-s-layers-are-named-for-the-par","from":30,"to":150}
+{"t":"2026-12-14T13:16:21.156Z","ev":"task_resequenced","id":"the-library-and-title-restyle-stop-offering-back","from":30,"to":160}
+{"t":"2026-12-14T13:16:21.240Z","ev":"task_resequenced","id":"find-out-why-the-title-reveal-walk-photographs-a","from":40,"to":170}
+{"t":"2026-12-14T13:16:21.327Z","ev":"task_resequenced","id":"the-ask-score-report-shows-every-group-beside-th","from":40,"to":180}
+{"t":"2026-12-14T13:16:21.415Z","ev":"task_resequenced","id":"a-page-mock-makes-same-named-controls-copies-of","from":50,"to":190}
+{"t":"2026-12-14T13:16:21.503Z","ev":"task_resequenced","id":"a-task-waiting-only-on-the-user-s-listen-grades","from":50,"to":200}
+{"t":"2026-12-14T13:16:21.587Z","ev":"task_resequenced","id":"find-out-whether-the-view-edit-switch-s-picked-c","from":60,"to":210}
+{"t":"2026-12-14T13:16:21.676Z","ev":"task_resequenced","id":"find-out-why-open-videos-vanished-from-the-probe","from":60,"to":220}
+{"t":"2026-12-14T13:16:21.762Z","ev":"task_resequenced","id":"changing-a-line-s-words-keeps-its-key-word-s-col","from":80,"to":230}
+{"t":"2026-12-14T13:16:21.849Z","ev":"task_resequenced","id":"find-out-why-moving-a-clip-onto-another-track-so","from":90,"to":240}
+{"t":"2026-12-14T13:16:21.935Z","ev":"task_resequenced","id":"find-out-whether-a-video-export-with-music-under","from":150,"to":250}
+{"t":"2026-12-14T13:16:22.022Z","ev":"task_resequenced","id":"group-works-on-a-single-layer-including-one-insi","from":190,"to":260}
+{"t":"2026-12-14T13:16:22.107Z","ev":"task_resequenced","id":"grouping-clips-from-several-tracks-keeps-the-gro","from":200,"to":270}
+{"t":"2026-12-14T13:16:22.192Z","ev":"task_resequenced","id":"a-layer-masked-by-the-shape-under-it-follows-the","from":230,"to":280}
+{"t":"2026-12-14T13:16:22.278Z","ev":"task_resequenced","id":"a-recording-whose-picture-starts-a-moment-late-n","from":250,"to":290}
+{"t":"2026-12-14T13:16:22.364Z","ev":"task_resequenced","id":"a-shape-grows-from-one-end-when-its-width-or-hei","from":260,"to":300}
+{"t":"2026-12-14T13:16:22.449Z","ev":"task_resequenced","id":"a-listen-round-whose-every-pair-is-refused-leave","from":270,"to":310}
+{"t":"2026-12-14T13:16:22.536Z","ev":"task_resequenced","id":"the-blade-cuts-a-picture-or-a-title-on-the-timel","from":280,"to":320}
+{"t":"2026-12-14T13:16:22.622Z","ev":"task_resequenced","id":"one-frame-of-the-reel-opening-at-4k-draws-withou","from":290,"to":330}
+{"t":"2026-12-14T13:16:22.705Z","ev":"task_resequenced","id":"trying-another-music-take-keeps-the-volume-and-f","from":310,"to":340}
+{"t":"2026-12-14T13:16:22.792Z","ev":"task_resequenced","id":"dragging-a-pinned-callout-moves-its-label-around","from":340,"to":350}
+{"t":"2026-12-14T13:16:22.878Z","ev":"task_resequenced","id":"find-out-why-watch-video-hears-the-tense-epic-mu","from":400,"to":380}
+{"t":"2026-12-14T13:16:22.964Z","ev":"task_resequenced","id":"a-song-the-edit-s-end-cuts-short-fades-down-inst","from":430,"to":390}
+{"t":"2026-12-14T13:16:23.052Z","ev":"task_resequenced","id":"find-out-why-a-busy-mp4-export-test-misses-its-w","from":450,"to":400}
+{"t":"2026-12-14T13:16:23.137Z","ev":"task_resequenced","id":"find-out-whether-exporting-a-picture-with-groups","from":480,"to":410}
+{"t":"2026-12-14T13:16:23.222Z","ev":"task_resequenced","id":"a-video-export-an-agent-starts-shows-in-the-wind","from":610,"to":420}
+{"t":"2026-12-14T13:16:30.605Z","ev":"task_resequenced","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":10,"to":10}
+{"t":"2026-12-14T13:16:30.694Z","ev":"task_resequenced","id":"move-rotate-and-scale-in-the-modelling-view-with","from":20,"to":20}
+{"t":"2026-12-14T13:16:30.779Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":30,"to":30}
+{"t":"2026-12-14T13:16:30.867Z","ev":"task_resequenced","id":"groups-and-components-in-the-modelling-view-sepa","from":40,"to":40}
+{"t":"2026-12-14T13:16:30.952Z","ev":"task_resequenced","id":"a-modelled-solid-looks-the-same-in-the-modelling","from":50,"to":50}
+{"t":"2026-12-14T13:16:31.039Z","ev":"task_resequenced","id":"the-modelling-view-draws-its-edges-at-the-mock-s","from":90,"to":60}
+{"t":"2026-12-14T13:16:31.125Z","ev":"task_resequenced","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","from":100,"to":70}
+{"t":"2026-12-14T13:16:31.210Z","ev":"task_resequenced","id":"draw-a-standing-shape-off-any-face-in-the-modell","from":110,"to":80}
+{"t":"2026-12-14T13:16:31.295Z","ev":"task_resequenced","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":120,"to":90}
+{"t":"2026-12-14T13:16:31.383Z","ev":"task_resequenced","id":"three-showcase-objects-and-a-workflow-video-buil","from":60,"to":100}
+{"t":"2026-12-14T13:16:31.468Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":70,"to":110}
+{"t":"2026-12-14T13:16:31.560Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":80,"to":120}
+{"t":"2026-12-14T13:16:31.647Z","ev":"task_note","id":"three-showcase-objects-and-a-workflow-video-buil"}
+{"t":"2026-12-14T13:17:33.164Z","ev":"task_created","id":"someone-who-has-never-used-photonz-finds-3d-mode","priority":"p1-high","title":"Someone who has never used Photonz finds 3D modelling and starts a model without being told where it is"}
+{"t":"2026-12-14T13:17:37.344Z","ev":"task_resequenced","id":"someone-who-has-never-used-photonz-finds-3d-mode","from":185,"to":100}
+{"t":"2026-12-14T13:17:37.430Z","ev":"task_resequenced","id":"three-showcase-objects-and-a-workflow-video-buil","from":100,"to":110}
+{"t":"2026-12-14T13:17:37.514Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":110,"to":120}
+{"t":"2026-12-14T13:17:37.599Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":120,"to":130}
+{"t":"2026-12-14T13:17:37.684Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":130,"to":140}
+{"t":"2026-12-14T13:17:37.771Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":140,"to":150}
+{"t":"2026-12-14T13:17:37.857Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":150,"to":160}
+{"t":"2026-12-14T13:17:37.942Z","ev":"task_resequenced","id":"a-music-model-bake-off-by-ear-today-s-model-agai","from":160,"to":170}
+{"t":"2026-12-14T13:17:38.027Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":170,"to":180}
+{"t":"2026-12-14T13:17:38.114Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":180,"to":190}
+{"t":"2026-12-14T13:17:38.202Z","ev":"task_resequenced","id":"the-text-flipping-frame-budget-passes-alone-and","from":190,"to":200}
+{"t":"2026-12-14T13:17:38.289Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":200,"to":210}
+{"t":"2026-12-14T13:17:38.375Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":210,"to":220}
+{"t":"2026-12-14T13:18:54.122Z","ev":"triage","summary":"settled the parked sizzle work: dropped 36 later-epic reel features, folded 1, retagged 37 broken things and 7 p1 tasks to now epics (6 user asks kept); 1 p3 bug to p2 (export sound 44 ms late); filed 1 focus task (door into 3D); 1 leftover settled (stash kept); 0 reset; renumbered p1/p2/p3; open 170 -> 135"}
+{"t":"2026-12-14T13:18:54.153Z","ev":"digest","file":"2026-12-14.md"}

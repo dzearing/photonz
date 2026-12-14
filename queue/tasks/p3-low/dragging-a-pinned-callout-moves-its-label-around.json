@@ -2,14 +2,14 @@
   "id": "dragging-a-pinned-callout-moves-its-label-around",
   "title": "Dragging a pinned callout moves its label around its spot",
   "goal": "A callout pinned to a spot in a recording cannot be dragged as a whole today: the pin puts it straight back, so the drag looks like it did nothing. Dragging it should move the label to a new place round the spot, with the tip staying on the spot.",
-  "epic": "video-sizzle",
+  "epic": "video-titles-graphics",
   "priority": "p3-low",
-  "seq": 340,
+  "seq": 350,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T13:56:52.000Z",
-  "updated": "2026-12-13T22:54:37.027Z",
+  "updated": "2026-12-14T13:16:22.791Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From callouts-and-keycaps-that-follow-the-app-shortcu. Pin applied in PhotonzDocument.withFootagePinsShown (FootagePin.swift) slides the whole layer so its tip (arrow end) lands on the spot; the canvas poses it with withPinsPosed. A move drag changes the frame origin, which the pin cancels. Fix: turn a move drag of a pinned layer into a change of the arrow start relative to end (the label offset). Dragging the tail endpoint already works.",
@@ -41,6 +41,14 @@
     {
       "t": "2026-12-13T22:54:37.026Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.097Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-titles-graphics: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:22.789Z",
+      "note": "seq 340 -> 350"
     }
   ]
 }

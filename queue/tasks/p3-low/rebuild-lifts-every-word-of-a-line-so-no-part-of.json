@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 140,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T17:42:51.649Z",
-  "updated": "2026-12-13T22:54:34.662Z",
+  "updated": "2026-12-14T13:15:26.675Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-03 by the runner on a-rebuilt-screen-stays-whole-and-readable-when-i: queue/audits/2026-12-03-rebuilt-screen-whole-simplify-dark.png shows Record and Screen / small (left on the capture) beside Video... grown. Reproduce: separate_into_layers / rebuild_as_pieces on queue/audits/2026-12-02-rebuild-live-0-settings-shot.png, Record row y about 959 px: TextRunSweep found no run over Screen /. The same runner saw Capture FullScreen (space dropped between two runs) at rest and when resized. Not the busy-page box pass (LayerSeparator+BusyGround), which only runs after the text.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-13T22:54:34.661Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:26.674Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ],
   "walks": [

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 470,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T13:02:08.983Z",
-  "updated": "2026-12-13T22:54:27.043Z",
+  "updated": "2026-12-14T13:15:24.287Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig (Measured in light pass 3, judge-3 and judge-4 in queue/reels/private/sizzle-vfx-reel-1/): both blind passes asked to drop the mirrored reflection of the wordmark (floor mirror). The floor is one box in LitStage.floor (roughness 0.9 to 0.03 by gloss); a fade likely needs roughness that grows with distance from what is reflected, or a reflection falloff in the shader (LightTransportShaders.swift).",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-13T22:54:27.042Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:24.286Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

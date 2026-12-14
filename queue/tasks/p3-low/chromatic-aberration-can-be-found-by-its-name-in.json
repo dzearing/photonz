@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 350,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:32:22.592Z",
-  "updated": "2026-12-13T22:54:30.491Z",
+  "updated": "2026-12-14T13:15:25.554Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Where it is today: BloomEffect fringe (EffectsListInspector .fringe 'Fringe'; set_effect schema fringe 'red and blue split toward the corners (chromatic aberration)'). grep -i chromatic plugin/skills/photonz finds nothing; grep fringe finds only 'a bloom's fringe' as a key example and halation's 'warm red fringe'. Where the person expected it: Effects > Add Effect (Blur, Shadow, Border, Glow, Grain, Motion Blur, Color Grade, Bloom, Material: no lens entry). Where the agent expected it: the Looks row of SKILL.md's tool map. Reference moments: Copilot+ PCs 0:07 neon rim with a red and blue split, 1:15 type smeared with a colour split (queue/reels/private/studio-effects/sheet-5JmkWJNng2I.png).",
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-13T22:54:30.490Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:25.545Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

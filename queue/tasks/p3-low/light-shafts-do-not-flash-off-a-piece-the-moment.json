@@ -2,14 +2,14 @@
   "id": "light-shafts-do-not-flash-off-a-piece-the-moment",
   "title": "Light shafts do not flash off a piece the moment it stops filling the frame",
   "goal": "A glass window flying in to fill the screen and then settling just inside it makes the light shafts on it vanish in a single frame, which reads as a flash. The shafts should fade smoothly as a piece changes from part of the backdrop to something standing in the light.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p3-low",
-  "seq": 300,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T19:53:06.203Z",
-  "updated": "2026-12-13T22:54:32.864Z",
+  "updated": "2026-12-14T13:16:19.828Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-06 on the Photonz reel's opening (~/Movies/Photonz Sizzle Masters/photonz-reel-6/opening.photonz, the Window plane landing from depth -1500 at 3.45-4.65 s). With set_light shafts keyed 0 at 3.6 s to 0.6 at 5.0 s, watch_video on the reel reported '1 jump mid-move (a hitch): 4.27 s' (change 9.27 around 2.67), and the exported frames' mean absolute difference (480x270 grey) ran 3.2 3.3 9.8 3.2 3.6 through 4.2-4.33 s: a bright shaft across the plate in one frame, gone in the next. Take 5 (no shafts) ran 3.3 3.4 3.6 4.0 there. Keying shafts to start at 4.4 s, after the plate is inside the frame, removed it (watch_video hitches []). Cause by reading: set_light's own description says layers that fill the whole frame are the set and do not block, so the plate flips from set to blocker in one frame (LightShafts.swift).",
@@ -49,6 +49,14 @@
     {
       "t": "2026-12-13T22:54:32.863Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:24.074Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> modeler-3d: broken under real light, which is where a modelled solid is shown and filmed; kept at p3 until a modeler showcase hits it"
+    },
+    {
+      "t": "2026-12-14T13:16:19.827Z",
+      "note": "seq 300 -> 10"
     }
   ]
 }

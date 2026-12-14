@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 220,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T19:24:52.561Z",
-  "updated": "2026-12-13T22:54:31.772Z",
+  "updated": "2026-12-14T13:15:27.193Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found in the-set-is-dressed-with-light-not-clip-art-shape, 2026-12-04. Reel: queue/reels/2026-12-04-the-photonz-reel-take-2-first-12-s-props-left-against-light-.mp4 (right half: window 0.6 on the navy set, panes not visible). Cause: ambient_apply in Sources/PhotonzRender/SceneAmbience.swift multiplies colour by lit = dim + sun*(0.34*window); on c~0.01 linear the change is under a level. A small additive sun term scaled by (1 - c) on surfaces that are not ink, or one tied to the set tier only, are the likely routes.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-13T22:54:31.771Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:27.192Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

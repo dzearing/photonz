@@ -4,12 +4,12 @@
   "goal": "A person can draw a shape that stands up in the air (a roof's end profile beside the walls) and pull it into a solid, by hand in the modelling view, the way an agent now can. Today the drawing tools only draw on the ground or on a face, so a pitched roof with overhangs cannot be built by hand.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 227.5,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T09:08:41.960Z",
-  "updated": "2026-12-14T09:24:26.176Z",
+  "updated": "2026-12-14T13:16:31.209Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found building the house showcase on 2026-12-14. The kernel already draws a polygon in its own best plane (ModelerBody.draw(_:on: nil)); that task exposed it to agents as model_solid {\"draw\":\"polygon\",\"on\":\"air\"}; a shape so drawn must rest 1 mm clear of what it sits on (see the log). The view has no way to reach it: ModelerSession's Line draws on a picked face or the ground only. The house's roof and upper storey were built through the agent tool for this reason.",
@@ -26,6 +26,14 @@
     {
       "t": "2026-12-14T09:24:26.175Z",
       "note": "Also: a shape drawn in the air cannot be pulled while it touches another solid (push-pull's collision rays count a corner of the other solid grazing the moving face's edge as a hit: a roof profile whose foot lies on the walls' top is 'blocked at 0.3'), so the house's roof and upper storey rest 1 mm clear. Ignoring grazes in ModelerBody.freeTravel (ray inside: back-cast and both ways) was tried on 2026-12-14 and the fuzz then measured volume misses in 7 of 8 slices and one face that failed, so it was reverted; a right fix tells touching from entering (e.g. checks which side of the sweep's side plane the other solid lies)."
+    },
+    {
+      "t": "2026-12-14T13:16:12.647Z",
+      "note": "seq 227.5 -> 110"
+    },
+    {
+      "t": "2026-12-14T13:16:31.208Z",
+      "note": "seq 110 -> 80"
     }
   ],
   "walks": [

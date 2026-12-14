@@ -2,14 +2,14 @@
   "id": "find-out-why-a-busy-mp4-export-test-misses-its-w",
   "title": "Find out why a busy MP4 export test misses its weighed size only inside the full suite",
   "goal": "The test that checks an exported video lands at the size the Export sheet promised failed once inside a full test run and passed alone a minute later, so the full suite can go red on unchanged code.",
-  "epic": "video-sizzle",
+  "epic": "unmanned-loop",
   "priority": "p3-low",
-  "seq": 450,
+  "seq": 400,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T12:32:13.184Z",
-  "updated": "2026-12-13T22:54:37.226Z",
+  "updated": "2026-12-14T13:16:23.051Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-09 by task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig. Full run (Scripts/test.sh, PhotonzMedia stage): BusyVideoSizeTests.swift:191 \"An easy recording's weigh is what lands\": near(landed 149988, weighed 119402) failed. The run before it, same code but for a test table, passed it. Scripts/test.sh --filter BusyVideoSizeTests right after: 8 tests passed. Not reproduced on demand, hence p2.",
@@ -37,6 +37,14 @@
     {
       "t": "2026-12-13T22:54:37.225Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.189Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> unmanned-loop: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:23.050Z",
+      "note": "seq 450 -> 400"
     }
   ]
 }

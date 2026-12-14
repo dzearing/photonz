@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-09T22:18:06.960Z",
-  "updated": "2026-12-13T22:49:56.868Z",
+  "updated": "2026-12-14T13:14:28.769Z",
   "deps": [
     "a-reel-that-flies-one-seamless-path-through-a-3d"
   ],
@@ -100,6 +100,10 @@
     {
       "t": "2026-12-13T22:49:56.867Z",
       "note": "USER 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Dropped, not done; reopen only if the user asks for reels again."
+    },
+    {
+      "t": "2026-12-14T13:14:28.768Z",
+      "note": "triage 2026-12-14: the runner's unfinished reel-forms work (ReelForms.swift, AgentReelFormsWork.swift, make_reel changes, recipe rewrite; 1355 lines) is kept as git stash d5ea65f79b0ee2770585a47bbdff00e0ff914faa, not committed and not dropped. Apply it if the user asks for reels again."
     }
   ],
   "source": "user",

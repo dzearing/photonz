@@ -4,12 +4,12 @@
   "goal": "Edges in the modelling view are drawn one device pixel wide, half a point on a Retina Mac, so a model's lines read thinner and fainter than the mock draws them (1.25 pt for edges you can see, 1 pt dashed for hidden ones). People modelling should see edges as clearly as the mock shows.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 220,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:15:56.076Z",
-  "updated": "2026-12-14T01:15:56.079Z",
+  "updated": "2026-12-14T13:16:31.038Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the-modelling-view-shows-a-model-as-wireframe-sh. Edges are SCNGeometryElement .line primitives (Sources/PhotonzRender/ModelerViewport.swift, lines()), which Metal always rasterises 1 pixel wide. A wider line needs quads: each segment as 4 vertices carrying the other end in a spare source, expanded in screen space by a geometry shader modifier (scn_frame.inverseResolution, scn_node.modelViewProjectionTransform and its inverse). The draft outline, guides and grid use the same lines() and could share it. Mock: docs/design/mocks/pages/modeler.html (shownSt 1.25, hiddenSt 1 with dasharray 4 4).",
@@ -23,6 +23,14 @@
     {
       "t": "2026-12-14T01:15:56.078Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-14T13:16:12.476Z",
+      "note": "seq 220 -> 90"
+    },
+    {
+      "t": "2026-12-14T13:16:31.037Z",
+      "note": "seq 90 -> 60"
     }
   ],
   "walks": [

@@ -2,14 +2,14 @@
   "id": "the-library-and-title-restyle-stop-offering-back",
   "title": "The Library and title restyle stop offering backgrounds that read as stock clip art",
   "goal": "Three of the moving title backgrounds a person can pick (Energy Streams, Grid Horizon and Color Bubbles) look like stock screensaver art at the strength the Library and the Background picker give them: neon wavy lines, a synthwave sun over a neon grid, and flat purple discs. The user called the closest of them, Wind Streams, amateur and took it out; these need the same look before somebody else picks them.",
-  "epic": "video-sizzle",
+  "epic": "video-titles-graphics",
   "priority": "p3-low",
-  "seq": 30,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T23:20:14.593Z",
-  "updated": "2026-12-13T22:54:35.743Z",
+  "updated": "2026-12-14T13:16:21.155Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while taking Wind Streams out (task no-title-has-the-wavy-line-background-wind-strea, 2026-11-26). Contact sheet of every remaining look at 1.0, 2.5 and 4.0 s in its Library tile colours (VideoCatalog.backgroundPaint): queue/audits/2026-11-26-wind-streams-other-looks-sheet.png; the Background picker as drawn: queue/audits/2026-11-26-wind-streams-picker-nine-looks-sc.png. Rows: aurora, energy streams, color bubbles, light rays, light leaks, sketch, particles, liquid gradient, grid horizon. Made by a throwaway render test calling DocumentRenderer on LiveBackdropRenderTests.document(VideoCatalog.backgroundPaint(look)). Judgement against the user words amateur, bland wood grain, clip art: Energy Streams is the same family as Wind Streams (glowing wavy lines); Grid Horizon is the synthwave sun the 2026-11-21 redesign already took off Command Line; Color Bubbles is flat discs (type rule 7: ornament is never a blob). Aurora, Light Leaks, Particles and Sketch read as light. Retiring a look: LiveLook.retiredLooks + TitleBackgroundKind decoding + Paint decoding, as Wind Streams did. Not reproduced as a user complaint, so p2.",
@@ -57,6 +57,14 @@
     {
       "t": "2026-12-13T22:54:35.742Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.609Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-titles-graphics: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:21.154Z",
+      "note": "seq 30 -> 160"
     }
   ]
 }

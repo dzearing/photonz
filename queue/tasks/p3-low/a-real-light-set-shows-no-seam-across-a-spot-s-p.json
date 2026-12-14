@@ -2,14 +2,14 @@
   "id": "a-real-light-set-shows-no-seam-across-a-spot-s-p",
   "title": "A real-light set shows no seam across a spot's pool and no black slivers at its edges",
   "goal": "Two flaws show in finished product shots of a lit set. Where a spot's pool of light crosses from the wall to the floor's curve there is a hard straight line across it, and when a long lens looks down at the set, thin black slivers show at its left and right edges because the wall stops at the picture's width. A set should read as one seamless studio from any camera a reel uses.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p3-low",
-  "seq": 490,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:31:38.438Z",
-  "updated": "2026-12-13T22:54:33.762Z",
+  "updated": "2026-12-14T13:16:20.093Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the 2026-12-10 digest from the audit of things-to-light-beyond-a-laptop-pedestals-sphere, which logged both as rough and did not file them. Reproduce: open queue/audits/2026-12-10-product-shot-s5-velvet-export.png (seam across the pool at about a third of the height) and queue/audits/2026-12-10-product-shot-s4-tabletop-export.png (black strip down the right edge). The walks that made them are product-shot-velvet-walk and product-shot-tabletop-walk. The runner's own reading: the wall is the canvas's width, not wider, so a tipped camera sees past it.",
@@ -43,6 +43,14 @@
     {
       "t": "2026-12-13T22:54:33.761Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.981Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> modeler-3d: broken under real light, which is where a modelled solid is shown and filmed; kept at p3 until a modeler showcase hits it"
+    },
+    {
+      "t": "2026-12-14T13:16:20.092Z",
+      "note": "seq 490 -> 40"
     }
   ],
   "walks": [

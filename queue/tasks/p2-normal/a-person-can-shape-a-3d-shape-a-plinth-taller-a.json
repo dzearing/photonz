@@ -4,12 +4,12 @@
   "goal": "Layer > New 3D Shape adds a sphere, plinth, box, cloth and more, but only an agent (add_solid with a layer) can change one after: how tall a plinth is, how round a box, what a cloth drapes over and how it falls, a turned shape's outline. A person sees a Model section with Surface, Shows and Finish and nothing about the shape itself, so a plinth they added stays the standard one.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 5,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T12:16:31.985Z",
-  "updated": "2026-12-13T22:54:54.891Z",
+  "updated": "2026-12-14T13:16:13.591Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed 2026-12-10 by things-to-light-beyond-a-laptop-pedestals-sphere. Shape numbers live on ModelContent.primitive (SolidPrimitive); AgentDocumentRead.shape(of:) already reads them for agents; EditorState.reshapeSolid makes a new asset and keeps worn materials.",
@@ -56,6 +56,10 @@
     {
       "t": "2026-12-13T22:54:54.890Z",
       "note": "seq 550 -> 5"
+    },
+    {
+      "t": "2026-12-14T13:16:13.590Z",
+      "note": "seq 5 -> 10"
     }
   ]
 }

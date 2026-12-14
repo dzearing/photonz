@@ -2,14 +2,14 @@
   "id": "add-callout-is-in-the-menu-bar-as-well-as-on-a-r",
   "title": "Add Callout is in the menu bar as well as on a recording's right-click",
   "goal": "Pinning a callout to a spot in a screen recording can only be found by right-clicking the recording. Every command is also meant to be in the menu bar with its shortcut, so a person who looks under Clip for it finds it there too, pinned at the middle of the frame or at the picked spot.",
-  "epic": "video-sizzle",
+  "epic": "video-titles-graphics",
   "priority": "p3-low",
   "seq": 360,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T02:03:56.416Z",
-  "updated": "2026-12-13T22:54:31.592Z",
+  "updated": "2026-12-14T13:15:23.052Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by task the-3d-scene-controls-live-where-a-video-editor (pages/scene-controls.html, table row Add Callout). Evidence 2026-12-08: grep -rn \"Add Callout\\|addCallout\" Sources/Photonz prints only LayerCommandMenu.swift:62 (the right-click row, Callout.title) and EditorState+Keycaps.swift; EditorCommands.swift has no row. UX-PATTERNS placement contract, Menu bar row: a command reachable only from a right-click is a bug. Needs a spot: use the frame middle, as Add Pointer Click does at the playhead.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-13T22:54:31.591Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.051Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-titles-graphics: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
     }
   ]
 }

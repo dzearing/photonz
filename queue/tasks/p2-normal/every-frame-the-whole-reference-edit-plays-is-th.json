@@ -4,12 +4,12 @@
   "goal": "A person should never see a blank, a stale picture or a frame from somewhere else flash by while an edit plays, and what they watch should be what they export. Today that is checked only on short fixtures and in a few spots; nothing watches a whole long edit play through its dissolves, its 3D transition, its titles and its zooms and compares each shown frame against the export.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 800,
+  "seq": 240,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:24:29.780Z",
-  "updated": "2026-12-13T18:55:25.559Z",
+  "updated": "2026-12-14T13:16:15.637Z",
   "deps": [
     "jumping-back-while-a-video-plays-never-flickers"
   ],
@@ -132,6 +132,10 @@
     {
       "t": "2026-12-13T18:55:25.558Z",
       "note": "From every-transition-is-one-continuous-tween-nothing (2026-12-13): the user stepped the BeepBox reel and saw the incoming shot's opacity go back and forth and its brightness flicker in the first push in depth (about 4.4 to 5.2 s). The export path did not show it (incoming opacity 0.22, 0.45, 0.70, 0.90, 0.99, brightness steady), so if it is real it lives in the editor preview while scrubbing or playing. The document is the fixture Tests/PhotonzRenderTests/Fixtures/beepbox-reel-document.json (pictures not committed; the reel is in queue/reels)."
+    },
+    {
+      "t": "2026-12-14T13:16:15.636Z",
+      "note": "seq 800 -> 240"
     }
   ]
 }

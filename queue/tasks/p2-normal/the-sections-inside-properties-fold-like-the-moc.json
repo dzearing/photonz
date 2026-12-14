@@ -4,12 +4,12 @@
   "goal": "Inside the Properties group (a picked cut, or the face, edge or model while modelling) each small section such as Face, Finish, Edit point or Transition can be folded with the arrow the mocks draw beside its name, so a long panel can be tidied the way the dock groups already can.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 112.5,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T06:05:29.848Z",
-  "updated": "2026-12-14T06:05:29.851Z",
+  "updated": "2026-12-14T13:16:13.677Z",
   "deps": [],
   "blockedBy": [],
   "notes": "PropertiesSubsection (Sources/Photonz/TransitionInspector.swift) draws the mock .sec-h with no chevron; modeler.html and video-transitions.html draw one (.sec-h with ic-chevron-down). Found writing the audit for while-modelling-the-panel-shows-the-picked-face.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-14T06:05:29.850Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-14T13:16:13.676Z",
+      "note": "seq 112.5 -> 20"
     }
   ]
 }

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 540,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T09:59:08.046Z",
-  "updated": "2026-12-13T22:54:28.520Z",
+  "updated": "2026-12-14T13:15:25.905Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From a-real-camera-lens-focal-length-in-millimetres-a (2026-12-10). CameraLens (Sources/PhotonzCore/CameraLens.swift) carries blades, catsEye, distortion, vignette, tilt and tiltDirection; the real-light tracer draws all of them (lensRay in LightTransportShaders.swift, measured in CameraLensRenderTests: a 6 blade hexagon 32x35 px, a cat's eye 19x31 from 36x36, tilt 60 middle 1.6 px vs ends 15.7 px). But only set_camera reaches them; the Camera section shows focal length, focus distance and aperture only. And the canvas without real light draws the lens as a linear gaussian (SceneCamera.depthOfField, CameraFocus), so blades, cat's eye, distortion, vignette and tilt do nothing there. Reproduce: a new document without Light, set_camera {focalLength:85, aperture:2, blades:6, tilt:60}: the picture is the same as without blades and tilt.",
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-13T22:54:28.519Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:25.904Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

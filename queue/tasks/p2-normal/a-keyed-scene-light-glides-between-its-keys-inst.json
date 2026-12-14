@@ -4,12 +4,12 @@
   "goal": "When an agent keys the scene light to travel (a lantern drifting round a set) and also cuts the camera, the light should glide from key to key with the ease it was given. Today keys near a camera cut take on the cut's Hold, so the lantern sits still for seconds and then jumps in one frame: the Lamplighter reel's lantern jumps at 16.35 s and at several earlier moments.",
   "epic": "video-editing",
   "priority": "p2-normal",
-  "seq": 220,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-11T04:29:13.725Z",
-  "updated": "2026-12-13T22:54:24.479Z",
+  "updated": "2026-12-14T13:16:13.848Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found 2026-12-10 by the runner on panes-rising-in-a-3d-scene-move-smoothly-none-ju while measuring the Lamplighter gather. REPRODUCED: the saved set /tmp/popback/lamp3.photonz (rebuild with the command above) has light.motions lightAngle stops at 4750, 7200, 9950, 11950, 13900, 14200, 19950 and 24450 ms carrying curve steps(1) (Hold), and at 9900, 11900, 16350, 24400, 25950 curve easeInOutSine, though Scripts/lamplighter-reel.mjs calls set_light with only {seconds, angle, altitude, strength, ease: 'easeInAndOut'}. Read via PhotonzDocument.drawn(atTimeMS:).light: 16200..16333 ms angle=33.0 alt=23.0 exactly, 16350 angle=20.0 alt=24.0. Filmed with video_frame at 30 fps, 16 to 20 s (320x180 grey mean frame difference): 16.367 s = 7.7 against 1.2 around it, in both the old and the fixed build; the picture shows the bulb appearing at top right and the glow moving in one frame while no pane moves. THEORY, not confirmed: the light's keys sit on the timeline's Camera row (set_light seconds description), and set_camera's curve (the reel gives each shot's first camera key curve Hold, ends Ease in out sine) is applied to the camera row's key nearest that moment across every camera-row motion, light included, within a nearness window (PropertyKeys.nearMS / keyIndex(near:)); Hold keys match the reel's camera Hold moments 9.95, 11.95, 19.95, 24.45 exactly and 13.9 and 14.2 are 50 and 250 ms from the 13.95 cut. Start at Sources/PhotonzCore/AgentClipReach.swift (agentSetCamera) and AgentSceneLight.swift (keyLightValue, easeCameraKeys).",
@@ -51,6 +51,10 @@
     {
       "t": "2026-12-13T22:54:24.478Z",
       "note": "manager pass 2026-12-13: the focus moved to the 3D modeler and video-sizzle went to later; this is a fix to something already shipped, so it moves from video-sizzle to video-editing at p2-normal."
+    },
+    {
+      "t": "2026-12-14T13:16:13.847Z",
+      "note": "seq 220 -> 40"
     }
   ]
 }

@@ -2,14 +2,14 @@
   "id": "a-song-the-edit-s-end-cuts-short-fades-down-inst",
   "title": "A song the edit's end cuts short fades down instead of stopping dead",
   "goal": "When a song is longer than the edit and the last picture cuts it short (dropped under a shorter cut, or a music clip trimmed so it ends mid-song at the edit's end), it stops dead today. Give it the same default ending generated music now has when its hit does not land: the music fades down over about two bars to the edit's end, as a fade out on the clip a person can still change.",
-  "epic": "video-sizzle",
+  "epic": "video-audio",
   "priority": "p3-low",
-  "seq": 430,
+  "seq": 390,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T07:24:18.201Z",
-  "updated": "2026-12-13T22:54:36.848Z",
+  "updated": "2026-12-14T13:16:22.963Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while reproducing path (c) for music-that-does-not-land-its-ending-on-the-beat (2026-12-09). Evidence: Sources/PhotonzCore/SoundClip.swift addSound(_:name:atMS:stoppingWithThePicture:) trims the clip with soundLengthUnderThePicture and sets no AudioLevel at all (grep setFadeOut in that path finds nothing), so the song ends at the last picture at full level. The music-bed-under-a-cut-walk (task music-longer-than-the-edit-stops-where-the-pictu) checks the length, not the ending. Use MusicTakeFit.fadeCurve (ease out expo, even in dB) and MusicPresetFit.fadeSeconds(bar:) for the length; how to tell music from speech is the open question (beats found by MusicBeats, or the file came from the music library).",
@@ -39,6 +39,14 @@
     {
       "t": "2026-12-13T22:54:36.847Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:22.912Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-audio: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:22.962Z",
+      "note": "seq 430 -> 390"
     }
   ]
 }

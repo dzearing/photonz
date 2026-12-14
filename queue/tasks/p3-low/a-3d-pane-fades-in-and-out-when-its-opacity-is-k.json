@@ -2,14 +2,14 @@
   "id": "a-3d-pane-fades-in-and-out-when-its-opacity-is-k",
   "title": "A 3D pane fades in and out when its opacity is keyed",
   "goal": "When a reel keys a glass pane or other solid to fade (opacity 0 to 100 over a second), the pane fades. Today the keys are accepted and nothing happens: the pane pops on at its start time, so a film cannot cross-fade one pane into another.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p3-low",
-  "seq": 660,
+  "seq": 100,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T01:42:24.361Z",
-  "updated": "2026-12-13T22:54:29.240Z",
+  "updated": "2026-12-14T13:16:20.634Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on Lamplighter pass 8 draft 1 (lamplighter-pass-8-exactly-the-film-the-user-dir), the moment the six panes were to cross into the Ghoztty window at 21.6 s. Repro: Scripts/lamplighter-pass8.mjs at the draft 1 revision built doc d13 on the probe with the hero solid keyed set_keys {property: opacity, keys: [{21.6, 0}, {22.6, 100, Ease in out}]} and each pane keyed 100 -> 0 over the same second. video_frame at 21.5, 21.7, 22.0, 22.3, 22.7 (queue/audits/2026-12-12-solid-opacity-keys-ignored.png): 21.5 shows the panes, 21.7 onward the window at full strength with no panes, no in-between. On the export the frame-to-frame change at 21.60 s was 38.8 grey levels (the film mean 2.4). read_document lists the keys under keyed. Worked round in pass 8 by rising the window out of the floor instead.",
@@ -38,6 +38,18 @@
     {
       "t": "2026-12-13T22:54:29.239Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.935Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> modeler-3d: broken under real light, which is where a modelled solid is shown and filmed; kept at p3 until a modeler showcase hits it"
+    },
+    {
+      "t": "2026-12-14T13:15:33.196Z",
+      "note": "triage 2026-12-14: also a case of an-agent-s-change-tool-never-answers-done-when-t (keys accepted, nothing changes); fix either and check both."
+    },
+    {
+      "t": "2026-12-14T13:16:20.633Z",
+      "note": "seq 660 -> 100"
     }
   ]
 }

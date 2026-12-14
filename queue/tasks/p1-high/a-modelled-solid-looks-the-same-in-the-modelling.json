@@ -4,12 +4,12 @@
   "goal": "What a person sees while modelling is what they get in the finished picture or video, and modelling a big object stays smooth.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 9,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.833Z",
-  "updated": "2026-12-14T09:08:25.090Z",
+  "updated": "2026-12-14T13:16:30.951Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -39,6 +39,14 @@
     {
       "t": "2026-12-14T09:08:25.089Z",
       "note": "From the house showcase (2026-12-14): in Textured, clear glass is drawn as a solid pale face (windows and the terrace's glass balustrade read as white panels), and wood and brushed metal are flat colours with no grain or sheen; the real-light render of the same house shows the glass see-through and the wood grained (queue/audits/2026-12-14-house-1-front-right-textured-sc.png against queue/audits/2026-12-14-house-13-evening-sun.png). Also on the canvas: turning the house with set_layer tip tilts it like a card against the floor, so the evening picture used the scene camera's tip and swing instead; a hidden Background still left a wall behind the set. Acceptance item added for glass."
+    },
+    {
+      "t": "2026-12-14T13:16:12.098Z",
+      "note": "seq 9 -> 50"
+    },
+    {
+      "t": "2026-12-14T13:16:30.950Z",
+      "note": "seq 50 -> 50"
     }
   ]
 }

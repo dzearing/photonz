@@ -4,12 +4,12 @@
   "goal": "A person can pick faces, edges or a whole solid and move, turn or resize it with the same snapping hints and typed sizes as drawing, and make a row of copies by typing how many, so a fence, a set of windows or a shelf of identical parts takes seconds.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 6,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.528Z",
-  "updated": "2026-12-14T13:10:51.791Z",
+  "updated": "2026-12-14T13:16:30.693Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of a-3d-modeler-part-1 ('Select, move, rotate and scale with snapping; copy while moving and type a count to make an array'). Part 1 run 5's next-runner note: 'Select picks faces/edges, then Move (M) and Rotate (Q) with the same inference (pass from: the grab point to picker.infer), copy with Option and type x5 or /5 for arrays'. Kernel: ModelerBody, ModelerInference, ModelerSession (PhotonzCore, TDD first). Read the session outside change{} in any new mouse handler (crash noted in part 1 log 14:31). Part 1 log also: snapPoints are rebuilt on every pointer move; cache per plane if a move makes it slow.",
@@ -38,6 +38,14 @@
     {
       "t": "2026-12-14T13:10:51.790Z",
       "note": "From precise-modelling (2026-12-14): the protractor shipped with ModelerAngle (Sources/PhotonzCore/ModelerProtractor.swift): degrees('45', '1:2' slopes), snapped() to 15 degree steps, words(). Rotate's typed angle and its drag steps must use it, not a second reader; the precise-modelling task's protractor item closes when Rotate does."
+    },
+    {
+      "t": "2026-12-14T13:16:11.834Z",
+      "note": "seq 6 -> 20"
+    },
+    {
+      "t": "2026-12-14T13:16:30.692Z",
+      "note": "seq 20 -> 20"
     }
   ]
 }

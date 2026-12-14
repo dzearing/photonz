@@ -2,14 +2,14 @@
   "id": "an-environment-picture-travels-with-the-document",
   "title": "An environment picture travels with the document",
   "goal": "When someone lights a set with their own HDR or EXR picture of a place, the picture stays with the document, so moving or deleting the original file, or opening the document on another Mac, keeps the same light instead of quietly falling back to a plain room.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p3-low",
-  "seq": 520,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T07:16:08.189Z",
-  "updated": "2026-12-13T22:54:26.126Z",
+  "updated": "2026-12-14T13:16:20.179Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From ambient-light-that-feels-natural-a-studio-or-sky (2026-12-09). Today SceneLight.environment (LitEnvironment.kind .picture) stores picturePath, an absolute path; LightTransport.environment(_:) loads it with ImageIO (EnvironmentMap(picture:env:)) and returns nil when it will not open, so the scene renders with the plain ambient. ImageStore holds 8-bit pictures; a float store or a copy in the document package is needed. Reproduce: aPersonsOwnEXRLightsTheScene in LightEnvironmentRenderTests renders a missing path as the plain room (luma < 0.02 under no other light).",
@@ -42,6 +42,14 @@
     {
       "t": "2026-12-13T22:54:26.125Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.654Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> modeler-3d: broken under real light, which is where a modelled solid is shown and filmed; kept at p3 until a modeler showcase hits it"
+    },
+    {
+      "t": "2026-12-14T13:16:20.178Z",
+      "note": "seq 520 -> 50"
     }
   ]
 }

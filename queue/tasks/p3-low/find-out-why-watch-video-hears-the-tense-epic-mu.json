@@ -2,14 +2,14 @@
   "id": "find-out-why-watch-video-hears-the-tense-epic-mu",
   "title": "Find out why watch_video hears the tense-epic music preset at 96.5 bpm when it says 120",
   "goal": "With the tense-epic preset under a reel, every cut make_reel places on the preset's own beat grid is reported as off the beat, because watch_video hears the music at 96.5 bpm while the preset says 120. One of the two is wrong, and agents spend calls moving cuts to satisfy it.",
-  "epic": "video-sizzle",
+  "epic": "video-audio",
   "priority": "p3-low",
-  "seq": 400,
+  "seq": 380,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T10:20:21.214Z",
-  "updated": "2026-12-13T22:54:36.478Z",
+  "updated": "2026-12-14T13:16:22.877Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-08 (sizzle-reel runner, probe): new_video 30 s; place_music_preset tense-epic seconds 30 peakSeconds 25 -> answers bpm 120, beats every 0.5 s; watch_video on that video -> beats {bpm 96.5, count 48, source music}. Same check for electronic (122), epic (109.9), energetic (128) agrees with presets.json. make_reel replay with tense-epic: '5 of 5 cuts off the beat: 6.00 s (-0.24 s), 12.00 s (+0.12 s), ...' on cuts placed exactly on the preset's grid.",
@@ -41,6 +41,14 @@
     {
       "t": "2026-12-13T22:54:36.477Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.515Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-audio: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:22.876Z",
+      "note": "seq 400 -> 380"
     }
   ]
 }

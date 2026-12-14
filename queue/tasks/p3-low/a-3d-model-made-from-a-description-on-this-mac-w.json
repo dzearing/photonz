@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 170,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T00:31:18.975Z",
-  "updated": "2026-12-13T22:54:34.482Z",
+  "updated": "2026-12-14T13:15:24.201Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of 3d-models-as-layers-a-real-object-in-the-scene-l acceptance 7 (\"A model made from words is only in scope if a local model can make one with a licence that allows it; otherwise filed as its own task\"). Not researched in that task. Model layers take USDZ/OBJ (ModelRenderer.importFile); a generator that writes OBJ or USDZ plugs straight in. Rules that bind: nothing hardcoded per subject (principles), Photonz starts/stops/frees anything it runs, memory guard 24 GB.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-13T22:54:34.481Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:24.200Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 620,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:13:17.407Z",
-  "updated": "2026-12-13T22:54:29.060Z",
+  "updated": "2026-12-14T13:15:25.365Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on the Lamplighter reel, pass 6 (2026-12-12, task sizzle-reels-that-compete-with-commercial-vfx-or): both judges asked for a real Ghoztty window as the hero shot. No agent tool can capture one: list_history only returns the person's own past captures, and add_shot/make_reel take a screenshot path. The runner used the probe-only diag `--window-peek Ghoztty` (Sources/Photonz/Playtest/WindowPeekDiag.swift), which photographs EVERY window the app owns; its first run returned the person's own working session window (deleted unused). Reproduce: `open -n \"dist/Photonz Probe.app\" --args --window-peek Ghoztty; cat /tmp/photonz-window-peek.txt` lists every Ghoztty window, not one chosen. Measured bar today: 0 agent tools take an app name and return a window picture (grep -i capture Sources/PhotonzCore/AgentTools.swift: no match). ScreenCapturer.captureWindow(id:includeShadow:) already does the capture; what is missing is choosing the window by app and title, and the tool.",
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-13T22:54:29.059Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:25.364Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ],
   "walks": []

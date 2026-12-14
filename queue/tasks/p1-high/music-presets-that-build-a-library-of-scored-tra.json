@@ -2,14 +2,14 @@
   "id": "music-presets-that-build-a-library-of-scored-tra",
   "title": "Music presets that pop: a ready made library of commercial grade scored tracks, generated and refined over and over until they hold up against real ads",
   "goal": "Beside generating music on request, Photonz ships a library of ready made tracks that are already excellent: each one generated with the built in music model, then judged, refined and generated again, round after round, until it sounds like the music under a real product ad, with builds, drops, swells and endings that fit any edit length. People and agents pick one and it just works.",
-  "epic": "video-sizzle",
+  "epic": "video-audio",
   "priority": "p1-high",
-  "seq": 180,
+  "seq": 160,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-13T14:31:59.402Z",
+  "updated": "2026-12-14T13:17:37.856Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -382,6 +382,22 @@
     {
       "t": "2026-12-13T14:31:59.401Z",
       "note": "seq 170 -> 180"
+    },
+    {
+      "t": "2026-12-14T13:15:22.179Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-audio: the user's ask stays p1; video-sizzle is staged later since the user said no more reels on 2026-12-13, and this work has a home in a now epic"
+    },
+    {
+      "t": "2026-12-14T13:15:32.939Z",
+      "note": "triage 2026-12-14: folded in from heroic-epic-dark-epic-and-emotional-epic-join-th: Heroic epic, Dark epic and Emotional epic have no ready made track on the Music shelf because every take the model made for them missed the measured bar; the library is not complete until those three genres have a track or are dropped from the genre list."
+    },
+    {
+      "t": "2026-12-14T13:16:12.990Z",
+      "note": "seq 180 -> 150"
+    },
+    {
+      "t": "2026-12-14T13:17:37.855Z",
+      "note": "seq 150 -> 160"
     }
   ],
   "started": "2026-12-02T10:11:14.594Z",

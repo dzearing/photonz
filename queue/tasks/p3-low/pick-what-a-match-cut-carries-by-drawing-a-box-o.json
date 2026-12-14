@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 380,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T07:05:38.178Z",
-  "updated": "2026-12-13T22:54:29.954Z",
+  "updated": "2026-12-14T13:15:26.246Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by match-cuts-and-morphs-one-shot-s-element-becomes (2026-12-08). Model: ClipTransition.match = TransitionMatch(from:to:) as shares of each shot box (MatchCutTransitions.swift); setter EditorState.setClipTransitionMatch; panel row TransitionInspector.carries reads Nothing when there are no names and no region. Today only set_transition from/to (agents) sets regions. The canvas has to show the frame either side of the cut while marking (the playhead just before / just after the cut).",
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-13T22:54:29.953Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:26.245Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

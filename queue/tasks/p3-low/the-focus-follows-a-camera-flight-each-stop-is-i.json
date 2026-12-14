@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 640,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T17:10:16.792Z",
-  "updated": "2026-12-13T22:54:34.300Z",
+  "updated": "2026-12-14T13:15:26.937Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left over from a-reel-that-flies-one-seamless-path-through-a-3d (2026-12-12). The Lamplighter one take (Scripts/lamplighter-reel.mjs --flight, flyCamera) keys focusDistance once per stop beside the fly_camera call, 13 keys by hand, because the flight writes place and aim but not focus; with a 35 mm f/2.8 lens a stop whose focus key is off by half a metre reads soft. The flight knows each stop target and the eye at every moment (CameraFlight.pose), so the focus distance can come from the eye to target distance.",
@@ -36,6 +36,10 @@
     {
       "t": "2026-12-13T22:54:34.299Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:26.936Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

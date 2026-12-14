@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 320,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T08:28:39.747Z",
-  "updated": "2026-12-13T22:54:33.226Z",
+  "updated": "2026-12-14T13:15:25.991Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by lift-a-part-of-the-app-out-of-the-recording-floa. Reproduce: RegionLiftTests.liftOutSaysWhyItCannot frames the clip with frameRecordings(.cleanLight, clips:) and liftOutRefusal answers: Take is drawn inside a frame of its own; Lift Out cuts from a plain recording. (Scripts/test.sh --filter RegionLiftTests: 10 tests pass, that expectation among them.) Code: PhotonzDocument.liftSourceRefusal in RegionLift.swift refuses framing, device, merged, zoomWindow, zooms, and position/scale/rotation/depth/crop keys. A lifted piece is a clip whose crop is the box, so it needs the drawn rect of its source (the RecordingFraming card rect and zoom window at each moment) carried as keys on its position, scale and crop, or a lens-like read of the composite under the box. frameableRecordingIDs in RecordingFraming.swift would frame a lifted piece too, since it is a clip with a movie.",
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-13T22:54:33.225Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:25.990Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ],
   "walks": [

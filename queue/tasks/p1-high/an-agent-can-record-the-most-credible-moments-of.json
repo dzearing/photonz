@@ -2,14 +2,14 @@
   "id": "an-agent-can-record-the-most-credible-moments-of",
   "title": "An agent can record the most credible moments of an app: scripted, clean, smooth takes",
   "goal": "A reel is only as convincing as its footage. An agent should be able to record an app doing its best tricks: drive the app through a feature while Photonz records its window, with a clean desktop, a smooth natural cursor, full frame rate and Retina size, take several takes and keep the best one.",
-  "epic": "video-sizzle",
+  "epic": "agent-skills",
   "priority": "p1-high",
-  "seq": 160,
+  "seq": 150,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:19:30.088Z",
-  "updated": "2026-12-13T14:31:59.232Z",
+  "updated": "2026-12-14T13:17:37.770Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-11-24: \"I also want to have the agent make high quality 'sizzle reels'... What prevents us from having enough control to make high videlity sizzle reals that really slap. I'm talking apple smoothness coupled with high energy music that builds as we demonstrate features of aplications. And the features are smooth - we capture the most credible moments of an app, making the user really pumped to use them. With creshendos that build up and reveal something massive. We need video features that can do that. Help refine the flows and ensure that agents have the tools to do this\".\n\nWhat agents can reach today (checked 2026-11-24, plugin/skills/photonz/SKILL.md and the MCP tool list): new_video, add_clip, move_clip, trim, cut, add_title, list_titles, set_transition, apply_zooms, recommended_zooms (from recorded clicks), set_keys / change_keys with named curves, video_frame, contact_sheet, export, list_history. NOT reachable by an agent: music or any sound placement and levels, beats of any kind (nothing in Sources analyses tempo or beats), speed changes (the app has setSpeed and speed stops as commands, no agent tool), recording the screen or driving the app being shown, and any way to judge motion rather than stills. Exists in the app but not checked for agent reach: motion smear (MotionSmearFilter), depth transitions, keyframe curves, title entrances.\n\nThe probe-only playtest harness drives Photonz itself and must stay compiled out of release; whatever the agent uses to drive other apps must be a real, shipped, permission-respecting route. Bound OS permission prompts to once per launch (no prompt loops).",
@@ -133,6 +133,22 @@
     {
       "t": "2026-12-13T14:31:59.231Z",
       "note": "seq 150 -> 160"
+    },
+    {
+      "t": "2026-12-14T13:15:22.133Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> agent-skills: the user's ask stays p1; video-sizzle is staged later since the user said no more reels on 2026-12-13, and this work has a home in a now epic"
+    },
+    {
+      "t": "2026-12-14T13:15:33.111Z",
+      "note": "triage 2026-12-14: what this would give the 3D modeler focus is the clean full-size window recording the showcase task's workflow video needs (three-showcase-objects-and-a-workflow-video-buil). The reel parts (best of several takes, staged content for ads) wait with the later sizzle epic; if the user meant this too by 'no more reels', drop it in one line."
+    },
+    {
+      "t": "2026-12-14T13:16:12.903Z",
+      "note": "seq 160 -> 140"
+    },
+    {
+      "t": "2026-12-14T13:17:37.769Z",
+      "note": "seq 140 -> 150"
     }
   ]
 }

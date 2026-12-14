@@ -2,14 +2,14 @@
   "id": "a-lit-set-whose-pieces-all-sit-in-the-top-half-o",
   "title": "A lit set whose pieces all sit in the top half of the frame draws a picture, not a black frame",
   "goal": "Under a real light, a picture or video whose pieces all sit in the upper half of the canvas (a title on the wall, glass panes laid out high) comes out completely black with an untouched camera, because the floor goes under the lowest piece and ends up above the camera's eye. A person or an agent laying out a set should always see it lit.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p3-low",
-  "seq": 560,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T18:39:19.774Z",
-  "updated": "2026-12-13T22:54:35.934Z",
+  "updated": "2026-12-14T13:16:20.355Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on 2026-12-10 shooting the Lamplighter reel (task sizzle-reels-that-compete-with-commercial-vfx-or). Reproduced on the probe twice through the MCP bridge: new_video 1920x1080; add_shape a full-canvas rectangle #202226; three add_solid box frames {x:200+i*560, y:200, w:400, h:330} (depth set -40, 100, 300) plus outlines; set_light kind window angle 110 altitude 50 floor matte environment studio; video_frame at 1 s: mean luminance 0.0 (every pixel black). Same document with set_camera tip 12: mean 76.2. Same set with the boxes moved to y 550 (feet at 880): lit. Second repro: only a wall and two text layers at y 30 and 268 (depth -66), window light, glossy floor: whole frame black; add a pedestal at {x:40,y:680,w:200,h:200}: lit, mean 90.3. Cause, read in Sources/PhotonzCore/LitStage.swift scene(): the floor's top is the lowest foot of any piece (lowestFoot), so with every piece in the top half the floor plane is above the eye at the canvas middle and the camera looks at its underside. Likely fix: clamp the floor top to below the eye (or to the canvas bottom when every foot is above the middle).",
@@ -38,6 +38,14 @@
     {
       "t": "2026-12-13T22:54:35.933Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.701Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> modeler-3d: broken under real light, which is where a modelled solid is shown and filmed; kept at p3 until a modeler showcase hits it"
+    },
+    {
+      "t": "2026-12-14T13:16:20.354Z",
+      "note": "seq 560 -> 70"
     }
   ]
 }

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 650,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T17:10:25.448Z",
-  "updated": "2026-12-13T22:54:34.840Z",
+  "updated": "2026-12-14T13:15:24.839Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left over from a-reel-that-flies-one-seamless-path-through-a-3d (2026-12-12). Today a flight (SceneCamera.flight, CameraFlight.swift) is made only by the fly_camera agent tool. A person sees it drawn on the canvas (CameraFlightOverlay.swift, dashed path and numbered stops, hit testing off) and can retime or remove it on the Camera row (CameraRow.swift moveFlightMoment and removeFlightMoment: an arrival diamond moves the stop with its hold, a leave diamond changes the hold), but cannot add a stop or change what one frames. Walk: Scripts/playtest/camera-flight-walk.json.",
@@ -36,6 +36,10 @@
     {
       "t": "2026-12-13T22:54:34.839Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:24.838Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

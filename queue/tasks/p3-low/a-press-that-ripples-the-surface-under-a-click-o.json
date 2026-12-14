@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 410,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-07T22:32:01.345Z",
-  "updated": "2026-12-13T22:54:25.023Z",
+  "updated": "2026-12-14T13:15:24.924Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by studio-effects-photonz-lacks-take-reels-and-comm (2026-12-07). Seen in 2 of 8 commercial films: Outlook 0:02.5-0:04 the toggle switched on sends rings through the soft surface; OneDrive 0:34-0:37 a sphere lands on water and rings spread, then rings round the app icons. Private samples (never commit): queue/reels/private/studio-effects/sample-ripple-outlook-toggle.mp4, sample-ripple-onedrive-sphere.mp4; sheet moments-m3.png. Today: ClickPerformance clickStyle ripple is an outline ring drawn over the frame; nothing displaces the picture under it.",
@@ -51,6 +51,10 @@
     {
       "t": "2026-12-13T22:54:25.022Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:24.923Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

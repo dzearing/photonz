@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 240,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "skill",
   "created": "2026-12-05T12:37:53.671Z",
-  "updated": "2026-12-13T22:54:30.132Z",
+  "updated": "2026-12-14T13:15:27.108Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Evidence: queue/audits/2026-12-05-sizzle-reel-climb.json (film rounds f1, f2 and the holdout films, viewer notes in ~/.photonz-climb/sizzle-reel/runs/f*/<case>/viewer-notes.md). The runner of the climb never opens judge-plan.md, so this is a separate task: whoever edits the grader does not climb with it in the same task.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-13T22:54:30.131Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:27.107Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

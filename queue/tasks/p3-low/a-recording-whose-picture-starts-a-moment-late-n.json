@@ -2,14 +2,14 @@
   "id": "a-recording-whose-picture-starts-a-moment-late-n",
   "title": "A recording whose picture starts a moment late never shows black at the start of its clip",
   "goal": "A clip of a recording should show the recording's first picture from its first frame. A sizzle reel built on 2026-12-05 opened on black and flashed black at every restart of one recording, in video_frame and in the export, so the film's first frame (the one that matters most) was black.",
-  "epic": "video-sizzle",
+  "epic": "video-beats-premiere",
   "priority": "p3-low",
-  "seq": 250,
+  "seq": 290,
   "status": "pending",
   "release": "next",
   "area": "video",
   "created": "2026-12-05T12:44:41.190Z",
-  "updated": "2026-12-13T22:54:32.508Z",
+  "updated": "2026-12-14T13:16:22.277Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 in Photonz Probe 0.27.0, document d11, export ~/.photonz-climb/sizzle-reel/runs/hf/spotify-vertical-teaser/reel.mp4: ffmpeg signalstats reads YAVG 16 (black) at 0.000 to 0.100 s, 1.900 to 2.067 s, 2.833 to 3.000 s and 3.300 to 3.467 s, the starts of four clips of ~/.photonz-climb/sizzle-reel/captures/spotify/v02-dance-party-scroll.mp4. Reproduce: add_clip that recording at 0, video_frame at 0.03 s gives black. Trimming fromSeconds 0.1 did not help (builder's report). Theory, not proven: that recording's video stream has start_time 0.266016 (ffprobe; H.264 with B-frames, first packet pts 0.266), and the clip may read source time 0 as a frame that does not exist yet instead of the first decoded frame. watch_video flagged only two of the four black runs.",
@@ -50,6 +50,14 @@
     {
       "t": "2026-12-13T22:54:32.507Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:22.821Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-beats-premiere: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:22.276Z",
+      "note": "seq 250 -> 290"
     }
   ]
 }

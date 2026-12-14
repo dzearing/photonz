@@ -2,14 +2,14 @@
   "id": "a-task-waiting-only-on-the-user-s-listen-grades",
   "title": "A task waiting only on the user's Listen grades is not claimed again until the grades arrive",
   "goal": "When the only thing left on a task is the user's grades on a Listen round, the loop keeps picking it up, finds nothing to do and puts it back, spending a whole pass each time. Such a task should wait quietly, say on the dashboard that it is waiting on the user's grades for a named round, and come back by itself the moment a grade for that round lands.",
-  "epic": "video-sizzle",
+  "epic": "unmanned-loop",
   "priority": "p3-low",
-  "seq": 50,
+  "seq": 200,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T13:37:04.450Z",
-  "updated": "2026-12-13T22:54:33.942Z",
+  "updated": "2026-12-14T13:16:21.502Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-11-30: music-for-a-product-reel-builds-a-quiet-open-a-r was claimed 3 times today (07:15Z, 11:47Z, 13:17Z); by the third every measured item was in and the close bar's last item is the user's 9 of 12 grades on Listen round 'Reel music that builds'. Evidence: python3 over queue/listening/votes.jsonl: 44 votes, 0 with a pair id starting reel-music-that-builds (last vote 2026-11-30T03:28Z, on reel-lab-2-ad-5). The quality task generated-music-sounds-commercial-mixed-and-mast has 7 claims and the digest of 2026-11-30 says the user's grades are its bar too. Model it on waitsForUnlockedScreen / waitingForScreen in queue/bin/queue-lib.mjs (readiness, dashboard reason, fail open), e.g. a task field waitsForListenRound: '<round title>' read against pairs.json round ids and votes.jsonl. MAX_PASSES_A_DAY (3) is the only thing that stops the spin today.",
@@ -63,6 +63,14 @@
     {
       "t": "2026-12-13T22:54:33.941Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.372Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> unmanned-loop: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:21.501Z",
+      "note": "seq 50 -> 200"
     }
   ]
 }

@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 370,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-08T05:37:14.420Z",
-  "updated": "2026-12-13T22:54:33.047Z",
+  "updated": "2026-12-14T13:15:24.458Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-08 by the transitions runner: walk /tmp/tsm/reel8-recut.json (open the copy, set_transition 21.83 lightSweep, export 720p) then ffmpeg -ss 21.55 -t 0.6 -vf fps=30 frames: frames 21.55 to 21.82 show no band at all, at 21.85 the band is already ~70% across, done by 21.92 (queue/audits/2026-12-08-transition-sounds-light-sweep-frames.png). watch_video's new frame-read blink: lightSweep cutShare 0.88 (bar 0.8, VideoWatch.oneFrameShare), whipPan 0.69, zoomThrough 0.19, slide 0.53. Theory, not confirmed: the shots are planes larger than the frame under the scene camera (stems layers with a lens), and ModernTransitions draws the band across the layer's own box, so only the end of its travel is in frame; the same may darken the zoom through, which zooms on the layer's centre. Check Layer bounds vs the camera's view in ModernTransitions.swift (lightSweep, zoomThrough). The curve (0.65,0,0.35,1) alone does not explain 70% in one frame.",
@@ -38,6 +38,10 @@
     {
       "t": "2026-12-13T22:54:33.046Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:24.457Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ],
   "walks": []

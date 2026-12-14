@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 500,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:31:49.146Z",
-  "updated": "2026-12-13T22:54:37.765Z",
+  "updated": "2026-12-14T13:15:27.023Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the 2026-12-10 digest design review. Two days running a design review found this: the 2026-12-09 digest logged it as rough on a-rim-light-and-a-floor-can-be-keyed-so-a-top-li, and on 2026-12-09 and 2026-12-10 the audits of the soft rim light, ambient environment, real camera lens and 3D shapes tasks each say 'No mock covers' their new rows. Sources/Photonz/LightInspector.swift now names about 25 rows (Kind, Angle, Altitude, Colour, Cone, Bulb, Shadow, Haze, Dust, Shafts, Rays, Bounce, Rim Light with Strength, Angle, Altitude, Colour and Softness, Floor with Colour, Material and Sweep, Environment with Strength and Turn); docs/design/mocks/pages/scene-controls.html draws Kind, Angle, Altitude, Haze, Dust, Colour and the shafts. The Floor Material truncation is from the audit of things-to-light-beyond-a-laptop-pedestals-sphere.",
@@ -40,6 +40,10 @@
     {
       "t": "2026-12-13T22:54:37.764Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:27.022Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ]
 }

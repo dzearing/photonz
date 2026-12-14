@@ -2,14 +2,14 @@
   "id": "a-solid-showing-a-picture-on-its-face-is-drawn-a",
   "title": "A solid showing a picture on its face is drawn at its own size under real light, not the picture's",
   "goal": "Under a real light, a box solid that shows a picture on its front face is drawn as wide as the picture layer, not as the box the person drew: a 916 point window showing a 1920 point screenshot comes out about 1920 wide, so it overlaps what stands beside it and every framing worked out from the box lands twice too close.",
-  "epic": "video-sizzle",
+  "epic": "modeler-3d",
   "priority": "p3-low",
-  "seq": 630,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T15:48:06.732Z",
-  "updated": "2026-12-13T22:54:28.159Z",
+  "updated": "2026-12-14T13:16:20.535Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-12 on the Lamplighter one-take set (probe, doc d1 built by node Scripts/lamplighter-reel.mjs /tmp/flight/one-take --flight --hero /tmp/lamp7/hero.png). The window is add_solid box frame {x:502,y:380,width:916,height:500} depth 60, clear-glass, set_model surface Front show <an add_clip of the 2760x1506 hero PNG, fitted to the canvas at 1920x1048>. Script queue/audits/2026-12-12-solid-shows-picture-size.mjs flies the camera to stop {layer: <solid>, fill 0.85} and then {layer: <picture layer>, fill 0.85} and renders video_frame 23.4 s each: queue/audits/2026-12-12-solid-shows-picture-size.png, left (framed on the solid) is a close crop of one agent pane at about 180 percent, right (framed on the picture) shows the whole window at about 75 percent, its glass edge on the picture's edge. The six 300x250 panes showing text layers render at their own size (frames of the same set). Pass 7 of Lamplighter framed this window by eye at camera depth -200 on 50 mm, which hid it. Suspect: DocumentRenderer+RealLight piece frame or model mesh dressed(screens:) taking the shown layer's frame.",
@@ -42,6 +42,14 @@
     {
       "t": "2026-12-13T22:54:28.158Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:23.838Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> modeler-3d: broken under real light, which is where a modelled solid is shown and filmed; kept at p3 until a modeler showcase hits it"
+    },
+    {
+      "t": "2026-12-14T13:16:20.534Z",
+      "note": "seq 630 -> 90"
     }
   ]
 }

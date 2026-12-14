@@ -5,11 +5,11 @@
   "epic": "video-sizzle",
   "priority": "p3-low",
   "seq": 180,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-04T03:37:22.259Z",
-  "updated": "2026-12-13T22:54:33.406Z",
+  "updated": "2026-12-14T13:15:26.418Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-03 in the Photonz reel: group redline pieces (C5B98D97) with rotationY/rotationX keys; set_playhead 19.5; run_command pull_apart {layers:[that id]} answered \"Pull Apart cannot run now: it needs a group picked.\" while read_document selected was that group. Cause in EditorState+Pieces.swift: canPullApart is false when isPulledApart, and isPulledApart counts the group own rotation (MotionProperty.spaceProperties). Workaround: remove the turn, pull apart, key the turn again. Pull Apart also keys the set own depth from 0 to -640 over its second, pushing the whole window away, which a reel rarely wants.",
@@ -49,6 +49,10 @@
     {
       "t": "2026-12-13T22:54:33.405Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:26.417Z",
+      "note": "triage 2026-12-14: serves video-sizzle, staged later after the user said no more reels (2026-12-13); later-epic work is dropped, not parked, and is re-created when that epic is staged"
     }
   ],
   "walks": []

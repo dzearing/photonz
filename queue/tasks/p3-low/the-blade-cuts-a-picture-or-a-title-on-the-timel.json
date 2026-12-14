@@ -2,14 +2,14 @@
   "id": "the-blade-cuts-a-picture-or-a-title-on-the-timel",
   "title": "The blade cuts a picture or a title on the timeline in two, as it does a recording",
   "goal": "Cut (B, Split at Playhead, and the agent's cut) only works on recordings: on a still picture or a title it says there is no clip under the playhead, so an editor cannot split a still into two shots with different moves the way Premiere's razor does. Any clip on the timeline should split.",
-  "epic": "video-sizzle",
+  "epic": "video-cutting",
   "priority": "p3-low",
-  "seq": 280,
+  "seq": 320,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T08:56:37.825Z",
-  "updated": "2026-12-13T22:54:33.584Z",
+  "updated": "2026-12-14T13:16:22.535Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on the Photonz reel take 4, 2026-12-06 (probe, main 560231061). cut {clip: stems image BE7D7505, seconds 23.4 / 23.5 / 22} -> 'The clip cannot be cut there: it is already cut there, or its track is locked.' on an unlocked track; a text clip (Label 8DA54202 at 24) the same; a recording (redline clip at 16) -> pieces 2. run_command split_at_playhead with the still picked at 23.4 -> 'Split at Playhead cannot run now: it needs a clip under the playhead.' Cause: PhotonzDocument.splitClip edits clipPieces, which only recordings have (Sources/PhotonzCore/ClipPieces.swift splitClip; AgentVideoWork.swift:395). Workaround used: duplicate_layer, then trim toSeconds 3.8 on one (trim reads a still on its OWN clock: toSeconds 23.4 made the still 23.4 s long, out at 43 s) and fromSeconds on the copy.",
@@ -51,6 +51,14 @@
     {
       "t": "2026-12-13T22:54:33.583Z",
       "note": "manager pass 2026-12-13: the user stopped reel work and made the 3D modeler the focus; video-sizzle is now a later epic, so this waits at p3 until it comes back."
+    },
+    {
+      "t": "2026-12-14T13:15:22.456Z",
+      "note": "triage 2026-12-14: epic video-sizzle -> video-cutting: actually broken in a now epic, so it is kept rather than dropped with the later sizzle epic"
+    },
+    {
+      "t": "2026-12-14T13:16:22.534Z",
+      "note": "seq 280 -> 320"
     }
   ]
 }
