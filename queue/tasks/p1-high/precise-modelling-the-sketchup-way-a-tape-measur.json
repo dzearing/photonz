@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:09:58.313Z",
-  "updated": "2026-12-14T07:18:07.954Z",
+  "updated": "2026-12-14T08:09:52.698Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
@@ -91,10 +91,39 @@
     {
       "t": "2026-12-14T07:18:07.953Z",
       "note": "Tape measure and guides shipped in 2e594af4b (walk modeler-tape-measure-walk green at Next defaults, audit 2026-12-13-modeler-tape-measure.json, test.sh green). Not done: protractor, units setting, vertex/edge/face pick modes, loop select, offset, divide, tape scale-to-length, the window walk's offset step; the task stays open for those."
+    },
+    {
+      "t": "2026-12-14T07:18:49.836Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T07:47:26.130Z",
+      "note": "Adversarial review before Offset: (1) a first-time user expects SketchUp's click a face, move, type, Return; kept exactly that, plus a double click repeating the last distance as Push Pull does. (2) SketchUp offsets outward off a solid's face into thin air; our kernel keeps solids sound, so outward works on a face that sits in another face (a rectangle on a wall) or on a lone face, and is refused off a solid's face with a toast. (3) 'Corners sharp or rounded as picked' has no SketchUp control; chose Option tapped with Offset in hand (SketchUp toggles a tool's option on a modifier tap) plus Edit > Tools > Round Corners (run_command modeler_round_corners) over a hold, because holding Option while typing digits types other characters. (4) No mock draws Offset; placed it after Push Pull in the mock's modify group, key F (SketchUp's); F is a size letter only while a size is typed, like T. (5) Push the inset through needs push-pull through-holes, which the part 1 task owns (reproduced and logged there); the walk pushes the inset 100 mm in as a recess instead."
+    },
+    {
+      "t": "2026-12-14T08:09:28.420Z",
+      "note": "walks modeler-tape-measure-walk -> modeler-tape-measure-walk, modeler-offset-walk"
+    },
+    {
+      "t": "2026-12-14T08:09:28.508Z",
+      "note": "Built and verified Offset (F): kernel ModelerBody.offset (Sources/PhotonzCore/ModelerOffset.swift; inward cuts an inset face via the shared place() now factored out of drawUnchecked; outward on the face it is an island in, or round a lone face; refused off a solid's face; sharp miter corners or every corner a true arc of radius |d|; a circle stays a circle; straight-run corners dropped), model_solid step {offset, distance, round}, tool after Push Pull with F, click-move-type-Return, double click repeats, snaps to points and guides, free distance in grid/25 steps, Option tap or Edit > Tools > Round Corners (run_command modeler_round_corners) toggles rounding. 19 unit tests (ModelerOffsetTests), walk modeler-offset-walk green at Next defaults with 10 real pictures, Scripts/test.sh green. Audit queue/audits/2026-12-14-modeler-offset.json. Pictures looked at: 2 (copy 0.2 m in, tag sharp), 4 (inset exactly in), 5 (recess in iso), 7 (rounded copy outside), 9 (rounded surround pulled out)."
+    },
+    {
+      "t": "2026-12-14T08:09:28.593Z",
+      "note": "Left rough (no follow-up filed, all in this task's or part 1's scope): through-holes (part 1, logged there); offset of an edge loop waits on loop picking; outlines mixing arcs and lines not offset yet; hover light stays on the old face (now the frame) until the pointer moves after an offset lands. Corrected modeler-tape-measure-walk's note: its 'through the wall' push stops 1 mm short."
+    },
+    {
+      "t": "2026-12-14T08:09:28.678Z",
+      "note": "Still to build on this task: protractor (and typed rotate angle via the rotate task's tool), document unit and precision setting with grid following it, vertex/edge/face pick modes (1, 2, 3), double click loop select and triple click connected, offset of a picked edge loop, Divide's snappable points, scale-to-typed-length from the tape, the picked edge drawn 3px with end dots, and the window walk's push all the way through (waits on part 1's through-holes)."
+    },
+    {
+      "t": "2026-12-14T08:09:52.697Z",
+      "note": "Offset (F) shipped in 30e540937 (walk modeler-offset-walk green at Next defaults, audit 2026-12-14-modeler-offset.json, test.sh green). Still open: protractor, units, pick modes 1/2/3, loop select, edge-loop offset, divide, tape scale-to-length, 3px picked edge, and the push through (part 1's through-holes)."
     }
   ],
-  "started": "2026-12-14T06:18:49.145Z",
+  "started": "2026-12-14T07:18:49.835Z",
   "walks": [
-    "modeler-tape-measure-walk"
+    "modeler-tape-measure-walk",
+    "modeler-offset-walk"
   ]
 }
