@@ -1,0 +1,263 @@
+import Foundation
+
+// MARK: - Follow Path from what is drawn
+//
+// The hand's way to a sweep (`ModelerSweep.swift`): the profile is a flat face
+// drawn in the model, and the path is a path drawn on its own (the Path and
+// Helix tools keep it on the body, `ModelerBody.paths`) or a face's outline
+// (a moulding round a room's floor, a rim round a table top).
+//
+// * The face becomes the profile where it stands: its corners are read in
+//   the frame the sweep starts with, so the sweep's first cross-section is
+//   the face exactly. A face not square to the path's start (drawn lying
+//   along it, or at a slant) is stood square there, turned about where it
+//   meets the path, keeping its shape: SketchUp's Follow Me makes a person
+//   place it square by hand and tilts the sweep when they miss.
+// * Its arcs stay true arcs and its holes stay holes.
+// * A face's outline as the path starts where the profile touches it, split
+//   there on the true line or arc, and closes back with no seam.
+// * The lone face and the drawn path are taken in by the sweep, as Follow Me
+//   takes in its face; a face of a closed solid stays, and the sweep starts
+//   from it. All of it is one step: refused, nothing changes.
+
+/// Where a face is carried: a path drawn on its own, a face's outline, or a
+/// path given in full (an agent's).
+public enum ModelerPathChoice: Hashable, Sendable {
+    case path(Int)
+    case loop(Int)
+    case given(ModelerSweepPath)
+}
+
+/// What Follow Path made: the sweep, and whether the face had to be stood
+/// square to the path first.
+public struct ModelerFollowMade: Hashable, Sendable {
+    public var sweep: Int
+    public var stoodSquare: Bool
+}
+
+extension ModelerBody {
+
+    /// A face turned further than this from square to the path is stood
+    /// square (radians).
+    static let squareTolerance = 0.1 * Double.pi / 180
+
+    /// Sweeps a flat face along a path into a solid, one step: the face and
+    /// a drawn path it used are taken in (a face of a closed solid stays).
+    /// Refused (and nothing changes) when the sweep would not be sound.
+    @discardableResult
+    public mutating func followPath(face faceID: Int, along choice: ModelerPathChoice, hold: ModelerSweepHold,
+                                    capped: Bool = true) throws -> ModelerFollowMade {
+        guard let face = faces[faceID] else { throw ModelerError.noSuchFace }
+        guard case .plane = face.surface else { throw ModelerError.notAFlatFace }
+        let path = try resolvedPath(choice, for: faceID)
+        let (profile, stood) = try profile(of: faceID, toFollow: path, hold: hold)
+        let saved = self
+        do {
+            if case .path(let id) = choice { try removePath(id) }
+            if standsAlone(faceID) { removeFace(faceID) }
+            let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped))
+            if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
+            return ModelerFollowMade(sweep: id, stoodSquare: stood)
+        } catch {
+            self = saved
+            throw error
+        }
+    }
+
+    /// The path a choice names, for the face `faceID` to follow.
+    public func resolvedPath(_ choice: ModelerPathChoice, for faceID: Int) throws -> ModelerSweepPath {
+        switch choice {
+        case .path(let id):
+            guard let p = paths?[id] else { throw ModelerError.noSuchEdge }
+            return p
+        case .loop(let id):
+            guard id != faceID else { throw ModelerError.wouldBreak("a face cannot follow its own outline") }
+            return try loopPath(of: id, near: faceID)
+        case .given(let p):
+            return p
+        }
+    }
+
+    /// A face as a sweep's profile for `path`: its loops read in the frame
+    /// the sweep starts with (`ModelerSweep.mesh`), stood square to the
+    /// path's start first when it is not. True when it was stood square.
+    public func profile(of faceID: Int, toFollow path: ModelerSweepPath, hold: ModelerSweepHold) throws -> (ModelerProfile, Bool) {
+        guard let face = faces[faceID], case .plane(let plane) = face.surface else { throw ModelerError.notAFlatFace }
+        guard let frame = ModelerSweep.startFrame(of: path, hold: hold) else { throw ModelerError.tooFewCorners }
+        let d0 = frame.along, up = frame.up, across = frame.across, origin = frame.origin
+        // Stand it square: the smallest turn taking its normal along the path.
+        let n = plane.normal
+        let target = n.dot(d0) >= 0 ? d0 : -d0
+        let axis = n.cross(target)
+        let angle = atan2(axis.length, n.dot(target))
+        let stood = angle > Self.squareTolerance
+        let pivot = plane.project(origin)
+        func flat(_ q: Vec3) -> ModelerXY {
+            var p = q
+            if stood { p = pivot + ModelerCurveSampler.rotate(q - pivot, about: axis.normalized, by: angle) }
+            let rel = p - origin
+            return ModelerXY(rel.dot(across), rel.dot(up))
+        }
+        let loops: [ModelerProfileLoop] = face.loops.map { loop in
+            let (start, segs) = segments(of: loop)
+            return ModelerProfileLoop(start: flat(start), segments: segs.compactMap {
+                switch $0 {
+                case .line(let to): return .line(to: flat(to))
+                case .arc(let through, let to): return .arc(through: flat(through), to: flat(to))
+                case .curve(let a, let b, let to): return .curve(flat(a), flat(b), to: flat(to))
+                case .helix: return nil
+                }
+            })
+        }
+        guard let outline = loops.first else { throw ModelerError.tooFewCorners }
+        return (ModelerProfile(outline: outline, holes: Array(loops.dropFirst())), stood)
+    }
+
+    /// A loop of edges as true curves, walked the way the loop goes: where
+    /// it starts, then a line or an arc (through its middle) per edge; a
+    /// whole circle is two half arcs.
+    func segments(of loop: [Coedge]) -> (start: Vec3, segments: [ModelerPathSegment]) {
+        var segs: [ModelerPathSegment] = []
+        let start = loop.first.map { position(self.start(of: $0)) } ?? .zero
+        for c in loop {
+            let b = position(end(of: c))
+            guard let arc = arc(of: c) else {
+                segs.append(.line(to: b))
+                continue
+            }
+            if arc.sweep > 2 * .pi - 1e-9 {
+                segs.append(.arc(through: arc.at(arc.sweep / 4), to: arc.at(arc.sweep / 2)))
+                segs.append(.arc(through: arc.at(arc.sweep * 3 / 4), to: b))
+            } else {
+                segs.append(.arc(through: arc.at(arc.sweep / 2), to: b))
+            }
+        }
+        return (start, segs)
+    }
+
+    /// An arc coedge as it is walked: its circle, the angle it turns, and
+    /// the point any angle along it from where it starts.
+    struct WalkedArc {
+        var centre: Vec3
+        var axis: Vec3
+        var from: Vec3
+        var sweep: Double
+        func at(_ t: Double) -> Vec3 {
+            let d0 = from - centre
+            return centre + d0 * cos(t) + axis.cross(d0) * sin(t)
+        }
+        /// The arc from angle `t0` to `t1` as arcs through their middles, none
+        /// turning more than half way round (so a closed ring is never one
+        /// arc that starts where it ends); `end` is the exact end point.
+        func pieces(from t0: Double, to t1: Double, ending end: Vec3) -> [ModelerPathSegment] {
+            guard t1 - t0 > 1e-9 else { return [] }
+            let n = Int(((t1 - t0) / (0.9 * .pi)).rounded(.up))
+            return (0..<n).map { i in
+                let a = t0 + (t1 - t0) * Double(i) / Double(n), b = t0 + (t1 - t0) * Double(i + 1) / Double(n)
+                return .arc(through: at((a + b) / 2), to: i == n - 1 ? end : at(b))
+            }
+        }
+
+        /// How far round from its start `p` lies (its foot on the circle).
+        func angle(of p: Vec3) -> Double {
+            let d0 = from - centre, d = p - centre
+            var a = atan2(axis.dot(d0.cross(d)), d0.dot(d))
+            if a < 0 { a += 2 * .pi }
+            return a
+        }
+    }
+
+    func arc(of c: Coedge) -> WalkedArc? {
+        guard let edge = edges[c.edge], case .arc(let centre, let axis, _) = edge.curve else { return nil }
+        return WalkedArc(centre: centre, axis: c.forward ? axis : -axis, from: position(start(of: c)),
+                         sweep: sweep(of: edge))
+    }
+
+    /// A face's outline as a closed path, started at the point of it nearest
+    /// the face `near` (where a profile touches it), on the true curve.
+    public func loopPath(of faceID: Int, near profileID: Int) throws -> ModelerSweepPath {
+        guard let loop = faces[faceID]?.loops.first, !loop.isEmpty else { throw ModelerError.noSuchFace }
+        let touching = (faces[profileID]?.loops.first ?? []).map { position(start(of: $0)) }
+        // The coedge and the point on it nearest any of the profile's corners.
+        var best: (index: Int, point: Vec3, gap: Double)?
+        for (i, c) in loop.enumerated() {
+            let run = samples(of: c, detail: .standard)
+            for p in touching {
+                for k in 0..<max(0, run.count - 1) {
+                    let q = Self.foot(of: p, on: run[k], run[k + 1])
+                    let gap = (q - p).length
+                    if gap < (best?.gap ?? .infinity) { best = (i, q, gap) }
+                }
+            }
+        }
+        guard let best else { throw ModelerError.noSuchFace }
+        let c = loop[best.index]
+        let a = position(start(of: c)), b = position(end(of: c))
+        let tiny = Self.tolerance * 100
+        var foot = best.point
+        var head: [ModelerPathSegment] = []
+        var tail: [ModelerPathSegment] = []
+        if let arc = arc(of: c) {
+            let r = (a - arc.centre).length
+            let flat = (foot - arc.centre) - arc.axis * (foot - arc.centre).dot(arc.axis)
+            if flat.length > 1e-12 { foot = arc.centre + flat.normalized * r }
+            var tau = min(arc.angle(of: foot), arc.sweep)
+            if (foot - a).length <= tiny {
+                (foot, tau) = (a, 0)
+            } else if (foot - b).length <= tiny {
+                (foot, tau) = (b, arc.sweep)
+            }
+            head = arc.pieces(from: tau, to: arc.sweep, ending: b)
+            tail = arc.pieces(from: 0, to: tau, ending: foot)
+        } else {
+            if (foot - a).length <= tiny { foot = a }
+            if (foot - b).length <= tiny { foot = b }
+            if (b - foot).length > tiny { head.append(.line(to: b)) }
+            if (foot - a).length > tiny { tail.append(.line(to: foot)) }
+        }
+        // Round the rest of the loop from the end of the split edge.
+        let rotated = Array(loop[(best.index + 1)...] + loop[..<best.index])
+        let segs = head + segments(of: rotated).segments + tail
+        return ModelerSweepPath(start: foot, segments: segs, closed: true)
+    }
+
+    static func foot(of p: Vec3, on a: Vec3, _ b: Vec3) -> Vec3 {
+        let e = b - a
+        let ee = e.dot(e)
+        guard ee > 0 else { return a }
+        return a + e * max(0, min(1, (p - a).dot(e) / ee))
+    }
+
+    /// Takes a face away with any edge and corner nothing else uses.
+    mutating func removeFace(_ faceID: Int) {
+        guard let face = faces[faceID] else { return }
+        faces[faceID] = nil
+        let used = Set(faces.values.flatMap { $0.loops.flatMap { $0.map(\.edge) } })
+        for c in face.loops.flatMap({ $0 }) where !used.contains(c.edge) {
+            edges[c.edge] = nil
+        }
+        let corners = Set(edges.values.flatMap { [$0.start, $0.end] })
+        for v in vertices.keys where !corners.contains(v) { vertices[v] = nil }
+    }
+
+    /// The drawn path passing nearest `p`, if any passes within `within`.
+    public func path(nearest p: Vec3, within: Double) -> Int? {
+        var best: (Int, Double)?
+        for id in (paths ?? [:]).keys.sorted() {
+            let run = pathPoints(id)
+            for i in 0..<max(0, run.count - 1) {
+                let d = Self.distance(from: p, toSegment: run[i], run[i + 1])
+                if d <= within, d < (best?.1 ?? .infinity) { best = (id, d) }
+            }
+        }
+        return best?.0
+    }
+
+    /// A drawn path as a run of points to draw, a closed one ending where
+    /// it began.
+    public func pathPoints(_ id: Int, detail: ModelerDetail = .standard) -> [Vec3] {
+        guard let path = paths?[id] else { return [] }
+        let pts = path.joints(detail: detail).points
+        return path.closed && pts.count > 2 ? pts + [pts[0]] : pts
+    }
+}

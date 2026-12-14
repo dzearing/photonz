@@ -309,6 +309,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerShowGuides = "modeler_show_guides"
     case modelerDeleteGuides = "modeler_delete_guides"
     case modelerRoundCorners = "modeler_round_corners"
+    case modelerKeepLevel = "modeler_keep_level"
     case modelerPickMode = "modeler_pick_mode"
     case modelerUnits = "modeler_units"
 }
@@ -1128,6 +1129,10 @@ public enum AppCommandTable {
             // also Option tapped with Offset in hand.
             make(.modelerRoundCorners, "Round Corners", "Edit > Tools", .edit, needs: modelingView,
                  also: ["Rounded Offset", "Round Offset Corners", "Sharp Corners", "Fillet Offset"], toggle: true),
+            // Follow Path's hold (`ModelerFollowFace.swift`): level, or
+            // turning with the path; also Option tapped with Follow Path.
+            make(.modelerKeepLevel, "Keep Level", "Edit > Tools", .edit, needs: modelingView,
+                 also: ["Keep Profile Level", "Turn With Path", "Bank Sweep", "Follow Path Level"], toggle: true),
             // What Select picks (`ModelerPicking.swift`): points, edges or
             // faces only (keys 1, 2, 3, Blender's), or an edge else a face.
             make(.modelerPickMode, "Pick Mode", "Edit > Tools", .edit, needs: modelingView,

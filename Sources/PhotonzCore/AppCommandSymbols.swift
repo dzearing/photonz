@@ -306,6 +306,7 @@ extension AppCommandID {
         case .modelerShowGuides: "line.3.horizontal.decrease"
         case .modelerDeleteGuides: "eraser.line.dashed"
         case .modelerRoundCorners: "app.dashed"
+        case .modelerKeepLevel: "level"
         case .modelerPickMode: "point.3.filled.connected.trianglepath.dotted"
         case .modelerUnits: "numbers.rectangle"
         }

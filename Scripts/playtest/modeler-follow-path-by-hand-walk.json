@@ -1,0 +1,677 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-follow-path-by-hand-walk",
+ "seed": "Follow Path by hand at Next defaults, no flag changed (task sweep-a-curved-profile-along-any-curved-path-the): a moulding profile drawn with the Line tool on the ground, a path drawn with the Path tool (A) from its corner, its opening run snapping square off the face, two square turns in the air; Follow Path (U): click the profile, click the path; one undo takes it off; then a spiral drawn with the Helix tool (X) by typed radius, rise and turns, a circle on the ground at its foot, and Follow Path makes a handrail stood square and held level.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1000,
+   "width": 1500,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0,
+    0.25
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5,
+    0,
+    0.25
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.25,
+    0,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "0-profile",
+   "note": "The profile drawn with the Line tool on the ground: a 50 cm moulding with a chamfer across its corner"
+  },
+  {
+   "do": "snapshot",
+   "name": "0-profile"
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    1.5,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expect",
+   "control": "Snap hint",
+   "reads": "Perpendicular to face"
+  },
+  {
+   "do": "describe",
+   "stage": "1-perpendicular",
+   "note": "Path (A) from the profile's corner: the opening run stands square off the face, the hint says Perpendicular to face"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-perpendicular"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    1.5,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    3,
+    1.5,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expect",
+   "control": "Snap hint",
+   "reads": "On red axis"
+  },
+  {
+   "do": "click",
+   "at": [
+    3,
+    1.5,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    3,
+    1.5,
+    -2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "2-path",
+   "note": "Then level along red at that height, then 2.5 typed along green, and Return: a path of three runs in the air, two square corners"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-path"
+  },
+  {
+   "do": "key",
+   "key": "u"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.15,
+    0,
+    0.15
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.15,
+    0,
+    0.15
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "move",
+   "at": [
+    1.5,
+    1.5,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "3-pick-path",
+   "note": "Follow Path (U): the profile clicked is picked, and the path under the pointer lights red"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-pick-path"
+  },
+  {
+   "do": "click",
+   "at": [
+    1.5,
+    1.5,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "4-swept",
+   "note": "One click on the path: the moulding runs up and round both corners, mitred, in one step; the profile face and the path are taken in"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-swept"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "snapshot",
+   "name": "5-swept-framed"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "6-undone",
+   "note": "Command Z: the sweep comes off in one undo, and the profile and the path are back as drawn"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-undone"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command",
+    "shift"
+   ],
+   "menuItem": "Redo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "key",
+   "key": "x"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.5,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.5,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.5,
+    1.5,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "7-helix-rise",
+   "note": "Helix (X): centre clicked, 1 typed for the radius, then the pointer lifts the rise; the tag says the rise and 2 turns"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-helix-rise"
+  },
+  {
+   "do": "key",
+   "key": "3"
+  },
+  {
+   "do": "key",
+   "key": ","
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.5,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.5,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "6"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "key",
+   "key": "u"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.48,
+    0,
+    1.52
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.48,
+    0,
+    1.52
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.5,
+    1.5,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.5,
+    1.5,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "8-handrail",
+   "note": "A circle on the ground at the spiral's foot, Follow Path, click the spiral: the round rail is stood square to the spiral and climbs two turns, held level"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-handrail"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  }
+ ]
+}

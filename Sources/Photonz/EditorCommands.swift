@@ -1473,6 +1473,10 @@ struct EditorCommands: Commands {
         Toggle("Round Corners", isOn: Binding(
             get: { modeler.session.roundsCorners },
             set: { _ in editor?.run(.modelerRoundCorners) }))
+        // Follow Path's hold: Option tapped with Follow Path in hand does the same.
+        Toggle("Keep Level", isOn: Binding(
+            get: { modeler.session.sweepHold == .level },
+            set: { _ in editor?.run(.modelerKeepLevel) }))
         Divider()
         ForEach(ModelerAxis.allCases, id: \.self) { axis in
             Button("Lock \(axis.title) Axis") { modeler.holdAxis(axis) }

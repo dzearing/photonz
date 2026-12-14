@@ -538,7 +538,8 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, pushPull, move, rotate, scale, offset, eraser, tape, protractor
+    case select, line, rectangle, circle, path, helix, pushPull, move, rotate, scale, offset, followPath, eraser, tape,
+         protractor
 
     public var title: String {
         switch self {
@@ -546,7 +547,10 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .line: "Line"
         case .rectangle: "Rectangle"
         case .circle: "Circle"
+        case .path: "Path"
+        case .helix: "Helix"
         case .pushPull: "Push Pull"
+        case .followPath: "Follow Path"
         case .move: "Move"
         case .rotate: "Rotate"
         case .scale: "Scale"
@@ -563,7 +567,13 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .line: "l"
         case .rectangle: "r"
         case .circle: "c"
+        // SketchUp's A (its Arc, where a path's curves will be drawn); X
+        // and U are free in SketchUp and in the view. Follow Me has no key
+        // of its own there.
+        case .path: "a"
+        case .helix: "x"
         case .pushPull: "p"
+        case .followPath: "u"
         // SketchUp's letters (UX-PATTERNS §7: Photoshop keeps M, Q and S on
         // the picture; the modelling view takes them while it is up).
         case .move: "m"
@@ -590,7 +600,10 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .line: "line.diagonal"
         case .rectangle: "rectangle"
         case .circle: "circle"
+        case .path: "point.topleft.down.to.point.bottomright.curvepath"
+        case .helix: "tornado"
         case .pushPull: "square.stack.3d.up"
+        case .followPath: "point.forward.to.point.capsulepath"
         case .move: "arrow.up.and.down.and.arrow.left.and.right"
         case .rotate: "rotate.right"
         case .scale: "arrow.up.left.and.arrow.down.right"
@@ -638,6 +651,14 @@ public enum ModelerDraft: Hashable, Sendable {
     /// middle), the grabbed point pulled along the line from it, and the
     /// factors along x, y and z it scales by.
     case scale(anchor: Vec3, grab: Vec3, factors: Vec3)
+    /// The Path tool: the face it began on and the way that face looks (its
+    /// first run may stand square off it), the corners so far, and where the
+    /// next would go (`ModelerSession+Path.swift`).
+    case path(face: Int?, normal: Vec3?, points: [Vec3], to: Vec3)
+    /// The Helix tool: the plane its axis stands up from, its centre, the
+    /// rim once the radius is set, where the pointer is (the radius, then
+    /// the rise), and the turns (negative turns the other way).
+    case helix(plane: ModelerPlane, centre: Vec3, rim: Vec3?, to: Vec3, turns: Double)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -676,6 +697,21 @@ public enum ModelerDraft: Hashable, Sendable {
             return [grab, to]
         case .scale(let anchor, let grab, let f):
             return [anchor, anchor + ModelerMotion.stretch(grab - anchor, f)]
+        case .path(_, _, let points, let to):
+            return points + [to]
+        case .helix(let plane, let centre, let rim, let to, let turns):
+            guard let rim else {
+                let r = (to - centre).length
+                return (0...96).map { i in
+                    let t = Double(i) / 96 * 2 * .pi
+                    return centre + plane.u * (cos(t) * r) + plane.v * (sin(t) * r)
+                }
+            }
+            let rise = (to - centre).dot(plane.normal)
+            guard let path = ModelerDraft.helixPath(plane: plane, centre: centre, rim: rim, rise: rise, turns: turns) else {
+                return [centre, rim]
+            }
+            return path.joints(detail: .coarse).points
         }
     }
 
@@ -719,6 +755,13 @@ public enum ModelerDraft: Hashable, Sendable {
             return units.words((to - grab).length)
         case .scale(_, _, let f):
             return ModelerDraft.factorWords(f)
+        case .path(_, _, let points, let to):
+            return units.words(((points.last ?? to) - to).length)
+        case .helix(let plane, let centre, let rim, let to, let turns):
+            guard rim != nil else { return "r \(units.words((to - centre).length))" }
+            let n = ModelerTyped.number(abs(turns))
+            return units.words((to - centre).dot(plane.normal)) + ", \(n) turn\(abs(turns) == 1 ? "" : "s")"
+                + (turns < 0 ? " left" : "")
         }
     }
 
@@ -759,6 +802,18 @@ public enum ModelerDraft: Hashable, Sendable {
         case .move(let grab, let plane, let to):
             let dir = (to - grab).length > 1e-9 ? (to - grab).normalized : plane.u
             return .move(grab: grab, plane: plane, to: grab + dir * abs(first))
+        case .path(let face, let normal, let points, let to):
+            guard let last = points.last else { return self }
+            let dir = (to - last).length > 1e-9 ? (to - last).normalized : normal ?? Vec3(1, 0, 0)
+            return .path(face: face, normal: normal, points: points, to: last + dir * abs(first))
+        case .helix(let plane, let centre, let rim, let to, let turns):
+            guard let rim else {
+                let dir = (to - centre).length > 1e-9 ? (to - centre).normalized : plane.u
+                return .helix(plane: plane, centre: centre, rim: nil, to: centre + dir * abs(first), turns: turns)
+            }
+            // The rise (a minus goes down), then the turns (a minus turns left).
+            let newTurns = values.count > 1 && values[1] != 0 ? values[1] : turns
+            return .helix(plane: plane, centre: centre, rim: rim, to: rim + plane.normal * first, turns: newTurns)
         }
     }
 
@@ -782,7 +837,7 @@ public enum ModelerDraft: Hashable, Sendable {
         case .offset(let face, _, let d, let round, _, _):
             guard abs(d) > tiny else { return nil }
             return [.offset(.id(face), by: d, round: round)]
-        case .line, .tape, .protractor, .move, .rotate, .scale:
+        case .line, .tape, .protractor, .move, .rotate, .scale, .path, .helix:
             // A line lands as it is clicked (`ModelerSession.click`); the
             // tape and the protractor lay a guide, which is no step of the
             // body.
@@ -817,6 +872,14 @@ public struct ModelerSession: Sendable {
     public internal(set) var hover: ModelerSurfaceHit?
     /// With the Eraser, the edge under the pointer.
     public private(set) var hoverEdge: Int?
+    /// With the Eraser or Follow Path, the drawn path under the pointer.
+    public private(set) var hoverPath: Int?
+    /// How Follow Path holds the profile: level (a handrail stays upright)
+    /// or turning with the path (a banked tube). Option tapped with Follow
+    /// Path in hand, or Edit ▸ Tools ▸ Keep Level, switches it.
+    public internal(set) var sweepHold: ModelerSweepHold = .level
+    /// The turns a new helix makes until others are typed.
+    public internal(set) var helixTurns = 2.0
     /// With the Line, where a click would put the first corner (snapped).
     public private(set) var hoverPoint: Vec3?
     /// What the point being drawn (or about to be) snapped to, for the view
@@ -837,7 +900,7 @@ public struct ModelerSession: Sendable {
     public private(set) var roundsCorners = false
     /// Everything Select has picked, in the order it was picked: what Frame
     /// Selection frames (`ModelerPicking`).
-    public private(set) var picks: [ModelerPick] = []
+    public internal(set) var picks: [ModelerPick] = []
     /// The last thing picked: what the panel tells of when it is alone.
     public var picked: ModelerPick? { picks.last }
     /// Select picks only this kind (keys 1, 2, 3); nil picks an edge, else
@@ -1103,6 +1166,7 @@ public struct ModelerSession: Sendable {
         case .offset(_, _, _, _, _, let to)?: return to
         case .protractor(_, _, _, let to)?, .rotate(_, _, _, let to)?, .move(_, _, let to)?: return to
         case .scale(let anchor, let grab, let f)?: return anchor + ModelerMotion.stretch(grab - anchor, f)
+        case .path(_, _, _, let to)?, .helix(_, _, _, let to, _)?: return to
         case nil: return lastCopy?.at
         }
     }
@@ -1113,14 +1177,16 @@ public struct ModelerSession: Sendable {
     public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
         hover = picker.surface(along: ray)
         hoverEdge = tool == .eraser ? picker.edge(along: ray, throughFaces: seesThrough)?.edge : nil
+        hoverPath = [.eraser, .followPath].contains(tool) ? picker.path(along: ray) : nil
         hoverPick = tool == .select && pickMode != nil ? under(ray) : nil
         hoverPoint = nil
         if draft == nil {
             inference = nil
-            if [.line, .rectangle, .circle, .tape, .protractor].contains(tool), let hit = hover, let plane = hit.plane {
+            if [.line, .rectangle, .circle, .tape, .protractor, .path, .helix].contains(tool), let hit = hover,
+               let plane = hit.plane {
                 let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
                 inference = found
-                if tool == .line { hoverPoint = found.point }
+                if tool == .line || tool == .path { hoverPoint = found.point }
             }
         }
         follow(ray)
@@ -1135,6 +1201,18 @@ public struct ModelerSession: Sendable {
             pressedAt = point
             dragged = false
             return click()
+        }
+        if case .path? = draft {
+            follow(ray)
+            pressedAt = point
+            dragged = false
+            return clickPath()
+        }
+        if case .helix? = draft {
+            follow(ray)
+            pressedAt = point
+            dragged = false
+            return clickHelix()
         }
         if case .protractor(_, _, nil, _)? = draft {
             // The second click sets the base.
@@ -1163,6 +1241,7 @@ public struct ModelerSession: Sendable {
         case .select, .move, .rotate, .scale:
             return nil
         case .eraser:
+            if let path = picker.path(along: ray) { return [.erasePath(path)] }
             guard let found = picker.edge(along: ray, throughFaces: seesThrough) else { return nil }
             hoverEdge = found.edge
             return [.erase(near: found.point)]
@@ -1194,6 +1273,19 @@ public struct ModelerSession: Sendable {
             guard let face = hit.face, let plane = hit.plane else { return nil }
             draft = .offset(face: face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: hit.point)
             inference = nil
+        case .path:
+            guard let plane = hit.plane else { return nil }
+            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
+            inference = found
+            draft = .path(face: hit.face, normal: hit.face == nil ? nil : plane.normal, points: [found.point], to: found.point)
+        case .helix:
+            guard let plane = hit.plane else { return nil }
+            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
+            inference = found
+            draft = .helix(plane: ModelerPlane(origin: found.point, normal: plane.normal, u: plane.u), centre: found.point,
+                           rim: nil, to: found.point, turns: helixTurns)
+        case .followPath:
+            return followClick(ray, hit: hit)
         case .protractor:
             guard let plane = hit.plane else { return nil }
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
@@ -1275,12 +1367,22 @@ public struct ModelerSession: Sendable {
             guard points.count == 1 else { return nil }
             return click()
         }
+        if case .path(_, _, let points, _)? = draft {
+            guard points.count == 1 else { return nil }
+            return clickPath()
+        }
+        if case .helix(_, _, nil, _, _)? = draft {
+            // Dragged out from the centre: the release sets the radius.
+            return clickHelix()
+        }
+        if case .helix? = draft { return nil }
         return commit()
     }
 
     /// A double click: with Push Pull, the last distance again on the face
     /// clicked.
     public mutating func doubleClick(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
+        if case .path? = draft { return finishPath(closed: false) }
         cancel()
         if tool == .offset {
             guard let lastOffset, let face = picker.surface(along: ray)?.face else { return nil }
@@ -1390,6 +1492,10 @@ public struct ModelerSession: Sendable {
             }
         case .move, .rotate, .scale:
             break
+        case .path:
+            followPathPoint(ray)
+        case .helix:
+            followHelix(ray)
         }
     }
 
@@ -1431,6 +1537,11 @@ public struct ModelerSession: Sendable {
             inference = nil
             return true
         }
+        if case .path? = draft {
+            // A path runs in 3D: any axis.
+            lock = lock?.guide == .axis(axis) ? nil : ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
+            return true
+        }
         if case .move? = draft {
             // Any axis: Up lifts what moves.
             lock = lock?.guide == .axis(axis) ? nil : ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
@@ -1450,7 +1561,7 @@ public struct ModelerSession: Sendable {
     /// protractor whose base is not set yet (it turns to stand across it).
     public var holdsAnAxis: Bool {
         switch draft {
-        case .line?, .protractor(_, _, nil, _)?, .move?, .rotate(_, _, nil, _)?: true
+        case .line?, .path?, .protractor(_, _, nil, _)?, .move?, .rotate(_, _, nil, _)?: true
         default: false
         }
     }
@@ -1471,6 +1582,10 @@ public struct ModelerSession: Sendable {
             var guide = ModelerInference.Guide.held
             if let g = inference?.guide { guide = g }
             lock = ModelerLock(guide: guide, direction: (to - grab).normalized, byShift: true)
+            return
+        }
+        if lock == nil, case .path(_, _, let points, let to)? = draft, let last = points.last, (to - last).length > 1e-9 {
+            lock = ModelerLock(guide: inference?.guide ?? .held, direction: (to - last).normalized, byShift: true)
             return
         }
         guard lock == nil, case .line(_, _, let points, let to)? = draft, let last = points.last,
@@ -1617,6 +1732,17 @@ public struct ModelerSession: Sendable {
             }
             return commit()
         }
+        let typedSomething = !typed.isEmpty
+        if case .helix = draft, typedSomething {
+            // A length (the radius, then the rise), then the turns: a count,
+            // not a length, so it is read as a plain number.
+            let parts = typed.split(separator: ",", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+            typed = ""
+            guard let size = parts.first.flatMap({ units.values($0)?.first }) else { return nil }
+            let turns = parts.count > 1 ? Double(parts[1]) : nil
+            self.draft = draft.sized(turns.map { [size, $0] } ?? [size])
+            return clickHelix()
+        }
         if !typed.isEmpty {
             guard let values = units.values(typed) else {
                 typed = ""
@@ -1626,6 +1752,8 @@ public struct ModelerSession: Sendable {
         }
         self.draft = draft
         if case .line = draft { return click() }
+        if case .path = draft { return typedSomething ? clickPath() : finishPath(closed: false) }
+        if case .helix = draft { return clickHelix() }
         return commit()
     }
 
@@ -1677,6 +1805,7 @@ extension ModelerBody {
             out.append(samples(of: id, detail: detail))
         }
         for (_, m) in sweepMeshes(detail: detail) { out += m.edgeLines }
+        for id in (paths ?? [:]).keys.sorted() { out.append(pathPoints(id, detail: detail)) }
         return out
     }
 }

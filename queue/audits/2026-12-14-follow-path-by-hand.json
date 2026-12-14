@@ -1,0 +1,32 @@
+{
+  "feature": "Follow Path by hand: Path, Helix and Follow Path tools in the modelling view (slice 2)",
+  "epic": "modeler-3d",
+  "summary": "In the modelling view you can now draw a path in the air from a corner of a face (its first run snaps square off the face), draw a spiral by typed radius, rise and turns, and sweep a face you drew along either one with two clicks. A face not square to the path is stood square for you, and clicking another face instead of a path takes the moulding round that face's outline.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open a picture, then Layer > Model a Solid. Pictures are from Scripts/playtest/modeler-follow-path-by-hand-walk.json on the probe, screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    { "do": "Draw a face on the ground with the Line tool (L), clicking back on its first corner to close it." },
+    { "do": "Press A (Path), click a corner of the face, move straight up until the hint says Perpendicular to face, and click.", "shot": "2026-12-14-follow-path-by-hand-1-perpendicular-sc.png" },
+    { "do": "Click two more corners level in the air (the hint says On red axis), type 2.5 and Return for an exact run, then Return again to finish the path." },
+    { "do": "Press U (Follow Path), click the face, then click the path (it lights red under the pointer).", "shot": "2026-12-14-follow-path-by-hand-3-pick-path-sc.png" },
+    { "do": "Look at the result, then press Cmd-Z once and Cmd-Shift-Z once.", "shot": "2026-12-14-follow-path-by-hand-5-swept-framed-sc.png" },
+    { "do": "Press X (Helix), click a centre on the ground, type 1 and Return, then type 3,2 and Return for a 3 m rise in 2 turns.", "shot": "2026-12-14-follow-path-by-hand-7-helix-rise-sc.png" },
+    { "do": "Draw a small circle (C) on the ground at the spiral's foot, press U, click the circle, then click the spiral.", "shot": "2026-12-14-follow-path-by-hand-8-handrail-sc.png" },
+    { "do": "Right-click any flat face and choose Follow Path; tap Option with Follow Path in hand to switch between Keep level and Turn with the path." }
+  ],
+  "evaluate": [
+    "Is clicking the face and then the path the order you expect, coming from SketchUp's Follow Me?",
+    "Does the first run snapping square off the face (Perpendicular to face) make the path easy to start from the profile?",
+    "Is standing a face square to the path for you, with the short note at the foot of the view, better than refusing it?",
+    "Are A for Path, X for Helix and U for Follow Path keys you can live with?",
+    "Should the hold default to level (upright handrail, flat moulding) as it does now, or to turning with the path?"
+  ],
+  "rough": [
+    "Profiles and paths are still straight lines and arcs only: the Pen with smooth points and drag-out handles in the modelling view is the next slice of this task (sweep-a-curved-profile-along-any-curved-path-the), so a cove moulding by hand is not yet possible.",
+    "A sweep cannot yet be reshaped by dragging a path point, and the hold cannot be changed after the sweep is made; both stay open on this task (sweep-a-curved-profile-along-any-curved-path-the).",
+    "Sweeps are invisible to Select, Push Pull, Move and the Eraser; only Cmd-Z takes one off. Logged on this task.",
+    "A face that is part of a closed solid is kept and the sweep sits on it, rather than cutting into the solid the way SketchUp's Follow Me can; cutting needs part 2's solid tools.",
+    "A path drawn in the air is drawn as the model's plain edge lines; it is only lit in red under the pointer with Follow Path or the Eraser in hand.",
+    "No mock covers the modelling view's tool bar; the three new tools sit after Circle and Push Pull in it."
+  ]
+}

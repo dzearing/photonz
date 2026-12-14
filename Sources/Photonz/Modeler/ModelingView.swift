@@ -155,7 +155,7 @@ struct ModelingView: View {
         switch hint.guide {
         case .axis(let a)? where hint.kind == .grid || hint.kind == .onFace:
             Color(nsColor: (ModelerSceneNSView.axisColours[a] ?? .black).blended(withFraction: 0.25, of: .black) ?? .black)
-        case .parallel?, .perpendicular?:
+        case .parallel?, .perpendicular?, .faceNormal?:
             Color(nsColor: ModelerSceneNSView.edgeGuide.blended(withFraction: 0.25, of: .black) ?? .black)
         default:
             Color.black.opacity(0.78)

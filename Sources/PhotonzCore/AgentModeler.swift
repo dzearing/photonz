@@ -123,6 +123,15 @@ public enum ModelerStep: Hashable, Sendable {
     /// A profile swept along a path (Follow Path, `ModelerSweep.swift`); with
     /// `reshape` the sweep of that id takes the new shape instead.
     case followPath(ModelerSweep, reshape: Int?)
+    /// A path drawn on its own, for a face to follow later (the Path and
+    /// Helix tools); what it made is the path's id.
+    case drawPath(ModelerSweepPath)
+    /// A flat face swept along a drawn path or a face's outline (Follow
+    /// Path by hand, `ModelerFollowFace.swift`); the lone face and the path
+    /// are taken in. What it made is the sweep's id.
+    case followFace(ModelerFaceChoice, along: ModelerPathChoice, hold: ModelerSweepHold, capped: Bool)
+    /// A drawn path taken away.
+    case erasePath(Int)
 }
 
 /// Why a run of steps stopped. Nothing of the run has landed.
@@ -257,6 +266,14 @@ extension ModelerBody {
                 return id
             }
             return try addSweep(sweep)
+        case .drawPath(let path):
+            return try addPath(path)
+        case .followFace(let choice, let along, let hold, let capped):
+            let fid = try face(choice, last: last)
+            return try followPath(face: fid, along: along, hold: hold, capped: capped).sweep
+        case .erasePath(let id):
+            try removePath(id)
+            return id
         }
     }
 
@@ -277,10 +294,14 @@ extension ModelerBody {
         case .transform: subject = "what was picked"
         case .transformSolid(let c, _, _): subject = "the solid with " + faceName(c)
         case .followPath(_, let reshape): subject = reshape.map { "sweep \($0)" } ?? "the sweep"
+        case .drawPath: subject = "the path"
+        case .followFace(let c, _, _, _): subject = faceName(c) + " swept along its path"
+        case .erasePath(let id): subject = "path \(id)"
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
         switch error {
         case .tooFewCorners:
+            if case .drawPath = step { return "a path needs at least two points apart." }
             return "the shape on \(subject) has no area: it needs three corners not in one line, or a radius above 0."
         case .notFlat:
             return "the shape's corners do not lie flat on \(subject)."
@@ -288,8 +309,10 @@ extension ModelerBody {
             return "the shape or line lies outside \(subject), or a line on it never reaches from edge to edge, so nothing was cut."
         case .noSuchFace:
             if case .followPath = step { return "there is no \(subject); the last answer lists the body's sweeps." }
+            if case .followFace(_, .loop, _, _) = step { return "there is no face with that id to follow round; the last answer lists the body's faces." }
             return "there is no \(subject); the last answer lists the body's faces."
         case .notAFlatFace:
+            if case .followFace = step { return "\(subject) is not made: only a flat face can be a profile." }
             return "\(subject) is round; drawing and push-pull work on flat faces."
         case .zeroDistance:
             return "a distance of 0 moves nothing."
@@ -299,8 +322,11 @@ extension ModelerBody {
             return "moving \(subject) further than \(amount(at)) would cut across a line beside it, which the modeler cannot join yet; move it at most \(amount(at))."
         case .wouldBreak(let why):
             if case .followPath = step { return "\(subject) was not made: \(why). Nothing was done." }
+            if case .followFace = step { return "\(subject) was not made: \(why). Nothing was done." }
             return "that would leave the solid broken (\(why)), so nothing was done."
         case .noSuchEdge:
+            if case .followFace = step { return "there is no drawn path with that id; the last answer lists the body's paths." }
+            if case .erasePath = step { return "there is no \(subject); the last answer lists the body's paths." }
             return "there is no edge there; the last answer lists the body's faces and their corners."
         case .wouldOpen:
             return "that edge is where two faces meet at an angle, so erasing it would open the solid; nothing was erased."
@@ -359,9 +385,20 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         public var trimmedAt: [[Double]]?
     }
 
+    /// A path drawn on its own, waiting for a face to follow it.
+    public struct Path: Encodable, Hashable, Sendable {
+        public var id: Int
+        public var start: [Double]
+        public var end: [Double]
+        public var closed: Bool
+        public var length: Double
+    }
+
     public var faces: [Face]
     /// Every sweep, by id; nil when there are none.
     public var sweeps: [Sweep]?
+    /// Every drawn path, by id; nil when there are none.
+    public var paths: [Path]?
     /// The volume of every closed solid in it; 0 while it is only faces.
     public var volume: Double
     public var bounds: Bounds
@@ -418,6 +455,14 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             return Sweep(id: id, hold: sweep?.hold.rawValue ?? "follow", closed: m.closed, capped: sweep?.capped ?? true,
                          length: Self.rounded(length), volume: Self.rounded(vol),
                          trimmedAt: m.trimmedAt.isEmpty ? nil : m.trimmedAt.map(Self.triple))
+        }
+        let drawn = (body.paths ?? [:]).keys.sorted()
+        paths = drawn.isEmpty ? nil : drawn.map { id in
+            let pts = body.pathPoints(id)
+            var length = 0.0
+            for i in 0..<max(0, pts.count - 1) { length += (pts[i + 1] - pts[i]).length }
+            return Path(id: id, start: Self.triple(pts.first ?? .zero), end: Self.triple(pts.last ?? .zero),
+                        closed: body.paths?[id]?.closed ?? false, length: Self.rounded(length))
         }
         volume = Self.rounded(body.volume())
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
@@ -522,15 +567,17 @@ extension AgentTools {
                 "whole": ["type": "boolean"],
                 "copies": ["type": "integer", "minimum": 1],
                 "between": ["type": "integer", "minimum": 1],
-                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a moulding round a room, a handrail down a spiral, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, a handrail); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims.", "properties": [
-                    "profile": ["type": ["array", "object"]],
+                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a moulding round a room, a handrail down a spiral, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, a handrail); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body: \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims.", "properties": [
+                    "profile": ["type": ["array", "object", "integer", "string"]],
                     "holes": ["type": "array"],
-                    "path": ["type": ["array", "object"]],
+                    "path": ["type": ["array", "object", "integer"]],
                     "closed": ["type": "boolean"],
                     "hold": ["type": "string", "enum": ["follow", "level"]],
                     "open": ["type": "boolean"],
                     "reshape": ["type": "integer"],
                 ]],
+                "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends. The answer lists paths."],
+                "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
             ]]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
@@ -673,9 +720,24 @@ extension AgentTools {
             return transformStep(kind, step)
         }
         if let raw = step["followPath"] {
+            if let o = raw.objectValue, o["profile"]?.intValue != nil || o["profile"]?.stringValue != nil {
+                return followFaceStep(o)
+            }
             return followPathStep(raw).map { .followPath($0.0, reshape: $0.1) }
         }
-        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate, a scale or a followPath.")
+        if let raw = step["drawPath"] {
+            switch pathValue(raw) {
+            case .success(var path):
+                path.closed = step["closed"]?.boolValue ?? false
+                return .success(.drawPath(path))
+            case .failure(let words):
+                return fail("drawPath: \(words.message)")
+            }
+        }
+        if let id = step["erasePath"]?.intValue {
+            return .success(.erasePath(id))
+        }
+        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath or an erasePath.")
     }
 
     /// {"followPath": {"profile", "holes", "path", "closed", "hold", "open",
@@ -719,7 +781,31 @@ extension AgentTools {
             guard let h = loop(raw) else { return fail("each hole is \(loopWords).") }
             holes.append(h)
         }
-        // The path.
+        var path: ModelerSweepPath
+        switch pathValue(o["path"]) {
+        case .success(let p): path = p
+        case .failure(let words): return fail(words.message)
+        }
+        path.closed = o["closed"]?.boolValue ?? false
+        var hold = ModelerSweepHold.follow
+        if let word = o["hold"]?.stringValue?.lowercased() {
+            guard let h = ModelerSweepHold(rawValue: word) else { return fail("hold is follow (turns with the path) or level (stays upright).") }
+            hold = h
+        }
+        let reshape = o["reshape"]?.intValue
+        return .success((ModelerSweep(profile: ModelerProfile(outline: outline, holes: holes), path: path, hold: hold,
+                                      capped: !(o["open"]?.boolValue ?? false)), reshape))
+    }
+
+    /// A path: a list (a start, then straight runs, curves, arcs and
+    /// helices) or a whole spiral {"helix": {...}}.
+    static func pathValue(_ raw: AgentJSON?) -> Result<ModelerSweepPath, AgentToolError> {
+        func fail(_ words: String) -> Result<ModelerSweepPath, AgentToolError> { .failure(AgentToolError(words)) }
+        func numbers(_ raw: AgentJSON?, _ n: Int) -> [Double]? {
+            guard let xs = raw?.arrayValue?.compactMap(\.doubleValue), xs.count == n, xs.allSatisfy(\.isFinite) else { return nil }
+            return xs
+        }
+        func xyz(_ raw: AgentJSON?) -> Vec3? { numbers(raw, 3).map { Vec3($0[0], $0[1], $0[2]) } }
         var path: ModelerSweepPath
         func helix(_ h: [String: AgentJSON]) -> (centre: Vec3, axis: Vec3, turns: Double, rise: Double, left: Bool)? {
             guard let c = xyz(h["center"] ?? h["centre"]), let turns = h["turns"]?.doubleValue, turns > 0, turns <= 200,
@@ -729,7 +815,7 @@ extension AgentTools {
             return (c, axis, turns, rise, h["left"]?.boolValue ?? false)
         }
         let helixWords = "{\"helix\": {\"center\": [x, y, z], \"radius\": r, \"rise\": metres (negative goes down), \"turns\": n, \"left\": true for left handed}}"
-        if let h = o["path"]?.objectValue?["helix"]?.objectValue {
+        if let h = raw?.objectValue?["helix"]?.objectValue {
             guard let spec = helix(h), let r = h["radius"]?.doubleValue, r > 0, r.isFinite else {
                 return fail("a spiral path is \(helixWords).")
             }
@@ -738,7 +824,7 @@ extension AgentTools {
             let start = spec.centre + (abs(up.y) > 0.999 ? Vec3(r, 0, 0) : out * r)
             path = ModelerSweepPath(start: start, segments: [.helix(centre: spec.centre, axis: up, turns: spec.turns, rise: spec.rise, leftHanded: spec.left)])
         } else {
-            guard let items = o["path"]?.arrayValue, items.count >= 2, let start = xyz(items.first) else {
+            guard let items = raw?.arrayValue, items.count >= 2, let start = xyz(items.first) else {
                 return fail("path is a list: a start [x, y, z] (a point of the profile's place), then [x, y, z] for a straight run, {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]} or {\"helix\": {\"center\", \"turns\", \"rise\", \"axis\", \"left\"}} round an axis from where the path is; or \(helixWords).")
             }
             var segs: [ModelerPathSegment] = []
@@ -758,15 +844,42 @@ extension AgentTools {
             }
             path = ModelerSweepPath(start: start, segments: segs)
         }
-        path.closed = o["closed"]?.boolValue ?? false
+        return .success(path)
+    }
+
+    /// {"followPath": {"profile": a face's id or "last", "path": a drawn
+    /// path's id or {"loop": a face's id}, "hold", "open"}}: a face drawn in
+    /// the body swept along a path.
+    static func followFaceStep(_ o: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError> {
+        func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError("followPath: \(words)")) }
+        let face: ModelerFaceChoice
+        if let id = o["profile"]?.intValue {
+            face = .id(id)
+        } else if o["profile"]?.stringValue?.lowercased() == "last" {
+            face = .last
+        } else {
+            return fail("profile is a flat face's id (or last), or a profile's points.")
+        }
+        let along: ModelerPathChoice
+        if let id = o["path"]?.intValue {
+            along = .path(id)
+        } else if let id = o["path"]?.objectValue?["loop"]?.intValue {
+            along = .loop(id)
+        } else {
+            switch pathValue(o["path"]) {
+            case .success(var p):
+                p.closed = o["closed"]?.boolValue ?? false
+                along = .given(p)
+            case .failure(let words):
+                return fail("path is a drawn path's id, {\"loop\": a face's id} for its outline, or \(words.message)")
+            }
+        }
         var hold = ModelerSweepHold.follow
         if let word = o["hold"]?.stringValue?.lowercased() {
             guard let h = ModelerSweepHold(rawValue: word) else { return fail("hold is follow (turns with the path) or level (stays upright).") }
             hold = h
         }
-        let reshape = o["reshape"]?.intValue
-        return .success((ModelerSweep(profile: ModelerProfile(outline: outline, holes: holes), path: path, hold: hold,
-                                      capped: !(o["open"]?.boolValue ?? false)), reshape))
+        return .success(.followFace(face, along: along, hold: hold, capped: !(o["open"]?.boolValue ?? false)))
     }
 
     /// {"move" | "rotate" | "scale": face or [faces], ...}: what moves, the

@@ -55,6 +55,7 @@ extension EditorState {
         case .modelerShowGroundShadow: modelerView.showsGroundShadow
         case .modelerShowGuides: modelerView.showsGuides
         case .modelerRoundCorners: modeler?.session.roundsCorners ?? false
+        case .modelerKeepLevel: modeler?.session.sweepHold == .level
         case .modelerLayout: modelerView.layout == .four
         case .followCursor: !pickedZooms.isEmpty && pickedZoomsReading.followsCursor == true
         case .fillTheStack: flowFillCommand.isOn
@@ -390,6 +391,7 @@ extension EditorState {
         case .modelerShowGuides: changeModelerView { $0.showsGuides.toggle() }
         case .modelerDeleteGuides: modeler?.deleteAllGuides()
         case .modelerRoundCorners: modeler?.toggleRoundCorners()
+        case .modelerKeepLevel: modeler?.toggleSweepHold()
         case .modelerPickMode:
             if let word = call.word("mode") { modeler?.setPickMode(ModelerPickKind(rawValue: word)) }
         case .modelerUnits:
@@ -711,6 +713,7 @@ extension EditorState {
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerRoundCorners: return modeler != nil
+        case .modelerKeepLevel: return modeler != nil
         case .modelerUnits:
             guard modeler != nil else { return false }
             if let word = call.word("unit") { return ModelerUnit(rawValue: word) != nil }

@@ -433,6 +433,21 @@ final class ModelerController {
             change { $0.toggleCopying() }
             say(session.copyFace ? "Copy" : "Move")
         }
+        // Follow Path: level hold (a handrail stays upright) or turning
+        // with the path (a banked tube).
+        if down, session.tool == .followPath { toggleSweepHold() }
+    }
+
+    /// Edit ▸ Tools ▸ Keep Level, and Option with Follow Path in hand.
+    func toggleSweepHold() {
+        change { $0.toggleSweepHold() }
+        say(session.sweepHold == .level ? "Keep level" : "Turn with the path")
+    }
+
+    /// The right-click menu's Follow Path: the face under the pointer is the
+    /// profile, and the next click picks the path.
+    func followFrom(_ ray: ModelerRay) {
+        change { $0.followFrom(ray) }
     }
 
     /// Edit ▸ Tools ▸ Round Corners, and Option with Offset in hand.
@@ -445,10 +460,12 @@ final class ModelerController {
     func apply(_ steps: [ModelerStep]) {
         guard let editor else { return }
         do {
+            let before = session.body
             let (id, body) = try editor.modelSolid(layerID, steps: steps, colorHex: colorHex)
             layerID = id
             session.replaceBody(body)
             bump()
+            if let words = ModelerSession.followNotice(steps, before: before, after: body) { say(words) }
         } catch {
             var trial = session.body
             var label = "Can't do that here"

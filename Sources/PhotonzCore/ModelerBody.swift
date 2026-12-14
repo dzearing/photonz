@@ -49,6 +49,10 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Profiles swept along paths (Follow Path), kept as their curves so a
     /// sweep can be reshaped and drawn at any smoothness; nil is none.
     public internal(set) var sweeps: [Int: ModelerSweep]?
+    /// Paths drawn on their own (the Path and Helix tools), waiting for a
+    /// profile to follow them: lines, not solid, kept as their curves; nil
+    /// is none.
+    public internal(set) var paths: [Int: ModelerSweepPath]?
     private var nextID = 1
 
     /// Two points closer than this are the same point (metres).
@@ -89,6 +93,22 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         guard sweeps?[id] != nil else { throw ModelerError.noSuchFace }
         _ = try sweep.validated()
         sweeps?[id] = sweep
+    }
+
+    /// Adds a path drawn on its own, refused unless it has two distinct
+    /// points; returns its id.
+    public mutating func addPath(_ path: ModelerSweepPath) throws -> Int {
+        guard path.joints(detail: .coarse).points.count >= 2 else { throw ModelerError.tooFewCorners }
+        let id = newID()
+        paths = (paths ?? [:]).merging([id: path]) { $1 }
+        return id
+    }
+
+    /// Takes a path away.
+    public mutating func removePath(_ id: Int) throws {
+        guard paths?[id] != nil else { throw ModelerError.noSuchEdge }
+        paths?[id] = nil
+        if paths?.isEmpty == true { paths = nil }
     }
 
     /// Every sweep as triangles at `detail`, by id; a sweep that cannot be

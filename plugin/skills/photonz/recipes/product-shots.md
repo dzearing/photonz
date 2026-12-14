@@ -28,7 +28,10 @@
    rides the path, `curve` and `arc` runs, `holes`, or a `circle`) along a
    `path` of points, `curve`s, `arc`s or a `helix`: a moulding round a room
    (`closed`), a pipe, a handrail down a spiral (`hold` `level`; `follow`
-   banks it). Corners mitre, tight bends trim; `reshape` its id. Answers
+   banks it). Corners mitre, tight bends trim; `reshape` its id. Or
+   `profile` a face's id (drawn first, any curves): `path` a `drawPath`
+   step's id or {`loop`: a face's id} to go round its outline; it is
+   stood square to the path, and `erasePath` drops a path. Answers
    list faces, each `name`d
    as the panel names it (Top, Front, Front 2; none if slanted): to make
    one wider, `pushPull` the face beside it. `layer` goes on.

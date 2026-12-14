@@ -65,6 +65,8 @@ public struct ModelerInference: Hashable, Sendable {
         case perpendicular(edge: Int)
         /// The way the line pointed when Shift went down.
         case held
+        /// Square off the face a path began on.
+        case faceNormal(face: Int)
     }
 
     public var point: Vec3
@@ -103,6 +105,7 @@ public struct ModelerInference: Hashable, Sendable {
         case .axis(let a)?: return "On \(a.title.lowercased()) axis"
         case .parallel?: return "Parallel"
         case .perpendicular?: return "Perpendicular"
+        case .faceNormal?: return "Perpendicular to face"
         case .held?: return nil
         case nil: break
         }

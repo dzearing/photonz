@@ -285,6 +285,12 @@ final class ModelerStage {
             draftNode.addChildNode(node)
         }
 
+        // The drawn path the eraser would take, or Follow Path would follow.
+        if [.eraser, .followPath].contains(session.tool), let path = session.hoverPath,
+           let node = Self.lines([session.body.pathPoints(path)], colour: Self.redline, onTop: true) {
+            draftNode.addChildNode(node)
+        }
+
         // Picked edges and points are drawn over the view (`ModelerPickMarks`).
 
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
@@ -331,7 +337,7 @@ final class ModelerStage {
             if let node = Self.lines([session.body.points(ofEdge: edge)], colour: colour, onTop: true) {
                 pointNode.addChildNode(node)
             }
-        case .axis, .held:
+        case .axis, .held, .faceNormal:
             break
         }
     }
@@ -410,7 +416,8 @@ final class ModelerStage {
     static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
         switch draft {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
-        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale: nil
+        case .helix(let plane, _, _, _, _): (nil, plane)
+        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale, .path: nil
         }
     }
 
@@ -582,6 +589,7 @@ final class ModelerSceneNSView: SCNView {
         case .axis(let a): axisColours[a] ?? redline
         case .parallel, .perpendicular: edgeGuide
         case .held: NSColor(white: 0.45, alpha: 1)
+        case .faceNormal: edgeGuide
         }
     }
 
@@ -700,6 +708,29 @@ final class ModelerSceneNSView: SCNView {
             $0.holdOption(event.modifierFlags.contains(.option))
             return $0.release(r, at: p)
         }
+    }
+
+    /// The right-click menu on a flat face: Follow Path from it (the face
+    /// is the profile; the next click picks the path).
+    override func menu(for event: NSEvent) -> NSMenu? {
+        guard event.type == .rightMouseDown else { return nil }
+        let r = ray(viewPoint(event))
+        guard let face = controller.session.picker.surface(along: r)?.face,
+              case .plane? = controller.session.body.faces[face]?.surface else { return nil }
+        controller.activate(pane)
+        let menu = NSMenu()
+        let item = NSMenuItem(title: ModelerTool.followPath.title, action: #selector(followPathFromMenu(_:)),
+                              keyEquivalent: ModelerTool.followPath.letter.map { String($0) } ?? "")
+        item.keyEquivalentModifierMask = []
+        item.target = self
+        item.representedObject = NSValue(point: viewPoint(event))
+        menu.addItem(item)
+        return menu
+    }
+
+    @objc private func followPathFromMenu(_ sender: NSMenuItem) {
+        guard let p = (sender.representedObject as? NSValue)?.pointValue else { return }
+        controller.followFrom(ray(p))
     }
 
     override func otherMouseDown(with event: NSEvent) {

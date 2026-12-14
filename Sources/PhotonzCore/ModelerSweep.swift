@@ -405,6 +405,80 @@ extension ModelerSweep {
     /// The largest turn at one joint that can still be mitred.
     static let sharpestTurn = 170 * Double.pi / 180
 
+    /// The up of each run's frame (at right angles to the run): carried with
+    /// the smallest turn from run to run (`follow`), or as near world up as
+    /// the run allows (`level`). A level hold on an upright run, where up has
+    /// no meaning, carries the frame of the nearest run that has one, so a
+    /// path that starts straight up and then turns level keeps the profile
+    /// square through the turn. A closed path's frame is turned back evenly
+    /// so its ends meet.
+    static func ups(runs D: [Vec3], lengths: [Double], closed: Bool, hold: ModelerSweepHold) -> [Vec3] {
+        let S = D.count
+        guard S > 0 else { return [] }
+        let worldUp = Vec3(0, 1, 0)
+        func level(_ d: Vec3) -> Vec3? {
+            let u = worldUp - d * worldUp.dot(d)
+            return u.length > 1e-6 ? u.normalized : nil
+        }
+        func minimalTurn(_ v: Vec3, from a: Vec3, to b: Vec3) -> Vec3 {
+            let k = a.cross(b)
+            let s = k.length
+            guard s > 1e-15 else { return v }
+            return ModelerCurveSampler.rotate(v, about: k * (1 / s), by: atan2(s, a.dot(b)))
+        }
+        func square(_ u: Vec3, to d: Vec3) -> Vec3 { (u - d * u.dot(d)).normalized }
+        var U: [Vec3] = []
+        var first = level(D[0]) ?? D[0].anyPerpendicular
+        if hold == .level, level(D[0]) == nil, let k = D.firstIndex(where: { level($0) != nil }), let l = level(D[k]) {
+            // Upright to begin with: the first level run's frame, carried back.
+            var u = l
+            for s in stride(from: k, to: 0, by: -1) { u = square(minimalTurn(u, from: D[s], to: D[s - 1]), to: D[s - 1]) }
+            first = u
+        }
+        U.append(first)
+        for s in 1..<max(1, S) {
+            let carried = minimalTurn(U[s - 1], from: D[s - 1], to: D[s])
+            if hold == .level, let l = level(D[s]) {
+                U.append(l)
+            } else {
+                U.append(square(carried, to: D[s]))
+            }
+        }
+        if closed, hold == .follow, S > 1 {
+            // Turn the frame back evenly so the last run meets the first.
+            let back = minimalTurn(U[S - 1], from: D[S - 1], to: D[0])
+            let twist = atan2(D[0].dot(U[0].cross(back)), U[0].dot(back))
+            let total = lengths.reduce(0, +)
+            var along = 0.0
+            for s in 0..<S {
+                let share = (along + lengths[s] / 2) / max(total, 1e-12)
+                U[s] = ModelerCurveSampler.rotate(U[s], about: D[s], by: -twist * share).normalized
+                along += lengths[s]
+            }
+        }
+        return U
+    }
+
+    /// Where the sweep starts and its frame there: along the path, up and
+    /// across, as the profile's (x, y) are read (`ModelerFollowFace`).
+    static func startFrame(of path: ModelerSweepPath, hold: ModelerSweepHold,
+                           detail: ModelerDetail = .standard) -> (origin: Vec3, along: Vec3, up: Vec3, across: Vec3)? {
+        let C = path.joints(detail: detail).points
+        guard C.count >= 2 else { return nil }
+        let closed = path.closed && C.count >= 3
+        let V = C.count
+        let S = closed ? V : V - 1
+        var D: [Vec3] = []
+        var lengths: [Double] = []
+        for s in 0..<S {
+            let v = C[(s + 1) % V] - C[s]
+            D.append(v.normalized)
+            lengths.append(v.length)
+        }
+        guard let up = ups(runs: D, lengths: lengths, closed: closed, hold: hold).first else { return nil }
+        return (C[0], D[0], up, D[0].cross(up).normalized)
+    }
+
     /// The sweep as triangles at `detail`. Throws when the path has fewer than
     /// two distinct points, the profile has no area, or a corner turns back
     /// on itself more sharply than a mitre can meet.
@@ -453,44 +527,7 @@ extension ModelerSweep {
         }
 
         // The frame of each run.
-        let worldUp = Vec3(0, 1, 0)
-        func level(_ d: Vec3) -> Vec3? {
-            let u = worldUp - d * worldUp.dot(d)
-            return u.length > 1e-6 ? u.normalized : nil
-        }
-        func minimalTurn(_ v: Vec3, from a: Vec3, to b: Vec3) -> Vec3 {
-            let k = a.cross(b)
-            let s = k.length
-            guard s > 1e-15 else { return v }
-            return ModelerCurveSampler.rotate(v, about: k * (1 / s), by: atan2(s, a.dot(b)))
-        }
-        var U: [Vec3] = []
-        var first = level(D[0]) ?? D[0].anyPerpendicular
-        if closed, hold == .follow, level(D[0]) == nil {
-            first = D[0].anyPerpendicular
-        }
-        U.append(first)
-        for s in 1..<max(1, S) {
-            let carried = minimalTurn(U[s - 1], from: D[s - 1], to: D[s])
-            if hold == .level, let l = level(D[s]) {
-                U.append(l)
-            } else {
-                let u = carried - D[s] * carried.dot(D[s])
-                U.append(u.normalized)
-            }
-        }
-        if closed, hold == .follow, S > 1 {
-            // Turn the frame back evenly so the last run meets the first.
-            let back = minimalTurn(U[S - 1], from: D[S - 1], to: D[0])
-            let twist = atan2(D[0].dot(U[0].cross(back)), U[0].dot(back))
-            let total = runLength.reduce(0, +)
-            var along = 0.0
-            for s in 0..<S {
-                let share = (along + runLength[s] / 2) / max(total, 1e-12)
-                U[s] = ModelerCurveSampler.rotate(U[s], about: D[s], by: -twist * share).normalized
-                along += runLength[s]
-            }
-        }
+        let U = Self.ups(runs: D, lengths: runLength, closed: closed, hold: hold)
         let X = (0..<S).map { D[$0].cross(U[$0]).normalized }
 
         // Each profile point at each joint, on the plane halving the turn there.
