@@ -1460,6 +1460,10 @@ struct EditorCommands: Commands {
             .keyboardShortcut(tool.letter.map { KeyboardShortcut(KeyEquivalent($0), modifiers: []) }
                 ?? KeyboardShortcut(.space, modifiers: []))
         }
+        // Offset's corners: Option tapped with Offset in hand does the same.
+        Toggle("Round Corners", isOn: Binding(
+            get: { modeler.session.roundsCorners },
+            set: { _ in editor?.run(.modelerRoundCorners) }))
         Divider()
         let drawingLine: Bool = if case .line? = modeler.session.draft { true } else { false }
         ForEach(ModelerAxis.allCases, id: \.self) { axis in

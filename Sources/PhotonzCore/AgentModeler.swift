@@ -107,6 +107,9 @@ public enum ModelerStep: Hashable, Sendable {
     /// The edge passing nearest the point (within 5 cm) erased: two pieces
     /// of one flat face join again; a lone face goes.
     case erase(near: Vec3)
+    /// A flat face's outline copied this far outside it (positive) or
+    /// inside it (negative), corners sharp or rounded (`ModelerOffset.swift`).
+    case offset(ModelerFaceChoice, by: Double, round: Bool)
 }
 
 /// Why a run of steps stopped. Nothing of the run has landed.
@@ -211,6 +214,8 @@ extension ModelerBody {
         case .erase(let p):
             guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
             return try erase(edge: e) ?? last ?? -1
+        case .offset(let choice, let d, let round):
+            return try offset(face(choice, last: last), by: d, round: round)
         }
     }
 
@@ -225,7 +230,7 @@ extension ModelerBody {
         let subject: String
         switch step {
         case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
-        case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _): subject = faceName(c)
+        case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _): subject = faceName(c)
         case .erase: subject = "the edge"
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
@@ -405,11 +410,11 @@ extension AgentTools {
 
     static let modelerTool = AgentTool(
         name: "model_solid",
-        description: "Model your own solid, push-pull style, in metres (y up, ground y 0): draw a rectangle, circle or polygon on the ground or a flat face (it may cross its edge), a line to split a face, erase a line, pull a face out or push it in (a hole). Circles stay true. All steps are one undo, or none. The answer lists every face: id, centre, facing, size. set_layer turns it, set_model dresses faces (Face<id>).",
+        description: "Model your own solid, push-pull style, in metres (y up, ground y 0): draw a rectangle, circle or polygon on the ground or a flat face (it may cross its edge), a line to split a face, erase a line, push-pull a face, offset its outline. Circles stay true. All steps are one undo, or none. The answer lists every face: id, centre, facing, size. set_layer turns it, set_model dresses faces (Face<id>).",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]}, {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, or {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam}. A positive distance pulls a face out the way it faces, a negative one pushes it in (through a solid it cuts a hole).", "items": ["type": "object", "properties": [
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]}, {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
                 "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
                 "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, or last."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -423,6 +428,8 @@ extension AgentTools {
                 "pushPull": ["type": ["string", "integer"]],
                 "distance": ["type": "number"],
                 "newFace": ["type": "boolean"],
+                "offset": ["type": ["string", "integer"]],
+                "round": ["type": "boolean"],
             ]]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
@@ -435,7 +442,7 @@ extension AgentTools {
         var call = AgentModelerCall()
         call.layer = args["layer"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
         guard let list = args["steps"]?.arrayValue, !list.isEmpty else {
-            return fail("say steps: a list of draw, line, erase, split and pushPull steps.")
+            return fail("say steps: a list of draw, line, erase, split, pushPull and offset steps.")
         }
         for (i, item) in list.enumerated() {
             switch modelerStep(item) {
@@ -550,6 +557,13 @@ extension AgentTools {
             }
             return .success(.pushPull(f, by: d, newFace: step["newFace"]?.boolValue ?? false))
         }
-        return fail("a step is a draw, a line, an erase, a split or a pushPull.")
+        if step["offset"] != nil {
+            guard let chosen = face(step["offset"]), let f = chosen else { return fail("offset is a face's id or last.") }
+            guard let d = step["distance"]?.doubleValue, d.isFinite, d != 0 else {
+                return fail("an offset needs a distance other than 0: outside positive, inside negative.")
+            }
+            return .success(.offset(f, by: d, round: step["round"]?.boolValue ?? false))
+        }
+        return fail("a step is a draw, a line, an erase, a split, a pushPull or an offset.")
     }
 }

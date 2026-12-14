@@ -308,6 +308,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerLayout = "modeler_layout"
     case modelerShowGuides = "modeler_show_guides"
     case modelerDeleteGuides = "modeler_delete_guides"
+    case modelerRoundCorners = "modeler_round_corners"
 }
 
 /// One thing a command can be told besides its name.
@@ -1121,6 +1122,10 @@ public enum AppCommandTable {
             // hidden in every viewport, and all deleted at once.
             make(.modelerShowGuides, "Guides", "View > Show", .view, needs: modelingView,
                  also: ["Show Guides", "Hide Guides", "Construction Lines", "Guide Lines"], toggle: true),
+            // Offset's corners rounded or sharp (`ModelerOffset.swift`):
+            // also Option tapped with Offset in hand.
+            make(.modelerRoundCorners, "Round Corners", "Edit > Tools", .edit, needs: modelingView,
+                 also: ["Rounded Offset", "Round Offset Corners", "Sharp Corners", "Fillet Offset"], toggle: true),
             make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
                  needs: "guides laid with the Tape Measure in the modelling view",
                  also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),

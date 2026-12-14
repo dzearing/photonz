@@ -24653,3 +24653,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Changed: Tape Measure (T) in the modelling view lays guides parallel to an edge at a typed distance (mm, cm, m, in, ft, and 1' 6" together) or guide points from a point; guides snap (Guide crossing, Guide meets edge, Guide point, On guide), live on `ModeledSolid.guides` (one undo each), can be picked and deleted, hidden (View > Show > Guides, ⌘;) and cleared (Edit > Delete Guides). Walk points may now be model points (`"space": "model"`). New walk `modeler-tape-measure-walk`.
 - Next: the rest of `precise-modelling-the-sketchup-way-a-tape-measur` (protractor, units, pick modes, loop select, offset, divide).
 - Open question: guides draw over faces rather than hiding behind them.
+
+## 2026-12-14 — Offset (F) in the modelling view
+
+- Kernel: `ModelerBody.offset` (`Sources/PhotonzCore/ModelerOffset.swift`), in (an inset face cut into the face) or out (a frame on the face it sits in, or round a lone face), sharp or rounded with true arcs; circles stay circles. `drawUnchecked`'s "put a loop inside a host face" is now `place(_:outline:in:)`, shared.
+- Tool: Offset (F) after Push Pull; Option tap or Edit > Tools > Round Corners (`modeler_round_corners`) rounds; `model_solid` takes `{"offset": face, "distance", "round"}`; skill updated.
+- Walk `modeler-offset-walk`, audit `queue/audits/2026-12-14-modeler-offset.json`.
+- Next: the rest of the precise-modelling task (protractor, units, pick modes, loop select, divide); through-holes are part 1's.

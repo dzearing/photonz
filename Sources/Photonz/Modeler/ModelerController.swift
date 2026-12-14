@@ -360,6 +360,22 @@ final class ModelerController {
         change { $0.setShift(down) }
     }
 
+    /// Option tapped with Offset in hand rounds its corners, or makes them
+    /// sharp again (SketchUp's tools toggle on a modifier tap the same way).
+    @ObservationIgnored private var optionDown = false
+
+    func option(_ down: Bool) {
+        guard down != optionDown else { return }
+        optionDown = down
+        if down, session.tool == .offset { toggleRoundCorners() }
+    }
+
+    /// Edit ▸ Tools ▸ Round Corners, and Option with Offset in hand.
+    func toggleRoundCorners() {
+        change { $0.toggleRoundCorners() }
+        say(session.roundsCorners ? "Round corners" : "Sharp corners")
+    }
+
     /// Runs `steps` as one undo step on the layer (making it if need be).
     func apply(_ steps: [ModelerStep]) {
         guard let editor else { return }

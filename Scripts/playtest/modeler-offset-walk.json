@@ -1,0 +1,797 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-offset-walk",
+  "seed": "Offset (F) in the modelling view, at Next defaults with no flag changed (task precise-modelling-the-sketchup-way-a-tape-measur). A wall 4 by 2.5 by 0.2 is made by model_solid and opened with Layer > Model a Solid, seen from the front. The Tape Measure lays guides 900 mm in from each side, 1000 mm up and 600 mm down; Rectangle snaps the window to their crossings. Offset (F) clicked inside the window and moved in shows the copy following; 50mm typed and Return lands the inset 50 mm in; Push Pull takes it 100 mm in (a recess: all the way through waits on push-pull's through-holes). Command Z twice takes the push and the offset off. Edit > Tools > Round Corners on, Offset out 100mm makes a rounded frame round the window on the wall, Push Pull pulls the frame 50 mm out. Points are model points (space model).",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2, 0, 0.1], \"width\": 4, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}]}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "key",
+      "key": "t"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        0,
+        0.7,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        0,
+        0.7,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        0.5,
+        0.7,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "key",
+      "key": "9"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "move",
+      "at": [
+        4,
+        0.7,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        4,
+        0.7,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        3.5,
+        0.7,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "9"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "move",
+      "at": [
+        1.4,
+        0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        1.4,
+        0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        1.4,
+        0.6,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "move",
+      "at": [
+        1.4,
+        2.5,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        1.4,
+        2.5,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        1.4,
+        2.0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "6"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "key",
+      "key": "r"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        0.91,
+        1.01,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "click",
+      "at": [
+        0.91,
+        1.01,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        3.09,
+        1.89,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Snap hint",
+      "reads": "Guide crossing"
+    },
+    {
+      "do": "click",
+      "at": [
+        3.09,
+        1.89,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "describe",
+      "stage": "0-window-drawn",
+      "note": "the guides laid with the tape measure and a rectangle snapped to their crossings: the window's outline on the wall, 2.2 m by 0.9 m"
+    },
+    {
+      "do": "snapshot",
+      "name": "0-window-drawn"
+    },
+    {
+      "do": "key",
+      "key": "f"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        2,
+        1.45,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "describe",
+      "stage": "1-offset-hover",
+      "note": "Offset (F): the face under the pointer lights, as Push Pull's does; the tool bar shows Offset after Push Pull"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-offset-hover"
+    },
+    {
+      "do": "click",
+      "at": [
+        2,
+        1.45,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        2,
+        1.7,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Size",
+      "reads": "0.2 m in"
+    },
+    {
+      "do": "describe",
+      "stage": "2-offset-follows",
+      "note": "clicked inside the window and moved toward its top: a red copy of the outline follows 0.2 m inside, the tag says 0.2 m in"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-offset-follows"
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "expect",
+      "control": "Size",
+      "reads": "50mm"
+    },
+    {
+      "do": "describe",
+      "stage": "3-typed",
+      "note": "50mm typed: the tag shows what is typed"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-typed"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "describe",
+      "stage": "4-inset",
+      "note": "Return: the inset lands exactly 50 mm inside, a face of its own with a 50 mm border round it"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-inset"
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        2,
+        1.45,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        2,
+        1.45,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "-"
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "5-recess",
+      "note": "Push Pull (P) on the inset, -100mm: a window recess 100 mm deep inside a 50 mm frame, seen from the corner"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-recess"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ],
+      "menuItem": "Undo"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ],
+      "menuItem": "Undo"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "describe",
+      "stage": "6-undone",
+      "note": "Command Z twice: the push and then the offset come off, one undo each; the window's outline is as drawn"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-undone"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_round_corners\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "key",
+      "key": "f"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        2,
+        1.45,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        2,
+        1.45,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        2,
+        2.0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "describe",
+      "stage": "7-round-out",
+      "note": "Edit, Tools, Round Corners on, then Offset moved out past the window's top: the copy runs round the outline with round corners, the tag says out"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-round-out"
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "describe",
+      "stage": "8-frame",
+      "note": "100mm and Return: a frame 100 mm wide round the window, its outer corners round, on the wall"
+    },
+    {
+      "do": "snapshot",
+      "name": "8-frame"
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        2,
+        1.94,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        2,
+        1.94,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "9-frame-pulled",
+      "note": "Push Pull on the frame, 50mm: a rounded window surround standing out of the wall"
+    },
+    {
+      "do": "snapshot",
+      "name": "9-frame-pulled"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_round_corners\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "feature": "Offset in the modelling view",
+  "epic": "modeler-3d",
+  "summary": "Offset (F) copies a face's outline a typed distance inside it, as a face of its own you can push in, or outside it as a frame round a shape drawn on a wall, with corners sharp or rounded. It works as SketchUp's Offset does: click the face, move, type, Return.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from the walk Scripts/playtest/modeler-offset-walk.json (real window captures, screen unlocked).",
+  "switched": {},
+  "try": [
+    { "do": "Make a wall: Layer > Model a Solid, draw a rectangle on the ground with R, push it up with P. Draw a rectangle on its face with R (snap it to tape measure guides with T if you like).", "shot": "2026-12-14-offset-0-window-drawn-sc.png" },
+    { "do": "Press F. Hover the rectangle: it lights, as Push Pull's face does.", "shot": "2026-12-14-offset-1-offset-hover-sc.png" },
+    { "do": "Click inside the rectangle and move toward its edge: a red copy of the outline follows inside, the tag says how far in.", "shot": "2026-12-14-offset-2-offset-follows-sc.png" },
+    { "do": "Type 50mm and press Return: the inset lands exactly 50 mm in.", "shot": "2026-12-14-offset-4-inset-sc.png" },
+    { "do": "Press P, click the inset, type -100mm and Return: a window recess inside a 50 mm frame.", "shot": "2026-12-14-offset-5-recess-sc.png" },
+    { "do": "Press Command Z twice: the push and the offset come off, one undo each.", "shot": "2026-12-14-offset-6-undone-sc.png" },
+    { "do": "Press F, tap Option (or Edit > Tools > Round Corners), click the rectangle and move outside it: the copy runs round it with round corners.", "shot": "2026-12-14-offset-7-round-out-sc.png" },
+    { "do": "Type 100mm, Return, then pull the frame out 50mm with P: a rounded window surround.", "shot": "2026-12-14-offset-9-frame-pulled-sc.png" }
+  ],
+  "evaluate": [
+    "Does click, move, type, Return feel like SketchUp's Offset to you?",
+    "Is tapping Option the right way to switch to round corners, or would you look for it somewhere else?",
+    "Is the '50 mm in' / '0.1 m out' tag enough to tell which way the copy is going?",
+    "Is it right that offsetting out from a face of a solid (the top of a box) is refused rather than leaving a ledge hanging in the air?"
+  ],
+  "rough": [
+    "Push the inset all the way through the wall is refused: through-holes belong to push-pull, owned by a-3d-modeler-part-1-open-any-solid-and-edit-its (reproduced and logged there 2026-12-14). The walk pushes a 100 mm recess instead.",
+    "Offset works on a whole face only: picking a loop of edges to offset waits on edge and loop picking, the rest of this task (precise-modelling-the-sketchup-way-a-tape-measur).",
+    "An outline with curved sides among straight ones (a face made by a rounded offset) cannot be offset again yet; a circle can, and stays a true circle.",
+    "Right after an offset lands, the face that was lit stays lit until the pointer moves; it is now the frame, so the frame shows blue for a moment.",
+    "Offsetting out from a face of a solid is refused with a short toast: our solids stay closed, where SketchUp would leave a ledge in the air.",
+    "No mock draws Offset; it sits after Push Pull in the tool bar's modify group, key F as in SketchUp, by the placement table (tool bar holds tools)."
+  ]
+}

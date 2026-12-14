@@ -115,6 +115,7 @@ struct ModelingView: View {
                 .position(x: min(max(p.x + 14, 40), size.width - 40), y: min(max(p.y - 16, 14), size.height - 14))
                 .allowsHitTesting(false)
                 .accessibilityLabel("Size \(words)")
+                .playtestControl("Size", detail: words)
         }
     }
 

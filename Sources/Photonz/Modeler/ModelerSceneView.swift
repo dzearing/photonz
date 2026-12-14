@@ -190,8 +190,11 @@ final class ModelerStage {
         let session = controller.session
         let view = controller.view
         let shown = session.preview ?? session.body
-        let hover = session.tool == .pushPull && session.draft == nil ? session.hover?.face : nil
-        let pulling: Int? = if case .pull(let face, _, _, _)? = session.draft { face } else { nil }
+        let hover = [.pushPull, .offset].contains(session.tool) && session.draft == nil ? session.hover?.face : nil
+        let pulling: Int? = switch session.draft {
+        case .pull(let face, _, _, _)?, .offset(let face, _, _, _, _, _)?: face
+        default: nil
+        }
         let picked: Int? = if case .face(let face)? = session.picked { face } else { nil }
         let lit = pulling ?? hover ?? picked
         let dark = isDark
@@ -378,7 +381,7 @@ final class ModelerStage {
     static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
         switch draft {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
-        case .pull, .tape: nil
+        case .pull, .tape, .offset: nil
         }
     }
 
@@ -585,6 +588,7 @@ final class ModelerSceneNSView: SCNView {
     override func flagsChanged(with event: NSEvent) {
         super.flagsChanged(with: event)
         controller.shift(event.modifierFlags.contains(.shift))
+        controller.option(event.modifierFlags.contains(.option))
     }
 
     override func mouseEntered(with event: NSEvent) {

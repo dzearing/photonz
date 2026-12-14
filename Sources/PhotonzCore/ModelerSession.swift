@@ -513,7 +513,7 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, pushPull, eraser, tape
+    case select, line, rectangle, circle, pushPull, offset, eraser, tape
 
     public var title: String {
         switch self {
@@ -522,6 +522,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rectangle: "Rectangle"
         case .circle: "Circle"
         case .pushPull: "Push Pull"
+        case .offset: "Offset"
         case .eraser: "Eraser"
         case .tape: "Tape Measure"
         }
@@ -534,6 +535,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rectangle: "r"
         case .circle: "c"
         case .pushPull: "p"
+        case .offset: "f"
         case .eraser: "e"
         case .tape: "t"
         }
@@ -552,6 +554,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rectangle: "rectangle"
         case .circle: "circle"
         case .pushPull: "square.stack.3d.up"
+        case .offset: "square.dashed.inset.filled"
         case .eraser: "eraser"
         case .tape: "ruler"
         }
@@ -575,6 +578,10 @@ public enum ModelerDraft: Hashable, Sendable {
     /// The tape measure, from an edge or a point to where the pointer is
     /// (`ModelerGuides.swift`).
     case tape(ModelerTapeStart, to: Vec3)
+    /// Offset: a flat face's outline copied `distance` outside it (positive)
+    /// or inside (negative), the copy as it would be drawn, and where the
+    /// pointer is (`ModelerOffset.swift`).
+    case offset(face: Int, plane: ModelerPlane, distance: Double, round: Bool, outline: [Vec3], to: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -604,6 +611,8 @@ public enum ModelerDraft: Hashable, Sendable {
             return points + [to]
         case .tape(let start, let to):
             return [start.foot(of: to), to]
+        case .offset(_, _, _, _, let outline, _):
+            return outline
         }
     }
 
@@ -621,6 +630,8 @@ public enum ModelerDraft: Hashable, Sendable {
             return ModelerTyped.words(((points.last ?? to) - to).length)
         case .tape(let start, let to):
             return ModelerTyped.words((to - start.foot(of: to)).length)
+        case .offset(_, _, let d, _, _, _):
+            return ModelerTyped.words(abs(d)) + (d < 0 ? " in" : " out")
         }
     }
 
@@ -650,6 +661,10 @@ public enum ModelerDraft: Hashable, Sendable {
             let foot = start.foot(of: to)
             guard (to - foot).length > 1e-9 else { return self }
             return .tape(start, to: foot + (to - foot).normalized * abs(first))
+        case .offset(let face, let plane, let d, let round, let outline, let to):
+            // The way the pointer went; inside before it has gone either way.
+            return .offset(face: face, plane: plane, distance: signed(first, like: d == 0 ? -1 : d), round: round,
+                           outline: outline, to: to)
         }
     }
 
@@ -670,6 +685,9 @@ public enum ModelerDraft: Hashable, Sendable {
         case .pull(let face, _, _, let d):
             guard abs(d) > tiny else { return nil }
             return [.pushPull(.id(face), by: d, newFace: copyFace)]
+        case .offset(let face, _, let d, let round, _, _):
+            guard abs(d) > tiny else { return nil }
+            return [.offset(.id(face), by: d, round: round)]
         case .line, .tape:
             // A line lands as it is clicked (`ModelerSession.click`); the
             // tape lays a guide, which is no step of the body.
@@ -711,6 +729,12 @@ public struct ModelerSession: Sendable {
     public private(set) var preview: ModelerBody?
     /// The last push-pull's distance, which a double click repeats.
     public private(set) var lastPull: Double?
+    /// The last offset's distance, which a double click repeats.
+    public private(set) var lastOffset: Double?
+    /// Offset rounds every corner (Option tapped, or Edit ▸ Tools ▸ Round
+    /// Corners); kept from one offset to the next, as SketchUp keeps a
+    /// tool's toggles.
+    public private(set) var roundsCorners = false
     /// The face or edge Select last clicked: what Frame Selection frames.
     public private(set) var picked: ModelerPick?
     /// The guides laid with the tape measure, kept with the model
@@ -867,6 +891,7 @@ public struct ModelerSession: Sendable {
         case .pull(_, let anchor, let normal, let d)?: return anchor + normal * d
         case .line(_, _, _, let to)?: return to
         case .tape(_, let to)?: return to
+        case .offset(_, _, _, _, _, let to)?: return to
         case nil: return nil
         }
     }
@@ -937,8 +962,21 @@ public struct ModelerSession: Sendable {
             guard let start = tapeStart(ray, hit: hit) else { return nil }
             draft = .tape(start, to: start.foot(of: hit.point))
             inference = nil
+        case .offset:
+            guard let face = hit.face, let plane = hit.plane else { return nil }
+            draft = .offset(face: face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: hit.point)
+            inference = nil
         }
         return nil
+    }
+
+    /// Offset's corners: rounded, or sharp again. A copy being drawn
+    /// follows at once.
+    public mutating func toggleRoundCorners() {
+        roundsCorners.toggle()
+        guard case .offset(let face, let plane, let d, _, _, let to)? = draft else { return }
+        draft = .offset(face: face, plane: plane, distance: d, round: roundsCorners,
+                        outline: body.offsetOutline(face, by: d, round: roundsCorners) ?? [], to: to)
     }
 
     /// What the tape measure starts from under the pointer: a point worth
@@ -990,6 +1028,10 @@ public struct ModelerSession: Sendable {
     /// clicked.
     public mutating func doubleClick(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
         cancel()
+        if tool == .offset {
+            guard let lastOffset, let face = picker.surface(along: ray)?.face else { return nil }
+            return [.offset(.id(face), by: lastOffset, round: roundsCorners)]
+        }
         guard tool == .pushPull, let lastPull, let hit = picker.surface(along: ray), let face = hit.face,
               hit.plane != nil else { return nil }
         return settled(.pull(face: face, anchor: hit.point, normal: hit.plane?.normal ?? .zero, distance: lastPull))
@@ -1052,6 +1094,18 @@ public struct ModelerSession: Sendable {
                 p = foot + run.normalized * ModelerSnap.grid(run.length, spacing: grid)
             }
             self.draft = .tape(start, to: p)
+        case .offset(let face, let plane, _, let round, _, _):
+            guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
+            let p = plane.project(ray.point(at: t))
+            // To a point worth landing on (a corner, a guide) exactly; else
+            // free, in steps of a twenty-fifth of the grid (1 cm on 25 cm).
+            let found = infer(ray, on: plane, near: p, onFace: true, grid: 0)
+            let exact = found.kind != .grid && found.kind != .onFace
+            inference = exact ? found : nil
+            guard var d = body.offsetDistance(of: exact ? found.point : p, from: face) else { return }
+            if !exact, grid > 0 { d = ModelerSnap.grid(d, spacing: grid / 25) }
+            self.draft = .offset(face: face, plane: plane, distance: d, round: round,
+                                 outline: body.offsetOutline(face, by: d, round: round) ?? [], to: p)
         }
     }
 
@@ -1172,6 +1226,7 @@ public struct ModelerSession: Sendable {
         }
         guard let steps = draft.steps(copyFace: copyFace) else { return nil }
         if case .pull(_, _, _, let d) = draft { lastPull = d }
+        if case .offset(_, _, let d, _, _, _) = draft { lastOffset = d }
         return steps
     }
 

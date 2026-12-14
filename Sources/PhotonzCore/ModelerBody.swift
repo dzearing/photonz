@@ -247,9 +247,21 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             samplesInPlane = flat
         }
 
-        guard let hostID = host, var hostFace = faces[hostID] else {
+        guard let hostID = host else {
             return addFace(.plane(plane), [loop])
         }
+        return try place(loop, outline: samplesInPlane.map { plane.point($0.0, $0.1) }, in: hostID)
+    }
+
+    /// Puts a closed loop already built (anticlockwise round the host's
+    /// normal) inside a flat face as a new face of its own, cut out of the
+    /// host. `outline` is the loop as points, for the checks: every one inside
+    /// the host and out of its holes, crossing none of its loops. Holes of the
+    /// host the loop surrounds move to the new face. Returns the new face.
+    mutating func place(_ loop: [Coedge], outline: [Vec3], in hostID: Int) throws -> Int {
+        guard var hostFace = faces[hostID] else { throw ModelerError.noSuchFace }
+        guard case .plane(let plane) = hostFace.surface else { throw ModelerError.notAFlatFace }
+        let samplesInPlane = outline.map(plane.local)
         // Inside a face: every point of the new outline inside the face, and
         // no crossing with its outline or holes.
         let hostLoops = hostFace.loops.map { polygon(of: $0, detail: .coarse).map(plane.local) }

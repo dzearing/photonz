@@ -16,7 +16,8 @@
    `model_solid`, metres, y up. `draw` `rectangle` on `ground`,
    `pushPull` `last` up; a `circle` pushed in cuts a hole. Shapes may
    cross a face's edge (a door); a `line` of `points` splits a face;
-   `erase` a point on a line rejoins. Answers list faces, each `name`d
+   `erase` a point on a line rejoins; `offset` a face by a negative
+   `distance` insets it (`round` corners) to push in, a frame or recess. Answers list faces, each `name`d
    as the panel names it (Top, Front, Front 2; none if slanted): to make
    one wider, `pushPull` the face beside it. `layer` goes on.
 3. **Placing.** A bottom near the top of what holds it (its `frame`) or
