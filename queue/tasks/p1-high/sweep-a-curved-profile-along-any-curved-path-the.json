@@ -1,0 +1,43 @@
+{
+  "id": "sweep-a-curved-profile-along-any-curved-path-the",
+  "title": "Sweep a curved profile along any curved path, the way SketchUp's Follow Me should work: clean mitred corners, no twist, no broken geometry on tight bends, a handrail down a spiral",
+  "goal": "A person draws a profile with real curves (a moulding: a bevel, a chamfer, a cove), draws a path from one of its points with Bezier curves and straight runs, and with one button sweeps the profile along the path into a clean solid. Inner and outer corners mitre properly, tight bends that would fold the shape into itself still give clean geometry, and a spiral handrail follows a spiral path without twisting.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 25,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T13:33:25.989Z",
+  "updated": "2026-12-14T13:33:26.151Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-14: \"I want to be able to creat a complex bezier shape with curves and such. Then I want to create a line fro one of its points perpendicular along a path I want it to travel. Then I want to press a button to extrude it along that path. I can't remember what it's called in sketchup. However, sketchup does this really badly for curved scenarios and I want you to nail it. Consider some moulding in a partiular shape with curves (a bevel, chamfer, another curve, but it creates a plane.) Then i want to be able to create a curve from point a to be using bezier curves. Then extrude that shape along the line. We may have 90 degree turns inner or outer that we need to create proper geometry for, and there are edge cases like it bending into itself, that we need to handle. Consider cases like a spiral staircase handle that needs to go down a spiral path.\"\n\nSketchUp calls it Follow Me. This task takes the sweep item from a-3d-modeler-part-2-shape-tools-that-stay-editab (its first acceptance line); part 2's runner skips it and keeps the spin-round-an-axis part. Technique pointers, not a design: a rotation-minimising frame (double reflection, Wang et al. 2008) for no twist; a fixed up vector for the level handrail; mitre on the bisector plane at corners; the inner-side fold when the bend radius is under the profile's reach is the hard case (offset curves and clipping the swept volume, or sweeping per segment and unioning with the solid tools); the solid tools themselves are part 2, so if they are not there yet, the trim must still be watertight by its own means. Today the modeler has no Bezier drawing that I found (no bezier or cubic in Sources/PhotonzCore/Modeler*.swift), though part 1 named the existing Pen as a draw tool: check what landed. Own the code: any open-source geometry brought in as source we own (Vendor/ or ported), per part 1's first acceptance line.",
+  "acceptance": [
+    "Reproduce first: study SketchUp's Follow Me and write down in the audit exactly where it fails on curves (faceted sweeps, a profile that twists on a 3D path, torn or missing faces on tight bends, the profile having to be placed square to the path by hand), with pictures or references. Each failure is a case below this task must pass",
+    "Bezier drawing in the modelling view: a Pen that draws closed or open shapes with smooth and corner points and drag-out handles on the ground or any face (reuse Photonz's Pen and its editing, not a second one), stored as true curves; points and handles editable after drawing; a closed curved shape becomes a face",
+    "Paths in 3D: draw a path starting from a point of the profile, and the first segment snaps perpendicular to the profile's plane (hint: 'perpendicular to face'); the path can mix straight runs, arcs and Bezier curves, can leave the ground plane, and a helix tool makes a spiral path by typed radius, rise and number of turns (left or right handed)",
+    "One command, Follow Path (a key, the menu, the right-click menu on a picked face, and an agent tool): pick the profile, pick the path (or a face's edge loop), click; the sweep is one undo. When the profile is not square to the path, offer to stand it square at the path's start instead of failing",
+    "The swept surface stays true curves, like the rest of the modeler: smoothness adjustable after the fact, no visible facets at 4K on a curved run",
+    "No twist on curved and 3D paths (the profile is carried with a frame that does not spin), and a choice for how it is held: keep the profile level to the ground (a handrail stays upright going down a spiral) or let it follow the path's turn (a tube or a banked rail). Measured: on a 2 turn helix of radius 1 m and rise 3 m, the profile's up direction stays within 1 degree of the chosen rule at every step",
+    "Sharp corners on the path mitre: at a 90 degree inner or outer corner (and any other angle) the two runs meet on the bisecting plane, the cross-section there is the profile stretched only by the mitre and nowhere else, with no gap, overlap or sliver. Measured: the cross-section cut square to the path anywhere along a run matches the drawn profile within 0.1 percent of its size",
+    "Bends tighter than the profile (the shape would fold into itself on the inside of a curve or corner) still give a clean watertight solid: the folded part is trimmed away, never left as inside-out or overlapping faces; the command says where it trimmed. A path that crosses back over itself, or a closed loop, joins cleanly (a closed path's ends join with no seam or cap)",
+    "Ends are capped with the profile's face (a hole in the profile stays a hole), or left open on request",
+    "The sweep stays editable: moving a path point or reshaping the profile updates the sweep, one undo per change",
+    "A fixed test set, every case watertight (measured manifold check), 0 inside-out faces, 0 faces under 1e-4 of the model size, normals jumping no more than 2 degrees across smooth seams, pictures of each under real light in the audit: (a) a crown moulding (bevel, chamfer, cove, flat) round the outside of a room's four corners; (b) the same round the inside; (c) along an S-shaped Bezier; (d) a Bezier bend tighter than the profile's depth; (e) a closed loop; (f) a handrail down a two turn spiral staircase, held level; (g) the same as a banked tube; (h) a path crossing back over itself in 3D; (i) a path with a zero-length segment and two segments in a straight line; (j) a profile with a hole (a pipe)",
+    "Measured: sweeping the moulding along a 200 segment path takes under 100 ms, and dragging a path point updates at 60 fps (numbers in the audit)",
+    "A walk does the user's workflow end to end: draw the moulding profile with curves, draw a path from its corner with straight runs and a Bezier bend, press Follow Path, then reshape the bend; and the spiral staircase handrail. Full-size pictures in the audit, judged at full size (edges clean at every corner and bend)",
+    "Every tool one undo through History and an agent tool listed in the shipped skill; AgentSkillCoverageTests stay green",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T13:33:25.991Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-14T13:33:26.150Z",
+      "note": "seq 195 -> 25"
+    }
+  ]
+}
