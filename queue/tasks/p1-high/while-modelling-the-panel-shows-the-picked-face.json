@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.372Z",
-  "updated": "2026-12-13T23:07:33.714Z",
+  "updated": "2026-12-14T06:06:33.515Z",
   "deps": [
     "the-modelling-view-is-drawn-in-the-mocks-its-vie"
   ],
@@ -34,6 +34,43 @@
     {
       "t": "2026-12-13T23:07:33.713Z",
       "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view). Face picked: Properties count chip says Face; section Face with its name at the right (Front), Width and Height typeable, Area read only; section Finish with Finish and Shows. A slanted face (roof) has no name and adds Slope read only. Edge: section Edge (Ridge), Length typeable, Ends read only. Nothing picked: section Model (10 faces) Width, Depth, Height typeable, Finish (Several). No Opacity, Blending, Key It, Masked by, Corner Radius, Effects or Motion while modelling."
+    },
+    {
+      "t": "2026-12-14T04:18:14.008Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T04:26:55.057Z",
+      "note": "Core landed test-first: ModelerPickFacts (face names by side with repeats numbered, Ridge / 'Top and Front' edge names, face/edge/model facts, typed sizes -> pushPull steps tried on a copy). 8 tests green."
+    },
+    {
+      "t": "2026-12-14T04:42:02.112Z",
+      "note": "Adversarial pass before building: a Photoshop/SketchUp person picks a face and expects its size in the panel (SketchUp's Entity Info shows area only; Fusion's Inspect shows lengths). Typing a face's width has no single 'right' answer: Chose pushing the face beside it at the far end (right for Width, top for Height) over scaling the whole face, because it is the SketchUp push-pull a person already used, keeps the solid exact, and is the step an agent takes (model_solid pushPull). A face with no square neighbour (a roof slope's width) or a round one refuses with a short notice. Typing in a panel field is safe from the modelling view's key grab: the key router gives a focused text field every key."
+    },
+    {
+      "t": "2026-12-14T06:05:46.327Z",
+      "note": "owns these walks: modeler-panel-shows-the-pick-walk"
+    },
+    {
+      "t": "2026-12-14T06:06:19.550Z",
+      "note": "Found and fixed while testing: the modelling kernel renumbers some edges when a push stretches them (6 of 12 box edges), so after typing an edge's Length the pick vanished and the panel fell back to Model. ModelerPickFacts.following keeps the pick along the edge's line (or a face on its plane), and ModelerSession.replaceBody uses it, so undo and redo keep the pick too; tested on every edge of a box."
+    },
+    {
+      "t": "2026-12-14T06:06:19.634Z",
+      "note": "Chose one Properties group (chip Face, Edge or Model) holding the pick's section and Finish over two top-level sections, because the mock draws #gProps that way and the cut already does it (PropertiesSubsection, shared with the cut now). Rows label at the left, the number well holds only the number, as the mock's stepper. Pictures looked at: 1-nothing-picked, 2-front-picked, 3-front-wider (6 m, area 15.6), 5-edge-picked (Front and Right, 2.6 m), 7-back (Appearance and Effects return after Done); each matches the mock's states."
+    },
+    {
+      "t": "2026-12-14T06:06:19.720Z",
+      "note": "Tests: Scripts/test.sh green on the final tree (5 runs, 0 failures). An earlier full run failed LightEnvironmentRenderTests.theDomesGrainIsAtLeastHalvedAtTheSameCost twice under load (passes alone in 0.8 s); folded into the-text-flipping-frame-budget-passes-alone-and. Main's red CI (glass export OOM on the runner) folded into main-s-ci-goes-green-again-a-glass-test-that-fai. Left rough, no task: a first walk after a cold probe rebuild once needed 2 s for Finish to show, not reproduced after."
+    },
+    {
+      "t": "2026-12-14T06:06:33.513Z",
+      "note": "Shipped (4f72908dd): while modelling the panel is one Properties group (chip Face/Edge/Model) with the pick's human name, typeable sizes (push-pull steps, one undo, same as model_solid), Area/Slope/Ends, and Finish with Finish and Shows; picture-layer sections hidden until Done. Core ModelerPickFacts tested first (10 tests); pick follows renumbered edges. Verified by modeler-panel-shows-the-pick-walk at Next defaults (7 real window captures, face/typed width/undo/edge/nothing/Done) and Scripts/test.sh green. Audit queue/audits/2026-12-13-while-modelling-the-panel-shows-the-picked-face.json."
     }
-  ]
+  ],
+  "started": "2026-12-14T04:18:14.007Z",
+  "walks": [
+    "modeler-panel-shows-the-pick-walk"
+  ],
+  "completed": "2026-12-14T06:06:33.514Z"
 }

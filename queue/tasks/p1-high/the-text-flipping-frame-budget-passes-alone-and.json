@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-13T22:54:23.229Z",
+  "updated": "2026-12-14T05:47:15.486Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
@@ -68,6 +68,10 @@
     {
       "t": "2026-12-13T22:54:23.228Z",
       "note": "manager pass 2026-12-13: the focus moved to the 3D modeler and video-sizzle went to later; this is a fix to something already shipped, so it moves from video-sizzle to unmanned-loop."
+    },
+    {
+      "t": "2026-12-14T05:47:15.485Z",
+      "note": "Also: LightEnvironmentRenderTests.theDomesGrainIsAtLeastHalvedAtTheSameCost (a gpuMS comparison, smooth <= rough*1.2+4) failed in two full Scripts/test.sh runs on 2026-12-13 (40.3 vs 6.3 ms, 135.3 vs 54.8 ms) and passes alone in 0.8 s (Scripts/test.sh --filter theDomesGrainIsAtLeastHalvedAtTheSameCost). It is a speed check in a suite that is not a quiet ...PerfTests stage, so it reads the machine's load, not the renderer."
     }
   ]
 }
