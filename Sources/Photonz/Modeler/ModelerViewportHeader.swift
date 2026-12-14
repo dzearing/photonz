@@ -82,6 +82,14 @@ struct ModelerViewportHeader: View {
                 // The tape measure's guides, in every viewport at once.
                 showRow("Guides", .modelerShowGuides, isOn: controller.view.showsGuides)
             }
+            Rectangle().fill(Color.primary.opacity(0.15)).frame(width: 1, height: 14).padding(.horizontal, 2)
+            // What Select picks, as Blender's header has it: points, edges
+            // or faces only; none lit picks an edge, else a face.
+            HStack(spacing: 1) {
+                ForEach(ModelerPickKind.allCases, id: \.self) { kind in
+                    pickModeButton(kind)
+                }
+            }
             Spacer(minLength: 0)
             iconButton("arrow.up.left.and.arrow.down.right", name: "Frame All", tip: "Frame All (\u{2318}0)") {
                 run(.modelerFrameAll)
@@ -113,6 +121,27 @@ struct ModelerViewportHeader: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(compact ? "Viewport \(pane + 1) header" : "Viewport header")
+    }
+
+    /// One of the three pick modes: a square with its corner, side or
+    /// inside drawn strong, lit in the accent while held.
+    private func pickModeButton(_ kind: ModelerPickKind) -> some View {
+        let on = controller.pickMode == kind
+        return Button {
+            controller.activate(pane)
+            editorState.run(.modelerPickMode, ["mode": .string(on ? "any" : kind.rawValue)])
+        } label: {
+            ModelerPickModeIcon(kind: kind)
+                .foregroundStyle(on ? Color.accentColor : Color.primary)
+                .frame(width: 22, height: 22)
+                .background(RoundedRectangle(cornerRadius: 5).fill(on ? Color.accentColor.opacity(0.18) : .clear))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .help("Pick \(kind.title)s (\(kind.keyDigit))")
+        .accessibilityLabel("Pick \(kind.title)s")
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .playtestControl("Pick \(kind.title)s", detail: on ? "\(place), on" : place)
     }
 
     /// A small borderless icon button, as the mock's ghost buttons.
@@ -269,5 +298,36 @@ private struct ModelerMenuRow: View {
         .buttonStyle(.plain)
         .playtestHover("Projection \(title)") { hover = $0 }
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// A pick mode's icon, as Blender draws its three: a square whose corners,
+/// one side or inside are drawn strong.
+struct ModelerPickModeIcon: View {
+    let kind: ModelerPickKind
+
+    var body: some View {
+        Canvas { ctx, size in
+            let r = CGRect(x: 3.5, y: 3.5, width: size.width - 7, height: size.height - 7)
+            let faint = GraphicsContext.Shading.color(.primary.opacity(0.4))
+            switch kind {
+            case .vertex:
+                ctx.stroke(Path(r), with: faint, lineWidth: 1)
+                for p in [CGPoint(x: r.minX, y: r.minY), CGPoint(x: r.maxX, y: r.minY),
+                          CGPoint(x: r.minX, y: r.maxY), CGPoint(x: r.maxX, y: r.maxY)] {
+                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2.2, y: p.y - 2.2, width: 4.4, height: 4.4)), with: .foreground)
+                }
+            case .edge:
+                ctx.stroke(Path(r), with: faint, lineWidth: 1)
+                var side = Path()
+                side.move(to: CGPoint(x: r.minX, y: r.maxY))
+                side.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+                ctx.stroke(side, with: .foreground, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+            case .face:
+                ctx.fill(Path(r), with: .foreground)
+            }
+        }
+        .frame(width: 16, height: 16)
+        .accessibilityHidden(true)
     }
 }

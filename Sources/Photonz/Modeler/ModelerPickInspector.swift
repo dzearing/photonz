@@ -29,14 +29,18 @@ struct ModelerPickInspector: View {
     /// A face or the whole model has a Finish once there is a layer to dress;
     /// an edge has none.
     @MainActor static func hasFinish(_ modeler: ModelerController) -> Bool {
-        if case .edge = modeler.pickFacts { return false }
-        return modeler.layerID != nil
+        switch modeler.pickFacts {
+        case .edge, .vertex, .several: return false
+        case .face, .model: return modeler.layerID != nil
+        }
     }
 
     @MainActor static func title(_ modeler: ModelerController) -> String {
         switch modeler.pickFacts {
         case .face: "Face"
         case .edge: "Edge"
+        case .vertex: "Point"
+        case .several: "Picked"
         case .model: "Model"
         }
     }
@@ -46,6 +50,8 @@ struct ModelerPickInspector: View {
         switch modeler.pickFacts {
         case .face(let f): f.name
         case .edge(let e): e.name
+        case .vertex: nil
+        case .several(let s): ModelerPickFacts.countText(s)
         case .model(let m): m.faces == 1 ? "1 face" : "\(m.faces) faces"
         }
     }
@@ -78,6 +84,15 @@ struct ModelerPickInspector: View {
             case .edge(let e):
                 size("Length", e.length, .length, typeable: e.isStraight, modeler)
                 readOnly("Ends", ModelerPickFacts.endsText(e))
+            case .vertex(let v):
+                readOnly("Position", ModelerPickFacts.pointText(v.position))
+            case .several(let s):
+                if s.faces > 0 { readOnly("Faces", "\(s.faces)") }
+                if s.edges > 0 {
+                    readOnly("Edges", "\(s.edges)")
+                    readOnly("Length", "\(ModelerTyped.number(s.length)) m")
+                }
+                if s.vertices > 0 { readOnly("Points", "\(s.vertices)") }
             case .model(let m):
                 size("Width", m.width, .width, typeable: true, modeler)
                 size("Depth", m.depth, .depth, typeable: true, modeler)

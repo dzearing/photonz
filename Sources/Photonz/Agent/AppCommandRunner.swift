@@ -390,6 +390,8 @@ extension EditorState {
         case .modelerShowGuides: changeModelerView { $0.showsGuides.toggle() }
         case .modelerDeleteGuides: modeler?.deleteAllGuides()
         case .modelerRoundCorners: modeler?.toggleRoundCorners()
+        case .modelerPickMode:
+            if let word = call.word("mode") { modeler?.setPickMode(ModelerPickKind(rawValue: word)) }
         case .modelerView:
             guard let modeler, let name = call.word("view") else { break }
             if let standard = ModelerStandardView(named: name) { modeler.show(standard) } else { modeler.showSaved(named: name) }
@@ -702,6 +704,9 @@ extension EditorState {
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerRoundCorners: return modeler != nil
+        case .modelerPickMode:
+            guard modeler != nil, let word = call.word("mode") else { return false }
+            return word == "any" || ModelerPickKind(rawValue: word) != nil
         case .modelerView:
             guard let modeler, let name = call.word("view") else { return false }
             return ModelerStandardView(named: name) != nil

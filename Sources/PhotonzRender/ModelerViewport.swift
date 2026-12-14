@@ -42,13 +42,14 @@ public enum ModelerViewport {
         public var display: ModelerDisplay
         public var showsEdges: Bool
         public var colourHex: String
-        /// The face under the push-pull, tinted with the accent.
-        public var lit: Int?
+        /// The faces tinted with the accent: the one under the push-pull, or
+        /// every face Select has picked.
+        public var lit: Set<Int>
         public var dress: Dress
         /// The view's dark ground (light edges) or light one (dark edges).
         public var dark: Bool
 
-        public init(display: ModelerDisplay, showsEdges: Bool = true, colourHex: String, lit: Int? = nil,
+        public init(display: ModelerDisplay, showsEdges: Bool = true, colourHex: String, lit: Set<Int> = [],
                     dress: Dress = Dress(), dark: Bool) {
             self.display = display
             self.showsEdges = showsEdges
@@ -231,11 +232,13 @@ public enum ModelerViewport {
         return node
     }
 
-    static func isLit(_ name: String, _ lit: Int?) -> Bool { lit.map { "Face\($0)" } == name }
+    static func isLit(_ name: String, _ lit: Set<Int>) -> Bool {
+        name.hasPrefix("Face") && Int(name.dropFirst(4)).map(lit.contains) == true
+    }
 
     /// Plain lit solid: the faces in the model's colour, the face `lit`
     /// tinted with the accent.
-    static func shadedFaces(_ shape: Shape, colourHex: String, lit: Int?) -> SCNNode {
+    static func shadedFaces(_ shape: Shape, colourHex: String, lit: Set<Int>) -> SCNNode {
         let base = SCNMaterial()
         base.lightingModel = .lambert
         base.diffuse.contents = colour(colourHex)
@@ -254,7 +257,7 @@ public enum ModelerViewport {
     /// (`ModelRenderer.wear`): the model's colour, a real material's colour,
     /// polish, metal and coat, or a picture shining on it, under the studio
     /// room the canvas's model is lit by.
-    static func texturedFaces(_ shape: Shape, colourHex: String, lit: Int?, dress: Dress) -> SCNNode {
+    static func texturedFaces(_ shape: Shape, colourHex: String, lit: Set<Int>, dress: Dress) -> SCNNode {
         // Faces that wear the same thing are one draw: by their picture's
         // face (each picture is its own), else by their material, and the
         // lit face apart.
@@ -301,7 +304,7 @@ public enum ModelerViewport {
 
     /// X-ray: every face, front and back, a faint veil of the model's colour
     /// that hides nothing; the face `lit` a stronger veil of the accent.
-    static func seeThroughFaces(_ shape: Shape, colourHex: String, lit: Int?, dark: Bool) -> SCNNode {
+    static func seeThroughFaces(_ shape: Shape, colourHex: String, lit: Set<Int>, dark: Bool) -> SCNNode {
         func veil(_ colour: NSColor, _ alpha: CGFloat) -> SCNMaterial {
             let m = SCNMaterial()
             m.lightingModel = .constant

@@ -1,0 +1,30 @@
+{
+  "feature": "Point, edge and face picking and loop select in the modelling view",
+  "epic": "modeler-3d",
+  "summary": "Select can now pick only points, only edges or only faces (keys 1, 2, 3, or the three squares in the viewport header), pick several things with Shift, take one away with Command, pick a whole loop of edges with a double click and everything joined with a triple click. A picked edge is drawn the way the mock draws it: 3 points wide in blue with a white dot at each end.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from the walk Scripts/playtest/modeler-pick-modes-walk.json (real window captures, screen unlocked).",
+  "switched": {},
+  "try": [
+    { "do": "Layer > Model a Solid on a box. Press Space for Select and click the top: the face is picked, as before.", "shot": "2026-12-14-pick-modes-1-face-picked-sc.png" },
+    { "do": "Press 2 (or click the middle square in the viewport header): the face turns into its edges, and the edge under the pointer lights faintly.", "shot": "2026-12-14-pick-modes-2-edge-mode-hover-sc.png" },
+    { "do": "Double click an edge that runs round the solid (a band left by an Option push-pull): the whole ring is picked; on a plain box edge you get the face's outline.", "shot": "2026-12-14-pick-modes-3-band-loop-sc.png" },
+    { "do": "Shift double click a rectangle drawn on the top: its loop is added to the pick.", "shot": "2026-12-14-pick-modes-4-shift-adds-a-loop-sc.png" },
+    { "do": "Press 1: the edges become their corners, and every corner you can see shows as a small dot.", "shot": "2026-12-14-pick-modes-5-point-mode-sc.png" },
+    { "do": "Command click a picked corner: it comes off the pick.", "shot": "2026-12-14-pick-modes-6-command-takes-one-sc.png" },
+    { "do": "Press 3, then triple click the solid: every face joined to it is picked and the panel counts them.", "shot": "2026-12-14-pick-modes-8-triple-click-sc.png" },
+    { "do": "Press 3 again: no mode, Select picks an edge or a face as it always did." }
+  ],
+  "evaluate": [
+    "Do 1, 2, 3 and the three squares in the header feel like Blender's vertex, edge and face modes to you?",
+    "Is pressing a mode's key again to go back to picking edges and faces together right, or should one mode always be on?",
+    "When a double click lands on a plain box edge, is the face's outline the loop you expected?",
+    "Is a pick behind the solid drawn faint enough to tell it from one in front?"
+  ],
+  "rough": [
+    "A box drag does not pick yet: with Select in hand a drag orbits the view (a trackpad has no middle button), so a box pick needs another gesture or a change to how orbit is reached. Left on this task's own checklist (precise-modelling-the-sketchup-way-a-tape-measur).",
+    "Offset still works on a whole face only; offsetting a picked loop of edges is the next step on this task (precise-modelling-the-sketchup-way-a-tape-measur).",
+    "In face mode a double click picks just the face (Blender's face loop, a ring of faces, is not built); the edges SketchUp adds are left out because face mode picks only faces.",
+    "Picked faces are tinted in the accent; a face only under the pointer in face mode is outlined faintly rather than tinted, so hover and pick never look alike.",
+    "The picked edge matches the mock's picked ridge in modeler.html (3 points, accent, white dots at the ends). No mock draws the pick mode buttons; they sit in the viewport header as the task asks and as Blender places them."
+  ]
+}

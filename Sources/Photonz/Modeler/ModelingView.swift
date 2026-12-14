@@ -72,6 +72,7 @@ struct ModelingView: View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
                 ModelerSceneRepresentable(controller: controller, editor: editorState, pane: pane)
+                ModelerPickMarks(controller: controller, pane: pane, size: geo.size)
                 if !four || (controller.pointerPane ?? controller.activePane) == pane {
                     hint(in: geo.size, pane: pane)
                     readout(in: geo.size, pane: pane)
@@ -281,5 +282,125 @@ struct SaveModelerViewDialog: View {
     private func close() {
         controller.isNamingView = false
         dismiss()
+    }
+}
+
+/// What Select has picked, drawn over the model the way `modeler.html` draws
+/// a picked edge: in the accent, 3 points wide, a white dot ringed in the
+/// accent at each end. A picked point is the same dot, larger. In a pick mode
+/// what a click would pick is drawn fainter on the pointer's way, and in
+/// point mode every corner the camera sees is a small dot.
+struct ModelerPickMarks: View {
+    let controller: ModelerController
+    let pane: Int
+    let size: CGSize
+
+    var body: some View {
+        let _ = controller.revision
+        let session = controller.session
+        let camera = controller.camera(of: pane)
+        let corners = session.pickMode == .vertex && session.tool == .select
+            ? controller.visibleCorners(pane: pane, size: size) : []
+        let marks = Self.marks(session.picks, in: session.body)
+        let hover = session.hoverPick.map { Self.marks([$0], in: session.body) }
+        let pickedText = ModelerPickFacts.countText(session.picks)
+        // Behind a face (unless the view sees through) a pick is drawn
+        // faint, so a hidden corner never reads as a point on the face in
+        // front of it.
+        let through = controller.view.panes.indices.contains(pane) && controller.view.panes[pane].display.picksThroughFaces
+        let eye = camera.eye
+        let picker = session.picker
+        let hidden: (Vec3) -> Bool = { through ? false : picker.isHidden($0, from: eye) }
+        Canvas { ctx, _ in
+            let accent = GraphicsContext.Shading.color(.accentColor)
+            func path(_ run: [Vec3]) -> Path? {
+                let pts = run.compactMap { camera.project($0, in: size) }
+                guard pts.count == run.count, pts.count > 1 else { return nil }
+                var p = Path()
+                p.addLines(pts)
+                return p
+            }
+            func dot(_ at: Vec3, radius: CGFloat) {
+                guard let c = camera.project(at, in: size) else { return }
+                let r = CGRect(x: c.x - radius, y: c.y - radius, width: radius * 2, height: radius * 2)
+                var layer = ctx
+                if hidden(at) { layer.opacity = 0.3 }
+                layer.fill(Path(ellipseIn: r), with: .color(.white))
+                layer.stroke(Path(ellipseIn: r), with: accent, lineWidth: 1.6)
+            }
+            // Every corner seen, in point mode: small, dark ringed in white
+            // so it reads on a pale face and the dark ground alike.
+            for corner in corners {
+                let r = CGRect(x: corner.at.x - 3, y: corner.at.y - 3, width: 6, height: 6)
+                ctx.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
+                ctx.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
+            }
+            if let hover {
+                for run in hover.outlines { if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), lineWidth: 1.5) } }
+                for run in hover.edges { if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), style: StrokeStyle(lineWidth: 3, lineCap: .round)) } }
+                for v in hover.points {
+                    guard let c = camera.project(v, in: size) else { continue }
+                    let r = CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)
+                    ctx.stroke(Path(ellipseIn: r), with: .color(.accentColor.opacity(0.8)), lineWidth: 1.5)
+                }
+            }
+            // Each edge in short pieces: a piece behind a face is faint, so a
+            // loop round the back of a solid never reads as one over its top.
+            for run in marks.edges {
+                for (piece, behind) in controller.pieces(of: run, pane: pane, hidden: hidden) {
+                    guard let p = path(piece) else { continue }
+                    var layer = ctx
+                    if behind { layer.opacity = 0.3 }
+                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 3, lineCap: behind ? .butt : .round))
+                }
+            }
+            for run in marks.edges {
+                if let a = run.first { dot(a, radius: 3.5) }
+                if let b = run.last { dot(b, radius: 3.5) }
+            }
+            for v in marks.points { dot(v, radius: 4.5) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .playtestControl("Picked", detail: pickedText)
+    }
+
+    /// A run cut into pieces about a twelfth of each segment long, joined into
+    /// stretches that are all in front of the faces or all behind them.
+    static func pieces(_ run: [Vec3], hidden: (Vec3) -> Bool) -> [([Vec3], Bool)] {
+        var points: [Vec3] = []
+        for (a, b) in zip(run, run.dropFirst()) {
+            for i in 0..<12 { points.append(a + (b - a) * (Double(i) / 12)) }
+        }
+        if let last = run.last { points.append(last) }
+        var out: [([Vec3], Bool)] = []
+        for (a, b) in zip(points, points.dropFirst()) {
+            let behind = hidden((a + b) * 0.5)
+            if let last = out.last, last.1 == behind {
+                out[out.count - 1].0.append(b)
+            } else {
+                out.append(([a, b], behind))
+            }
+        }
+        return out
+    }
+
+    /// Picks as runs to draw: edges as their points, faces as their outline
+    /// (lit by the model itself when picked, outlined when only hovered),
+    /// points as places.
+    static func marks(_ picks: [ModelerPick], in body: ModelerBody) -> (edges: [[Vec3]], outlines: [[Vec3]], points: [Vec3]) {
+        var edges: [[Vec3]] = [], outlines: [[Vec3]] = [], points: [Vec3] = []
+        for pick in picks {
+            switch pick {
+            case .edge(let id): edges.append(body.points(ofEdge: id))
+            case .face(let id):
+                if var o = body.outline(of: id, detail: .standard), let first = o.first {
+                    o.append(first)
+                    outlines.append(o)
+                }
+            case .vertex(let id): if let v = body.vertices[id] { points.append(v.position) }
+            }
+        }
+        return (edges, outlines, points)
     }
 }

@@ -73,8 +73,51 @@ final class ModelerController {
         refreshPickFacts()
         let picks = session.picked != nil
         if picks != hasPick { hasPick = picks }
+        if session.pickMode != pickMode { pickMode = session.pickMode }
         redraw?()
     }
+
+    /// The corners each viewport sees, kept until the body, its camera, its
+    /// size or how it is drawn changes (`ModelerPicker.visibleVertices`).
+    @ObservationIgnored private var cornersSeen: [Int: (body: ModelerBody, camera: ModelerCamera, size: CGSize, through: Bool,
+                                                         corners: [(id: Int, at: CGPoint)])] = [:]
+
+    func visibleCorners(pane: Int, size: CGSize) -> [(id: Int, at: CGPoint)] {
+        let camera = camera(of: pane)
+        let through = view.panes.indices.contains(pane) && view.panes[pane].display.picksThroughFaces
+        if let kept = cornersSeen[pane], kept.camera == camera, kept.size == size, kept.through == through,
+           kept.body == session.body {
+            return kept.corners
+        }
+        let corners = session.picker.visibleVertices(camera: camera, in: size, throughFaces: through)
+        cornersSeen[pane] = (session.body, camera, size, through, corners)
+        return corners
+    }
+
+    /// Picked edges cut into pieces in front of and behind the faces, kept
+    /// per viewport until the body, the pick or the camera changes, so a
+    /// pointer moving over the view does not cut them again.
+    @ObservationIgnored private var piecesCut: [Int: (key: PiecesKey, runs: [[Vec3]: [([Vec3], Bool)]])] = [:]
+
+    struct PiecesKey: Equatable {
+        var body: ModelerBody
+        var picks: [ModelerPick]
+        var camera: ModelerCamera
+        var through: Bool
+    }
+
+    func pieces(of run: [Vec3], pane: Int, hidden: (Vec3) -> Bool) -> [([Vec3], Bool)] {
+        let through = view.panes.indices.contains(pane) && view.panes[pane].display.picksThroughFaces
+        let key = PiecesKey(body: session.body, picks: session.picks, camera: camera(of: pane), through: through)
+        if piecesCut[pane]?.key != key { piecesCut[pane] = (key, [:]) }
+        if let kept = piecesCut[pane]?.runs[run] { return kept }
+        let cut = ModelerPickMarks.pieces(run, hidden: hidden)
+        piecesCut[pane]?.runs[run] = cut
+        return cut
+    }
+
+    /// What Select picks, for the headers: changed only when it changes.
+    private(set) var pickMode: ModelerPickKind?
 
     /// What each header wears, changed only when it reads differently, so
     /// an orbit does not draw the headers again.
@@ -92,12 +135,12 @@ final class ModelerController {
     /// (`ModelerPickInspector`). Changed only when the body or the pick
     /// changes, so an orbit does not draw the panel again.
     private(set) var pickFacts: ModelerPickFacts.Facts = .model(.init(faces: 0, width: 0, depth: 0, height: 0))
-    @ObservationIgnored private var factsOf: (body: ModelerBody, pick: ModelerPick?)?
+    @ObservationIgnored private var factsOf: (body: ModelerBody, picks: [ModelerPick])?
 
     private func refreshPickFacts() {
-        if let factsOf, factsOf.pick == session.picked, factsOf.body == session.body { return }
-        factsOf = (session.body, session.picked)
-        let facts = ModelerPickFacts.facts(of: session.picked, in: session.body)
+        if let factsOf, factsOf.picks == session.picks, factsOf.body == session.body { return }
+        factsOf = (session.body, session.picks)
+        let facts = ModelerPickFacts.facts(of: session.picks, in: session.body)
         if facts != pickFacts { pickFacts = facts }
     }
 
@@ -342,6 +385,22 @@ final class ModelerController {
         change { $0.setTool(tool) }
     }
 
+    /// Keys 1, 2, 3, the viewport header and Edit ▸ Tools ▸ Pick Mode:
+    /// Select in hand, picking only `mode` (nil: an edge, else a face).
+    func setPickMode(_ mode: ModelerPickKind?) {
+        change {
+            if $0.tool != .select { $0.setTool(.select) }
+            $0.setPickMode(mode)
+        }
+    }
+
+    /// A key's mode, or none again when it is the mode already held
+    /// (Blender's keys pick one; a second press goes back to picking both
+    /// edges and faces, SketchUp's way).
+    func togglePickMode(_ mode: ModelerPickKind) {
+        setPickMode(session.pickMode == mode && session.tool == .select ? nil : mode)
+    }
+
     /// An arrow key or its menu row: holds `axis` as the way the line being
     /// drawn runs, or lets go of it.
     func holdAxis(_ axis: ModelerAxis) {
@@ -528,6 +587,11 @@ final class ModelerController {
         var took = false
         change { took = $0.type(ch) }
         if took { return true }
+        // 1, 2, 3 with nothing being drawn: pick points, edges or faces.
+        if session.draft == nil, let digit = Self.digit(of: event), let mode = ModelerPickKind.forDigit(digit) {
+            togglePickMode(mode)
+            return true
+        }
         if let tool = ModelerTool.tool(forLetter: ch) {
             setTool(tool)
         }

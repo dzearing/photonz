@@ -82,9 +82,25 @@ public enum ModelerPickFacts {
         }
     }
 
+    public struct VertexFacts: Hashable, Sendable {
+        public var id: Int
+        public var position: Vec3
+    }
+
+    /// More than one thing picked: how many of each, and the edges' length
+    /// end to end.
+    public struct SeveralFacts: Hashable, Sendable {
+        public var vertices: Int
+        public var edges: Int
+        public var faces: Int
+        public var length: Double
+    }
+
     public enum Facts: Hashable, Sendable {
         case face(FaceFacts)
         case edge(EdgeFacts)
+        case vertex(VertexFacts)
+        case several(SeveralFacts)
         case model(ModelFacts)
     }
 
@@ -163,11 +179,42 @@ public enum ModelerPickFacts {
             if let facts = faceFacts(id, in: body) { return .face(facts) }
         case .edge(let id)?:
             if let facts = edgeFacts(id, in: body) { return .edge(facts) }
+        case .vertex(let id)?:
+            if let v = body.vertices[id] { return .vertex(VertexFacts(id: id, position: v.position)) }
         case nil:
             break
         }
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
         return .model(ModelFacts(faces: body.faces.count, width: hi.x - lo.x, depth: hi.z - lo.z, height: hi.y - lo.y))
+    }
+
+    /// What several picks are: one alone reads as itself, more as how many
+    /// of each.
+    public static func facts(of picks: [ModelerPick], in body: ModelerBody) -> Facts {
+        guard picks.count > 1 else { return facts(of: picks.first, in: body) }
+        let count = ModelerPickCount(picks)
+        var length = 0.0
+        for case .edge(let id) in picks { length += edgeFacts(id, in: body)?.length ?? 0 }
+        return .several(SeveralFacts(vertices: count.vertices, edges: count.edges, faces: count.faces, length: length))
+    }
+
+    /// "4 edges", "1 face, 4 edges".
+    public static func countText(_ facts: SeveralFacts) -> String {
+        func n(_ k: Int, _ one: String, _ many: String) -> String? { k == 0 ? nil : "\(k) \(k == 1 ? one : many)" }
+        return [n(facts.faces, "face", "faces"), n(facts.edges, "edge", "edges"), n(facts.vertices, "point", "points")]
+            .compactMap { $0 }.joined(separator: ", ")
+    }
+
+    /// "4 edges" for a picks list; "nothing" for none.
+    public static func countText(_ picks: [ModelerPick]) -> String {
+        let c = ModelerPickCount(picks)
+        let text = countText(SeveralFacts(vertices: c.vertices, edges: c.edges, faces: c.faces, length: 0))
+        return text.isEmpty ? "nothing" : text
+    }
+
+    /// A point as the panel reads it, in the axes' order: "0, 4, 2.6 m".
+    public static func pointText(_ p: Vec3) -> String {
+        [p.x, p.z, p.y].map(ModelerTyped.number).joined(separator: ", ") + " m"
     }
 
     static func faceFacts(_ id: Int, in body: ModelerBody) -> FaceFacts? {
@@ -206,6 +253,10 @@ public enum ModelerPickFacts {
     /// plane. Nil when nothing is there any more.
     public static func following(_ pick: ModelerPick, from old: ModelerBody, to new: ModelerBody) -> ModelerPick? {
         switch pick {
+        case .vertex(let id):
+            if new.vertices[id] != nil { return pick }
+            guard let p = old.vertices[id]?.position else { return nil }
+            return new.vertices.keys.sorted().first { (new.vertices[$0]?.position ?? .zero) == p }.map { .vertex($0) }
         case .face(let id):
             if new.faces[id] != nil { return pick }
             guard case .plane(let p)? = old.faces[id]?.surface else { return nil }

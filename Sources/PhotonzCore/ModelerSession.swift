@@ -40,6 +40,8 @@ public struct ModelerRay: Hashable, Sendable {
 public enum ModelerPick: Hashable, Sendable {
     case face(Int)
     case edge(Int)
+    /// A corner, picked in point mode (`ModelerPickKind.vertex`).
+    case vertex(Int)
 }
 
 /// The modelling view's camera: it looks at `target` from `distance` away,
@@ -735,8 +737,16 @@ public struct ModelerSession: Sendable {
     /// Corners); kept from one offset to the next, as SketchUp keeps a
     /// tool's toggles.
     public private(set) var roundsCorners = false
-    /// The face or edge Select last clicked: what Frame Selection frames.
-    public private(set) var picked: ModelerPick?
+    /// Everything Select has picked, in the order it was picked: what Frame
+    /// Selection frames (`ModelerPicking`).
+    public private(set) var picks: [ModelerPick] = []
+    /// The last thing picked: what the panel tells of when it is alone.
+    public var picked: ModelerPick? { picks.last }
+    /// Select picks only this kind (keys 1, 2, 3); nil picks an edge, else
+    /// a face, as SketchUp's Select does.
+    public private(set) var pickMode: ModelerPickKind?
+    /// In a pick mode, what a click would pick now: lit on the pointer's way.
+    public private(set) var hoverPick: ModelerPick?
     /// The guides laid with the tape measure, kept with the model
     /// (`ModeledSolid.guides`).
     public private(set) var guides: [ModelerGuide] = []
@@ -768,7 +778,11 @@ public struct ModelerSession: Sendable {
     public mutating func replaceBody(_ body: ModelerBody) {
         // The pick follows what it was across the edit: a push can make a
         // stretched edge again under a new number (`ModelerPickFacts.following`).
-        if let picked { self.picked = ModelerPickFacts.following(picked, from: self.body, to: body) }
+        var kept: [ModelerPick] = []
+        for pick in picks {
+            if let now = ModelerPickFacts.following(pick, from: self.body, to: body), !kept.contains(now) { kept.append(now) }
+        }
+        picks = kept
         self.body = body
         picker = ModelerPicker(body)
         draft = nil
@@ -776,36 +790,115 @@ public struct ModelerSession: Sendable {
         typed = ""
         if let face = hover?.face, body.faces[face] == nil { hover = nil }
         hoverEdge = nil
-        switch picked {
-        case .face(let id)? where body.faces[id] == nil: picked = nil
-        case .edge(let id)? where body.edges[id] == nil: picked = nil
-        default: break
+        hoverPick = nil
+        picks.removeAll { pick in
+            switch pick {
+            case .face(let id): body.faces[id] == nil
+            case .edge(let id): body.edges[id] == nil
+            case .vertex(let id): body.vertices[id] == nil
+            }
         }
     }
 
     /// Select's click: picks the edge the ray passes nearest, else the face
-    /// it lands on, else nothing. Any other tool in hand leaves the pick be.
-    public mutating func pick(_ ray: ModelerRay) {
+    /// it lands on, else nothing; in a pick mode only that kind. Shift adds
+    /// to the pick and Command takes away (`change`). Any other tool in hand
+    /// leaves the pick be.
+    public mutating func pick(_ ray: ModelerRay, _ change: ModelerPickChange = .replace) {
+        guard tool == .select else { return }
+        if pickMode == nil, change == .replace, picker.edge(along: ray, throughFaces: seesThrough) == nil,
+           showsGuides, let guide = ModelerPicker.guide(along: ray, in: guides),
+           seesThrough || guide.t <= (picker.face(along: ray)?.t ?? .infinity) * 1.01 + 1e-6 {
+            // A guide on its own: in front of the face, or on it.
+            picks = []
+            pickedGuide = guide.index
+            return
+        }
+        pickedGuide = nil
+        picks = ModelerPicking.apply(under(ray).map { [$0] } ?? [], to: picks, change)
+    }
+
+    /// What a click picks under the ray, by the pick mode.
+    public func under(_ ray: ModelerRay) -> ModelerPick? {
+        switch pickMode {
+        case .vertex?:
+            return picker.vertex(along: ray, throughFaces: seesThrough).map { .vertex($0) }
+        case .edge?:
+            return picker.edge(along: ray, throughFaces: seesThrough).map { .edge($0.edge) }
+        case .face?:
+            return picker.face(along: ray).map { .face($0.face) }
+        case nil:
+            if let edge = picker.edge(along: ray, throughFaces: seesThrough) { return .edge(edge.edge) }
+            return picker.face(along: ray).map { .face($0.face) }
+        }
+    }
+
+    /// Select's double click: an edge's loop, or a face with its edges
+    /// (`ModelerPicking.loop`); in a pick mode, as that kind.
+    public mutating func pickLoop(_ ray: ModelerRay, _ change: ModelerPickChange = .replace) {
         guard tool == .select else { return }
         pickedGuide = nil
-        let face = picker.face(along: ray)
-        if let edge = picker.edge(along: ray, throughFaces: seesThrough) {
-            picked = .edge(edge.edge)
-        } else if showsGuides, let guide = ModelerPicker.guide(along: ray, in: guides),
-                  seesThrough || guide.t <= (face?.t ?? .infinity) * 1.01 + 1e-6 {
-            // A guide on its own: in front of the face, or on it.
-            picked = nil
-            pickedGuide = guide.index
-        } else if let face {
-            picked = .face(face.face)
+        let hit = picker.face(along: ray)
+        var found: [ModelerPick]
+        if pickMode != .face, pickMode != .vertex || picker.vertex(along: ray, throughFaces: seesThrough) == nil,
+           let edge = picker.edge(along: ray, throughFaces: seesThrough) {
+            let near = hit?.face ?? facing(edge.edge, ray)
+            found = ModelerPicking.loop(from: edge.edge, near: near, in: body).map { .edge($0) }
+        } else if pickMode == .vertex, let v = picker.vertex(along: ray, throughFaces: seesThrough) {
+            // A corner: the loop round the face under it, else the corner.
+            let face = hit.flatMap { ModelerPicking.vertices(of: $0.face, in: body).contains(v) ? $0.face : nil }
+            found = face.map { [.face($0)] } ?? [.vertex(v)]
+        } else if let face = hit?.face {
+            found = [.face(face)] + ModelerPickFacts.edges(of: face, in: body).sorted().map { .edge($0) }
         } else {
-            picked = nil
+            found = []
         }
+        if let mode = pickMode { found = ModelerPicking.convert(found, to: mode, in: body) }
+        picks = ModelerPicking.apply(found, to: picks, change)
+    }
+
+    /// Select's triple click: everything joined to what is under the ray.
+    public mutating func pickConnected(_ ray: ModelerRay, _ change: ModelerPickChange = .replace) {
+        guard tool == .select else { return }
+        pickedGuide = nil
+        let seed = under(ray) ?? picker.face(along: ray).map { .face($0.face) }
+        guard let seed else {
+            if change == .replace { picks = [] }
+            return
+        }
+        let all = ModelerPicking.connected(to: seed, in: body)
+        var found: [ModelerPick]
+        switch pickMode {
+        case .vertex?: found = all.vertices.map { .vertex($0) }
+        case .edge?: found = all.edges.map { .edge($0) }
+        case .face?: found = all.faces.map { .face($0) }
+        case nil: found = all.faces.map { .face($0) } + all.edges.map { .edge($0) }
+        }
+        picks = ModelerPicking.apply(found, to: picks, change)
+    }
+
+    /// The face beside an edge that looks most toward the eye.
+    private func facing(_ edge: Int, _ ray: ModelerRay) -> Int? {
+        ModelerPicking.faces(of: edge, in: body).sorted().min { a, b in
+            func look(_ f: Int) -> Double {
+                if case .plane(let p)? = body.faces[f]?.surface { return p.normal.dot(ray.direction) }
+                return 0
+            }
+            return look(a) < look(b)
+        }
+    }
+
+    /// Keys 1, 2, 3 and the viewport header: Select picks only `mode` from
+    /// now on (nil: an edge, else a face). What is picked becomes that kind.
+    public mutating func setPickMode(_ mode: ModelerPickKind?) {
+        pickMode = mode
+        hoverPick = nil
+        if let mode { picks = ModelerPicking.convert(picks, to: mode, in: body) }
     }
 
     /// Lets go of the pick.
     public mutating func clearPick() {
-        picked = nil
+        picks = []
         pickedGuide = nil
     }
 
@@ -844,12 +937,7 @@ public struct ModelerSession: Sendable {
 
     /// The box round what is picked; nil with nothing picked.
     public func pickedBounds() -> (Vec3, Vec3)? {
-        let points: [Vec3]
-        switch picked {
-        case .face(let id)?: points = body.outline(of: id, detail: .standard) ?? []
-        case .edge(let id)?: points = body.points(ofEdge: id)
-        case nil: return nil
-        }
+        let points = ModelerPicking.points(of: picks, in: body)
         guard let first = points.first else { return nil }
         var lo = first, hi = first
         for p in points.dropFirst() {
@@ -862,6 +950,7 @@ public struct ModelerSession: Sendable {
     public mutating func setTool(_ tool: ModelerTool) {
         cancel()
         self.tool = tool
+        hoverPick = nil
     }
 
     /// Drops what is being drawn, and anything typed for it.
@@ -902,6 +991,7 @@ public struct ModelerSession: Sendable {
     public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
         hover = picker.surface(along: ray)
         hoverEdge = tool == .eraser ? picker.edge(along: ray, throughFaces: seesThrough)?.edge : nil
+        hoverPick = tool == .select && pickMode != nil ? under(ray) : nil
         hoverPoint = nil
         if draft == nil {
             inference = nil

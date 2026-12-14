@@ -309,6 +309,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerShowGuides = "modeler_show_guides"
     case modelerDeleteGuides = "modeler_delete_guides"
     case modelerRoundCorners = "modeler_round_corners"
+    case modelerPickMode = "modeler_pick_mode"
 }
 
 /// One thing a command can be told besides its name.
@@ -1126,6 +1127,14 @@ public enum AppCommandTable {
             // also Option tapped with Offset in hand.
             make(.modelerRoundCorners, "Round Corners", "Edit > Tools", .edit, needs: modelingView,
                  also: ["Rounded Offset", "Round Offset Corners", "Sharp Corners", "Fillet Offset"], toggle: true),
+            // What Select picks (`ModelerPicking.swift`): points, edges or
+            // faces only (keys 1, 2, 3, Blender's), or an edge else a face.
+            make(.modelerPickMode, "Pick Mode", "Edit > Tools", .edit, needs: modelingView,
+                 options: [.init("mode", .choice(["vertex", "edge", "face", "any"]),
+                                 "What Select picks in the modelling view: vertex (points only, drawn as dots), edge, face, or any (an edge, else a face). A double click picks an edge's loop or a face with its edges; a triple click everything joined to it.",
+                                 required: true)],
+                 also: ["Vertex Select", "Edge Select", "Face Select", "Select Mode", "Pick Points", "Pick Edges",
+                        "Pick Faces", "Loop Select", "Edge Loop"]),
             make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
                  needs: "guides laid with the Tape Measure in the modelling view",
                  also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),

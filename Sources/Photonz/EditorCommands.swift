@@ -1460,6 +1460,15 @@ struct EditorCommands: Commands {
             .keyboardShortcut(tool.letter.map { KeyboardShortcut(KeyEquivalent($0), modifiers: []) }
                 ?? KeyboardShortcut(.space, modifiers: []))
         }
+        // What Select picks: points, edges or faces only (Blender's 1, 2, 3).
+        Divider()
+        ForEach(ModelerPickKind.allCases, id: \.self) { kind in
+            Toggle("Pick \(kind.title)s", isOn: Binding(
+                get: { modeler.session.pickMode == kind },
+                set: { _ in editor?.run(.modelerPickMode, ["mode": .string(modeler.session.pickMode == kind ? "any" : kind.rawValue)]) }))
+            .keyboardShortcut(KeyEquivalent(kind.keyDigit), modifiers: [])
+        }
+        Divider()
         // Offset's corners: Option tapped with Offset in hand does the same.
         Toggle("Round Corners", isOn: Binding(
             get: { modeler.session.roundsCorners },

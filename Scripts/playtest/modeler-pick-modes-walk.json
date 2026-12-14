@@ -1,0 +1,330 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-pick-modes-walk",
+  "seed": "Vertex, edge and face picking and loop select in the modelling view, at Next defaults with no flag changed (task precise-modelling-the-sketchup-way-a-tape-measur). A box 3 by 2 is pulled 0.8 up, then 0.8 more with Option (newFace) so the old top's outline stays as a band of four edges round its sides, and a 1.2 by 0.8 rectangle is drawn on the top. Opened with Layer > Model a Solid. Select picks the top face; 2 turns on edge mode and the face becomes its eight edges (its outline and the hole the small rectangle makes); a double click on the band picks the whole band (straight on across corners where four edges meet); Shift double click adds the small rectangle's loop; 1 turns on point mode and the 8 edges become 8 corners; Command click takes one away; 3 turns on face mode and the small rectangle, the only face with every corner picked, is the pick; a triple click picks all 11 faces, which the panel counts; 3 again goes back to picking edges and faces. Points are model points (space model).",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 3, \"height\": 2}, {\"pushPull\": \"last\", \"distance\": 0.8}, {\"pushPull\": \"last\", \"distance\": 0.8, \"newFace\": true}, {\"draw\": \"rectangle\", \"on\": \"last\", \"center\": [0, 1.6, 0], \"width\": 1.2, \"height\": 0.8}]}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "nothing"
+    },
+    {
+      "do": "click",
+      "at": [
+        1.0,
+        1.6,
+        0.6
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "1 face"
+    },
+    {
+      "do": "describe",
+      "stage": "1-face-picked",
+      "note": "no pick mode: a click on the top picks the face, tinted in the accent, as before"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-face-picked"
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Pick Edges",
+      "reads": "Viewport header, on"
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "8 edges"
+    },
+    {
+      "do": "move",
+      "at": [
+        0.3,
+        0.8,
+        1
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "describe",
+      "stage": "2-edge-mode-hover",
+      "note": "Edge mode (2): the top became its eight edges (its outline and the small rectangle's, a hole in it), drawn 3 points wide with white dots at their ends; the band edge under the pointer is lit faintly"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-edge-mode-hover"
+    },
+    {
+      "do": "click",
+      "at": [
+        0.3,
+        0.8,
+        1
+      ],
+      "space": "model",
+      "count": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "4 edges"
+    },
+    {
+      "do": "describe",
+      "stage": "3-band-loop",
+      "note": "double click on the band left by the Option push: the loop runs straight on round all four sides"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-band-loop"
+    },
+    {
+      "do": "click",
+      "at": [
+        0.0,
+        1.6,
+        0.4
+      ],
+      "space": "model",
+      "count": 2,
+      "modifiers": [
+        "shift"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "8 edges"
+    },
+    {
+      "do": "describe",
+      "stage": "4-shift-adds-a-loop",
+      "note": "Shift double click on the small rectangle on top adds its loop: 8 edges"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-shift-adds-a-loop"
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Pick Points",
+      "reads": "Viewport header, on"
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "8 points"
+    },
+    {
+      "do": "describe",
+      "stage": "5-point-mode",
+      "note": "point mode (1): the 8 edges became their 8 corners, ringed in the accent; every corner the camera sees is a small dot"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-point-mode"
+    },
+    {
+      "do": "click",
+      "at": [
+        1.5,
+        0.8,
+        1
+      ],
+      "space": "model",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "7 points"
+    },
+    {
+      "do": "describe",
+      "stage": "6-command-takes-one",
+      "note": "Command click takes one corner off the pick"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-command-takes-one"
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "1 face"
+    },
+    {
+      "do": "describe",
+      "stage": "7-face-mode",
+      "note": "face mode (3): only the small rectangle has every corner picked, so it is the face picked"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-face-mode"
+    },
+    {
+      "do": "click",
+      "at": [
+        1.0,
+        1.6,
+        0.6
+      ],
+      "space": "model",
+      "count": 3
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "11 faces"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Faces",
+      "reads": "11"
+    },
+    {
+      "do": "describe",
+      "stage": "8-triple-click",
+      "note": "triple click picks every face joined to it: 11"
+    },
+    {
+      "do": "snapshot",
+      "name": "8-triple-click"
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Pick Faces",
+      "reads": "Viewport header"
+    },
+    {
+      "do": "click",
+      "at": [
+        30,
+        0,
+        30
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "nothing"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    }
+  ]
+}

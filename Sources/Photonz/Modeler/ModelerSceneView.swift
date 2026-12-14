@@ -195,8 +195,8 @@ final class ModelerStage {
         case .pull(let face, _, _, _)?, .offset(let face, _, _, _, _, _)?: face
         default: nil
         }
-        let picked: Int? = if case .face(let face)? = session.picked { face } else { nil }
-        let lit = pulling ?? hover ?? picked
+        let picked = Set(session.picks.compactMap { pick -> Int? in if case .face(let face) = pick { face } else { nil } })
+        let lit = (pulling ?? hover).map { [$0] } ?? picked
         let dark = isDark
         let drawings = view.drawings
         let wearsMaterials = drawings.looks.contains { $0.display.wearsMaterials }
@@ -272,11 +272,7 @@ final class ModelerStage {
             draftNode.addChildNode(node)
         }
 
-        // The picked edge, in the accent.
-        if case .edge(let edge)? = session.picked,
-           let node = Self.lines([session.body.points(ofEdge: edge)], colour: .controlAccentColor, onTop: true) {
-            draftNode.addChildNode(node)
-        }
+        // Picked edges and points are drawn over the view (`ModelerPickMarks`).
 
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
         if let hint = session.inference { drawGuide(hint, session: session) }
@@ -650,11 +646,19 @@ final class ModelerSceneNSView: SCNView {
         if orbiting != nil {
             orbiting = nil
             // Select's click that never became an orbit picks what is under
-            // it: what Frame Selection frames.
+            // it: what Frame Selection frames. Shift adds, Command takes
+            // away; a double click picks a loop, a triple click everything
+            // joined (`ModelerPicking`).
             if pressedAt != nil {
                 pressedAt = nil
                 let r = ray(p)
-                controller.change { $0.pick(r) }
+                let flags = event.modifierFlags
+                let change: ModelerPickChange = flags.contains(.command) ? .remove : flags.contains(.shift) ? .add : .replace
+                switch event.clickCount {
+                case 2: controller.change { $0.pickLoop(r, change) }
+                case 3...: controller.change { $0.pickConnected(r, change) }
+                default: controller.change { $0.pick(r, change) }
+                }
             }
             return
         }
