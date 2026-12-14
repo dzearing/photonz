@@ -1,0 +1,939 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-blueprints-walk",
+ "seed": "Blueprints in the modelling views, at Next defaults with no flag changed (task blueprints-in-the-modelling-views-a-side-top-fro). Four drawings of a made-up coupe (Scripts/make-blueprint-fixtures.py, 371 pixels a metre on purpose) are let go one on each viewport of the four-up (Top, Front, Right, and the fourth turned to Back), each is set to its real size by Set Size on its right-click menu (two clicks on its dimension line and the metres typed), turned or flipped to face the same way, dragged so its origin sits on the model's, shown in perspective and locked; a Select click on a locked one picks nothing, a block is drawn and pulled through them, undo and redo walk the locks, and Done shows the canvas without them. Model-space points (space model) are aimed through the active viewport, made active with modeler_layout. The points were worked out from where a drop places each drawing in a 506 by 433 viewport (/tmp generator in the task log).",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "key",
+   "key": "q",
+   "modifiers": [
+    "control",
+    "option"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "1-four-up",
+   "note": "The modelling view in four viewports, nothing in them yet"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-empty"
+  },
+  {
+   "do": "dropImage",
+   "file": "fixtures/blueprints/coupe-top.png",
+   "at": [
+    253,
+    216
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "dropImage",
+   "file": "fixtures/blueprints/coupe-front.png",
+   "at": [
+    761,
+    216
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"layout\": \"four\", \"viewport\": \"4\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"back\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "dropImage",
+   "file": "fixtures/blueprints/coupe-back.png",
+   "at": [
+    761,
+    651
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "dropImage",
+   "file": "fixtures/blueprints/coupe-side.png",
+   "at": [
+    253,
+    651
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "2-dropped",
+   "note": "The top, front, back and side drawings each let go on its own viewport: each stands there, faded, behind the grid; the side one, dropped last, is picked"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-dropped"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"layout\": \"four\", \"viewport\": \"3\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Flip Horizontal"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.483,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Set Size…"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "click",
+   "at": [
+    0.0,
+    0.0654,
+    -1.548
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.0,
+    0.0654,
+    1.548
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.0,
+    0.0654,
+    1.548
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "4"
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "snapshot",
+   "name": "3-side-sizing"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.0,
+    -0.2645,
+    -0.323
+   ],
+   "to": [
+    0,
+    0,
+    0
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "4-side",
+   "note": "The side flipped, set to a 2.45 m wheelbase from its two wheel centres, and slid so its wheels stand on the ground at the origin"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-side-lined-up"
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.6738,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Show in Perspective"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.6738,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Lock Blueprint"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"layout\": \"four\", \"viewport\": \"1\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Rotate 90° Right"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    -0.017,
+    0.0,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Set Size…"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.4532,
+    0.0,
+    2.8053
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.4532,
+    0.0,
+    -2.8305
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.4532,
+    0.0,
+    -2.8305
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "4"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "4"
+  },
+  {
+   "do": "key",
+   "key": "6"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "drag",
+   "from": [
+    -0.3032,
+    0.0,
+    0.5853
+   ],
+   "to": [
+    0,
+    0,
+    0
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Show in Perspective"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Lock Blueprint"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"layout\": \"four\", \"viewport\": \"2\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.469,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Set Size…"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.1826,
+    -1.5606,
+    0.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    2.1826,
+    -1.5606,
+    0.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    2.1826,
+    -1.5606,
+    0.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "9"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "drag",
+   "from": [
+    -1.2326,
+    -1.3106,
+    0.0
+   ],
+   "to": [
+    0,
+    0,
+    0
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.6469,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Lock Blueprint"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"layout\": \"four\", \"viewport\": \"4\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.469,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Set Size…"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "click",
+   "at": [
+    2.1826,
+    -1.5606,
+    0.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.1826,
+    -1.5606,
+    0.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.1826,
+    -1.5606,
+    0.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "9"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "drag",
+   "from": [
+    1.2326,
+    -1.3106,
+    0.0
+   ],
+   "to": [
+    0,
+    0,
+    0
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.0,
+    0.6469,
+    0.0
+   ],
+   "space": "model",
+   "choose": "Lock Blueprint",
+   "shot": "5-back-menu"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "6-lined-up",
+   "note": "All four set to real size, lined up on the origin and locked"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-lined-up"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_blueprint",
+   "arguments": "{}"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_blueprint",
+   "arguments": "{}"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command",
+    "shift"
+   ],
+   "menuItem": "Redo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command",
+    "shift"
+   ],
+   "menuItem": "Redo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_blueprint",
+   "arguments": "{}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"layout\": \"four\", \"viewport\": \"1\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5391,
+    0.0,
+    1.0782
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "7-locked-click",
+   "note": "Select clicked on the locked top drawing: nothing is picked, no outline"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-locked-click"
+  },
+  {
+   "do": "key",
+   "key": "r"
+  },
+  {
+   "do": "click",
+   "at": [
+    -0.9,
+    0,
+    -2.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.9,
+    0,
+    2.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.9,
+    0,
+    2.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expectLayers",
+   "count": 2
+  },
+  {
+   "do": "key",
+   "key": "p"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "8-traced",
+   "note": "A block about the car's size drawn over the locked plan and pulled up 1.1 m: the drawings stay behind it in every view"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-traced"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_layout\", \"arguments\": {\"layout\": \"four\", \"viewport\": \"4\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "9-iso",
+   "note": "Back to Iso: the side and plan stand in their places round the block, which hides what is behind it"
+  },
+  {
+   "do": "snapshot",
+   "name": "9-iso"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "10-canvas",
+   "note": "Done: the canvas shows the block alone; no blueprint is drawn there"
+  },
+  {
+   "do": "snapshot",
+   "name": "10-canvas"
+  }
+ ]
+}

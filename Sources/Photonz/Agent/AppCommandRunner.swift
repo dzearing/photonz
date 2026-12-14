@@ -54,6 +54,7 @@ extension EditorState {
         case .modelerShowEdges: modelerView.showsEdges
         case .modelerShowGroundShadow: modelerView.showsGroundShadow
         case .modelerShowGuides: modelerView.showsGuides
+        case .modelerShowBlueprints: modelerView.showsBlueprints
         case .modelerRoundCorners: modeler?.session.roundsCorners ?? false
         case .modelerKeepLevel: modeler?.session.sweepHold == .level
         case .modelerLayout: modelerView.layout == .four
@@ -389,6 +390,16 @@ extension EditorState {
         case .modelerShowEdges: changeModelerView { $0.showsEdges.toggle() }
         case .modelerShowGroundShadow: changeModelerView { $0.showsGroundShadow.toggle() }
         case .modelerShowGuides: changeModelerView { $0.showsGuides.toggle() }
+        case .modelerShowBlueprints: changeModelerView { $0.showsBlueprints.toggle() }
+        case .modelerAddBlueprint:
+            guard let modeler else { break }
+            if let path = call.word("path") {
+                let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+                let pane = modeler.activePane
+                modeler.dropBlueprint(url, pane: pane, size: modeler.stage?.size(of: pane) ?? CGSize(width: 1000, height: 800))
+            } else {
+                modeler.chooseBlueprint()
+            }
         case .modelerDeleteGuides: modeler?.deleteAllGuides()
         case .modelerRoundCorners: modeler?.toggleRoundCorners()
         case .modelerKeepLevel: modeler?.toggleSweepHold()
@@ -709,7 +720,8 @@ extension EditorState {
         case .modelASolid: return hasDocument && Experiments.shared.modelerEnabled && modeler == nil
         case .modelerDisplay:
             return modeler != nil && call.word("mode").flatMap(ModelerDisplay.init(named:)) != nil
-        case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow, .modelerShowGuides:
+        case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow, .modelerShowGuides,
+             .modelerShowBlueprints, .modelerAddBlueprint:
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerRoundCorners: return modeler != nil

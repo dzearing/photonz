@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-14T21:49:16.490Z",
+  "updated": "2026-12-14T22:02:52.602Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -131,6 +131,10 @@
     {
       "t": "2026-12-14T21:49:16.489Z",
       "note": "2026-12-14 (from the sweep task's runner): LightEnvironmentRenderTests.theDomesGrainIsAtLeastHalvedAtTheSameCost failed once in a full local Scripts/test.sh run (smooth 155.6 ms GPU vs a 92.5 ms bound) and passed alone at once: a GPU timing read against a flat bound while the other suites load the machine."
+    },
+    {
+      "t": "2026-12-14T22:02:52.601Z",
+      "note": "Run 49359079485 (commit 368af4903) slice 3 red again: render tests timing out at 150-900 s each on the runner and then failing their thresholds (RealLightDocumentTests theCardThrowsItsShadowOnTheWall / theShadowMovesWithTheLight, CameraLensRenderTests 85mm, FibreRenderTests furBreaksItsOutline, LightTransportPerfTests varnishedWood/clearGlass, StageFloorsRenderTests aClearPaneDoesNotRead, TextRevealRenderTests every behaviour, HEVCTenBitExportTests writerFailed -11800). Seen by the blueprints runner, 2026-12-14."
     }
   ]
 }

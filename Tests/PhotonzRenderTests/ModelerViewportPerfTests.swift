@@ -172,6 +172,28 @@ struct ModelerViewportPerfTests {
         return Double(differ) / Double(cg.width * cg.height)
     }
 
+    /// The share of pixels that differ between two pictures of one size.
+    static func changedShare(_ a: NSImage, _ b: NSImage) -> Double {
+        func pixels(_ image: NSImage) -> (Int, Int, [UInt8])? {
+            guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+                  let ctx = CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8,
+                                      bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+                  let data = ctx.data else { return nil }
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+            let px = data.bindMemory(to: UInt8.self, capacity: cg.width * cg.height * 4)
+            return (cg.width, cg.height, Array(UnsafeBufferPointer(start: px, count: cg.width * cg.height * 4)))
+        }
+        guard let (w, h, p) = pixels(a), let (w2, h2, q) = pixels(b), w == w2, h == h2 else { return 0 }
+        var differ = 0
+        for i in 0..<(w * h) {
+            let d = abs(Int(p[i * 4]) - Int(q[i * 4])) + abs(Int(p[i * 4 + 1]) - Int(q[i * 4 + 1]))
+                + abs(Int(p[i * 4 + 2]) - Int(q[i * 4 + 2]))
+            if d > 12 { differ += 1 }
+        }
+        return Double(differ) / Double(w * h)
+    }
+
     static func ms(_ d: Duration) -> Double {
         Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15
     }
@@ -427,5 +449,104 @@ struct ModelerViewportPerfTests {
         for (pane, share) in shares.enumerated() { #expect(share > 0.005, "viewport \(pane + 1) drew \(share) of its picture") }
         print(String(format: "[perf] modelling view four-up, 20,184 faces, four 1015x868 4x MSAA, orbiting Iso: frame (all four) median %.2fms, 95th %.2fms; drawn %@",
                      median, worst, shares.map { String(format: "%.0f%%", $0 * 100) }.joined(separator: " ")))
+    }
+
+    // MARK: Blueprints
+
+    /// A 4K drawing (4096 by 2304) of lines on paper, as a scanned blueprint is.
+    static func fourK(_ seed: Int) -> CGImage? {
+        let w = 4096, h = 2304
+        guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.setFillColor(CGColor(red: 0.99, green: 0.99, blue: 0.98, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        ctx.setStrokeColor(CGColor(red: 0.11, green: 0.16, blue: 0.25, alpha: 1))
+        ctx.setLineWidth(6)
+        for i in 0..<40 {
+            let r = CGFloat(200 + (i * 37 + seed * 11) % 900)
+            ctx.strokeEllipse(in: CGRect(x: CGFloat(w / 2) - r * 1.6, y: CGFloat(h / 2) - r / 2, width: r * 3.2, height: r))
+        }
+        return ctx.makeImage()
+    }
+
+    /// Four 4K blueprints in the four-up: one in each of Top, Front and
+    /// Right, flat behind the model, and a Back one; all four also standing
+    /// in Iso in perspective, the most a viewport can be asked to draw.
+    static func addBlueprints(to stage: FourUp) -> [ModelerBlueprint] {
+        let (lo, hi) = bounds
+        let centre = (lo + hi) * 0.5
+        let span = max(hi.x - lo.x, hi.z - lo.z) * 1.2
+        var placed: [ModelerBlueprint] = []
+        let cameras = (0..<4).map { pane -> ModelerCamera? in
+            var settings = ModelerViewSettings()
+            settings.layout = .four
+            return settings.startCamera(pane: pane, bounds: (lo, hi))
+        }
+        for (i, view) in [ModelerStandardView.top, .front, .right, .back].enumerated() {
+            guard let picture = fourK(i) else { continue }
+            let b = ModelerBlueprint(image: ImageRef(pixelSize: CGSize(width: picture.width, height: picture.height)),
+                                     name: "4K \(view.title)", view: view, centre: centre,
+                                     metresPerPixel: span / Double(picture.width), inPerspective: true)
+            for showing in [ModelerBlueprint.Showing.behind, .standing] {
+                let mask = ModelerViewport.blueprintCategories(b, as: showing, cameras: cameras)
+                guard mask != 0 else { continue }
+                let node = ModelerViewport.blueprintNode(b, picture: picture, behind: showing == .behind)
+                ModelerViewport.setCategory(node, mask)
+                stage.scene.rootNode.addChildNode(node)
+            }
+            placed.append(b)
+        }
+        for (pane, node) in stage.cameras.enumerated() {
+            node.camera?.categoryBitMask |= ModelerViewport.Category.blueprint(pane)
+        }
+        return placed
+    }
+
+    @Test("Four 4K blueprints add under 1 ms to a four-up orbit frame, and every viewport draws them")
+    func fourBlueprintsCostUnderAMillisecond() throws {
+        _ = Self.shape
+        let stage = try #require(FourUp(width: 1015, height: 868))
+        stage.draw(0)
+        stage.draw(1)
+        func frames(_ label: String, from: Int) -> [Double] {
+            var out: [Double] = []
+            // This Mac, 2026-12-14: see the [perf] line.
+            _ = MachineSpeed.checkFrames(label, baselineMS: 1.2, frames: 30) { step in
+                let start = ContinuousClock.now
+                stage.draw(from + step)
+                out.append(Self.ms(ContinuousClock.now - start))
+            }
+            return out.sorted()
+        }
+        let without = frames("Modelling view four-up orbit, no blueprints", from: 2)
+        let before = (0..<4).map { stage.picture($0) }
+        let placed = Self.addBlueprints(to: stage)
+        #expect(placed.count == 4)
+        // The first frame uploads the four pictures (and makes their
+        // mipmaps): a one-off on placing them, read separately.
+        let upload = ContinuousClock.now
+        stage.draw(100)
+        let uploadMS = Self.ms(ContinuousClock.now - upload)
+        stage.draw(101)
+        let with = frames("Modelling view four-up orbit, four 4K blueprints", from: 102)
+        let after = (0..<4).map { stage.picture($0) }
+        // Every viewport draws them: a good part of each picture changed.
+        for pane in 0..<4 {
+            if let dump = ProcessInfo.processInfo.environment["PHOTONZ_MODELER_PERF_DUMP"] {
+                try? before[pane].tiffRepresentation?.write(to: URL(fileURLWithPath: "\(dump)/blueprints-\(pane)-without.tiff"))
+                try? after[pane].tiffRepresentation?.write(to: URL(fileURLWithPath: "\(dump)/blueprints-\(pane)-with.tiff"))
+            }
+            let changed = Self.changedShare(before[pane], after[pane])
+            #expect(changed > 0.03, "viewport \(pane + 1): \(changed) of its picture changed")
+        }
+        let cost = with[with.count / 2] - without[without.count / 2]
+        let worst = with[with.count * 95 / 100] - without[without.count * 95 / 100]
+        print(String(format: "[perf] modelling view four-up, four 4K blueprints (4096x2304, all four standing in Iso too), orbiting Iso: frame median %.2fms without, %.2fms with, cost %.2fms median, %.2fms at the 95th; first frame after placing them %.1fms",
+                     without[without.count / 2], with[with.count / 2], cost, worst, uploadMS))
+        // The bar from the task: under 1 ms a frame. Read as the difference
+        // of two medians taken back to back on this machine, so the machine's
+        // own speed is in both and cancels.
+        #expect(cost < 1.0, "four 4K blueprints cost \(cost)ms a frame")
     }
 }

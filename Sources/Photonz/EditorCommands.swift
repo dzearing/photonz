@@ -3115,6 +3115,9 @@ struct EditorCommands: Commands {
                     get: { editor?.modelerView.showsGuides ?? true },
                     set: { _ in editor?.run(.modelerShowGuides) }))
                 .keyboardShortcut(";", modifiers: .command)
+                Toggle("Blueprints", isOn: Binding(
+                    get: { editor?.modelerView.showsBlueprints ?? true },
+                    set: { _ in editor?.run(.modelerShowBlueprints) }))
             }
             // The unit sizes are read and typed in (`ModelerUnits.swift`);
             // its precision is the panel's, under Units.
@@ -3125,6 +3128,10 @@ struct EditorCommands: Commands {
                         set: { _ in editor?.run(.modelerUnits, ["unit": .string(unit.rawValue)]) }))
                 }
             }
+            // A drawing to trace over, into the active viewport's view
+            // (`ModelerBlueprint.swift`); a picture dropped on a viewport
+            // does the same.
+            Button("Add Blueprint\u{2026}") { editor?.run(.modelerAddBlueprint) }
             // One viewport or four; from four, the active one alone. One key
             // both ways, Blender's Toggle Quad View (UX-PATTERNS §7, the
             // modelling view's keys; `pages/modeler.html`).

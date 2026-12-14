@@ -59,6 +59,8 @@ struct ModelingView: View {
         .onChange(of: bodyRef) { _, _ in controller.syncFromDocument() }
         // An undo of a guide laid or deleted changes no body.
         .onChange(of: documentGuides) { _, _ in controller.syncFromDocument() }
+        // Nor does a blueprint added, moved or taken away, by hand, undo or agent.
+        .onChange(of: editorState.document?.blueprints ?? []) { _, _ in controller.blueprintsChanged() }
         // View ▸ Standard Views ▸ Save View…: a name is typed, so a sheet
         // asks for it (`pages/modeler.html`).
         .sheet(isPresented: Binding(get: { controller.isNamingView }, set: { controller.isNamingView = $0 })) {
@@ -104,7 +106,9 @@ struct ModelingView: View {
     @ViewBuilder
     private func readout(in size: CGSize, pane: Int) -> some View {
         let _ = controller.revision
-        if let words = controller.session.readout, let anchor = controller.session.readoutAnchor,
+        let sizing = controller.sizingReadout
+        if let words = sizing?.words ?? controller.session.readout,
+           let anchor = sizing?.at ?? controller.session.readoutAnchor,
            let p = controller.camera(of: pane).project(anchor, in: size) {
             Text(words)
                 .font(.system(size: 12, weight: .semibold).monospacedDigit())

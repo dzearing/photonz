@@ -56,6 +56,13 @@ final class ModelerStage {
     private let gridNode = SCNNode()
     private let pointNode = SCNNode()
     private let hiddenNode = SCNNode()
+    /// The document's blueprints (`ModelerBlueprint`), and the picked one's
+    /// outline and Set Size's line over them.
+    private let blueprintNode = SCNNode()
+    private let blueprintMarks = SCNNode()
+    /// Each blueprint's two nodes (flat behind, standing) and the picture
+    /// they were made with, by its id.
+    private var blueprintsDrawn: [UUID: (image: ImageRef, behind: SCNNode, standing: SCNNode)] = [:]
     /// The ground the model's soft shadow falls on: shows nothing but it.
     private let shadowFloor = SCNNode()
     private let keyLight = SCNNode()
@@ -83,7 +90,7 @@ final class ModelerStage {
     init(controller: ModelerController) {
         self.controller = controller
         scene.rootNode.addChildNode(world)
-        for node in [gridNode] + drawingNodes + [hiddenNode, draftNode, pointNode] {
+        for node in [blueprintNode, gridNode] + drawingNodes + [hiddenNode, blueprintMarks, draftNode, pointNode] {
             world.addChildNode(node)
         }
         addLights(to: scene.rootNode)
@@ -278,6 +285,7 @@ final class ModelerStage {
         }
 
         drawGuides(session)
+        drawBlueprints()
 
         // The edge the eraser would take, in the redline red.
         if session.tool == .eraser, let edge = session.hoverEdge,
@@ -301,8 +309,85 @@ final class ModelerStage {
         // Lines never cast a shadow: only the model's faces do.
         Self.castNoShadow(draftNode)
         Self.castNoShadow(pointNode)
+        Self.castNoShadow(blueprintMarks)
 
         for viewport in liveViews { viewport.place(drawings.slot[viewport.pane] ?? 0) }
+    }
+
+    /// The size of viewport `pane` on screen, when it is.
+    func size(of pane: Int) -> CGSize? {
+        liveViews.first { $0.pane == pane }?.bounds.size
+    }
+
+    /// The blueprints, each drawn by the viewports that show it: flat behind
+    /// everything in its own view, standing in its place in a perspective
+    /// one that asks for it (`ModelerBlueprint.showing`). A node is made
+    /// once per picture and only moved, sized and faded after that. The
+    /// picked one is outlined in the accent; Set Size draws its line in the
+    /// redline red.
+    private func drawBlueprints() {
+        let shown = controller.shownBlueprints
+        let cameras = controller.paneCameras
+        let ids = Set(shown.map(\.id))
+        for (id, drawn) in blueprintsDrawn where !ids.contains(id) {
+            drawn.behind.removeFromParentNode()
+            drawn.standing.removeFromParentNode()
+            blueprintsDrawn[id] = nil
+        }
+        for b in shown {
+            var drawn = blueprintsDrawn[b.id]
+            if drawn?.image != b.image {
+                drawn?.behind.removeFromParentNode()
+                drawn?.standing.removeFromParentNode()
+                let picture = controller.editor?.store.image(for: b.image)
+                let made = (image: b.image,
+                            behind: ModelerViewport.blueprintNode(b, picture: picture, behind: true),
+                            standing: ModelerViewport.blueprintNode(b, picture: picture, behind: false))
+                blueprintNode.addChildNode(made.behind)
+                blueprintNode.addChildNode(made.standing)
+                blueprintsDrawn[b.id] = made
+                drawn = made
+            }
+            guard let drawn else { continue }
+            for (node, showing) in [(drawn.behind, ModelerBlueprint.Showing.behind), (drawn.standing, .standing)] {
+                let mask = ModelerViewport.blueprintCategories(b, as: showing, cameras: cameras)
+                node.isHidden = mask == 0
+                node.categoryBitMask = mask
+                if mask != 0 { ModelerViewport.fit(node, to: b) }
+            }
+        }
+        // Their order on screen is the document's: the last on top.
+        for (i, b) in shown.enumerated() {
+            blueprintsDrawn[b.id]?.behind.renderingOrder = ModelerViewport.BlueprintOrder.behind + i
+            blueprintsDrawn[b.id]?.standing.renderingOrder = ModelerViewport.BlueprintOrder.standing
+        }
+
+        blueprintMarks.childNodes.forEach { $0.removeFromParentNode() }
+        guard let picked = controller.blueprint(controller.pickedBlueprint), ids.contains(picked.id) else { return }
+        let mask = ModelerViewport.blueprintCategories(picked, as: .behind, cameras: cameras)
+            | ModelerViewport.blueprintCategories(picked, as: .standing, cameras: cameras)
+        guard mask != 0 else { return }
+        let corners = picked.corners
+        if let outline = Self.lines([corners + [corners[0]]], colour: .controlAccentColor, onTop: true) {
+            ModelerViewport.setCategory(outline, mask)
+            blueprintMarks.addChildNode(outline)
+        }
+        if let s = controller.sizing, s.id == picked.id, let a = s.first {
+            let p = picked.point(atPixel: a)
+            var runs: [[Vec3]] = []
+            if let c = s.end { runs.append([p, picked.point(atPixel: c)]) }
+            // A small cross at each point clicked.
+            let arm = max(picked.width, picked.height) * 0.008
+            let f = picked.frame
+            for q in [p] + (s.second.map { [picked.point(atPixel: $0)] } ?? []) {
+                runs.append([q - f.right * arm, q + f.right * arm])
+                runs.append([q - f.up * arm, q + f.up * arm])
+            }
+            if let line = Self.lines(runs, colour: Self.redline, onTop: true) {
+                ModelerViewport.setCategory(line, mask)
+                blueprintMarks.addChildNode(line)
+            }
+        }
     }
 
     /// The line a hint runs along, from the corner it runs from, in its
@@ -536,6 +621,8 @@ final class ModelerSceneNSView: SCNView {
     /// Where Select's press went down, until it moves far enough to be an
     /// orbit rather than a click that picks.
     private var pressedAt: CGPoint?
+    /// Where a drag moving the picked blueprint last was.
+    private var movingBlueprintFrom: CGPoint?
     private var tracking: NSTrackingArea?
 
     var controller: ModelerController { stage.controller }
@@ -561,6 +648,8 @@ final class ModelerSceneNSView: SCNView {
         stage.scene.rootNode.addChildNode(cameraNode)
         pointOfView = cameraNode
         stage.add(self)
+        // A picture let go on a viewport becomes a blueprint in its view.
+        registerForDraggedTypes([.fileURL])
         setAccessibilityLabel(pane == ModelerViewSettings.mainPane ? "Model" : "Model, viewport \(pane + 1)")
         setAccessibilityRole(.group)
     }
@@ -632,6 +721,7 @@ final class ModelerSceneNSView: SCNView {
         lens.usesOrthographicProjection = camera.parallel
         lens.orthographicScale = camera.halfHeightAtTarget
         lens.categoryBitMask = ModelerViewport.cameraCategories(slot: slot, pane: look, eyeAboveGround: camera.eye.y >= 0)
+            | ModelerViewport.Category.blueprint(pane)
         cameraNode.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
         // The camera's own up, so a view straight down (Top, Bottom) keeps
         // the back at the top of the view.
@@ -714,6 +804,7 @@ final class ModelerSceneNSView: SCNView {
             $0.viewHeight = height
             $0.move(r, at: p)
         }
+        if controller.sizing != nil { controller.sizingHover(r) }
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -721,6 +812,17 @@ final class ModelerSceneNSView: SCNView {
         controller.activate(pane)
         controller.pointer(in: pane)
         let p = viewPoint(event)
+        // Set Size takes its two clicks on the blueprint, whatever is in hand.
+        if controller.sizing != nil {
+            controller.sizingClick(ray(p))
+            return
+        }
+        // Select on the picked blueprint slides it rather than orbiting.
+        if controller.session.tool == .select, !event.modifierFlags.contains(.control),
+           !controller.session.pressesSomething, controller.pressesPickedBlueprint(ray(p), pane: pane) {
+            movingBlueprintFrom = p
+            return
+        }
         // Select on a sweep's path point moves it rather than orbiting.
         let pressesPoint = controller.session.pressesSomething && !event.modifierFlags.contains(.control)
         if !pressesPoint, controller.session.tool == .select || event.modifierFlags.contains(.control) {
@@ -741,6 +843,11 @@ final class ModelerSceneNSView: SCNView {
 
     override func mouseDragged(with event: NSEvent) {
         let p = viewPoint(event)
+        if let from = movingBlueprintFrom {
+            controller.moveBlueprint(from: from, to: p, pane: pane, size: bounds.size)
+            movingBlueprintFrom = p
+            return
+        }
         if orbiting != nil {
             orbit(to: p)
             return
@@ -754,6 +861,11 @@ final class ModelerSceneNSView: SCNView {
 
     override func mouseUp(with event: NSEvent) {
         let p = viewPoint(event)
+        if movingBlueprintFrom != nil {
+            movingBlueprintFrom = nil
+            controller.endBlueprintMove()
+            return
+        }
         if orbiting != nil {
             orbiting = nil
             // Select's click that never became an orbit picks what is under
@@ -768,7 +880,10 @@ final class ModelerSceneNSView: SCNView {
                 switch event.clickCount {
                 case 2: controller.change { $0.pickLoop(r, change) }
                 case 3...: controller.change { $0.pickConnected(r, change) }
-                default: controller.change { $0.pick(r, change) }
+                default:
+                    controller.change { $0.pick(r, change) }
+                    // Nothing of the model under it: an unlocked blueprint.
+                    if change == .replace { controller.pickAfterModel(r, pane: pane) }
                 }
             }
             return
@@ -802,9 +917,115 @@ final class ModelerSceneNSView: SCNView {
             item.representedObject = NSValue(point: viewPoint(event))
             menu.addItem(item)
         }
+        // On a blueprint, locked or not: its own rows (a locked one only
+        // offers to unlock).
+        if let b = controller.blueprint(under: r, pane: pane, takingLocked: true) {
+            if !menu.items.isEmpty { menu.addItem(.separator()) }
+            for item in blueprintItems(b) { menu.addItem(item) }
+        }
         guard !menu.items.isEmpty else { return nil }
         controller.activate(pane)
         return menu
+    }
+
+    /// The right-click rows of blueprint `b`.
+    private func blueprintItems(_ b: ModelerBlueprint) -> [NSMenuItem] {
+        func row(_ title: String, _ action: Selector, _ value: Any? = nil, on: Bool = false) -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+            item.target = self
+            item.representedObject = value ?? b.id
+            item.state = on ? .on : .off
+            return item
+        }
+        if b.locked { return [row("Unlock Blueprint", #selector(unlockBlueprint(_:)))] }
+        let opacity = NSMenuItem(title: "Opacity", action: nil, keyEquivalent: "")
+        let levels = NSMenu(title: "Opacity")
+        for percent in [25, 50, 75, 100] {
+            levels.addItem(row("\(percent)%", #selector(setBlueprintOpacity(_:)), [b.id, percent] as [Any],
+                               on: Int((b.opacity * 100).rounded()) == percent))
+        }
+        opacity.submenu = levels
+        return [row("Set Size\u{2026}", #selector(sizeBlueprint(_:))),
+                row("Rotate 90\u{00B0} Right", #selector(turnBlueprintRight(_:))),
+                row("Rotate 90\u{00B0} Left", #selector(turnBlueprintLeft(_:))),
+                row("Flip Horizontal", #selector(flipBlueprint(_:)), on: b.flipped),
+                opacity,
+                row("Show in Perspective", #selector(toggleBlueprintPerspective(_:)), on: b.inPerspective),
+                row("Lock Blueprint", #selector(lockBlueprint(_:))),
+                .separator(),
+                row("Delete Blueprint", #selector(deleteBlueprint(_:)))]
+    }
+
+    @objc private func sizeBlueprint(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        controller.startSizing(id)
+    }
+
+    @objc private func turnBlueprintRight(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        controller.turnBlueprint(id, clockwise: true)
+    }
+
+    @objc private func turnBlueprintLeft(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        controller.turnBlueprint(id, clockwise: false)
+    }
+
+    @objc private func flipBlueprint(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        controller.flipBlueprint(id)
+    }
+
+    @objc private func setBlueprintOpacity(_ sender: NSMenuItem) {
+        guard let pair = sender.representedObject as? [Any], let id = pair.first as? UUID,
+              let percent = pair.last as? Int else { return }
+        controller.setBlueprintOpacity(id, Double(percent) / 100)
+    }
+
+    @objc private func toggleBlueprintPerspective(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID, let b = controller.blueprint(id) else { return }
+        controller.setBlueprintInPerspective(id, !b.inPerspective)
+    }
+
+    @objc private func lockBlueprint(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        controller.setBlueprintLocked(id, true)
+    }
+
+    @objc private func unlockBlueprint(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        controller.setBlueprintLocked(id, false)
+    }
+
+    @objc private func deleteBlueprint(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID else { return }
+        controller.deleteBlueprint(id)
+    }
+
+    // MARK: A picture let go on the viewport
+
+    /// The picture files on a drag, if all it carries are pictures.
+    private func blueprintFiles(_ info: NSDraggingInfo) -> [URL] {
+        let urls = info.draggingPasteboard.readObjects(forClasses: [NSURL.self],
+                                                       options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        return urls.allSatisfy(EditorState.isBlueprintPicture) ? urls : []
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        blueprintFiles(sender).isEmpty ? [] : .copy
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        blueprintFiles(sender).isEmpty ? [] : .copy
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        let urls = blueprintFiles(sender)
+        guard !urls.isEmpty else { return false }
+        controller.activate(pane)
+        var took = false
+        for url in urls where controller.dropBlueprint(url, pane: pane, size: bounds.size) { took = true }
+        return took
     }
 
     @objc private func switchSweepHold(_ sender: NSMenuItem) {

@@ -24,6 +24,8 @@ enum AgentModelWork {
             return try extrude(AgentDocuments.editor(id).get(), call)
         case .setDevice(let id, let call):
             return try setDevice(AgentDocuments.editor(id).get(), call)
+        case .setBlueprint(let id, let call):
+            return try setBlueprint(AgentDocuments.editor(id).get(), call)
         default:
             throw Failure("not a model request")
         }
@@ -125,6 +127,66 @@ enum AgentModelWork {
                                                            width: Double(layer.frame.width),
                                                            height: Double(layer.frame.height)),
                              body: ModelerRead(body)))
+    }
+
+    /// set_blueprint: a picture added to a flat view, or a blueprint sized,
+    /// moved, faded, locked or taken away, one undo step; the answer is the
+    /// document's blueprints.
+    private static func setBlueprint(_ editor: EditorState, _ call: AgentBlueprintCall) throws -> Answer {
+        guard editor.document != nil else { throw Failure("set_blueprint: no document is open.") }
+        // What the call changes, applied to a blueprint as it stands.
+        let change: (inout ModelerBlueprint) -> Void = { b in
+            if let view = call.view, view != b.view {
+                b.view = view
+                b = b.moved(by: .zero)
+            }
+            if let m = call.measure, let sized = b.sized(from: m.from, to: m.to, distance: m.distance) { b = sized }
+            if let w = call.width { b = b.withWidth(w) }
+            if let c = call.center { b.centre = c }
+            if let by = call.move { b = b.moved(by: by) }
+            if let o = call.opacity { b.setOpacity(o) }
+            if let l = call.locked { b.locked = l }
+            if let p = call.perspective { b.inPerspective = p }
+            if let t = call.turn { b.quarterTurns = ((b.quarterTurns + t) % 4 + 4) % 4 }
+            if let f = call.flipped { b.flipped = f }
+        }
+        if let path = call.path {
+            let url = URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                throw Failure("set_blueprint: there is no file at \(path).")
+            }
+            let view = call.view ?? .front
+            // Where a person's drop on that view lands: a viewport looking
+            // from it, else the view's own start.
+            let shown = editor.modeler.flatMap { m in
+                (0..<ModelerViewSettings.paneCount).map { m.camera(of: $0) }.first { $0.standardView == view }
+            }
+            let looking = shown ?? ModelerCamera.start.looking(from: view)
+            do {
+                // The add and everything else the call says, one undo step.
+                try editor.addBlueprint(from: url) { ref, name in
+                    var b = ModelerBlueprint.placed(ref, name: name, camera: looking, in: CGSize(width: 1000, height: 800))
+                    change(&b)
+                    return b
+                }
+            } catch let failure as EditorState.BlueprintFailure {
+                throw Failure("set_blueprint: \(failure.words)")
+            }
+        } else if let said = call.blueprint {
+            guard let id = UUID(uuidString: said), editor.document?.blueprint(id: id) != nil else {
+                throw Failure("set_blueprint: no blueprint \(said); call with nothing else to list them.")
+            }
+            if call.remove {
+                editor.removeBlueprint(id)
+            } else {
+                editor.changeBlueprint(id, change)
+            }
+        }
+        return .json(Blueprints(blueprints: (editor.document?.blueprints ?? []).map(AgentBlueprintRead.init)))
+    }
+
+    private struct Blueprints: Encodable {
+        var blueprints: [AgentBlueprintRead]
     }
 
     private struct Modeled: Encodable {

@@ -204,6 +204,8 @@ public enum PackageIO {
             }
         }
         DocumentMedia.shelvedPictures(in: document).forEach(collect)
+        // The modelling view's reference drawings (`ModelerBlueprint`).
+        document.blueprints.map(\.image).forEach(collect)
         return refs
     }
 }

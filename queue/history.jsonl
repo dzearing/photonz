@@ -24581,3 +24581,15 @@
 {"t":"2026-12-14T21:49:16.406Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-14T21:49:16.491Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-14T21:49:28.136Z","ev":"task_pending","id":"sweep-a-curved-profile-along-any-curved-path-the","from":"in_progress","note":"Slice 3 (Pen, shapes as profiles, reshape by dragging a path point, Keep Level afterwards) landed with its walk and audit. Open: long-path reshape at 60 fps, Push Pull on shapes, standing-plane lock for the Pen, SketchUp side-by-side pictures and the 4K measured set."}
+{"t":"2026-12-14T22:02:10.021Z","ev":"sweep_pass","walks":10,"seconds":411,"resumed":true,"answered":186,"parts":2,"passed":181,"failed":5,"complete":false,"total":1310,"interrupted":true,"stoppedBy":"person"}
+{"t":"2026-12-14T22:02:10.249Z","ev":"task_started","id":"blueprints-in-the-modelling-views-a-side-top-fro","title":"Blueprints in the modelling views: a side, top, front and back picture set to the car's real size, faded and locked","priority":"p1-high"}
+{"t":"2026-12-14T22:02:52.603Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-14T22:13:37.570Z","ev":"task_note","id":"blueprints-in-the-modelling-views-a-side-top-fro"}
+{"t":"2026-12-14T22:39:22.537Z","ev":"task_created","id":"a-rectangle-drawn-in-the-modelling-view-is-plain","priority":"p1-high","title":"A rectangle drawn in the modelling view is plainly visible the moment it is finished: a light face with crisp dark edges, never dark on dark"}
+{"t":"2026-12-14T22:39:22.677Z","ev":"task_resequenced","id":"a-rectangle-drawn-in-the-modelling-view-is-plain","from":195,"to":0.1}
+{"t":"2026-12-14T22:40:38.157Z","ev":"task_created","id":"drag-with-select-to-pick-a-group-of-things-in-th","priority":"p1-high","title":"Drag with Select to pick a group of things in the modelling view: left to right picks what is inside, right to left picks what it touches"}
+{"t":"2026-12-14T22:40:38.302Z","ev":"task_resequenced","id":"drag-with-select-to-pick-a-group-of-things-in-th","from":195,"to":0.2}
+{"t":"2026-12-14T22:40:38.403Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T22:53:38.098Z","ev":"task_note","id":"drag-with-select-to-pick-a-group-of-things-in-th"}
+{"t":"2026-12-14T23:13:37.348Z","ev":"task_note","id":"blueprints-in-the-modelling-views-a-side-top-fro"}
+{"t":"2026-12-14T23:13:43.598Z","ev":"task_walks","id":"blueprints-in-the-modelling-views-a-side-top-fro","walks":["modeler-blueprints-walk"]}

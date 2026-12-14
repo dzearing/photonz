@@ -72,6 +72,28 @@ struct PackageIOTests {
         #expect(freshStore.image(for: logo)?.width == 48)
     }
 
+    /// A blueprint's drawing is on no layer, yet it is the document's: its
+    /// pixels go in the package and it opens where it was, at its size.
+    @Test func aBlueprintIsSavedWithItsPicture() throws {
+        let store = ImageStore()
+        let drawing = store.register(solidImage(width: 64, height: 32, r: 200, g: 200, b: 200))
+        var doc = PhotonzDocument(canvasSize: CGSize(width: 1280, height: 800), layers: [])
+        let blueprint = ModelerBlueprint(image: drawing, name: "coupe-side", view: .right,
+                                         centre: Vec3(0, 0.6, 0), metresPerPixel: 0.01, locked: true)
+        doc.addBlueprint(blueprint)
+
+        let url = tempPackageURL()
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+        try PackageIO.write(doc, store: store, to: url)
+
+        let freshStore = ImageStore()
+        let loaded = try PackageIO.read(from: url, into: freshStore)
+        #expect(loaded.blueprints == [blueprint])
+        #expect(freshStore.image(for: drawing)?.width == 64)
+    }
+
     @Test func saveOverAnExistingPackageReplacesIt() throws {
         let store = ImageStore()
         let base = store.register(solidImage(width: 40, height: 40, r: 0, g: 255, b: 0))

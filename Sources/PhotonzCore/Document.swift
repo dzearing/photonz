@@ -149,6 +149,11 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
     /// display mode and what else it shows. Nil is the view's defaults, and
     /// every document nobody modelled in.
     public var modelerView: ModelerViewSettings?
+    /// Reference drawings stood in the modelling view's standard views to
+    /// trace over (`ModelerBlueprint.swift`): every solid in the document
+    /// sees them, and nothing draws or exports them. Empty is none, and
+    /// every document written before they existed.
+    public var blueprints: [ModelerBlueprint] = []
     /// What has been worked out from the layers, the tracks and the component
     /// library, kept until one of them changes (`DocumentDerived.swift`). Not content: never compared, hashed
     /// or saved.
@@ -173,7 +178,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         case gridOriginX, gridOriginY, motionCycleMS, keyLap, readWords, durationMS
         case tracks, trackGroups, media, markers, markInMS, markOutMS
         case captionLook, captionsListenedTo, componentOriginals, camera, light, madeAsIcon, iconPictureGrid
-        case svgPlayback, chosenLengthMS, modelerView
+        case svgPlayback, chosenLengthMS, modelerView, blueprints
     }
 
     /// A document with no styles in it writes no styles key, so one saved
@@ -232,6 +237,8 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         try c.encodeIfPresent(light, forKey: .light)
         // ...and for how the modelling view last looked at a model.
         try c.encodeIfPresent(modelerView, forKey: .modelerView)
+        // ...and for the blueprints, written only when there are some.
+        if !blueprints.isEmpty { try c.encode(blueprints, forKey: .blueprints) }
         // Only a picture made as an icon says so, so every other file is byte
         // for byte what it was.
         if madeAsIcon { try c.encode(madeAsIcon, forKey: .madeAsIcon) }
@@ -292,6 +299,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         camera = try c.decodeIfPresent(SceneCamera.self, forKey: .camera)
         light = try c.decodeIfPresent(SceneLight.self, forKey: .light)
         modelerView = try c.decodeIfPresent(ModelerViewSettings.self, forKey: .modelerView)
+        blueprints = (try? c.decodeIfPresent([ModelerBlueprint].self, forKey: .blueprints)) ?? []
         madeAsIcon = try c.decodeIfPresent(Bool.self, forKey: .madeAsIcon) ?? false
         iconPictureGrid = try c.decodeIfPresent(CGFloat.self, forKey: .iconPictureGrid)
         svgPlayback = try c.decodeIfPresent(SVGPlayback.self, forKey: .svgPlayback) ?? .standard

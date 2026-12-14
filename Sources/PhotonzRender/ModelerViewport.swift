@@ -363,6 +363,9 @@ extension ModelerViewport {
         public static let axes = 1 << 9
         public static let floor = 1 << 10
         public static let hiddenEdges = 1 << 11
+        /// The blueprints viewport `pane` (0 to 3) shows (`ModelerBlueprint`):
+        /// a blueprint's node carries the bit of every viewport showing it.
+        public static func blueprint(_ pane: Int) -> Int { 1 << (12 + min(max(pane, 0), 3)) }
     }
 
     /// Puts `node` and everything under it in `category` alone.
@@ -391,6 +394,71 @@ extension ModelerViewport {
         if pane.display.showsHiddenEdges { mask |= Category.hiddenEdges }
         if pane.showsGroundShadow, pane.display.drawsFaces, !pane.display.facesSeeThrough, eyeAboveGround {
             mask |= Category.floor
+        }
+        return mask
+    }
+
+    // MARK: Blueprints
+
+    /// Where blueprints come in the drawing order: behind everything in
+    /// their own view, before see-through faces standing in perspective.
+    public enum BlueprintOrder {
+        public static let behind = -100
+        public static let standing = 5
+    }
+
+    /// A blueprint (`ModelerBlueprint`) as a viewport draws it: `picture`
+    /// on a plane its size, square to its view, faded to its opacity, lit
+    /// by nothing. Drawn `behind` (its own view) it neither reads nor writes
+    /// depth and comes first, so the model, its edges and the grid all draw
+    /// over it wherever it stands; standing (a perspective view) it is
+    /// hidden by the faces in front of it and hides nothing.
+    public static func blueprintNode(_ blueprint: ModelerBlueprint, picture: CGImage?, behind: Bool) -> SCNNode {
+        let plane = SCNPlane(width: 1, height: 1)
+        let m = SCNMaterial()
+        m.lightingModel = .constant
+        m.diffuse.contents = picture ?? NSColor(white: 0.85, alpha: 1)
+        // Mipmaps, so a 4K drawing shown small reads clean instead of
+        // shimmering as the view moves.
+        m.diffuse.mipFilter = .linear
+        m.diffuse.minificationFilter = .linear
+        m.diffuse.magnificationFilter = .linear
+        m.blendMode = .alpha
+        m.isDoubleSided = true
+        m.writesToDepthBuffer = false
+        m.readsFromDepthBuffer = !behind
+        plane.materials = [m]
+        let node = SCNNode(geometry: plane)
+        node.name = "blueprint \(blueprint.id.uuidString)\(behind ? " behind" : "")"
+        node.renderingOrder = behind ? BlueprintOrder.behind : BlueprintOrder.standing
+        node.castsShadow = false
+        fit(node, to: blueprint)
+        return node
+    }
+
+    /// Puts a blueprint's node (`blueprintNode`) where `blueprint` stands,
+    /// at its size and opacity, without making its picture again: a drag
+    /// moves it every frame and costs nothing but the move.
+    public static func fit(_ node: SCNNode, to blueprint: ModelerBlueprint) {
+        if let plane = node.geometry as? SCNPlane {
+            plane.width = CGFloat(blueprint.width)
+            plane.height = CGFloat(blueprint.height)
+            plane.firstMaterial?.transparency = CGFloat(blueprint.opacity)
+        }
+        let f = blueprint.frame
+        func v(_ a: Vec3) -> SIMD4<Float> { SIMD4(Float(a.x), Float(a.y), Float(a.z), 0) }
+        node.simdTransform = simd_float4x4(v(f.right), v(f.up), v(f.toward),
+                                           SIMD4(Float(blueprint.centre.x), Float(blueprint.centre.y),
+                                                 Float(blueprint.centre.z), 1))
+    }
+
+    /// The bits of the viewports that show `blueprint` `showing` that way,
+    /// for the viewports' cameras in reading order.
+    public static func blueprintCategories(_ blueprint: ModelerBlueprint, as showing: ModelerBlueprint.Showing,
+                                           cameras: [ModelerCamera?]) -> Int {
+        var mask = 0
+        for (pane, camera) in cameras.enumerated() {
+            if let camera, blueprint.showing(in: camera) == showing { mask |= Category.blueprint(pane) }
         }
         return mask
     }

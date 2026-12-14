@@ -24696,3 +24696,12 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Fixed on the way: a Pen click on the grid used to leave tiny backwards handles (release replayed a drag to the raw pointer); the Pen now waits for the session's drag slop.
 - Perf: room moulding reshape 6.9 ms; 200 stretch path 750 ms in the debug perf suite, dominated by the no-overlap check (`ModelerMeshSoundness.crossings`). Open: long-path reshape at 60 fps, Push Pull on shapes, standing-plane lock for the Pen, lone ground faces drawing dark.
 - Walk: `Scripts/playtest/modeler-pen-moulding-walk.json`; audit `queue/audits/2026-12-14-pen-moulding-reshape.json`.
+
+## 2026-12-14 — blueprints in the modelling views (task blueprints-in-the-modelling-views-a-side-top-fro)
+
+- Reference drawings in the modeler: `document.blueprints` (`Sources/PhotonzCore/ModelerBlueprint.swift`), each standing in one flat view's plane (top, bottom, front, back, left, right) with a real size in metres a pixel, opacity, lock, quarter turns, flip and an optional place in perspective views. Drop a picture on a viewport or use View > Add Blueprint…; View > Show > Blueprints hides them. Right-click: Set Size… (two clicks, type the distance, Return), Rotate 90° Right/Left, Flip Horizontal, Opacity, Show in Perspective, Lock/Unlock, Delete. Select drags a picked one in its plane; a locked one never takes a pick.
+- Drawn by `ModelerViewport.blueprintNode` with one category bit per viewport (`Category.blueprint(pane)`), behind the model in flat views (no depth) and standing (depth read, no write) in perspective. Never in renders or exports; saved in the package (`PackageIO.imageRefs`). Pictures are capped at 4096 on the long side on the way in.
+- Agents: `set_blueprint` (`AgentBlueprint.swift`), add + changes as one undo. Skill row and product-shots recipe updated.
+- Perf: four 4K blueprints in four views while orbiting cost +0.52 / -0.17 / -0.31 ms median against none (bar under 1 ms; `ModelerViewportPerfTests.fourBlueprintsCostUnderAMillisecond`).
+- Walk `modeler-blueprints-walk` (fixtures from `Scripts/make-blueprint-fixtures.py`); audit `queue/audits/2026-12-14-blueprints-in-the-modelling-views.json`.
+- Open (logged on the task): no panel rows for a picked blueprint, no "include in render" switch, no single key.

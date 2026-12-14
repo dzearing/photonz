@@ -32,7 +32,12 @@
    `profile` a face's id, or a closed flat `drawPath`'s (a shape, its
    `curve`s kept): `path` a `drawPath` step's id or {`loop`: a face's id}
    to go round its outline; it is stood square to the path, and
-   `erasePath` drops a path. Answers
+   `erasePath` drops a path. To trace a real object (a car), first
+   `set_blueprint` its drawings: `path` and `view` (`right`, `top`,
+   `front`, `back`) each, `measure` two pixels and the metres between them
+   (the wheel centres, the wheelbase), `turn` and `flipped` to stand a
+   plan the way the side runs, `center` to line the views up, `locked`
+   true; they never render. Answers
    list faces, each `name`d
    as the panel names it (Top, Front, Front 2; none if slanted): to make
    one wider, `pushPull` the face beside it. `layer` goes on.

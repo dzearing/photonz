@@ -1,0 +1,62 @@
+{
+  "feature": "Blueprints in the modelling views: reference drawings standing in the top, front, side and back views at real size, to trace a car or any object over",
+  "epic": "modeler-3d",
+  "summary": "Before this, a picture dropped on the modelling view went to the hidden canvas as a flat picture layer and showed in no viewport (0-before). Now a picture dropped on a viewport, or chosen with View > Add Blueprint…, stands in that view's plane behind the model and shows only in views looking the same way. Right-click it for Set Size… (click two points on it, type the distance, Return), Rotate 90°, Flip Horizontal, Opacity, Show in Perspective, Lock and Delete. Drag it with Select to line it up. A locked blueprint never takes a click. Blueprints save with the document and never appear in renders or exports. View > Show > Blueprints hides them all. Every step is one undo, and the agent has set_blueprint for the same things.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open any picture, then Layer > Model a Solid and pick the four-view layout. The pictures are from Scripts/playtest/modeler-blueprints-walk.json on the probe, with drawings of a coupe from Scripts/playtest/fixtures/blueprints (made by Scripts/make-blueprint-fixtures.py at 371 pixels a metre), screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Before: in the build from this morning, drop coupe-side.png on the modelling view. Nothing shows in any view; it lands on the canvas behind as a picture layer.",
+      "shot": "2026-12-14-blueprints-0-before-sc.png"
+    },
+    {
+      "do": "Drop coupe-top.png on the Top view, coupe-front.png on Front, set the fourth view to Back and drop coupe-back.png there, and drop coupe-side.png on Right. Each stands in its own view, half see-through, filling most of it.",
+      "shot": "2026-12-14-blueprints-2-dropped-sc.png"
+    },
+    {
+      "do": "Right-click the side drawing and choose Flip Horizontal so its nose faces the front view's way, then right-click again and choose Set Size…. Click the centre of the front wheel, then the rear wheel, type 2.45 and watch the red line read it.",
+      "shot": "2026-12-14-blueprints-3-side-sizing-sc.png"
+    },
+    {
+      "do": "Press Return: the drawing shrinks to 2.45 m between the wheels. With Select, drag the point under the middle of the car onto the origin.",
+      "shot": "2026-12-14-blueprints-4-side-lined-up-sc.png"
+    },
+    {
+      "do": "Do the same for the others: the plan gets Rotate 90° Right and 4.46 m nose to tail, the front and back 1.9 m across. Right-click each and choose Lock Blueprint.",
+      "shot": "2026-12-14-blueprints-5-back-menu-sc.png"
+    },
+    {
+      "do": "All four now sit on the ground at the origin, at the same scale in every view. Press Cmd-Z twice and Cmd-Shift-Z twice: the last lock and move come off and back, one step each.",
+      "shot": "2026-12-14-blueprints-6-lined-up-sc.png"
+    },
+    {
+      "do": "Click the locked plan with Select: nothing gets picked. Draw a rectangle over the plan and pull it up 1.1 m: the drawings stay behind the block in every view. (7-locked-click shows no outline after the click.)",
+      "shot": "2026-12-14-blueprints-8-traced-sc.png"
+    },
+    {
+      "do": "Switch a view to Iso: the side and the plan (Show in Perspective was on) stand in 3D at the size you set.",
+      "shot": "2026-12-14-blueprints-9-iso-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Is right-clicking a blueprint the way you expect to reach Set Size, Rotate, Flip, Opacity and Lock, or do you want them in the panel too?",
+    "Does Set Size (two clicks on the drawing, type the distance, Return) read clearly enough with the red line and the typed number?",
+    "Is half see-through the right starting opacity for tracing?",
+    "In Iso, do you want the side drawing standing through the middle of the car, or pushed off to the side of it?"
+  ],
+  "rough": [
+    "No single-key shortcut: every free letter in the modelling view is a drawing tool already, and these are actions on one picked thing, so they live on the right-click menu. Logged on this task.",
+    "Renders and exports never include blueprints; the 'unless asked' switch to include them is not built. Logged on this task.",
+    "A picked blueprint gets no rows in the panel; Opacity is on the right-click menu only (25, 50, 75 and 100 per cent). Logged on this task.",
+    "In Iso the side drawing stands in the plane through the origin, so it passes through the middle of the model rather than beside it.",
+    "Flip Horizontal mirrors the drawing's own lettering (the wheelbase note reads backwards in 4-side-lined-up). That is what a flip does; a drawing made facing the other way needs no flip.",
+    "Dropping on an Iso view puts the blueprint in the nearest flat view's plane, with Show in Perspective on.",
+    "No mock covers the modelling view's blueprints (docs/design/mocks/pages/modeler.html has none); the menus follow Rhino's place for reference images, under View.",
+    "Back on the canvas the traced block draws faint (10-canvas): the modelled solid's faces are the open invisible-faces task's, not blueprints'. The canvas shows no blueprint, as intended."
+  ],
+  "measured": {
+    "orbit": "Four 4096 by 2304 blueprints, all also standing in Iso, in the four-view layout while orbiting: median frame cost +0.52 ms in the first run, then -0.17 ms and -0.31 ms (noise) against the same scene without them; the bar is under 1 ms. Test: ModelerViewportPerfTests.fourBlueprintsCostUnderAMillisecond, judged against the MachineSpeed ruler.",
+    "firstFrame": "The first frame after placing all four (texture upload) cost 1.0 to 5.7 ms.",
+    "sizes": "All four read back at 0.002695 metres a pixel, 1/371 exactly, from the walk's set_blueprint reads."
+  }
+}

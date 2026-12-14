@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 25.1,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.093Z",
-  "updated": "2026-12-14T17:54:34.464Z",
+  "updated": "2026-12-14T23:13:43.597Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -30,6 +30,26 @@
     {
       "t": "2026-12-14T17:54:34.463Z",
       "note": "seq 195 -> 25.1"
+    },
+    {
+      "t": "2026-12-14T22:02:10.243Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T22:13:37.568Z",
+      "note": "Chose document-wide blueprints over per-solid ones because a car is modelled as several solids that all trace the same drawings, and blueprints go in before any solid exists. Core ModelerBlueprint (view plane, two-point size, move, opacity, lock, per-viewport showing, pick) with 19 tests green."
+    },
+    {
+      "t": "2026-12-14T23:13:37.346Z",
+      "note": "Chose View > Add Blueprint… and View > Show > Blueprints over File > Import: a blueprint is a view aid that never renders or exports, the way Rhino keeps reference images under View. Chose right-click on the blueprint (Set Size…, Rotate, Flip, Opacity, Show in Perspective, Lock, Delete) over single keys: every free letter in the modelling view is a drawing tool already, and these are actions on one picked thing, not tools."
+    },
+    {
+      "t": "2026-12-14T23:13:43.596Z",
+      "note": "owns these walks: modeler-blueprints-walk"
     }
+  ],
+  "started": "2026-12-14T22:02:10.242Z",
+  "walks": [
+    "modeler-blueprints-walk"
   ]
 }

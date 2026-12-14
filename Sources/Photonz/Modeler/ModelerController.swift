@@ -24,6 +24,15 @@ final class ModelerController {
     /// Bumped whenever the body or what is being drawn changes, so the
     /// scene redraws.
     private(set) var revision = 0
+    /// The blueprint Select picked: what Delete, the panel and a drag act
+    /// on (`ModelerController+Blueprints.swift`).
+    var pickedBlueprint: UUID?
+    /// The picked blueprint while a drag moves it, drawn from here until
+    /// the drag lets go and lands as one undo step.
+    var movingBlueprint: ModelerBlueprint?
+    /// Set Size under way: the points clicked on the blueprint and what is
+    /// typed for the distance between them.
+    var sizing: BlueprintSizing?
 
     @ObservationIgnored weak var editor: EditorState?
     /// The 3D views' redraw, run after every change (`ModelerStage`).
@@ -66,7 +75,7 @@ final class ModelerController {
     /// tape measure laid one or Delete took one, and the document is told.
     @ObservationIgnored private var keptGuides: [ModelerGuide] = []
 
-    private func bump() {
+    func bump() {
         if session.guides != keptGuides { keepGuides() }
         revision &+= 1
         refreshTitles()
@@ -532,6 +541,12 @@ final class ModelerController {
         }
     }
 
+    /// Takes a hint down before its time, when what it asked for is over.
+    func clearNotice() {
+        noticeClock?.cancel()
+        notice = nil
+    }
+
     // MARK: Keys
 
     /// The digit a key carries, by its place on the keyboard (a number pad's
@@ -582,6 +597,8 @@ final class ModelerController {
             }
         }
         guard flags.intersection([.command, .control]).isEmpty else { return false }
+        // Set Size's distance, and Delete on a picked blueprint.
+        if blueprintKey(event) { return true }
         change { $0.holdOption(event.modifierFlags.contains(.option)) }
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, or leave the view

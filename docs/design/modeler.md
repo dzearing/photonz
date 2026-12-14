@@ -232,6 +232,36 @@ SketchUp calls it Follow Me.
 * **Speed** (debug build, CPU-ruler ms): the moulding along a 200 stretch
   path 80 ms (129k triangles); a room's moulding re-swept 0.35 ms.
 
+## Blueprints: reference drawings to trace (built 2026-12-14)
+
+`ModelerBlueprint` (PhotonzCore) is a picture stood in one flat standard view
+(top, front, right, back, left, bottom). It belongs to the **document**
+(`PhotonzDocument.blueprints`), not to a solid, because a car is modelled as
+several solids that all trace the same drawings and the drawings go in before
+any solid exists. Pixels stay in the image store behind its `ImageRef`; the
+package writer saves them (`PackageIO.imageRefs`). It is never part of a
+model's triangles, its canvas picture or any export.
+
+- Where it shows (`showing(in:)`): a viewport whose camera looks from its view
+  draws it flat behind everything (no depth, drawn first, so the model, its
+  edges and the grid draw over it); a perspective viewport draws it standing in
+  place, hidden by faces in front, only when `inPerspective`. SceneKit does it
+  with one category bit per viewport (`ModelerViewport.Category.blueprint`),
+  two nodes per blueprint, and only moves, sizes and fades them after the first
+  build (`ModelerViewport.fit`), so a drag costs no texture upload.
+- Real size: two pixels and the distance typed between them
+  (`sized(from:to:distance:)`), the first pixel staying put; or a width.
+- Its own plane is the view's, mirrored when `flipped`, then `quarterTurns`
+  clockwise: drawings come in either facing, and a plan is often drawn across
+  the sheet while the side view runs along z.
+- In the view: drop a picture on a viewport or View > Add Blueprint…; Select
+  picks an unlocked one where no part of the model is under the pointer, a drag
+  on the picked one slides it; right-click: Set Size…, Rotate 90°, Flip,
+  Opacity, Show in Perspective, Lock, Delete (a locked one offers only Unlock);
+  View > Show > Blueprints hides them all. Agents: `set_blueprint`.
+- Perf: four 4K blueprints, all also standing in Iso, cost within noise of a
+  four-up orbit frame (0.5 ms at most measured, `ModelerViewportPerfTests`).
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the

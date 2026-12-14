@@ -307,6 +307,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerSaveView = "modeler_save_view"
     case modelerLayout = "modeler_layout"
     case modelerShowGuides = "modeler_show_guides"
+    case modelerShowBlueprints = "modeler_show_blueprints"
+    case modelerAddBlueprint = "modeler_add_blueprint"
     case modelerDeleteGuides = "modeler_delete_guides"
     case modelerRoundCorners = "modeler_round_corners"
     case modelerKeepLevel = "modeler_keep_level"
@@ -1150,6 +1152,15 @@ public enum AppCommandTable {
                                  "How finely sizes read: decimal places, or for ftin the inch split into 2 to this power (3 is 1/8\"). Left out, the unit's usual one.")],
                  also: ["Model Units", "Millimetres", "Centimetres", "Metres", "Inches", "Feet", "Imperial", "Metric",
                         "Precision", "Model Info"]),
+            // Reference drawings to trace over (`ModelerBlueprint.swift`):
+            // shown or hidden in every viewport, and added to the active one.
+            make(.modelerShowBlueprints, "Blueprints", "View > Show", .view, needs: modelingView,
+                 also: ["Show Blueprints", "Hide Blueprints", "Reference Images", "Background Images"], toggle: true),
+            make(.modelerAddBlueprint, "Add Blueprint\u{2026}", "View", .view, needs: modelingView,
+                 options: [.init("path", .text,
+                                 "A picture file to stand in the active viewport's view (top, front, right, back, left or bottom; from Iso, the nearest of them, shown in perspective too). Left out, an open panel asks. set_blueprint sizes, moves, fades and locks it.")],
+                 also: ["Blueprint", "Reference Image", "Background Image", "Image Plane", "Place Reference",
+                        "Trace Image", "Underlay"]),
             make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
                  needs: "guides laid with the Tape Measure in the modelling view",
                  also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),

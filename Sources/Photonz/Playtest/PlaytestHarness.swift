@@ -2154,6 +2154,30 @@ private final class Run {
             note(number, step.name, "at \(short(at.point)) \(at.space.rawValue) = view \(short(p))",
                  state: describe())
 
+        case .dropImage(let file, let at, _) where !modelerScenes().isEmpty:
+            // The modelling view is up: the picture lands on the viewport
+            // under the point, through its own drag destination, as a
+            // blueprint in that viewport's view (`ModelerBlueprint`).
+            let url = try fileURL(file)
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                throw Failure(description: "there is no file at \(url.path) to drop")
+            }
+            guard let provider = NSItemProvider(contentsOf: url), let window = window,
+                  let (scene, point) = modelerTarget(at) else {
+                throw Failure(description: "\(url.lastPathComponent) cannot be carried onto the modelling view")
+            }
+            let board = try await PlaytestPanelDrag.pasteboard(from: provider, named: "file", asTheFinder: true)
+            let info = PlaytestDraggingInfo(pasteboard: board, location: scene.convert(point, to: nil), window: window)
+            guard scene.draggingEntered(info) != [] else {
+                throw Failure(description: "the modelling view refused the file \(url.lastPathComponent)")
+            }
+            guard scene.performDragOperation(info) else {
+                throw Failure(description: "the modelling view would not take the file \(url.lastPathComponent)")
+            }
+            await sleep(0.3)
+            note(number, step.name, "\(url.lastPathComponent) let go on viewport \(scene.pane + 1) at \(short(at.point))",
+                 state: describe())
+
         case .dropImage(let file, let at, let hold):
             // Through the canvas's own drag destination, carrying the file the
             // way the Finder carries it, so a walk lands a Finder drop on the
@@ -21601,6 +21625,9 @@ private final class Run {
             return try windowPoint(PlaytestPoint(lanePoint(spot), space: .window))
         }
         guard case .window = at.space else {
+            // The modelling view is up in the canvas's place: its own points.
+            let scenes = modelerScenes()
+            if !scenes.isEmpty { return modelerWindowPoint(at, scenes: scenes) }
             return try requireCanvas().convert(viewPoint(at), to: nil)
         }
         guard let content = try requireWindow().contentView else {

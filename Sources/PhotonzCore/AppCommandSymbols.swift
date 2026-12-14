@@ -304,6 +304,8 @@ extension AppCommandID {
         case .modelerSaveView: "bookmark.square"
         case .modelerLayout: "rectangle.split.2x2"
         case .modelerShowGuides: "line.3.horizontal.decrease"
+        case .modelerShowBlueprints: "photo.on.rectangle"
+        case .modelerAddBlueprint: "photo.on.rectangle.angled"
         case .modelerDeleteGuides: "eraser.line.dashed"
         case .modelerRoundCorners: "app.dashed"
         case .modelerKeepLevel: "level"
