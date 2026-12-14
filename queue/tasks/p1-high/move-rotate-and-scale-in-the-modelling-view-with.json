@@ -9,13 +9,14 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.528Z",
-  "updated": "2026-12-13T23:07:33.800Z",
+  "updated": "2026-12-14T13:10:51.791Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of a-3d-modeler-part-1 ('Select, move, rotate and scale with snapping; copy while moving and type a count to make an array'). Part 1 run 5's next-runner note: 'Select picks faces/edges, then Move (M) and Rotate (Q) with the same inference (pass from: the grab point to picker.infer), copy with Option and type x5 or /5 for arrays'. Kernel: ModelerBody, ModelerInference, ModelerSession (PhotonzCore, TDD first). Read the session outside change{} in any new mouse handler (crash noted in part 1 log 14:31). Part 1 log also: snapPoints are rebuilt on every pointer move; cache per plane if a move makes it slow.",
   "acceptance": [
     "Next, Layer > Model a Solid: Select picks a face, an edge or (double click) everything joined to it, Shift adds; Move (M), Rotate (Q) and Scale (S) act on the pick, using the same inference hints and axis locks as drawing",
     "A distance, angle or scale typed during the drag is used exactly; Option while moving copies, and typing x5 then makes five copies spaced alike, or /5 spaces five between the first and the copy",
+    "Rotate reads a typed angle and a slope (45, 1:2) and steps by 15 degrees while dragging through the same ModelerAngle the protractor uses",
     "Moving a face or edge of a solid stretches its neighbours and the solid stays watertight (added to the fuzz test: 10,000 random moves, 0 inside-out faces, 0 open solids)",
     "Each step is one undo, and an agent can do each through the modeler's agent tool (listed in the shipped skill)",
     "A walk builds a row of five windows on a wall with Move, Option and x5, and photographs it; audit written under queue/audits/",
@@ -33,6 +34,10 @@
     {
       "t": "2026-12-13T23:07:33.799Z",
       "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view). Tool bar order: Select | Line, Arc, Rectangle, Circle | Push Pull, Move (M), Rotate (Q), Scale (S) | Eraser | Done."
+    },
+    {
+      "t": "2026-12-14T13:10:51.790Z",
+      "note": "From precise-modelling (2026-12-14): the protractor shipped with ModelerAngle (Sources/PhotonzCore/ModelerProtractor.swift): degrees('45', '1:2' slopes), snapped() to 15 degree steps, words(). Rotate's typed angle and its drag steps must use it, not a second reader; the precise-modelling task's protractor item closes when Rotate does."
     }
   ]
 }

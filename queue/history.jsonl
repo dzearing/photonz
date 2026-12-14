@@ -24327,3 +24327,11 @@
 {"t":"2026-12-14T12:15:44.527Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
 {"t":"2026-12-14T12:15:44.610Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
 {"t":"2026-12-14T12:16:07.036Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Units and precision shipped in f71b8faf6 (walk modeler-units-walk, audit 2026-12-14-modeler-units.json). Still open: protractor (with the rotate task's tool), box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, and the window walk's push through (part 1's through-holes)."}
+{"t":"2026-12-14T12:21:48.913Z","ev":"task_started","id":"precise-modelling-the-sketchup-way-a-tape-measur","title":"Precise modelling the SketchUp way: a tape measure that lays guides you type, a protractor, units, vertex, edge and face picking, loop select by double click, and an outline offset in or out","priority":"p1-high"}
+{"t":"2026-12-14T13:10:51.369Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T13:10:51.452Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T13:10:51.536Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T13:10:51.622Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T13:10:51.706Z","ev":"task_walks","id":"precise-modelling-the-sketchup-way-a-tape-measur","walks":["modeler-tape-measure-walk","modeler-offset-walk","modeler-pick-modes-walk","modeler-units-walk","modeler-protractor-walk"]}
+{"t":"2026-12-14T13:10:51.792Z","ev":"task_note","id":"move-rotate-and-scale-in-the-modelling-view-with"}
+{"t":"2026-12-14T13:11:22.416Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Protractor (D) shipped in 7fee1f275 (walk modeler-protractor-walk, audit 2026-12-14-modeler-protractor.json, test.sh green). Still open: Rotate's typed angle (with move-rotate-and-scale, sharing ModelerAngle), box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, the window walk's push through (part 1's through-holes)."}
