@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:09:58.313Z",
-  "updated": "2026-12-14T08:09:52.698Z",
+  "updated": "2026-12-14T10:55:52.017Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
@@ -119,11 +119,40 @@
     {
       "t": "2026-12-14T08:09:52.697Z",
       "note": "Offset (F) shipped in 30e540937 (walk modeler-offset-walk green at Next defaults, audit 2026-12-14-modeler-offset.json, test.sh green). Still open: protractor, units, pick modes 1/2/3, loop select, edge-loop offset, divide, tape scale-to-length, 3px picked edge, and the push through (part 1's through-holes)."
+    },
+    {
+      "t": "2026-12-14T09:49:05.120Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T10:22:35.893Z",
+      "note": "Adversarial review before pick modes: (1) Blender keeps a mode always on; SketchUp has none and picks edges and faces from one click. Chose a mode that can be off (press its key or button again) over always-on, because the existing Select (and every modeler walk) picks edge-else-face and the user named both tools. (2) Select's drag orbits in this view (a trackpad has no middle button), so a box drag cannot pick without taking orbit away: box picking is NOT built this run; it needs a decision on which gesture orbits, left for the next pass. (3) Keys 1, 2, 3 type a size while a shape is drawn; they pick a mode only with nothing drawn, as Blender's do. (4) Blender's edge loop needs corners where four edges meet; a box's corners have three, so a double click there loops round the face nearest the eye (the face under the pointer, else the one facing the camera), which is also SketchUp's double click on an edge's face."
+    },
+    {
+      "t": "2026-12-14T10:22:35.984Z",
+      "note": "Chose to draw picked edges and points over the view (a SwiftUI canvas per viewport) over SceneKit lines because SceneKit cannot draw a line 3 points wide; a pick wholly behind a face is drawn at 30% so a hidden corner never reads as a point on the face in front."
+    },
+    {
+      "t": "2026-12-14T10:55:16.046Z",
+      "note": "walks modeler-tape-measure-walk, modeler-offset-walk -> modeler-tape-measure-walk, modeler-offset-walk, modeler-pick-modes-walk"
+    },
+    {
+      "t": "2026-12-14T10:55:51.831Z",
+      "note": "Built and verified point, edge and face picking and loop select (dd8a2283f): keys 1/2/3, header squares, Edit > Tools > Pick Points/Edges/Faces, run_command modeler_pick_mode (in SKILL.md); Shift adds, Command removes; double click = edge loop (Blender's across 4-edge corners, else the face nearest the eye's outline) or face + edges; triple click = everything joined; mode switch converts the pick; hover lights only the mode's kind; point mode dots every visible corner; picked edges 3pt accent with white end dots as modeler.html (the 2026-12-14T06:05 note), parts behind faces at 30%. 13 core tests (ModelerPickingTests), walk modeler-pick-modes-walk green at Next defaults with 8 real pictures, all 12 modeler walks green, Scripts/test.sh green. Audit queue/audits/2026-12-14-modeler-pick-modes.json. Pictures looked at: 2 (8 edges 3pt with dots, header edge square lit), 3 (band loop, back half faint after fixing it drawn full over the box), 5 (8 corners ringed, hidden one faint after fixing it floating on the top, corner dots dark-ringed after they vanished on the pale face), 8 (11 faces tinted, panel 11)."
+    },
+    {
+      "t": "2026-12-14T10:55:51.932Z",
+      "note": "Left rough (this task's own remaining scope, no follow-up filed): box-drag picking (Select's drag orbits; needs a gesture choice); face mode double click picks only the face (no Blender face loop)."
+    },
+    {
+      "t": "2026-12-14T10:55:52.016Z",
+      "note": "Pick modes 1/2/3, Shift/Command, double-click loop and triple-click connected shipped in dd8a2283f (walk modeler-pick-modes-walk, audit 2026-12-14-modeler-pick-modes.json, test.sh green). Still open: protractor (with the rotate task's tool), document units and precision with grid following, box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, and the window walk's push through (part 1's through-holes)."
     }
   ],
-  "started": "2026-12-14T07:18:49.835Z",
+  "started": "2026-12-14T09:49:05.119Z",
   "walks": [
     "modeler-tape-measure-walk",
-    "modeler-offset-walk"
+    "modeler-offset-walk",
+    "modeler-pick-modes-walk"
   ]
 }
