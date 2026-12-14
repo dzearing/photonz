@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 3,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.077Z",
-  "updated": "2026-12-14T01:16:01.583Z",
+  "updated": "2026-12-14T02:55:08.360Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -38,6 +38,57 @@
     {
       "t": "2026-12-14T01:16:01.582Z",
       "note": "From the display modes task: the header now exists (Sources/Photonz/Modeler/ModelerViewportHeader.swift) with Display and Show (Grid, Axes, Edges); add View, Projection, Frame All, Frame Selection and Four Viewports into it. Show > Ground Shadow (in the mock) is not built: the modelling view draws no shadow yet, so it belongs with this header work or its own task."
+    },
+    {
+      "t": "2026-12-14T01:41:58.210Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T02:34:00.688Z",
+      "note": "owns these walks: modeler-standard-views-walk, modeler-display-on-a-click-walk, modeler-display-modes-walk"
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Adversarial review before building: a SketchUp or Blender user expects the number pad views and a flat Top; bare digits are typed sizes here, so the keys follow the mock's ⌥⌘ layout (UX-PATTERNS §7). The modeller had no pick, so Frame Selection would have nothing to frame: added a minimal pick (Select's click on a face or edge) rather than a dead button. Opposite views keep Blender's layout with Shift."
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Chose Iso = the angle the view already opens at (yaw 0.6, pitch 0.45; the mock's iso is 38/24 degrees, nearly the same) over a true isometric angle, because then the header reads Iso on opening and no walk's click points moved."
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Chose 'Custom' as the View pull-down's word once orbited off a standard or saved view (Blender says User Perspective; too long for the chrome)."
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Chose to follow the mock's pick rule: a flat view switches to Parallel and Iso to Perspective; ⌥⌘5 switches back either way."
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Chose a popover drawn as a menu for Projection because a menu cannot hold the mock's Field of View stepper."
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Built: core ModelerViews.swift + parallel camera (tests ModelerViewsTests, 15 tests), header View/Projection/Show Ground Shadow/Frame All/Frame Selection, View menu rows with keys, run_command modeler_view/_projection/_frame_all/_frame_selection/_save_view/_show_ground_shadow (skill updated), camera and saved views kept per model in the document. Walk modeler-standard-views-walk green with 16 real pictures; Top parallel floor measured 852 x 852 px; all six modeler walks green."
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Fixed on the way after reading the pictures: the upright axis line cast a streak of shadow over the roof (lines now cast none); the ground shadow did not show at all (a deferred shadow needs the floor in the depth buffer); 'Field of View' wrapped in the popover; the Projection label read dimmed."
+    },
+    {
+      "t": "2026-12-14T02:46:51.491Z",
+      "note": "Left rough, not filed (no person-visible defect beyond the audit's lines): zooming deep into a parallel view clips what is nearest, as perspective does; Frame All restores it. Views are per model. LightEnvironmentRenderTests' GPU timing failed once locally while a release probe build ran beside it (load, not this change)."
+    },
+    {
+      "t": "2026-12-14T02:55:08.358Z",
+      "note": "Header picks Iso/Top/Front/Right/Back/Left/Bottom (⌥⌘0/7/1/3, ⇧ for opposites) with a 0.32 s eased move, Perspective/Parallel (⌥⌘5) with Field of View, Frame All (⌘0) and Frame Selection (⇧⌘0, Select's click picks a face or edge), Show > Ground Shadow, and views saved by name; camera and saved views kept per model in the document. Agents: run_command modeler_view/_projection/_frame_all/_frame_selection/_save_view/_show_ground_shadow, in the skill. Verified: ModelerViewsTests (15), full Scripts/test.sh green, modeler-standard-views-walk green with 16 real pictures (Top parallel floor 852x852 px), all six modeler walks green. Audit queue/audits/2026-12-13-modeler-standard-views.json. Commit b5e4ac5ab."
     }
-  ]
+  ],
+  "started": "2026-12-14T01:41:58.209Z",
+  "walks": [
+    "modeler-standard-views-walk",
+    "modeler-display-on-a-click-walk",
+    "modeler-display-modes-walk"
+  ],
+  "completed": "2026-12-14T02:55:08.359Z"
 }
