@@ -24295,3 +24295,18 @@
 {"t":"2026-12-14T08:09:28.595Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
 {"t":"2026-12-14T08:09:28.680Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
 {"t":"2026-12-14T08:09:52.699Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Offset (F) shipped in 30e540937 (walk modeler-offset-walk green at Next defaults, audit 2026-12-14-modeler-offset.json, test.sh green). Still open: protractor, units, pick modes 1/2/3, loop select, edge-loop offset, divide, tape scale-to-length, 3px picked edge, and the push through (part 1's through-holes)."}
+{"t":"2026-12-14T08:20:16.257Z","ev":"task_started","id":"an-elaborate-house-built-now-with-the-modeler-s","title":"An elaborate house built now with the modeler's own tools, shown in wireframe, shaded and textured","priority":"p1-high"}
+{"t":"2026-12-14T08:56:25.032Z","ev":"task_note","id":"an-elaborate-house-built-now-with-the-modeler-s"}
+{"t":"2026-12-14T08:59:17.727Z","ev":"task_note","id":"an-elaborate-house-built-now-with-the-modeler-s"}
+{"t":"2026-12-14T09:06:42.905Z","ev":"task_note","id":"an-elaborate-house-built-now-with-the-modeler-s"}
+{"t":"2026-12-14T09:07:24.370Z","ev":"task_note","id":"an-elaborate-house-built-now-with-the-modeler-s"}
+{"t":"2026-12-14T09:08:25.003Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-14T09:08:25.091Z","ev":"task_note","id":"a-modelled-solid-looks-the-same-in-the-modelling"}
+{"t":"2026-12-14T09:08:41.819Z","ev":"task_created","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","priority":"p1-high","title":"Each face of a modelled solid can wear its own colour"}
+{"t":"2026-12-14T09:08:41.964Z","ev":"task_created","id":"draw-a-standing-shape-off-any-face-in-the-modell","priority":"p1-high","title":"Draw a standing shape off any face in the modelling view, such as a roof's end or a gable"}
+{"t":"2026-12-14T09:08:42.109Z","ev":"task_created","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","priority":"p1-high","title":"An agent dresses and films a modelled solid in a few calls, not hundreds"}
+{"t":"2026-12-14T09:11:46.471Z","ev":"task_walks","id":"an-elaborate-house-built-now-with-the-modeler-s","walks":["modeler-house-walk"]}
+{"t":"2026-12-14T09:24:26.177Z","ev":"task_note","id":"draw-a-standing-shape-off-any-face-in-the-modell"}
+{"t":"2026-12-14T09:47:42.875Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
+{"t":"2026-12-14T09:48:01.574Z","ev":"task_note","id":"an-elaborate-house-built-now-with-the-modeler-s"}
+{"t":"2026-12-14T09:48:01.672Z","ev":"task_done","id":"an-elaborate-house-built-now-with-the-modeler-s","from":"in_progress","note":"House built only with model_solid steps from Scripts/playtest/modeler-house-walk.json (179 faces, two storeys, cantilever, overhanging gable roof, chimney, glass-railed roof terrace, recessed entrance, 13 framed windows, deck with steps, stones, garden wall), dressed in 7 materials; 12 pictures (4 corners x Wireframe/Shaded/Textured), an evening-sun real-light still, a 12 s Textured turntable and full-size crops in queue/audits/2026-12-14-house-*; audit queue/audits/2026-12-14-an-elaborate-house-built-now-with-the-modeler-s.json. Added model_solid's air polygon (tested, in the skill). Gaps filed or folded. Scripts/test.sh green except a GPU timing budget that passes alone (owned by the-text-flipping-frame-budget-passes-alone-and)."}

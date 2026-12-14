@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.5,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T07:23:49.995Z",
-  "updated": "2026-12-14T07:23:55.101Z",
+  "updated": "2026-12-14T09:48:01.671Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"i'd love to see something awesome built with the tools now, like an ellaborate house\". Now means next: this runs before the rest of the modeler queue, with whatever tools have landed by then (display modes, standard views, four viewports, the panel and tape measure walks exist: Scripts/playtest/modeler-*-walk.json). The user said \"i don't want more reels\": the turntable is a look at the model, not a reel; do not dress it with titles, music or a backdrop, and do not post it as a reel. The showcase task (three-showcase-objects-and-a-workflow-video-buil) can count this house as one of its three. The only modeler agent tool today is model_solid (Sources/PhotonzCore/AgentModeler.swift around line 407), so the build is mostly a walk; filing the missing agent tools is part of the gaps list.",
@@ -30,6 +30,43 @@
     {
       "t": "2026-12-14T07:23:55.100Z",
       "note": "seq 225 -> 0.5"
+    },
+    {
+      "t": "2026-12-14T08:20:16.255Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T08:56:25.030Z",
+      "note": "Pictures ready (12, 3200 px window captures, the house from four corners in Wireframe, Shaded and Textured): queue/audits/2026-12-14-house-{1-front-left,2-front-right,3-back-right,4-back-left}-{wireframe,shaded,textured}-sc.png. Evening-sun render and the turntable are next."
+    },
+    {
+      "t": "2026-12-14T08:59:17.725Z",
+      "note": "Evening sun picture ready (1920x1080, real light, sun 14 degrees high from the right): queue/audits/2026-12-14-house-evening-sun.png. Turntable next."
+    },
+    {
+      "t": "2026-12-14T09:06:42.903Z",
+      "note": "Turntable ready (12 s, one full turn, 1920x1080, Textured, no titles or music, not posted as a reel): queue/audits/2026-12-14-house-turntable-textured.mp4"
+    },
+    {
+      "t": "2026-12-14T09:07:24.368Z",
+      "note": "Final pictures (from Scripts/playtest/modeler-house-walk.json; corners renamed to what they show, replacing the earlier set): queue/audits/2026-12-14-house-{1-front-right,2-back-right,3-back-left,4-front-left}-{wireframe,shaded,textured}-sc.png, the evening sun at queue/audits/2026-12-14-house-13-evening-sun.png, turntable at queue/audits/2026-12-14-house-turntable-textured.mp4"
+    },
+    {
+      "t": "2026-12-14T09:11:46.469Z",
+      "note": "owns these walks: modeler-house-walk"
+    },
+    {
+      "t": "2026-12-14T09:48:01.572Z",
+      "note": "Chose model_solid steps driven from a walk (agentTool) over clicking every shape in the view because the steps are the same ModelerSteps the view runs, one undo each, and the roof needed a standing shape the view cannot draw. Gaps: corner push-through and pull past an edge folded into a-3d-modeler-part-1 (2 acceptance items); Textured glass/flat materials and canvas tip-as-card folded into a-modelled-solid-looks-the-same (1 acceptance item); filed each-face-of-a-modelled-solid-can-wear-its-own-c, draw-a-standing-shape-off-any-face-in-the-modell, an-agent-dresses-and-films-a-modelled-solid-in-a. Left rough, under the bar: brushed aluminium roof shows render speckle in the real-light still; the hidden Background still leaves a wall behind the set. Pictures looked at: all 12 corners, the evening still, the full-size crop and the turntable sheet; edges clean, no flicker between coincident faces, no missing or inside-out faces, no round parts in this house. Main CI red (ModelerFuzz erased-count floor) is owned by main-s-ci-goes-green-again; not claimed as verified by CI."
+    },
+    {
+      "t": "2026-12-14T09:48:01.669Z",
+      "note": "House built only with model_solid steps from Scripts/playtest/modeler-house-walk.json (179 faces, two storeys, cantilever, overhanging gable roof, chimney, glass-railed roof terrace, recessed entrance, 13 framed windows, deck with steps, stones, garden wall), dressed in 7 materials; 12 pictures (4 corners x Wireframe/Shaded/Textured), an evening-sun real-light still, a 12 s Textured turntable and full-size crops in queue/audits/2026-12-14-house-*; audit queue/audits/2026-12-14-an-elaborate-house-built-now-with-the-modeler-s.json. Added model_solid's air polygon (tested, in the skill). Gaps filed or folded. Scripts/test.sh green except a GPU timing budget that passes alone (owned by the-text-flipping-frame-budget-passes-alone-and)."
     }
-  ]
+  ],
+  "started": "2026-12-14T08:20:16.254Z",
+  "walks": [
+    "modeler-house-walk"
+  ],
+  "completed": "2026-12-14T09:48:01.670Z"
 }
