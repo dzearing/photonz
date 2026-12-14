@@ -1,0 +1,34 @@
+{
+  "id": "bring-models-in-and-send-them-out-obj-and-usdz-i",
+  "title": "Bring models in and send them out: OBJ and USDZ import and export, with materials",
+  "goal": "A person can bring reference models in and send what they built to other apps, a 3D printer or Apple's Quick Look.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 25.97,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T17:54:41.683Z",
+  "updated": "2026-12-14T17:54:42.178Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
+  "acceptance": [
+    "Reproduce first where it applies: say in the audit what the modeler does today for this, with a picture, before building",
+    "Import OBJ (with MTL) and USDZ as a solid or a smooth cage; export OBJ, USDZ and STL with materials where the format carries them; units respected",
+    "Round trip: export then import gives the same geometry within 1e-5 of the model size (measured on the test set)",
+    "Exported USDZ opens in Quick Look and looks like the render (picture in the audit)",
+    "Every step one undo through History, every tool an agent tool listed in the shipped skill (AgentSkillCoverageTests green), single-key shortcuts scoped to the modelling view where it fits",
+    "Pictures judged at full size before closing (runner prompt: the agency bar); audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T17:54:41.711Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-14T17:54:42.177Z",
+      "note": "seq 195 -> 25.97"
+    }
+  ]
+}

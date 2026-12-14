@@ -1,0 +1,36 @@
+{
+  "id": "curves-in-real-3d-combine-a-side-view-line-and-a",
+  "title": "Curves in real 3D: combine a side-view line and a top-view line into one 3D curve, project a curve onto a surface, and find where two surfaces meet",
+  "goal": "The character lines of a car live in 3D. A person draws a line in the side view and another in the top view and gets the one 3D curve both describe, can project a curve onto a curved surface, and can get the curve where two surfaces cross.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 25.4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T17:54:35.896Z",
+  "updated": "2026-12-14T17:54:36.343Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
+  "acceptance": [
+    "Reproduce first where it applies: say in the audit what the modeler does today for this, with a picture, before building",
+    "Bezier and smooth (NURBS) curves editable in 3D with points and handles in any view (build on the Pen from the Follow Path task, not a second one)",
+    "Curve from two views: pick a side-view curve and a top-view curve, get the 3D curve; editing either source updates it",
+    "Project a curve onto a surface along the view or along the surface's normal; the result lies on the surface within 1e-4 of the model size (measured)",
+    "Intersect two surfaces or solids into a curve; divide, rebuild (point count) and smooth curves; curvature comb shown on a picked curve",
+    "A walk draws a car's shoulder line from a side and a top blueprint and projects a door line onto a body surface",
+    "Every step one undo through History, every tool an agent tool listed in the shipped skill (AgentSkillCoverageTests green), single-key shortcuts scoped to the modelling view where it fits",
+    "Pictures judged at full size before closing (runner prompt: the agency bar); audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T17:54:35.898Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-14T17:54:36.341Z",
+      "note": "seq 195 -> 25.4"
+    }
+  ]
+}

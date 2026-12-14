@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 25,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:33:25.989Z",
-  "updated": "2026-12-14T16:07:59.335Z",
+  "updated": "2026-12-14T17:19:29.432Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"I want to be able to creat a complex bezier shape with curves and such. Then I want to create a line fro one of its points perpendicular along a path I want it to travel. Then I want to press a button to extrude it along that path. I can't remember what it's called in sketchup. However, sketchup does this really badly for curved scenarios and I want you to nail it. Consider some moulding in a partiular shape with curves (a bevel, chamfer, another curve, but it creates a plane.) Then i want to be able to create a curve from point a to be using bezier curves. Then extrude that shape along the line. We may have 90 degree turns inner or outer that we need to create proper geometry for, and there are edge cases like it bending into itself, that we need to handle. Consider cases like a spiral staircase handle that needs to go down a spiral path.\"\n\nSketchUp calls it Follow Me. This task takes the sweep item from a-3d-modeler-part-2-shape-tools-that-stay-editab (its first acceptance line); part 2's runner skips it and keeps the spin-round-an-axis part. Technique pointers, not a design: a rotation-minimising frame (double reflection, Wang et al. 2008) for no twist; a fixed up vector for the level handrail; mitre on the bisector plane at corners; the inner-side fold when the bend radius is under the profile's reach is the hard case (offset curves and clipping the swept volume, or sweeping per segment and unioning with the solid tools); the solid tools themselves are part 2, so if they are not there yet, the trim must still be watertight by its own means. Today the modeler has no Bezier drawing that I found (no bezier or cubic in Sources/PhotonzCore/Modeler*.swift), though part 1 named the existing Pen as a draw tool: check what landed. Own the code: any open-source geometry brought in as source we own (Vendor/ or ported), per part 1's first acceptance line.",
@@ -62,9 +62,17 @@
     {
       "t": "2026-12-14T16:07:59.334Z",
       "note": "Slice 1 (the sweep kernel and the agent step) shipped in b4ec369f4; the hand tools (Pen and paths in the modelling view, helix tool, Follow Path command, drag to reshape) are still to build, see log."
+    },
+    {
+      "t": "2026-12-14T16:30:50.440Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T17:19:29.431Z",
+      "note": "Slice 2 adversarial pass: a first-time person draws a face, then must find a way to draw a line in the AIR (the Line tool only cuts faces, loose ends are dropped), so a path needs its own tool and its own kind of thing on the body (kept as true curves, like sweeps). SketchUp's Follow Me makes you pick the path first and place the profile square by hand; here the face is clicked first (or already picked with Select, or right-clicked), then the path, and a face not square is stood square and the view says so. A moulding round a room in SketchUp is done by clicking the floor's edge; here clicking a face or its edge goes round its outline from where the profile touches it. Chose keys A (Path, SketchUp's Arc, where a path's curves will go), X (Helix) and U (Follow Path, no key in SketchUp) because all three are free in the view and in SketchUp (UX-PATTERNS §7). Chose level hold as the default over follow because the moulding and the handrail both want it and Option flips it, as Offset's Option flips round corners. Found and fixed in the kernel: a level hold whose path starts straight up twisted the profile 90 degrees at the first turn (level means nothing on an upright run); it now carries the next level run's frame back."
     }
   ],
-  "started": "2026-12-14T14:40:39.429Z",
+  "started": "2026-12-14T16:30:50.439Z",
   "walks": [
     "modeler-follow-path-walk"
   ]

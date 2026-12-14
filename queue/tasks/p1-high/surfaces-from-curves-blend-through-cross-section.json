@@ -1,0 +1,36 @@
+{
+  "id": "surfaces-from-curves-blend-through-cross-section",
+  "title": "Surfaces from curves: blend through cross-sections, sweep along two rails, fill a grid of curves, patch a hole, and join surfaces with no visible seam",
+  "goal": "The precise way to make a car body: draw its lines, then stretch smooth surfaces through them. Each surface stays tied to its curves, and neighbouring surfaces meet smoothly.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 25.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T17:54:36.513Z",
+  "updated": "2026-12-14T17:54:36.853Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
+  "acceptance": [
+    "Reproduce first where it applies: say in the audit what the modeler does today for this, with a picture, before building",
+    "Loft through two or more cross-section curves (open or closed, with matching of their starts); sweep a section along two rails; a surface through a network of crossing curves; fill a closed boundary with a patch; a surface from three or four edge curves",
+    "Continuity where surfaces meet, chosen per edge: touching, tangent, or curvature-matched (G0, G1, G2); measured on the test set: tangent seams within 0.5 degree, curvature seams within 5 percent",
+    "Surfaces stay editable through their curves: move a curve point and the surface follows, one undo",
+    "Surfaces can be trimmed by curves, joined into a watertight solid, and turned into a subdivision cage when wanted",
+    "A test set in the audit, each checked with reflection stripes (the surface checking task, or a basic stripe render if it has not landed): a fender from four edges, a bonnet lofted through five sections, a roof from a curve network, a seam joined at G2",
+    "Every step one undo through History, every tool an agent tool listed in the shipped skill (AgentSkillCoverageTests green), single-key shortcuts scoped to the modelling view where it fits",
+    "Pictures judged at full size before closing (runner prompt: the agency bar); audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T17:54:36.515Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-14T17:54:36.852Z",
+      "note": "seq 195 -> 25.5"
+    }
+  ]
+}
