@@ -444,6 +444,14 @@ final class ModelerController {
         say(session.sweepHold == .level ? "Keep level" : "Turn with the path")
     }
 
+    /// The right-click menu's Keep Level on a sweep: level hold, or turning
+    /// with the path, one step.
+    func switchHold(of sweep: Int) {
+        guard let step = session.body.switchingHold(of: sweep) else { return }
+        apply([step])
+        say(session.body.sweeps?[sweep]?.hold == .level ? "Keep level" : "Turn with the path")
+    }
+
     /// The right-click menu's Follow Path: the face under the pointer is the
     /// profile, and the next click picks the path.
     func followFrom(_ ray: ModelerRay) {

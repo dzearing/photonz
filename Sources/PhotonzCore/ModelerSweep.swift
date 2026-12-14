@@ -1021,13 +1021,14 @@ extension ModelerMeshSoundness {
                     let j = order[k]
                     guard j > i, touch(boxes[i], boxes[j]) else { continue }
                     let a = tris[i], b = tris[j]
-                    let ap = [a.0, a.1, a.2], bp = [b.0, b.1, b.2]
-                    if ap.contains(where: { p in bp.contains { same(p, $0) } }) { continue }
-                    var hit = false
-                    for e in 0..<3 where !hit {
-                        if pierces(ap[e], ap[(e + 1) % 3], b) || pierces(bp[e], bp[(e + 1) % 3], a) { hit = true }
+                    // Corners compared and edges tried in place: no arrays
+                    // made per pair, which is most of the work otherwise.
+                    func shares(_ p: Vec3) -> Bool { same(p, b.0) || same(p, b.1) || same(p, b.2) }
+                    if shares(a.0) || shares(a.1) || shares(a.2) { continue }
+                    if pierces(a.0, a.1, b) || pierces(a.1, a.2, b) || pierces(a.2, a.0, b)
+                        || pierces(b.0, b.1, a) || pierces(b.1, b.2, a) || pierces(b.2, b.0, a) {
+                        count += 1
                     }
-                    if hit { count += 1 }
                 }
             }
         }

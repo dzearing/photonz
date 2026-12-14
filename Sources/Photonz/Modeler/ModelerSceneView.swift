@@ -291,6 +291,8 @@ final class ModelerStage {
             draftNode.addChildNode(node)
         }
 
+        drawPenAndSweepPoints(session)
+
         // Picked edges and points are drawn over the view (`ModelerPickMarks`).
 
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
@@ -339,6 +341,69 @@ final class ModelerStage {
             }
         case .axis, .held, .faceNormal:
             break
+        }
+    }
+
+    /// Small squares facing the eye round `points`, `size` across, for the
+    /// points of a path being drawn or reshaped.
+    private func squares(_ points: [Vec3], size: Double) -> [[Vec3]] {
+        let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
+        let r = camera.right * (size / 2), u = camera.up * (size / 2)
+        return points.map { p in [p - r - u, p + r - u, p + r + u, p - r + u, p - r - u] }
+    }
+
+    /// The pen's points and handles while it draws (corners as squares, each
+    /// handle a line to a small diamond), the shape Follow Path has picked,
+    /// and, with Select, the path of the sweep under the pointer with its
+    /// points to drag (the one under the pointer larger).
+    private func drawPenAndSweepPoints(_ session: ModelerSession) {
+        let distance = controller.camera(of: controller.pointerPane ?? controller.activePane).distance
+        let mark = distance * 0.012
+        if case .pen(let d)? = session.draft {
+            let anchors = d.pen.markedAnchors
+            var handles: [[Vec3]] = []
+            var tips: [Vec3] = []
+            for a in anchors {
+                let p = d.world(a.point)
+                for h in [a.handleIn, a.handleOut].compactMap({ $0 }) {
+                    let tip = d.world(CGPoint(x: a.point.x + h.x, y: a.point.y + h.y))
+                    handles.append([p, tip])
+                    tips.append(tip)
+                }
+            }
+            if let node = Self.lines(handles, colour: Self.redline.withAlphaComponent(0.75), onTop: true) {
+                draftNode.addChildNode(node)
+            }
+            let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
+            let r = camera.right * (mark * 0.45), u = camera.up * (mark * 0.45)
+            let diamonds = tips.map { [$0 - r, $0 + u, $0 + r, $0 - u, $0 - r] }
+            if let node = Self.lines(diamonds, colour: Self.redline, onTop: true) { draftNode.addChildNode(node) }
+            if let node = Self.lines(squares(anchors.map { d.world($0.point) }, size: mark), colour: Self.redline,
+                                     onTop: true) {
+                draftNode.addChildNode(node)
+            }
+        }
+        if session.tool == .followPath, let shape = session.profileShape,
+           let node = Self.lines([session.body.pathPoints(shape)], colour: .controlAccentColor, onTop: true) {
+            draftNode.addChildNode(node)
+        }
+        if let id = session.shownSweep, let sweep = (session.preview ?? session.body).sweeps?[id] {
+            let path = sweep.path
+            let run = path.points(detail: .standard)
+            if let node = Self.lines([run], colour: .controlAccentColor, onTop: true) { draftNode.addChildNode(node) }
+            let anchors = path.anchors
+            var hot: Int?
+            if case .reshape(_, let k, _, _, _)? = session.draft { hot = k }
+            if hot == nil, session.hoverJoint?.sweep == id { hot = session.hoverJoint?.anchor }
+            let cold = anchors.enumerated().filter { $0.offset != hot }.map(\.element)
+            if let node = Self.lines(squares(cold, size: mark), colour: .controlAccentColor, onTop: true) {
+                draftNode.addChildNode(node)
+            }
+            if let hot, hot < anchors.count,
+               let node = Self.lines(squares([anchors[hot]], size: mark * 1.8) + squares([anchors[hot]], size: mark * 1.2),
+                                     colour: Self.redline, onTop: true) {
+                draftNode.addChildNode(node)
+            }
         }
     }
 
@@ -417,7 +482,8 @@ final class ModelerStage {
         switch draft {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
         case .helix(let plane, _, _, _, _): (nil, plane)
-        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale, .path: nil
+        case .pen(let d): (d.face, d.plane)
+        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale, .path, .reshape: nil
         }
     }
 
@@ -641,9 +707,11 @@ final class ModelerSceneNSView: SCNView {
         // a viewport drawn see-through, whichever is active.
         let r = ray(p)
         let through = controller.view.panes.indices.contains(pane) && controller.view.panes[pane].display.picksThroughFaces
+        let height = Double(bounds.height)
         controller.change {
             $0.holdOption(event.modifierFlags.contains(.option))
             $0.seesThrough = through
+            $0.viewHeight = height
             $0.move(r, at: p)
         }
     }
@@ -653,7 +721,9 @@ final class ModelerSceneNSView: SCNView {
         controller.activate(pane)
         controller.pointer(in: pane)
         let p = viewPoint(event)
-        if controller.session.tool == .select || event.modifierFlags.contains(.control) {
+        // Select on a sweep's path point moves it rather than orbiting.
+        let pressesPoint = controller.session.pressesSomething && !event.modifierFlags.contains(.control)
+        if !pressesPoint, controller.session.tool == .select || event.modifierFlags.contains(.control) {
             orbiting = (p, event.modifierFlags.contains(.shift))
             pressedAt = controller.session.tool == .select && !event.modifierFlags.contains(.control) ? p : nil
             return
@@ -715,17 +785,31 @@ final class ModelerSceneNSView: SCNView {
     override func menu(for event: NSEvent) -> NSMenu? {
         guard event.type == .rightMouseDown else { return nil }
         let r = ray(viewPoint(event))
-        guard let face = controller.session.picker.surface(along: r)?.face,
-              case .plane? = controller.session.body.faces[face]?.surface else { return nil }
-        controller.activate(pane)
+        let session = controller.session
         let menu = NSMenu()
-        let item = NSMenuItem(title: ModelerTool.followPath.title, action: #selector(followPathFromMenu(_:)),
-                              keyEquivalent: ModelerTool.followPath.letter.map { String($0) } ?? "")
-        item.keyEquivalentModifierMask = []
-        item.target = self
-        item.representedObject = NSValue(point: viewPoint(event))
-        menu.addItem(item)
+        // On a sweep: how it holds its profile, switched in place.
+        if let sweep = session.picker.sweep(along: r), let hold = session.body.sweeps?[sweep]?.hold {
+            let item = NSMenuItem(title: "Keep Level", action: #selector(switchSweepHold(_:)), keyEquivalent: "")
+            item.state = hold == .level ? .on : .off
+            item.target = self
+            item.representedObject = sweep
+            menu.addItem(item)
+        } else if let face = session.picker.surface(along: r)?.face, case .plane? = session.body.faces[face]?.surface {
+            let item = NSMenuItem(title: ModelerTool.followPath.title, action: #selector(followPathFromMenu(_:)),
+                                  keyEquivalent: ModelerTool.followPath.letter.map { String($0) } ?? "")
+            item.keyEquivalentModifierMask = []
+            item.target = self
+            item.representedObject = NSValue(point: viewPoint(event))
+            menu.addItem(item)
+        }
+        guard !menu.items.isEmpty else { return nil }
+        controller.activate(pane)
         return menu
+    }
+
+    @objc private func switchSweepHold(_ sender: NSMenuItem) {
+        guard let sweep = sender.representedObject as? Int else { return }
+        controller.switchHold(of: sweep)
     }
 
     @objc private func followPathFromMenu(_ sender: NSMenuItem) {

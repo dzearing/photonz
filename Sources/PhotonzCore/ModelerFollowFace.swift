@@ -47,14 +47,21 @@ extension ModelerBody {
     @discardableResult
     public mutating func followPath(face faceID: Int, along choice: ModelerPathChoice, hold: ModelerSweepHold,
                                     capped: Bool = true) throws -> ModelerFollowMade {
-        guard let face = faces[faceID] else { throw ModelerError.noSuchFace }
-        guard case .plane = face.surface else { throw ModelerError.notAFlatFace }
+        let shape = isShape(faceID)
+        if !shape {
+            guard let face = faces[faceID] else { throw ModelerError.noSuchFace }
+            guard case .plane = face.surface else { throw ModelerError.notAFlatFace }
+        }
         let path = try resolvedPath(choice, for: faceID)
         let (profile, stood) = try profile(of: faceID, toFollow: path, hold: hold)
         let saved = self
         do {
             if case .path(let id) = choice { try removePath(id) }
-            if standsAlone(faceID) { removeFace(faceID) }
+            if shape {
+                try removePath(faceID)
+            } else if standsAlone(faceID) {
+                removeFace(faceID)
+            }
             let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped))
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return ModelerFollowMade(sweep: id, stoodSquare: stood)
@@ -68,6 +75,7 @@ extension ModelerBody {
     public func resolvedPath(_ choice: ModelerPathChoice, for faceID: Int) throws -> ModelerSweepPath {
         switch choice {
         case .path(let id):
+            guard id != faceID else { throw ModelerError.wouldBreak("a shape cannot follow itself") }
             guard let p = paths?[id] else { throw ModelerError.noSuchEdge }
             return p
         case .loop(let id):
@@ -82,24 +90,53 @@ extension ModelerBody {
     /// the sweep starts with (`ModelerSweep.mesh`), stood square to the
     /// path's start first when it is not. True when it was stood square.
     public func profile(of faceID: Int, toFollow path: ModelerSweepPath, hold: ModelerSweepHold) throws -> (ModelerProfile, Bool) {
-        guard let face = faces[faceID], case .plane(let plane) = face.surface else { throw ModelerError.notAFlatFace }
+        // A face's loops, or a shape's one loop (a drawn closed flat path).
+        let plane: ModelerPlane
+        let rawLoops: [(start: Vec3, segments: [ModelerPathSegment])]
+        if let shape = paths?[faceID], let flat = shape.flatPlane() {
+            plane = flat
+            rawLoops = [(shape.start, shape.segments)]
+        } else {
+            guard let face = faces[faceID], case .plane(let p) = face.surface else { throw ModelerError.notAFlatFace }
+            plane = p
+            rawLoops = face.loops.map { segments(of: $0) }
+        }
         guard let frame = ModelerSweep.startFrame(of: path, hold: hold) else { throw ModelerError.tooFewCorners }
         let d0 = frame.along, up = frame.up, across = frame.across, origin = frame.origin
-        // Stand it square: the smallest turn taking its normal along the path.
-        let n = plane.normal
-        let target = n.dot(d0) >= 0 ? d0 : -d0
-        let axis = n.cross(target)
-        let angle = atan2(axis.length, n.dot(target))
-        let stood = angle > Self.squareTolerance
+        // Stand it square: the smallest turn taking its normal along the
+        // path. Which way a face looks is only which way round it was drawn,
+        // so of the two turns that stand it (one per side it looks to) the
+        // one that lifts it is taken: a profile drawn lying on the ground
+        // stands up from it, whichever way round the Pen went.
         let pivot = plane.project(origin)
+        func turn(_ n: Vec3) -> (axis: Vec3, angle: Double) {
+            let target = n.dot(d0) >= 0 ? d0 : -d0
+            let axis = n.cross(target)
+            return (axis, atan2(axis.length, n.dot(target)))
+        }
+        let corners = rawLoops.flatMap { loop in
+            [loop.start] + loop.segments.compactMap { seg -> Vec3? in
+                switch seg {
+                case .line(let to), .curve(_, _, let to), .arc(_, let to): to
+                case .helix: nil
+                }
+            }
+        }
+        func rise(_ t: (axis: Vec3, angle: Double)) -> Double {
+            guard t.axis.length > 1e-12 else { return 0 }
+            let up = Vec3(0, 1, 0)
+            return corners.reduce(0) { $0 + ModelerCurveSampler.rotate($1 - pivot, about: t.axis.normalized, by: t.angle).dot(up) }
+        }
+        let one = turn(plane.normal), other = turn(-plane.normal)
+        let (axis, angle) = rise(other) > rise(one) + 1e-9 * Double(max(corners.count, 1)) ? other : one
+        let stood = angle > Self.squareTolerance
         func flat(_ q: Vec3) -> ModelerXY {
             var p = q
             if stood { p = pivot + ModelerCurveSampler.rotate(q - pivot, about: axis.normalized, by: angle) }
             let rel = p - origin
             return ModelerXY(rel.dot(across), rel.dot(up))
         }
-        let loops: [ModelerProfileLoop] = face.loops.map { loop in
-            let (start, segs) = segments(of: loop)
+        let loops: [ModelerProfileLoop] = rawLoops.map { (start, segs) in
             return ModelerProfileLoop(start: flat(start), segments: segs.compactMap {
                 switch $0 {
                 case .line(let to): return .line(to: flat(to))
@@ -177,7 +214,7 @@ extension ModelerBody {
     /// the face `near` (where a profile touches it), on the true curve.
     public func loopPath(of faceID: Int, near profileID: Int) throws -> ModelerSweepPath {
         guard let loop = faces[faceID]?.loops.first, !loop.isEmpty else { throw ModelerError.noSuchFace }
-        let touching = (faces[profileID]?.loops.first ?? []).map { position(start(of: $0)) }
+        let touching = paths?[profileID]?.anchors ?? (faces[profileID]?.loops.first ?? []).map { position(start(of: $0)) }
         // The coedge and the point on it nearest any of the profile's corners.
         var best: (index: Int, point: Vec3, gap: Double)?
         for (i, c) in loop.enumerated() {

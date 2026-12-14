@@ -37,9 +37,9 @@ extension ModelerDraft {
 extension ModelerPicker {
     /// The drawn path the ray passes nearest, within `angle` seen from its
     /// origin.
-    public func path(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle) -> Int? {
+    public func path(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle, excluding: Int? = nil) -> Int? {
         var best: (Int, Double)?
-        for id in (body.paths ?? [:]).keys.sorted() {
+        for id in (body.paths ?? [:]).keys.sorted() where id != excluding {
             let run = body.pathPoints(id)
             for i in 0..<max(0, run.count - 1) {
                 let (t, _, gap) = Self.closest(ray, run[i], run[i + 1])
@@ -183,8 +183,10 @@ extension ModelerSession {
         return [.drawPath(path)]
     }
 
-    /// The face Follow Path will carry: the one face picked, when it is flat.
+    /// What Follow Path will carry: a shape clicked (a drawn closed flat
+    /// path), else the one face picked, when it is flat.
     public var followProfile: Int? {
+        if let profileShape, body.isShape(profileShape) { return profileShape }
         guard picks.count == 1, case .face(let id) = picks[0], case .plane? = body.faces[id]?.surface else { return nil }
         return id
     }
@@ -193,15 +195,26 @@ extension ModelerSession {
     /// to go round); the second click makes the sweep.
     mutating func followClick(_ ray: ModelerRay, hit: ModelerSurfaceHit) -> [ModelerStep]? {
         guard let profile = followProfile else {
+            if let shape = picker.shape(along: ray) ?? picker.path(along: ray).flatMap({ body.isShape($0) ? $0 : nil }) {
+                profileShape = shape
+                picks = []
+                return nil
+            }
             if let face = hit.face, case .plane? = body.faces[face]?.surface { picks = [.face(face)] }
             return nil
         }
-        if let path = picker.path(along: ray) {
+        if let path = picker.path(along: ray, excluding: profile) {
+            profileShape = nil
             return [.followFace(.id(profile), along: .path(path), hold: sweepHold, capped: true)]
+        }
+        if profile == profileShape, picker.shape(along: ray) == profile {
+            profileShape = nil
+            return nil
         }
         if let found = picker.edge(along: ray, throughFaces: seesThrough) {
             let around = (body.edgeUses()[found.edge] ?? []).map(\.face).filter { $0 != profile }.sorted()
             if let face = around.first {
+                profileShape = nil
                 return [.followFace(.id(profile), along: .loop(face), hold: sweepHold, capped: true)]
             }
         }
@@ -210,6 +223,7 @@ extension ModelerSession {
                 picks = []
                 return nil
             }
+            profileShape = nil
             return [.followFace(.id(profile), along: .loop(face), hold: sweepHold, capped: true)]
         }
         return nil

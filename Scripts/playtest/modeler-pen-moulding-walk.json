@@ -1,0 +1,562 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-pen-moulding-walk",
+ "seed": "The user's Follow Path workflow by hand at Next defaults, no flag changed (task sweep-a-curved-profile-along-any-curved-path-the): a moulding profile drawn with the Pen (N) on the ground with a cove pulled out as a smooth point, a path drawn with the Pen from its corner with straight runs and a Bezier bend, Follow Path (U) clicking the shape then the path, then Select over the sweep and the bend's point dragged to reshape it, and one undo.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1000,
+   "width": 1500,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    1.2,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    1.2,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    1.2,
+    0,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    1.2,
+    0,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0.66,
+    0,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.66,
+    0,
+    0.9
+   ],
+   "to": [
+    0.36,
+    0,
+    1.26
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.3,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "1-pen-cove",
+   "note": "Pen (N) on the ground: three corners clicked, then a point pressed and dragged pulls out its handles, so the runs either side of it are curves (the cove)"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-pen-cove"
+  },
+  {
+   "do": "move",
+   "at": [
+    0.3,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.3,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    1.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "2-profile",
+   "note": "A click on the first point closes it: the moulding profile is one flat shape, filled as a face, its cove a true curve"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-profile"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    -4.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    -4.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    2.4,
+    0,
+    -7.8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "drag",
+   "from": [
+    2.4,
+    0,
+    -7.8
+   ],
+   "to": [
+    3.9,
+    0,
+    -8.25
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    7.2,
+    0,
+    -8.7
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    7.2,
+    0,
+    -8.7
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "3-path",
+   "note": "Pen again from the profile's corner: a straight run, a smooth point dragged into a bend, a straight run, and Return keeps it open"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-path"
+  },
+  {
+   "do": "key",
+   "key": "u"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.6,
+    0,
+    0.6
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.6,
+    0,
+    0.6
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    -2.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "4-pick",
+   "note": "Follow Path (U): the shape clicked is the profile (outlined in blue), and the path under the pointer lights red"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-pick"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    -2.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    -2.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "5-swept",
+   "note": "One click: the moulding is stood square at the path's start and runs along the straight, round the Bezier bend and on, in one step"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-swept"
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    2.4,
+    0,
+    -7.8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "6-points",
+   "note": "Select over the sweep: its path and points show, and the bend's point under the pointer is ringed red"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-points"
+  },
+  {
+   "do": "move",
+   "at": [
+    2.4,
+    0,
+    -7.8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "drag",
+   "from": [
+    2.4,
+    0,
+    -7.8
+   ],
+   "to": [
+    4.8,
+    0,
+    -5.7
+   ],
+   "space": "model",
+   "steps": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "7-reshaped",
+   "note": "The bend's point dragged: the sweep follows the new bend and lands as one step"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-reshaped"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "8-undone",
+   "note": "Command Z: the bend goes back where it was in one undo"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-undone"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  }
+ ]
+}

@@ -24688,3 +24688,11 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 
 - Landed the sweep kernel (`ModelerSweep.swift`): curved profile along lines, Beziers, arcs and helices; no twist (rotation-minimising) or held level; mitres; tight bends trimmed; caps with holes; closed paths seamless; overlaps refused. Kept on the body as curves, drawn as `Sweep<id>`. Agents: `model_solid` `followPath`. Ten-case test set watertight, no self-crossings.
 - Next: the hand tools in the modelling view (Pen with curves, path from a profile point, helix tool, Follow Path command, drag to reshape). Joining self-overlapping sweeps waits on booleans (part 2).
+
+## 2026-12-14 — Follow Path, slice 3: the Pen and reshaping (task sweep-a-curved-profile-along-any-curved-path-the)
+
+- Pen (N) in the modelling view, the picture's own `PenSession` laid on a plane (`ModelerSession+Pen.swift`): click a corner, press and drag a smooth point, click the first point to close. A closed flat drawing is a SHAPE (`body.paths`, true cubics, drawn `Shape<id>`) that Follow Path takes as a profile and stands up off the ground (`profile(of:)` takes whichever square turn lifts it).
+- Select over a sweep shows its path points; a drag reshapes it live, one step (`.followPath(_, reshape:)`). Right-click a sweep toggles Keep Level (`switchingHold`).
+- Fixed on the way: a Pen click on the grid used to leave tiny backwards handles (release replayed a drag to the raw pointer); the Pen now waits for the session's drag slop.
+- Perf: room moulding reshape 6.9 ms; 200 stretch path 750 ms in the debug perf suite, dominated by the no-overlap check (`ModelerMeshSoundness.crossings`). Open: long-path reshape at 60 fps, Push Pull on shapes, standing-plane lock for the Pen, lone ground faces drawing dark.
+- Walk: `Scripts/playtest/modeler-pen-moulding-walk.json`; audit `queue/audits/2026-12-14-pen-moulding-reshape.json`.

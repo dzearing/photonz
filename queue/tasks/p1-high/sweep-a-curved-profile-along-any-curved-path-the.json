@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:33:25.989Z",
-  "updated": "2026-12-14T18:20:31.868Z",
+  "updated": "2026-12-14T21:49:28.135Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"I want to be able to creat a complex bezier shape with curves and such. Then I want to create a line fro one of its points perpendicular along a path I want it to travel. Then I want to press a button to extrude it along that path. I can't remember what it's called in sketchup. However, sketchup does this really badly for curved scenarios and I want you to nail it. Consider some moulding in a partiular shape with curves (a bevel, chamfer, another curve, but it creates a plane.) Then i want to be able to create a curve from point a to be using bezier curves. Then extrude that shape along the line. We may have 90 degree turns inner or outer that we need to create proper geometry for, and there are edge cases like it bending into itself, that we need to handle. Consider cases like a spiral staircase handle that needs to go down a spiral path.\"\n\nSketchUp calls it Follow Me. This task takes the sweep item from a-3d-modeler-part-2-shape-tools-that-stay-editab (its first acceptance line); part 2's runner skips it and keeps the spin-round-an-axis part. Technique pointers, not a design: a rotation-minimising frame (double reflection, Wang et al. 2008) for no twist; a fixed up vector for the level handrail; mitre on the bisector plane at corners; the inner-side fold when the bend radius is under the profile's reach is the hard case (offset curves and clipping the swept volume, or sweeping per segment and unioning with the solid tools); the solid tools themselves are part 2, so if they are not there yet, the trim must still be watertight by its own means. Today the modeler has no Bezier drawing that I found (no bezier or cubic in Sources/PhotonzCore/Modeler*.swift), though part 1 named the existing Pen as a draw tool: check what landed. Own the code: any open-source geometry brought in as source we own (Vendor/ or ported), per part 1's first acceptance line.",
@@ -86,11 +86,32 @@
     {
       "t": "2026-12-14T18:20:31.867Z",
       "note": "Slice 2 (Path, Helix and Follow Path tools by hand, right-click and Keep Level) shipped in 3bcf2c090 with tests, walk and audit 2026-12-14-follow-path-by-hand.json; the Pen with curves and drag-to-reshape remain, see log."
+    },
+    {
+      "t": "2026-12-14T19:51:01.794Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T20:21:22.631Z",
+      "note": "Slice 3 adversarial pass: a first-time person wants Photoshop's Pen (click a corner, press and drag a smooth point, click the first point to close); the modeler had no curves at all by hand, so a cove could not be drawn. Chose to reuse the picture's PenSession on a plane rather than a second pen (task's own rule), and to keep a closed flat Pen drawing as a SHAPE (a closed path kept as true cubics, drawn filled) rather than a B-rep face with cubic edges: the kernel's push-pull, imprint and offset only know lines and arcs, and teaching all of them cubics is its own task. So a curved shape is a face Follow Path carries, but Push Pull cannot pull it yet. Chose N for the Pen because P is SketchUp's Push Pull here and N is free in SketchUp, Photoshop and the view (UX-PATTERNS §7). Chose: a Pen press that lands on a corner draws level through it (a path runs along the floor from a moulding's foot), because that is the moulding case; a profile on a wall is drawn from inside the wall. Reshape: SketchUp's Follow Me cannot be reshaped at all; here Select over a sweep shows its path points and a drag moves one (handles go with it), live, one undo; the right-click menu on a sweep switches Keep Level in place."
+    },
+    {
+      "t": "2026-12-14T21:30:46.904Z",
+      "note": "walks modeler-follow-path-walk, modeler-follow-path-by-hand-walk -> modeler-follow-path-walk, modeler-follow-path-by-hand-walk, modeler-pen-moulding-walk"
+    },
+    {
+      "t": "2026-12-14T21:39:37.715Z",
+      "note": "Slice 3 landed: Pen (N) in the modelling view (Photonz's own PenSession on the ground, a face, or level through a corner), a closed flat Pen drawing kept as a SHAPE of true cubics that Follow Path carries and stands UP off the ground (of the two square turns, the one that lifts it; a clockwise-drawn shape used to hang below the floor), Select over a sweep shows its path points and a drag reshapes it live as one undo step, right-click a sweep toggles Keep Level. Walk modeler-pen-moulding-walk: all 8 pictures checked at full size (audit 2026-12-14-pen-moulding-reshape.json). Found by the walk and fixed: a Pen click on the grid became a smooth point with tiny backwards handles (the release replayed a drag to the raw, unsnapped pointer), which made the walk's path fold on itself; the Pen now only pulls a handle once the session's 4 pt drag slop is passed (test clicksOnTheGridStayCorners). Measured: a reshape in the body costs a sweep plus its checks, and the no-overlap check dominates: room moulding 6.9 ms (inside a frame), 200 stretch path 750 ms in the debug perf suite vs 80 ms for the sweep alone (ModelerSweepPerfTests.reshapeSpeed). STILL OPEN on this task: (1) reshape on a long path at 60 fps: make the drag's per-move check cheaper (coarse or deferred overlap check, validate fully on landing) until the 200 stretch reading is under a frame in the release app; (2) a shape is not a B-rep face, so Push Pull and Move cannot take it; (3) a closed shape on the ground draws as dark as a lone ground face does today, only its edges read; (4) the Pen has no arrow-key plane lock to draw a profile standing in the air; (5) SketchUp side-by-side pictures and the 4K measured set from the acceptance list."
+    },
+    {
+      "t": "2026-12-14T21:49:28.134Z",
+      "note": "Slice 3 (Pen, shapes as profiles, reshape by dragging a path point, Keep Level afterwards) landed with its walk and audit. Open: long-path reshape at 60 fps, Push Pull on shapes, standing-plane lock for the Pen, SketchUp side-by-side pictures and the 4K measured set."
     }
   ],
-  "started": "2026-12-14T16:30:50.439Z",
+  "started": "2026-12-14T19:51:01.793Z",
   "walks": [
     "modeler-follow-path-walk",
-    "modeler-follow-path-by-hand-walk"
+    "modeler-follow-path-by-hand-walk",
+    "modeler-pen-moulding-walk"
   ]
 }

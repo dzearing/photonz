@@ -538,8 +538,8 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, path, helix, pushPull, move, rotate, scale, offset, followPath, eraser, tape,
-         protractor
+    case select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, followPath, eraser,
+         tape, protractor
 
     public var title: String {
         switch self {
@@ -547,6 +547,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .line: "Line"
         case .rectangle: "Rectangle"
         case .circle: "Circle"
+        case .pen: "Pen"
         case .path: "Path"
         case .helix: "Helix"
         case .pushPull: "Push Pull"
@@ -567,6 +568,9 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .line: "l"
         case .rectangle: "r"
         case .circle: "c"
+        // Photoshop's P is SketchUp's Push Pull here (UX-PATTERNS §7); N
+        // is free in SketchUp, in Photoshop and in the view.
+        case .pen: "n"
         // SketchUp's A (its Arc, where a path's curves will be drawn); X
         // and U are free in SketchUp and in the view. Follow Me has no key
         // of its own there.
@@ -600,6 +604,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .line: "line.diagonal"
         case .rectangle: "rectangle"
         case .circle: "circle"
+        case .pen: "pencil.and.outline"
         case .path: "point.topleft.down.to.point.bottomright.curvepath"
         case .helix: "tornado"
         case .pushPull: "square.stack.3d.up"
@@ -659,6 +664,11 @@ public enum ModelerDraft: Hashable, Sendable {
     /// rim once the radius is set, where the pointer is (the radius, then
     /// the rise), and the turns (negative turns the other way).
     case helix(plane: ModelerPlane, centre: Vec3, rim: Vec3?, to: Vec3, turns: Double)
+    /// The Pen: Photonz's own Pen on a plane (`ModelerSession+Pen.swift`).
+    case pen(ModelerPenDraft)
+    /// A sweep's path point being moved with Select: the sweep, which point,
+    /// the plane it moves on, from where to where.
+    case reshape(sweep: Int, anchor: Int, plane: ModelerPlane, from: Vec3, to: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -712,6 +722,10 @@ public enum ModelerDraft: Hashable, Sendable {
                 return [centre, rim]
             }
             return path.joints(detail: .coarse).points
+        case .pen(let d):
+            return d.outline
+        case .reshape(_, _, _, let from, let to):
+            return [from, to]
         }
     }
 
@@ -762,6 +776,11 @@ public enum ModelerDraft: Hashable, Sendable {
             let n = ModelerTyped.number(abs(turns))
             return units.words((to - centre).dot(plane.normal)) + ", \(n) turn\(abs(turns) == 1 ? "" : "s")"
                 + (turns < 0 ? " left" : "")
+        case .pen(let d):
+            guard let last = d.pen.anchors.last else { return "" }
+            return units.words((d.world(last.point) - d.to).length)
+        case .reshape(_, _, _, let from, let to):
+            return units.words((to - from).length)
         }
     }
 
@@ -814,6 +833,11 @@ public enum ModelerDraft: Hashable, Sendable {
             // The rise (a minus goes down), then the turns (a minus turns left).
             let newTurns = values.count > 1 && values[1] != 0 ? values[1] : turns
             return .helix(plane: plane, centre: centre, rim: rim, to: rim + plane.normal * first, turns: newTurns)
+        case .pen:
+            return self
+        case .reshape(let id, let k, let plane, let from, let to):
+            let dir = (to - from).length > 1e-9 ? (to - from).normalized : plane.u
+            return .reshape(sweep: id, anchor: k, plane: plane, from: from, to: from + dir * abs(first))
         }
     }
 
@@ -837,7 +861,7 @@ public enum ModelerDraft: Hashable, Sendable {
         case .offset(let face, _, let d, let round, _, _):
             guard abs(d) > tiny else { return nil }
             return [.offset(.id(face), by: d, round: round)]
-        case .line, .tape, .protractor, .move, .rotate, .scale, .path, .helix:
+        case .line, .tape, .protractor, .move, .rotate, .scale, .path, .helix, .pen, .reshape:
             // A line lands as it is clicked (`ModelerSession.click`); the
             // tape and the protractor lay a guide, which is no step of the
             // body.
@@ -878,6 +902,16 @@ public struct ModelerSession: Sendable {
     /// or turning with the path (a banked tube). Option tapped with Follow
     /// Path in hand, or Edit ▸ Tools ▸ Keep Level, switches it.
     public internal(set) var sweepHold: ModelerSweepHold = .level
+    /// With Select, the sweep under the pointer and the point of its path
+    /// a press would move (`ModelerSession+Pen.swift`).
+    public internal(set) var hoverSweep: Int?
+    public internal(set) var hoverJoint: ModelerSweepJoint?
+    /// A shape picked as Follow Path's profile (a drawn closed flat path).
+    public internal(set) var profileShape: Int?
+    /// The view's height in points, for the pen's screen-sized reach.
+    public var viewHeight: Double = 600
+    /// Shift is down: the pen holds its point or handle to 45 degrees.
+    public internal(set) var shiftHeld = false
     /// The turns a new helix makes until others are typed.
     public internal(set) var helixTurns = 2.0
     /// With the Line, where a click would put the first corner (snapped).
@@ -1130,6 +1164,9 @@ public struct ModelerSession: Sendable {
         cancel()
         self.tool = tool
         hoverPick = nil
+        profileShape = nil
+        hoverSweep = nil
+        hoverJoint = nil
     }
 
     /// Drops what is being drawn, and anything typed for it.
@@ -1166,7 +1203,8 @@ public struct ModelerSession: Sendable {
         case .offset(_, _, _, _, _, let to)?: return to
         case .protractor(_, _, _, let to)?, .rotate(_, _, _, let to)?, .move(_, _, let to)?: return to
         case .scale(let anchor, let grab, let f)?: return anchor + ModelerMotion.stretch(grab - anchor, f)
-        case .path(_, _, _, let to)?, .helix(_, _, _, let to, _)?: return to
+        case .path(_, _, _, let to)?, .helix(_, _, _, let to, _)?, .reshape(_, _, _, _, let to)?: return to
+        case .pen(let d)?: return d.to
         case nil: return lastCopy?.at
         }
     }
@@ -1180,13 +1218,21 @@ public struct ModelerSession: Sendable {
         hoverPath = [.eraser, .followPath].contains(tool) ? picker.path(along: ray) : nil
         hoverPick = tool == .select && pickMode != nil ? under(ray) : nil
         hoverPoint = nil
+        if tool == .select, draft == nil {
+            hoverJoint = picker.sweepJoint(along: ray)
+            hoverSweep = hoverJoint?.sweep ?? picker.sweep(along: ray)
+        }
         if draft == nil {
             inference = nil
-            if [.line, .rectangle, .circle, .tape, .protractor, .path, .helix].contains(tool), let hit = hover,
+            if [.line, .rectangle, .circle, .tape, .protractor, .path, .helix, .pen].contains(tool), let hit = hover,
                let plane = hit.plane {
                 let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
                 inference = found
-                if tool == .line || tool == .path { hoverPoint = found.point }
+                if tool == .line || tool == .path || tool == .pen { hoverPoint = found.point }
+            }
+            if tool == .pen, let corner = picker.corner(along: ray) {
+                inference = ModelerInference(point: corner, kind: .endpoint)
+                hoverPoint = corner
             }
         }
         follow(ray)
@@ -1213,6 +1259,23 @@ public struct ModelerSession: Sendable {
             pressedAt = point
             dragged = false
             return clickHelix()
+        }
+        if case .pen? = draft {
+            pressedAt = point
+            dragged = false
+            pressPen(ray)
+            return nil
+        }
+        if case .reshape? = draft {
+            // Clicked, moved and clicked: it lands.
+            follow(ray)
+            return commitReshape()
+        }
+        if tool == .select, draft == nil, let joint = hoverJoint {
+            pressedAt = point
+            dragged = false
+            startReshape(joint, ray: ray)
+            return nil
         }
         if case .protractor(_, _, nil, _)? = draft {
             // The second click sets the base.
@@ -1286,6 +1349,8 @@ public struct ModelerSession: Sendable {
                            rim: nil, to: found.point, turns: helixTurns)
         case .followPath:
             return followClick(ray, hit: hit)
+        case .pen:
+            startPen(ray, hit: hit)
         case .protractor:
             guard let plane = hit.plane else { return nil }
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
@@ -1352,6 +1417,12 @@ public struct ModelerSession: Sendable {
     public mutating func release(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
         drag(ray, at: point)
         defer { pressedAt = nil }
+        if case .pen? = draft { return releasePen() }
+        if case .reshape? = draft {
+            // A drag lands where it was let go; a click keeps it moving
+            // until the next click.
+            return dragged ? commitReshape() : nil
+        }
         guard draft != nil, dragged else { return nil }
         if case .protractor(_, _, nil, _)? = draft {
             // Dragged out from the centre: the release sets the base.
@@ -1383,6 +1454,7 @@ public struct ModelerSession: Sendable {
     /// clicked.
     public mutating func doubleClick(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
         if case .path? = draft { return finishPath(closed: false) }
+        if case .pen? = draft { return finishPen() }
         cancel()
         if tool == .offset {
             guard let lastOffset, let face = picker.surface(along: ray)?.face else { return nil }
@@ -1496,6 +1568,10 @@ public struct ModelerSession: Sendable {
             followPathPoint(ray)
         case .helix:
             followHelix(ray)
+        case .pen:
+            followPen(ray)
+        case .reshape:
+            followReshape(ray)
         }
     }
 
@@ -1542,6 +1618,11 @@ public struct ModelerSession: Sendable {
             lock = lock?.guide == .axis(axis) ? nil : ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
             return true
         }
+        if case .reshape? = draft {
+            // Any axis: Up lifts the point.
+            lock = lock?.guide == .axis(axis) ? nil : ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
+            return true
+        }
         if case .move? = draft {
             // Any axis: Up lifts what moves.
             lock = lock?.guide == .axis(axis) ? nil : ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
@@ -1561,7 +1642,7 @@ public struct ModelerSession: Sendable {
     /// protractor whose base is not set yet (it turns to stand across it).
     public var holdsAnAxis: Bool {
         switch draft {
-        case .line?, .path?, .protractor(_, _, nil, _)?, .move?, .rotate(_, _, nil, _)?: true
+        case .line?, .path?, .protractor(_, _, nil, _)?, .move?, .rotate(_, _, nil, _)?, .reshape?: true
         default: false
         }
     }
@@ -1574,6 +1655,7 @@ public struct ModelerSession: Sendable {
     /// Shift down holds the way the line points now (its axis or edge
     /// when it runs along one); Shift up lets go.
     public mutating func setShift(_ down: Bool) {
+        shiftHeld = down
         guard down else {
             if lock?.byShift == true { lock = nil }
             return
@@ -1698,6 +1780,8 @@ public struct ModelerSession: Sendable {
     public mutating func type(_ ch: Character) -> Bool {
         guard draft != nil || takesArrayCount, let lower = ch.lowercased().first,
               Self.sizeCharacters.contains(lower) else { return false }
+        // The pen takes no sizes: its points are placed by hand.
+        if case .pen? = draft { return false }
         if typed.isEmpty, ch == " " { return true }
         typed.append(ch)
         return true
@@ -1712,6 +1796,7 @@ public struct ModelerSession: Sendable {
         if takesArrayCount { return enterArray() }
         if movesSomething { return enterMove() }
         guard var draft else { return nil }
+        if case .pen = draft { return finishPen() }
         if case .protractor(let plane, let centre, let base, let to) = draft {
             // An angle (45) or a slope (1:2), the way the pointer swung.
             guard let base else {
@@ -1754,6 +1839,7 @@ public struct ModelerSession: Sendable {
         if case .line = draft { return click() }
         if case .path = draft { return typedSomething ? clickPath() : finishPath(closed: false) }
         if case .helix = draft { return clickHelix() }
+        if case .reshape = draft { return commitReshape() }
         return commit()
     }
 

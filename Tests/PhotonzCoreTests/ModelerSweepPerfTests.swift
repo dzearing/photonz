@@ -42,4 +42,40 @@ struct ModelerSweepPerfTests {
             #expect(roomMS < 16, "room re-sweep \(roomMS) ms")
         }
     }
+
+    /// A reshape in the body is a sweep plus its checks (watertight, and no
+    /// part passing through another), and the second check is most of it:
+    /// on 2026-12-14 the 200 stretch moulding read about 700 ms here in a
+    /// debug build against 80 ms for the sweep alone, so a drag along a path
+    /// that long is NOT yet inside a frame and that stays open on
+    /// sweep-a-curved-profile-along-any-curved-path-the. The long budget is a
+    /// guard against it getting worse, not the aim; a room's moulding (the
+    /// usual case) is held to a 60 fps frame.
+    @Test("Dragging a path point re-sweeps a room's moulding in the body inside a 60 fps frame; a 200 stretch path does not get slower")
+    func reshapeSpeed() throws {
+        var body = ModelerBody()
+        let long = ModelerSweep(profile: ModelerSweepTests.moulding(side: -1), path: Self.longPath(), hold: .level)
+        let id = try body.addSweep(long)
+        var k = 0
+        let longMS = CPUYardstick.calibratedMS(rounds: 5) {
+            k += 1
+            let moved = ModelerSweep(profile: long.profile, path: long.path.moving(anchor: 100, by: Vec3(0, 0, 0.01 * Double(k % 5))),
+                                     hold: .level)
+            _ = try? body.reshapeSweep(id, to: moved)
+        }
+        var roomBody = ModelerBody()
+        let room = ModelerSweep(profile: ModelerSweepTests.moulding(side: 1), path: ModelerSweepTests.room, hold: .level)
+        let roomID = try roomBody.addSweep(room)
+        let roomMS = CPUYardstick.calibratedMS(rounds: 7) {
+            k += 1
+            let moved = ModelerSweep(profile: room.profile, path: room.path.moving(anchor: 1, by: Vec3(0.01 * Double(k % 5), 0, 0)),
+                                     hold: .level)
+            _ = try? roomBody.reshapeSweep(roomID, to: moved)
+        }
+        print("Reshape speed: 200 stretch path \(String(format: "%.1f", longMS)) ms, room \(String(format: "%.2f", roomMS)) ms")
+        if PerfGate.isOn {
+            #expect(longMS < 1500, "200 stretch reshape \(longMS) ms")
+            #expect(roomMS < 16, "room reshape \(roomMS) ms")
+        }
+    }
 }

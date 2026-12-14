@@ -146,6 +146,20 @@ extension ModelerBody {
             }
             for t in m.triangles { mesh.triangle("Sweep\(id)", ids[t.0], ids[t.1], ids[t.2]) }
         }
+        // Shapes (closed flat paths drawn with the Pen), filled as a face is
+        // ("Shape<id>").
+        for id in (paths ?? [:]).keys.sorted() {
+            guard let (n, tris) = shapeTriangles(id, detail: detail) else { continue }
+            let plane = ModelerPlane(origin: paths?[id]?.start ?? .zero, normal: n)
+            for t in tris {
+                let ids = [t.0, t.1, t.2].map { p -> UInt32 in
+                    let (a, b) = plane.local(p)
+                    return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
+                                       SIMD2(Float(a), Float(b)))
+                }
+                mesh.triangle("Shape\(id)", ids[0], ids[1], ids[2])
+            }
+        }
         let (lo, hi) = mesh.bounds
         mesh.extent = hi - lo
         return mesh

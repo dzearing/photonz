@@ -269,7 +269,13 @@ extension ModelerBody {
         case .drawPath(let path):
             return try addPath(path)
         case .followFace(let choice, let along, let hold, let capped):
-            let fid = try face(choice, last: last)
+            // A shape (a drawn closed flat path) is a profile as a face is.
+            var fid: Int
+            if case .id(let id) = choice, isShape(id) {
+                fid = id
+            } else {
+                fid = try face(choice, last: last)
+            }
             return try followPath(face: fid, along: along, hold: hold, capped: capped).sweep
         case .erasePath(let id):
             try removePath(id)
@@ -392,6 +398,9 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         public var end: [Double]
         public var closed: Bool
         public var length: Double
+        /// True when it is closed and lies flat: a shape, a profile Follow
+        /// Path carries as a face; nil otherwise.
+        public var shape: Bool?
     }
 
     public var faces: [Face]
@@ -462,7 +471,8 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             var length = 0.0
             for i in 0..<max(0, pts.count - 1) { length += (pts[i + 1] - pts[i]).length }
             return Path(id: id, start: Self.triple(pts.first ?? .zero), end: Self.triple(pts.last ?? .zero),
-                        closed: body.paths?[id]?.closed ?? false, length: Self.rounded(length))
+                        closed: body.paths?[id]?.closed ?? false, length: Self.rounded(length),
+                        shape: body.isShape(id) ? true : nil)
         }
         volume = Self.rounded(body.volume())
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
@@ -567,7 +577,7 @@ extension AgentTools {
                 "whole": ["type": "boolean"],
                 "copies": ["type": "integer", "minimum": 1],
                 "between": ["type": "integer", "minimum": 1],
-                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a moulding round a room, a handrail down a spiral, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, a handrail); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body: \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims.", "properties": [
+                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a moulding round a room, a handrail down a spiral, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, a handrail); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims.", "properties": [
                     "profile": ["type": ["array", "object", "integer", "string"]],
                     "holes": ["type": "array"],
                     "path": ["type": ["array", "object", "integer"]],
@@ -576,7 +586,7 @@ extension AgentTools {
                     "open": ["type": "boolean"],
                     "reshape": ["type": "integer"],
                 ]],
-                "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends. The answer lists paths."],
+                "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
                 "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
             ]]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),

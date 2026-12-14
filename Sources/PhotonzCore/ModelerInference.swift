@@ -140,6 +140,8 @@ extension ModelerPicker {
             guard let v = body.vertices[id], inPlane(v.position) else { continue }
             out.append(SnapPoint(point: v.position, kind: .endpoint))
         }
+        // The points of paths and shapes drawn on their own.
+        for p in body.pathAnchors where inPlane(p) { out.append(SnapPoint(point: p, kind: .endpoint)) }
         for id in body.edges.keys.sorted() {
             guard let edge = body.edges[id] else { continue }
             let a = body.position(edge.start), b = body.position(edge.end)
@@ -221,12 +223,12 @@ extension ModelerPicker {
     /// origin.
     public func corner(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle) -> Vec3? {
         var best: (Vec3, Double)?
-        for v in body.vertices.values {
-            let w = v.position - ray.origin
+        for p in body.vertices.values.map(\.position) + body.pathAnchors {
+            let w = p - ray.origin
             let t = w.dot(ray.direction)
             guard t > 1e-6 else { continue }
             let score = (w - ray.direction * t).length / t
-            if score <= angle, score < (best?.1 ?? .infinity) { best = (v.position, score) }
+            if score <= angle, score < (best?.1 ?? .infinity) { best = (p, score) }
         }
         return best?.0
     }

@@ -1,0 +1,32 @@
+{
+  "feature": "The Pen in the modelling view, curved shapes as profiles, and reshaping a sweep by its path points (slice 3)",
+  "epic": "modeler-3d",
+  "summary": "The modelling view now has the Pen (N): a click puts down a corner, a press and drag a smooth point with handles, and clicking the first point closes a curved shape. Follow Path takes that shape as the profile, curves kept as curves, and stands it up off the ground for you. With Select, hovering a sweep shows its path points; drag one and the sweep follows live, landing as one undo step. Right-click a sweep to switch Keep Level on or off afterwards.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open a picture, then Layer > Model a Solid. Pictures are from Scripts/playtest/modeler-pen-moulding-walk.json on the probe, screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    { "do": "Press N (Pen). Click the origin, click 1.2 m along red, click 0.3 m further along green, then press and drag at the next point to pull out handles for a cove.", "shot": "2026-12-14-pen-moulding-1-pen-cove-sc.png" },
+    { "do": "Click two more corners and click back on the first point to close the shape.", "shot": "2026-12-14-pen-moulding-2-profile-sc.png" },
+    { "do": "Press N again. From the same origin click a straight run, press and drag at the bend for a smooth curve, click the end, then press Return to keep the path open." },
+    { "do": "Press U (Follow Path) and click inside the shape: its outline lights.", "shot": "2026-12-14-pen-moulding-4-pick-sc.png" },
+    { "do": "Click the path. The moulding stands up off the ground and runs along it.", "shot": "2026-12-14-pen-moulding-5-swept-sc.png" },
+    { "do": "Press Space (Select) and hover the sweep: its path points show, the one under the pointer in red.", "shot": "2026-12-14-pen-moulding-6-points-sc.png" },
+    { "do": "Drag the bend's point to a new place and watch the moulding follow while you drag.", "shot": "2026-12-14-pen-moulding-7-reshaped-sc.png" },
+    { "do": "Press Cmd-Z once: the whole reshape comes off in one step. Then right-click the sweep and toggle Keep Level.", "shot": "2026-12-14-pen-moulding-8-undone-sc.png" }
+  ],
+  "evaluate": [
+    "Does the Pen feel like the picture Pen you know (click for a corner, drag for a curve, click the first point to close)?",
+    "Is drawing the profile flat on the ground and letting Follow Path stand it up the way you want to work, or do you want to draw it standing?",
+    "Does dragging a path point reshape the moulding smoothly enough on a long path?",
+    "Is N a key you can live with for the Pen here (P is Push Pull)?",
+    "Is Keep Level on the sweep's right-click menu where you would look for it?"
+  ],
+  "rough": [
+    "A closed shape on the ground draws as dark as a face drawn on the ground does today (2-profile): only its edges read until it is picked. Settled by lighting lone faces in the modelling view, which is not this task's; logged on this task.",
+    "Reshaping is measured at 29 to 48 ms worst per re-sweep on a 200 stretch moulding path in a debug test build, not yet shown at 60 fps in the release app; the 60 fps reshape item stays open on this task until a release measurement reads under 16.7 ms.",
+    "A shape is not a B-rep face: Push Pull cannot pull it and Move cannot move it yet; it only serves Follow Path. Logged on this task.",
+    "Keep Level on the right-click menu is unit tested (holdChangesAfterwards) but not photographed: a walk cannot open a context menu without the Mac to itself.",
+    "The Pen draws on the ground, on a face, or level through a corner it starts on; there is no arrow-key plane lock to draw a profile standing in the air yet.",
+    "No mock covers the modelling view's tool bar; the Pen sits after Circle in it, on N because P is Push Pull."
+  ]
+}
