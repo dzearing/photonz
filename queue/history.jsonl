@@ -24267,3 +24267,18 @@
 {"t":"2026-12-14T06:06:19.636Z","ev":"task_note","id":"while-modelling-the-panel-shows-the-picked-face"}
 {"t":"2026-12-14T06:06:19.722Z","ev":"task_note","id":"while-modelling-the-panel-shows-the-picked-face"}
 {"t":"2026-12-14T06:06:33.516Z","ev":"task_done","id":"while-modelling-the-panel-shows-the-picked-face","from":"in_progress","note":"Shipped (4f72908dd): while modelling the panel is one Properties group (chip Face/Edge/Model) with the pick's human name, typeable sizes (push-pull steps, one undo, same as model_solid), Area/Slope/Ends, and Finish with Finish and Shows; picture-layer sections hidden until Done. Core ModelerPickFacts tested first (10 tests); pick follows renumbered edges. Verified by modeler-panel-shows-the-pick-walk at Next defaults (7 real window captures, face/typed width/undo/edge/nothing/Done) and Scripts/test.sh green. Audit queue/audits/2026-12-13-while-modelling-the-panel-shows-the-picked-face.json."}
+{"t":"2026-12-14T06:18:48.931Z","ev":"slice_pass","walks":12,"passed":12,"failed":0,"seconds":551,"of":1300,"couldNotRun":0,"timedOut":false,"rotating":true,"from":204,"to":208,"moved":4}
+{"t":"2026-12-14T06:18:49.148Z","ev":"task_started","id":"precise-modelling-the-sketchup-way-a-tape-measur","title":"Precise modelling the SketchUp way: a tape measure that lays guides you type, a protractor, units, vertex, edge and face picking, loop select by double click, and an outline offset in or out","priority":"p1-high"}
+{"t":"2026-12-14T06:19:12.745Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-14T06:48:09.933Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T06:48:10.027Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T06:48:10.119Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T06:48:10.210Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T06:48:10.303Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T06:48:10.395Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T07:17:35.874Z","ev":"task_walks","id":"precise-modelling-the-sketchup-way-a-tape-measur","walks":["modeler-tape-measure-walk"]}
+{"t":"2026-12-14T07:17:46.479Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T07:17:46.563Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T07:17:46.660Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T07:17:46.757Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T07:18:07.955Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Tape measure and guides shipped in 2e594af4b (walk modeler-tape-measure-walk green at Next defaults, audit 2026-12-13-modeler-tape-measure.json, test.sh green). Not done: protractor, units setting, vertex/edge/face pick modes, loop select, offset, divide, tape scale-to-length, the window walk's offset step; the task stays open for those."}
