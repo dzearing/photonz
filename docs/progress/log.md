@@ -24660,3 +24660,8 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Tool: Offset (F) after Push Pull; Option tap or Edit > Tools > Round Corners (`modeler_round_corners`) rounds; `model_solid` takes `{"offset": face, "distance", "round"}`; skill updated.
 - Walk `modeler-offset-walk`, audit `queue/audits/2026-12-14-modeler-offset.json`.
 - Next: the rest of the precise-modelling task (protractor, units, pick modes, loop select, divide); through-holes are part 1's.
+
+## 2026-12-14 — modeler pick modes and loop select
+
+- Point, edge and face picking (1, 2, 3 and the viewport header), Shift adds and Command removes, double click picks an edge loop or a face with its edges, triple click everything joined; picked edges drawn 3 pt with end dots as the mock. Commit dd8a2283f, walk modeler-pick-modes-walk.
+- Next on the precise-modelling task: protractor, document units, box-drag picking, offset of a picked loop, divide points, tape scale-to-length.
