@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.528Z",
-  "updated": "2026-12-14T14:39:28.298Z",
+  "updated": "2026-12-14T14:40:09.990Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Split out of a-3d-modeler-part-1 ('Select, move, rotate and scale with snapping; copy while moving and type a count to make an array'). Part 1 run 5's next-runner note: 'Select picks faces/edges, then Move (M) and Rotate (Q) with the same inference (pass from: the grab point to picker.infer), copy with Option and type x5 or /5 for arrays'. Kernel: ModelerBody, ModelerInference, ModelerSession (PhotonzCore, TDD first). Read the session outside change{} in any new mouse handler (crash noted in part 1 log 14:31). Part 1 log also: snapPoints are rebuilt on every pointer move; cache per plane if a move makes it slow.",
@@ -70,10 +70,15 @@
     {
       "t": "2026-12-14T14:39:28.297Z",
       "note": "ModelerPicking.connected now joins through hole loops, so triple click picks a recess or window cut into a face with the rest of its solid. The broader face check after a transform is local to ModelerTransform.swift (movedProblems); widening ModelerBody.check(changedSince:) globally broke ModelerFuzzTests because nested operations check part-way states."
+    },
+    {
+      "t": "2026-12-14T14:40:09.988Z",
+      "note": "Move (M), Rotate (Q), Scale (S) in the Next modelling view, commit f004c340e: ModelerTransform.swift (exact moves, turns, scales, copies; neighbours stretch, bends refused), ModelerSession+Move.swift (inference, axis locks, typed distance/angle/slope/factors, Option copy toggle, x5 and /5 rows), model_solid move/rotate/scale steps with whole/copies/between (skill updated). Verified: full Scripts/test.sh green, ModelerMoveFuzzTests 10,000 moves 0 inside out 0 open, walk modeler-window-row-walk green with 6 real window pictures, audit queue/audits/2026-12-14-move-rotate-and-scale-in-the-modelling-view-with.json."
     }
   ],
   "started": "2026-12-14T13:19:14.000Z",
   "walks": [
     "modeler-window-row-walk"
-  ]
+  ],
+  "completed": "2026-12-14T14:40:09.989Z"
 }
