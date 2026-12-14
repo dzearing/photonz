@@ -1,0 +1,40 @@
+{
+  "id": "precise-modelling-the-sketchup-way-a-tape-measur",
+  "title": "Precise modelling the SketchUp way: a tape measure that lays guides you type, a protractor, units, vertex, edge and face picking, loop select by double click, and an outline offset in or out",
+  "goal": "Make the modelling view as precise as SketchUp. A person can measure off an edge and type a distance to lay a guide line, snap new lines to guides and to where they cross, lay angled guides with a protractor, work in the units they choose, pick vertices, edges or faces, double click to pick a whole loop, and offset a face's outline inside or outside by a typed amount.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 5.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T01:09:58.313Z",
+  "updated": "2026-12-14T01:10:04.569Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
+  "acceptance": [
+    "Reproduce first: a walk in today's modelling view tries each item below and the audit says, with pictures, which are missing or wrong; that walk is the before",
+    "Tape measure, as SketchUp's works (study it first and write how it behaves in the audit): click an edge, move the pointer off it in any direction and a dashed guide line follows parallel to the edge; type a number with or without a unit (300, 30cm, 1' 6\", 2.5m) and Enter lays the guide exactly that far away. Click a point and move: a guide point at the typed distance along the drag. Click two points: it reads the distance between them in the measurement style of Photonz's redlines, and typing a new length offers to scale the model to it",
+    "Guides are snappable like geometry: new lines snap to a guide, to a guide point, to where two guides cross, and to where a guide crosses an edge; the snap hint names which. Guides are kept per document, can be hidden, picked and deleted on their own, and Edit > Delete Guides removes them all, one undo each",
+    "Divide makes snappable points (already in part 1): a line drawn after dividing an edge into N snaps to each division point and the hint says 'division' (or 'midpoint' for the centre)",
+    "Protractor: pick a centre and a base direction on a face or axis, then the guide swings round; type an angle (45, or a slope like 1:2) and Enter lays an angled guide; the rotate tool takes a typed angle the same way and snaps to 15 degree steps while dragging",
+    "Units: the document has a unit (mm, cm, m, inches, feet and inches) and a precision, set in the modelling view and persisted; every readout, typed value and the measurements panel use it; typing another unit converts (typing 2' in a metric model works). Grid spacing follows the unit",
+    "Vertex, edge and face picking: a picking mode (keys 1, 2, 3 like Blender, and in the viewport header), hover highlights only that kind, and a box drag picks only that kind; vertices show as dots while picking them",
+    "Double click an edge picks its loop (the ring of edges round the face or solid it continues, as an edge loop does in Blender); double click a face picks the face and its edges, triple click picks everything connected (SketchUp's behaviour); Shift adds, Command removes",
+    "Offset (moved here from part 2): pick a face or a loop of edges, drag in or out, or type a distance, and it draws a copy of the outline that far inside or outside, corners kept sharp or rounded as picked; the inset face can then be push-pulled (a picture frame, a window recess, a wall thickness in two steps)",
+    "Every tool one undo through History, single-key shortcut shown in its tooltip and menu (tape measure T, protractor, offset F, as SketchUp unless it clashes), and an agent tool listed in the shipped skill; AgentSkillCoverageTests stay green",
+    "A walk builds a window in a wall with these alone: tape guides 900 mm in from each side and 1000 mm up, a rectangle snapped to the guides' crossings, offset 50 mm inward, push the inset through; pictures in the audit judged at full size, every typed value and snap hint sharp and readable",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T01:09:58.315Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-14T01:10:04.568Z",
+      "note": "seq 220 -> 5.5"
+    }
+  ]
+}

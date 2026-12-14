@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 2,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:35.930Z",
-  "updated": "2026-12-13T23:07:33.539Z",
+  "updated": "2026-12-13T23:53:17.579Z",
   "deps": [
     "the-modelling-view-is-drawn-in-the-mocks-its-vie"
   ],
@@ -35,6 +35,15 @@
     {
       "t": "2026-12-13T23:07:33.538Z",
       "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view) (states Shaded, Wireframe with hidden edges dashed, Textured; X-ray in the Display menu). Display keys: ⌃1 Wireframe, ⌃2 Shaded, ⌃3 Textured, ⌃4 X-ray (UX-PATTERNS section 7, The modelling view's keys). The header is a slim glass strip across the top of the viewport; the placement table has a Viewport header row now."
+    },
+    {
+      "t": "2026-12-13T23:26:54.497Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-13T23:53:17.578Z",
+      "note": "Adversarial review before building: a Blender/C4D user expects the shading switch on a strip over the viewport (mock agrees) and keys for it; a first-time user sees 'Shaded v' and finds the rest. Mock assumes a Show menu (Grid, Axes, Ground Shadow, Edges) and view/projection/frame/quad controls: view/projection/frame/quad belong to the-modelling-view-s-header-picks-standard-views; Show is built here because 'Shaded with edges on or off' needs it. Ground Shadow has no drawing in the modelling view yet (left out, noted in rough). Chose to keep the mode on the document (PhotonzDocument.modelerView) and change it outside history over a per-layer field because a way of looking is not an edit: Cmd-Z never flips Wireframe back, but it is saved and reopens. Chose X-ray (and Wireframe) to let the Eraser and its highlight pick edges through faces; push-pull still takes the nearest face under the pointer, because a click through a wall picking the wall behind it would surprise more than help."
     }
-  ]
+  ],
+  "started": "2026-12-13T23:26:54.496Z"
 }

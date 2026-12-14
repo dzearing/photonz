@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.716Z",
-  "updated": "2026-12-13T22:54:09.472Z",
+  "updated": "2026-12-14T01:10:04.728Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -47,6 +47,10 @@
     {
       "t": "2026-12-13T22:54:09.471Z",
       "note": "seq 2 -> 11"
+    },
+    {
+      "t": "2026-12-14T01:10:04.727Z",
+      "note": "Offset moved to precise-modelling-the-sketchup-way-a-tape-measur (user asked for it 2026-12-13 with the tape measure and loop select); skip it here."
     }
   ]
 }
