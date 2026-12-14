@@ -538,7 +538,7 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, pushPull, offset, eraser, tape
+    case select, line, rectangle, circle, pushPull, offset, eraser, tape, protractor
 
     public var title: String {
         switch self {
@@ -550,6 +550,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .offset: "Offset"
         case .eraser: "Eraser"
         case .tape: "Tape Measure"
+        case .protractor: "Protractor"
         }
     }
 
@@ -563,6 +564,9 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .offset: "f"
         case .eraser: "e"
         case .tape: "t"
+        // SketchUp gives the protractor no key; D (degrees) is free in the
+        // view and is never part of a typed size.
+        case .protractor: "d"
         }
     }
 
@@ -582,6 +586,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .offset: "square.dashed.inset.filled"
         case .eraser: "eraser"
         case .tape: "ruler"
+        case .protractor: "angle"
         }
     }
 
@@ -607,6 +612,11 @@ public enum ModelerDraft: Hashable, Sendable {
     /// or inside (negative), the copy as it would be drawn, and where the
     /// pointer is (`ModelerOffset.swift`).
     case offset(face: Int, plane: ModelerPlane, distance: Double, round: Bool, outline: [Vec3], to: Vec3)
+    /// The protractor: its centre, the base direction once it is set (unit
+    /// length, in the plane), and where the pointer is: on the base's line
+    /// before it is set, at the angle the guide swings to after
+    /// (`ModelerProtractor.swift`).
+    case protractor(plane: ModelerPlane, centre: Vec3, base: Vec3?, to: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -638,7 +648,19 @@ public enum ModelerDraft: Hashable, Sendable {
             return [start.foot(of: to), to]
         case .offset(_, _, _, _, let outline, _):
             return outline
+        case .protractor(_, let centre, let base, let to):
+            // The base being set; after, the view draws the dial and wedge.
+            return base == nil ? [centre, to] : []
         }
+    }
+
+    /// The protractor's swing from its base, in degrees (-180 to 180); nil
+    /// before the base is set or for any other draft.
+    public var protractorAngle: Double? {
+        guard case .protractor(let plane, let centre, let base?, let to) = self, (to - centre).length > 1e-9 else {
+            return nil
+        }
+        return ModelerProtractor.degrees(from: base, to: (to - centre).normalized, plane: plane)
     }
 
     /// The measurement shown beside it, in the model's units.
@@ -657,6 +679,8 @@ public enum ModelerDraft: Hashable, Sendable {
             return units.words((to - start.foot(of: to)).length)
         case .offset(_, _, let d, _, _, _):
             return units.words(abs(d)) + (d < 0 ? " in" : " out")
+        case .protractor:
+            return protractorAngle.map(ModelerAngle.words) ?? ""
         }
     }
 
@@ -690,6 +714,9 @@ public enum ModelerDraft: Hashable, Sendable {
             // The way the pointer went; inside before it has gone either way.
             return .offset(face: face, plane: plane, distance: signed(first, like: d == 0 ? -1 : d), round: round,
                            outline: outline, to: to)
+        case .protractor:
+            // An angle, not a length: `ModelerSession.enter` reads it.
+            return self
         }
     }
 
@@ -713,9 +740,10 @@ public enum ModelerDraft: Hashable, Sendable {
         case .offset(let face, _, let d, let round, _, _):
             guard abs(d) > tiny else { return nil }
             return [.offset(.id(face), by: d, round: round)]
-        case .line, .tape:
+        case .line, .tape, .protractor:
             // A line lands as it is clicked (`ModelerSession.click`); the
-            // tape lays a guide, which is no step of the body.
+            // tape and the protractor lay a guide, which is no step of the
+            // body.
             return nil
         }
     }
@@ -953,11 +981,18 @@ public struct ModelerSession: Sendable {
         pickedGuide = nil
     }
 
-    /// The guide the tape measure would lay now; nil while it is not under
-    /// way or too short.
-    public var tapeGuide: ModelerGuide? {
-        guard case .tape(let start, let to)? = draft else { return nil }
-        return start.guide(to: to)
+    /// The guide the tape measure or the protractor would lay now; nil
+    /// while neither is under way, the tape is too short or the protractor
+    /// has no base yet.
+    public var layingGuide: ModelerGuide? {
+        switch draft {
+        case .tape(let start, let to)?:
+            return start.guide(to: to)
+        case .protractor(_, let centre, _?, let to)? where (to - centre).length > 1e-9:
+            return .line(through: centre, along: (to - centre).normalized)
+        default:
+            return nil
+        }
     }
 
     /// The guides that are drawn to: none while they are hidden.
@@ -997,7 +1032,8 @@ public struct ModelerSession: Sendable {
     public var readout: String? {
         guard let draft else { return nil }
         if !typed.isEmpty { return typed }
-        return draft.readout(units)
+        let words = draft.readout(units)
+        return words.isEmpty ? nil : words
     }
 
     /// Where the readout sits: the far corner of a shape, the moved face.
@@ -1009,6 +1045,7 @@ public struct ModelerSession: Sendable {
         case .line(_, _, _, let to)?: return to
         case .tape(_, let to)?: return to
         case .offset(_, _, _, _, _, let to)?: return to
+        case .protractor(_, _, _, let to)?: return to
         case nil: return nil
         }
     }
@@ -1023,7 +1060,7 @@ public struct ModelerSession: Sendable {
         hoverPoint = nil
         if draft == nil {
             inference = nil
-            if [.line, .rectangle, .circle, .tape].contains(tool), let hit = hover, let plane = hit.plane {
+            if [.line, .rectangle, .circle, .tape, .protractor].contains(tool), let hit = hover, let plane = hit.plane {
                 let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
                 inference = found
                 if tool == .line { hoverPoint = found.point }
@@ -1041,6 +1078,14 @@ public struct ModelerSession: Sendable {
             pressedAt = point
             dragged = false
             return click()
+        }
+        if case .protractor(_, _, nil, _)? = draft {
+            // The second click sets the base.
+            follow(ray)
+            pressedAt = point
+            dragged = false
+            setProtractorBase()
+            return nil
         }
         if draft != nil {
             follow(ray)
@@ -1084,8 +1129,25 @@ public struct ModelerSession: Sendable {
             guard let face = hit.face, let plane = hit.plane else { return nil }
             draft = .offset(face: face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: hit.point)
             inference = nil
+        case .protractor:
+            guard let plane = hit.plane else { return nil }
+            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
+            inference = found.kind == .onFace ? nil : found
+            let centre = found.point
+            draft = .protractor(plane: ModelerPlane(origin: centre, normal: plane.normal, u: plane.u),
+                                centre: centre, base: nil, to: centre)
         }
         return nil
+    }
+
+    /// The protractor's base, from the centre to where the pointer is; a
+    /// pointer still on the centre sets none.
+    private mutating func setProtractorBase() {
+        guard case .protractor(let plane, let centre, nil, let to)? = draft else { return }
+        let run = plane.project(to) - centre
+        guard run.length > ModelerBody.tolerance * 100 else { return }
+        draft = .protractor(plane: plane, centre: centre, base: run.normalized, to: to)
+        inference = nil
     }
 
     /// Offset's corners: rounded, or sharp again. A copy being drawn
@@ -1134,6 +1196,11 @@ public struct ModelerSession: Sendable {
         drag(ray, at: point)
         defer { pressedAt = nil }
         guard draft != nil, dragged else { return nil }
+        if case .protractor(_, _, nil, _)? = draft {
+            // Dragged out from the centre: the release sets the base.
+            setProtractorBase()
+            return nil
+        }
         if case .line(_, _, let points, _)? = draft {
             // A drag from the first corner: the release is the next corner.
             guard points.count == 1 else { return nil }
@@ -1224,6 +1291,30 @@ public struct ModelerSession: Sendable {
             if !exact, grid > 0 { d = ModelerSnap.grid(d, spacing: grid / 25) }
             self.draft = .offset(face: face, plane: plane, distance: d, round: round,
                                  outline: body.offsetOutline(face, by: d, round: round) ?? [], to: p)
+        case .protractor(let plane, let centre, let base, _):
+            guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
+            let p = plane.project(ray.point(at: t))
+            guard let base else {
+                // The base: along an axis or an edge, as a line's side is.
+                let found = infer(ray, on: plane, near: p, from: centre, onFace: true, grid: 0)
+                inference = found.kind == .onFace && found.guide == nil ? nil : found
+                self.draft = .protractor(plane: plane, centre: centre, base: nil, to: found.point)
+                return
+            }
+            // Exactly onto a point worth landing on; else in 15 degree steps.
+            let found = infer(ray, on: plane, near: p, onFace: true, grid: 0)
+            let exact = ![.grid, .onFace, .onEdge, .onGuide].contains(found.kind)
+                && (found.point - centre).length > ModelerBody.tolerance * 100
+            inference = exact ? found : nil
+            if exact {
+                self.draft = .protractor(plane: plane, centre: centre, base: base, to: found.point)
+            } else {
+                let reach = max((p - centre).length, 1e-6)
+                let deg = ModelerAngle.snapped(ModelerProtractor.degrees(from: base, to: (p - centre).normalized,
+                                                                         plane: plane))
+                let dir = ModelerProtractor.direction(base: base, plane: plane, degrees: deg)
+                self.draft = .protractor(plane: plane, centre: centre, base: base, to: centre + dir * reach)
+            }
         }
     }
 
@@ -1248,6 +1339,15 @@ public struct ModelerSession: Sendable {
     /// the plane being drawn on.
     @discardableResult
     public mutating func lockAxis(_ axis: ModelerAxis) -> Bool {
+        if case .protractor(let plane, let centre, nil, _)? = draft {
+            // The protractor stands across the axis (SketchUp's arrow keys).
+            let n = axis.direction
+            let u = abs(plane.u.dot(n)) < 1e-6 ? plane.u : n.anyPerpendicular
+            draft = .protractor(plane: ModelerPlane(origin: centre, normal: n, u: u), centre: centre, base: nil,
+                                to: centre)
+            inference = nil
+            return true
+        }
         guard case .line(_, let plane, _, _)? = draft else { return false }
         if lock?.guide == .axis(axis) {
             lock = nil
@@ -1256,6 +1356,15 @@ public struct ModelerSession: Sendable {
         guard abs(axis.direction.dot(plane.normal)) < 1e-6 else { return false }
         lock = ModelerLock(guide: .axis(axis), direction: axis.direction, byShift: false)
         return true
+    }
+
+    /// Whether an arrow key holds an axis now: a line under way, or a
+    /// protractor whose base is not set yet (it turns to stand across it).
+    public var holdsAnAxis: Bool {
+        switch draft {
+        case .line?, .protractor(_, _, nil, _)?: true
+        default: false
+        }
     }
 
     /// Lets go of a held direction (the down arrow).
@@ -1350,8 +1459,14 @@ public struct ModelerSession: Sendable {
 
     private mutating func commit() -> [ModelerStep]? {
         guard let draft else { return nil }
-        if case .tape(let start, let to) = draft {
-            if let guide = start.guide(to: to) { guides.append(guide.normalized) }
+        if case .tape = draft {
+            if let guide = layingGuide { guides.append(guide.normalized) }
+            cancel()
+            return nil
+        }
+        if case .protractor(_, _, let base, _) = draft {
+            guard base != nil else { return nil }
+            if let guide = layingGuide { guides.append(guide.normalized) }
             cancel()
             return nil
         }
@@ -1363,7 +1478,7 @@ public struct ModelerSession: Sendable {
     // MARK: Typing
 
     /// Characters that go to a size while something is being drawn.
-    static let sizeCharacters = Set("0123456789.,-+x×mcikftn'\" /")
+    static let sizeCharacters = Set("0123456789.,-+x×mcikftn'\" /:°")
 
     /// A character typed. True when it went to the size being typed; false
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
@@ -1381,6 +1496,26 @@ public struct ModelerSession: Sendable {
     /// Return: the size typed (or the shape as drawn) lands.
     public mutating func enter() -> [ModelerStep]? {
         guard var draft else { return nil }
+        if case .protractor(let plane, let centre, let base, let to) = draft {
+            // An angle (45) or a slope (1:2), the way the pointer swung.
+            guard let base else {
+                typed = ""
+                return nil
+            }
+            if !typed.isEmpty {
+                guard var deg = ModelerAngle.degrees(typed) else {
+                    typed = ""
+                    return nil
+                }
+                let swung = draft.protractorAngle ?? 0
+                // Positive goes the way it swung; a minus sign, the other way.
+                if swung < 0 { deg = -deg }
+                let reach = max((to - centre).length, 1)
+                let dir = ModelerProtractor.direction(base: base, plane: plane, degrees: deg)
+                self.draft = .protractor(plane: plane, centre: centre, base: base, to: centre + dir * reach)
+            }
+            return commit()
+        }
         if !typed.isEmpty {
             guard let values = units.values(typed) else {
                 typed = ""

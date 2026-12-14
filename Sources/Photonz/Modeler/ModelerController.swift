@@ -405,7 +405,7 @@ final class ModelerController {
     /// An arrow key or its menu row: holds `axis` as the way the line being
     /// drawn runs, or lets go of it.
     func holdAxis(_ axis: ModelerAxis) {
-        guard case .line? = session.draft else { return }
+        guard session.holdsAnAxis else { return }
         var held = false
         change { held = $0.lockAxis(axis) }
         if !held { say("That axis is off this face") }

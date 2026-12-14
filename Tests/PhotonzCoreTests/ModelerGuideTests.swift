@@ -83,7 +83,7 @@ struct ModelerGuideTests {
         }
         Self.move(&s, 0.3, 0.6)
         #expect(s.readout == "0.4 m")
-        #expect(Self.isLine(s.tapeGuide, through: Vec3(0, 1, 0.6), along: Vec3(1, 0, 0)))
+        #expect(Self.isLine(s.layingGuide, through: Vec3(0, 1, 0.6), along: Vec3(1, 0, 0)))
         Self.type(&s, "300mm")
         #expect(s.readout == "300mm")
         _ = s.enter()

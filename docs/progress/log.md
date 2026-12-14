@@ -24671,3 +24671,8 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Document units (mm, cm, m, in, feet and inches) and precision for the modelling view: `Sources/PhotonzCore/ModelerUnits.swift`, kept in `ModelerViewSettings.units`. Readouts, panel sizes and typed numbers use it; the snapping grid follows it. Panel Units section, View > Units, `run_command modeler_units`.
 - Walk `modeler-units-walk`; audit `queue/audits/2026-12-14-modeler-units.json`.
 - Next on the precise-modelling task: protractor, box-drag picking, edge-loop offset, divide points, tape scale-to-length.
+
+## 2026-12-14 — modeler protractor
+
+- Protractor (D) in the modelling view: click a centre, click a base (axes and edges snap it; an arrow key turns it across an axis first), swing in 15 degree steps or type an angle (35) or a slope (1:2) and Return to lay a guide through the centre. New lines snap to it like tape guides. `Sources/PhotonzCore/ModelerProtractor.swift` (ModelerAngle is shared with the coming Rotate tool), walk `modeler-protractor-walk`, audit `queue/audits/2026-12-14-modeler-protractor.json`.
+- Next on the precise-modelling task: box-drag picking, edge-loop offset, divide points, tape scale-to-length; Rotate's typed angle lands with move-rotate-and-scale.

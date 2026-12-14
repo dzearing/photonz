@@ -382,15 +382,34 @@ final class ModelerStage {
             if let node = Self.lines(inked, colour: ink, onTop: true) { draftNode.addChildNode(node) }
             if let node = Self.lines(picked, colour: .controlAccentColor, onTop: true) { draftNode.addChildNode(node) }
         }
-        if let laying = session.tapeGuide, let node = Self.lines(runs(laying), colour: Self.redline, onTop: true) {
+        if let laying = session.layingGuide, let node = Self.lines(runs(laying), colour: Self.redline, onTop: true) {
             draftNode.addChildNode(node)
+        }
+        // The protractor: its dial of 15 degree ticks round the centre, and
+        // the wedge from the base to the guide, sized for the viewport.
+        if case .protractor(let plane, let centre, let base, let to)? = session.draft {
+            let radius = distance * 0.09
+            let start = base ?? ((to - centre).length > 1e-9 ? (to - centre).normalized : plane.u)
+            let dial = ModelerProtractor.dial(centre: centre, plane: plane, base: start, radius: radius)
+            if let node = Self.lines(dial, colour: Self.redline.withAlphaComponent(0.7), onTop: true) {
+                draftNode.addChildNode(node)
+            }
+            if let base, let deg = session.draft?.protractorAngle,
+               let node = Self.lines([ModelerProtractor.wedge(centre: centre, plane: plane, base: base, degrees: deg,
+                                                               radius: radius * 0.6)],
+                                     colour: Self.redline, onTop: true) {
+                draftNode.addChildNode(node)
+            }
+            if let base, let node = Self.lines([[centre, centre + base * radius]], colour: Self.redline, onTop: true) {
+                draftNode.addChildNode(node)
+            }
         }
     }
 
     static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
         switch draft {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
-        case .pull, .tape, .offset: nil
+        case .pull, .tape, .offset, .protractor: nil
         }
     }
 

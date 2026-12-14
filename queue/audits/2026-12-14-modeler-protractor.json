@@ -1,0 +1,30 @@
+{
+  "feature": "Protractor: angled guides from a typed angle or slope",
+  "epic": "modeler-3d",
+  "task": "precise-modelling-the-sketchup-way-a-tape-measur",
+  "summary": "The modelling view has SketchUp's Protractor. Click a centre, click a base direction, swing round in 15 degree steps, or type an angle (35) or a slope (1:2) and press Return. That lays a guide through the centre at exactly that angle, and new lines snap to it like a tape measure guide.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any picture: Layer > Model a Solid, draw a box or open one. Verified by Scripts/playtest/modeler-protractor-walk.json (9 real window pictures, Screen Recording granted, screen unlocked).",
+  "switched": {},
+  "try": [
+    { "do": "In the modelling view press D (or click the angle button after the ruler on the tool bar) and click a corner of a face.", "shot": "2026-12-14-modeler-protractor-1-centre-sc.png" },
+    { "do": "Move along an edge or axis and click: that sets the base. Before clicking, an arrow key turns the protractor to stand across that axis." },
+    { "do": "Swing the pointer round: the red guide steps every 15 degrees and the tag reads the angle.", "shot": "2026-12-14-modeler-protractor-2-swing-sc.png" },
+    { "do": "Type 35 and press Return: the guide is laid at exactly 35 degrees." },
+    { "do": "From another corner, type 1:2 (rise to run) and press Return: a slope guide.", "shot": "2026-12-14-modeler-protractor-4-slope-sc.png" },
+    { "do": "Press L and move to where the two guides cross: the hint says Guide crossing. Click to land the line there.", "shot": "2026-12-14-modeler-protractor-6-crossing-sc.png" },
+    { "do": "Hide guides with View > Show > Guides (Command ;): the lines you drew along them are real edges.", "shot": "2026-12-14-modeler-protractor-8-guides-hidden-sc.png" }
+  ],
+  "evaluate": [
+    "Is D a key you would find, given SketchUp gives the protractor none?",
+    "Does the dial of ticks read clearly enough over a pale face, or should it be heavier?",
+    "Should a typed angle move the guide while you type, before Return? Today the tag shows what you typed and the guide moves on Return, as the tape measure does.",
+    "Is a positive typed angle going the way you swung (a minus sign flips it) what you expect?"
+  ],
+  "rough": [
+    "No mock draws the protractor. It sits on the modelling tool bar right after Tape Measure, as a tool you pick and use on the model (UX-PATTERNS placement contract: tool bar).",
+    "The guide only moves to a typed angle when Return is pressed. While typing, the tag shows the typed words, as the tape measure's does.",
+    "Like tape guides, protractor guides draw on top of faces, so one behind the model shows through it (already in this task's log).",
+    "The rotate tool does not exist yet (move-rotate-and-scale-in-the-modelling-view-with). The typed angle reader and the 15 degree steps are shared code (ModelerAngle) for it to use, and that task's checklist now says so.",
+    "Agents get no protractor call. They place guides and corners by exact coordinates already, so run_command modeler_show_guides and modeler_delete_guides cover them (SKILL.md now says those guides include the protractor's)."
+  ]
+}

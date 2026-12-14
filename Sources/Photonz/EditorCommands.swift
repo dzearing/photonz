@@ -1474,11 +1474,10 @@ struct EditorCommands: Commands {
             get: { modeler.session.roundsCorners },
             set: { _ in editor?.run(.modelerRoundCorners) }))
         Divider()
-        let drawingLine: Bool = if case .line? = modeler.session.draft { true } else { false }
         ForEach(ModelerAxis.allCases, id: \.self) { axis in
             Button("Lock \(axis.title) Axis") { modeler.holdAxis(axis) }
                 .keyboardShortcut(Self.arrowKey(for: axis), modifiers: [])
-                .disabled(!drawingLine)
+                .disabled(!modeler.session.holdsAnAxis)
         }
         Button("Unlock Axis") { modeler.change { $0.unlock() } }
             .keyboardShortcut(.downArrow, modifiers: [])
