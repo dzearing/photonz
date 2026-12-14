@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:09:58.313Z",
-  "updated": "2026-12-14T10:55:52.017Z",
+  "updated": "2026-12-14T12:16:07.035Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
@@ -147,12 +147,45 @@
     {
       "t": "2026-12-14T10:55:52.016Z",
       "note": "Pick modes 1/2/3, Shift/Command, double-click loop and triple-click connected shipped in dd8a2283f (walk modeler-pick-modes-walk, audit 2026-12-14-modeler-pick-modes.json, test.sh green). Still open: protractor (with the rotate task's tool), document units and precision with grid following, box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, and the window walk's push through (part 1's through-holes)."
+    },
+    {
+      "t": "2026-12-14T11:13:12.936Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T11:37:19.972Z",
+      "note": "Adversarial review before units: (1) a SketchUp user expects Window > Model Info > Units with a format and a precision; a Mac app has no Model Info, so the unit is a value you tune (panel: Units section under the model's size when nothing is picked, also on an empty model) and View > Units lists the five for the menu bar. (2) A bare typed number must be in the model's unit (SketchUp's rule) or a millimetre model typing 900 gets 900 m; a number with its own unit converts, so 2' works in mm. (3) Agent tools keep metres: an agent's coordinates never change meaning with a person's setting. (4) The grid must stay round in the unit: 0.25 m in metres, 100 mm in mm and cm, 6\" in inches, 1' in feet and inches."
+    },
+    {
+      "t": "2026-12-14T11:37:20.062Z",
+      "note": "Chose to keep the unit with the document's modelling-view settings (ModelerViewSettings.units, saved with the document, no undo step like Show Grid) over the modelled solid because it must exist before the first shape is drawn and is a way of reading sizes, not an edit; Command Z after a typed width keeps the unit."
+    },
+    {
+      "t": "2026-12-14T11:37:20.155Z",
+      "note": "Chose areas in m² for every metric unit (a room reads 12.5 m², not 12500000 mm²), ft² in feet and inches, in² in inches; and a yard (3') ground line in imperial over 1' because a foot grid was three times as dense as the metre grid at house scale; the snapping grid is still 1'."
+    },
+    {
+      "t": "2026-12-14T12:15:28.747Z",
+      "note": "walks modeler-tape-measure-walk, modeler-offset-walk, modeler-pick-modes-walk -> modeler-tape-measure-walk, modeler-offset-walk, modeler-pick-modes-walk, modeler-units-walk"
+    },
+    {
+      "t": "2026-12-14T12:15:44.525Z",
+      "note": "Built and verified document units and precision: ModelerUnits (Sources/PhotonzCore/ModelerUnits.swift) mm, cm, m, in, ft+in with precision; kept in ModelerViewSettings.units; bare typed numbers in the unit, own-unit numbers convert, fractions (2 1/2, 8' 2 1/2\") read; snapping grid follows (0.25 m, 100 mm, 6\", 1'), ground grid a yard in imperial; draft readouts, panel sizes (box reads 8' 4\" and 2' via a new NumberBox read hook), Ends, Position, Area all speak it; panel Units section (Units, Precision) when nothing is picked, also on an empty model; View > Units; run_command modeler_units (in SKILL.md). 9 unit tests (ModelerUnitsTests), walk modeler-units-walk green at Next defaults with 9 real pictures, all 13 modeler walks green. Scripts/test.sh: 16,686 tests, the only failure the known ModelerFuzzTests flake (logged on main-s-ci-goes-green-again-a-glass-test-that-fai; passes alone twice, no kernel file touched). Audit queue/audits/2026-12-14-modeler-units.json. Pictures looked at: 2 (mm sizes and Units section), 5 (13' 1 1/2\", 8' 2 3/8\"), 6 (tape tag 2'), 7 (rectangle tag 4' × 3' 4 3/8\" with the 1' face grid), 8 (kept after reopening, guide still 3' in)."
+    },
+    {
+      "t": "2026-12-14T12:15:44.608Z",
+      "note": "Left rough (no follow-up filed, below the bar): precision only in the panel, not in View > Units; agent tools stay metres by design. Still open on this task: protractor (with the rotate task's tool), box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, the window walk's push through (part 1's through-holes)."
+    },
+    {
+      "t": "2026-12-14T12:16:07.034Z",
+      "note": "Units and precision shipped in f71b8faf6 (walk modeler-units-walk, audit 2026-12-14-modeler-units.json). Still open: protractor (with the rotate task's tool), box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, and the window walk's push through (part 1's through-holes)."
     }
   ],
-  "started": "2026-12-14T09:49:05.119Z",
+  "started": "2026-12-14T11:13:12.935Z",
   "walks": [
     "modeler-tape-measure-walk",
     "modeler-offset-walk",
-    "modeler-pick-modes-walk"
+    "modeler-pick-modes-walk",
+    "modeler-units-walk"
   ]
 }

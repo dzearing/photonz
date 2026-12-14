@@ -24317,3 +24317,13 @@
 {"t":"2026-12-14T10:55:51.833Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
 {"t":"2026-12-14T10:55:51.934Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
 {"t":"2026-12-14T10:55:52.018Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Pick modes 1/2/3, Shift/Command, double-click loop and triple-click connected shipped in dd8a2283f (walk modeler-pick-modes-walk, audit 2026-12-14-modeler-pick-modes.json, test.sh green). Still open: protractor (with the rotate task's tool), document units and precision with grid following, box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, and the window walk's push through (part 1's through-holes)."}
+{"t":"2026-12-14T11:13:12.677Z","ev":"slice_pass","walks":11,"passed":11,"failed":0,"seconds":577,"of":1304,"couldNotRun":0,"timedOut":false,"rotating":true,"from":208,"to":210,"moved":2}
+{"t":"2026-12-14T11:13:12.938Z","ev":"task_started","id":"precise-modelling-the-sketchup-way-a-tape-measur","title":"Precise modelling the SketchUp way: a tape measure that lays guides you type, a protractor, units, vertex, edge and face picking, loop select by double click, and an outline offset in or out","priority":"p1-high"}
+{"t":"2026-12-14T11:37:19.974Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T11:37:20.064Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T11:37:20.157Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T12:15:28.749Z","ev":"task_walks","id":"precise-modelling-the-sketchup-way-a-tape-measur","walks":["modeler-tape-measure-walk","modeler-offset-walk","modeler-pick-modes-walk","modeler-units-walk"]}
+{"t":"2026-12-14T12:15:44.442Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-14T12:15:44.527Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T12:15:44.610Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-14T12:16:07.036Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Units and precision shipped in f71b8faf6 (walk modeler-units-walk, audit 2026-12-14-modeler-units.json). Still open: protractor (with the rotate task's tool), box-drag picking, offset of a picked edge loop, Divide's snappable points, tape scale-to-length, and the window walk's push through (part 1's through-holes)."}
