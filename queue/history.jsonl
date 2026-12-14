@@ -24593,3 +24593,5 @@
 {"t":"2026-12-14T22:53:38.098Z","ev":"task_note","id":"drag-with-select-to-pick-a-group-of-things-in-th"}
 {"t":"2026-12-14T23:13:37.348Z","ev":"task_note","id":"blueprints-in-the-modelling-views-a-side-top-fro"}
 {"t":"2026-12-14T23:13:43.598Z","ev":"task_walks","id":"blueprints-in-the-modelling-views-a-side-top-fro","walks":["modeler-blueprints-walk"]}
+{"t":"2026-12-14T23:39:25.721Z","ev":"task_note","id":"blueprints-in-the-modelling-views-a-side-top-fro"}
+{"t":"2026-12-14T23:39:25.820Z","ev":"task_done","id":"blueprints-in-the-modelling-views-a-side-top-fro","from":"in_progress","note":"Blueprints in the modelling views: drop or View > Add Blueprint…, Set Size by two points and a typed distance, rotate, flip, opacity, perspective, lock, delete, one undo each, saved, never rendered. set_blueprint for agents. Four 4K blueprints under 1 ms a frame orbiting. Walk modeler-blueprints-walk green; audit queue/audits/2026-12-14-blueprints-in-the-modelling-views.json. Commit cce36df3b."}

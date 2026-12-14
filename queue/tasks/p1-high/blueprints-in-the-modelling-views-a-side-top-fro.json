@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 25.1,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.093Z",
-  "updated": "2026-12-14T23:13:43.597Z",
+  "updated": "2026-12-14T23:39:25.819Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -46,10 +46,19 @@
     {
       "t": "2026-12-14T23:13:43.596Z",
       "note": "owns these walks: modeler-blueprints-walk"
+    },
+    {
+      "t": "2026-12-14T23:39:25.719Z",
+      "note": "Left open: renders and exports never include blueprints (the 'unless asked' switch is not built); a picked blueprint has no panel rows, so Opacity lives on the right-click menu only (25/50/75/100); no single key, by choice. Main CI was red before this commit (render tests timing out on the runner, folded into main-s-ci-goes-green-again), so this is verified locally: Scripts/test.sh green, 16,814 + serialized + perf suites."
+    },
+    {
+      "t": "2026-12-14T23:39:25.817Z",
+      "note": "Blueprints in the modelling views: drop or View > Add Blueprint…, Set Size by two points and a typed distance, rotate, flip, opacity, perspective, lock, delete, one undo each, saved, never rendered. set_blueprint for agents. Four 4K blueprints under 1 ms a frame orbiting. Walk modeler-blueprints-walk green; audit queue/audits/2026-12-14-blueprints-in-the-modelling-views.json. Commit cce36df3b."
     }
   ],
   "started": "2026-12-14T22:02:10.242Z",
   "walks": [
     "modeler-blueprints-walk"
-  ]
+  ],
+  "completed": "2026-12-14T23:39:25.818Z"
 }
