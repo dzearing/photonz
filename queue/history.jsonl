@@ -24572,3 +24572,12 @@
 {"t":"2026-12-14T18:19:10.732Z","ev":"task_note","id":"sweep-a-curved-profile-along-any-curved-path-the"}
 {"t":"2026-12-14T18:19:10.821Z","ev":"task_note","id":"sweep-a-curved-profile-along-any-curved-path-the"}
 {"t":"2026-12-14T18:20:31.869Z","ev":"task_pending","id":"sweep-a-curved-profile-along-any-curved-path-the","from":"in_progress","note":"Slice 2 (Path, Helix and Follow Path tools by hand, right-click and Keep Level) shipped in 3bcf2c090 with tests, walk and audit 2026-12-14-follow-path-by-hand.json; the Pen with curves and drag-to-reshape remain, see log."}
+{"t":"2026-12-14T19:51:01.563Z","ev":"sweep_pass","walks":183,"seconds":5386,"passed":176,"failed":7,"complete":false,"total":1309,"interrupted":true,"stoppedBy":"person"}
+{"t":"2026-12-14T19:51:01.806Z","ev":"task_started","id":"sweep-a-curved-profile-along-any-curved-path-the","title":"Sweep a curved profile along any curved path, the way SketchUp's Follow Me should work: clean mitred corners, no twist, no broken geometry on tight bends, a handrail down a spiral","priority":"p1-high"}
+{"t":"2026-12-14T19:51:54.460Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-14T20:21:22.633Z","ev":"task_note","id":"sweep-a-curved-profile-along-any-curved-path-the"}
+{"t":"2026-12-14T21:30:46.906Z","ev":"task_walks","id":"sweep-a-curved-profile-along-any-curved-path-the","walks":["modeler-follow-path-walk","modeler-follow-path-by-hand-walk","modeler-pen-moulding-walk"]}
+{"t":"2026-12-14T21:39:37.717Z","ev":"task_note","id":"sweep-a-curved-profile-along-any-curved-path-the"}
+{"t":"2026-12-14T21:49:16.406Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-14T21:49:16.491Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-14T21:49:28.136Z","ev":"task_pending","id":"sweep-a-curved-profile-along-any-curved-path-the","from":"in_progress","note":"Slice 3 (Pen, shapes as profiles, reshape by dragging a path point, Keep Level afterwards) landed with its walk and audit. Open: long-path reshape at 60 fps, Push Pull on shapes, standing-plane lock for the Pen, SketchUp side-by-side pictures and the 4K measured set."}
