@@ -24665,3 +24665,9 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 
 - Point, edge and face picking (1, 2, 3 and the viewport header), Shift adds and Command removes, double click picks an edge loop or a face with its edges, triple click everything joined; picked edges drawn 3 pt with end dots as the mock. Commit dd8a2283f, walk modeler-pick-modes-walk.
 - Next on the precise-modelling task: protractor, document units, box-drag picking, offset of a picked loop, divide points, tape scale-to-length.
+
+## 2026-12-14 — modeler units and precision
+
+- Document units (mm, cm, m, in, feet and inches) and precision for the modelling view: `Sources/PhotonzCore/ModelerUnits.swift`, kept in `ModelerViewSettings.units`. Readouts, panel sizes and typed numbers use it; the snapping grid follows it. Panel Units section, View > Units, `run_command modeler_units`.
+- Walk `modeler-units-walk`; audit `queue/audits/2026-12-14-modeler-units.json`.
+- Next on the precise-modelling task: protractor, box-drag picking, edge-loop offset, divide points, tape scale-to-length.
