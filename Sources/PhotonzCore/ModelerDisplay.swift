@@ -75,7 +75,8 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
 }
 
 /// How the modelling view looks at the model, kept with the document: the
-/// display mode and what else is shown.
+/// display mode, what else is shown, and each model's views
+/// (`ModelerViews.swift`).
 public struct ModelerViewSettings: Hashable, Codable, Sendable {
     public var display: ModelerDisplay
     /// The model's edges in Shaded and Textured.
@@ -84,16 +85,24 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
     public var showsGrid: Bool
     /// The three axes through the origin.
     public var showsAxes: Bool
+    /// The model's soft shadow on the ground, in Shaded and Textured.
+    public var showsGroundShadow: Bool
+    /// Each model's last camera and saved views, by its layer's id.
+    public var views: [String: ModelerModelViews]
 
     public init(display: ModelerDisplay = .shaded, showsEdges: Bool = true, showsGrid: Bool = true,
-                showsAxes: Bool = true) {
+                showsAxes: Bool = true, showsGroundShadow: Bool = true, views: [String: ModelerModelViews] = [:]) {
         self.display = display
         self.showsEdges = showsEdges
         self.showsGrid = showsGrid
         self.showsAxes = showsAxes
+        self.showsGroundShadow = showsGroundShadow
+        self.views = views
     }
 
-    private enum CodingKeys: String, CodingKey { case display, showsEdges, showsGrid, showsAxes }
+    private enum CodingKeys: String, CodingKey {
+        case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views
+    }
 
     /// A setting a later app added reads at its default, and a mode this app
     /// does not know reads as Shaded, rather than failing the whole file.
@@ -104,6 +113,18 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         showsEdges = try c.decodeIfPresent(Bool.self, forKey: .showsEdges) ?? true
         showsGrid = try c.decodeIfPresent(Bool.self, forKey: .showsGrid) ?? true
         showsAxes = try c.decodeIfPresent(Bool.self, forKey: .showsAxes) ?? true
+        showsGroundShadow = try c.decodeIfPresent(Bool.self, forKey: .showsGroundShadow) ?? true
+        views = (try? c.decodeIfPresent([String: ModelerModelViews].self, forKey: .views)) ?? [:]
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(display, forKey: .display)
+        try c.encode(showsEdges, forKey: .showsEdges)
+        try c.encode(showsGrid, forKey: .showsGrid)
+        try c.encode(showsAxes, forKey: .showsAxes)
+        try c.encode(showsGroundShadow, forKey: .showsGroundShadow)
+        if !views.isEmpty { try c.encode(views, forKey: .views) }
     }
 }
 

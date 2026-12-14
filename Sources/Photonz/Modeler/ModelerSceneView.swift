@@ -43,6 +43,9 @@ final class ModelerSceneNSView: SCNView {
     private let cameraNode = SCNNode()
     private let depthNode = SCNNode()
     private let hiddenNode = SCNNode()
+    /// The ground the model's soft shadow falls on: shows nothing but it.
+    private let shadowFloor = SCNNode()
+    private let keyLight = SCNNode()
     private var drawn: Drawn?
     /// The camera distance the hidden edges' dashes were cut for.
     private var dashedAt: Double?
@@ -50,6 +53,9 @@ final class ModelerSceneNSView: SCNView {
     /// The body drawn now, cut into triangles and edges.
     private var shape: (body: ModelerBody, shape: ModelerViewport.Shape)?
     private var orbiting: (last: CGPoint, pan: Bool)?
+    /// Where Select's press went down, until it moves far enough to be an
+    /// orbit rather than a click that picks.
+    private var pressedAt: CGPoint?
     private var tracking: NSTrackingArea?
 
     /// The accent of a redline: what is being drawn, and its measurement.
@@ -77,7 +83,9 @@ final class ModelerSceneNSView: SCNView {
         scene.rootNode.addChildNode(cameraNode)
         pointOfView = cameraNode
         addLights(to: scene.rootNode)
+        addShadowFloor()
         for node in Self.groundGrid() { gridNode.addChildNode(node) }
+        Self.castNoShadow(gridNode)
         controller.redraw = { [weak self] in self?.redraw() }
         setAccessibilityLabel("Model")
         setAccessibilityRole(.group)
@@ -130,7 +138,7 @@ final class ModelerSceneNSView: SCNView {
         ambient.light?.type = .ambient
         ambient.light?.intensity = 420
         root.addChildNode(ambient)
-        let key = SCNNode()
+        let key = keyLight
         key.light = SCNLight()
         key.light?.type = .directional
         key.light?.intensity = 750
@@ -142,6 +150,44 @@ final class ModelerSceneNSView: SCNView {
         fill.light?.intensity = 220
         fill.eulerAngles = SCNVector3(-0.3, -2.4, 0)
         root.addChildNode(fill)
+    }
+
+    /// Show ▸ Ground Shadow: the key light casts the model's shadow, soft,
+    /// onto a floor that draws nothing else. Only the model and the floor
+    /// are in the light's own category, so no line casts one.
+    private func addShadowFloor() {
+        guard let light = keyLight.light else { return }
+        light.castsShadow = true
+        light.shadowMode = .deferred
+        light.shadowRadius = 10
+        light.shadowSampleCount = 16
+        light.shadowMapSize = CGSize(width: 2048, height: 2048)
+        light.shadowColor = NSColor(white: 0, alpha: 0.45)
+        light.categoryBitMask = Self.castsShadow
+        let plane = SCNPlane(width: 400, height: 400)
+        let material = SCNMaterial()
+        material.lightingModel = .shadowOnly
+        // Deferred shadows are read off the depth buffer, so the floor
+        // writes depth; it is hidden whenever the eye is under the ground,
+        // where it would hide the model.
+        material.isDoubleSided = false
+        plane.materials = [material]
+        shadowFloor.geometry = plane
+        shadowFloor.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
+        shadowFloor.position = SCNVector3(0, -0.0005, 0)
+        shadowFloor.renderingOrder = -10
+        shadowFloor.castsShadow = false
+        shadowFloor.categoryBitMask = Self.castsShadow
+        world.addChildNode(shadowFloor)
+    }
+
+    /// The category of what the key light's shadow is cast by and onto.
+    static let castsShadow = 2
+
+    /// Everything under `node` cast no shadow but the model's faces.
+    private static func castNoShadow(_ node: SCNNode) {
+        node.castsShadow = false
+        node.childNodes.forEach(castNoShadow)
     }
 
     // MARK: Drawing
@@ -160,19 +206,27 @@ final class ModelerSceneNSView: SCNView {
         let session = controller.session
         let camera = session.camera
         cameraNode.camera?.fieldOfView = camera.fieldOfView
+        // Parallel shows as much as perspective does at the target's depth,
+        // so the switch does not jump (`ModelerCamera.halfHeightAtTarget`).
+        cameraNode.camera?.usesOrthographicProjection = camera.parallel
+        cameraNode.camera?.orthographicScale = camera.halfHeightAtTarget
         cameraNode.simdPosition = SIMD3(Float(camera.eye.x), Float(camera.eye.y), Float(camera.eye.z))
+        // The camera's own up, so a view straight down (Top, Bottom) keeps
+        // the back at the top of the view.
+        let up = camera.up
         cameraNode.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
-                            up: SIMD3(0, 1, 0), localFront: SIMD3(0, 0, -1))
+                            up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
 
         let shown = session.preview ?? session.body
         let hover = session.tool == .pushPull && session.draft == nil ? session.hover?.face : nil
         let pulling: Int? = if case .pull(let face, _, _, _)? = session.draft { face } else { nil }
-        let lit = pulling ?? hover
+        let picked: Int? = if case .face(let face)? = session.picked { face } else { nil }
+        let lit = pulling ?? hover ?? picked
         let view = controller.view
         let dress = view.display.wearsMaterials ? controller.dress : ModelerViewport.Dress()
         let look = ModelerViewport.Look(display: view.display, showsEdges: view.showsEdges,
                                         colourHex: controller.colorHex, lit: lit, dress: dress, dark: isDark)
-        let drawn = Drawn(body: shown, look: look, view: view)
+        let drawn = Drawn(body: shown, look: look, view: view.drawing)
         if drawn != self.drawn {
             self.drawn = drawn
             drawModel(drawn)
@@ -208,8 +262,22 @@ final class ModelerSceneNSView: SCNView {
             draftNode.addChildNode(node)
         }
 
+        // The picked edge, in the accent.
+        if case .edge(let edge)? = session.picked,
+           let node = Self.lines([session.body.points(ofEdge: edge)], colour: .controlAccentColor, onTop: true) {
+            draftNode.addChildNode(node)
+        }
+
         pointNode.childNodes.forEach { $0.removeFromParentNode() }
         if let hint = session.inference { drawGuide(hint, session: session) }
+
+        // Lines never cast a shadow: only the model's faces do.
+        Self.castNoShadow(draftNode)
+        Self.castNoShadow(pointNode)
+
+        // The shadow, on a solid seen from above ground.
+        shadowFloor.isHidden = !(view.showsGroundShadow && view.display.drawsFaces && !view.display.facesSeeThrough)
+            || camera.eye.y < 0
     }
 
     /// The line a hint runs along, from the corner it runs from, in its
@@ -308,9 +376,18 @@ final class ModelerSceneNSView: SCNView {
         if shape?.body != drawn.body { shape = (drawn.body, ModelerViewport.Shape(drawn.body)) }
         guard let cut = shape?.shape else { return }
         let made = ModelerViewport.model(cut, look: drawn.look)
-        if let faces = made.faces { bodyNode.addChildNode(faces) }
-        if let depth = made.depth { depthNode.addChildNode(depth) }
-        if let edges = made.edges { edgeNode.addChildNode(edges) }
+        if let faces = made.faces {
+            Self.inShadowCategory(faces)
+            bodyNode.addChildNode(faces)
+        }
+        if let depth = made.depth {
+            Self.castNoShadow(depth)
+            depthNode.addChildNode(depth)
+        }
+        if let edges = made.edges {
+            Self.castNoShadow(edges)
+            edgeNode.addChildNode(edges)
+        }
     }
 
     private func drawHiddenEdges(_ drawn: Drawn, distance: Double) {
@@ -318,6 +395,7 @@ final class ModelerSceneNSView: SCNView {
         dashedAt = distance
         dashedDark = drawn.look.dark
         if let runs = shape?.shape.runs, let node = ModelerViewport.hiddenEdges(runs, look: drawn.look, distance: distance) {
+            Self.castNoShadow(node)
             hiddenNode.addChildNode(node)
         }
     }
@@ -342,6 +420,12 @@ final class ModelerSceneNSView: SCNView {
             if let line = lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? redline) { axes.addChildNode(line) }
         }
         return [grid, axes]
+    }
+
+    /// The model's faces: lit by the key light and casting its shadow.
+    private static func inShadowCategory(_ node: SCNNode) {
+        node.categoryBitMask |= castsShadow
+        node.childNodes.forEach(inShadowCategory)
     }
 
     static let gridName = "Ground grid"
@@ -371,6 +455,7 @@ final class ModelerSceneNSView: SCNView {
         let p = viewPoint(event)
         if controller.session.tool == .select || event.modifierFlags.contains(.control) {
             orbiting = (p, event.modifierFlags.contains(.shift))
+            pressedAt = controller.session.tool == .select && !event.modifierFlags.contains(.control) ? p : nil
             return
         }
         let r = ray(p)
@@ -401,6 +486,13 @@ final class ModelerSceneNSView: SCNView {
         let p = viewPoint(event)
         if orbiting != nil {
             orbiting = nil
+            // Select's click that never became an orbit picks what is under
+            // it: what Frame Selection frames.
+            if pressedAt != nil {
+                pressedAt = nil
+                let r = ray(p)
+                controller.change { $0.pick(r) }
+            }
             return
         }
         let r = ray(p)
@@ -424,6 +516,11 @@ final class ModelerSceneNSView: SCNView {
 
     private func orbit(to p: CGPoint) {
         guard let (last, pan) = orbiting else { return }
+        if let from = pressedAt {
+            guard hypot(p.x - from.x, p.y - from.y) > ModelerSession.dragSlop else { return }
+            pressedAt = nil
+        }
+        controller.cameraMovedByHand()
         let dx = Double(p.x - last.x), dy = Double(p.y - last.y)
         let size = bounds.size
         controller.change {
@@ -433,6 +530,7 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func scrollWheel(with event: NSEvent) {
+        controller.cameraMovedByHand()
         let p = viewPoint(event)
         let size = bounds.size
         if event.hasPreciseScrollingDeltas {
@@ -452,6 +550,7 @@ final class ModelerSceneNSView: SCNView {
     }
 
     override func magnify(with event: NSEvent) {
+        controller.cameraMovedByHand()
         let p = viewPoint(event)
         let size = bounds.size
         controller.change { $0.camera.zoom(by: 1 / max(1 + Double(event.magnification), 0.2), toward: p, in: size) }

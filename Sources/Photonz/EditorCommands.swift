@@ -2992,15 +2992,27 @@ struct EditorCommands: Commands {
         Button("Zoom Out") { editor?.run(.zoomOut) }
             .keyboardShortcut("-", modifiers: .command)
             .disabled(!(editor?.canRun(.zoomOut) ?? false))
-        Button("Zoom to Fit") { editor?.run(.zoomToFit) }
+        // While modelling, the same row and key fit the model to the view:
+        // Frame All, with Frame Selection under it (`pages/modeler.html`).
+        let modelling = editor?.modeler != nil
+        Button(modelling ? "Frame All" : "Zoom to Fit") {
+            if modelling { editor?.run(.modelerFrameAll) } else { editor?.run(.zoomToFit) }
+        }
             .keyboardShortcut("0", modifiers: .command)
-            .disabled(!(editor?.canRun(.zoomToFit) ?? false))
+            .disabled(!(editor?.canRun(modelling ? .modelerFrameAll : .zoomToFit) ?? false))
+        if modelling {
+            Button("Frame Selection") { editor?.run(.modelerFrameSelection) }
+                .keyboardShortcut("0", modifiers: [.command, .shift])
+                .disabled(!(editor?.canRun(.modelerFrameSelection) ?? false))
+        }
         // ⌘1 is View mode on a document with time (`ViewEditMode`), so
-        // there Actual Size takes Photoshop's older ⌥⌘0.
+        // there Actual Size takes Photoshop's older ⌥⌘0. While modelling
+        // there are no pixels to show at their size, and ⌥⌘0 is Iso.
         Button("Actual Size") { editor?.run(.actualSize) }
-            .keyboardShortcut((editor?.documentHasTime ?? false) ? "0" : "1",
-                              modifiers: (editor?.documentHasTime ?? false) ? [.command, .option] : .command)
-            .disabled(!hasDocument)
+            .keyboardShortcut(modelling ? nil : KeyboardShortcut(
+                (editor?.documentHasTime ?? false) ? "0" : "1",
+                modifiers: (editor?.documentHasTime ?? false) ? [.command, .option] : .command))
+            .disabled(!hasDocument || modelling)
         // The timeline, fitted to the whole of the time: the row its
         // right-click has, on Premiere's \, which the timeline answers
         // while it has the keyboard (⇧Z is Punch In).
@@ -3024,8 +3036,36 @@ struct EditorCommands: Commands {
         // viewport header's menus, each row on its key (`pages/modeler.html`,
         // UX-PATTERNS §7, the modelling view's keys). Show ▸ Grid takes the
         // picture grid's row and key, which has no grid to show here.
-        if editor?.modeler != nil {
+        if let modeler = editor?.modeler {
             Divider()
+            // Blender's number pad on ⌥⌘, Shift for the opposite side
+            // (UX-PATTERNS §7, the modelling view's keys).
+            Menu("Standard Views") {
+                ForEach(ModelerStandardView.allCases, id: \.self) { view in
+                    Toggle(view.title, isOn: Binding(
+                        get: { modeler.viewTitle == view.title },
+                        set: { _ in editor?.run(.modelerView, ["view": .string(view.rawValue)]) }))
+                    .keyboardShortcut(KeyEquivalent(view.keyDigit),
+                                      modifiers: view.keyShift ? [.command, .option, .shift] : [.command, .option])
+                }
+                Divider()
+                ForEach(modeler.savedViews, id: \.name) { saved in
+                    Toggle(saved.name, isOn: Binding(
+                        get: { modeler.viewTitle == saved.name },
+                        set: { _ in editor?.run(.modelerView, ["view": .string(saved.name)]) }))
+                }
+                Button("Save View\u{2026}") { editor?.run(.modelerSaveView) }
+                    .disabled(!(editor?.canRun(.modelerSaveView) ?? false))
+            }
+            // One key switches: it rides on the row it would switch to.
+            Toggle("Perspective", isOn: Binding(
+                get: { !modeler.isParallel },
+                set: { _ in editor?.run(.modelerProjection, ["projection": .string("perspective")]) }))
+            .keyboardShortcut(modeler.isParallel ? KeyboardShortcut("5", modifiers: [.command, .option]) : nil)
+            Toggle("Parallel", isOn: Binding(
+                get: { modeler.isParallel },
+                set: { _ in editor?.run(.modelerProjection, ["projection": .string("parallel")]) }))
+            .keyboardShortcut(modeler.isParallel ? nil : KeyboardShortcut("5", modifiers: [.command, .option]))
             Menu("Display") {
                 ForEach(ModelerDisplay.allCases, id: \.self) { display in
                     Toggle(display.title, isOn: Binding(
@@ -3042,6 +3082,9 @@ struct EditorCommands: Commands {
                 Toggle("Axes", isOn: Binding(
                     get: { editor?.modelerView.showsAxes ?? true },
                     set: { _ in editor?.run(.modelerShowAxes) }))
+                Toggle("Ground Shadow", isOn: Binding(
+                    get: { editor?.modelerView.showsGroundShadow ?? true },
+                    set: { _ in editor?.run(.modelerShowGroundShadow) }))
                 Toggle("Edges", isOn: Binding(
                     get: { editor?.modelerView.showsEdges ?? true },
                     set: { _ in editor?.run(.modelerShowEdges) }))

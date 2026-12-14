@@ -24583,3 +24583,28 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Walks: modeler-display-modes-walk, modeler-display-on-a-click-walk.
 - Next: edge weight to the mock's 1.25 pt; rest of the header (views,
   projection, framing, four viewports); finish grain in Textured.
+
+## 2026-12-13 (night): modelling view standard views, projection, framing
+
+- Header gains View (Iso, Top, Front, Right, Back, Left, Bottom, saved views,
+  Save View…), Projection (Perspective / Parallel with a Field of View stepper,
+  a popover dressed as a menu), Show ▸ Ground Shadow, Frame All and Frame
+  Selection. View menu: Standard Views ▸ on ⌥⌘0/7/1/3 (⇧ for the opposites),
+  Perspective / Parallel on ⌥⌘5, Zoom to Fit's row reads Frame All (⌘0) with
+  Frame Selection (⇧⌘0) under it; Actual Size dims while modelling.
+- Core: `ModelerViews.swift` (standard views, eased `ModelerCamera.blend`,
+  saved views and last camera per model in `ModelerViewSettings.views`),
+  `ModelerCamera.parallel` with ortho scale = distance·tan(fov/2) so the switch
+  never jumps; `ModelerSession.pick` (Select click picks a face or edge) and
+  `pickedBounds` for Frame Selection. Tests: `ModelerViewsTests`.
+- App: eased 0.32 s flights (`ModelerController.fly`), camera kept with the
+  document 0.6 s after a hand move and on Done; SceneKit camera looks with the
+  camera's own up (straight-down views). Ground shadow: deferred shadows from
+  the key light onto a shadow-only floor; only the model's faces cast one.
+- Agents: `run_command modeler_view`, `modeler_projection`,
+  `modeler_frame_all`, `modeler_frame_selection`, `modeler_save_view`,
+  `modeler_show_ground_shadow` (options under `arguments`).
+- Walk: modeler-standard-views-walk. Top in parallel measured 852 × 852 px for
+  the 4 × 4 floor.
+- Next: four viewports (its own task); multi-pick and move belong to the move
+  task.

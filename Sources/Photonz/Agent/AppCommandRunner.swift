@@ -46,6 +46,7 @@ extension EditorState {
         case .modelerShowGrid: modelerView.showsGrid
         case .modelerShowAxes: modelerView.showsAxes
         case .modelerShowEdges: modelerView.showsEdges
+        case .modelerShowGroundShadow: modelerView.showsGroundShadow
         case .followCursor: !pickedZooms.isEmpty && pickedZoomsReading.followsCursor == true
         case .fillTheStack: flowFillCommand.isOn
         case .surfaceBehind: surfaceCommand.isOn
@@ -376,6 +377,24 @@ extension EditorState {
         case .modelerShowGrid: changeModelerView { $0.showsGrid.toggle() }
         case .modelerShowAxes: changeModelerView { $0.showsAxes.toggle() }
         case .modelerShowEdges: changeModelerView { $0.showsEdges.toggle() }
+        case .modelerShowGroundShadow: changeModelerView { $0.showsGroundShadow.toggle() }
+        case .modelerView:
+            guard let modeler, let name = call.word("view") else { break }
+            if let standard = ModelerStandardView(named: name) { modeler.show(standard) } else { modeler.showSaved(named: name) }
+        case .modelerProjection:
+            guard let modeler else { break }
+            if let degrees = call.amount("fieldOfView") { modeler.setFieldOfView(degrees) }
+            switch call.word("projection")?.lowercased() {
+            case "perspective"?: modeler.setParallel(false)
+            case "parallel"?, "orthographic"?: modeler.setParallel(true)
+            case nil where call.amount("fieldOfView") == nil: modeler.setParallel(!modeler.isParallel)
+            default: break
+            }
+        case .modelerFrameAll: modeler?.frameAll()
+        case .modelerFrameSelection: modeler?.frameSelection()
+        case .modelerSaveView:
+            // From the menu, no name: the sheet asks for one.
+            if let name = call.word("name") { modeler?.saveView(named: name) } else { modeler?.isNamingView = true }
         case .remove3DExtrusion: removeExtrusionFromSelectedLayer()
         case .showInDevice: if let kind = call.word("device").flatMap(DeviceKind.init(rawValue:)) { showSelectedLayerInDevice(kind) }
         case .removeFromDevice: removeSelectedLayerFromDevice()
@@ -478,9 +497,10 @@ extension EditorState {
         case .copySpecList: copyMeasureSpecList()
         case .copyMeasurements: copySelectedMeasurements()
         // View
-        case .zoomIn: zoomIn()
-        case .zoomOut: zoomOut()
-        case .zoomToFit: zoomToFit()
+        case .zoomIn: if let modeler { modeler.zoom(in: true) } else { zoomIn() }
+        case .zoomOut: if let modeler { modeler.zoom(in: false) } else { zoomOut() }
+        // While modelling, Zoom to Fit's row is Frame All.
+        case .zoomToFit: if let modeler { modeler.frameAll() } else { zoomToFit() }
         case .actualSize: zoomToActualSize()
         case .zoomTimelineToFit: fitTimeline()
         case .compactTracks: resetTimelineRows()
@@ -657,7 +677,14 @@ extension EditorState {
         case .modelASolid: return hasDocument && Experiments.shared.modelerEnabled && modeler == nil
         case .modelerDisplay:
             return modeler != nil && call.word("mode").flatMap(ModelerDisplay.init(named:)) != nil
-        case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges: return modeler != nil
+        case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow: return modeler != nil
+        case .modelerView:
+            guard let modeler, let name = call.word("view") else { return false }
+            return ModelerStandardView(named: name) != nil
+                || modeler.layerID.flatMap { modelerView.savedView(named: name, for: $0) } != nil
+        case .modelerProjection, .modelerFrameAll: return modeler != nil
+        case .modelerFrameSelection: return modeler?.hasPick ?? false
+        case .modelerSaveView: return modeler?.layerID != nil
         case .new3DExtrusion: return Experiments.shared.droppingMedia && canExtrudeSelectedLayer
         case .remove3DExtrusion: return Experiments.shared.droppingMedia && selectedLayerIsExtruded
         case .showInDevice: return Experiments.shared.droppingMedia && canShowSelectedLayerInDevice

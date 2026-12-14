@@ -1,0 +1,55 @@
+{
+  "feature": "Standard views, perspective or parallel, and framing in the modelling view",
+  "epic": "modeler-3d",
+  "summary": "The modelling view's header now picks where you look from: Iso, Top, Front, Right, Back, Left or Bottom on one key each, perspective or a flat parallel view with a field of view, Frame All and Frame Selection, and views you save by name. The camera eases to each view, and the model reopens where you left it.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Pictures are real captures from the walk modeler-standard-views-walk (screen unlocked, Screen Recording granted). The square floor in Top was measured on 2026-12-13-modeler-views-2-top-parallel-sc.png: 852 by 852 pixels.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Pick a modelled solid (or a new picture) and choose Layer > Model a Solid. The header reads Iso and Perspective.",
+      "shot": "2026-12-13-modeler-views-1-iso-sc.png"
+    },
+    {
+      "do": "Press Option Command 7 for Top: the camera eases straight down and the view goes flat (Parallel).",
+      "shot": "2026-12-13-modeler-views-2-top-parallel-sc.png"
+    },
+    {
+      "do": "Press Option Command 5 to switch to Perspective and back; the roof stays the same size.",
+      "shot": "2026-12-13-modeler-views-3-top-perspective-sc.png"
+    },
+    {
+      "do": "Press Option Command 1 for Front and Option Command 3 for Right; add Shift for Back, Left and Bottom.",
+      "shot": "2026-12-13-modeler-views-4-front-sc.png"
+    },
+    {
+      "do": "Click the Projection pull-down in the header: pick Parallel, or step the Field of View.",
+      "shot": "2026-12-13-modeler-views-10-projection-open-sc.png"
+    },
+    {
+      "do": "Drag to orbit somewhere you like, then choose Save View... from the header's View pull-down and name it. Pick it again from the same menu after visiting Top.",
+      "shot": "2026-12-13-modeler-views-13-saved-view-sc.png"
+    },
+    {
+      "do": "With Select, click a face so it lights, then click Frame Selection (Shift Command 0); Frame All (Command 0) brings the whole model back.",
+      "shot": "2026-12-13-modeler-views-14-frame-selection-sc.png"
+    },
+    {
+      "do": "Click Done, then Layer > Model a Solid again: it opens at the view you left."
+    }
+  ],
+  "evaluate": [
+    "Does the eased move to a view feel quick enough, or would you rather it snapped?",
+    "Should picking Top or Front switch to Parallel by itself, as the mock does, or keep whichever projection you had?",
+    "Is Custom the right word in the View pull-down once you have orbited off a named view?",
+    "Is the ground shadow strong enough on the dark ground to help you read where the model stands?"
+  ],
+  "rough": [
+    "The mock's Four Viewports button at the right of the header is not built: it is the-modelling-view-s-header-picks-standard-views's sibling task four-viewports-at-once-in-the-modelling-view-eac.",
+    "The header's View menu does not print each view's key beside its row as the mock does; its tip names them and View > Standard Views prints them, because no two rows print one key (UX-PATTERNS §7, the modelling view's keys).",
+    "The Projection pull-down matches the mock: Perspective, Parallel and the Field of View stepper under them. It is built as a popover drawn like the menus beside it, since a real menu cannot hold a stepper.",
+    "Select now picks a face or an edge with a click (a drag still orbits) so Frame Selection has something to frame; picking several, and moving what is picked, are move-rotate-and-scale-in-the-modelling-view-with.",
+    "Views are saved per model, not per document: a document with two modelled solids keeps a list for each.",
+    "Zooming far into a parallel view can clip the part of the model nearest you, as zooming in perspective does; Frame All brings it back.",
+    "The ground shadow is soft and faint on the dark ground (the ground darkens from 33 to 23 of 255 under it), as the mock draws it; it is hidden in Wireframe and X-ray and when you look from under the ground."
+  ]
+}

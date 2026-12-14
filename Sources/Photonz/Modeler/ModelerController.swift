@@ -30,16 +30,163 @@ final class ModelerController {
     @ObservationIgnored var redraw: (() -> Void)?
     @ObservationIgnored private var noticeClock: Task<Void, Never>?
 
-    init(editor: EditorState, layerID: UUID?, body: ModelerBody, colorHex: String) {
+    init(editor: EditorState, layerID: UUID?, body: ModelerBody, colorHex: String, camera: ModelerCamera? = nil) {
         self.editor = editor
         self.layerID = layerID
         self.colorHex = colorHex
         session = ModelerSession(body: body)
+        if let camera { session.camera = camera }
     }
 
     private func bump() {
         revision &+= 1
+        let title = view.title(of: session.camera, for: layerID)
+        if title != viewTitle { viewTitle = title }
+        if session.camera.parallel != isParallel { isParallel = session.camera.parallel }
+        if session.camera.fieldOfView != fieldOfView { fieldOfView = session.camera.fieldOfView }
+        let picks = session.picked != nil
+        if picks != hasPick { hasPick = picks }
         redraw?()
+    }
+
+    // MARK: Where the view looks from
+
+    /// What the header's View pull-down wears: the standard view, a saved
+    /// view, or Custom (`ModelerViewSettings.title`).
+    private(set) var viewTitle = ModelerStandardView.iso.title
+    private(set) var isParallel = false
+    private(set) var fieldOfView = ModelerCamera.start.fieldOfView
+    /// Something is picked for Frame Selection.
+    private(set) var hasPick = false
+    /// Save View… is asking for a name.
+    var isNamingView = false
+
+    @ObservationIgnored private var flight: Task<Void, Never>?
+    @ObservationIgnored private var keeping: Task<Void, Never>?
+
+    /// Moves the camera to `camera` with a short eased move, then keeps it
+    /// with the document. With Reduce Motion on it is there at once.
+    func fly(to camera: ModelerCamera) {
+        flight?.cancel()
+        let from = session.camera
+        if from.isAt(camera) || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            change { $0.camera = camera }
+            keepCamera()
+            return
+        }
+        flight = Task { @MainActor [weak self] in
+            let clock = ContinuousClock()
+            let start = clock.now
+            let length = Duration.seconds(ModelerCamera.moveSeconds)
+            while !Task.isCancelled {
+                let t = min((clock.now - start) / length, 1)
+                self?.change { $0.camera = ModelerCamera.blend(from, camera, ModelerCamera.ease(t)) }
+                if t >= 1 { break }
+                try? await Task.sleep(for: .milliseconds(8))
+            }
+            guard !Task.isCancelled else { return }
+            self?.keepCamera()
+        }
+    }
+
+    /// A person orbited, panned or zoomed: a move under way stops where it
+    /// is, and the camera is kept once they pause.
+    func cameraMovedByHand() {
+        flight?.cancel()
+        flight = nil
+        keeping?.cancel()
+        keeping = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+            self?.keepCamera()
+        }
+    }
+
+    /// Writes the camera into the document, so the model opens where it was
+    /// last looked at. Not an undo step (`changeModelerView`).
+    func keepCamera() {
+        keeping?.cancel()
+        guard let editor, let layerID else { return }
+        let camera = session.camera
+        guard editor.modelerView.camera(for: layerID) != camera else { return }
+        editor.changeModelerView { $0.setCamera(camera, for: layerID) }
+    }
+
+    /// View ▸ Standard Views and the header's View pull-down. Iso also
+    /// resets the view: perspective, the lens it opened with, the whole
+    /// model framed.
+    func show(_ standard: ModelerStandardView) {
+        if standard == .iso {
+            var camera = session.camera.looking(from: .iso)
+            camera.fieldOfView = ModelerCamera.start.fieldOfView
+            fly(to: framedAll(camera))
+        } else {
+            fly(to: session.camera.looking(from: standard))
+        }
+    }
+
+    /// A view saved by name; false when there is none.
+    @discardableResult
+    func showSaved(named name: String) -> Bool {
+        guard let layerID, let saved = view.savedView(named: name, for: layerID) else { return false }
+        fly(to: saved.camera)
+        return true
+    }
+
+    var savedViews: [ModelerSavedView] { layerID.map { view.savedViews(for: $0) } ?? [] }
+
+    /// Saves where the view looks from as `name`, for this model.
+    func saveView(named name: String) {
+        guard let editor, let layerID else { return }
+        let camera = session.camera
+        editor.changeModelerView { $0.saveView(name, camera: camera, for: layerID) }
+    }
+
+    /// The name Save View… offers: View 1, View 2, … the first not taken.
+    var suggestedViewName: String {
+        let taken = Set(savedViews.map { $0.name.lowercased() })
+        var n = 1
+        while taken.contains("view \(n)") { n += 1 }
+        return "View \(n)"
+    }
+
+    /// Perspective or parallel, sized alike so the switch does not jump.
+    func setParallel(_ parallel: Bool) {
+        flight?.cancel()
+        change { $0.camera.parallel = parallel }
+        keepCamera()
+    }
+
+    func setFieldOfView(_ degrees: Double) {
+        change { $0.camera.setFieldOfView(degrees) }
+        cameraMovedByHand()
+    }
+
+    /// The camera, looking from where it does, moved to see the whole model.
+    private func framedAll(_ camera: ModelerCamera) -> ModelerCamera {
+        if let (lo, hi) = session.body.bounds() { return camera.framing(lo, hi) }
+        var empty = camera
+        empty.target = ModelerCamera.start.target
+        empty.distance = ModelerCamera.start.distance
+        return empty
+    }
+
+    /// Frame All: the whole model, from where the view already looks.
+    func frameAll() {
+        fly(to: framedAll(session.camera))
+    }
+
+    /// Frame Selection: what is picked, from where the view already looks.
+    func frameSelection() {
+        guard let (lo, hi) = session.pickedBounds() else { return }
+        fly(to: session.camera.framing(lo, hi))
+    }
+
+    /// Zoom In and Zoom Out while modelling: toward the middle of the view.
+    func zoom(in closer: Bool) {
+        flight?.cancel()
+        change { $0.camera.zoom(by: closer ? 0.8 : 1.25, toward: nil, in: .zero) }
+        cameraMovedByHand()
     }
 
     /// How the view looks at the model, as the document keeps it.
@@ -153,6 +300,15 @@ final class ModelerController {
 
     // MARK: Keys
 
+    /// The digit a key carries, by its place on the keyboard (a number pad's
+    /// too), whatever Shift or Option print on it.
+    static func digit(of event: NSEvent) -> Character? {
+        let codes: [UInt16: Character] = [29: "0", 18: "1", 19: "2", 20: "3", 21: "4", 23: "5", 22: "6", 26: "7",
+                                          28: "8", 25: "9", 82: "0", 83: "1", 84: "2", 85: "3", 86: "4", 87: "5",
+                                          88: "6", 89: "7", 91: "8", 92: "9"]
+        return codes[event.keyCode]
+    }
+
     /// A key pressed while the modelling view is up. Every plain key is the
     /// view's (so no picture tool's letter fires under it); a key with
     /// Command goes on to the menus (Undo, Save).
@@ -164,6 +320,26 @@ final class ModelerController {
            let mode = ModelerDisplay.allCases.first(where: { $0.keyDigit == ch }) {
             editor?.run(.modelerDisplay, ["mode": .string(mode.rawValue)])
             return true
+        }
+        // The same for View's camera rows: ⌥⌘ and a number pad digit for a
+        // standard view (Shift for the opposite side), ⌥⌘5 the projection,
+        // ⌘0 Frame All, ⇧⌘0 Frame Selection (UX-PATTERNS §7). The digit is
+        // read off the key, so Shift's symbol on it does not hide it.
+        if flags.contains(.command), !flags.contains(.control), let digit = Self.digit(of: event) {
+            let shift = flags.contains(.shift)
+            if flags.contains(.option) {
+                if digit == "5", !shift {
+                    editor?.run(.modelerProjection)
+                    return true
+                }
+                if let standard = ModelerStandardView.allCases.first(where: { $0.keyDigit == digit && $0.keyShift == shift }) {
+                    editor?.run(.modelerView, ["view": .string(standard.rawValue)])
+                    return true
+                }
+            } else if digit == "0" {
+                editor?.run(shift ? .modelerFrameSelection : .modelerFrameAll)
+                return true
+            }
         }
         guard flags.intersection([.command, .control]).isEmpty else { return false }
         change { $0.copyFace = event.modifierFlags.contains(.option) }
@@ -220,7 +396,8 @@ extension EditorState {
             body = start
             colour = modeled.colorHex
         }
-        modeler = ModelerController(editor: self, layerID: layerID, body: body, colorHex: colour)
+        modeler = ModelerController(editor: self, layerID: layerID, body: body, colorHex: colour,
+                                    camera: layerID.flatMap { modelerView.camera(for: $0) })
         modeler?.viewChanged(modelerView)
     }
 
@@ -248,6 +425,7 @@ extension EditorState {
     /// Back to the canvas, with what was modelled picked.
     func closeModeler() {
         guard let modeler else { return }
+        modeler.keepCamera()
         let made = modeler.layerID
         self.modeler = nil
         if let made, document?.layer(id: made) != nil { selectedLayerID = made }

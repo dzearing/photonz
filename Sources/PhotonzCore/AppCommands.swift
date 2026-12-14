@@ -299,6 +299,12 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerShowGrid = "modeler_show_grid"
     case modelerShowAxes = "modeler_show_axes"
     case modelerShowEdges = "modeler_show_edges"
+    case modelerShowGroundShadow = "modeler_show_ground_shadow"
+    case modelerView = "modeler_view"
+    case modelerProjection = "modeler_projection"
+    case modelerFrameAll = "modeler_frame_all"
+    case modelerFrameSelection = "modeler_frame_selection"
+    case modelerSaveView = "modeler_save_view"
 }
 
 /// One thing a command can be told besides its name.
@@ -1106,6 +1112,27 @@ public enum AppCommandTable {
             make(.modelerShowAxes, "Axes", "View > Show", .view, needs: modelingView, toggle: true),
             make(.modelerShowEdges, "Edges", "View > Show", .view, needs: modelingView, also: ["Show Edges"],
                  toggle: true),
+            make(.modelerShowGroundShadow, "Ground Shadow", "View > Show", .view, needs: modelingView,
+                 also: ["Shadow"], toggle: true),
+            // Where the modelling view looks from (`ModelerViews.swift`).
+            make(.modelerView, "Standard View", "View > Standard Views", .view, needs: modelingView,
+                 options: [.init("view", .text,
+                                 "iso (the three-quarter view it opens at, framing the whole model: also resets the view), top, front, right, back, left or bottom (flat views, parallel), or the name of a view saved with modeler_save_view.",
+                                 required: true)],
+                 also: ["Iso", "Top", "Front", "Right", "Back", "Left", "Bottom", "Reset View", "Saved Views"]),
+            make(.modelerProjection, "Perspective / Parallel", "View", .view, needs: modelingView,
+                 options: [.init("projection", .choice(["perspective", "parallel"]),
+                                 "Perspective, or parallel (flat: far things as big as near ones). Left out, it switches to the other."),
+                           .init("fieldOfView", .amount(minimum: ModelerCamera.fieldOfViewRange.lowerBound,
+                                                        maximum: ModelerCamera.fieldOfViewRange.upperBound),
+                                 "Perspective's field of view, top to bottom, in degrees.")],
+                 also: ["Perspective", "Parallel", "Orthographic", "Field of View", "Projection"]),
+            make(.modelerFrameAll, "Frame All", "View", .view, needs: modelingView, also: ["Zoom Extents"]),
+            make(.modelerFrameSelection, "Frame Selection", "View", .view,
+                 needs: "a face or an edge picked in the modelling view", also: ["Frame Selected"]),
+            make(.modelerSaveView, "Save View\u{2026}", "View > Standard Views", .view, needs: modelingView + ", with a model made",
+                 options: [.init("name", .text, "The view's name; saving a name again replaces it.", required: true)],
+                 also: ["Save View", "Add Scene"]),
             // Layer ▸ Reset Camera since 2026-12-08 (`pages/scene-controls.html`).
             make(.resetCamera, "Reset Camera", "Layer", .layers, needs: "a camera moved"),
         ]

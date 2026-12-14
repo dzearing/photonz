@@ -296,6 +296,12 @@ extension AppCommandID {
         case .modelerShowGrid: "grid"
         case .modelerShowAxes: "move.3d"
         case .modelerShowEdges: "square.split.diagonal"
+        case .modelerShowGroundShadow: "shadow"
+        case .modelerView: "eye.square"
+        case .modelerProjection: "squareshape.squareshape.dashed"
+        case .modelerFrameAll: "viewfinder.rectangular"
+        case .modelerFrameSelection: "dot.viewfinder"
+        case .modelerSaveView: "bookmark.square"
         }
     }
 }

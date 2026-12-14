@@ -1,0 +1,242 @@
+import Foundation
+
+// MARK: - Where the modelling view looks from
+//
+// The viewport header's View and Projection menus and View ▸ Standard Views
+// (`pages/modeler.html`): the six flat views straight along an axis and Iso,
+// the three-quarter angle the view opens at; perspective or a flat parallel
+// view; the short eased move from one camera to the next; and views a person
+// saves by name, kept with the document beside the camera each model was
+// last seen through. The app draws what this says.
+
+/// A standard view, as the header lists them.
+public enum ModelerStandardView: String, CaseIterable, Codable, Sendable, Hashable {
+    case iso, top, front, right, back, left, bottom
+
+    /// The menu row's and the header's words.
+    public var title: String {
+        switch self {
+        case .iso: "Iso"
+        case .top: "Top"
+        case .front: "Front"
+        case .right: "Right"
+        case .back: "Back"
+        case .left: "Left"
+        case .bottom: "Bottom"
+        }
+    }
+
+    /// The digit it takes with Option Command: Blender's number pad (1 front,
+    /// 3 right, 7 top, 0 for Iso), Shift for the opposite side (UX-PATTERNS
+    /// §7, the modelling view's keys).
+    public var keyDigit: Character {
+        switch self {
+        case .iso: "0"
+        case .front, .back: "1"
+        case .right, .left: "3"
+        case .top, .bottom: "7"
+        }
+    }
+
+    /// The opposite side: its digit takes Shift too.
+    public var keyShift: Bool { self == .back || self == .left || self == .bottom }
+
+    /// The flat views are parallel, Iso perspective, as the mock picks them.
+    public var parallelByDefault: Bool { self != .iso }
+
+    /// Which way the camera faces, about the upright and above level.
+    public var angles: (yaw: Double, pitch: Double) {
+        switch self {
+        case .iso: (ModelerCamera.start.yaw, ModelerCamera.start.pitch)
+        case .front: (0, 0)
+        case .right: (.pi / 2, 0)
+        case .back: (.pi, 0)
+        case .left: (-.pi / 2, 0)
+        case .top: (0, .pi / 2)
+        case .bottom: (0, -.pi / 2)
+        }
+    }
+
+    /// A view by a name a person or an agent gives: its title or raw name,
+    /// any case, or "isometric", "home", "plan".
+    public init?(named name: String) {
+        let key = name.trimmingCharacters(in: .whitespaces).lowercased()
+        switch key {
+        case "isometric", "home", "reset": self = .iso
+        case "plan": self = .top
+        default:
+            guard let found = Self.allCases.first(where: { $0.rawValue == key }) else { return nil }
+            self = found
+        }
+    }
+}
+
+extension ModelerCamera {
+
+    /// Field of view a person may set, in degrees.
+    public static let fieldOfViewRange: ClosedRange<Double> = 10...120
+
+    /// Sets the field of view, held to what a lens can do.
+    public mutating func setFieldOfView(_ degrees: Double) {
+        let range = Self.fieldOfViewRange
+        fieldOfView = degrees.isFinite ? min(max(degrees, range.lowerBound), range.upperBound) : range.lowerBound
+    }
+
+    /// This camera turned to look from `view`, at the same target from as
+    /// far away, in the view's own projection.
+    public func looking(from view: ModelerStandardView) -> ModelerCamera {
+        var camera = self
+        (camera.yaw, camera.pitch) = view.angles
+        camera.parallel = view.parallelByDefault
+        return camera
+    }
+
+    /// The standard view this camera looks from, whichever projection; nil
+    /// once it has been orbited off one.
+    public var standardView: ModelerStandardView? {
+        ModelerStandardView.allCases.first { view in
+            let (y, p) = view.angles
+            return abs(p - pitch) < 1e-6 && (abs(p) > .pi / 2 - 1e-6 || abs(Self.turn(from: yaw, to: y)) < 1e-6)
+        }
+    }
+
+    /// Stands where `other` stands, looking the same way, to within a hair.
+    public func isAt(_ other: ModelerCamera) -> Bool {
+        abs(Self.turn(from: yaw, to: other.yaw)) < 1e-6 && abs(pitch - other.pitch) < 1e-6
+            && (target - other.target).length < 1e-6 * max(1, distance)
+            && abs(distance - other.distance) < 1e-6 * max(1, distance)
+            && parallel == other.parallel && abs(fieldOfView - other.fieldOfView) < 1e-6
+    }
+
+    /// The shortest turn from one yaw to another, in -pi...pi.
+    static func turn(from a: Double, to b: Double) -> Double {
+        var d = (b - a).truncatingRemainder(dividingBy: 2 * .pi)
+        if d > .pi { d -= 2 * .pi }
+        if d < -.pi { d += 2 * .pi }
+        return d
+    }
+
+    /// The camera `t` of the way from `a` to `b` (0 is `a`, 1 is `b`): the
+    /// target slides, the distance and field of view grow evenly, the turn
+    /// goes the short way round, and the projection is `b`'s from the first
+    /// frame on (matched in size, so the switch does not jump).
+    public static func blend(_ a: ModelerCamera, _ b: ModelerCamera, _ t: Double) -> ModelerCamera {
+        if t <= 0 { return a }
+        if t >= 1 { return b }
+        var c = b
+        c.target = a.target.mixed(with: b.target, by: t)
+        c.yaw = a.yaw + turn(from: a.yaw, to: b.yaw) * t
+        c.pitch = a.pitch + (b.pitch - a.pitch) * t
+        c.distance = a.distance > 0 && b.distance > 0
+            ? a.distance * pow(b.distance / a.distance, t) : a.distance + (b.distance - a.distance) * t
+        c.fieldOfView = a.fieldOfView + (b.fieldOfView - a.fieldOfView) * t
+        return c
+    }
+
+    /// Eases in and out: slow off the mark and into place.
+    public static func ease(_ t: Double) -> Double {
+        let x = min(max(t, 0), 1)
+        return x < 0.5 ? 4 * x * x * x : 1 - pow(-2 * x + 2, 3) / 2
+    }
+
+    /// How long a move to a view takes, in seconds.
+    public static let moveSeconds = 0.32
+}
+
+/// A view a person saved by name.
+public struct ModelerSavedView: Hashable, Codable, Sendable {
+    public var name: String
+    public var camera: ModelerCamera
+
+    public init(name: String, camera: ModelerCamera) {
+        self.name = name
+        self.camera = camera
+    }
+}
+
+/// What one model's views are: the camera it was last seen through, and the
+/// views saved for it.
+public struct ModelerModelViews: Hashable, Codable, Sendable {
+    public var camera: ModelerCamera?
+    public var saved: [ModelerSavedView]
+
+    public init(camera: ModelerCamera? = nil, saved: [ModelerSavedView] = []) {
+        self.camera = camera
+        self.saved = saved
+    }
+
+    private enum CodingKeys: String, CodingKey { case camera, saved }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        camera = try c.decodeIfPresent(ModelerCamera.self, forKey: .camera)
+        saved = try c.decodeIfPresent([ModelerSavedView].self, forKey: .saved) ?? []
+    }
+}
+
+extension ModelerViewSettings {
+
+    private func key(_ model: UUID) -> String { model.uuidString }
+
+    /// The camera `model` was last seen through; nil before it was.
+    public func camera(for model: UUID) -> ModelerCamera? { views[key(model)]?.camera }
+
+    public mutating func setCamera(_ camera: ModelerCamera, for model: UUID) {
+        views[key(model), default: ModelerModelViews()].camera = camera
+    }
+
+    /// The views saved for `model`, in the order they were saved.
+    public func savedViews(for model: UUID) -> [ModelerSavedView] { views[key(model)]?.saved ?? [] }
+
+    public func savedView(named name: String, for model: UUID) -> ModelerSavedView? {
+        let wanted = Self.folded(name)
+        return savedViews(for: model).first { Self.folded($0.name) == wanted }
+    }
+
+    /// Saves `camera` as `name` for `model`; a name saved before, in any
+    /// case, is replaced where it stood. A blank name saves nothing.
+    public mutating func saveView(_ name: String, camera: ModelerCamera, for model: UUID) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        var entry = views[key(model)] ?? ModelerModelViews()
+        let view = ModelerSavedView(name: trimmed, camera: camera)
+        if let i = entry.saved.firstIndex(where: { Self.folded($0.name) == Self.folded(trimmed) }) {
+            entry.saved[i] = view
+        } else {
+            entry.saved.append(view)
+        }
+        views[key(model)] = entry
+    }
+
+    /// Takes away the view saved as `name`; false when there was none.
+    @discardableResult
+    public mutating func removeView(named name: String, for model: UUID) -> Bool {
+        guard var entry = views[key(model)],
+              let i = entry.saved.firstIndex(where: { Self.folded($0.name) == Self.folded(name) }) else { return false }
+        entry.saved.remove(at: i)
+        views[key(model)] = entry
+        return true
+    }
+
+    /// What the header's View pull-down wears for `camera`: the standard
+    /// view it looks from, else the saved view it stands at, else Custom.
+    public func title(of camera: ModelerCamera, for model: UUID?) -> String {
+        if let view = camera.standardView { return view.title }
+        if let model, let saved = savedViews(for: model).first(where: { $0.camera.isAt(camera) }) { return saved.name }
+        return Self.customTitle
+    }
+
+    public static let customTitle = "Custom"
+
+    /// Only what the model's drawing depends on: no cameras, so a moved
+    /// camera never draws the model again.
+    public var drawing: ModelerViewSettings {
+        var copy = self
+        copy.views = [:]
+        return copy
+    }
+
+    private static func folded(_ name: String) -> String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+}

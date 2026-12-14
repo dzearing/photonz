@@ -36,8 +36,17 @@ public struct ModelerRay: Hashable, Sendable {
     }
 }
 
+/// What Select has picked in the modelling view.
+public enum ModelerPick: Hashable, Sendable {
+    case face(Int)
+    case edge(Int)
+}
+
 /// The modelling view's camera: it looks at `target` from `distance` away,
-/// turned `yaw` about the upright and tipped `pitch` above level.
+/// turned `yaw` about the upright and tipped `pitch` above level. In
+/// perspective it sees `fieldOfView` degrees top to bottom; in parallel
+/// (`parallel`) its rays all run one way and it shows as much as perspective
+/// shows at the target's depth, so switching between the two never jumps.
 public struct ModelerCamera: Hashable, Codable, Sendable {
     public var target: Vec3
     public var yaw: Double
@@ -45,6 +54,8 @@ public struct ModelerCamera: Hashable, Codable, Sendable {
     public var distance: Double
     /// Top to bottom of the view, in degrees.
     public var fieldOfView: Double
+    /// A flat, parallel view: what is far is drawn as big as what is near.
+    public var parallel: Bool = false
 
     /// How far over the top or under the bottom it may tip: never straight
     /// down, where across and up would be lost.
@@ -57,12 +68,37 @@ public struct ModelerCamera: Hashable, Codable, Sendable {
     /// Looking down on the ground from the front and a little to the right.
     public static let start = ModelerCamera(target: Vec3(0, 0.5, 0), yaw: 0.6, pitch: 0.45, distance: 10)
 
-    public init(target: Vec3, yaw: Double, pitch: Double, distance: Double, fieldOfView: Double = 40) {
+    public init(target: Vec3, yaw: Double, pitch: Double, distance: Double, fieldOfView: Double = 40,
+                parallel: Bool = false) {
         self.target = target
         self.yaw = yaw
         self.pitch = pitch
         self.distance = distance
         self.fieldOfView = fieldOfView
+        self.parallel = parallel
+    }
+
+    private enum CodingKeys: String, CodingKey { case target, yaw, pitch, distance, fieldOfView, parallel }
+
+    /// A camera written before parallel existed reads as perspective.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        target = try c.decode(Vec3.self, forKey: .target)
+        yaw = try c.decode(Double.self, forKey: .yaw)
+        pitch = try c.decode(Double.self, forKey: .pitch)
+        distance = try c.decode(Double.self, forKey: .distance)
+        fieldOfView = try c.decodeIfPresent(Double.self, forKey: .fieldOfView) ?? 40
+        parallel = try c.decodeIfPresent(Bool.self, forKey: .parallel) ?? false
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(target, forKey: .target)
+        try c.encode(yaw, forKey: .yaw)
+        try c.encode(pitch, forKey: .pitch)
+        try c.encode(distance, forKey: .distance)
+        try c.encode(fieldOfView, forKey: .fieldOfView)
+        if parallel { try c.encode(parallel, forKey: .parallel) }
     }
 
     public var eye: Vec3 {
@@ -80,11 +116,21 @@ public struct ModelerCamera: Hashable, Codable, Sendable {
 
     private var halfHeight: Double { tan(fieldOfView * .pi / 360) }
 
-    /// The ray through `point` of a view `size` big, top-left origin.
+    /// Half the height the view shows at the target's depth, in metres: in
+    /// parallel, half the height it shows everywhere (SceneKit's
+    /// `orthographicScale`).
+    public var halfHeightAtTarget: Double { distance * halfHeight }
+
+    /// The ray through `point` of a view `size` big, top-left origin. In
+    /// parallel every ray runs straight ahead from its own place on the
+    /// plane through the eye.
     public func ray(at point: CGPoint, in size: CGSize) -> ModelerRay {
         let w = max(Double(size.width), 1), h = max(Double(size.height), 1)
         let nx = (2 * Double(point.x) / w - 1) * halfHeight * (w / h)
         let ny = (1 - 2 * Double(point.y) / h) * halfHeight
+        if parallel {
+            return ModelerRay(origin: eye + (right * nx + up * ny) * distance, direction: forward)
+        }
         return ModelerRay(origin: eye, direction: forward + right * nx + up * ny)
     }
 
@@ -94,8 +140,9 @@ public struct ModelerCamera: Hashable, Codable, Sendable {
         let d = world - eye
         let depth = d.dot(forward)
         guard depth > 1e-6 else { return nil }
-        let x = d.dot(right) / (depth * halfHeight * (w / h))
-        let y = d.dot(up) / (depth * halfHeight)
+        let scale = parallel ? distance : depth
+        let x = d.dot(right) / (scale * halfHeight * (w / h))
+        let y = d.dot(up) / (scale * halfHeight)
         return CGPoint(x: (x + 1) / 2 * w, y: (1 - y) / 2 * h)
     }
 
@@ -132,12 +179,17 @@ public struct ModelerCamera: Hashable, Codable, Sendable {
 
     /// A camera at the starting angle that sees all of the box `lo`...`hi`.
     public static func framing(_ lo: Vec3, _ hi: Vec3) -> ModelerCamera {
-        var camera = start
-        let centre = (lo + hi) * 0.5
+        start.framing(lo, hi)
+    }
+
+    /// This camera, looking from where it does in the projection it has,
+    /// moved to see all of the box `lo`...`hi` (Frame All, Frame Selection).
+    public func framing(_ lo: Vec3, _ hi: Vec3) -> ModelerCamera {
+        var camera = self
         let radius = max((hi - lo).length / 2, 0.5)
-        camera.target = centre
+        camera.target = (lo + hi) * 0.5
         let half = camera.fieldOfView * .pi / 360
-        camera.distance = radius / sin(half) * 1.15
+        camera.distance = min(max(radius / sin(half) * 1.15, Self.nearest), Self.furthest)
         return camera
     }
 }
@@ -624,6 +676,8 @@ public struct ModelerSession: Sendable {
     public private(set) var preview: ModelerBody?
     /// The last push-pull's distance, which a double click repeats.
     public private(set) var lastPull: Double?
+    /// The face or edge Select last clicked: what Frame Selection frames.
+    public private(set) var picked: ModelerPick?
     private var pressedAt: CGPoint?
     private var dragged = false
 
@@ -651,6 +705,44 @@ public struct ModelerSession: Sendable {
         typed = ""
         if let face = hover?.face, body.faces[face] == nil { hover = nil }
         hoverEdge = nil
+        switch picked {
+        case .face(let id)? where body.faces[id] == nil: picked = nil
+        case .edge(let id)? where body.edges[id] == nil: picked = nil
+        default: break
+        }
+    }
+
+    /// Select's click: picks the edge the ray passes nearest, else the face
+    /// it lands on, else nothing. Any other tool in hand leaves the pick be.
+    public mutating func pick(_ ray: ModelerRay) {
+        guard tool == .select else { return }
+        if let edge = picker.edge(along: ray, throughFaces: seesThrough) {
+            picked = .edge(edge.edge)
+        } else if let face = picker.face(along: ray) {
+            picked = .face(face.face)
+        } else {
+            picked = nil
+        }
+    }
+
+    /// Lets go of the pick.
+    public mutating func clearPick() { picked = nil }
+
+    /// The box round what is picked; nil with nothing picked.
+    public func pickedBounds() -> (Vec3, Vec3)? {
+        let points: [Vec3]
+        switch picked {
+        case .face(let id)?: points = body.outline(of: id, detail: .standard) ?? []
+        case .edge(let id)?: points = body.points(ofEdge: id)
+        case nil: return nil
+        }
+        guard let first = points.first else { return nil }
+        var lo = first, hi = first
+        for p in points.dropFirst() {
+            lo = Vec3(min(lo.x, p.x), min(lo.y, p.y), min(lo.z, p.z))
+            hi = Vec3(max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z))
+        }
+        return (lo, hi)
     }
 
     public mutating func setTool(_ tool: ModelerTool) {

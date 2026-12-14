@@ -45,6 +45,11 @@ struct ModelingView: View {
         }
         // An undo or redo from the menu changes the document under the view.
         .onChange(of: bodyRef) { _, _ in controller.syncFromDocument() }
+        // View ▸ Standard Views ▸ Save View…: a name is typed, so a sheet
+        // asks for it (`pages/modeler.html`).
+        .sheet(isPresented: Binding(get: { controller.isNamingView }, set: { controller.isNamingView = $0 })) {
+            SaveModelerViewDialog(controller: controller)
+        }
     }
 
     /// The modelled layer's body as the document has it now.
@@ -168,5 +173,48 @@ struct ModelerHintMark: View {
             }
         }
         .shadow(color: .black.opacity(0.35), radius: 1)
+    }
+}
+
+/// Save View…: the name a view is kept under, for this model.
+struct SaveModelerViewDialog: View {
+    let controller: ModelerController
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @FocusState private var nameFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Save View").font(.headline)
+            Form {
+                TextField("Name", text: $name)
+                    .focused($nameFocused)
+                    .playtestField("View name")
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { close() }
+                    .keyboardShortcut(.cancelAction)
+                    .playtestControl("Cancel", detail: "Save View")
+                Button("Save") {
+                    controller.saveView(named: name)
+                    close()
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .playtestControl("Save", detail: "Save View")
+            }
+        }
+        .padding(20)
+        .frame(width: 300)
+        .onAppear {
+            name = controller.suggestedViewName
+            nameFocused = true
+        }
+    }
+
+    private func close() {
+        controller.isNamingView = false
+        dismiss()
     }
 }
