@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 25,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:33:25.989Z",
-  "updated": "2026-12-14T18:19:10.820Z",
+  "updated": "2026-12-14T18:20:31.868Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"I want to be able to creat a complex bezier shape with curves and such. Then I want to create a line fro one of its points perpendicular along a path I want it to travel. Then I want to press a button to extrude it along that path. I can't remember what it's called in sketchup. However, sketchup does this really badly for curved scenarios and I want you to nail it. Consider some moulding in a partiular shape with curves (a bevel, chamfer, another curve, but it creates a plane.) Then i want to be able to create a curve from point a to be using bezier curves. Then extrude that shape along the line. We may have 90 degree turns inner or outer that we need to create proper geometry for, and there are edge cases like it bending into itself, that we need to handle. Consider cases like a spiral staircase handle that needs to go down a spiral path.\"\n\nSketchUp calls it Follow Me. This task takes the sweep item from a-3d-modeler-part-2-shape-tools-that-stay-editab (its first acceptance line); part 2's runner skips it and keeps the spin-round-an-axis part. Technique pointers, not a design: a rotation-minimising frame (double reflection, Wang et al. 2008) for no twist; a fixed up vector for the level handrail; mitre on the bisector plane at corners; the inner-side fold when the bend radius is under the profile's reach is the hard case (offset curves and clipping the swept volume, or sweeping per segment and unioning with the solid tools); the solid tools themselves are part 2, so if they are not there yet, the trim must still be watertight by its own means. Today the modeler has no Bezier drawing that I found (no bezier or cubic in Sources/PhotonzCore/Modeler*.swift), though part 1 named the existing Pen as a draw tool: check what landed. Own the code: any open-source geometry brought in as source we own (Vendor/ or ported), per part 1's first acceptance line.",
@@ -82,6 +82,10 @@
     {
       "t": "2026-12-14T18:19:10.819Z",
       "note": "Still open (next runner): the Pen in the modelling view (smooth and corner points, drag-out handles, true cubic edges in the body, so a cove profile and a Bezier bend are drawable by hand); reshaping a sweep by dragging a path point at 60 fps, and changing its hold afterwards; the walk's reshape-the-bend step. Left rough, not filed: sweeps are invisible to Select, Push Pull, Move and the Eraser; a face of a closed solid is kept rather than cut into (needs part 2's solid tools); drawn paths look like plain edges until hovered with Follow Path or the Eraser; right-click and Option tap are unit tested, not walked."
+    },
+    {
+      "t": "2026-12-14T18:20:31.867Z",
+      "note": "Slice 2 (Path, Helix and Follow Path tools by hand, right-click and Keep Level) shipped in 3bcf2c090 with tests, walk and audit 2026-12-14-follow-path-by-hand.json; the Pen with curves and drag-to-reshape remain, see log."
     }
   ],
   "started": "2026-12-14T16:30:50.439Z",
