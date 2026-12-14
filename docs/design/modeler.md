@@ -191,6 +191,47 @@ starts a new one, whose layer is made by the first step.
   again at one degree an arc segment: splitting an arc moves a coarse
   polygon's volume by up to 0.3 per cent with nothing wrong in the solid.
 
+## Follow Path: a profile swept along a path (kernel built 2026-12-14)
+
+`ModelerSweep.swift`, tests `ModelerSweepTests`, `ModelerSweepBodyTests`,
+`ModelerSweepPerfTests`; task `sweep-a-curved-profile-along-any-curved-path-the`.
+SketchUp calls it Follow Me.
+
+* **What is kept.** A `ModelerSweep`: a flat profile (loops of lines, cubic
+  Beziers and three-point arcs, outline then holes; its (0, 0) rides the
+  path, x across to the right looking along the path, y up), a path (lines,
+  cubics, arcs, helices; open or closed), how it is held (`follow` or
+  `level`) and whether its ends are capped. The body keeps sweeps beside its
+  faces (`ModelerBody.sweeps`, nil when none, so older bodies store the same
+  bytes) and draws each as one surface `Sweep<id>`; it counts in the body's
+  box, volume and edge lines. Not yet a B-rep face: the push-pull tools,
+  picking and Move do not see a sweep.
+* **No twist.** Each run between joints carries a frame turned by the
+  smallest rotation from the run before (the discrete double-reflection
+  frame). `level` sets each run's up to world up made square to the run
+  (falling back to the carried frame on a vertical run). A closed path's
+  frame is turned back evenly along its length so its ends meet.
+* **Mitres.** Every joint's cross-section lies on the plane halving the
+  turn; each profile point runs straight between joints. A turn over 170
+  degrees is refused. Smooth joins (under 0.5 degree) share normals; sharp
+  ones split them.
+* **Folds.** Where a profile point's track would step backwards against the
+  path (a bend tighter than the profile reaches, two corners closer than its
+  depth), the steps are merged into the point where its line in meets its
+  line out, the way an offset curve is trimmed; the mesh reports where
+  (`trimmedAt`). A path that comes back on itself closer than the profile
+  reaches (a U-turn narrower than the moulding) is not a fold but an
+  overlap: `validated()` finds it (triangles passing through each other,
+  `ModelerMeshSoundness.crossings`, an AABB tree) and refuses it rather than
+  leave it tangled. Joining such overlaps needs booleans between solids.
+* **Checks.** `ModelerMeshSoundness`: corners welded, every edge walked once
+  each way (watertight, nothing inside out), specks and needles counted, the
+  volume. The ten-case set passes all of it, plus no self-crossings.
+* **Agents.** `model_solid` step `followPath` (`profile`, `holes`, `path` or
+  `{"helix": ...}`, `closed`, `hold`, `open`, `reshape`).
+* **Speed** (debug build, CPU-ruler ms): the moulding along a 200 stretch
+  path 80 ms (129k triangles); a room's moulding re-swept 0.35 ms.
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the

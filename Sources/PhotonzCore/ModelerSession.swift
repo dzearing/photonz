@@ -1676,6 +1676,7 @@ extension ModelerBody {
             if faces.count == 1, (uses[id]?.count ?? 0) > 1 { continue }
             out.append(samples(of: id, detail: detail))
         }
+        for (_, m) in sweepMeshes(detail: detail) { out += m.edgeLines }
         return out
     }
 }

@@ -23,7 +23,12 @@
    the walls. `move` a face (`by` [x,y,z]), `rotate` (`center`, `angle`)
    or `scale` (`center`, `factor`) it and what it joins stretches; `whole`
    takes its solid; `copies` 5 makes a row (windows along a wall: draw
-   one, then `move` it with `copies`), `between` divides the run. Answers
+   one, then `move` it with `copies`), `between` divides the run.
+   `followPath` sweeps a flat `profile` ([across, up] from the point that
+   rides the path, `curve` and `arc` runs, `holes`, or a `circle`) along a
+   `path` of points, `curve`s, `arc`s or a `helix`: a moulding round a room
+   (`closed`), a pipe, a handrail down a spiral (`hold` `level`; `follow`
+   banks it). Corners mitre, tight bends trim; `reshape` its id. Answers
    list faces, each `name`d
    as the panel names it (Top, Front, Front 2; none if slanted): to make
    one wider, `pushPull` the face beside it. `layer` goes on.

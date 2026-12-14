@@ -136,6 +136,16 @@ extension ModelerBody {
                 mesh.triangle(name, ids[0], ids[1], ids[2])
             }
         }
+        // Sweeps, one named surface each ("Sweep<id>"), smooth where the
+        // profile and path are smooth.
+        for (id, m) in sweepMeshes(detail: detail) {
+            let ids = m.positions.indices.map { i -> UInt32 in
+                let p = m.positions[i], n = m.normals[i], uv = m.uvs[i]
+                return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
+                                   SIMD2(Float(uv.0), Float(uv.1)))
+            }
+            for t in m.triangles { mesh.triangle("Sweep\(id)", ids[t.0], ids[t.1], ids[t.2]) }
+        }
         let (lo, hi) = mesh.bounds
         mesh.extent = hi - lo
         return mesh

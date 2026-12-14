@@ -1,0 +1,30 @@
+{
+  "feature": "Follow Path: a curved profile swept along a curved path (slice 1: the sweep itself, for agents)",
+  "epic": "modeler-3d",
+  "summary": "A moulding with a bevel, a cove and a chamfer can now be swept along straight runs, Bezier curves, arcs or a spiral into a clean solid: corners mitre, bends tighter than the moulding are trimmed instead of folding, and a spiral handrail stays upright or banks without twisting. Today an agent makes it (model_solid, followPath); drawing the profile and path by hand in the modelling view is the next slice.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Sweeps are made by an agent through model_solid's followPath step (the shipped Photonz skill teaches it); there is no hand tool yet. Pictures are from Scripts/playtest/modeler-follow-path-walk.json on the probe, screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    { "do": "Ask your agent to sweep a crown moulding (bevel, cove, chamfer) round the outside of a 4 m room with model_solid followPath, closed.", "shot": "2026-12-14-follow-path-a-modelling-view-sc.png" },
+    { "do": "Pick the new layer and choose Layer > Model a Solid; orbit to one corner and look at the mitre.", "shot": "2026-12-14-follow-path-b-real-light.png" },
+    { "do": "Ask for the same moulding round a Bezier bend tighter than the moulding is deep, and look at the inside of the bend.", "shot": "2026-12-14-follow-path-d-top-sc.png" },
+    { "do": "Ask for a handrail down a two turn spiral, held level, then the same banked (hold follow).", "shot": "2026-12-14-follow-path-f-real-light.png" },
+    { "do": "Ask for a pipe (a circle with a hole) along a path that loops back over itself.", "shot": "2026-12-14-follow-path-h-modelling-view-sc.png" },
+    { "do": "Ask the agent to reshape the sweep (followPath with reshape and its id) to a 5 m room, then press Cmd-Z once.", "shot": "2026-12-14-follow-path-c-modelling-view-sc.png" }
+  ],
+  "evaluate": [
+    "At the room's corners, do the moulding's bevel, cove and chamfer meet exactly on the mitre, inside and outside?",
+    "On the tight bend, is the trimmed inside edge what you would expect a joiner to cut, with the outside still a smooth curve?",
+    "Does the level handrail read as upright all the way down the spiral, and the banked one as a tube that leans into the turn?",
+    "Is a refusal (a U-turn narrower than the moulding: 'the path comes back closer to itself than the profile reaches') the right answer until solids can be joined?"
+  ],
+  "rough": [
+    "No hand tools yet: the Pen in the modelling view, drawing a path from a profile's point with the perpendicular snap, the helix tool, the Follow Path key, menu row and right-click, the offer to stand a profile square, and reshaping by dragging a path point all remain open on this task (sweep-a-curved-profile-along-any-curved-path-the), which stays pending.",
+    "SketchUp's Follow Me was not run (it is not on this Mac). From its documented behaviour and the extensions written to work round it, it fails where this is measured: it sweeps polylines, so a curve is facets fixed at draw time (here the curves are kept and cut at any smoothness, 4K detail tested); the profile must be stood square to the path by hand or comes out skewed (here the profile is always placed square at the path's start); on a 3D path such as a helix the profile rolls, which is why 'FollowMe and Keep' exists (here within 1 degree of the exact twist-free frame, and level within 1 degree of upright); a bend tighter than the profile leaves overlapping, reversed or missing faces to clean up by hand (here trimmed, watertight, no self-crossings); tiny segments lose faces (here a zero-length stretch is dropped with no sliver).",
+    "A path that comes back closer to itself than the profile reaches (a U-turn narrower than the moulding, a crossing with no clearance) is refused, not joined: joining overlapping runs needs booleans between solids, which are part 2's solid tools (a-3d-modeler-part-2-shape-tools-that-stay-editab).",
+    "A sweep is kept beside the body's faces, not as faces: Push Pull, picking a face of it, Move, Rotate and Scale do not see it yet, and set_model dresses it whole (surface Sweep<id>).",
+    "'No faces under 1e-4 of the model size' is measured on triangles as specks (longest side under 1e-4 of the model) and needles (height under 1e-4 of the longest side); the thinnest cap triangles of the handrail are about 1 to 80, from ear clipping a curved outline.",
+    "Speed (debug test build, CPU-ruler milliseconds): the moulding along a 200 stretch path 80 ms (129,272 triangles) against the 100 ms bar; a room's moulding re-swept 0.35 ms. The 60 fps drag is the kernel's share only; the drag itself is not built.",
+    "In the walk the 'top' view after Frame All stayed in Iso, so the tight bend picture is from Iso; left in the log, not filed."
+  ]
+}

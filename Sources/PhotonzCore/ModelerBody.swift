@@ -46,6 +46,9 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     public internal(set) var vertices: [Int: Vertex] = [:]
     public internal(set) var edges: [Int: Edge] = [:]
     public internal(set) var faces: [Int: Face] = [:]
+    /// Profiles swept along paths (Follow Path), kept as their curves so a
+    /// sweep can be reshaped and drawn at any smoothness; nil is none.
+    public internal(set) var sweeps: [Int: ModelerSweep]?
     private var nextID = 1
 
     /// Two points closer than this are the same point (metres).
@@ -70,6 +73,31 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         let id = newID()
         edges[id] = Edge(curve: curve, start: s, end: e)
         return id
+    }
+
+    /// Adds a sweep, refused unless it makes a sound solid; returns its id.
+    public mutating func addSweep(_ sweep: ModelerSweep) throws -> Int {
+        _ = try sweep.validated()
+        let id = newID()
+        sweeps = (sweeps ?? [:]).merging([id: sweep]) { $1 }
+        return id
+    }
+
+    /// Reshapes a sweep (its profile, path, hold or ends), refused unless the
+    /// new shape is a sound solid.
+    public mutating func reshapeSweep(_ id: Int, to sweep: ModelerSweep) throws {
+        guard sweeps?[id] != nil else { throw ModelerError.noSuchFace }
+        _ = try sweep.validated()
+        sweeps?[id] = sweep
+    }
+
+    /// Every sweep as triangles at `detail`, by id; a sweep that cannot be
+    /// made at this detail is left out.
+    func sweepMeshes(detail: ModelerDetail) -> [(Int, ModelerSweepMesh)] {
+        (sweeps ?? [:]).keys.sorted().compactMap { id in
+            guard let s = sweeps?[id], let m = try? s.mesh(detail: detail) else { return nil }
+            return (id, m)
+        }
     }
 
     mutating func addFace(_ surface: ModelerSurface, _ loops: [[Coedge]]) -> Int {
@@ -1014,7 +1042,11 @@ public struct ModelerBody: Hashable, Codable, Sendable {
 
     /// The volume of every closed solid together.
     public func volume(detail: ModelerDetail = .standard) -> Double {
-        closedVolumes(detail: detail).reduce(0) { $0 + $1.1 }
+        closedVolumes(detail: detail).reduce(0) { $0 + $1.1 } + sweepMeshes(detail: detail).reduce(0) { sum, entry in
+            let m = entry.1
+            guard m.closed || (sweeps?[entry.0]?.capped ?? true) else { return sum }
+            return sum + m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }
+        }
     }
 
     /// A face's area.

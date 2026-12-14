@@ -1,0 +1,845 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-follow-path-walk",
+ "seed": "Follow Path's fixed test set, swept by model_solid followPath at Next defaults with no flag changed (task sweep-a-curved-profile-along-any-curved-path-the): a crown moulding (bevel, cove, chamfer) round the outside and the inside of a 4 m room, along an S Bezier, round a Bezier bend tighter than itself, on a closed loop that leaves the ground; a handrail down a two turn spiral held level and banked; a pipe crossing over itself in 3D; a path with a zero-length stretch and two stretches in line; a pipe along an S. Each is rendered on the canvas under a real window light, then opened in the modelling view (Layer > Model a Solid) and photographed Shaded with its edges.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"window\", \"angle\": 140, \"altitude\": 35, \"softness\": 0.6, \"haze\": 0, \"dust\": 0, \"floor\": \"matte\", \"floorColor\": \"#D8D4CC\", \"environment\": \"studio\", \"strength\": 0.8}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 28, \"swing\": -20}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"lock_layer\", \"arguments\": {\"layers\": [\"$layer(Background)\"], \"on\": false}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Background)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[0, 0], [0, -0.15], [-0.02, -0.15], [-0.035, -0.13], {\"curve\": [[-0.035, -0.07], [-0.05, -0.035], [-0.09, -0.03]]}, [-0.11, -0.01], [-0.12, -0.01], [-0.12, 0]], \"path\": [[0, 2.4, 0], [4, 2.4, 0], [4, 2.4, 4], [0, 2.4, 4]], \"closed\": true}}], \"name\": \"Case a\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case a)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case a)\", \"material\": \"ceramic\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "a-real-light",
+   "note": "(a) Crown moulding round the outside of a room, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "a-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "a-modelling-view",
+   "note": "(a) Crown moulding round the outside of a room, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "a-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case a)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[0, 0], [0, -0.15], [0.02, -0.15], [0.035, -0.13], {\"curve\": [[0.035, -0.07], [0.05, -0.035], [0.09, -0.03]]}, [0.11, -0.01], [0.12, -0.01], [0.12, 0]], \"path\": [[0, 2.4, 0], [4, 2.4, 0], [4, 2.4, 4], [0, 2.4, 4]], \"closed\": true}}], \"name\": \"Case b\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case b)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case b)\", \"material\": \"ceramic\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "b-real-light",
+   "note": "(b) The same round the inside, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "b-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "b-modelling-view",
+   "note": "(b) The same round the inside, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "b-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case b)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[0, 0], [0, -0.15], [0.02, -0.15], [0.035, -0.13], {\"curve\": [[0.035, -0.07], [0.05, -0.035], [0.09, -0.03]]}, [0.11, -0.01], [0.12, -0.01], [0.12, 0]], \"path\": [[0, 0.15, 0], [0.5, 0.15, 0], {\"curve\": [[2, 0.15, 0], [0.5, 0.15, 2], [2, 0.15, 2]]}, [2.5, 0.15, 2]]}}], \"name\": \"Case c\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case c)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case c)\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "c-real-light",
+   "note": "(c) Along an S-shaped Bezier, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "c-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "c-modelling-view",
+   "note": "(c) Along an S-shaped Bezier, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "c-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case c)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[0, 0], [0, -0.15], [0.02, -0.15], [0.035, -0.13], {\"curve\": [[0.035, -0.07], [0.05, -0.035], [0.09, -0.03]]}, [0.11, -0.01], [0.12, -0.01], [0.12, 0]], \"path\": [[0, 0.15, 0], [1, 0.15, 0], {\"curve\": [[1.04, 0.15, 0], [1.06, 0.15, 0.02], [1.06, 0.15, 0.06]]}, [1.06, 0.15, 1]]}}], \"name\": \"Case d\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case d)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case d)\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "d-real-light",
+   "note": "(d) A Bezier bend tighter than the profile, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "d-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "d-modelling-view",
+   "note": "(d) A Bezier bend tighter than the profile, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "d-modelling-view"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"top\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "d-top",
+   "note": "(d) seen from above: the inside of the tight bend trimmed to one clean mitre-like edge, the outside still a smooth curve"
+  },
+  {
+   "do": "snapshot",
+   "name": "d-top"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case d)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[0, 0], [0, -0.15], [-0.02, -0.15], [-0.035, -0.13], {\"curve\": [[-0.035, -0.07], [-0.05, -0.035], [-0.09, -0.03]]}, [-0.11, -0.01], [-0.12, -0.01], [-0.12, 0]], \"path\": [[0, 0.16, 0], {\"curve\": [[1, 0.16, -1], [2, 0.16, 0], [2, 0.16, 1]]}, {\"curve\": [[2, 0.66, 2], [0, 0.46, 2], [0, 0.16, 0]]}], \"closed\": true}}], \"name\": \"Case e\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case e)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case e)\", \"material\": \"ceramic\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "e-real-light",
+   "note": "(e) A closed Bezier loop leaving the ground, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "e-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "e-modelling-view",
+   "note": "(e) A closed Bezier loop leaving the ground, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "e-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case e)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[-0.01, -0.04], [0.01, -0.04], [0.01, -0.01], {\"curve\": [[0.035, -0.01], [0.035, 0.03], [0, 0.03]]}, {\"curve\": [[-0.035, 0.03], [-0.035, -0.01], [-0.01, -0.01]]}], \"path\": {\"helix\": {\"center\": [0, 3, 0], \"radius\": 1, \"rise\": -3, \"turns\": 2}}, \"hold\": \"level\"}}], \"name\": \"Case f\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case f)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case f)\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "f-real-light",
+   "note": "(f) A handrail down a two turn spiral, held level, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "f-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "f-modelling-view",
+   "note": "(f) A handrail down a two turn spiral, held level, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "f-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case f)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[-0.01, -0.04], [0.01, -0.04], [0.01, -0.01], {\"curve\": [[0.035, -0.01], [0.035, 0.03], [0, 0.03]]}, {\"curve\": [[-0.035, 0.03], [-0.035, -0.01], [-0.01, -0.01]]}], \"path\": {\"helix\": {\"center\": [0, 3, 0], \"radius\": 1, \"rise\": -3, \"turns\": 2}}, \"hold\": \"follow\"}}], \"name\": \"Case g\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case g)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case g)\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "g-real-light",
+   "note": "(g) The same as a banked tube, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "g-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "g-modelling-view",
+   "note": "(g) The same as a banked tube, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "g-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case g)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": {\"circle\": {\"radius\": 0.08}}, \"holes\": [{\"circle\": {\"radius\": 0.06}}], \"path\": [[0, 0.08, 0], {\"curve\": [[2, 0.08, 0], [2, 0.38, 2], [1, 0.38, 2]]}, {\"curve\": [[0, 0.38, 2], [0, 0.68, 1], [2, 0.68, 0]]}]}}], \"name\": \"Case h\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case h)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case h)\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "h-real-light",
+   "note": "(h) A path crossing back over itself in 3D, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "h-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "h-modelling-view",
+   "note": "(h) A path crossing back over itself in 3D, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "h-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case h)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[0, 0], [0, -0.15], [0.02, -0.15], [0.035, -0.13], {\"curve\": [[0.035, -0.07], [0.05, -0.035], [0.09, -0.03]]}, [0.11, -0.01], [0.12, -0.01], [0.12, 0]], \"path\": [[0, 0.15, 0], [1, 0.15, 0], [1, 0.15, 0], [2, 0.15, 0], [2, 0.15, 1]]}}], \"name\": \"Case i\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case i)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case i)\", \"material\": \"ceramic\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "i-real-light",
+   "note": "(i) A zero-length stretch and two stretches in line, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "i-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "i-modelling-view",
+   "note": "(i) A zero-length stretch and two stretches in line, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "i-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case i)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": {\"circle\": {\"radius\": 0.05}}, \"holes\": [{\"circle\": {\"radius\": 0.04}}], \"path\": [[0, 0.05, 0], [0.5, 0.05, 0], {\"curve\": [[2, 0.05, 0], [0.5, 0.05, 2], [2, 0.05, 2]]}, [2.5, 0.05, 2]]}}], \"name\": \"Case j\", \"frame\": {\"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case j)\", \"x\": 360, \"y\": 140, \"width\": 1200, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Case j)\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "j-real-light",
+   "note": "(j) A pipe: a profile with a hole, on the canvas under a real window light"
+  },
+  {
+   "do": "render",
+   "name": "j-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "j-modelling-view",
+   "note": "(j) A pipe: a profile with a hole, in the modelling view, Shaded with edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "j-modelling-view"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Case j)\", \"visible\": false}"
+  }
+ ]
+}
