@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 4,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.223Z",
-  "updated": "2026-12-13T23:07:33.626Z",
+  "updated": "2026-12-14T04:17:28.978Z",
   "deps": [
     "the-modelling-view-s-header-picks-standard-views"
   ],
@@ -35,6 +35,31 @@
     {
       "t": "2026-12-13T23:07:33.625Z",
       "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view), state Four viewports: Top, Front, Right parallel wireframe, Iso perspective shaded, active one outlined in accent. Each header is compact in four-up (Show becomes an eye icon, Frame Selection lives in View only); the layout button reads Show This Viewport Alone. Key ⌃⌥Q both splits and maximises the active one (Blender's ⌃Space is the macOS input source key)."
+    },
+    {
+      "t": "2026-12-14T02:56:01.769Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-14T04:16:58.674Z",
+      "note": "owns these walks: modeler-four-viewports-walk"
+    },
+    {
+      "t": "2026-12-14T04:17:24.433Z",
+      "note": "Adversarial pass: a horizontal face is edge-on in Front, so a pull cannot start there; chose to let a pull started in Top be finished by the pointer in Front (any viewport's ray drives the draft) over forcing each pull to stay inside one viewport, because that is what 'draw in Top, pull up in Front' needs. Chose Show settings per viewport (Blender's overlays are per viewport) over shared, because each header has its own Show menu. Chose activation on press/scroll, not hover, so the outline does not flicker as the pointer crosses viewports; the size readout and snap hint follow the pointer's viewport."
+    },
+    {
+      "t": "2026-12-14T04:17:24.517Z",
+      "note": "left rough: hidden-edge dashes are cut once for the active viewport's distance, so in four-up a viewport zoomed far from it shows finer or coarser dashes; not worth its own task until someone notices."
+    },
+    {
+      "t": "2026-12-14T04:17:28.976Z",
+      "note": "Shipped in e81eafd0a: one or four viewports (Top, Front, Right parallel Wireframe; Iso perspective Shaded) each with its own camera, view, projection, display mode and Show; active outlined; Control Option Q and View > Four Viewports toggle, header Four Viewports / Show This Viewport Alone; draw in Top, pull finished in Front, change shows in all four; layout kept with the document; agents run_command modeler_layout (skill updated). Verified: modeler-four-viewports-walk (10 real pictures, read), all 7 modeler walks green, Scripts/test.sh green, ModelerLayoutTests; four-up orbit 20,184 faces median 1.22 ms, 95th 2.04 ms. Audit: queue/audits/2026-12-14-four-viewports-at-once-in-the-modelling-view-eac.json"
     }
-  ]
+  ],
+  "started": "2026-12-14T02:56:01.768Z",
+  "walks": [
+    "modeler-four-viewports-walk"
+  ],
+  "completed": "2026-12-14T04:17:28.977Z"
 }
