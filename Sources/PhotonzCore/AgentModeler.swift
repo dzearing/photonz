@@ -259,6 +259,9 @@ extension ModelerBody {
 public struct ModelerRead: Encodable, Hashable, Sendable {
     public struct Face: Encodable, Hashable, Sendable {
         public var id: Int
+        /// What a person calls it in the panel: Top, Front, Front 2; nil for
+        /// a slanted or round face (`ModelerPickFacts.faceNames`).
+        public var name: String?
         /// flat or round.
         public var shape: String
         /// The middle of the face, x y z.
@@ -295,6 +298,7 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
 
     public init(_ body: ModelerBody) {
         var out: [Face] = []
+        let names = ModelerPickFacts.faceNames(body)
         for fid in body.faces.keys.sorted() {
             guard let f = body.faces[fid] else { continue }
             let tris = body.faceTriangles(fid, f, detail: .standard)
@@ -315,13 +319,13 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             switch f.surface {
             case .plane(let p):
                 let (across, up) = p.drawingAxes
-                out.append(Face(id: fid, shape: "flat", center: Self.triple(centre), facing: Self.triple(p.normal),
+                out.append(Face(id: fid, name: names[fid], shape: "flat", center: Self.triple(centre), facing: Self.triple(p.normal),
                                 axis: nil, radius: nil, size: [Self.rounded(extent(across)), Self.rounded(extent(up))],
                                 area: Self.rounded(area), holes: holes))
             case .cylinder(let c):
                 let length = extent(c.axis)
                 let round = length > 0 ? area / length : 0
-                out.append(Face(id: fid, shape: "round", center: Self.triple(centre), facing: nil,
+                out.append(Face(id: fid, name: nil, shape: "round", center: Self.triple(centre), facing: nil,
                                 axis: Self.triple(c.axis), radius: Self.rounded(c.radius),
                                 size: [Self.rounded(round), Self.rounded(length)], area: Self.rounded(area), holes: holes))
             }

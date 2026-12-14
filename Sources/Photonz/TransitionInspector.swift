@@ -384,12 +384,12 @@ struct CutPropertiesInspector: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            CutPropertiesSection(id: "editPoint", title: "Edit point",
+            PropertiesSubsection(id: "editPoint", title: "Edit point",
                                  note: EditPointInspector.headerNote(editorState),
                                  help: EditPointInspector.sectionHelp, isFirst: true) {
                 EditPointInspector()
             }
-            CutPropertiesSection(id: "transition", title: "Transition",
+            PropertiesSubsection(id: "transition", title: "Transition",
                                  note: TransitionInspector.headerNote(editorState),
                                  help: TransitionInspector.sectionHelp, isFirst: false) {
                 TransitionInspector()
@@ -399,14 +399,15 @@ struct CutPropertiesInspector: View {
     }
 }
 
-/// One `.section` inside the cut's Properties: the mock's `.sec-h` (11pt in
+/// One `.section` inside a Properties group (a cut's, a modelled solid's pick): the mock's `.sec-h` (11pt in
 /// the ink, the note in the faint ink on the far side) over its rows, with the
 /// soft line between it and the one above.
-private struct CutPropertiesSection<Content: View>: View {
+struct PropertiesSubsection<Content: View>: View {
     let id: String
     let title: String
     let note: String?
-    let help: String
+    /// The question mark beside the title; none when its rows say it all.
+    let help: String?
     let isFirst: Bool
     @ViewBuilder let content: Content
 
@@ -434,7 +435,7 @@ private struct CutPropertiesSection<Content: View>: View {
                         .panelReadout(note)
                         .playtestField("\(title) header")
                 }
-                SectionHelpMark(section: title, text: help)
+                if let help { SectionHelpMark(section: title, text: help) }
             }
             .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
             .padding(.top, isFirst ? 6 : 0)

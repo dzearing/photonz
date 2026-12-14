@@ -1,0 +1,325 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-panel-shows-the-pick-walk",
+  "seed": "The panel while modelling, at Next defaults with no flag changed (task while-modelling-the-panel-shows-the-picked-face). A 5 by 4 by 2.6 box is made by model_solid and opened with Layer > Model a Solid. Nothing picked: the panel under Layers says Model, 6 faces, with Width, Depth and Height you type, and Finish. A click on the front face picks it: Face, Front, Width 5 and Height 2.6 typeable, Area read only, Finish with Finish and Shows. Typing 6 into Width pushes the right side out, one undo. A click on an edge: Edge with its Length and Ends. No Opacity, Blending, Key It, Masked by, Corner Radius, Effects or Motion while modelling. Points are modelling-view points from its top left for the view's opening camera on this box in a 1280 by 900 window. The panel is one Properties group, its chip Face, Edge or Model, holding the pick's own section (its name at the right) and Finish, as modeler.html draws #gProps.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.5, 0, 2], \"width\": 5, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 2.6}]}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 2.0
+    },
+    {
+      "do": "expectSections",
+      "leading": [
+        "Properties"
+      ],
+      "absent": [
+        "Model",
+        "Color",
+        "Effects",
+        "Motion",
+        "Shadow"
+      ],
+      "lists": [
+        "Layers"
+      ]
+    },
+    {
+      "do": "expect",
+      "field": "Properties Kind",
+      "reads": "Model"
+    },
+    {
+      "do": "expect",
+      "field": "Model header",
+      "reads": "6 faces"
+    },
+    {
+      "do": "describe",
+      "stage": "1-nothing-picked",
+      "note": "nothing picked: Model, 6 faces, Width Depth Height, Finish"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-nothing-picked"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Width",
+      "reads": "5 m"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Depth",
+      "reads": "4 m"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Height",
+      "reads": "2.6 m"
+    },
+    {
+      "do": "click",
+      "at": [
+        401,
+        558
+      ],
+      "space": "window"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expect",
+      "field": "Properties Kind",
+      "reads": "Face"
+    },
+    {
+      "do": "expect",
+      "field": "Face header",
+      "reads": "Front"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Width",
+      "reads": "5 m"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Height",
+      "reads": "2.6 m"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Area",
+      "reads": "13 m²"
+    },
+    {
+      "do": "expectSections",
+      "leading": [
+        "Properties"
+      ],
+      "lists": [
+        "Layers"
+      ],
+      "absent": [
+        "Model",
+        "Color",
+        "Effects",
+        "Motion",
+        "Shadow"
+      ]
+    },
+    {
+      "do": "describe",
+      "stage": "2-front-picked",
+      "note": "the front face picked: Face, Front, Width 5, Height 2.6, Area 13, Finish and Shows"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-front-picked"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Shows",
+      "at": [
+        "centre"
+      ],
+      "choose": "Nothing"
+    },
+    {
+      "do": "focus",
+      "field": "Width"
+    },
+    {
+      "do": "type",
+      "text": "6"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Width",
+      "reads": "6 m"
+    },
+    {
+      "do": "expect",
+      "field": "Properties Kind",
+      "reads": "Face"
+    },
+    {
+      "do": "expect",
+      "field": "Face header",
+      "reads": "Front"
+    },
+    {
+      "do": "describe",
+      "stage": "3-front-wider",
+      "note": "6 typed into Width: the right side pushed out a metre, the front face now 6 wide"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-front-wider"
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ],
+      "menuItem": "Undo"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Width",
+      "reads": "5 m"
+    },
+    {
+      "do": "describe",
+      "stage": "4-undone",
+      "note": "one Command-Z takes the typed width back"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-undone"
+    },
+    {
+      "do": "click",
+      "at": [
+        634,
+        613
+      ],
+      "space": "window"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expect",
+      "field": "Properties Kind",
+      "reads": "Edge"
+    },
+    {
+      "do": "expect",
+      "field": "Edge header",
+      "reads": "Front and Right"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Length",
+      "reads": "2.6 m"
+    },
+    {
+      "do": "describe",
+      "stage": "5-edge-picked",
+      "note": "an upright corner edge picked: Edge, its name, Length 2.6, Ends"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-edge-picked"
+    },
+    {
+      "do": "click",
+      "at": [
+        920,
+        167
+      ],
+      "space": "window"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expect",
+      "field": "Properties Kind",
+      "reads": "Model"
+    },
+    {
+      "do": "expect",
+      "field": "Model header",
+      "reads": "6 faces"
+    },
+    {
+      "do": "describe",
+      "stage": "6-nothing-again",
+      "note": "a click on empty ground picks nothing: the Model section again"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-nothing-again"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "expectSections",
+      "leading": [
+        "Color"
+      ],
+      "absent": []
+    },
+    {
+      "do": "describe",
+      "stage": "7-back",
+      "note": "Done: the picture layer's own sections are back"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-back"
+    }
+  ]
+}

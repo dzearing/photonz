@@ -481,7 +481,7 @@ public enum ModelerTyped {
         "\(number(metres)) m"
     }
 
-    static func number(_ v: Double) -> String {
+    public static func number(_ v: Double) -> String {
         var s = String(format: "%.3f", (v * 1000).rounded() / 1000)
         while s.contains("."), s.hasSuffix("0") { s.removeLast() }
         if s.hasSuffix(".") { s.removeLast() }
@@ -698,6 +698,9 @@ public struct ModelerSession: Sendable {
 
     /// The body after a step landed (or an undo), kept from now on.
     public mutating func replaceBody(_ body: ModelerBody) {
+        // The pick follows what it was across the edit: a push can make a
+        // stretched edge again under a new number (`ModelerPickFacts.following`).
+        if let picked { self.picked = ModelerPickFacts.following(picked, from: self.body, to: body) }
         self.body = body
         picker = ModelerPicker(body)
         draft = nil

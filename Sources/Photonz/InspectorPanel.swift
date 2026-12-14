@@ -1744,6 +1744,12 @@ struct InspectorPanel: View {
     ]
 
     private var orderedAvailableSections: [InspectorSectionID] {
+        // While modelling the pick is the model's face, edge or nothing, so
+        // the panel is about that alone (`modeler.html`): the picture
+        // layer's own sections come back with Done.
+        if let modeler = editorState.modeler {
+            return withoutLayersUnderATimeline([.layers] + ModelerPickInspector.sections(modeler))
+        }
         let available = availableSections
         let inOrder = withoutLayersUnderATimeline(withTheToolInHand(timeOrdered(order).filter { available.contains($0) }))
         // ...and then the panel's own rule about which of the OPTIONAL sections
@@ -1902,6 +1908,10 @@ struct InspectorPanel: View {
             // counts against (`component-configure-wt.html`, `#layerCount`).
             text = LayersPanelHeader.countChip(layerCount: editorState.searchableLayerCount)
             return text.map { .init(text: $0, field: "Layers Count") }
+        case .modelerPick:
+            // What is picked in the model, as `modeler.html` chips it.
+            text = editorState.modeler.map(ModelerPickInspector.title)
+            return text.map { .init(text: $0, field: "Properties Kind") }
         case .keys where cutFillsProperties:
             text = DockGroupHeader.cutChip(carriesTransition: editorState.cutInHand?.cut.transition != nil)
             return text.map { .init(text: $0, field: "Properties Kind") }
@@ -2246,6 +2256,8 @@ struct InspectorPanel: View {
             Space3DInspector()
         case .model:
             ModelInspector()
+        case .modelerPick:
+            ModelerPickInspector()
         case .camera:
             CameraInspector()
         case .light:

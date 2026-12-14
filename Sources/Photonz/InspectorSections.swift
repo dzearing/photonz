@@ -154,6 +154,10 @@ enum InspectorSectionID: String, CaseIterable {
     // What a 3D model layer shows on its surfaces (`ModelInspector`), under
     // the 3D section that turns it.
     case model
+    // While the modelling view is up (`modeler.html`, "The panel while
+    // modelling"): Properties, its chip Face, Edge or Model, holding the
+    // pick's own section and its Finish. The only section then, under Layers.
+    case modelerPick
     case reframe
     case motion
     // What happens at the CUT you have picked (Next,
@@ -271,6 +275,7 @@ enum InspectorSectionID: String, CaseIterable {
         case .keys: "Properties"
         case .space3D: "3D"
         case .model: "Model"
+        case .modelerPick: "Properties"
         case .camera: "Camera"
         case .light: "Light"
         case .motion: "Motion"

@@ -47,6 +47,7 @@ final class ModelerController {
         }
         session.camera = cameras[activePane]
         refreshTitles()
+        refreshPickFacts()
     }
 
     /// The scene the viewports share; the first viewport makes it.
@@ -61,6 +62,7 @@ final class ModelerController {
     private func bump() {
         revision &+= 1
         refreshTitles()
+        refreshPickFacts()
         let picks = session.picked != nil
         if picks != hasPick { hasPick = picks }
         redraw?()
@@ -74,6 +76,33 @@ final class ModelerController {
         let flat = (0..<ModelerViewSettings.paneCount).map { camera(of: $0).parallel }
         if flat != parallels { parallels = flat }
         if session.camera.fieldOfView != fieldOfView { fieldOfView = session.camera.fieldOfView }
+    }
+
+    // MARK: What the panel says about the pick
+
+    /// The picked face, edge or the whole model, by name and size
+    /// (`ModelerPickInspector`). Changed only when the body or the pick
+    /// changes, so an orbit does not draw the panel again.
+    private(set) var pickFacts: ModelerPickFacts.Facts = .model(.init(faces: 0, width: 0, depth: 0, height: 0))
+    @ObservationIgnored private var factsOf: (body: ModelerBody, pick: ModelerPick?)?
+
+    private func refreshPickFacts() {
+        if let factsOf, factsOf.pick == session.picked, factsOf.body == session.body { return }
+        factsOf = (session.body, session.picked)
+        let facts = ModelerPickFacts.facts(of: session.picked, in: session.body)
+        if facts != pickFacts { pickFacts = facts }
+    }
+
+    /// A size typed into the panel: the push-pulls that make it so, run as
+    /// one undo step (the steps an agent's model_solid takes), or a short
+    /// notice when no push reaches it.
+    func setSize(_ dimension: ModelerPickFacts.Dimension, to metres: Double) {
+        guard let steps = ModelerPickFacts.steps(setting: dimension, to: metres, of: session.picked, in: session.body)
+        else {
+            say("Can't size that here")
+            return
+        }
+        apply(steps)
     }
 
     // MARK: Viewports

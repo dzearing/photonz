@@ -16,8 +16,9 @@
    `model_solid`, metres, y up. `draw` `rectangle` on `ground`,
    `pushPull` `last` up; a `circle` pushed in cuts a hole. Shapes may
    cross a face's edge (a door); a `line` of `points` splits a face;
-   `erase` a point on a line rejoins. Answers list faces; `layer` goes
-   on.
+   `erase` a point on a line rejoins. Answers list faces, each `name`d
+   as the panel names it (Top, Front, Front 2; none if slanted): to make
+   one wider, `pushPull` the face beside it. `layer` goes on.
 3. **Placing.** A bottom near the top of what holds it (its `frame`) or
    the floor rests there, centred, as does a picture, device or model;
    one its keys move does not. Turn with `swing` only;

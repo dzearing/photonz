@@ -1,0 +1,48 @@
+{
+  "feature": "While modelling, the panel shows the picked face or edge",
+  "epic": "modeler-3d",
+  "summary": "In the modelling view the right panel is now about what you picked in the model: a face by its name (Front, Top, Front 2; none for a slanted face) with its width and height to type and its area, an edge with its length to type and its ends, or with nothing picked the whole model's width, depth and height. Typing a size pushes the face beside it, one undo. The picture layer's Opacity, Blending, Key It, Masked by, Corner Radius, Effects and Motion stay out of the way until Done.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured with the walk Scripts/playtest/modeler-panel-shows-the-pick-walk.json on the probe, screen unlocked with the Screen Recording grant, so every picture is the real window.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Draw a box (or pick a modelled solid) and choose Layer > Model a Solid. Press Space for Select.",
+      "shot": "2026-12-13-modeler-panel-1-nothing-picked-sc.png"
+    },
+    {
+      "do": "Click the front face of the box.",
+      "shot": "2026-12-13-modeler-panel-2-front-picked-sc.png"
+    },
+    {
+      "do": "Click into Width, type a size one metre bigger, press Return.",
+      "shot": "2026-12-13-modeler-panel-3-front-wider-sc.png"
+    },
+    {
+      "do": "Press Command-Z once.",
+      "shot": "2026-12-13-modeler-panel-4-undone-sc.png"
+    },
+    {
+      "do": "Click an upright corner edge of the box, then type a new Length.",
+      "shot": "2026-12-13-modeler-panel-5-edge-picked-sc.png"
+    },
+    {
+      "do": "Click empty ground to pick nothing, then press Done.",
+      "shot": "2026-12-13-modeler-panel-7-back-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Does Front, Top or Front and Right tell you which face or edge you have without looking back at the model?",
+    "When you type a face's Width, is pushing the side beside it (the right side for Width, the top for Height) what you expected to move?",
+    "Is Ends, written red, green, blue (along, across, up), readable, or would you rather lose it?",
+    "With nothing picked, is the model's Width, Depth and Height the first thing you want, or would you rather see Layers fill the panel?"
+  ],
+  "rough": [
+    "Matches the mock (docs/design/mocks/pages/modeler.html, Shaded, Wireframe and Four viewports states; mock pictures 2026-12-13-modeler-mock-shaded.png, -wire.png, -quad.png): one Properties group under Layers whose chip says Face, Edge or Model, the pick's section with its name at the right, Width and Height you type, Area read only, then Finish with Finish and Shows.",
+    "The app goes further than the mock here: an edge between two square faces is named by them (Front and Right), and where two slanted faces meet at a level top it is the Ridge.",
+    "Differs from the mock: the small Face and Finish sections inside Properties have no fold arrow beside their name; the-sections-inside-properties-fold-like-the-moc covers it for these and the cut's Edit point and Transition.",
+    "Differs from the mock: the picked edge is a thin blue line in the viewport, where the mock draws it thick with a dot at each end; precise-modelling-the-sketchup-way-a-tape-measur owns picking and its look (noted in its log).",
+    "A size no square push reaches (a roof slope's width, a round face, a curved edge) reads only or says Can't size that here; Slope shows only on a slanted face, and no walk shows one yet since the walk's box has none (the core tests do, a house with a 29 degree roof).",
+    "Matches the mock's Model state: Finish says Several when the faces wear more than one finish. The walk's box wears one, so its pictures show As Made.",
+    "Chose pushing the neighbouring face over scaling the face when a width is typed, because it is the push-pull a person already uses, keeps the solid exact, and is the same step an agent's model_solid takes; model_solid's answer now carries each face's name too."
+  ]
+}

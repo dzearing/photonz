@@ -1,0 +1,317 @@
+import Foundation
+
+// MARK: - What the panel says about the pick while modelling
+//
+// While the modelling view is up the pick is a face, an edge or nothing in
+// the model, and the panel says that (`modeler.html`, "The panel while
+// modelling"): a face by a human name (Top, Front, Front 2; none for a
+// slanted or round face) with its width, height and area, an edge with its
+// length and ends, nothing picked with the whole model's size. A size typed
+// in becomes push-pull steps, the steps an agent's model_solid takes, so a
+// typed width is one undo through History like any push.
+//
+// The surface name a face carries in the model file (`Face12`) stays inside:
+// it is how the renderer tells faces apart, never what a person reads.
+
+public enum ModelerPickFacts {
+
+    /// The way an upright or level face looks, as the standard views name
+    /// it: Front faces +z (the Front view looks from there), Right +x, Top +y.
+    public enum Side: String, CaseIterable, Sendable {
+        case top, bottom, front, back, left, right
+
+        public var title: String { rawValue.capitalized }
+
+        public var normal: Vec3 {
+            switch self {
+            case .top: Vec3(0, 1, 0)
+            case .bottom: Vec3(0, -1, 0)
+            case .front: Vec3(0, 0, 1)
+            case .back: Vec3(0, 0, -1)
+            case .left: Vec3(-1, 0, 0)
+            case .right: Vec3(1, 0, 0)
+            }
+        }
+
+        /// The side a normal looks to; nil when it leans between them.
+        public init?(normal: Vec3) {
+            guard let side = Self.allCases.first(where: { $0.normal.dot(normal.normalized) > 1 - ModelerPickFacts.square })
+            else { return nil }
+            self = side
+        }
+    }
+
+    /// How far off square still reads as square (about a tenth of a degree).
+    static let square = 2e-6
+
+    public struct FaceFacts: Hashable, Sendable {
+        public var id: Int
+        public var name: String?
+        /// Across and up the face (`ModelerPlane.drawingAxes`), in metres.
+        public var width: Double
+        public var height: Double
+        public var area: Double
+        /// Degrees from level, for a flat face that leans (a roof); nil for
+        /// an upright or level one and for a round one.
+        public var slope: Double?
+        /// Flat: a typed width or height can push its neighbours.
+        public var isFlat: Bool
+    }
+
+    public struct EdgeFacts: Hashable, Sendable {
+        public var id: Int
+        public var name: String?
+        public var length: Double
+        public var start: Vec3
+        public var end: Vec3
+        public var isStraight: Bool
+    }
+
+    public struct ModelFacts: Hashable, Sendable {
+        public var faces: Int
+        /// Along x, z and up.
+        public var width: Double
+        public var depth: Double
+        public var height: Double
+
+        public init(faces: Int, width: Double, depth: Double, height: Double) {
+            self.faces = faces
+            self.width = width
+            self.depth = depth
+            self.height = height
+        }
+    }
+
+    public enum Facts: Hashable, Sendable {
+        case face(FaceFacts)
+        case edge(EdgeFacts)
+        case model(ModelFacts)
+    }
+
+    /// The size a person types into.
+    public enum Dimension: String, CaseIterable, Sendable {
+        case width, height, depth, length
+    }
+
+    // MARK: Names
+
+    /// Every upright or level face's name, by the way it looks; the second
+    /// face looking the same way is "Front 2", counted in the order the faces
+    /// were made. A slanted or round face has none.
+    public static func faceNames(_ body: ModelerBody) -> [Int: String] {
+        var count: [Side: Int] = [:]
+        var names: [Int: String] = [:]
+        for id in body.faces.keys.sorted() {
+            guard let side = side(of: id, in: body) else { continue }
+            let n = (count[side] ?? 0) + 1
+            count[side] = n
+            names[id] = n == 1 ? side.title : "\(side.title) \(n)"
+        }
+        return names
+    }
+
+    static func side(of face: Int, in body: ModelerBody) -> Side? {
+        guard case .plane(let p)? = body.faces[face]?.surface else { return nil }
+        return Side(normal: p.normal)
+    }
+
+    /// The edges a face's loops run along.
+    public static func edges(of face: Int, in body: ModelerBody) -> Set<Int> {
+        Set(body.faces[face]?.loops.flatMap { $0.map(\.edge) } ?? [])
+    }
+
+    /// The faces an edge bounds.
+    static func faces(of edge: Int, in body: ModelerBody) -> [Int] {
+        body.faces.keys.sorted().filter { edges(of: $0, in: body).contains(edge) }
+    }
+
+    /// An edge's name: Ridge where two slanted faces meet at a level top,
+    /// else the two faces it joins ("Top and Front"), else none.
+    static func edgeName(_ edge: Int, in body: ModelerBody, names: [Int: String]) -> String? {
+        let pair = faces(of: edge, in: body)
+        guard pair.count == 2, let e = body.edges[edge] else { return nil }
+        let a = body.position(e.start), b = body.position(e.end)
+        if names[pair[0]] == nil, names[pair[1]] == nil, abs(a.y - b.y) < 1e-6,
+           pair.allSatisfy({ isBelow(face: $0, edgeAt: a.y, in: body) }) {
+            return "Ridge"
+        }
+        let order = Side.allCases
+        let named = pair.compactMap { id in names[id].map { (id, $0) } }
+        guard named.count == 2 else { return nil }
+        let sorted = named.sorted { l, r in
+            let ls = side(of: l.0, in: body).flatMap { order.firstIndex(of: $0) } ?? 0
+            let rs = side(of: r.0, in: body).flatMap { order.firstIndex(of: $0) } ?? 0
+            return ls == rs ? l.0 < r.0 : ls < rs
+        }
+        return "\(sorted[0].1) and \(sorted[1].1)"
+    }
+
+    /// A slanted face lying under a level edge: it leans up to it.
+    static func isBelow(face: Int, edgeAt y: Double, in body: ModelerBody) -> Bool {
+        guard case .plane(let p)? = body.faces[face]?.surface, abs(p.normal.y) > 1e-6, abs(p.normal.y) < 1 - square,
+              let outline = body.outline(of: face) else { return false }
+        return p.normal.y > 0 && outline.allSatisfy { $0.y <= y + 1e-6 }
+    }
+
+    // MARK: Facts
+
+    /// What `pick` is in `body`: a face's, an edge's or the model's facts. A
+    /// pick that is gone reads as nothing picked.
+    public static func facts(of pick: ModelerPick?, in body: ModelerBody) -> Facts {
+        switch pick {
+        case .face(let id)?:
+            if let facts = faceFacts(id, in: body) { return .face(facts) }
+        case .edge(let id)?:
+            if let facts = edgeFacts(id, in: body) { return .edge(facts) }
+        case nil:
+            break
+        }
+        let (lo, hi) = body.bounds() ?? (.zero, .zero)
+        return .model(ModelFacts(faces: body.faces.count, width: hi.x - lo.x, depth: hi.z - lo.z, height: hi.y - lo.y))
+    }
+
+    static func faceFacts(_ id: Int, in body: ModelerBody) -> FaceFacts? {
+        guard let face = body.faces[id] else { return nil }
+        let read = ModelerRead(body).faces.first { $0.id == id }
+        var slope: Double?
+        var isFlat = false
+        if case .plane(let p) = face.surface {
+            isFlat = true
+            if Side(normal: p.normal) == nil {
+                slope = acos(min(1, abs(p.normal.normalized.y))) * 180 / .pi
+            }
+        }
+        return FaceFacts(id: id, name: faceNames(body)[id], width: read?.size.first ?? 0,
+                         height: read?.size.dropFirst().first ?? 0, area: body.area(of: id),
+                         slope: slope, isFlat: isFlat)
+    }
+
+    static func edgeFacts(_ id: Int, in body: ModelerBody) -> EdgeFacts? {
+        guard let edge = body.edges[id] else { return nil }
+        let points = body.points(ofEdge: id)
+        var length = 0.0
+        for i in points.indices.dropFirst() { length += (points[i] - points[i - 1]).length }
+        let straight: Bool
+        if case .line = edge.curve { straight = true } else { straight = false }
+        return EdgeFacts(id: id, name: edgeName(id, in: body, names: faceNames(body)), length: length,
+                         start: body.position(edge.start), end: body.position(edge.end), isStraight: straight)
+    }
+
+    // MARK: Keeping the pick across an edit
+
+    /// The face or edge in `new` that `pick` in `old` became. A push can
+    /// make a stretched edge again under a new number, so an edge that is
+    /// gone is found along its old line (the longest straight edge lying on
+    /// it and overlapping where it was), and a face that is gone on its old
+    /// plane. Nil when nothing is there any more.
+    public static func following(_ pick: ModelerPick, from old: ModelerBody, to new: ModelerBody) -> ModelerPick? {
+        switch pick {
+        case .face(let id):
+            if new.faces[id] != nil { return pick }
+            guard case .plane(let p)? = old.faces[id]?.surface else { return nil }
+            let same = new.faces.keys.sorted().first { fid in
+                guard case .plane(let q)? = new.faces[fid]?.surface else { return false }
+                return q.normal.dot(p.normal) > 1 - square && abs(q.distance(to: p.origin)) < 1e-6
+            }
+            return same.map { .face($0) }
+        case .edge(let id):
+            if new.edges[id] != nil { return pick }
+            guard let e = old.edges[id], case .line = e.curve else { return nil }
+            let a = old.position(e.start), b = old.position(e.end)
+            let d = (b - a).normalized
+            func onLine(_ p: Vec3) -> Bool { ((p - a) - d * (p - a).dot(d)).length < 1e-6 }
+            var best: (id: Int, length: Double)?
+            for (eid, edge) in new.edges {
+                guard case .line = edge.curve else { continue }
+                let p = new.position(edge.start), q = new.position(edge.end)
+                guard onLine(p), onLine(q) else { continue }
+                let lo = min((p - a).dot(d), (q - a).dot(d)), hi = max((p - a).dot(d), (q - a).dot(d))
+                let reach = (b - a).length
+                guard hi > 1e-6, lo < reach - 1e-6 else { continue }
+                let length = hi - lo
+                if best.map({ length > $0.length || (length == $0.length && eid < $0.id) }) ?? true {
+                    best = (eid, length)
+                }
+            }
+            return best.map { .edge($0.id) }
+        }
+    }
+
+    // MARK: In words
+
+    /// An edge's two ends as the panel reads them, in the axes' order (red,
+    /// green, blue: x, z, then up): "0, 4, 2.6 → 5, 4, 2.6 m".
+    public static func endsText(_ edge: EdgeFacts) -> String {
+        func point(_ p: Vec3) -> String { [p.x, p.z, p.y].map(ModelerTyped.number).joined(separator: ", ") }
+        return "\(point(edge.start)) → \(point(edge.end)) m"
+    }
+
+    /// An area: "13 m²".
+    public static func areaText(_ squareMetres: Double) -> String { "\(ModelerTyped.number(squareMetres)) m²" }
+
+    /// A slope to the nearest degree: "29°".
+    public static func slopeText(_ degrees: Double) -> String { "\(Int(degrees.rounded()))°" }
+
+    // MARK: Typing a size
+
+    /// The push-pull steps that make `dimension` of `pick` (nil: the whole
+    /// model) `value` metres: the face beside it (or the end of an edge, or
+    /// the model's far side) pushed out or in. Nil when there is nothing to
+    /// do or no push reaches it; the steps are tried on a copy first, so
+    /// steps handed back run.
+    public static func steps(setting dimension: Dimension, to value: Double, of pick: ModelerPick?,
+                             in body: ModelerBody) -> [ModelerStep]? {
+        guard value.isFinite, value > ModelerBody.tolerance * 100 else { return nil }
+        let tries: [(axis: Vec3, points: [Vec3], near: Set<Int>?)]
+        switch (pick, dimension) {
+        case (.face(let id)?, .width), (.face(let id)?, .height):
+            guard case .plane(let p)? = body.faces[id]?.surface,
+                  let outline = body.outline(of: id, detail: .standard) else { return nil }
+            let (across, up) = p.drawingAxes
+            let axis = dimension == .width ? across : up
+            // The faces that share an edge with it: the walls of its width.
+            let mine = edges(of: id, in: body)
+            let near = Set(body.faces.keys.filter { $0 != id && !edges(of: $0, in: body).isDisjoint(with: mine) })
+            tries = [(axis, outline, near)]
+        case (.edge(let id)?, .length):
+            guard let e = body.edges[id], case .line = e.curve else { return nil }
+            let a = body.position(e.start), b = body.position(e.end)
+            guard (b - a).length > ModelerBody.tolerance else { return nil }
+            // The faces that meet the edge at an end, not along it.
+            let ends: Set<Int> = [e.start, e.end]
+            let near = Set(body.faces.keys.filter { fid in
+                !edges(of: fid, in: body).contains(id) && edges(of: fid, in: body).contains { eid in
+                    guard let other = body.edges[eid] else { return false }
+                    return ends.contains(other.start) || ends.contains(other.end)
+                }
+            })
+            tries = [((b - a).normalized, [a, b], near)]
+        case (nil, .width), (nil, .height), (nil, .depth):
+            guard let (lo, hi) = body.bounds() else { return nil }
+            let axis = dimension == .width ? Vec3(1, 0, 0) : dimension == .depth ? Vec3(0, 0, 1) : Vec3(0, 1, 0)
+            tries = [(axis, [lo, hi], nil)]
+        default:
+            return nil
+        }
+        for t in tries {
+            let along = t.points.map { $0.dot(t.axis) }
+            guard let lo = along.min(), let hi = along.max() else { continue }
+            let delta = value - (hi - lo)
+            guard abs(delta) > 1e-9 else { return nil }
+            // The far side first, then the near one.
+            for (sign, level) in [(1.0, hi), (-1.0, lo)] {
+                let pushed = body.faces.keys.sorted().filter { fid in
+                    if let near = t.near, !near.contains(fid) { return false }
+                    guard case .plane(let p)? = body.faces[fid]?.surface else { return false }
+                    return p.normal.normalized.dot(t.axis * sign) > 1 - square
+                        && abs(p.origin.dot(t.axis) - level) < 1e-6
+                }
+                guard !pushed.isEmpty else { continue }
+                let steps = pushed.map { ModelerStep.pushPull(.id($0), by: delta, newFace: false) }
+                var trial = body
+                if (try? trial.run(steps)) != nil { return steps }
+            }
+        }
+        return nil
+    }
+}

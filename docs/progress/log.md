@@ -24635,3 +24635,15 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
   95th 2.04 ms for all four (`ModelerViewportPerfTests.fourUpOrbitHoldsSixty`).
 - Walk: modeler-four-viewports-walk. Next: move/rotate/scale, panel while
   modelling.
+
+## 2026-12-13 — the panel while modelling (`while-modelling-the-panel-shows-the-picked-face`)
+
+- The modelling view's panel is one Properties group (chip Face, Edge or
+  Model) under Layers: the pick's section with its human name (Front, Top,
+  Front 2; Ridge, Front and Right) and sizes you type, then Finish. The
+  picture layer's sections return with Done.
+- Core: `ModelerPickFacts` (names, facts, typed size → pushPull steps tried on
+  a copy, `following` keeps a pick across a renumbering push). model_solid's
+  answer carries each face's `name`.
+- Walk: modeler-panel-shows-the-pick-walk. Next: fold arrows inside
+  Properties (p2), the picked edge's viewport look (precise-modelling task).

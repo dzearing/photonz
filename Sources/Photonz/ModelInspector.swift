@@ -84,12 +84,15 @@ struct ModelInspector: View {
 
 /// A model's Finish: the real material a surface, or the whole model,
 /// is made of, each with its swatch, or the file's own look (Next only).
-private struct ModelMaterialRow: View {
+struct ModelMaterialRow: View {
     @Environment(EditorState.self) private var editorState
     let layer: UUID
     let model: ModelContent
     /// Nil is the whole model.
     let surface: String?
+    /// The whole model's row says Several when its surfaces wear different
+    /// finishes of their own (the modelling view's Model section).
+    var saysSeveral = false
 
     var body: some View {
         let whole = model.material(for: nil)
@@ -98,8 +101,10 @@ private struct ModelMaterialRow: View {
         // A surface with none of its own wears the whole model's.
         let unset = surface != nil && whole != nil ? "Same as Model" : "As Made"
         let swatches = MaterialSwatches.shared
+        let several = saysSeveral && surface == nil
+            && Set(model.materials.map { model.ownMaterial(for: $0) ?? whole }).count > 1
         VideoKit.DropdownRow(
-            label: "Finish", value: current?.title ?? (surface != nil ? whole?.title : nil) ?? unset,
+            label: "Finish", value: several ? "Several" : current?.title ?? (surface != nil ? whole?.title : nil) ?? unset,
             choices: [.item(unset, isOn: current == nil) {
                 editorState.setModelMaterial(layer: layer, surface: surface, material: nil)
             }] + NaturalMaterial.Family.allCases.flatMap { family -> [VideoKit.Choice] in
