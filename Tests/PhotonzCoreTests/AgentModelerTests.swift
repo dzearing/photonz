@@ -177,6 +177,64 @@ struct AgentModelerTests {
         #expect(Self.near(doorRead.size[0], 1, 1e-9) && Self.near(doorRead.size[1], 2, 1e-9))
     }
 
+    @Test("A polygon drawn in the air stands in its own plane, and pulled out it is a roof sitting on the walls")
+    func aPolygonInTheAirMakesARoof() throws {
+        // A 4 by 3 block 2.5 high, then a gable roof's end drawn standing
+        // 0.3 beyond its left wall, a millimetre above the walls' top (a
+        // solid pulled while touching another is stopped where it touches) (eaves 0.3 out, a 0.2 fascia, the ridge
+        // at 3.7 over the middle), anticlockwise seen from +x, pulled 4.6
+        // along x so it overhangs both ends by 0.3.
+        let call = try Self.call(#"""
+            {"steps": [
+              {"draw": "rectangle", "on": "ground", "center": [2, 0, 1.5], "width": 4, "height": 3},
+              {"pushPull": "last", "distance": 2.5},
+              {"draw": "polygon", "on": "air", "points": [[-0.3, 2.501, -0.3], [-0.3, 2.7, -0.3], [-0.3, 3.7, 1.5], [-0.3, 2.7, 3.3], [-0.3, 2.501, 3.3]]},
+              {"pushPull": "last", "distance": 4.6}
+            ]}
+            """#)
+        #expect(call.steps[2] == .draw(.polygon([Vec3(-0.3, 2.501, -0.3), Vec3(-0.3, 2.7, -0.3), Vec3(-0.3, 3.7, 1.5),
+                                                Vec3(-0.3, 2.7, 3.3), Vec3(-0.3, 2.501, 3.3)]), on: .air))
+        var body = ModelerBody()
+        let made = try body.run(call.steps)
+        #expect(body.check().isEmpty)
+        // The end drawn in the air stands where it was drawn, looking +x.
+        let read = ModelerRead(body)
+        let roofEnd = try #require(read.faces.first { $0.id == made[2] })
+        #expect(roofEnd.facing.map { Self.near($0[0], 1) } ?? false)
+        // Block plus the roof's profile (3.6 by 0.2 band plus the triangle
+        // 3.6 wide and 1 high) times its length.
+        let profile = 3.6 * 0.199 + 0.5 * 3.6 * 1.0
+        #expect(Self.near(body.volume(detail: .exact), 4 * 3 * 2.5 + profile * 4.6, 1e-6))
+        let (lo, hi) = try #require(body.bounds(detail: .exact))
+        #expect(Self.near(lo.x, -0.3) && Self.near(hi.x, 4.3) && Self.near(hi.y, 3.7) && Self.near(lo.z, -0.3))
+        // Two sloping faces, each looking up and out.
+        let slopes = read.faces.filter { f in f.facing.map { $0[1] > 0.1 && $0[1] < 0.99 } ?? false }
+        #expect(slopes.count == 2)
+        // A pull that would take a shape drawn in the air into the block
+        // stops at its wall.
+        var beside = ModelerBody()
+        let floor = try beside.run(Self.call(#"""
+            {"steps": [
+              {"draw": "rectangle", "on": "ground", "center": [2, 0, 1.5], "width": 4, "height": 3},
+              {"pushPull": "last", "distance": 2.5},
+              {"draw": "polygon", "on": "air", "points": [[-1, 1, 1], [-1, 2, 1], [-1, 2, 2], [-1, 1, 2]]}
+            ]}
+            """#).steps)
+        let square = try #require(floor.last)
+        do {
+            try beside.run([.pushPull(.id(square), by: 3, newFace: false)])
+            Issue.record("a square pulled through the wall should stop at it")
+        } catch let failure as ModelerStepFailure {
+            guard case .blocked(let at)? = failure.reason else {
+                Issue.record("expected blocked, got \(String(describing: failure.reason))")
+                return
+            }
+            #expect(Self.near(at, 1, 1e-6))
+        }
+        // A rectangle or circle in the air has no plane to stand in: refused.
+        #expect(try Self.refusal(#"{"steps": [{"draw": "rectangle", "on": "air", "center": [0,1,0], "width": 1, "height": 1}]}"#) != nil)
+    }
+
     @Test("The body reads back face by face with where each is and which way it looks")
     func theBodyReadsBack() throws {
         var body = ModelerBody()

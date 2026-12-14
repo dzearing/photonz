@@ -1,0 +1,30 @@
+{
+  "id": "each-face-of-a-modelled-solid-can-wear-its-own-c",
+  "title": "Each face of a modelled solid can wear its own colour",
+  "goal": "A person modelling a house can make the lawn green, the roof dark and the walls white in one model. Today a modelled solid has one colour for every face, so anything that takes a colour (ceramic, plastic, fabric, glass) is the same colour everywhere.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 225,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T09:08:41.815Z",
+  "updated": "2026-12-14T09:08:41.818Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found building the house showcase on 2026-12-14 (task an-elaborate-house-built-now-with-the-modeler-s). ModelWorn (Sources/PhotonzCore/ModelLayer.swift) carries a surface and a material only; ModeledSolid.colorHex is the one colour every colour-taking material wears. The house had to pick materials that bring their own colour (wood, bare metal) to tell parts apart, and its ground is the same warm white as its walls (queue/audits/2026-12-14-house-1-front-right-textured-sc.png).",
+  "acceptance": [
+    "In the modelling view a face can be given its own colour from the panel and by a paint bucket tool on the canvas, one undo each, and Textured and the real-light picture both show it",
+    "model_solid or set_model takes a colour for a face (and for several faces at once), and the Photonz skill names it",
+    "The house walk (Scripts/playtest/modeler-house-walk.json) dresses its ground green, its roof dark grey and its walls white, and its Textured pictures show all three (today they are all the one warm white)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T09:08:41.817Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": [
+    "modeler-house-walk"
+  ]
+}

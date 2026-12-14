@@ -1,0 +1,31 @@
+{
+  "feature": "An elaborate house built with the modeler's own tools",
+  "epic": "modeler-3d",
+  "summary": "A two storey house with a cantilevered upper floor, a 25 degree gable roof overhanging every side, a chimney, a roof terrace behind a glass balustrade, a recessed entrance, 13 framed windows, a deck with steps, stepping stones and a garden wall, built only by the modeler's steps (179 faces, one undo per step) and shown from four corners in Wireframe, Shaded and Textured, in low evening sun, and turning once in 12 seconds.",
+  "setup": "Built and photographed by Scripts/playtest/modeler-house-walk.json on the probe at Next defaults, no flag changed (17 s). Plan (metres; x right, y up, z toward the street; slab top 0.1): ground slab 20 x 19 x 0.1; ground floor 10 x 8, 3.2 high; upper storey 7 x 9, 2.8 high, its front 1 m past the ground floor (cantilever over the entrance); gable roof end drawn 0.4 beyond the left wall (eaves 0.5 out, 0.25 fascia, ridge 8.7) and pulled 7.8; chimney 0.8 x 0.8 to 9.3; roof terrace on the ground floor (x 1 to 4) behind a 1 m glass balustrade; entrance 2 x 2.7 pushed 1.2 in, door and framed sidelight in its back wall; deck 6.4 x 3 x 0.45 with two steps; 13 windows, each offset 80 mm in for its frame and the glass pushed 120 mm; a terrace door upstairs; four stepping stones; an L garden wall and a front wall with a gap for the path, 1 m high. The turntable is 288 window captures of the same view in Textured, a 1.25 degree orbit between each, at 24 fps.",
+  "switched": {},
+  "try": [
+    { "do": "Look at the house from its front right corner in Textured.", "shot": "2026-12-14-house-1-front-right-textured-sc.png" },
+    { "do": "Compare it in Wireframe: hidden edges dashed, every window frame and the recessed entrance drawn.", "shot": "2026-12-14-house-1-front-right-wireframe-sc.png" },
+    { "do": "Look at the back right corner in Shaded: the chimney, the roof terrace and its balustrade.", "shot": "2026-12-14-house-2-back-right-shaded-sc.png" },
+    { "do": "Look at the back left and front left corners in Textured.", "shot": "2026-12-14-house-4-front-left-textured-sc.png" },
+    { "do": "Look at it under a low evening sun from the right, on a floor.", "shot": "2026-12-14-house-13-evening-sun.png" },
+    { "do": "Check the details at full size: window frames, the entrance recess, the roof overhang.", "shot": "2026-12-14-house-crop-windows-entrance.png" },
+    { "do": "Play the turntable: one full turn in 12 seconds, Textured.", "shot": "2026-12-14-house-turntable-textured.mp4" }
+  ],
+  "evaluate": [
+    "Does it read as a designed house rather than stacked boxes?",
+    "Is the roof's overhang and the cantilever over the entrance clear from the front corners?",
+    "In Textured, do the white glass panels spoil it enough that fixing Textured's glass should come before more modelling tools?",
+    "Would you want a person to be able to build this roof by hand in the view next, or the corner push-through that SketchUp users expect?"
+  ],
+  "rough": [
+    "The roof and the upper storey were built through the agent tool, not by hand: the view cannot draw a shape off a face, a corner pushed through to the far side of a block is refused at the exact distance asked, and a pull past the edge of the floor below is refused. So this task added model_solid's air polygon (a face standing where its points are); a solid drawn that way cannot be pulled while touching another, so the upper storey and the roof rest a millimetre above what they sit on. Filed: draw-a-standing-shape-off-any-face-in-the-modell; the two refusals are folded into a-3d-modeler-part-1-open-any-solid-and-edit-its with acceptance items.",
+    "Textured draws clear glass as a pale solid face and wood and metal as flat colours, so windows and the glass balustrade read as white panels; the real-light picture shows them right. Folded into a-modelled-solid-looks-the-same-in-the-modelling with an acceptance item.",
+    "One colour for the whole model: the ground is the same warm white as the walls, and only wood and bare metal could set parts apart. Filed: each-face-of-a-modelled-solid-can-wear-its-own-c.",
+    "Dressing took 123 set_model calls (one per face), finding each window's glass meant comparing face lists between answers, the four corners needed orbit drags and the turntable 576 drags and 288 captures. Filed: an-agent-dresses-and-films-a-modelled-solid-in-a.",
+    "The evening picture turns the scene camera, not the house: turning the house's layer tips it like a card against the floor. The brushed aluminium roof shows render speckle in that still, and a wall stands behind the set even with the backdrop hidden. Folded into a-modelled-solid-looks-the-same-in-the-modelling.",
+    "The upper storey and the roof are separate solids a millimetre above what they rest on (no join between them); Wireframe and X-ray show the ground floor's top under the upper storey. Groups (groups-and-components-in-the-modelling-view-sepa) is where separate parts belong.",
+    "The house is not saved as a document you can open; the walk rebuilds it in 17 s. No mock covers this showcase."
+  ]
+}

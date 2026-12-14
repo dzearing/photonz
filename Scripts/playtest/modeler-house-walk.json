@@ -1,0 +1,1207 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-house-walk",
+ "seed": "An elaborate house built with only the modeler's own tools, at Next defaults with no flag changed (task an-elaborate-house-built-now-with-the-modeler-s). Every model_solid call below is one undo step: a 20 by 19 ground slab; a 10 by 8 ground floor 3.2 high; the upper storey drawn standing in the air at the left wall and pulled 7 along x so it overhangs the ground floor's front by 1 m (a cantilever), a millimetre above the ground floor for the same reason; a 25 degree gable roof drawn as its end profile in the air 0.4 beyond the left wall and pulled 7.8, resting a millimetre above the upper storey because a solid pulled while touching another is stopped where it touches (0.4 overhang at each gable, 0.5 at each eave); a chimney; a glass balustrade round the roof terrace; thirteen windows, each a rectangle offset 80 mm in and its glass pushed 120 mm; a recessed entrance pushed 1.2 in with a door and a framed sidelight; a terrace door upstairs; a wooden deck with two steps; four stepping stones; an L garden wall and a front wall with a gap for the path. set_model dresses it (ceramic walls, timber upper storey, brushed aluminium roof, clear glass, steel frames, varnished wood deck and door, fabric ground). Then Layer > Model a Solid opens it, the axes are hidden, and it is photographed from its four corners (a quarter turn of orbit drag between each, Frame All) in Wireframe, Shaded and Textured. Last, the view is left and the canvas renders it under a real low sun with a floor.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 1.5], \"width\": 20, \"height\": 19}, {\"pushPull\": \"last\", \"distance\": 0.1}], \"name\": \"House\", \"color\": \"#EDE8DF\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [-1, 0.1, 0], \"width\": 10, \"height\": 8}, {\"pushPull\": \"last\", \"distance\": 3.2}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"polygon\", \"on\": \"air\", \"points\": [[-6, 3.301, -4], [-6, 6.1, -4], [-6, 6.1, 5], [-6, 3.301, 5]]}, {\"pushPull\": \"last\", \"distance\": 7}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"polygon\", \"on\": \"air\", \"points\": [[-6.4, 6.101, -4.5], [-6.4, 6.35, -4.5], [-6.4, 8.68, 0.5], [-6.4, 6.35, 5.5], [-6.4, 6.101, 5.5]]}, {\"pushPull\": \"last\", \"distance\": 7.8}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 35, \"center\": [1.85, 3.3, -1.8], \"width\": 0.8, \"height\": 0.8}, {\"pushPull\": \"last\", \"distance\": 6.0}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"polygon\", \"on\": 35, \"points\": [[1.05, 3.3, 3.9], [3.9, 3.3, 3.9], [3.9, 3.3, -3.9], [3.8, 3.3, -3.9], [3.8, 3.3, 3.8], [1.05, 3.3, 3.8]]}, {\"pushPull\": \"last\", \"distance\": 1.0}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 48, \"center\": [-4, 1.75, 4], \"width\": 2.6, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 48, \"center\": [2.3, 1.75, 4], \"width\": 2.6, \"height\": 2.2}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 49, \"center\": [4, 1.75, -1.5], \"width\": 2.0, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 49, \"center\": [4, 1.75, 2], \"width\": 1.2, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 50, \"center\": [-3.5, 1.75, -4], \"width\": 2.4, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 50, \"center\": [1.5, 1.75, -4], \"width\": 1.6, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 51, \"center\": [-6, 1.75, 0], \"width\": 3.0, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 75, \"center\": [-4.6, 4.7, 5], \"width\": 1.8, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 75, \"center\": [-2.5, 4.7, 5], \"width\": 1.8, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 75, \"center\": [-0.4, 4.7, 5], \"width\": 1.8, \"height\": 1.6}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 77, \"center\": [-6, 4.7, 0.5], \"width\": 2.0, \"height\": 1.4}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 73, \"center\": [-4.5, 4.7, -4], \"width\": 1.4, \"height\": 1.4}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 73, \"center\": [-1, 4.7, -4], \"width\": 1.4, \"height\": 1.4}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 48, \"center\": [-0.8, 1.45, 4], \"width\": 2.0, \"height\": 2.7}, {\"pushPull\": \"last\", \"distance\": -1.2}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 60, \"center\": [1, 4.45, 1.6], \"width\": 1.0, \"height\": 2.2}, {\"offset\": \"last\", \"distance\": -0.08}, {\"pushPull\": \"last\", \"distance\": -0.12}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [3.8, 0.1, 5.5], \"width\": 6.4, \"height\": 3}, {\"pushPull\": \"last\", \"distance\": 0.45}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [4, 0.1, 7.175], \"width\": 2.4, \"height\": 0.35}, {\"pushPull\": \"last\", \"distance\": 0.3}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [4, 0.1, 7.525], \"width\": 2.4, \"height\": 0.35}, {\"pushPull\": \"last\", \"distance\": 0.15}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [-0.8, 0.1, 5.6], \"width\": 1.3, \"height\": 0.7}, {\"pushPull\": \"last\", \"distance\": 0.05}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [-0.8, 0.1, 6.8], \"width\": 1.3, \"height\": 0.7}, {\"pushPull\": \"last\", \"distance\": 0.05}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [-0.8, 0.1, 8.0], \"width\": 1.3, \"height\": 0.7}, {\"pushPull\": \"last\", \"distance\": 0.05}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [-0.8, 0.1, 9.2], \"width\": 1.3, \"height\": 0.7}, {\"pushPull\": \"last\", \"distance\": 0.05}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"polygon\", \"on\": 9, \"points\": [[-9.8, 0.1, -7.5], [-9.5, 0.1, -7.5], [-9.5, 0.1, 10.2], [-2.0, 0.1, 10.2], [-2.0, 0.1, 10.5], [-9.8, 0.1, 10.5]]}, {\"pushPull\": \"last\", \"distance\": 1.0}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 9, \"center\": [4.95, 0.1, 10.35], \"width\": 9.1, \"height\": 0.3}, {\"pushPull\": \"last\", \"distance\": 1.0}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 623, \"center\": [-1.15, 1.25, 2.8], \"width\": 1.0, \"height\": 2.3}, {\"pushPull\": \"last\", \"distance\": -0.05}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": 623, \"center\": [-0.15, 1.3, 2.8], \"width\": 0.5, \"height\": 2.2}, {\"offset\": \"last\", \"distance\": -0.06}, {\"pushPull\": \"last\", \"distance\": -0.08}], \"layer\": \"$layer(House)\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"material\": \"ceramic\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face9\", \"material\": \"fabric\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face22\", \"material\": \"fabric\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face23\", \"material\": \"fabric\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face24\", \"material\": \"fabric\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face25\", \"material\": \"fabric\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face26\", \"material\": \"fabric\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face88\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face104\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face105\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face106\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face107\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face108\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face109\", \"material\": \"brushed-aluminum\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face60\", \"material\": \"raw-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face73\", \"material\": \"raw-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face75\", \"material\": \"raw-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face77\", \"material\": \"raw-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face147\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face166\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face167\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face168\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face169\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face170\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face171\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face180\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face202\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face203\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face204\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face205\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face189\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face214\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face236\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face237\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face238\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face239\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face223\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face248\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face270\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face271\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face272\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face273\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face257\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face282\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face304\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face305\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face306\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face307\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face291\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face316\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face338\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face339\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face340\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face341\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face325\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face350\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face372\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face373\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face374\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face375\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face359\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face384\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face406\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face407\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face408\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face409\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face393\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face418\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face440\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face441\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face442\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face443\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face427\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face452\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face474\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face475\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face476\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face477\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face461\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face486\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face508\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face509\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face510\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face511\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face495\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face520\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face542\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face543\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face544\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face545\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face529\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face554\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face576\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face577\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face578\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face579\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face563\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face588\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face610\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face611\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face612\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face613\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face597\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face648\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face670\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face671\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face672\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face673\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face657\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face948\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face970\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face971\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face972\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face973\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face957\", \"material\": \"clear-glass\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face683\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face700\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face701\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face702\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face703\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face713\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face727\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face728\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face729\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face735\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face749\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face750\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face751\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face923\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face937\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face938\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face939\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_show_axes\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "1-front-right-wireframe",
+   "note": "The house from its front-right corner, Wireframe"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-front-right-wireframe"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "1-front-right-shaded",
+   "note": "The house from its front-right corner, Shaded"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-front-right-shaded"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "1-front-right-textured",
+   "note": "The house from its front-right corner, Textured"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-front-right-textured"
+  },
+  {
+   "do": "drag",
+   "from": [
+    720.0,
+    200.0
+   ],
+   "to": [
+    523.65,
+    200.0
+   ],
+   "steps": 20
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "press",
+   "control": "Frame All"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "2-back-right-wireframe",
+   "note": "The house from its back-right corner, Wireframe"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-back-right-wireframe"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "2-back-right-shaded",
+   "note": "The house from its back-right corner, Shaded"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-back-right-shaded"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "2-back-right-textured",
+   "note": "The house from its back-right corner, Textured"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-back-right-textured"
+  },
+  {
+   "do": "drag",
+   "from": [
+    720.0,
+    200.0
+   ],
+   "to": [
+    523.65,
+    200.0
+   ],
+   "steps": 20
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "press",
+   "control": "Frame All"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "3-back-left-wireframe",
+   "note": "The house from its back-left corner, Wireframe"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-back-left-wireframe"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "3-back-left-shaded",
+   "note": "The house from its back-left corner, Shaded"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-back-left-shaded"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "3-back-left-textured",
+   "note": "The house from its back-left corner, Textured"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-back-left-textured"
+  },
+  {
+   "do": "drag",
+   "from": [
+    720.0,
+    200.0
+   ],
+   "to": [
+    523.65,
+    200.0
+   ],
+   "steps": 20
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "press",
+   "control": "Frame All"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "4-front-left-wireframe",
+   "note": "The house from its front-left corner, Wireframe"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-front-left-wireframe"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "4-front-left-shaded",
+   "note": "The house from its front-left corner, Shaded"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-front-left-shaded"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "4-front-left-textured",
+   "note": "The house from its front-left corner, Textured"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-front-left-textured"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(House)\", \"x\": 260, \"y\": 120, \"width\": 1400, \"height\": 840}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"lock_layer\", \"arguments\": {\"layers\": [\"$layer(Background)\"], \"on\": false}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Background)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"sun\", \"angle\": 25, \"altitude\": 14, \"floor\": \"matte\", \"floorColor\": \"#3A4434\", \"softness\": 0.25, \"strength\": 0.7, \"environment\": \"sunset\", \"shadowColor\": \"#1E2638\", \"dust\": 0}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 20, \"swing\": -28, \"bloom\": 0, \"y\": 180, \"x\": 220}"
+  },
+  {
+   "do": "wait",
+   "seconds": 3
+  },
+  {
+   "do": "describe",
+   "stage": "13-evening-sun",
+   "note": "Back on the canvas under a real sun 14 degrees high from the right, a sunset sky round it and a matte floor: long shadows, see-through balustrade, the timber upper storey and wooden deck warm in the light"
+  },
+  {
+   "do": "render",
+   "name": "13-evening-sun"
+  }
+ ]
+}

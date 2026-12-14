@@ -1,0 +1,31 @@
+{
+  "id": "an-agent-dresses-and-films-a-modelled-solid-in-a",
+  "title": "An agent dresses and films a modelled solid in a few calls, not hundreds",
+  "goal": "An agent building a model can dress many faces in one call, knows which faces each step made, and can set the modelling view's camera to any angle or film a turntable, so a house is dressed and filmed in a handful of calls instead of a hundred clicks and drags.",
+  "epic": "agent-drivable",
+  "priority": "p1-high",
+  "seq": 4110,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T09:08:42.105Z",
+  "updated": "2026-12-14T09:08:42.108Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found building the house showcase on 2026-12-14 (Scripts/playtest/modeler-house-walk.json). Dressing took 123 set_model calls, one per face; finding each window's glass meant diffing face lists between answers (no 'made' list), and 'last' did not carry across calls. modeler_view takes only named views, so the four corners were reached by 196 point orbit drags, and the turntable took 576 drags and 288 window captures stitched with ffmpeg (a drag under a few points did not orbit at all).",
+  "acceptance": [
+    "set_model dresses a list of surfaces in one call, one undo step",
+    "model_solid's answer says which faces each step made or moved (the window's glass, its frame), and 'last' in a later call means the last face the call before made",
+    "An agent sets the modelling view's camera by angle (round and up, in degrees) and can export a turntable of the model in the view's display mode as an MP4",
+    "The Photonz skill names all three, and the house walk uses them (its 123 set_model steps become a few)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T09:08:42.107Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": [
+    "modeler-house-walk"
+  ]
+}

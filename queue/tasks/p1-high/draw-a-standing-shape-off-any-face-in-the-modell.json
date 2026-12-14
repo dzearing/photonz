@@ -1,0 +1,34 @@
+{
+  "id": "draw-a-standing-shape-off-any-face-in-the-modell",
+  "title": "Draw a standing shape off any face in the modelling view, such as a roof's end or a gable",
+  "goal": "A person can draw a shape that stands up in the air (a roof's end profile beside the walls) and pull it into a solid, by hand in the modelling view, the way an agent now can. Today the drawing tools only draw on the ground or on a face, so a pitched roof with overhangs cannot be built by hand.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 227.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T09:08:41.960Z",
+  "updated": "2026-12-14T09:24:26.176Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found building the house showcase on 2026-12-14. The kernel already draws a polygon in its own best plane (ModelerBody.draw(_:on: nil)); that task exposed it to agents as model_solid {\"draw\":\"polygon\",\"on\":\"air\"}; a shape so drawn must rest 1 mm clear of what it sits on (see the log). The view has no way to reach it: ModelerSession's Line draws on a picked face or the ground only. The house's roof and upper storey were built through the agent tool for this reason.",
+  "acceptance": [
+    "In the modelling view the Line tool can run a line straight up or along an axis off the ground or a face (arrow keys hold the axis), and a closed loop of such lines in one upright plane becomes a face, one undo",
+    "A walk builds the house's gable roof by hand that way (its end drawn 0.4 beyond the gable wall, pulled 7.8 along the wall) and photographs it",
+    "A shape drawn in the air can be pulled while its foot rests on another solid (a roof on the walls), sitting on it without merging, and the modeler fuzz still shows 0 volume misses; the house walk then drops its 1 mm gaps"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T09:08:41.962Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-14T09:24:26.175Z",
+      "note": "Also: a shape drawn in the air cannot be pulled while it touches another solid (push-pull's collision rays count a corner of the other solid grazing the moving face's edge as a hit: a roof profile whose foot lies on the walls' top is 'blocked at 0.3'), so the house's roof and upper storey rest 1 mm clear. Ignoring grazes in ModelerBody.freeTravel (ray inside: back-cast and both ways) was tried on 2026-12-14 and the fuzz then measured volume misses in 7 of 8 slices and one face that failed, so it was reverted; a right fix tells touching from entering (e.g. checks which side of the sweep's side plane the other solid lies)."
+    }
+  ],
+  "walks": [
+    "modeler-house-walk"
+  ]
+}

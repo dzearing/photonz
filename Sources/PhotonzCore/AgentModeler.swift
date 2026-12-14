@@ -81,6 +81,10 @@ public enum ModelerFaceChoice: Hashable, Sendable {
     case id(Int)
     /// The face the step before made or moved.
     case last
+    /// No face: a polygon drawn standing in its own plane, anywhere (a
+    /// gable, a roof's end), a face of its own looking the way its corners
+    /// turn anticlockwise. Only a drawing step takes it.
+    case air
 }
 
 /// A shape to draw. On a face, a rectangle's width runs across the face and
@@ -169,6 +173,8 @@ extension ModelerBody {
         case .id(let id):
             guard faces[id] != nil else { throw ModelerError.noSuchFace }
             return id
+        case .air:
+            throw ModelerStepFailure(step: 0, words: "only a polygon is drawn in the air; every other step works on a face.")
         case .last:
             guard let last else {
                 throw ModelerStepFailure(step: 0, words: "\"last\" is the face the step before made or moved, and there is no step before.")
@@ -179,6 +185,9 @@ extension ModelerBody {
 
     private mutating func runOne(_ step: ModelerStep, last: Int?) throws -> Int {
         switch step {
+        case .draw(.polygon(let points), .air?):
+            // Its own plane, from its corners: nothing to stand on.
+            return try draw(.polygon(points), on: nil)
         case .draw(let shape, let on):
             let plane: ModelerPlane
             let target: ModelerTarget
@@ -225,6 +234,7 @@ extension ModelerBody {
             switch c {
             case .id(let id): return "face \(id)"
             case .last: return last.map { "face \($0)" } ?? "the last face"
+            case .air: return "the air"
             }
         }
         let subject: String
@@ -414,9 +424,9 @@ extension AgentTools {
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]}, {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Each step is one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
                 "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
-                "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, or last."],
+                "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "width": ["type": "number"], "height": ["type": "number"], "radius": ["type": "number"],
                 "points": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3]],
@@ -495,7 +505,11 @@ extension AgentTools {
             return v
         }
         if let kind = step["draw"]?.stringValue?.lowercased() {
-            guard let on = face(step["on"]) else { return fail("on is ground, a face's id or last.") }
+            let inTheAir = step["on"]?.stringValue?.lowercased() == "air"
+            if inTheAir && kind != "polygon" {
+                return fail("only a polygon is drawn in the air: its corners say the plane it stands in.")
+            }
+            guard let on = inTheAir ? .some(.air) : face(step["on"]) else { return fail("on is ground, a face's id, last or air.") }
             let shape: ModelerShape
             switch kind {
             case "rectangle", "rect":

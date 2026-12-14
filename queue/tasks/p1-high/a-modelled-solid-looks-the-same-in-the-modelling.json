@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.833Z",
-  "updated": "2026-12-14T01:16:01.667Z",
+  "updated": "2026-12-14T09:08:25.090Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -17,6 +17,7 @@
   "notes": "Split out of a-3d-modeler-part-1 (items: render parity under 2 per cent; 20k faces at 60 fps; run 5 next-runner item 4 'the solid on the canvas from the modelling view's angle'). Part 1 log 09:33: 'the modelling view shades with a plain light, not the real-light renderer'. Perf: snapPoints rebuilt every pointer move (part 1 log 12:08), tessellation per change; renderer changes on the composite path need a perf note in the commit. Depends on the display modes task (Textured).",
   "acceptance": [
     "Measured on three models (a plain box, the house, a 20k face model) from one camera: the modelling view in Textured against the real-light picture of the same layer, under 2 per cent mean pixel difference, numbers in the audit",
+    "Glass in Textured is see-through and wood and metal show their grain or sheen, so the house's windows and glass balustrade read as glass, not white panels (queue/audits/2026-12-14-house-1-front-right-textured-sc.png is the before)",
     "Measured on the 20k face model: orbit and a push-pull drag hold 60 fps in Shaded and Textured (frame times in the audit, longest frame named)",
     "Leaving the modelling view shows the solid on the canvas from the angle it was modelled at, not a different one",
     "Audit written under queue/audits/ with the side-by-side pictures",
@@ -34,6 +35,10 @@
     {
       "t": "2026-12-14T01:16:01.666Z",
       "note": "From the display modes task: Textured now dresses faces with ModelRenderer.wear and the same studio room (Sources/PhotonzRender/ModelerViewport.swift). Seen in queue/audits/2026-12-13-modeler-display-3-textured-sc.png: Raw Wood reads as flat tan with no grain, since SceneKit's wear carries colour, roughness and metal but not the tracer's grain detail. That is this task's gap to close."
+    },
+    {
+      "t": "2026-12-14T09:08:25.089Z",
+      "note": "From the house showcase (2026-12-14): in Textured, clear glass is drawn as a solid pale face (windows and the terrace's glass balustrade read as white panels), and wood and brushed metal are flat colours with no grain or sheen; the real-light render of the same house shows the glass see-through and the wood grained (queue/audits/2026-12-14-house-1-front-right-textured-sc.png against queue/audits/2026-12-14-house-13-evening-sun.png). Also on the canvas: turning the house with set_layer tip tilts it like a card against the floor, so the evening picture used the scene camera's tip and swing instead; a hidden Background still left a wall behind the set. Acceptance item added for glass."
     }
   ]
 }

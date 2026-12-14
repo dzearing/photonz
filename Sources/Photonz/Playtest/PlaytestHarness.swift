@@ -3134,6 +3134,9 @@ private final class Run {
                 // Kept in the walk's log too, so what a tool answered (where a
                 // cut landed, what a read said) is on record after the walk.
                 note(number, step.name, "\(tool): \(said.prefix(600))", state: describe())
+                // The whole answer, uncut, beside the log: a walk that builds on
+                // what a tool made (a modelled solid's face ids) reads it here.
+                try? Data(said.utf8).write(to: out.appendingPathComponent("agent-\(number)-\(tool).json"))
             }
         case .writeSVG(let name, let background, let frameName, let lacks, let carries):
             let editor = try requireEditor()

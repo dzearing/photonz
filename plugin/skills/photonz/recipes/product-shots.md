@@ -17,7 +17,10 @@
    `pushPull` `last` up; a `circle` pushed in cuts a hole. Shapes may
    cross a face's edge (a door); a `line` of `points` splits a face;
    `erase` a point on a line rejoins; `offset` a face by a negative
-   `distance` insets it (`round` corners) to push in, a frame or recess. Answers list faces, each `name`d
+   `distance` insets it (`round` corners) to push in, a frame or recess. A
+   `polygon` `on` `air` stands where its points are (anticlockwise from the
+   side it faces): a roof's end or an overhanging storey, pulled to sit on
+   the walls. Answers list faces, each `name`d
    as the panel names it (Top, Front, Front 2; none if slanted): to make
    one wider, `pushPull` the face beside it. `layer` goes on.
 3. **Placing.** A bottom near the top of what holds it (its `frame`) or

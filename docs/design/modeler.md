@@ -107,6 +107,22 @@ and the bounds. A rectangle on a standing face runs level across it and up it
 (`ModelerPlane.drawingAxes`). Checked live on the probe on 2026-12-12: a block
 with a door pocket, a round window and a chimney, one undo for the three.
 
+### Drawing in the air (added 2026-12-14)
+
+`{"draw": "polygon", "on": "air", "points": [...]}` draws a face standing in
+its own plane (`ModelerFaceChoice.air`, the kernel's `draw(_:on: nil)`, best
+fit plane by Newell, facing the way its corners turn anticlockwise). Pulled
+out it is a solid of its own. It cannot yet be pulled while it touches
+another solid: push-pull's collision rays (`freeTravel`) count a corner of
+the other solid grazing the moving face's edge as a hit, so it is drawn a
+millimetre clear. Ignoring grazes was tried and let real run-ins through (the
+fuzz measured volume misses in 7 of 8 slices), so it was taken back. The
+house showcase (`Scripts/playtest/modeler-house-walk.json`) builds its gable
+roof (end profile pulled 7.8 along the walls, overhanging every side) and its
+cantilevered upper storey this way, because a corner pushed through to the
+far side and a pull past the edge below are both still refused (part 1's
+task carries both).
+
 ## The modelling view (built 2026-12-13)
 
 Layer > Model a Solid (command `model_a_solid`, Next only behind
