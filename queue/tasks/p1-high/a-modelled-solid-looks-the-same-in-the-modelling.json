@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.833Z",
-  "updated": "2026-12-13T22:54:09.294Z",
+  "updated": "2026-12-14T01:16:01.667Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-13T22:54:09.293Z",
       "note": "seq 219.9609375 -> 9"
+    },
+    {
+      "t": "2026-12-14T01:16:01.666Z",
+      "note": "From the display modes task: Textured now dresses faces with ModelRenderer.wear and the same studio room (Sources/PhotonzRender/ModelerViewport.swift). Seen in queue/audits/2026-12-13-modeler-display-3-textured-sc.png: Raw Wood reads as flat tan with no grain, since SceneKit's wear carries colour, roughness and metal but not the tracer's grain detail. That is this task's gap to close."
     }
   ]
 }

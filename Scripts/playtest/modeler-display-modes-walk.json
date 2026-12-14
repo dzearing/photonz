@@ -1,0 +1,344 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-display-modes-walk",
+  "seed": "The modelling view's display modes at Next defaults, no flag changed (task the-modelling-view-shows-a-model-as-wireframe-sh). The small house of modeler-door-line-eraser-walk (a 4 by 3 block 2.5 high with a 1 by 2 doorway pushed 0.4 into its front wall) is built by hand the same way and dressed in raw wood; then each display mode is set with its key (Control 1, 3, 4) and photographed, and the agent's run_command sets Shaded and turns Show Edges off. Last, Wireframe is set, the view is left with Escape and the house opened again: it comes back in Wireframe, because the mode is kept with the document.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "move",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        520,
+        470
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "4"
+    },
+    {
+      "do": "key",
+      "key": ","
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "move",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "click",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "key",
+      "key": "r"
+    },
+    {
+      "do": "move",
+      "at": [
+        346,
+        538
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        346,
+        538
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        424,
+        457
+      ]
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": ","
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "click",
+      "at": [
+        391,
+        446
+      ]
+    },
+    {
+      "do": "key",
+      "key": "-"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "4"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_model",
+      "arguments": "{\"layer\": \"$picked\", \"material\": \"raw-wood\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "1-shaded",
+      "note": "Shaded, the default: the house as plain lit solid with its edges; the viewport header across the top reads Display: Shaded"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-shaded"
+    },
+    {
+      "do": "key",
+      "key": "1",
+      "modifiers": [
+        "control"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "2-wireframe",
+      "note": "Control-1, Wireframe: every edge, the ones behind the house dashed and dimmer, no faces"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-wireframe"
+    },
+    {
+      "do": "key",
+      "key": "3",
+      "modifiers": [
+        "control"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "describe",
+      "stage": "3-textured",
+      "note": "Control-3, Textured: the house in the raw wood it wears"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-textured"
+    },
+    {
+      "do": "key",
+      "key": "4",
+      "modifiers": [
+        "control"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "4-xray",
+      "note": "Control-4, X-ray: see-through faces, the hidden edges dashed through them"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-xray"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_show_edges\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "5-shaded-no-edges",
+      "note": "Shaded again from the agent's command, Show Edges off: plain solid with no lines"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-shaded-no-edges"
+    },
+    {
+      "do": "key",
+      "key": "1",
+      "modifiers": [
+        "control"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "key",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "6-reopened",
+      "note": "Wireframe set, the view left with Escape and the house opened again: it comes back in Wireframe, Show Edges still off for Shaded"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-reopened"
+    }
+  ]
+}

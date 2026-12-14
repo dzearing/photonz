@@ -1,5 +1,6 @@
 import AppKit
 import PhotonzCore
+import PhotonzRender
 import SceneKit
 import SwiftUI
 
@@ -40,9 +41,14 @@ final class ModelerSceneNSView: SCNView {
     private let gridNode = SCNNode()
     private let pointNode = SCNNode()
     private let cameraNode = SCNNode()
-    private var drawnBody: ModelerBody?
-    private var drawnHover: Int?
-    private var drawnColour: String?
+    private let depthNode = SCNNode()
+    private let hiddenNode = SCNNode()
+    private var drawn: Drawn?
+    /// The camera distance the hidden edges' dashes were cut for.
+    private var dashedAt: Double?
+    private var dashedDark: Bool?
+    /// The body drawn now, cut into triangles and edges.
+    private var shape: (body: ModelerBody, shape: ModelerViewport.Shape)?
     private var orbiting: (last: CGPoint, pan: Bool)?
     private var tracking: NSTrackingArea?
 
@@ -60,7 +66,9 @@ final class ModelerSceneNSView: SCNView {
         antialiasingMode = .multisampling4X
         rendersContinuously = false
         scene.rootNode.addChildNode(world)
-        for node in [gridNode, bodyNode, edgeNode, draftNode, pointNode] { world.addChildNode(node) }
+        for node in [gridNode, bodyNode, depthNode, hiddenNode, edgeNode, draftNode, pointNode] {
+            world.addChildNode(node)
+        }
         let camera = SCNCamera()
         camera.zNear = 0.01
         camera.zFar = 5_000
@@ -69,7 +77,7 @@ final class ModelerSceneNSView: SCNView {
         scene.rootNode.addChildNode(cameraNode)
         pointOfView = cameraNode
         addLights(to: scene.rootNode)
-        gridNode.addChildNode(Self.groundGrid())
+        for node in Self.groundGrid() { gridNode.addChildNode(node) }
         controller.redraw = { [weak self] in self?.redraw() }
         setAccessibilityLabel("Model")
         setAccessibilityRole(.group)
@@ -92,7 +100,7 @@ final class ModelerSceneNSView: SCNView {
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         updateBackground()
-        drawnBody = nil
+        drawn = nil
         redraw()
     }
 
@@ -160,19 +168,20 @@ final class ModelerSceneNSView: SCNView {
         let hover = session.tool == .pushPull && session.draft == nil ? session.hover?.face : nil
         let pulling: Int? = if case .pull(let face, _, _, _)? = session.draft { face } else { nil }
         let lit = pulling ?? hover
-        if shown != drawnBody || lit != drawnHover || controller.colorHex != drawnColour {
-            drawnBody = shown
-            drawnHover = lit
-            drawnColour = controller.colorHex
-            bodyNode.childNodes.forEach { $0.removeFromParentNode() }
-            edgeNode.childNodes.forEach { $0.removeFromParentNode() }
-            if let node = Self.bodyGeometry(shown, colourHex: controller.colorHex, lit: lit) {
-                bodyNode.addChildNode(node)
-            }
-            if let node = Self.lines(shown.edgeLines(detail: .standard),
-                                     colour: isDark ? NSColor(white: 0.05, alpha: 1) : NSColor(white: 0.12, alpha: 1)) {
-                edgeNode.addChildNode(node)
-            }
+        let view = controller.view
+        let dress = view.display.wearsMaterials ? controller.dress : ModelerViewport.Dress()
+        let look = ModelerViewport.Look(display: view.display, showsEdges: view.showsEdges,
+                                        colourHex: controller.colorHex, lit: lit, dress: dress, dark: isDark)
+        let drawn = Drawn(body: shown, look: look, view: view)
+        if drawn != self.drawn {
+            self.drawn = drawn
+            drawModel(drawn)
+        }
+        // Hidden edges are dashed at a size that reads at the distance the
+        // camera stands: drawn again only when a zoom has moved it far.
+        if view.display.showsHiddenEdges,
+           dashedAt.map({ abs(log(camera.distance / $0)) > 0.3 }) ?? true {
+            drawHiddenEdges(drawn, distance: camera.distance)
         }
 
         draftNode.childNodes.forEach { $0.removeFromParentNode() }
@@ -265,74 +274,58 @@ final class ModelerSceneNSView: SCNView {
         }
     }
 
-    static func flat(_ colour: NSColor, onTop: Bool = false) -> SCNMaterial {
-        let m = SCNMaterial()
-        m.lightingModel = .constant
-        m.diffuse.contents = colour
-        m.isDoubleSided = true
-        if onTop {
-            m.readsFromDepthBuffer = false
-            m.writesToDepthBuffer = false
-        }
-        return m
-    }
-
-    static func colour(_ hex: String) -> NSColor {
-        var s = hex.trimmingCharacters(in: .whitespaces)
-        if s.hasPrefix("#") { s.removeFirst() }
-        guard s.count == 6, let v = UInt32(s, radix: 16) else { return NSColor(white: 0.85, alpha: 1) }
-        return NSColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
-                       blue: CGFloat(v & 0xFF) / 255, alpha: 1)
-    }
-
-    /// The faces, one element each, the face `lit` tinted with the accent.
-    static func bodyGeometry(_ body: ModelerBody, colourHex: String, lit: Int?) -> SCNNode? {
-        let mesh = body.mesh(detail: .standard)
-        guard !mesh.positions.isEmpty else { return nil }
-        let vertices = mesh.positions.map { SCNVector3($0.x, $0.y, $0.z) }
-        let normals = mesh.normals.map { SCNVector3($0.x, $0.y, $0.z) }
-        let base = SCNMaterial()
-        base.lightingModel = .lambert
-        base.diffuse.contents = colour(colourHex)
-        base.isDoubleSided = true
-        let picked = SCNMaterial()
-        picked.lightingModel = .lambert
-        picked.diffuse.contents = colour(colourHex).blended(withFraction: 0.45, of: .controlAccentColor)
-        picked.isDoubleSided = true
-        var elements: [SCNGeometryElement] = []
-        var materials: [SCNMaterial] = []
-        for surface in mesh.surfaces where !surface.indices.isEmpty {
-            elements.append(SCNGeometryElement(indices: surface.indices, primitiveType: .triangles))
-            materials.append(lit.map { surface.name == "Face\($0)" } == true ? picked : base)
-        }
-        let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: vertices), SCNGeometrySource(normals: normals)],
-                                   elements: elements)
-        geometry.materials = materials
-        return SCNNode(geometry: geometry)
-    }
-
-    /// Runs of points as lines.
+    /// Runs of points as lines (`ModelerViewport.lines`).
     static func lines(_ runs: [[Vec3]], colour: NSColor, onTop: Bool = false) -> SCNNode? {
-        var vertices: [SCNVector3] = []
-        var indices: [UInt32] = []
-        for run in runs where run.count > 1 {
-            let start = UInt32(vertices.count)
-            vertices += run.map { SCNVector3($0.x, $0.y, $0.z) }
-            for i in 0..<(run.count - 1) { indices += [start + UInt32(i), start + UInt32(i + 1)] }
+        ModelerViewport.lines(runs, colour: colour, onTop: onTop)
+    }
+
+    // MARK: The model, as the display mode draws it
+
+    /// Everything the model's drawing depends on: drawn again only when one
+    /// of these changes, never on an orbit.
+    struct Drawn: Equatable {
+        var body: ModelerBody
+        var look: ModelerViewport.Look
+        var view: ModelerViewSettings
+    }
+
+    private func drawModel(_ drawn: Drawn) {
+        for node in [bodyNode, depthNode, edgeNode] { node.childNodes.forEach { $0.removeFromParentNode() } }
+        let display = drawn.view.display
+        // The dashes are kept across a switch between modes; a new body or
+        // a new ground colour cuts them again.
+        if shape?.body != drawn.body || dashedDark != drawn.look.dark {
+            hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
+            dashedAt = nil
         }
-        guard !indices.isEmpty else { return nil }
-        let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: vertices)],
-                                   elements: [SCNGeometryElement(indices: indices, primitiveType: .line)])
-        geometry.firstMaterial = flat(colour, onTop: onTop)
-        let node = SCNNode(geometry: geometry)
-        if onTop { node.renderingOrder = 100 }
-        return node
+        hiddenNode.isHidden = !display.showsHiddenEdges
+        gridNode.childNode(withName: Self.gridName, recursively: false)?.isHidden = !drawn.view.showsGrid
+        gridNode.childNode(withName: Self.axesName, recursively: false)?.isHidden = !drawn.view.showsAxes
+        scene?.lightingEnvironment.contents = display.wearsMaterials ? ModelRenderer.studio : nil
+        scene?.lightingEnvironment.intensity = display.wearsMaterials ? 1.2 : 1
+        // The body is cut into triangles and edges once, not again for a
+        // mode switch or a face lit under the pointer.
+        if shape?.body != drawn.body { shape = (drawn.body, ModelerViewport.Shape(drawn.body)) }
+        guard let cut = shape?.shape else { return }
+        let made = ModelerViewport.model(cut, look: drawn.look)
+        if let faces = made.faces { bodyNode.addChildNode(faces) }
+        if let depth = made.depth { depthNode.addChildNode(depth) }
+        if let edges = made.edges { edgeNode.addChildNode(edges) }
+    }
+
+    private func drawHiddenEdges(_ drawn: Drawn, distance: Double) {
+        hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
+        dashedAt = distance
+        dashedDark = drawn.look.dark
+        if let runs = shape?.shape.runs, let node = ModelerViewport.hiddenEdges(runs, look: drawn.look, distance: distance) {
+            hiddenNode.addChildNode(node)
+        }
     }
 
     /// The ground: a faint metre grid, and the three axes in red (across),
-    /// blue (up) and green (in depth).
-    static func groundGrid() -> SCNNode {
-        let node = SCNNode()
+    /// blue (up) and green (in depth), each a node of its own so Show can
+    /// hide one.
+    static func groundGrid() -> [SCNNode] {
         var runs: [[Vec3]] = []
         let reach = 40.0
         for i in -40...40 where i != 0 {
@@ -340,13 +333,19 @@ final class ModelerSceneNSView: SCNView {
             runs.append([Vec3(k, 0, -reach), Vec3(k, 0, reach)])
             runs.append([Vec3(-reach, 0, k), Vec3(reach, 0, k)])
         }
-        if let grid = lines(runs, colour: NSColor(white: 0.5, alpha: 0.22)) { node.addChildNode(grid) }
+        let grid = lines(runs, colour: NSColor(white: 0.5, alpha: 0.22)) ?? SCNNode()
+        grid.name = gridName
+        let axes = SCNNode()
+        axes.name = axesName
         for axis in ModelerAxis.allCases {
             let d = axis.direction
-            if let line = lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? redline) { node.addChildNode(line) }
+            if let line = lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? redline) { axes.addChildNode(line) }
         }
-        return node
+        return [grid, axes]
     }
+
+    static let gridName = "Ground grid"
+    static let axesName = "Axes"
 
     // MARK: Pointer
 

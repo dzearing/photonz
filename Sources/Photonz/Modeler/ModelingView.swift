@@ -25,6 +25,9 @@ struct ModelingView: View {
                 readout(in: geo.size)
             }
         }
+        .overlay(alignment: .top) {
+            ModelerViewportHeader(controller: controller)
+        }
         .overlay(alignment: .bottom) {
             VStack(spacing: 10) {
                 if let notice = controller.notice {

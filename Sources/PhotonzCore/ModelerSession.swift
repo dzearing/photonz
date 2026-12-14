@@ -175,8 +175,10 @@ public struct ModelerPicker: Sendable {
     /// The edge the ray passes nearest, within `angle` as seen from its
     /// origin, and the point on it there; edges hidden behind a face are
     /// left out.
-    public func edge(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle) -> (edge: Int, point: Vec3)? {
-        let wall = face(along: ray)?.t ?? .infinity
+    /// With `throughFaces` (X-ray, Wireframe) nothing hides one.
+    public func edge(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle,
+                     throughFaces: Bool = false) -> (edge: Int, point: Vec3)? {
+        let wall = throughFaces ? .infinity : face(along: ray)?.t ?? .infinity
         var best: (edge: Int, point: Vec3, score: Double)?
         for run in edgeRuns {
             for i in 0..<max(0, run.points.count - 1) {
@@ -602,6 +604,9 @@ public struct ModelerSession: Sendable {
     public var grid: Double = 0.25
     /// Option held: a push-pull copies the face out and leaves its outline.
     public var copyFace = false
+    /// Faces hide nothing from the pointer (X-ray, Wireframe:
+    /// `ModelerDisplay.picksThroughFaces`): an edge behind one can be picked.
+    public var seesThrough = false
     public private(set) var draft: ModelerDraft?
     public private(set) var typed = ""
     public private(set) var hover: ModelerSurfaceHit?
@@ -688,7 +693,7 @@ public struct ModelerSession: Sendable {
     /// The pointer moved with no button down.
     public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
         hover = picker.surface(along: ray)
-        hoverEdge = tool == .eraser ? picker.edge(along: ray)?.edge : nil
+        hoverEdge = tool == .eraser ? picker.edge(along: ray, throughFaces: seesThrough)?.edge : nil
         hoverPoint = nil
         if draft == nil {
             inference = nil
@@ -722,7 +727,7 @@ public struct ModelerSession: Sendable {
         case .select:
             return nil
         case .eraser:
-            guard let found = picker.edge(along: ray) else { return nil }
+            guard let found = picker.edge(along: ray, throughFaces: seesThrough) else { return nil }
             hoverEdge = found.edge
             return [.erase(near: found.point)]
         case .line:

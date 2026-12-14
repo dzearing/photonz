@@ -24564,3 +24564,22 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
   the reel lessons task waits on both as deps.
 - Open: watch_video traces every frame of a lit film (a whole 30 s lit reel takes
   over 10 minutes); agents should watch a stretch.
+
+## 2026-12-13 (evening): modelling view display modes
+
+- The modelling view has a slim glass header (`ModelerViewportHeader.swift`)
+  with Display (Wireframe, Shaded, Textured, X-ray; ⌃1 to ⌃4, also View ▸
+  Display) and Show (Grid ⌘', Axes, Edges). Agents: `run_command
+  modeler_display mode=…`, `modeler_show_grid/axes/edges`. Kept on the
+  document as `modelerView`, outside undo.
+- Drawing lives in `PhotonzRender/ModelerViewport.swift`: faces grouped per
+  thing worn (few draw calls), hidden edges as a dashed copy on top with faces
+  written to depth only, X-ray a faint veil. In X-ray the Eraser picks through
+  faces (`ModelerPicker.edge(throughFaces:)`).
+- While modelling, View ▸ Mode is dimmed and gives ⌃1 to ⌃3 to Display; the
+  modeller key router handles ⌃digits itself since walks cannot press menu keys.
+- Measured: orbit under 0.5 ms median on 20k faces in every mode; switch 32 to
+  80 ms there (debug), 0.3 ms on a small house.
+- Walks: modeler-display-modes-walk, modeler-display-on-a-click-walk.
+- Next: edge weight to the mock's 1.25 pt; rest of the header (views,
+  projection, framing, four viewports); finish grain in Textured.

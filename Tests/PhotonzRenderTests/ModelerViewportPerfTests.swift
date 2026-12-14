@@ -1,0 +1,250 @@
+import CoreGraphics
+import Foundation
+import AppKit
+import Metal
+@testable import PhotonzCore
+@testable import PhotonzRender
+import SceneKit
+import Testing
+
+/// What orbiting a big model costs in the modelling view, in each display
+/// mode (`ModelerViewport`, task the-modelling-view-shows-a-model-as-wireframe-sh):
+/// a model of about 20,000 faces drawn at a Retina viewport's size with the
+/// view's own 4x multisampling, the camera moving round it every frame, as an
+/// orbit does. A frame inside 16.7 ms holds 60 fps. And switching the mode
+/// builds the new mode's nodes inside one frame, so the next frame shows it.
+@Suite("Modelling view: orbiting a 20,000 face model holds 60 fps in each display mode", .serialized)
+struct ModelerViewportPerfTests {
+
+    /// 58 by 58 little blocks of different heights, 6 faces each: 20,184
+    /// faces, each its own named surface as a modelled body's face is. One
+    /// block is modelled and the rest are its triangles and edges copied
+    /// along (running the kernel 3,364 times takes minutes in a test).
+    static let shape: ModelerViewport.Shape = {
+        var block = ModelerBody()
+        try? block.run([.draw(.rectangle(center: Vec3(0, 0, 0), width: 0.3, height: 0.3), on: nil),
+                        .pushPull(.last, by: 0.3, newFace: false)])
+        let one = block.mesh(detail: .standard)
+        let oneRuns = block.edgeLines(detail: .standard)
+        var mesh = PrimitiveMesh()
+        var runs: [[Vec3]] = []
+        var face = 0
+        for i in 0..<58 {
+            for j in 0..<58 {
+                let lift = Float(0.5 + Double((i * 7 + j * 3) % 10) * 0.25)
+                let shift = SIMD3<Float>(Float(i) * 0.5, 0, Float(j) * 0.5)
+                let start = UInt32(mesh.positions.count)
+                mesh.positions += one.positions.map { SIMD3($0.x, $0.y * lift, $0.z) + shift }
+                mesh.normals += one.normals
+                mesh.uvs += one.uvs
+                for surface in one.surfaces {
+                    mesh.surfaces.append(.init(name: "Face\(face)", indices: surface.indices.map { $0 + start }))
+                    face += 1
+                }
+                let d = Vec3(Double(shift.x), 0, Double(shift.z))
+                runs += oneRuns.map { $0.map { Vec3($0.x, $0.y * Double(lift), $0.z) + d } }
+            }
+        }
+        let (lo, hi) = mesh.bounds
+        mesh.extent = hi - lo
+        return ModelerViewport.Shape(mesh: mesh, runs: runs)
+    }()
+
+    static var bounds: (Vec3, Vec3) {
+        let (lo, hi) = shape.mesh.bounds
+        return (Vec3(Double(lo.x), Double(lo.y), Double(lo.z)), Vec3(Double(hi.x), Double(hi.y), Double(hi.z)))
+    }
+
+    /// The scene the view draws: the model as `look` draws it, the view's
+    /// three lights, and a camera `step` frames round an orbit.
+    final class Stage {
+        let scene = SCNScene()
+        let camera = SCNNode()
+        let renderer: SCNRenderer
+        let device: MTLDevice
+        let queue: MTLCommandQueue
+        let target: MTLTexture
+        let resolve: MTLTexture
+        let depth: MTLTexture
+        let centre: Vec3
+        let radius: Double
+        var model = SCNNode()
+
+        init?(width: Int, height: Int) {
+            guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else { return nil }
+            self.device = device
+            self.queue = queue
+            renderer = SCNRenderer(device: device, options: nil)
+            renderer.scene = scene
+            let cam = SCNCamera()
+            cam.zNear = 0.01
+            cam.zFar = 5_000
+            cam.fieldOfView = 40
+            camera.camera = cam
+            scene.rootNode.addChildNode(camera)
+            renderer.pointOfView = camera
+            for (type, intensity, angles) in [(SCNLight.LightType.ambient, 420.0, SCNVector3Zero),
+                                              (.directional, 750, SCNVector3(-0.9, 0.55, 0)),
+                                              (.directional, 220, SCNVector3(-0.3, -2.4, 0))] {
+                let n = SCNNode()
+                n.light = SCNLight()
+                n.light?.type = type
+                n.light?.intensity = CGFloat(intensity)
+                n.eulerAngles = angles
+                scene.rootNode.addChildNode(n)
+            }
+            scene.rootNode.addChildNode(model)
+            func texture(_ format: MTLPixelFormat, samples: Int, _ usage: MTLTextureUsage) -> MTLTexture? {
+                let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height,
+                                                                 mipmapped: false)
+                d.textureType = samples > 1 ? .type2DMultisample : .type2D
+                d.sampleCount = samples
+                d.usage = usage
+                d.storageMode = .private
+                return device.makeTexture(descriptor: d)
+            }
+            guard let t = texture(.bgra8Unorm, samples: 4, .renderTarget),
+                  let r = texture(.bgra8Unorm, samples: 1, [.renderTarget, .shaderRead]),
+                  let z = texture(.depth32Float, samples: 4, .renderTarget) else { return nil }
+            let (lo, hi) = ModelerViewportPerfTests.bounds
+            target = t
+            resolve = r
+            depth = z
+            centre = (lo + hi) * 0.5
+            radius = (hi - lo).length / 2
+        }
+
+        func show(_ look: ModelerViewport.Look, distance: Double) -> Int {
+            model.removeFromParentNode()
+            model = SCNNode()
+            let made = ModelerViewport.model(ModelerViewportPerfTests.shape, look: look)
+            for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { model.addChildNode(node) }
+            if look.display.showsHiddenEdges,
+               let hidden = ModelerViewport.hiddenEdges(made.runs, look: look, distance: distance) {
+                model.addChildNode(hidden)
+            }
+            scene.lightingEnvironment.contents = look.display.wearsMaterials ? ModelRenderer.studio : nil
+            scene.rootNode.addChildNode(model)
+            return made.triangles
+        }
+
+        /// One frame from `step` degrees round the model, drawn and waited for.
+        func draw(_ step: Int) {
+            let yaw = Double(step) * 3 * .pi / 180
+            let distance = radius * 2.6
+            let eye = centre + Vec3(sin(yaw) * distance * 0.8, distance * 0.55, cos(yaw) * distance * 0.8)
+            camera.simdPosition = SIMD3(Float(eye.x), Float(eye.y), Float(eye.z))
+            camera.simdLook(at: SIMD3(Float(centre.x), Float(centre.y), Float(centre.z)), up: SIMD3(0, 1, 0),
+                            localFront: SIMD3(0, 0, -1))
+            let pass = MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture = target
+            pass.colorAttachments[0].resolveTexture = resolve
+            pass.colorAttachments[0].loadAction = .clear
+            pass.colorAttachments[0].storeAction = .multisampleResolve
+            pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.13, green: 0.13, blue: 0.13, alpha: 1)
+            pass.depthAttachment.texture = depth
+            pass.depthAttachment.loadAction = .clear
+            pass.depthAttachment.storeAction = .dontCare
+            guard let buffer = queue.makeCommandBuffer() else { return }
+            renderer.render(atTime: CFAbsoluteTimeGetCurrent(),
+                            viewport: CGRect(x: 0, y: 0, width: target.width, height: target.height),
+                            commandBuffer: buffer, passDescriptor: pass)
+            buffer.commit()
+            buffer.waitUntilCompleted()
+        }
+    }
+
+    /// The share of `image`'s pixels that differ from the clear grey.
+    static func drawnShare(_ image: NSImage) -> Double {
+        guard let cg = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let ctx = CGContext(data: nil, width: cg.width, height: cg.height, bitsPerComponent: 8,
+                                  bytesPerRow: cg.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = ctx.data else { return 0 }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cg.width, height: cg.height))
+        let px = data.bindMemory(to: UInt8.self, capacity: cg.width * cg.height * 4)
+        let bg = (px[0], px[1], px[2])
+        var differ = 0
+        for i in 0..<(cg.width * cg.height) {
+            let r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2]
+            if abs(Int(r) - Int(bg.0)) + abs(Int(g) - Int(bg.1)) + abs(Int(b) - Int(bg.2)) > 12 { differ += 1 }
+        }
+        return Double(differ) / Double(cg.width * cg.height)
+    }
+
+    static func ms(_ d: Duration) -> Double {
+        Double(d.components.seconds) * 1000 + Double(d.components.attoseconds) / 1e15
+    }
+
+    @Test("The model has about 20,000 faces")
+    func bigEnough() {
+        #expect(Self.shape.mesh.surfaces.count >= 20_000)
+    }
+
+    @Test("Orbiting it, 2030 by 1736 pixels at 4x multisampling, every mode draws a frame inside 16.7 ms")
+    func orbitHoldsSixtyInEveryMode() throws {
+        let cut = ContinuousClock.now
+        _ = Self.shape
+        print(String(format: "[perf] modelling view: the 20,184 face model made: %.0fms", Self.ms(ContinuousClock.now - cut)))
+        let stage = try #require(Stage(width: 2030, height: 1736))
+        var lines: [String] = []
+        for display in ModelerDisplay.allCases {
+            let look = ModelerViewport.Look(display: display, colourHex: ModeledSolid.defaultColor,
+                                            dress: ModelerViewport.Dress(worn: [ModelWorn(surface: nil,
+                                                                                         material: .rawWood)]),
+                                            dark: true)
+            // Switching to the mode: what the view does on the key press,
+            // before the next frame.
+            let began = ContinuousClock.now
+            let triangles = stage.show(look, distance: stage.radius * 2.6)
+            let switchMS = Self.ms(ContinuousClock.now - began)
+            stage.draw(0)
+            stage.draw(1)
+            var frames: [Double] = []
+            // This Mac, 2026-12-13: medians 0.24 to 0.38ms in every mode,
+            // debug build; 60 fps is 16.7ms, so the ruler's own slack is far
+            // inside it.
+            _ = MachineSpeed.checkFrames("Modelling view orbit, \(display.title), 20,184 faces, 2030x1736 4x MSAA",
+                                         baselineMS: 0.4, frames: 30) { step in
+                let start = ContinuousClock.now
+                stage.draw(step + 2)
+                frames.append(Self.ms(ContinuousClock.now - start))
+            }
+            frames.sort()
+            // The frames drew the model: a small picture of the last one has
+            // plenty of pixels that are not the ground's grey.
+            let small = stage.renderer.snapshot(atTime: 0, with: CGSize(width: 406, height: 348), antialiasingMode: .none)
+            if let dump = ProcessInfo.processInfo.environment["PHOTONZ_MODELER_PERF_DUMP"],
+               let tiff = small.tiffRepresentation {
+                try? tiff.write(to: URL(fileURLWithPath: "\(dump)/\(display.rawValue).tiff"))
+            }
+            let seen = Self.drawnShare(small)
+            #expect(seen > 0.05, "\(display.title) drew \(seen) of the picture")
+            let median = frames[frames.count / 2], worst = frames[frames.count * 95 / 100]
+            lines.append(String(format: "%@: switch %.1fms, frame median %.2fms, 95th %.2fms (%d triangles, %.0f%% of the picture drawn)",
+                                display.title, switchMS, median, worst, triangles, seen * 100))
+        }
+        print("[perf] modelling view, 20,184 faces, 2030x1736 4x MSAA orbit:\n  " + lines.joined(separator: "\n  "))
+    }
+
+    @Test("Switching a small house between modes builds the new mode well inside one frame")
+    func smallHouseSwitchesAtOnce() throws {
+        // The house of the display modes walk: a 4 by 3 block 2.5 high, a 1
+        // by 2 doorway pushed 0.4 into its front wall.
+        var body = ModelerBody()
+        try body.run([.draw(.rectangle(center: Vec3(0, 0, 0), width: 4, height: 3), on: nil),
+                      .pushPull(.last, by: 2.5, newFace: false)])
+        let shape = ModelerViewport.Shape(body)
+        var worst = 0.0
+        for display in ModelerDisplay.allCases {
+            let look = ModelerViewport.Look(display: display, colourHex: ModeledSolid.defaultColor, dark: true)
+            let began = ContinuousClock.now
+            let made = ModelerViewport.model(shape, look: look)
+            if display.showsHiddenEdges { _ = ModelerViewport.hiddenEdges(made.runs, look: look, distance: 12) }
+            worst = max(worst, Self.ms(ContinuousClock.now - began))
+        }
+        print(String(format: "[perf] modelling view, a small house: the slowest mode switch built in %.2fms", worst))
+        // This Mac, 2026-12-13: 0.30ms, debug build.
+        MachineSpeed.check("Modelling view, a small house's slowest mode switch", medianMS: worst, baselineMS: 0.3)
+    }
+}

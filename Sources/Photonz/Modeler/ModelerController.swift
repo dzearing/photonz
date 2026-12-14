@@ -42,6 +42,32 @@ final class ModelerController {
         redraw?()
     }
 
+    /// How the view looks at the model, as the document keeps it.
+    private(set) var view = ModelerViewSettings()
+
+    /// The document's view settings changed (or were read on opening).
+    func viewChanged(_ settings: ModelerViewSettings) {
+        view = settings
+        change { $0.seesThrough = settings.display.picksThroughFaces }
+    }
+
+    /// The layer's materials and pictures, for Textured: what it wears and
+    /// shows on each face, as the document has it now.
+    var dress: ModelerViewport.Dress {
+        guard let editor, let layerID, let document = editor.document, let layer = document.layer(id: layerID),
+              let model = layer.model else { return ModelerViewport.Dress() }
+        // The pictures the canvas puts on its faces, found as it finds them
+        // (`DocumentRenderer.modelImage`): a still picture's pixels on the
+        // face it names.
+        var pictures: [String: CGImage] = [:]
+        for screen in model.screens ?? [] {
+            guard let source = document.layer(id: screen.source), case .image(let ref) = source.content,
+                  source.model == nil, let picture = editor.store.image(for: ref) else { continue }
+            pictures[screen.material] = picture
+        }
+        return ModelerViewport.Dress(worn: model.worn ?? [], pictures: pictures)
+    }
+
     /// Changes the session, and redraws.
     func change(_ work: (inout ModelerSession) -> Void) {
         work(&session)
@@ -131,8 +157,15 @@ final class ModelerController {
     /// view's (so no picture tool's letter fires under it); a key with
     /// Command goes on to the menus (Undo, Save).
     func keyDown(_ event: NSEvent) -> Bool {
-        let flags = event.modifierFlags.intersection([.command, .control])
-        guard flags.isEmpty else { return false }
+        let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        // Control and a digit: View ▸ Display's rows, taken here so they work
+        // whatever the menu bar was last drawn with.
+        if flags == .control, let ch = event.charactersIgnoringModifiers?.first,
+           let mode = ModelerDisplay.allCases.first(where: { $0.keyDigit == ch }) {
+            editor?.run(.modelerDisplay, ["mode": .string(mode.rawValue)])
+            return true
+        }
+        guard flags.intersection([.command, .control]).isEmpty else { return false }
         change { $0.copyFace = event.modifierFlags.contains(.option) }
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, or leave the view
@@ -188,6 +221,28 @@ extension EditorState {
             colour = modeled.colorHex
         }
         modeler = ModelerController(editor: self, layerID: layerID, body: body, colorHex: colour)
+        modeler?.viewChanged(modelerView)
+    }
+
+    /// How the modelling view looks at the model: kept with the document
+    /// (`PhotonzDocument.modelerView`), its defaults when nothing was kept.
+    var modelerView: ModelerViewSettings { document?.modelerView ?? ModelerViewSettings() }
+
+    /// View ▸ Display, the header's Display menu, ⌃1 to ⌃4.
+    func setModelerDisplay(_ mode: ModelerDisplay) {
+        changeModelerView { $0.display = mode }
+    }
+
+    /// Changes how the modelling view looks at the model. A way of looking,
+    /// not an edit: it is saved with the document but is no undo step, so
+    /// Command Z never flips a model from Wireframe back to Shaded
+    /// (`History.applyOutsideHistory`).
+    func changeModelerView(_ change: (inout ModelerViewSettings) -> Void) {
+        var next = modelerView
+        change(&next)
+        guard next != modelerView else { return }
+        applyOutsideHistory { $0.modelerView = next }
+        modeler?.viewChanged(next)
     }
 
     /// Back to the canvas, with what was modelled picked.

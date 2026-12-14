@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.077Z",
-  "updated": "2026-12-13T23:07:33.450Z",
+  "updated": "2026-12-14T01:16:01.583Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-13T23:07:33.449Z",
       "note": "Mock landed: docs/design/mocks/pages/modeler.html (dashboard: 3D modelling view). Header left to right: view picker (Iso, Top, Front, Right, Back, Left, Bottom, a saved view, Save View...), projection (Perspective/Parallel + Field of View stepper in its menu), display, Show (Grid, Axes, Ground Shadow, Edges); right: Frame All, Frame Selection, one/four viewports. Keys moved off Blender's bare digits because a bare digit starts a typed size: Front/Right/Top ⌥⌘1/3/7, opposites ⇧⌥⌘1/3/7, Iso (reset) ⌥⌘0, projection ⌥⌘5, Frame All ⌘0 (Zoom to Fit's row renamed), Frame Selection ⇧⌘0 (UX-PATTERNS section 7, The modelling view's keys)."
+    },
+    {
+      "t": "2026-12-14T01:16:01.582Z",
+      "note": "From the display modes task: the header now exists (Sources/Photonz/Modeler/ModelerViewportHeader.swift) with Display and Show (Grid, Axes, Edges); add View, Projection, Frame All, Frame Selection and Four Viewports into it. Show > Ground Shadow (in the mock) is not built: the modelling view draws no shadow yet, so it belongs with this header work or its own task."
     }
   ]
 }

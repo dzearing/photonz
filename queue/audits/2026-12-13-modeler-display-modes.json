@@ -1,0 +1,58 @@
+{
+  "feature": "The modelling view's display modes: Wireframe, Shaded, Textured, X-ray",
+  "epic": "modeler-3d",
+  "task": "the-modelling-view-shows-a-model-as-wireframe-sh",
+  "summary": "A slim glass header now runs across the top of the modelling view. Its Display menu switches the model between Wireframe (every edge, hidden ones dashed and dimmer), Shaded (plain lit solid), Textured (each face's colour, finish and picture) and X-ray (see-through faces, an edge behind a face can be picked with the Eraser). Its Show menu turns the grid, the axes and the edges on and off. The choice is kept with the document.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Pictures are real captures from the walks modeler-display-modes-walk and modeler-display-on-a-click-walk (screen unlocked, Screen Recording granted). Speed measured with Scripts/test.sh --filter ModelerViewportPerfTests.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Make a new picture, then choose Layer > Model a Solid. Draw a rectangle on the ground and pull it up with Push Pull (P).",
+      "shot": "2026-12-13-modeler-display-1-shaded-sc.png"
+    },
+    {
+      "do": "Press Control-1. The model turns to lines: the edges behind it show dashed and dimmer.",
+      "shot": "2026-12-13-modeler-display-2-wireframe-sc.png"
+    },
+    {
+      "do": "Pick a Finish for the model in the panel (Raw Wood), then press Control-3 for Textured.",
+      "shot": "2026-12-13-modeler-display-3-textured-sc.png"
+    },
+    {
+      "do": "Press Control-4 for X-ray, take the Eraser (E) and point at an edge behind the front wall: it lights up red, ready to erase.",
+      "shot": "2026-12-13-modeler-display-xray-eraser-sc.png"
+    },
+    {
+      "do": "Click Shaded in the header at the top left of the view: the Display menu opens under it with the four modes.",
+      "shot": "2026-12-13-modeler-display-menu-open-sc.png"
+    },
+    {
+      "do": "Click Show in the header and untick Grid, then Edges.",
+      "shot": "2026-12-13-modeler-display-show-grid-off-sc.png"
+    },
+    {
+      "do": "Pick Wireframe, press Escape to leave the view, then choose Layer > Model a Solid again: it opens in Wireframe.",
+      "shot": "2026-12-13-modeler-display-6-reopened-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Is the header where your eye goes to change how you look at the model, the way Blender's shading switch is?",
+    "In Wireframe, can you tell at a glance which edges are behind the model?",
+    "Is X-ray's veil light enough to see the back of the model and heavy enough to still read the faces?",
+    "Should switching modes ever be undoable with Command-Z? Today it is a way of looking, kept with the file but not an undo step.",
+    "Is Control-1 to Control-4 a reach you would use, or do you pick from the header?"
+  ],
+  "measured": [
+    "Orbiting a 20,184 face model at 2030 by 1736 pixels with 4x multisampling: median frame 0.27 to 0.46 ms in every mode (60 fps is 16.7 ms), 95th percentile under 3 ms; judged on the MachineSpeed ruler (ModelerViewportPerfTests).",
+    "Switching mode on the small house builds the new mode in 0.3 ms, so the next frame shows it. On the 20,184 face model a first switch takes 32 to 82 ms in a debug build (Wireframe and X-ray cut 40,000 edges into dashes), a short hitch once; switching back and forth after that reuses the dashes.",
+    "Each mode draws a handful of draws, not one per face: faces are grouped by what they wear."
+  ],
+  "rough": [
+    "Edges draw one device pixel wide, about half a point at 2x, where the mock draws 1.25 pt: crisp, but thinner than the mock (crop 2026-12-13-modeler-display-wireframe-2x-crop.png). Filed as the-modelling-view-draws-its-edges-at-the-mock-s.",
+    "The header holds Display and Show only. The mock's View, Projection, Frame All, Frame Selection and Four Viewports controls are the-modelling-view-s-header-picks-standard-views, and the mock's Show > Ground Shadow is folded into that task too.",
+    "The header's Display menu does not print the keys beside each mode as the mock does; its tip names them and View > Display prints them, because no two rows print one key (UX-PATTERNS §7, the modelling view's keys).",
+    "While the modelling view is up, View > Mode (Image, Design, Icon) stands dimmed and gives Control-1 to Control-3 to View > Display (UX-PATTERNS §7, the modelling view's keys).",
+    "Textured shows Raw Wood as flat tan, without the grain the real-light picture has: SceneKit carries the colour, polish and metal of a finish, not its fine detail. Covered by a-modelled-solid-looks-the-same-in-the-modelling.",
+    "In X-ray the Eraser picks edges through faces, but Push Pull still takes the nearest face under the pointer; a face behind another is pushed from the other side. Chose this because a click through a wall picking the wall behind it would surprise more than help."
+  ]
+}

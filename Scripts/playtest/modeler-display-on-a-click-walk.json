@@ -1,0 +1,200 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-display-on-a-click-walk",
+  "seed": "The viewport header's pull-downs opened the way a hand does, at Next defaults with no flag changed (task the-modelling-view-shows-a-model-as-wireframe-sh). The 4 by 3 block of modeler-door-line-eraser-walk is drawn and pulled up; the Display pull-down is clicked on its face, photographed open, and X-ray chosen; then Show > Grid is unticked by a click. In X-ray the Eraser is taken and the pointer held over the front wall where the back left upright shows through, to light that hidden edge.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "move",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        520,
+        470
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "4"
+    },
+    {
+      "do": "key",
+      "key": ","
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "move",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "click",
+      "at": [
+        465,
+        427
+      ]
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Display",
+      "at": [
+        "centre"
+      ],
+      "shot": "1-display-menu-open"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Display",
+      "at": [
+        "centre"
+      ],
+      "choose": "X-ray"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "2-xray",
+      "note": "X-ray picked from the header's Display pull-down with a pointer click: the block see-through, its hidden edges dashed"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-xray"
+    },
+    {
+      "do": "key",
+      "key": "e"
+    },
+    {
+      "do": "move",
+      "at": [
+        426,
+        250
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "describe",
+      "stage": "2-xray-eraser",
+      "note": "X-ray, Eraser in hand, the pointer over the front wall where the back left upright shows through: that hidden edge lights red, ready to erase"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-xray-eraser"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Show",
+      "at": [
+        "centre"
+      ],
+      "choose": "Grid"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "describe",
+      "stage": "3-no-grid",
+      "note": "Show > Grid unticked from the header: the ground grid gone, the axes still there"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-no-grid"
+    }
+  ]
+}

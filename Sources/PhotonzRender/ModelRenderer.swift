@@ -510,7 +510,7 @@ public final class ModelRenderer: @unchecked Sendable {
     /// shading comes (the path tracer draws it in full under a real light):
     /// its colour where it keeps its own, its polish, metal and coat. What
     /// the file gave it is kept on the side, to give back.
-    static func wear(_ worn: NaturalMaterial, on material: SCNMaterial) {
+    public static func wear(_ worn: NaturalMaterial, on material: SCNMaterial) {
         if material.value(forKey: wornFromKey) == nil, let original = material.copy() as? SCNMaterial {
             material.setValue(original, forKey: wornFromKey)
         }
@@ -576,7 +576,7 @@ public final class ModelRenderer: @unchecked Sendable {
     /// The room a model's reflections come from: a soft studio, light above,
     /// a mid grey horizon, darker floor. A tool, not content: every model is
     /// lit by the same room, and the key light does the shaping.
-    static let studio: CGImage? = {
+    public static let studio: CGImage? = {
         let width = 256, height = 128
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
@@ -774,7 +774,7 @@ extension ModelRenderer {
     /// texture shrunk without its smaller copies shows a beat pattern across
     /// fine detail (rows of text, a timeline's ticks): read it through its
     /// mipmaps, and along a screen seen at a slant, anisotropically.
-    static func filtersAsAScreen(_ property: SCNMaterialProperty) {
+    public static func filtersAsAScreen(_ property: SCNMaterialProperty) {
         property.minificationFilter = .linear
         property.magnificationFilter = .linear
         property.mipFilter = .linear

@@ -292,6 +292,10 @@ extension AppCommandID {
         case .compactTracks: "arrow.down.and.line.horizontal.and.arrow.up"
         case .captionSafeAreas: "rectangle.inset.topleft.filled"
         case .resetCamera: "camera.rotate"
+        case .modelerDisplay: "view.3d"
+        case .modelerShowGrid: "grid"
+        case .modelerShowAxes: "move.3d"
+        case .modelerShowEdges: "square.split.diagonal"
         }
     }
 }

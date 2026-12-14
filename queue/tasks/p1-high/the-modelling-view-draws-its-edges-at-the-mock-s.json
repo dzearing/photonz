@@ -1,0 +1,31 @@
+{
+  "id": "the-modelling-view-draws-its-edges-at-the-mock-s",
+  "title": "The modelling view draws its edges at the mock's weight on a Retina screen",
+  "goal": "Edges in the modelling view are drawn one device pixel wide, half a point on a Retina Mac, so a model's lines read thinner and fainter than the mock draws them (1.25 pt for edges you can see, 1 pt dashed for hidden ones). People modelling should see edges as clearly as the mock shows.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 220,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-14T01:15:56.076Z",
+  "updated": "2026-12-14T01:15:56.079Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by the-modelling-view-shows-a-model-as-wireframe-sh. Edges are SCNGeometryElement .line primitives (Sources/PhotonzRender/ModelerViewport.swift, lines()), which Metal always rasterises 1 pixel wide. A wider line needs quads: each segment as 4 vertices carrying the other end in a spare source, expanded in screen space by a geometry shader modifier (scn_frame.inverseResolution, scn_node.modelViewProjectionTransform and its inverse). The draft outline, guides and grid use the same lines() and could share it. Mock: docs/design/mocks/pages/modeler.html (shownSt 1.25, hiddenSt 1 with dasharray 4 4).",
+  "acceptance": [
+    "At 2x, an edge facing the eye in Wireframe and X-ray measures 2 to 3 device pixels across (1 to 1.25 pt), a hidden dashed edge about 2, and Shaded edges at least 2; today they measure 1 (queue/audits/2026-12-13-modeler-display-wireframe-2x-crop.png)",
+    "Edges stay crisp at their ends and corners, with no gaps where two edges meet",
+    "Orbiting the 20,184 face model still holds 60 fps in every mode (Scripts/test.sh --filter ModelerViewportPerfTests)",
+    "A walk photographs Wireframe at 2x and the audit carries a full size crop"
+  ],
+  "log": [
+    {
+      "t": "2026-12-14T01:15:56.078Z",
+      "note": "created (manual)"
+    }
+  ],
+  "walks": [
+    "modeler-display-modes-walk"
+  ]
+}

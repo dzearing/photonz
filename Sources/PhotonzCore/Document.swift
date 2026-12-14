@@ -145,6 +145,10 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
     /// casts its shadow from it onto what is behind it. Nil is no light, which
     /// is every document written before the light existed.
     public var light: SceneLight?
+    /// How the modelling view looks at a model (`ModelerDisplay.swift`): its
+    /// display mode and what else it shows. Nil is the view's defaults, and
+    /// every document nobody modelled in.
+    public var modelerView: ModelerViewSettings?
     /// What has been worked out from the layers, the tracks and the component
     /// library, kept until one of them changes (`DocumentDerived.swift`). Not content: never compared, hashed
     /// or saved.
@@ -169,7 +173,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         case gridOriginX, gridOriginY, motionCycleMS, keyLap, readWords, durationMS
         case tracks, trackGroups, media, markers, markInMS, markOutMS
         case captionLook, captionsListenedTo, componentOriginals, camera, light, madeAsIcon, iconPictureGrid
-        case svgPlayback, chosenLengthMS
+        case svgPlayback, chosenLengthMS, modelerView
     }
 
     /// A document with no styles in it writes no styles key, so one saved
@@ -226,6 +230,8 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         try c.encodeIfPresent(camera, forKey: .camera)
         // ...and the same for the light.
         try c.encodeIfPresent(light, forKey: .light)
+        // ...and for how the modelling view last looked at a model.
+        try c.encodeIfPresent(modelerView, forKey: .modelerView)
         // Only a picture made as an icon says so, so every other file is byte
         // for byte what it was.
         if madeAsIcon { try c.encode(madeAsIcon, forKey: .madeAsIcon) }
@@ -285,6 +291,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
             .map { $0.retiringItsOutline() } ?? []
         camera = try c.decodeIfPresent(SceneCamera.self, forKey: .camera)
         light = try c.decodeIfPresent(SceneLight.self, forKey: .light)
+        modelerView = try c.decodeIfPresent(ModelerViewSettings.self, forKey: .modelerView)
         madeAsIcon = try c.decodeIfPresent(Bool.self, forKey: .madeAsIcon) ?? false
         iconPictureGrid = try c.decodeIfPresent(CGFloat.self, forKey: .iconPictureGrid)
         svgPlayback = try c.decodeIfPresent(SVGPlayback.self, forKey: .svgPlayback) ?? .standard

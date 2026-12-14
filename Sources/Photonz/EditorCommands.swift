@@ -2971,16 +2971,20 @@ struct EditorCommands: Commands {
         // submenu is there but dimmed, and ⌃1 … ⌃3 do nothing to it.
         if Experiments.shared.windowModesEnabled {
             Menu(WindowModeCopy.menuTitle) {
+                // While the modelling view is up ⌃1 to ⌃4 are View ▸
+                // Display's (UX-PATTERNS §7, the modelling view's keys), and
+                // a window mode has nothing to lay out, so the rows stand
+                // dimmed and give their keys up.
                 ForEach(WindowModes.offered(hasTime: false)) { mode in
                     Button(mode.title) { editor?.swapWindowMode(to: mode.id) }
-                        .keyboardShortcut(modeKey(mode.id))
+                        .keyboardShortcut(editor?.modeler == nil ? modeKey(mode.id) : nil)
                 }
                 Divider()
                 Button(WindowModeCopy.showEverything) {
                     editor?.showEverythingInWindow()
                 }
             }
-            .disabled(!hasDocument || (editor?.documentHasTime ?? false))
+            .disabled(!hasDocument || (editor?.documentHasTime ?? false) || editor?.modeler != nil)
         }
         Button("Zoom In") { editor?.run(.zoomIn) }
             .keyboardShortcut("=", modifiers: .command) // the ⌘+ key
@@ -3016,7 +3020,34 @@ struct EditorCommands: Commands {
         // than anywhere near Layer or Image. Everything that shapes it is
         // one row below, on Grid Settings, and on the chip the grid puts in
         // the tool bar while it is showing.
-        if Experiments.shared.canvasGridEnabled {
+        // While the modelling view is up, how it looks at the model: the
+        // viewport header's menus, each row on its key (`pages/modeler.html`,
+        // UX-PATTERNS §7, the modelling view's keys). Show ▸ Grid takes the
+        // picture grid's row and key, which has no grid to show here.
+        if editor?.modeler != nil {
+            Divider()
+            Menu("Display") {
+                ForEach(ModelerDisplay.allCases, id: \.self) { display in
+                    Toggle(display.title, isOn: Binding(
+                        get: { editor?.modelerView.display == display },
+                        set: { _ in editor?.run(.modelerDisplay, ["mode": .string(display.rawValue)]) }))
+                    .keyboardShortcut(KeyEquivalent(display.keyDigit), modifiers: .control)
+                }
+            }
+            Menu("Show") {
+                Toggle("Grid", isOn: Binding(
+                    get: { editor?.modelerView.showsGrid ?? true },
+                    set: { _ in editor?.run(.modelerShowGrid) }))
+                .keyboardShortcut("'", modifiers: .command)
+                Toggle("Axes", isOn: Binding(
+                    get: { editor?.modelerView.showsAxes ?? true },
+                    set: { _ in editor?.run(.modelerShowAxes) }))
+                Toggle("Edges", isOn: Binding(
+                    get: { editor?.modelerView.showsEdges ?? true },
+                    set: { _ in editor?.run(.modelerShowEdges) }))
+            }
+        }
+        if Experiments.shared.canvasGridEnabled, editor?.modeler == nil {
             Divider()
             Toggle(MenuToggleNames.grid, isOn: Binding(
                 get: { editor?.canvasGrid.isVisible ?? false },

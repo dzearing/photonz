@@ -295,6 +295,10 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case compactTracks = "compact_tracks"
     case captionSafeAreas = "caption_safe_areas"
     case resetCamera = "reset_camera"
+    case modelerDisplay = "modeler_display"
+    case modelerShowGrid = "modeler_show_grid"
+    case modelerShowAxes = "modeler_show_axes"
+    case modelerShowEdges = "modeler_show_edges"
 }
 
 /// One thing a command can be told besides its name.
@@ -1072,6 +1076,9 @@ public enum AppCommandTable {
         ]
     }()
 
+    /// What the modelling view's rows need.
+    static let modelingView = "the modelling view open (Layer > Model a Solid)"
+
     /// What View > Timecode needs to be offered: a document with time.
     static let aVideoForTimecode = "a video"
 
@@ -1087,6 +1094,18 @@ public enum AppCommandTable {
             make(.zoomTimelineToFit, "Zoom Timeline to Fit", menu, .view, needs: "a timeline zoomed in"),
             make(.compactTracks, "Compact Tracks", menu, .view, needs: "tracks drawn taller than compact"),
             make(.captionSafeAreas, "Caption Safe Areas", menu, .view, needs: "captions", toggle: true),
+            // How the modelling view draws the model, and what else it shows
+            // (`ModelerDisplay.swift`, `pages/modeler.html`).
+            make(.modelerDisplay, "Display", "View > Display", .view, needs: modelingView,
+                 options: [.init("mode", .choice(ModelerDisplay.allCases.map(\.rawValue)),
+                                 "How the model is drawn: wireframe (every edge, hidden ones dashed, no faces), shaded (plain lit solid), textured (each face's colour, finish and picture) or xray (see-through faces; an edge behind a face can be picked).",
+                                 required: true)],
+                 also: ["Wireframe", "Shaded", "Textured", "X-ray", "Display Mode", "Viewport Shading"]),
+            make(.modelerShowGrid, "Grid", "View > Show", .view, needs: modelingView, also: ["Ground Grid"],
+                 toggle: true),
+            make(.modelerShowAxes, "Axes", "View > Show", .view, needs: modelingView, toggle: true),
+            make(.modelerShowEdges, "Edges", "View > Show", .view, needs: modelingView, also: ["Show Edges"],
+                 toggle: true),
             // Layer ▸ Reset Camera since 2026-12-08 (`pages/scene-controls.html`).
             make(.resetCamera, "Reset Camera", "Layer", .layers, needs: "a camera moved"),
         ]
