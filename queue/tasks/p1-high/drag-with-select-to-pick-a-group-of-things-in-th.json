@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.2,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T22:40:38.153Z",
-  "updated": "2026-12-14T22:53:38.097Z",
+  "updated": "2026-12-15T03:09:39.148Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14, trying the modeler in Photonz Dev: \"with the selection tool, I can't select a group of things\". Cause found in the task log, not yet reproduced on screen: precise-modelling-the-sketchup-way-a-tape-measur shipped point, edge and face picking (dd8a2283f) and left box-drag picking open because 'Select's drag orbits in this view (a trackpad has no middle button), so a box drag needs a gesture choice'. Decided here, as SketchUp does: Select drag on empty space is the box; orbit moves to Space-drag (already works, modeler-first-solid-walk), two-finger drag, middle button and an O tool. This task takes box picking out of that task's open list; log there.",
@@ -35,6 +35,43 @@
     {
       "t": "2026-12-14T22:53:38.096Z",
       "note": "USER 2026-12-14: \"ok need marque select in that task\". This task IS the marquee: the box drawn by dragging with Select. It is the deliverable, not optional."
+    },
+    {
+      "t": "2026-12-15T02:13:41.591Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T02:17:14.709Z",
+      "note": "Reproduced on today's build (270dddcac) with a walk: a house (4x3 box pulled 2, a gable roof prism), Layer > Model a Solid, Space, a Select drag from above-left of the house to below-right in empty space: the camera turned (header Iso -> Custom) and Picked still reads nothing. Pictures: queue/audits/2026-12-15-modeler-box-pick-0-before-drag-sc.png and -1-today-orbits-sc.png. Note: Space is the Select key in this view, not an orbit hold, so 'Space-drag orbits' in the notes was Select's drag; orbit stays on Control-drag, the middle button, two fingers and a new Orbit tool (O)."
+    },
+    {
+      "t": "2026-12-15T02:41:55.994Z",
+      "note": "Adversarial pass before building: (1) Space is Select's key in this view, so 'Space-drag orbits' meant Select's drag; once Select drags a box, a person who orbited with Space-drag loses it. Orbit stays one gesture away: Control-drag, the middle button, two fingers, and a new Orbit tool on O (SketchUp's key). (2) A SketchUp user expects a box from anywhere; the checklist says a drag that starts on a thing picks that thing, so the box starts only off the model (or, in a pick mode, off anything of that kind). Followed the checklist. (3) The tool bar never holds how you look at the model (UX-PATTERNS placement contract, viewport header row), so Orbit is O and Edit > Tools > Orbit, not a tool bar button."
+    },
+    {
+      "t": "2026-12-15T02:41:56.089Z",
+      "note": "Chose SketchUp's box (everything in it is picked, in front or behind) over Blender's visible-only box, because the task names SketchUp and a visible-only box needs a depth pass that would not fit 16 ms on 10,000 faces; picks behind a face are already drawn faint. Chose a live box (the pick follows the box while it is dragged) because it shows what a let-go will take. Chose to add Shift+Command toggle to clicks too, so click and box keep one rule. Agent route: box arguments (fromX, fromY, toX, toY, change) on run_command modeler_pick_mode, since every command needs a menu bar row and a box has no row of its own."
+    },
+    {
+      "t": "2026-12-15T03:09:07.839Z",
+      "note": "owns these walks: modeler-box-pick-walk"
+    },
+    {
+      "t": "2026-12-15T03:09:19.210Z",
+      "note": "Built: core ModelerPicking.box (window and crossing, follows the pick mode, everything in the box picked) and ModelerPickChange.toggle in Sources/PhotonzCore/ModelerPicking.swift; ModelerSession.pickBox (live, against the pick the box began with); Orbit tool (O, Edit > Tools, kept off the tool bar) and Select's tooltip line in ModelerSession.swift; ModelerSceneNSView: Select press on empty space starts a box, on a thing only clicks, Control or the Orbit tool orbits; ModelerController.dragPickBox/endPickBox; the box drawn under the picks in ModelerPickMarks; run_command modeler_pick_mode fromX/fromY/toX/toY/change for agents, in the skill; walk harness takes a held picture in modelling-view drags. Tests: ModelerBoxPickTests (10) and ModelerBoxPickPerfTests (window 13.8 ms, crossing 12.0 ms on 10,000 faces, debug). Walk modeler-box-pick-walk green at Next defaults, 6 real window pictures, looked at all at full size: solid box left to right over the roof, roof tinted after, dashed box right to left in Front, 4 uprights picked (8 m) with the back one faint in Iso, Orbit turned the camera to Custom keeping the wall picked. The reproduction walk fails on today's build at the same drag (camera turned, nothing picked) and the new walk passes. modeler-four-viewports-walk and modeler-standard-views-walk orbited with a plain Select drag; they now Control-drag (all 21 modeler walks green). Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-15T03:09:19.289Z",
+      "note": "left rough (in the audit, under the follow-up bar): with Orbit in hand nothing on the tool bar is lit; Escape does not cancel a box half way; picks are not undo steps in this view. None clears the bar on its own today: a person reaches Orbit only by pressing O, and Space returns."
+    },
+    {
+      "t": "2026-12-15T03:09:39.146Z",
+      "note": "Marquee select in the modelling view (4439b7f7c): Select drag on empty space draws a box, left to right picks what is wholly inside, right to left what it touches, following the pick mode; Shift adds, Command removes, both toggle; a drag starting on a thing only clicks it. Orbit: Control-drag, middle button, two fingers, Orbit tool on O. Agent box via run_command modeler_pick_mode fromX/fromY/toX/toY/change, in the skill. 10,000 faces: 13.8 ms window, 12.0 ms crossing. Reproduced first (camera turned, nothing picked on 270dddcac); walk modeler-box-pick-walk green at Next defaults with 6 real pictures; all modeler walks and Scripts/test.sh green. Audit queue/audits/2026-12-15-modeler-box-pick.json. Picks are not undo steps in this view (said in the audit)."
     }
-  ]
+  ],
+  "started": "2026-12-15T02:13:41.590Z",
+  "walks": [
+    "modeler-box-pick-walk"
+  ],
+  "completed": "2026-12-15T03:09:39.147Z"
 }
