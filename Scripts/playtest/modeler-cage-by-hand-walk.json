@@ -203,8 +203,20 @@
    "seconds": 0.4
   },
   {
-   "do": "type",
-   "text": "0.35"
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "3"
+  },
+  {
+   "do": "key",
+   "key": "5"
   },
   {
    "do": "wait",
@@ -334,8 +346,16 @@
    "seconds": 0.4
   },
   {
-   "do": "type",
-   "text": "0.3"
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "3"
   },
   {
    "do": "wait",
@@ -421,8 +441,8 @@
    "seconds": 0.4
   },
   {
-   "do": "type",
-   "text": "2"
+   "do": "key",
+   "key": "2"
   },
   {
    "do": "wait",
@@ -580,6 +600,33 @@
   {
    "do": "key",
    "key": "1"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    -5,
+    8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    -5,
+    8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "nothing"
   },
   {
    "do": "wait",

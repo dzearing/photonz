@@ -1,0 +1,30 @@
+{
+  "feature": "Shaping a smooth object by hand",
+  "epic": "modeler-3d",
+  "summary": "You can now make a solid smooth and shape its cage with the pointer: pick its points, edges or faces, drag them with the surface following, and extrude, inset, loop cut, crease, merge, dissolve and bridge, each one undo.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Walk: modeler-cage-by-hand-walk (15 real pictures, screen unlocked). The 4 ms drag frame is the unit speed test ModelerCagePerfTests (5,000 quad cage, level 3, debug build).",
+  "switched": {},
+  "try": [
+    { "do": "Draw a box (Rectangle, then Push Pull), click its top face with Select, and choose Edit > Tools > Make Smooth (or right-click the face)." },
+    { "do": "Press 3 for face picking and click the top of the smooth surface: the cage face it belongs to lights up.", "shot": "2026-12-15-cage-by-hand-2-top-face-picked.png" },
+    { "do": "Press M, click the face, press Up to hold the blue axis, type 0.35 and press Return: it rises exactly that far." },
+    { "do": "With the face still picked press I to inset it, then Option E to extrude it into a cab." },
+    { "do": "Press 2, click a long bottom edge, press Control R, type 2: red rings show where the cuts go. Press Return.", "shot": "2026-12-15-cage-by-hand-7-loop-cut-preview.png" },
+    { "do": "Click the top front edge pieces with Shift and press Shift E: they turn pink, a sharp crease.", "shot": "2026-12-15-cage-by-hand-9-creased.png" },
+    { "do": "Press 1 and drag a corner point: the surface follows the pointer and the distance shows beside it.", "shot": "2026-12-15-cage-by-hand-10-dragging.png" },
+    { "do": "Right-click the smooth object for the same commands and Smoothness (view and render levels).", "shot": "2026-12-15-cage-by-hand-12-shaded.png" }
+  ],
+  "evaluate": [
+    "Does dragging a cage point feel immediate, with the surface keeping up with your hand?",
+    "Are Option E (Extrude) and Option M (Merge) easy to remember, given E and M are the Eraser and Move here?",
+    "Does a picked cage face read clearly as picked, against the red surface and the dark ground?",
+    "Is the pink crease line on the cage enough to tell you which edges are sharp?"
+  ],
+  "rough": [
+    "The shoulder crease is set and drawn pink on the cage, but in the view's flat studio light the hard line on the surface is hard to see on this coarse cage; the real-light render shows it better (slice 1's car walk).",
+    "Extrude pulls out a quarter of the face's mean edge length; there is no drag or typed distance on Extrude itself yet. Move with a typed distance does the rest.",
+    "A double click on the cage does not pick an edge loop yet, and Slide is only for agents so far.",
+    "The 60 fps aim is met for working out the surface (4 ms a frame on a 5,000 quad cage at level 3); the view still rebuilds its whole SceneKit geometry every drag frame, which is unmeasured on a cage that big.",
+    "No mock covers the modelling view's cage editing; keys follow Blender where the view leaves them free (UX-PATTERNS §7)."
+  ]
+}

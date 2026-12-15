@@ -844,10 +844,14 @@ final class ModelerSceneNSView: SCNView {
         }
         // Select on a sweep's path point moves it; anywhere else a click
         // picks and a drag from empty space draws a box.
-        // A press on a smooth object's cage picks that part and drags it.
-        if !controller.session.pressesSomething, controller.session.tool == .select,
-           controller.session.cageUnder(ray(p)) == nil {
-            selecting = (p, controller.session.under(ray(p)) == nil)
+        // A press on a smooth object's cage picks that part and drags it;
+        // with Shift or Command it changes the pick, as a click on a solid.
+        let changing = event.modifierFlags.contains(.shift) || event.modifierFlags.contains(.command)
+        let onCage = controller.session.tool == .select && controller.session.draft == nil
+            && controller.session.cageUnder(ray(p)) != nil
+        if controller.session.tool == .select,
+           onCage ? changing : !controller.session.pressesSomething {
+            selecting = (p, !onCage && controller.session.under(ray(p)) == nil)
             boxing = false
             return
         }
