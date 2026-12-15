@@ -1,0 +1,51 @@
+{
+  "feature": "A finished face in the modelling view reads at once, from either side",
+  "epic": "modeler-3d",
+  "task": "a-rectangle-drawn-in-the-modelling-view-is-plain",
+  "summary": "A rectangle, circle or Pen shape drawn on the ground now shows the moment it is finished: a light face with crisp near black edges a point wide, never hidden by the ground grid. Seen from behind, a face is lit and drawn in a blue grey back tint, and Reverse Faces on its right-click menu turns it over.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the probe with Scripts/playtest/modeler-faces-read-walk.json and modeler-first-solid-walk.json (Screen Recording granted, screen unlocked).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Layer > Model a Solid, then draw a rectangle on the ground with R: click one corner, click the other.",
+      "shot": "2026-12-15-modeler-faces-read-1-ground-rectangle-sc.png"
+    },
+    {
+      "do": "Draw a Pen shape on the ground with N, closing it on its first point.",
+      "shot": "2026-12-15-modeler-faces-read-3-ground-pen-sc.png"
+    },
+    {
+      "do": "Look at the rectangle's edge at full size: two device pixels of near black against the light face.",
+      "shot": "2026-12-15-modeler-faces-read-floor-edge-full-size.png"
+    },
+    {
+      "do": "Pull the rectangle up with P and draw a rectangle, a circle and a Pen shape on its top.",
+      "shot": "2026-12-15-modeler-faces-read-7-top-pen-sc.png"
+    },
+    {
+      "do": "Pick Bottom in the view picker: the ground shapes show their backs in blue grey, the box's bottom its front.",
+      "shot": "2026-12-15-modeler-faces-read-8-from-below-sc.png"
+    },
+    {
+      "do": "Right-click the circle and choose Reverse Faces: from below it is now its front colour. Edit > Tools > Reverse Faces does the same for a picked face.",
+      "shot": "2026-12-15-modeler-faces-read-8b-circle-reversed-sc.png"
+    },
+    {
+      "do": "Switch to four viewports with the layout button: every viewport draws the faces and their edges.",
+      "shot": "2026-12-15-modeler-faces-read-9-four-up-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Does a shape you just finished on the ground read at a glance, without hunting for it?",
+    "Do the edges read as crisp lines at your normal zoom, and at Frame All?",
+    "Is the blue grey back tint clearly a face's back, or does it look like a material or a selection?",
+    "Is Reverse Faces where you would look for it when a face shows its back?"
+  ],
+  "rough": [
+    "Edges are the mock's near black (#111214 in the mock's Shaded frame), 13.3 to 1 against the face; against the dark ground beside a face they read only 1.2 to 1, since one colour cannot be 4.5 to 1 against both a light face and the 0.13 grey ground (the best any single grey reaches is about 3.3 to 1). A face's outline against the ground is carried by the face itself, 11.0 to 1. Matches the mock's Shaded frame (docs/design/mocks/pages/modeler.html).",
+    "The face's front and back: the back tint is SketchUp's convention; the mock does not show a back face, so no mock covers it.",
+    "Reverse Faces turns over the whole open surface a face is part of, and is greyed on a closed solid, whose faces the kernel already keeps facing out. There is no separate Orient Faces: the kernel already keeps every joined surface's faces agreeing, so it would never have anything to do.",
+    "Faces drawn in Textured on the ground are very light (245 of 255) under the studio light; legible, edges still drawn.",
+    "Edges are now a point wide in Shaded and Textured and 1.25 pt in Wireframe and X-ray, the mock's weights; hidden dashes are 1 pt. This also does most of the-modelling-view-draws-its-edges-at-the-mock-s, logged there."
+  ]
+}

@@ -32,7 +32,9 @@
    `profile` a face's id, or a closed flat `drawPath`'s (a shape, its
    `curve`s kept): `path` a `drawPath` step's id or {`loop`: a face's id}
    to go round its outline; it is stood square to the path, and
-   `erasePath` drops a path. To trace a real object (a car), first
+   `erasePath` drops a path. A face's back shows blue grey in the
+   modelling view; `reverse` a face's id turns its open surface over (a
+   closed solid already faces out). To trace a real object (a car), first
    `set_blueprint` its drawings: `path` and `view` (`right`, `top`,
    `front`, `back`) each, `measure` two pixels and the metres between them
    (the wheel centres, the wheelbase), `turn` and `flipped` to stand a

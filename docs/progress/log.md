@@ -24705,3 +24705,11 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Perf: four 4K blueprints in four views while orbiting cost +0.52 / -0.17 / -0.31 ms median against none (bar under 1 ms; `ModelerViewportPerfTests.fourBlueprintsCostUnderAMillisecond`).
 - Walk `modeler-blueprints-walk` (fixtures from `Scripts/make-blueprint-fixtures.py`); audit `queue/audits/2026-12-14-blueprints-in-the-modelling-views.json`.
 - Open (logged on the task): no panel rows for a picked blueprint, no "include in render" switch, no single key.
+
+## 2026-12-15 — a finished face reads at once, from either side (task a-rectangle-drawn-in-the-modelling-view-is-plain)
+
+- The user drew a rectangle and could not see it. Cause, reproduced in `ModelerViewportFaceTests`: faces were moved behind their edges along their own normals, so a ground face sank under the shadow floor and the grid (face 1.0 to 1 against the ground, 71 grid pixels over it). Not a normals problem: the rectangle faces up, and SceneKit already lights a double-sided back face from the eye's side.
+- Fixes in `Sources/PhotonzRender/ModelerViewport.swift`: the ground's grid and lying axes drawn before the model with no depth (`ground(spacing:)`, moved here from the app) and laid under the face nudge (`groundHeight`); faces moved behind their edges away from the eye in a geometry modifier (`behindTheEdges`), right from either side; edges as screen-space quads a point wide (1.25 pt in Wireframe and X-ray) biased toward the eye (`wideLines`); a face's back found from its true normal and tinted blue grey in Shaded (`seenFromEitherSide`). Modelled body files are two-sided for the canvas.
+- Reverse Faces (`ModelerReverse.swift`): turns over the open surface a face is part of; refused for closed solids, which the kernel keeps facing out. Right-click a face, Edit > Tools, and `model_solid` `{"reverse": face}`.
+- Measured: floor face 11.0 to 1 against the ground, edge 13.3 to 1 against the face, 2 px at 2x; orbit of 20,184 faces Shaded median 0.61 ms, four-up 1.54 ms.
+- Walk `modeler-faces-read-walk`; audit `queue/audits/2026-12-15-modeler-faces-read.json`.

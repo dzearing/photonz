@@ -132,6 +132,10 @@ public enum ModelerStep: Hashable, Sendable {
     case followFace(ModelerFaceChoice, along: ModelerPathChoice, hold: ModelerSweepHold, capped: Bool)
     /// A drawn path taken away.
     case erasePath(Int)
+    /// The whole open surface a face is part of turned over, its back made
+    /// its front (Reverse Faces, `ModelerReverse.swift`); refused for a
+    /// closed solid, whose faces already face out.
+    case reverse(ModelerFaceChoice)
 }
 
 /// Why a run of steps stopped. Nothing of the run has landed.
@@ -280,6 +284,8 @@ extension ModelerBody {
         case .erasePath(let id):
             try removePath(id)
             return id
+        case .reverse(let choice):
+            return try reverseFaces(of: face(choice, last: last))
         }
     }
 
@@ -295,7 +301,8 @@ extension ModelerBody {
         let subject: String
         switch step {
         case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
-        case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _): subject = faceName(c)
+        case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _), .reverse(let c):
+            subject = faceName(c)
         case .erase: subject = "the edge"
         case .transform: subject = "what was picked"
         case .transformSolid(let c, _, _): subject = "the solid with " + faceName(c)
@@ -329,6 +336,7 @@ extension ModelerBody {
         case .wouldBreak(let why):
             if case .followPath = step { return "\(subject) was not made: \(why). Nothing was done." }
             if case .followFace = step { return "\(subject) was not made: \(why). Nothing was done." }
+            if case .reverse = step { return "\(subject) was not turned over: \(why). Only an open surface (a face on the ground) turns over." }
             return "that would leave the solid broken (\(why)), so nothing was done."
         case .noSuchEdge:
             if case .followFace = step { return "there is no drawn path with that id; the last answer lists the body's paths." }
@@ -588,6 +596,7 @@ extension AgentTools {
                 ]],
                 "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
                 "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
+                "reverse": ["type": ["string", "integer"], "description": "A face's id or last: turns over the open surface it is part of (a flat face on the ground), its back made its front. A closed solid's faces already face out and refuse."],
             ]]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
@@ -747,7 +756,11 @@ extension AgentTools {
         if let id = step["erasePath"]?.intValue {
             return .success(.erasePath(id))
         }
-        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath or an erasePath.")
+        if step["reverse"] != nil {
+            guard let chosen = face(step["reverse"]), let f = chosen else { return fail("reverse is a face's id or last.") }
+            return .success(.reverse(f))
+        }
+        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath or a reverse.")
     }
 
     /// {"followPath": {"profile", "holes", "path", "closed", "hold", "open",

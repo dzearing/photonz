@@ -60,16 +60,24 @@ public enum PrimitiveModel {
     /// them (four faces of one colour came back all named after the first,
     /// measured 2026-12-12), and a body's faces are all one colour until
     /// something is worn, so its faces could not be dressed one by one.
+    ///
+    /// Its faces are drawn on both sides: a body can be open (a flat face
+    /// drawn on the ground, a surface not yet closed), and a face seen from
+    /// behind must never vanish on the canvas when it reads in the modelling
+    /// view. SceneKit lights a two-sided face's back from the side it is
+    /// seen, as the modelling view does.
     public static func make(_ body: ModelerBody, colorHex: String) -> Made? {
-        make(body.mesh(detail: .standard), colorHex: colorHex, fileExtension: "scn")
+        make(body.mesh(detail: .standard), colorHex: colorHex, fileExtension: "scn", twoSided: true)
     }
 
     /// `mesh` as a model file in `colorHex`: USDZ, or `scn` (SceneKit's own
     /// archive, which keeps every surface and its colour as given).
-    public static func make(_ mesh: PrimitiveMesh, colorHex: String, fileExtension: String = "usdz") -> Made? {
+    public static func make(_ mesh: PrimitiveMesh, colorHex: String, fileExtension: String = "usdz",
+                            twoSided: Bool = false) -> Made? {
         guard mesh.triangleCount > 0 else { return nil }
         let scene = SCNScene()
         let solid = node(mesh, colorHex: colorHex)
+        if twoSided { solid.geometry?.materials.forEach { $0.isDoubleSided = true } }
         if fileExtension == "scn" {
             // Kept as given and read back as given: the colour in sRGB.
             let own = srgb(colorHex)

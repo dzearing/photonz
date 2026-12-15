@@ -218,6 +218,7 @@ final class ModelerStage {
         let picked = Set(session.picks.compactMap { pick -> Int? in if case .face(let face) = pick { face } else { nil } })
         let lit = (pulling ?? hover).map { [$0] } ?? picked
         let dark = isDark
+        let scale = liveViews.first?.window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
         let drawings = view.drawings
         let wearsMaterials = drawings.looks.contains { $0.display.wearsMaterials }
         let dress = wearsMaterials ? controller.dress : ModelerViewport.Dress()
@@ -228,7 +229,14 @@ final class ModelerStage {
             hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
             dashedAt = nil
         }
-        if shape?.body != shown { shape = (shown, ModelerViewport.Shape(shown)) }
+        if shape?.body != shown {
+            shape = (shown, ModelerViewport.Shape(shown))
+            // The ground a hair under the faces nudged behind their edges,
+            // so a face drawn on the ground is never under it.
+            let y = ModelerViewport.groundHeight(below: shape?.shape)
+            gridNode.position = SCNVector3(0, y, 0)
+            shadowFloor.position = SCNVector3(0, y - 0.0005, 0)
+        }
         for slot in drawingNodes.indices {
             guard slot < drawings.looks.count else {
                 if drawn[slot] != nil {
@@ -241,7 +249,7 @@ final class ModelerStage {
             let look = ModelerViewport.Look(display: paneLook.display, showsEdges: paneLook.showsEdges,
                                             colourHex: controller.colorHex, lit: lit,
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
-                                            dark: dark)
+                                            dark: dark, scale: scale)
             let wanted = Drawn(body: shown, look: look)
             if wanted != drawn[slot] {
                 drawn[slot] = wanted
@@ -753,23 +761,9 @@ final class ModelerSceneNSView: SCNView {
     /// blue (up) and green (in depth), each a node of its own so Show can
     /// leave one out.
     static func groundGrid(spacing: Double = 1) -> [SCNNode] {
-        var runs: [[Vec3]] = []
-        let reach = 40.0 * spacing
-        for i in -40...40 where i != 0 {
-            let k = Double(i) * spacing
-            runs.append([Vec3(k, 0, -reach), Vec3(k, 0, reach)])
-            runs.append([Vec3(-reach, 0, k), Vec3(reach, 0, k)])
-        }
-        let grid = ModelerViewport.lines(runs, colour: NSColor(white: 0.5, alpha: 0.22)) ?? SCNNode()
+        let (grid, axes) = ModelerViewport.ground(spacing: spacing, axisColours: axisColours)
         grid.name = gridName
-        let axes = SCNNode()
         axes.name = axesName
-        for axis in ModelerAxis.allCases {
-            let d = axis.direction
-            if let line = ModelerViewport.lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? redline) {
-                axes.addChildNode(line)
-            }
-        }
         return [grid, axes]
     }
 
@@ -916,6 +910,15 @@ final class ModelerSceneNSView: SCNView {
             item.target = self
             item.representedObject = NSValue(point: viewPoint(event))
             menu.addItem(item)
+            // Which side of an open surface is its front is the person's
+            // call; a closed solid's faces already face out.
+            let reverse = NSMenuItem(title: "Reverse Faces", action: #selector(reverseFacesFromMenu(_:)), keyEquivalent: "")
+            reverse.target = self
+            reverse.representedObject = face
+            reverse.isEnabled = session.body.canReverseFaces(of: face)
+            menu.autoenablesItems = false
+            item.isEnabled = true
+            menu.addItem(reverse)
         }
         // On a blueprint, locked or not: its own rows (a locked one only
         // offers to unlock).
@@ -1031,6 +1034,11 @@ final class ModelerSceneNSView: SCNView {
     @objc private func switchSweepHold(_ sender: NSMenuItem) {
         guard let sweep = sender.representedObject as? Int else { return }
         controller.switchHold(of: sweep)
+    }
+
+    @objc private func reverseFacesFromMenu(_ sender: NSMenuItem) {
+        guard let face = sender.representedObject as? Int else { return }
+        controller.reverseFaces(face)
     }
 
     @objc private func followPathFromMenu(_ sender: NSMenuItem) {

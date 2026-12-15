@@ -226,6 +226,8 @@ struct EveryMenuCommandHasANameTests {
             "holds the axis a line is drawn along by the pointer; an agent gives model_solid exact points",
         "toolsMenu: \"Unlock Axis\"":
             "lets go of an axis held for the pointer; an agent gives model_solid exact points",
+        "toolsMenu: \"Reverse Faces\"":
+            "turns over the face a person picked; an agent names the face in model_solid's reverse step",
         "toolsMenu: \"Blade\"":
             "picks up a tool for the pointer; an agent works through commands, not a pointer",
         "toolsMenu: \"Decrease Brush Size\"":

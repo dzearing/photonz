@@ -1,0 +1,688 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-faces-read-walk",
+ "seed": "A finished face reads at once (task a-rectangle-drawn-in-the-modelling-view-is-plain), at Next defaults, no flag changed. Layer > Model a Solid; a rectangle, a circle and a Pen triangle drawn on the ground, each photographed the moment it is finished; the rectangle pulled into a box and the same three drawn on its top; then the view from below (the ground faces' backs in the back tint), the circle turned over by its right-click Reverse Faces, four-up, Textured and X-ray. Clicks are in model space (metres).",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_view\",\"arguments\":{\"view\":\"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "key",
+   "key": "r"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -3,
+    0,
+    -1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -3,
+    0,
+    -1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    -1,
+    0,
+    1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1,
+    0,
+    1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "1-ground-rectangle",
+   "note": "a 2 by 2 rectangle just finished on the ground: a light face, dark edges, no grid over it"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-ground-rectangle"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    1,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    1,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    1.8,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    1.8,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "2-ground-circle",
+   "note": "a circle just finished on the ground"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-ground-circle"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -1,
+    0,
+    2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1,
+    0,
+    2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    1,
+    0,
+    2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    1,
+    0,
+    2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    -1,
+    0,
+    2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1,
+    0,
+    2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "3-ground-pen",
+   "note": "a Pen triangle just closed on the ground"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-ground-pen"
+  },
+  {
+   "do": "key",
+   "key": "p"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "4-box",
+   "note": "the rectangle pulled up 1 into a box"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-box"
+  },
+  {
+   "do": "key",
+   "key": "r"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.7,
+    1,
+    -0.7
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.7,
+    1,
+    -0.7
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.2,
+    1,
+    -0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.2,
+    1,
+    -0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "5-top-rectangle",
+   "note": "a rectangle just finished on the box's top"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-top-rectangle"
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.6,
+    1,
+    0.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.6,
+    1,
+    0.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.3,
+    1,
+    0.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.3,
+    1,
+    0.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "6-top-circle",
+   "note": "a circle just finished on the box's top"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-top-circle"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.8,
+    1,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.8,
+    1,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.3,
+    1,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.3,
+    1,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.5,
+    1,
+    0.8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.5,
+    1,
+    0.8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    -2.8,
+    1,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    -2.8,
+    1,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "7-top-pen",
+   "note": "a Pen triangle just closed on the box's top"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-top-pen"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_view\",\"arguments\":{\"view\":\"bottom\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "8-from-below",
+   "note": "from below: the ground faces show their backs in the blue grey back tint, edges still drawn"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-from-below"
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    1,
+    0,
+    0
+   ],
+   "space": "model",
+   "choose": "Reverse Faces"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "8b-circle-reversed",
+   "note": "right-click the circle, Reverse Faces: seen from below it is now its front, the model's own colour; the triangle still shows its back"
+  },
+  {
+   "do": "snapshot",
+   "name": "8b-circle-reversed"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_view\",\"arguments\":{\"view\":\"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_layout\",\"arguments\":{\"layout\":\"four\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "9-four-up",
+   "note": "four-up: every viewport draws the faces and their edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "9-four-up"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_layout\",\"arguments\":{\"layout\":\"one\",\"viewport\":\"4\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_display\",\"arguments\":{\"mode\":\"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "10-textured",
+   "note": "Textured: the same faces and edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "10-textured"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_display\",\"arguments\":{\"mode\":\"xray\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "11-xray",
+   "note": "X-ray: veils and edges"
+  },
+  {
+   "do": "snapshot",
+   "name": "11-xray"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\":\"modeler_display\",\"arguments\":{\"mode\":\"shaded\"}}"
+  }
+ ]
+}

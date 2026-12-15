@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:15:56.076Z",
-  "updated": "2026-12-14T13:16:31.038Z",
+  "updated": "2026-12-15T01:04:32.476Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the-modelling-view-shows-a-model-as-wireframe-sh. Edges are SCNGeometryElement .line primitives (Sources/PhotonzRender/ModelerViewport.swift, lines()), which Metal always rasterises 1 pixel wide. A wider line needs quads: each segment as 4 vertices carrying the other end in a spare source, expanded in screen space by a geometry shader modifier (scn_frame.inverseResolution, scn_node.modelViewProjectionTransform and its inverse). The draft outline, guides and grid use the same lines() and could share it. Mock: docs/design/mocks/pages/modeler.html (shownSt 1.25, hiddenSt 1 with dasharray 4 4).",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-14T13:16:31.037Z",
       "note": "seq 90 -> 60"
+    },
+    {
+      "t": "2026-12-15T01:04:32.475Z",
+      "note": "2026-12-15, from a-rectangle-drawn-in-the-modelling-view-is-plain: model edges are now screen-space quads (ModelerViewport.wideLines, a geometry modifier moving each corner across in view space, biased toward the eye by 1.5x the width in pixel-depth so a face tipping toward the eye never takes half the band). Widths: 1.25 pt facing edges in Wireframe/X-ray, 1 pt in Shaded/Textured, 1 pt hidden dashes, times the window's backingScaleFactor (Look.scale). Measured: Shaded floor edge 2 device px at 2x. Still 1 px: the draft outline, guides and the ground grid (lines() without width). Perf: 20,184-face orbit Shaded median 0.61 ms, four-up 1.54 ms. Left for this task: measure Wireframe at 2x against its bar and the corner joins (quads leave a notch at sharp corners)."
     }
   ],
   "walks": [

@@ -461,6 +461,20 @@ final class ModelerController {
         say(session.body.sweeps?[sweep]?.hold == .level ? "Keep level" : "Turn with the path")
     }
 
+    /// Reverse Faces: the open surface `face` is part of turned over, its
+    /// back made its front (a closed solid's faces already face out).
+    func reverseFaces(_ face: Int) {
+        guard session.body.canReverseFaces(of: face) else { return }
+        apply([.reverse(.id(face))])
+        say("Faces reversed")
+    }
+
+    /// The picked face Reverse Faces would turn over, if one can be.
+    var reversibleFace: Int? {
+        session.picks.lazy.compactMap { pick -> Int? in if case .face(let f) = pick { f } else { nil } }
+            .first { self.session.body.canReverseFaces(of: $0) }
+    }
+
     /// The right-click menu's Follow Path: the face under the pointer is the
     /// profile, and the next click picks the path.
     func followFrom(_ ray: ModelerRay) {

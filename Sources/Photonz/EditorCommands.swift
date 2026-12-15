@@ -1477,6 +1477,10 @@ struct EditorCommands: Commands {
         Toggle("Keep Level", isOn: Binding(
             get: { modeler.session.sweepHold == .level },
             set: { _ in editor?.run(.modelerKeepLevel) }))
+        // The picked open surface turned over (the face's right-click menu
+        // has it too); a closed solid's faces already face out.
+        Button("Reverse Faces") { modeler.reversibleFace.map(modeler.reverseFaces) }
+            .disabled(modeler.reversibleFace == nil)
         Divider()
         ForEach(ModelerAxis.allCases, id: \.self) { axis in
             Button("Lock \(axis.title) Axis") { modeler.holdAxis(axis) }

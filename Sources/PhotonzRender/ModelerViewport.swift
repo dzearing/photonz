@@ -48,16 +48,28 @@ public enum ModelerViewport {
         public var dress: Dress
         /// The view's dark ground (light edges) or light one (dark edges).
         public var dark: Bool
+        /// Pixels to a point on the screen drawn to, so an edge is as wide in
+        /// points on a Retina screen as on any other.
+        public var scale: CGFloat
 
         public init(display: ModelerDisplay, showsEdges: Bool = true, colourHex: String, lit: Set<Int> = [],
-                    dress: Dress = Dress(), dark: Bool) {
+                    dress: Dress = Dress(), dark: Bool, scale: CGFloat = 2) {
             self.display = display
             self.showsEdges = showsEdges
             self.colourHex = colourHex
             self.lit = lit
             self.dress = dress
             self.dark = dark
+            self.scale = scale
         }
+
+        /// How wide an edge facing the eye is drawn, in points: the mock's
+        /// 1.25 where edges are the whole picture (Wireframe and X-ray), 1
+        /// over faces (Shaded and Textured).
+        public var edgeWidth: CGFloat { display.showsHiddenEdges ? 1.25 : 1 }
+
+        /// A hidden edge's dashes, in points (the mock's 1).
+        public var hiddenWidth: CGFloat { 1 }
 
         /// Edges facing the eye: light on the dark ground, near black on the
         /// light one in Wireframe and X-ray; dark against the faces otherwise.
@@ -75,6 +87,9 @@ public enum ModelerViewport {
 
     /// The order things are drawn in (`renderingOrder`).
     public enum Order {
+        /// The ground's lines: after the shadow floor, before the model,
+        /// writing no depth, so a face covers them wherever it lies.
+        public static let ground = -5
         public static let seeThrough = 10
         public static let hidden = 15
         public static let depth = 18
@@ -100,11 +115,12 @@ public enum ModelerViewport {
     public struct Shape: Sendable {
         public let mesh: PrimitiveMesh
         public let runs: [[Vec3]]
-        /// The corners as SceneKit takes them, worked out once: moved a hair
-        /// in from their faces (`nudge`) and as they are, with normals and
-        /// texture coordinates.
-        let nudged: [SCNVector3]
+        /// The corners as SceneKit takes them, worked out once, with normals
+        /// and texture coordinates.
         let exact: [SCNVector3]
+        /// How far faces are drawn behind their edges, away from the eye
+        /// (`behindTheEdges`), in metres: 0.08 per cent of the model's size.
+        public let nudge: Float
         let normals: [SCNVector3]
         let uvs: [CGPoint]
         /// Every face's triangles in one list, for the modes that draw all
@@ -120,10 +136,7 @@ public enum ModelerViewport {
             self.runs = runs
             let e = mesh.extent
             let nudge = Float(max(Double(max(e.x, e.y, e.z)) * 0.0008, 1e-4))
-            nudged = zip(mesh.positions, mesh.normals).map { p, n in
-                let q = p - n * nudge
-                return SCNVector3(q.x, q.y, q.z)
-            }
+            self.nudge = nudge
             exact = mesh.positions.map { SCNVector3($0.x, $0.y, $0.z) }
             normals = mesh.normals.map { SCNVector3($0.x, $0.y, $0.z) }
             uvs = mesh.uvs.count == mesh.positions.count
@@ -131,8 +144,8 @@ public enum ModelerViewport {
             all = mesh.surfaces.flatMap(\.indices)
         }
 
-        func sources(nudged: Bool, uvs: Bool = false) -> [SCNGeometrySource] {
-            var out = [SCNGeometrySource(vertices: nudged ? self.nudged : exact), SCNGeometrySource(normals: normals)]
+        func sources(uvs: Bool = false) -> [SCNGeometrySource] {
+            var out = [SCNGeometrySource(vertices: exact), SCNGeometrySource(normals: normals)]
             if uvs, !self.uvs.isEmpty { out.append(SCNGeometrySource(textureCoordinates: self.uvs)) }
             return out
         }
@@ -160,6 +173,17 @@ public enum ModelerViewport {
         }
     }
 
+    /// Where the ground's grid, axes and shadow floor are laid for `shape`:
+    /// a hair under the ground, twice as far as faces are drawn behind
+    /// their edges, so a face lying on the ground (pushed that hair away
+    /// from an eye above) is never hidden by the shadow floor. Until
+    /// 2026-12-15 the ground sat at 0 and a rectangle drawn on it vanished
+    /// the moment it was finished.
+    public static func groundHeight(below shape: Shape?) -> Float {
+        guard let shape else { return 0 }
+        return -2 * shape.nudge
+    }
+
     public static func model(_ shape: Shape, look: Look) -> Model {
         let runs = shape.runs
         var made = Model(faces: nil, depth: nil, edges: nil, runs: runs, triangles: shape.mesh.triangleCount)
@@ -175,18 +199,57 @@ public enum ModelerViewport {
         case .wireframe:
             made.depth = depthFaces(shape)
         }
-        if look.display.drawsEdges(showEdges: look.showsEdges), let node = lines(runs, colour: look.edgeColour) {
+        if look.display.drawsEdges(showEdges: look.showsEdges),
+           let node = lines(runs, colour: look.edgeColour, width: look.edgeWidth * look.scale) {
             node.renderingOrder = Order.edges
             made.edges = node
         }
         return made
     }
 
+    /// The ground's grid, a line every `spacing` 40 out each way, and the
+    /// three axes, each axis a node of its own. The lines that lie ON the
+    /// ground (the grid, red and green) are drawn before the model and write
+    /// no depth, so a face on the ground covers them instead of fighting
+    /// them for depth: at a modelling distance a hair between a face and a
+    /// line is below what the depth buffer tells apart, and the grid came
+    /// through a finished rectangle in dots (measured 2026-12-15). The axis
+    /// standing up (blue) is drawn with the model, hidden by what stands in
+    /// front of it.
+    public static func ground(spacing: Double, axisColours: [ModelerAxis: NSColor],
+                              gridColour: NSColor = NSColor(white: 0.5, alpha: 0.22)) -> (grid: SCNNode, axes: SCNNode) {
+        var runs: [[Vec3]] = []
+        let reach = 40.0 * spacing
+        for i in -40...40 where i != 0 {
+            let k = Double(i) * spacing
+            runs.append([Vec3(k, 0, -reach), Vec3(k, 0, reach)])
+            runs.append([Vec3(-reach, 0, k), Vec3(reach, 0, k)])
+        }
+        let grid = lines(runs, colour: gridColour) ?? SCNNode()
+        underTheModel(grid)
+        let axes = SCNNode()
+        for axis in ModelerAxis.allCases {
+            let d = axis.direction
+            guard let line = lines([[d * -reach, d * reach]], colour: axisColours[axis] ?? .systemRed) else { continue }
+            if abs(d.y) < 0.5 { underTheModel(line) }
+            axes.addChildNode(line)
+        }
+        return (grid, axes)
+    }
+
+    /// A line on the ground drawn before the model, writing no depth.
+    static func underTheModel(_ node: SCNNode) {
+        node.renderingOrder = Order.ground
+        node.geometry?.firstMaterial?.writesToDepthBuffer = false
+        node.geometry?.firstMaterial?.readsFromDepthBuffer = false
+    }
+
     /// The hidden edges: every edge cut into dashes about a hundredth of the
     /// camera's distance long, dimmed, drawn whatever stands in front of it.
     public static func hiddenEdges(_ runs: [[Vec3]], look: Look, distance: Double) -> SCNNode? {
         let dashes = ModelerDisplay.dashes(runs, length: max(distance * 0.009, 0.002))
-        guard let node = lines(dashes, colour: look.hiddenColour, onTop: true) else { return nil }
+        guard let node = lines(dashes, colour: look.hiddenColour, onTop: true, width: look.hiddenWidth * look.scale)
+        else { return nil }
         node.renderingOrder = Order.hidden
         return node
     }
@@ -214,8 +277,10 @@ public enum ModelerViewport {
         return m
     }
 
-    /// Runs of points as lines.
-    public static func lines(_ runs: [[Vec3]], colour: NSColor, onTop: Bool = false) -> SCNNode? {
+    /// Runs of points as lines: one pixel wide, or `width` pixels wide
+    /// (`wideLines`).
+    public static func lines(_ runs: [[Vec3]], colour: NSColor, onTop: Bool = false, width: CGFloat? = nil) -> SCNNode? {
+        if let width, width > 1 { return wideLines(runs, colour: colour, onTop: onTop, width: width) }
         var vertices: [SCNVector3] = []
         var indices: [UInt32] = []
         for run in runs where run.count > 1 {
@@ -232,6 +297,130 @@ public enum ModelerViewport {
         return node
     }
 
+    /// The back of a face in Shaded: a cool blue grey, plainly not the
+    /// model's own colour, the way SketchUp tells a face's back from its
+    /// front.
+    public static let backTint = SIMD3<Float>(0.42, 0.52, 0.68)
+
+    /// Lights every face from the side the eye is on: a fragment seen from
+    /// behind its face is lit with the normal turned toward the eye, so no
+    /// face ever reads dark because its normal points away (an inward face,
+    /// a flat face seen from below, the inside of a box). Which side is seen
+    /// is read off the face's own normal, carried from the corners as it is
+    /// (SceneKit turns the lighting normal of a back face round before a
+    /// modifier sees it, so that one cannot tell). With `backTint`, the back
+    /// is drawn in `backTint` (Shaded), as SketchUp tells a face's back from
+    /// its front; without, only lit right (Textured and the pictures, where
+    /// a face wears its material on both sides).
+    public static func seenFromEitherSide(_ material: SCNMaterial, backTint tinted: Bool, nudge: Float) {
+        let t = backTint
+        let tint = tinted
+            ? "_surface.diffuse.rgb = mix(_surface.diffuse.rgb, float3(\(t.x), \(t.y), \(t.z)), 0.85);" : ""
+        material.shaderModifiers = [
+            .geometry: """
+            #pragma varyings
+            float3 photonzFaceNormal;
+            #pragma body
+            out.photonzFaceNormal = (scn_node.normalTransform * float4(_geometry.normal, 0.0)).xyz;
+            \(behindTheEdges(nudge))
+            """,
+            .surface: """
+            if (dot(in.photonzFaceNormal, _surface.view) < 0.0) {
+                if (dot(_surface.normal, _surface.view) < 0.0) { _surface.normal = -_surface.normal; }
+                \(tint)
+            }
+            """,
+        ]
+    }
+
+    /// Moves a face's corners `nudge` metres away from the eye, so the edges
+    /// that bound it are never half hidden by it, from whichever side it is
+    /// seen. Until 2026-12-15 the faces were moved in along their own
+    /// normals once, which is away from the eye only from the front: from
+    /// behind (a flat face seen from below) the face came forward over its
+    /// own edges, and a face on the ground sank under the ground's grid.
+    static func behindTheEdges(_ nudge: Float) -> String {
+        """
+        float4 photonzSeen = scn_node.modelViewTransform * float4(_geometry.position.xyz, 1.0);
+        float3 photonzAway = scn_frame.projectionTransform[3][3] > 0.5
+            ? float3(0.0, 0.0, -1.0) : normalize(photonzSeen.xyz);
+        photonzSeen.xyz += photonzAway * \(nudge);
+        _geometry.position = scn_node.inverseModelViewTransform * photonzSeen;
+        """
+    }
+
+    /// Runs of points as lines `width` pixels wide, at any distance and
+    /// zoom. Metal draws a line primitive one pixel wide whatever is asked,
+    /// half a point on a Retina screen, so an edge on the boundary of a
+    /// face fell half on the ground and barely read. Each segment is two
+    /// triangles whose corners sit on its two ends, each corner carrying
+    /// the other end (in its normal) and its side (in its first texture
+    /// coordinate); the geometry modifier moves each corner sideways on the
+    /// screen by half the width, so the depth along the line is the line's
+    /// own and the faces behind it are untouched.
+    static func wideLines(_ runs: [[Vec3]], colour: NSColor, onTop: Bool, width: CGFloat) -> SCNNode? {
+        var here: [SCNVector3] = []
+        var there: [SCNVector3] = []
+        var sides: [CGPoint] = []
+        var indices: [UInt32] = []
+        for run in runs where run.count > 1 {
+            for i in 0..<(run.count - 1) {
+                let a = SCNVector3(run[i].x, run[i].y, run[i].z), b = SCNVector3(run[i + 1].x, run[i + 1].y, run[i + 1].z)
+                let start = UInt32(here.count)
+                here += [a, a, b, b]
+                there += [b, b, a, a]
+                // Seen from each end the other lies the opposite way, so a
+                // side of +1 at b is the side of -1 at a: the corners go
+                // round the band, a left, a right, b right, b left.
+                sides += [CGPoint(x: 1, y: 0), CGPoint(x: -1, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: -1, y: 0)]
+                indices += [start, start + 1, start + 2, start, start + 2, start + 3]
+            }
+        }
+        guard !indices.isEmpty else { return nil }
+        let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: here), SCNGeometrySource(normals: there),
+                                             SCNGeometrySource(textureCoordinates: sides)],
+                                   elements: [SCNGeometryElement(indices: indices, primitiveType: .triangles)])
+        let material = flat(colour, onTop: onTop)
+        material.shaderModifiers = [.geometry: """
+        float4 photonzHere = scn_node.modelViewProjectionTransform * float4(_geometry.position.xyz, 1.0);
+        float4 photonzThere = scn_node.modelViewProjectionTransform * float4(_geometry.normal, 1.0);
+        float photonzNear = 1e-4;
+        if (photonzThere.w < photonzNear && photonzHere.w > photonzNear) {
+            float photonzT = (photonzHere.w - photonzNear) / (photonzHere.w - photonzThere.w);
+            photonzThere = mix(photonzHere, photonzThere, photonzT);
+        }
+        float2 photonzPixels = 1.0 / scn_frame.inverseResolution;
+        float2 photonzA = photonzHere.xy / max(photonzHere.w, photonzNear);
+        float2 photonzB = photonzThere.xy / max(photonzThere.w, photonzNear);
+        float2 photonzRun = (photonzB - photonzA) * photonzPixels;
+        float photonzLength = length(photonzRun);
+        float4 photonzSeen = scn_node.modelViewTransform * float4(_geometry.position.xyz, 1.0);
+        if (photonzLength > 1e-6) {
+            float2 photonzAcross = float2(-photonzRun.y, photonzRun.x) / photonzLength;
+            float2 photonzShift = photonzAcross * (\(Float(width)) * 0.5) * 2.0 / photonzPixels
+                * _geometry.texcoords[0].x * photonzHere.w;
+            // Moved across in the eye's own space, not back through the
+            // projection: its inverse, with the near plane a centimetre
+            // out, loses millimetres of depth and the face behind won.
+            photonzSeen.x += photonzShift.x / scn_frame.projectionTransform[0][0];
+            photonzSeen.y += photonzShift.y / scn_frame.projectionTransform[1][1];
+        }
+        // Brought toward the eye by three times its half width, in what a
+        // pixel measures at its depth: the band lies across the face it
+        // bounds, and where that face tips toward the eye its far side is
+        // nearer than the line, so without this the face took half the band.
+        float photonzPixel = photonzHere.w * 2.0 * scn_frame.inverseResolution.y / scn_frame.projectionTransform[1][1];
+        float3 photonzToward = scn_frame.projectionTransform[3][3] > 0.5
+            ? float3(0.0, 0.0, 1.0) : -normalize(photonzSeen.xyz);
+        photonzSeen.xyz += photonzToward * photonzPixel * \(Float(width) * 1.5);
+        _geometry.position = scn_node.inverseModelViewTransform * photonzSeen;
+        """]
+        geometry.firstMaterial = material
+        let node = SCNNode(geometry: geometry)
+        if onTop { node.renderingOrder = Order.onTop }
+        return node
+    }
+
     static func isLit(_ name: String, _ lit: Set<Int>) -> Bool {
         name.hasPrefix("Face") && Int(name.dropFirst(4)).map(lit.contains) == true
     }
@@ -243,12 +432,14 @@ public enum ModelerViewport {
         base.lightingModel = .lambert
         base.diffuse.contents = colour(colourHex)
         base.isDoubleSided = true
+        seenFromEitherSide(base, backTint: true, nudge: shape.nudge)
         let picked = SCNMaterial()
         picked.lightingModel = .lambert
         picked.diffuse.contents = colour(colourHex).blended(withFraction: 0.45, of: .controlAccentColor)
         picked.isDoubleSided = true
+        seenFromEitherSide(picked, backTint: true, nudge: shape.nudge)
         let parts = shape.grouped { isLit($0, lit) }
-        let geometry = SCNGeometry(sources: shape.sources(nudged: true), elements: parts.map(\.1))
+        let geometry = SCNGeometry(sources: shape.sources(), elements: parts.map(\.1))
         geometry.materials = parts.map { $0.0 ? picked : base }
         return SCNNode(geometry: geometry)
     }
@@ -272,7 +463,7 @@ public enum ModelerViewport {
                     material: dress.worn.first(where: { $0.surface == name })?.material ?? whole,
                     lit: isLit(name, lit))
         }
-        let geometry = SCNGeometry(sources: shape.sources(nudged: true, uvs: true), elements: parts.map(\.1))
+        let geometry = SCNGeometry(sources: shape.sources(uvs: true), elements: parts.map(\.1))
         geometry.materials = parts.map { wearing, _ in
             let material = SCNMaterial()
             material.lightingModel = .physicallyBased
@@ -280,6 +471,7 @@ public enum ModelerViewport {
             material.roughness.contents = 0.55
             material.metalness.contents = 0
             material.isDoubleSided = true
+            seenFromEitherSide(material, backTint: false, nudge: shape.nudge)
             if let name = wearing.picture, let picture = dress.pictures[name] {
                 material.name = name
                 material.diffuse.contents = CGColor(gray: 0, alpha: 1)
@@ -320,7 +512,7 @@ public enum ModelerViewport {
         let base = veil(colour(colourHex), dark ? 0.08 : 0.11)
         let picked = veil(.controlAccentColor, 0.28)
         let parts = shape.grouped { isLit($0, lit) }
-        let geometry = SCNGeometry(sources: shape.sources(nudged: false), elements: parts.map(\.1))
+        let geometry = SCNGeometry(sources: shape.sources(), elements: parts.map(\.1))
         geometry.materials = parts.map { $0.0 ? picked : base }
         let node = SCNNode(geometry: geometry)
         node.renderingOrder = Order.seeThrough
@@ -334,7 +526,8 @@ public enum ModelerViewport {
         m.lightingModel = .constant
         m.colorBufferWriteMask = []
         m.isDoubleSided = true
-        let geometry = SCNGeometry(sources: shape.sources(nudged: true),
+        m.shaderModifiers = [.geometry: behindTheEdges(shape.nudge)]
+        let geometry = SCNGeometry(sources: shape.sources(),
                                    elements: shape.grouped { _ in true }.map(\.1))
         geometry.materials = [m]
         let node = SCNNode(geometry: geometry)
