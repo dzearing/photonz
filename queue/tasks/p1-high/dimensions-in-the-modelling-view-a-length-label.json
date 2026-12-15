@@ -1,0 +1,38 @@
+{
+  "id": "dimensions-in-the-modelling-view-a-length-label",
+  "title": "Dimensions in the modelling view: a length label pinned to the model in 3D, its chip always facing the camera, shown in the model's units and format",
+  "goal": "A person can put a dimension on any edge, between two points, or as a radius or diameter, and it stays attached to the model: extension lines in 3D, a label chip that always turns to face the camera and stays readable at any zoom, and a length that updates when the model changes. The number reads in the model's units, with options for how it is written.",
+  "epic": "3d-modeler",
+  "priority": "p1-high",
+  "seq": 0.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T17:05:33.417Z",
+  "updated": "2026-12-15T17:05:33.574Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"when we're working in 3d, I want the measure labels to attach to things in 3d (where the chips face the camera correctly. We can use this to show the length of something in appropriate units (we might need options for changing the display format)\"\n\nToday (grep only, not reproduced): the only measurement text is the live readout while measuring or sizing, Sources/Photonz/Modeler/ModelingView.swift:107 readout(in:pane:), fed by session.readout/readoutAnchor; ModelerMeasure in Sources/PhotonzCore/ModelerGuides.swift:186 is the tape measure. Units and precision exist in Sources/PhotonzCore/ModelerUnits.swift (mm, cm, m, in, ftin; precisions per unit) and are set by modeler_units: reuse that, extend it with the format options rather than a second unit system. SketchUp's Dimension tool is the reference behaviour.\n\nLook: chips match the 2D redline measurement chips (same material and type) so a measure reads the same in 2D and 3D. Traps: billboarding must use the viewport's own camera, not the active one, in the four-viewport layout; in parallel views size by pixels not depth; associativity needs stable point ids across edits (cage numbers change between edits, see the smooth cage task), so attach to topology that survives or re-resolve and flag. Agent tools speak metres; formatting is display only.",
+  "acceptance": [
+    "Reproduce first: confirm today the modelling view has only the transient readout while measuring or sizing (ModelingView readout) and no dimension that stays on the model; record it in the audit.",
+    "A Dimension tool (and a right-click 'Add Dimension' on a picked edge): click an edge, or two points, then drag out to set how far the dimension line stands off; a circle or arc gives a radius or diameter. The dimension line and its extension lines are drawn in 3D, at the offset, in the plane the drag chose.",
+    "The chip faces the camera in every viewport and every view (perspective, parallel, the four-viewport layout, while orbiting at 60 fps), stays the same size on screen at any zoom, never mirrors or reads upside down, and sits centred on its dimension line. Measured: in a scripted orbit through 360 degrees, the chip's text is upright and unmirrored in every frame and its on-screen height varies under 1 px.",
+    "Dimensions are associative: change the model (push-pull, move, scale, a typed size) and the dimension's ends follow the points they are attached to and its number updates live. Deleting the geometry deletes or flags the dimension, never leaves it pointing at nothing.",
+    "The number reads in the model's units (modeler_units) and precision. Display options, per model with a per-dimension override in the inspector: unit, precision, decimal or fractional inches (1/2 to 1/64), feet and inches written 5' 3 1/2\", whether the unit is shown, and a leading 'R' or diameter sign for radii. Changing the model's units rewrites every dimension that has no override. Each format checked by unit test on PhotonzCore (pure formatter, round trip of the Codable options).",
+    "Labels never fight: two chips that would overlap on screen are nudged apart or one is hidden behind a count, and a chip never sits over the picked object's handles (the user's rule: never cover what is being manipulated). A dimension behind the model is drawn dimmed, not hidden, so it can still be found.",
+    "Edit in place: double click a chip to type a new length, which resizes the model along that dimension the way typing into Move does (Esc cancels). Dimensions can be picked, moved off further, hidden as a group, and are kept in the saved document.",
+    "Dimensions are off in rendered pictures and reels by default; a switch shows them, drawn the same way, for a callout shot.",
+    "Agents: a model_solid step (or command) adds a dimension between two points or on an edge with its offset and format, and the answer returns its measured length; the skill teaches it in the modelling recipe per the runner rule, with one Scripts/model-eval.sh brief that dimensions its build and checks the numbers it reads back.",
+    "A walk under Scripts/playtest/ dimensions a box and a cylinder, orbits, changes units from mm to ft-in, types a new length into a chip, and photographs each viewport; audit under queue/audits/ with those pictures, full-size crops of chips at three zooms, and the orbit measurement; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T17:05:33.419Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-15T17:05:33.573Z",
+      "note": "seq 4110 -> 0.5"
+    }
+  ]
+}
