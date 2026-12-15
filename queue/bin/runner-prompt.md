@@ -169,7 +169,7 @@ The machine you run on is the user's. Anything you start, you finish.
   whole set that finished on 2026-12-06 had 30 failing walks, and most looked
   like exactly this: Animating Count 28 not 24, the panel's sections in a new
   order, menus with new items.
-  The whole set is about 1250 walks and about 445 minutes, which is 44 times the 600s ceiling
+  The whole set is about 1320 walks and about 465 minutes, which is 46 times the 600s ceiling
   on your background work, so starting it inside a task ends with you
   terminated and your task handed back unfinished. That is not hypothetical:
   eight of the twenty recorded runner failures are exactly this, including
