@@ -4,12 +4,12 @@
   "goal": "Today the only way into the modeler is Layer > Model a Solid inside a picture, and the window still says Image the whole time. The focus success list asks for a SketchUp user to build a house without being taught, which cannot happen if they cannot find where modelling starts. Give 3D modelling a door a newcomer finds in Next at default settings.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 210,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:17:33.160Z",
-  "updated": "2026-12-14T13:17:37.343Z",
+  "updated": "2026-12-15T13:43:55.576Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Daily digest design review 2026-12-14, judging the focus as a user: every modeler audit starts with a picture and Layer > Model a Solid (queue/audits/2026-12-14-house-1-front-right-textured-sc.png shows the Image chip while modelling). The manager pass of 2026-12-13 left this as an open thread (queue/manager/2026-12-13-1455.md, Open threads). Focus success item 1 needs it. Memory: the user wants a standard Mac File menu, New = Image or Video only.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-14T13:17:37.342Z",
       "note": "seq 185 -> 100"
+    },
+    {
+      "t": "2026-12-15T13:43:55.575Z",
+      "note": "seq 100 -> 210"
     }
   ]
 }

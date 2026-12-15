@@ -4,12 +4,12 @@
   "goal": "The music Photonz makes and exports keeps the clarity the model gives it and gets brighter, not darker: no step after the model takes the top end away or squeezes the life out of it, the top end is restored where the model is dull, and a finished video carries the sound at a high bit rate.",
   "epic": "video-audio",
   "priority": "p1-high",
-  "seq": 180,
+  "seq": 290,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.426Z",
-  "updated": "2026-12-14T13:17:38.026Z",
+  "updated": "2026-12-15T13:43:56.271Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Master: Scripts/music-model/master.py master() (chain 'four', per genre references). Export: Sources/PhotonzMedia/VideoExporter.swift writeSound uses AVAssetExportPresetAppleM4A (default bit rate). Preset fits: Sources/PhotonzCore/MusicPresetFit.swift and the fit renderer; research flagged presets/listen-2026-12-02/fits ambient-15/-30/-45 vs source-ambient. Do not re-add a loudness war: the references are the bar, not louder.",
@@ -127,6 +127,10 @@
     {
       "t": "2026-12-14T13:17:38.025Z",
       "note": "seq 170 -> 180"
+    },
+    {
+      "t": "2026-12-15T13:43:56.270Z",
+      "note": "seq 180 -> 290"
     }
   ],
   "started": "2026-12-10T16:00:40.184Z",

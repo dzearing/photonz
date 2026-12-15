@@ -1,0 +1,34 @@
+{
+  "id": "the-modelling-mock-plans-the-car-toolset-before",
+  "title": "The modelling mock plans the car toolset before it is built: a tool bar that holds every modelling tool, cage editing, curves, the parts list and the surface checks",
+  "goal": "The modelling view's mock draws 10 tools; the app already has 16 in one flat row, and the car toolset you asked for will add mirroring, soft moves, cage editing, curve and surface tools, patterns, a parts list and surface checks. Each runner is placing its own controls with nothing to follow, so draw them in the mock first: how the tool bar groups many tools the way SketchUp and Shapr3D do, where cage editing and curves live, and what the parts list and surface checks look like.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 30,
+  "status": "pending",
+  "release": "next",
+  "area": "mocks",
+  "created": "2026-12-15T13:43:44.324Z",
+  "updated": "2026-12-15T13:43:53.982Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Filed by the daily digest 2026-12-15. Evidence: five modeler audits from the last 24 hours say 'no mock draws' their feature (2026-12-15-modeler-box-pick, 2026-12-15-modeler-divide, 2026-12-15-modeler-window, 2026-12-15-modeler-faces-read, 2026-12-14-blueprints-in-the-modelling-views); the move audit notes the built tool bar already runs past the mock's (Offset, Tape Measure, Protractor added by placement rule); queue/audits/2026-12-15-modeler-window-4-through-sc.png shows 16 tools in one flat row with one divider before Done. This is the mock work the car tasks (build-half-get-both-live-mirroring-and-soft-move onward) need, so it runs right after the two car tasks already under way.",
+  "acceptance": [
+    "docs/design/mocks/pages/modeler.html gains states for: the full tool bar with every modelling tool built today plus the car toolset's tools, grouped (by drawing, shaping, measuring) with flyouts or sets so it fits the window at 1280 points wide with no scrolling",
+    "A state for editing a smooth cage: picking points, edges and faces, and where Extrude, Inset, Loop Cut, Crease and Mirror live (tool bar, right-click or panel), placed by the UX-PATTERNS placement table",
+    "A state for a curve in 3D and a surface made from curves, and one for the surface checks (reflection stripes, curvature combs, heat map) in the viewport header's Show or display menu",
+    "A state for the parts list of a big model (browse, hide, isolate) placed in the one area whose purpose it shares, without a second layers list",
+    "Each new state passes docs/design/mocks/shared/UX-PATTERNS.md and the mock audit; the keys table in the page covers every new tool's key by UX-PATTERNS section 7",
+    "The open car-toolset tasks each get a log line naming the mock state they now build to"
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T13:43:44.326Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-15T13:43:53.981Z",
+      "note": "seq 195 -> 30"
+    }
+  ]
+}

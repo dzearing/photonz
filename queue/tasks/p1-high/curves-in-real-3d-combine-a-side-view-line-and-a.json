@@ -4,12 +4,12 @@
   "goal": "The character lines of a car live in 3D. A person draws a line in the side view and another in the top view and gets the one 3D curve both describe, can project a curve onto a curved surface, and can get the curve where two surfaces cross.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 25.4,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:35.896Z",
-  "updated": "2026-12-14T17:54:36.343Z",
+  "updated": "2026-12-15T13:43:54.168Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-14T17:54:36.341Z",
       "note": "seq 195 -> 25.4"
+    },
+    {
+      "t": "2026-12-15T13:43:54.167Z",
+      "note": "seq 25.4 -> 50"
     }
   ]
 }

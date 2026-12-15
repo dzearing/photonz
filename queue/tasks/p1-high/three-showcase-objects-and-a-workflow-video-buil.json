@@ -4,12 +4,12 @@
   "goal": "The user sees what the modeler can really do: a screen recording of building something from an empty ground, and three objects a person would be proud to show, each in wireframe, shaded and textured with a turntable.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 110,
+  "seq": 220,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.981Z",
-  "updated": "2026-12-14T13:17:37.429Z",
+  "updated": "2026-12-15T13:43:55.663Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its",
     "move-rotate-and-scale-in-the-modelling-view-with",
@@ -54,6 +54,10 @@
     {
       "t": "2026-12-14T13:17:37.428Z",
       "note": "seq 100 -> 110"
+    },
+    {
+      "t": "2026-12-15T13:43:55.662Z",
+      "note": "seq 110 -> 220"
     }
   ]
 }

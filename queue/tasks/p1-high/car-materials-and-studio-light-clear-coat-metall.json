@@ -4,12 +4,12 @@
   "goal": "A finished model needs to look real. The real-light renderer gets the materials a car is made of and studio lighting from an environment picture.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 25.9,
+  "seq": 100,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:39.640Z",
-  "updated": "2026-12-14T17:54:40.371Z",
+  "updated": "2026-12-15T13:43:54.619Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-14T17:54:40.369Z",
       "note": "seq 195 -> 25.9"
+    },
+    {
+      "t": "2026-12-15T13:43:54.618Z",
+      "note": "seq 25.9 -> 100"
     }
   ]
 }

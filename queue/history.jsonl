@@ -24656,3 +24656,41 @@
 {"t":"2026-12-15T13:23:44.068Z","ev":"task_note","id":"sweep-a-curved-profile-along-any-curved-path-the"}
 {"t":"2026-12-15T13:39:42.249Z","ev":"task_note","id":"sweep-a-curved-profile-along-any-curved-path-the"}
 {"t":"2026-12-15T13:40:20.871Z","ev":"task_pending","id":"sweep-a-curved-profile-along-any-curved-path-the","from":"in_progress","note":"Slice 4 (e36c74550): long-path drag at 60 fps (6.4 to 6.7 ms a move in the release probe on a 200 stretch moulding, was 20.8) and the Pen's arrow-key upright plane. Open: follow-hold drags checked whole, sweeps not pickable or movable, Pen shapes not Push Pull faces, reshaping a sweep's profile, SketchUp side-by-side pictures."}
+{"t":"2026-12-15T13:43:44.328Z","ev":"task_created","id":"the-modelling-mock-plans-the-car-toolset-before","priority":"p1-high","title":"The modelling mock plans the car toolset before it is built: a tool bar that holds every modelling tool, cage editing, curves, the parts list and the surface checks"}
+{"t":"2026-12-15T13:43:53.808Z","ev":"task_resequenced","id":"sweep-a-curved-profile-along-any-curved-path-the","from":25,"to":10}
+{"t":"2026-12-15T13:43:53.896Z","ev":"task_resequenced","id":"smooth-modelling-by-shaping-a-cage-subdivision-s","from":25.2,"to":20}
+{"t":"2026-12-15T13:43:53.983Z","ev":"task_resequenced","id":"the-modelling-mock-plans-the-car-toolset-before","from":195,"to":30}
+{"t":"2026-12-15T13:43:54.074Z","ev":"task_resequenced","id":"build-half-get-both-live-mirroring-and-soft-move","from":25.3,"to":40}
+{"t":"2026-12-15T13:43:54.169Z","ev":"task_resequenced","id":"curves-in-real-3d-combine-a-side-view-line-and-a","from":25.4,"to":50}
+{"t":"2026-12-15T13:43:54.269Z","ev":"task_resequenced","id":"surfaces-from-curves-blend-through-cross-section","from":25.5,"to":60}
+{"t":"2026-12-15T13:43:54.357Z","ev":"task_resequenced","id":"check-a-surface-like-a-car-studio-reflection-str","from":25.6,"to":70}
+{"t":"2026-12-15T13:43:54.444Z","ev":"task_resequenced","id":"panels-and-soft-edges-split-a-surface-along-a-cu","from":25.7,"to":80}
+{"t":"2026-12-15T13:43:54.532Z","ev":"task_resequenced","id":"patterns-that-follow-a-surface-a-honeycomb-grill","from":25.8,"to":90}
+{"t":"2026-12-15T13:43:54.620Z","ev":"task_resequenced","id":"car-materials-and-studio-light-clear-coat-metall","from":25.9,"to":100}
+{"t":"2026-12-15T13:43:54.709Z","ev":"task_resequenced","id":"big-models-stay-workable-a-parts-list-to-browse","from":25.95,"to":110}
+{"t":"2026-12-15T13:43:54.793Z","ev":"task_resequenced","id":"bring-models-in-and-send-them-out-obj-and-usdz-i","from":25.97,"to":120}
+{"t":"2026-12-15T13:43:54.878Z","ev":"task_resequenced","id":"a-hyper-detailed-sports-car-built-only-with-the","from":25.99,"to":130}
+{"t":"2026-12-15T13:43:54.964Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":30,"to":140}
+{"t":"2026-12-15T13:43:55.048Z","ev":"task_resequenced","id":"groups-and-components-in-the-modelling-view-sepa","from":40,"to":150}
+{"t":"2026-12-15T13:43:55.135Z","ev":"task_resequenced","id":"a-modelled-solid-looks-the-same-in-the-modelling","from":50,"to":160}
+{"t":"2026-12-15T13:43:55.222Z","ev":"task_resequenced","id":"the-modelling-view-draws-its-edges-at-the-mock-s","from":60,"to":170}
+{"t":"2026-12-15T13:43:55.308Z","ev":"task_resequenced","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","from":70,"to":180}
+{"t":"2026-12-15T13:43:55.395Z","ev":"task_resequenced","id":"draw-a-standing-shape-off-any-face-in-the-modell","from":80,"to":190}
+{"t":"2026-12-15T13:43:55.491Z","ev":"task_resequenced","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":90,"to":200}
+{"t":"2026-12-15T13:43:55.577Z","ev":"task_resequenced","id":"someone-who-has-never-used-photonz-finds-3d-mode","from":100,"to":210}
+{"t":"2026-12-15T13:43:55.664Z","ev":"task_resequenced","id":"three-showcase-objects-and-a-workflow-video-buil","from":110,"to":220}
+{"t":"2026-12-15T13:43:55.750Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":120,"to":230}
+{"t":"2026-12-15T13:43:55.836Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":130,"to":240}
+{"t":"2026-12-15T13:43:55.918Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":140,"to":250}
+{"t":"2026-12-15T13:43:56.002Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":150,"to":260}
+{"t":"2026-12-15T13:43:56.089Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":160,"to":270}
+{"t":"2026-12-15T13:43:56.178Z","ev":"task_resequenced","id":"a-music-model-bake-off-by-ear-today-s-model-agai","from":170,"to":280}
+{"t":"2026-12-15T13:43:56.272Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":180,"to":290}
+{"t":"2026-12-15T13:43:56.366Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":190,"to":300}
+{"t":"2026-12-15T13:43:56.451Z","ev":"task_resequenced","id":"the-text-flipping-frame-budget-passes-alone-and","from":200,"to":310}
+{"t":"2026-12-15T13:43:56.542Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":210,"to":320}
+{"t":"2026-12-15T13:43:56.629Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":220,"to":330}
+{"t":"2026-12-15T13:44:11.601Z","ev":"task_note","id":"where-the-loop-s-day-went-counts-a-resumed-walk"}
+{"t":"2026-12-15T13:44:11.685Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-15T13:44:26.604Z","ev":"triage","summary":"merged 0, dropped 0, filed 1 (the-modelling-mock-plans-the-car-toolset-before, p1 modeler-3d), moved 0 priorities, reset 0, p1 renumbered 10..330 (car-toolset decimals cleared), groomed 1 (modeler part 2 scope after follow-me, offset and subdivision moved out), folded 2 log notes (loop-day over-count, 31 walks unchanged), leftovers none, decisions none open"}
+{"t":"2026-12-15T13:45:14.386Z","ev":"digest","file":"2026-12-15.md"}

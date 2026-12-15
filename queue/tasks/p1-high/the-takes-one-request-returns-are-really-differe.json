@@ -4,12 +4,12 @@
   "goal": "When someone asks for music and gets several takes, each take is a distinct option (a different groove, lead instrument, arrangement or energy), not near copies, so trying another take is worth it.",
   "epic": "video-audio",
   "priority": "p1-high",
-  "seq": 190,
+  "seq": 300,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.903Z",
-  "updated": "2026-12-14T13:17:38.113Z",
+  "updated": "2026-12-15T13:43:56.365Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Rule: no stored subjects or templates per request (objectives principle 2026-10-20); variety words come from the genre data already in Scripts/music-model/styles.json and the model, not a hand list per brief.",
@@ -92,6 +92,10 @@
     {
       "t": "2026-12-14T13:17:38.112Z",
       "note": "seq 180 -> 190"
+    },
+    {
+      "t": "2026-12-15T13:43:56.364Z",
+      "note": "seq 190 -> 300"
     }
   ],
   "started": "2026-12-10T16:01:58.919Z"

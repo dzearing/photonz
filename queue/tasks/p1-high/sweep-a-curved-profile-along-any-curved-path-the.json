@@ -4,12 +4,12 @@
   "goal": "A person draws a profile with real curves (a moulding: a bevel, a chamfer, a cove), draws a path from one of its points with Bezier curves and straight runs, and with one button sweeps the profile along the path into a clean solid. Inner and outer corners mitre properly, tight bends that would fold the shape into itself still give clean geometry, and a spiral handrail follows a spiral path without twisting.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 25,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:33:25.989Z",
-  "updated": "2026-12-15T13:40:20.870Z",
+  "updated": "2026-12-15T13:43:53.807Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"I want to be able to creat a complex bezier shape with curves and such. Then I want to create a line fro one of its points perpendicular along a path I want it to travel. Then I want to press a button to extrude it along that path. I can't remember what it's called in sketchup. However, sketchup does this really badly for curved scenarios and I want you to nail it. Consider some moulding in a partiular shape with curves (a bevel, chamfer, another curve, but it creates a plane.) Then i want to be able to create a curve from point a to be using bezier curves. Then extrude that shape along the line. We may have 90 degree turns inner or outer that we need to create proper geometry for, and there are edge cases like it bending into itself, that we need to handle. Consider cases like a spiral staircase handle that needs to go down a spiral path.\"\n\nSketchUp calls it Follow Me. This task takes the sweep item from a-3d-modeler-part-2-shape-tools-that-stay-editab (its first acceptance line); part 2's runner skips it and keeps the spin-round-an-axis part. Technique pointers, not a design: a rotation-minimising frame (double reflection, Wang et al. 2008) for no twist; a fixed up vector for the level handrail; mitre on the bisector plane at corners; the inner-side fold when the bend radius is under the profile's reach is the hard case (offset curves and clipping the swept volume, or sweeping per segment and unioning with the solid tools); the solid tools themselves are part 2, so if they are not there yet, the trim must still be watertight by its own means. Today the modeler has no Bezier drawing that I found (no bezier or cubic in Sources/PhotonzCore/Modeler*.swift), though part 1 named the existing Pen as a draw tool: check what landed. Own the code: any open-source geometry brought in as source we own (Vendor/ or ported), per part 1's first acceptance line.",
@@ -126,6 +126,10 @@
     {
       "t": "2026-12-15T13:40:20.869Z",
       "note": "Slice 4 (e36c74550): long-path drag at 60 fps (6.4 to 6.7 ms a move in the release probe on a 200 stretch moulding, was 20.8) and the Pen's arrow-key upright plane. Open: follow-hold drags checked whole, sweeps not pickable or movable, Pen shapes not Push Pull faces, reshaping a sweep's profile, SketchUp side-by-side pictures."
+    },
+    {
+      "t": "2026-12-15T13:43:53.806Z",
+      "note": "seq 25 -> 10"
     }
   ],
   "started": "2026-12-15T12:08:01.504Z",

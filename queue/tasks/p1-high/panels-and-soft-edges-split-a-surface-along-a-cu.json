@@ -4,12 +4,12 @@
   "goal": "A car's doors, bonnet and lights are cut from the body with even gaps and edges rolled inward, and its soft corners are blends whose radius tightens and widens along an edge.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 25.7,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:37.877Z",
-  "updated": "2026-12-14T17:54:38.369Z",
+  "updated": "2026-12-15T13:43:54.443Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-14T17:54:38.327Z",
       "note": "seq 195 -> 25.7"
+    },
+    {
+      "t": "2026-12-15T13:43:54.441Z",
+      "note": "seq 25.7 -> 80"
     }
   ]
 }

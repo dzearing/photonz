@@ -4,12 +4,12 @@
   "goal": "A person can keep a table and a chair as separate things that never merge when they touch, and make a window a component so changing one window changes all of them.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 40,
+  "seq": 150,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.678Z",
-  "updated": "2026-12-14T13:16:30.866Z",
+  "updated": "2026-12-15T13:43:55.047Z",
   "deps": [
     "move-rotate-and-scale-in-the-modelling-view-with"
   ],
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-14T13:16:30.865Z",
       "note": "seq 40 -> 40"
+    },
+    {
+      "t": "2026-12-15T13:43:55.046Z",
+      "note": "seq 40 -> 150"
     }
   ]
 }
