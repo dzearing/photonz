@@ -1,0 +1,44 @@
+{
+  "feature": "An agent builds 3D models to size from the Photonz skill",
+  "epic": "3d-modeler",
+  "summary": "Modelling now has its own short recipe in the Photonz skill, with four deeper pages an agent opens only when the object needs them, and a measured eval proves it: fresh agents built six described objects to size 12 times out of 12, against 10 of 12 with the old skill, in a fifth fewer calls and with no refused steps.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The skill reaches your agents the next time Photonz Dev launches (it installs its skill over the older copy). The numbers come from Scripts/model-eval.sh: one fresh agent per brief with only a copy of the skill and the probe's tools, measured in code from the model's own answers, two runs of each skill.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Look at the before sheet: each brief's model from the front, top, right and three-quarters, with its pass, size error and call count.",
+      "shot": "2026-12-15-model-eval-baseline-run2.png"
+    },
+    {
+      "do": "Look at the after sheet the same way.",
+      "shot": "2026-12-15-model-eval-new-skill-run2.png"
+    },
+    {
+      "do": "In an agent with the Photonz plugin, with Photonz Dev open, ask: \"Model a bookshelf 1.8 m tall, 0.9 m wide and 0.3 m deep with four shelves.\""
+    },
+    {
+      "do": "When it finishes, pick the layer it made and choose Layer > Model a Solid to open it in the modelling view, then look at it from the iso and top views."
+    },
+    {
+      "do": "Ask it how big the model is: it should quote the sizes Photonz measured, not the ones it intended."
+    }
+  ],
+  "evaluate": [
+    "Does the after sheet look like six objects a person would recognise from the brief, at the right proportions?",
+    "When you asked for your own object, did the agent build it in one layer, at the size you gave, without asking you anything?",
+    "Did it stop at the model, or did it go on to light a set you did not ask for?",
+    "Is the agent's report of the size something you could trust without measuring it yourself?"
+  ],
+  "rough": [
+    "Measured (two runs per skill, six briefs each): old skill 10 of 12 pass, 176 calls, 16 refused steps, mean size error 4.89% (worst 58.4%: a house that came out 9.5 x 10 m), $8.05; new skill 12 of 12, 139 calls, 0 refused, mean size error 0.02% (worst 0.1%), $6.10. A third new run of five briefs also passed 5 of 5.",
+    "Size error was already at the floor (0.0%) on most briefs with the old skill; the gain is in not failing: the old skill's two failures were a piece pulled the wrong way along its facing and a duct left as an open skin, both of which the new recipe names.",
+    "The smooth body brief takes more calls with the new skill (24 and 25 against 10 and 18): agents add more edge rings and look from more sides. The shape is no worse; it is the one brief where the recipe costs calls.",
+    "SKILL.md's 3D row went from 2,598 characters to a 414-character 3D row and a 236-character modelling row (650 together); the whole skill is 101,754 bytes of its 110,000 budget.",
+    "Tool list before: 83 tools, descriptions 22,277 characters, whole list 191,256; after: 22,256 and 191,326. model_solid's description 392 to 371 characters (longest tool description stays change_part's 400); its schema grew 63 characters with the colour and face-naming hints moved into it.",
+    "Two modeler refusals the eval hit are workarounds in the recipe, not fixes: a door reaching a hollow wall's bottom edge cannot be pushed through by the wall's thickness (refused 'at most 0.2' when asked 0.2), and a roof drawn touching the wall tops cannot be pulled along them. Both are reproduced in a-3d-modeler-part-1-open-any-solid-and-edit-its, which owns them; the recipe lines come out when that lands.",
+    "A blended sweep has no wall thickness yet, so a hollow transition cannot be built; panels-and-soft-edges-split-a-surface-along-a-cu (give surfaces thickness) covers it.",
+    "The car door brief waits for a-character-line-on-a-car-door-draw-a-curve-acro, which now carries the line to add its own brief.",
+    "Renders are the eval turning each layer with tip and swing, a stand-in for the modelling view's own front, top and right views; a body deeper than its front view runs off the canvas when turned, which the recipe now tells agents to allow for.",
+    "No mock covers this: it is the agent-facing skill, not a surface in the app."
+  ]
+}

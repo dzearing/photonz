@@ -344,7 +344,7 @@ extension AgentTools {
                                "x": ["type": "number", "description": "Across, from the left."],
                                "y": ["type": "number", "description": "Down, from the top."],
                                "pressure": ["type": "number", "minimum": 0, "maximum": 1,
-                                            "description": "How hard a pen presses, 0 to 1. Left out on every point, the stroke is a mouse's: it tapers in and out."],
+                                            "description": "How hard a pen presses, 0 to 1. Left out on every point, the stroke has no pen pressure: it tapers in and out."],
                                "tilt": ["type": "object", "description": "How far a pen leans, each of x and y -1 to 1.",
                                         "properties": ["x": ["type": "number", "minimum": -1, "maximum": 1, "description": "Lean across."],
                                                        "y": ["type": "number", "minimum": -1, "maximum": 1, "description": "Lean down."]],

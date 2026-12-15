@@ -24759,3 +24759,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Rectangle and Circle stand upright on an arrow key before their first click, like the Pen (`ModelerSession.standsAcross`); standing off any face they make shapes, which Follow Path blends.
 - Walks rewritten: `modeler-follow-path-blend-walk` (the user's upright case by hand, undo, the refusal) and `modeler-blend-test-set-walk` (every case standing in the air, each its own layer under a real window light; the U and the angled case from iso, top and front).
 - Still open on the task: open shapes into panels (f), reshaping an end shape after the blend at 60 fps, a seam marker, a custom ease curve with a picture per ease, holes, lifting a hand-drawn upright circle off the ground.
+
+## 2026-12-15 — modelling taught in layers, proven by an agent build eval
+
+- The Photonz skill's modelling moved out of SKILL.md's 3D row and product-shots.md into `recipes/modeling.md` (units, ids, what an answer measures, do-measure-look-fix) and four deeper files (hard surface, smooth, sweeps, reference). `model_solid`'s description is a short summary pointing there.
+- `Scripts/model-eval.sh` runs a fresh agent per brief (only a skill copy and the probe's MCP) and measures the build in code from `model_solid`'s answers, with four-view renders. Old skill: 10 of 12, 176 calls, 16 refused. New: 12 of 12, 139 calls, 0 refused.
+- Runner rule: every modeler capability lands in the right recipe file and a brief that uses it; open modeler tasks carry that line.
+- Next: the door-to-edge and roof-touching refusals in modeler part 1; a car door brief once the character line lands.

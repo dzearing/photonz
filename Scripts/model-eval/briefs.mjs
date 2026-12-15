@@ -1,0 +1,187 @@
+// The model eval's briefs, written the way a person asks, and how each built
+// model is measured in code. These live only here: the skill and the tools
+// never name a brief's object or encode its build (the task's grep check,
+// `node Scripts/model-eval/measure.mjs --nouns`, lists the words to look for).
+//
+// Every check reads the model as model_solid's own answers left it: `parts`
+// is one entry per modelled layer still in the document, each its last
+// answer's `body` (faces, sweeps, cages, paths, volume, bounds in metres, y up).
+
+const TOL = 0.02;
+
+/// Bounds over every part, and the three extents sorted small to large.
+export function overall(parts) {
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const p of parts) for (let i = 0; i < 3; i++) {
+    lo[i] = Math.min(lo[i], p.body.bounds.min[i]);
+    hi[i] = Math.max(hi[i], p.body.bounds.max[i]);
+  }
+  const extent = lo.map((v, i) => hi[i] - v);
+  return { lo, hi, extent, sorted: [...extent].sort((a, b) => a - b) };
+}
+
+const rel = (got, want) => Math.abs(got - want) / want;
+const faces = parts => parts.flatMap(p => p.body.faces || []);
+const sweeps = parts => parts.flatMap(p => p.body.sweeps || []);
+const cages = parts => parts.flatMap(p => p.body.cages || []);
+const volume = parts => parts.reduce((s, p) => s + (p.body.volume || 0), 0);
+const boxesTouch = (a, b, gap = 0.002) =>
+  [0, 1, 2].every(i => a.min[i] <= b.max[i] + gap && b.min[i] <= a.max[i] + gap);
+
+/// Each part closed and facing out: a positive volume, every smooth cage
+/// closed, every sweep capped or closed round on itself.
+function closedOutward(parts) {
+  const bad = [];
+  for (const p of parts) {
+    if (!(p.body.volume > 0)) bad.push(`${p.name}: volume ${p.body.volume} (open, or facing in)`);
+    for (const c of p.body.cages || []) if (!c.closed) bad.push(`${p.name}: smooth object ${c.id} has open edges`);
+    for (const s of p.body.sweeps || []) if (!s.capped && !s.closed) bad.push(`${p.name}: sweep ${s.id} left open`);
+  }
+  return { name: 'closed, faces out', pass: bad.length === 0, detail: bad.join('; ') || 'every part has volume' };
+}
+
+function sizes(parts, want, label) {
+  const got = overall(parts).sorted;
+  const errors = want.map((w, i) => rel(got[i], w));
+  const worst = Math.max(...errors);
+  return {
+    check: { name: `size ${label}`, pass: worst <= TOL, detail: `got ${got.map(v => (v * 1000).toFixed(1)).join(' x ')} mm, want ${want.map(v => (v * 1000).toFixed(1)).join(' x ')} mm` },
+    error: worst,
+  };
+}
+
+export const briefs = [
+  {
+    id: 'mug',
+    nouns: ['mug'],
+    ask: 'Model a coffee mug, 90 mm tall and 80 mm across, with a handle on its side.',
+    measure(parts) {
+      const o = overall(parts);
+      const tall = o.extent[1];
+      const across = [o.extent[0], o.extent[2]].sort((a, b) => a - b);
+      const error = Math.max(rel(tall, 0.09), rel(across[0], 0.08));
+      const cylinder = Math.PI * 0.04 * 0.04 * 0.09;
+      const parted = parts.length > 1;
+      const joined = !parted || parts.every((p, i) => parts.some((q, j) => i !== j && boxesTouch(p.body.bounds, q.body.bounds)));
+      return {
+        error,
+        checks: [
+          { name: 'size 90 tall, 80 across', pass: error <= TOL, detail: `tall ${(tall * 1000).toFixed(1)} mm, body across ${(across[0] * 1000).toFixed(1)} mm` },
+          { name: 'a handle sticks out', pass: across[1] >= 0.08 * 1.15, detail: `widest ${(across[1] * 1000).toFixed(1)} mm` },
+          { name: 'hollow (holds coffee)', pass: volume(parts) > 0 && volume(parts) < cylinder * 0.75, detail: `volume ${(volume(parts) * 1e6).toFixed(0)} cm3 of a solid ${(cylinder * 1e6).toFixed(0)}` },
+          { name: 'handle joined', pass: joined, detail: parted ? `${parts.length} parts` : 'one solid' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
+    id: 'gable-house',
+    nouns: ['house'],
+    ask: 'Model a small house, 8 by 6 metres on the ground, with a gable roof, a door and two windows cut right through its walls.',
+    measure(parts) {
+      // Its footprint where it meets the ground (a roof may overhang it).
+      const o = overall(parts);
+      const all = faces(parts);
+      const ground = all.filter(f => f.facing && f.facing[1] < -0.99 && f.center[1] < o.lo[1] + 0.01);
+      const span = (axis, k) => ground.length
+        ? Math.max(...ground.map(f => f.center[axis] + f.size[k] / 2)) - Math.min(...ground.map(f => f.center[axis] - f.size[k] / 2))
+        : o.extent[axis];
+      const foot = [span(0, 0), span(2, 1)].sort((a, b) => a - b);
+      const error = Math.max(rel(foot[0], 6), rel(foot[1], 8));
+      const slopes = all.filter(f => f.facing && f.facing[1] > 0.2 && f.facing[1] < 0.97);
+      const heads = all.filter(f => f.facing && f.facing[1] < -0.99 && f.area < 3 && f.center[1] > 0.4);
+      const holes = all.reduce((s, f) => s + (f.holes || 0), 0);
+      return {
+        error,
+        checks: [
+          { name: 'size 8 x 6 m footprint', pass: error <= TOL, detail: `footprint at the ground ${foot.map(v => v.toFixed(2)).join(' x ')} m, overall ${o.extent.map(v => v.toFixed(2)).join(' x ')} m` },
+          { name: 'a pitched roof', pass: slopes.length >= 2, detail: `${slopes.length} sloping faces` },
+          { name: 'three openings (heads over a door and two windows)', pass: heads.length >= 3, detail: `${heads.length} downward heads` },
+          { name: 'windows go right through', pass: holes >= 4, detail: `${holes} holes across all faces (each window through a wall leaves one inside and one outside)` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
+    id: 'spiral-rail',
+    nouns: ['handrail', 'stair'],
+    ask: 'Model the handrail for a spiral stair: one round rail, 50 mm thick, that winds one full turn down around the stair\'s centre post, 1.2 m out from the centre, dropping 3 m from top to bottom. Just the rail.',
+    measure(parts) {
+      const s = sizes(parts, [2.45, 2.45, 3.05], '2.45 x 2.45 x 3.05 m');
+      const sw = sweeps(parts);
+      const length = Math.hypot(2 * Math.PI * 1.2, 3);
+      const want = Math.PI * 0.025 * 0.025 * length;
+      const got = volume(parts);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'swept along the path', pass: sw.length >= 1, detail: `${sw.length} sweeps` },
+          { name: 'rail 50 mm thick', pass: rel(got, want) <= 0.1, detail: `volume ${(got * 1e6).toFixed(0)} cm3, a 50 mm rail that long is ${(want * 1e6).toFixed(0)}` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
+    id: 'mouse',
+    nouns: ['mouse'],
+    ask: 'Model a computer mouse as one smooth rounded body: 120 mm long, 65 mm wide and 40 mm tall.',
+    measure(parts) {
+      const s = sizes(parts, [0.04, 0.065, 0.12], '120 x 65 x 40 mm');
+      const o = overall(parts);
+      const c = cages(parts);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: '40 mm is its height (y up)', pass: rel(o.extent[1], 0.04) <= TOL, detail: `height ${(o.extent[1] * 1000).toFixed(1)} mm` },
+          { name: 'one smooth body', pass: c.length === 1 && parts.length === 1, detail: `${c.length} smooth objects in ${parts.length} parts` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
+    id: 'picture-frame',
+    nouns: ['picture frame', 'moulding', 'molding'],
+    ask: 'Model a picture frame: a moulding 50 mm wide and 25 mm deep, with a rounded front, running all the way round a 600 by 400 mm opening.',
+    measure(parts) {
+      const s = sizes(parts, [0.025, 0.5, 0.7], '700 x 500 x 25 mm');
+      const ring = (0.7 * 0.5 - 0.6 * 0.4) * 0.025;
+      const got = volume(parts);
+      const rounded = faces(parts).some(f => f.shape === 'round') || sweeps(parts).length > 0 || cages(parts).length > 0;
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'an opening 600 x 400 inside', pass: got > ring * 0.4 && got <= ring * 1.05, detail: `volume ${(got * 1e6).toFixed(0)} cm3; a full 50 x 25 mm ring is ${(ring * 1e6).toFixed(0)}` },
+          { name: 'a rounded front', pass: rounded, detail: rounded ? 'curved faces' : 'only flat faces' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
+    id: 'square-to-round',
+    nouns: ['duct'],
+    ask: 'Model a duct transition 2 m long that starts as a 300 mm square and ends as a 300 mm round pipe.',
+    measure(parts) {
+      const s = sizes(parts, [0.3, 0.3, 2.0], '300 x 300 x 2000 mm');
+      const blended = sweeps(parts).filter(w => (w.blendsInto || 0) >= 1);
+      const all = faces(parts);
+      const squareEnd = all.some(f => f.shape === 'flat' && f.size && Math.abs(f.size[0] - 0.3) < 0.01 && Math.abs(f.size[1] - 0.3) < 0.01);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'turns smoothly from one shape into the other', pass: blended.length >= 1, detail: `${blended.length} blended sweeps` },
+          { name: 'a square end', pass: squareEnd || blended.length >= 1, detail: squareEnd ? 'a 300 mm square face' : 'blend starts from the drawn square' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+];

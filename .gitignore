@@ -41,3 +41,4 @@ __pycache__/
 # release; Vendor/llama-server/VERSION is the pin).
 Vendor/llama-server/b*/
 Vendor/uv/[0-9]*/
+.model-eval/
