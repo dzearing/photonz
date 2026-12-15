@@ -1,0 +1,39 @@
+{
+  "id": "soften-any-edge-in-one-step-bevel-or-round-one-e",
+  "title": "Soften any edge in one step: bevel or round one edge or many, and add more later",
+  "goal": "Softening a hard edge is one of the most common things a modeller does. A person picks one edge, or several, chooses round or bevel, drags or types how big, and the edge is soft. Later they can pick a neighbouring edge and soften it too, and where the softened edges meet the corner blends cleanly. Every softened edge stays adjustable afterwards.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.4,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T14:54:03.571Z",
+  "updated": "2026-12-15T14:54:03.731Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"i would also like to round/chamfer any edge easily. this is super common - i have an edge and i just don't want it to be hard, i want it to be soft. Maybe later i make a connecting edge soft too. I need the flexibility to do that - one edge or multiple edges at a time.\" then \"bevel i mean\", \"bevel or round\". Name it Bevel in the UI with Round and Bevel as its two shapes (Blender's word; SketchUp needs a plug-in for this). Part 2 (a-3d-modeler-part-2-shape-tools-that-stay-editab, seq 230) already lists 'Round over or chamfer chosen edges with a typed radius and segment count'; this task takes that item. Sources/PhotonzCore/ModelerField.swift:11 has a fillet for field (signed distance) solids, which is a different kind of solid from the edited mesh; do not assume it applies to picked edges. Not confirmed by a walk that no per-edge softening exists today. Traps: offsetting each edge on its own leaves gaps or overlaps at corners (solve corners as one patch); softening later must rebuild from the stored edge list, not bevel already beveled geometry, or sizes drift and edits cannot be undone cleanly.",
+  "acceptance": [
+    "Reproduce first: in the audit, with a picture, what a person can do today to soften one edge of a box in the modelling view (expected: nothing per edge)",
+    "A Bevel tool (a single key scoped to the modelling view, the menu, the right-click menu on picked edges, and an agent tool): pick one edge, a loop (double click) or several (Shift, box select), then drag to size it live or type an exact size in the current units and press Return. One undo",
+    "Two shapes, switchable at any time: Round (a smooth arc, with a segment count or kept as a true curve, no visible facets at 4K) and Bevel (a flat cut, one or more steps). A profile control between them (sharper or fuller round)",
+    "Picking a face softens all its edges; picking a whole solid softens every edge; a size per edge is allowed (a corner where a 10 mm round meets a 3 mm round still blends)",
+    "Soften more later: soften one edge, then pick a connected edge and soften it; the two meet at the shared corner in a clean blended patch (the rolling ball corner for three rounded edges, a clean mitre for bevels), never a gap, overlap or pinched point. Same result as softening both at once, measured",
+    "Every softened edge stays editable: pick it later to change its size or switch round and bevel, or take the softening off; the solid updates live at 60 fps on a 200 face model",
+    "Works on curved edges too: the rim of a cylinder, a swept moulding's edge, the edge where a Push Pull met a curved face",
+    "When a size is too big for the faces next to it, it is clamped to the largest that fits and the tool says so, never broken geometry",
+    "Test set, each watertight, 0 inside-out faces, no face under 1e-4 of the model's size, normals jumping no more than 2 degrees across a round's seam, pictures under real light judged at full size: (a) one rounded edge of a box; (b) all 12 edges rounded; (c) three edges meeting at a corner done one at a time; (d) bevel and round meeting at one corner; (e) a cylinder's top rim rounded; (f) the edges of a hole pushed through a wall; (g) a size clamped",
+    "This is the 'round over or chamfer chosen edges' item of a-3d-modeler-part-2-shape-tools-that-stay-editab, brought forward; part 2 keeps only rounding where combined solids meet. Works on the cage of smooth objects too, as a crease control if that task landed",
+    "A walk does it by hand: round one edge of a box, then the edge next to it, then change the first one's size; pictures judged at full size. Every step one undo through History and an agent tool in the shipped skill (AgentSkillCoverageTests green). Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T14:54:03.573Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-15T14:54:03.730Z",
+      "note": "seq 305 -> 0.4"
+    }
+  ]
+}
