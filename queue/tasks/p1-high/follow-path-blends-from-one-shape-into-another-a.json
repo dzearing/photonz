@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-15T17:57:31.662Z",
+  "updated": "2026-12-15T17:58:57.219Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -71,6 +71,10 @@
     {
       "t": "2026-12-15T17:57:31.661Z",
       "note": "USER 2026-12-15: \"i think we should probably prohibit cases where the line is parallel with the edge of each end shape.\" Read as: a path whose direction at an end lies in that end shape's plane (parallel to its face) is refused, not reoriented. Acceptance rewritten with a 5 degree limit, a live mark while picking, and a refusal sentence for agents."
+    },
+    {
+      "t": "2026-12-15T17:58:57.218Z",
+      "note": "USER 2026-12-15, the case to refuse, with a picture: queue/audits/2026-12-15-user-blend-parallel-path-refused.png (a flat square and a flat circle on the ground, joined by a line lying on the ground, so the line runs in both faces' plane). This exact setup is the refusal test: Follow Path builds nothing, marks both ends as not allowed while picking, and says to draw the path off the faces."
     }
   ],
   "started": "2026-12-15T17:56:45.202Z",
