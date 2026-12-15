@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.1,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T22:39:22.533Z",
-  "updated": "2026-12-15T01:07:27.958Z",
+  "updated": "2026-12-15T01:34:47.512Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14, trying the modeler in Photonz Dev for the first time: \"i drew a rectnalge. I can't see it\". Reproduced from here on the same build (probe built 13:55, the dev app the user is running): Scripts/playtest/modeler-first-solid-walk.json step 2-floor, the panel says Model 1 face, 4 by 3 m, yet the viewport shows nothing; contrast stretched (queue/audits/2026-12-14-modeler-drawn-rectangle-invisible-contrast-stretched.png) the face is a slightly darker patch with no outline, and the ground grid and the blue axis draw over it. While drawing, the red outline shows (2-rectangle-following-sc.png), so it vanishes only on commit. Related, not the same: the-modelling-view-draws-its-edges-at-the-mock-s (edge weight to the mock) is later in the queue; this is the first thing a new user hits, so it goes first, and that task builds on this one. Suspect, not confirmed: a zero-height solid's face is lit edge-on or its normal faces down, and edges are only drawn for solids with height.\n\nThe user, 2026-12-14, after the report: \"it seems that you have a normals problem. If the normal is inward, you cant see the face on the outside. I think we need a much better way to address this. like computing if its possible to see the face from that angle, make it 2 sided or something\". Checked in code: the faces are NOT culled; Sources/PhotonzRender/ModelerViewport.swift shadedFaces and texturedFaces already set isDoubleSided = true. But SceneKit lambert and PBR light a back face with its unflipped normal, so a face whose normal points away from the light and eye (a ground face pointing down, or an inward face) is drawn dark: the measured face 32 on ground 33. So the user is right in effect: a two-sided material is not enough, the lighting must use the normal facing the eye (a shader modifier flipping the normal for back-facing fragments), and orientation must be fixed in the kernel. Not yet confirmed: which way the committed rectangle's normal points (check the ground rectangle's winding first; ModelerBody.checkWinding is around line 975 of Sources/PhotonzCore/ModelerBody.swift).\n\nDone 2026-12-15 (runner). Where it lives: Sources/PhotonzRender/ModelerViewport.swift (ground(spacing:), groundHeight(below:), behindTheEdges, seenFromEitherSide + backTint, wideLines), Sources/PhotonzCore/ModelerReverse.swift (.reverse step, canReverseFaces), PrimitiveModel.make(body) two-sided. Tests: Tests/PhotonzRenderTests/ModelerViewportFaceTests.swift (PHOTONZ_FACE_PICTURES=<dir> writes its renders), Tests/PhotonzCoreTests/ModelerFaceOrientationTests.swift. Walk: modeler-faces-read-walk. Gotchas: SceneKit already flips the lighting normal of a double-sided back face before a surface modifier runs, so the back is told from the true normal passed as a varying; going back through inverseModelViewProjection loses millimetres of depth with zNear 0.01, so wide lines are moved in view space; a band across its face needs a toward-the-eye bias or the tipped face takes half of it. Edge against the dark ground stays 1.2 to 1 by design (see log).",
@@ -55,11 +55,20 @@
     {
       "t": "2026-12-15T01:07:27.957Z",
       "note": "Chose the mock's near black Shaded edges (#111214) over a light halo because the mock is the floor and the title asks for dark edges; one colour cannot reach 4.5 to 1 against both the light face and the 0.13 ground (best single grey about 3.3), so the outline against the ground is carried by the face (11.0 to 1) and the edge is 13.3 to 1 against the face. Chose one Reverse Faces over Reverse + Orient because the kernel's check() already refuses an edge walked the same way by both its faces, so every joined surface always agrees and Orient would never act."
+    },
+    {
+      "t": "2026-12-15T01:34:47.420Z",
+      "note": "left rough: export of a modelled solid as USDZ/OBJ was not exercised (no model export path found for bodies; the body's own .scn file is now two-sided and the tracer shades two-sided); the 1 px draft outline, guides and grid still use line primitives (covered by the-modelling-view-draws-its-edges-at-the-mock-s); Textured ground faces read very light (245) under the studio light, legible, not filed."
+    },
+    {
+      "t": "2026-12-15T01:34:47.510Z",
+      "note": "A finished face now reads at once: floor face 11.0:1 against the ground, near black edges 1 pt wide 13.3:1 against the face, no grid over it (ModelerViewportFaceTests reproduces today's 1.0:1 and 71 grid pixels, now 0). Faces lit from the eye's side with a blue grey back tint; Reverse Faces on right-click, Edit > Tools and model_solid reverse. Verified by walks modeler-faces-read-walk (new) and modeler-first-solid, display-modes, four-viewports, house, pen-moulding, blueprints, follow-path-by-hand; full Scripts/test.sh green; pushed 708f8aaaf. Edge against the dark ground stays 1.2:1 by the mock's dark edges (decision in log)."
     }
   ],
   "started": "2026-12-15T00:09:17.787Z",
   "walks": [
     "modeler-faces-read-walk",
     "modeler-first-solid-walk"
-  ]
+  ],
+  "completed": "2026-12-15T01:34:47.511Z"
 }
