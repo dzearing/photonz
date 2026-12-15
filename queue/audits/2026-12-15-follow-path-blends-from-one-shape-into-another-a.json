@@ -44,6 +44,7 @@
   "Does the tube turning from the square's corner into the circle's edge read right, now the shapes stay where you drew them?"
  ],
  "rough": [
+  "The refusal of two flat shapes joined by a flat line is a stopgap: on 2026-12-15 at 18:01 you asked for that case to build one flat face joining the two shapes along the path instead, with only a mixed case (one end flat to the path, one not) refused. That, and edges as ends (an edge to a shape makes a wedge, edge to edge a quad), arrived while this slice was being built and are the next slice on this task (follow-path-blends-from-one-shape-into-another-a).",
   "Panels are not built yet: open shapes (a straight edge at one end and a Bezier edge at the other, making a sheet) do not blend. Shapes with holes do not blend yet either and are refused with a reason. Both stay on this task, which remains open.",
   "After blending, an end shape cannot be reshaped by dragging its points, and there is no seam marker to drag. You can only change them through right-click > Blend or the agent tool. This stays on this task.",
   "Ease has the four presets (Even, Ease In, Ease Out, Ease In and Out) but no custom curve yet, and there is no picture of the same blend with each. This stays on this task.",

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-15T18:51:15.272Z",
+  "updated": "2026-12-15T18:51:50.006Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -101,6 +101,10 @@
     {
       "t": "2026-12-15T18:51:15.271Z",
       "note": "Slice 2 (97528eca6): every shape kept as drawn, path along a face refused live and on click, Rectangle and Circle stand upright by hand; walks green, audit updated. Open: panels, editing end shapes after the blend, custom ease, holes."
+    },
+    {
+      "t": "2026-12-15T18:51:50.005Z",
+      "note": "Not yet answered, next slice first: the USER notes of 18:01 (all-flat case builds one flat face joining the two shapes along the path, not a refusal; only the mixed case is refused) and 18:02 (edges as ends: edge to shape a wedge, edge to edge a quad) arrived while slice 2 was being built. Slice 2's refusal of the all-flat case (ModelerBody.refusal / followRefusal in ModelerFollowFace.swift, test flatOnTheGroundRefused, walk modeler-follow-path-blend-walk steps 7-8) is a stopgap the next slice replaces: for coplanar ends and path, build the flat face, and refuse only when one end is in-plane and another is not."
     }
   ],
   "started": "2026-12-15T17:56:45.202Z",
