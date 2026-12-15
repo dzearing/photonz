@@ -4,12 +4,12 @@
   "goal": "The crisp crease that runs along a sports car's door is made in a few moves: draw a curved line across the door's surface, outline it so a matching line sits above and below it, pull the middle line out from the surface, then soften the middle for a rounded swell or soften the two outer lines so the middle stays a sharp ridge. Every one of those moves should be easy, and the result should stay adjustable.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 305,
+  "seq": 0.45,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T15:15:20.192Z",
-  "updated": "2026-12-15T15:15:20.195Z",
+  "updated": "2026-12-15T15:15:27.283Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"i'd want this for example to define a curve along a sportcar door, do something like 'outline' the edge to create duplicates above/below, then pull out the middle one and soften it, or softent the outer ones to have the middle one sharp. hopefully that makes sense\". Builds on: soften-any-edge-in-one-step-bevel-or-round-one-e (seq 0.4, the softening), follow-path-blends-from-one-shape-into-another-a (seq 0.3, panels), Offset of a picked loop (landed c564733da, closed loops only), smooth cages (smooth-modelling-by-shaping-a-cage-subdivision-s). Overlap: panels-and-soft-edges-split-a-surface-along-a-cu (seq 80) asks to split a surface along a curve and offset a panel gap; this task does the split and the open-edge offset first and that task reuses them. Traps: offsetting a line on a curved surface in 3D space (not along the surface) lifts it off the panel; measure the distance along the surface. Pulling one edge without the outer lines held drags the whole panel; the outer lines must stay fixed. On a smooth cage the same crease is made by edge creases rather than real offsets: pick the approach that keeps the surface smooth away from the line.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-15T15:15:20.194Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-15T15:15:27.282Z",
+      "note": "seq 305 -> 0.45"
     }
   ]
 }
