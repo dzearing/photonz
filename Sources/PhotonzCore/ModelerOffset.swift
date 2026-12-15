@@ -24,11 +24,16 @@ extension ModelerBody {
     /// changes when it cannot be done: `tooFewCorners` when it is so far in
     /// the outline folds over, `outsideFace` when it runs off the face it is
     /// drawn on (or out of a face of a solid).
+    ///
+    /// With `hole` (1 for the face's first hole, and so on) it is that hole's
+    /// outline that is copied, outward only (away from the hole, into the
+    /// face): a frame round a window cut through a wall. The frame is
+    /// returned, the hole inside it.
     @discardableResult
-    public mutating func offset(_ faceID: Int, by distance: Double, round: Bool = false) throws -> Int {
+    public mutating func offset(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool = false) throws -> Int {
         let saved = self
         do {
-            let id = try offsetUnchecked(faceID, by: distance, round: round)
+            let id = try offsetUnchecked(faceID, hole: hole, by: distance, round: round)
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return id
         } catch {
@@ -40,8 +45,8 @@ extension ModelerBody {
     /// The copy `offset` would draw, as a closed run of points (the first
     /// repeated at the end), for a view to show while the distance is
     /// chosen; nil when it cannot be drawn.
-    public func offsetOutline(_ faceID: Int, by distance: Double, round: Bool) -> [Vec3]? {
-        guard let f = faces[faceID], case .plane(let plane) = f.surface, let outer = f.loops.first,
+    public func offsetOutline(_ faceID: Int, hole: Int = 0, by distance: Double, round: Bool) -> [Vec3]? {
+        guard let (outer, plane) = offsetRing(faceID, hole: hole),
               let path = try? offsetPath(outer, plane: plane, by: distance, round: round) else { return nil }
         let pts = path.samples(detail: .standard)
         guard let first = pts.first else { return nil }
@@ -51,8 +56,8 @@ extension ModelerBody {
     /// Signed distance from `p` (on the face's plane) to the face's
     /// outline: negative inside, positive outside. Nil for a face that is not
     /// flat.
-    public func offsetDistance(of p: Vec3, from faceID: Int) -> Double? {
-        guard let f = faces[faceID], case .plane(let plane) = f.surface, let outer = f.loops.first else { return nil }
+    public func offsetDistance(of p: Vec3, from faceID: Int, hole: Int = 0) -> Double? {
+        guard let (outer, plane) = offsetRing(faceID, hole: hole) else { return nil }
         let ring = polygon(of: outer, detail: .standard).map(plane.local)
         guard ring.count >= 2 else { return nil }
         let q = plane.local(p)
@@ -64,6 +69,38 @@ extension ModelerBody {
         return ModelerTriangulate.contains(ring, q, strictly: false) ? -best : best
     }
 
+    /// The loop an offset copies, anticlockwise round its plane's normal:
+    /// the face's outline, or one of its holes turned round (so outward is
+    /// away from the hole, into the face). Nil for a face that is not flat
+    /// or a hole it does not have.
+    func offsetRing(_ faceID: Int, hole: Int) -> ([Coedge], ModelerPlane)? {
+        guard let f = faces[faceID], case .plane(let plane) = f.surface, f.loops.indices.contains(hole) else { return nil }
+        let loop = f.loops[hole]
+        return (hole == 0 ? loop : loop.reversed().map(\.reversed), plane)
+    }
+
+    /// What Offset works on when things are picked first (SketchUp's
+    /// pre-selection): one face, or edges that are exactly one loop of a
+    /// face, its outline (`hole` 0) before a hole's. Nil for anything else.
+    public func offsetSource(for picks: [ModelerPick]) -> (face: Int, hole: Int)? {
+        if picks.count == 1, case .face(let f) = picks[0], faces[f] != nil { return (f, 0) }
+        var picked = Set<Int>()
+        for p in picks {
+            guard case .edge(let e) = p else { return nil }
+            picked.insert(e)
+        }
+        guard !picked.isEmpty else { return nil }
+        var hole: (face: Int, hole: Int)?
+        for (fid, f) in faces.sorted(by: { $0.key < $1.key }) {
+            guard case .plane = f.surface else { continue }
+            for (li, l) in f.loops.enumerated() where Set(l.map(\.edge)) == picked {
+                if li == 0 { return (fid, 0) }
+                if hole == nil { hole = (fid, li) }
+            }
+        }
+        return hole
+    }
+
     static func distance2(_ q: (Double, Double), _ a: (Double, Double), _ b: (Double, Double)) -> Double {
         let dx = b.0 - a.0, dy = b.1 - a.1
         let len2 = dx * dx + dy * dy
@@ -72,10 +109,19 @@ extension ModelerBody {
         return hypot(q.0 - (a.0 + dx * t), q.1 - (a.1 + dy * t))
     }
 
-    private mutating func offsetUnchecked(_ faceID: Int, by distance: Double, round: Bool) throws -> Int {
+    private mutating func offsetUnchecked(_ faceID: Int, hole: Int, by distance: Double, round: Bool) throws -> Int {
         guard let f = faces[faceID] else { throw ModelerError.noSuchFace }
         guard case .plane(let plane) = f.surface, let outer = f.loops.first else { throw ModelerError.notAFlatFace }
         guard distance.isFinite, abs(distance) > Self.tolerance * 100 else { throw ModelerError.zeroDistance }
+        if hole > 0 {
+            // Round a hole: outward, on this face; into the hole there is
+            // nothing to draw on.
+            guard let (ring, _) = offsetRing(faceID, hole: hole) else { throw ModelerError.noSuchFace }
+            guard distance > 0 else { throw ModelerError.outsideFace }
+            let path = try offsetPath(ring, plane: plane, by: distance, round: round)
+            let samples = path.samples(detail: .coarse)
+            return try place(build(path), outline: samples, in: faceID)
+        }
         let path = try offsetPath(outer, plane: plane, by: distance, round: round)
         let samples = path.samples(detail: .coarse)
         if distance < 0 {

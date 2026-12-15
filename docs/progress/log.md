@@ -24720,3 +24720,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Body: `ModelerBody.cages`, `smooth(solidWith:)`, surfaces `Cage<id>` (render level on the canvas, view level in the modelling view, cage drawn as a light blue grey wireframe). Agents: `model_solid` `smooth` and `cage` steps; the answer lists `cages`. Skill row and product-shots recipe updated.
 - Walk `modeler-cage-car-walk` (box to car body with a creased shoulder, pictures in all four display modes); audit `queue/audits/2026-12-15-smooth-modelling-cage.json`.
 - Open on the task: picking and editing the cage by hand in the view (keys for Extrude, Inset, Loop Cut, Crease), 60 fps drags on a 5k quad cage (484 ms per frame today: needs updating only what a moved point reaches), the measured view-to-render difference.
+
+## 2026-12-15 — modeler: push-pull through, offset of a picked loop
+
+- Push Pull cuts a through-hole when a face lands exactly on a face behind it, wholly inside (`ModelerBody.landing`, `pushThrough`); the tool's drag past the back settles there. Past the back is still refused in the kernel.
+- Offset takes a picked face or a picked loop of edges (a face's outline, or a hole's, outward into the face): `ModelerBody.offset(_:hole:by:round:)`, `offsetSource(for:)`, step `.offsetHole`, `model_solid` `{offset, hole}`.
+- Walk `modeler-window-walk` builds the user's window with the precise tools alone; audit `queue/audits/2026-12-15-modeler-window.json`. Closes precise-modelling-the-sketchup-way-a-tape-measur.
+- Next: part 1's remaining items (landing across an edge behind, cantilevers, corner pieces).

@@ -1,0 +1,29 @@
+{
+  "feature": "A window through a wall, with the precise tools alone",
+  "epic": "modeler-3d",
+  "summary": "Push Pull now goes all the way through: a face pushed in exactly as far as the wall is thick (or dragged past the back) cuts a real opening. And with a loop of edges picked first, Offset works on that loop, so the edges round a hole can be framed and pulled out as a casing.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open any picture, then Layer > Model a Solid. Proved by the walk modeler-window-walk (9 real window pictures, green), plus the tape measure, offset, pick modes and divide walks still green.",
+  "switched": {},
+  "try": [
+    { "do": "Draw a rectangle on the ground with R, pull it up 2.5 m with P, and make it 0.2 m deep: a wall. Choose Front in the view menu at the viewport's top left.", "shot": "2026-12-15-modeler-window-1-window-drawn-sc.png" },
+    { "do": "With T, lay guides 900mm in from each side and 1000mm up, then draw a rectangle with R snapped to where they cross." },
+    { "do": "Press F, click in the rectangle, type 50mm and Return: an inset 50 mm in." },
+    { "do": "Press P, click the inset, type -200mm and Return (or drag past the back of the wall): the inset goes right through.", "shot": "2026-12-15-modeler-window-4-through-sc.png" },
+    { "do": "Press Space, then 2 for edges, and double click the opening's bottom edge: the four edges round the hole are picked.", "shot": "2026-12-15-modeler-window-6-hole-loop-picked-sc.png" },
+    { "do": "Press F, click anywhere, type 30mm and Return: a frame round the opening.", "shot": "2026-12-15-modeler-window-7-loop-offset-follows-sc.png" },
+    { "do": "Press P, click the frame and type 40mm: it stands out of the wall as a casing. Command Z takes each step off.", "shot": "2026-12-15-modeler-window-8-casing-sc.png" }
+  ],
+  "evaluate": [
+    "Does dragging Push Pull past the back of the wall land on the back, the way SketchUp's does, rather than feel like it stopped short?",
+    "With the hole's edges picked, is it clear that Offset works on them wherever you click?",
+    "Is the frame you get round the hole the thing you wanted to make next (a casing, a sill), or did you expect the offset to go into the hole?",
+    "Do the size tags stay readable while you work round the opening?"
+  ],
+  "rough": [
+    "No mock covers the modelling view's push through or the loop offset; they follow SketchUp's behaviour.",
+    "A push that lands across the edge of something behind (half over a pocket) is still refused at that depth: only a face that lands wholly inside one face behind cuts through.",
+    "A hole's loop offsets outward only (into the wall); moving the pointer into the hole shows no copy, since there is nothing there to draw on.",
+    "While offsetting the hole's loop, the pointer near the inset's old outline snaps to it (0.05 m out, Midpoint) before a typed value: right, but it makes a small free distance there hard to drag.",
+    "Picked edges stay lit after the offset and the push, now running round the casing's front: harmless, a click on empty space clears them."
+  ]
+}

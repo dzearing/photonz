@@ -581,13 +581,64 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         guard case .plane(let plane) = face.surface else { throw ModelerError.notAFlatFace }
         let direction = distance > 0 ? plane.normal : -plane.normal
         let free = freeTravel(faceID, along: direction, within: abs(distance))
-        guard abs(distance) < free - Self.tolerance * 10 else { throw ModelerError.blocked(at: free) }
+        guard abs(distance) < free - Self.tolerance * 10 else {
+            // Stopping exactly on a face behind that it fits inside goes
+            // through: SketchUp's push to the far side of a wall.
+            if abs(abs(distance) - free) <= Self.tolerance * 10, !newFace,
+               let far = landing(faceID, by: distance) {
+                return try pushThrough(faceID, by: distance, into: far)
+            }
+            throw ModelerError.blocked(at: free)
+        }
         let sides = try extrude(faceID, by: distance)
         if !newFace {
             for (side, oldEdge) in sides { joinIfInLine(side, across: oldEdge) }
             tidy()
         }
         return faceID
+    }
+
+    /// The face a flat face lands on when moved `distance` along its normal,
+    /// when it lands wholly inside it: a face of the same plane looking the
+    /// other way, the moved outline strictly inside its outline, clear of its
+    /// holes, and surrounding none of them. Nil when it lands anywhere else.
+    func landing(_ faceID: Int, by distance: Double) -> Int? {
+        guard let face = faces[faceID], face.loops.count == 1, let loop = face.loops.first,
+              case .plane(let plane) = face.surface else { return nil }
+        let shift = plane.normal * distance
+        let moved = polygon(of: loop, detail: .coarse).map { $0 + shift }
+        guard let probe = moved.first else { return nil }
+        for (fid, f) in faces.sorted(by: { $0.key < $1.key }) where fid != faceID {
+            guard case .plane(let p) = f.surface, p.normal.dot(plane.normal) < -1 + 1e-9,
+                  abs(p.distance(to: probe)) <= 1e-6 else { continue }
+            let flat = moved.map(p.local)
+            let loops = f.loops.map { polygon(of: $0, detail: .coarse).map(p.local) }
+            guard let outer = loops.first,
+                  flat.allSatisfy({ ModelerTriangulate.contains(outer, $0, strictly: true) }) else { continue }
+            if loops.contains(where: { ModelerTriangulate.crosses(flat, $0) }) { continue }
+            let clearOfHoles = loops.dropFirst().allSatisfy { hole in
+                !flat.contains { ModelerTriangulate.contains(hole, $0, strictly: false) }
+                    && !(hole.first.map { ModelerTriangulate.contains(flat, $0, strictly: false) } ?? false)
+            }
+            if clearOfHoles { return fid }
+        }
+        return nil
+    }
+
+    /// Pushes a face onto the face it lands inside and cuts through: the
+    /// pushed face goes, its moved outline becomes a hole in the far face, and
+    /// the sides it stood up line the hole. Returns the far face.
+    private mutating func pushThrough(_ faceID: Int, by distance: Double, into far: Int) throws -> Int {
+        let sides = try extrude(faceID, by: distance)
+        guard let moved = faces[faceID]?.loops.first, var back = faces[far] else { throw ModelerError.noSuchFace }
+        // The moved outline turns anticlockwise about the pushed face's normal,
+        // which is clockwise about the far face's: a hole as it stands.
+        back.loops.append(moved)
+        faces[far] = back
+        faces[faceID] = nil
+        for (side, oldEdge) in sides { joinIfInLine(side, across: oldEdge) }
+        tidy()
+        return far
     }
 
     /// Whether a face is not part of a closed solid: some edge of the faces

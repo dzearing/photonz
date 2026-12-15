@@ -959,6 +959,9 @@ public struct ModelerSession: Sendable {
     /// Corners); kept from one offset to the next, as SketchUp keeps a
     /// tool's toggles.
     public private(set) var roundsCorners = false
+    /// Which loop the offset under way copies: 0 the face's outline, else
+    /// that hole of it (a picked loop round a hole).
+    public private(set) var offsetHole = 0
     /// Everything Select has picked, in the order it was picked: what Frame
     /// Selection frames (`ModelerPicking`).
     public internal(set) var picks: [ModelerPick] = []
@@ -1349,6 +1352,15 @@ public struct ModelerSession: Sendable {
         pressedAt = point
         dragged = false
         measured = nil
+        if tool == .offset, let source = body.offsetSource(for: picks), case .plane(let plane)? = body.faces[source.face]?.surface {
+            // Picked first (a face, or a loop of edges round a face or a
+            // hole): Offset works on that, wherever the click lands.
+            offsetHole = source.hole
+            let at = ray.hit(plane).map(ray.point(at:)) ?? hover?.point ?? plane.origin
+            draft = .offset(face: source.face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: plane.project(at))
+            inference = nil
+            return nil
+        }
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         switch tool {
@@ -1385,6 +1397,7 @@ public struct ModelerSession: Sendable {
             inference = nil
         case .offset:
             guard let face = hit.face, let plane = hit.plane else { return nil }
+            offsetHole = 0
             draft = .offset(face: face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: hit.point)
             inference = nil
         case .path:
@@ -1429,7 +1442,7 @@ public struct ModelerSession: Sendable {
         roundsCorners.toggle()
         guard case .offset(let face, let plane, let d, _, _, let to)? = draft else { return }
         draft = .offset(face: face, plane: plane, distance: d, round: roundsCorners,
-                        outline: body.offsetOutline(face, by: d, round: roundsCorners) ?? [], to: to)
+                        outline: body.offsetOutline(face, hole: offsetHole, by: d, round: roundsCorners) ?? [], to: to)
     }
 
     /// What the tape measure starts from under the pointer: a point worth
@@ -1590,10 +1603,12 @@ public struct ModelerSession: Sendable {
             let found = infer(ray, on: plane, near: p, onFace: true, grid: 0)
             let exact = found.kind != .grid && found.kind != .onFace
             inference = exact ? found : nil
-            guard var d = body.offsetDistance(of: exact ? found.point : p, from: face) else { return }
+            guard var d = body.offsetDistance(of: exact ? found.point : p, from: face, hole: offsetHole) else { return }
             if !exact, grid > 0 { d = ModelerSnap.grid(d, spacing: grid / 25) }
+            // Round a hole only outward: into the hole is nothing to draw on.
+            if offsetHole > 0 { d = max(d, 0) }
             self.draft = .offset(face: face, plane: plane, distance: d, round: round,
-                                 outline: body.offsetOutline(face, by: d, round: round) ?? [], to: p)
+                                 outline: body.offsetOutline(face, hole: offsetHole, by: d, round: round) ?? [], to: p)
         case .protractor(let plane, let centre, let base, _):
             guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
             let p = plane.project(ray.point(at: t))
@@ -1800,7 +1815,10 @@ public struct ModelerSession: Sendable {
         if case .pull(let face, let anchor, let normal, let d) = draft {
             draft = .pull(face: face, anchor: anchor, normal: normal, distance: settledDistance(face, d))
         }
-        guard let steps = draft.steps(copyFace: copyFace) else { return nil }
+        guard var steps = draft.steps(copyFace: copyFace) else { return nil }
+        if offsetHole > 0, case .offset(let face, let d, let round)? = steps.first, steps.count == 1 {
+            steps = [.offsetHole(face, hole: offsetHole, by: d, round: round)]
+        }
         if case .pull(_, _, _, let d) = draft { lastPull = d }
         if case .offset(_, _, let d, _, _, _) = draft { lastOffset = d }
         return steps

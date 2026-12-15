@@ -495,7 +495,7 @@
     {
       "do": "describe",
       "stage": "6-window",
-      "note": "pushed 200 mm into the 200 mm wall: the push stops 1 mm short of the back (all the way through waits on push-pull's through-holes), a window 2.2 m by 0.9 m, its sill 1 m up, the guides still there"
+      "note": "pushed 200 mm into the 200 mm wall: all the way through the back, an opening 2.2 m by 0.9 m, its sill 1 m up, the guides still there"
     },
     {
       "do": "snapshot",

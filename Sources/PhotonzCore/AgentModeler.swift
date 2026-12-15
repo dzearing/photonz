@@ -120,6 +120,9 @@ public enum ModelerStep: Hashable, Sendable {
     /// A flat face's outline copied this far outside it (positive) or
     /// inside it (negative), corners sharp or rounded (`ModelerOffset.swift`).
     case offset(ModelerFaceChoice, by: Double, round: Bool)
+    /// One of a flat face's holes (1 the first) offset this far outward,
+    /// into the face: a frame round a window cut through a wall.
+    case offsetHole(ModelerFaceChoice, hole: Int, by: Double, round: Bool)
     /// What is picked moved, turned or sized (`ModelerTransform.swift`),
     /// stretching what it is joined to; with `copies` it stays and a copy is
     /// made for each share of the motion ([1] one copy, [1, 2, 3] three
@@ -321,6 +324,8 @@ extension ModelerBody {
             return try erase(edge: e) ?? last ?? -1
         case .offset(let choice, let d, let round):
             return try offset(face(choice, last: last), by: d, round: round)
+        case .offsetHole(let choice, let hole, let d, let round):
+            return try offset(face(choice, last: last), hole: hole, by: d, round: round)
         case .divide(let p, let n):
             guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
             try divide(edge: e, into: n)
@@ -418,7 +423,7 @@ extension ModelerBody {
         let subject: String
         switch step {
         case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
-        case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _), .reverse(let c):
+        case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _), .offsetHole(let c, _, _, _), .reverse(let c):
             subject = faceName(c)
         case .erase, .divide: subject = "the edge"
         case .resize: subject = "the model"
@@ -726,7 +731,7 @@ extension AgentTools {
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: exactly as far as the solid is thick, a face drawn on it cuts a hole right through, a window through a wall), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess; add \"hole\": n to copy the face's nth hole outward instead, a frame round a window cut through).", "items": ["type": "object", "properties": [
                 "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
                 "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -743,6 +748,7 @@ extension AgentTools {
                 "distance": ["type": "number"],
                 "newFace": ["type": "boolean"],
                 "offset": ["type": ["string", "integer"]],
+                "hole": ["type": "integer", "minimum": 1],
                 "round": ["type": "boolean"],
                 "move": ["type": ["string", "integer", "array"]],
                 "rotate": ["type": ["string", "integer", "array"]],
@@ -920,7 +926,13 @@ extension AgentTools {
             guard let d = step["distance"]?.doubleValue, d.isFinite, d != 0 else {
                 return fail("an offset needs a distance other than 0: outside positive, inside negative.")
             }
-            return .success(.offset(f, by: d, round: step["round"]?.boolValue ?? false))
+            let round = step["round"]?.boolValue ?? false
+            if let h = step["hole"]?.doubleValue {
+                guard h >= 1, h == h.rounded() else { return fail("hole is which of the face's holes, 1 for the first.") }
+                guard d > 0 else { return fail("a hole's offset goes outward, into the face: a distance above 0.") }
+                return .success(.offsetHole(f, hole: Int(h), by: d, round: round))
+            }
+            return .success(.offset(f, by: d, round: round))
         }
         if step["smooth"] != nil {
             guard let chosen = face(step["smooth"]), let f = chosen else { return fail("smooth is a face's id or last: the solid joined to it becomes a smooth object.") }
