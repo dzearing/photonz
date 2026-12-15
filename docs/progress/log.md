@@ -24734,3 +24734,11 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Measured in the release probe on a 200 stretch moulding: 20.8 ms a move before, 6.4 to 6.7 ms after, longest pass mid drag 9.3 ms (`modeler-long-path-drag-walk`; a modelling view `drag` now notes moves and the longest pass mid drag).
 - The modelling view's Pen: an arrow key before the first point stands its plane across that axis (`ModelerSession.penStandsAcross`); after one point it turns about it.
 - Still open on the task: drags on a follow (banked) hold are checked whole (about 20 ms a move on a long path); sweeps cannot be picked, moved or pushed; a Pen shape is not a face Push Pull takes; reshaping a sweep's profile; SketchUp side-by-side pictures.
+
+## 2026-12-15 — smooth objects, slice 2: shaping the cage by hand (task smooth-modelling-by-shaping-a-cage-subdivision-s)
+
+- Picking a cage in the modelling view (`ModelerCagePicking.swift`, `ModelerSession+Cage.swift`): points, edges or faces by pick mode 1/2/3, the part under the pointer otherwise; Shift adds and removes, box pick, pick converts between modes. Select drags picked parts on a plane facing you, arrow keys hold an axis, a typed distance lands it; Move, Rotate and Scale take a cage pick. One undo per step.
+- Commands with keys, menu rows (Edit > Tools), right-click rows and agent `run_command` names: Make Smooth, Extrude ⌥E, Inset I, Loop Cut ⌃R (typed count with a red preview), Crease ⇧E, Merge ⌥M, Dissolve ⌃X, Bridge, Smoothness (view and render levels).
+- Speed: a drag frame of a 5,000 quad cage at level 3 went from 484 ms to 4.2 ms (`ModelerCageLive`: reverse stencil maps re-evaluate only what moved points reach; plans cached by topology in `ModelerCagePlanCache`). Equal to a fresh plan, tested.
+- Walk `modeler-cage-by-hand-walk`; audit `queue/audits/2026-12-15-cage-by-hand.json`.
+- Still open: the view rebuilds its SceneKit geometry every drag frame (in-app 60 fps on 5k at level 3 unmeasured), the measured view-to-render difference, double-click edge loops, Slide by hand, a typed distance on Extrude and Inset.
