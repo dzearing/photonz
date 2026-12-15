@@ -1,0 +1,46 @@
+{
+  "feature": "Follow Path: reshape a sweep's profile after it is made, and the ten-case set under real light",
+  "epic": "modeler-3d",
+  "summary": "With Select over a swept moulding, the corners of its profile now show where the sweep starts, beside its path points. Drag one and the whole moulding, round every bend, takes the new profile live, landing as one undo step. SketchUp's Follow Me leaves plain faces, so there you redraw the moulding. All ten test cases are now pictured under real light.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from Scripts/playtest/modeler-sweep-profile-reshape-walk.json and modeler-follow-path-walk.json on the probe, screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    {
+      "do": "In the modelling view, draw a moulding profile with the Pen (N) and a path from its corner, then press U, click the profile, click the path.",
+      "shot": "2026-12-15-profile-reshape-1-moulding-sc.png"
+    },
+    {
+      "do": "Press Space for Select and hover the start of the moulding: its path and its profile at the start show in blue with their points.",
+      "shot": "2026-12-15-profile-reshape-2-profile-points-sc.png"
+    },
+    {
+      "do": "Drag one profile corner up and out across the moulding's end. Watch the whole run, round the bend too, follow.",
+      "shot": "2026-12-15-profile-reshape-before-after.png"
+    },
+    {
+      "do": "Press Cmd-Z once: the profile goes back.",
+      "shot": "2026-12-15-profile-reshape-4-undone-sc.png"
+    },
+    {
+      "do": "Try dragging a corner past the opposite side: the moulding keeps its last sound shape instead of turning inside out."
+    },
+    {
+      "do": "Look over the ten Follow Path cases under real light (a moulding round a room inside and out, an S curve, a bend tighter than the moulding, a loop, a spiral handrail level and banked, a crossing path, a zero length stretch, a pipe).",
+      "shot": "2026-12-15-follow-path-ten-cases-real-light.png"
+    }
+  ],
+  "evaluate": [
+    "Is dragging a corner of the moulding's end the way you would expect to change its profile, or would you rather open the profile on its own and edit it there?",
+    "Are the profile's points easy enough to hit at the end of the moulding, or do they crowd the path's first point?",
+    "Does the reshaped moulding (picture 3) look like the same moulding with a different profile all along, bend included?",
+    "In the ten-case sheet, do the level spiral handrail (f) and the banked tube (g) read as different enough at this size?"
+  ],
+  "rough": [
+    "The profile point that rides the path is the path's first point, so dragging it moves the path, not the profile. Left in the task log.",
+    "A profile drag is checked against the whole sweep on every move (the local drag check bounds only path moves). That is the same check a follow-hold path drag runs, measured at about 20 ms a move on a 200 stretch moulding; a profile drag there was not timed. A room's moulding is well inside a frame. Left in the task log.",
+    "The handles at the moulding's end are drawn at a fixed screen size and crowd each other on a small profile seen from far off; zooming in separates them. Left in the task log.",
+    "In the ten-case sheet the pale mouldings (a), (b) and (e) are pale on a pale floor, so their mitres read faintly at sheet size; the full renders are sharper.",
+    "A sweep still cannot be picked, moved or erased by hand: filed as a-swept-moulding-is-a-solid-like-any-other-pick. A closed curved Pen shape cannot be push-pulled: filed as a-closed-curved-shape-drawn-with-the-pen-can-be. A U-turn narrower than the moulding is refused until solids can be combined: folded into a-3d-modeler-part-2-shape-tools-that-stay-editab.",
+    "SketchUp's Follow Me was not run (not on this Mac); its failures are from its documentation, as written in 2026-12-14-sweep-a-curved-profile-along-any-curved-path-the.json. No mock covers the modelling view's sweep handles."
+  ]
+}

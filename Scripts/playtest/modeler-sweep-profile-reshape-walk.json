@@ -1,0 +1,168 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-sweep-profile-reshape-walk",
+ "seed": "Reshaping a sweep's profile after it is made, at Next defaults, no flag changed (task sweep-a-curved-profile-along-any-curved-path-the): a moulding with a cove swept along a straight run and a Bezier bend, then Select over it, a corner of its profile where it starts dragged up and out, and one undo.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1000,
+   "width": 1500,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[0, 0], [0.3, 0], [0.3, 0.08], {\"curve\": [[0.22, 0.1], [0.12, 0.2], [0.1, 0.32]]}, [0.06, 0.36], [0, 0.4]], \"path\": [[0, 0, 0], [2.5, 0, 0], {\"curve\": [[3.2, 0, 0], [3.5, 0, -0.3], [3.5, 0, -1]]}, [3.5, 0, -2.5]], \"hold\": \"level\"}}], \"name\": \"Moulding\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "1-moulding",
+   "note": "A moulding with a cove swept along a straight run and a Bezier bend, in the modelling view"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-moulding"
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0.08,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "2-profile-points",
+   "note": "Select over the sweep: its path and its profile where it starts show with their points, the profile corner under the pointer ringed red"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-profile-points"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0.08,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "drag",
+   "from": [
+    0,
+    0.08,
+    0.3
+   ],
+   "to": [
+    0,
+    0.2,
+    0.42
+   ],
+   "space": "model",
+   "steps": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "agentTool",
+   "tool": "read_document",
+   "arguments": "{\"layer\": \"$layer(Moulding)\"}"
+  },
+  {
+   "do": "describe",
+   "stage": "3-profile-reshaped",
+   "note": "The profile corner dragged up and out: the whole moulding, round the bend too, takes the new profile, as one step"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-profile-reshaped"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "4-undone",
+   "note": "Command Z: the profile goes back in one undo"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-undone"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  }
+ ]
+}

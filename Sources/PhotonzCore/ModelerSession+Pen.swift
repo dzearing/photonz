@@ -270,13 +270,14 @@ extension ModelerPicker {
         return best?.0
     }
 
-    /// The point of a sweep's path the ray passes nearest, within `angle`
+    /// The handle of a sweep (a point of its path, or a corner of its profile
+    /// where it starts, `ModelerSweep.handles`) the ray passes nearest, within `angle`
     /// seen from its origin; nil when none.
     public func sweepJoint(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle * 1.5) -> ModelerSweepJoint? {
         var best: (ModelerSweepJoint, Double)?
         for id in (body.sweeps ?? [:]).keys.sorted() {
             guard let sweep = body.sweeps?[id] else { continue }
-            for (k, p) in sweep.path.anchors.enumerated() {
+            for (k, p) in sweep.handles.enumerated() {
                 let w = p - ray.origin
                 let t = w.dot(ray.direction)
                 guard t > 1e-6 else { continue }
@@ -426,10 +427,15 @@ extension ModelerSession {
 
     /// Select's press on a sweep's path point: it starts moving.
     mutating func startReshape(_ joint: ModelerSweepJoint, ray: ModelerRay) {
-        guard let sweep = body.sweeps?[joint.sweep], joint.anchor < sweep.path.anchors.count else { return }
-        let p = sweep.path.anchors[joint.anchor]
+        guard let sweep = body.sweeps?[joint.sweep] else { return }
+        let handles = sweep.handles
+        guard joint.anchor < handles.count else { return }
+        let p = handles[joint.anchor]
         var plane = ModelerPlane(origin: p, normal: Vec3(0, 1, 0), u: Vec3(1, 0, 0))
-        if abs(ray.direction.normalized.y) < 0.08 {
+        if let section = sweep.handlePlane(joint.anchor) {
+            // A profile corner moves across the cross-section it stands on.
+            plane = ModelerPlane(origin: p, normal: section.normal, u: section.u)
+        } else if abs(ray.direction.normalized.y) < 0.08 {
             let flat = Vec3(-ray.direction.x, 0, -ray.direction.z)
             plane = ModelerPlane(origin: p, normal: flat.length > 1e-9 ? flat.normalized : Vec3(0, 0, 1))
         }
@@ -453,8 +459,7 @@ extension ModelerSession {
             to = found.point
             inference = found.kind == .grid && found.guide == nil ? nil : found
         }
-        var moved = sweep
-        moved.path = sweep.path.moving(anchor: k, by: to - from)
+        let moved = sweep.moving(handle: k, by: to - from)
         var trial = body
         // A shape that would not be sound keeps the last one that was. Each
         // move is checked where it changed the sweep; the landing is checked
@@ -469,8 +474,7 @@ extension ModelerSession {
         guard case .reshape(let id, let k, _, let from, let to)? = draft, let sweep = body.sweeps?[id] else { return nil }
         cancel()
         guard (to - from).length > ModelerBody.tolerance * 100 else { return nil }
-        var moved = sweep
-        moved.path = sweep.path.moving(anchor: k, by: to - from)
+        let moved = sweep.moving(handle: k, by: to - from)
         return [.followPath(moved, reshape: id)]
     }
 }

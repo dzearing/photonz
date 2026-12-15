@@ -31,7 +31,8 @@
    rides the path, `curve` and `arc` runs, `holes`, or a `circle`) along a
    `path` of points, `curve`s, `arc`s or a `helix`: a moulding round a room
    (`closed`), a pipe, a handrail down a spiral (`hold` `level`; `follow`
-   banks it). Corners mitre, tight bends trim; `reshape` its id. Or
+   banks it). Corners mitre, tight bends trim; `reshape` its id with a
+   new `profile` or `path`. Or
    `profile` a face's id, or a closed flat `drawPath`'s (a shape, its
    `curve`s kept): `path` a `drawPath` step's id or {`loop`: a face's id}
    to go round its outline; it is stood square to the path, and

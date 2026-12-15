@@ -338,7 +338,12 @@ struct ModelerFuzzTests {
         #expect(tally.brokenSolids == 0)
         #expect(tally.volumeMisses == 0)
         #expect(tally.refusedWouldBreak == 0)
-        #expect(tally.pushPulls > 200)
+        // How many draws land is not the same from run to run (the kernel's
+        // sets and tables iterate in a different order each process, and a
+        // fuzz step taken differently changes every one after it): slice 0
+        // read 199 on GitHub's runner on 2026-12-15 and 216 to 236 here. The
+        // floor says push-pull was exercised, not how often.
+        #expect(tally.pushPulls > 150)
         #expect(tally.insideShapes > 80)
         #expect(tally.crossingShapes > 30)
         #expect(tally.lines > 30)

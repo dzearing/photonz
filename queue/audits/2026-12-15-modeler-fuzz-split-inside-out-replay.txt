@@ -1,0 +1,26 @@
+[modeler-fuzz] slice 5: steps 1250: ground shapes 227, shapes inside faces 120, splits 67, push-pulls 229; shapes across edges 85, lines past edges 92, erased 45; faces that failed to form 0, inside out 0, broken solids 0, volume misses 0; refused: blocked 123, erase would open 58, divided nothing 0, would cut a line beside it 8, line outside face 2, would break 1
+[modeler-fuzz] slice 5 clock ["op9": 21.08353316783905, "op12": 1.7667824029922485, "op2": 4.4106080532073975, "op10": 13.705784320831299, "op0": 2.7533246278762817, "op11": 21.811301231384277, "check": 11.804478287696838, "op5": 1.009202241897583]
+[modeler-fuzz] split would break: face 172 is inside out
+[modeler-fuzz] replay:
+  ground polygon([PhotonzCore.Vec3(x: 0.0, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 0.8781426153041401, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 0.8781426153041401, y: 0.0, z: 0.9704396609501726), PhotonzCore.Vec3(x: 0.0, y: 0.0, z: 0.9704396609501726)]) -> 9
+  push 9 0.23077348124490885
+  line 22 [PhotonzCore.Vec3(x: -0.9931936005486072, y: -0.25036956291581364, z: 0.9704396609501726), PhotonzCore.Vec3(x: 1.6610593528583113, y: 0.36156093269823525, z: 0.9704396609501726)]
+  ground circle(centre: PhotonzCore.Vec3(x: 7.0, y: 0.0, z: 2.0), radius: 0.8714431553725941) -> 35
+  line 24 [PhotonzCore.Vec3(x: 0.12724084930817647, y: -1.1408830851312717, z: 0.0), PhotonzCore.Vec3(x: 0.8047671488153151, y: 0.040572598129473274, z: 0.0), PhotonzCore.Vec3(x: 1.9862228320760602, y: -0.6369537013776654, z: 0.0)]
+  line 23 [PhotonzCore.Vec3(x: 0.8781426153041401, y: -0.3984055420368815, z: -0.6745906815631765), PhotonzCore.Vec3(x: 0.8781426153041401, y: 0.6527333346430522, z: 2.127228884121036)]
+  across 24 polygon([PhotonzCore.Vec3(x: 0.2253346718180389, y: -0.10158449914536004, z: 0.0), PhotonzCore.Vec3(x: 0.12887804515683832, y: 0.028396732634903984, z: 0.0), PhotonzCore.Vec3(x: 0.22750305798969972, y: 0.10158449914536004, z: 0.0), PhotonzCore.Vec3(x: 0.3239596846509003, y: -0.028396732634903984, z: 0.0)])
+  ground polygon([PhotonzCore.Vec3(x: 10.0, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 12.256553744221431, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 12.256553744221431, y: 0.0, z: 1.3711775895720935), PhotonzCore.Vec3(x: 10.0, y: 0.0, z: 1.3711775895720935)]) -> 68
+  split 24 Vec3(x: 0.8771919554385923, y: 0.0, z: 0.0) Vec3(x: 0.14069672705638295, y: 0.012470332505675183, z: 0.0)
+  ground circle(centre: PhotonzCore.Vec3(x: 17.0, y: 0.0, z: 2.0), radius: 1.2621614333374385) -> 85
+  line 24 [PhotonzCore.Vec3(x: 1.4111064415425825, y: -0.15968283102719258, z: 0.0), PhotonzCore.Vec3(x: -1.2612653125353515, y: 0.36752384584463005, z: 0.0)]
+  ground polygon([PhotonzCore.Vec3(x: 20.0, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 22.735383435752723, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 22.735383435752723, y: 0.0, z: 1.8297877555432116), PhotonzCore.Vec3(x: 20.0, y: 0.0, z: 1.8297877555432116)]) -> 106
+  push 9 0.2520651043311064
+  line 59 [PhotonzCore.Vec3(x: 0.46622728550343323, y: -0.20720664220965207, z: 0.0), PhotonzCore.Vec3(x: 0.07026745885439628, y: 0.24952365948700722, z: 0.0)]
+  inside 9 polygon([PhotonzCore.Vec3(x: 0.36840821445888833, y: 0.4828385855760152, z: 0.4702038142642623), PhotonzCore.Vec3(x: 0.314653635698263, y: 0.4828385855760152, z: 0.34849081493869405), PhotonzCore.Vec3(x: 0.12778691725793423, y: 0.4828385855760152, z: 0.4310205512018781), PhotonzCore.Vec3(x: 0.18154149601855957, y: 0.4828385855760152, z: 0.5527335505274463)]) -> 137
+  erase 134
+  line 23 [PhotonzCore.Vec3(x: 0.8781426153041401, y: -0.4799437392327862, z: 2.0583037803103825), PhotonzCore.Vec3(x: 0.8781426153041401, y: 1.265795676647378, z: -0.6851192656738818)]
+  line 82 [PhotonzCore.Vec3(x: 0.8732352327366744, y: -0.0006441752514531784, z: 0.0), PhotonzCore.Vec3(x: 0.8782511749983113, y: 0.0006459815951026213, z: 0.0)]
+  push 106 1.9210767409976783
+  split 149 Vec3(x: 0.8757943480238293, y: 1.4058024894583e-05, z: 0.0) Vec3(x: 0.8756232474558263, y: 2.6561353550609096e-05, z: 0.0)
+✘ Test "Ten thousand random draws, shapes and lines across edges, erases and push-pulls leave every solid sound" recorded an issue with 1 argument slice → 5 at ModelerFuzzTests.swift:340:9: Expectation failed: (tally.refusedWouldBreak → 1) == 0
+◇ Test case passing 1 argument slice → 4 to "Ten thousand random moves, turns, resizes and copies leave every solid sound" started.

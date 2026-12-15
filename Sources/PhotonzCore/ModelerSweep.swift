@@ -504,6 +504,14 @@ extension ModelerSweep {
             loops.append(pts)
             loopCorners.append(corner)
         }
+        // A profile whose sides cross (a corner dragged past a side) has no
+        // inside to sweep.
+        for (i, a) in loops.enumerated() {
+            let pa = a.map { ($0.x, $0.y) }
+            let crossed = ModelerTriangulate.crossesItself(pa)
+                || loops[(i + 1)...].contains { ModelerTriangulate.crosses(pa, $0.map { ($0.x, $0.y) }) }
+            if crossed { throw ModelerError.wouldBreak("the profile would cross itself") }
+        }
         let flat = loops.flatMap { $0 }
 
         // The path as joints and runs.

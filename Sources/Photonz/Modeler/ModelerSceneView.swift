@@ -493,8 +493,12 @@ final class ModelerStage {
         if let id = session.shownSweep, let sweep = (session.preview ?? session.body).sweeps?[id] {
             let path = sweep.path
             let run = path.points(detail: .standard)
-            if let node = Self.lines([run], colour: .controlAccentColor, onTop: true) { draftNode.addChildNode(node) }
-            let anchors = path.anchors
+            // The path, and the profile standing where the sweep starts: both
+            // are handles a drag reshapes (`ModelerSweep.handles`).
+            if let node = Self.lines([run] + sweep.startSection, colour: .controlAccentColor, onTop: true) {
+                draftNode.addChildNode(node)
+            }
+            let anchors = sweep.handles
             var hot: Int?
             if case .reshape(_, let k, _, _, _)? = session.draft { hot = k }
             if hot == nil, session.hoverJoint?.sweep == id { hot = session.hoverJoint?.anchor }
