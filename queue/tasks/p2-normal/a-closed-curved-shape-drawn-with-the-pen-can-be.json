@@ -9,19 +9,24 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:30:28.263Z",
-  "updated": "2026-12-15T14:30:28.266Z",
+  "updated": "2026-12-15T20:41:20.991Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by sweep-a-curved-profile-along-any-curved-path-the slice 3: a closed flat Pen drawing is kept as a SHAPE (ModelerBody.paths, a closed ModelerSweepPath of true cubics, ModelerBody.isShape) rather than a B-rep face, because the kernel edges (ModelerCurve) are only lines and arcs; push-pull, imprint and offset would each need a cubic edge kind (or a Bezier cylinder surface for the side walls). Follow Path already carries shapes as profiles.",
   "acceptance": [
     "Push Pull on a closed flat Pen shape pulls it into a closed solid, its Bezier sides kept as smooth curved walls (no visible facets at 4K)",
     "The pulled solid takes the other modeler tools a push-pulled rectangle does (draw on its top, push-pull again, Offset its top), with the solid checks green",
-    "A walk at Next defaults draws a curved shape with the Pen, pulls it up and draws on its top, with real pictures"
+    "A walk at Next defaults draws a curved shape with the Pen, pulls it up and draws on its top, with real pictures",
+    "The Photonz skill teaches it in layers in the same commit: the call that does it and what its answer hands back to check, in the right modelling recipe (plugin/skills/photonz/recipes/modeling.md names the files: hard-surface, smooth, sweeps, reference), never inlined into SKILL.md or product-shots.md; and one brief in Scripts/model-eval/briefs.mjs that needs it passes when Scripts/model-eval.sh runs it with a fresh agent"
   ],
   "log": [
     {
       "t": "2026-12-15T14:30:28.265Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-15T20:41:20.990Z",
+      "note": "Acceptance line added by an-agent-builds-3d-models-accurately-from-the-ph (2026-12-15): modelling is now taught in plugin/skills/photonz/recipes/modeling*.md and proven by Scripts/model-eval.sh; a new capability lands in the right recipe file and a brief that uses it."
     }
   ]
 }

@@ -1,0 +1,35 @@
+{
+  "id": "moving-around-the-modelling-view-is-obvious-visi",
+  "title": "Moving around the modelling view is obvious: visible orbit, pan and zoom controls, a view cube, and a one-time hint naming the gestures",
+  "goal": "A person who opens the modelling view for the first time can see how to turn around the model, slide the view and zoom, without guessing. The gestures that exist today stay, and are shown on screen where a person looks for them.",
+  "epic": "3d-modeler",
+  "priority": "p1-high",
+  "seq": 0.25,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T21:18:38.775Z",
+  "updated": "2026-12-15T21:18:39.127Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"it is unclear to me how to move around the 3d space.\"\n\nWhat exists (read from code, not yet confirmed in the app): Sources/Photonz/Modeler/ModelerSceneView.swift:1251 scrollWheel (precise deltas: orbit, Shift pans; wheel: zoom toward the pointer), :1272 magnify (pinch zoom), :1227 otherMouseDown (middle drag orbit, Shift pans), :858 Control-drag or the Orbit tool orbits. Sources/PhotonzCore/ModelerSession.swift:547 `inToolBar: Bool { self != .orbit }` hides the Orbit tool from the tool bar; its key is O (:609), hint 'Drag turns. Shift drag pans' (:554). Camera orbit in ModelerSession.swift:154 turns about the camera's target, not the point under the pointer. The viewport header (ModelerViewportHeader.swift) has views, projection, frame all and frame selection, but nothing for orbit or pan.\n\nTrap: Command 0 may already be taken by frame all in the header (check), and Z may collide with an existing key in the modelling tool set; name every collision. Keep the cube and hint small and clear of the model (never cover what is being manipulated). Agents are unaffected (modeler_view already sets the camera), but the skill's modelling recipe mentions the cube's views if a command is added.",
+  "acceptance": [
+    "Reproduce first: in the audit, list every way to move the camera today and how a person would find each (today, from code only, not yet confirmed in the app: two-finger scroll orbits, Shift two-finger scroll pans, pinch zooms, a mouse wheel zooms, middle-button drag orbits and Shift middle-drag pans, Control-drag orbits, and an Orbit tool on key O that is kept OUT of the tool bar). Confirm each in a walk and note which has no visible sign anywhere.",
+    "Visible controls: each viewport gets a small view cube in its top right corner (click a face, edge or corner for that view, drag it to orbit, a home button for iso), and Orbit, Pan and Zoom are reachable as buttons (in the tool bar or the viewport header, following one-purpose-per-area: navigation sits with the view, not among the drawing tools), each with a tooltip naming its key and gesture. Placed so it never covers what is being drawn or picked.",
+    "SketchUp parity for keys and mouse, kept with what exists: O orbit, H pan, Z zoom (drag), Shift Z or Command 0 frame all; middle drag orbit, Shift middle drag pan, wheel zoom toward the pointer; on a trackpad two fingers orbit, Shift two fingers pan, pinch zooms; Option two-finger scroll zooms. Double click with the middle button or Option double click centres the view on the point clicked. Any conflict with an existing shortcut is named in the audit and resolved in favour of the SketchUp key unless it would break a Photoshop-parity key outside the modelling view.",
+    "Orbit turns around something sensible: the point under the pointer when the drag starts (on the model), else the picked thing, else the model's centre, so the model never swings out of view. Measured in a walk: orbiting 90 degrees from three start points keeps the model on screen in every frame.",
+    "A one-time hint the first time the modelling view opens: a small card in the viewport's corner naming orbit, pan and zoom for the input device in use (trackpad or mouse), dismissed by using any of them or a close button, never shown again; reopened from Help > Modelling Controls, which lists every navigation key and gesture.",
+    "Tool bar tooltip and status line: while any tool is active, the status line under the viewport ends with the navigation reminder (e.g. 'Two fingers orbit, Shift pans, pinch zooms') until the person has used each once.",
+    "A walk under Scripts/playtest/ opens the modelling view fresh, photographs the hint, clicks view cube faces, orbits, pans and zooms by each route, and photographs each viewport; audit under queue/audits/ with those pictures at full size; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T21:18:38.777Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-15T21:18:39.126Z",
+      "note": "seq 4110 -> 0.25"
+    }
+  ]
+}

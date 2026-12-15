@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.716Z",
-  "updated": "2026-12-15T14:54:03.819Z",
+  "updated": "2026-12-15T20:41:20.117Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -25,7 +25,8 @@
     "Every tool one undo, and an agent tool listed in the shipped skill",
     "Measured: each op on a 20k face model completes in under 100 ms (numbers in the audit)",
     "Demo: a lamp built with these tools (swept arm, spun shade, cut slot, rounded base) rendered under real light, pictures and a short reel in the audit",
-    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not",
+    "The Photonz skill teaches it in layers in the same commit: the call that does it and what its answer hands back to check, in the right modelling recipe (plugin/skills/photonz/recipes/modeling.md names the files: hard-surface, smooth, sweeps, reference), never inlined into SKILL.md or product-shots.md; and one brief in Scripts/model-eval/briefs.mjs that needs it passes when Scripts/model-eval.sh runs it with a fresh agent"
   ],
   "log": [
     {
@@ -87,6 +88,10 @@
     {
       "t": "2026-12-15T14:54:03.818Z",
       "note": "Round over or chamfer chosen edges moved to soften-any-edge-in-one-step-bevel-or-round-one-e (user asked for it, 2026-12-15); this task keeps only rounding where combined solids meet."
+    },
+    {
+      "t": "2026-12-15T20:41:20.116Z",
+      "note": "Acceptance line added by an-agent-builds-3d-models-accurately-from-the-ph (2026-12-15): modelling is now taught in plugin/skills/photonz/recipes/modeling*.md and proven by Scripts/model-eval.sh; a new capability lands in the right recipe file and a brief that uses it."
     }
   ]
 }

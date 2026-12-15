@@ -5,11 +5,11 @@
   "epic": "3d-modeler",
   "priority": "p1-high",
   "seq": 0.35,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T17:00:19.017Z",
-  "updated": "2026-12-15T17:00:28.627Z",
+  "updated": "2026-12-15T20:52:08.964Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"I want to make sure that as we add 3d modeling caps, the skill/mcp is updated (progressive disclosure!) to enable it for llms to build models accurately.\"\n\nToday: the whole modeler sits in one 3D row of plugin/skills/photonz/SKILL.md (line 59, about 3 KB, every modeler_ command inline) and one dense paragraph inside recipes/product-shots.md step 2 (draw, pushPull, offset, followPath, blueprints, smooth cage all in one run of prose). An agent asked to model must read the product-shot recipe and parse that paragraph; nothing tells it how to check its build. That is the reproduction target, measure it first.\n\nThe runner rule at queue/bin/runner-prompt.md line 41 already requires an agent-facing feature to land in the skill, so tools are named (AgentSkillCoverageTests), but nothing requires them to be TAUGHT in a findable place or proven by an agent build. This task adds both.\n\nPrecedent: Scripts/skill-plan-eval.sh (plan-only, no Photonz) and Scripts/product-shot-eval.sh. The model eval must actually build through the probe (Scripts/probe-app.sh) so sizes are measured, not planned. Keep its runs bounded (each brief under 600 s) and clean up the probe.\n\nTrap: the agent-facing tools speak metres, y up, while the person reads the unit set by modeler_units; the recipe must say so up front. Cage point and face numbers change after each edit (product-shots.md says read the answer's cages first); keep that warning in the map.\n\nOverlaps: an-agent-dresses-and-films-a-modelled-solid-in-a (seq 200) owns filming a solid, not building it; keep product-shots.md for that. The in-flight follow-path-blends task (seq 0.3) and the bevel and character-line tasks should write into the new files once they exist; whichever lands first writes into product-shots.md and this task moves it.",
@@ -32,6 +32,19 @@
     {
       "t": "2026-12-15T17:00:28.626Z",
       "note": "seq 4110 -> 0.35"
+    },
+    {
+      "t": "2026-12-15T20:15:42.588Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T20:20:21.352Z",
+      "note": "Wrote Scripts/model-eval.sh (+ Scripts/model-eval/briefs.mjs, measure.mjs, mcp-client.mjs): fresh claude -p per brief, skill copy + probe MCP only, measured in code from model_solid answers, four-view renders. Tool list before: 83 tools, descriptions 22,277 chars, whole list 191,256, longest description 400 (change_part), model_solid 392 (11,292 with schema). Running the baseline on the skill as of f29374320."
+    },
+    {
+      "t": "2026-12-15T20:52:08.963Z",
+      "note": "Baseline (skill as of f29374320, one fresh agent per brief, probe MCP): 6 of 6 pass the code checks, median size error 0.0% (house footprint 0.0% once the check measured it at the ground, not the roof overhang). Calls: mug 13, house 38 (8 refused: door to a hollow wall's bottom edge, gable touching wall tops; both folded into a-3d-modeler-part-1 with repro), rail 7, mouse 10, frame 17 (1 refused: profile shape after reverse-walking the path), duct 7; 92 total, 9 refused, $4.13. Waste seen: every agent read product-shots.md and spent calls lighting a set nobody asked for; frame agent walked the ring the wrong way (profile grew inward); house agent built three layers that would not line up. Wrote recipes/modeling.md (map) + modeling-hard-surface/-smooth/-sweeps/-reference.md; SKILL.md 3D row 2,598 -> 414 chars plus a 236-char modelling row; product-shots.md keeps staging only."
     }
-  ]
+  ],
+  "started": "2026-12-15T20:15:42.587Z"
 }

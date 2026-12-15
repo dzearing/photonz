@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T15:15:20.192Z",
-  "updated": "2026-12-15T15:15:27.283Z",
+  "updated": "2026-12-15T20:41:20.201Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"i'd want this for example to define a curve along a sportcar door, do something like 'outline' the edge to create duplicates above/below, then pull out the middle one and soften it, or softent the outer ones to have the middle one sharp. hopefully that makes sense\". Builds on: soften-any-edge-in-one-step-bevel-or-round-one-e (seq 0.4, the softening), follow-path-blends-from-one-shape-into-another-a (seq 0.3, panels), Offset of a picked loop (landed c564733da, closed loops only), smooth cages (smooth-modelling-by-shaping-a-cage-subdivision-s). Overlap: panels-and-soft-edges-split-a-surface-along-a-cu (seq 80) asks to split a surface along a curve and offset a panel gap; this task does the split and the open-edge offset first and that task reuses them. Traps: offsetting a line on a curved surface in 3D space (not along the surface) lifts it off the panel; measure the distance along the surface. Pulling one edge without the outer lines held drags the whole panel; the outer lines must stay fixed. On a smooth cage the same crease is made by edge creases rather than real offsets: pick the approach that keeps the surface smooth away from the line.",
@@ -21,7 +21,8 @@
     "Choose which lines are soft (with the Bevel task, soften-any-edge-in-one-step-bevel-or-round-one-e): round the middle line for a soft swell, or round the two outer lines and leave the middle sharp for a crisp crease with soft shoulders, or any mix, each sized on its own and changeable later",
     "The line stays editable as a whole: moving a point of the original curve, changing the outline distance or the pull distance updates the crease, one undo per change, at 60 fps on a door sized panel",
     "A walk does it by hand on a door panel (a gently curved sheet, made with the blend or smooth tools, or a cage): draw the curve, outline both sides, pull the middle out, then two versions: (a) middle soft, (b) outer two soft and middle sharp, plus (c) a groove pushed in. Pictures of each under real light, with reflection stripes if the surface checking task has landed, judged at full size: the crease reads as one continuous highlight with no wobble or facet along it",
-    "Each result watertight or a clean sheet, 0 inside-out faces, no face under 1e-4 of the model's size. Every step one undo through History and an agent tool in the shipped skill (AgentSkillCoverageTests green). Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+    "Each result watertight or a clean sheet, 0 inside-out faces, no face under 1e-4 of the model's size. Every step one undo through History and an agent tool in the shipped skill (AgentSkillCoverageTests green). Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not",
+    "The Photonz skill teaches it in layers in the same commit: the call that does it and what its answer hands back to check, in the right modelling recipe (plugin/skills/photonz/recipes/modeling.md names the files: hard-surface, smooth, sweeps, reference), never inlined into SKILL.md or product-shots.md; and one brief in Scripts/model-eval/briefs.mjs that needs it passes when Scripts/model-eval.sh runs it with a fresh agent"
   ],
   "log": [
     {
@@ -31,6 +32,10 @@
     {
       "t": "2026-12-15T15:15:27.282Z",
       "note": "seq 305 -> 0.45"
+    },
+    {
+      "t": "2026-12-15T20:41:20.200Z",
+      "note": "Acceptance line added by an-agent-builds-3d-models-accurately-from-the-ph (2026-12-15): modelling is now taught in plugin/skills/photonz/recipes/modeling*.md and proven by Scripts/model-eval.sh; a new capability lands in the right recipe file and a brief that uses it."
     }
   ]
 }
