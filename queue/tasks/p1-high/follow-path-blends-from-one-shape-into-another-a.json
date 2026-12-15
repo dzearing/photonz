@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.3,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-15T18:02:41.808Z",
+  "updated": "2026-12-15T18:51:15.272Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -89,6 +89,18 @@
     {
       "t": "2026-12-15T18:02:41.807Z",
       "note": "USER 2026-12-15: \"or, if you say had a single line as shape 1, with a line at it's midpoint conencted to an upright square, \\\"follow\\\" would create a 3d wedge. So it's not just shape to shape, it could be edge to shape, or even edge to edge to create a quad\". Acceptance item added: ends may be edges, the path may meet an edge anywhere; edge to shape is a wedge, edge to edge a quad or sheet."
+    },
+    {
+      "t": "2026-12-15T18:51:15.106Z",
+      "note": "Slice 2 landed in 97528eca6, answering both USER notes of 17:56 and 17:57: blends keep every shape where and how it was drawn (never stood square), the solid tilting smoothly between facings; the upright square and circle joined by a U Bezier make a U tube with both end caps within 0.1 mm of the drawn shapes at three details, and a path leaving at 35 degrees too (ModelerBlendFacingTests). A path within 5 degrees of an end face is refused for that end (tested 0, 4.9, 5.1, 90 at each end), marked live while picking (grey path, red cross, notice 'Path must leave the start face'), and refused for agents with a sentence. Rectangle and Circle now stand upright on an arrow key like the Pen, so the user's setup draws by hand. Walks modeler-follow-path-blend-walk and modeler-blend-test-set-walk rewritten and green; test set pictured under a real light, U and angled case from iso, top and front; audit updated. Chose to keep plain one-shape sweeps standing their face square, because the notes are about blends and a moulding profile drawn on the floor is the common plain case. No Scripts/model-eval.sh exists yet (task an-agent-builds-3d-models-accurately-from-the-ph), so no brief was added. Still to build: panels from open shapes (f), reshaping an end shape after the blend at 60 fps and a seam marker, a custom ease curve with a picture per ease, holes."
+    },
+    {
+      "t": "2026-12-15T18:51:15.188Z",
+      "note": "Left rough, on this task (did not earn separate tasks): a circle drawn upright by hand is centred on the ground where you click, so half of it sits below the floor, and drawn shapes cannot be lifted with Move yet; a steep slant near the 5 degree limit on a short path can fold the tube near that end and is refused as overlapping rather than built."
+    },
+    {
+      "t": "2026-12-15T18:51:15.271Z",
+      "note": "Slice 2 (97528eca6): every shape kept as drawn, path along a face refused live and on click, Rectangle and Circle stand upright by hand; walks green, audit updated. Open: panels, editing end shapes after the blend, custom ease, holes."
     }
   ],
   "started": "2026-12-15T17:56:45.202Z",

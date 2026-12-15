@@ -24734,3 +24734,15 @@
 {"t":"2026-12-15T17:48:15.047Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
 {"t":"2026-12-15T17:55:38.046Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-15T17:56:09.483Z","ev":"task_pending","id":"follow-path-blends-from-one-shape-into-another-a","from":"in_progress","note":"Slice 1 landed in 5d672e5f8: closed shapes blend along any open path by hand (Follow Path picks up the shape the path ends on or passes through) and for agents (followPath into/ease, blend step, skill updated); arc-length match with no twist, three shapes smooth through the middle, softening creases, ease presets, right-click Blend menu; walks modeler-follow-path-blend-walk and modeler-blend-test-set-walk green; audit 2026-12-15-follow-path-blends-from-one-shape-into-another-a.json. Still to build: open shapes into panels (f), dragging an end shape's points or a seam marker at 60 fps after the blend, keeping an end shape's tilt, a custom ease curve with a picture per ease, holes."}
+{"t":"2026-12-15T17:56:45.208Z","ev":"task_started","id":"follow-path-blends-from-one-shape-into-another-a","title":"Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one","priority":"p1-high"}
+{"t":"2026-12-15T17:56:52.348Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T17:57:14.545Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T17:57:31.663Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T17:58:57.220Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T18:00:19.212Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T18:01:57.715Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T18:02:41.809Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T18:50:35.045Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T18:51:15.108Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T18:51:15.190Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T18:51:15.273Z","ev":"task_pending","id":"follow-path-blends-from-one-shape-into-another-a","from":"in_progress","note":"Slice 2 (97528eca6): every shape kept as drawn, path along a face refused live and on click, Rectangle and Circle stand upright by hand; walks green, audit updated. Open: panels, editing end shapes after the blend, custom ease, holes."}
