@@ -23433,7 +23433,7 @@
 {"t":"2026-12-12T13:37:31.904Z","ev":"task_resequenced","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and","from":30,"to":2.2}
 {"t":"2026-12-12T14:07:27.059Z","ev":"task_note","id":"a-reel-made-from-screenshots-keeps-moving-in-spa"}
 {"t":"2026-12-12T14:08:02.014Z","ev":"task_resequenced","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","from":40,"to":1.2}
-{"t":"2026-12-12T14:08:02.793Z","ev":"runner_failed","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash cd /tmp/reelmotion && perl -e 'alarm shift; exec @ARGV' 560 node replay.mjs after2 E4.json E6.json 2>&1 | gre…"}
+{"t":"2026-12-12T14:08:02.793Z","ev":"runner_failed","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash cd /tmp/reelmotion && perl -e 'alarm shift; exec @ARGV' 560 node replay.mjs after2 E4.json E6.json 2>&1 | gre…","repeats":1,"until":"2026-12-12T14:08:02.793Z","rolledUp":true}
 {"t":"2026-12-12T14:08:03.563Z","ev":"leftovers","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","task":"a-reel-made-from-screenshots-keeps-moving-in-spa","state":"stashed","count":8,"stash":"233b39f98ae5e5a577b24a017d99a4bd55b4782e"}
 {"t":"2026-12-12T14:08:04.060Z","ev":"task_note","id":"a-reel-made-from-screenshots-keeps-moving-in-spa"}
 {"t":"2026-12-12T14:08:04.149Z","ev":"task_pending","id":"a-reel-made-from-screenshots-keeps-moving-in-spa","from":"pending","note":"Requeued after the user's stop: rewritten acceptance, waits on the camera path task"}
@@ -23619,7 +23619,7 @@
 {"t":"2026-12-12T14:26:00.467Z","ev":"task_note","id":"an-agent-can-photograph-one-app-window-for-a-ree"}
 {"t":"2026-12-12T14:27:20.263Z","ev":"triage","summary":"merged 4 (rebuilt-switch into pointer; crisp tile and grain speed checks into one speed-check task, moved p2 to p1; CI graphics memory into main CI), moved 1 (p2 to p1), reset 0, epics tagged on 12 (11 new user asks plus a task-id epic), 3 p1 bugs spot-checked and reproduced, 4 findings folded as acceptance or log, renumbered 156 (p1 40, p2 116), open 172 to 168"}
 {"t":"2026-12-12T14:28:11.589Z","ev":"digest","file":"2026-12-12.md"}
-{"t":"2026-12-12T14:28:29.850Z","ev":"task_started","id":"a-reel-that-flies-one-seamless-path-through-a-3d","title":"A reel that flies one seamless path through a 3D world, from the first thing to the last, instead of cutting between boxes","priority":"p1-high"}
+{"t":"2026-12-12T14:28:29.850Z","ev":"task_started","id":"a-reel-that-flies-one-seamless-path-through-a-3d","title":"A reel that flies one seamless path through a 3D world, from the first thing to the last, instead of cutting between boxes","priority":"p1-high","repeats":1,"until":"2026-12-12T14:28:29.850Z","rolledUp":true}
 {"t":"2026-12-12T14:45:13.203Z","ev":"task_created","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","priority":"p1-high","title":"The reel lessons the user taught on 2026-12-12 are in the shipped Photonz skill, and the reel judge checks them"}
 {"t":"2026-12-12T14:45:13.348Z","ev":"task_resequenced","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","from":4100,"to":1.1}
 {"t":"2026-12-12T15:18:42.510Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
@@ -23642,7 +23642,7 @@
 {"t":"2026-12-12T18:35:51.727Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
 {"t":"2026-12-12T18:40:18.890Z","ev":"task_resequenced","id":"a-reel-that-flies-one-seamless-path-through-a-3d","from":10,"to":3.9}
 {"t":"2026-12-12T18:40:18.978Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
-{"t":"2026-12-12T18:40:19.778Z","ev":"runner_failed","id":"a-reel-that-flies-one-seamless-path-through-a-3d","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 56); do grep -q \"^exit\" /tmp/flight/one-take3/export.log && break; sleep 10; done; tail -1 /…"}
+{"t":"2026-12-12T18:40:19.778Z","ev":"runner_failed","id":"a-reel-that-flies-one-seamless-path-through-a-3d","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 56); do grep -q \"^exit\" /tmp/flight/one-take3/export.log && break; sleep 10; done; tail -1 /…","repeats":1,"until":"2026-12-12T18:40:19.778Z","rolledUp":true}
 {"t":"2026-12-12T18:40:20.661Z","ev":"leftovers","id":"a-reel-that-flies-one-seamless-path-through-a-3d","task":"a-reel-that-flies-one-seamless-path-through-a-3d","state":"stashed","count":11,"stash":"0de816543a5a6a48176913c40fe81e1bc57dc1a8"}
 {"t":"2026-12-12T18:40:21.002Z","ev":"task_note","id":"a-reel-that-flies-one-seamless-path-through-a-3d"}
 {"t":"2026-12-12T18:40:43.706Z","ev":"task_created","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","priority":"p1-high","title":"Lamplighter pass 8: exactly the film the user directed, frosted glowing panes rising in place, a slow calm camera, the window on the floor, ending on the link"}
@@ -23650,39 +23650,34 @@
 {"t":"2026-12-12T18:40:43.941Z","ev":"task_resequenced","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":60,"to":0.3}
 {"t":"2026-12-12T18:40:44.027Z","ev":"task_resequenced","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","from":70,"to":0.4}
 {"t":"2026-12-12T19:01:07.025Z","ev":"slice_pass","walks":6,"passed":6,"failed":0,"seconds":1212,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":179,"to":180,"moved":1}
-{"t":"2026-12-12T19:01:07.236Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
+{"t":"2026-12-12T19:01:07.236Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high","repeats":4,"until":"2026-12-12T22:28:29.516Z","rolledUp":true}
 {"t":"2026-12-12T21:06:36.270Z","ev":"task_walks","id":"a-solid-can-glow-from-within-in-a-colour-frosted","walks":[]}
 {"t":"2026-12-12T21:06:36.353Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T21:06:36.436Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T21:06:36.519Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T21:27:57.426Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T21:27:58.056Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
-{"t":"2026-12-12T21:27:58.093Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash cd /Users/dzearing/git/photonz; grep -n \"fileTask\" queue/bin/queue.mjs | head -3; grep -n \"fileTask = \\|const…"}
+{"t":"2026-12-12T21:27:58.093Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash cd /Users/dzearing/git/photonz; grep -n \"fileTask\" queue/bin/queue.mjs | head -3; grep -n \"fileTask = \\|const…","repeats":3,"until":"2026-12-12T22:08:40.219Z","rolledUp":true}
 {"t":"2026-12-12T21:27:58.695Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"left","count":14,"stash":null}
 {"t":"2026-12-12T21:28:32.416Z","ev":"leftovers_handed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","count":1}
-{"t":"2026-12-12T21:28:32.418Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
-{"t":"2026-12-12T21:45:57.450Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":2,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash python3 - <<'EOF' p='Tests/PhotonzRenderTests/FrostedGlassLookTests.swift' s=open(p).read() old=''' SolidPrim…"}
 {"t":"2026-12-12T21:45:58.177Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"stashed","count":1,"stash":"9e4b104d61129ae72e08d88de43f51a069c7fe79"}
 {"t":"2026-12-12T21:45:58.643Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T21:48:01.384Z","ev":"leftovers_handed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","count":1}
-{"t":"2026-12-12T21:48:01.386Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
 {"t":"2026-12-12T21:59:40.595Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T22:02:20.132Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T22:06:20.506Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T22:08:40.215Z","ev":"task_parked","id":"a-solid-can-glow-from-within-in-a-colour-frosted","reason":"parked after 3 runner failures in a row; last error: ▸ Bash date; cd /Users/dzearing/git/photonz && Scripts/test.sh 2>&1 | tail -25"}
-{"t":"2026-12-12T22:08:40.219Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"parked","environment":false,"signIn":false,"reason":null,"error":"▸ Bash date; cd /Users/dzearing/git/photonz && Scripts/test.sh 2>&1 | tail -25"}
 {"t":"2026-12-12T22:08:41.370Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"stashed","count":2,"stash":"c85bb9bcddaa57674ae90313e13085df2870b995"}
 {"t":"2026-12-12T22:08:41.431Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T22:09:05.460Z","ev":"task_note","id":"a-30-second-reel-lit-by-real-light-with-glass-in"}
-{"t":"2026-12-12T22:09:14.865Z","ev":"task_started","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","title":"A solid placed on a glossy floor stands on it, never sliced off below the floor line","priority":"p1-high"}
+{"t":"2026-12-12T22:09:14.865Z","ev":"task_started","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","title":"A solid placed on a glossy floor stands on it, never sliced off below the floor line","priority":"p1-high","repeats":1,"until":"2026-12-12T22:09:14.865Z","rolledUp":true}
 {"t":"2026-12-12T22:27:54.564Z","ev":"task_pending","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":"blocked","note":"Unparked by the intake window: the three stops were the user redirecting it, not failures. Next deliverable: the 5 s one-pane test video (see the first acceptance item)."}
 {"t":"2026-12-12T22:27:54.655Z","ev":"task_resequenced","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","from":0.4,"to":0.4}
-{"t":"2026-12-12T22:27:55.252Z","ev":"runner_failed","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash sed -n 160,260p Sources/PhotonzCore/AgentModel.swift; grep -n \"static func faceArea\" -A30 Sources/PhotonzCore…"}
+{"t":"2026-12-12T22:27:55.252Z","ev":"runner_failed","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash sed -n 160,260p Sources/PhotonzCore/AgentModel.swift; grep -n \"static func faceArea\" -A30 Sources/PhotonzCore…","repeats":1,"until":"2026-12-12T22:27:55.252Z","rolledUp":true}
 {"t":"2026-12-12T22:27:55.278Z","ev":"task_note","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne"}
-{"t":"2026-12-12T22:27:55.344Z","ev":"task_reset","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","attempt":1}
+{"t":"2026-12-12T22:27:55.344Z","ev":"task_reset","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","attempt":1,"repeats":1,"until":"2026-12-12T22:27:55.344Z","rolledUp":true}
 {"t":"2026-12-12T22:27:56.009Z","ev":"leftovers","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","task":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","state":"stashed","count":1,"stash":"6b1929abdb14633e2545ab3eefd19c4a9d5bc8e2"}
 {"t":"2026-12-12T22:28:29.514Z","ev":"leftovers_handed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","count":1}
-{"t":"2026-12-12T22:28:29.516Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
 {"t":"2026-12-12T22:31:24.780Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T23:28:23.734Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-12T23:34:10.296Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
@@ -23692,10 +23687,10 @@
 {"t":"2026-12-12T23:46:26.405Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-13T00:22:50.498Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-13T00:22:51.146Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
-{"t":"2026-12-13T00:22:51.206Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"Adding the draft 2 contact sheet and test-video steps to the audit before committing."}
+{"t":"2026-12-13T00:22:51.206Z","ev":"runner_failed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"Adding the draft 2 contact sheet and test-video steps to the audit before committing.","repeats":1,"until":"2026-12-13T00:22:51.206Z","rolledUp":true}
 {"t":"2026-12-13T00:22:52.064Z","ev":"leftovers","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","state":"stashed","count":7,"stash":"25b135b682c6e00b451e4dacaf4e312b379d1a8c"}
 {"t":"2026-12-13T00:23:25.621Z","ev":"leftovers_handed","id":"a-solid-can-glow-from-within-in-a-colour-frosted","task":"a-solid-can-glow-from-within-in-a-colour-frosted","count":1}
-{"t":"2026-12-13T00:23:25.623Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high"}
+{"t":"2026-12-13T00:23:25.623Z","ev":"task_started","id":"a-solid-can-glow-from-within-in-a-colour-frosted","title":"A solid can glow from within in a colour: frosted glass panes that light up, shift colour over time and light the room","priority":"p1-high","repeats":1,"until":"2026-12-13T00:23:25.623Z","rolledUp":true}
 {"t":"2026-12-13T00:36:26.983Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-13T00:39:04.435Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-13T00:46:01.272Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
@@ -23707,7 +23702,7 @@
 {"t":"2026-12-13T01:01:51.956Z","ev":"task_note","id":"a-solid-can-glow-from-within-in-a-colour-frosted"}
 {"t":"2026-12-13T01:02:22.673Z","ev":"task_pending","id":"a-solid-can-glow-from-within-in-a-colour-frosted","from":"in_progress","note":"Committed 731a138e5 (glow as real light, glossy blurred frosted glass, no sparkles at a pane's foot, test-clip script; full suite green). Drafts 3 and 4 of the one-pane test are on the Reels page; awaiting the user's read of draft 4. Still open: the bar on Lamplighter panes in front of the lantern (1.0x, not 3x), the pane reading as a dark slab while it rises before its glow, and the 480p check once the look is approved."}
 {"t":"2026-12-13T01:04:41.810Z","ev":"slice_pass","walks":4,"passed":4,"failed":0,"seconds":84,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":180,"to":182,"moved":2}
-{"t":"2026-12-13T01:04:42.027Z","ev":"task_started","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","title":"Lamplighter pass 8: exactly the film the user directed, frosted glowing panes rising in place, a slow calm camera, the window on the floor, ending on the link","priority":"p1-high"}
+{"t":"2026-12-13T01:04:42.027Z","ev":"task_started","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","title":"Lamplighter pass 8: exactly the film the user directed, frosted glowing panes rising in place, a slow calm camera, the window on the floor, ending on the link","priority":"p1-high","repeats":2,"until":"2026-12-13T01:44:56.373Z","rolledUp":true}
 {"t":"2026-12-13T01:13:56.832Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
 {"t":"2026-12-13T01:33:54.230Z","ev":"task_note","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne"}
 {"t":"2026-12-13T01:36:38.204Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
@@ -23719,10 +23714,9 @@
 {"t":"2026-12-13T01:42:56.173Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
 {"t":"2026-12-13T01:44:16.002Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
 {"t":"2026-12-13T01:44:21.827Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
-{"t":"2026-12-13T01:44:21.906Z","ev":"runner_failed","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 115); do grep -q \"exported\\|rror\" /tmp/lamp8/draft2.log && break; sleep 5; done; cat /tmp/la…"}
+{"t":"2026-12-13T01:44:21.906Z","ev":"runner_failed","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","kind":"task","exit":143,"consecutive":1,"outcome":"failed","environment":false,"signIn":false,"reason":null,"error":"▸ Bash for i in $(seq 1 115); do grep -q \"exported\\|rror\" /tmp/lamp8/draft2.log && break; sleep 5; done; cat /tmp/la…","repeats":1,"until":"2026-12-13T01:44:21.906Z","rolledUp":true}
 {"t":"2026-12-13T01:44:22.630Z","ev":"leftovers","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","task":"lamplighter-pass-8-exactly-the-film-the-user-dir","state":"stashed","count":3,"stash":"06d684f316320e0a1685c20de5a61cd7d38c993b"}
 {"t":"2026-12-13T01:44:56.371Z","ev":"leftovers_handed","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","task":"lamplighter-pass-8-exactly-the-film-the-user-dir","count":1}
-{"t":"2026-12-13T01:44:56.373Z","ev":"task_started","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","title":"Lamplighter pass 8: exactly the film the user directed, frosted glowing panes rising in place, a slow calm camera, the window on the floor, ending on the link","priority":"p1-high"}
 {"t":"2026-12-13T01:52:31.873Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
 {"t":"2026-12-13T02:02:30.035Z","ev":"task_created","id":"a-reel-can-dip-to-black-or-cross-dissolve-inside","priority":"p2-normal","title":"A reel can dip to black or cross-dissolve inside one lit 3D shot"}
 {"t":"2026-12-13T02:29:48.812Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
@@ -23736,7 +23730,7 @@
 {"t":"2026-12-13T04:54:47.118Z","ev":"task_note","id":"lamplighter-pass-8-exactly-the-film-the-user-dir"}
 {"t":"2026-12-13T04:54:47.213Z","ev":"task_done","id":"lamplighter-pass-8-exactly-the-film-the-user-dir","from":"in_progress","note":"Final 720p of the approved draft 2 on the Reels page as 'Lamplighter pass 8 (final)' (queue/reels/2026-12-13-lamplighter-pass-8-final.mp4), made with Scripts/lamplighter-pass8.mjs to the user's 17:45 storyboard: panes rise first, one flowing glide lighting each, click into a 3x2 layout, dip to the real window hovering on the glossy floor, title, tagline, address centred on dark. Audit queue/audits/2026-12-12-lamplighter-pass-8.json with contact sheet; lessons in reel-lessons.md and the skill; dip gap filed (a-reel-can-dip-to-black-or-cross-dissolve-inside). Full suite green at c966f04d5."}
 {"t":"2026-12-13T04:55:15.510Z","ev":"leftovers_handed","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","task":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","count":1}
-{"t":"2026-12-13T04:55:15.512Z","ev":"task_started","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","title":"A solid placed on a glossy floor stands on it, never sliced off below the floor line","priority":"p1-high"}
+{"t":"2026-12-13T04:55:15.512Z","ev":"task_started","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","title":"A solid placed on a glossy floor stands on it, never sliced off below the floor line","priority":"p1-high","repeats":1,"until":"2026-12-13T04:55:15.512Z","rolledUp":true}
 {"t":"2026-12-13T05:09:43.470Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-13T05:26:42.158Z","ev":"task_walks","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","walks":["words-on-a-pane-walk"]}
 {"t":"2026-12-13T05:27:06.893Z","ev":"task_note","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne"}
@@ -23744,7 +23738,7 @@
 {"t":"2026-12-13T05:27:07.053Z","ev":"task_note","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne"}
 {"t":"2026-12-13T05:27:17.450Z","ev":"task_done","id":"a-solid-placed-on-a-glossy-floor-stands-on-it-ne","from":"in_progress","note":"A picture bigger than a pane's face is fitted onto it whole (set_model, Put on Face, and when drawn, so old documents too), so the pass 7 hero window stands on the glossy floor with its reflection from its bottom edge (measured lit at 22.5 s and 24 s, audit pictures). add_solid floor: true stands any solid on the floor at any depth, turn or key; skill says so. Unit tests reproduce the overhang on the old code; full suite and four lit walks green. Commit 17966516b."}
 {"t":"2026-12-13T05:39:28.754Z","ev":"slice_pass","walks":8,"passed":8,"failed":0,"seconds":551,"of":1291,"couldNotRun":0,"timedOut":false,"rotating":true,"from":182,"to":185,"moved":3}
-{"t":"2026-12-13T05:39:28.968Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
+{"t":"2026-12-13T05:39:28.968Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high","repeats":5,"until":"2026-12-13T11:18:08.524Z","rolledUp":true}
 {"t":"2026-12-13T05:39:57.487Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-13T06:53:23.470Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T06:53:23.560Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
@@ -23752,7 +23746,6 @@
 {"t":"2026-12-13T06:53:23.725Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T06:53:23.813Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":[]}
 {"t":"2026-12-13T06:53:23.905Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Kernel slice landed (7d0de61d5); view, tools, layer/render, agent tools and audit still to build"}
-{"t":"2026-12-13T07:03:37.985Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
 {"t":"2026-12-13T07:05:40.777Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T07:51:06.495Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T07:51:06.578Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
@@ -23760,7 +23753,6 @@
 {"t":"2026-12-13T07:51:06.744Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T07:51:06.836Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T07:51:06.926Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Second slice landed (2849323a3): modelled body on a model layer, rendered under real light, model_solid agent tool + skill, verified live on the probe. The modelling view, drawing tools, snapping, typed sizes, groups, perf, house walk and audit are still to build."}
-{"t":"2026-12-13T08:01:11.533Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
 {"t":"2026-12-13T08:01:36.897Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-13T08:35:12.376Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T09:15:41.970Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":["modeler-first-solid-walk"]}
@@ -23772,7 +23764,6 @@
 {"t":"2026-12-13T09:33:57.145Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T09:33:57.226Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Third slice landed (a14a6cf20): the Next modelling view with rectangle, circle and push-pull by hand, grid snap, typed sizes, one undo per step, walk + audit. Arrangement, inference snapping, more tools, move/rotate/scale, groups, render parity, perf and the house reel are still open."}
 {"t":"2026-12-13T09:34:13.077Z","ev":"task_created","id":"the-app-crashed-in-modelercontroller-session-get","priority":"p1-high","title":"The app crashed in ModelerController.session.getter"}
-{"t":"2026-12-13T09:34:27.170Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
 {"t":"2026-12-13T10:18:37.406Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T10:53:05.060Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":["modeler-first-solid-walk","modeler-door-line-eraser-walk"]}
 {"t":"2026-12-13T10:54:49.220Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
@@ -23781,7 +23772,6 @@
 {"t":"2026-12-13T10:54:49.481Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T10:54:49.568Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Fourth slice landed (d5c48c926): shapes and lines across a face's edges, Line and Eraser tools, agent line/erase steps, walk + audit. Inference hints, menu entries, move/rotate/scale, groups, render parity, perf and the house reel are still open."}
 {"t":"2026-12-13T11:18:08.312Z","ev":"slice_pass","walks":10,"passed":10,"failed":0,"seconds":647,"of":1293,"couldNotRun":0,"timedOut":false,"rotating":true,"from":185,"to":188,"moved":3}
-{"t":"2026-12-13T11:18:08.524Z","ev":"task_started","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","title":"A 3D modeler, part 1: draw on faces and push-pull them into solids, snapping to what is already there, typed to exact sizes","priority":"p1-high"}
 {"t":"2026-12-13T12:07:45.737Z","ev":"task_walks","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","walks":["modeler-first-solid-walk","modeler-door-line-eraser-walk","modeler-snap-hints-walk"]}
 {"t":"2026-12-13T12:08:18.180Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T12:08:18.265Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
@@ -23790,7 +23780,7 @@
 {"t":"2026-12-13T12:08:18.536Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T12:08:18.621Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-13T12:08:43.458Z","ev":"task_pending","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":"in_progress","note":"Fifth slice landed (4f9250033): snapping hints (endpoint, midpoint, center, on edge, on face, coloured axes, parallel, perpendicular), arrow-key and Shift locks, push-pull to a corner's level, modelling tools and axis locks in Edit > Tools; walk modeler-snap-hints-walk + audit. Select/move/rotate/scale, arrays, divide, more draw tools, groups, render parity, perf and the house reel are still open."}
-{"t":"2026-12-13T12:09:07.768Z","ev":"task_started","id":"a-30-second-reel-lit-by-real-light-with-glass-in","title":"A 30 second reel lit by real light with glass in it exports in minutes, not two hours","priority":"p1-high"}
+{"t":"2026-12-13T12:09:07.768Z","ev":"task_started","id":"a-30-second-reel-lit-by-real-light-with-glass-in","title":"A 30 second reel lit by real light with glass in it exports in minutes, not two hours","priority":"p1-high","repeats":1,"until":"2026-12-13T12:09:07.768Z","rolledUp":true}
 {"t":"2026-12-13T12:38:05.332Z","ev":"task_note","id":"a-30-second-reel-lit-by-real-light-with-glass-in"}
 {"t":"2026-12-13T13:26:28.355Z","ev":"task_note","id":"a-30-second-reel-lit-by-real-light-with-glass-in"}
 {"t":"2026-12-13T14:22:09.655Z","ev":"task_walks","id":"a-30-second-reel-lit-by-real-light-with-glass-in","walks":[]}
@@ -23921,7 +23911,7 @@
 {"t":"2026-12-13T14:32:46.970Z","ev":"task_note","id":"a-3d-pane-fades-in-and-out-when-its-opacity-is-k"}
 {"t":"2026-12-13T14:33:05.495Z","ev":"triage","summary":"merged 0, dropped 1 (crash from a runner half-built probe, fixed before it landed), moved 1 (music bake-off to the end of the user block, still no Listen votes), tagged 1 (reel lessons to video-sizzle), reset 0, groomed 0 (all open tasks have goal, acceptance, epic), folded 4 findings, renumbered p1 42 and p2 71; open 176 -> 175"}
 {"t":"2026-12-13T14:33:52.754Z","ev":"digest","file":"2026-12-13.md"}
-{"t":"2026-12-13T14:34:09.769Z","ev":"task_started","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","title":"What the user taught about reels on 2026-12-12 is in the shipped skill: craft floors as checks, creative direction as how it thinks","priority":"p1-high"}
+{"t":"2026-12-13T14:34:09.769Z","ev":"task_started","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","title":"What the user taught about reels on 2026-12-12 is in the shipped skill: craft floors as checks, creative direction as how it thinks","priority":"p1-high","repeats":2,"until":"2026-12-13T19:10:00.653Z","rolledUp":true}
 {"t":"2026-12-13T14:41:31.758Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
 {"t":"2026-12-13T14:50:27.234Z","ev":"task_note","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a"}
 {"t":"2026-12-13T14:50:27.355Z","ev":"task_note","id":"a-sizzle-reel-skill-how-an-agent-plans-paces-and"}
@@ -23937,7 +23927,7 @@
 {"t":"2026-12-13T15:33:19.036Z","ev":"task_created","id":"words-meant-to-be-read-are-always-in-focus-lens","priority":"p1-high","title":"Words meant to be read are always in focus: lens blur, depth of field and glow never soften them, and the Lamplighter final is redone sharp"}
 {"t":"2026-12-13T15:33:19.180Z","ev":"task_resequenced","id":"words-meant-to-be-read-are-always-in-focus-lens","from":4110,"to":0.42}
 {"t":"2026-12-13T15:46:44.630Z","ev":"slice_pass","walks":8,"passed":8,"failed":0,"seconds":626,"of":1294,"couldNotRun":0,"timedOut":false,"rotating":true,"from":188,"to":190,"moved":2}
-{"t":"2026-12-13T15:46:44.861Z","ev":"task_started","id":"words-meant-to-be-read-are-always-in-focus-lens","title":"Words meant to be read are always in focus: lens blur, depth of field and glow never soften them, and the Lamplighter final is redone sharp","priority":"p1-high"}
+{"t":"2026-12-13T15:46:44.861Z","ev":"task_started","id":"words-meant-to-be-read-are-always-in-focus-lens","title":"Words meant to be read are always in focus: lens blur, depth of field and glow never soften them, and the Lamplighter final is redone sharp","priority":"p1-high","repeats":1,"until":"2026-12-13T15:46:44.861Z","rolledUp":true}
 {"t":"2026-12-13T16:29:51.956Z","ev":"task_note","id":"words-meant-to-be-read-are-always-in-focus-lens"}
 {"t":"2026-12-13T16:29:52.040Z","ev":"task_note","id":"words-meant-to-be-read-are-always-in-focus-lens"}
 {"t":"2026-12-13T17:01:46.001Z","ev":"task_note","id":"words-meant-to-be-read-are-always-in-focus-lens"}
@@ -23945,7 +23935,7 @@
 {"t":"2026-12-13T17:34:43.574Z","ev":"task_walks","id":"words-meant-to-be-read-are-always-in-focus-lens","walks":["real-lens-walk","camera-settings-on-the-frame-walk","camera-move-menu-walk"]}
 {"t":"2026-12-13T17:41:36.040Z","ev":"task_note","id":"words-meant-to-be-read-are-always-in-focus-lens"}
 {"t":"2026-12-13T17:41:36.140Z","ev":"task_done","id":"words-meant-to-be-read-are-always-in-focus-lens","from":"in_progress","note":"Reproduced: pane words 8-9 px letter edges and the link 5.6 px vs 1.6-2.4 flat; cause depth of field alone (f/1.2, focus keyed to distances the moving camera never matched; bloom/halation no effect, 180 shutter +1 px). App: WordsInFocus.swift keeps every line being read in focus in drawn() (focus eases onto it, stops down for two depths, smear cut while reading; set_layer read false/true), 14 tests. Check: watch_video softWords against the frame drawn flat (verified live: clean as built, names the blurred window at 20-24 s), Scripts/reel-sharpness.mjs, floor 12 in reel-floors.mjs (old final fails 114 of 483 readings, new one passes all). Lamplighter pass 8 (final, sharp) re-rendered at 720p from the approved draft 2 with only readability changed (link white, 8.2:1 crop / 7.8:1 checker, held 2.25 s, 1.6 px edges); on the Reels page. Skill floor 9 + reel-sets lens paragraph; ledger floor 12 marked landed. Audit queue/audits/2026-12-13-words-in-focus.json with before/after 2x crops. Commits e403909c8, a76af8602; full suite green twice; lens walks green."}
-{"t":"2026-12-13T17:42:04.397Z","ev":"task_started","id":"every-transition-is-one-continuous-tween-nothing","title":"Every transition is one continuous tween: nothing pops, flickers, clips on and off, or snaps out of blur","priority":"p1-high"}
+{"t":"2026-12-13T17:42:04.397Z","ev":"task_started","id":"every-transition-is-one-continuous-tween-nothing","title":"Every transition is one continuous tween: nothing pops, flickers, clips on and off, or snaps out of blur","priority":"p1-high","repeats":1,"until":"2026-12-13T17:42:04.397Z","rolledUp":true}
 {"t":"2026-12-13T18:54:25.505Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-13T18:55:25.379Z","ev":"task_note","id":"a-push-between-enlarged-or-cropped-clips-slides"}
 {"t":"2026-12-13T18:55:25.471Z","ev":"task_note","id":"a-glass-pane-turning-toward-square-on-keeps-its"}
@@ -23960,7 +23950,6 @@
 {"t":"2026-12-13T18:55:39.649Z","ev":"task_walks","id":"every-transition-is-one-continuous-tween-nothing","walks":[]}
 {"t":"2026-12-13T18:55:43.432Z","ev":"task_note","id":"every-transition-is-one-continuous-tween-nothing"}
 {"t":"2026-12-13T18:56:41.963Z","ev":"task_done","id":"every-transition-is-one-continuous-tween-nothing","from":"in_progress","note":"Every built in transition now tweens what it changes (d2a764a0b). Reproduced on BeepBox: old shots vanished the frame after push in depth (5.167 s, 22.433 s) and slide (18.233 s), a caption at 4.767 s, and the whip cropped the card into a window from 13.700 to 14.100 s. All fixed. A continuity check fails pops, reversals, clip switches, brightness flicker and blur snaps: in the suite (BeepBox plus every kind, 50 and 58 faults before, 0 after) and in watch_video as weirdFrames; skill floor 11. Before/after reel and contact sheets in queue/audits/2026-12-13-every-transition-is-one-continuous-tween.json. Not reproduced in the export: the opacity back and forth and brightness flicker; logged on every-frame-the-whole-reference-edit-plays-is-th. Main CI was red from a slice 3 timeout, not a test, logged on main-s-ci-goes-green-again-a-glass-test-that-fai; this commit is not CI-verified yet."}
-{"t":"2026-12-13T19:10:00.653Z","ev":"task_started","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","title":"What the user taught about reels on 2026-12-12 is in the shipped skill: craft floors as checks, creative direction as how it thinks","priority":"p1-high"}
 {"t":"2026-12-13T19:10:27.585Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-13T20:59:08.767Z","ev":"task_note","id":"dust-in-the-light-stays-fine-and-natural-when-th"}
 {"t":"2026-12-13T20:59:08.852Z","ev":"task_note","id":"a-pointer-only-when-the-story-needs-one-designed"}
@@ -23968,7 +23957,7 @@
 {"t":"2026-12-13T20:59:27.111Z","ev":"task_pending","id":"the-reel-lessons-the-user-taught-on-2026-12-12-a","from":"in_progress","note":"floors 1, 2, 5 measured in watch_video (e0574ccd1); waits on the pointer and dust tasks for floors 7 and 6"}
 {"t":"2026-12-13T21:13:48.993Z","ev":"slice_pass","walks":15,"passed":15,"failed":0,"seconds":689,"of":1294,"couldNotRun":0,"timedOut":false,"rotating":true,"from":190,"to":200,"moved":10}
 {"t":"2026-12-13T21:13:49.226Z","ev":"leftovers_handed","id":"a-reel-that-flies-one-seamless-path-through-a-3d","task":"a-reel-that-flies-one-seamless-path-through-a-3d","count":1}
-{"t":"2026-12-13T21:13:49.228Z","ev":"task_started","id":"a-reel-that-flies-one-seamless-path-through-a-3d","title":"A camera can fly one seamless path through a 3D world, from one thing to the next, when a film wants that","priority":"p1-high"}
+{"t":"2026-12-13T21:13:49.228Z","ev":"task_started","id":"a-reel-that-flies-one-seamless-path-through-a-3d","title":"A camera can fly one seamless path through a 3D world, from one thing to the next, when a film wants that","priority":"p1-high","repeats":1,"until":"2026-12-13T21:13:49.228Z","rolledUp":true}
 {"t":"2026-12-13T21:38:40.430Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-13T21:51:04.241Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":10,"to":1}
 {"t":"2026-12-13T21:53:26.699Z","ev":"task_note","id":"backdrops-with-real-depth-bokeh-lights-rain-snow"}
@@ -24754,3 +24743,28 @@
 {"t":"2026-12-15T20:15:13.664Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
 {"t":"2026-12-15T20:15:13.747Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
 {"t":"2026-12-15T20:15:13.830Z","ev":"task_pending","id":"follow-path-blends-from-one-shape-into-another-a","from":"in_progress","note":"Slice 3 (96262fb73): all-flat case joins into one flat face, mixed refused naming the flat end, tests and walks green, audit updated. Open: edges as ends (wedge, quad, sheet), panels, editing end shapes after the blend, custom ease, holes."}
+{"t":"2026-12-15T20:15:42.593Z","ev":"task_started","id":"an-agent-builds-3d-models-accurately-from-the-ph","title":"An agent builds 3D models accurately from the Photonz skill: modelling gets its own layered recipe, and every new modeler tool lands in it","priority":"p1-high"}
+{"t":"2026-12-15T20:20:21.354Z","ev":"task_note","id":"an-agent-builds-3d-models-accurately-from-the-ph"}
+{"t":"2026-12-15T20:41:20.032Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-15T20:41:20.118Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
+{"t":"2026-12-15T20:41:20.202Z","ev":"task_note","id":"a-character-line-on-a-car-door-draw-a-curve-acro"}
+{"t":"2026-12-15T20:41:20.287Z","ev":"task_note","id":"build-half-get-both-live-mirroring-and-soft-move"}
+{"t":"2026-12-15T20:41:20.373Z","ev":"task_note","id":"curves-in-real-3d-combine-a-side-view-line-and-a"}
+{"t":"2026-12-15T20:41:20.463Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T20:41:20.552Z","ev":"task_note","id":"panels-and-soft-edges-split-a-surface-along-a-cu"}
+{"t":"2026-12-15T20:41:20.639Z","ev":"task_note","id":"patterns-that-follow-a-surface-a-honeycomb-grill"}
+{"t":"2026-12-15T20:41:20.727Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
+{"t":"2026-12-15T20:41:20.816Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-15T20:41:20.904Z","ev":"task_note","id":"surfaces-from-curves-blend-through-cross-section"}
+{"t":"2026-12-15T20:41:20.992Z","ev":"task_note","id":"a-closed-curved-shape-drawn-with-the-pen-can-be"}
+{"t":"2026-12-15T20:51:57.260Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-15T20:51:57.349Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T20:52:08.965Z","ev":"task_note","id":"an-agent-builds-3d-models-accurately-from-the-ph"}
+{"t":"2026-12-15T21:18:38.779Z","ev":"task_created","id":"moving-around-the-modelling-view-is-obvious-visi","priority":"p1-high","title":"Moving around the modelling view is obvious: visible orbit, pan and zoom controls, a view cube, and a one-time hint naming the gestures"}
+{"t":"2026-12-15T21:18:39.128Z","ev":"task_resequenced","id":"moving-around-the-modelling-view-is-obvious-visi","from":4110,"to":0.25}
+{"t":"2026-12-15T21:21:10.295Z","ev":"task_created","id":"a-modelled-solid-never-vanishes-when-zooming-it","priority":"p1-high","title":"A modelled solid never vanishes when zooming: it stays drawn when part of it runs off the canvas or the window"}
+{"t":"2026-12-15T21:21:10.524Z","ev":"task_resequenced","id":"a-modelled-solid-never-vanishes-when-zooming-it","from":4110,"to":0.2}
+{"t":"2026-12-15T21:33:47.253Z","ev":"task_walks","id":"an-agent-builds-3d-models-accurately-from-the-ph","walks":[]}
+{"t":"2026-12-15T21:34:03.249Z","ev":"task_note","id":"panels-and-soft-edges-split-a-surface-along-a-cu"}
+{"t":"2026-12-15T21:34:03.334Z","ev":"task_note","id":"an-agent-builds-3d-models-accurately-from-the-ph"}
+{"t":"2026-12-15T21:34:35.104Z","ev":"task_done","id":"an-agent-builds-3d-models-accurately-from-the-ph","from":"in_progress","note":"Modelling is taught in layers: plugin/skills/photonz/recipes/modeling.md (map) + modeling-hard-surface/-smooth/-sweeps/-reference.md; SKILL.md 3D row 2,598 -> 414 + 236 chars; product-shots.md keeps staging; model_solid description 392 -> 371, a summary pointing to the recipe. Scripts/model-eval.sh builds each brief with a fresh agent through the probe and measures it in code: old skill 10/12, 176 calls, 16 refused, mean size error 4.89%; new 12/12, 139 calls, 0 refused, 0.02% (two runs each). Brief nouns grep clean (measure.mjs --nouns). Runner rule and 12 open modeler tasks carry the recipe+brief line. Scripts/test.sh green; commit c9ec643ff. Audit queue/audits/2026-12-15-an-agent-builds-3d-models-accurately-from-the-ph.json."}
