@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:09:58.313Z",
-  "updated": "2026-12-15T03:09:23.011Z",
+  "updated": "2026-12-15T11:16:01.205Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
@@ -223,14 +223,55 @@
     {
       "t": "2026-12-15T03:09:23.010Z",
       "note": "Box-drag picking is done by drag-with-select-to-pick-a-group-of-things-in-th (2026-12-15): Select's drag on empty space draws a box (left to right window, right to left crossing); orbit is Control-drag, the middle button, two fingers and the Orbit tool (O). Take it off this task's open list."
+    },
+    {
+      "t": "2026-12-15T10:12:14.255Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T10:26:03.130Z",
+      "note": "Rotate's typed angle and 15 degree steps: already done by move-rotate-and-scale (f004c340e), which reads ModelerAngle (ModelerSession+Move.swift:172 snapped, :283 typed) as asked; ticked off here. Divide is NOT in part 1 yet (no divide anywhere in the modeler), so this run builds it: item 3 needs it."
+    },
+    {
+      "t": "2026-12-15T10:26:03.217Z",
+      "note": "Adversarial review before Divide: (1) SketchUp splits the edge into real segments; this kernel's tidy() joins straight edges meeting in line back into one, so real split points would vanish on the next edit. Chose marks kept on the body (ModelerBody.divisions) over real vertices because they survive tidy, ride along with moves (kept at their share of the edge), and cost the solid nothing; a line drawn to one splits the edge there anyway. (2) SketchUp's Divide lives on the edge's right-click menu: put it there, plus Edit > Tools > Divide on the picked edge (menu bar rule) and run_command modeler_divide. (3) SketchUp's count follows the pointer along the edge (more toward an end), typed count + Return lands it: kept, readout '4 segments'. (4) A first-time user right-clicks the edge; one who never right-clicks finds it in Edit > Tools with an edge picked."
+    },
+    {
+      "t": "2026-12-15T10:53:47.718Z",
+      "note": "Chose to resize straight away on Return after a point-to-point tape and a typed length (one undo, Command Z puts it back) over SketchUp's 'resize the model?' yes/no dialog, because a modal stops the person mid-flow and every step here is already one undo. Resize is about the origin (what stands on the ground stays on it), divisions go with their edges; guides stay where they are (scaling them would be a second undo step); a model with a sweep, drawn path or smooth object is refused with 'Resize works on faces only'."
+    },
+    {
+      "t": "2026-12-15T10:53:47.910Z",
+      "note": "Chose a second tape click on a point of the model (corner, middle, division, guide point or crossing) to measure rather than lay a guide point there, because a guide point on an existing point adds nothing and SketchUp reads it as a measurement; a second click anywhere else still lays a guide point."
+    },
+    {
+      "t": "2026-12-15T11:15:49.490Z",
+      "note": "walks modeler-tape-measure-walk, modeler-offset-walk, modeler-pick-modes-walk, modeler-units-walk, modeler-protractor-walk -> modeler-tape-measure-walk, modeler-offset-walk, modeler-pick-modes-walk, modeler-units-walk, modeler-protractor-walk, modeler-divide-walk"
+    },
+    {
+      "t": "2026-12-15T11:15:49.574Z",
+      "note": "Built and verified Divide and the tape measure's resize: Sources/PhotonzCore/ModelerDivide.swift (ModelerBody.divisions kept as marks, divide(edge:into:), carried through moves at their share of the edge; snap kind .division 'Division', after Midpoint so the centre still says Midpoint; draft .divide, count follows the pointer along the edge, typed count + Return or a click lands it; model_solid step {divide: [x,y,z], into: n}); right-click an edge > Divide, Edit > Tools > Divide on the picked edge, run_command modeler_divide (into lands at once). Tape: a second click on a point of the model measures (no guide point), a typed length + Return resizes the whole body about the origin (ModelerBody.resize, ModelerGuides.swift), Command Z puts it back. 17 new unit tests (ModelerDivideTests, ModelerTapeResizeTests), walk modeler-divide-walk green at Next defaults with 11 real pictures, 7 related modeler walks green, Scripts/test.sh green except one unrelated icon-preview stopwatch test that passed alone (logged on main-s-ci-goes-green-again). Audit queue/audits/2026-12-15-modeler-divide.json. Pictures looked at: 2 (5 segments, red dots on the edge), 5 (Division hint at the quarter, dark dots at the half and three quarters), 9 (4 m tag corner to corner, no guide), 10 (wall resized 1.25, thirds' dots moved with it)."
+    },
+    {
+      "t": "2026-12-15T11:15:49.659Z",
+      "note": "Left rough (below the bar, this task's own scope): a measured tape shows only its tag, no line between the two points; guides do not scale with a resize; resize refuses a body with sweeps, paths or smooth objects; the right-click Divide row is not walked (an open menu needs the Mac to itself). Still open on this task: offset of a picked edge loop, and the window walk's push all the way through (waits on part 1's through-holes, a-3d-modeler-part-1-open-any-solid-and-edit-its item 14)."
+    },
+    {
+      "t": "2026-12-15T11:16:01.116Z",
+      "note": "Divide and the tape's resize shipped in 584fc647a (walk modeler-divide-walk, audit 2026-12-15-modeler-divide.json). Still open: offset of a picked edge loop, and the window walk's push all the way through (waits on part 1's through-holes)."
+    },
+    {
+      "t": "2026-12-15T11:16:01.204Z",
+      "note": "Divide (snappable Division points) and the tape measure's resize to a typed length shipped in 584fc647a. Left: offset of a picked edge loop, and pushing the inset all the way through (waits on part 1's through-holes)."
     }
   ],
-  "started": "2026-12-14T12:21:48.910Z",
+  "started": "2026-12-15T10:12:14.254Z",
   "walks": [
     "modeler-tape-measure-walk",
     "modeler-offset-walk",
     "modeler-pick-modes-walk",
     "modeler-units-walk",
-    "modeler-protractor-walk"
+    "modeler-protractor-walk",
+    "modeler-divide-walk"
   ]
 }

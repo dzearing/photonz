@@ -24626,3 +24626,16 @@
 {"t":"2026-12-15T06:33:38.908Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
 {"t":"2026-12-15T06:33:38.993Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
 {"t":"2026-12-15T06:33:39.080Z","ev":"task_pending","id":"smooth-modelling-by-shaping-a-cage-subdivision-s","from":"in_progress","note":"Slice 1 shipped (kernel, edits, agents, view drawing); hand editing in the view, 60 fps drag and the view/render measure remain"}
+{"t":"2026-12-15T10:12:14.031Z","ev":"sweep_pass","walks":802,"seconds":13086,"resumed":true,"answered":1314,"parts":6,"passed":1283,"failed":31,"complete":true,"total":1314}
+{"t":"2026-12-15T10:12:14.261Z","ev":"task_started","id":"precise-modelling-the-sketchup-way-a-tape-measur","title":"Precise modelling the SketchUp way: a tape measure that lays guides you type, a protractor, units, vertex, edge and face picking, loop select by double click, and an outline offset in or out","priority":"p1-high"}
+{"t":"2026-12-15T10:12:42.526Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T10:26:03.132Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-15T10:26:03.219Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-15T10:53:47.720Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-15T10:53:47.912Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-15T11:15:49.406Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T11:15:49.492Z","ev":"task_walks","id":"precise-modelling-the-sketchup-way-a-tape-measur","walks":["modeler-tape-measure-walk","modeler-offset-walk","modeler-pick-modes-walk","modeler-units-walk","modeler-protractor-walk","modeler-divide-walk"]}
+{"t":"2026-12-15T11:15:49.576Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-15T11:15:49.661Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-15T11:16:01.118Z","ev":"task_note","id":"precise-modelling-the-sketchup-way-a-tape-measur"}
+{"t":"2026-12-15T11:16:01.206Z","ev":"task_pending","id":"precise-modelling-the-sketchup-way-a-tape-measur","from":"in_progress","note":"Divide (snappable Division points) and the tape measure's resize to a typed length shipped in 584fc647a. Left: offset of a picked edge loop, and pushing the inset all the way through (waits on part 1's through-holes)."}
