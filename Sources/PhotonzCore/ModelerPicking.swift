@@ -48,10 +48,31 @@ extension ModelerPick {
     }
 }
 
-/// How a click changes the pick: in its place, added (Shift), taken away
-/// (Command).
+/// How a click or a box changes the pick: in its place, added (Shift), taken
+/// away (Command), or each thing found switched (Shift and Command together).
 public enum ModelerPickChange: Hashable, Sendable {
-    case replace, add, remove
+    case replace, add, remove, toggle
+
+    /// The change the keys held say.
+    public init(shift: Bool, command: Bool) {
+        switch (shift, command) {
+        case (true, true): self = .toggle
+        case (false, true): self = .remove
+        case (true, false): self = .add
+        case (false, false): self = .replace
+        }
+    }
+}
+
+/// How a box dragged with Select picks, by the way it was dragged
+/// (SketchUp's): left to right a window, picking only what lies wholly inside
+/// it; right to left a crossing, picking everything it touches.
+public enum ModelerBoxPick: Hashable, Sendable {
+    case window, crossing
+
+    public init(from: CGPoint, to: CGPoint) {
+        self = to.x < from.x ? .crossing : .window
+    }
 }
 
 /// What a picks list holds, counted.
@@ -244,7 +265,177 @@ public enum ModelerPicking {
             return out
         case .remove:
             return picks.filter { !found.contains($0) }
+        case .toggle:
+            var out = picks.filter { !found.contains($0) }
+            for p in found where !picks.contains(p) && !out.contains(p) { out.append(p) }
+            return out
         }
+    }
+
+    // MARK: A box
+
+    /// What a box `rect` (view points, top-left origin) picks in a view of
+    /// `size` seen through `camera`: in a pick mode only that kind, with none
+    /// faces then edges. Everything in the box is picked, in front or behind,
+    /// as SketchUp's Select picks. A window takes what lies wholly inside,
+    /// a crossing what any part of touches, a face touched when the box lies
+    /// on it. Each edge is seen once, and a face is read from its edges.
+    public static func box(_ rect: CGRect, _ how: ModelerBoxPick, mode: ModelerPickKind?, camera: ModelerCamera,
+                           size: CGSize, in body: ModelerBody) -> [ModelerPick] {
+        let rect = rect.standardized
+        // Each corner seen once, in flat arrays by id: a big model has tens
+        // of thousands, and dictionaries and little arrays per edge are most
+        // of the time otherwise.
+        let projector = BoxProjector(camera: camera, size: size)
+        var lastVertex = 0
+        for id in body.vertices.keys where id > lastVertex { lastVertex = id }
+        var seen = [CGPoint](repeating: .zero, count: lastVertex + 1)
+        var visible = [Bool](repeating: false, count: lastVertex + 1)
+        for (id, v) in body.vertices {
+            if let at = projector.project(v.position) {
+                seen[id] = at
+                visible[id] = true
+            }
+        }
+        if mode == .vertex {
+            // In id order without a sort: every id is a place in the arrays.
+            return visible.indices.compactMap { visible[$0] && rect.contains(seen[$0]) ? .vertex($0) : nil }
+        }
+        // Whether the box takes each edge: straight ones from their corners,
+        // curved ones from their points.
+        var lastEdge = 0
+        for id in body.edges.keys where id > lastEdge { lastEdge = id }
+        var taken = [Bool](repeating: false, count: lastEdge + 1)
+        var curved: [Int: [CGPoint?]] = [:]
+        for (id, e) in body.edges {
+            if case .line = e.curve {
+                let a: CGPoint? = visible[e.start] ? seen[e.start] : nil
+                let b: CGPoint? = visible[e.end] ? seen[e.end] : nil
+                if how == .window {
+                    if let a, let b { taken[id] = rect.contains(a) && rect.contains(b) }
+                } else if let a, let b {
+                    taken[id] = rect.contains(a) || rect.contains(b) || Self.segment(a, b, crosses: rect)
+                } else if let p = a ?? b {
+                    taken[id] = rect.contains(p)
+                }
+            } else {
+                let run = body.samples(of: id, detail: .coarse).map { projector.project($0) }
+                curved[id] = run
+                taken[id] = how == .window ? Self.wholly(run, in: rect) : Self.touches(run, rect)
+            }
+        }
+        var faces: [Int] = []
+        // The seam a round face is closed along is no edge a person sees.
+        var seams: Set<Int> = []
+        for (fid, face) in body.faces {
+            guard let outline = face.loops.first, !outline.isEmpty else { continue }
+            if case .plane = face.surface {} else {
+                var met: Set<Int> = []
+                for loop in face.loops { for c in loop where !met.insert(c.edge).inserted { seams.insert(c.edge) } }
+            }
+            guard mode != .edge else { continue }
+            let picked: Bool
+            if how == .window {
+                picked = outline.allSatisfy { taken[$0.edge] }
+            } else if outline.contains(where: { taken[$0.edge] }) {
+                picked = true
+            } else {
+                // The box lies on the face: its middle is inside the outline
+                // as drawn.
+                var polygon: [CGPoint] = []
+                polygon.reserveCapacity(outline.count)
+                for c in outline {
+                    if let run = curved[c.edge] {
+                        let points = run.compactMap { $0 }
+                        polygon += c.forward ? points : points.reversed()
+                    } else if let e = body.edges[c.edge] {
+                        let corner = c.forward ? e.start : e.end
+                        if visible[corner] { polygon.append(seen[corner]) }
+                    }
+                }
+                picked = Self.contains(polygon, CGPoint(x: rect.midX, y: rect.midY))
+            }
+            if picked { faces.append(fid) }
+        }
+        var out: [ModelerPick] = faces.sorted().map { .face($0) }
+        if mode != .face {
+            for id in taken.indices where taken[id] && !seams.contains(id) { out.append(.edge(id)) }
+        }
+        return out
+    }
+
+    /// `ModelerCamera.project` with its basis worked out once.
+    struct BoxProjector {
+        let eye: Vec3, forward: Vec3, right: Vec3, up: Vec3
+        let parallel: Bool, distance: Double, sx: Double, sy: Double, w: Double, h: Double
+
+        init(camera: ModelerCamera, size: CGSize) {
+            eye = camera.eye
+            forward = camera.forward
+            right = camera.right
+            up = camera.up
+            parallel = camera.parallel
+            distance = camera.distance
+            w = max(Double(size.width), 1)
+            h = max(Double(size.height), 1)
+            let half = tan(camera.fieldOfView * .pi / 360)
+            sx = half * (w / h)
+            sy = half
+        }
+
+        func project(_ world: Vec3) -> CGPoint? {
+            let d = world - eye
+            let depth = d.dot(forward)
+            guard depth > 1e-6 else { return nil }
+            let scale = parallel ? distance : depth
+            let x = d.dot(right) / (scale * sx)
+            let y = d.dot(up) / (scale * sy)
+            return CGPoint(x: (x + 1) / 2 * w, y: (1 - y) / 2 * h)
+        }
+    }
+
+    /// Every point of the run is on screen and in the box.
+    static func wholly(_ run: [CGPoint?], in rect: CGRect) -> Bool {
+        !run.isEmpty && run.allSatisfy { $0.map(rect.contains) ?? false }
+    }
+
+    /// Some part of the run (the parts in front of the eye) is in the box.
+    static func touches(_ run: [CGPoint?], _ rect: CGRect) -> Bool {
+        if run.contains(where: { $0.map(rect.contains) ?? false }) { return true }
+        for (a, b) in zip(run, run.dropFirst()) {
+            if let a, let b, Self.segment(a, b, crosses: rect) { return true }
+        }
+        return false
+    }
+
+    /// The segment from `a` to `b` passes through the box (Liang and Barsky's
+    /// clip).
+    static func segment(_ a: CGPoint, _ b: CGPoint, crosses rect: CGRect) -> Bool {
+        let dx = b.x - a.x, dy = b.y - a.y
+        var t0: CGFloat = 0, t1: CGFloat = 1
+        for (p, q) in [(-dx, a.x - rect.minX), (dx, rect.maxX - a.x), (-dy, a.y - rect.minY), (dy, rect.maxY - a.y)] {
+            if p == 0 {
+                if q < 0 { return false }
+                continue
+            }
+            let r = q / p
+            if p < 0 { t0 = max(t0, r) } else { t1 = min(t1, r) }
+            if t0 > t1 { return false }
+        }
+        return true
+    }
+
+    /// `p` lies inside the polygon (even-odd).
+    static func contains(_ polygon: [CGPoint], _ p: CGPoint) -> Bool {
+        guard polygon.count > 2 else { return false }
+        var inside = false
+        var j = polygon.count - 1
+        for i in polygon.indices {
+            let a = polygon[i], b = polygon[j]
+            if (a.y > p.y) != (b.y > p.y), p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x { inside.toggle() }
+            j = i
+        }
+        return inside
     }
 
     /// The place of every pick, for Frame Selection.

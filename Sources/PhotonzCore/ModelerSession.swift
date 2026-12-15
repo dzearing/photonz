@@ -539,7 +539,22 @@ public enum ModelerTyped {
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
     case select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, followPath, eraser,
-         tape, protractor
+         tape, protractor, orbit
+
+    /// Shown on the tool bar. Orbit is a tool (O, Edit > Tools) but is about
+    /// how you look at the model, which the tool bar never holds
+    /// (UX-PATTERNS, the placement contract's viewport header row).
+    public var inToolBar: Bool { self != .orbit }
+
+    /// The tooltip's second line, for a tool whose drag does more than one
+    /// thing: how each gesture is reached.
+    public var detail: String? {
+        switch self {
+        case .select: "Drag a box. \u{2303} drag or O orbits"
+        case .orbit: "Drag turns. \u{21E7} drag pans"
+        default: nil
+        }
+    }
 
     public var title: String {
         switch self {
@@ -559,6 +574,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .eraser: "Eraser"
         case .tape: "Tape Measure"
         case .protractor: "Protractor"
+        case .orbit: "Orbit"
         }
     }
 
@@ -589,6 +605,8 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         // SketchUp gives the protractor no key; D (degrees) is free in the
         // view and is never part of a typed size.
         case .protractor: "d"
+        // SketchUp's O, free in the view.
+        case .orbit: "o"
         }
     }
 
@@ -616,6 +634,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .eraser: "eraser"
         case .tape: "ruler"
         case .protractor: "angle"
+        case .orbit: "rotate.3d"
         }
     }
 
@@ -1083,6 +1102,21 @@ public struct ModelerSession: Sendable {
         picks = ModelerPicking.apply(found, to: picks, change)
     }
 
+    /// Select's drag from empty space: the box from `from` to `to` (view
+    /// points, a view `size` big, seen through `camera`) picks by the way it
+    /// was dragged (`ModelerBoxPick`) and the pick mode, changing `base`, the
+    /// pick as the drag began, so a box grown and shrunk under the hand is
+    /// always measured from where it started.
+    public mutating func pickBox(from: CGPoint, to: CGPoint, camera: ModelerCamera, size: CGSize,
+                                 _ change: ModelerPickChange, over base: [ModelerPick]) {
+        guard tool == .select else { return }
+        pickedGuide = nil
+        let rect = CGRect(x: min(from.x, to.x), y: min(from.y, to.y), width: abs(to.x - from.x), height: abs(to.y - from.y))
+        let found = ModelerPicking.box(rect, ModelerBoxPick(from: from, to: to), mode: pickMode, camera: camera,
+                                       size: size, in: body)
+        picks = ModelerPicking.apply(found, to: base, change)
+    }
+
     /// The face beside an edge that looks most toward the eye.
     private func facing(_ edge: Int, _ ray: ModelerRay) -> Int? {
         ModelerPicking.faces(of: edge, in: body).sorted().min { a, b in
@@ -1301,7 +1335,7 @@ public struct ModelerSession: Sendable {
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         switch tool {
-        case .select, .move, .rotate, .scale:
+        case .select, .move, .rotate, .scale, .orbit:
             return nil
         case .eraser:
             if let path = picker.path(along: ray) { return [.erasePath(path)] }

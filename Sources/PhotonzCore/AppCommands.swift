@@ -1137,12 +1137,21 @@ public enum AppCommandTable {
                  also: ["Keep Profile Level", "Turn With Path", "Bank Sweep", "Follow Path Level"], toggle: true),
             // What Select picks (`ModelerPicking.swift`): points, edges or
             // faces only (keys 1, 2, 3, Blender's), or an edge else a face.
+            // Select's box (`ModelerPicking.box`): what a person's drag from
+            // empty space picks, for an agent, in the active viewport.
             make(.modelerPickMode, "Pick Mode", "Edit > Tools", .edit, needs: modelingView,
                  options: [.init("mode", .choice(["vertex", "edge", "face", "any"]),
-                                 "What Select picks in the modelling view: vertex (points only, drawn as dots), edge, face, or any (an edge, else a face). A double click picks an edge's loop or a face with its edges; a triple click everything joined to it.",
-                                 required: true)],
+                                 "What Select picks in the modelling view: vertex (points only, drawn as dots), edge, face, or any (an edge, else a face). A double click picks an edge's loop or a face with its edges; a triple click everything joined to it. Give mode, a box, or both."),
+                           .init("fromX", .amount(minimum: -10_000, maximum: 10_000),
+                                 "Picks by a box in the active viewport, as Select's drag does: where it starts, in points from the viewport's top left. fromX, fromY, toX and toY go together. toX right of fromX picks only what lies wholly inside (in front or behind); left of it, everything it touches. It follows the pick mode; with none, faces and edges."),
+                           .init("fromY", .amount(minimum: -10_000, maximum: 10_000), "The box's start, down from the top."),
+                           .init("toX", .amount(minimum: -10_000, maximum: 10_000), "The box's other corner, across."),
+                           .init("toY", .amount(minimum: -10_000, maximum: 10_000), "The box's other corner, down."),
+                           .init("change", .choice(["replace", "add", "remove", "toggle"]),
+                                 "How the box changes the pick: replace (left out), add (Shift), remove (Command), toggle (both).")],
                  also: ["Vertex Select", "Edge Select", "Face Select", "Select Mode", "Pick Points", "Pick Edges",
-                        "Pick Faces", "Loop Select", "Edge Loop"]),
+                        "Pick Faces", "Loop Select", "Edge Loop", "Box Select", "Marquee", "Window Select",
+                        "Crossing Select", "Pick by Box"]),
             // The unit sizes are read and typed in, and how finely
             // (`ModelerUnits.swift`): SketchUp's Model Info > Units.
             make(.modelerUnits, "Units", "View > Units", .view, needs: modelingView,

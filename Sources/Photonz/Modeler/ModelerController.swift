@@ -174,6 +174,31 @@ final class ModelerController {
     /// The viewport the pointer is over: where the size being drawn and the
     /// snap hint are shown.
     private(set) var pointerPane: Int?
+    /// The box Select is being dragged out as in one viewport, in its view
+    /// points, until the button comes up (`ModelerPickMarks` draws it).
+    private(set) var pickBox: (pane: Int, from: CGPoint, to: CGPoint)?
+    /// The pick as the box began: the box changes it, live, from there.
+    private var pickBoxBase: [ModelerPick] = []
+
+    /// Select's drag from empty space in viewport `pane` (a view `size`
+    /// big) has reached `to`: the pick follows the box as it grows and
+    /// shrinks (`ModelerSession.pickBox`).
+    func dragPickBox(pane: Int, from: CGPoint, to: CGPoint, size: CGSize, _ change: ModelerPickChange) {
+        if pickBox == nil {
+            pickBoxBase = session.picks
+            pickedBlueprint = nil
+        }
+        pickBox = (pane, from, to)
+        let camera = camera(of: pane)
+        let base = pickBoxBase
+        self.change { $0.pickBox(from: from, to: to, camera: camera, size: size, change, over: base) }
+    }
+
+    /// The button came up: the pick the box made stays, the box goes.
+    func endPickBox() {
+        pickBox = nil
+        pickBoxBase = []
+    }
 
     /// Where viewport `pane` looks from.
     func camera(of pane: Int) -> ModelerCamera {

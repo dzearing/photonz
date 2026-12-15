@@ -1,0 +1,439 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-box-pick-walk",
+  "seed": "Box picking (marquee) with Select in the modelling view, at Next defaults with no flag changed (task drag-with-select-to-pick-a-group-of-things-in-th). A house: a 4 by 3 floor pulled 2 up, a gable roof (a triangle stood at the back wall and pulled 3 forward). Layer > Model a Solid, Space for Select. Face mode (3) and a box dragged left to right from empty space round the roof picks the roof's faces, the camera unmoved. Edge mode (2), Front view: a thin box right to left across the walls at half height picks the four uprights (two behind); Command takes the left pair away, Shift adds it back, Shift and Command toggles it off again. A drag that starts on the front wall picks only that wall. O is the Orbit tool: its drag turns the camera and keeps the pick; Control-drag orbits too. An agent's run_command modeler_pick_mode with a box picks what the drag did. Points in view space are from the top left of the modelling view; model points are metres, y up.",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 4, \"height\": 3}, {\"pushPull\": \"last\", \"distance\": 2}, {\"draw\": \"polygon\", \"on\": \"air\", \"points\": [[-2, 2, -1.5], [2, 2, -1.5], [0, 3.2, -1.5]]}, {\"pushPull\": \"last\", \"distance\": 2.999}]}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "nothing"
+    },
+    {
+      "do": "expect",
+      "menu": "Iso",
+      "present": true
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "drag",
+      "from": [
+        167,
+        180
+      ],
+      "to": [
+        836,
+        553
+      ],
+      "steps": 16,
+      "hold": "1-window-box-held"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "6 faces"
+    },
+    {
+      "do": "expect",
+      "menu": "Iso",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "2-roof-picked",
+      "note": "face mode (3), a box dragged left to right from empty space round the roof: the faces wholly inside it are picked, and the camera never moved (the header still reads Iso)"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-roof-picked"
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "drag",
+      "from": [
+        3,
+        1.0,
+        2
+      ],
+      "to": [
+        -3,
+        1.2,
+        2
+      ],
+      "space": "model",
+      "steps": 16,
+      "hold": "3-crossing-box-held"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "4 edges"
+    },
+    {
+      "do": "describe",
+      "stage": "4-ring",
+      "note": "edge mode (2), Front: a thin box dragged right to left across the walls at half height takes every edge it touches: the four uprights at the corners, two of them behind"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-ring-front"
+    },
+    {
+      "do": "drag",
+      "from": [
+        -1.8,
+        1.0,
+        2
+      ],
+      "to": [
+        -2.3,
+        1.2,
+        2
+      ],
+      "space": "model",
+      "steps": 8,
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "2 edges"
+    },
+    {
+      "do": "drag",
+      "from": [
+        -1.8,
+        1.0,
+        2
+      ],
+      "to": [
+        -2.3,
+        1.2,
+        2
+      ],
+      "space": "model",
+      "steps": 8,
+      "modifiers": [
+        "shift"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "4 edges"
+    },
+    {
+      "do": "drag",
+      "from": [
+        -1.8,
+        1.0,
+        2
+      ],
+      "to": [
+        -2.3,
+        1.2,
+        2
+      ],
+      "space": "model",
+      "steps": 8,
+      "modifiers": [
+        "shift",
+        "command"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "2 edges"
+    },
+    {
+      "do": "drag",
+      "from": [
+        -1.8,
+        1.0,
+        2
+      ],
+      "to": [
+        -2.3,
+        1.2,
+        2
+      ],
+      "space": "model",
+      "steps": 8,
+      "modifiers": [
+        "shift"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "4 edges"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "5-ring-iso",
+      "note": "back at Iso: the uprights the boxes picked, drawn in the accent with white dots at their ends, the ones behind the house faint"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-ring-iso"
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "drag",
+      "from": [
+        0.3,
+        1.0,
+        1.5
+      ],
+      "to": [
+        1.2,
+        0.4,
+        1.5
+      ],
+      "space": "model",
+      "steps": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "1 face"
+    },
+    {
+      "do": "expect",
+      "menu": "Iso",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "6-drag-on-a-face",
+      "note": "no pick mode, a drag that starts on the front wall: it picks the wall it started on, moves nothing and turns nothing"
+    },
+    {
+      "do": "key",
+      "key": "o"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "drag",
+      "from": [
+        100,
+        300
+      ],
+      "to": [
+        300,
+        340
+      ],
+      "steps": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "menu": "Custom",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "1 face"
+    },
+    {
+      "do": "describe",
+      "stage": "7-orbit-tool",
+      "note": "O picks the Orbit tool: its drag turns the camera (the header reads Custom) and leaves the pick alone"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-orbit-tool"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "drag",
+      "from": [
+        100,
+        300
+      ],
+      "to": [
+        300,
+        340
+      ],
+      "steps": 12,
+      "modifiers": [
+        "control"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "menu": "Custom",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "1 face"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_pick_mode\", \"arguments\": {\"mode\": \"face\", \"fromX\": 167, \"fromY\": 180, \"toX\": 836, \"toY\": 553}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Picked",
+      "reads": "6 faces"
+    },
+    {
+      "do": "describe",
+      "stage": "8-agent-box",
+      "note": "an agent's run_command modeler_pick_mode with a box in view points picks what the person's drag picked"
+    }
+  ]
+}

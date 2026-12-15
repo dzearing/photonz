@@ -168,14 +168,14 @@ struct ModelingView: View {
 
     private var toolBar: some View {
         HStack(spacing: 6) {
-            ForEach(ModelerTool.allCases, id: \.self) { tool in
+            ForEach(ModelerTool.allCases.filter(\.inToolBar), id: \.self) { tool in
                 Button {
                     controller.setTool(tool)
                 } label: {
                     Image(systemName: tool.symbol).font(.system(size: 15, weight: .medium))
                 }
                 .buttonStyle(.tool(isActive: controller.session.tool == tool, in: toolNamespace))
-                .toolTip(tool.title, key: tool.keyName, fallback: tool.help)
+                .toolTip(tool.title, key: tool.keyName, detail: tool.detail, fallback: tool.help)
                 .accessibilityLabel(tool.title)
                 .playtestControl(tool.title, detail: "Modeler tool bar")
             }
@@ -316,8 +316,24 @@ struct ModelerPickMarks: View {
         let eye = camera.eye
         let picker = session.picker
         let hidden: (Vec3) -> Bool = { through ? false : picker.isHidden($0, from: eye) }
+        let box = controller.pickBox.flatMap { $0.pane == pane ? $0 : nil }
         Canvas { ctx, _ in
             let accent = GraphicsContext.Shading.color(.accentColor)
+            // Select's box, under everything it picks so the picks and the
+            // pointer's hint read on top: the canvas's rubber band (a blue
+            // line on a white one, washed faintly blue), unbroken left to
+            // right where it takes what is wholly inside, dashed right to
+            // left where it takes what it touches, as SketchUp draws it.
+            if let box {
+                let rect = CGRect(x: min(box.from.x, box.to.x), y: min(box.from.y, box.to.y),
+                                  width: abs(box.to.x - box.from.x), height: abs(box.to.y - box.from.y))
+                let band = Path(rect.insetBy(dx: 0.5, dy: 0.5))
+                let crossing = ModelerBoxPick(from: box.from, to: box.to) == .crossing
+                ctx.fill(band, with: .color(Color(nsColor: .systemBlue).opacity(0.14)))
+                ctx.stroke(band, with: .color(.white), lineWidth: 1)
+                ctx.stroke(band, with: .color(Color(nsColor: .systemBlue).opacity(0.9)),
+                           style: StrokeStyle(lineWidth: 1, dash: crossing ? [4, 4] : []))
+            }
             func path(_ run: [Vec3]) -> Path? {
                 let pts = run.compactMap { camera.project($0, in: size) }
                 guard pts.count == run.count, pts.count > 1 else { return nil }

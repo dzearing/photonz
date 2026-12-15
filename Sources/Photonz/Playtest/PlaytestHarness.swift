@@ -1707,9 +1707,18 @@ private final class Run {
                     }
                     await sleep(0.01)
                 }
+                // A picture with the button still down: Select's box exists
+                // only then.
+                var held = ""
+                if let hold, let window = try? requireWindow(), let content = window.contentView {
+                    await sleep(0.2)
+                    try snapshot(content, name: hold)
+                    await screenCapture(window, name: hold)
+                    held = ", held \(hold).png"
+                }
                 if let e = mouseEvent(.leftMouseUp, at: b, on: scene, flags: later) { scene.mouseUp(with: e) }
                 await sleep(0.05)
-                note(number, step.name, "\(short(from.point)) to \(short(to.point)) in the modelling view in \(steps) moves",
+                note(number, step.name, "\(short(from.point)) to \(short(to.point)) in the modelling view in \(steps) moves\(held)",
                      state: describe())
                 break
             }

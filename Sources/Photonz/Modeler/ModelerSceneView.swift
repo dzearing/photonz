@@ -19,7 +19,11 @@ import SwiftUI
 //
 // * the tool in hand takes the left button: press, drag, release, or click,
 //   move, click; a double click repeats a push-pull;
-// * Select's left drag orbits, Shift pans; the middle button orbits, Shift pans;
+// * Select's click picks; its drag from empty space draws a box that picks
+//   (left to right what is wholly inside, right to left what it touches), and
+//   a drag that starts on a thing only clicks it, so nothing moves by surprise;
+// * the Orbit tool's left drag (O), Control and the left button, and the
+//   middle button orbit, Shift pans;
 // * two fingers on a trackpad orbit, Shift pans; a pinch or a mouse wheel zooms
 //   toward the pointer.
 //
@@ -626,9 +630,11 @@ final class ModelerSceneNSView: SCNView {
 
     private let cameraNode = SCNNode()
     private var orbiting: (last: CGPoint, pan: Bool)?
-    /// Where Select's press went down, until it moves far enough to be an
-    /// orbit rather than a click that picks.
-    private var pressedAt: CGPoint?
+    /// Where Select's press went down, and whether it went down on empty
+    /// space (a drag from there draws a box) or on a thing (only a click).
+    private var selecting: (at: CGPoint, onEmpty: Bool)?
+    /// Select's drag has gone far enough to be a box.
+    private var boxing = false
     /// Where a drag moving the picked blueprint last was.
     private var movingBlueprintFrom: CGPoint?
     private var tracking: NSTrackingArea?
@@ -817,11 +823,16 @@ final class ModelerSceneNSView: SCNView {
             movingBlueprintFrom = p
             return
         }
-        // Select on a sweep's path point moves it rather than orbiting.
-        let pressesPoint = controller.session.pressesSomething && !event.modifierFlags.contains(.control)
-        if !pressesPoint, controller.session.tool == .select || event.modifierFlags.contains(.control) {
+        // Control, or the Orbit tool, turns the camera (Shift pans).
+        if event.modifierFlags.contains(.control) || controller.session.tool == .orbit {
             orbiting = (p, event.modifierFlags.contains(.shift))
-            pressedAt = controller.session.tool == .select && !event.modifierFlags.contains(.control) ? p : nil
+            return
+        }
+        // Select on a sweep's path point moves it; anywhere else a click
+        // picks and a drag from empty space draws a box.
+        if !controller.session.pressesSomething, controller.session.tool == .select {
+            selecting = (p, controller.session.under(ray(p)) == nil)
+            boxing = false
             return
         }
         let r = ray(p)
@@ -846,6 +857,14 @@ final class ModelerSceneNSView: SCNView {
             orbit(to: p)
             return
         }
+        if let (from, onEmpty) = selecting {
+            guard onEmpty, boxing || hypot(p.x - from.x, p.y - from.y) > ModelerSession.dragSlop else { return }
+            boxing = true
+            let flags = event.modifierFlags
+            controller.dragPickBox(pane: pane, from: from, to: p, size: bounds.size,
+                                   ModelerPickChange(shift: flags.contains(.shift), command: flags.contains(.command)))
+            return
+        }
         let r = ray(p)
         controller.change {
             $0.holdOption(event.modifierFlags.contains(.option))
@@ -862,23 +881,30 @@ final class ModelerSceneNSView: SCNView {
         }
         if orbiting != nil {
             orbiting = nil
-            // Select's click that never became an orbit picks what is under
-            // it: what Frame Selection frames. Shift adds, Command takes
-            // away; a double click picks a loop, a triple click everything
-            // joined (`ModelerPicking`).
-            if pressedAt != nil {
-                pressedAt = nil
-                let r = ray(p)
-                let flags = event.modifierFlags
-                let change: ModelerPickChange = flags.contains(.command) ? .remove : flags.contains(.shift) ? .add : .replace
-                switch event.clickCount {
-                case 2: controller.change { $0.pickLoop(r, change) }
-                case 3...: controller.change { $0.pickConnected(r, change) }
-                default:
-                    controller.change { $0.pick(r, change) }
-                    // Nothing of the model under it: an unlocked blueprint.
-                    if change == .replace { controller.pickAfterModel(r, pane: pane) }
-                }
+            return
+        }
+        if let (from, _) = selecting {
+            selecting = nil
+            if boxing {
+                boxing = false
+                controller.endPickBox()
+                return
+            }
+            // Select's click picks what is under it (where it went down: a
+            // hand that slid a little still means the thing it pressed):
+            // what Frame Selection frames. Shift adds, Command takes away,
+            // both toggle; a double click picks a loop, a triple click
+            // everything joined (`ModelerPicking`).
+            let r = ray(from)
+            let flags = event.modifierFlags
+            let change = ModelerPickChange(shift: flags.contains(.shift), command: flags.contains(.command))
+            switch event.clickCount {
+            case 2: controller.change { $0.pickLoop(r, change) }
+            case 3...: controller.change { $0.pickConnected(r, change) }
+            default:
+                controller.change { $0.pick(r, change) }
+                // Nothing of the model under it: an unlocked blueprint.
+                if change == .replace { controller.pickAfterModel(r, pane: pane) }
             }
             return
         }
@@ -1061,10 +1087,6 @@ final class ModelerSceneNSView: SCNView {
 
     private func orbit(to p: CGPoint) {
         guard let (last, pan) = orbiting else { return }
-        if let from = pressedAt {
-            guard hypot(p.x - from.x, p.y - from.y) > ModelerSession.dragSlop else { return }
-            pressedAt = nil
-        }
         controller.cameraMovedByHand()
         let dx = Double(p.x - last.x), dy = Double(p.y - last.y)
         let size = bounds.size

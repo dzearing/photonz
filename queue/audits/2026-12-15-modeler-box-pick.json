@@ -1,0 +1,30 @@
+{
+  "feature": "Marquee select in the modelling view",
+  "epic": "modeler-3d",
+  "task": "drag-with-select-to-pick-a-group-of-things-in-th",
+  "summary": "Dragging with Select on empty space in the modelling view now draws a box that picks a group of things, as SketchUp's does: left to right picks what lies wholly inside, right to left picks everything it touches. Orbit moved to Control-drag, the middle button, two fingers and a new Orbit tool on O.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any picture: Layer > Model a Solid, then draw a box (R, drag, P, pull) or open a model you made. Proved by the walk modeler-box-pick-walk (a house built with model_solid). Box pick over 10,000 faces, timed by ModelerBoxPickPerfTests against the CPU ruler in a debug build: window 13.8 ms, crossing 12.0 ms (bar 16 ms).",
+  "switched": {},
+  "try": [
+    { "do": "In the modelling view press Space for Select, then drag from empty space above-left of the model to below-right, past it.", "shot": "2026-12-15-modeler-box-pick-1-window-box-held-sc.png" },
+    { "do": "Let go: whatever lay wholly inside the solid blue box is picked, and the camera has not moved (the header still says Iso).", "shot": "2026-12-15-modeler-box-pick-2-roof-picked-sc.png" },
+    { "do": "Press 2 for edges, then drag a thin box from right to left across the walls at half height: the box is dashed and picks every edge it touches.", "shot": "2026-12-15-modeler-box-pick-3-crossing-box-held-sc.png" },
+    { "do": "Hold Command and drag a small box over one of those edges to take it away, Shift to add it back, Shift and Command together to toggle it.", "shot": "2026-12-15-modeler-box-pick-5-ring-iso-sc.png" },
+    { "do": "Drag starting on a wall instead of empty space: it picks only that wall, nothing moves or turns." },
+    { "do": "Press O for Orbit and drag to turn the model; Shift-drag pans. Press Space to go back to Select. Control-drag orbits with Select in hand too.", "shot": "2026-12-15-modeler-box-pick-7-orbit-tool-sc.png" }
+  ],
+  "evaluate": [
+    "Does a box that also picks what lies behind the model (SketchUp's rule) do what you expect, or do you want a box in Shaded to pick only what you can see?",
+    "Is starting the box only off the model right, or should a drag that starts on a face draw a box too, as SketchUp's does?",
+    "Is Control-drag plus O enough of a way to orbit now that a plain Select drag draws a box?",
+    "Does the live pick, changing while the box is still being dragged, help you aim the box?"
+  ],
+  "rough": [
+    "No mock draws the box: it wears the canvas's own rubber band (a blue line on a white one, washed faintly blue), unbroken left to right and dashed right to left as SketchUp draws it, under the picks and the pointer's hint.",
+    "The box picks everything in it, in front or behind, as SketchUp's does: the roof box picked 6 faces with only two of them in sight from Iso. Picked edges behind a face are drawn faint, as before.",
+    "A drag that starts on the model picks the thing under it rather than drawing a box (the checklist asked for this so nothing moves by surprise). On a model that fills the view, zoom out or start in a pick mode, where only that kind counts as a thing.",
+    "Picks are not undo steps in this view (they never were, for clicks either), so Command-Z does not bring back the pick before a box.",
+    "With Orbit in hand nothing on the tool bar is lit, since Orbit is about how you look and the tool bar never holds that (UX-PATTERNS placement contract, viewport header row); its tooltip line on Select says Control-drag or O orbits.",
+    "Escape does not cancel a box half way; letting go keeps what it picked. Two-finger orbit is unchanged and was not walked."
+  ]
+}

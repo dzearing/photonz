@@ -338,7 +338,10 @@
         430,
         390
       ],
-      "steps": 12
+      "steps": 12,
+      "modifiers": [
+        "control"
+      ]
     },
     {
       "do": "wait",

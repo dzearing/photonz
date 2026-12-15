@@ -12,6 +12,13 @@ import PhotonzCore
 extension EditorState {
 
     /// The viewport a `modeler_layout` call names, by number or place.
+    /// The box a call to modeler_pick_mode draws, when it names one.
+    static func pickBox(_ call: AppCommandCall) -> (from: CGPoint, to: CGPoint)? {
+        guard let fx = call.amount("fromX"), let fy = call.amount("fromY"), let tx = call.amount("toX"),
+              let ty = call.amount("toY") else { return nil }
+        return (CGPoint(x: fx, y: fy), CGPoint(x: tx, y: ty))
+    }
+
     static func modelerPane(_ call: AppCommandCall) -> Int? {
         if let word = call.word("viewport") { return ModelerViewSettings.pane(named: word) }
         return call.integer("viewport").flatMap { ModelerViewSettings.pane(named: String($0)) }
@@ -405,6 +412,20 @@ extension EditorState {
         case .modelerKeepLevel: modeler?.toggleSweepHold()
         case .modelerPickMode:
             if let word = call.word("mode") { modeler?.setPickMode(ModelerPickKind(rawValue: word)) }
+            if let modeler, let box = Self.pickBox(call) {
+                // The box is Select's, as a person's drag is.
+                if modeler.session.tool != .select { modeler.setTool(.select) }
+                let pane = modeler.activePane
+                let size = modeler.stage?.size(of: pane) ?? CGSize(width: 1000, height: 800)
+                let change: ModelerPickChange = switch call.word("change") {
+                case "add": .add
+                case "remove": .remove
+                case "toggle": .toggle
+                default: .replace
+                }
+                modeler.dragPickBox(pane: pane, from: box.from, to: box.to, size: size, change)
+                modeler.endPickBox()
+            }
         case .modelerUnits:
             guard let unit = call.word("unit").flatMap(ModelerUnit.init(rawValue:)) ?? (call.amount("precision") != nil ? modelerView.units.unit : nil) else { break }
             let precision = call.amount("precision").map { Int($0.rounded()) }
@@ -731,7 +752,11 @@ extension EditorState {
             if let word = call.word("unit") { return ModelerUnit(rawValue: word) != nil }
             return call.amount("precision") != nil
         case .modelerPickMode:
-            guard modeler != nil, let word = call.word("mode") else { return false }
+            guard modeler != nil else { return false }
+            let named = ["fromX", "fromY", "toX", "toY"].filter { call.amount($0) != nil }.count
+            guard named == 0 || named == 4 else { return false }
+            if let word = call.word("change"), !["replace", "add", "remove", "toggle"].contains(word) { return false }
+            guard let word = call.word("mode") else { return named == 4 }
             return word == "any" || ModelerPickKind(rawValue: word) != nil
         case .modelerView:
             guard let modeler, let name = call.word("view") else { return false }
