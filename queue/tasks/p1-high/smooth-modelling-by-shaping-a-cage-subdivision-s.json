@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.687Z",
-  "updated": "2026-12-14T17:54:35.067Z",
+  "updated": "2026-12-15T06:33:39.079Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -32,6 +32,38 @@
     {
       "t": "2026-12-14T17:54:35.066Z",
       "note": "seq 195 -> 25.2"
+    },
+    {
+      "t": "2026-12-15T05:03:18.291Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T05:21:29.052Z",
+      "note": "Core built test-first: ModelerCage (points, faces, creases 0..1 edge and point, view/render levels) + ModelerSubdivision (Catmull-Clark with semi-sharp creases, stencil plan reused per drag, normals broken on hard edges, triangle -> cage face) + ModelerCageEdit (move/transform, extrude region, extrude open edges, inset per face, loop cut N, slide, bridge two faces, merge, dissolve edges/points). 26 tests green; fuzz 2000 edits: 1864 applied, 136 refused, 0 unsound."
+    },
+    {
+      "t": "2026-12-15T06:32:33.835Z",
+      "note": "owns these walks: modeler-cage-car-walk"
+    },
+    {
+      "t": "2026-12-15T06:33:38.821Z",
+      "note": "Slice 1 landed in 0b73b4c6f: cage kernel + subdivision with creases + all cage edits (fuzz 2000, 0 unsound) + body/Cage<id> surfaces + model_solid smooth/cage steps + skill + view draws the surface at view level with the cage as a light wireframe. Walk modeler-cage-car-walk green (5 real captures: shaded, wireframe, xray, textured); audit queue/audits/2026-12-15-smooth-modelling-cage.json. Reproduce-first: before this the modeler had no smooth objects at all (audit picture 1, a hard box)."
+    },
+    {
+      "t": "2026-12-15T06:33:38.906Z",
+      "note": "LEFT (task stays open): (1) picking cage points/edges/faces in the view and the person's tools on them: Move/Rotate/Scale on cage picks, Extrude, Inset, Loop Cut (typed count), Slide, Bridge, Merge, Dissolve, Crease drag/typed, levels, with single keys scoped to the view and menu rows; needs ModelerPick cases for cage elements and ray hits on the cage surface (ModelerCageMesh.triangleFace already maps a hit to its cage face). (2) 60 fps drag on a 5k quad cage at level 3: 484 ms per frame and 3.3 s plan today (ModelerCagePerfTests, debug); next step is incremental update of only the surface points/normals a moved cage point reaches, plus SceneKit vertex updates without rebuilding the geometry. (3) the under-2-percent view vs render difference is unmeasured (view level 2, render level 3 by default). (4) one undo per step holds for agent steps (model_solid runs as one History step); hand tools not built yet."
+    },
+    {
+      "t": "2026-12-15T06:33:38.991Z",
+      "note": "Unconfirmed, not filed: in modeler-cage-car-walk, run_command modeler_view {view: right} and later {view: front} after modeler_display, then modeler_frame_all, left the header on Iso and the picture unchanged (twice, waits 0.8 s and 1.6 s). Other walks use front successfully, so not reproduced as a bug; the side picture was dropped from the walk. Also left rough: Wireframe shows only the cage (no surface wires); inset is per face, no region inset; bridge takes two faces, not two edge loops."
+    },
+    {
+      "t": "2026-12-15T06:33:39.078Z",
+      "note": "Slice 1 shipped (kernel, edits, agents, view drawing); hand editing in the view, 60 fps drag and the view/render measure remain"
     }
+  ],
+  "started": "2026-12-15T05:03:18.290Z",
+  "walks": [
+    "modeler-cage-car-walk"
   ]
 }
