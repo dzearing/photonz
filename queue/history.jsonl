@@ -24780,3 +24780,18 @@
 {"t":"2026-12-15T22:57:15.749Z","ev":"task_note","id":"a-modelled-solid-never-vanishes-when-zooming-it"}
 {"t":"2026-12-15T22:58:35.876Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-15T22:58:35.976Z","ev":"task_done","id":"a-modelled-solid-never-vanishes-when-zooming-it","from":"in_progress","note":"Cause reproduced and named: the settled zoom's sharp tile asked the model renderer for the solid's box plus turning room past 4096 px (3752 x 4160 for the user's rail at 130% on Retina), got nil, and drew the stand-in picture. Fix in DocumentRenderer.seenPart (cut to canvas / to the tile's patch with room, shrink as last resort, never nil; extruded shapes share it). SolidAtZoomTests red before (50 issues), green after; walk a-solid-stays-drawn-at-every-zoom-walk with new expectSharp matchesWhole: 16.6% -> 0.46% at 150%, worst 2.4% at 800%, solid/extruded/device cases. Full test.sh green. Commit 1de3712b8. Audit queue/audits/2026-12-15-a-modelled-solid-never-vanishes-when-zooming-it.json."}
+{"t":"2026-12-15T23:12:21.571Z","ev":"objectives_updated","by":"manager","change":"modeler-3d spec.mocks: modeler.html exists now; names the flat 16 tool bar against the mock 10 and the task that groups it"}
+{"t":"2026-12-15T23:12:48.467Z","ev":"task_created","id":"a-door-a-gable-and-an-overhang-push-through-the","priority":"p1-high","title":"A door, a gable and an overhang push through the way SketchUp does: the three refusals that stop a house"}
+{"t":"2026-12-15T23:12:52.983Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-15T23:12:53.070Z","ev":"task_resequenced","id":"a-door-a-gable-and-an-overhang-push-through-the","from":307.5,"to":0.6}
+{"t":"2026-12-15T23:13:08.121Z","ev":"task_created","id":"a-small-house-built-by-hand-in-the-modelling-vie","priority":"p1-high","title":"A small house built by hand in the modelling view takes fewer steps than in SketchUp, counted by a walk"}
+{"t":"2026-12-15T23:13:11.843Z","ev":"task_resequenced","id":"a-small-house-built-by-hand-in-the-modelling-vie","from":307.5,"to":0.65}
+{"t":"2026-12-15T23:13:11.929Z","ev":"task_note","id":"three-showcase-objects-and-a-workflow-video-buil"}
+{"t":"2026-12-15T23:13:26.608Z","ev":"task_created","id":"the-modelling-tool-bar-holds-every-tool-in-a-few","priority":"p1-high","title":"The modelling tool bar holds every tool in a few calm groups, the way the mock draws it, instead of one long row"}
+{"t":"2026-12-15T23:13:30.206Z","ev":"task_resequenced","id":"the-modelling-mock-plans-the-car-toolset-before","from":30,"to":0.55}
+{"t":"2026-12-15T23:13:30.311Z","ev":"task_resequenced","id":"the-modelling-tool-bar-holds-every-tool-in-a-few","from":307.5,"to":0.56}
+{"t":"2026-12-15T23:13:30.400Z","ev":"task_note","id":"the-modelling-mock-plans-the-car-toolset-before"}
+{"t":"2026-12-15T23:13:41.062Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T23:13:41.150Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
+{"t":"2026-12-15T23:13:41.237Z","ev":"task_note","id":"dimensions-in-the-modelling-view-a-length-label"}
+{"t":"2026-12-15T23:14:35.838Z","ev":"manager","filed":3,"readyBefore":146,"readyAfter":147,"report":"queue/manager/2026-12-15-1514.md"}

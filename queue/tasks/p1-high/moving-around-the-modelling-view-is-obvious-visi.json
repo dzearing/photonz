@@ -2,14 +2,14 @@
   "id": "moving-around-the-modelling-view-is-obvious-visi",
   "title": "Moving around the modelling view is obvious: visible orbit, pan and zoom controls, a view cube, and a one-time hint naming the gestures",
   "goal": "A person who opens the modelling view for the first time can see how to turn around the model, slide the view and zoom, without guessing. The gestures that exist today stay, and are shown on screen where a person looks for them.",
-  "epic": "3d-modeler",
+  "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.1,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T21:18:38.775Z",
-  "updated": "2026-12-15T21:50:12.744Z",
+  "updated": "2026-12-15T23:13:41.149Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"it is unclear to me how to move around the 3d space.\"\n\nWhat exists (read from code, not yet confirmed in the app): Sources/Photonz/Modeler/ModelerSceneView.swift:1251 scrollWheel (precise deltas: orbit, Shift pans; wheel: zoom toward the pointer), :1272 magnify (pinch zoom), :1227 otherMouseDown (middle drag orbit, Shift pans), :858 Control-drag or the Orbit tool orbits. Sources/PhotonzCore/ModelerSession.swift:547 `inToolBar: Bool { self != .orbit }` hides the Orbit tool from the tool bar; its key is O (:609), hint 'Drag turns. Shift drag pans' (:554). Camera orbit in ModelerSession.swift:154 turns about the camera's target, not the point under the pointer. The viewport header (ModelerViewportHeader.swift) has views, projection, frame all and frame selection, but nothing for orbit or pan.\n\nTrap: Command 0 may already be taken by frame all in the header (check), and Z may collide with an existing key in the modelling tool set; name every collision. Keep the cube and hint small and clear of the model (never cover what is being manipulated). Agents are unaffected (modeler_view already sets the camera), but the skill's modelling recipe mentions the cube's views if a command is added.",
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-15T21:50:12.743Z",
       "note": "USER 2026-12-15 again: \"right now i have no idea how to manuver 3d space within like i can in sketchup\". Moved to the front (seq 0.1). SketchUp's own model is the bar: O orbit, H pan, Z zoom, middle drag orbit, Shift middle pan, wheel zoom at the pointer, and a person who knows SketchUp must be able to move around without reading anything."
+    },
+    {
+      "t": "2026-12-15T23:13:41.148Z",
+      "note": "manager 2026-12-15: epic was '3d-modeler', which is no epic in objectives.json; set to modeler-3d so the dashboard counts it under the focus."
     }
   ]
 }

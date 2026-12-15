@@ -2,7 +2,7 @@
   "id": "an-agent-builds-3d-models-accurately-from-the-ph",
   "title": "An agent builds 3D models accurately from the Photonz skill: modelling gets its own layered recipe, and every new modeler tool lands in it",
   "goal": "Teach an agent to model in Photonz the way a person learns a modeler: a short map first, then only the part it needs (hard edges, smooth bodies, sweeps and blends, tracing a real object, checking its own work). Prove it by having fresh agents build described objects to size and measuring what they built. Every modeler task after this one keeps the recipe current.",
-  "epic": "3d-modeler",
+  "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.35,
   "status": "done",

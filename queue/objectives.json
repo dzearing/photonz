@@ -23,7 +23,7 @@
       "children": [],
       "spec": {
         "mocks": [
-          "pages/modeler.html (to be drawn by the first modeler task): the modelling view with its viewport header, display modes, four-up layout, the modelling tool bar and the panel while modelling. Until it lands, the modelling view as built (queue/audits/2026-12-13-modeler-snap-3-red-axis-sc.png) is the floor."
+          "pages/modeler.html: the modelling view with its viewport header, display modes, four-up layout, the modelling tool bar (10 tools) and the panel while modelling. The tool bar built today holds 16 tools in one flat row (queue/audits/2026-12-15-follow-blend-8-mixed-hover-sc.png); the-modelling-mock-plans-the-car-toolset-before adds the grouped tool bar, cage editing, curves, the parts list and surface checks to the page."
         ],
         "competitors": [
           "SketchUp: draw on faces, push-pull, inference snapping, typed sizes; the workflow to match and beat",

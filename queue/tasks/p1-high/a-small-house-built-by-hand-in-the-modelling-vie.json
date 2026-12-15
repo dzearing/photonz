@@ -1,0 +1,35 @@
+{
+  "id": "a-small-house-built-by-hand-in-the-modelling-vie",
+  "title": "A small house built by hand in the modelling view takes fewer steps than in SketchUp, counted by a walk",
+  "goal": "The modeler's first promise is that someone who knows SketchUp builds a small house here without being taught, in fewer steps. Nobody has checked it: today's house was built by agent calls, not by clicks and keys. This walks it the way a person would, counts every step against SketchUp, and fixes the small things that make it longer.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.65,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T23:13:08.117Z",
+  "updated": "2026-12-15T23:13:11.842Z",
+  "deps": [
+    "a-door-a-gable-and-an-overhang-push-through-the"
+  ],
+  "blockedBy": [],
+  "notes": "Manager pass 2026-12-15. Success item 1 of modeler-3d ('A SketchUp user builds a small house ... in fewer steps than in SketchUp, walked by a playtest') had no task measuring it. Scripts/playtest/modeler-house-walk.json (2026-12-14) is 243 steps of which 184 are agentTool calls, so it proves the kernel, not a person's route. The brief's workflow (objectives modeler-3d spec.workflow) also had no walk end to end: its pieces live in modeler-first-solid-walk, modeler-window-walk (push through), modeler-four-viewports-walk, modeler-display-modes-walk.\n\nDepends on a-door-a-gable-and-an-overhang-push-through-the (the door and gable refusals stop the house today). Navigation (moving-around-the-modelling-view-is-obvious-visi) may land first; use whatever camera moves exist and count them as steps.\n\nCount rule: one step = one click, one drag, one key chord, or one typed value with Return. Camera moves count. Write SketchUp's sequence out in the audit so the user can check it.\n\nthree-showcase-objects-and-a-workflow-video-buil names 'the small house walk from part 1' as one of its objects: this walk is it, and the showcase task can reuse it. Log a line there when done.",
+  "acceptance": [
+    "A walk under Scripts/playtest/ builds the house at Next defaults using only what a person does (clicks, drags, keys, typed sizes, menu commands; no agentTool steps, no model_solid): a floor, four walls with thickness, a door pushed through, a gable roof, and a row of at least three windows made with a typed array (x3), from Layer > Model a Solid to a render under real light",
+    "A second walk does the focus brief's workflow the same way: rectangle, push-pull into a box, draw on the top face, push a hole through, type exact sizes, switch to four-up and Wireframe, then Textured, render under real light",
+    "The audit has a table, step by step, of Photonz's count beside SketchUp's for the same house and the same workflow (SketchUp's steps written from its own documented tools: Rectangle, Push/Pull, Offset, Line, Move with Ctrl copy and x3, Follow Me not used), and the totals; Photonz's total is lower or the audit names each step where it is not",
+    "Every place the walk had to work round the app (a refusal, a tool that needed two tries, a size that could not be typed, a pick that missed) is listed; each one under about an hour's work is fixed in this task, the rest are filed as follow-ups if they clear the follow-up bar",
+    "Pictures at full size of the house in Shaded, Wireframe, four-up and under real light are in the audit; audit written under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T23:13:08.119Z",
+      "note": "created (manager)"
+    },
+    {
+      "t": "2026-12-15T23:13:11.841Z",
+      "note": "seq 307.5 -> 0.65"
+    }
+  ]
+}

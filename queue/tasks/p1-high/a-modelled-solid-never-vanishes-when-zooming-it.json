@@ -2,7 +2,7 @@
   "id": "a-modelled-solid-never-vanishes-when-zooming-it",
   "title": "A modelled solid never vanishes when zooming: it stays drawn when part of it runs off the canvas or the window",
   "goal": "Zooming the canvas in and out keeps a modelled solid on screen at every zoom. Today a spiral handrail shows while the zoom gesture runs and disappears the moment the zoom settles, when part of it is off screen.",
-  "epic": "3d-modeler",
+  "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.2,
   "status": "done",

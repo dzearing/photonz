@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.981Z",
-  "updated": "2026-12-15T13:43:55.663Z",
+  "updated": "2026-12-15T23:13:11.928Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its",
     "move-rotate-and-scale-in-the-modelling-view-with",
@@ -58,6 +58,10 @@
     {
       "t": "2026-12-15T13:43:55.662Z",
       "note": "seq 110 -> 220"
+    },
+    {
+      "t": "2026-12-15T23:13:11.927Z",
+      "note": "manager 2026-12-15: the house by hand is now its own task, a-small-house-built-by-hand-in-the-modelling-vie (clicks and keys only, counted against SketchUp); reuse its walk as the house object here."
     }
   ]
 }
