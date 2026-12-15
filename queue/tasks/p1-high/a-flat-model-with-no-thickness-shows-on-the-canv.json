@@ -1,0 +1,30 @@
+{
+  "id": "a-flat-model-with-no-thickness-shows-on-the-canv",
+  "title": "A flat model with no thickness shows on the canvas: a single face, a drawn shape, a flat join or a panel",
+  "goal": "A modelled solid that is only flat (one face drawn in the air, a shape drawn with the Pen, the one flat face Follow Path makes from two flat shapes, and soon an open panel) draws nothing at all on the canvas under the real light, though it shows in the modelling view. It should render like any other model, seen from either side.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 305,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T19:59:24.375Z",
+  "updated": "2026-12-15T19:59:24.378Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-15 by the follow-path-blends runner: `Scripts/playtest.sh Scripts/playtest/modeler-flat-model-renders-walk.json --no-build` -> status ok, flat-face.png and flat-shape.png are both 1471589 bytes, identical to the walk's empty frame and to modeler-blend-test-set-walk k-iso.png; the model_solid answer for the face reads bounds min [0,0.3,0] max [2,0.3,1], frame 680x680. The flat joined shape does show in the modelling view (modeler-follow-path-blend-walk 7-flat-joined-top-sc.png). Leads: PrimitiveModel.make (Sources/PhotonzRender/PrimitiveModel.swift) gives aspect 1 when mesh.extent.y is under 1e-6, and EditorState.modelSolid (Sources/Photonz/EditorState+Modeler.swift) boxes the layer by that aspect; the poster and the real-light render may frame a zero-height box badly. Faces are already two-sided (twoSided: true). Blocks the panel slice of follow-path-blends-from-one-shape-into-another-a.",
+  "acceptance": [
+    "Scripts/playtest/modeler-flat-model-renders-walk.json renders a visible blue rectangle in flat-face.png and in flat-shape.png (today both are byte for byte the empty set, 1471589 bytes)",
+    "Case k of modeler-blend-test-set-walk (two flat shapes joined along an S curve) shows the joined flat face in k-iso.png and k-top.png",
+    "A model layer whose body is flat gets a sensible frame on the canvas (today its frame comes out a 680 by 680 square, the aspect falling back to 1 when the height is zero)"
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T19:59:24.377Z",
+      "note": "created (runner)"
+    }
+  ],
+  "walks": [
+    "modeler-flat-model-renders-walk"
+  ]
+}

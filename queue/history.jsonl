@@ -24747,3 +24747,6 @@
 {"t":"2026-12-15T18:51:15.190Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
 {"t":"2026-12-15T18:51:15.273Z","ev":"task_pending","id":"follow-path-blends-from-one-shape-into-another-a","from":"in_progress","note":"Slice 2 (97528eca6): every shape kept as drawn, path along a face refused live and on click, Rectangle and Circle stand upright by hand; walks green, audit updated. Open: panels, editing end shapes after the blend, custom ease, holes."}
 {"t":"2026-12-15T18:51:50.007Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-15T19:02:01.939Z","ev":"task_started","id":"follow-path-blends-from-one-shape-into-another-a","title":"Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one","priority":"p1-high"}
+{"t":"2026-12-15T19:48:11.313Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T19:59:24.379Z","ev":"task_created","id":"a-flat-model-with-no-thickness-shows-on-the-canv","priority":"p1-high","title":"A flat model with no thickness shows on the canvas: a single face, a drawn shape, a flat join or a panel"}
