@@ -844,7 +844,9 @@ final class ModelerSceneNSView: SCNView {
         }
         // Select on a sweep's path point moves it; anywhere else a click
         // picks and a drag from empty space draws a box.
-        if !controller.session.pressesSomething, controller.session.tool == .select {
+        // A press on a smooth object's cage picks that part and drags it.
+        if !controller.session.pressesSomething, controller.session.tool == .select,
+           controller.session.cageUnder(ray(p)) == nil {
             selecting = (p, controller.session.under(ray(p)) == nil)
             boxing = false
             return
@@ -944,6 +946,17 @@ final class ModelerSceneNSView: SCNView {
             menu.addItem(item)
             menu.addItem(.separator())
         }
+        // On a smooth object: its part is picked (unless it already is),
+        // and the cage's commands act on the pick.
+        if let hit = session.cageUnder(r) {
+            if session.cagePick?.cage != hit.cage || session.cagePick?.contains(hit.part) != true {
+                controller.change { $0.setCagePick(ModelerCagePick.applying([hit.part], cage: hit.cage, to: nil, .replace)) }
+            }
+            menu.autoenablesItems = false
+            for item in cageItems() { menu.addItem(item) }
+            controller.activate(pane)
+            return menu
+        }
         // On a sweep: how it holds its profile, switched in place.
         if let sweep = session.picker.sweep(along: r), let hold = session.body.sweeps?[sweep]?.hold {
             let item = NSMenuItem(title: "Keep Level", action: #selector(switchSweepHold(_:)), keyEquivalent: "")
@@ -967,6 +980,12 @@ final class ModelerSceneNSView: SCNView {
             menu.autoenablesItems = false
             item.isEnabled = true
             menu.addItem(reverse)
+            // The solid it is part of, made a smooth object.
+            let smooth = NSMenuItem(title: ModelerCageCommand.makeSmooth.title, action: #selector(makeSmoothFromMenu(_:)),
+                                    keyEquivalent: "")
+            smooth.target = self
+            smooth.representedObject = face
+            menu.addItem(smooth)
         }
         // On a blueprint, locked or not: its own rows (a locked one only
         // offers to unlock).
@@ -978,6 +997,57 @@ final class ModelerSceneNSView: SCNView {
         guard !menu.items.isEmpty else { return nil }
         controller.activate(pane)
         return menu
+    }
+
+    /// The right-click rows on a smooth object: its cage's commands, live
+    /// when the pick suits them, with their keys, and its smoothness.
+    private func cageItems() -> [NSMenuItem] {
+        let session = controller.session
+        func row(_ command: ModelerCageCommand, _ key: String = "", _ mask: NSEvent.ModifierFlags = []) -> NSMenuItem {
+            let item = NSMenuItem(title: command.title, action: #selector(cageCommandFromMenu(_:)), keyEquivalent: key)
+            item.keyEquivalentModifierMask = mask
+            item.target = self
+            item.representedObject = command.rawValue
+            item.isEnabled = command == .loopCut ? session.cageCommand(.loopCut) != nil : session.cageCommand(command) != nil
+            return item
+        }
+        let levels = NSMenu(title: "Smoothness")
+        let cage = session.cageInFocus.flatMap { session.body.cages?[$0] }
+        for (title, render) in [("View", false), ("Render", true)] {
+            for level in 0...ModelerCage.maxLevel {
+                let item = NSMenuItem(title: "\(title) \(level)", action: #selector(cageLevelFromMenu(_:)), keyEquivalent: "")
+                item.target = self
+                item.representedObject = [render ? 1 : 0, level]
+                item.state = (render ? cage?.renderLevel : cage?.viewLevel) == level ? .on : .off
+                levels.addItem(item)
+            }
+            if !render { levels.addItem(.separator()) }
+        }
+        let smoothness = NSMenuItem(title: "Smoothness", action: nil, keyEquivalent: "")
+        smoothness.submenu = levels
+        return [row(.extrude, "e", .option), row(.inset, "i"), row(.loopCut, "r", .control), .separator(),
+                row(.crease, "E", .shift), row(.merge, "m", .option), row(.dissolve, "x", .control), row(.bridge),
+                .separator(), smoothness]
+    }
+
+    @objc private func cageCommandFromMenu(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let command = ModelerCageCommand(rawValue: raw) else { return }
+        controller.runCage(command)
+    }
+
+    @objc private func cageLevelFromMenu(_ sender: NSMenuItem) {
+        guard let pair = sender.representedObject as? [Int], pair.count == 2 else { return }
+        if pair[0] == 1 {
+            controller.setSmoothness(view: nil, render: pair[1])
+        } else {
+            controller.setSmoothness(view: pair[1], render: nil)
+        }
+    }
+
+    @objc private func makeSmoothFromMenu(_ sender: NSMenuItem) {
+        guard let face = sender.representedObject as? Int else { return }
+        controller.change { $0.pickFace(face) }
+        controller.runCage(.makeSmooth)
     }
 
     /// The right-click rows of blueprint `b`.

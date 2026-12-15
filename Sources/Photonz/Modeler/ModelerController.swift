@@ -515,6 +515,56 @@ final class ModelerController {
         say("Faces reversed")
     }
 
+    // MARK: Smooth objects
+
+    /// A cage command on the pick (Edit ▸ Tools, the cage's right-click
+    /// menu, its key): one step, and what it leaves picked.
+    func runCage(_ command: ModelerCageCommand, weight: Double? = nil) {
+        if command == .loopCut {
+            startLoopCut()
+            return
+        }
+        guard let made = session.cageCommand(command, weight: weight) else {
+            say("Pick part of a smooth object first")
+            return
+        }
+        let before = Set(session.body.cages?.keys.map { $0 } ?? [])
+        apply(made.steps)
+        if command == .makeSmooth {
+            // The new smooth object, its faces ready to shape.
+            if let id = session.body.cages?.keys.first(where: { !before.contains($0) }) {
+                change { $0.setCagePick(ModelerCagePick(cage: id)) }
+                say("Smooth")
+            }
+            return
+        }
+        change { $0.setCagePick(made.after) }
+        say(command.title)
+    }
+
+    /// Loop Cut: a ring shows across the picked edge; a typed count and
+    /// Return (or a click) lands it.
+    func startLoopCut() {
+        var started = false
+        change { started = $0.startCageLoopCut() }
+        say(started ? "Type a count, then Return" : "Pick an edge of a smooth object first")
+    }
+
+    /// Loop Cut at once, `count` rings (an agent's).
+    func loopCut(count: Int) {
+        guard let made = session.cageCommand(.loopCut), case .cage(let id, .loopCut(let edge, _))? = made.steps.first
+        else { return }
+        apply([.cage(id, .loopCut(edge, count: min(max(count, 1), 64)))])
+    }
+
+    /// The smooth object's levels in the view and for render.
+    func setSmoothness(view: Int?, render: Int?) {
+        guard let step = session.cageLevelsStep(view: view, render: render) else { return }
+        let pick = session.cagePick
+        apply([step])
+        change { $0.setCagePick(pick) }
+    }
+
     /// The picked face Reverse Faces would turn over, if one can be.
     var reversibleFace: Int? {
         session.picks.lazy.compactMap { pick -> Int? in if case .face(let f) = pick { f } else { nil } }
@@ -609,6 +659,19 @@ final class ModelerController {
 
     // MARK: Keys
 
+    /// The cage command a plain key runs with part of a smooth object
+    /// picked: I Inset, ⌥E Extrude, ⇧E Crease, ⌥M Merge (read off the key's
+    /// place, so Option's character does not hide it).
+    static func cageKey(_ event: NSEvent, _ flags: NSEvent.ModifierFlags) -> ModelerCageCommand? {
+        switch (event.keyCode, flags) {
+        case (34, []): .inset
+        case (14, .option): .extrude
+        case (14, .shift): .crease
+        case (46, .option): .merge
+        default: nil
+        }
+    }
+
     /// The digit a key carries, by its place on the keyboard (a number pad's
     /// too), whatever Shift or Option print on it.
     static func digit(of event: NSEvent) -> Character? {
@@ -656,13 +719,27 @@ final class ModelerController {
                 return true
             }
         }
+        // A smooth object's commands on its picked parts, Blender's keys:
+        // ⌃R Loop Cut and ⌃X Dissolve, and below, I, ⌥E and ⇧E.
+        if flags == .control, session.draft == nil, session.cageLoopCut == nil,
+           let command: ModelerCageCommand = event.keyCode == 15 ? .loopCut : event.keyCode == 7 ? .dissolve : nil,
+           session.cageCommand(command) != nil {
+            runCage(command)
+            return true
+        }
         guard flags.intersection([.command, .control]).isEmpty else { return false }
+        if session.draft == nil, session.cageLoopCut == nil, session.cagePick != nil, let command = Self.cageKey(event, flags),
+           session.cageCommand(command) != nil {
+            runCage(command)
+            return true
+        }
         // Set Size's distance, and Delete on a picked blueprint.
         if blueprintKey(event) { return true }
         change { $0.holdOption(event.modifierFlags.contains(.option)) }
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, or leave the view
-            if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil || session.measured != nil {
+            if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil || session.measured != nil
+            || session.cageLoopCut != nil {
                 change { $0.cancel() }
             } else {
                 editor?.closeModeler()

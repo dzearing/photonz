@@ -407,7 +407,10 @@ extension ModelerSession {
         if case .reshape? = draft { return true }
         // A divide under way lands on the next click, whatever is in hand.
         if case .divide? = draft { return true }
-        return tool == .select && draft == nil && hoverJoint != nil
+        // A loop cut lands on the next click; Select on a cage picks and drags.
+        if cageLoopCut != nil { return true }
+        if tool == .select, movingCage != nil { return true }
+        return tool == .select && draft == nil && (hoverJoint != nil || hoverCage != nil)
     }
 
     /// The sweep whose path points the view shows: the one being reshaped,

@@ -98,7 +98,7 @@ extension ModelerSession {
     /// away from the grab (its middle where the grab is in the middle, or
     /// with `aboutMiddle`), kept on the face when one flat face is picked.
     func scaleAnchor(grab: Vec3, aboutMiddle: Bool) -> Vec3? {
-        let points = ModelerPicking.points(of: moving, in: body)
+        let points = movingCage.map(cagePoints) ?? ModelerPicking.points(of: moving, in: body)
         guard let first = points.first else { return nil }
         var lo = first, hi = first
         for p in points {
@@ -209,6 +209,10 @@ extension ModelerSession {
     /// The body as the move under way would leave it; nil while it moves
     /// nothing or the kernel would refuse it.
     mutating func updateMovePreview() {
+        if let pick = movingCage {
+            preview = draftMotion.flatMap { movedCage(pick, $0) }
+            return
+        }
         guard let motion = draftMotion, !moving.isEmpty else {
             preview = nil
             return
@@ -247,6 +251,13 @@ extension ModelerSession {
 
     /// The move under way lands: one step. A copy is remembered for x5.
     mutating func commitMove() -> [ModelerStep]? {
+        if let pick = movingCage {
+            let motion = draftMotion
+            cancel()
+            copyFace = false
+            guard let motion, !motion.isNothing, let cage = body.cages?[pick.cage] else { return nil }
+            return [.cage(pick.cage, .transform(points: pick.movedPoints(in: cage), faces: [], edges: [], motion))]
+        }
         guard let motion = draftMotion, !moving.isEmpty else {
             cancel()
             return nil

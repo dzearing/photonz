@@ -261,7 +261,10 @@ public struct ModelerCage: Hashable, Codable, Sendable {
     /// triangles), as triangles with normals, broken along fully creased
     /// edges and open borders.
     public func mesh(level: Int) throws -> ModelerCageMesh {
-        try ModelerSubdivision(self, level: level).mesh(points)
+        // A kept plan, and only what moved worked out again
+        // (`ModelerCageLive.swift`); level 0 costs nothing.
+        if level >= 1 { return try ModelerCagePlanCache.shared.mesh(self, level: level) }
+        return try ModelerSubdivision(self, level: level).mesh(points)
     }
 }
 
@@ -343,6 +346,8 @@ public struct ModelerSubdivision: Sendable {
     /// The triangles, as normal groups, and the fine face each is from.
     let triangles: [(Int, Int, Int)]
     let triangleFineFace: [Int]
+    /// The cage face each triangle is part of.
+    let triangleCageFace: [Int]
     /// The surface's edges as fine point pairs (for a wireframe).
     public let edges: [(Int, Int)]
 
@@ -436,6 +441,7 @@ public struct ModelerSubdivision: Sendable {
         }
         triangles = tris
         triangleFineFace = triFace
+        triangleCageFace = triFace.map { origin[$0] }
     }
 
     /// The surface's points for these cage points.
@@ -451,12 +457,7 @@ public struct ModelerSubdivision: Sendable {
         let p = surfacePoints(cagePoints)
         var n = [Vec3](repeating: .zero, count: groupPoint.count)
         for (f, face) in faces.enumerated() {
-            let fn: Vec3
-            if face.count == 4 {
-                fn = (p[face[2]] - p[face[0]]).cross(p[face[3]] - p[face[1]])
-            } else {
-                fn = ModelerCage.newell(face.map { p[$0] }) * (p[face[1]] - p[face[0]]).cross(p[face[2]] - p[face[0]]).length
-            }
+            let fn = faceNormal(f, p)
             let s = cornerStart[f]
             for i in face.indices { n[cornerGroup[s + i]] = n[cornerGroup[s + i]] + fn }
         }
@@ -464,7 +465,7 @@ public struct ModelerSubdivision: Sendable {
         m.positions = groupPoint.map { p[$0] }
         m.normals = n.map { $0.normalized }
         m.triangles = triangles
-        m.triangleFace = triangleFineFace.map { faceOrigin[$0] }
+        m.triangleFace = triangleCageFace
         m.surfacePoints = p
         return m
     }

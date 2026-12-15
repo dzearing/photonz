@@ -1485,6 +1485,44 @@ struct EditorCommands: Commands {
         // has it too, SketchUp's place for it).
         Button("Divide") { editor?.run(.modelerDivide) }
             .disabled(modeler.session.pickedEdge == nil)
+        // Smooth objects: a solid made smooth, then its cage shaped by its
+        // picked points, edges and faces (the cage's right-click menu has
+        // these too). Blender's keys where the view leaves them free; E and
+        // M are the Eraser's and Move's here, so Extrude and Merge take
+        // Option with them.
+        Divider()
+        Button("Make Smooth") { editor?.run(.modelerMakeSmooth) }
+            .disabled(!(editor?.canRun(.modelerMakeSmooth) ?? false))
+        Button("Extrude") { editor?.run(.modelerExtrude) }
+            .keyboardShortcut("e", modifiers: .option)
+            .disabled(!(editor?.canRun(.modelerExtrude) ?? false))
+        Button("Inset") { editor?.run(.modelerInset) }
+            .keyboardShortcut("i", modifiers: [])
+            .disabled(!(editor?.canRun(.modelerInset) ?? false))
+        Button("Loop Cut") { editor?.run(.modelerLoopCut) }
+            .keyboardShortcut("r", modifiers: .control)
+            .disabled(!(editor?.canRun(.modelerLoopCut) ?? false))
+        Button("Crease") { editor?.run(.modelerCrease) }
+            .keyboardShortcut("e", modifiers: .shift)
+            .disabled(!(editor?.canRun(.modelerCrease) ?? false))
+        Button("Merge") { editor?.run(.modelerMerge) }
+            .keyboardShortcut("m", modifiers: .option)
+            .disabled(!(editor?.canRun(.modelerMerge) ?? false))
+        Button("Dissolve") { editor?.run(.modelerDissolve) }
+            .keyboardShortcut("x", modifiers: .control)
+            .disabled(!(editor?.canRun(.modelerDissolve) ?? false))
+        Button("Bridge") { editor?.run(.modelerBridge) }
+            .disabled(!(editor?.canRun(.modelerBridge) ?? false))
+        Menu("Smoothness") {
+            ForEach(0...ModelerCage.maxLevel, id: \.self) { level in
+                Button("View \(level)") { editor?.run(.modelerSmoothness, ["view": .number(Double(level))]) }
+            }
+            Divider()
+            ForEach(0...ModelerCage.maxLevel, id: \.self) { level in
+                Button("Render \(level)") { editor?.run(.modelerSmoothness, ["render": .number(Double(level))]) }
+            }
+        }
+        .disabled(!(editor?.canRun(.modelerSmoothness) ?? false))
         Divider()
         ForEach(ModelerAxis.allCases, id: \.self) { axis in
             Button("Lock \(axis.title) Axis") { modeler.holdAxis(axis) }

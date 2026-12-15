@@ -19,6 +19,21 @@ extension EditorState {
         return (CGPoint(x: fx, y: fy), CGPoint(x: tx, y: ty))
     }
 
+    /// The cage command a modelling view row runs.
+    static func cageCommand(_ id: AppCommandID) -> ModelerCageCommand? {
+        switch id {
+        case .modelerMakeSmooth: .makeSmooth
+        case .modelerExtrude: .extrude
+        case .modelerInset: .inset
+        case .modelerLoopCut: .loopCut
+        case .modelerCrease: .crease
+        case .modelerMerge: .merge
+        case .modelerDissolve: .dissolve
+        case .modelerBridge: .bridge
+        default: nil
+        }
+    }
+
     static func modelerPane(_ call: AppCommandCall) -> Int? {
         if let word = call.word("viewport") { return ModelerViewSettings.pane(named: word) }
         return call.integer("viewport").flatMap { ModelerViewSettings.pane(named: String($0)) }
@@ -415,6 +430,18 @@ extension EditorState {
             } else {
                 modeler.change { _ = $0.startDividePicked() }
             }
+        case .modelerMakeSmooth, .modelerExtrude, .modelerInset, .modelerMerge, .modelerDissolve, .modelerBridge:
+            if let command = Self.cageCommand(call.id) { modeler?.runCage(command) }
+        case .modelerCrease: modeler?.runCage(.crease, weight: call.amount("weight"))
+        case .modelerLoopCut:
+            if let n = call.amount("count") {
+                modeler?.loopCut(count: Int(n.rounded()))
+            } else {
+                modeler?.startLoopCut()
+            }
+        case .modelerSmoothness:
+            modeler?.setSmoothness(view: call.amount("view").map { Int($0.rounded()) },
+                                   render: call.amount("render").map { Int($0.rounded()) })
         case .modelerRoundCorners: modeler?.toggleRoundCorners()
         case .modelerKeepLevel: modeler?.toggleSweepHold()
         case .modelerPickMode:
@@ -753,6 +780,12 @@ extension EditorState {
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerDivide: return modeler?.session.pickedEdge != nil
+        case .modelerMakeSmooth, .modelerExtrude, .modelerInset, .modelerMerge, .modelerDissolve, .modelerBridge,
+             .modelerCrease, .modelerLoopCut:
+            guard let command = Self.cageCommand(call.id) else { return false }
+            return modeler?.session.cageCommand(command) != nil
+        case .modelerSmoothness:
+            return modeler?.session.cageLevelsStep(view: 2, render: nil) != nil
         case .modelerRoundCorners: return modeler != nil
         case .modelerKeepLevel: return modeler != nil
         case .modelerUnits:

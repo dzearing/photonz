@@ -287,7 +287,13 @@ modelling, written here (no OpenSubdiv dependency).
   level a table of weighted sums (cage points in, surface points out), plus
   how surface corners share normals (split along fully sharp and open edges,
   so a crease is a true hard edge in the shading too), and for every
-  triangle the cage face it came from. Dragging a point runs only the sums.
+  triangle the cage face it came from. Plans are kept by shape (faces,
+  creases, level; `ModelerCageLive.swift`, `ModelerCagePlanCache`) with the
+  surface last made from each, level by level; asked again with points
+  moved, only what they reach is worked out again (the plan read backwards,
+  `ModelerCageReach`), then the normals of the faces round them. A 5k quad
+  cage at level 3: 4 ms a drag frame (was 484 ms), plan 1.9 s once (debug).
+  Level 0 is not kept (a many-sided face is cut by where its points are).
 * **Edits** (each leaves a sound cage or throws and leaves it as it was):
   move / rotate / scale points, extrude faces as one piece per connected
   piece (each along its own facing), extrude open edges, inset face by face,
@@ -303,8 +309,26 @@ modelling, written here (no OpenSubdiv dependency).
 * **Agents.** `model_solid` steps `smooth` and `cage` (`do` move, rotate,
   scale, extrude, inset, loopCut, slide, bridge, merge, dissolve, crease,
   levels, delete); the answer's `cages` list points and faces by number.
-* **Not yet:** picking cage points, edges and faces in the view and the
-  person's tools on them (Move, Extrude, Inset, Loop Cut, Crease keys).
+* **By hand** (`ModelerCagePicking.swift`, `ModelerSession+Cage.swift`,
+  tests `ModelerCageSessionTests`): Select picks cage points, edges and faces
+  (pick modes 1, 2, 3; none: an edge, else the face; a face by clicking the
+  surface it describes; nothing behind the surface unless the view sees
+  through), Shift adds, Command takes away, a box picks them too. The pick is
+  `session.cagePick`, kept apart from `picks` (a cage numbers its own parts).
+  A press on a cage part picks it and drags the pick on the plane facing the
+  eye (it is Move's draft, so arrows hold an axis and a typed distance lands
+  it); Move, Rotate and Scale take the cage pick. Commands, each one step,
+  in Edit > Tools and the cage's right-click menu: Make Smooth (a solid's
+  face), Extrude ⌥E, Inset I, Loop Cut ⌃R (a count typed, Return or a click
+  lands it), Crease ⇧E (sharp, again smooth; agents give a weight), Merge ⌥M,
+  Dissolve ⌃X, Bridge, Smoothness (view and render levels). Blender's keys
+  where the view leaves them free; E and M are the Eraser's and Move's
+  (SketchUp's), so Extrude and Merge take Option. Creases draw pink on the
+  cage, wider the sharper.
+* **Not yet:** an edge loop picked by double click on the cage; Slide by
+  hand (agents have it); typed inset and extrude distances; the view
+  updating SceneKit's vertices in place rather than rebuilding the geometry
+  each drag frame.
 
 ## Not yet (in order)
 

@@ -315,14 +315,31 @@ struct ModelerPickMarks: View {
         // While Move, Rotate or Scale is under way the picks ride along.
         let marks = Self.marks(session.picks, in: session.preview ?? session.body)
         let hover = session.hoverPick.map { Self.marks([$0], in: session.body) }
-        let pickedText = ModelerPickFacts.countText(session.picks)
+        let pickedText = session.cagePick?.countText ?? ModelerPickFacts.countText(session.picks)
+        // A smooth object's cage: its pick (riding along while it is
+        // dragged), the part a press would take, its creases, the points in
+        // point mode, and a loop cut's new ring.
+        let shown = session.preview ?? session.body
+        let cageMarks = session.cagePick.map { $0.marks(in: shown) }
+        let cageHover = session.hoverCage.flatMap { hit -> (edges: [[Vec3]], outlines: [[Vec3]], points: [Vec3])? in
+            guard session.tool == .select, session.cagePick?.contains(hit.part) != true || session.cagePick?.cage != hit.cage
+            else { return nil }
+            return ModelerCagePick.applying([hit.part], cage: hit.cage, to: nil, .replace)?.marks(in: session.body)
+        }
+        let creases = shown.cageCreases()
+        let cageEye = camera.eye
+        let cagePicker = session.cagePicker
+        let cagePoints = session.pickMode == .vertex && session.tool == .select ? cagePicker.points(seenFrom: cageEye) : []
+        let loopCut = session.cageLoopCutPreview
         // Behind a face (unless the view sees through) a pick is drawn
         // faint, so a hidden corner never reads as a point on the face in
         // front of it.
         let through = controller.view.panes.indices.contains(pane) && controller.view.panes[pane].display.picksThroughFaces
         let eye = camera.eye
         let picker = session.picker
-        let hidden: (Vec3) -> Bool = { through ? false : picker.isHidden($0, from: eye) }
+        let hidden: (Vec3) -> Bool = {
+            through ? false : picker.isHidden($0, from: eye) || cagePicker.isHidden($0, from: eye)
+        }
         let box = controller.pickBox.flatMap { $0.pane == pane ? $0 : nil }
         // Divide's points: the ones it left, and the ones it would leave.
         let divisions = session.body.liveDivisions
@@ -390,6 +407,69 @@ struct ModelerPickMarks: View {
                 if let b = run.last { dot(b, radius: 3.5) }
             }
             for v in marks.points { dot(v, radius: 4.5) }
+            // Creases on the cage: pink, wider the sharper, fainter behind.
+            let pink = Color(nsColor: .systemPink)
+            for crease in creases.edges {
+                guard let p = path(crease.run) else { continue }
+                var layer = ctx
+                if hidden((crease.run[0] + crease.run[1]) * 0.5) { layer.opacity = 0.3 }
+                layer.stroke(p, with: .color(pink), style: StrokeStyle(lineWidth: 1.5 + 2 * crease.weight, lineCap: .round))
+            }
+            for crease in creases.points {
+                guard let c = camera.project(crease.at, in: size) else { continue }
+                let r = CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)
+                ctx.stroke(Path(ellipseIn: r), with: .color(pink), lineWidth: 1.5 + 1.5 * crease.weight)
+            }
+            for point in cagePoints {
+                guard let c = camera.project(point.at, in: size) else { continue }
+                let r = CGRect(x: c.x - 3, y: c.y - 3, width: 6, height: 6)
+                var layer = ctx
+                if point.hidden { layer.opacity = 0.3 }
+                layer.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
+                layer.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
+            }
+            if let cageHover {
+                for run in cageHover.outlines {
+                    if let p = path(run) {
+                        ctx.fill(p, with: .color(.accentColor.opacity(0.12)))
+                        ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), lineWidth: 1.5)
+                    }
+                }
+                for run in cageHover.edges { if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), style: StrokeStyle(lineWidth: 3, lineCap: .round)) } }
+                for v in cageHover.points {
+                    guard let c = camera.project(v, in: size) else { continue }
+                    let r = CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)
+                    ctx.stroke(Path(ellipseIn: r), with: .color(.accentColor.opacity(0.8)), lineWidth: 1.5)
+                }
+            }
+            if let cageMarks {
+                // A picked face is washed in the accent and outlined; its
+                // corners are not dotted, so a face reads as a face.
+                for run in cageMarks.outlines {
+                    guard let p = path(run) else { continue }
+                    var layer = ctx
+                    if hidden(run.reduce(Vec3.zero, +) * (1 / Double(max(run.count, 1)))) { layer.opacity = 0.35 }
+                    layer.fill(p, with: .color(.accentColor.opacity(0.28)))
+                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
+                }
+                for run in cageMarks.edges {
+                    guard let p = path(run) else { continue }
+                    var layer = ctx
+                    if hidden((run[0] + run[1]) * 0.5) { layer.opacity = 0.3 }
+                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                }
+                for run in cageMarks.edges {
+                    if let a = run.first { dot(a, radius: 3.5) }
+                    if let b = run.last { dot(b, radius: 3.5) }
+                }
+                for v in cageMarks.points { dot(v, radius: 4.5) }
+            }
+            for run in loopCut {
+                if let p = path(run) {
+                    ctx.stroke(p, with: .color(Color(nsColor: ModelerSceneNSView.redline)),
+                               style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                }
+            }
             // Divide's points, over the picks (the edge being divided is
             // usually the picked one): small and dark ringed in white where they
             // were left, the redline red while a divide is under way.

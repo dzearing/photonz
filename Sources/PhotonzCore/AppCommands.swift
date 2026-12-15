@@ -313,6 +313,15 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerRoundCorners = "modeler_round_corners"
     case modelerKeepLevel = "modeler_keep_level"
     case modelerDivide = "modeler_divide"
+    case modelerMakeSmooth = "modeler_make_smooth"
+    case modelerExtrude = "modeler_extrude"
+    case modelerInset = "modeler_inset"
+    case modelerLoopCut = "modeler_loop_cut"
+    case modelerCrease = "modeler_crease"
+    case modelerMerge = "modeler_merge"
+    case modelerDissolve = "modeler_dissolve"
+    case modelerBridge = "modeler_bridge"
+    case modelerSmoothness = "modeler_smoothness"
     case modelerPickMode = "modeler_pick_mode"
     case modelerUnits = "modeler_units"
 }
@@ -1179,6 +1188,45 @@ public enum AppCommandTable {
                  options: [.init("into", .amount(minimum: 2, maximum: 1000),
                                  "How many equal pieces. Left out, Divide starts on the edge: moving along it changes the count, a typed count and Return lands it.")],
                  also: ["Divide Edge", "Segments", "Split Edge Evenly", "Equal Parts", "Divide Line"]),
+            // Smooth objects shaped by hand (`ModelerSession+Cage.swift`): a
+            // solid made smooth, then its cage's picked points, edges and
+            // faces worked on, each one step. Also on the cage's right-click
+            // menu. model_solid's cage steps do the same by number.
+            make(.modelerMakeSmooth, "Make Smooth", "Edit > Tools", .edit,
+                 needs: "a face of a solid picked in the modelling view",
+                 also: ["Subdivision Surface", "Subdivide", "Smooth Object", "SubD", "Catmull-Clark", "Round Off"]),
+            make(.modelerExtrude, "Extrude", "Edit > Tools", .edit,
+                 needs: "faces of a smooth object's cage picked",
+                 also: ["Extrude Faces", "Extrude Region", "Pull Out Faces"]),
+            make(.modelerInset, "Inset", "Edit > Tools", .edit,
+                 needs: "faces of a smooth object's cage picked",
+                 also: ["Inset Faces", "Inset Face"]),
+            make(.modelerLoopCut, "Loop Cut", "Edit > Tools", .edit,
+                 needs: "an edge or a face of a smooth object's cage picked",
+                 options: [.init("count", .amount(minimum: 1, maximum: 64),
+                                 "How many rings of edges, evenly spaced, round the body across the picked edge. Left out, Loop Cut starts: a typed count and Return (or a click) lands it.")],
+                 also: ["Edge Loop", "Add Edge Loop", "Loop Cut and Slide", "Ring Cut", "Supporting Edge"]),
+            make(.modelerCrease, "Crease", "Edit > Tools", .edit,
+                 needs: "edges or points of a smooth object's cage picked",
+                 options: [.init("weight", .amount(minimum: 0, maximum: 1),
+                                 "0 smooth to 1 fully sharp (a hard edge on the smooth surface). Left out, fully sharp, or smooth again when the pick already is.")],
+                 also: ["Edge Crease", "Sharpen Edge", "Hard Edge", "Sharp Edge", "Shoulder Line", "Uncrease"]),
+            make(.modelerMerge, "Merge", "Edit > Tools", .edit,
+                 needs: "two or more points, or an edge, of a smooth object's cage picked",
+                 also: ["Merge Points", "Merge at Center", "Weld", "Collapse"]),
+            make(.modelerDissolve, "Dissolve", "Edit > Tools", .edit,
+                 needs: "edges or points of a smooth object's cage picked",
+                 also: ["Dissolve Edges", "Dissolve Vertices", "Remove Edge Loop", "Delete Edge"]),
+            make(.modelerBridge, "Bridge", "Edit > Tools", .edit,
+                 needs: "two faces of a smooth object's cage picked, with as many sides",
+                 also: ["Bridge Faces", "Bridge Edge Loops", "Connect Faces", "Tunnel"]),
+            make(.modelerSmoothness, "Smoothness", "Edit > Tools", .edit,
+                 needs: "a smooth object in the modelling view, picked or the only one",
+                 options: [.init("view", .amount(minimum: 0, maximum: 4),
+                                 "Levels of subdivision the modelling view draws it at, 0 (the cage) to 4."),
+                           .init("render", .amount(minimum: 0, maximum: 4),
+                                 "Levels the canvas, the real-light render and export use, 0 to 4.")],
+                 also: ["Subdivision Levels", "Levels", "Render Levels", "Viewport Levels"]),
             make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
                  needs: "guides laid with the Tape Measure in the modelling view",
                  also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),

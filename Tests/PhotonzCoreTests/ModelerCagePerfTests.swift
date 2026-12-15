@@ -31,33 +31,38 @@ struct ModelerCagePerfTests {
         return ModelerCage(points: pts, faces: faces)
     }
 
-    /// NOT yet at the bar. On 2026-12-15 a drag frame read 484 ms here (debug
-    /// build, CPU ruler) and making the plan 3.3 s: every frame recomputes
-    /// all 640,000 triangles. The 60 fps aim (16 ms) stays open on
-    /// smooth-modelling-by-shaping-a-cage-subdivision-s; the way there is to
-    /// recompute only the surface points and normals a moved cage point
-    /// reaches (a few hundred at level 3). These budgets guard against it
-    /// getting worse, they are not the aim.
-    @Test("A 5,000 quad cage at level 3: a drag frame and the plan do not get slower")
+    /// The plan is made once, when the cage's shape is first asked for;
+    /// then every frame of a drag asks for the surface again with a point
+    /// moved, and only the surface that point reaches is worked out again
+    /// (`ModelerCageLive.swift`). On 2026-12-15, before that, a frame
+    /// recomputed all 640,000 triangles: 484 ms here (debug, CPU ruler).
+    /// The 60 fps aim is 16 ms a frame for the surface; what the view does
+    /// with it is measured in the app.
+    @Test("A 5,000 quad cage at level 3: a drag frame of the surface under 16 ms, the plan made once")
     func drag() throws {
-        let cage = try Self.torus(around: 100, across: 50).validated()
+        ModelerCagePlanCache.shared.clear()
+        var cage = try Self.torus(around: 100, across: 50).validated()
         #expect(cage.faces.count == 5000)
-        var planMS = 0.0
-        var plan: ModelerSubdivision?
-        planMS = CPUYardstick.calibratedMS(rounds: 1) { plan = try? ModelerSubdivision(cage, level: 3) }
-        let p = try #require(plan)
-        #expect(p.faceCount == 5000 * 64)
-        var moved = cage.points
+        var first: ModelerCageMesh?
+        let planMS = CPUYardstick.calibratedMS(rounds: 1) { first = try? cage.mesh(level: 3) }
+        #expect(first?.triangles.count == 5000 * 64 * 2)
+        let rest = cage.points[17]
         var k = 0
-        let frameMS = CPUYardstick.calibratedMS(rounds: 3) {
+        // The first moved frame reads the plan backwards once.
+        cage.points[17] = rest + Vec3(0, 0.005, 0)
+        _ = try cage.mesh(level: 3)
+        var last: ModelerCageMesh?
+        let frameMS = CPUYardstick.calibratedMS(rounds: 5) {
             k += 1
-            moved[17] = cage.points[17] + Vec3(0, 0.01 * Double(k % 7), 0)
-            _ = p.mesh(moved)
+            cage.points[17] = rest + Vec3(0, 0.01 * Double(k % 7 + 1), 0)
+            last = try? cage.mesh(level: 3)
         }
-        let m = p.mesh(moved)
+        let m = try #require(last)
+        let fresh = try ModelerSubdivision(cage, level: 3).mesh(cage.points)
+        #expect(ModelerCageLiveTests.same(m, fresh))
         print("Smooth object speed: 5k quad cage, level 3 (\(m.triangles.count) triangles): plan \(String(format: "%.1f", planMS)) ms, drag frame \(String(format: "%.2f", frameMS)) ms")
         if PerfGate.isOn {
-            #expect(frameMS < 700, "drag frame \(frameMS) ms")
+            #expect(frameMS < 16, "drag frame \(frameMS) ms")
             #expect(planMS < 5000, "plan \(planMS) ms")
         }
     }

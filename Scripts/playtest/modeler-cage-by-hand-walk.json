@@ -1,0 +1,760 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-cage-by-hand-walk",
+ "seed": "Shaping a smooth object by hand at Next defaults with no flag changed (task smooth-modelling-by-shaping-a-cage-subdivision-s): a box made smooth from its picked face, then its cage picked by pointer clicks in face, edge and point picking and shaped with Move and typed distances, I inset, Option E extrude, Control R loop cut with a typed count, Shift E crease, and a corner dragged with the surface following.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 4, \"height\": 1.8}, {\"pushPull\": \"last\", \"distance\": 0.9}], \"name\": \"Car body\", \"color\": \"#B3261E\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0.9,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5,
+    0.9,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 face"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_make_smooth\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "nothing"
+  },
+  {
+   "do": "describe",
+   "stage": "1-made-smooth",
+   "note": "Make Smooth on the picked top face: the box is now a smooth object, its rounded surface drawn with the cage as a light wireframe over it"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-made-smooth"
+  },
+  {
+   "do": "key",
+   "key": "3"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0.8,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0.8,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 face"
+  },
+  {
+   "do": "describe",
+   "stage": "2-top-face-picked",
+   "note": "Face picking (3), the top of the surface clicked: the cage face it belongs to is washed in the accent and outlined"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-top-face-picked"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0.8,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0.8,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "up"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "type",
+   "text": "0.35"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 face"
+  },
+  {
+   "do": "describe",
+   "stage": "3-top-raised",
+   "note": "Move (M) on the picked cage face: Up held the blue axis and 0.35 typed raises it exactly 35 cm, the surface following"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-top-raised"
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 face"
+  },
+  {
+   "do": "describe",
+   "stage": "4-inset",
+   "note": "I insets the picked face: a smaller face inside it, picked, ready to pull out"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-inset"
+  },
+  {
+   "do": "key",
+   "key": "e",
+   "modifiers": [
+    "option"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 face"
+  },
+  {
+   "do": "describe",
+   "stage": "5-extruded",
+   "note": "Option E extrudes the picked face: a short cab pulled out of the top"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-extruded"
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    1.4,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    1.4,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "up"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "type",
+   "text": "0.3"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "6-cab",
+   "note": "The cab raised another 30 cm with Move and a typed distance"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-cab"
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5,
+    0,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 edge"
+  },
+  {
+   "do": "key",
+   "key": "r",
+   "modifiers": [
+    "control"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "7-loop-cut-preview",
+   "note": "Control R on the picked bottom edge, 2 typed: two red rings show where the cuts will go round the body"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-loop-cut-preview"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "8-loop-cut",
+   "note": "Return lands the loop cut: two rings of edges round the body"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-loop-cut"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    1.25,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    1.25,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 edge"
+  },
+  {
+   "do": "move",
+   "at": [
+    1.5,
+    1.25,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    1.5,
+    1.25,
+    0.9
+   ],
+   "space": "model",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "move",
+   "at": [
+    -1.5,
+    1.25,
+    0.9
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    -1.5,
+    1.25,
+    0.9
+   ],
+   "space": "model",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "3 edges"
+  },
+  {
+   "do": "key",
+   "key": "e",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "3 edges"
+  },
+  {
+   "do": "describe",
+   "stage": "9-creased",
+   "note": "Shift E creases the three picked edges fully sharp: drawn pink on the cage, a crisp shoulder line on the smooth surface"
+  },
+  {
+   "do": "snapshot",
+   "name": "9-creased"
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "drag",
+   "from": [
+    2,
+    1.25,
+    0.9
+   ],
+   "to": [
+    2,
+    1.0,
+    0.9
+   ],
+   "space": "model",
+   "steps": 12,
+   "hold": "10-dragging"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 point"
+  },
+  {
+   "do": "describe",
+   "stage": "11-dragged",
+   "note": "Point picking (1): a front corner of the bonnet dragged down; the surface followed the pointer the whole way and landed as one step"
+  },
+  {
+   "do": "snapshot",
+   "name": "11-dragged"
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_pick_mode\", \"arguments\": {\"mode\": \"any\"}}"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    -5,
+    8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    -5,
+    8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "12-shaded",
+   "note": "The shaped body in the modelling view, Shaded"
+  },
+  {
+   "do": "snapshot",
+   "name": "12-shaded"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "12-wireframe",
+   "note": "The shaped body in the modelling view, Wireframe"
+  },
+  {
+   "do": "snapshot",
+   "name": "12-wireframe"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"xray\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "12-xray",
+   "note": "The shaped body in the modelling view, X-ray"
+  },
+  {
+   "do": "snapshot",
+   "name": "12-xray"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "12-textured",
+   "note": "The shaped body in the modelling view, Textured"
+  },
+  {
+   "do": "snapshot",
+   "name": "12-textured"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "13-real-light",
+   "note": "Back on the canvas: the body rendered under real light at render level 3"
+  },
+  {
+   "do": "render",
+   "name": "13-real-light"
+  }
+ ]
+}

@@ -933,6 +933,17 @@ public struct ModelerSession: Sendable {
     /// a press would move (`ModelerSession+Pen.swift`).
     public internal(set) var hoverSweep: Int?
     public internal(set) var hoverJoint: ModelerSweepJoint?
+    /// Smooth objects' cages kept for picking (`ModelerCagePicking.swift`).
+    public internal(set) var cagePicker: ModelerCagePicker
+    /// What Select has picked of a smooth object's cage; kept apart from
+    /// `picks`, and never both at once (`ModelerSession+Cage.swift`).
+    public internal(set) var cagePick: ModelerCagePick?
+    /// With Select, the part of a cage a press would pick and drag.
+    public internal(set) var hoverCage: ModelerCageHit?
+    /// The cage pick Move, Rotate, Scale or Select's drag is moving.
+    public internal(set) var movingCage: ModelerCagePick?
+    /// A loop cut under way: the edge it cuts across and how many rings.
+    public internal(set) var cageLoopCut: ModelerCageLoopCut?
     /// The axis an arrow key stood the Pen's plane across before its first
     /// point (SketchUp's arrow keys on its drawing tools): the next shape is
     /// drawn upright, square to it, through wherever it starts. Kept from
@@ -987,7 +998,7 @@ public struct ModelerSession: Sendable {
     public internal(set) var measured: ModelerMeasure?
     /// The guide Select last clicked, by its place in `guides`: what Delete
     /// takes.
-    public private(set) var pickedGuide: Int?
+    public internal(set) var pickedGuide: Int?
     var pressedAt: CGPoint?
     var dragged = false
     /// What Move, Rotate or Scale is moving: the pick when it pressed, else
@@ -1004,6 +1015,7 @@ public struct ModelerSession: Sendable {
         self.body = body
         self.guides = guides.map(\.normalized)
         picker = ModelerPicker(body)
+        cagePicker = ModelerCagePicker(body)
         // An empty model starts with a shape to draw; a made one with Select.
         tool = body.faces.isEmpty ? .rectangle : .select
         if let (lo, hi) = body.bounds() {
@@ -1029,6 +1041,9 @@ public struct ModelerSession: Sendable {
         moving = []
         self.body = body
         picker = ModelerPicker(body)
+        cagePicker = ModelerCagePicker(body)
+        cagePick = cagePick.flatMap { pick in body.cages?[pick.cage].flatMap(pick.fitting) }
+        hoverCage = nil
         draft = nil
         preview = nil
         typed = ""
@@ -1050,6 +1065,7 @@ public struct ModelerSession: Sendable {
     /// leaves the pick be.
     public mutating func pick(_ ray: ModelerRay, _ change: ModelerPickChange = .replace) {
         guard tool == .select else { return }
+        if pickCage(ray, change) { return }
         if pickMode == nil, change == .replace, picker.edge(along: ray, throughFaces: seesThrough) == nil,
            showsGuides, let guide = ModelerPicker.guide(along: ray, in: guides),
            seesThrough || guide.t <= (picker.face(along: ray)?.t ?? .infinity) * 1.01 + 1e-6 {
@@ -1134,6 +1150,7 @@ public struct ModelerSession: Sendable {
         let found = ModelerPicking.box(rect, ModelerBoxPick(from: from, to: to), mode: pickMode, camera: camera,
                                        size: size, in: body)
         picks = ModelerPicking.apply(found, to: base, change)
+        pickCageBox(rect, ModelerBoxPick(from: from, to: to), camera: camera, size: size, change, solidFound: !found.isEmpty)
     }
 
     /// The face beside an edge that looks most toward the eye.
@@ -1153,11 +1170,13 @@ public struct ModelerSession: Sendable {
         pickMode = mode
         hoverPick = nil
         if let mode { picks = ModelerPicking.convert(picks, to: mode, in: body) }
+        if let mode, let pick = cagePick, let cage = body.cages?[pick.cage] { cagePick = pick.converted(to: mode, in: cage) }
     }
 
     /// Lets go of the pick.
     public mutating func clearPick() {
         picks = []
+        cagePick = nil
         pickedGuide = nil
     }
 
@@ -1203,7 +1222,7 @@ public struct ModelerSession: Sendable {
 
     /// The box round what is picked; nil with nothing picked.
     public func pickedBounds() -> (Vec3, Vec3)? {
-        let points = ModelerPicking.points(of: picks, in: body)
+        let points = cagePick.map(cagePoints) ?? ModelerPicking.points(of: picks, in: body)
         guard let first = points.first else { return nil }
         var lo = first, hi = first
         for p in points.dropFirst() {
@@ -1220,6 +1239,7 @@ public struct ModelerSession: Sendable {
         profileShape = nil
         hoverSweep = nil
         hoverJoint = nil
+        hoverCage = nil
         penStandsAcross = nil
     }
 
@@ -1230,6 +1250,8 @@ public struct ModelerSession: Sendable {
         preview = nil
         typed = ""
         moving = []
+        movingCage = nil
+        cageLoopCut = nil
         lastCopy = nil
         if [.move, .rotate].contains(tool) { copyFace = false }
         lock = nil
@@ -1280,6 +1302,7 @@ public struct ModelerSession: Sendable {
         if tool == .select, draft == nil {
             hoverJoint = picker.sweepJoint(along: ray)
             hoverSweep = hoverJoint?.sweep ?? picker.sweep(along: ray)
+            hoverCage = hoverJoint == nil ? cageUnder(ray) : nil
         }
         if draft == nil {
             inference = nil
@@ -1336,6 +1359,13 @@ public struct ModelerSession: Sendable {
             startReshape(joint, ray: ray)
             return nil
         }
+        if cageLoopCut != nil { return commitCageLoopCut() }
+        if tool == .select, draft == nil, let hit = cageUnder(ray) {
+            pressedAt = point
+            dragged = false
+            pressCage(hit, ray: ray)
+            return nil
+        }
         if case .protractor(_, _, nil, _)? = draft {
             // The second click sets the base.
             follow(ray)
@@ -1367,6 +1397,7 @@ public struct ModelerSession: Sendable {
             inference = nil
             return nil
         }
+        if draft == nil, pressToMoveCage(ray) { return nil }
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         switch tool {
@@ -1493,6 +1524,11 @@ public struct ModelerSession: Sendable {
             // A drag lands where it was let go; a click keeps it moving
             // until the next click.
             return dragged ? commitReshape() : nil
+        }
+        if tool == .select, movingCage != nil, !dragged {
+            // A click on the cage only picks.
+            cancel()
+            return nil
         }
         guard draft != nil, dragged else { return nil }
         if case .protractor(_, _, nil, _)? = draft {
@@ -1889,7 +1925,7 @@ public struct ModelerSession: Sendable {
     /// A character typed. True when it went to the size being typed; false
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
     public mutating func type(_ ch: Character) -> Bool {
-        guard draft != nil || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
+        guard draft != nil || cageLoopCut != nil || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
               Self.sizeCharacters.contains(lower) else { return false }
         // The pen takes no sizes: its points are placed by hand.
         if case .pen? = draft { return false }
@@ -1904,6 +1940,7 @@ public struct ModelerSession: Sendable {
 
     /// Return: the size typed (or the shape as drawn) lands.
     public mutating func enter() -> [ModelerStep]? {
+        if cageLoopCut != nil { return commitCageLoopCut() }
         if takesResizeLength { return enterResize() }
         if takesArrayCount { return enterArray() }
         if movesSomething { return enterMove() }
