@@ -1,0 +1,39 @@
+{
+  "id": "follow-path-blends-from-one-shape-into-another-a",
+  "title": "Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one",
+  "goal": "Today a sweep carries one shape along a path unchanged. A person should be able to put a different shape at each end of a path (a square, a circle, any curved outline) and have the solid change smoothly from one to the other along the way, with no rigid rules about the two shapes matching. The same blending makes panels: a flat sheet whose one edge is straight and whose other edge is a Bezier curve, with the surface between them flowing smoothly.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.3,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T14:52:14.703Z",
+  "updated": "2026-12-15T14:52:14.853Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
+  "acceptance": [
+    "Reproduce first: in the audit, with a picture, what the modeler does today when a person draws a square, a circle, and a line from the square's edge to the circle's edge and runs Follow Path (expected: it sweeps only the first shape and ignores the circle). Also write down in the audit SketchUp Follow Me's rules here (one profile, no change along the path) as the bar to beat",
+    "The workflow the user described works by hand: draw a square, draw a circle somewhere else, draw a path (straight, arcs or Bezier) from the square's edge to the circle's edge, press Follow Path; it picks up the shape at each end of the path (or the person picks a start and an end shape) and makes one solid that turns smoothly from square to circle. One undo",
+    "Any two closed shapes blend: different point counts, corners against smooth curves, different sizes, different facing (each end shape need not be square to the path; it is stood square or the blend follows its tilt, as the person picks). Shapes are matched by arc length with their starts lined up and no twist; the person can turn the match (drag a seam marker, or type a turn) when the automatic one is not what they want. Measured on a square to circle blend: no face crosses another, 0 inside-out faces, watertight",
+    "More than two shapes: shapes placed at points along the path (a third shape in the middle) are passed through in order, smoothly (tangent at each one, no kink)",
+    "How it changes is controllable: a blend curve (even, ease in, ease out, or a custom curve) decides where along the path the change happens. Picture of the same square to circle with each",
+    "Open shapes blend into sheets: a straight line at one end and a Bezier curve at the other, along a path, gives a smooth panel; and the panel the user described works: a flat sheet with one Bezier edge where the surface between flows smoothly from edge to edge. Its edges stay true curves, no facets at 4K",
+    "The blend stays editable: moving a point on either end shape or on the path updates the solid at 60 fps, one undo per change",
+    "A test set, each watertight (or a clean open sheet), pictures under real light, judged at full size: (a) square to circle along a straight line; (b) the same along an S Bezier; (c) circle to star (different point counts, corners against curves); (d) three shapes: square, circle, rounded triangle; (e) a small circle to a large rectangle, the flaring duct shape; (f) a panel from a straight edge to a Bezier edge; (g) square to circle along a 90 degree bend",
+    "Reuse the Follow Path code and its no-twist frame, mitres and fold trimming; the loft task (surfaces-from-curves-blend-through-cross-section) builds on this one's blending rather than a second copy",
+    "Every step one undo through History and an agent tool listed in the shipped skill (AgentSkillCoverageTests green)",
+    "A walk does the user's workflow end to end (square, circle, path, Follow Path, then reshape the circle) and the panel; pictures judged at full size. Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T14:52:14.705Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-15T14:52:14.852Z",
+      "note": "seq 305 -> 0.3"
+    }
+  ]
+}
