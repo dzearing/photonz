@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T22:56:07.090Z",
+  "updated": "2026-12-15T22:30:32.610Z",
   "focus": "modeler-3d",
   "principles": [
     "Feature work dominates. Foundational work earns its place by unblocking the feature in focus, and says which one in its goal.",
@@ -18,7 +18,7 @@
     {
       "id": "modeler-3d",
       "title": "A 3D modeler: draw, push-pull, shape and sculpt real solids",
-      "note": "The user, 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Wants viewport configuration, wireframe, shaded and textured modes, a video of the workflow and amazing things built with it. No new reel tasks while this is the focus.",
+      "note": "The user, 2026-12-13: \"stop the damn reels and work on 3d\", \"i don't want more reels\". Wants viewport configuration, wireframe, shaded and textured modes, a video of the workflow and amazing things built with it. No new reel tasks while this is the focus. The user, 2026-12-15: \"the ui needs to be highly polished and intuitive. I feel that sketchup is often confusing with so many buttons. i want it to feel more powerful with better rendering options and more versatility.\" and \"but way better ux\". UX bar for the modeler: match SketchUp's power and workflow, never its button count. Fewer, calmer controls than SketchUp for the same job: a tool shows only what applies now (context over permanent buttons), advanced options are one step away and never in the way, gestures and keys a SketchUp user expects just work, and every new control is placed in the mock first (docs/design/mocks/pages/modeler.html) and judged against Shapr3D's polish. Rendering is where it goes beyond: better display and render modes than SketchUp.",
       "stage": "now",
       "children": [],
       "spec": {
