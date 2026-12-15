@@ -1,0 +1,32 @@
+{
+  "id": "a-character-line-on-a-car-door-draw-a-curve-acro",
+  "title": "A character line on a car door: draw a curve across a surface, outline it with a line either side, pull the middle out, and choose which lines are soft and which stay sharp",
+  "goal": "The crisp crease that runs along a sports car's door is made in a few moves: draw a curved line across the door's surface, outline it so a matching line sits above and below it, pull the middle line out from the surface, then soften the middle for a rounded swell or soften the two outer lines so the middle stays a sharp ridge. Every one of those moves should be easy, and the result should stay adjustable.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 305,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T15:15:20.192Z",
+  "updated": "2026-12-15T15:15:20.195Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"i'd want this for example to define a curve along a sportcar door, do something like 'outline' the edge to create duplicates above/below, then pull out the middle one and soften it, or softent the outer ones to have the middle one sharp. hopefully that makes sense\". Builds on: soften-any-edge-in-one-step-bevel-or-round-one-e (seq 0.4, the softening), follow-path-blends-from-one-shape-into-another-a (seq 0.3, panels), Offset of a picked loop (landed c564733da, closed loops only), smooth cages (smooth-modelling-by-shaping-a-cage-subdivision-s). Overlap: panels-and-soft-edges-split-a-surface-along-a-cu (seq 80) asks to split a surface along a curve and offset a panel gap; this task does the split and the open-edge offset first and that task reuses them. Traps: offsetting a line on a curved surface in 3D space (not along the surface) lifts it off the panel; measure the distance along the surface. Pulling one edge without the outer lines held drags the whole panel; the outer lines must stay fixed. On a smooth cage the same crease is made by edge creases rather than real offsets: pick the approach that keeps the surface smooth away from the line.",
+  "acceptance": [
+    "Reproduce first: in the audit, with pictures, how far the modeler gets today through the workflow below on a gently curved door panel, and where it stops",
+    "Draw a curve on a surface: the Pen, Line and Path tools draw onto a curved face (lying on it, not on a flat plane through it), and the curve splits the face along it, so the line becomes a real edge. Works across several faces of a smooth panel in one stroke",
+    "Outline an edge on both sides: Offset works on a single open edge or a chain of edges, not only a closed loop, making a matching line above, below, or both at once, an even distance away measured along the surface. The distance is dragged or typed like the other tools; each side can have its own distance. Where the surface curves, the new lines stay on it and stay evenly spaced (measured: spacing within 1 percent of the typed distance along the whole line)",
+    "Pull an edge out of a surface: pick the middle line and Move it out along the surface's facing (a handle pointing out of the surface, typed distance), and the faces either side stretch to follow, so a ridge rises from the panel. The outer lines stay put, so the ridge is held between them. Pushing in makes a groove the same way",
+    "Choose which lines are soft (with the Bevel task, soften-any-edge-in-one-step-bevel-or-round-one-e): round the middle line for a soft swell, or round the two outer lines and leave the middle sharp for a crisp crease with soft shoulders, or any mix, each sized on its own and changeable later",
+    "The line stays editable as a whole: moving a point of the original curve, changing the outline distance or the pull distance updates the crease, one undo per change, at 60 fps on a door sized panel",
+    "A walk does it by hand on a door panel (a gently curved sheet, made with the blend or smooth tools, or a cage): draw the curve, outline both sides, pull the middle out, then two versions: (a) middle soft, (b) outer two soft and middle sharp, plus (c) a groove pushed in. Pictures of each under real light, with reflection stripes if the surface checking task has landed, judged at full size: the crease reads as one continuous highlight with no wobble or facet along it",
+    "Each result watertight or a clean sheet, 0 inside-out faces, no face under 1e-4 of the model's size. Every step one undo through History and an agent tool in the shipped skill (AgentSkillCoverageTests green). Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T15:15:20.194Z",
+      "note": "created (user)"
+    }
+  ]
+}
