@@ -36,7 +36,13 @@
    `profile` a face's id, or a closed flat `drawPath`'s (a shape, its
    `curve`s kept): `path` a `drawPath` step's id or {`loop`: a face's id}
    to go round its outline; it is stood square to the path, and
-   `erasePath` drops a path. A face's back shows blue grey in the
+   `erasePath` drops a path. A `drawPath` that ends on another lone face or
+   shape (a square to a circle, a small circle to a big rectangle for a
+   duct) blends: the solid turns smoothly into each shape the path ends on
+   or passes through, with no twist; `into` `none` keeps one profile,
+   `ease` (`easeIn`, `easeOut`, `easeInOut`) says where the change happens,
+   and a later {`blend`: its id, `ease`, `turn`: 0.0625} resets it or turns
+   the end shape's seam round when the match twists. A face's back shows blue grey in the
    modelling view; `reverse` a face's id turns its open surface over (a
    closed solid already faces out). To trace a real object (a car), first
    `set_blueprint` its drawings: `path` and `view` (`right`, `top`,

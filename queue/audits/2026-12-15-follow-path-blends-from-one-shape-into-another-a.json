@@ -1,0 +1,31 @@
+{
+  "feature": "Follow Path blends one shape into another",
+  "epic": "modeler-3d",
+  "summary": "Draw a square, draw a circle somewhere else, draw a path from the square's edge to the circle's edge, and Follow Path makes one solid that turns smoothly from the square into the circle. Before this, Follow Path carried the square unchanged and left the circle lying on the ground, the same rule SketchUp's Follow Me has (one profile, no change along the path).",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Insert a modelled solid to open the modelling view. Walks: Scripts/playtest/modeler-follow-path-blend-walk.json (the hand workflow) and modeler-blend-test-set-walk.json (the test set, made through the agent tool).",
+  "switched": {},
+  "try": [
+    { "do": "Before: Follow Path on a square whose path does not end on another shape. The square is carried unchanged and the circle is left lying there, which is what Follow Path did every time until now.", "shot": "2026-12-15-follow-blend-0-before-sc.png" },
+    { "do": "Draw a square with Rectangle (R) and a circle with Circle (C) a couple of metres away, both on the ground. Then draw a path with Path (A) from the middle of the square's near edge to the circle's near edge and press Return.", "shot": "2026-12-15-follow-blend-1-drawn-top-sc.png" },
+    { "do": "Press U for Follow Path, click the square, then hover the path so it lights.", "shot": "2026-12-15-follow-blend-2-pick-path-sc.png" },
+    { "do": "Click the path. The square stands up at the start, the circle stands up at the end, and the solid turns smoothly from one to the other. The notice says Blended 2 shapes.", "shot": "2026-12-15-follow-blend-4-blended-framed-sc.png" },
+    { "do": "Press Command Z. The blend comes off in one undo and the square, circle and path are back.", "shot": "2026-12-15-follow-blend-5-undone-sc.png" },
+    { "do": "Redo, then right-click the solid and open Blend. Pick Ease In or Ease Out to move where along the path the change happens, or Turn Seam Left or Right if the shapes look twisted." },
+    { "do": "Look at the test set, front to back: square to circle, the same along an S curve, circle to star, square through a circle to a triangle, small circle to a wide rectangle (a duct), and square to circle round a 90 degree bend.", "shot": "2026-12-15-follow-blend-test-set-sc.png" }
+  ],
+  "evaluate": [
+    "Is picking up the shape the path ends on automatically what you expected, or would you rather click the end shape too?",
+    "Does the square's corner fading out into the circle look right to you, or would you rather keep a hard edge along the whole length?",
+    "Is right-click > Blend the place you would look for Ease In, Ease Out and Turn Seam?",
+    "Circle to star: does the way the star's points grow out of the circle look natural, or does it need a different match?"
+  ],
+  "rough": [
+    "Panels are not built yet: open shapes (a straight edge at one end and a Bezier edge at the other, making a sheet) do not blend. Shapes with holes do not blend yet either and are refused with a reason. Both stay on this task, which remains open.",
+    "After blending, the end shape cannot be reshaped by dragging its points, and you can't drag the seam marker either. You can only change them through right-click > Blend or the agent tool. This stays on this task.",
+    "The end shape is always stood up square to the path. The option to keep its own tilt is not built yet. This stays on this task.",
+    "Ease has the four presets (Even, Ease In, Ease Out, Ease In and Out) but no custom curve yet. This stays on this task.",
+    "The path has to really end on the circle, snapped to its edge or landing inside it. A path that stops 10 cm short gives the old one-shape sweep (the before picture), and the notice only says Stood square to the path. The Circle tool snaps its centre to a 25 cm grid, which is how the walk first missed.",
+    "Blend's ease and seam turn are only on the right-click menu and the agent tool, not in the menu bar yet.",
+    "The test-set picture is the modelling view's shading, not a material render; an earlier try at real-light ceramic renders put six solids at odd angles and overlapping."
+  ]
+}

@@ -136,12 +136,17 @@ public struct ModelerSweep: Hashable, Codable, Sendable {
     /// Ends closed with the profile's face; false leaves them open. A closed
     /// path has no ends.
     public var capped: Bool
+    /// The shapes the profile turns into along the way (`ModelerBlend.swift`);
+    /// nil carries the profile unchanged.
+    public var blend: ModelerBlend?
 
-    public init(profile: ModelerProfile, path: ModelerSweepPath, hold: ModelerSweepHold = .follow, capped: Bool = true) {
+    public init(profile: ModelerProfile, path: ModelerSweepPath, hold: ModelerSweepHold = .follow, capped: Bool = true,
+                blend: ModelerBlend? = nil) {
         self.profile = profile
         self.path = path
         self.hold = hold
         self.capped = capped
+        self.blend = blend
     }
 }
 
@@ -348,6 +353,25 @@ extension ModelerSweepPath {
         return (pts, corner)
     }
 
+    /// The same path walked from its end to its start; nil for a closed
+    /// path or one with a helix.
+    public func reversed() -> ModelerSweepPath? {
+        guard !closed, let end = Self.end(of: start, segments) else { return nil }
+        var starts = [start]
+        for s in segments { starts.append(Self.end(of: starts[starts.count - 1], [s]) ?? start) }
+        var out: [ModelerPathSegment] = []
+        for (i, s) in segments.enumerated().reversed() {
+            let from = starts[i]
+            switch s {
+            case .line: out.append(.line(to: from))
+            case .curve(let a, let b, _): out.append(.curve(b, a, to: from))
+            case .arc(let through, _): out.append(.arc(through: through, to: from))
+            case .helix: return nil
+            }
+        }
+        return ModelerSweepPath(start: end, segments: out)
+    }
+
     static func end(of start: Vec3, _ segs: [ModelerPathSegment]) -> Vec3? {
         var p = start
         for s in segs {
@@ -483,10 +507,17 @@ extension ModelerSweep {
     /// two distinct points, the profile has no area, or a corner turns back
     /// on itself more sharply than a mitre can meet.
     public func mesh(detail: ModelerDetail = .standard) throws -> ModelerSweepMesh {
-        // The profile, outline anticlockwise and holes clockwise.
+        // The profile, outline anticlockwise and holes clockwise; a blend's
+        // shapes all read at the same places round their outlines.
         var loops: [[ModelerXY]] = []
         var loopCorners: [[Bool]] = []
-        for (li, loop) in ([profile.outline] + profile.holes).enumerated() {
+        let match = try blend.map { try ModelerBlendMatch(start: profile, blend: $0, detail: detail) }
+        if let match {
+            guard !path.closed else { throw ModelerError.wouldBreak("a blend needs a path with two ends") }
+            loops = [match.rows[0]]
+            loopCorners = [match.cornerAny]
+        }
+        for (li, loop) in (match == nil ? [profile.outline] + profile.holes : []).enumerated() {
             var (pts, corner) = loop.points(detail: detail)
             guard pts.count >= 3 else {
                 if li == 0 { throw ModelerError.tooFewCorners }
@@ -512,11 +543,18 @@ extension ModelerSweep {
                 || loops[(i + 1)...].contains { ModelerTriangulate.crosses(pa, $0.map { ($0.x, $0.y) }) }
             if crossed { throw ModelerError.wouldBreak("the profile would cross itself") }
         }
+        if let match {
+            for row in match.rows.dropFirst() where ModelerTriangulate.crossesItself(row.map { ($0.x, $0.y) }) {
+                throw ModelerError.wouldBreak("the profile would cross itself")
+            }
+        }
         let flat = loops.flatMap { $0 }
 
-        // The path as joints and runs.
-        let (C, sharp) = path.joints(detail: detail)
+        // The path as joints and runs; a blend's cut finer along the way, so
+        // its change of shape is smooth, with a joint where each shape stands.
+        var (C, sharp) = path.joints(detail: detail)
         guard C.count >= 2 else { throw ModelerError.tooFewCorners }
+        if let match { (C, sharp) = Self.subdivided(C, sharp, stops: match.at, detail: detail) }
         let closed = path.closed && C.count >= 3
         let V = C.count
         let S = closed ? V : V - 1
@@ -538,6 +576,21 @@ extension ModelerSweep {
         let U = Self.ups(runs: D, lengths: runLength, closed: closed, hold: hold)
         let X = (0..<S).map { D[$0].cross(U[$0]).normalized }
 
+        // Along the path, metres to each joint.
+        var along = [0.0]
+        for s in 0..<S { along.append(along[s] + runLength[s]) }
+        let total = max(along[S], 1e-12)
+
+        // The profile at each joint: the same everywhere, or a blend's shape
+        // that far along.
+        let shapes: [[ModelerXY]] = match.map { m in (0..<V).map { m.shape(at: along[$0] / total) } } ?? [flat]
+        func shape(_ i: Int) -> [ModelerXY] { match == nil ? flat : shapes[i] }
+        if match != nil {
+            for row in shapes where ModelerTriangulate.crossesItself(row.map { ($0.x, $0.y) }) {
+                throw ModelerError.wouldBreak("the shapes would cross themselves part way along")
+            }
+        }
+
         // Each profile point at each joint, on the plane halving the turn there.
         func offset(_ s: Int, _ p: ModelerXY) -> Vec3 { X[s] * p.x + U[s] * p.y }
         func lineBase(_ s: Int, _ p: ModelerXY) -> Vec3 { C[s] + offset(s, p) }
@@ -548,7 +601,7 @@ extension ModelerSweep {
             let b: Vec3 = hasIn && hasOut ? (D[sin] + D[sout]).normalized : (hasIn ? D[sin] : D[sout])
             var row: [Vec3] = []
             row.reserveCapacity(flat.count)
-            for p in flat {
+            for p in shape(i) {
                 var sum = Vec3.zero
                 var n = 0.0
                 if hasIn {
@@ -567,13 +620,19 @@ extension ModelerSweep {
         }
 
         // Trim the folds: each point's track never runs backwards.
-        let size = max(1e-9, Self.extent(C + flat.map { $0.v3 }))
+        let size = max(1e-9, Self.extent(C + (match?.rows.flatMap { $0 } ?? flat).map { $0.v3 }))
         let eps = 1e-9 * size
         var trimmedJoints = [Bool](repeating: false, count: V)
         for (j, p) in flat.enumerated() {
             var col = tracks.map { $0[j] }
-            let ranges = Self.trimFolds(&col, runs: D, closed: closed, eps: eps,
-                                        lineIn: { s in (lineBase(s, p), D[s]) })
+            let ranges = Self.trimFolds(&col, runs: D, closed: closed, eps: eps, lineIn: { s in
+                guard match != nil else { return (lineBase(s, p), D[s]) }
+                // A blended point runs from its place on one joint's shape to
+                // its place on the next one's.
+                let a = lineBase(s, shapes[s][j]), b = C[(s + 1) % V] + offset(s, shapes[(s + 1) % V][j])
+                let d = b - a
+                return (a, d.length > 1e-15 ? d : D[s])
+            })
             guard !ranges.isEmpty else { continue }
             for i in 0..<V { tracks[i][j] = col[i] }
             for r in ranges { for i in r { trimmedJoints[i % V] = true } }
@@ -596,10 +655,6 @@ extension ModelerSweep {
             out.trimmedAt.append(C[(i + k) / 2])
             i = k + 1
         }
-
-        // Along the path, metres to each joint.
-        var along = [0.0]
-        for s in 0..<S { along.append(along[s] + runLength[s]) }
 
         // The sides: one strip per profile edge per run, normals shared where
         // both the profile and the path are smooth.
@@ -687,6 +742,22 @@ extension ModelerSweep {
                     normalSum[b] = n
                 }
             }
+            // A blend's corner that is smooth in another of its shapes is a
+            // crease whose shading softens toward that shape.
+            if let match {
+                for r in rowJoint.indices {
+                    let t = along[rowJoint[r]] / total
+                    for k in 0..<m where loopCorners[li][k] && colIn[k] != colOut[k] {
+                        let crease = match.creaseAmount(k, at: t)
+                        guard crease < 1 else { continue }
+                        let a = id(r, colIn[k]), b = id(r, colOut[k])
+                        let na = normalSum[a].normalized, nb = normalSum[b].normalized
+                        let mid = (na + nb).normalized
+                        normalSum[a] = na * crease + mid * (1 - crease)
+                        normalSum[b] = nb * crease + mid * (1 - crease)
+                    }
+                }
+            }
             if closed {
                 for c in 0..<cols where !sharp[0] {
                     let a = id(rowIn[0], c), b = id(rowOut[0], c)
@@ -718,12 +789,21 @@ extension ModelerSweep {
 
         // The ends.
         if !closed, capped {
-            let tris = ModelerTriangulate.triangulate(outer: loops[0].map { ($0.x, $0.y) },
-                                                      holes: loops.dropFirst().map { $0.map { ($0.x, $0.y) } })
+            let plainTris = ModelerTriangulate.triangulate(outer: loops[0].map { ($0.x, $0.y) },
+                                                           holes: loops.dropFirst().map { $0.map { ($0.x, $0.y) } })
             for (joint, facing) in [(0, -D[0]), (V - 1, D[S - 1])] {
+                // A blend's end is its own shape, read at every column (so
+                // it meets the sides corner for corner).
+                var flat = flat
+                var tris = plainTris
+                if match != nil { (flat, tris) = Self.capTriangles(shape(joint)) }
+                let row = tracks[joint]
                 var ids: [Int] = []
                 for (j, p) in flat.enumerated() {
-                    out.positions.append(tracks[joint][j])
+                    // A cap's added middle lies on the cap's plane, placed
+                    // from the tracks of the corners round it.
+                    let place: Vec3 = j < row.count ? row[j] : Self.capPoint(p, tracks: row, shape: shape(joint))
+                    out.positions.append(place)
                     out.normals.append(facing)
                     out.uvs.append((p.x, p.y))
                     ids.append(out.positions.count - 1)
@@ -744,7 +824,8 @@ extension ModelerSweep {
         // The edges a person sees.
         base = 0
         for (li, loop) in loops.enumerated() {
-            for k in loop.indices where loopCorners[li][k] {
+            let drawn = match?.cornerAll ?? loopCorners[li]
+            for k in loop.indices where drawn[k] {
                 var line = (0..<V).map { tracks[$0][base + k] }
                 if closed, let f = line.first { line.append(f) }
                 out.edgeLines.append(line)
@@ -820,7 +901,10 @@ extension ModelerSweep {
     /// path's stretches moving (a new profile, hold, ends, a stretch added or
     /// taken away, a helix moved), so the caller checks it whole.
     static func reshapedRegion(from old: ModelerSweep, to new: ModelerSweep) -> (lo: Vec3, hi: Vec3)? {
-        guard old.profile == new.profile, old.hold == new.hold, old.capped == new.capped,
+        // A blend's shape at every joint hangs on how far along the whole
+        // path it is, so any change to a blend's path is checked whole.
+        guard old.blend == nil, new.blend == nil,
+              old.profile == new.profile, old.hold == new.hold, old.capped == new.capped,
               old.path.closed == new.path.closed, old.path.segments.count == new.path.segments.count else { return nil }
         let segs = new.path.segments
         let n = segs.count
@@ -889,6 +973,137 @@ extension ModelerSweep {
             hi = Vec3(max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z))
         }
         return (hi - lo).length
+    }
+
+    /// An open path's joints with more between them, so a blend changes
+    /// shape smoothly: every run cut so the path has at least as many rows
+    /// as `detail` gives a half circle (16 coarse, 48 drawn), and a joint
+    /// put where each of `stops` (fractions of the length) falls. The joints
+    /// added are never sharp.
+    static func subdivided(_ C: [Vec3], _ sharp: [Bool], stops: [Double], detail: ModelerDetail) -> ([Vec3], [Bool]) {
+        guard C.count >= 2 else { return (C, sharp) }
+        var along = [0.0]
+        for i in 1..<C.count { along.append(along[i - 1] + (C[i] - C[i - 1]).length) }
+        let total = along[C.count - 1]
+        guard total > 0 else { return (C, sharp) }
+        let rows = min(256, max(8, Int((Double.pi / max(detail.maxAngle, 1e-6)).rounded(.up))))
+        var pts = [C[0]], corner = [sharp[0]]
+        for i in 1..<C.count {
+            let a = along[i - 1], b = along[i]
+            // Places to cut inside this run, as distances along the path.
+            var cuts = stops.map { $0 * total }.filter { $0 > a + 1e-9 * total && $0 < b - 1e-9 * total }
+            let n = Int(((b - a) / total * Double(rows)).rounded(.up))
+            if n > 1 { cuts += (1..<n).map { a + (b - a) * Double($0) / Double(n) } }
+            cuts.sort()
+            var last = a
+            for c in cuts where c - last > 1e-6 * total && b - c > 1e-6 * total {
+                let t = (c - a) / (b - a)
+                pts.append(C[i - 1] + (C[i] - C[i - 1]) * t)
+                corner.append(false)
+                last = c
+            }
+            pts.append(C[i])
+            corner.append(sharp[i])
+        }
+        return (pts, corner)
+    }
+
+    /// Triangles closing a flat loop whose points may lie in a straight line
+    /// (a blend reads a square at a circle's places too): the triangulator
+    /// drops such points, so a triangle whose sides skipped some is fanned
+    /// from its middle through all of them, and the cap meets the sides
+    /// point for point. The middles are added after the loop's own points.
+    static func capTriangles(_ loop: [ModelerXY]) -> (points: [ModelerXY], triangles: [(Int, Int, Int)]) {
+        let pts = loop.map { ($0.x, $0.y) }
+        let n = pts.count
+        var points = loop
+        var out: [(Int, Int, Int)] = []
+        for t in ModelerTriangulate.triangulate(outer: pts) {
+            let corners = [t.0, t.1, t.2]
+            var ring: [Int] = []
+            for e in 0..<3 {
+                let a = corners[e], b = corners[(e + 1) % 3]
+                ring.append(a)
+                // Walked the way the loop goes, the points this side skipped.
+                let gap = (b - a + n) % n
+                guard gap > 1, gap < n - 1 else { continue }
+                let between = (1..<gap).map { (a + $0) % n }
+                let pa = pts[a], pb = pts[b]
+                let len2 = (pb.0 - pa.0) * (pb.0 - pa.0) + (pb.1 - pa.1) * (pb.1 - pa.1)
+                let straight = between.allSatisfy { k in
+                    let c = ModelerTriangulate.cross(pa, pb, pts[k])
+                    return c * c <= 1e-18 * max(len2 * len2, 1e-36)
+                }
+                if straight { ring += between }
+            }
+            guard ring.count > 3 else { out.append(t); continue }
+            let mid = ModelerXY((pts[t.0].0 + pts[t.1].0 + pts[t.2].0) / 3, (pts[t.0].1 + pts[t.1].1 + pts[t.2].1) / 3)
+            let m = points.count
+            points.append(mid)
+            for k in ring.indices { out.append((m, ring[k], ring[(k + 1) % ring.count])) }
+        }
+        return (points, out)
+    }
+
+    /// A point of an end's shape placed where the end's tracks put that
+    /// shape: the flat-to-3D map fitted through three of its points.
+    static func capPoint(_ p: ModelerXY, tracks: [Vec3], shape: [ModelerXY]) -> Vec3 {
+        // Three points of the shape far apart and not in line.
+        let n = shape.count
+        guard n >= 3 else { return tracks.first ?? .zero }
+        let i0 = 0
+        var i1 = 1, best = 0.0
+        for k in 1..<n {
+            let d = hypot(shape[k].x - shape[i0].x, shape[k].y - shape[i0].y)
+            if d > best { best = d; i1 = k }
+        }
+        var i2 = 2
+        best = 0
+        for k in 0..<n {
+            let c = abs(ModelerTriangulate.cross((shape[i0].x, shape[i0].y), (shape[i1].x, shape[i1].y), (shape[k].x, shape[k].y)))
+            if c > best { best = c; i2 = k }
+        }
+        // p = a + s (b - a) + t (c - a) in the flat, then the same in 3D.
+        let a = shape[i0], b = shape[i1], c = shape[i2]
+        let e1 = (b.x - a.x, b.y - a.y), e2 = (c.x - a.x, c.y - a.y)
+        let det = e1.0 * e2.1 - e1.1 * e2.0
+        guard abs(det) > 1e-30 else { return tracks[i0] }
+        let q = (p.x - a.x, p.y - a.y)
+        let s = (q.0 * e2.1 - q.1 * e2.0) / det
+        let t = (e1.0 * q.1 - e1.1 * q.0) / det
+        return tracks[i0] + (tracks[i1] - tracks[i0]) * s + (tracks[i2] - tracks[i0]) * t
+    }
+
+    /// Where along the path a fraction `at` of its length lies, and the
+    /// frame there (the run it falls in; at a joint, the run leaving it, and
+    /// at the end the last run's), as the profile's (x, y) are read.
+    public static func frame(of path: ModelerSweepPath, hold: ModelerSweepHold, at: Double,
+                             detail: ModelerDetail = .standard) -> (origin: Vec3, along: Vec3, up: Vec3, across: Vec3)? {
+        let C = path.joints(detail: detail).points
+        guard C.count >= 2 else { return nil }
+        let closed = path.closed && C.count >= 3
+        let V = C.count
+        let S = closed ? V : V - 1
+        var D: [Vec3] = []
+        var lengths: [Double] = []
+        for s in 0..<S {
+            let v = C[(s + 1) % V] - C[s]
+            D.append(v.normalized)
+            lengths.append(v.length)
+        }
+        let U = ups(runs: D, lengths: lengths, closed: closed, hold: hold)
+        guard !U.isEmpty else { return nil }
+        let goal = min(1, max(0, at)) * lengths.reduce(0, +)
+        var walked = 0.0
+        for s in 0..<S {
+            if goal < walked + lengths[s] || s == S - 1 {
+                let t = lengths[s] > 0 ? min(1, max(0, (goal - walked) / lengths[s])) : 0
+                let origin = C[s] + (C[(s + 1) % V] - C[s]) * t
+                return (origin, D[s], U[s], D[s].cross(U[s]).normalized)
+            }
+            walked += lengths[s]
+        }
+        return nil
     }
 
     /// Trims one point's track where it runs backwards: consecutive joints

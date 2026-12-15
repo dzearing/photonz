@@ -236,20 +236,22 @@ extension ModelerSession {
 
     /// What the view says after a sweep lands: that the face was stood
     /// square, or how many tight bends were trimmed; nil when neither.
-    public static func followNotice(stoodSquare: Bool, trims: Int) -> String? {
+    public static func followNotice(stoodSquare: Bool, trims: Int, blended: Int = 0) -> String? {
         if trims > 0 { return trims == 1 ? "Trimmed 1 tight bend" : "Trimmed \(trims) tight bends" }
+        if blended > 0 { return "Blended \(blended + 1) shapes" }
         return stoodSquare ? "Stood square to the path" : nil
     }
 
     /// The same for steps that landed, read off the body before and after
     /// them; nil when they made no sweep by hand or there is nothing to say.
     public static func followNotice(_ steps: [ModelerStep], before: ModelerBody, after: ModelerBody) -> String? {
-        guard case .followFace(.id(let face), let along, let hold, _)? = steps.last,
+        guard case .followFace(.id(let face), let along, let hold, _, _, _)? = steps.last,
               let path = try? before.resolvedPath(along, for: face) else { return nil }
         let stood = (try? before.profile(of: face, toFollow: path, hold: hold))?.1 ?? false
         let made = Set((after.sweeps ?? [:]).keys).subtracting((before.sweeps ?? [:]).keys)
         let trims = made.compactMap { try? after.sweeps?[$0]?.mesh() }.reduce(0) { $0 + $1.trimmedAt.count }
-        return followNotice(stoodSquare: stood, trims: trims)
+        let blended = made.compactMap { after.sweeps?[$0]?.blend?.sections.count }.reduce(0, +)
+        return followNotice(stoodSquare: stood, trims: trims, blended: blended)
     }
 
     /// The right-click menu's Follow Path on a face: that face becomes the

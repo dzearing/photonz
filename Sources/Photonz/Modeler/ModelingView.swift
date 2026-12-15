@@ -49,6 +49,7 @@ struct ModelingView: View {
                         .padding(.vertical, 6)
                         .glassEffect(.regular, in: .capsule)
                         .transition(.opacity)
+                        .playtestControl("Modeler notice", detail: notice)
                 }
                 toolBar
             }

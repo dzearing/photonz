@@ -238,6 +238,19 @@ extension ModelerBody {
                 return ModelerXY(w.dot(new.across), w.dot(new.up))
             }
         }
+        // A blend's shapes too, each in the frame where it stands.
+        if var blend = changed.blend {
+            for k in blend.sections.indices {
+                let at = blend.sections[k].at
+                guard let old = ModelerSweep.frame(of: sweep.path, hold: sweep.hold, at: at),
+                      let new = ModelerSweep.frame(of: sweep.path, hold: changed.hold, at: at) else { continue }
+                blend.sections[k].profile = blend.sections[k].profile.mapped { p in
+                    let w = old.across * p.x + old.up * p.y
+                    return ModelerXY(w.dot(new.across), w.dot(new.up))
+                }
+            }
+            changed.blend = blend
+        }
         return .followPath(changed, reshape: id)
     }
 }

@@ -1,0 +1,97 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-blend-test-set-walk",
+ "seed": "Follow Path blends at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): the blend test set made through model_solid in one body (each case two shapes and a drawn path, then followPath), opened in the modelling view, iso and front.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1000,
+   "width": 1500,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"polygon\", \"points\": [[0, 0, -0.3], [0, 0, 0.3], [-0.6, 0, 0.3], [-0.6, 0, -0.3]]}, {\"draw\": \"circle\", \"center\": [2.4, 0, 0.0], \"radius\": 0.4}, {\"drawPath\": [[0, 0, 0.0], [2.0, 0, 0.0]]}, {\"draw\": \"polygon\", \"points\": [[0, 0, -2.5], [0, 0, -1.9000000000000001], [-0.6, 0, -1.9000000000000001], [-0.6, 0, -2.5]]}, {\"draw\": \"circle\", \"center\": [2.4, 0, -1.0000000000000002], \"radius\": 0.4}, {\"drawPath\": [[0, 0, -2.2], {\"curve\": [[1.2, 0, -2.2], [0.8, 0, -1.0000000000000002], [2.0, 0, -1.0000000000000002]]}]}, {\"draw\": \"circle\", \"center\": [-0.4, 0, -4.4], \"radius\": 0.4}, {\"draw\": \"polygon\", \"points\": [[2.0, 0, -4.4], [2.457294901687516, 0, -4.576335575687742], [2.483688103937537, 0, -5.065739561406608], [2.792705098312484, 0, -4.685316954888546], [3.2663118960624633, 0, -4.811449676604732], [3.0, 0, -4.4], [3.2663118960624633, 0, -3.9885503233952693], [2.7927050983124846, 0, -4.114683045111454], [2.483688103937537, 0, -3.7342604385933926], [2.457294901687516, 0, -4.2236644243122585]]}, {\"drawPath\": [[0, 0, -4.4], [2.0, 0, -4.4]]}, {\"draw\": \"polygon\", \"points\": [[0, 0, -6.9], [0, 0, -6.300000000000001], [-0.6, 0, -6.300000000000001], [-0.6, 0, -6.9]]}, {\"drawPath\": [[1.2, 0.3, -6.2], {\"arc\": [[1.2, 0.7, -6.6000000000000005], [1.2, 0.3, -7.000000000000001]]}, {\"arc\": [[1.2, -0.1, -6.6000000000000005], [1.2, 0.3, -6.2]]}], \"closed\": true}, {\"draw\": \"polygon\", \"points\": [[2.0, 0, -6.95], [2.6, 0, -6.6000000000000005], [2.0, 0, -6.250000000000001]]}, {\"drawPath\": [[0, 0, -6.6000000000000005], [2.0, 0, -6.6000000000000005]]}, {\"draw\": \"circle\", \"center\": [-0.15, 0, -8.8], \"radius\": 0.15}, {\"draw\": \"rectangle\", \"center\": [2.35, 0, -8.8], \"width\": 0.7, \"height\": 1.6}, {\"drawPath\": [[0, 0, -8.8], [2.0, 0, -8.8]]}, {\"draw\": \"polygon\", \"points\": [[0, 0, -11.3], [0, 0, -10.7], [-0.6, 0, -10.7], [-0.6, 0, -11.3]]}, {\"draw\": \"circle\", \"center\": [1.5, 0, -9.1], \"radius\": 0.4}, {\"drawPath\": [[0, 0, -11.0], [1.5, 0, -11.0], [1.5, 0, -9.5]]}, {\"followPath\": {\"profile\": 9, \"path\": 13}}, {\"followPath\": {\"profile\": 22, \"path\": 26}}, {\"followPath\": {\"profile\": 29, \"path\": 51}}, {\"followPath\": {\"profile\": 60, \"path\": 69}}, {\"followPath\": {\"profile\": 72, \"path\": 82}}, {\"followPath\": {\"path\": 95, \"profile\": 91}}], \"name\": \"Blend test set\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "describe",
+   "stage": "test-set",
+   "note": "The blend test set in one model, front to back: (a) square to circle, (b) the same along an S curve, (c) circle to star, (d) square, circle, triangle, (e) small circle to wide rectangle, (g) square to circle round a 90 degree bend"
+  },
+  {
+   "do": "snapshot",
+   "name": "test-set"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "snapshot",
+   "name": "test-set-front"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  }
+ ]
+}

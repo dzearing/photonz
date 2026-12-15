@@ -968,6 +968,28 @@ final class ModelerSceneNSView: SCNView {
             item.target = self
             item.representedObject = sweep
             menu.addItem(item)
+            // A blended sweep: where along the path it changes shape, and
+            // its end shape's seam turned when the match is not the one wanted.
+            if let blend = session.body.sweeps?[sweep]?.blend {
+                let sub = NSMenu()
+                for ease in ModelerBlendEase.allCases {
+                    let row = NSMenuItem(title: ease.label, action: #selector(setBlendEase(_:)), keyEquivalent: "")
+                    row.state = blend.ease == ease ? .on : .off
+                    row.target = self
+                    row.representedObject = [sweep, ModelerBlendEase.allCases.firstIndex(of: ease) ?? 0]
+                    sub.addItem(row)
+                }
+                sub.addItem(.separator())
+                for (title, by) in [("Turn Seam Left", -1.0 / 16), ("Turn Seam Right", 1.0 / 16)] {
+                    let row = NSMenuItem(title: title, action: #selector(turnBlendSeam(_:)), keyEquivalent: "")
+                    row.target = self
+                    row.representedObject = [Double(sweep), by]
+                    sub.addItem(row)
+                }
+                let blendItem = NSMenuItem(title: "Blend", action: nil, keyEquivalent: "")
+                blendItem.submenu = sub
+                menu.addItem(blendItem)
+            }
         } else if let face = session.picker.surface(along: r)?.face, case .plane? = session.body.faces[face]?.surface {
             let item = NSMenuItem(title: ModelerTool.followPath.title, action: #selector(followPathFromMenu(_:)),
                                   keyEquivalent: ModelerTool.followPath.letter.map { String($0) } ?? "")
@@ -1157,6 +1179,17 @@ final class ModelerSceneNSView: SCNView {
         var took = false
         for url in urls where controller.dropBlueprint(url, pane: pane, size: bounds.size) { took = true }
         return took
+    }
+
+    @objc private func setBlendEase(_ sender: NSMenuItem) {
+        guard let pair = sender.representedObject as? [Int], pair.count == 2,
+              ModelerBlendEase.allCases.indices.contains(pair[1]) else { return }
+        controller.setBlend(of: pair[0], ease: ModelerBlendEase.allCases[pair[1]])
+    }
+
+    @objc private func turnBlendSeam(_ sender: NSMenuItem) {
+        guard let pair = sender.representedObject as? [Double], pair.count == 2 else { return }
+        controller.turnBlendSeam(of: Int(pair[0]), by: pair[1])
     }
 
     @objc private func switchSweepHold(_ sender: NSMenuItem) {

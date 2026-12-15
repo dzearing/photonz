@@ -1,0 +1,437 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-follow-path-blend-walk",
+ "seed": "Follow Path blends at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): drawn in the Top view: a square with Rectangle (R), a circle with Circle (C) two metres off, a path (A) on the ground from the square's edge to the circle's edge; Follow Path (U), click the square, click the path: one solid turning from square to circle, the shapes and path taken in, one undo.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1000,
+   "width": 1500,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"top\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "key",
+   "key": "r"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0,
+    0.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": ","
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0,
+    -2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.25,
+    0,
+    -2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0.75,
+    0,
+    -2.5
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "a"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.25,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0,
+    -1.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0,
+    -2.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "click",
+   "at": [
+    0.25,
+    0,
+    -2.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "1-drawn-top",
+   "note": "A square and a circle on the ground, and a path (A) from the middle of the square's near edge to the circle's near edge"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "1-drawn-top"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "1-drawn"
+  },
+  {
+   "do": "key",
+   "key": "u"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0,
+    0.25
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.25,
+    0,
+    0.25
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0,
+    -1.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "describe",
+   "stage": "2-pick-path",
+   "note": "Follow Path (U): the square is picked, the path under the pointer lights"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-pick-path"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.25,
+    0,
+    -1.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "expect",
+   "control": "Modeler notice",
+   "reads": "Blended 2 shapes"
+  },
+  {
+   "do": "describe",
+   "stage": "3-blended",
+   "note": "One click: the square stands up at the start and the solid turns smoothly into the circle, stood up at the end; the square, the circle and the path are taken in"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-blended"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "snapshot",
+   "name": "4-blended-framed"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "5-undone",
+   "note": "Command Z: the blend comes off in one undo; the square, the circle and the path are back as drawn"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-undone"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command",
+    "shift"
+   ],
+   "menuItem": "Redo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "6-redone"
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  }
+ ]
+}

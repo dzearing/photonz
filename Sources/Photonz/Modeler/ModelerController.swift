@@ -507,6 +507,21 @@ final class ModelerController {
         say(session.body.sweeps?[sweep]?.hold == .level ? "Keep level" : "Turn with the path")
     }
 
+    /// The right-click menu's Blend on a blended sweep: where along the
+    /// path its change of shape happens, one step.
+    func setBlend(of sweep: Int, ease: ModelerBlendEase) {
+        apply([.blendSweep(sweep, ease: ease, turns: nil)])
+        say("Blend: \(ease.label)")
+    }
+
+    /// The right-click menu's Turn Seam: every shape after the start turned
+    /// round its outline by `by` of the way round, one step.
+    func turnBlendSeam(of sweep: Int, by: Double) {
+        guard let blend = session.body.sweeps?[sweep]?.blend else { return }
+        apply([.blendSweep(sweep, ease: nil, turns: blend.sections.map { $0.turn + by })])
+        say("Seam turned")
+    }
+
     /// Reverse Faces: the open surface `face` is part of turned over, its
     /// back made its front (a closed solid's faces already face out).
     func reverseFaces(_ face: Int) {

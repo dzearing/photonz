@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-15T16:44:06.516Z",
+  "updated": "2026-12-15T17:48:15.046Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -38,7 +38,27 @@
     {
       "t": "2026-12-15T16:44:06.498Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T17:20:44.599Z",
+      "note": "Adversarial review before building: a SketchUp user draws two faces and a path and expects Follow Me to carry only the first; here Follow Path now picks up any lone face or shape the path ends on or passes through, so there is nothing new to learn. Risks found: (1) the end shape lies flat on the ground like the start, so it must be stood square about the path's end the same way (done, same rule); (2) a path drawn from circle to square would blend backwards, so it is walked the other way when the clicked profile sits at its end (done); (3) a point-index match twists, so shapes are matched by length round their outlines with the seam turned to the nearest fit after centring and scaling (done); (4) square corners into a circle make creases, so corner columns carry split shading that softens to one normal toward the smooth shape (done). Chose automatic pick-up of the shape at the path's end over asking the person to click it, because the user's own words were 'draw a line from the edge of the square to the edge of the circle, and use the follow command'."
+    },
+    {
+      "t": "2026-12-15T17:47:50.608Z",
+      "note": "owns these walks: modeler-follow-path-blend-walk, modeler-blend-test-set-walk"
+    },
+    {
+      "t": "2026-12-15T17:48:10.383Z",
+      "note": "Slice 1 shipped (uncommitted until the suite is green): closed shapes blend along any open path, by hand and for agents. Acceptance: reproduce-first done (audit before picture + test ModelerFollowBlendTests.squareIntoCircle with into none); user's workflow by hand done (walk modeler-follow-path-blend-walk, one undo); any two closed shapes, arc-length match with starts lined up, no twist, watertight, 0 crossings done (ModelerBlendTests), turn the match by right-click Turn Seam or agent turn done, but no draggable seam marker yet; more than two shapes, tangent through the middle done (test threeShapes, walk case d); blend curve with presets done, custom curve NOT built, and pictures of the same blend with each ease NOT in the audit yet; panels from open shapes NOT built; stays editable at 60 fps NOT built for end shapes (start profile and path handles still work as before; the end shape cannot be dragged); test set a, b, c, d, e, g done (d ends on a plain triangle in the walk, rounded triangle in tests), f NOT built; reused Follow Path frame, mitres and fold trimming done; one undo and agent tool in the skill done. So the task stays pending."
+    },
+    {
+      "t": "2026-12-15T17:48:15.037Z",
+      "note": "Left rough, on this task (did not earn separate tasks): Blend's ease and seam turn are on the right-click menu and the agent tool but not the menu bar; a hand-drawn path that stops short of the end shape silently gives the old one-shape sweep with the notice 'Stood square to the path' (the walk first hit this because the Circle tool snaps its centre to a 25 cm grid); the test-set picture uses the modelling view's shading, since six model_solid renders on one canvas came out overlapping and end-on. Chose automatic pick-up of the shape the path ends on over a second click, because the user described exactly that workflow. Chose creases that soften (split shading at the square, one normal at the circle) over a hard edge the whole length, because a hard line ending in the middle of a smooth surface reads as a defect."
     }
   ],
-  "started": "2026-12-15T16:44:06.497Z"
+  "started": "2026-12-15T16:44:06.497Z",
+  "walks": [
+    "modeler-follow-path-blend-walk",
+    "modeler-blend-test-set-walk"
+  ]
 }

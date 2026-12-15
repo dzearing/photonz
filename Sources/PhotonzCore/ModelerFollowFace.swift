@@ -28,11 +28,22 @@ public enum ModelerPathChoice: Hashable, Sendable {
     case given(ModelerSweepPath)
 }
 
-/// What Follow Path made: the sweep, and whether the face had to be stood
-/// square to the path first.
+/// What Follow Path made: the sweep, whether the face had to be stood
+/// square to the path first, and how many other shapes it blends into.
 public struct ModelerFollowMade: Hashable, Sendable {
     public var sweep: Int
     public var stoodSquare: Bool
+    public var blended: Int = 0
+}
+
+/// Which other shapes a Follow Path blends into (`ModelerBlend.swift`).
+public enum ModelerBlendInto: Hashable, Sendable {
+    /// Every lone flat face or shape the path ends on or passes through.
+    case found
+    /// None: the profile is carried unchanged.
+    case none
+    /// These faces or shapes, each where the path meets it.
+    case faces([Int])
 }
 
 extension ModelerBody {
@@ -44,31 +55,133 @@ extension ModelerBody {
     /// Sweeps a flat face along a path into a solid, one step: the face and
     /// a drawn path it used are taken in (a face of a closed solid stays).
     /// Refused (and nothing changes) when the sweep would not be sound.
+    /// A drawn path that ends on another lone shape (a square, a path to a
+    /// circle) blends into it: the solid turns from the face into each shape
+    /// the path meets, and those shapes are taken in too.
     @discardableResult
     public mutating func followPath(face faceID: Int, along choice: ModelerPathChoice, hold: ModelerSweepHold,
-                                    capped: Bool = true) throws -> ModelerFollowMade {
+                                    capped: Bool = true, into: ModelerBlendInto = .found,
+                                    ease: ModelerBlendEase = .even) throws -> ModelerFollowMade {
         let shape = isShape(faceID)
         if !shape {
             guard let face = faces[faceID] else { throw ModelerError.noSuchFace }
             guard case .plane = face.surface else { throw ModelerError.notAFlatFace }
         }
-        let path = try resolvedPath(choice, for: faceID)
+        var path = try resolvedPath(choice, for: faceID)
+        // The shapes it blends into, each where the path meets it. A path
+        // drawn from the other shape to this one is walked the other way.
+        var stops: [(id: Int, at: Double)] = []
+        if !path.closed {
+            switch into {
+            case .none: break
+            case .found:
+                let pathID: Int? = if case .path(let id) = choice { id } else { nil }
+                var found = blendStops(along: path, excluding: [faceID] + (pathID.map { [$0] } ?? []))
+                if let me = touch(faceID, along: path), me > 1 - 1e-6, let reversed = path.reversed(),
+                   found.contains(where: { $0.at < 1e-6 }) {
+                    path = reversed
+                    found = blendStops(along: path, excluding: [faceID] + (pathID.map { [$0] } ?? []))
+                }
+                stops = found.filter { $0.at > 1e-6 }
+            case .faces(let ids):
+                for id in ids where id != faceID {
+                    guard let at = touch(id, along: path), at > 1e-6 else {
+                        throw ModelerError.wouldBreak("the path does not reach a shape it should blend into")
+                    }
+                    stops.append((id, at))
+                }
+                stops.sort { $0.at < $1.at }
+            }
+        }
         let (profile, stood) = try profile(of: faceID, toFollow: path, hold: hold)
+        var sections: [ModelerBlendSection] = []
+        for stop in stops {
+            guard let frame = ModelerSweep.frame(of: path, hold: hold, at: stop.at) else { throw ModelerError.tooFewCorners }
+            sections.append(ModelerBlendSection(profile: try self.profile(of: stop.id, in: frame).0, at: stop.at))
+        }
         let saved = self
         do {
             if case .path(let id) = choice { try removePath(id) }
-            if shape {
-                try removePath(faceID)
-            } else if standsAlone(faceID) {
-                removeFace(faceID)
+            for id in [faceID] + stops.map(\.id) {
+                if isShape(id) {
+                    try removePath(id)
+                } else if standsAlone(id) {
+                    removeFace(id)
+                }
             }
-            let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped))
+            let blend = sections.isEmpty ? nil : ModelerBlend(sections: sections, ease: ease)
+            let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped, blend: blend))
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
-            return ModelerFollowMade(sweep: id, stoodSquare: stood)
+            return ModelerFollowMade(sweep: id, stoodSquare: stood, blended: sections.count)
         } catch {
             self = saved
             throw error
         }
+    }
+
+    /// The lone flat faces and shapes `path` meets (ends on, or passes
+    /// through), with how far along it meets each, in order.
+    public func blendStops(along path: ModelerSweepPath, excluding: [Int]) -> [(id: Int, at: Double)] {
+        var ids = (paths ?? [:]).keys.filter { isShape($0) }
+        ids += faces.keys.filter { id in
+            guard case .plane? = faces[id]?.surface else { return false }
+            let uses = edgeUses()
+            return faces[id]?.loops.allSatisfy { $0.allSatisfy { (uses[$0.edge] ?? []).count < 2 } } ?? false
+        }
+        return ids.filter { !excluding.contains($0) }.compactMap { id in touch(id, along: path).map { (id, $0) } }
+            .sorted { $0.at < $1.at }
+    }
+
+    /// How far along `path` (0 to 1) it first meets the flat face or shape
+    /// `id`, on it or inside its outline; the end wins when the path ends on
+    /// it. Nil when it never does.
+    func touch(_ id: Int, along path: ModelerSweepPath) -> Double? {
+        let plane: ModelerPlane
+        let outline: [Vec3]
+        if let shape = paths?[id], let flat = shape.flatPlane() {
+            plane = flat
+            outline = shape.joints(detail: .standard).points
+        } else if let face = faces[id], case .plane(let p) = face.surface, let loop = face.loops.first {
+            plane = p
+            outline = polygon(of: loop, detail: .standard)
+        } else {
+            return nil
+        }
+        let flat = outline.map(plane.local)
+        let extent = ModelerTriangulate.extent(flat)
+        // A path snapped to a true circle lands up to a chord outside its
+        // drawn polygon.
+        let near = ModelerDetail.standard.chord * 2 + 1e-9 * max(1, extent)
+        func meets(_ p: Vec3) -> Bool {
+            guard abs(plane.distance(to: p)) <= near else { return false }
+            let q = plane.local(p)
+            if ModelerTriangulate.contains(flat, q, strictly: false) { return true }
+            for i in flat.indices {
+                let a = flat[i], b = flat[(i + 1) % flat.count]
+                let d = Self.distance(from: Vec3(q.0, q.1, 0), toSegment: Vec3(a.0, a.1, 0), Vec3(b.0, b.1, 0))
+                if d <= near { return true }
+            }
+            return false
+        }
+        let C = path.joints(detail: .standard).points
+        guard C.count >= 2 else { return nil }
+        var along = [0.0]
+        for i in 1..<C.count { along.append(along[i - 1] + (C[i] - C[i - 1]).length) }
+        let total = along[C.count - 1]
+        guard total > 0 else { return nil }
+        if let last = C.last, meets(last) { return 1 }
+        for i in C.indices {
+            if meets(C[i]) { return along[i] / total }
+            // Passing through the shape's plane between two joints.
+            if i + 1 < C.count {
+                let da = plane.distance(to: C[i]), db = plane.distance(to: C[i + 1])
+                if (da > near && db < -near) || (da < -near && db > near) {
+                    let t = da / (da - db)
+                    if meets(C[i] + (C[i + 1] - C[i]) * t) { return (along[i] + (along[i + 1] - along[i]) * t) / total }
+                }
+            }
+        }
+        return nil
     }
 
     /// The path a choice names, for the face `faceID` to follow.
@@ -90,7 +203,14 @@ extension ModelerBody {
     /// the sweep starts with (`ModelerSweep.mesh`), stood square to the
     /// path's start first when it is not. True when it was stood square.
     public func profile(of faceID: Int, toFollow path: ModelerSweepPath, hold: ModelerSweepHold) throws -> (ModelerProfile, Bool) {
-        // A face's loops, or a shape's one loop (a drawn closed flat path).
+        guard let frame = ModelerSweep.startFrame(of: path, hold: hold) else { throw ModelerError.tooFewCorners }
+        return try profile(of: faceID, in: frame)
+    }
+
+    /// A face (or shape) as a profile read in `frame` (where on a path it
+    /// stands, and the path's frame there), stood square to the path first
+    /// when it is not. True when it was stood square.
+    public func profile(of faceID: Int, in frame: (origin: Vec3, along: Vec3, up: Vec3, across: Vec3)) throws -> (ModelerProfile, Bool) {
         let plane: ModelerPlane
         let rawLoops: [(start: Vec3, segments: [ModelerPathSegment])]
         if let shape = paths?[faceID], let flat = shape.flatPlane() {
@@ -101,7 +221,6 @@ extension ModelerBody {
             plane = p
             rawLoops = face.loops.map { segments(of: $0) }
         }
-        guard let frame = ModelerSweep.startFrame(of: path, hold: hold) else { throw ModelerError.tooFewCorners }
         let d0 = frame.along, up = frame.up, across = frame.across, origin = frame.origin
         // Stand it square: the smallest turn taking its normal along the
         // path. Which way a face looks is only which way round it was drawn,
