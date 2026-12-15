@@ -1,0 +1,34 @@
+{
+  "id": "a-modelled-solid-never-vanishes-when-zooming-it",
+  "title": "A modelled solid never vanishes when zooming: it stays drawn when part of it runs off the canvas or the window",
+  "goal": "Zooming the canvas in and out keeps a modelled solid on screen at every zoom. Today a spiral handrail shows while the zoom gesture runs and disappears the moment the zoom settles, when part of it is off screen.",
+  "epic": "3d-modeler",
+  "priority": "p1-high",
+  "seq": 0.2,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T21:21:10.291Z",
+  "updated": "2026-12-15T21:21:10.523Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"when i zoom in and out, sometimes htis spiral disappears specifically when some part of it is offscreen.\" then: \"it reappears when i zoom and then on zoom complete , disappears\". Their screenshot: queue/audits/2026-12-15-user-solid-vanishes-after-zoom.png (Photonz Probe, picture 1600 x 1200, layer Spiral Handrail 643 x 800, zoom 121 percent, the rail running off the window's bottom edge).\n\nSuspect, NOT reproduced: a solid is drawn for only the part that is seen. Sources/PhotonzRender/DocumentRenderer.swift:808 seenPart(of:space:canvas:) picks the visible cells of the layer's region against the canvas and a scale, then modelImage (:679) asks ModelRenderer.draw with region seen.part and pixelSize seen.pixels, and placedInRegion puts it back. ModelRenderer.draw returns nil when Shot.drawable fails (ModelRenderer.swift:195: any side over largestSide 4096, or an empty region), and a nil picture draws nothing. During the gesture the earlier picture is scaled, so it shows; on settle the crisp redraw runs, and if it comes back nil or placed off, the solid vanishes. Check: (1) whether the zoom on settle feeds a part or pixel size past 4096 (render() adds 2 * border to each side AFTER drawable() checks, so a side at exactly 4096 asks for 4098); (2) whether seenPart's 'nothing lands on the frame' branch fires wrongly for a region partly outside the canvas (it returns a 1 x 1 part); (3) whether placedInRegion misplaces the crop. Also check the editor's own visible rect vs document.canvasSize: the layer's box runs past the window, maybe not the canvas.\n\nTrap: do not fix by turning off the seen-part crop (it exists for detail at high zoom and for big 3D sets), and do not just raise largestSide past what the GPU allows.",
+  "acceptance": [
+    "Reproduce first, in a walk: a picture with a modelled solid (the user's case: a Follow Path spiral handrail, Varnished Wood, its box partly past the canvas or window edge), zoom in and out by pinch, the zoom buttons and typed zoom, and photograph after each zoom settles. Record at which zooms and placements it vanishes, and whether it vanishes only when part of the box is off the canvas, off the window, or both. Name the real cause in the audit before fixing.",
+    "Fixed: at every zoom from Fit to 800 percent, and with the solid fully on screen, half off the left, right, top and bottom, and off a corner, the solid is drawn after the zoom settles. Measured in the walk: the solid's pixels on screen after settle are within 2 percent of what the same view drawn whole and cropped shows; zero frames with the solid missing.",
+    "No flash or swap on settle: the sharp redraw replaces the gesture's picture in place, same position and size within 1 px.",
+    "Holds for every 3D layer that goes through the same path: a model file, a device frame, an extruded shape, an add_solid piece; one walk case each.",
+    "A unit test in PhotonzRenderTests for the region calculation that failed (the exact numbers found in the reproduction), red before the fix.",
+    "Audit under queue/audits/ with before and after pictures at full size; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T21:21:10.293Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-15T21:21:10.522Z",
+      "note": "seq 4110 -> 0.2"
+    }
+  ]
+}
