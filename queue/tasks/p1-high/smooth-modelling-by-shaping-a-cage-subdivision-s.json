@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.687Z",
-  "updated": "2026-12-15T14:31:52.423Z",
+  "updated": "2026-12-15T15:08:52.160Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -68,6 +68,10 @@
     {
       "t": "2026-12-15T14:31:52.419Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T15:08:52.159Z",
+      "note": "Slice 2 under way: cage picking in the view (ModelerCagePicking.swift: points/edges/faces by pick mode, face by clicking its surface, hidden behind the surface unless see-through, box pick), drag on the plane facing the eye via Move's draft (arrows hold an axis, typed distance), Move/Rotate/Scale take the cage pick, commands Make Smooth / Extrude ⌥E / Inset I / Loop Cut ⌃R (typed count) / Crease ⇧E / Merge ⌥M / Dissolve ⌃X / Bridge / Smoothness in Edit > Tools + cage right-click + run_command. 17 session tests green. Drag speed: plans kept by shape with the last surface, only what moved points reach recomputed: 5k quad cage level 3 drag frame 484 ms -> 4.2 ms (debug, CPU ruler), equality with a fresh plan tested (3 tests incl. random drags). Chose Option E / Option M over Blender's plain E / M because E and M are the Eraser and Move here (SketchUp's keys, UX-PATTERNS §7: the view's existing keys win, the newcomer moves)."
     }
   ],
   "started": "2026-12-15T14:31:52.418Z",
