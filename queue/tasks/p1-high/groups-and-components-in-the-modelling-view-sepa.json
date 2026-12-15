@@ -1,21 +1,27 @@
 {
   "id": "groups-and-components-in-the-modelling-view-sepa",
-  "title": "Groups and components in the modelling view: separate things never stick together, and copies of a component change together",
-  "goal": "A person can keep a table and a chair as separate things that never merge when they touch, and make a window a component so changing one window changes all of them.",
+  "title": "Parts in the modelling view, the SketchUp way: a model built from separate parts (walls, roof, floor, doors, windows) that group, move together, hide, solo and edit in isolation, using the Layers list's groups",
+  "goal": "A person builds a model as separate parts that never merge when they touch, groups them and moves a group as one, works on one part alone with everything else dimmed or hidden, and hides or solos any part from the Layers list, the same list and groups they already use for pictures. A window can be a component so changing one changes all.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 150,
+  "seq": 0.15,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.678Z",
-  "updated": "2026-12-15T13:43:55.047Z",
+  "updated": "2026-12-15T21:50:12.471Z",
   "deps": [
     "move-rotate-and-scale-in-the-modelling-view-with"
   ],
   "blockedBy": [],
-  "notes": "Split out of a-3d-modeler-part-1 ('Groups keep their geometry apart ... a group can become a component whose copies all change together (reuse Photonz components where it fits)'). The user's SketchUp complaint: loose geometry sticking together by surprise. Kernel: one ModelerBody per group, kept behind the ModelRef store (never inline, part 1 decision); a component is one body referenced by several placements. Photonz components: Sources/PhotonzCore component model (search ComponentDefinition) and the Layers list nesting rule (timeline is the layer list). Depends on the move task (copies need Move).",
+  "notes": "Split out of a-3d-modeler-part-1 ('Groups keep their geometry apart ... a group can become a component whose copies all change together (reuse Photonz components where it fits)'). The user's SketchUp complaint: loose geometry sticking together by surprise. Kernel: one ModelerBody per group, kept behind the ModelRef store (never inline, part 1 decision); a component is one body referenced by several placements. Photonz components: Sources/PhotonzCore component model (search ComponentDefinition) and the Layers list nesting rule (timeline is the layer list). Depends on the move task (copies need Move).\n\nUser, 2026-12-15 (pulled from seq 150 to the front): \"i will need the ability to create mulitple parts that can be grouped and moved together. just like sketchup. we already have the layer groups. so for example, the house model is midding a floor, doors, windows. even the walls and roof should be separate parts, all working together. this is how typically skethcup works is that you can work on a part in isolation, then group it with other things. at any time solo on one of the layres, or hide certain ones... etc.\" Reuse the Layers list's own groups and rows (the user named them); the parts-list item of big-models-stay-workable-a-parts-list-to-browse (hide, lock, isolate) is now delivered here, that task keeps instances at scale and the 60 fps budget.",
   "acceptance": [
+    "Reproduce first: in the audit, with pictures, what happens today when a person draws a floor, then walls touching it, then a roof (do they merge into one solid? can any be picked, moved or hidden alone?).",
+    "Parts are layers: each part is its own row in the Layers list under the model, nested in the same groups the Layers list already has for pictures (Cmd G groups, Shift Cmd G ungroups, drag to regroup, rename by double click). The eye hides a part, the lock locks it, and Option click on an eye (or a Solo button) shows that part or group alone; clicking a row picks it in the viewport and picking in the viewport highlights its row. One list, not a second outliner.",
+    "Moving a group moves every part in it together (Move, Rotate, Scale, typed values, copies), and its parts keep their places relative to each other; one undo per change.",
+    "Edit in isolation: double click a part or group (in the viewport or its row) to enter it; everything else dims (or hides, a choice in the view's Show menu, as SketchUp's Hide rest of model), drawing and push-pull touch only that part, snapping still finds the dimmed parts' points, Esc or clicking outside leaves. The viewport header says which part you are in.",
+    "New geometry goes into the part being edited, or, at the top level, into a new part (so drawing a door on a wall while not inside the wall makes a door part sitting on the wall, not a hole in it; inside the wall it cuts the wall as today).",
+    "The proof: the house from an-elaborate-house-built-now-with-the-modeler-s rebuilt as parts: floor, each wall, roof, each door and window (windows as one component, several copies), grouped as Ground Floor, Upper Floor, Roof. A walk hides the roof, solos the ground floor, enters one wall and pushes a window, moves the Upper Floor group up 10 cm and back, and photographs each step from iso.",
     "Next, Layer > Model a Solid: Make Group (Cmd G) wraps the pick; geometry in different groups never merges, and drawing or pushing inside one never changes another (fuzz test extended with groups: 0 merges across groups)",
     "Double click enters a group to edit it, everything else dims, Esc leaves; the panel says which group you are in",
     "Make Component turns a group into a component; its copies follow every change to one of them; a copy can be made unique",
@@ -43,6 +49,10 @@
     {
       "t": "2026-12-15T13:43:55.046Z",
       "note": "seq 40 -> 150"
+    },
+    {
+      "t": "2026-12-15T21:50:12.470Z",
+      "note": "seq 150 -> 0.15"
     }
   ]
 }

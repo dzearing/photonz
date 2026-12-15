@@ -5,11 +5,11 @@
   "epic": "3d-modeler",
   "priority": "p1-high",
   "seq": 0.2,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T21:21:10.291Z",
-  "updated": "2026-12-15T21:21:10.523Z",
+  "updated": "2026-12-15T21:49:05.631Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"when i zoom in and out, sometimes htis spiral disappears specifically when some part of it is offscreen.\" then: \"it reappears when i zoom and then on zoom complete , disappears\". Their screenshot: queue/audits/2026-12-15-user-solid-vanishes-after-zoom.png (Photonz Probe, picture 1600 x 1200, layer Spiral Handrail 643 x 800, zoom 121 percent, the rail running off the window's bottom edge).\n\nSuspect, NOT reproduced: a solid is drawn for only the part that is seen. Sources/PhotonzRender/DocumentRenderer.swift:808 seenPart(of:space:canvas:) picks the visible cells of the layer's region against the canvas and a scale, then modelImage (:679) asks ModelRenderer.draw with region seen.part and pixelSize seen.pixels, and placedInRegion puts it back. ModelRenderer.draw returns nil when Shot.drawable fails (ModelRenderer.swift:195: any side over largestSide 4096, or an empty region), and a nil picture draws nothing. During the gesture the earlier picture is scaled, so it shows; on settle the crisp redraw runs, and if it comes back nil or placed off, the solid vanishes. Check: (1) whether the zoom on settle feeds a part or pixel size past 4096 (render() adds 2 * border to each side AFTER drawable() checks, so a side at exactly 4096 asks for 4098); (2) whether seenPart's 'nothing lands on the frame' branch fires wrongly for a region partly outside the canvas (it returns a 1 x 1 part); (3) whether placedInRegion misplaces the crop. Also check the editor's own visible rect vs document.canvasSize: the layer's box runs past the window, maybe not the canvas.\n\nTrap: do not fix by turning off the seen-part crop (it exists for detail at high zoom and for big 3D sets), and do not just raise largestSide past what the GPU allows.",
@@ -29,6 +29,11 @@
     {
       "t": "2026-12-15T21:21:10.522Z",
       "note": "seq 4110 -> 0.2"
+    },
+    {
+      "t": "2026-12-15T21:49:05.627Z",
+      "note": "claimed by go loop"
     }
-  ]
+  ],
+  "started": "2026-12-15T21:49:05.626Z"
 }
