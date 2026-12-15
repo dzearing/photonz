@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-15T13:43:56.541Z",
+  "updated": "2026-12-15T14:06:48.195Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -163,6 +163,10 @@
     {
       "t": "2026-12-15T13:43:56.540Z",
       "note": "seq 210 -> 320"
+    },
+    {
+      "t": "2026-12-15T14:06:48.194Z",
+      "note": "2026-12-15 run 49536350895 (commit 23b100634): slice 1 red on LightTransportPerfTests.swift:30 aPreviewFrameAt1080pStaysInsideItsBudget (stopwatch on the runner); slice 3 red on ModelerViewportPerfTests.swift:550 'Four 4K blueprints add under 1 ms' (cost 1.705 ms) and ModelerFuzzTests.swift:341 pushPulls 199 > 200; slice 2 parked in VideoExportBudgetTests.scrollingText / RecordingFileWriterTests.smallerFiles / BusyVideoSizeTests.aRecordingsWeighIsWhatLands until the 30 minute timeout. The fuzz floor is not a bug: the count varies per process (216 to 236 for slice 0 here across three runs), the sweep runner lowered that floor to 150 with a comment. The two stopwatch budgets and the parked slice are left to this task."
     }
   ]
 }

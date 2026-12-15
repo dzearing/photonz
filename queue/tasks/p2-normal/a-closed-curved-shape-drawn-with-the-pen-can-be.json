@@ -1,0 +1,27 @@
+{
+  "id": "a-closed-curved-shape-drawn-with-the-pen-can-be",
+  "title": "A closed curved shape drawn with the Pen can be push-pulled into a solid",
+  "goal": "A person draws a closed shape with curves using the Pen in the modelling view (a rounded tab, a cove outline) and pulls it up with Push Pull into a solid whose curved sides stay smooth, as they can a rectangle or a circle today. Today such a shape can only be swept with Follow Path; Push Pull ignores it.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 27.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T14:30:28.263Z",
+  "updated": "2026-12-15T14:30:28.266Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by sweep-a-curved-profile-along-any-curved-path-the slice 3: a closed flat Pen drawing is kept as a SHAPE (ModelerBody.paths, a closed ModelerSweepPath of true cubics, ModelerBody.isShape) rather than a B-rep face, because the kernel edges (ModelerCurve) are only lines and arcs; push-pull, imprint and offset would each need a cubic edge kind (or a Bezier cylinder surface for the side walls). Follow Path already carries shapes as profiles.",
+  "acceptance": [
+    "Push Pull on a closed flat Pen shape pulls it into a closed solid, its Bezier sides kept as smooth curved walls (no visible facets at 4K)",
+    "The pulled solid takes the other modeler tools a push-pulled rectangle does (draw on its top, push-pull again, Offset its top), with the solid checks green",
+    "A walk at Next defaults draws a curved shape with the Pen, pulls it up and draws on its top, with real pictures"
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T14:30:28.265Z",
+      "note": "created (manual)"
+    }
+  ]
+}
