@@ -204,6 +204,13 @@ struct ModelerHintMark: View {
             case .endpoint:
                 Circle().fill(red).frame(width: 9, height: 9)
                     .overlay(Circle().stroke(.white, lineWidth: 1.5))
+            case .division:
+                // A tick across the edge: a point Divide left.
+                ZStack {
+                    Circle().fill(.white).frame(width: 10, height: 10)
+                    Circle().stroke(red, lineWidth: 2).frame(width: 8, height: 8)
+                    Circle().fill(red).frame(width: 3, height: 3)
+                }
             case .midpoint:
                 Rectangle().fill(red).frame(width: 8, height: 8).rotationEffect(.degrees(45))
                     .overlay(Rectangle().stroke(.white, lineWidth: 1.2).frame(width: 8, height: 8).rotationEffect(.degrees(45)))
@@ -317,6 +324,9 @@ struct ModelerPickMarks: View {
         let picker = session.picker
         let hidden: (Vec3) -> Bool = { through ? false : picker.isHidden($0, from: eye) }
         let box = controller.pickBox.flatMap { $0.pane == pane ? $0 : nil }
+        // Divide's points: the ones it left, and the ones it would leave.
+        let divisions = session.body.liveDivisions
+        let dividing = session.divisionPreview
         Canvas { ctx, _ in
             let accent = GraphicsContext.Shading.color(.accentColor)
             // Select's box, under everything it picks so the picks and the
@@ -380,6 +390,23 @@ struct ModelerPickMarks: View {
                 if let b = run.last { dot(b, radius: 3.5) }
             }
             for v in marks.points { dot(v, radius: 4.5) }
+            // Divide's points, over the picks (the edge being divided is
+            // usually the picked one): small and dark ringed in white where they
+            // were left, the redline red while a divide is under way.
+            for p in divisions {
+                guard let c = camera.project(p, in: size) else { continue }
+                let r = CGRect(x: c.x - 3.5, y: c.y - 3.5, width: 7, height: 7)
+                var layer = ctx
+                if hidden(p) { layer.opacity = 0.3 }
+                layer.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
+                layer.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
+            }
+            for p in dividing {
+                guard let c = camera.project(p, in: size) else { continue }
+                let r = CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)
+                ctx.fill(Path(ellipseIn: r), with: .color(Color(nsColor: ModelerSceneNSView.redline)))
+                ctx.stroke(Path(ellipseIn: r), with: .color(.white), lineWidth: 1.5)
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

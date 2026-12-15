@@ -284,3 +284,68 @@ struct ModelerGuideTests {
         #expect(abs(along.length - 1) < 1e-12)
     }
 }
+
+/// The tape measure from point to point, then a typed length: the model is
+/// resized so that distance becomes the length typed (SketchUp's way of
+/// putting a traced model to scale), one undo.
+@Suite("Modeler tape measure resize")
+struct ModelerTapeResizeTests {
+
+    @Test("Two points clicked read their distance and lay no guide; a typed length resizes the model about the origin")
+    func resizesToTypedLength() throws {
+        var s = try ModelerGuideTests.session()
+        // Corner to corner along the top's front edge: 2 m.
+        _ = ModelerGuideTests.click(&s, -0.99, 0.99)
+        _ = ModelerGuideTests.click(&s, 0.99, 0.99)
+        #expect(s.draft == nil)
+        #expect(s.guides.isEmpty)
+        #expect(s.readout == "2 m")
+        ModelerGuideTests.type(&s, "3m")
+        #expect(s.readout == "3m")
+        let entered = s.enter()
+        let steps = try #require(entered)
+        #expect(steps == [.resize(by: 1.5)])
+        var body = s.body
+        try body.run(steps)
+        #expect(body.check().isEmpty)
+        #expect(abs(body.volume() - 4 * 1.5 * 1.5 * 1.5) < 1e-9)
+        let box = try #require(body.bounds())
+        #expect(ModelerGuideTests.near(box.0, Vec3(-1.5, 0, -1.5)) && ModelerGuideTests.near(box.1, Vec3(1.5, 1.5, 1.5)))
+        // Nothing is left measured.
+        #expect(s.readout == nil)
+    }
+
+    @Test("A point clicked off the model still lays a guide point, and a length typed while dragging still does")
+    func guidePointsStay() throws {
+        var s = try ModelerGuideTests.session()
+        _ = ModelerGuideTests.click(&s, 0.99, 0.99)
+        _ = ModelerGuideTests.click(&s, 0.4, 0.6)
+        #expect(s.guides.count == 1)
+        #expect(s.readout == nil)
+    }
+
+    @Test("Escape or another tool forgets the measurement; an empty or zero length resizes nothing")
+    func forgets() throws {
+        var s = try ModelerGuideTests.session()
+        _ = ModelerGuideTests.click(&s, -0.99, 0.99)
+        _ = ModelerGuideTests.click(&s, 0.99, 0.99)
+        s.cancel()
+        #expect(s.readout == nil)
+        _ = ModelerGuideTests.click(&s, -0.99, 0.99)
+        _ = ModelerGuideTests.click(&s, 0.99, 0.99)
+        ModelerGuideTests.type(&s, "0")
+        let zero = s.enter()
+        #expect(zero == nil)
+        _ = ModelerGuideTests.click(&s, -0.99, 0.99)
+        _ = ModelerGuideTests.click(&s, 0.99, 0.99)
+        s.setTool(.line)
+        #expect(s.readout == nil)
+    }
+
+    @Test("A body with a sweep, a drawn path or a smooth object is not resized")
+    func refusesWhatItCannotScale() throws {
+        var body = ModelerBody()
+        try body.run([.drawPath(ModelerSweepPath(start: Vec3(0, 0, 0), segments: [.line(to: Vec3(1, 0, 0))]))])
+        #expect(throws: ModelerError.self) { try body.resize(by: 2) }
+    }
+}

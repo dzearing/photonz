@@ -1481,6 +1481,10 @@ struct EditorCommands: Commands {
         // has it too); a closed solid's faces already face out.
         Button("Reverse Faces") { modeler.reversibleFace.map(modeler.reverseFaces) }
             .disabled(modeler.reversibleFace == nil)
+        // The picked edge cut into equal pieces (the edge's right-click menu
+        // has it too, SketchUp's place for it).
+        Button("Divide") { editor?.run(.modelerDivide) }
+            .disabled(modeler.session.pickedEdge == nil)
         Divider()
         ForEach(ModelerAxis.allCases, id: \.self) { axis in
             Button("Lock \(axis.title) Axis") { modeler.holdAxis(axis) }

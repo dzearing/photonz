@@ -580,7 +580,7 @@ final class ModelerStage {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
         case .helix(let plane, _, _, _, _): (nil, plane)
         case .pen(let d): (d.face, d.plane)
-        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale, .path, .reshape: nil
+        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale, .path, .reshape, .divide: nil
         }
     }
 
@@ -926,6 +926,14 @@ final class ModelerSceneNSView: SCNView {
         let r = ray(viewPoint(event))
         let session = controller.session
         let menu = NSMenu()
+        // On an edge: Divide, SketchUp's place for it.
+        if let edge = session.picker.edge(along: r, throughFaces: session.seesThrough)?.edge {
+            let item = NSMenuItem(title: "Divide", action: #selector(divideFromMenu(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = edge
+            menu.addItem(item)
+            menu.addItem(.separator())
+        }
         // On a sweep: how it holds its profile, switched in place.
         if let sweep = session.picker.sweep(along: r), let hold = session.body.sweeps?[sweep]?.hold {
             let item = NSMenuItem(title: "Keep Level", action: #selector(switchSweepHold(_:)), keyEquivalent: "")
@@ -956,6 +964,7 @@ final class ModelerSceneNSView: SCNView {
             if !menu.items.isEmpty { menu.addItem(.separator()) }
             for item in blueprintItems(b) { menu.addItem(item) }
         }
+        if menu.items.last?.isSeparatorItem == true { menu.removeItem(at: menu.items.count - 1) }
         guard !menu.items.isEmpty else { return nil }
         controller.activate(pane)
         return menu
@@ -987,6 +996,11 @@ final class ModelerSceneNSView: SCNView {
                 row("Lock Blueprint", #selector(lockBlueprint(_:))),
                 .separator(),
                 row("Delete Blueprint", #selector(deleteBlueprint(_:)))]
+    }
+
+    @objc private func divideFromMenu(_ sender: NSMenuItem) {
+        guard let edge = sender.representedObject as? Int else { return }
+        controller.startDivide(edge: edge)
     }
 
     @objc private func sizeBlueprint(_ sender: NSMenuItem) {

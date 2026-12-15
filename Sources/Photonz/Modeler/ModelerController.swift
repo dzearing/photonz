@@ -416,6 +416,17 @@ final class ModelerController {
         if let steps { apply(steps) }
     }
 
+    /// Edit > Tools > Divide with a count: the picked edge divided at once.
+    func dividePicked(into n: Int) {
+        act { session in session.dividePickedStep(into: n).map { [$0] } }
+    }
+
+    /// The right-click menu's Divide: the count follows the pointer along
+    /// the edge, a typed count and Return lands it.
+    func startDivide(edge: Int) {
+        change { _ = $0.startDivide(edge: edge) }
+    }
+
     func setTool(_ tool: ModelerTool) {
         change { $0.setTool(tool) }
     }
@@ -641,7 +652,7 @@ final class ModelerController {
         change { $0.holdOption(event.modifierFlags.contains(.option)) }
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, or leave the view
-            if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil {
+            if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil || session.measured != nil {
                 change { $0.cancel() }
             } else {
                 editor?.closeModeler()

@@ -177,3 +177,60 @@ extension ModelerPicker {
         return best.map { ($0.index, $0.t) }
     }
 }
+
+// MARK: Resizing to a measured length
+
+/// The tape measure's last measurement between two points of the model,
+/// kept after the second click so a length typed then resizes the model to
+/// it (SketchUp's way of putting a traced model to scale).
+public struct ModelerMeasure: Hashable, Sendable {
+    public var from: Vec3
+    public var to: Vec3
+    public var length: Double { (to - from).length }
+}
+
+extension ModelerBody {
+    /// The whole body grown or shrunk by `k` about the origin, so what sits
+    /// on the ground stays on it; Divide's points go with their edges.
+    /// Throws, changing nothing, for a factor of 0 or less, or a body with a
+    /// sweep, a drawn path or a smooth object, which it cannot reach.
+    public mutating func resize(by k: Double) throws {
+        guard k.isFinite, k > 1e-9 else { throw ModelerError.zeroDistance }
+        guard (sweeps ?? [:]).isEmpty, (paths ?? [:]).isEmpty, (cages ?? [:]).isEmpty else {
+            throw ModelerError.cannotResize
+        }
+        guard abs(k - 1) > 1e-12, !vertices.isEmpty else { return }
+        let saved = self
+        do {
+            try transformUnchecked(Set(vertices.keys), .scale(centre: .zero, factors: Vec3(k, k, k)))
+            if let problem = check().first { throw ModelerError.wouldBreak(problem) }
+        } catch {
+            self = saved
+            throw error
+        }
+    }
+}
+
+extension ModelerSession {
+    /// The points a tape's second click measures to rather than laying a
+    /// guide point on.
+    static let tapePoints: Set<ModelerInference.Kind> = [.endpoint, .midpoint, .division, .center, .guideCrossing,
+                                                         .guideEdge, .guidePoint]
+
+    /// A length typed now resizes the model to the last measurement.
+    var takesResizeLength: Bool { draft == nil && measured != nil && tool == .tape }
+
+    /// Return after a length typed to a measurement: the model resized so
+    /// the measured distance becomes that length.
+    mutating func enterResize() -> [ModelerStep]? {
+        defer {
+            typed = ""
+            measured = nil
+        }
+        guard let m = measured, m.length > ModelerBody.tolerance * 100,
+              let length = units.values(typed)?.first, length > 0 else { return nil }
+        let k = length / m.length
+        guard abs(k - 1) > 1e-9 else { return nil }
+        return [.resize(by: k)]
+    }
+}

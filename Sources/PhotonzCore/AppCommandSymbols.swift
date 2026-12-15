@@ -309,6 +309,7 @@ extension AppCommandID {
         case .modelerDeleteGuides: "eraser.line.dashed"
         case .modelerRoundCorners: "app.dashed"
         case .modelerKeepLevel: "level"
+        case .modelerDivide: "squareshape.split.3x3"
         case .modelerPickMode: "point.3.filled.connected.trianglepath.dotted"
         case .modelerUnits: "numbers.rectangle"
         }

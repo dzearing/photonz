@@ -16,7 +16,8 @@
    `model_solid`, metres, y up. `draw` `rectangle` on `ground`,
    `pushPull` `last` up; a `circle` pushed in cuts a hole. Shapes may
    cross a face's edge (a door); a `line` of `points` splits a face;
-   `erase` a point on a line rejoins; `offset` a face by a negative
+   `erase` a point on a line rejoins; `divide` a point on an edge `into`
+   n leaves points a person's lines snap to; `offset` a face by a negative
    `distance` insets it (`round` corners) to push in, a frame or recess. A
    `polygon` `on` `air` stands where its points are (anticlockwise from the
    side it faces): a roof's end or an overhanging storey, pulled to sit on

@@ -111,6 +111,12 @@ public enum ModelerStep: Hashable, Sendable {
     /// The edge passing nearest the point (within 5 cm) erased: two pieces
     /// of one flat face join again; a lone face goes.
     case erase(near: Vec3)
+    /// The edge passing nearest the point (within 5 cm) divided into `into`
+    /// equal pieces, leaving points to snap to (`ModelerDivide.swift`).
+    case divide(near: Vec3, into: Int)
+    /// The whole body grown or shrunk by a factor about the origin, its
+    /// division points with it (the tape measure's resize).
+    case resize(by: Double)
     /// A flat face's outline copied this far outside it (positive) or
     /// inside it (negative), corners sharp or rounded (`ModelerOffset.swift`).
     case offset(ModelerFaceChoice, by: Double, round: Bool)
@@ -315,6 +321,13 @@ extension ModelerBody {
             return try erase(edge: e) ?? last ?? -1
         case .offset(let choice, let d, let round):
             return try offset(face(choice, last: last), by: d, round: round)
+        case .divide(let p, let n):
+            guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
+            try divide(edge: e, into: n)
+            return last ?? -1
+        case .resize(let k):
+            try resize(by: k)
+            return last ?? -1
         case .transform(let picks, let motion, let copies):
             for case .face(let id) in picks where faces[id] == nil { throw ModelerError.noSuchFace }
             if copies.isEmpty {
@@ -407,7 +420,8 @@ extension ModelerBody {
         case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
         case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _), .reverse(let c):
             subject = faceName(c)
-        case .erase: subject = "the edge"
+        case .erase, .divide: subject = "the edge"
+        case .resize: subject = "the model"
         case .transform: subject = "what was picked"
         case .transformSolid(let c, _, _): subject = "the solid with " + faceName(c)
         case .followPath(_, let reshape): subject = reshape.map { "sweep \($0)" } ?? "the sweep"
@@ -456,6 +470,8 @@ extension ModelerBody {
             return "a face joined to \(subject) would have to bend to follow it (a corner lifted alone, the side of a cylinder slid sideways, a circle stretched into an oval), so nothing moved."
         case .cannotCopy:
             return "a face whose outline mixes straight sides and arcs is copied only with its whole solid: add \"whole\": true."
+        case .cannotResize:
+            return "the model has a sweep, a drawn path or a smooth object, which a resize cannot reach yet; scale each solid with \"whole\": true instead."
         }
     }
 }
@@ -710,7 +726,7 @@ extension AgentTools {
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: through a solid it cuts a hole), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess).", "items": ["type": "object", "properties": [
                 "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
                 "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -718,6 +734,8 @@ extension AgentTools {
                 "points": ["type": "array", "description": "A polygon's or line's corners, [[x,y,z], ...]; in a cage step, point numbers."],
                 "line": ["type": ["string", "integer"]],
                 "erase": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "divide": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "into": ["type": "integer", "minimum": 2, "maximum": 1000],
                 "split": ["type": ["string", "integer"]],
                 "from": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "to": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -875,6 +893,13 @@ extension AgentTools {
         if step["erase"] != nil {
             guard let at = point("erase"), let at else { return fail("erase is a point on the edge, [x, y, z].") }
             return .success(.erase(near: at))
+        }
+        if step["divide"] != nil {
+            guard let at = point("divide"), let at else { return fail("divide is a point on the edge, [x, y, z].") }
+            guard let n = step["into"]?.intValue, n >= 2, n <= 1_000 else {
+                return fail("a divide needs into, the number of equal pieces, 2 to 1000.")
+            }
+            return .success(.divide(near: at, into: n))
         }
         if step["split"] != nil {
             guard let chosen = face(step["split"]), let f = chosen else { return fail("split is a face's id or last.") }

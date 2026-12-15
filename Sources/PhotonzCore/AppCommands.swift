@@ -312,6 +312,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerDeleteGuides = "modeler_delete_guides"
     case modelerRoundCorners = "modeler_round_corners"
     case modelerKeepLevel = "modeler_keep_level"
+    case modelerDivide = "modeler_divide"
     case modelerPickMode = "modeler_pick_mode"
     case modelerUnits = "modeler_units"
 }
@@ -1170,6 +1171,14 @@ public enum AppCommandTable {
                                  "A picture file to stand in the active viewport's view (top, front, right, back, left or bottom; from Iso, the nearest of them, shown in perspective too). Left out, an open panel asks. set_blueprint sizes, moves, fades and locks it.")],
                  also: ["Blueprint", "Reference Image", "Background Image", "Image Plane", "Place Reference",
                         "Trace Image", "Underlay"]),
+            // Divide (`ModelerDivide.swift`): the picked edge cut into equal
+            // pieces, its points left to snap to; also on an edge's
+            // right-click menu.
+            make(.modelerDivide, "Divide", "Edit > Tools", .edit,
+                 needs: "an edge picked in the modelling view",
+                 options: [.init("into", .amount(minimum: 2, maximum: 1000),
+                                 "How many equal pieces. Left out, Divide starts on the edge: moving along it changes the count, a typed count and Return lands it.")],
+                 also: ["Divide Edge", "Segments", "Split Edge Evenly", "Equal Parts", "Divide Line"]),
             make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
                  needs: "guides laid with the Tape Measure in the modelling view",
                  also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),

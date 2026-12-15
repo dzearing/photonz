@@ -50,6 +50,8 @@ public enum ModelerAxis: String, CaseIterable, Hashable, Codable, Sendable {
 public struct ModelerInference: Hashable, Sendable {
     public enum Kind: Hashable, Sendable {
         case endpoint, midpoint, center, onEdge, onFace
+        /// A point Divide left on an edge (`ModelerDivide.swift`).
+        case division
         /// On the grid, or where the pointer is with no grid.
         case grid
         /// Where two guides cross, where a guide meets an edge, a guide
@@ -93,6 +95,7 @@ public struct ModelerInference: Hashable, Sendable {
         switch kind {
         case .endpoint: return "Endpoint"
         case .midpoint: return "Midpoint"
+        case .division: return "Division"
         case .center: return "Center"
         case .onEdge: return "On edge"
         case .guideCrossing: return "Guide crossing"
@@ -142,6 +145,8 @@ extension ModelerPicker {
         }
         // The points of paths and shapes drawn on their own.
         for p in body.pathAnchors where inPlane(p) { out.append(SnapPoint(point: p, kind: .endpoint)) }
+        // The points Divide left on edges.
+        out += divisionSnaps(on: plane)
         for id in body.edges.keys.sorted() {
             guard let edge = body.edges[id] else { continue }
             let a = body.position(edge.start), b = body.position(edge.end)
@@ -277,7 +282,7 @@ extension ModelerPicker {
         }
 
         // A point: the nearest of the first kind within reach.
-        for kind in [ModelerInference.Kind.endpoint, .guideCrossing, .guideEdge, .midpoint, .guidePoint, .center] {
+        for kind in [ModelerInference.Kind.endpoint, .guideCrossing, .guideEdge, .midpoint, .division, .guidePoint, .center] {
             let near = points.filter { $0.kind == kind && ($0.point - p).length <= reach }
             if let hit = near.min(by: { ($0.point - p).length < ($1.point - p).length }) {
                 return Self.withAxis(ModelerInference(point: hit.point, kind: kind, edge: hit.edge), from: from)

@@ -237,6 +237,9 @@ public enum ModelerError: Error, Hashable, Sendable {
     /// A face whose outline mixes straight sides and arcs is copied only
     /// with the whole solid it belongs to.
     case cannotCopy
+    /// The tape measure's resize reaches faces and their edges only, not
+    /// sweeps, drawn paths or smooth objects.
+    case cannotResize
 }
 
 /// How finely round things are cut into triangles for drawing.

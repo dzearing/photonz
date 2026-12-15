@@ -688,6 +688,9 @@ public enum ModelerDraft: Hashable, Sendable {
     /// A sweep's path point being moved with Select: the sweep, which point,
     /// the plane it moves on, from where to where.
     case reshape(sweep: Int, anchor: Int, plane: ModelerPlane, from: Vec3, to: Vec3)
+    /// Divide: an edge, the pieces it is being cut into, and where the
+    /// pointer meets it (`ModelerDivide.swift`).
+    case divide(edge: Int, count: Int, to: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -745,6 +748,9 @@ public enum ModelerDraft: Hashable, Sendable {
             return d.outline
         case .reshape(_, _, _, let from, let to):
             return [from, to]
+        case .divide:
+            // The view draws its points (`ModelerSession.divisionPreview`).
+            return []
         }
     }
 
@@ -800,6 +806,8 @@ public enum ModelerDraft: Hashable, Sendable {
             return units.words((d.world(last.point) - d.to).length)
         case .reshape(_, _, _, let from, let to):
             return units.words((to - from).length)
+        case .divide(_, let n, _):
+            return "\(n) segments"
         }
     }
 
@@ -833,9 +841,9 @@ public enum ModelerDraft: Hashable, Sendable {
             // The way the pointer went; inside before it has gone either way.
             return .offset(face: face, plane: plane, distance: signed(first, like: d == 0 ? -1 : d), round: round,
                            outline: outline, to: to)
-        case .protractor, .rotate, .scale:
-            // An angle or a factor, not a length: `ModelerSession.enter`
-            // reads it.
+        case .protractor, .rotate, .scale, .divide:
+            // An angle, a factor or a count, not a length:
+            // `ModelerSession.enter` reads it.
             return self
         case .move(let grab, let plane, let to):
             let dir = (to - grab).length > 1e-9 ? (to - grab).normalized : plane.u
@@ -880,7 +888,7 @@ public enum ModelerDraft: Hashable, Sendable {
         case .offset(let face, _, let d, let round, _, _):
             guard abs(d) > tiny else { return nil }
             return [.offset(.id(face), by: d, round: round)]
-        case .line, .tape, .protractor, .move, .rotate, .scale, .path, .helix, .pen, .reshape:
+        case .line, .tape, .protractor, .move, .rotate, .scale, .path, .helix, .pen, .reshape, .divide:
             // A line lands as it is clicked (`ModelerSession.click`); the
             // tape and the protractor lay a guide, which is no step of the
             // body.
@@ -966,6 +974,9 @@ public struct ModelerSession: Sendable {
     public private(set) var guides: [ModelerGuide] = []
     /// Guides are drawn and drawn to; hidden, they are neither.
     public var showsGuides = true
+    /// The tape's last point-to-point measurement, while a typed length
+    /// could resize the model to it (`ModelerGuides.swift`).
+    public internal(set) var measured: ModelerMeasure?
     /// The guide Select last clicked, by its place in `guides`: what Delete
     /// takes.
     public private(set) var pickedGuide: Int?
@@ -1205,6 +1216,7 @@ public struct ModelerSession: Sendable {
 
     /// Drops what is being drawn, and anything typed for it.
     public mutating func cancel() {
+        measured = nil
         draft = nil
         preview = nil
         typed = ""
@@ -1220,7 +1232,10 @@ public struct ModelerSession: Sendable {
     /// The measurement beside what is being drawn: what was typed while it
     /// is being typed, its size otherwise.
     public var readout: String? {
-        guard let draft else { return takesArrayCount && !typed.isEmpty ? typed : nil }
+        guard let draft else {
+            if takesResizeLength, let measured { return typed.isEmpty ? units.words(measured.length) : typed }
+            return takesArrayCount && !typed.isEmpty ? typed : nil
+        }
         if !typed.isEmpty { return typed }
         let words = draft.readout(units)
         return words.isEmpty ? nil : words
@@ -1239,7 +1254,8 @@ public struct ModelerSession: Sendable {
         case .scale(let anchor, let grab, let f)?: return anchor + ModelerMotion.stretch(grab - anchor, f)
         case .path(_, _, _, let to)?, .helix(_, _, _, let to, _)?, .reshape(_, _, _, _, let to)?: return to
         case .pen(let d)?: return d.to
-        case nil: return lastCopy?.at
+        case .divide(_, _, let to)?: return to
+        case nil: return measured?.to ?? lastCopy?.at
         }
     }
 
@@ -1332,6 +1348,7 @@ public struct ModelerSession: Sendable {
         }
         pressedAt = point
         dragged = false
+        measured = nil
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         switch tool {
@@ -1419,7 +1436,8 @@ public struct ModelerSession: Sendable {
     /// landing on, else an edge or a guide line (guides then run parallel
     /// to it), else the place on the face or ground.
     private func tapeStart(_ ray: ModelerRay, hit: ModelerSurfaceHit) -> ModelerTapeStart? {
-        let points: Set<ModelerInference.Kind> = [.endpoint, .midpoint, .center, .guideCrossing, .guideEdge, .guidePoint]
+        let points: Set<ModelerInference.Kind> = [.endpoint, .midpoint, .division, .center, .guideCrossing, .guideEdge,
+                                                  .guidePoint]
         if let plane = hit.plane {
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil, grid: 0)
             if points.contains(found.kind) { return .point(found.point) }
@@ -1501,6 +1519,10 @@ public struct ModelerSession: Sendable {
 
     private mutating func follow(_ ray: ModelerRay) {
         guard typed.isEmpty, let draft else { return }
+        if case .divide = draft {
+            followDivide(ray)
+            return
+        }
         if movesSomething {
             followMove(ray)
             return
@@ -1606,6 +1628,8 @@ public struct ModelerSession: Sendable {
             followPen(ray)
         case .reshape:
             followReshape(ray)
+        case .divide:
+            followDivide(ray)
         }
     }
 
@@ -1784,9 +1808,18 @@ public struct ModelerSession: Sendable {
 
     private mutating func commit() -> [ModelerStep]? {
         guard let draft else { return nil }
+        if case .divide = draft { return commitDivide() }
         if movesSomething {
             if case .rotate(_, _, nil, _) = draft { return nil }
             return commitMove()
+        }
+        if case .tape(.point(let from), let to) = draft, typed.isEmpty, let kind = inference?.kind,
+           Self.tapePoints.contains(kind), (to - from).length > ModelerBody.tolerance * 100 {
+            // Point to point: a measurement, which a typed length can then
+            // resize the model to; a guide point on a point adds nothing.
+            cancel()
+            measured = ModelerMeasure(from: from, to: to)
+            return nil
         }
         if case .tape = draft {
             if let guide = layingGuide { guides.append(guide.normalized) }
@@ -1812,7 +1845,7 @@ public struct ModelerSession: Sendable {
     /// A character typed. True when it went to the size being typed; false
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
     public mutating func type(_ ch: Character) -> Bool {
-        guard draft != nil || takesArrayCount, let lower = ch.lowercased().first,
+        guard draft != nil || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
               Self.sizeCharacters.contains(lower) else { return false }
         // The pen takes no sizes: its points are placed by hand.
         if case .pen? = draft { return false }
@@ -1827,10 +1860,12 @@ public struct ModelerSession: Sendable {
 
     /// Return: the size typed (or the shape as drawn) lands.
     public mutating func enter() -> [ModelerStep]? {
+        if takesResizeLength { return enterResize() }
         if takesArrayCount { return enterArray() }
         if movesSomething { return enterMove() }
         guard var draft else { return nil }
         if case .pen = draft { return finishPen() }
+        if case .divide = draft { return commitDivide() }
         if case .protractor(let plane, let centre, let base, let to) = draft {
             // An angle (45) or a slope (1:2), the way the pointer swung.
             guard let base else {
@@ -1896,6 +1931,7 @@ public struct ModelerSession: Sendable {
         case .nothingPicked: "Pick something first"
         case .wouldBend: "A face beside it would bend"
         case .cannotCopy: "Copy the whole solid"
+        case .cannotResize: "Resize works on faces only"
         }
     }
 }

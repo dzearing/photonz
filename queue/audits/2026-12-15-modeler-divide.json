@@ -1,0 +1,28 @@
+{
+  "feature": "Divide an edge, and resize the model with the tape measure",
+  "epic": "modeler-3d",
+  "summary": "Right-click an edge (or Edit > Tools > Divide with an edge picked) to cut it into equal segments: the count follows the pointer along the edge or you type it, and the points it leaves are snapped to as Division. The Tape Measure from one point of the model to another reads the distance, and typing a new length resizes the whole model to it, as SketchUp does.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from the walk Scripts/playtest/modeler-divide-walk.json (real window captures).",
+  "switched": {},
+  "try": [
+    { "do": "Layer > Model a Solid, draw a rectangle with R and push it up with P. With Select, click one of its top edges.", "shot": "2026-12-15-divide-1-edge-picked-sc.png" },
+    { "do": "Right-click the edge and choose Divide (or Edit > Tools > Divide). Move the pointer along the edge: more red dots toward an end, the tag says how many segments.", "shot": "2026-12-15-divide-2-dividing-sc.png" },
+    { "do": "Type 4 and press Return: three small dots stay on the edge at the quarters.", "shot": "2026-12-15-divide-4-divided-sc.png" },
+    { "do": "Press L and move near a dot: the hint says Division. Near the middle it says Midpoint.", "shot": "2026-12-15-divide-5-division-hint-sc.png" },
+    { "do": "Press Command Z: the divide comes off, one undo.", "shot": "2026-12-15-divide-7-undone-sc.png" },
+    { "do": "Press T, click one corner of the top, then the next corner: the tag reads the distance and no guide is laid.", "shot": "2026-12-15-divide-9-measured-sc.png" },
+    { "do": "Type a new length (5m) and press Return: the whole model is resized so that edge is 5 m. Command Z puts it back.", "shot": "2026-12-15-divide-10-resized-sc.png" }
+  ],
+  "evaluate": [
+    "Does Divide on the edge's right-click menu, with the count following the pointer, feel like SketchUp's?",
+    "Are the small dark dots on a divided edge easy enough to see, or should they only show while drawing?",
+    "Is resizing straight away on Return (Command Z to take it back) better than SketchUp's 'resize the model?' question?",
+    "Does 'Division' in the snap hint read clearly next to Midpoint and Endpoint?"
+  ],
+  "rough": [
+    "Divide leaves marks on the edge rather than splitting it into real segments (the kernel joins straight segments back into one). A line drawn to a mark splits the edge there, so drawing works the same; the panel still counts one edge.",
+    "Guides laid with the tape measure stay where they are when the model is resized; resize also refuses a model with a sweep, a drawn path or a smooth object ('Resize works on faces only').",
+    "The right-click Divide row is not driven by a walk (an open menu needs the Mac to itself); the walk uses Edit > Tools > Divide through run_command, which runs the same code after the menu.",
+    "No mock draws Divide or the resize; Divide sits on the edge's right-click menu and in Edit > Tools by the placement table (actions live where you click, every command in the menu bar)."
+  ]
+}

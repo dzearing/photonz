@@ -143,11 +143,14 @@ extension ModelerBody {
         if case .scale(_, let f) = motion {
             guard f.x > 1e-9, f.y > 1e-9, f.z > 1e-9, f.isFiniteVector else { throw ModelerError.wouldBreak("a scale of 0 or less") }
         }
+        // Divide's points keep their share of the edge they sit on.
+        let divided = divisionShares()
         for v in moving {
             guard var vertex = vertices[v] else { continue }
             vertex.position = motion.apply(vertex.position)
             vertices[v] = vertex
         }
+        defer { replaceDivisions(divided) }
         // Edges: a line follows its corners; an arc moves only whole.
         for (id, edge) in edges {
             let s = moving.contains(edge.start), e = moving.contains(edge.end)

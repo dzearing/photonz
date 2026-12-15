@@ -396,6 +396,8 @@ extension ModelerSession {
     /// sweep's path point, or one is being moved.
     public var pressesSomething: Bool {
         if case .reshape? = draft { return true }
+        // A divide under way lands on the next click, whatever is in hand.
+        if case .divide? = draft { return true }
         return tool == .select && draft == nil && hoverJoint != nil
     }
 

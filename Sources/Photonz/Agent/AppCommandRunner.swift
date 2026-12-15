@@ -408,6 +408,13 @@ extension EditorState {
                 modeler.chooseBlueprint()
             }
         case .modelerDeleteGuides: modeler?.deleteAllGuides()
+        case .modelerDivide:
+            guard let modeler else { break }
+            if let n = call.amount("into") {
+                modeler.dividePicked(into: Int(n.rounded()))
+            } else {
+                modeler.change { _ = $0.startDividePicked() }
+            }
         case .modelerRoundCorners: modeler?.toggleRoundCorners()
         case .modelerKeepLevel: modeler?.toggleSweepHold()
         case .modelerPickMode:
@@ -745,6 +752,7 @@ extension EditorState {
              .modelerShowBlueprints, .modelerAddBlueprint:
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
+        case .modelerDivide: return modeler?.session.pickedEdge != nil
         case .modelerRoundCorners: return modeler != nil
         case .modelerKeepLevel: return modeler != nil
         case .modelerUnits:

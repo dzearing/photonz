@@ -56,6 +56,9 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Smooth objects: cages of points, edges and faces and the subdivision
     /// surface each describes (`ModelerCage`); nil is none.
     public internal(set) var cages: [Int: ModelerCage]?
+    /// Points Divide left on edges (`ModelerDivide.swift`), snapped to as
+    /// divisions while they still lie on an edge; nil is none.
+    public internal(set) var divisions: [Vec3]?
     private var nextID = 1
 
     /// Two points closer than this are the same point (metres).
