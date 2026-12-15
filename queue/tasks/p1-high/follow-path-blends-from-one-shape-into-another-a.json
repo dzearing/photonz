@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.3,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-15T19:02:01.938Z",
+  "updated": "2026-12-15T20:15:13.829Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -109,6 +109,22 @@
     {
       "t": "2026-12-15T19:02:01.934Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T20:15:13.577Z",
+      "note": "Slice 3 landed in 96262fb73, answering the USER note of 18:01: two flat shapes and a path all in one plane join into ONE flat shape (ModelerFlatJoin.swift): the square's far side, a band whose sides leave the square's near corners and meet the circle tangent where they touch it, the circle's far side; lines along a straight path, smooth curves along a bent one, true arcs kept. Measured (ModelerFlatJoinTests): the user's picture all flat gives one shape, no self crossing, area within 0.5 percent of square plus the hull of the square's near edge and the circle; S curve on the ground holds both shapes whole and follows the path; one end tilted 4.9 degrees joins, 5.1 is refused naming the flat end (start), and the reverse mixed case names the end; both faces tilted up 20 degrees with the same line give a watertight solid with both ends on the drawn shapes within 0.1 mm; flat ends whose path rises off the ground between them are refused. Notice 'Joined 2 shapes'. Shapes now count in body bounds and Frame All. Walks green: modeler-follow-path-blend-walk (flat join by hand, mixed upright square and flat circle refused live 'Path must leave the end face'), modeler-blend-test-set-walk (+ j tilted pair as a solid, k flat S join). Audit updated with pictures. Skill updated (product-shots.md, followPath description). Full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-15T20:15:13.662Z",
+      "note": "Filed a-flat-model-with-no-thickness-shows-on-the-canv (p1, reproduced by new walk modeler-flat-model-renders-walk): any model that is only flat (a face, a drawn shape, this slice's flat join) draws nothing on the canvas under the real light; the k case of the test-set walk shows it. Panels (f) and edge-to-edge sheets need it fixed. Left rough on this task: the flat join takes exactly two shapes (a flat third shape in the middle is refused as Path must leave a middle face). Chose a band whose sides leave the near corners of a cornered shape and run tangent onto a curved one over a convex hull of both, because the user said the square's edges connect to the circle's edges and a hull would swallow the square's side edges."
+    },
+    {
+      "t": "2026-12-15T20:15:13.745Z",
+      "note": "Still to build, next slice first: edges as ends (USER 18:02: a line to an upright square makes a wedge, line to line a quad, curves a sheet), then panels from open shapes (f), reshaping an end shape after the blend at 60 fps with a seam marker, a custom ease curve with a picture per ease, holes."
+    },
+    {
+      "t": "2026-12-15T20:15:13.828Z",
+      "note": "Slice 3 (96262fb73): all-flat case joins into one flat face, mixed refused naming the flat end, tests and walks green, audit updated. Open: edges as ends (wedge, quad, sheet), panels, editing end shapes after the blend, custom ease, holes."
     }
   ],
   "started": "2026-12-15T19:02:01.933Z",
