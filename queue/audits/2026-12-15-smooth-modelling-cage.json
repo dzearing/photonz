@@ -1,0 +1,31 @@
+{
+  "feature": "Smooth modelling by shaping a cage (slice 1: the kernel, agents and the view's picture)",
+  "epic": "modeler-3d",
+  "summary": "A box can now become a smooth object: a cage of points, edges and faces drawn as the rounded surface it describes, shaped by extrude, inset, loop cut, slide, bridge, merge and dissolve, with edges that can be creased from soft to fully sharp. Agents can do all of it today; picking and editing the cage by hand in the modelling view is the next slice.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Before this slice the modeler had no smooth objects at all: a box stayed a box with flat faces and hard corners (picture 1). The car body is built by an agent through model_solid (Scripts/playtest/modeler-cage-car-walk.json), since a person cannot yet pick cage points in the view.",
+  "switched": {},
+  "try": [
+    { "do": "Ask the agent in Photonz Dev to draw a 4 by 1.8 m box 0.9 m tall and smooth it.", "shot": "2026-12-15-cage-car-1-box.png" },
+    { "do": "Look at the canvas: the box is now a rounded pebble under the real light.", "shot": "2026-12-15-cage-car-2-smoothed.png" },
+    { "do": "Ask it to shape the pebble into a car: rings along the body, a creased shoulder line, a cab pulled up, wheel arches pushed in.", "shot": "2026-12-15-cage-car-3-car-real-light.png" },
+    { "do": "Pick the layer and choose Layer > Model a Solid: the smooth surface with the cage as a light blue grey wireframe over it.", "shot": "2026-12-15-cage-car-4-view-shaded-sc.png" },
+    { "do": "Switch the display to Wireframe from the header's display menu: only the cage shows.", "shot": "2026-12-15-cage-car-5-view-wireframe-sc.png" },
+    { "do": "Switch to X-ray: the surface shows through with the cage over it.", "shot": "2026-12-15-cage-car-6-view-xray-sc.png" },
+    { "do": "Switch to Textured.", "shot": "2026-12-15-cage-car-7-view-textured-sc.png" }
+  ],
+  "evaluate": [
+    "Does the cage wireframe read as a handle floating over the surface, without fighting the surface for attention?",
+    "Does the creased shoulder (the hard step running round the lower body) look like a crisp character line rather than a fold?",
+    "Is level 2 in the view and level 3 in the render the right default trade between speed and smoothness?",
+    "In Wireframe, would you rather see the smooth surface's own wires as well as the cage, as Blender does?"
+  ],
+  "rough": [
+    "A person cannot yet pick cage points, edges or faces in the view, nor Extrude, Inset, Loop Cut or Crease by key: only agents can shape a cage today. This task stays open for it (smooth-modelling-by-shaping-a-cage-subdivision-s).",
+    "Dragging is not yet 60 fps on a big cage: a 5,000 quad cage at level 3 takes 484 ms per drag frame and 3.3 s to plan (debug build, CPU ruler). This task stays open for it (smooth-modelling-by-shaping-a-cage-subdivision-s).",
+    "Only solids of flat faces with straight edges and no holes can be smoothed; a round face or a hole is refused in words.",
+    "The view draws level 2 and the render level 3, so they differ slightly; the 2 percent view to render difference has not been measured yet. This task stays open for it (smooth-modelling-by-shaping-a-cage-subdivision-s).",
+    "Wireframe shows only the cage, not the smooth surface's wires.",
+    "Inset is face by face, not a whole region at once; bridge takes two faces, not two picked edge loops.",
+    "No mock covers smooth objects; the cage colour is a light blue grey chosen to read on the light faces and the dark ground alike."
+  ]
+}

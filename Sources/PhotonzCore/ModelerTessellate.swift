@@ -112,7 +112,7 @@ extension ModelerBody {
     /// The body as a mesh the renderer draws: one named surface per face
     /// ("Face<id>", a name the USDZ file keeps as it is), true normals at every corner, and texture coordinates
     /// in metres across each face.
-    public func mesh(detail: ModelerDetail = .standard) -> PrimitiveMesh {
+    public func mesh(detail: ModelerDetail = .standard, cageLevel: ModelerCageLevel = .render) -> PrimitiveMesh {
         var mesh = PrimitiveMesh()
         for fid in faces.keys.sorted() {
             guard let f = faces[fid] else { continue }
@@ -145,6 +145,17 @@ extension ModelerBody {
                                    SIMD2(Float(uv.0), Float(uv.1)))
             }
             for t in m.triangles { mesh.triangle("Sweep\(id)", ids[t.0], ids[t.1], ids[t.2]) }
+        }
+        // Smooth objects, one named surface each ("Cage<id>"), at the
+        // level asked for: the view's while modelling, the render's for the
+        // canvas, the real-light render and export.
+        for (id, m) in cageMeshes(cageLevel) {
+            let ids = m.positions.indices.map { i -> UInt32 in
+                let p = m.positions[i], n = m.normals[i]
+                return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
+                                   SIMD2(Float(p.x + p.z), Float(p.y)))
+            }
+            for t in m.triangles { mesh.triangle("Cage\(id)", ids[t.0], ids[t.1], ids[t.2]) }
         }
         // Shapes (closed flat paths drawn with the Pen), filled as a face is
         // ("Shape<id>").

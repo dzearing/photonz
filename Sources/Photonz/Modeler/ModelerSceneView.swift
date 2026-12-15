@@ -606,6 +606,10 @@ final class ModelerStage {
             Self.castNoShadow(edges)
             holder.addChildNode(edges)
         }
+        if let cage = made.cage {
+            Self.castNoShadow(cage)
+            holder.addChildNode(cage)
+        }
     }
 
     private func drawHiddenEdges(_ look: ModelerViewport.Look, distance: Double) {

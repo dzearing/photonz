@@ -60,6 +60,7 @@ extension ModelerBody {
         var lo: Vec3?
         var hi = Vec3.zero
         let swept = sweepMeshes(detail: detail).flatMap { $0.1.positions }
+            + cageMeshes(.render).flatMap { $0.1.positions }
         for p in triangles(detail: detail).flatMap({ [$0.a, $0.b, $0.c] }) + swept {
             if let l = lo {
                 lo = Vec3(min(l.x, p.x), min(l.y, p.y), min(l.z, p.z))
@@ -136,6 +137,73 @@ public enum ModelerStep: Hashable, Sendable {
     /// its front (Reverse Faces, `ModelerReverse.swift`); refused for a
     /// closed solid, whose faces already face out.
     case reverse(ModelerFaceChoice)
+    /// The solid joined to a face turned into a smooth object: a cage of
+    /// points, edges and faces and the subdivision surface it describes
+    /// (`ModelerBody+Cage.swift`). What it made is the cage's id.
+    case smooth(ModelerFaceChoice)
+    /// A smooth object's cage changed (`ModelerCageEdit.swift`); nil is the
+    /// one the step before made or changed, or the only one.
+    case cage(Int?, ModelerCageChange)
+}
+
+/// One change to a cage, in its own numbers: points by index, faces by
+/// index, edges by their two points.
+public enum ModelerCageChange: Hashable, Sendable {
+    /// Points (and the points of faces and edges) moved, turned or sized.
+    case transform(points: Set<Int>, faces: Set<Int>, edges: [ModelerCage.EdgeKey], ModelerMotion)
+    case extrude(faces: Set<Int>, distance: Double)
+    case extrudeEdges([ModelerCage.EdgeKey], by: Vec3)
+    case inset(faces: Set<Int>, distance: Double)
+    case loopCut(ModelerCage.EdgeKey, count: Int)
+    case slide([ModelerCage.EdgeKey], factor: Double)
+    case bridge(Int, Int)
+    case merge(Set<Int>)
+    case dissolveEdges([ModelerCage.EdgeKey])
+    case dissolvePoints(Set<Int>)
+    /// Edges and points creased, 0 smooth to 1 fully sharp.
+    case crease(edges: [ModelerCage.EdgeKey], points: Set<Int>, weight: Double)
+    case levels(view: Int?, render: Int?)
+    /// The smooth object taken away.
+    case delete
+}
+
+extension ModelerCage {
+    /// Does one change; what it made, for an answer (new faces, edges or the
+    /// merged point), is dropped: the answer lists the whole cage.
+    public mutating func apply(_ change: ModelerCageChange) throws {
+        switch change {
+        case .transform(let pts, let fs, let es, let motion):
+            for f in fs where f < 0 || f >= faces.count { throw ModelerCageError.refused("there is no face \(f)") }
+            let all = pts.union(points(ofFaces: fs)).union(es.flatMap { [$0.a, $0.b] })
+            guard !all.isEmpty else { throw ModelerCageError.refused("name points, faces or edges to move") }
+            try transform(points: all) { motion.apply($0) }
+        case .extrude(let fs, let d): _ = try extrude(faces: fs, by: d)
+        case .extrudeEdges(let es, let by): _ = try extrude(edges: es, by: by)
+        case .inset(let fs, let d): _ = try inset(faces: fs, by: d)
+        case .loopCut(let e, let n): _ = try loopCut(through: e, count: n)
+        case .slide(let es, let f): try slide(edges: es, by: f)
+        case .bridge(let a, let b): _ = try bridge(a, b)
+        case .merge(let pts): _ = try merge(points: pts)
+        case .dissolveEdges(let es): try dissolve(edges: es)
+        case .dissolvePoints(let pts): try dissolve(points: pts)
+        case .crease(let es, let pts, let w):
+            guard !es.isEmpty || !pts.isEmpty else { throw ModelerCageError.refused("name edges or points to crease") }
+            let live = Set(edges)
+            for e in es {
+                guard live.contains(e) else { throw ModelerCageError.refused("there is no edge \(e.a)-\(e.b)") }
+                setCrease(e, w)
+            }
+            for p in pts {
+                guard p >= 0 && p < points.count else { throw ModelerCageError.refused("there is no point \(p)") }
+                setCrease(point: p, w)
+            }
+        case .levels(let v, let r):
+            if let v { viewLevel = min(max(v, 0), Self.maxLevel) }
+            if let r { renderLevel = min(max(r, 0), Self.maxLevel) }
+        case .delete:
+            break
+        }
+    }
 }
 
 /// Why a run of steps stopped. Nothing of the run has landed.
@@ -286,6 +354,42 @@ extension ModelerBody {
             return id
         case .reverse(let choice):
             return try reverseFaces(of: face(choice, last: last))
+        case .smooth(let choice):
+            do {
+                // "last" with no step before it: the body's one solid, if it
+                // has only one.
+                if choice == .last, last == nil {
+                    let pieces = components()
+                    guard pieces.count == 1, let any = pieces.first?.faces.first else {
+                        throw ModelerStepFailure(step: 0, words: "say which solid: smooth is a face's id (the answer lists them); \"last\" works when the body has one solid or a step before made a face.")
+                    }
+                    return try smooth(solidWith: any)
+                }
+                return try smooth(solidWith: face(choice, last: last))
+            } catch let e as ModelerCageError {
+                throw ModelerStepFailure(step: 0, words: e.description + ".")
+            }
+        case .cage(let said, let change):
+            let id: Int
+            if let said {
+                id = said
+            } else if let last, cages?[last] != nil {
+                id = last
+            } else if let only = cages?.keys.first, cages?.count == 1 {
+                id = only
+            } else {
+                throw ModelerStepFailure(step: 0, words: "say which smooth object: \"cage\" is its id from the answer's cages.")
+            }
+            do {
+                if change == .delete {
+                    try removeCage(id)
+                } else {
+                    try editCage(id) { try $0.apply(change) }
+                }
+            } catch let e as ModelerCageError {
+                throw ModelerStepFailure(step: 0, words: "smooth object \(id): " + e.description + ".")
+            }
+            return id
         }
     }
 
@@ -310,6 +414,8 @@ extension ModelerBody {
         case .drawPath: subject = "the path"
         case .followFace(let c, _, _, _): subject = faceName(c) + " swept along its path"
         case .erasePath(let id): subject = "path \(id)"
+        case .smooth(let c): subject = "the solid with " + faceName(c)
+        case .cage(let id, _): subject = id.map { "smooth object \($0)" } ?? "the smooth object"
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
         switch error {
@@ -411,7 +517,35 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         public var shape: Bool?
     }
 
+    /// A smooth object: its cage (points by index, faces as their points)
+    /// and the levels its surface is drawn at.
+    public struct Cage: Encodable, Hashable, Sendable {
+        public struct CageFace: Encodable, Hashable, Sendable {
+            public var points: [Int]
+            public var center: [Double]
+            public var facing: [Double]
+        }
+        public var id: Int
+        /// Levels of subdivision in the modelling view and when rendered.
+        public var view: Int
+        public var render: Int
+        public var pointCount: Int
+        public var faceCount: Int
+        public var closed: Bool
+        /// Every point by index, x y z; left out over 400 points.
+        public var points: [[Double]]?
+        /// Every face by index; left out over 400 faces.
+        public var faces: [CageFace]?
+        /// Creased edges as [a, b, weight] and points as [point, weight].
+        public var creases: [[Double]]?
+        public var pointCreases: [[Double]]?
+        public var volume: Double
+        public var bounds: Bounds
+    }
+
     public var faces: [Face]
+    /// Every smooth object, by id; nil when there are none.
+    public var cages: [Cage]?
     /// Every sweep, by id; nil when there are none.
     public var sweeps: [Sweep]?
     /// Every drawn path, by id; nil when there are none.
@@ -472,6 +606,25 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             return Sweep(id: id, hold: sweep?.hold.rawValue ?? "follow", closed: m.closed, capped: sweep?.capped ?? true,
                          length: Self.rounded(length), volume: Self.rounded(vol),
                          trimmedAt: m.trimmedAt.isEmpty ? nil : m.trimmedAt.map(Self.triple))
+        }
+        let smooth = body.cageMeshes(.render)
+        cages = smooth.isEmpty ? nil : smooth.compactMap { id, m in
+            guard let c = body.cages?[id] else { return nil }
+            let vol = c.isClosed ? m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 } : 0
+            var lo = m.surfacePoints.first ?? .zero, hi = lo
+            for p in m.surfacePoints {
+                lo = Vec3(min(lo.x, p.x), min(lo.y, p.y), min(lo.z, p.z))
+                hi = Vec3(max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z))
+            }
+            let few = c.points.count <= 400 && c.faces.count <= 400
+            return Cage(id: id, view: c.viewLevel, render: c.renderLevel, pointCount: c.points.count, faceCount: c.faces.count,
+                        closed: c.isClosed,
+                        points: few ? c.points.map(Self.triple) : nil,
+                        faces: few ? c.faces.indices.map { Cage.CageFace(points: c.faces[$0], center: Self.triple(c.centre(of: $0)),
+                                                                          facing: Self.triple(c.normal(of: $0))) } : nil,
+                        creases: c.creases.isEmpty ? nil : c.creases.map { [Double($0.edge.a), Double($0.edge.b), Self.rounded($0.weight)] },
+                        pointCreases: c.cornerCreases.isEmpty ? nil : c.cornerCreases.map { [Double($0.point), Self.rounded($0.weight)] },
+                        volume: Self.rounded(vol), bounds: Bounds(min: Self.triple(lo), max: Self.triple(hi)))
         }
         let drawn = (body.paths ?? [:]).keys.sorted()
         paths = drawn.isEmpty ? nil : drawn.map { id in
@@ -562,7 +715,7 @@ extension AgentTools {
                 "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "width": ["type": "number"], "height": ["type": "number"], "radius": ["type": "number"],
-                "points": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3]],
+                "points": ["type": "array", "description": "A polygon's or line's corners, [[x,y,z], ...]; in a cage step, point numbers."],
                 "line": ["type": ["string", "integer"]],
                 "erase": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "split": ["type": ["string", "integer"]],
@@ -580,7 +733,7 @@ extension AgentTools {
                 "axis": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "angle": ["type": "number"],
                 "factor": ["type": ["number", "array"]],
-                "edges": ["type": "array", "items": ["type": "integer"]],
+                "edges": ["type": "array", "description": "Edge ids to move with a face; in a cage step, edges as [a, b] point pairs."],
                 "corners": ["type": "array", "items": ["type": "integer"]],
                 "whole": ["type": "boolean"],
                 "copies": ["type": "integer", "minimum": 1],
@@ -597,6 +750,15 @@ extension AgentTools {
                 "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
                 "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
                 "reverse": ["type": ["string", "integer"], "description": "A face's id or last: turns over the open surface it is part of (a flat face on the ground), its back made its front. A closed solid's faces already face out and refuse."],
+                "smooth": ["type": ["string", "integer"], "description": "A face's id or last: the solid joined to it (flat faces, straight edges, no holes) becomes a smooth object, a cage of points, edges and faces drawn as the rounded surface it describes (Catmull-Clark subdivision; a box becomes a pebble). Shape it with cage steps; the answer's cages list its points and faces by number."],
+                "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides: a tube joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete. Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
+                "do": ["type": "string", "enum": ["move", "rotate", "scale", "extrude", "inset", "loopCut", "slide", "bridge", "merge", "dissolve", "crease", "levels", "delete"]],
+                "faces": ["type": "array"],
+                "edge": ["type": "array"],
+                "weight": ["type": "number"],
+                "count": ["type": "integer", "minimum": 1],
+                "view": ["type": "integer", "minimum": 0, "maximum": 4],
+                "render": ["type": "integer", "minimum": 0, "maximum": 4],
             ]]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
@@ -735,6 +897,13 @@ extension AgentTools {
             }
             return .success(.offset(f, by: d, round: step["round"]?.boolValue ?? false))
         }
+        if step["smooth"] != nil {
+            guard let chosen = face(step["smooth"]), let f = chosen else { return fail("smooth is a face's id or last: the solid joined to it becomes a smooth object.") }
+            return .success(.smooth(f))
+        }
+        if step["cage"] != nil {
+            return cageStep(step)
+        }
         for kind in ["move", "rotate", "scale"] where step[kind] != nil {
             return transformStep(kind, step)
         }
@@ -760,7 +929,127 @@ extension AgentTools {
             guard let chosen = face(step["reverse"]), let f = chosen else { return fail("reverse is a face's id or last.") }
             return .success(.reverse(f))
         }
-        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath or a reverse.")
+        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a reverse, a smooth or a cage.")
+    }
+
+    /// {"cage": id or "last", "do": what, ...}: one change to a smooth
+    /// object's cage, its points, faces and edges named by the numbers the
+    /// answer's cages give them.
+    static func cageStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError> {
+        func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError("cage: \(words)")) }
+        var id: Int?
+        if let n = step["cage"]?.intValue {
+            id = n
+        } else if let w = step["cage"]?.stringValue?.lowercased(), w == "last" {
+            id = nil
+        } else if let w = step["cage"]?.stringValue, let n = Int(w) {
+            id = n
+        } else {
+            return fail("cage is a smooth object's id from the answer's cages, or last.")
+        }
+        guard let what = step["do"]?.stringValue?.lowercased() else {
+            return fail("say what to do: \"do\" is move, rotate, scale, extrude, inset, loopCut, slide, bridge, merge, dissolve, crease, levels or delete.")
+        }
+        func ints(_ key: String) -> Set<Int>? {
+            guard let raw = step[key] else { return [] }
+            if let n = raw.intValue { return [n] }
+            guard let xs = raw.arrayValue else { return nil }
+            let ns = xs.compactMap(\.intValue)
+            return ns.count == xs.count ? Set(ns) : nil
+        }
+        func edgeList(_ key: String) -> [ModelerCage.EdgeKey]? {
+            guard let raw = step[key]?.arrayValue else { return step[key] == nil ? [] : nil }
+            if raw.count == 2, let a = raw[0].intValue, let b = raw[1].intValue { return [ModelerCage.EdgeKey(a, b)] }
+            var out: [ModelerCage.EdgeKey] = []
+            for e in raw {
+                guard let ab = e.arrayValue, ab.count == 2, let a = ab[0].intValue, let b = ab[1].intValue else { return nil }
+                out.append(ModelerCage.EdgeKey(a, b))
+            }
+            return out
+        }
+        func vec(_ key: String) -> Vec3? {
+            guard let xs = step[key]?.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else { return nil }
+            return Vec3(xs[0], xs[1], xs[2])
+        }
+        guard let points = ints("points") else { return fail("points is a list of point numbers.") }
+        guard let faces = ints("faces") else { return fail("faces is a list of face numbers.") }
+        guard let edges = edgeList("edges") else { return fail("edges is a list of [a, b] point pairs.") }
+        let change: ModelerCageChange
+        switch what {
+        case "move", "rotate", "scale":
+            guard !points.isEmpty || !faces.isEmpty || !edges.isEmpty else { return fail("\(what) needs points, faces or edges.") }
+            let motion: ModelerMotion
+            switch what {
+            case "move":
+                guard let by = vec("by") else { return fail("move needs by: [x, y, z].") }
+                motion = .move(by)
+            case "rotate":
+                guard let c = vec("center") ?? vec("centre"), let deg = step["angle"]?.doubleValue else {
+                    return fail("rotate needs center [x, y, z] and angle in degrees (axis [0,1,0] unless said).")
+                }
+                motion = .rotate(centre: c, axis: vec("axis") ?? Vec3(0, 1, 0), degrees: deg)
+            default:
+                guard let c = vec("center") ?? vec("centre") else { return fail("scale needs center [x, y, z] and factor.") }
+                let f: Vec3
+                if let k = step["factor"]?.doubleValue, k > 0 {
+                    f = Vec3(k, k, k)
+                } else if let v = vec("factor"), v.x > 0, v.y > 0, v.z > 0 {
+                    f = v
+                } else {
+                    return fail("scale's factor is a number above 0 or [x, y, z].")
+                }
+                motion = .scale(centre: c, factors: f)
+            }
+            change = .transform(points: points, faces: faces, edges: edges, motion)
+        case "extrude":
+            if !edges.isEmpty {
+                guard let by = vec("by") else { return fail("extruding open edges needs by: [x, y, z], where the new edge goes.") }
+                change = .extrudeEdges(edges, by: by)
+            } else {
+                guard !faces.isEmpty, let d = step["distance"]?.doubleValue, d.isFinite else {
+                    return fail("extrude needs faces and a distance (out along their facing; negative pushes in), or open edges and by.")
+                }
+                change = .extrude(faces: faces, distance: d)
+            }
+        case "inset":
+            guard !faces.isEmpty, let d = step["distance"]?.doubleValue, d.isFinite, d > 0 else {
+                return fail("inset needs faces and a distance above 0, in from their sides.")
+            }
+            change = .inset(faces: faces, distance: d)
+        case "loopcut":
+            let e = edgeList("edge") ?? []
+            guard let edge = (e.isEmpty ? edges : e).first else { return fail("loopCut needs edge: [a, b], an edge the ring crosses.") }
+            change = .loopCut(edge, count: step["count"]?.intValue ?? 1)
+        case "slide":
+            guard !edges.isEmpty, let f = step["factor"]?.doubleValue, f.isFinite else {
+                return fail("slide needs edges (one loop) and factor, -1 to 1.")
+            }
+            change = .slide(edges, factor: f)
+        case "bridge":
+            guard faces.count == 2 else { return fail("bridge needs faces: two faces with the same number of sides.") }
+            let pair = faces.sorted()
+            change = .bridge(pair[0], pair[1])
+        case "merge":
+            change = .merge(points.union(edges.flatMap { [$0.a, $0.b] }))
+        case "dissolve":
+            if !edges.isEmpty {
+                change = .dissolveEdges(edges)
+            } else if !points.isEmpty {
+                change = .dissolvePoints(points)
+            } else {
+                return fail("dissolve needs edges or points.")
+            }
+        case "crease":
+            guard let w = step["weight"]?.doubleValue, w.isFinite else { return fail("crease needs weight, 0 smooth to 1 fully sharp.") }
+            change = .crease(edges: edges, points: points, weight: w)
+        case "levels":
+            change = .levels(view: step["view"]?.intValue, render: step["render"]?.intValue)
+        case "delete":
+            change = .delete
+        default:
+            return fail("do is move, rotate, scale, extrude, inset, loopCut, slide, bridge, merge, dissolve, crease, levels or delete, not \(what).")
+        }
+        return .success(.cage(id, change))
     }
 
     /// {"followPath": {"profile", "holes", "path", "closed", "hold", "open",

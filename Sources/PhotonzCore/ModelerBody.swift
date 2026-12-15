@@ -53,6 +53,9 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// profile to follow them: lines, not solid, kept as their curves; nil
     /// is none.
     public internal(set) var paths: [Int: ModelerSweepPath]?
+    /// Smooth objects: cages of points, edges and faces and the subdivision
+    /// surface each describes (`ModelerCage`); nil is none.
+    public internal(set) var cages: [Int: ModelerCage]?
     private var nextID = 1
 
     /// Two points closer than this are the same point (metres).
@@ -62,7 +65,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
 
     // MARK: Building blocks
 
-    private mutating func newID() -> Int {
+    mutating func newID() -> Int {
         defer { nextID += 1 }
         return nextID
     }
@@ -1066,7 +1069,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             let m = entry.1
             guard m.closed || (sweeps?[entry.0]?.capped ?? true) else { return sum }
             return sum + m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }
-        }
+        } + cageVolume()
     }
 
     /// A face's area.

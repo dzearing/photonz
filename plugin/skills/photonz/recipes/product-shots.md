@@ -39,7 +39,16 @@
    `front`, `back`) each, `measure` two pixels and the metres between them
    (the wheel centres, the wheelbase), `turn` and `flipped` to stand a
    plan the way the side runs, `center` to line the views up, `locked`
-   true; they never render. Answers
+   true; they never render. Soft forms (a car body, a mouse, a bottle):
+   build a box, then `smooth` `last` makes it a cage drawn as the rounded
+   surface it describes. Shape it with `cage` (its id) and `do`: `extrude`
+   `faces` a `distance` (a cab, a bonnet), `inset`, `loopCut` an `edge`
+   [a, b] with `count` (more rings hold a shape tighter), `slide` a loop,
+   `move` / `rotate` / `scale` `points`, `faces` or `edges`, `bridge` two
+   `faces`, `merge`, `dissolve`; `crease` `edges` `weight` 1 keeps a crisp
+   shoulder line, 0.3 a soft one; `levels` `view` and `render` 0 to 4.
+   Read each answer's `cages` (points and faces by number) before the
+   next edit: numbers change. Answers
    list faces, each `name`d
    as the panel names it (Top, Front, Front 2; none if slanted): to make
    one wider, `pushPull` the face beside it. `layer` goes on.

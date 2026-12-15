@@ -1,0 +1,195 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-cage-car-walk",
+ "seed": "Smooth modelling by shaping a cage at Next defaults with no flag changed (task smooth-modelling-by-shaping-a-cage-subdivision-s): a box drawn and pulled up by model_solid, made a smooth object (a cage and its Catmull-Clark surface), then shaped into a car-like body by cage steps (loop cuts, a slid and fully creased shoulder ring, a cab extruded and narrowed, the bonnet dropped, wheel arches inset and pushed in). Rendered under real light, then photographed in the modelling view in each display mode.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"window\", \"angle\": 140, \"altitude\": 35, \"softness\": 0.6, \"haze\": 0, \"dust\": 0, \"floor\": \"matte\", \"floorColor\": \"#D8D4CC\", \"environment\": \"studio\", \"strength\": 0.8}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 22, \"swing\": -30}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"lock_layer\", \"arguments\": {\"layers\": [\"$layer(Background)\"], \"on\": false}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Background)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 4, \"height\": 1.8}, {\"pushPull\": \"last\", \"distance\": 0.9}], \"name\": \"Car body\", \"frame\": {\"x\": 360, \"y\": 240, \"width\": 1200, \"height\": 600}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "1-box",
+   "note": "A plain box, 4 m by 1.8 m by 0.9 m, the start of a car body"
+  },
+  {
+   "do": "render",
+   "name": "1-box"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"layer\": \"$layer(Car body)\", \"steps\": [{\"smooth\": \"last\"}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "2-smoothed",
+   "note": "Smooth: the box is now a cage, drawn as the rounded surface it describes (a pebble)"
+  },
+  {
+   "do": "render",
+   "name": "2-smoothed"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"layer\": \"$layer(Car body)\", \"steps\": [{\"cage\": \"last\", \"do\": \"loopCut\", \"edge\": [0, 1], \"count\": 3}, {\"cage\": \"last\", \"do\": \"loopCut\", \"edge\": [1, 5], \"count\": 1}, {\"cage\": \"last\", \"do\": \"slide\", \"edges\": [[23, 24], [22, 23], [21, 22], [20, 21], [20, 29], [25, 26], [26, 27], [27, 28], [28, 29], [24, 25]], \"factor\": 0.3}, {\"cage\": \"last\", \"do\": \"crease\", \"edges\": [[23, 24], [22, 23], [21, 22], [20, 21], [20, 29], [25, 26], [26, 27], [27, 28], [28, 29], [24, 25]], \"weight\": 1}, {\"cage\": \"last\", \"do\": \"scale\", \"faces\": [0, 1, 2, 3], \"center\": [0, 0.9, 0], \"factor\": [1, 1, 0.84]}, {\"cage\": \"last\", \"do\": \"extrude\", \"faces\": [1, 2], \"distance\": 0.55}, {\"cage\": \"last\", \"do\": \"scale\", \"faces\": [1, 2], \"center\": [-0.15, 1.45, 0], \"factor\": [0.7, 1, 0.82]}, {\"cage\": \"last\", \"do\": \"move\", \"points\": [1, 2], \"by\": [0, -0.22, 0]}, {\"cage\": \"last\", \"do\": \"inset\", \"faces\": [5, 11, 15, 21], \"distance\": 0.1}, {\"cage\": \"last\", \"do\": \"extrude\", \"faces\": [5, 11, 15, 21], \"distance\": -0.14}, {\"cage\": \"last\", \"do\": \"levels\", \"view\": 2, \"render\": 3}], \"color\": \"#B3261E\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "3-car-real-light",
+   "note": "The cage shaped into a car-like body: three rings along it, a crisp creased shoulder line, a cab pulled up and narrowed, the upper side tucked in above the crease, the bonnet dropped, four wheel arches inset and pushed in; rendered under a real window light at render level 3"
+  },
+  {
+   "do": "render",
+   "name": "3-car-real-light"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "4-view-shaded",
+   "note": "The car body in the modelling view, Shaded: the smooth surface at view level 2, the cage as a light wireframe over it"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-view-shaded"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "5-view-wireframe",
+   "note": "The car body in the modelling view, Wireframe: the smooth surface at view level 2, the cage as a light wireframe over it"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-view-wireframe"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"xray\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "6-view-xray",
+   "note": "The car body in the modelling view, X-ray: the smooth surface at view level 2, the cage as a light wireframe over it"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-view-xray"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "7-view-textured",
+   "note": "The car body in the modelling view, Textured: the smooth surface at view level 2, the cage as a light wireframe over it"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-view-textured"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  }
+ ]
+}

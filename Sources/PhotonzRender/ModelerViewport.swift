@@ -83,6 +83,14 @@ public enum ModelerViewport {
         /// Hidden edges: the visible ones' colour, dimmed (the mock's 38 per
         /// cent).
         public var hiddenColour: NSColor { edgeColour.withAlphaComponent(dark ? 0.4 : 0.36) }
+
+        /// A smooth object's cage: a light blue grey wireframe floating over
+        /// its surface, seen against the light faces and the dark ground
+        /// alike, never as strong as a true edge.
+        public var cageColour: NSColor {
+            dark ? NSColor(srgbRed: 0.62, green: 0.7, blue: 0.84, alpha: 0.85)
+                : NSColor(srgbRed: 0.3, green: 0.38, blue: 0.52, alpha: 0.8)
+        }
     }
 
     /// The order things are drawn in (`renderingOrder`).
@@ -104,6 +112,8 @@ public enum ModelerViewport {
         public var faces: SCNNode?
         public var depth: SCNNode?
         public var edges: SCNNode?
+        /// The cages of smooth objects, as a light wireframe.
+        public var cage: SCNNode?
         public var runs: [[Vec3]]
         /// The triangles drawn, for a reading of the cost.
         public var triangles: Int
@@ -115,6 +125,8 @@ public enum ModelerViewport {
     public struct Shape: Sendable {
         public let mesh: PrimitiveMesh
         public let runs: [[Vec3]]
+        /// The cages of smooth objects, edge by edge.
+        public let cageRuns: [[Vec3]]
         /// The corners as SceneKit takes them, worked out once, with normals
         /// and texture coordinates.
         let exact: [SCNVector3]
@@ -128,12 +140,16 @@ public enum ModelerViewport {
         let all: [UInt32]
 
         public init(_ body: ModelerBody) {
-            self.init(mesh: body.mesh(detail: .standard), runs: body.edgeLines(detail: .standard))
+            // Smooth objects at their view level, as Blender's viewport
+            // levels: the canvas and export draw the render level.
+            self.init(mesh: body.mesh(detail: .standard, cageLevel: .view), runs: body.edgeLines(detail: .standard),
+                      cageRuns: body.cageLines())
         }
 
-        public init(mesh: PrimitiveMesh, runs: [[Vec3]]) {
+        public init(mesh: PrimitiveMesh, runs: [[Vec3]], cageRuns: [[Vec3]] = []) {
             self.mesh = mesh
             self.runs = runs
+            self.cageRuns = cageRuns
             let e = mesh.extent
             let nudge = Float(max(Double(max(e.x, e.y, e.z)) * 0.0008, 1e-4))
             self.nudge = nudge
@@ -203,6 +219,10 @@ public enum ModelerViewport {
            let node = lines(runs, colour: look.edgeColour, width: look.edgeWidth * look.scale) {
             node.renderingOrder = Order.edges
             made.edges = node
+        }
+        if !shape.cageRuns.isEmpty, let node = lines(shape.cageRuns, colour: look.cageColour, width: look.scale) {
+            node.renderingOrder = Order.edges
+            made.cage = node
         }
         return made
     }
@@ -574,6 +594,7 @@ extension ModelerViewport {
         if let faces = made.faces { setCategory(faces, bit | Category.castsShadow) }
         if let depth = made.depth { setCategory(depth, bit) }
         if let edges = made.edges { setCategory(edges, bit) }
+        if let cage = made.cage { setCategory(cage, bit) }
     }
 
     /// What viewport `pane`'s camera draws: everything shared, its drawing

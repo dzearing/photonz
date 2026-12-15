@@ -262,6 +262,50 @@ model's triangles, its canvas picture or any export.
 - Perf: four 4K blueprints, all also standing in Iso, cost within noise of a
   four-up orbit frame (0.5 ms at most measured, `ModelerViewportPerfTests`).
 
+## Smooth objects: a cage and its subdivision surface (built 2026-12-15)
+
+`ModelerCage.swift`, `ModelerCageEdit.swift`, `ModelerBody+Cage.swift`; tests
+`ModelerCageTests`, `ModelerCageEditTests` (with the 2,000 edit fuzz),
+`ModelerCageBodyTests`, `ModelerCagePerfTests`; task
+`smooth-modelling-by-shaping-a-cage-subdivision-s`. Blender's subdivision
+modelling, written here (no OpenSubdiv dependency).
+
+* **What is kept.** A `ModelerCage`: points, faces as point lists
+  (anticlockwise from outside; quads, triangles and ngons), creases on edges
+  and points (weight 0 smooth to 1 fully sharp, sharpness `10 w²` as
+  Blender's, 1 is infinite), and two levels, the modelling view's (default 2)
+  and the render's (default 3). The body keeps cages beside faces and sweeps
+  (`ModelerBody.cages`, nil when none) and draws each as one surface
+  `Cage<id>`; it counts in the body's box and volume.
+* **Smooth** (`smooth(solidWith:)`, agents `{"smooth": face}`) turns a solid of
+  flat faces with straight edges and no holes into a cage; round faces and
+  holes are refused in words.
+* **Subdivision.** Catmull-Clark with semi-sharp creases (DeRose, Kass and
+  Truong; OpenSubdiv's rules: smooth, crease, corner, and a fractional blend
+  the level a crease runs out); open edges are sharp and an open border's
+  corner stays put. `ModelerSubdivision` is the plan for one cage shape: each
+  level a table of weighted sums (cage points in, surface points out), plus
+  how surface corners share normals (split along fully sharp and open edges,
+  so a crease is a true hard edge in the shading too), and for every
+  triangle the cage face it came from. Dragging a point runs only the sums.
+* **Edits** (each leaves a sound cage or throws and leaves it as it was):
+  move / rotate / scale points, extrude faces as one piece per connected
+  piece (each along its own facing), extrude open edges, inset face by face,
+  loop cut N rings (stops at a non-quad, which gains the points), slide a
+  loop, bridge two faces, merge points, dissolve edges or points. A crease
+  rides with its edge (split halves keep it).
+* **Sound** (`problems()`): every face 3+ distinct points, no edge on three
+  faces or walked the same way twice, no stray point, one fan of faces round
+  every point.
+* **Drawn.** The modelling view draws the surface at the view level and the
+  cage as a light blue grey wireframe (`ModelerViewport.Look.cageColour`);
+  the canvas, real-light render and export draw the render level.
+* **Agents.** `model_solid` steps `smooth` and `cage` (`do` move, rotate,
+  scale, extrude, inset, loopCut, slide, bridge, merge, dissolve, crease,
+  levels, delete); the answer's `cages` list points and faces by number.
+* **Not yet:** picking cage points, edges and faces in the view and the
+  person's tools on them (Move, Extrude, Inset, Loop Cut, Crease keys).
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the

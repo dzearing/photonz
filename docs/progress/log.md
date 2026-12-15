@@ -24713,3 +24713,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Reverse Faces (`ModelerReverse.swift`): turns over the open surface a face is part of; refused for closed solids, which the kernel keeps facing out. Right-click a face, Edit > Tools, and `model_solid` `{"reverse": face}`.
 - Measured: floor face 11.0 to 1 against the ground, edge 13.3 to 1 against the face, 2 px at 2x; orbit of 20,184 faces Shaded median 0.61 ms, four-up 1.54 ms.
 - Walk `modeler-faces-read-walk`; audit `queue/audits/2026-12-15-modeler-faces-read.json`.
+
+## 2026-12-15 — smooth objects, slice 1: cage and subdivision (task smooth-modelling-by-shaping-a-cage-subdivision-s)
+
+- Kernel, test-first, our own code: `ModelerCage` (points, faces, edge and point creases 0..1, view and render levels), `ModelerSubdivision` (Catmull-Clark on quads, triangles and ngons; semi-sharp creases with OpenSubdiv's rules; a stencil plan reused while dragging; normals split on fully sharp and open edges; each triangle knows its cage face), `ModelerCageEdit` (move/rotate/scale, extrude each piece along its own facing, extrude open edges, inset, loop cut N, slide, bridge, merge, dissolve edges and points). Fuzz: 2,000 random edits, 0 unsound.
+- Body: `ModelerBody.cages`, `smooth(solidWith:)`, surfaces `Cage<id>` (render level on the canvas, view level in the modelling view, cage drawn as a light blue grey wireframe). Agents: `model_solid` `smooth` and `cage` steps; the answer lists `cages`. Skill row and product-shots recipe updated.
+- Walk `modeler-cage-car-walk` (box to car body with a creased shoulder, pictures in all four display modes); audit `queue/audits/2026-12-15-smooth-modelling-cage.json`.
+- Open on the task: picking and editing the cage by hand in the view (keys for Extrude, Inset, Loop Cut, Crease), 60 fps drags on a 5k quad cage (484 ms per frame today: needs updating only what a moved point reaches), the measured view-to-render difference.
