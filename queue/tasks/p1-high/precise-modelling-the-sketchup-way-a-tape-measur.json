@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T01:09:58.313Z",
-  "updated": "2026-12-15T11:16:01.205Z",
+  "updated": "2026-12-15T12:07:13.822Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-13: \"sketchup has a 'ruler' feature where you can snap to one edge, move your mouse in a direction and type a number of units and press enter to commit. You can then draw a line and say, snap to the center of another line, where you just 'divided' it by the ruler. If you can understand how skethcup works, this s a really useful mechanic. I love units, a ruler, a way to rotate around, etc. I like grids, snapping, making things precide. I also really liked the ability to double click an edge and then it'd select a loop automatically, and i could do this outline thing where i could either make an outline inside or outside of the box. something like that. oh and there was vertex, edge, and face selection.\"\n\nWhat the user calls the ruler is SketchUp's Tape Measure tool (guide lines parallel to an edge at a typed offset, guide points, measuring). The outline is SketchUp's Offset tool. Vertex, edge and face picking and loop select by double click are more Blender than SketchUp (SketchUp picks edges and faces only; double click a face picks it with its edges); the user wants them all. 'A way to rotate around' may mean orbit (already in part 1) or the rotate tool with a protractor: cover both.\n\nWhat exists: typed lengths with units are parsed in Sources/PhotonzCore/ModelerSession.swift (units table around line 397) but there is no document unit setting I found; inference and axis locks are ModelerInference.swift and ModelerSession.swift around 850 to 876; divide is in part 1. Not confirmed: whether any guide concept exists in the modeler (CanvasGuides.swift is the picture canvas's, not the modeler's). Offset is listed in part 2's acceptance (a-3d-modeler-part-2-shape-tools-that-stay-editab): this task takes it and part 2's runner skips it. Move, rotate and scale with typed arrays is its own task (move-rotate-and-scale-in-the-modelling-view-with): the protractor and typed rotate angle here must share its rotate tool, not make a second one.",
@@ -263,15 +263,41 @@
     {
       "t": "2026-12-15T11:16:01.204Z",
       "note": "Divide (snappable Division points) and the tape measure's resize to a typed length shipped in 584fc647a. Left: offset of a picked edge loop, and pushing the inset all the way through (waits on part 1's through-holes)."
+    },
+    {
+      "t": "2026-12-15T11:32:05.202Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T12:06:43.281Z",
+      "note": "walks modeler-tape-measure-walk, modeler-offset-walk, modeler-pick-modes-walk, modeler-units-walk, modeler-protractor-walk, modeler-divide-walk -> modeler-tape-measure-walk, modeler-offset-walk, modeler-pick-modes-walk, modeler-units-walk, modeler-protractor-walk, modeler-divide-walk, modeler-window-walk"
+    },
+    {
+      "t": "2026-12-15T12:06:56.717Z",
+      "note": "Adversarial review before push-through and loop offset: (1) SketchUp cuts through when Push/Pull stops on the face behind; a first-time user drags past it, so the tool's settle already tries the exact far side first and now lands the hole there; a typed -200mm in a 200 mm wall lands it too; past the back stays refused in the kernel. (2) A face landing across an edge behind (half over a pocket) has no clean answer without intersecting solids: refused as before. (3) SketchUp's Offset on pre-picked edges: chose to take a picked face, or picked edges that are exactly one loop of a face (its outline before a hole's), wherever the click lands; a hole's loop goes outward only, into the face, since the hole has nothing to draw on."
+    },
+    {
+      "t": "2026-12-15T12:06:56.802Z",
+      "note": "Built: push-pull through (ModelerBody.landing + pushThrough in ModelerBody.swift: the pushed face's moved outline becomes a hole in the face it lands wholly inside, the sides line it); offset of a hole (ModelerBody.offset(_:hole:by:round:), offsetRing, offsetSource(for picks)), step .offsetHole and model_solid {offset, hole, distance}; the Offset tool takes the pick first (ModelerSession.offsetHole). Tests: ModelerThroughHoleTests (7), ModelerLoopOffsetTests (7). Walk modeler-window-walk green at Next defaults, 9 real pictures: guides 900 in / 1000 up, rectangle on the crossings, offset 50mm, push -200mm through (11 faces), hole loop picked by double click in edge mode, offset 30mm out, pulled 40mm as a casing (16 faces), Command Z x3. Tape measure, offset, pick modes and divide walks still green; tape walk's 'through the wall' note corrected (it really goes through now). Scripts/test.sh green, fuzz 0 broken solids. Audit queue/audits/2026-12-15-modeler-window.json. Pictures looked at: 4 (opening through, 11 faces), 6 (hole loop 4 edges 3pt blue), 7 (0.05 m out tag sharp, snapped Midpoint), 8 (casing, depth 0.24 m, 16 faces). Skill: product-shots.md names push through and offset hole."
+    },
+    {
+      "t": "2026-12-15T12:06:56.889Z",
+      "note": "Left rough, below the bar (in this log): free drag near the old inset outline snaps to it while offsetting a hole loop; picked edges stay lit after the offset; push landing across an edge behind still refused (part 1's intersect work)."
+    },
+    {
+      "t": "2026-12-15T12:07:13.820Z",
+      "note": "Last two items shipped in c564733da: push-pull all the way through (a window in a wall) and Offset of a picked loop of edges (a hole's loop frames it, outward). Walk modeler-window-walk builds the user's window with the precise tools alone (9 real pictures, green at Next defaults); tape, offset, pick-mode and divide walks green; Scripts/test.sh green, fuzz 0 broken solids. Audit 2026-12-15-modeler-window.json. Every acceptance item met across this task's commits (tape, guides, divide, protractor, units, pick modes, loop select, offset, window walk)."
     }
   ],
-  "started": "2026-12-15T10:12:14.254Z",
+  "started": "2026-12-15T11:32:05.201Z",
   "walks": [
     "modeler-tape-measure-walk",
     "modeler-offset-walk",
     "modeler-pick-modes-walk",
     "modeler-units-walk",
     "modeler-protractor-walk",
-    "modeler-divide-walk"
-  ]
+    "modeler-divide-walk",
+    "modeler-window-walk"
+  ],
+  "completed": "2026-12-15T12:07:13.821Z"
 }
