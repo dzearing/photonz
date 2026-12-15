@@ -139,10 +139,14 @@ public enum ModelerViewport {
         /// faces alike.
         let all: [UInt32]
 
-        public init(_ body: ModelerBody) {
+        /// `sweepDetail` draws sweeps at another cut than the faces: coarse
+        /// while a sweep's path point is dragged, so each move draws at 60 fps
+        /// on a long path, and at full detail again where it lands.
+        public init(_ body: ModelerBody, sweepDetail: ModelerDetail? = nil) {
             // Smooth objects at their view level, as Blender's viewport
             // levels: the canvas and export draw the render level.
-            self.init(mesh: body.mesh(detail: .standard, cageLevel: .view), runs: body.edgeLines(detail: .standard),
+            self.init(mesh: body.mesh(detail: .standard, cageLevel: .view, sweepDetail: sweepDetail),
+                      runs: body.edgeLines(detail: .standard, sweepDetail: sweepDetail),
                       cageRuns: body.cageLines())
         }
 

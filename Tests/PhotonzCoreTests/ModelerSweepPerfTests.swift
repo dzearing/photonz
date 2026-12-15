@@ -43,39 +43,46 @@ struct ModelerSweepPerfTests {
         }
     }
 
-    /// A reshape in the body is a sweep plus its checks (watertight, and no
-    /// part passing through another), and the second check is most of it:
-    /// on 2026-12-14 the 200 stretch moulding read about 700 ms here in a
-    /// debug build against 80 ms for the sweep alone, so a drag along a path
-    /// that long is NOT yet inside a frame and that stays open on
-    /// sweep-a-curved-profile-along-any-curved-path-the. The long budget is a
-    /// guard against it getting worse, not the aim; a room's moulding (the
-    /// usual case) is held to a 60 fps frame.
-    @Test("Dragging a path point re-sweeps a room's moulding in the body inside a 60 fps frame; a 200 stretch path does not get slower")
+    /// A drag on a path point does, on each move of the pointer: the quick
+    /// check (the coarse cut, watertight, nothing passing through anything
+    /// where the drag changed it), then the view's triangles and edges at
+    /// the drawn detail (one sweep, kept for both). The full check runs once,
+    /// where the point lands, and the view draws the sweep mid drag at the
+    /// check's coarse cut. On 2026-12-14 every move ran the full check and
+    /// the 200 stretch moulding read about 750 ms here (a debug build; 80 ms
+    /// in a release build, measured with the sources built -O); a room's
+    /// moulding is held to a 60 fps frame even in a debug build, and the long
+    /// path to a fifth of what a move cost before.
+    @Test("Dragging a path point re-sweeps a room's moulding inside a 60 fps frame, and a 200 stretch moulding at a fifth of the full check")
     func reshapeSpeed() throws {
         var body = ModelerBody()
         let long = ModelerSweep(profile: ModelerSweepTests.moulding(side: -1), path: Self.longPath(), hold: .level)
         let id = try body.addSweep(long)
         var k = 0
-        let longMS = CPUYardstick.calibratedMS(rounds: 5) {
+        // Every move a new place, so nothing is read back from an earlier one.
+        func move(_ b: ModelerBody, _ sweepID: Int, _ s: ModelerSweep, anchor: Int, full: Bool, draw: Bool) {
             k += 1
-            let moved = ModelerSweep(profile: long.profile, path: long.path.moving(anchor: 100, by: Vec3(0, 0, 0.01 * Double(k % 5))),
-                                     hold: .level)
-            _ = try? body.reshapeSweep(id, to: moved)
+            let moved = ModelerSweep(profile: s.profile, path: s.path.moving(anchor: anchor, by: Vec3(0, 0, 0.0005 * Double(k))),
+                                     hold: s.hold)
+            var trial = b
+            guard (try? trial.reshapeSweep(sweepID, to: moved, whileDragging: !full)) != nil else { return }
+            guard draw else { return }
+            // The view draws the sweep mid drag at the coarse cut the check made.
+            _ = trial.mesh(detail: .standard, cageLevel: .view, sweepDetail: full ? nil : .coarse)
+            _ = trial.edgeLines(detail: .standard, sweepDetail: full ? nil : .coarse)
         }
+        let checkMS = CPUYardstick.calibratedMS(rounds: 5) { move(body, id, long, anchor: 100, full: false, draw: false) }
+        let landMS = CPUYardstick.calibratedMS(rounds: 3) { move(body, id, long, anchor: 100, full: true, draw: false) }
+        let longMS = CPUYardstick.calibratedMS(rounds: 5) { move(body, id, long, anchor: 100, full: false, draw: true) }
         var roomBody = ModelerBody()
         let room = ModelerSweep(profile: ModelerSweepTests.moulding(side: 1), path: ModelerSweepTests.room, hold: .level)
         let roomID = try roomBody.addSweep(room)
-        let roomMS = CPUYardstick.calibratedMS(rounds: 7) {
-            k += 1
-            let moved = ModelerSweep(profile: room.profile, path: room.path.moving(anchor: 1, by: Vec3(0.01 * Double(k % 5), 0, 0)),
-                                     hold: .level)
-            _ = try? roomBody.reshapeSweep(roomID, to: moved)
-        }
-        print("Reshape speed: 200 stretch path \(String(format: "%.1f", longMS)) ms, room \(String(format: "%.2f", roomMS)) ms")
+        let roomMS = CPUYardstick.calibratedMS(rounds: 7) { move(roomBody, roomID, room, anchor: 1, full: false, draw: true) }
+        print("Reshape speed: 200 stretch path \(String(format: "%.1f", checkMS)) ms to check a move against \(String(format: "%.1f", landMS)) ms for the full check, \(String(format: "%.1f", longMS)) ms a move with the view's triangles; room \(String(format: "%.2f", roomMS)) ms a move")
         if PerfGate.isOn {
-            #expect(longMS < 1500, "200 stretch reshape \(longMS) ms")
-            #expect(roomMS < 16, "room reshape \(roomMS) ms")
+            #expect(checkMS < landMS / 10, "200 stretch drag check \(checkMS) ms against \(landMS) ms for the full check")
+            #expect(longMS < 120, "200 stretch drag \(longMS) ms a move")
+            #expect(roomMS < 16, "room drag \(roomMS) ms a move")
         }
     }
 }

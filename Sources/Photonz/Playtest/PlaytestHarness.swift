@@ -1699,14 +1699,26 @@ private final class Run {
                 let later = halfway.map { eventFlags($0) } ?? flags
                 if let e = mouseEvent(.mouseMoved, at: a, on: scene, flags: flags, clicks: 0) { scene.mouseMoved(with: e) }
                 if let e = mouseEvent(.leftMouseDown, at: a, on: scene, flags: flags) { scene.mouseDown(with: e) }
+                // What each move costs while the button is down (the model
+                // follows the pointer and is drawn again), and the longest
+                // main thread pass from the press to just before the release:
+                // the frame a person waits on mid drag, the landing left out.
+                MainThreadMeter.shared.install()
+                MainThreadMeter.shared.reset()
+                var moveMS: [Double] = []
                 for i in 1...max(steps, 1) {
                     let t = CGFloat(i) / CGFloat(max(steps, 1))
                     let p = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
                     if let e = mouseEvent(.leftMouseDragged, at: p, on: scene, flags: t > 0.5 ? later : flags) {
+                        let began = ProcessInfo.processInfo.systemUptime
                         scene.mouseDragged(with: e)
+                        moveMS.append((ProcessInfo.processInfo.systemUptime - began) * 1000)
                     }
                     await sleep(0.01)
                 }
+                await sleep(0.05)
+                let midDrag = String(format: "; moves median %.1fms, slowest %.1fms; longest pass mid drag %.1fms",
+                                     moveMS.isEmpty ? 0 : moveMS.sorted()[moveMS.count / 2], moveMS.max() ?? 0, MainThreadMeter.shared.longestMS)
                 // A picture with the button still down: Select's box exists
                 // only then.
                 var held = ""
@@ -1718,7 +1730,7 @@ private final class Run {
                 }
                 if let e = mouseEvent(.leftMouseUp, at: b, on: scene, flags: later) { scene.mouseUp(with: e) }
                 await sleep(0.05)
-                note(number, step.name, "\(short(from.point)) to \(short(to.point)) in the modelling view in \(steps) moves\(held)",
+                note(number, step.name, "\(short(from.point)) to \(short(to.point)) in the modelling view in \(steps) moves\(held)\(midDrag)",
                      state: describe())
                 break
             }

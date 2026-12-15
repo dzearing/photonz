@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 25,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:33:25.989Z",
-  "updated": "2026-12-14T21:49:28.135Z",
+  "updated": "2026-12-15T13:39:42.248Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"I want to be able to creat a complex bezier shape with curves and such. Then I want to create a line fro one of its points perpendicular along a path I want it to travel. Then I want to press a button to extrude it along that path. I can't remember what it's called in sketchup. However, sketchup does this really badly for curved scenarios and I want you to nail it. Consider some moulding in a partiular shape with curves (a bevel, chamfer, another curve, but it creates a plane.) Then i want to be able to create a curve from point a to be using bezier curves. Then extrude that shape along the line. We may have 90 degree turns inner or outer that we need to create proper geometry for, and there are edge cases like it bending into itself, that we need to handle. Consider cases like a spiral staircase handle that needs to go down a spiral path.\"\n\nSketchUp calls it Follow Me. This task takes the sweep item from a-3d-modeler-part-2-shape-tools-that-stay-editab (its first acceptance line); part 2's runner skips it and keeps the spin-round-an-axis part. Technique pointers, not a design: a rotation-minimising frame (double reflection, Wang et al. 2008) for no twist; a fixed up vector for the level handrail; mitre on the bisector plane at corners; the inner-side fold when the bend radius is under the profile's reach is the hard case (offset curves and clipping the swept volume, or sweeping per segment and unioning with the solid tools); the solid tools themselves are part 2, so if they are not there yet, the trim must still be watertight by its own means. Today the modeler has no Bezier drawing that I found (no bezier or cubic in Sources/PhotonzCore/Modeler*.swift), though part 1 named the existing Pen as a draw tool: check what landed. Own the code: any open-source geometry brought in as source we own (Vendor/ or ported), per part 1's first acceptance line.",
@@ -106,12 +106,29 @@
     {
       "t": "2026-12-14T21:49:28.134Z",
       "note": "Slice 3 (Pen, shapes as profiles, reshape by dragging a path point, Keep Level afterwards) landed with its walk and audit. Open: long-path reshape at 60 fps, Push Pull on shapes, standing-plane lock for the Pen, SketchUp side-by-side pictures and the 4K measured set."
+    },
+    {
+      "t": "2026-12-15T12:08:01.505Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T13:23:43.977Z",
+      "note": "walks modeler-follow-path-walk, modeler-follow-path-by-hand-walk, modeler-pen-moulding-walk -> modeler-follow-path-walk, modeler-follow-path-by-hand-walk, modeler-pen-moulding-walk, modeler-long-path-drag-walk"
+    },
+    {
+      "t": "2026-12-15T13:23:44.066Z",
+      "note": "Slice 4 adversarial pass: a person reshaping a long moulding (a skirting round a whole floor) drags a point and the sweep must follow the hand; in release the drag read about 90 ms a move on a 200 stretch path, because every move ran the whole watertight count (57 ms) and an overlap test of the whole sweep (18 ms), and the view cut the sweep again at full detail. Chose to check a drag only where it changed (the stretches round the moved point, grown by four times the profile's reach) and to draw the sweep at the coarse cut mid drag, with the full check and full detail where the point lands, over a coarser check everywhere, because the landing keeps the guarantee and the drag keeps the hand. Chose SketchUp's arrow keys for the Pen's plane: Right/Left/Up before the first point stands the plane across red, green or blue (a profile drawn upright from the floor); after one point, it turns about that point."
+    },
+    {
+      "t": "2026-12-15T13:39:42.247Z",
+      "note": "Slice 4 landed: drag on a long sweep at 60 fps (release probe, 200 stretch moulding: 20.8 ms a move before, 6.4 to 6.7 ms after, longest pass mid drag 9.2/9.3 ms; one 77 ms pass on the first run after a fresh build did not repeat), via a drag check local to the moved point, a shared-corner watertight count, a mesh cache and a coarse cut drawn mid drag; the full check and full detail where it lands. Pen (N): an arrow key before the first point stands the plane upright across that axis; after one point it turns about it. Walk modeler-long-path-drag-walk (3 real captures, judged: the point moved and the moulding followed), audit 2026-12-15-long-sweep-drag.json; full test.sh green. STILL OPEN: a follow-hold drag is checked whole (~20 ms a move on 200 stretches); sweeps invisible to Select/Push Pull/Move/Eraser; Pen shapes are not B-rep faces; reshaping a sweep's profile after the fact; the Pen's arrow-key plane is unit tested only, not walked; SketchUp side-by-side pictures. Left rough, not filed (covered here): coarse facets visible on a cove mid drag."
     }
   ],
-  "started": "2026-12-14T19:51:01.793Z",
+  "started": "2026-12-15T12:08:01.504Z",
   "walks": [
     "modeler-follow-path-walk",
     "modeler-follow-path-by-hand-walk",
-    "modeler-pen-moulding-walk"
+    "modeler-pen-moulding-walk",
+    "modeler-long-path-drag-walk"
   ]
 }

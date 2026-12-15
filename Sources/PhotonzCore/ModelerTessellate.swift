@@ -112,7 +112,11 @@ extension ModelerBody {
     /// The body as a mesh the renderer draws: one named surface per face
     /// ("Face<id>", a name the USDZ file keeps as it is), true normals at every corner, and texture coordinates
     /// in metres across each face.
-    public func mesh(detail: ModelerDetail = .standard, cageLevel: ModelerCageLevel = .render) -> PrimitiveMesh {
+    /// `sweepDetail` cuts sweeps at another detail than the faces: the view
+    /// draws a sweep whose path point is being dragged at the coarse cut its
+    /// check already made, and at `detail` again where the point lands.
+    public func mesh(detail: ModelerDetail = .standard, cageLevel: ModelerCageLevel = .render,
+                     sweepDetail: ModelerDetail? = nil) -> PrimitiveMesh {
         var mesh = PrimitiveMesh()
         for fid in faces.keys.sorted() {
             guard let f = faces[fid] else { continue }
@@ -138,7 +142,7 @@ extension ModelerBody {
         }
         // Sweeps, one named surface each ("Sweep<id>"), smooth where the
         // profile and path are smooth.
-        for (id, m) in sweepMeshes(detail: detail) {
+        for (id, m) in sweepMeshes(detail: sweepDetail ?? detail) {
             let ids = m.positions.indices.map { i -> UInt32 in
                 let p = m.positions[i], n = m.normals[i], uv = m.uvs[i]
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),

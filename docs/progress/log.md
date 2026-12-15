@@ -24727,3 +24727,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Offset takes a picked face or a picked loop of edges (a face's outline, or a hole's, outward into the face): `ModelerBody.offset(_:hole:by:round:)`, `offsetSource(for:)`, step `.offsetHole`, `model_solid` `{offset, hole}`.
 - Walk `modeler-window-walk` builds the user's window with the precise tools alone; audit `queue/audits/2026-12-15-modeler-window.json`. Closes precise-modelling-the-sketchup-way-a-tape-measur.
 - Next: part 1's remaining items (landing across an edge behind, cantilevers, corner pieces).
+
+## 2026-12-15 — Follow Path, slice 4: a long sweep drags at 60 fps; the Pen stands upright (task sweep-a-curved-profile-along-any-curved-path-the)
+
+- A drag on a sweep's path point is checked only where it changed (`ModelerSweep.reshapedRegion`, `checkedWhileDragging`: the coarse cut's overlap test inside the box of the stretches round the moved point, level hold), and the full check runs where it lands. The watertight count reads a mesh's shared corners (`ModelerMeshSoundness(mesh:size:)`, 57 to 27 ms on 129k triangles, -O). The last few sweeps' triangles are kept (`ModelerSweep.cachedMesh`, `ModelerSweepMeshCache`), so a move cuts each detail once. Mid drag the view draws sweeps at the coarse cut (`mesh(detail:cageLevel:sweepDetail:)`, `edgeLines(detail:sweepDetail:)`, `ModelerViewport.Shape(_:sweepDetail:)`, keyed in `ModelerStage`).
+- Measured in the release probe on a 200 stretch moulding: 20.8 ms a move before, 6.4 to 6.7 ms after, longest pass mid drag 9.3 ms (`modeler-long-path-drag-walk`; a modelling view `drag` now notes moves and the longest pass mid drag).
+- The modelling view's Pen: an arrow key before the first point stands its plane across that axis (`ModelerSession.penStandsAcross`); after one point it turns about it.
+- Still open on the task: drags on a follow (banked) hold are checked whole (about 20 ms a move on a long path); sweeps cannot be picked, moved or pushed; a Pen shape is not a face Push Pull takes; reshaping a sweep's profile; SketchUp side-by-side pictures.

@@ -95,9 +95,15 @@ public struct ModelerBody: Hashable, Codable, Sendable {
 
     /// Reshapes a sweep (its profile, path, hold or ends), refused unless the
     /// new shape is a sound solid.
-    public mutating func reshapeSweep(_ id: Int, to sweep: ModelerSweep) throws {
-        guard sweeps?[id] != nil else { throw ModelerError.noSuchFace }
-        _ = try sweep.validated()
+    public mutating func reshapeSweep(_ id: Int, to sweep: ModelerSweep, whileDragging: Bool = false) throws {
+        guard let old = sweeps?[id] else { throw ModelerError.noSuchFace }
+        if whileDragging {
+            // Checked only where it changed; the full check runs where the
+            // dragged point lands.
+            try sweep.checkedWhileDragging(from: old)
+        } else {
+            _ = try sweep.validated()
+        }
         sweeps?[id] = sweep
     }
 
@@ -121,7 +127,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// made at this detail is left out.
     func sweepMeshes(detail: ModelerDetail) -> [(Int, ModelerSweepMesh)] {
         (sweeps ?? [:]).keys.sorted().compactMap { id in
-            guard let s = sweeps?[id], let m = try? s.mesh(detail: detail) else { return nil }
+            guard let s = sweeps?[id], let m = try? s.cachedMesh(detail: detail) else { return nil }
             return (id, m)
         }
     }

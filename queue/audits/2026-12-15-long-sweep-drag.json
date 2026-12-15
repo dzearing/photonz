@@ -1,0 +1,28 @@
+{
+  "feature": "Reshaping a long sweep by dragging a path point, at 60 fps; the Pen stood upright with an arrow key",
+  "epic": "modeler-3d",
+  "summary": "Dragging a point of a long moulding now keeps up with the hand: on a 200 stretch path each move costs about 6.5 ms in the app, against about 21 ms before, and the full soundness check runs once, where the point lands. With the Pen in the modelling view, an arrow key before the first point stands the drawing plane upright, so a profile can be drawn standing off the floor.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured with the walk modeler-long-path-drag-walk in the release-built probe: its drag line reads each move's cost and the longest main thread pass before the release.",
+  "switched": {},
+  "try": [
+    { "do": "Make a model, and with the Pen (N) draw a long path of straight runs and curves, then sweep a profile along it with Follow Path (U).", "shot": "2026-12-15-long-sweep-drag-1-long-sc.png" },
+    { "do": "Press Space for Select and hover the sweep: its path points show.", "shot": "2026-12-15-long-sweep-drag-2-points-sc.png" },
+    { "do": "Drag a point in the middle of the path a few metres and watch the moulding follow while the button is down.", "shot": "2026-12-15-long-sweep-drag-before-after.png" },
+    { "do": "Let go: it lands as one step; press Command Z to put it back.", "shot": "2026-12-15-long-sweep-drag-3-dragged-sc.png" },
+    { "do": "Pick the Pen (N) and press the Right arrow before clicking: the view says the Pen stands across Red." },
+    { "do": "Click a point on the floor, then click points above it: the shape is drawn standing upright, square to red. Press Right again to lie flat." }
+  ],
+  "evaluate": [
+    "Does the moulding keep up with your hand while you drag a point on a long path?",
+    "While the button is down the sweep is drawn a little coarser, and sharp again when you let go: is that change noticeable, and does it bother you?",
+    "Is an arrow key before the first click the way you expect to stand the Pen's plane up, as SketchUp's drawing tools do?"
+  ],
+  "rough": [
+    "Speed, release probe, 200 stretch moulding (129,272 triangles), modeler-long-path-drag-walk: each move median 6.4 to 6.7 ms, slowest 7.2 ms, longest main thread pass mid drag 9.2 and 9.3 ms in two runs. Before this change the same walk read 20.8 ms a move. One run right after a fresh build read one 77 ms pass mid drag, and the profile of that run was mostly SwiftUI layout and the walk harness's window watcher; it did not come back in two more runs.",
+    "Core numbers with the sources built -O: the full check where the point lands is 41 ms (the watertight count 27 ms, the overlap test 18 ms); the check on each move is under 2 ms. Debug test build (ModelerSweepPerfTests.reshapeSpeed): 41 ms to check a move against 640 ms for the full check, 59 ms a move with the view's triangles, a room's moulding 2.6 ms.",
+    "Mid drag the sweep is drawn at the coarse cut (about a quarter of the triangles), so a cove shows facets until the point lands; it is sharp again on release.",
+    "A drag is checked only where it changed the sweep, on a level hold. A follow (banked) hold carries its frame from the start, so a drag on one is checked whole on every move, which on a 200 stretch path is about 20 ms a move: not yet 60 fps there. Logged on this task.",
+    "The Pen's arrow-key plane is unit tested (penStandsAcrossAnAxis, penTurnsAboutItsFirstPoint) but not walked yet; nothing on screen shows the standing plane before the first click except the notice.",
+    "No mock covers the modelling view; nothing here moves away from one."
+  ]
+}

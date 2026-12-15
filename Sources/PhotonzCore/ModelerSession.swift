@@ -933,6 +933,11 @@ public struct ModelerSession: Sendable {
     /// a press would move (`ModelerSession+Pen.swift`).
     public internal(set) var hoverSweep: Int?
     public internal(set) var hoverJoint: ModelerSweepJoint?
+    /// The axis an arrow key stood the Pen's plane across before its first
+    /// point (SketchUp's arrow keys on its drawing tools): the next shape is
+    /// drawn upright, square to it, through wherever it starts. Kept from
+    /// shape to shape until the arrow is pressed again or the tool changes.
+    public internal(set) var penStandsAcross: ModelerAxis?
     /// A shape picked as Follow Path's profile (a drawn closed flat path).
     public internal(set) var profileShape: Int?
     /// The view's height in points, for the pen's screen-sized reach.
@@ -1215,6 +1220,7 @@ public struct ModelerSession: Sendable {
         profileShape = nil
         hoverSweep = nil
         hoverJoint = nil
+        penStandsAcross = nil
     }
 
     /// Drops what is being drawn, and anything typed for it.
@@ -1669,6 +1675,24 @@ public struct ModelerSession: Sendable {
     /// the plane being drawn on.
     @discardableResult
     public mutating func lockAxis(_ axis: ModelerAxis) -> Bool {
+        if tool == .pen, draft == nil {
+            penStandsAcross = penStandsAcross == axis ? nil : axis
+            return true
+        }
+        if case .pen(var d)? = draft, d.pen.anchors.count == 1, !d.pen.isPressing {
+            // One point down: the plane turns about it.
+            let n = axis.direction
+            let p = d.plane.origin
+            d.plane = ModelerPlane(origin: p, normal: n, u: abs(d.plane.u.dot(n)) < 1e-6 ? d.plane.u : n.anyPerpendicular)
+            d.face = nil
+            d.pen = PenSession()
+            d.pen.press(at: d.local(p), constrained: false, breaking: false, zoom: CGFloat(pointsPerMetre(at: p)))
+            _ = d.pen.release()
+            d.to = p
+            draft = .pen(d)
+            inference = nil
+            return true
+        }
         if case .protractor(let plane, let centre, nil, _)? = draft {
             // The protractor stands across the axis (SketchUp's arrow keys).
             let n = axis.direction
@@ -1716,6 +1740,8 @@ public struct ModelerSession: Sendable {
     public var holdsAnAxis: Bool {
         switch draft {
         case .line?, .path?, .protractor(_, _, nil, _)?, .move?, .rotate(_, _, nil, _)?, .reshape?: true
+        case .pen(let d)?: d.pen.anchors.count == 1
+        case nil: tool == .pen
         default: false
         }
     }
@@ -1970,7 +1996,8 @@ extension ModelerBody {
 
     /// Every edge as a run of points to draw as a line, leaving out the seam
     /// a round face is closed along (it is not an edge a person sees).
-    public func edgeLines(detail: ModelerDetail) -> [[Vec3]] {
+    /// `sweepDetail` as `mesh(detail:cageLevel:sweepDetail:)` takes it.
+    public func edgeLines(detail: ModelerDetail, sweepDetail: ModelerDetail? = nil) -> [[Vec3]] {
         let uses = edgeUses()
         var out: [[Vec3]] = []
         for id in edges.keys.sorted() {
@@ -1978,7 +2005,7 @@ extension ModelerBody {
             if faces.count == 1, (uses[id]?.count ?? 0) > 1 { continue }
             out.append(samples(of: id, detail: detail))
         }
-        for (_, m) in sweepMeshes(detail: detail) { out += m.edgeLines }
+        for (_, m) in sweepMeshes(detail: sweepDetail ?? detail) { out += m.edgeLines }
         for id in (paths ?? [:]).keys.sorted() { out.append(pathPoints(id, detail: detail)) }
         return out
     }

@@ -352,7 +352,11 @@ In the modelling view a `move`, `click` or `windowDrag` point can also be a
 point of the model: `"at": [x, y, z]` with `"space": "model"`, in metres with y
 up, is aimed at wherever the active viewport's camera shows that point when the
 step runs (`modeler-tape-measure-walk.json`). It survives a change of view or
-window size, which hand-worked view points do not.
+window size, which hand-worked view points do not. A `drag` in the modelling
+view notes what each move cost (median and slowest) and the longest main thread
+pass from the press to just before the release, the frame a person waits on
+while the model follows the pointer, with the landing left out
+(`modeler-long-path-drag-walk.json`).
 
 ### What a walk needs set up, in the walk
 

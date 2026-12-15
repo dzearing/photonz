@@ -78,7 +78,7 @@ final class ModelerStage {
     private var dashedAt: Double?
     private var dashedDark: Bool?
     /// The body drawn now, cut into triangles and edges.
-    private var shape: (body: ModelerBody, shape: ModelerViewport.Shape)?
+    private var shape: (body: ModelerBody, sweepDetail: ModelerDetail?, shape: ModelerViewport.Shape)?
     /// The studio light is up for a viewport drawn Textured.
     private var lightsForMaterials: Bool?
     /// The viewports drawing the scene.
@@ -206,6 +206,7 @@ final class ModelerStage {
     /// one of these changes, never on an orbit.
     struct Drawn: Equatable {
         var body: ModelerBody
+        var sweepDetail: ModelerDetail?
         var look: ModelerViewport.Look
     }
 
@@ -229,12 +230,17 @@ final class ModelerStage {
         // The body is cut into triangles and edges once, not again for a
         // mode switch, a second viewport or a face lit under the pointer; a
         // new body or a new ground colour cuts the dashes again.
-        if shape?.body != shown || dashedDark != dark {
+        // A sweep whose point is being dragged is drawn at the coarse cut
+        // its check made (the full cut costs most of a frame on a long
+        // path), and at full detail again where it lands.
+        let sweepDetail: ModelerDetail? = session.reshapingASweep ? .coarse : nil
+        let stale = shape?.body != shown || shape?.sweepDetail != sweepDetail
+        if stale || dashedDark != dark {
             hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
             dashedAt = nil
         }
-        if shape?.body != shown {
-            shape = (shown, ModelerViewport.Shape(shown))
+        if stale {
+            shape = (shown, sweepDetail, ModelerViewport.Shape(shown, sweepDetail: sweepDetail))
             // The ground a hair under the faces nudged behind their edges,
             // so a face drawn on the ground is never under it.
             let y = ModelerViewport.groundHeight(below: shape?.shape)
@@ -254,7 +260,7 @@ final class ModelerStage {
                                             colourHex: controller.colorHex, lit: lit,
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
                                             dark: dark, scale: scale)
-            let wanted = Drawn(body: shown, look: look)
+            let wanted = Drawn(body: shown, sweepDetail: sweepDetail, look: look)
             if wanted != drawn[slot] {
                 drawn[slot] = wanted
                 drawModel(look, slot: slot)

@@ -319,7 +319,15 @@ extension ModelerSession {
         guard let under = hit.plane else { return }
         var face = hit.face
         var plane: ModelerPlane
-        if let corner = picker.corner(along: ray) {
+        if let axis = penStandsAcross {
+            // Stood across an axis by an arrow key: upright through the
+            // corner it starts on, else where the pointer meets what is
+            // under it.
+            let at = picker.corner(along: ray) ?? infer(ray, on: under, near: hit.point, onFace: hit.face != nil).point
+            let n = axis.direction
+            face = nil
+            plane = ModelerPlane(origin: at, normal: n, u: abs(under.u.dot(n)) < 1e-6 ? under.u : n.anyPerpendicular)
+        } else if let corner = picker.corner(along: ray) {
             // From a corner (a profile's foot): level through it.
             let level = abs(under.normal.y) > 0.999 && abs(under.distance(to: corner)) < 1e-6
             face = level ? face : nil
@@ -409,6 +417,13 @@ extension ModelerSession {
         return hoverJoint?.sweep ?? hoverSweep
     }
 
+    /// A sweep's path point is being dragged: the view draws sweeps at the
+    /// coarse cut the drag's check makes, and at full detail where it lands.
+    public var reshapingASweep: Bool {
+        if case .reshape? = draft { return true }
+        return false
+    }
+
     /// Select's press on a sweep's path point: it starts moving.
     mutating func startReshape(_ joint: ModelerSweepJoint, ray: ModelerRay) {
         guard let sweep = body.sweeps?[joint.sweep], joint.anchor < sweep.path.anchors.count else { return }
@@ -441,8 +456,10 @@ extension ModelerSession {
         var moved = sweep
         moved.path = sweep.path.moving(anchor: k, by: to - from)
         var trial = body
-        // A shape that would not be sound keeps the last one that was.
-        guard (try? trial.reshapeSweep(id, to: moved)) != nil else { return }
+        // A shape that would not be sound keeps the last one that was. Each
+        // move is checked where it changed the sweep; the landing is checked
+        // whole.
+        guard (try? trial.reshapeSweep(id, to: moved, whileDragging: true)) != nil else { return }
         draft = .reshape(sweep: id, anchor: k, plane: plane, from: from, to: to)
         preview = trial
     }

@@ -452,8 +452,18 @@ final class ModelerController {
     func holdAxis(_ axis: ModelerAxis) {
         guard session.holdsAnAxis else { return }
         var held = false
+        let penWasAcross = session.tool == .pen && session.draft == nil ? session.penStandsAcross : nil
         change { held = $0.lockAxis(axis) }
         if !held { say("That axis is off this face") }
+        // The Pen stood upright before its first point says so: nothing on
+        // screen shows the plane until the first click.
+        if held, session.tool == .pen, session.draft == nil {
+            if let axis = session.penStandsAcross {
+                say("Pen stands across \(axis.title)")
+            } else if penWasAcross != nil {
+                say("Pen lies on faces again")
+            }
+        }
     }
 
     /// Shift held while a line is drawn holds the way it points.
