@@ -178,18 +178,17 @@ struct ModelerBlendFacingTests {
         }
     }
 
-    @Test("Two shapes flat on the ground joined by a flat line: refused at the start with a plain sentence, nothing turned")
-    func flatOnTheGroundRefused() throws {
+    @Test("Two shapes flat on the ground joined by a flat line: one flat face joining them (ModelerFlatJoinTests), the refusal words kept for the mixed case")
+    func flatOnTheGroundJoins() throws {
         var body = ModelerBody()
         let square = try body.draw(.polygon([Vec3(0, 0, 0), Vec3(0.2, 0, 0), Vec3(0.2, 0, 0.2), Vec3(0, 0, 0.2)]), on: .plane(.ground))
         _ = try body.draw(.circle(centre: Vec3(0.1, 0, -1.15), radius: 0.15), on: .plane(.ground))
         let path = try body.addPath(ModelerSweepPath(start: Vec3(0.1, 0, 0), segments: [.line(to: Vec3(0.1, 0, -1))]))
-        let before = body
-        #expect(body.followRefusal(face: square, along: .path(path), hold: .level)?.end == .start)
-        #expect(throws: ModelerError.pathAlongFace(.start)) { try body.followPath(face: square, along: .path(path), hold: .level) }
-        #expect(body == before)
+        #expect(body.followRefusal(face: square, along: .path(path), hold: .level) == nil)
+        let made = try body.followPath(face: square, along: .path(path), hold: .level)
+        #expect(made.joined)
         #expect(ModelerSession.label(for: .pathAlongFace(.start)) == "Path must leave the start face")
-        // For an agent, the step is refused with the sentence.
+        // For an agent, a refused step says the sentence.
         let words = ModelerBody.alongFaceSentence(.end)
         #expect(words.contains("the shape at its end") && words.contains("draw the path so it leaves that face"))
         #expect(!words.contains("—"))
@@ -197,21 +196,14 @@ struct ModelerBlendFacingTests {
 
     @Test("An agent gets the refusal as a sentence naming the end")
     func agentRefusal() throws {
-        var body = ModelerBody()
-        let call = try AgentModelerTests.call("""
-        {"steps": [
-          {"draw": "polygon", "points": [[0,0,0], [0.2,0,0], [0.2,0,0.2], [0,0,0.2]]},
-          {"draw": "circle", "center": [0.1,0,-1.15], "radius": 0.15},
-          {"drawPath": [[0.1,0,0], [0.1,0,-1]]}
-        ]}
-        """)
-        let ids = try body.run(call.steps)
-        let step = ModelerStep.followFace(.id(ids[0]), along: .path(ids[2]), hold: .level, capped: true)
+        // The square tilted up off the ground, the circle flat on it.
+        var (body, square, _, path) = try ModelerFlatJoinTests.userPicture(squareTilt: 30)
+        let step = ModelerStep.followFace(.id(square), along: .path(path), hold: .level, capped: true)
         do {
             try body.run([step])
-            Issue.record("a flat path along the ground blended")
+            Issue.record("a tilted square and a flat circle blended along the ground")
         } catch let failure as ModelerStepFailure {
-            #expect(failure.words.contains("the path runs along the shape at its start"), "\(failure.words)")
+            #expect(failure.words.contains("the path runs along the shape at its end"), "\(failure.words)")
         }
     }
 

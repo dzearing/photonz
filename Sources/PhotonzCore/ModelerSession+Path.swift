@@ -249,6 +249,9 @@ extension ModelerSession {
               let path = try? before.resolvedPath(along, for: face) else { return nil }
         let stood = (try? before.profile(of: face, toFollow: path, hold: hold))?.1 ?? false
         let made = Set((after.sweeps ?? [:]).keys).subtracting((before.sweeps ?? [:]).keys)
+        // Shapes and a path in one plane join into one flat shape.
+        let shapes = Set((after.paths ?? [:]).keys).subtracting((before.paths ?? [:]).keys)
+        if made.isEmpty, shapes.contains(where: { after.isShape($0) }) { return "Joined 2 shapes" }
         let trims = made.compactMap { try? after.sweeps?[$0]?.mesh() }.reduce(0) { $0 + $1.trimmedAt.count }
         let blended = made.compactMap { after.sweeps?[$0]?.blend?.sections.count }.reduce(0, +)
         return followNotice(stoodSquare: stood, trims: trims, blended: blended)

@@ -30,10 +30,14 @@ public enum ModelerPathChoice: Hashable, Sendable {
 
 /// What Follow Path made: the sweep, whether the face had to be stood
 /// square to the path first, and how many other shapes it blends into.
+/// When the shapes and the path all lie in one plane it made no sweep but
+/// one flat shape joining them (`ModelerFlatJoin.swift`): `joined`, and
+/// `sweep` is that shape's id among the body's paths.
 public struct ModelerFollowMade: Hashable, Sendable {
     public var sweep: Int
     public var stoodSquare: Bool
     public var blended: Int = 0
+    public var joined: Bool = false
 }
 
 /// A Follow Path that would be refused: the path runs along the shape at
@@ -85,6 +89,11 @@ extension ModelerBody {
             // A blend keeps every shape where and how it was drawn; a path
             // running along one is refused rather than the shape turned.
             if let refused = refusal(face: faceID, path: path, stops: stops, hold: hold) {
+                // The shapes and the path all in one plane: one flat face
+                // joining them. Only one end flat to the path is refused.
+                if let plane = flatJoinPlane(face: faceID, path: path, stops: stops, hold: hold), let end = stops.first {
+                    return try joinFlat(face: faceID, end: end.id, along: choice, path: path, in: plane)
+                }
                 throw ModelerError.pathAlongFace(refused.end)
             }
             guard let start = ModelerSweep.startFrame(of: path, hold: hold) else { throw ModelerError.tooFewCorners }
@@ -154,8 +163,29 @@ extension ModelerBody {
     /// is under the pointer.
     public func followRefusal(face faceID: Int, along choice: ModelerPathChoice, hold: ModelerSweepHold,
                               into: ModelerBlendInto = .found) -> (end: ModelerPathEnd, at: Vec3)? {
-        guard let (path, stops) = try? blendPlan(face: faceID, along: choice, into: into), !stops.isEmpty else { return nil }
+        guard let (path, stops) = try? blendPlan(face: faceID, along: choice, into: into), !stops.isEmpty,
+              flatJoinPlane(face: faceID, path: path, stops: stops, hold: hold) == nil else { return nil }
         return refusal(face: faceID, path: path, stops: stops, hold: hold)
+    }
+
+    /// The flat case of Follow Path, one step: the two shapes and a drawn
+    /// path become one flat shape joining them (`flatJoin`).
+    mutating func joinFlat(face faceID: Int, end endID: Int, along choice: ModelerPathChoice,
+                           path: ModelerSweepPath, in plane: ModelerPlane) throws -> ModelerFollowMade {
+        let joined = try flatJoin(face: faceID, end: endID, path: path, in: plane)
+        let saved = self
+        do {
+            if case .path(let id) = choice { try removePath(id) }
+            for id in [faceID, endID] {
+                if isShape(id) { try removePath(id) } else { removeFace(id) }
+            }
+            let id = try addPath(joined)
+            if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
+            return ModelerFollowMade(sweep: id, stoodSquare: false, joined: true)
+        } catch {
+            self = saved
+            throw error
+        }
     }
 
     func refusal(face faceID: Int, path: ModelerSweepPath, stops: [(id: Int, at: Double)],

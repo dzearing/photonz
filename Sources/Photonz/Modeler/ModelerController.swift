@@ -347,7 +347,7 @@ final class ModelerController {
 
     /// The camera, looking from where it does, moved to see the whole model.
     private func framedAll(_ camera: ModelerCamera) -> ModelerCamera {
-        if let (lo, hi) = session.body.bounds() { return camera.framing(lo, hi) }
+        if let (lo, hi) = session.body.framingBounds() { return camera.framing(lo, hi) }
         var empty = camera
         empty.target = ModelerCamera.start.target
         empty.distance = ModelerCamera.start.distance

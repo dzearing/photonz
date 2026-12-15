@@ -1,8 +1,8 @@
 {
  "feature": "Follow Path blends one shape into another",
  "epic": "modeler-3d",
- "summary": "Draw an upright square and an upright circle side by side, join them with a U from one face round to the other, and Follow Path makes one U shaped tube that turns from the square into the circle, with both shapes left exactly where and how you drew them. A path that runs along a shape's face (two shapes flat on the ground joined by a flat line) is refused with the reason before you click. SketchUp's Follow Me carries one profile, unchanged, and makes you stand it square to the path yourself.",
- "setup": "Photonz Dev, release Next, no flag changed from its default. Insert a modelled solid to open the modelling view. Walks: Scripts/playtest/modeler-follow-path-blend-walk.json (the hand workflow: upright shapes, a U, the refusal) and modeler-blend-test-set-walk.json (the test set through the agent tool, each case under a real window light).",
+ "summary": "Draw an upright square and an upright circle side by side, join them with a U from one face round to the other, and Follow Path makes one U shaped tube that turns from the square into the circle, with both shapes left exactly where and how you drew them. Two shapes flat on the ground joined by a line on the ground now become one flat face: the square, a band from its edges to the circle's, and the circle. Only a mixed pair (one shape flat to the path, the other not) is refused, naming the flat one. SketchUp's Follow Me carries one profile, unchanged, and makes you stand it square to the path yourself.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Insert a modelled solid to open the modelling view. Walks: Scripts/playtest/modeler-follow-path-blend-walk.json (the hand workflow: upright shapes, a U, the flat join, the mixed refusal) and modeler-blend-test-set-walk.json (the test set through the agent tool, each case under a real window light, now with the user's picture tilted up into a solid and a flat join along an S curve).",
  "switched": {},
  "try": [
   {
@@ -29,8 +29,16 @@
    "shot": "2026-12-15-follow-blend-6-undone-sc.png"
   },
   {
-   "do": "Draw a square and a circle flat on the ground and a flat line between them with Path (A). Press U, click the square and hover the line: it turns grey, a red cross marks its start, and the notice says Path must leave the start face. Clicking builds nothing.",
-   "shot": "2026-12-15-follow-blend-7-refused-hover-sc.png"
+   "do": "Draw a square and a bigger circle flat on the ground and a line between them with Path (A). Press U, click the square, click the line: one flat face, the square, a band widening from its near corners to touch the circle's sides, and the circle. The notice says Joined 2 shapes.",
+   "shot": "2026-12-15-follow-blend-7-flat-joined-top-sc.png"
+  },
+  {
+   "do": "Draw an upright square (R, Left arrow), a circle flat on the ground, and a line on the ground between them. Press U, click the square and hover the line: it turns grey, a red cross marks the circle's end, and the notice says Path must leave the end face. Clicking builds nothing.",
+   "shot": "2026-12-15-follow-blend-8-mixed-hover-sc.png"
+  },
+  {
+   "do": "Tilt both shapes up a little (about 16 degrees here) and keep the same straight line on the ground: Follow Path now builds a closed solid with real volume, its two ends the shapes as drawn.",
+   "shot": "2026-12-15-follow-blend-j-tilted-pair-real-light.png"
   },
   {
    "do": "Look over the test set under a real light: straight, S curve, circle to star, three shapes, the duct, a 90 degree bend, the U from iso, top and front, and a path leaving the square at an angle.",
@@ -39,12 +47,15 @@
  ],
  "evaluate": [
   "Is a U drawn with the Pen between two upright shapes how you expected to set this up, or would you rather draw the path some other way?",
-  "Is Path must leave the start face clear enough, with the grey line and the red cross, before you click?",
-  "Rectangle and Circle now stand upright on the Left, Right and Up arrows before the first click, like the Pen. Is that where you would look?",
+  "Does the flat join look like what you meant: the band leaving the square's near corners and meeting the circle where it touches its side?",
+  "Is Path must leave the end face clear enough, with the grey line and the red cross, for a mixed pair like the upright square and the flat circle?",
   "Does the tube turning from the square's corner into the circle's edge read right, now the shapes stay where you drew them?"
  ],
  "rough": [
-  "The refusal of two flat shapes joined by a flat line is a stopgap: on 2026-12-15 at 18:01 you asked for that case to build one flat face joining the two shapes along the path instead, with only a mixed case (one end flat to the path, one not) refused. That, and edges as ends (an edge to a shape makes a wedge, edge to edge a quad), arrived while this slice was being built and are the next slice on this task (follow-path-blends-from-one-shape-into-another-a).",
+  "Edges as ends are not built yet: a line (or a curve) at one end of the path and a shape at the other making a wedge, and two edges making a quad or a curved sheet. They stay on this task (follow-path-blends-from-one-shape-into-another-a) as its next slice, together with panels from open shapes.",
+  "The flat join takes exactly two shapes. Two flat shapes with a third flat one part way along the path are refused (Path must leave a middle face) rather than joined through it; this stays on this task.",
+  "Two flat shapes whose path runs along the ground out of one, rises off it and comes back down into the other are refused naming the start, since no one plane holds the path; the band follows a straight path as straight lines and a bent path as smooth curves.",
+  "Under the real light on the canvas, a model that is only flat (the joined flat face, or any single face or drawn shape) draws nothing at all, though it shows in the modelling view; that was so before this slice and is its own task, a-flat-model-with-no-thickness-shows-on-the-canv. The flat join's pictures here are from the modelling view.",
   "Panels are not built yet: open shapes (a straight edge at one end and a Bezier edge at the other, making a sheet) do not blend. Shapes with holes do not blend yet either and are refused with a reason. Both stay on this task, which remains open.",
   "After blending, an end shape cannot be reshaped by dragging its points, and there is no seam marker to drag. You can only change them through right-click > Blend or the agent tool. This stays on this task.",
   "Ease has the four presets (Even, Ease In, Ease Out, Ease In and Out) but no custom curve yet, and there is no picture of the same blend with each. This stays on this task.",

@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-blend-test-set-walk",
- "seed": "Follow Path blends at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): the blend test set through model_solid, every shape standing where it was drawn (never stood square by Follow Path), each case its own layer in ceramic under a real window light: (a) square to circle, (b) along an S curve, (c) circle to star, (d) square, circle, rounded triangle, (e) small circle to wide rectangle, (g) round a 90 degree bend, (u) the user's upright square and circle joined by a U, iso, top and front, (h) a path leaving the square at an angle, iso, top and front.",
+ "seed": "Follow Path blends at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): the blend test set through model_solid, every shape standing where it was drawn (never stood square by Follow Path), each case its own layer in ceramic under a real window light: (a) square to circle, (b) along an S curve, (c) circle to star, (d) square, circle, rounded triangle, (e) small circle to wide rectangle, (g) round a 90 degree bend, (u) the user's upright square and circle joined by a U, iso, top and front, (h) a path leaving the square at an angle, iso, top and front, (j) the user's picture with both faces tilted up 16 degrees, a solid, (k) two flat shapes and an S curve in one plane, one flat face.",
  "setup": {
   "forget": [
    "all"
@@ -303,6 +303,70 @@
    "do": "agentTool",
    "tool": "set_layer",
    "arguments": "{\"layer\": \"$layer(Blend h)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0, 0], [0.0, 0, 0.5], [-0.48, 0.14, 0.5], [-0.48, 0.14, 0], [0.0, 0, 0]], \"closed\": true}, {\"drawPath\": [[2.0, 0, 0.25], {\"arc\": [[2.36, 0.105, 0.625], [2.72, 0.21, 0.25]]}, {\"arc\": [[2.36, 0.105, -0.125], [2.0, 0, 0.25]]}], \"closed\": true}, {\"drawPath\": [[0.0, 0, 0.25], [2.0, 0, 0.25]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend j\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "j-iso",
+   "note": "(j) The user's picture with both faces tilted up 16 degrees (about the 20 asked for, picked so the corners are exact), the same straight line on the ground: a closed solid with real volume, iso"
+  },
+  {
+   "do": "render",
+   "name": "j-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend j)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.3, 0], [0.0, 0.3, 0.5], [-0.5, 0.3, 0.5], [-0.5, 0.3, 0], [0.0, 0.3, 0]], \"closed\": true}, {\"drawPath\": [[2.0, 0.3, 1.5], {\"arc\": [[2.375, 0.3, 1.875], [2.75, 0.3, 1.5]]}, {\"arc\": [[2.375, 0.3, 1.125], [2.0, 0.3, 1.5]]}], \"closed\": true}, {\"drawPath\": [[0.0, 0.3, 0.25], {\"curve\": [[1.0, 0.3, 0.25], [1.0, 0.3, 1.5], [2.0, 0.3, 1.5]]}]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend k\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "k-iso",
+   "note": "(k) A square and a circle flat in one plane joined by an S curve in that plane: one flat face following the curve, iso"
+  },
+  {
+   "do": "render",
+   "name": "k-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 85, \"swing\": 0}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "k-top",
+   "note": "(k) The flat join from the top"
+  },
+  {
+   "do": "render",
+   "name": "k-top"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 28, \"swing\": -20}"
   }
  ]
 }

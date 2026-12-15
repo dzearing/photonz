@@ -42,8 +42,9 @@
    or passes through, with no twist, every shape kept exactly where and how
    it was drawn (stand them with `on` `air` polygons or closed `drawPath`s,
    and draw the path out of each face, a U between two upright shapes side
-   by side; a path within 5 degrees of lying in a face is refused, naming
-   the end); `into` `none` keeps one profile,
+   by side; a path within 5 degrees of lying in one face but not the other
+   is refused, naming that end; both shapes and the path in one plane join
+   into one flat shape, answered as a path id); `into` `none` keeps one profile,
    `ease` (`easeIn`, `easeOut`, `easeInOut`) says where the change happens,
    and a later {`blend`: its id, `ease`, `turn`: 0.0625} resets it or turns
    the end shape's seam round when the match twists. A face's back shows blue grey in the

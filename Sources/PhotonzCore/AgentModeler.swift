@@ -54,13 +54,15 @@ extension ModelerBody {
         self = body
     }
 
-    /// The smallest box holding every face and sweep, as drawn at `detail`;
-    /// nil for a body with neither.
+    /// The smallest box holding every face, sweep, smooth object and shape
+    /// (a closed flat path, filled as a face is), as drawn at `detail`; nil
+    /// for a body with none.
     public func bounds(detail: ModelerDetail = .standard) -> (Vec3, Vec3)? {
         var lo: Vec3?
         var hi = Vec3.zero
+        let shapes = (paths ?? [:]).keys.sorted().filter { isShape($0) }.flatMap { pathPoints($0, detail: detail) }
         let swept = sweepMeshes(detail: detail).flatMap { $0.1.positions }
-            + cageMeshes(.render).flatMap { $0.1.positions }
+            + cageMeshes(.render).flatMap { $0.1.positions } + shapes
         for p in triangles(detail: detail).flatMap({ [$0.a, $0.b, $0.c] }) + swept {
             if let l = lo {
                 lo = Vec3(min(l.x, p.x), min(l.y, p.y), min(l.z, p.z))
@@ -71,6 +73,22 @@ extension ModelerBody {
             }
         }
         return lo.map { ($0, hi) }
+    }
+
+    /// The box Frame All looks at: what `bounds` holds, and every open path
+    /// drawn on its own too.
+    public func framingBounds(detail: ModelerDetail = .standard) -> (Vec3, Vec3)? {
+        var box = bounds(detail: detail)
+        for id in (paths ?? [:]).keys {
+            for p in pathPoints(id, detail: detail) {
+                guard let (l, h) = box else {
+                    box = (p, p)
+                    continue
+                }
+                box = (Vec3(min(l.x, p.x), min(l.y, p.y), min(l.z, p.z)), Vec3(max(h.x, p.x), max(h.y, p.y), max(h.z, p.z)))
+            }
+        }
+        return box
     }
 }
 
@@ -787,7 +805,7 @@ extension AgentTools {
                 "whole": ["type": "boolean"],
                 "copies": ["type": "integer", "minimum": 1],
                 "between": ["type": "integer", "minimum": 1],
-                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a moulding round a room, a handrail down a spiral, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, a handrail); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one it is refused); \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut or easeInOut says where along the path the change happens.", "properties": [
+                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a moulding round a room, a handrail down a spiral, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, a handrail); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one face but not the other it is refused; two flat shapes and a path all in one plane join into one flat shape, its id the answer's); \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut or easeInOut says where along the path the change happens.", "properties": [
                     "profile": ["type": ["array", "object", "integer", "string"]],
                     "holes": ["type": "array"],
                     "path": ["type": ["array", "object", "integer"]],
