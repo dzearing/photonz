@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-blend-test-set-walk",
- "seed": "Follow Path blends at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): the blend test set made through model_solid in one body (each case two shapes and a drawn path, then followPath), opened in the modelling view, iso and front.",
+ "seed": "Follow Path blends at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): the blend test set through model_solid, every shape standing where it was drawn (never stood square by Follow Path), each case its own layer in ceramic under a real window light: (a) square to circle, (b) along an S curve, (c) circle to star, (d) square, circle, rounded triangle, (e) small circle to wide rectangle, (g) round a 90 degree bend, (u) the user's upright square and circle joined by a U, iso, top and front, (h) a path leaving the square at an angle, iso, top and front.",
  "setup": {
   "forget": [
    "all"
@@ -9,9 +9,9 @@
  "steps": [
   {
    "do": "blank",
-   "canvasWidth": 1600,
-   "canvasHeight": 1000,
-   "width": 1500,
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
    "height": 1000
   },
   {
@@ -20,78 +20,289 @@
   },
   {
    "do": "agentTool",
-   "tool": "model_solid",
-   "arguments": "{\"steps\": [{\"draw\": \"polygon\", \"points\": [[0, 0, -0.3], [0, 0, 0.3], [-0.6, 0, 0.3], [-0.6, 0, -0.3]]}, {\"draw\": \"circle\", \"center\": [2.4, 0, 0.0], \"radius\": 0.4}, {\"drawPath\": [[0, 0, 0.0], [2.0, 0, 0.0]]}, {\"draw\": \"polygon\", \"points\": [[0, 0, -2.5], [0, 0, -1.9000000000000001], [-0.6, 0, -1.9000000000000001], [-0.6, 0, -2.5]]}, {\"draw\": \"circle\", \"center\": [2.4, 0, -1.0000000000000002], \"radius\": 0.4}, {\"drawPath\": [[0, 0, -2.2], {\"curve\": [[1.2, 0, -2.2], [0.8, 0, -1.0000000000000002], [2.0, 0, -1.0000000000000002]]}]}, {\"draw\": \"circle\", \"center\": [-0.4, 0, -4.4], \"radius\": 0.4}, {\"draw\": \"polygon\", \"points\": [[2.0, 0, -4.4], [2.457294901687516, 0, -4.576335575687742], [2.483688103937537, 0, -5.065739561406608], [2.792705098312484, 0, -4.685316954888546], [3.2663118960624633, 0, -4.811449676604732], [3.0, 0, -4.4], [3.2663118960624633, 0, -3.9885503233952693], [2.7927050983124846, 0, -4.114683045111454], [2.483688103937537, 0, -3.7342604385933926], [2.457294901687516, 0, -4.2236644243122585]]}, {\"drawPath\": [[0, 0, -4.4], [2.0, 0, -4.4]]}, {\"draw\": \"polygon\", \"points\": [[0, 0, -6.9], [0, 0, -6.300000000000001], [-0.6, 0, -6.300000000000001], [-0.6, 0, -6.9]]}, {\"drawPath\": [[1.2, 0.3, -6.2], {\"arc\": [[1.2, 0.7, -6.6000000000000005], [1.2, 0.3, -7.000000000000001]]}, {\"arc\": [[1.2, -0.1, -6.6000000000000005], [1.2, 0.3, -6.2]]}], \"closed\": true}, {\"draw\": \"polygon\", \"points\": [[2.0, 0, -6.95], [2.6, 0, -6.6000000000000005], [2.0, 0, -6.250000000000001]]}, {\"drawPath\": [[0, 0, -6.6000000000000005], [2.0, 0, -6.6000000000000005]]}, {\"draw\": \"circle\", \"center\": [-0.15, 0, -8.8], \"radius\": 0.15}, {\"draw\": \"rectangle\", \"center\": [2.35, 0, -8.8], \"width\": 0.7, \"height\": 1.6}, {\"drawPath\": [[0, 0, -8.8], [2.0, 0, -8.8]]}, {\"draw\": \"polygon\", \"points\": [[0, 0, -11.3], [0, 0, -10.7], [-0.6, 0, -10.7], [-0.6, 0, -11.3]]}, {\"draw\": \"circle\", \"center\": [1.5, 0, -9.1], \"radius\": 0.4}, {\"drawPath\": [[0, 0, -11.0], [1.5, 0, -11.0], [1.5, 0, -9.5]]}, {\"followPath\": {\"profile\": 9, \"path\": 13}}, {\"followPath\": {\"profile\": 22, \"path\": 26}}, {\"followPath\": {\"profile\": 29, \"path\": 51}}, {\"followPath\": {\"profile\": 60, \"path\": 69}}, {\"followPath\": {\"profile\": 72, \"path\": 82}}, {\"followPath\": {\"path\": 95, \"profile\": 91}}], \"name\": \"Blend test set\"}"
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"window\", \"angle\": 140, \"altitude\": 35, \"softness\": 0.6, \"haze\": 0, \"dust\": 0, \"floor\": \"matte\", \"floorColor\": \"#D8D4CC\", \"environment\": \"studio\", \"strength\": 0.8}"
   },
   {
-   "do": "wait",
-   "seconds": 2
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 28, \"swing\": -20}"
   },
   {
    "do": "agentTool",
    "tool": "run_command",
-   "arguments": "{\"command\": \"model_a_solid\"}"
+   "arguments": "{\"command\": \"lock_layer\", \"arguments\": {\"layers\": [\"$layer(Background)\"], \"on\": false}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Background)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[2.0, 0.5, -0.3], {\"arc\": [[2.0, 0.8, 0.0], [2.0, 0.5, 0.3]]}, {\"arc\": [[2.0, 0.2, 0.0], [2.0, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend a\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
   },
   {
    "do": "wait",
    "seconds": 1.5
   },
   {
+   "do": "describe",
+   "stage": "a-iso",
+   "note": "(a) Square to circle, straight, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "a-iso"
+  },
+  {
    "do": "agentTool",
-   "tool": "run_command",
-   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend a)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[2.0, 0.5, 0.7], {\"arc\": [[2.0, 0.8, 1.0], [2.0, 0.5, 1.3]]}, {\"arc\": [[2.0, 0.2, 1.0], [2.0, 0.5, 0.7]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], {\"curve\": [[1, 0.5, 0], [1, 0.5, 1], [2, 0.5, 1]]}]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend b\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
   },
   {
    "do": "wait",
-   "seconds": 0.8
-  },
-  {
-   "do": "agentTool",
-   "tool": "run_command",
-   "arguments": "{\"command\": \"modeler_frame_all\"}"
-  },
-  {
-   "do": "wait",
-   "seconds": 1.2
+   "seconds": 1.5
   },
   {
    "do": "describe",
-   "stage": "test-set",
-   "note": "The blend test set in one model, front to back: (a) square to circle, (b) the same along an S curve, (c) circle to star, (d) square, circle, triangle, (e) small circle to wide rectangle, (g) square to circle round a 90 degree bend"
+   "stage": "b-iso",
+   "note": "(b) Square to circle, S curve, under a real window light, iso"
   },
   {
-   "do": "snapshot",
-   "name": "test-set"
-  },
-  {
-   "do": "agentTool",
-   "tool": "run_command",
-   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
-  },
-  {
-   "do": "wait",
-   "seconds": 0.8
+   "do": "render",
+   "name": "b-iso"
   },
   {
    "do": "agentTool",
-   "tool": "run_command",
-   "arguments": "{\"command\": \"modeler_frame_all\"}"
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend b)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.5, -0.3], {\"arc\": [[0.0, 0.8, 0.0], [0.0, 0.5, 0.3]]}, {\"arc\": [[0.0, 0.2, 0.0], [0.0, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[2.0, 0.92, -0.0], [2.0, 0.6456, 0.1058], [2.0, 0.6298, 0.3994], [2.0, 0.4444, 0.1712], [2.0, 0.1602, 0.2469], [2.0, 0.32, 0.0], [2.0, 0.1602, -0.2469], [2.0, 0.4444, -0.1712], [2.0, 0.6298, -0.3994], [2.0, 0.6456, -0.1058], [2.0, 0.92, -0.0]], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend c\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
   },
   {
    "do": "wait",
-   "seconds": 1.2
+   "seconds": 1.5
   },
   {
-   "do": "snapshot",
-   "name": "test-set-front"
+   "do": "describe",
+   "stage": "c-iso",
+   "note": "(c) Circle to star, under a real window light, iso"
   },
   {
-   "do": "press",
-   "control": "Done"
+   "do": "render",
+   "name": "c-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend c)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[1.5, 0.5, -0.3], {\"arc\": [[1.5, 0.8, 0.0], [1.5, 0.5, 0.3]]}, {\"arc\": [[1.5, 0.2, 0.0], [1.5, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[3.0, 0.766, 0.0658], [3.0, 0.424, 0.2633], {\"curve\": [[3.0, 0.3499, 0.3061], [3.0, 0.31, 0.283], [3.0, 0.31, 0.1975]]}, [3.0, 0.31, -0.1975], {\"curve\": [[3.0, 0.31, -0.283], [3.0, 0.3499, -0.3061], [3.0, 0.424, -0.2633]]}, [3.0, 0.766, -0.0658], {\"curve\": [[3.0, 0.8401, -0.023], [3.0, 0.8401, 0.023], [3.0, 0.766, 0.0658]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [3, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 4, \"hold\": \"level\"}}], \"name\": \"Blend d\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
   },
   {
    "do": "wait",
-   "seconds": 1.2
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "d-iso",
+   "note": "(d) Square, circle, rounded triangle, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "d-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend d)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.5, -0.12], {\"arc\": [[0.0, 0.62, 0.0], [0.0, 0.5, 0.12]]}, {\"arc\": [[0.0, 0.38, 0.0], [0.0, 0.5, -0.12]]}], \"closed\": true}, {\"drawPath\": [[2.0, 0.2, 0.6], [2.0, 0.2, -0.6], [2.0, 0.8, -0.6], [2.0, 0.8, 0.6], [2.0, 0.2, 0.6]], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend e\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "e-iso",
+   "note": "(e) Small circle to wide rectangle, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "e-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend e)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[1.8, 0.5, -1.5], {\"arc\": [[1.5, 0.8, -1.5], [1.2, 0.5, -1.5]]}, {\"arc\": [[1.5, 0.2, -1.5], [1.8, 0.5, -1.5]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [1.5, 0.5, 0], [1.5, 0.5, -1.5]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend g\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "g-iso",
+   "note": "(g) Square to circle round a 90 degree bend, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "g-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend g)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.25, 0.25, 0.0], [0.25, 0.25, 0.0], [0.25, 0.75, 0.0], [-0.25, 0.75, 0.0], [-0.25, 0.25, 0.0]], \"closed\": true}, {\"drawPath\": [[1.75, 0.5, 0.0], {\"arc\": [[1.5, 0.75, 0.0], [1.25, 0.5, 0.0]]}, {\"arc\": [[1.5, 0.25, 0.0], [1.75, 0.5, 0.0]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], {\"curve\": [[0, 0.5, 1.4], [1.5, 0.5, 1.4], [1.5, 0.5, 0]]}]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend u\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "u-iso",
+   "note": "(u) Upright square and circle joined by a U, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "u-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 85, \"swing\": 0}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "u-top",
+   "note": "(u) Upright square and circle joined by a U, under a real window light, top"
+  },
+  {
+   "do": "render",
+   "name": "u-top"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 0, \"swing\": 0}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "u-front",
+   "note": "(u) Upright square and circle joined by a U, under a real window light, front"
+  },
+  {
+   "do": "render",
+   "name": "u-front"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 28, \"swing\": -20}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend u)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.2, 0.3, 0.0], [0.2, 0.3, 0.0], [0.2, 0.7, 0.0], [-0.2, 0.7, 0.0], [-0.2, 0.3, 0.0]], \"closed\": true}, {\"drawPath\": [[1.6, 0.5, 0.76], {\"arc\": [[1.6, 0.74, 1.0], [1.6, 0.5, 1.24]]}, {\"arc\": [[1.6, 0.26, 1.0], [1.6, 0.5, 0.76]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], {\"curve\": [[0.3441, 0.5, 0.4915], [1.0562, 0.5, 1.2536], [1.6, 0.5, 1.0]]}]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Blend h\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "h-iso",
+   "note": "(h) A path leaving the square at an angle, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "h-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 85, \"swing\": 0}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "h-top",
+   "note": "(h) A path leaving the square at an angle, under a real window light, top"
+  },
+  {
+   "do": "render",
+   "name": "h-top"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 0, \"swing\": 0}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "h-front",
+   "note": "(h) A path leaving the square at an angle, under a real window light, front"
+  },
+  {
+   "do": "render",
+   "name": "h-front"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 28, \"swing\": -20}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Blend h)\", \"visible\": false}"
   }
  ]
 }

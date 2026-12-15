@@ -240,6 +240,17 @@ public enum ModelerError: Error, Hashable, Sendable {
     /// The tape measure's resize reaches faces and their edges only, not
     /// sweeps, drawn paths or smooth objects.
     case cannotResize
+    /// A blend's path runs along a shape it meets (within
+    /// `ModelerBlend.shallowestMeeting` of lying in its plane), so the
+    /// solid would lie flat in it: which shape, the one at its start, its
+    /// end, or one it passes in the middle.
+    case pathAlongFace(ModelerPathEnd)
+}
+
+/// Which of a blend's shapes: the one the path starts on, the one it ends
+/// on, or one it passes through.
+public enum ModelerPathEnd: String, Hashable, Sendable {
+    case start, end, middle
 }
 
 /// How finely round things are cut into triangles for drawing.

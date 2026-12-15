@@ -876,11 +876,25 @@ public enum ModelerDraft: Hashable, Sendable {
             let (across, up) = plane.drawingAxes
             let (w, h) = sides
             guard abs(w) > tiny, abs(h) > tiny else { return nil }
+            if face == nil, abs(plane.normal.y) < 0.999 {
+                // Stood upright off any face (an arrow key): a shape standing
+                // where it was drawn, as the Pen's.
+                let corners = [a, a + across * w, a + across * w + up * h, a + up * h]
+                return [.drawPath(ModelerSweepPath(start: a, segments: corners.dropFirst().map { .line(to: $0) } + [.line(to: a)],
+                                                   closed: true))]
+            }
             let centre = a + across * (w / 2) + up * (h / 2)
             return [.draw(.rectangle(center: centre, width: abs(w), height: abs(h)), on: face.map { .id($0) })]
-        case .circle(let face, _, let c, let rim):
+        case .circle(let face, let plane, let c, let rim):
             let r = (rim - c).length
             guard r > tiny else { return nil }
+            if face == nil, abs(plane.normal.y) < 0.999 {
+                // Stood upright off any face: a round shape standing there.
+                let d = (rim - c) * (1 / r), e = plane.normal.cross(d).normalized
+                return [.drawPath(ModelerSweepPath(start: c + d * r, segments: [
+                    .arc(through: c + e * r, to: c - d * r), .arc(through: c - e * r, to: c + d * r),
+                ], closed: true))]
+            }
             return [.draw(.circle(center: c, radius: r), on: face.map { .id($0) })]
         case .pull(let face, _, _, let d):
             guard abs(d) > tiny else { return nil }
@@ -925,6 +939,10 @@ public struct ModelerSession: Sendable {
     public private(set) var hoverEdge: Int?
     /// With the Eraser or Follow Path, the drawn path under the pointer.
     public private(set) var hoverPath: Int?
+    /// With Follow Path, when the path under the pointer would be refused
+    /// because it runs along a shape it would blend (`followRefusal`):
+    /// which shape, and where, marked before the click.
+    public private(set) var followRefused: ModelerFollowRefusal?
     /// How Follow Path holds the profile: level (a handrail stays upright)
     /// or turning with the path (a banked tube). Option tapped with Follow
     /// Path in hand, or Edit ▸ Tools ▸ Keep Level, switches it.
@@ -1297,6 +1315,11 @@ public struct ModelerSession: Sendable {
         hover = picker.surface(along: ray)
         hoverEdge = tool == .eraser ? picker.edge(along: ray, throughFaces: seesThrough)?.edge : nil
         hoverPath = [.eraser, .followPath].contains(tool) ? picker.path(along: ray) : nil
+        followRefused = nil
+        if tool == .followPath, let path = hoverPath, let profile = followProfile, path != profile,
+           let refused = body.followRefusal(face: profile, along: .path(path), hold: sweepHold) {
+            followRefused = ModelerFollowRefusal(end: refused.end, at: refused.at)
+        }
         hoverPick = tool == .select && pickMode != nil ? under(ray) : nil
         hoverPoint = nil
         if tool == .select, draft == nil {
@@ -1418,12 +1441,20 @@ public struct ModelerSession: Sendable {
             guard let plane = hit.plane else { return nil }
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
             inference = found
-            draft = .rectangle(face: hit.face, plane: plane, from: found.point, to: found.point)
+            if let standing = standingPlane(through: found.point, under: plane) {
+                draft = .rectangle(face: nil, plane: standing, from: found.point, to: found.point)
+            } else {
+                draft = .rectangle(face: hit.face, plane: plane, from: found.point, to: found.point)
+            }
         case .circle:
             guard let plane = hit.plane else { return nil }
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
             inference = found
-            draft = .circle(face: hit.face, plane: plane, centre: found.point, rim: found.point)
+            if let standing = standingPlane(through: found.point, under: plane) {
+                draft = .circle(face: nil, plane: standing, centre: found.point, rim: found.point)
+            } else {
+                draft = .circle(face: hit.face, plane: plane, centre: found.point, rim: found.point)
+            }
         case .pushPull:
             guard let face = hit.face, let plane = hit.plane else { return nil }
             draft = .pull(face: face, anchor: hit.point, normal: plane.normal, distance: 0)
@@ -1711,8 +1742,19 @@ public struct ModelerSession: Sendable {
     /// the plane being drawn on.
     @discardableResult
     public mutating func lockAxis(_ axis: ModelerAxis) -> Bool {
-        if tool == .pen, draft == nil {
+        if Self.standsAcross.contains(tool), draft == nil {
             penStandsAcross = penStandsAcross == axis ? nil : axis
+            return true
+        }
+        if case .rectangle(_, let plane, let a, _)? = draft {
+            // First corner down: the rectangle stands across the axis there.
+            draft = .rectangle(face: nil, plane: Self.standing(across: axis, through: a, under: plane), from: a, to: a)
+            inference = nil
+            return true
+        }
+        if case .circle(_, let plane, let c, _)? = draft {
+            draft = .circle(face: nil, plane: Self.standing(across: axis, through: c, under: plane), centre: c, rim: c)
+            inference = nil
             return true
         }
         if case .pen(var d)? = draft, d.pen.anchors.count == 1, !d.pen.isPressing {
@@ -1777,9 +1819,28 @@ public struct ModelerSession: Sendable {
         switch draft {
         case .line?, .path?, .protractor(_, _, nil, _)?, .move?, .rotate(_, _, nil, _)?, .reshape?: true
         case .pen(let d)?: d.pen.anchors.count == 1
-        case nil: tool == .pen
+        case nil: Self.standsAcross.contains(tool)
+        case .rectangle?, .circle?: true
         default: false
         }
+    }
+
+    /// The tools an arrow key stands upright before their first click
+    /// (SketchUp's arrow keys): the next shape is drawn standing across the
+    /// axis, through wherever it starts.
+    public static let standsAcross: [ModelerTool] = [.pen, .rectangle, .circle]
+
+    /// The plane standing across `axis` through `at`, keeping `under`'s
+    /// across when it lies in it.
+    static func standing(across axis: ModelerAxis, through at: Vec3, under: ModelerPlane) -> ModelerPlane {
+        let n = axis.direction
+        return ModelerPlane(origin: at, normal: n, u: abs(under.u.dot(n)) < 1e-6 ? under.u : n.anyPerpendicular)
+    }
+
+    /// The plane Rectangle or Circle stands on when an arrow key stood it.
+    func standingPlane(through at: Vec3, under: ModelerPlane) -> ModelerPlane? {
+        guard let axis = penStandsAcross else { return nil }
+        return Self.standing(across: axis, through: at, under: under)
     }
 
     /// Lets go of a held direction (the down arrow).
@@ -2013,6 +2074,12 @@ public struct ModelerSession: Sendable {
         case .wouldBend: "A face beside it would bend"
         case .cannotCopy: "Copy the whole solid"
         case .cannotResize: "Resize works on faces only"
+        case .pathAlongFace(let end):
+            switch end {
+            case .start: "Path must leave the start face"
+            case .end: "Path must leave the end face"
+            case .middle: "Path must leave a middle face"
+            }
         }
     }
 }

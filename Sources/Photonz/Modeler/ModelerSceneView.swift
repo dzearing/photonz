@@ -312,9 +312,21 @@ final class ModelerStage {
         }
 
         // The drawn path the eraser would take, or Follow Path would follow.
+        // One Follow Path would refuse (it runs along a shape it would
+        // blend) is drawn grey, with a red cross where it meets that shape.
         if [.eraser, .followPath].contains(session.tool), let path = session.hoverPath,
-           let node = Self.lines([session.body.pathPoints(path)], colour: Self.redline, onTop: true) {
+           let node = Self.lines([session.body.pathPoints(path)],
+                                 colour: session.followRefused == nil ? Self.redline : .systemGray, onTop: true) {
             draftNode.addChildNode(node)
+        }
+        if session.tool == .followPath, let refused = session.followRefused {
+            let camera = controller.camera(of: controller.pointerPane ?? controller.activePane)
+            let m = camera.distance * 0.014
+            let a = (camera.right + camera.up) * m, b = (camera.right - camera.up) * m
+            let p = refused.at
+            if let node = Self.lines([[p - a, p + a], [p - b, p + b]], colour: Self.redline, onTop: true) {
+                draftNode.addChildNode(node)
+            }
         }
 
         drawPenAndSweepPoints(session)
@@ -812,11 +824,16 @@ final class ModelerSceneNSView: SCNView {
         let r = ray(p)
         let through = controller.view.panes.indices.contains(pane) && controller.view.panes[pane].display.picksThroughFaces
         let height = Double(bounds.height)
+        let refusedBefore = controller.session.followRefused
         controller.change {
             $0.holdOption(event.modifierFlags.contains(.option))
             $0.seesThrough = through
             $0.viewHeight = height
             $0.move(r, at: p)
+        }
+        // A path Follow Path would refuse says why before the click.
+        if let refused = controller.session.followRefused, refused != refusedBefore {
+            controller.say(ModelerSession.label(for: .pathAlongFace(refused.end)))
         }
         if controller.sizing != nil { controller.sizingHover(r) }
     }

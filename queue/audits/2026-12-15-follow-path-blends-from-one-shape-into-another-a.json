@@ -1,31 +1,55 @@
 {
-  "feature": "Follow Path blends one shape into another",
-  "epic": "modeler-3d",
-  "summary": "Draw a square, draw a circle somewhere else, draw a path from the square's edge to the circle's edge, and Follow Path makes one solid that turns smoothly from the square into the circle. Before this, Follow Path carried the square unchanged and left the circle lying on the ground, the same rule SketchUp's Follow Me has (one profile, no change along the path).",
-  "setup": "Photonz Dev, release Next, no flag changed from its default. Insert a modelled solid to open the modelling view. Walks: Scripts/playtest/modeler-follow-path-blend-walk.json (the hand workflow) and modeler-blend-test-set-walk.json (the test set, made through the agent tool).",
-  "switched": {},
-  "try": [
-    { "do": "Before: Follow Path on a square whose path does not end on another shape. The square is carried unchanged and the circle is left lying there, which is what Follow Path did every time until now.", "shot": "2026-12-15-follow-blend-0-before-sc.png" },
-    { "do": "Draw a square with Rectangle (R) and a circle with Circle (C) a couple of metres away, both on the ground. Then draw a path with Path (A) from the middle of the square's near edge to the circle's near edge and press Return.", "shot": "2026-12-15-follow-blend-1-drawn-top-sc.png" },
-    { "do": "Press U for Follow Path, click the square, then hover the path so it lights.", "shot": "2026-12-15-follow-blend-2-pick-path-sc.png" },
-    { "do": "Click the path. The square stands up at the start, the circle stands up at the end, and the solid turns smoothly from one to the other. The notice says Blended 2 shapes.", "shot": "2026-12-15-follow-blend-4-blended-framed-sc.png" },
-    { "do": "Press Command Z. The blend comes off in one undo and the square, circle and path are back.", "shot": "2026-12-15-follow-blend-5-undone-sc.png" },
-    { "do": "Redo, then right-click the solid and open Blend. Pick Ease In or Ease Out to move where along the path the change happens, or Turn Seam Left or Right if the shapes look twisted." },
-    { "do": "Look at the test set, front to back: square to circle, the same along an S curve, circle to star, square through a circle to a triangle, small circle to a wide rectangle (a duct), and square to circle round a 90 degree bend.", "shot": "2026-12-15-follow-blend-test-set-sc.png" }
-  ],
-  "evaluate": [
-    "Is picking up the shape the path ends on automatically what you expected, or would you rather click the end shape too?",
-    "Does the square's corner fading out into the circle look right to you, or would you rather keep a hard edge along the whole length?",
-    "Is right-click > Blend the place you would look for Ease In, Ease Out and Turn Seam?",
-    "Circle to star: does the way the star's points grow out of the circle look natural, or does it need a different match?"
-  ],
-  "rough": [
-    "Panels are not built yet: open shapes (a straight edge at one end and a Bezier edge at the other, making a sheet) do not blend. Shapes with holes do not blend yet either and are refused with a reason. Both stay on this task, which remains open.",
-    "After blending, the end shape cannot be reshaped by dragging its points, and you can't drag the seam marker either. You can only change them through right-click > Blend or the agent tool. This stays on this task.",
-    "The end shape is always stood up square to the path. The option to keep its own tilt is not built yet. This stays on this task.",
-    "Ease has the four presets (Even, Ease In, Ease Out, Ease In and Out) but no custom curve yet. This stays on this task.",
-    "The path has to really end on the circle, snapped to its edge or landing inside it. A path that stops 10 cm short gives the old one-shape sweep (the before picture), and the notice only says Stood square to the path. The Circle tool snaps its centre to a 25 cm grid, which is how the walk first missed.",
-    "Blend's ease and seam turn are only on the right-click menu and the agent tool, not in the menu bar yet.",
-    "The test-set picture is the modelling view's shading, not a material render; an earlier try at real-light ceramic renders put six solids at odd angles and overlapping."
-  ]
+ "feature": "Follow Path blends one shape into another",
+ "epic": "modeler-3d",
+ "summary": "Draw an upright square and an upright circle side by side, join them with a U from one face round to the other, and Follow Path makes one U shaped tube that turns from the square into the circle, with both shapes left exactly where and how you drew them. A path that runs along a shape's face (two shapes flat on the ground joined by a flat line) is refused with the reason before you click. SketchUp's Follow Me carries one profile, unchanged, and makes you stand it square to the path yourself.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Insert a modelled solid to open the modelling view. Walks: Scripts/playtest/modeler-follow-path-blend-walk.json (the hand workflow: upright shapes, a U, the refusal) and modeler-blend-test-set-walk.json (the test set through the agent tool, each case under a real window light).",
+ "switched": {},
+ "try": [
+  {
+   "do": "Before this task: Follow Path carried the square unchanged and left the circle lying there, which is SketchUp's Follow Me rule too (one profile, no change along the path, stand it square yourself).",
+   "shot": "2026-12-15-follow-blend-0-before-sc.png"
+  },
+  {
+   "do": "Press R, then the Left arrow (the notice says Rectangle stands across Green), click the ground and type 0.5,0.5 Return. Then C, the Left arrow, click a metre and a half along and type 0.25 Return: an upright square and an upright circle side by side."
+  },
+  {
+   "do": "Press N for the Pen. Press on the square's bottom right corner and drag forward, then press on the circle's left edge and drag back, and press Return: a U from one face round to the other.",
+   "shot": "2026-12-15-follow-blend-1-drawn-sc.png"
+  },
+  {
+   "do": "Press U, click the square, then click the U. One tube turns from the square into the circle, and both shapes stay exactly where you drew them.",
+   "shot": "2026-12-15-follow-blend-3-blended-sc.png"
+  },
+  {
+   "do": "Look from Top and Front (the view menu at the top left of the view): the end faces are the drawn square and circle, still upright.",
+   "shot": "2026-12-15-follow-blend-5-blended-front-sc.png"
+  },
+  {
+   "do": "Press Command Z: the blend comes off in one undo, and the square, the circle and the U are back.",
+   "shot": "2026-12-15-follow-blend-6-undone-sc.png"
+  },
+  {
+   "do": "Draw a square and a circle flat on the ground and a flat line between them with Path (A). Press U, click the square and hover the line: it turns grey, a red cross marks its start, and the notice says Path must leave the start face. Clicking builds nothing.",
+   "shot": "2026-12-15-follow-blend-7-refused-hover-sc.png"
+  },
+  {
+   "do": "Look over the test set under a real light: straight, S curve, circle to star, three shapes, the duct, a 90 degree bend, the U from iso, top and front, and a path leaving the square at an angle.",
+   "shot": "2026-12-15-follow-blend-test-set-real-light.png"
+  }
+ ],
+ "evaluate": [
+  "Is a U drawn with the Pen between two upright shapes how you expected to set this up, or would you rather draw the path some other way?",
+  "Is Path must leave the start face clear enough, with the grey line and the red cross, before you click?",
+  "Rectangle and Circle now stand upright on the Left, Right and Up arrows before the first click, like the Pen. Is that where you would look?",
+  "Does the tube turning from the square's corner into the circle's edge read right, now the shapes stay where you drew them?"
+ ],
+ "rough": [
+  "Panels are not built yet: open shapes (a straight edge at one end and a Bezier edge at the other, making a sheet) do not blend. Shapes with holes do not blend yet either and are refused with a reason. Both stay on this task, which remains open.",
+  "After blending, an end shape cannot be reshaped by dragging its points, and there is no seam marker to drag. You can only change them through right-click > Blend or the agent tool. This stays on this task.",
+  "Ease has the four presets (Even, Ease In, Ease Out, Ease In and Out) but no custom curve yet, and there is no picture of the same blend with each. This stays on this task.",
+  "A circle drawn upright by hand is centred where you click on the ground, so its lower half sits below the floor; there is no way yet to lift a drawn shape with Move. The test set draws its shapes in the air through the agent tool instead.",
+  "A path that leaves a face steeply on a slant (near the 5 degree limit) with a short path can fold the tube near that end; it is refused as overlapping itself rather than built wrong.",
+  "A plain Follow Path with nothing at the path's end still stands its face square to the path, as before; only a blend keeps its shapes as drawn.",
+  "Blend's ease and seam turn are only on the right-click menu and the agent tool, not in the menu bar yet."
+ ]
 }

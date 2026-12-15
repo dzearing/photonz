@@ -39,7 +39,11 @@
    `erasePath` drops a path. A `drawPath` that ends on another lone face or
    shape (a square to a circle, a small circle to a big rectangle for a
    duct) blends: the solid turns smoothly into each shape the path ends on
-   or passes through, with no twist; `into` `none` keeps one profile,
+   or passes through, with no twist, every shape kept exactly where and how
+   it was drawn (stand them with `on` `air` polygons or closed `drawPath`s,
+   and draw the path out of each face, a U between two upright shapes side
+   by side; a path within 5 degrees of lying in a face is refused, naming
+   the end); `into` `none` keeps one profile,
    `ease` (`easeIn`, `easeOut`, `easeInOut`) says where the change happens,
    and a later {`blend`: its id, `ease`, `turn`: 0.0625} resets it or turns
    the end shape's seam round when the match twists. A face's back shows blue grey in the

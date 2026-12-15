@@ -64,21 +64,44 @@ public enum ModelerBlendEase: String, Hashable, Codable, Sendable, CaseIterable 
     }
 }
 
+/// Where a blend's shape was drawn: its own axes in the plane it lies in.
+/// A shape with a facing keeps it: the solid meets it exactly as drawn
+/// (not stood square to the path), tilting from one shape's facing to the
+/// next along the way. Its profile is read on these axes, about the point
+/// where the path meets it.
+public struct ModelerBlendFacing: Hashable, Codable, Sendable {
+    public var across: Vec3
+    public var up: Vec3
+
+    public init(across: Vec3, up: Vec3) {
+        self.across = across
+        self.up = up
+    }
+
+    /// The way the shape looks (either side; the sweep takes the one the
+    /// path leaves by).
+    public var normal: Vec3 { across.cross(up).normalized }
+}
+
 /// A shape the sweep turns into, at a place along its path.
 public struct ModelerBlendSection: Hashable, Codable, Sendable {
     /// Read across and up in the path's frame where it stands, as the start
-    /// profile is read at the start (`ModelerSweep.frame(of:hold:at:)`).
+    /// profile is read at the start (`ModelerSweep.frame(of:hold:at:)`), or
+    /// on its own axes when it keeps its facing.
     public var profile: ModelerProfile
     /// How far along the path it stands: 0 the start, 1 the end.
     public var at: Double
     /// A turn of its seam round its outline past where the match put it, as
     /// a fraction of the way round (0.25 is a quarter of the way).
     public var turn: Double
+    /// Kept where it was drawn, tilted to the path (nil: square to it).
+    public var facing: ModelerBlendFacing?
 
-    public init(profile: ModelerProfile, at: Double, turn: Double = 0) {
+    public init(profile: ModelerProfile, at: Double, turn: Double = 0, facing: ModelerBlendFacing? = nil) {
         self.profile = profile
         self.at = at
         self.turn = turn
+        self.facing = facing
     }
 }
 
@@ -87,10 +110,57 @@ public struct ModelerBlendSection: Hashable, Codable, Sendable {
 public struct ModelerBlend: Hashable, Codable, Sendable {
     public var sections: [ModelerBlendSection]
     public var ease: ModelerBlendEase
+    /// The start profile kept where it was drawn (nil: square to the path).
+    public var startFacing: ModelerBlendFacing?
 
-    public init(sections: [ModelerBlendSection], ease: ModelerBlendEase = .even) {
+    public init(sections: [ModelerBlendSection], ease: ModelerBlendEase = .even, startFacing: ModelerBlendFacing? = nil) {
         self.sections = sections
         self.ease = ease
+        self.startFacing = startFacing
+    }
+
+    /// Whether any of its shapes keeps the facing it was drawn with.
+    public var keepsFacing: Bool { startFacing != nil || sections.contains { $0.facing != nil } }
+
+    /// The steepest a path may meet a shape it keeps the facing of: closer
+    /// than this to lying in the shape's plane, the solid would have to lie
+    /// flat in it (radians from the plane).
+    public static let shallowestMeeting = 5 * Double.pi / 180
+
+    /// How a path running `along` meets a shape facing `normal`: its angle
+    /// out of the shape's plane (0 lying in it, pi/2 straight out).
+    public static func meeting(_ along: Vec3, _ normal: Vec3) -> Double {
+        let d = along.normalized, n = normal.normalized
+        return asin(min(1, abs(d.dot(n))))
+    }
+
+    /// The tilt that takes a path's frame (`along`, `across`, `up`) to a
+    /// shape facing `facing`: the smallest turn of `along` onto the shape's
+    /// normal (the side the path leaves by), as a turn in the frame's own
+    /// across and up (radians), and the frame's across and up so turned,
+    /// lying in the shape's plane.
+    static func tilt(along d: Vec3, across x: Vec3, up u: Vec3, to facing: ModelerBlendFacing)
+        -> (local: ModelerXY, across: Vec3, up: Vec3) {
+        var n = facing.normal
+        if n.dot(d) < 0 { n = -n }
+        let axis = d.cross(n)
+        let s = axis.length
+        guard s > 1e-12 else { return (ModelerXY(0, 0), x, u) }
+        let k = axis * (1 / s)
+        let angle = atan2(s, d.dot(n))
+        return (ModelerXY(k.dot(x) * angle, k.dot(u) * angle),
+                ModelerCurveSampler.rotate(x, about: k, by: angle).normalized,
+                ModelerCurveSampler.rotate(u, about: k, by: angle).normalized)
+    }
+
+    /// A profile read on `facing`'s axes, read again on `across` and `up`
+    /// (both lying in the same plane): a turn, or a mirror when the two
+    /// pairs run opposite ways round.
+    static func reread(_ profile: ModelerProfile, from facing: ModelerBlendFacing, across: Vec3, up: Vec3) -> ModelerProfile {
+        profile.mapped { p in
+            let w = facing.across * p.x + facing.up * p.y
+            return ModelerXY(w.dot(across), w.dot(up))
+        }
     }
 }
 
@@ -190,6 +260,13 @@ struct ModelerBlendMatch {
     /// The shape a fraction `t` of the way along the path: on a smooth curve
     /// through the shapes, eased between each pair, and held past the last.
     func shape(at t: Double) -> [ModelerXY] {
+        Self.through(rows, at: at, ease: ease, t: t)
+    }
+
+    /// Values (rows of points, one row per place) a fraction `t` of the way
+    /// along: on a smooth curve through them, eased between each pair, and
+    /// held past the last.
+    static func through(_ rows: [[ModelerXY]], at: [Double], ease: ModelerBlendEase, t: Double) -> [ModelerXY] {
         let n = rows.count
         guard n > 1, let last = at.last else { return rows.first ?? [] }
         if t >= last { return rows[n - 1] }

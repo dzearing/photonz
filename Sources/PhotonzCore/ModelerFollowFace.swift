@@ -36,6 +36,13 @@ public struct ModelerFollowMade: Hashable, Sendable {
     public var blended: Int = 0
 }
 
+/// A Follow Path that would be refused: the path runs along the shape at
+/// `end`, meeting it at `at`.
+public struct ModelerFollowRefusal: Hashable, Sendable {
+    public var end: ModelerPathEnd
+    public var at: Vec3
+}
+
 /// Which other shapes a Follow Path blends into (`ModelerBlend.swift`).
 public enum ModelerBlendInto: Hashable, Sendable {
     /// Every lone flat face or shape the path ends on or passes through.
@@ -67,37 +74,27 @@ extension ModelerBody {
             guard let face = faces[faceID] else { throw ModelerError.noSuchFace }
             guard case .plane = face.surface else { throw ModelerError.notAFlatFace }
         }
-        var path = try resolvedPath(choice, for: faceID)
-        // The shapes it blends into, each where the path meets it. A path
-        // drawn from the other shape to this one is walked the other way.
-        var stops: [(id: Int, at: Double)] = []
-        if !path.closed {
-            switch into {
-            case .none: break
-            case .found:
-                let pathID: Int? = if case .path(let id) = choice { id } else { nil }
-                var found = blendStops(along: path, excluding: [faceID] + (pathID.map { [$0] } ?? []))
-                if let me = touch(faceID, along: path), me > 1 - 1e-6, let reversed = path.reversed(),
-                   found.contains(where: { $0.at < 1e-6 }) {
-                    path = reversed
-                    found = blendStops(along: path, excluding: [faceID] + (pathID.map { [$0] } ?? []))
-                }
-                stops = found.filter { $0.at > 1e-6 }
-            case .faces(let ids):
-                for id in ids where id != faceID {
-                    guard let at = touch(id, along: path), at > 1e-6 else {
-                        throw ModelerError.wouldBreak("the path does not reach a shape it should blend into")
-                    }
-                    stops.append((id, at))
-                }
-                stops.sort { $0.at < $1.at }
-            }
-        }
-        let (profile, stood) = try profile(of: faceID, toFollow: path, hold: hold)
+        let (path, stops) = try blendPlan(face: faceID, along: choice, into: into)
+        let profile: ModelerProfile
+        let stood: Bool
         var sections: [ModelerBlendSection] = []
-        for stop in stops {
-            guard let frame = ModelerSweep.frame(of: path, hold: hold, at: stop.at) else { throw ModelerError.tooFewCorners }
-            sections.append(ModelerBlendSection(profile: try self.profile(of: stop.id, in: frame).0, at: stop.at))
+        var startFacing: ModelerBlendFacing?
+        if stops.isEmpty {
+            (profile, stood) = try self.profile(of: faceID, toFollow: path, hold: hold)
+        } else {
+            // A blend keeps every shape where and how it was drawn; a path
+            // running along one is refused rather than the shape turned.
+            if let refused = refusal(face: faceID, path: path, stops: stops, hold: hold) {
+                throw ModelerError.pathAlongFace(refused.end)
+            }
+            guard let start = ModelerSweep.startFrame(of: path, hold: hold) else { throw ModelerError.tooFewCorners }
+            let kept = try self.profile(of: faceID, keeping: start)
+            (profile, startFacing, stood) = (kept.0, kept.1, false)
+            for stop in stops {
+                guard let frame = ModelerSweep.frame(of: path, hold: hold, at: stop.at) else { throw ModelerError.tooFewCorners }
+                let (p, facing) = try self.profile(of: stop.id, keeping: frame)
+                sections.append(ModelerBlendSection(profile: p, at: stop.at, facing: facing))
+            }
         }
         let saved = self
         do {
@@ -109,7 +106,7 @@ extension ModelerBody {
                     removeFace(id)
                 }
             }
-            let blend = sections.isEmpty ? nil : ModelerBlend(sections: sections, ease: ease)
+            let blend = sections.isEmpty ? nil : ModelerBlend(sections: sections, ease: ease, startFacing: startFacing)
             let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped, blend: blend))
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return ModelerFollowMade(sweep: id, stoodSquare: stood, blended: sections.count)
@@ -117,6 +114,120 @@ extension ModelerBody {
             self = saved
             throw error
         }
+    }
+
+    /// The path a Follow Path would take, walked from the profile, and the
+    /// shapes it would blend into, each where the path meets it. A path
+    /// drawn from the other shape to this one is walked the other way.
+    public func blendPlan(face faceID: Int, along choice: ModelerPathChoice,
+                          into: ModelerBlendInto = .found) throws -> (path: ModelerSweepPath, stops: [(id: Int, at: Double)]) {
+        var path = try resolvedPath(choice, for: faceID)
+        var stops: [(id: Int, at: Double)] = []
+        guard !path.closed else { return (path, []) }
+        switch into {
+        case .none: break
+        case .found:
+            let pathID: Int? = if case .path(let id) = choice { id } else { nil }
+            var found = blendStops(along: path, excluding: [faceID] + (pathID.map { [$0] } ?? []))
+            if let me = touch(faceID, along: path), me > 1 - 1e-6, let reversed = path.reversed(),
+               found.contains(where: { $0.at < 1e-6 }) {
+                path = reversed
+                found = blendStops(along: path, excluding: [faceID] + (pathID.map { [$0] } ?? []))
+            }
+            stops = found.filter { $0.at > 1e-6 }
+        case .faces(let ids):
+            for id in ids where id != faceID {
+                guard let at = touch(id, along: path), at > 1e-6 else {
+                    throw ModelerError.wouldBreak("the path does not reach a shape it should blend into")
+                }
+                stops.append((id, at))
+            }
+            stops.sort { $0.at < $1.at }
+        }
+        return (path, stops)
+    }
+
+    /// Why Follow Path would refuse to blend `faceID` along `choice`: the
+    /// shape the path runs along (start, end or one in the middle) and
+    /// where it meets it. Nil when it would not refuse for that reason (or
+    /// would carry the face alone, unblended). Checked live while the path
+    /// is under the pointer.
+    public func followRefusal(face faceID: Int, along choice: ModelerPathChoice, hold: ModelerSweepHold,
+                              into: ModelerBlendInto = .found) -> (end: ModelerPathEnd, at: Vec3)? {
+        guard let (path, stops) = try? blendPlan(face: faceID, along: choice, into: into), !stops.isEmpty else { return nil }
+        return refusal(face: faceID, path: path, stops: stops, hold: hold)
+    }
+
+    func refusal(face faceID: Int, path: ModelerSweepPath, stops: [(id: Int, at: Double)],
+                 hold: ModelerSweepHold) -> (end: ModelerPathEnd, at: Vec3)? {
+        func along(_ t: Double) -> (Vec3, Vec3)? {
+            if t <= 0 { return ModelerSweep.startFrame(of: path, hold: hold).map { ($0.origin, $0.along) } }
+            return ModelerSweep.frame(of: path, hold: hold, at: t).map { ($0.origin, $0.along) }
+        }
+        let all = [(id: faceID, at: 0.0)] + stops
+        for stop in all {
+            guard let plane = flatPlane(of: stop.id), let (point, d) = along(stop.at) else { continue }
+            if ModelerBlend.meeting(d, plane.normal) < ModelerBlend.shallowestMeeting {
+                let end: ModelerPathEnd = stop.at <= 0 ? .start : (stop.at >= 1 - 1e-6 ? .end : .middle)
+                let place = stop.at >= 1 - 1e-6 ? (ModelerSweepPath.end(of: path.start, path.segments) ?? point) : point
+                return (end, place)
+            }
+        }
+        return nil
+    }
+
+    /// The plain sentence a refused blend says, for an agent.
+    public static func alongFaceSentence(_ end: ModelerPathEnd) -> String {
+        let which = switch end {
+        case .start: "the shape at its start"
+        case .end: "the shape at its end"
+        case .middle: "a shape it passes through"
+        }
+        return "the path runs along \(which), within 5 degrees of lying flat in its face, and each shape is kept as it was drawn; draw the path so it leaves that face (out of its plane), not along it."
+    }
+
+    /// The plane a flat face or shape lies in.
+    func flatPlane(of id: Int) -> ModelerPlane? {
+        if let shape = paths?[id], let flat = shape.flatPlane() { return flat }
+        if let face = faces[id], case .plane(let p) = face.surface { return p }
+        return nil
+    }
+
+    /// A face (or shape) as a blend's profile kept where it was drawn: read
+    /// on the axes of `frame` (where on the path it stands) tilted onto its
+    /// plane, about the point there, and those axes as its facing.
+    public func profile(of faceID: Int, keeping frame: (origin: Vec3, along: Vec3, up: Vec3, across: Vec3)) throws
+        -> (ModelerProfile, ModelerBlendFacing) {
+        guard let plane = flatPlane(of: faceID) else { throw ModelerError.notAFlatFace }
+        let rawLoops: [(start: Vec3, segments: [ModelerPathSegment])]
+        if let shape = paths?[faceID], shape.flatPlane() != nil {
+            rawLoops = [(shape.start, shape.segments)]
+        } else {
+            guard let face = faces[faceID] else { throw ModelerError.notAFlatFace }
+            rawLoops = face.loops.map { segments(of: $0) }
+        }
+        let n = plane.normal
+        let side = n.anyPerpendicular
+        let tilt = ModelerBlend.tilt(along: frame.along, across: frame.across, up: frame.up,
+                                     to: ModelerBlendFacing(across: side, up: n.cross(side)))
+        let origin = plane.project(frame.origin)
+        func flat(_ q: Vec3) -> ModelerXY {
+            let rel = q - origin
+            return ModelerXY(rel.dot(tilt.across), rel.dot(tilt.up))
+        }
+        let loops: [ModelerProfileLoop] = rawLoops.map { (start, segs) in
+            ModelerProfileLoop(start: flat(start), segments: segs.compactMap {
+                switch $0 {
+                case .line(let to): return .line(to: flat(to))
+                case .arc(let through, let to): return .arc(through: flat(through), to: flat(to))
+                case .curve(let a, let b, let to): return .curve(flat(a), flat(b), to: flat(to))
+                case .helix: return nil
+                }
+            })
+        }
+        guard let outline = loops.first else { throw ModelerError.tooFewCorners }
+        return (ModelerProfile(outline: outline, holes: Array(loops.dropFirst())),
+                ModelerBlendFacing(across: tilt.across, up: tilt.up))
     }
 
     /// The lone flat faces and shapes `path` meets (ends on, or passes

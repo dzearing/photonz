@@ -230,7 +230,8 @@ extension ModelerBody {
         guard let sweep = sweeps?[id] else { return nil }
         var changed = sweep
         changed.hold = sweep.hold == .level ? .follow : .level
-        if let old = ModelerSweep.startFrame(of: sweep.path, hold: sweep.hold),
+        // A shape kept as drawn is read on its own axes, which no hold turns.
+        if sweep.blend?.startFacing == nil, let old = ModelerSweep.startFrame(of: sweep.path, hold: sweep.hold),
            let new = ModelerSweep.startFrame(of: sweep.path, hold: changed.hold) {
             // Read the profile in the new start frame, so it does not turn.
             changed.profile = sweep.profile.mapped { p in
@@ -240,7 +241,7 @@ extension ModelerBody {
         }
         // A blend's shapes too, each in the frame where it stands.
         if var blend = changed.blend {
-            for k in blend.sections.indices {
+            for k in blend.sections.indices where blend.sections[k].facing == nil {
                 let at = blend.sections[k].at
                 guard let old = ModelerSweep.frame(of: sweep.path, hold: sweep.hold, at: at),
                       let new = ModelerSweep.frame(of: sweep.path, hold: changed.hold, at: at) else { continue }

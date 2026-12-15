@@ -238,13 +238,17 @@ struct ModelerBlendTests {
 @Suite("Follow Path picks up the shape at the path's end")
 struct ModelerFollowBlendTests {
 
-    /// A 20 cm square on the ground, a 15 cm circle a metre away, and a path
-    /// from the middle of the square's near edge to the circle's near edge.
+    /// A 20 cm square standing upright (facing +z), a 15 cm circle standing
+    /// a metre behind it facing the same way, and a path from the square's
+    /// middle straight back to the circle's middle, leaving one face and
+    /// arriving at the other.
     static func scene(pathFromCircle: Bool = false) throws -> (ModelerBody, square: Int, circle: Int, path: Int) {
         var body = ModelerBody()
-        let square = try body.draw(.polygon([Vec3(0, 0, 0), Vec3(0.2, 0, 0), Vec3(0.2, 0, 0.2), Vec3(0, 0, 0.2)]), on: .plane(.ground))
-        let circle = try body.draw(.circle(centre: Vec3(0.1, 0, -1.15), radius: 0.15), on: .plane(.ground))
-        let a = Vec3(0.1, 0, 0), b = Vec3(0.1, 0, -1)
+        let facingZ = { (o: Vec3) in ModelerPlane(origin: o, normal: Vec3(0, 0, 1), u: Vec3(1, 0, 0)) }
+        let square = try body.draw(.polygon([Vec3(0, 0.1, 0), Vec3(0.2, 0.1, 0), Vec3(0.2, 0.3, 0), Vec3(0, 0.3, 0)]),
+                                   on: .plane(facingZ(Vec3(0, 0.1, 0))))
+        let circle = try body.draw(.circle(centre: Vec3(0.1, 0.2, -1), radius: 0.15), on: .plane(facingZ(Vec3(0.1, 0.2, -1))))
+        let a = Vec3(0.1, 0.2, 0), b = Vec3(0.1, 0.2, -1)
         let path = try body.addPath(ModelerSweepPath(start: pathFromCircle ? b : a, segments: [.line(to: pathFromCircle ? a : b)]))
         return (body, square, circle, path)
     }
@@ -265,15 +269,15 @@ struct ModelerFollowBlendTests {
         let size = ModelerSweep.extent(m.positions)
         let sound = ModelerMeshSoundness(mesh: m, size: size)
         #expect(sound.watertight && sound.volume > 0)
-        // The start is the square stood up on its edge; the end the circle stood up on its edge.
-        for corner in [Vec3(0, 0, 0), Vec3(0.2, 0, 0), Vec3(0.2, 0.2, 0), Vec3(0, 0.2, 0)] {
+        // The start is the square where it was drawn; the end the circle where it was drawn.
+        for corner in [Vec3(0, 0.1, 0), Vec3(0.2, 0.1, 0), Vec3(0.2, 0.3, 0), Vec3(0, 0.3, 0)] {
             #expect(m.positions.contains { ($0 - corner).length < 1e-9 }, "square corner \(corner)")
         }
-        let rim = m.positions.filter { abs($0.z + 1) < 1e-9 && hypot($0.x - 0.1, $0.y - 0.15) > 0.149 }
+        let rim = m.positions.filter { abs($0.z + 1) < 1e-9 && hypot($0.x - 0.1, $0.y - 0.2) > 0.149 }
         #expect(rim.count > 20)
         // On the circle to within the drawing's own chord (a square's corner
         // read between two of the circle's samples lies on their chord).
-        #expect(rim.allSatisfy { abs(hypot($0.x - 0.1, $0.y - 0.15) - 0.15) <= ModelerDetail.standard.chord + 1e-9 })
+        #expect(rim.allSatisfy { abs(hypot($0.x - 0.1, $0.y - 0.2) - 0.15) <= ModelerDetail.standard.chord + 1e-9 })
     }
 
     @Test("A path drawn from the circle to the square is walked from the square")
@@ -282,7 +286,7 @@ struct ModelerFollowBlendTests {
         let made = try body.followPath(face: square, along: .path(path), hold: .follow)
         #expect(made.blended == 1)
         let sweep = try #require(body.sweeps?[made.sweep])
-        #expect((sweep.path.start - Vec3(0.1, 0, 0)).length < 1e-12)
+        #expect((sweep.path.start - Vec3(0.1, 0.2, 0)).length < 1e-12)
         #expect(try sweep.validated().triangles.count > 0)
     }
 
@@ -315,9 +319,9 @@ struct ModelerBlendStepTests {
 
     static let squareCirclePath = """
     {"steps": [
-      {"draw": "polygon", "points": [[0,0,0], [0.2,0,0], [0.2,0,0.2], [0,0,0.2]]},
-      {"draw": "circle", "center": [0.1,0,-1.15], "radius": 0.15},
-      {"drawPath": [[0.1,0,0], [0.1,0,-1]]},
+      {"draw": "polygon", "on": "air", "points": [[0,0.1,0], [0.2,0.1,0], [0.2,0.3,0], [0,0.3,0]]},
+      {"drawPath": [[0.25,0.2,-1], {"arc": [[0.1,0.35,-1], [-0.05,0.2,-1]]}, {"arc": [[0.1,0.05,-1], [0.25,0.2,-1]]}], "closed": true},
+      {"drawPath": [[0.1,0.2,0], [0.1,0.2,-1]]},
       {"followPath": {"profile": 1, "path": 2, "ease": "easeInOut"}}
     ]}
     """
@@ -368,6 +372,7 @@ struct ModelerBlendStepTests {
         #expect(body.sweeps?[made.sweep]?.hold == .level)
         let after = try #require(body.sweeps?[made.sweep]).mesh()
         let end = before.positions.filter { abs($0.z + 1) < 1e-9 }
+        #expect(end.count > 20)
         for p in end { #expect(after.positions.contains { ($0 - p).length < 1e-6 }) }
     }
 

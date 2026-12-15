@@ -511,7 +511,70 @@ extension ModelerSweep {
         // shapes all read at the same places round their outlines.
         var loops: [[ModelerXY]] = []
         var loopCorners: [[Bool]] = []
-        let match = try blend.map { try ModelerBlendMatch(start: profile, blend: $0, detail: detail) }
+
+        // The path as joints and runs; a blend's cut finer along the way, so
+        // its change of shape is smooth, with a joint where each shape stands.
+        var (C, sharp) = path.joints(detail: detail)
+        guard C.count >= 2 else { throw ModelerError.tooFewCorners }
+        if let blend { (C, sharp) = Self.subdivided(C, sharp, stops: [0] + blend.sections.map { min(1, $0.at) }, detail: detail) }
+        let closed = path.closed && C.count >= 3
+        let V = C.count
+        let S = closed ? V : V - 1
+        var D: [Vec3] = []
+        var runLength: [Double] = []
+        for s in 0..<S {
+            let v = C[(s + 1) % V] - C[s]
+            D.append(v.normalized)
+            runLength.append(v.length)
+        }
+        for i in 0..<V where closed || (i > 0 && i < V - 1) {
+            let din = D[(i - 1 + S) % S], dout = D[i % S]
+            if ModelerCurveSampler.angle(din, dout) > Self.sharpestTurn {
+                throw ModelerError.wouldBreak("the path turns back on itself at a corner too sharp to mitre")
+            }
+        }
+
+        // The frame of each run.
+        let U = Self.ups(runs: D, lengths: runLength, closed: closed, hold: hold)
+        let X = (0..<S).map { D[$0].cross(U[$0]).normalized }
+
+        // Along the path, metres to each joint.
+        var along = [0.0]
+        for s in 0..<S { along.append(along[s] + runLength[s]) }
+        let total = max(along[S], 1e-12)
+
+        // A blend whose shapes keep the facing they were drawn with: each is
+        // read in its joint's frame tilted onto its plane, and the tilt runs
+        // smoothly from shape to shape (`tilts`, a turn per joint in its
+        // run's across and up).
+        var tilts: [ModelerXY]?
+        var blendToMatch = blend
+        var startToMatch = profile
+        if let blend, blend.keepsFacing, !closed {
+            func joint(at t: Double) -> Int {
+                (0..<V).min { abs(along[$0] / total - t) < abs(along[$1] / total - t) } ?? 0
+            }
+            func run(of i: Int) -> Int { min(i, S - 1) }
+            var places = [0.0]
+            var local = [[ModelerXY(0, 0)]]
+            if let f = blend.startFacing {
+                let t = ModelerBlend.tilt(along: D[0], across: X[0], up: U[0], to: f)
+                local[0] = [t.local]
+                startToMatch = ModelerBlend.reread(profile, from: f, across: t.across, up: t.up)
+            }
+            for k in blend.sections.indices {
+                let section = blend.sections[k]
+                places.append(min(1, section.at))
+                guard let f = section.facing else { local.append([ModelerXY(0, 0)]); continue }
+                let r = run(of: joint(at: min(1, section.at)))
+                let t = ModelerBlend.tilt(along: D[r], across: X[r], up: U[r], to: f)
+                local.append([t.local])
+                blendToMatch?.sections[k].profile = ModelerBlend.reread(section.profile, from: f, across: t.across, up: t.up)
+            }
+            tilts = (0..<V).map { ModelerBlendMatch.through(local, at: places, ease: .even, t: along[$0] / total).first ?? ModelerXY(0, 0) }
+        }
+
+        let match = try blendToMatch.map { try ModelerBlendMatch(start: startToMatch, blend: $0, detail: detail) }
         if let match {
             guard !path.closed else { throw ModelerError.wouldBreak("a blend needs a path with two ends") }
             loops = [match.rows[0]]
@@ -550,37 +613,6 @@ extension ModelerSweep {
         }
         let flat = loops.flatMap { $0 }
 
-        // The path as joints and runs; a blend's cut finer along the way, so
-        // its change of shape is smooth, with a joint where each shape stands.
-        var (C, sharp) = path.joints(detail: detail)
-        guard C.count >= 2 else { throw ModelerError.tooFewCorners }
-        if let match { (C, sharp) = Self.subdivided(C, sharp, stops: match.at, detail: detail) }
-        let closed = path.closed && C.count >= 3
-        let V = C.count
-        let S = closed ? V : V - 1
-        var D: [Vec3] = []
-        var runLength: [Double] = []
-        for s in 0..<S {
-            let v = C[(s + 1) % V] - C[s]
-            D.append(v.normalized)
-            runLength.append(v.length)
-        }
-        for i in 0..<V where closed || (i > 0 && i < V - 1) {
-            let din = D[(i - 1 + S) % S], dout = D[i % S]
-            if ModelerCurveSampler.angle(din, dout) > Self.sharpestTurn {
-                throw ModelerError.wouldBreak("the path turns back on itself at a corner too sharp to mitre")
-            }
-        }
-
-        // The frame of each run.
-        let U = Self.ups(runs: D, lengths: runLength, closed: closed, hold: hold)
-        let X = (0..<S).map { D[$0].cross(U[$0]).normalized }
-
-        // Along the path, metres to each joint.
-        var along = [0.0]
-        for s in 0..<S { along.append(along[s] + runLength[s]) }
-        let total = max(along[S], 1e-12)
-
         // The profile at each joint: the same everywhere, or a blend's shape
         // that far along.
         let shapes: [[ModelerXY]] = match.map { m in (0..<V).map { m.shape(at: along[$0] / total) } } ?? [flat]
@@ -616,8 +648,20 @@ extension ModelerSweep {
                 }
                 row.append(sum * (1 / n))
             }
+            // A shape kept as drawn: the cross-section here turned by the
+            // tilt about the path, so at an end it lies in the shape's plane.
+            if let tilts {
+                let r = min(i, S - 1)
+                let t = tilts[i]
+                let angle = hypot(t.x, t.y)
+                if angle > 1e-12 {
+                    let axis = (X[r] * t.x + U[r] * t.y) * (1 / angle)
+                    row = row.map { C[i] + ModelerCurveSampler.rotate($0 - C[i], about: axis, by: angle) }
+                }
+            }
             tracks[i] = row
         }
+        let laid = tracks
 
         // Trim the folds: each point's track never runs backwards.
         let size = max(1e-9, Self.extent(C + (match?.rows.flatMap { $0 } ?? flat).map { $0.v3 }))
@@ -627,6 +671,11 @@ extension ModelerSweep {
             var col = tracks.map { $0[j] }
             let ranges = Self.trimFolds(&col, runs: D, closed: closed, eps: eps, lineIn: { s in
                 guard match != nil else { return (lineBase(s, p), D[s]) }
+                if tilts != nil {
+                    // Tilted: the point runs from where it was laid at one joint to the next.
+                    let a = laid[s][j], d = laid[(s + 1) % V][j] - a
+                    return (a, d.length > 1e-15 ? d : D[s])
+                }
                 // A blended point runs from its place on one joint's shape to
                 // its place on the next one's.
                 let a = lineBase(s, shapes[s][j]), b = C[(s + 1) % V] + offset(s, shapes[(s + 1) % V][j])
@@ -791,7 +840,13 @@ extension ModelerSweep {
         if !closed, capped {
             let plainTris = ModelerTriangulate.triangulate(outer: loops[0].map { ($0.x, $0.y) },
                                                            holes: loops.dropFirst().map { $0.map { ($0.x, $0.y) } })
-            for (joint, facing) in [(0, -D[0]), (V - 1, D[S - 1])] {
+            for (joint, square) in [(0, -D[0]), (V - 1, D[S - 1])] {
+                // A shape kept as drawn faces the way it was drawn.
+                var facing = square
+                if let t = tilts?[joint], hypot(t.x, t.y) > 1e-12 {
+                    let r = min(joint, S - 1), angle = hypot(t.x, t.y)
+                    facing = ModelerCurveSampler.rotate(square, about: (X[r] * t.x + U[r] * t.y) * (1 / angle), by: angle).normalized
+                }
                 // A blend's end is its own shape, read at every column (so
                 // it meets the sides corner for corner).
                 var flat = flat
