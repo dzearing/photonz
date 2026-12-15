@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T21:21:10.291Z",
-  "updated": "2026-12-15T21:49:05.631Z",
+  "updated": "2026-12-15T22:57:15.748Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"when i zoom in and out, sometimes htis spiral disappears specifically when some part of it is offscreen.\" then: \"it reappears when i zoom and then on zoom complete , disappears\". Their screenshot: queue/audits/2026-12-15-user-solid-vanishes-after-zoom.png (Photonz Probe, picture 1600 x 1200, layer Spiral Handrail 643 x 800, zoom 121 percent, the rail running off the window's bottom edge).\n\nSuspect, NOT reproduced: a solid is drawn for only the part that is seen. Sources/PhotonzRender/DocumentRenderer.swift:808 seenPart(of:space:canvas:) picks the visible cells of the layer's region against the canvas and a scale, then modelImage (:679) asks ModelRenderer.draw with region seen.part and pixelSize seen.pixels, and placedInRegion puts it back. ModelRenderer.draw returns nil when Shot.drawable fails (ModelRenderer.swift:195: any side over largestSide 4096, or an empty region), and a nil picture draws nothing. During the gesture the earlier picture is scaled, so it shows; on settle the crisp redraw runs, and if it comes back nil or placed off, the solid vanishes. Check: (1) whether the zoom on settle feeds a part or pixel size past 4096 (render() adds 2 * border to each side AFTER drawable() checks, so a side at exactly 4096 asks for 4098); (2) whether seenPart's 'nothing lands on the frame' branch fires wrongly for a region partly outside the canvas (it returns a 1 x 1 part); (3) whether placedInRegion misplaces the crop. Also check the editor's own visible rect vs document.canvasSize: the layer's box runs past the window, maybe not the canvas.\n\nTrap: do not fix by turning off the seen-part crop (it exists for detail at high zoom and for big 3D sets), and do not just raise largestSide past what the GPU allows.",
@@ -33,7 +33,26 @@
     {
       "t": "2026-12-15T21:49:05.627Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T22:57:15.488Z",
+      "note": "owns these walks: a-solid-stays-drawn-at-every-zoom-walk"
+    },
+    {
+      "t": "2026-12-15T22:57:15.575Z",
+      "note": "Reproduced. Unit (before fix): a 643 x 800 modelled solid's sharp tile drew nothing from 2.6 px/pt flat (130% zoom on Retina) and from 3 px/pt through a camera; at 8 px/pt through a camera nothing at all. Walk on the old build: pinched to 150% the sharp copy differed from the whole picture by 16.63% (the layer's stand-in picture blown up where the rail should be: queue/audits/2026-12-15-solid-zoom-before-sharp-150.png vs -whole-150.png). Real cause: the crisp tile renders the whole magnified document; a model's picture is its box plus its turning room (max(w,h)/2 each side), 1443 x 1600 pt for this rail, so at 2.6 px/pt it asks for 3752 x 4160 px, past ModelRenderer.largestSide 4096; draw() returns nil and the layer falls back to its poster. Not a seenPart 1x1 branch or a placedInRegion misplacement; the fault is size, and it correlates with 'part offscreen' only because a solid big enough to pass 4096 px is bigger than the window."
+    },
+    {
+      "t": "2026-12-15T22:57:15.660Z",
+      "note": "Fix (Sources/PhotonzRender/DocumentRenderer.swift): seenPart now never asks past the renderer. Anything that fit before is drawn exactly as before (flat and whole stays whole). A region that does not fit is cut to what lands on the canvas, and in a sharp tile (new @TaskLocal shownPart set by renderTile) to the tile's patch grown by as much room as 4096 px and the 16 MP cap allow, at full detail; still too big is drawn smaller and enlarged, never nil. Extruded shapes (solidImage) now go through seenPart/placedInRegion too. Devices share it. Real-light tracing was already fine (checked 2 to 8 px/pt). Tests: SolidAtZoomTests (region numbers from the repro, red before: 50 issues; tile vs whole-drawn-and-cropped for modelled, add_solid box, extruded, device, flat and through a camera, 2 to 8 px/pt, within 2%). Harness: expectSharp gains matchesWhole (percent), parsed in PlaytestScript with tests, documented in playtest-harness.md. Walk a-solid-stays-drawn-at-every-zoom-walk: 17 checks at Fit, 121, 150, 200, 250, 488, 800, 130 with the solid half off each window edge and a corner, plus box/extruded/device at 250; worst 2.42% at 800 (edge softness against a 167 x 125 crop), 0.46% at the user's 150. Full Scripts/test.sh green (one earlier run had two stopwatch tests fail under load; both passed alone and the rerun was green)."
+    },
+    {
+      "t": "2026-12-15T22:57:15.747Z",
+      "note": "left rough: the walk zooms by pinch, Zoom In and the 200% action, not by typing in the zoom field, and moves the layer instead of panning (no pan step in the harness). Not filed: the same setZoom call is under the typed field, and moving the layer puts it at the same window edges. A model loaded from a file is covered by unit tests, not the walk."
     }
   ],
-  "started": "2026-12-15T21:49:05.626Z"
+  "started": "2026-12-15T21:49:05.626Z",
+  "walks": [
+    "a-solid-stays-drawn-at-every-zoom-walk"
+  ]
 }

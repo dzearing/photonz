@@ -1,0 +1,50 @@
+{
+  "feature": "A modelled solid stays drawn at every zoom",
+  "epic": "3d-modeler",
+  "summary": "Zooming in on a 3D solid no longer makes it vanish when the zoom settles. The cause: once the zoom ends, the canvas draws a sharp copy of what is in the window. That copy asked the 3D renderer for the solid's whole box plus the room it turns in, at the zoom's pixels. For your 643 x 800 handrail that passes the renderer's 4096 pixel limit from about 128 percent on a Retina screen, so the copy came back without the solid. What showed instead was the layer's stand-in picture, blown up to a blank-looking slab. Now only the part round the window is drawn, at full detail, and a picture still too big is drawn a little softer, never dropped.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured by the walk a-solid-stays-drawn-at-every-zoom-walk (each settled zoom's sharp copy compared with the same view of the whole picture) and by the unit tests in SolidAtZoomTests.",
+  "switched": {},
+  "try": [
+    {
+      "do": "File > New > Image, 1600 x 1200. Ask for a spiral handrail (or build one with Layer > Model a Solid and Follow Path), Finish: Varnished Wood, about 643 x 800.",
+      "shot": "2026-12-15-solid-zoom-before-121-sc.png"
+    },
+    {
+      "do": "Pinch out to about 150 percent so the rail runs off the bottom of the window, and let go. Before this fix the rail vanished here; the first picture shows what the sharp copy held instead.",
+      "shot": "2026-12-15-solid-zoom-before-sharp-150.png"
+    },
+    {
+      "do": "The same zoom with the fix: the whole rail stays, crisp.",
+      "shot": "2026-12-15-solid-zoom-after-3-pinch-150-sc.png"
+    },
+    {
+      "do": "Press Zoom In (Command +) a few times, up to 800 percent, pausing after each.",
+      "shot": "2026-12-15-solid-zoom-after-6b-800-sc.png"
+    },
+    {
+      "do": "Back at about 130 percent, drag the solid half off the window's bottom edge, then off its bottom right corner.",
+      "shot": "2026-12-15-solid-zoom-after-12-off-a-corner-sc.png"
+    },
+    {
+      "do": "Try the same at 250 percent with a box solid from Ask, a rectangle extruded in the Model section and a picture shown in a MacBook Pro: each stays drawn.",
+      "shot": "2026-12-15-solid-zoom-after-16-device-250-sc.png"
+    },
+    {
+      "do": "Watch the moment each zoom settles: the sharp redraw should land in place with no blink, jump or swap."
+    }
+  ],
+  "evaluate": [
+    "Does the handrail stay on screen after every zoom you try, pinch, Zoom In and typed?",
+    "When a zoom settles, does the rail sharpen in place without a blink or a jump?",
+    "Past about 500 percent, is the rail as crisp as the flat shapes beside it?",
+    "Does a solid half off the canvas edge still draw what is on the canvas?"
+  ],
+  "rough": [
+    "No mock covers this surface: it is a fix to how the canvas draws a solid, nothing on screen changed shape.",
+    "The walk zooms by pinch, Zoom In and the 200 percent action (the zoom a typed 200 sets through the same call); it does not type into the zoom field itself, and it moves the solid rather than scrolling the window, since the walk harness has no pan step.",
+    "At 800 percent the sharp copy differs from the whole picture by 2.4 percent of its pixels, all along the rail's edges: the whole picture's crop there is only 167 x 125 pixels, so its edges are soft by comparison. The bar is 3 percent.",
+    "A picture still too big for the renderer after the cut to the window (a solid exported at a very high scale, nothing to cut to) is now drawn below full detail and enlarged, so it reads a little soft instead of missing.",
+    "Under a real light (set_light) solids are traced by another path, which already drew at every zoom: checked at 2, 2.6, 4 and 8 pixels a point, within 1 percent.",
+    "A model loaded from a file is not in the walk (it needs a file on disk); it is drawn by exactly the path a modelled solid and an Add Solid box are, and the unit tests cover it with a modelled block."
+  ]
+}

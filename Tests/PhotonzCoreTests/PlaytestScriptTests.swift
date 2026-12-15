@@ -5864,7 +5864,7 @@ struct PlaytestScriptTests {
         let script = try decode("""
         { "steps": [ { "do": "expectSharp" } ] }
         """)
-        guard case .expectSharp(let absent, let within) = script.steps[0] else {
+        guard case .expectSharp(let absent, let within, _) = script.steps[0] else {
             Issue.record("expectSharp"); return
         }
         #expect(absent == false)
@@ -5877,11 +5877,33 @@ struct PlaytestScriptTests {
         let script = try decode("""
         { "steps": [ { "do": "expectSharp", "absent": true, "within": 0.5 } ] }
         """)
-        guard case .expectSharp(let absent, let within) = script.steps[0] else {
+        guard case .expectSharp(let absent, let within, _) = script.steps[0] else {
             Issue.record("expectSharp"); return
         }
         #expect(absent)
         #expect(within == 0.5)
+    }
+
+    @Test("An expectSharp step can claim the sharp copy shows what the whole picture does")
+    func expectSharpCanClaimItMatchesTheWhole() throws {
+        let script = try decode("""
+        { "steps": [ { "do": "expectSharp", "matchesWhole": 2 } ] }
+        """)
+        guard case .expectSharp(let absent, _, let matchesWhole) = script.steps[0] else {
+            Issue.record("expectSharp"); return
+        }
+        #expect(!absent)
+        #expect(matchesWhole == 2)
+        #expect(throws: (any Error).self) {
+            try decode("""
+            { "steps": [ { "do": "expectSharp", "matchesWhole": 2, "absent": true } ] }
+            """)
+        }
+        #expect(throws: (any Error).self) {
+            try decode("""
+            { "steps": [ { "do": "expectSharp", "matchesWhole": -1 } ] }
+            """)
+        }
     }
 
     @Test("A negative wait for the sharp copy is refused when the script is read")

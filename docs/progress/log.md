@@ -24766,3 +24766,10 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - `Scripts/model-eval.sh` runs a fresh agent per brief (only a skill copy and the probe's MCP) and measures the build in code from `model_solid`'s answers, with four-view renders. Old skill: 10 of 12, 176 calls, 16 refused. New: 12 of 12, 139 calls, 0 refused.
 - Runner rule: every modeler capability lands in the right recipe file and a brief that uses it; open modeler tasks carry that line.
 - Next: the door-to-edge and roof-touching refusals in modeler part 1; a car door brief once the character line lands.
+
+## 2026-12-15 — A modelled solid never vanishes when zooming (task a-modelled-solid-never-vanishes-when-zooming-it)
+
+- Cause, reproduced: the sharp tile a settled zoom draws composites the whole magnified document, and a model's picture is its box plus its turning room (max(w,h)/2 a side). The user's 643 x 800 rail asked for 3752 x 4160 px at 2.6 px/pt (130% on Retina), past `ModelRenderer.largestSide` 4096, so `draw` returned nil and the layer fell back to its stand-in picture, blown up.
+- Fix: `DocumentRenderer.seenPart` never asks past the renderer. What fit before draws exactly as before; a region that does not fit is cut to the canvas, and in a sharp tile to the tile's patch (`@TaskLocal shownPart`, set by `renderTile`) plus as much room as the caps allow, at full detail; still too big draws smaller and enlarged, never nil. Extruded shapes now share it.
+- Tests `SolidAtZoomTests` (red before: 50 issues). Harness: `expectSharp` takes `matchesWhole` (percent): the sharp copy against the same view of the whole picture. Walk `a-solid-stays-drawn-at-every-zoom-walk` (16.6% differing at 150% before, 0.46% after; worst 2.4% at 800%).
+- Audit `queue/audits/2026-12-15-a-modelled-solid-never-vanishes-when-zooming-it.json`.

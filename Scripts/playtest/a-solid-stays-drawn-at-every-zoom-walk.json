@@ -1,0 +1,512 @@
+{
+ "out": "/tmp/photonz-playtest/a-solid-stays-drawn-at-every-zoom-walk",
+ "seed": "a-modelled-solid-never-vanishes-when-zooming-it, at Next defaults with no flag changed: the user's spiral handrail (a Follow Path solid in Varnished Wood, 643 x 800 on a 1600 x 1200 picture) zoomed by pinch, Zoom In and 200 percent, and placed half off each edge of the canvas and off a corner. After every zoom settles the sharp copy the canvas lays over the picture must show what the same view of the whole picture does (expectSharp matchesWhole). Before the fix the solid's box and the room it turns in asked the model renderer for more than 4096 pixels a side from about 128 percent on a Retina screen, the sharp copy came back without it, and the solid vanished the moment the zoom settled. Then the same at 250 percent for a box made from numbers (add_solid), an extruded shape (extrude) and a picture in a device (set_device), each drawn by the same path.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1200,
+   "width": 1600,
+   "height": 1100
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"followPath\": {\"profile\": [[-0.01, -0.04], [0.01, -0.04], [0.01, -0.01], {\"curve\": [[0.035, -0.01], [0.035, 0.03], [0, 0.03]]}, {\"curve\": [[-0.035, 0.03], [-0.035, -0.01], [-0.01, -0.01]]}], \"path\": {\"helix\": {\"center\": [0, 3, 0], \"radius\": 1, \"rise\": -3, \"turns\": 2}}, \"hold\": \"level\"}}], \"name\": \"Spiral Handrail\", \"frame\": {\"x\": 480, \"y\": 250, \"width\": 643, \"height\": 800}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"x\": 480, \"y\": 250, \"width\": 643, \"height\": 800}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "action",
+   "action": "zoomToFit"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "1-fit",
+   "note": "the whole spiral at Fit, the sharp copy showing it"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-fit"
+  },
+  {
+   "do": "pinch",
+   "to": 1.21,
+   "steps": 8
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "2-pinch-121",
+   "note": "pinched to 121 percent, the rail running off the window's bottom edge: the user's view"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-pinch-121"
+  },
+  {
+   "do": "pinch",
+   "to": 1.5,
+   "steps": 8
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "3-pinch-150",
+   "note": "pinched to 150 percent: the solid's box and room past 4096 pixels, where it used to vanish on settle"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-pinch-150"
+  },
+  {
+   "do": "action",
+   "action": "zoomDouble"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "4-200",
+   "note": "200 percent, the zoom a typed 200 sets"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-200"
+  },
+  {
+   "do": "action",
+   "action": "zoomIn"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "5-zoom-in",
+   "note": "one Zoom In past 200 percent"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-zoom-in"
+  },
+  {
+   "do": "action",
+   "action": "zoomIn"
+  },
+  {
+   "do": "action",
+   "action": "zoomIn"
+  },
+  {
+   "do": "action",
+   "action": "zoomIn"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "6-zoom-in-more",
+   "note": "three more Zoom Ins, toward 800 percent"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-zoom-in-more"
+  },
+  {
+   "do": "pinch",
+   "to": 8,
+   "steps": 10
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "6b-800",
+   "note": "pinched to 800 percent, inside the rail's turn"
+  },
+  {
+   "do": "snapshot",
+   "name": "6b-800"
+  },
+  {
+   "do": "pinch",
+   "to": 1.3,
+   "steps": 6
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "7-back-to-130",
+   "note": "pinched back out to 130 percent"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-back-to-130"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"x\": -35, \"y\": 250}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "8-half-off-left",
+   "note": "half off the window's left edge and past the canvas's, at 130 percent (the view is about 286 to 1313 across and 217 to 983 down)"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-half-off-left"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"x\": 992, \"y\": 250}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "9-half-off-right",
+   "note": "half off the window's right edge, at 130 percent (the view is about 286 to 1313 across and 217 to 983 down)"
+  },
+  {
+   "do": "snapshot",
+   "name": "9-half-off-right"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"x\": 480, \"y\": -183}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "10-half-off-top",
+   "note": "half off the window's top edge and past the canvas's, at 130 percent (the view is about 286 to 1313 across and 217 to 983 down)"
+  },
+  {
+   "do": "snapshot",
+   "name": "10-half-off-top"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"x\": 480, \"y\": 583}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "11-half-off-bottom",
+   "note": "half off the window's bottom edge and past the canvas's, at 130 percent (the view is about 286 to 1313 across and 217 to 983 down)"
+  },
+  {
+   "do": "snapshot",
+   "name": "11-half-off-bottom"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"x\": 992, \"y\": 583}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "12-off-a-corner",
+   "note": "off the window's bottom right corner and past the canvas's, at 130 percent (the view is about 286 to 1313 across and 217 to 983 down)"
+  },
+  {
+   "do": "snapshot",
+   "name": "12-off-a-corner"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"x\": 480, \"y\": 250}"
+  },
+  {
+   "do": "action",
+   "action": "zoomToFit"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "13-fit-again",
+   "note": "back at Fit: the whole spiral"
+  },
+  {
+   "do": "snapshot",
+   "name": "13-fit-again"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Spiral Handrail)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_solid",
+   "arguments": "{\"kind\": \"box\", \"frame\": {\"x\": 480, \"y\": 250, \"width\": 643, \"height\": 800}, \"color\": \"#7A3B1E\", \"name\": \"Box\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "pinch",
+   "to": 2.5,
+   "steps": 8
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "14-numbers-250",
+   "note": "a box made from numbers (add_solid) at 250 percent"
+  },
+  {
+   "do": "snapshot",
+   "name": "14-numbers-250"
+  },
+  {
+   "do": "action",
+   "action": "zoomToFit"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Box)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "add_shape",
+   "arguments": "{\"shape\": \"rectangle\", \"frame\": {\"x\": 480, \"y\": 250, \"width\": 643, \"height\": 800}, \"fill\": \"#7A3B1E\", \"name\": \"Card\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "extrude",
+   "arguments": "{\"layer\": \"$layer(Card)\", \"depth\": 120, \"bevel\": 6}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "pinch",
+   "to": 2.5,
+   "steps": 8
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "15-extruded-250",
+   "note": "an extruded shape at 250 percent"
+  },
+  {
+   "do": "snapshot",
+   "name": "15-extruded-250"
+  },
+  {
+   "do": "action",
+   "action": "zoomToFit"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Card)\", \"visible\": false}"
+  },
+  {
+   "do": "dropImage",
+   "file": "fixtures/Plain white tile 200x140.png",
+   "at": [
+    800,
+    600
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$picked\", \"x\": 330, \"y\": 330, \"width\": 940, \"height\": 658}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_device",
+   "arguments": "{\"layer\": \"$picked\", \"device\": \"macbook-pro\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "pinch",
+   "to": 2.5,
+   "steps": 8
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expectSharp",
+   "within": 6,
+   "matchesWhole": 3
+  },
+  {
+   "do": "describe",
+   "stage": "16-device-250",
+   "note": "a picture in a MacBook Pro at 250 percent"
+  },
+  {
+   "do": "snapshot",
+   "name": "16-device-250"
+  }
+ ]
+}

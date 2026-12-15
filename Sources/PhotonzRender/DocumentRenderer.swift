@@ -675,7 +675,7 @@ public final class DocumentRenderer: @unchecked Sendable {
             screens[screen.material] = picture
         }
         let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
-        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize)
+        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize, shown: Self.shownPart)
         var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: screens)
@@ -760,7 +760,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         let room = layer.modelRoom
         let region = frame.insetBy(dx: -room, dy: -room)
         let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
-        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize)
+        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize, shown: Self.shownPart)
         var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: [:])
@@ -805,11 +805,61 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// The most a model's plane picture is enlarged to be drawn as seen.
     static let seenScaleCap: CGFloat = 4
 
-    static func seenPart(of region: CGRect, space: SpacePlacement?, canvas: CGSize) -> SeenPart {
+    /// Where a render shows only part of its canvas (a zoomed-in window's
+    /// sharp tile, `renderTile`), that part, in the render's own units
+    /// (top-left origin): a solid is drawn for no more of itself than lands
+    /// there. Nil is the whole canvas.
+    @TaskLocal static var shownPart: CGRect?
+
+    /// `shown` is the part of the canvas the render keeps, nil for all of
+    /// it. A picture that fits the model renderer (`ModelRenderer.largestSide`)
+    /// is the part of the region landing on the canvas, exactly as before.
+    /// One that does not is drawn for only what lands round the shown part,
+    /// and smaller than seen where even that is too big: soft rather than
+    /// gone (task `a-modelled-solid-never-vanishes-when-zooming-it`: a
+    /// 643 x 800 solid zoomed to 130 percent on a Retina screen asked for
+    /// 3752 x 4160, and the renderer drew nothing).
+    static func seenPart(of region: CGRect, space: SpacePlacement?, canvas: CGSize,
+                         shown: CGRect? = nil) -> SeenPart {
         let whole = SeenPart(part: region, pixels: CGSize(width: region.width.rounded(),
                                                           height: region.height.rounded()), border: 0)
-        guard let space, region.width >= 1, region.height >= 1, canvas.width >= 1, canvas.height >= 1
-        else { return whole }
+        guard region.width >= 1, region.height >= 1, canvas.width >= 1, canvas.height >= 1 else { return whole }
+        // Flat, and the renderer draws it all: drawn whole, as it always was
+        // (a shadow cast from past the canvas edge included).
+        if space == nil, Self.fits(.whole, whole: whole) { return whole }
+        let canvasFrame = CGRect(origin: .zero, size: canvas)
+        let first = Self.landing(region, space: space, on: canvasFrame)
+        if Self.fits(first, whole: whole) { return Self.seen(first, whole: whole) }
+        // Too big: only round what the render keeps, with as much room past
+        // it as the renderer has (a shadow cast in from just outside).
+        guard let shown = shown?.standardized.intersection(canvasFrame), !shown.isNull,
+              shown.width >= 1, shown.height >= 1 else { return Self.seen(first, whole: whole) }
+        let largest = CGFloat(ModelRenderer.largestSide)
+        // The room every side can have with the whole still inside the
+        // renderer's pixels in all: (w + 2m)(h + 2m) at most the cap.
+        let w = shown.width, h = shown.height
+        let inAll = max(0, (-(w + h) + ((w + h) * (w + h) - 4 * (w * h - crispRasterCap)).squareRoot()) / 4)
+        let near = shown.insetBy(dx: -max(0, min(inAll, (largest - w) / 2) - 2),
+                                 dy: -max(0, min(inAll, (largest - h) / 2) - 2)).intersection(canvasFrame)
+        return Self.seen(Self.landing(region, space: space, on: near), whole: whole)
+    }
+
+    /// What of a region lands on `frame`: all of it at its own size, a part
+    /// of it at a number of pixels to its unit, or none.
+    private enum Landing {
+        case whole
+        case part(CGRect, scale: CGFloat)
+        case none
+    }
+
+    private static func landing(_ region: CGRect, space: SpacePlacement?, on frame: CGRect) -> Landing {
+        guard let space else {
+            // Flat: the region lands on the canvas as it is.
+            if frame.contains(region) { return .whole }
+            let part = region.intersection(frame)
+            guard !part.isNull, part.width > 0, part.height > 0 else { return .none }
+            return .part(part, scale: 1)
+        }
         // A grid over the region, carried to the frame: how far apart its
         // neighbours land is how much the camera enlarges the picture there,
         // and which of them land on the frame is the part worth drawing.
@@ -822,7 +872,6 @@ public final class DocumentRenderer: @unchecked Sendable {
                 points[j][i] = space.projection.project(space.turn.apply(Point3D(p)))
             }
         }
-        let frame = CGRect(origin: .zero, size: canvas)
         let cellW = region.width / CGFloat(steps), cellH = region.height / CGFloat(steps)
         var scale: CGFloat = 1
         var lo = (i: steps, j: steps), hi = (i: -1, j: -1)
@@ -841,23 +890,56 @@ public final class DocumentRenderer: @unchecked Sendable {
                 if across.isFinite, down.isFinite { scale = max(scale, across, down) }
             }
         }
-        // Nothing of it lands on the frame: the least there is to draw.
-        guard hi.i >= lo.i, hi.j >= lo.j else {
-            return SeenPart(part: CGRect(x: region.minX, y: region.minY, width: 1, height: 1),
-                            pixels: CGSize(width: 1, height: 1), border: 1)
-        }
+        guard hi.i >= lo.i, hi.j >= lo.j else { return .none }
         let part = CGRect(x: region.minX + CGFloat(lo.i) * cellW, y: region.minY + CGFloat(lo.j) * cellH,
                           width: CGFloat(hi.i - lo.i + 1) * cellW, height: CGFloat(hi.j - lo.j + 1) * cellH)
             .intersection(region)
-        // Never past what the renderer draws, on a side or in all.
-        scale = min(scale, seenScaleCap,
-                    CGFloat(ModelRenderer.largestSide) / part.width,
-                    CGFloat(ModelRenderer.largestSide) / part.height,
-                    (crispRasterCap / (part.width * part.height)).squareRoot())
-        scale = max(scale, 1)
-        if part == region, scale < 1.01 { return whole }
-        return SeenPart(part: part, pixels: CGSize(width: max(1, (part.width * scale).rounded()),
-                                                   height: max(1, (part.height * scale).rounded())), border: 1)
+        if part == region, scale < 1.01 { return .whole }
+        return .part(part, scale: scale)
+    }
+
+    /// The scale `part` is drawn at: what the camera enlarges it by, up to
+    /// `seenScaleCap`, never under its own size by choice.
+    private static func wantedScale(_ scale: CGFloat) -> CGFloat { max(min(scale, seenScaleCap), 1) }
+
+    /// Whether `landing` is drawn at the detail it wants within what the
+    /// renderer draws, on a side and in all.
+    private static func fits(_ landing: Landing, whole: SeenPart) -> Bool {
+        let largest = CGFloat(ModelRenderer.largestSide)
+        switch landing {
+        case .whole: return whole.pixels.width <= largest && whole.pixels.height <= largest
+        case .none: return true
+        case .part(let part, let scale):
+            let s = wantedScale(scale)
+            return (part.width * s).rounded() <= largest && (part.height * s).rounded() <= largest
+                && part.width * part.height * s * s <= crispRasterCap
+        }
+    }
+
+    /// The picture `landing` asks for, never past what the renderer draws,
+    /// on a side or in all: past that it is drawn smaller and enlarged.
+    private static func seen(_ landing: Landing, whole: SeenPart) -> SeenPart {
+        let part: CGRect, wanted: CGFloat
+        switch landing {
+        case .none:
+            // Nothing of it lands on the frame: the least there is to draw.
+            return SeenPart(part: CGRect(x: whole.part.minX, y: whole.part.minY, width: 1, height: 1),
+                            pixels: CGSize(width: 1, height: 1), border: 1)
+        case .whole:
+            if fits(landing, whole: whole) { return whole }
+            part = whole.part
+            wanted = 1
+        case .part(let p, let scale):
+            part = p
+            wanted = scale
+        }
+        let largest = CGFloat(ModelRenderer.largestSide)
+        let scale = min(wantedScale(wanted), largest / part.width, largest / part.height,
+                        (crispRasterCap / (part.width * part.height)).squareRoot())
+        if part == whole.part, abs(scale - 1) < 0.01 { return whole }
+        return SeenPart(part: part, pixels: CGSize(width: min(largest, max(1, (part.width * scale).rounded())),
+                                                   height: min(largest, max(1, (part.height * scale).rounded()))),
+                        border: 1)
     }
 
     /// A picture of `seen.part` brought back to the region's own size and
@@ -904,13 +986,16 @@ public final class DocumentRenderer: @unchecked Sendable {
         let unitsPerPoint = frame.width / boxInPoints.width
         let room = Extrusion.room(box: frame, depth: extrusion.depth * Double(unitsPerPoint), pose: pose, view: view)
         let region = frame.insetBy(dx: -room, dy: -room)
-        let shot = ModelRenderer.Shot(region: region, box: frame,
-                                      pixelSize: CGSize(width: region.width.rounded(), height: region.height.rounded()),
+        // Its whole region, or where that is past what the renderer draws,
+        // the part of it seen, flat as its picture is laid (`seenPart`).
+        let seen = Self.seenPart(of: region, space: nil, canvas: document.canvasSize, shown: Self.shownPart)
+        var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: pose, view: view, light: document.light ?? .standard, screens: [:])
+        shot.border = seen.border
         let drawn = ModelRenderer.shared.drawSolid(layer: layer.id, stamp: stamp, shot: shot) {
             Self.buildSolid(flat, extrusion: extrusion, boxInPoints: boxInPoints, stamp: stamp, store: store)
         }
-        return drawn.map { ($0, room) }
+        return drawn.map { (Self.placedInRegion($0, seen: seen, region: region), room) }
     }
 
     /// The layer as an extruded solid is built from: its content in its own
@@ -1721,9 +1806,11 @@ public final class DocumentRenderer: @unchecked Sendable {
         let patch = wanted.magnified(by: scale).integral.intersection(magnifiedCanvas)
         guard !patch.isNull, patch.width >= 1, patch.height >= 1 else { return nil }
 
-        guard let output = compositeImage(magnified, store: store,
-                                          contentScale: scale,
-                                          magnifyNearest: magnifyNearest) else { return nil }
+        // A solid too big to draw at these pixels is drawn round the patch
+        // kept, not dropped (`seenPart`).
+        guard let output = Self.$shownPart.withValue(patch, operation: {
+            compositeImage(magnified, store: store, contentScale: scale, magnifyNearest: magnifyNearest)
+        }) else { return nil }
         // Model space is top-left, Core Image's is bottom-left.
         let ciPatch = CGRect(x: patch.minX, y: magnified.canvasSize.height - patch.maxY,
                              width: patch.width, height: patch.height)

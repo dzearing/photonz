@@ -4265,8 +4265,9 @@ private final class Run {
             }
             note(number, step.name, "the Pen's points wear \(words(showing))", state: describe())
 
-        case .expectSharp(let absent, let within):
-            note(number, step.name, try await checkSharp(absent: absent, within: within),
+        case .expectSharp(let absent, let within, let matchesWhole):
+            note(number, step.name, try await checkSharp(absent: absent, within: within,
+                                                         matchesWhole: matchesWhole, name: "\(step.name)-\(number)"),
                  state: describe())
 
         case .expectFrameSharp(let within):
@@ -11871,7 +11872,8 @@ private final class Run {
             + "shape of its sound \(read ? "HAS been read, so the bar was never told" : "has not been read")")
     }
 
-    private func checkSharp(absent: Bool, within: Double) async throws -> String {
+    private func checkSharp(absent: Bool, within: Double, matchesWhole: Double? = nil,
+                            name: String = "expectSharp") async throws -> String {
         let editor = try requireEditor()
         func reading() -> (tile: CrispTile?, matches: Bool) {
             guard let tile = editor.crispTile else { return (nil, false) }
@@ -11898,9 +11900,11 @@ private final class Run {
             let now = reading()
             if let tile = now.tile, now.matches {
                 let waited = Self.round1(CGFloat(CACurrentMediaTime() - began))
-                return "the canvas is drawn at the size it is shown at: \(Self.round1(tile.scale)) "
+                let said = "the canvas is drawn at the size it is shown at: \(Self.round1(tile.scale)) "
                     + "pixels per document point over \(Self.round1(tile.region.width))×"
                     + "\(Self.round1(tile.region.height)) points at \(zoom()), after \(waited)s"
+                guard let matchesWhole else { return said }
+                return said + "; " + (try await sharpMatchesWhole(tile, bound: matchesWhole, name: name))
             }
             await sleep(0.05)
         }
@@ -11911,6 +11915,60 @@ private final class Run {
         throw Failure(description: "the canvas is not showing a sharp copy of what is in the "
             + "window at \(zoom()): \(instead). Waited \(Self.round1(CGFloat(within)))s. A shape drawn on "
             + "an icon frame reads as 1-document-pixel blocks like this.")
+    }
+
+    /// The sharp copy against the same view of the whole picture drawn at
+    /// its own size and cropped: the copy brought down to that size, and the
+    /// share of its pixels that differ. A piece the copy failed to draw (a
+    /// solid too big for the model renderer at the zoom's pixels) is a
+    /// patch of the canvas missing from it. Both are written beside the
+    /// walk's pictures when they differ by more than `bound` percent.
+    private func sharpMatchesWhole(_ tile: CrispTile, bound: Double, name: String) async throws -> String {
+        let editor = try requireEditor()
+        guard let drawn = editor.shownDrawnDocument else {
+            throw Failure(description: "the canvas has no document drawn to compare its sharp copy with")
+        }
+        let store = editor.store.snapshot()
+        let colors = editor.canvasColorSpace
+        let region = tile.region
+        let whole = await Task.detached(priority: .userInitiated) {
+            DocumentRenderer().renderInteractive(drawn, store: store, contentScale: 1, colorSpace: colors)
+        }.value
+        let crop = CGRect(x: region.minX.rounded(), y: region.minY.rounded(),
+                          width: region.width.rounded(), height: region.height.rounded())
+        guard let whole, let cropped = whole.cropping(to: crop), cropped.width >= 1, cropped.height >= 1 else {
+            throw Failure(description: "the whole picture could not be drawn to compare the sharp copy with")
+        }
+        let w = cropped.width, h = cropped.height
+        func bytes(_ image: CGImage) -> [UInt8] {
+            var data = [UInt8](repeating: 0, count: w * h * 4)
+            let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+            data.withUnsafeMutableBytes { buffer in
+                guard let context = CGContext(data: buffer.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                              bytesPerRow: w * 4, space: space,
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+                context.interpolationQuality = .high
+                context.draw(image, in: CGRect(x: 0, y: 0, width: w, height: h))
+            }
+            return data
+        }
+        // A soft edge brought down from a sharp one differs by more than a
+        // few levels, so the tolerance is wide: what this catches is a piece
+        // that is there in one and not the other.
+        let share = FrameAgreement.differingShare(bytes(tile.image), bytes(cropped), tolerance: 48)
+        let percent = String(format: "%.2f%%", share * 100)
+        guard share * 100 <= bound else {
+            for (image, suffix) in [(tile.image, "sharp"), (cropped, "whole")] {
+                if let data = ImageCodec.encode(image, format: .png) {
+                    try? data.write(to: out.appendingPathComponent("\(name)-\(suffix).png"))
+                }
+            }
+            throw Failure(description: "the sharp copy at \(Self.round1(tile.scale)) pixels per point differs from "
+                + "the same view of the whole picture by \(percent) of its pixels, more than \(bound)%: something "
+                + "the whole picture shows is missing from it or drawn somewhere else. Both are written as "
+                + "\(name)-sharp.png and \(name)-whole.png beside this walk's pictures")
+        }
+        return "it shows what the whole picture does, \(percent) of its pixels differing"
     }
 
     private func checkPicked(_ layers: [String],

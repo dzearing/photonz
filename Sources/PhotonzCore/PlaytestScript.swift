@@ -4510,8 +4510,11 @@ public enum PlaytestStep: Sendable, Equatable {
     /// so the step waits up to `within` seconds (three unless said otherwise)
     /// for it and fails naming what the canvas is showing instead.
     /// `absent: true` is the other claim, for at or below 1:1 where a second
-    /// copy would buy nothing.
-    case expectSharp(absent: Bool, within: Double)
+    /// copy would buy nothing. `matchesWhole` (a percent) also claims the
+    /// sharp copy shows what the same view of the whole picture drawn at its
+    /// own size does, no more than that share of it differing: a solid the
+    /// sharp copy failed to draw vanished the moment a zoom settled.
+    case expectSharp(absent: Bool, within: Double, matchesWhole: Double?)
     /// CLAIMS that every clip on screen at the playhead is drawn from a frame
     /// read at least as big as the canvas shows it, rather than a small read
     /// stretched up. A recording used to open on a first frame read before the
@@ -6438,7 +6441,16 @@ public enum PlaytestStep: Sendable, Equatable {
             guard within >= 0 else {
                 throw f.invalid("within", "a number of seconds to wait is zero or more, not \(within)")
             }
-            self = .expectSharp(absent: absent, within: within)
+            let matchesWhole = try f.optionalNumber("matchesWhole")
+            if let matchesWhole {
+                guard matchesWhole >= 0, matchesWhole <= 100 else {
+                    throw f.invalid("matchesWhole", "a share of the sharp copy, 0 to 100 percent, not \(matchesWhole)")
+                }
+                guard !absent else {
+                    throw f.invalid("matchesWhole", "a sharp copy claimed absent has nothing to compare")
+                }
+            }
+            self = .expectSharp(absent: absent, within: within, matchesWhole: matchesWhole)
         case "expectInk":
             let at = try f.point("at")
             guard at.space == .document else {
