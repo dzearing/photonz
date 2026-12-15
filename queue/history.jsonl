@@ -24704,3 +24704,20 @@
 {"t":"2026-12-15T14:30:46.343Z","ev":"task_walks","id":"sweep-a-curved-profile-along-any-curved-path-the","walks":["modeler-follow-path-walk","modeler-follow-path-by-hand-walk","modeler-pen-moulding-walk","modeler-long-path-drag-walk","modeler-sweep-profile-reshape-walk"]}
 {"t":"2026-12-15T14:31:04.954Z","ev":"task_note","id":"sweep-a-curved-profile-along-any-curved-path-the"}
 {"t":"2026-12-15T14:31:05.054Z","ev":"task_done","id":"sweep-a-curved-profile-along-any-curved-path-the","from":"in_progress","note":"Follow Path complete over five slices: sweep kernel (RMF and level hold, bisector mitres, fold trim, caps with holes, closed loops), Pen with curves, Path and Helix tools, Follow Path (U, menu, right-click, agent), reshape by dragging path points (60 fps on 200 stretches) and now profile corners (8308a1597). Verified: ten-case set tests (watertight, no inside-out, 2 degree seams, 1 degree twist, 0.1 percent section), five walks ok with real captures, ten cases under real light in audit 2026-12-15-sweep-profile-reshape.json. Follow-ups filed: picking/moving/erasing sweeps, push-pulling curved Pen shapes."}
+{"t":"2026-12-15T14:31:52.424Z","ev":"task_started","id":"smooth-modelling-by-shaping-a-cage-subdivision-s","title":"Smooth modelling by shaping a cage: subdivision surfaces you edit by points, edges and faces, with edges that can stay sharp","priority":"p1-high"}
+{"t":"2026-12-15T14:52:14.707Z","ev":"task_created","id":"follow-path-blends-from-one-shape-into-another-a","priority":"p1-high","title":"Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one"}
+{"t":"2026-12-15T14:52:14.854Z","ev":"task_resequenced","id":"follow-path-blends-from-one-shape-into-another-a","from":305,"to":0.3}
+{"t":"2026-12-15T14:54:03.575Z","ev":"task_created","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","priority":"p1-high","title":"Soften any edge in one step: bevel or round one edge or many, and add more later"}
+{"t":"2026-12-15T14:54:03.732Z","ev":"task_resequenced","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":305,"to":0.4}
+{"t":"2026-12-15T14:54:03.820Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
+{"t":"2026-12-15T15:08:52.161Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
+{"t":"2026-12-15T15:09:40.399Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-15T15:15:20.196Z","ev":"task_created","id":"a-character-line-on-a-car-door-draw-a-curve-acro","priority":"p1-high","title":"A character line on a car door: draw a curve across a surface, outline it with a line either side, pull the middle out, and choose which lines are soft and which stay sharp"}
+{"t":"2026-12-15T15:15:27.284Z","ev":"task_resequenced","id":"a-character-line-on-a-car-door-draw-a-curve-acro","from":305,"to":0.45}
+{"t":"2026-12-15T16:00:56.279Z","ev":"task_walks","id":"smooth-modelling-by-shaping-a-cage-subdivision-s","walks":["modeler-cage-car-walk","modeler-cage-by-hand-walk"]}
+{"t":"2026-12-15T16:19:58.113Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T16:28:57.257Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-15T16:29:22.946Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
+{"t":"2026-12-15T16:29:23.031Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
+{"t":"2026-12-15T16:29:23.117Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
+{"t":"2026-12-15T16:29:23.200Z","ev":"task_pending","id":"smooth-modelling-by-shaping-a-cage-subdivision-s","from":"in_progress","note":"Reached: picking and editing the cage by hand with keys and menus, one undo per step, the surface worked out in 4.2 ms a drag frame at 5k quads level 3. Left: the view still rebuilds its SceneKit geometry each drag frame, so in-app 60 fps on a 5k cage at level 3 is unmeasured; the view-to-render difference under 2% is unmeasured."}

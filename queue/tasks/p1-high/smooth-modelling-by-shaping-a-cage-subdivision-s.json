@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.687Z",
-  "updated": "2026-12-15T15:08:52.160Z",
+  "updated": "2026-12-15T16:29:23.199Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -72,10 +72,31 @@
     {
       "t": "2026-12-15T15:08:52.159Z",
       "note": "Slice 2 under way: cage picking in the view (ModelerCagePicking.swift: points/edges/faces by pick mode, face by clicking its surface, hidden behind the surface unless see-through, box pick), drag on the plane facing the eye via Move's draft (arrows hold an axis, typed distance), Move/Rotate/Scale take the cage pick, commands Make Smooth / Extrude ⌥E / Inset I / Loop Cut ⌃R (typed count) / Crease ⇧E / Merge ⌥M / Dissolve ⌃X / Bridge / Smoothness in Edit > Tools + cage right-click + run_command. 17 session tests green. Drag speed: plans kept by shape with the last surface, only what moved points reach recomputed: 5k quad cage level 3 drag frame 484 ms -> 4.2 ms (debug, CPU ruler), equality with a fresh plan tested (3 tests incl. random drags). Chose Option E / Option M over Blender's plain E / M because E and M are the Eraser and Move here (SketchUp's keys, UX-PATTERNS §7: the view's existing keys win, the newcomer moves)."
+    },
+    {
+      "t": "2026-12-15T16:00:56.277Z",
+      "note": "walks modeler-cage-car-walk -> modeler-cage-car-walk, modeler-cage-by-hand-walk"
+    },
+    {
+      "t": "2026-12-15T16:29:22.944Z",
+      "note": "Slice 2 (ebd3c610b, ed65a1695): the cage by hand in the modelling view. Pick points, edges or faces (1/2/3 or what is under the pointer; Shift adds and removes; box pick); Select drags them on a plane facing you, arrow keys hold an axis, a typed distance lands it; Move, Rotate and Scale take a cage pick. Make Smooth, Extrude Option E, Inset I, Loop Cut Control R (typed count, red preview), Crease Shift E, Merge Option M, Dissolve Control X, Bridge, Smoothness view/render: keys, Edit > Tools rows, right-click rows, run_command names (skill updated). One undo per step. Drag frame on a 5,000 quad cage at level 3: 484 ms to 4.2 ms (ModelerCageLive + ModelerCagePlanCache), equal to a fresh plan in tests. Walk modeler-cage-by-hand-walk passes (15 real pictures); audit queue/audits/2026-12-15-cage-by-hand.json."
+    },
+    {
+      "t": "2026-12-15T16:29:23.029Z",
+      "note": "Left rough, under the follow-up bar (in the audit): the crease's hard line is hard to see in the view's flat light on a coarse cage; Extrude has no drag or typed distance yet; no double-click edge loop; Slide by hand not yet; short stray cage wire segments where cage edges run inside the surface."
+    },
+    {
+      "t": "2026-12-15T16:29:23.115Z",
+      "note": "Tests: three full Scripts/test.sh runs, each with one different failure outside this work that passes alone (box pick speed 16.3 vs 16 ms, alignment drag p95 63.0 vs 61.7 ms, solid glow haze hue); logged on main-s-ci-goes-green-again-a-glass-test-that-fai. Not verified by CI: main is red."
+    },
+    {
+      "t": "2026-12-15T16:29:23.198Z",
+      "note": "Reached: picking and editing the cage by hand with keys and menus, one undo per step, the surface worked out in 4.2 ms a drag frame at 5k quads level 3. Left: the view still rebuilds its SceneKit geometry each drag frame, so in-app 60 fps on a 5k cage at level 3 is unmeasured; the view-to-render difference under 2% is unmeasured."
     }
   ],
   "started": "2026-12-15T14:31:52.418Z",
   "walks": [
-    "modeler-cage-car-walk"
+    "modeler-cage-car-walk",
+    "modeler-cage-by-hand-walk"
   ]
 }
