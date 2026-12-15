@@ -1,0 +1,37 @@
+{
+  "id": "an-agent-builds-3d-models-accurately-from-the-ph",
+  "title": "An agent builds 3D models accurately from the Photonz skill: modelling gets its own layered recipe, and every new modeler tool lands in it",
+  "goal": "Teach an agent to model in Photonz the way a person learns a modeler: a short map first, then only the part it needs (hard edges, smooth bodies, sweeps and blends, tracing a real object, checking its own work). Prove it by having fresh agents build described objects to size and measuring what they built. Every modeler task after this one keeps the recipe current.",
+  "epic": "3d-modeler",
+  "priority": "p1-high",
+  "seq": 0.35,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-15T17:00:19.017Z",
+  "updated": "2026-12-15T17:00:28.627Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"I want to make sure that as we add 3d modeling caps, the skill/mcp is updated (progressive disclosure!) to enable it for llms to build models accurately.\"\n\nToday: the whole modeler sits in one 3D row of plugin/skills/photonz/SKILL.md (line 59, about 3 KB, every modeler_ command inline) and one dense paragraph inside recipes/product-shots.md step 2 (draw, pushPull, offset, followPath, blueprints, smooth cage all in one run of prose). An agent asked to model must read the product-shot recipe and parse that paragraph; nothing tells it how to check its build. That is the reproduction target, measure it first.\n\nThe runner rule at queue/bin/runner-prompt.md line 41 already requires an agent-facing feature to land in the skill, so tools are named (AgentSkillCoverageTests), but nothing requires them to be TAUGHT in a findable place or proven by an agent build. This task adds both.\n\nPrecedent: Scripts/skill-plan-eval.sh (plan-only, no Photonz) and Scripts/product-shot-eval.sh. The model eval must actually build through the probe (Scripts/probe-app.sh) so sizes are measured, not planned. Keep its runs bounded (each brief under 600 s) and clean up the probe.\n\nTrap: the agent-facing tools speak metres, y up, while the person reads the unit set by modeler_units; the recipe must say so up front. Cage point and face numbers change after each edit (product-shots.md says read the answer's cages first); keep that warning in the map.\n\nOverlaps: an-agent-dresses-and-films-a-modelled-solid-in-a (seq 200) owns filming a solid, not building it; keep product-shots.md for that. The in-flight follow-path-blends task (seq 0.3) and the bevel and character-line tasks should write into the new files once they exist; whichever lands first writes into product-shots.md and this task moves it.",
+  "acceptance": [
+    "Reproduce first: run a fresh agent with only today's skill (the Scripts/skill-plan-eval.sh pattern, extended to actually build through the probe's MCP) on the brief set below and record per brief whether it built the object, its measured size error and the calls it took. This is the baseline the new skill must beat, written into the audit.",
+    "Progressive disclosure: SKILL.md's 3D row shrinks to one line per area plus a pointer (target under 600 characters, measured); modelling moves out of recipes/product-shots.md (which keeps only staging and filming a solid) into recipes/modeling.md, a short map (units, axes, y up, how ids and cage numbers change between calls, the do-look-fix loop for solids) that points to at most four deeper files read only when needed, e.g. modeling-hard-surface.md (draw, push-pull, offset, holes, divide, move/rotate/scale with copies, Bevel), modeling-smooth.md (smooth cage, extrude, loop cut, crease), modeling-sweeps.md (Follow Path, blends between shapes, panels with a curved edge, character lines), modeling-reference.md (blueprints, tracing a real object). Each file under the skill size limits; AgentSkillCoverageTests green; nothing from the person's private brand material.",
+    "Every recipe step is written as the call that does it and what its answer hands back to check (sizes, face names, cage numbers), and each file ends with how to verify a build: read_document sizes against the brief, render_picture from the front, top, right and iso views, and what a wrong build looks like (a face facing in, a twisted sweep, a hole that did not go through).",
+    "The MCP side is disclosed the same way: model_solid's description stays a short summary that names its step kinds and points to the recipe; the full detail of each step lives in its argument schemas. Measure the tool list's total description size before and after and put both numbers in the audit; no tool's description grows past today's longest.",
+    "If building the briefs shows an answer an agent cannot check its work from (no sizes, no face names, a silent no-op), that is fixed in the tool's answer or filed as its own task, named in the audit.",
+    "Accuracy eval: Scripts/model-eval.sh runs a fresh agent per brief with only a copy of the skill and the probe's MCP, then measures the built model in code: bounding size within 2 percent of the brief, the named features present (a hole goes through, a handle is joined, faces face out, no open edges on a closed solid), and a render from four views saved for a person to look at. Briefs are general and written as a person would ask, never keyed into the skill: a 90 mm mug with a handle, a gable house 8 x 6 m with a door and two windows cut through, a handrail down a spiral stair, a computer mouse as a smooth body, a picture frame moulding round a 600 x 400 mm opening, a square duct turning into a round one, a car door panel with a character line once that task lands. Baseline vs new skill, per brief, in the audit; the new skill passes at least 5 of the 6 current briefs and beats the baseline on calls and size error.",
+    "No hardcoded subjects: nothing in the skill or tools names an eval brief's object or encodes its build. Check by grepping the skill for each brief's nouns; the eval briefs live only in the eval script.",
+    "Runner rule extended: queue/bin/runner-prompt.md says a task that adds or changes a modeler capability updates the right modeling recipe file in the same commit and adds or updates one eval brief that uses it; the open modeler tasks (bevel, follow-path blends, character line, cage, panels, mirroring, curves, surfaces) get that line in their acceptance.",
+    "Audit under queue/audits/ with the baseline and new scores, the before and after sizes, and the four-view renders of each brief; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-15T17:00:19.019Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-15T17:00:28.626Z",
+      "note": "seq 4110 -> 0.35"
+    }
+  ]
+}
