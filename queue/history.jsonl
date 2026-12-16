@@ -25060,3 +25060,27 @@
 {"t":"2026-12-16T18:08:56.124Z","ev":"task_note","id":"walks-film-real-usage-a-walk-can-record-the-prob"}
 {"t":"2026-12-16T18:09:05.879Z","ev":"task_done","id":"walks-film-real-usage-a-walk-can-record-the-prob","from":"in_progress","note":"Walk steps filmStart/filmStop film the probe's window to MP4 at full Retina size with a drawn pointer and press ring; seconds on pointer steps (and every pointer step while a take rolls) glide at a hand's pace; filmStop fails a take on a stall over 100 ms, a blank or half drawn frame or a pointer jump over 40 px. Proven by modeler-day-footage-walk (clean in focus-drill) and seven shot walks in Scripts/playtest/reels; the 53.8 s reel 'One day in the modeler, filmed (draft 3)' is on the Reels page, floors in the audit. WalkFootageTests + full Scripts/test.sh green."}
 {"t":"2026-12-16T18:09:52.490Z","ev":"task_created","id":"the-app-crashed-in-closure-1-in-playtestwalkcame","priority":"p1-high","title":"The app crashed in closure #1 in PlaytestWalkCamera.start"}
+{"t":"2026-12-16T18:10:07.073Z","ev":"task_started","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","title":"Soften any edge in one step: bevel or round one edge or many, and add more later","priority":"p1-high"}
+{"t":"2026-12-16T18:10:32.490Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T18:49:40.407Z","ev":"task_created","id":"follow-path-from-a-line-to-a-square-makes-a-true","priority":"p1-high","title":"Follow Path from a line to a square makes a true wedge: each corner of the square runs to an end of the line"}
+{"t":"2026-12-16T18:49:40.551Z","ev":"task_resequenced","id":"follow-path-from-a-line-to-a-square-makes-a-true","from":365,"to":0.05}
+{"t":"2026-12-16T19:01:44.463Z","ev":"task_created","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","priority":"p1-high","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief"}
+{"t":"2026-12-16T19:01:44.609Z","ev":"task_resequenced","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":365,"to":0.2}
+{"t":"2026-12-16T19:01:44.715Z","ev":"task_created","id":"realistic-wood-species-grain-cuts-and-finishes-p","priority":"p1-high","title":"Realistic wood: species, grain, cuts and finishes, plank and parquet floors in every common pattern, beams and frames"}
+{"t":"2026-12-16T19:01:44.874Z","ev":"task_resequenced","id":"realistic-wood-species-grain-cuts-and-finishes-p","from":365,"to":0.21}
+{"t":"2026-12-16T19:01:44.985Z","ev":"task_created","id":"architectural-surfaces-textured-painted-walls-ma","priority":"p1-high","title":"Architectural surfaces: textured painted walls, marble, granite and quartz countertops, tile, brick, concrete, carpet and metal rails that read as real in a render"}
+{"t":"2026-12-16T19:01:45.130Z","ev":"task_resequenced","id":"architectural-surfaces-textured-painted-walls-ma","from":365,"to":0.22}
+{"t":"2026-12-16T19:01:45.227Z","ev":"task_created","id":"foliage-and-water-in-a-model-trees-shrubs-grass","priority":"p1-high","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples"}
+{"t":"2026-12-16T19:01:45.374Z","ev":"task_resequenced","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":365,"to":0.23}
+{"t":"2026-12-16T19:01:45.471Z","ev":"task_created","id":"sun-and-sky-by-place-date-and-time-realistic-day","priority":"p1-high","title":"Sun and sky by place, date and time: realistic daylight and interior light, with the time of day animated, at a quality past SketchUp with V-Ray"}
+{"t":"2026-12-16T19:01:45.618Z","ev":"task_resequenced","id":"sun-and-sky-by-place-date-and-time-realistic-day","from":365,"to":0.24}
+{"t":"2026-12-16T19:01:50.692Z","ev":"task_note","id":"car-materials-and-studio-light-clear-coat-metall"}
+{"t":"2026-12-16T19:13:22.530Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-16T19:13:22.624Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-16T19:13:22.719Z","ev":"task_walks","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","walks":["modeler-bevel-walk"]}
+{"t":"2026-12-16T20:15:56.712Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-16T20:15:57.716Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-16T20:15:58.754Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-16T20:16:00.191Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-16T20:16:01.245Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
+{"t":"2026-12-16T20:16:45.647Z","ev":"task_pending","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":"in_progress","note":"Straight-edge Bevel landed (101f0c3b7). Left pending: curved and swept edges, curved-panel seams, a size that changes along an edge, test (i), the roof-ridge handle picture, and 60 fps on 200 faces (282 ms debug today). See log."}
