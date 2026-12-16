@@ -77,6 +77,7 @@ extension EditorState {
         case .modelerShowGroundShadow: modelerView.showsGroundShadow
         case .modelerShowGuides: modelerView.showsGuides
         case .modelerShowBlueprints: modelerView.showsBlueprints
+        case .modelerHideRestOfModel: modelerView.hidesRestOfModel
         case .modelerRoundCorners: modeler?.session.roundsCorners ?? false
         case .modelerKeepLevel: modeler?.session.sweepHold == .level
         case .modelerLayout: modelerView.layout == .four
@@ -413,6 +414,7 @@ extension EditorState {
         case .modelerShowGroundShadow: changeModelerView { $0.showsGroundShadow.toggle() }
         case .modelerShowGuides: changeModelerView { $0.showsGuides.toggle() }
         case .modelerShowBlueprints: changeModelerView { $0.showsBlueprints.toggle() }
+        case .modelerHideRestOfModel: changeModelerView { $0.hidesRestOfModel.toggle() }
         case .modelerAddBlueprint:
             guard let modeler else { break }
             if let path = call.word("path") {
@@ -778,7 +780,7 @@ extension EditorState {
         case .modelerDisplay:
             return modeler != nil && call.word("mode").flatMap(ModelerDisplay.init(named:)) != nil
         case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow, .modelerShowGuides,
-             .modelerShowBlueprints, .modelerAddBlueprint:
+             .modelerShowBlueprints, .modelerHideRestOfModel, .modelerAddBlueprint:
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerDivide: return modeler?.session.pickedEdge != nil

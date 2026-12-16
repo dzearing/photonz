@@ -48,6 +48,9 @@ final class ModelerController {
     var openPart: UUID?
     /// The parts and groups picked whole, at the top level or in Layers.
     var pickedParts: [UUID] = []
+    /// How tall the model's part rows stand in Layers (`ModelPartRows`), so
+    /// the Layers area counts them when it sizes itself and its grab bar.
+    var partRowsHeight: CGFloat = 0
     /// What is drawn round the body being worked on: every other shown part
     /// (and, inside a part, the loose body), dimmed inside a part.
     @ObservationIgnored var surroundingsCache: (key: SurroundingsKey, assembly: ModelerAssembly)?
@@ -101,6 +104,7 @@ final class ModelerController {
             return
         }
         if session.guides != keptGuides { keepGuides() }
+        syncSurroundings()
         revision &+= 1
         refreshTitles()
         refreshPickFacts()

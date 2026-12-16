@@ -135,6 +135,9 @@
 #modeler .md-prow .ic{width:12px;height:12px;opacity:.75}
 #modeler .md-pchip{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:999px;background:rgba(10,132,255,.22);font-size:11px;font-weight:500}
 #modeler .md-pnote{font-size:11px;color:var(--dim);line-height:1.4}
+#modeler .md-prow.drop{box-shadow:inset 0 0 0 2px var(--accent)}
+#modeler .md-prow.lift{opacity:.5}
+#modeler .md-pline{height:2px;border-radius:2px;background:var(--accent);margin:0 8px}
 #modeler .md-cmark{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:#9a5cff;margin-right:4px}
 </style>
 </head>
@@ -317,6 +320,16 @@
       <div class="md-pnote" style="margin-bottom:8px"><b>The viewport header while inside Wall North</b>: the chip sits after the pick modes and goes when you leave.</div>
       <div class="md-chip" style="margin-right:6px">Iso ⌄</div><div class="md-chip" style="margin-right:6px">Shaded ⌄</div><span class="md-pchip"><i class="ic sm ic-cube"></i>Ground Floor › Wall North</span>
       <div class="md-pnote" style="margin-top:14px"><b>Moving parts</b>: with a part or group picked whole, Move (M), Rotate (Q) and Scale (S) carry it whole, never stretching what it touches; Option leaves a copy and x3 typed after makes three. <b>Layer › Make Component</b> on a part or group makes copies share one body: the purple mark sits by each copy's name, and an edit inside any one changes all. <b>Make Unique</b> lets one go its own way.</div>
+      <div class="md-pnote" style="margin-top:14px"><b>Regrouping by drag</b> (pass 3): drag a part row in Layers. Over a group's middle the group rings (it goes inside, at the top); near a row's top or bottom edge a line shows where it slots in. Rows picked together travel together. Same gesture as reordering layers; no new control.</div>
+      <div class="md-plist" style="max-width:300px;margin-top:6px" aria-label="Window 3 dragged onto Upper Floor">
+        <div class="md-prow" style="padding-left:24px"><span class="tw">▾</span><i class="ic ic-folder"></i><span class="nm">Ground Floor</span><span class="n">8</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+        <div class="md-prow lift" style="padding-left:40px"><span class="tw"></span><i class="ic ic-copy"></i><span class="nm">Window 3</span><span class="md-cmark"></span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+        <div class="md-prow drop" style="padding-left:24px"><span class="tw">▸</span><i class="ic ic-folder"></i><span class="nm">Upper Floor</span><span class="n">5</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+        <div class="md-pline"></div>
+        <div class="md-prow" style="padding-left:24px"><span class="tw">▸</span><i class="ic ic-folder"></i><span class="nm">Roof</span><span class="n">1</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      </div>
+      <div class="md-pnote" style="margin-top:14px"><b>Drawing on other parts</b> (pass 3): a shape drawn on another part's face lands as a face of its own on that plane, facing out; it never cuts the part (a door drawn on a wall from outside sits on the wall). Inside a part, the faint parts round it are drawn on the same way, and every corner and middle of theirs snaps as the part's own.</div>
+      <div class="md-pnote" style="margin-top:14px"><b>Hide Rest of Model</b> (pass 3): a row in View &gt; Show, after Guides, off by default. Inside a part the rest of the model is drawn faint; with it on the rest is not drawn at all, and nothing of it snaps or takes a shape. Kept with the view, like Guides.</div>
       <div class="md-pnote" style="margin-top:14px"><b>Controls on screen, default state</b>: none added. The part rows appear only once a model has parts, and the chip only while inside one. Make Group and Ungroup are the Layer menu's own Group rows (⌘G, ⇧⌘G); Edit Part, Show Only This and the component rows live on the row's right-click menu.</div>
     </div>
   </div>

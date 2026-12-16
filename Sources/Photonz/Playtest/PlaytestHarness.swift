@@ -3389,6 +3389,8 @@ private final class Run {
             try await dragRow(row, onto: onto, zone: zone, hold: hold, cancel: cancel, number: number)
         case .dragTrack(let track, let onto, let zone, let hold, let cancel):
             try await carryTrack(track, onto: onto, zone: zone, hold: hold, cancel: cancel, number: number)
+        case .dragPanel(let control, let onto, let zone, let hold):
+            try await dragPanelControl(control, onto: onto, zone: zone, hold: hold, number: number)
         case .dragColor(let from, let onto, let hold, let expect, let says):
             try await dragColor(from, onto: onto, hold: hold, expect: expect, says: says,
                                 number: number)
@@ -18383,6 +18385,64 @@ private final class Run {
     /// event that came off a real device — so the board the colour rides on is
     /// stood in the drag pasteboard's place for the length of the step, which
     /// is exactly the board a destination under a real pointer would read.
+    /// A control in the panel pressed and dragged onto another with real
+    /// mouse events posted to the app's queue (down, a run of drags, up),
+    /// the way a hand regroups a model's part rows in Layers. The drop point
+    /// is the target's middle for `inside`, a little above or below it for
+    /// the others (window points run up).
+    private func dragPanelControl(_ name: String, onto: String, zone: PlaytestDropZone, hold: String?,
+                                  number: Int) async throws {
+        // The drop row brought into view first, then the row picked up, each
+        // waited on until it stops moving; then the drop row read again where
+        // it now stands, so a list that scrolled for the second never sends
+        // the press to whatever slid under the first's old place.
+        _ = await settled(try await reachableTarget(onto, in: nil).target, named: onto, in: nil)
+        let from = await settled(try await reachableTarget(name, in: nil).target, named: name, in: nil).target
+        let to = await settled(try pressTarget(onto, in: nil), named: onto, in: nil).target
+        guard let window = from.window, let content = window.contentView else {
+            throw Failure(description: "the control \"\(name)\" is in no window to drag from")
+        }
+        guard to.window === window else {
+            throw Failure(description: "\"\(name)\" and \"\(onto)\" are in different windows")
+        }
+        // A row scrolled out of the pane is no row a hand can grab or drop on.
+        for target in [from, to] {
+            if let trouble = Self.reachTrouble(target) { throw Failure(description: trouble) }
+        }
+        let lift: CGFloat = switch zone {
+        case .inside: 0
+        case .above: 9
+        case .below: -9
+        }
+        let start = from.point
+        let end = CGPoint(x: to.point.x, y: to.point.y + lift)
+        func post(_ type: NSEvent.EventType, _ at: CGPoint, _ n: Int) {
+            guard let event = NSEvent.mouseEvent(
+                with: type, location: at, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: n, clickCount: 1,
+                pressure: type == .leftMouseUp ? 0 : 1) else { return }
+            NSApp.postEvent(event, atStart: false)
+        }
+        post(.leftMouseDown, start, 0)
+        await sleep(0.08)
+        let moves = 12
+        for i in 1...moves {
+            let t = CGFloat(i) / CGFloat(moves)
+            post(.leftMouseDragged, CGPoint(x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t), i)
+            await sleep(0.03)
+        }
+        await sleep(0.15)
+        var held = ""
+        if let hold {
+            try snapshot(content, name: hold)
+            await screenCapture(window, name: hold)
+            held = ", held \(hold).png"
+        }
+        post(.leftMouseUp, end, moves + 1)
+        await sleep(0.4)
+        note(number, "dragPanel", "dragged \"\(name)\" \(zone.rawValue) \"\(onto)\" with posted mouse events\(held)")
+    }
+
     private func dragColor(_ from: String, onto: String, hold: String?,
                            expect: PlaytestColorDropExpectation, says: String?,
                            number: Int) async throws {

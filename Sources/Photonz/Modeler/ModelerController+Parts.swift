@@ -58,12 +58,23 @@ extension ModelerController {
     var surroundings: ModelerAssembly? {
         guard let editor, let layerID, let modeled = editor.document?.layer(id: layerID)?.model?.modeled,
               modeled.parts != nil else { return nil }
+        // Hide Rest of Model: inside a part, nothing round it at all.
+        if openPart != nil, view.hidesRestOfModel { return nil }
         let carried = carrying?.parts ?? []
         let key = SurroundingsKey(modeled: modeled, openPart: openPart, carried: carried)
         if let kept = surroundingsCache, kept.key == key { return kept.assembly }
         let made = editor.assembledModel(modeled, leavingOut: openPart, loose: openPart != nil, leaving: carried)
         surroundingsCache = (key, made)
         return made
+    }
+
+    /// Hands the session the parts round the body, so a shape drawn on one
+    /// lands on its face (as a face of its own) and drawing snaps to their
+    /// corners. Only when they changed: the session is observed.
+    func syncSurroundings() {
+        let round = surroundings?.body
+        guard session.surroundings?.body != round else { return }
+        quietly { $0.setSurroundings(round) }
     }
 
     /// The part under `ray` in the surroundings, when it is nearer than
@@ -120,6 +131,13 @@ extension ModelerController {
         default:
             if let i = pickedParts.firstIndex(of: id) { pickedParts.remove(at: i) } else { pickedParts.append(id) }
         }
+        self.change { $0.clearPick() }
+        bump()
+    }
+
+    /// Picks these rows whole, as they are (a drag in Layers that moved them).
+    func pickParts(_ ids: [UUID]) {
+        pickedParts = ids
         self.change { $0.clearPick() }
         bump()
     }

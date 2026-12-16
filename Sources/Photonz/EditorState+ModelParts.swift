@@ -76,6 +76,23 @@ extension EditorState {
         return freed
     }
 
+    /// A row dragged in Layers: `ids` moved into `group` (the top list when
+    /// nil) at `index`. False when it cannot go there.
+    @discardableResult
+    func regroupModelParts(_ layerID: UUID, _ ids: [UUID], into group: UUID?, at index: Int) -> Bool {
+        var moved = false
+        changeModelParts(layerID) { moved = $0.move(ids, into: group, at: index) }
+        return moved
+    }
+
+    /// Rows dragged in Layers and let go at `spot`, one undo step.
+    @discardableResult
+    func dropModelParts(_ layerID: UUID, _ ids: [UUID], at spot: ModelerPartDrop) -> Bool {
+        var moved = false
+        changeModelParts(layerID) { moved = $0.drop(ids, at: spot) }
+        return moved
+    }
+
     func renameModelPart(_ layerID: UUID, _ id: UUID, to name: String) {
         changeModelParts(layerID) { $0.rename(id, to: name) }
     }
@@ -226,6 +243,17 @@ extension EditorState {
                 guard let id = ids.first, tree.node(id)?.isGroup == true else { throw fail("\(rows[0].name) is not a group.") }
                 tree.ungroup(id)
             case .rename(_, let to): if let id = ids.first { tree.rename(id, to: to) }
+            case .regroup(_, let into):
+                var group: UUID?
+                if let into {
+                    guard let g = UUID(uuidString: into).flatMap({ tree.node($0) }) ?? tree.node(named: into), g.isGroup else {
+                        throw fail("there is no group called \(into) (make one with group first).")
+                    }
+                    group = g.id
+                }
+                guard tree.move(ids, into: group, at: .max) else {
+                    throw fail("a group cannot go inside itself or a group in it.")
+                }
             case .component: for id in ids { tree.makeComponent(id) }
             case .unique:
                 for id in ids { tree.makeUnique(id, body: { part in partBody(part).map { keepModelerBody($0) } }) }

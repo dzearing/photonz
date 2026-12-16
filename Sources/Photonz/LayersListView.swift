@@ -394,7 +394,7 @@ struct LayersListView: View {
             rowCount: inListsPane ? displays.count
                 : editorState.layerListReservedRowCount(visibleRowCount: displays.count),
             rowHeight: rowHeight,
-            canvasRowHeight: canvasRowHeight)
+            canvasRowHeight: canvasRowHeight) + modelPartRowsHeight(displays)
         // The height the list is actually given, which is also the height of
         // the window of rows worth drawing pictures for. Two ceilings, and the
         // lower one wins: what the reader dragged the grab bar to, and what the
@@ -614,6 +614,15 @@ struct LayersListView: View {
             editorState.layerAwaitingRename = nil
             beginRename(id: id, name: name)
         }
+    }
+
+    /// The model being modelled shows its parts as rows under its own
+    /// (`ModelPartRows`); the area counts them, so its grab bar can open it
+    /// far enough to show a house's walls, floors and windows.
+    private func modelPartRowsHeight(_ displays: [LayerRowDisplay]) -> CGFloat {
+        guard let modeler = editorState.modeler, let id = modeler.layerID,
+              !modeler.partTree.isEmpty, displays.contains(where: { $0.id == id }) else { return 0 }
+        return modeler.partRowsHeight
     }
 
     /// Brings a picked row into view, or leaves the list exactly where it is.

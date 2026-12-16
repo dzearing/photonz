@@ -84,7 +84,7 @@ extension ModelerSession {
             return
         }
         // A corner of the model.
-        if let corner = picker.corner(along: ray), (corner - last).length > tiny {
+        if let corner = corner(along: ray), (corner - last).length > tiny {
             set(corner, ModelerInference(point: corner, kind: .endpoint))
             return
         }

@@ -338,11 +338,11 @@ extension ModelerSession {
             // Stood across an axis by an arrow key: upright through the
             // corner it starts on, else where the pointer meets what is
             // under it.
-            let at = picker.corner(along: ray) ?? infer(ray, on: under, near: hit.point, onFace: hit.face != nil).point
+            let at = corner(along: ray) ?? infer(ray, on: under, near: hit.point, onFace: hit.face != nil).point
             let n = axis.direction
             face = nil
             plane = ModelerPlane(origin: at, normal: n, u: abs(under.u.dot(n)) < 1e-6 ? under.u : n.anyPerpendicular)
-        } else if let corner = picker.corner(along: ray) {
+        } else if let corner = corner(along: ray) {
             // From a corner (a profile's foot): level through it.
             let level = abs(under.normal.y) > 0.999 && abs(under.distance(to: corner)) < 1e-6
             face = level ? face : nil

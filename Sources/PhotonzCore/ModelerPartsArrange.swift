@@ -157,12 +157,14 @@ public enum ModelerPartAction: Hashable, Sendable {
     case component([String])
     case unique([String])
     case rename(String, to: String)
+    /// Moved into the group named (the top list when nil), below its rows.
+    case regroup([String], into: String?)
 
     /// The rows this action names.
     public var names: [String] {
         switch self {
         case .hide(let n), .show(let n), .lock(let n), .unlock(let n), .component(let n), .unique(let n): n
-        case .group(let n, _), .move(let n, _, _): n
+        case .group(let n, _), .move(let n, _, _), .regroup(let n, _): n
         case .solo(let n), .ungroup(let n), .rename(let n, _): [n]
         case .showAll: []
         }
@@ -172,16 +174,17 @@ public enum ModelerPartAction: Hashable, Sendable {
 extension AgentTools {
 
     static let arrangeWords = ["hide", "show", "solo", "showAll", "lock", "unlock", "group", "ungroup", "move", "rotate",
-                               "scale", "copy", "component", "unique", "rename"]
+                               "scale", "copy", "component", "unique", "rename", "regroup"]
 
     /// The arrange list's schema, beside model_solid's steps.
     static let arrangeProperty: AgentJSON = [
         "type": "array",
-        "description": "Parts arranged after the steps, in order, by name or id (the answer lists them): {\"do\": \"hide\" or \"show\" or \"lock\" or \"unlock\" or \"component\" (copies made after share one body: change one, all change) or \"unique\" (a copy stops following), \"part\": name or [names]}, {\"do\": \"solo\", \"part\"} (shown alone), {\"do\": \"showAll\"}, {\"do\": \"group\", \"part\": [names], \"name\"}, {\"do\": \"ungroup\", \"part\"}, {\"do\": \"move\", \"part\", \"by\": [x,y,z]}, {\"do\": \"rotate\", \"part\", \"center\", \"angle\", \"axis\"}, {\"do\": \"scale\", \"part\", \"center\", \"factor\"}, {\"do\": \"copy\", \"part\", \"by\": [x,y,z] (or center and angle), \"copies\": n} (n copies a step apart, the part left where it was), {\"do\": \"rename\", \"part\", \"name\"}. A part or group moves whole, never stretching what it touches.",
+        "description": "Parts arranged after the steps, in order, by name or id (the answer lists them): {\"do\": \"hide\" or \"show\" or \"lock\" or \"unlock\" or \"component\" (copies made after share one body: change one, all change) or \"unique\" (a copy stops following), \"part\": name or [names]}, {\"do\": \"solo\", \"part\"} (shown alone), {\"do\": \"showAll\"}, {\"do\": \"group\", \"part\": [names], \"name\"}, {\"do\": \"ungroup\", \"part\"}, {\"do\": \"move\", \"part\", \"by\": [x,y,z]}, {\"do\": \"rotate\", \"part\", \"center\", \"angle\", \"axis\"}, {\"do\": \"scale\", \"part\", \"center\", \"factor\"}, {\"do\": \"copy\", \"part\", \"by\": [x,y,z] (or center and angle), \"copies\": n} (n copies a step apart, the part left where it was), {\"do\": \"rename\", \"part\", \"name\"}, {\"do\": \"regroup\", \"part\": [names], \"into\": a group's name (left out: the top of the list)}. A part or group moves whole, never stretching what it touches.",
         "items": ["type": "object", "properties": [
             "do": ["type": "string", "enum": .array(arrangeWords.map(AgentJSON.string))],
             "part": ["type": ["string", "array"]],
             "name": ["type": "string"],
+            "into": ["type": "string"],
             "by": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
             "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
             "axis": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -222,6 +225,9 @@ extension AgentTools {
         case "solo": return .success(.solo(names[0]))
         case "ungroup": return .success(.ungroup(names[0]))
         case "group": return .success(.group(names, name: item["name"]?.stringValue))
+        case "regroup":
+            let into = item["into"]?.stringValue
+            return .success(.regroup(names, into: into?.isEmpty == true ? nil : into))
         case "rename":
             guard let to = item["name"]?.stringValue, !to.isEmpty else { return fail("rename needs name, the new one.") }
             return .success(.rename(names[0], to: to))

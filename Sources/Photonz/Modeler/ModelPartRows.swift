@@ -19,13 +19,89 @@ struct ModelPartRows: View {
     @State private var renaming: UUID?
     @State private var draft = ""
     @FocusState private var nameFocused: Bool
+    /// Each row's frame in the list, for finding the row a drag is over.
+    @State private var frames: [UUID: CGRect] = [:]
+    /// The row being dragged to regroup, and where it would land.
+    @State private var dragged: UUID?
+    @State private var spot: ModelerPartDrop?
+
+    static let space = "modelPartRows"
 
     var body: some View {
         let tree = controller.partTree
         VStack(spacing: LayerListMetrics.spacing) {
             ForEach(rows(tree), id: \.part.id) { row in
                 partRow(row.part, depth: row.depth, tree: tree)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[row.part.id] = $0 }
             }
+        }
+        .coordinateSpace(.named(Self.space))
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+            if abs(controller.partRowsHeight - height) > 0.5 { controller.partRowsHeight = height }
+        }
+    }
+
+    // MARK: Dragging a row to regroup it
+
+    /// The rows a drag of `part` carries: every part picked when it is one
+    /// of them, else it alone.
+    private func carried(_ part: ModelerPart) -> [UUID] {
+        controller.pickedParts.contains(part.id) ? controller.pickedParts : [part.id]
+    }
+
+    /// Whether `part` is one of the rows in the hand.
+    private func isLifted(_ part: ModelerPart) -> Bool {
+        guard let dragged else { return false }
+        return dragged == part.id || (controller.pickedParts.contains(dragged) && controller.pickedParts.contains(part.id))
+    }
+
+    /// Where a drag of `part` would land with the pointer at `y`: inside a
+    /// group's row when over its middle, else above or below the row under
+    /// it. Nil over nothing, or where it cannot go.
+    private func spot(for part: ModelerPart, at y: CGFloat, tree: ModelerPartTree) -> ModelerPartDrop? {
+        guard let (id, frame) = frames.first(where: { $0.value.minY <= y && y < $0.value.maxY }),
+              let row = tree.node(id) else { return nil }
+        let t = (y - frame.minY) / max(frame.height, 1)
+        let made: ModelerPartDrop = row.isGroup && t > 0.25 && t < 0.75 ? .into(id) : (t < 0.5 ? .above(id) : .below(id))
+        var trial = tree
+        return trial.drop(carried(part), at: made) ? made : nil
+    }
+
+    private func regroupDrag(_ part: ModelerPart, tree: ModelerPartTree) -> some Gesture {
+        DragGesture(minimumDistance: 6, coordinateSpace: .named(Self.space))
+            .onChanged { drag in
+                guard renaming == nil else { return }
+                if dragged != part.id { dragged = part.id }
+                let next = spot(for: part, at: drag.location.y, tree: tree)
+                if next != spot { spot = next }
+            }
+            .onEnded { drag in
+                defer {
+                    dragged = nil
+                    spot = nil
+                }
+                guard dragged == part.id, let layerID = controller.layerID,
+                      let landed = spot(for: part, at: drag.location.y, tree: tree) else { return }
+                let ids = carried(part)
+                if editorState.dropModelParts(layerID, ids, at: landed) {
+                    if case .into(let g) = landed { shut.remove(g) }
+                    controller.pickParts(ids)
+                }
+            }
+    }
+
+    /// The line or the ring that says where the row being dragged will land.
+    @ViewBuilder
+    private func dropMark(_ part: ModelerPart) -> some View {
+        switch spot {
+        case .into(let g) where g == part.id:
+            RoundedRectangle(cornerRadius: 8).strokeBorder(Color.accentColor, lineWidth: 2)
+        case .above(let r) where r == part.id:
+            VStack { Capsule().fill(Color.accentColor).frame(height: 2); Spacer(minLength: 0) }
+        case .below(let r) where r == part.id:
+            VStack { Spacer(minLength: 0); Capsule().fill(Color.accentColor).frame(height: 2) }
+        default:
+            EmptyView()
         }
     }
 
@@ -139,7 +215,10 @@ struct ModelPartRows: View {
                 RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(open ? 0.32 : 0.22))
             }
         }
+        .overlay { dropMark(part).allowsHitTesting(false) }
+        .opacity(isLifted(part) ? 0.5 : 1)
         .contentShape(Rectangle())
+        .simultaneousGesture(regroupDrag(part, tree: tree))
         // One gesture that reads the click count itself, so a single click
         // picks at once instead of waiting out a double click's interval.
         .onTapGesture {

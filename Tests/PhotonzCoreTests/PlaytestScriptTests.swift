@@ -2783,6 +2783,22 @@ struct PlaytestScriptTests {
         #expect(PlaytestStep.names.contains("reveal"))
     }
 
+    @Test func aWalkCanDragOnePanelRowOntoAnother() throws {
+        let script = try decode("""
+        { "steps": [ { "do": "dragPanel", "control": "Window 3", "onto": "Upper Floor" },
+                     { "do": "dragPanel", "control": "Door", "onto": "Floor", "zone": "below", "hold": "mid" } ] }
+        """)
+        guard case .dragPanel(let control, let onto, let zone, let hold) = script.steps[0],
+              case .dragPanel(_, _, let zone2, let hold2) = script.steps[1] else {
+            Issue.record("dragPanel"); return
+        }
+        #expect(control == "Window 3" && onto == "Upper Floor" && zone == .inside && hold == nil)
+        #expect(zone2 == .below && hold2 == "mid")
+        #expect(script.steps[0].name == "dragPanel")
+        #expect(PlaytestStep.names.contains("dragPanel"))
+        #expect(!PlaytestLockSafety.stepsThatSurviveALock.contains("dragPanel"))
+    }
+
     @Test func aWalkCanCarryAColourFromOneSwatchToAnother() throws {
         let script = try decode("""
         { "steps": [ { "do": "dragColor", "from": "Fill", "onto": "Outline",

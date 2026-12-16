@@ -308,6 +308,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerLayout = "modeler_layout"
     case modelerShowGuides = "modeler_show_guides"
     case modelerShowBlueprints = "modeler_show_blueprints"
+    case modelerHideRestOfModel = "modeler_hide_rest_of_model"
     case modelerAddBlueprint = "modeler_add_blueprint"
     case modelerDeleteGuides = "modeler_delete_guides"
     case modelerRoundCorners = "modeler_round_corners"
@@ -1137,6 +1138,10 @@ public enum AppCommandTable {
             // hidden in every viewport, and all deleted at once.
             make(.modelerShowGuides, "Guides", "View > Show", .view, needs: modelingView,
                  also: ["Show Guides", "Hide Guides", "Construction Lines", "Guide Lines"], toggle: true),
+            // Inside a part: the rest hidden rather than faint, SketchUp's
+            // Hide Rest of Model (`ModelerController+Parts.swift`).
+            make(.modelerHideRestOfModel, "Hide Rest of Model", "View > Show", .view, needs: modelingView,
+                 also: ["Hide Rest", "Isolate Part", "Edit Group Alone", "Show Rest of Model"], toggle: true),
             // Offset's corners rounded or sharp (`ModelerOffset.swift`):
             // also Option tapped with Offset in hand.
             make(.modelerRoundCorners, "Round Corners", "Edit > Tools", .edit, needs: modelingView,

@@ -102,6 +102,14 @@ public struct ModelerPart: Hashable, Codable, Sendable, Identifiable {
 
 /// A model's parts tree and what can be done to it. Pure: bodies are named by
 /// ref and read by the caller.
+/// Where rows dragged in Layers are let go (`ModelerPartTree.drop`).
+public enum ModelerPartDrop: Hashable, Sendable {
+    /// Inside a group, at the top of its list.
+    case into(UUID)
+    case above(UUID)
+    case below(UUID)
+}
+
 public struct ModelerPartTree: Hashable, Codable, Sendable {
     public var rows: [ModelerPart]
 
@@ -222,6 +230,59 @@ public struct ModelerPartTree: Hashable, Codable, Sendable {
             var kids = g.children ?? []
             kids.insert(row, at: min(max(index, 0), kids.count))
             g.children = kids
+        }
+    }
+
+    /// Moves the rows `ids` into `group` (the top list when nil), in the
+    /// order given, from `index` in its list (a row dragged in Layers, or an
+    /// agent's regroup). False, and nothing changes, when one is missing or
+    /// `group` is one of them or inside one.
+    @discardableResult
+    public mutating func move(_ ids: [UUID], into group: UUID?, at index: Int = 0) -> Bool {
+        var seen = Set<UUID>()
+        let ids = ids.filter { seen.insert($0).inserted }
+        guard !ids.isEmpty, ids.allSatisfy({ node($0) != nil }) else { return false }
+        if let group {
+            guard node(group)?.isGroup == true else { return false }
+            for id in ids where node(id)?.selfAndDescendants.contains(where: { $0.id == group }) ?? true { return false }
+        }
+        var next = self
+        var taken: [ModelerPart] = []
+        for id in ids {
+            // A row inside another row being moved goes with it.
+            if next.node(id) == nil { continue }
+            guard let row = next.remove(id) else { return false }
+            taken.append(row)
+        }
+        let room = group.map { next.node($0)?.children?.count ?? 0 } ?? next.rows.count
+        let at = min(max(index, 0), room)
+        for (i, row) in taken.enumerated() where !next.insert(row, into: group, at: at + i) { return false }
+        self = next
+        return true
+    }
+
+    /// Rows dropped in Layers at `spot`: inside a group (at its top), or
+    /// above or below a row in that row's list. False, and nothing changes,
+    /// when the spot is one of them, inside one, or a part to drop into.
+    @discardableResult
+    public mutating func drop(_ ids: [UUID], at spot: ModelerPartDrop) -> Bool {
+        let moving = Set(ids)
+        func inside(_ id: UUID) -> Bool {
+            moving.contains(id) || ancestors(of: id).contains { moving.contains($0.id) }
+        }
+        switch spot {
+        case .into(let g):
+            guard node(g)?.isGroup == true, !inside(g) else { return false }
+            return move(ids, into: g, at: 0)
+        case .above(let r), .below(let r):
+            guard !inside(r), let at = path(of: r)?.last else { return false }
+            let parentID = parent(of: r)?.id
+            let list = parentID.flatMap { node($0)?.children } ?? rows
+            // Rows leaving the same list from above it move it up.
+            let leaving = list.prefix(at).filter { moving.contains($0.id) }.count
+            var index = at - leaving
+            if case .below = spot { index += 1 }
+            return move(ids, into: parentID, at: index)
         }
     }
 

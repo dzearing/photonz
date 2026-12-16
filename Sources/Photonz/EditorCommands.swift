@@ -3175,6 +3175,9 @@ struct EditorCommands: Commands {
                 Toggle("Blueprints", isOn: Binding(
                     get: { editor?.modelerView.showsBlueprints ?? true },
                     set: { _ in editor?.run(.modelerShowBlueprints) }))
+                Toggle("Hide Rest of Model", isOn: Binding(
+                    get: { editor?.modelerView.hidesRestOfModel ?? false },
+                    set: { _ in editor?.run(.modelerHideRestOfModel) }))
             }
             // The unit sizes are read and typed in (`ModelerUnits.swift`);
             // its precision is the panel's, under Units.

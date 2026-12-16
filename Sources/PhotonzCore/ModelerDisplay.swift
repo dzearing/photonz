@@ -94,6 +94,10 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
     /// The document's blueprints, in the viewports that show them (View ▸
     /// Show ▸ Blueprints, `ModelerBlueprint`).
     public var showsBlueprints = true
+    /// Inside a part, everything else hidden rather than drawn faint (View ▸
+    /// Show ▸ Hide Rest of Model, SketchUp's): hidden, it is neither drawn
+    /// nor drawn on nor snapped to.
+    public var hidesRestOfModel = false
     /// The unit sizes are read and typed in, and how finely
     /// (`ModelerUnits`): the document's, for every model in it.
     public var units = ModelerUnits()
@@ -140,7 +144,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
 
     private enum CodingKeys: String, CodingKey {
         case display, showsEdges, showsGrid, showsAxes, showsGroundShadow, views, panes, layout, active, showsGuides, units
-        case showsBlueprints
+        case showsBlueprints, hidesRestOfModel
     }
 
     /// A setting a later app added reads at its default, and a mode this app
@@ -158,6 +162,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         views = (try? c.decodeIfPresent([String: ModelerModelViews].self, forKey: .views)) ?? [:]
         showsGuides = ((try? c.decodeIfPresent(Bool.self, forKey: .showsGuides)) ?? nil) ?? true
         showsBlueprints = ((try? c.decodeIfPresent(Bool.self, forKey: .showsBlueprints)) ?? nil) ?? true
+        hidesRestOfModel = ((try? c.decodeIfPresent(Bool.self, forKey: .hidesRestOfModel)) ?? nil) ?? false
         units = ((try? c.decodeIfPresent(ModelerUnits.self, forKey: .units)) ?? nil) ?? ModelerUnits()
         if !whole {
             let raw = try c.decodeIfPresent(String.self, forKey: .display)
@@ -184,6 +189,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
         if active != Self.mainPane { try c.encode(active, forKey: .active) }
         if !showsGuides { try c.encode(showsGuides, forKey: .showsGuides) }
         if !showsBlueprints { try c.encode(showsBlueprints, forKey: .showsBlueprints) }
+        if hidesRestOfModel { try c.encode(hidesRestOfModel, forKey: .hidesRestOfModel) }
         if units != ModelerUnits() { try c.encode(units, forKey: .units) }
     }
 }

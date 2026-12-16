@@ -211,7 +211,7 @@ public struct ModelerSurfaceHit: Hashable, Sendable {
 public struct ModelerPicker: Sendable {
     public let triangles: [ModelerTriangle]
     private let planes: [Int: ModelerPlane]
-    let body: ModelerBody
+    public let body: ModelerBody
     /// Every edge as a run of points, for finding the one under the pointer.
     private let edgeRuns: [(edge: Int, points: [Vec3])]
 
@@ -932,6 +932,15 @@ public enum ModelerDraft: Hashable, Sendable {
 public struct ModelerSession: Sendable {
     public private(set) var body: ModelerBody
     public private(set) var picker: ModelerPicker
+    /// The model's other parts round the body (`setSurroundings`): drawn
+    /// on and snapped to, never changed.
+    public internal(set) var surroundings: ModelerPicker?
+    /// The plane of the other part's face the shape under way began on; its
+    /// face lands in the air there (`ModelerSession+Surroundings.swift`).
+    var airPlane: ModelerPlane?
+    /// The pointer is over one of the other parts' faces, nearer than
+    /// anything of the body.
+    var hoverOnSurroundings = false
     public private(set) var tool: ModelerTool
     public var camera: ModelerCamera
     /// The grid's spacing in metres; 0 is no grid.
@@ -1288,6 +1297,7 @@ public struct ModelerSession: Sendable {
     public mutating func cancel() {
         measured = nil
         draft = nil
+        airPlane = nil
         preview = nil
         typed = ""
         moving = []
@@ -1335,7 +1345,7 @@ public struct ModelerSession: Sendable {
 
     /// The pointer moved with no button down.
     public mutating func move(_ ray: ModelerRay, at point: CGPoint) {
-        hover = picker.surface(along: ray)
+        hover = surfaceHit(ray)
         hoverEdge = tool == .eraser ? picker.edge(along: ray, throughFaces: seesThrough)?.edge : nil
         hoverPath = [.eraser, .followPath].contains(tool) ? picker.path(along: ray) : nil
         followRefused = nil
@@ -1358,7 +1368,7 @@ public struct ModelerSession: Sendable {
                 inference = found
                 if tool == .line || tool == .path || tool == .pen { hoverPoint = found.point }
             }
-            if tool == .pen, let corner = picker.corner(along: ray) {
+            if tool == .pen, let corner = corner(along: ray) {
                 inference = ModelerInference(point: corner, kind: .endpoint)
                 hoverPoint = corner
             }
@@ -1369,7 +1379,7 @@ public struct ModelerSession: Sendable {
     /// A press. Returns steps when it finishes a shape begun with a click.
     @discardableResult
     public mutating func press(_ ray: ModelerRay, at point: CGPoint) -> [ModelerStep]? {
-        hover = picker.surface(along: ray)
+        hover = surfaceHit(ray)
         if case .line? = draft {
             follow(ray)
             pressedAt = point
@@ -1446,6 +1456,7 @@ public struct ModelerSession: Sendable {
         if draft == nil, pressToMoveCage(ray) { return nil }
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
+        airPlane = hoverOnSurroundings ? hit.plane : nil
         switch tool {
         case .select, .move, .rotate, .scale, .orbit, .pan, .zoom:
             return nil
@@ -1656,7 +1667,7 @@ public struct ModelerSession: Sendable {
             d = ModelerSnap.grid(d, spacing: grid)
             inference = nil
             // Over a corner: level with it.
-            if let corner = picker.corner(along: ray) {
+            if let corner = corner(along: ray) {
                 let level = (corner - anchor).dot(normal)
                 if abs(level) > ModelerBody.tolerance * 100 {
                     d = level
@@ -1754,7 +1765,8 @@ public struct ModelerSession: Sendable {
                        extra: [Vec3] = [], onFace: Bool, grid: Double? = nil) -> ModelerInference {
         let reach = Self.snapAngle * max((p - ray.origin).length, 1e-6)
         return picker.infer(p, on: plane, reach: reach, grid: grid ?? self.grid, from: from, extra: extra,
-                            lock: from == nil ? nil : lock, onFace: onFace, guides: snapGuides)
+                            lock: from == nil ? nil : lock, onFace: onFace, guides: snapGuides,
+                            around: surroundings.map { [$0] } ?? [])
     }
 
     // MARK: Holding a direction
@@ -1904,7 +1916,10 @@ public struct ModelerSession: Sendable {
         guard case .line(let face, let plane, var points, let to)? = draft else { return nil }
         if let last = points.last, (last - to).length <= ModelerBody.tolerance * 100 { return nil }
         if points.count >= 3, let first = points.first, (first - to).length <= ModelerBody.tolerance * 100 {
-            let steps: [ModelerStep] = [.draw(.polygon(points), on: face.map { .id($0) })]
+            var steps: [ModelerStep] = [.draw(.polygon(points), on: face.map { .id($0) })]
+            if face == nil, let air = airPlane, air == plane {
+                steps = [.draw(.polygon(Self.facing(points, air.normal)), on: .air)]
+            }
             cancel()
             return steps
         }
@@ -1961,6 +1976,7 @@ public struct ModelerSession: Sendable {
         if case .pull(let face, let anchor, let normal, let d) = draft {
             draft = .pull(face: face, anchor: anchor, normal: normal, distance: settledDistance(face, d))
         }
+        if let air = inTheAir(draft) { return air }
         guard var steps = draft.steps(copyFace: copyFace) else { return nil }
         if offsetHole > 0, case .offset(let face, let d, let round)? = steps.first, steps.count == 1 {
             steps = [.offsetHole(face, hole: offsetHole, by: d, round: round)]

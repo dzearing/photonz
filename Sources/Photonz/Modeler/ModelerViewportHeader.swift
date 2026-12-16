@@ -81,6 +81,8 @@ struct ModelerViewportHeader: View {
                     .disabled(!look.display.drawsFaces || look.display.facesSeeThrough)
                 // The tape measure's guides, in every viewport at once.
                 showRow("Guides", .modelerShowGuides, isOn: controller.view.showsGuides)
+                // Inside a part: the rest hidden rather than faint.
+                showRow("Hide Rest of Model", .modelerHideRestOfModel, isOn: controller.view.hidesRestOfModel)
             }
             Rectangle().fill(Color.primary.opacity(0.15)).frame(width: 1, height: 14).padding(.horizontal, 2)
             // What Select picks, as Blender's header has it: points, edges

@@ -3972,6 +3972,12 @@ public enum PlaytestStep: Sendable, Equatable {
     /// it is dark or how many layers a bright one would paint.
     case dragColor(from: String, onto: String, hold: String?,
                    expect: PlaytestColorDropExpectation, says: String?)
+    /// Press a control in the right hand panel by its name (a model part's
+    /// row, `Window 3`) and drag it with real posted mouse events onto
+    /// another (`Ground Floor`): `above` it, `below` it or `inside` it (the
+    /// default), and let go. What a hand does to regroup a model's parts in
+    /// Layers. `hold` names a picture taken with the button still down.
+    case dragPanel(control: String, onto: String, zone: PlaytestDropZone, hold: String?)
     /// Pick a section of the right hand panel up by its title and carry it
     /// until the pointer has passed the middle of the section named by `past`,
     /// which is the moment that one moves aside. `hold` names a picture taken
@@ -5230,7 +5236,7 @@ public enum PlaytestStep: Sendable, Equatable {
     /// Every step name, sorted, as the error text and the doc list them.
     public static let names: [String] = [
         "action", "agentTool", "expectPictureMoves", "expectLapSeam", "expectPreview", "appKey", "holdAppKey", "appearance", "askFromNothing", "blank", "blankVideo", "startFromEmpty", "startFromFrontDoor", "clearClipboard", "clipboardText", "click", "describe", "drag",
-        "dragColor", "dragComponent", "dragGrip",
+        "dragColor", "dragComponent", "dragGrip", "dragPanel",
         "dragClip", "dragFile", "dragHandle", "dragMotionKey", "dragOver", "dragRow", "dragTrack", "dragSection", "dragTile", "dragTiming",
         "dragTitlePart", "dragPart", "markZoom", "expectZoomSteady",
         "dropComponent",
@@ -5327,6 +5333,7 @@ public enum PlaytestStep: Sendable, Equatable {
         case .dragRow: "dragRow"
         case .dragTrack: "dragTrack"
         case .dragColor: "dragColor"
+        case .dragPanel: "dragPanel"
         case .dragSection: "dragSection"
         case .dragClip: "dragClip"
         case .dragTiming: "dragTiming"
@@ -6241,6 +6248,14 @@ public enum PlaytestStep: Sendable, Equatable {
             self = .dragTrack(track: try f.string("track"), onto: try f.string("onto"),
                               zone: zone, hold: try f.optionalString("hold"),
                               cancel: try f.optionalFlag("cancel") ?? false)
+        case "dragPanel":
+            let zone: PlaytestDropZone = if fields["zone"] == nil {
+                .inside
+            } else {
+                try f.enumValue("zone", PlaytestDropZone.self)
+            }
+            self = .dragPanel(control: try f.string("control"), onto: try f.string("onto"), zone: zone,
+                              hold: try f.optionalString("hold"))
         case "dragColor":
             let expect: PlaytestColorDropExpectation = if fields["expect"] == nil {
                 .takes

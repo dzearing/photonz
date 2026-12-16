@@ -206,6 +206,84 @@ struct ModelerPartsArrangeTests {
         ])
     }
 
+    // MARK: Moving rows into another group
+
+    @Test func rowsMoveIntoAnotherGroupInTheOrderSaid() throws {
+        let floor = ModelerPart(name: "Floor", body: Self.ref())
+        let window = ModelerPart(name: "Window", body: Self.ref())
+        let window2 = ModelerPart(name: "Window 2", body: Self.ref())
+        let ground = ModelerPart(group: "Ground Floor", children: [floor, window, window2])
+        let slab = ModelerPart(name: "Slab", body: Self.ref())
+        let upper = ModelerPart(group: "Upper Floor", children: [slab])
+        var tree = ModelerPartTree([ground, upper])
+        let moved1 = tree.move([window2.id, window.id], into: upper.id, at: 1)
+        #expect(moved1)
+        #expect(tree.node(ground.id)?.children?.map(\.name) == ["Floor"])
+        #expect(tree.node(upper.id)?.children?.map(\.name) == ["Slab", "Window 2", "Window"])
+        // Out to the top list, below the rest.
+        let moved2 = tree.move([window.id], into: nil, at: .max)
+        #expect(moved2)
+        #expect(tree.rows.map(\.name) == ["Ground Floor", "Upper Floor", "Window"])
+    }
+
+    @Test func aGroupNeverMovesIntoItselfOrWhatIsInIt() {
+        let leg = ModelerPart(name: "Leg", body: Self.ref())
+        let inner = ModelerPart(group: "Legs", children: [leg])
+        let outer = ModelerPart(group: "Table", children: [inner])
+        var tree = ModelerPartTree([outer])
+        let before = tree
+        let moved3 = tree.move([outer.id], into: outer.id)
+        #expect(!moved3)
+        let moved4 = tree.move([outer.id], into: inner.id)
+        #expect(!moved4)
+        let moved5 = tree.move([leg.id], into: leg.id)
+        #expect(!moved5)
+        #expect(tree == before)
+    }
+
+    @Test func aRowDroppedLandsInsideAboveOrBelowAndNeverInsideItself() {
+        let a = ModelerPart(name: "A", body: Self.ref())
+        let b = ModelerPart(name: "B", body: Self.ref())
+        let c = ModelerPart(name: "C", body: Self.ref())
+        let leg = ModelerPart(name: "Leg", body: Self.ref())
+        let g = ModelerPart(group: "G", children: [leg])
+        let tree = ModelerPartTree([a, b, c, g])
+        func after(_ ids: [UUID], _ spot: ModelerPartDrop) -> [String]? {
+            var t = tree
+            guard t.drop(ids, at: spot) else { return nil }
+            return t.all.map(\.name)
+        }
+        // A down below C, B up above A, within one list.
+        #expect(after([a.id], .below(c.id)) == ["B", "C", "A", "G", "Leg"])
+        #expect(after([b.id], .above(a.id)) == ["B", "A", "C", "G", "Leg"])
+        // Into a group, at its top; out of it, beside a row.
+        #expect(after([b.id], .into(g.id)) == ["A", "C", "G", "B", "Leg"])
+        #expect(after([leg.id], .above(a.id)) == ["Leg", "A", "B", "C", "G"])
+        // Onto itself or inside itself: nothing.
+        #expect(after([g.id], .into(g.id)) == nil)
+        #expect(after([g.id], .below(leg.id)) == nil)
+        #expect(after([a.id], .above(a.id)) == nil)
+        // A part is no group to drop into.
+        #expect(after([a.id], .into(b.id)) == nil)
+    }
+
+    @Test func anAgentRegroupsByName() throws {
+        let args: [String: AgentJSON] = [
+            "layer": .string("L1"),
+            "arrange": .array([
+                .object(["do": .string("regroup"), "part": .array([.string("Window 3"), .string("Window 4")]),
+                         "into": .string("Upper Floor")]),
+                .object(["do": .string("regroup"), "part": .string("Door")]),
+            ]),
+        ]
+        guard case .success(.modelSolid(_, let call)) = AgentTools.modelerRequest(args, document: nil) else {
+            Issue.record("refused")
+            return
+        }
+        #expect(call.arrange == [.regroup(["Window 3", "Window 4"], into: "Upper Floor"), .regroup(["Door"], into: nil)])
+        #expect(call.arrange[0].names == ["Window 3", "Window 4"])
+    }
+
     @Test func anArrangeWithoutAPartOrWithNothingToDoIsRefused() {
         func refused(_ item: AgentJSON) -> Bool {
             if case .failure = AgentTools.modelerRequest(["layer": .string("L1"), "arrange": .array([item])], document: nil) {

@@ -191,6 +191,32 @@ export const briefs = [
     },
   },
   {
+    id: 'two-section-cabinet',
+    nouns: ['cabinet', 'cupboard'],
+    ask: 'Model a cabinet 1.6 m tall, 0.8 m wide and 0.4 m deep overall, built as two stacked sections, a lower and an upper, each 0.8 m tall. Each section is its own box of separate 18 mm boards (two sides, a top and a bottom) with two 18 mm doors side by side across its front, counted in the 0.4 m. Group the lower section and its doors as Lower and the upper section and its doors as Upper, and make all four doors identical so that changing one changes them all.',
+    measure(parts) {
+      const s = sizes(parts, [0.4, 0.8, 1.6], '400 x 800 x 1600 mm');
+      const byComponent = new Map();
+      for (const p of parts) if (p.component) byComponent.set(p.component, (byComponent.get(p.component) || 0) + 1);
+      const [door, doors] = [...byComponent.entries()].sort((a, b) => b[1] - a[1])[0] || [null, 0];
+      const inGroup = g => parts.filter(p => (p.group || '').toLowerCase() === g);
+      const lower = inGroup('lower'), upper = inGroup('upper');
+      const doorsIn = list => list.filter(p => p.component && p.component === door).length;
+      const middle = list => list.length ? list.reduce((t, p) => t + (p.body.bounds.min[1] + p.body.bounds.max[1]) / 2, 0) / list.length : 0;
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'four doors share one body', pass: doors >= 4, detail: `largest set of copies of one component: ${doors}` },
+          { name: 'Lower holds a box and two doors', pass: lower.length >= 6 && doorsIn(lower) >= 2, detail: `${lower.length} parts, ${doorsIn(lower)} doors` },
+          { name: 'Upper holds a box and two doors', pass: upper.length >= 6 && doorsIn(upper) >= 2, detail: `${upper.length} parts, ${doorsIn(upper)} doors` },
+          { name: 'Upper sits above Lower', pass: middle(upper) > middle(lower) + 0.5, detail: `middles ${middle(lower).toFixed(2)} and ${middle(upper).toFixed(2)} m` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'square-to-round',
     nouns: ['duct'],
     ask: 'Model a duct transition 2 m long that starts as a 300 mm square and ends as a 300 mm round pipe.',

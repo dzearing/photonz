@@ -43,7 +43,9 @@ model wants the model, so do not light a set unless they asked for a picture.
   the first, then `copy` it: the copies share one body, so steps on any one
   copy (`part: "Window 3"`) change them all, and `unique` lets one go its own
   way. Also `hide`, `show`, `solo`, `showAll`, `lock`, `group` (`part` a list,
-  `name`), `ungroup`, `rename`.
+  `name`), `ungroup`, `rename`, and `regroup` (`part`, `into` a group's name,
+  left out for the top) to move parts into another group, as a copy made from
+  a ground-floor window and lifted to the upper floor needs.
 - **Steps run in order and land as one undo, or none.** A refused step names
   itself and changes nothing. Chain steps in one call when each acts on the one
   before: `"last"` is the face the step before made or moved.

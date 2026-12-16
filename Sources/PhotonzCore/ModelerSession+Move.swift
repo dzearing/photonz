@@ -138,7 +138,7 @@ extension ModelerSession {
                 guard let d = ModelerSnap.pullDistance(ray, from: grab, along: lock.direction) else { return }
                 to = grab + lock.direction * ModelerSnap.grid(d, spacing: grid)
                 inference = ModelerInference(point: to, kind: .grid, guide: lock.guide, from: grab, locked: true)
-            } else if let corner = picker.corner(along: ray),
+            } else if let corner = corner(along: ray),
                       !movingPoints.contains(where: { ($0 - corner).length < 1e-9 }) {
                 // Exactly onto a corner of the model, wherever it is.
                 to = corner

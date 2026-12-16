@@ -249,8 +249,14 @@ extension ModelerPicker {
     /// - `guides`: the guides shown, which snap like geometry.
     public func infer(_ p: Vec3, on plane: ModelerPlane, reach: Double, grid spacing: Double,
                       from: Vec3? = nil, extra: [Vec3] = [], lock: ModelerLock? = nil,
-                      onFace: Bool = false, guides: [ModelerGuide] = []) -> ModelerInference {
+                      onFace: Bool = false, guides: [ModelerGuide] = [],
+                      around: [ModelerPicker] = []) -> ModelerInference {
         var points = snapPoints(on: plane)
+        // The other parts' points snap as the body's own; their edges'
+        // numbers are another body's, so none is named.
+        for other in around {
+            points += other.snapPoints(on: plane).map { SnapPoint(point: $0.point, kind: $0.kind) }
+        }
         points.insert(contentsOf: extra.map { SnapPoint(point: $0, kind: .endpoint) }, at: 0)
         let guided: (lines: [(through: Vec3, along: Vec3)], points: [SnapPoint]) =
             guides.isEmpty ? ([], []) : guideSnaps(guides, on: plane)
@@ -288,7 +294,8 @@ extension ModelerPicker {
                 return Self.withAxis(ModelerInference(point: hit.point, kind: kind, edge: hit.edge), from: from)
             }
         }
-        if let on = pointOnEdge(near: p, within: reach, on: plane) {
+        if let on = pointOnEdge(near: p, within: reach, on: plane)
+            ?? around.lazy.compactMap({ $0.pointOnEdge(near: p, within: reach, on: plane) }).first {
             return Self.withAxis(ModelerInference(point: on, kind: .onEdge), from: from)
         }
         if let on = Self.onGuide(p, lines: guided.lines, reach: reach) {

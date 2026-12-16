@@ -1,0 +1,54 @@
+{
+  "feature": "A house built from parts: draw onto other parts, snap to them, drag rows to regroup",
+  "epic": "modeler-3d",
+  "summary": "A shape drawn on another part's face now sits on that face as geometry of its own (a door drawn on a wall from outside never cuts the wall), drawing snaps to every other part's corners and middles, and a part row in Layers can be dragged into another group. The proof is a two-storey house built entirely of parts in Ground Floor, Upper Floor and Roof groups, with a window component copied to both floors.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Built and photographed by the walk modeler-parts-house-walk (model_solid makes the house; everything after that is done by hand: keys, clicks on model points, row presses and row drags).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Build a small model as parts (model_solid with part and group, or Command G on loose pieces), then Layer > Model a Solid and pick Iso.",
+      "shot": "2026-12-16-model-parts-house-1-house-of-parts-sc.png"
+    },
+    {
+      "do": "Drag a window's row in Layers onto the Upper Floor group's row and let go when that row is ringed.",
+      "shot": "2026-12-16-model-parts-house-2-window-dragged-onto-upper-floor-sc.png"
+    },
+    {
+      "do": "Click the Roof row's eye, then Option click Ground Floor's eye; Option click again to show everything.",
+      "shot": "2026-12-16-model-parts-house-5-ground-floor-alone-sc.png"
+    },
+    {
+      "do": "Double click Wall East's row, press R and draw a rectangle on its outside face, then P and push it 0.2 m through.",
+      "shot": "2026-12-16-model-parts-house-6-window-pushed-through-wall-east-sc.png"
+    },
+    {
+      "do": "Still inside Wall East, open Show in the view's header and turn on Hide Rest of Model: the faint house goes and only the wall is left. Turn it off again.",
+      "shot": "2026-12-16-model-parts-house-6b-rest-of-model-hidden-sc.png"
+    },
+    {
+      "do": "Press Escape, then with R draw a door on Wall South's face without entering the wall, and P to pull it out 5 cm.",
+      "shot": "2026-12-16-model-parts-house-7-door-drawn-on-the-wall-sc.png"
+    },
+    {
+      "do": "Triple click the door, press Command G, and drag the new Part row onto Ground Floor.",
+      "shot": "2026-12-16-model-parts-house-8-door-part-in-ground-floor-sc.png"
+    },
+    {
+      "do": "Click the Upper Floor row, press M, click a corner of it, press the Up arrow, type 0.1 and Return; then Command Z.",
+      "shot": "2026-12-16-model-parts-house-9-upper-floor-up-10cm-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Does a door drawn on a wall from outside sitting ON the wall (not a hole) match what you expect from SketchUp?",
+    "Is the ring on a group row and the line between rows clear enough to tell where a dragged row will land?",
+    "Does snapping to the faint parts while working inside one feel right, or does it catch points you did not want?",
+    "Is the Layers pane now opening far enough to see a whole house's parts?"
+  ],
+  "rough": [
+    "A circle drawn on another part's face lands as a 24-sided face, not a true round edge: a face in the air has no round-edge form yet. Logged on the task.",
+    "Inside a part, a shape is drawn on whatever face is nearest the eye, faint or not, so a window part standing in front of a wall takes the shape instead of the wall behind it (SketchUp does the same). Logged on the task.",
+    "Dragging a row past the bottom of the Layers pane does not scroll the list while the row is held. Logged on the task.",
+    "After leaving a part with Escape the part stays picked (its row lit), so the next shape drawn is highlighted beside it. Logged on the task.",
+    "The drag ring and drop line match the Parts section of pages/modeler.html, drawn there this pass before building; drawing on other parts adds no control; Hide Rest of Model is one row in View > Show, noted there too."
+  ]
+}
