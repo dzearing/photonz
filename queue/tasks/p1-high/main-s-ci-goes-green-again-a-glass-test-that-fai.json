@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-16T09:34:44.396Z",
+  "updated": "2026-12-16T12:17:09.738Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -227,6 +227,14 @@
     {
       "t": "2026-12-16T09:34:44.395Z",
       "note": "2026-12-16: LightEnvironmentRenderTests' grain-cost timing failed twice in a row under full load (43 vs 25 ms). Split it: the grain check stays there, the cost comparison moved to LightTransportPerfTests.smoothingTheDomesGrainCostsAboutTheSame (stopwatch phase, rough frame as ruler, quickest of five each). Full Scripts/test.sh green after."
+    },
+    {
+      "t": "2026-12-16T11:14:27.062Z",
+      "note": "Run 49767733643 (0bc31c766, 2026-12-16): slice 1 of 3 failed only on ModelerFuzzTests.swift:336 slice 5, facesThatFailed 1 == 0; every other suite passed. Same flaky fuzz slice as before, now failing on a face check rather than refusedWouldBreak."
+    },
+    {
+      "t": "2026-12-16T12:17:09.737Z",
+      "note": "2026-12-16 local, three more ModelerFuzzTests outcomes on one build: full run slice 3 erased 20 > 20 failed; alone slice 4 facesThatFailed 1 failed; alone twice more passed. Still the run-to-run set order flake."
     }
   ]
 }
