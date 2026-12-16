@@ -24832,3 +24832,12 @@
 {"t":"2026-12-16T05:25:04.966Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
 {"t":"2026-12-16T05:25:05.053Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
 {"t":"2026-12-16T05:25:25.997Z","ev":"task_pending","id":"groups-and-components-in-the-modelling-view-sepa","from":"in_progress","note":"First slice shipped in f2b66ce07 (parts kernel, model_solid part/group, Layers rows with hide/solo/lock/rename, enter/leave with faint surroundings, Cmd G / Shift Cmd G, mock section, walk, audit). Open: moving groups with Move/Rotate/Scale, drawing onto another part from the top level, snapping to faint parts, components by hand, row right-click menu, agent part steps, model-eval brief, the component house walk; see log."}
+{"t":"2026-12-16T05:25:55.101Z","ev":"task_started","id":"groups-and-components-in-the-modelling-view-sepa","title":"Parts in the modelling view, the SketchUp way: a model built from separate parts (walls, roof, floor, doors, windows) that group, move together, hide, solo and edit in isolation, using the Layers list's groups","priority":"p1-high"}
+{"t":"2026-12-16T05:26:19.477Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T05:27:46.306Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T06:36:22.558Z","ev":"task_walks","id":"groups-and-components-in-the-modelling-view-sepa","walks":["modeler-parts-walk","modeler-component-copies-walk"]}
+{"t":"2026-12-16T06:50:18.724Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
+{"t":"2026-12-16T06:52:14.309Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T06:52:14.396Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T06:52:14.482Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T06:52:40.464Z","ev":"task_pending","id":"groups-and-components-in-the-modelling-view-sepa","from":"in_progress","note":"Pass 2 shipped in 5d1336f77 (moving/copying parts and groups by hand, components and Make Unique, model_solid arrange, walk modeler-component-copies-walk, model-eval shelf-of-parts passes). Open: top-level drawing onto another part, snapping to faint parts, drag to regroup, sweeps following a moved part, the house proof walk with groups and a component window."}
