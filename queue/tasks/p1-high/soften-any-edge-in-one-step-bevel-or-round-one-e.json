@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:54:03.571Z",
-  "updated": "2026-12-16T13:20:37.764Z",
+  "updated": "2026-12-16T20:16:00.190Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"i would also like to round/chamfer any edge easily. this is super common - i have an edge and i just don't want it to be hard, i want it to be soft. Maybe later i make a connecting edge soft too. I need the flexibility to do that - one edge or multiple edges at a time.\" then \"bevel i mean\", \"bevel or round\". Name it Bevel in the UI with Round and Bevel as its two shapes (Blender's word; SketchUp needs a plug-in for this). Part 2 (a-3d-modeler-part-2-shape-tools-that-stay-editab, seq 230) already lists 'Round over or chamfer chosen edges with a typed radius and segment count'; this task takes that item. Sources/PhotonzCore/ModelerField.swift:11 has a fillet for field (signed distance) solids, which is a different kind of solid from the edited mesh; do not assume it applies to picked edges. Not confirmed by a walk that no per-edge softening exists today. Traps: offsetting each edge on its own leaves gaps or overlaps at corners (solve corners as one patch); softening later must rebuild from the stored edge list, not bevel already beveled geometry, or sizes drift and edits cannot be undone cleanly. User, 2026-12-15, adding: \"let's say that i have 2 planes connecting at an edge with an angle, like a rooftop. at the line which connects them, I would like to round (soften) this edge easily. Maybe just a little, maybe a lot. This is easily configurable like how our other transform tools work.\" Trap: open sheets have no solid inside, so a solid-only bevel that relies on the inside to orient the round will fail on them; orient the round by the faces' facing, and a two sided sheet rounds on the side the angle closes on.",
@@ -51,6 +51,42 @@
     {
       "t": "2026-12-16T13:20:37.763Z",
       "note": "seq 0.4 -> 30"
+    },
+    {
+      "t": "2026-12-16T18:10:07.067Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T19:13:22.528Z",
+      "note": "Adversarial review before building: a Photoshop/SketchUp person expects Bevel to be a pick-then-drag tool like Offset/Push Pull (SketchUp needs a plug-in; Blender's Ctrl-B drags the size, scroll for segments). Traps found: (1) open sheets in this app are Follow Path sweeps, not faces: two polygons drawn in the air do NOT join on a shared edge, so a roof ridge made by hand is a sweep's crease, a separate mechanism (not built this claim); (2) the B-rep only has planes and cylinders, so a round between planes is exact but rims of cylinders need tori: curved edges refused this claim with the reason in words; (3) softening must rebuild from stored edges, so it is stored per edge on the body and built only when the body is cut into triangles."
+    },
+    {
+      "t": "2026-12-16T19:13:22.622Z",
+      "note": "Chose: softenings stored per edge (ModelerBody.softenings) and applied at tessellation (ModelerSoften.swift) over rewriting faces in the B-rep, because sizes then never drift, one-at-a-time equals all-at-once by construction, undo is exact, and every consumer (view, renderer, export, picking, volume) gets the round from triangles()/mesh(). Chose B for the key (free in the view and SketchUp; Photoshop's Brush keeps B on the picture, UX-PATTERNS §7). Chose Bevel size = how far the cut runs back along each face (CAD chamfer distance), Round size = radius; Bevel 'steps' = flat facets along the round's profile. Chose Option to switch Round/Bevel while the tool is in hand (as Option toggles Offset's round corners) and a typed '3s' for steps (SketchUp's segment syntax). The drag puts the round's middle under the pointer (direct manipulation) rather than mapping drag distance to radius."
+    },
+    {
+      "t": "2026-12-16T19:13:22.717Z",
+      "note": "owns these walks: modeler-bevel-walk"
+    },
+    {
+      "t": "2026-12-16T20:15:56.704Z",
+      "note": "Landed 2026-12-16: Bevel (B) rounds or bevels straight edges between flat faces (one, a face's, a solid's, many), live drag with a size readout, typed size, Option Round/Bevel, 3s steps, double click repeats the last size, Esc; the panel's Soften/Size/Steps/Profile change it later, each one undo; right-click Bevel and Make Sharp; Edit > Tools Make Sharp (modeler_make_sharp); model_solid soften step. Kernel tests (a)-(h) green incl. roof ridges at 30/90/150 deg tangent within 0.5 deg; walk modeler-bevel-walk green with 8 real captures; model-eval brief board-rounded-top-chamfered-bottom PASS (size error 0.0%, 12 calls, $0.48). Audit queue/audits/2026-12-16-soften-any-edge-in-one-step-bevel-or-round-one-e.json."
+    },
+    {
+      "t": "2026-12-16T20:15:57.714Z",
+      "note": "NOT MET, so the task stays pending: curved edges (cylinder rim, edges beside curved faces), edges made by sweeps and Follow Path creases, seams between curved panels, a size that changes along the edge, test item (i), and the picture of the handle and readout on a roof ridge. Each is refused today with words, never a broken solid."
+    },
+    {
+      "t": "2026-12-16T20:15:58.751Z",
+      "note": "NOT MET, 60 fps on 200 faces: a 66-sided prism split into three rings (200 faces, 330 edges every one rounded 20 mm) rebuilds in 282 ms in a debug build (was 496 ms before the T-junction pass became one flat set of sides). 151,800 of its 159,452 triangles are the 132 ball corners: a 90 deg round takes 24 segments at standard detail and each corner grid is about 50 points by 12 rings. Next step: tessellate at a coarser detail while a size is dragged (and/or cap corner rings by the round's own segments), then a standing budget in a ...PerfTests suite against MachineSpeed."
+    },
+    {
+      "t": "2026-12-16T20:16:00.187Z",
+      "note": "Chose: Make Sharp is a named command (modeler_make_sharp) so the menu row runs through AppCommandTable; the walk clicks the panel's Soften dropdown open by pointer and chooses Bevel (EveryDropdownIsClickedByAWalkTests). Folded: this task carries the 'round edges' item of a-3d-modeler-part-2-shape-tools-that-stay-editab; no new follow-up filed, every remaining item already sits on this task."
     }
+  ],
+  "started": "2026-12-16T18:10:07.066Z",
+  "walks": [
+    "modeler-bevel-walk"
   ]
 }

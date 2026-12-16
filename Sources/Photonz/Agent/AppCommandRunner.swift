@@ -432,6 +432,7 @@ extension EditorState {
             } else {
                 modeler.change { _ = $0.startDividePicked() }
             }
+        case .modelerMakeSharp: modeler?.softenPicked(nil)
         case .modelerMakeSmooth, .modelerExtrude, .modelerInset, .modelerMerge, .modelerDissolve, .modelerBridge:
             if let command = Self.cageCommand(call.id) { modeler?.runCage(command) }
         case .modelerCrease: modeler?.runCage(.crease, weight: call.amount("weight"))
@@ -784,6 +785,7 @@ extension EditorState {
             return modeler != nil
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerDivide: return modeler?.session.pickedEdge != nil
+        case .modelerMakeSharp: return modeler?.pickedSoftening != nil
         case .modelerMakeSmooth, .modelerExtrude, .modelerInset, .modelerMerge, .modelerDissolve, .modelerBridge,
              .modelerCrease, .modelerLoopCut:
             guard let command = Self.cageCommand(call.id) else { return false }

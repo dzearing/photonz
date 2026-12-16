@@ -59,6 +59,10 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Points Divide left on edges (`ModelerDivide.swift`), snapped to as
     /// divisions while they still lie on an edge; nil is none.
     public internal(set) var divisions: [Vec3]?
+    /// Edges made soft (Round or Bevel), by edge id, kept as settings: the
+    /// round is built from the sharp edge each time it is drawn
+    /// (`ModelerSoften.swift`); nil is none.
+    public internal(set) var softenings: [Int: ModelerSoftening]?
     var nextID = 1
 
     /// Two points closer than this are the same point (metres).
@@ -1108,6 +1112,15 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         return out
     }
 
+    /// The closed solids' volume, their softened edges rounded or cut.
+    func softenedVolume(detail: ModelerDetail) -> Double {
+        guard softenings?.isEmpty == false else { return closedVolumes(detail: detail).reduce(0) { $0 + $1.1 } }
+        let closed = Set(components().filter(\.closed).flatMap(\.faces))
+        return softened(detail: detail).triangles.reduce(0) { sum, t in
+            closed.contains(t.owner.face) ? sum + t.p.0.dot(t.p.1.cross(t.p.2)) / 6 : sum
+        }
+    }
+
     func closedVolumes(detail: ModelerDetail, touching only: Set<Int>? = nil) -> [(Int, Double)] {
         components().filter { comp in
             comp.closed && (only.map { set in comp.faces.contains { set.contains($0) } } ?? true)
@@ -1125,7 +1138,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
 
     /// The volume of every closed solid together.
     public func volume(detail: ModelerDetail = .standard) -> Double {
-        closedVolumes(detail: detail).reduce(0) { $0 + $1.1 } + sweepMeshes(detail: detail).reduce(0) { sum, entry in
+        softenedVolume(detail: detail) + sweepMeshes(detail: detail).reduce(0) { sum, entry in
             let m = entry.1
             guard m.closed || (sweeps?[entry.0]?.capped ?? true) else { return sum }
             return sum + m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }

@@ -538,7 +538,7 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, followPath, eraser,
+    case select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, bevel, followPath, eraser,
          tape, protractor, orbit, pan, zoom
 
     /// Shown on the tool bar. Orbit, Pan and Zoom are tools (O, H, Z, Edit >
@@ -559,6 +559,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .orbit: "Drag turns. \u{21E7} drag pans"
         case .pan: "Drag slides the view"
         case .zoom: "Drag up moves in"
+        case .bevel: "Drag an edge. \u{2325} Round or Bevel"
         default: nil
         }
     }
@@ -578,6 +579,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rotate: "Rotate"
         case .scale: "Scale"
         case .offset: "Offset"
+        case .bevel: "Bevel"
         case .eraser: "Eraser"
         case .tape: "Tape Measure"
         case .protractor: "Protractor"
@@ -609,6 +611,10 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rotate: "q"
         case .scale: "s"
         case .offset: "f"
+        // Free in SketchUp (which needs a plug-in to bevel) and in the
+        // view; Blender's bevel is Ctrl-B. Photoshop's B (Brush) keeps it on
+        // the picture (UX-PATTERNS §7).
+        case .bevel: "b"
         case .eraser: "e"
         case .tape: "t"
         // SketchUp gives the protractor no key; D (degrees) is free in the
@@ -643,6 +649,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .rotate: "rotate.right"
         case .scale: "arrow.up.left.and.arrow.down.right"
         case .offset: "square.dashed.inset.filled"
+        case .bevel: "rectangle.roundedtop"
         case .eraser: "eraser"
         case .tape: "ruler"
         case .protractor: "angle"
@@ -705,6 +712,8 @@ public enum ModelerDraft: Hashable, Sendable {
     /// Divide: an edge, the pieces it is being cut into, and where the
     /// pointer meets it (`ModelerDivide.swift`).
     case divide(edge: Int, count: Int, to: Vec3)
+    /// Bevel: edges being softened (`ModelerSession+Bevel.swift`).
+    case bevel(ModelerBevelDraft)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -765,6 +774,9 @@ public enum ModelerDraft: Hashable, Sendable {
         case .divide:
             // The view draws its points (`ModelerSession.divisionPreview`).
             return []
+        case .bevel(let d):
+            // The preview body is the picture; the handle runs in from the edge.
+            return [d.anchor, d.to]
         }
     }
 
@@ -822,6 +834,9 @@ public enum ModelerDraft: Hashable, Sendable {
             return units.words((to - from).length)
         case .divide(_, let n, _):
             return "\(n) segments"
+        case .bevel(let d):
+            if let most = d.largest { return units.words(most) + " max" }
+            return units.words(d.softening.size)
         }
     }
 
@@ -855,6 +870,10 @@ public enum ModelerDraft: Hashable, Sendable {
             // The way the pointer went; inside before it has gone either way.
             return .offset(face: face, plane: plane, distance: signed(first, like: d == 0 ? -1 : d), round: round,
                            outline: outline, to: to)
+        case .bevel(var d):
+            d.softening.size = abs(first)
+            d.to = d.anchor + d.inward * d.depth(of: abs(first))
+            return .bevel(d)
         case .protractor, .rotate, .scale, .divide:
             // An angle, a factor or a count, not a length:
             // `ModelerSession.enter` reads it.
@@ -916,6 +935,11 @@ public enum ModelerDraft: Hashable, Sendable {
         case .offset(let face, _, let d, let round, _, _):
             guard abs(d) > tiny else { return nil }
             return [.offset(.id(face), by: d, round: round)]
+        case .bevel(let d):
+            var s = d.softening
+            if let most = d.largest { s.size = min(s.size, most) }
+            guard s.size > tiny else { return nil }
+            return [.soften(.ids(d.edges), s)]
         case .line, .tape, .protractor, .move, .rotate, .scale, .path, .helix, .pen, .reshape, .divide:
             // A line lands as it is clicked (`ModelerSession.click`); the
             // tape and the protractor lay a guide, which is no step of the
@@ -1012,6 +1036,13 @@ public struct ModelerSession: Sendable {
     public private(set) var lastPull: Double?
     /// The last offset's distance, which a double click repeats.
     public private(set) var lastOffset: Double?
+    /// Bevel's shape (Option switches it while Bevel is in hand), its steps
+    /// and profile, kept from one bevel to the next.
+    public internal(set) var bevelShape: ModelerSoftening.Shape = .round
+    public internal(set) var bevelSegments: Int?
+    public internal(set) var bevelProfile: Double = ModelerSoftening.defaultProfile
+    /// The last bevel, which a double click repeats.
+    public internal(set) var lastBevel: ModelerSoftening?
     /// Offset rounds every corner (Option tapped, or Edit ▸ Tools ▸ Round
     /// Corners); kept from one offset to the next, as SketchUp keeps a
     /// tool's toggles.
@@ -1125,11 +1156,14 @@ public struct ModelerSession: Sendable {
         case .vertex?:
             return picker.vertex(along: ray, throughFaces: seesThrough).map { .vertex($0) }
         case .edge?:
-            return picker.edge(along: ray, throughFaces: seesThrough).map { .edge($0.edge) }
+            if let edge = picker.edge(along: ray, throughFaces: seesThrough) { return .edge(edge.edge) }
+            return picker.softEdge(along: ray).map { .edge($0.edge) }
         case .face?:
             return picker.face(along: ray).map { .face($0.face) }
         case nil:
             if let edge = picker.edge(along: ray, throughFaces: seesThrough) { return .edge(edge.edge) }
+            // A softened edge's round picks that edge, so it can be changed.
+            if let round = picker.softEdge(along: ray) { return .edge(round.edge) }
             return picker.face(along: ray).map { .face($0.face) }
         }
     }
@@ -1311,6 +1345,12 @@ public struct ModelerSession: Sendable {
         dragged = false
     }
 
+    /// Bevel has a bevel under way.
+    public var isBevelling: Bool {
+        if case .bevel? = draft { return true }
+        return false
+    }
+
     /// The measurement beside what is being drawn: what was typed while it
     /// is being typed, its size otherwise.
     public var readout: String? {
@@ -1337,6 +1377,7 @@ public struct ModelerSession: Sendable {
         case .path(_, _, _, let to)?, .helix(_, _, _, let to, _)?, .reshape(_, _, _, _, let to)?: return to
         case .pen(let d)?: return d.to
         case .divide(_, _, let to)?: return to
+        case .bevel(let d)?: return d.to
         case nil: return measured?.to ?? lastCopy?.at
         }
     }
@@ -1453,12 +1494,16 @@ public struct ModelerSession: Sendable {
             inference = nil
             return nil
         }
+        if tool == .bevel {
+            pressBevel(ray)
+            return nil
+        }
         if draft == nil, pressToMoveCage(ray) { return nil }
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         airPlane = hoverOnSurroundings ? hit.plane : nil
         switch tool {
-        case .select, .move, .rotate, .scale, .orbit, .pan, .zoom:
+        case .select, .move, .rotate, .scale, .orbit, .pan, .zoom, .bevel:
             return nil
         case .eraser:
             if let path = picker.path(along: ray) { return [.erasePath(path)] }
@@ -1541,6 +1586,10 @@ public struct ModelerSession: Sendable {
     /// Offset's corners: rounded, or sharp again. A copy being drawn
     /// follows at once.
     public mutating func toggleRoundCorners() {
+        if tool == .bevel {
+            toggleBevelShape()
+            return
+        }
         roundsCorners.toggle()
         guard case .offset(let face, let plane, let d, _, _, let to)? = draft else { return }
         draft = .offset(face: face, plane: plane, distance: d, round: roundsCorners,
@@ -1628,6 +1677,7 @@ public struct ModelerSession: Sendable {
         if case .path? = draft { return finishPath(closed: false) }
         if case .pen? = draft { return finishPen() }
         cancel()
+        if tool == .bevel { return repeatBevel(ray) }
         if tool == .offset {
             guard let lastOffset, let face = picker.surface(along: ray)?.face else { return nil }
             return [.offset(.id(face), by: lastOffset, round: roundsCorners)]
@@ -1641,6 +1691,10 @@ public struct ModelerSession: Sendable {
         guard typed.isEmpty, let draft else { return }
         if case .divide = draft {
             followDivide(ray)
+            return
+        }
+        if case .bevel = draft {
+            followBevel(ray)
             return
         }
         if movesSomething {
@@ -1752,6 +1806,8 @@ public struct ModelerSession: Sendable {
             followReshape(ray)
         case .divide:
             followDivide(ray)
+        case .bevel:
+            followBevel(ray)
         }
     }
 
@@ -1983,6 +2039,7 @@ public struct ModelerSession: Sendable {
         }
         if case .pull(_, _, _, let d) = draft { lastPull = d }
         if case .offset(_, _, let d, _, _, _) = draft { lastOffset = d }
+        if case .soften(_, let s?)? = steps.first { lastBevel = s }
         return steps
     }
 
@@ -2026,9 +2083,13 @@ public struct ModelerSession: Sendable {
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
     public mutating func type(_ ch: Character) -> Bool {
         guard draft != nil || cageLoopCut != nil || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
-              Self.sizeCharacters.contains(lower) else { return false }
+              Self.sizeCharacters.contains(lower) || (lower == "s" && isBevelling) else { return false }
         // The pen takes no sizes: its points are placed by hand.
         if case .pen? = draft { return false }
+        if case .bevel? = draft, lower == "s", !typed.isEmpty {
+            typed.append(ch)
+            return true
+        }
         if typed.isEmpty, ch == " " { return true }
         typed.append(ch)
         return true
@@ -2047,6 +2108,7 @@ public struct ModelerSession: Sendable {
         guard var draft else { return nil }
         if case .pen = draft { return finishPen() }
         if case .divide = draft { return commitDivide() }
+        if case .bevel = draft, typeBevelSteps() { return nil }
         if case .protractor(let plane, let centre, let base, let to) = draft {
             // An angle (45) or a slope (1:2), the way the pointer swung.
             guard let base else {
@@ -2143,7 +2205,9 @@ extension ModelerBody {
     public func edgeLines(detail: ModelerDetail, sweepDetail: ModelerDetail? = nil) -> [[Vec3]] {
         let uses = edgeUses()
         var out: [[Vec3]] = []
-        for id in edges.keys.sorted() {
+        let soft = softenings?.isEmpty == false ? softened(detail: detail).lines : nil
+        if let soft { out = soft }
+        for id in edges.keys.sorted() where soft == nil {
             let faces = Set((uses[id] ?? []).map(\.face))
             if faces.count == 1, (uses[id]?.count ?? 0) > 1 { continue }
             out.append(samples(of: id, detail: detail))

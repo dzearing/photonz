@@ -1,0 +1,56 @@
+{
+  "feature": "Bevel: round or bevel any straight edge between flat faces, one edge or many, and change it later",
+  "epic": "modeler-3d",
+  "summary": "Before this, a box's edge in the modelling view could not be softened at all: the only rounding was Offset's round corners on a flat outline (picture 0, every edge hard, nothing on the edge's right-click or in the panel to soften it). Now Bevel (B) drags any straight edge into a true round or a flat bevel, live, with the size shown beside it; a typed size and Return lands it; the next edge rounds into the first with a clean mitre or ball corner; and the picked edge's panel row changes Round or Bevel, Size, Steps and Profile at any time, each one undo. Softening is kept on the edge and built when the solid is drawn, so one edge at a time is the same solid as all at once.",
+  "setup": "Photonz Probe, release Next, no switch changed from its default. Scripts/playtest/modeler-bevel-walk.json does every step below by hand (keys, clicks, a drag and a pointer click on the panel dropdown).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Make a 1 m box and open it with Layer > Model a Solid. Every edge is hard; today nothing softens one edge.",
+      "shot": "2026-12-16-bevel-0-sharp-box-sc.png"
+    },
+    {
+      "do": "Press B, click the top front edge and move the pointer in: the edge rounds live and its size shows beside it.",
+      "shot": "2026-12-16-bevel-1-round-follows-sc.png"
+    },
+    {
+      "do": "Type 100mm and press Return: a 100 mm round, smooth into the top and the front, ending cleanly on the side face.",
+      "shot": "2026-12-16-bevel-2-first-round-sc.png"
+    },
+    {
+      "do": "Drag in from the top right edge: it rounds too, and the two rounds meet at the corner in a clean mitre.",
+      "shot": "2026-12-16-bevel-3-second-round-sc.png"
+    },
+    {
+      "do": "Press Space, click the first round to pick its edge, type 0.2 in the panel's Size: the first round grows, the second keeps its size, and the corner rebuilds.",
+      "shot": "2026-12-16-bevel-5-first-resized-sc.png"
+    },
+    {
+      "do": "Press Command Z: the resize comes off in one step.",
+      "shot": "2026-12-16-bevel-6-undone-sc.png"
+    },
+    {
+      "do": "Click the panel's Soften dropdown and choose Bevel: the first edge becomes a flat cut and a Steps row appears; the corner with the round still closes.",
+      "shot": "2026-12-16-bevel-7-made-a-bevel-sc.png"
+    },
+    {
+      "do": "Hold Option while bevelling to switch between Round and Bevel; type 3s for three steps; double click an edge to give it the last size again; right-click a soft edge for Make Sharp."
+    }
+  ],
+  "evaluate": [
+    "Does dragging in from the edge feel like Push Pull and Offset, or do you want a handle drawn on the edge?",
+    "Is a quarter of the largest size the right default when Soften is set from the panel?",
+    "Does the corner where a round meets a bevel look right to you, or should it follow the round's curve?",
+    "Is Bevel the right name for the tool with Round and Bevel as its two shapes?"
+  ],
+  "rough": [
+    "Curved edges are refused with words (a cylinder's rim, a swept crease, an edge beside a curved face): acceptance items for curved edges, swept edges and seams between curved panels are not built. They stay on this task, soften-any-edge-in-one-step-bevel-or-round-one-e, which is left pending.",
+    "A size that grows along an edge is not built; also left on soften-any-edge-in-one-step-bevel-or-round-one-e.",
+    "Roof ridges between open sheets round at 30, 90 and 150 degrees in the unit tests (tangent within 0.5 degrees), but the audit has no picture of the handle and readout on a ridge, which the acceptance asks for; on soften-any-edge-in-one-step-bevel-or-round-one-e.",
+    "There is no separate handle drawn on the edge: the pressed point is the handle, the way Push Pull's is (UX-PATTERNS: tools in the modelling view drag from where they were pressed).",
+    "An edge that carries straight on through a corner into another edge is refused with words rather than rounded as one run; on soften-any-edge-in-one-step-bevel-or-round-one-e.",
+    "Picking a loop of edges in one click is the Select tool's double click, not Bevel's; Bevel's double click repeats the last size (SketchUp's Push Pull convention, modeler-ux-bar rule).",
+    "The 60 fps measure on a 200 face solid is not met: 200 faces with all 330 edges rounded rebuild in 282 ms in a debug build, most of it the ball corners at 24 segments; on soften-any-edge-in-one-step-bevel-or-round-one-e (its log says the next step).",
+    "This task covers the round edges in a-3d-modeler-part-2-shape-tools-that-stay-editab's list; that task keeps spin, combine, bend, twist and taper."
+  ]
+}

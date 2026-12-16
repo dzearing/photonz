@@ -1485,6 +1485,10 @@ struct EditorCommands: Commands {
         // has it too, SketchUp's place for it).
         Button("Divide") { editor?.run(.modelerDivide) }
             .disabled(modeler.session.pickedEdge == nil)
+        // The picked softened edges sharp again (their right-click menu has
+        // it too); Bevel (B) above rounds or cuts them.
+        Button("Make Sharp") { editor?.run(.modelerMakeSharp) }
+            .disabled(!(editor?.canRun(.modelerMakeSharp) ?? false))
         // Smooth objects: a solid made smooth, then its cage shaped by its
         // picked points, edges and faces (the cage's right-click menu has
         // these too). Blender's keys where the view leaves them free; E and

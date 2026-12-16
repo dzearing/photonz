@@ -1,0 +1,202 @@
+import CoreGraphics
+import Foundation
+
+// MARK: - The Bevel tool (B)
+//
+// Softens edges by hand, the way the other tools size things: press on an
+// edge (or on the round of one softened before) and drag, and the round
+// follows the pointer; or click, move and click again; or type a size and
+// press Return at any moment. What is picked first is what it softens: edges,
+// or every edge of a picked face. Option switches Round and Bevel while it
+// is in hand, a typed "3s" sets a bevel's steps, Esc puts it down, and a
+// double click gives an edge the last size again. Every edge keeps its
+// setting (`ModelerSoften.swift`), so pressing on a softened edge resizes it.
+
+/// A bevel under way: the edges, where it was grabbed, the way into the
+/// round the pointer drags along, and the softening as it stands.
+public struct ModelerBevelDraft: Hashable, Sendable {
+    public var edges: [Int]
+    /// The point on the first edge it was grabbed at.
+    public var anchor: Vec3
+    /// Unit, from the edge into the corner the round fills.
+    public var inward: Vec3
+    /// Half the angle between the faces, across the round.
+    public var halfAngle: Double
+    public var softening: ModelerSoftening
+    /// Where the pointer is: on the round's middle.
+    public var to: Vec3
+    /// The largest size the edges take, when the size asked was past it.
+    public var largest: Double?
+
+    /// How far the round's middle sits in from the edge for `size`.
+    public func depth(of size: Double) -> Double {
+        switch softening.shape {
+        case .round: size * (1 / sin(halfAngle) - 1)
+        case .bevel: size * cos(halfAngle)
+        }
+    }
+
+    /// The size whose round's middle sits `depth` in from the edge.
+    public func size(at depth: Double) -> Double {
+        switch softening.shape {
+        case .round:
+            let k = 1 / sin(halfAngle) - 1
+            return k > 1e-9 ? depth / k : depth
+        case .bevel:
+            let c = cos(halfAngle)
+            return c > 1e-9 ? depth / c : depth
+        }
+    }
+}
+
+extension ModelerSession {
+
+    /// The edges Bevel works on from what is picked: picked edges that can
+    /// be softened, and every softenable edge of a picked face.
+    public func bevelEdges(from picks: [ModelerPick]) -> [Int] {
+        var out: [Int] = []
+        for pick in picks {
+            switch pick {
+            case .edge(let e): if body.softenProblem(e) == nil, !out.contains(e) { out.append(e) }
+            case .face(let f): for e in body.softenableEdges(ofFace: f) where !out.contains(e) { out.append(e) }
+            case .vertex: break
+            }
+        }
+        return out
+    }
+
+    /// The edges Bevel would take under the pointer: the edge there, the
+    /// softened edge whose round is there, else every edge of the face.
+    func bevelEdges(under ray: ModelerRay) -> (edges: [Int], at: Vec3)? {
+        if let found = picker.edge(along: ray, throughFaces: seesThrough), body.softenProblem(found.edge) == nil {
+            return ([found.edge], found.point)
+        }
+        if let round = picker.softEdge(along: ray) {
+            return ([round.edge], round.point)
+        }
+        if let hit = picker.surface(along: ray), let face = hit.face {
+            let edges = body.softenableEdges(ofFace: face)
+            if !edges.isEmpty { return (edges, hit.point) }
+        }
+        return nil
+    }
+
+    /// Bevel's press: grabs the picked edges, or what is under the pointer,
+    /// and starts a bevel there.
+    mutating func pressBevel(_ ray: ModelerRay) {
+        var edges = bevelEdges(from: picks)
+        var near: Vec3?
+        if edges.isEmpty {
+            guard let under = bevelEdges(under: ray) else { return }
+            edges = under.edges
+            near = under.at
+        }
+        // The edge the pointer is nearest grabs the drag.
+        let lead = edges.min { a, b in Self.gap(ray, to: a, in: body) < Self.gap(ray, to: b, in: body) } ?? edges[0]
+        guard let edge = body.edges[lead], let geo = body.softGeometry(lead, ModelerSoftening(size: 1)) else { return }
+        let a = body.position(edge.start), b = body.position(edge.end)
+        let anchor = Self.nearestOnSegment(ray, a, b, hint: near)
+        let inward = (geo.wL + geo.wR).normalized
+        var softening = body.softening(of: lead) ?? ModelerSoftening(bevelShape, size: 0, segments: bevelSegments,
+                                                                      profile: bevelProfile)
+        softening.shape = bevelShape
+        if softening.shape == .bevel, bevelSegments != nil { softening.segments = bevelSegments }
+        var draft = ModelerBevelDraft(edges: edges, anchor: anchor, inward: inward, halfAngle: geo.theta / 2,
+                                      softening: softening, to: anchor, largest: nil)
+        draft.to = anchor + inward * draft.depth(of: softening.size)
+        self.draft = .bevel(draft)
+        inference = nil
+        updateBevelPreview()
+    }
+
+    /// Bevel following the pointer: the round's middle on the pointer, in
+    /// steps of a twenty-fifth of the grid.
+    mutating func followBevel(_ ray: ModelerRay) {
+        guard case .bevel(var d)? = draft, var depth = ModelerSnap.pullDistance(ray, from: d.anchor, along: d.inward) else { return }
+        if grid > 0 { depth = ModelerSnap.grid(depth, spacing: grid / 25) }
+        depth = max(0, depth)
+        d.softening.size = d.size(at: depth)
+        d.to = d.anchor + d.inward * depth
+        draft = .bevel(d)
+        updateBevelPreview()
+    }
+
+    /// The body as the bevel under way would leave it, and the size clamped
+    /// to what fits.
+    mutating func updateBevelPreview() {
+        guard case .bevel(var d)? = draft else { return }
+        let largest = d.edges.compactMap { body.largestSoftSize($0, shape: d.softening.shape) }.min()
+        d.largest = largest.flatMap { d.softening.size > $0 ? $0 : nil }
+        draft = .bevel(d)
+        guard d.softening.size > ModelerBody.tolerance * 100 else {
+            preview = nil
+            return
+        }
+        var trial = body
+        preview = (try? trial.soften(d.edges, d.softening)) != nil ? trial : nil
+    }
+
+    /// Option while Bevel is in hand: Round or Bevel, the bevel under way
+    /// following at once.
+    mutating func toggleBevelShape() {
+        bevelShape = bevelShape == .round ? .bevel : .round
+        guard case .bevel(var d)? = draft else { return }
+        let depth = d.depth(of: d.softening.size)
+        d.softening.shape = bevelShape
+        if bevelShape == .bevel { d.softening.segments = bevelSegments } else { d.softening.segments = nil }
+        d.softening.size = d.size(at: depth)
+        draft = .bevel(d)
+        updateBevelPreview()
+    }
+
+    /// A typed "3s": a bevel's steps (a round's facets), kept for the next.
+    mutating func typeBevelSteps() -> Bool {
+        guard case .bevel(var d)? = draft, typed.hasSuffix("s") || typed.hasSuffix("S"),
+              let n = Int(typed.dropLast().trimmingCharacters(in: .whitespaces)), n >= 1, n <= 64 else { return false }
+        typed = ""
+        bevelSegments = n
+        d.softening.segments = n
+        draft = .bevel(d)
+        updateBevelPreview()
+        return true
+    }
+
+    /// A double click with Bevel: the last size again on what is under the
+    /// pointer (or picked).
+    func repeatBevel(_ ray: ModelerRay) -> [ModelerStep]? {
+        guard let lastBevel else { return nil }
+        var edges = bevelEdges(from: picks)
+        if edges.isEmpty { edges = bevelEdges(under: ray)?.edges ?? [] }
+        guard !edges.isEmpty else { return nil }
+        return [.soften(.ids(edges), lastBevel)]
+    }
+
+    static func gap(_ ray: ModelerRay, to edge: Int, in body: ModelerBody) -> Double {
+        guard let e = body.edges[edge] else { return .infinity }
+        let (t, _, gap) = ModelerPicker.closest(ray, body.position(e.start), body.position(e.end))
+        return t > 0 ? gap / t : .infinity
+    }
+
+    static func nearestOnSegment(_ ray: ModelerRay, _ a: Vec3, _ b: Vec3, hint: Vec3?) -> Vec3 {
+        if let hint {
+            let ab = b - a
+            let u = max(0, min(1, (hint - a).dot(ab) / max(ab.dot(ab), 1e-18)))
+            return a + ab * u
+        }
+        return ModelerPicker.closest(ray, a, b).1
+    }
+}
+
+extension ModelerPicker {
+    /// The softened edge whose round the ray lands on first, and the point.
+    public func softEdge(along ray: ModelerRay) -> (edge: Int, point: Vec3)? {
+        var best: (edge: Int, t: Double)?
+        var nearest = Double.infinity
+        for tri in triangles {
+            guard let t = Self.hit(ray, tri.a, tri.b, tri.c), t < nearest else { continue }
+            nearest = t
+            best = tri.edge.map { ($0, t) }
+        }
+        return best.map { ($0.edge, ray.point(at: $0.t)) }
+    }
+}

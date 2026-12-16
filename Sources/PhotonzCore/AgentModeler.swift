@@ -209,6 +209,23 @@ public enum ModelerStep: Hashable, Sendable {
     /// A smooth object's cage changed (`ModelerCageEdit.swift`); nil is the
     /// one the step before made or changed, or the only one.
     case cage(Int?, ModelerCageChange)
+    /// Edges made soft (Round or Bevel, `ModelerSoften.swift`), or sharp
+    /// again when the softening is nil. Every edge keeps its setting, so a
+    /// later soften of the same edge changes it.
+    case soften(ModelerEdgeChoice, ModelerSoftening?)
+}
+
+/// Which edges a step works on.
+public enum ModelerEdgeChoice: Hashable, Sendable {
+    /// The edge passing nearest each point (within 5 cm).
+    case near([Vec3])
+    case ids([Int])
+    /// Every edge of a face.
+    case face(ModelerFaceChoice)
+    /// Every edge of the solid holding a face.
+    case solid(ModelerFaceChoice)
+    /// Every edge of the body.
+    case all
 }
 
 /// One change to a cage, in its own numbers: points by index, faces by
@@ -458,6 +475,35 @@ extension ModelerBody {
             } catch let e as ModelerCageError {
                 throw ModelerStepFailure(step: 0, words: e.description + ".")
             }
+        case .soften(let choice, let softening):
+            let ids: [Int]
+            switch choice {
+            case .near(let points):
+                var found: [Int] = []
+                for p in points {
+                    guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
+                    found.append(e)
+                }
+                ids = found
+            case .ids(let list):
+                for id in list where edges[id] == nil { throw ModelerError.noSuchEdge }
+                ids = list
+            case .face(let c):
+                ids = softenableEdges(ofFace: try face(c, last: last))
+            case .solid(let c):
+                ids = softenableEdges(ofSolidWith: try face(c, last: last))
+            case .all:
+                ids = softenableEdges()
+            }
+            guard let softening else {
+                unsoften(ids)
+                return last ?? -1
+            }
+            if case .near = choice, let problem = ids.compactMap({ softenProblem($0) }).first {
+                throw ModelerStepFailure(step: 0, words: "that edge was not softened: \(problem).")
+            }
+            try soften(ids, softening)
+            return last ?? -1
         case .cage(let said, let change):
             let id: Int
             if let said {
@@ -507,6 +553,7 @@ extension ModelerBody {
         case .erasePath(let id): subject = "path \(id)"
         case .smooth(let c): subject = "the solid with " + faceName(c)
         case .cage(let id, _): subject = id.map { "smooth object \($0)" } ?? "the smooth object"
+        case .soften: subject = "the edges"
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
         switch error {
@@ -534,6 +581,7 @@ extension ModelerBody {
             if case .followPath = step { return "\(subject) was not made: \(why). Nothing was done." }
             if case .followFace = step { return "\(subject) was not made: \(why). Nothing was done." }
             if case .reverse = step { return "\(subject) was not turned over: \(why). Only an open surface (a face on the ground) turns over." }
+            if case .soften = step { return "the edges were not softened: \(why). Nothing was done." }
             return "that would leave the solid broken (\(why)), so nothing was done."
         case .noSuchEdge:
             if case .followFace = step { return "there is no drawn path with that id; the last answer lists the body's paths." }
@@ -542,6 +590,7 @@ extension ModelerBody {
         case .wouldOpen:
             return "that edge is where two faces meet at an angle, so erasing it would open the solid; nothing was erased."
         case .nothingPicked:
+            if case .soften = step { return "no edge there can be softened: soften needs straight edges between two flat faces." }
             return "nothing is picked to move: name faces (and edges or corners) that are in the body; a copy needs at least one face."
         case .wouldBend:
             return "a face joined to \(subject) would have to bend to follow it (a corner lifted alone, the side of a cylinder slid sideways, a circle stretched into an oval), so nothing moved."
@@ -641,7 +690,22 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         public var bounds: Bounds
     }
 
+    /// A softened edge (Round or Bevel): where it runs, its setting, and the
+    /// largest size it takes (a size asked past it was clamped to it).
+    public struct Soft: Encodable, Hashable, Sendable {
+        public var edge: Int
+        public var from: [Double]
+        public var to: [Double]
+        public var shape: String
+        public var size: Double
+        public var largest: Double?
+        public var segments: Int?
+        public var profile: Double?
+    }
+
     public var faces: [Face]
+    /// Every softened edge; nil when there are none.
+    public var softened: [Soft]?
     /// Every smooth object, by id; nil when there are none.
     public var cages: [Cage]?
     /// Every sweep, by id; nil when there are none.
@@ -694,6 +758,14 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             }
         }
         faces = out
+        let soft = (body.softenings ?? [:]).keys.sorted().compactMap { id -> Soft? in
+            guard let s = body.softenings?[id], let e = body.edges[id] else { return nil }
+            return Soft(edge: id, from: Self.triple(body.position(e.start)), to: Self.triple(body.position(e.end)),
+                        shape: s.shape.rawValue, size: Self.rounded(s.size),
+                        largest: body.largestSoftSize(id, shape: s.shape).map(Self.rounded),
+                        segments: s.segments, profile: s.profile == ModelerSoftening.defaultProfile ? nil : Self.rounded(s.profile))
+        }
+        softened = soft.isEmpty ? nil : soft
         let swept = body.sweepMeshes(detail: .standard)
         sweeps = swept.isEmpty ? nil : swept.map { id, m in
             let sweep = body.sweeps?[id]
@@ -817,7 +889,7 @@ extension AgentTools {
 
     static let modelerTool = AgentTool(
         name: "model_solid",
-        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, divide, split, pushPull, offset, move/rotate/scale (copies), followPath and drawPath (sweeps, blends), reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures it: faces, sweeps, paths, cages, volume, bounds. How to build to size: the Photonz skill, recipes/modeling.md.",
+        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, divide, split, pushPull, offset, soften (round or bevel), move/rotate/scale (copies), followPath, drawPath, reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures faces, sweeps, paths, cages, volume, size. Building to size: the Photonz skill, recipes/modeling.md.",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
@@ -869,6 +941,11 @@ extension AgentTools {
                 "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
                 "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
                 "reverse": ["type": ["string", "integer"], "description": "A face's id or last: turns over the open surface it is part of (a flat face on the ground), its back made its front. A closed solid's faces already face out and refuse."],
+                "soften": ["type": ["array", "object", "string"], "description": "Round or bevel edges: points on the edges [[x,y,z], ...] (each the edge within 5 cm), {\"face\": id} (its edges), {\"solid\": id} (every edge of the solid with that face) or \"all\"; with shape round (the default), bevel or sharp (takes it off), size (a round's radius, a bevel's cut back along each face, metres), segments (a bevel's flat steps; a round's facets, unsaid a true curve) and profile (0.5 a true round, toward 0 flatter, toward 1 fuller). Straight edges between flat faces; a later soften of an edge changes it. The answer's softened lists each softened edge and says when a size was clamped to fit."],
+                "shape": ["type": "string", "enum": ["round", "bevel", "sharp"]],
+                "size": ["type": "number"],
+                "segments": ["type": "integer", "minimum": 1, "maximum": 64],
+                "profile": ["type": "number", "minimum": 0, "maximum": 1],
                 "smooth": ["type": ["string", "integer"], "description": "A face's id or last: the solid joined to it (flat faces, straight edges, no holes) becomes a smooth object, a cage of points, edges and faces drawn as the rounded surface it describes (Catmull-Clark subdivision; a box becomes a pebble). Shape it with cage steps; the answer's cages list its points and faces by number."],
                 "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides: a tube joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete. Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
                 "do": ["type": "string", "enum": ["move", "rotate", "scale", "extrude", "inset", "loopCut", "slide", "bridge", "merge", "dissolve", "crease", "levels", "delete"]],
@@ -1046,6 +1123,53 @@ extension AgentTools {
                 return .success(.offsetHole(f, hole: Int(h), by: d, round: round))
             }
             return .success(.offset(f, by: d, round: round))
+        }
+        if let raw = step["soften"] {
+            let choice: ModelerEdgeChoice
+            if raw.stringValue?.lowercased() == "all" {
+                choice = .all
+            } else if let rows = raw.arrayValue, !rows.isEmpty {
+                var pts: [Vec3] = []
+                for row in rows {
+                    guard let xs = row.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else {
+                        return fail("soften is a list of points on the edges, [[x, y, z], ...], or {\"face\": id}, {\"solid\": id}, {\"edges\": [ids]} or \"all\".")
+                    }
+                    pts.append(Vec3(xs[0], xs[1], xs[2]))
+                }
+                choice = .near(pts)
+            } else if let obj = raw.objectValue {
+                if let f = obj["face"] {
+                    guard let chosen = face(f), let c = chosen else { return fail("soften's face is a face's id or last.") }
+                    choice = .face(c)
+                } else if let f = obj["solid"] {
+                    guard let chosen = face(f), let c = chosen else { return fail("soften's solid is one of its faces' id or last.") }
+                    choice = .solid(c)
+                } else if let list = obj["edges"]?.arrayValue {
+                    let ids = list.compactMap(\.intValue)
+                    guard ids.count == list.count, !ids.isEmpty else { return fail("soften's edges are edge ids.") }
+                    choice = .ids(ids)
+                } else {
+                    return fail("soften is points on the edges, {\"face\": id}, {\"solid\": id}, {\"edges\": [ids]} or \"all\".")
+                }
+            } else {
+                return fail("soften is points on the edges, {\"face\": id}, {\"solid\": id}, {\"edges\": [ids]} or \"all\".")
+            }
+            let shapeWord = step["shape"]?.stringValue?.lowercased() ?? "round"
+            if shapeWord == "sharp" { return .success(.soften(choice, nil)) }
+            guard let shape = ModelerSoftening.Shape(rawValue: shapeWord) else {
+                return fail("shape is round, bevel or sharp, not \(shapeWord).")
+            }
+            guard let size = number("size") else { return fail("soften needs a size above 0: a round's radius, a bevel's cut back along each face, in metres.") }
+            var softening = ModelerSoftening(shape, size: size)
+            if let n = step["segments"]?.intValue {
+                guard n >= 1, n <= 64 else { return fail("segments is 1 to 64.") }
+                softening.segments = n
+            }
+            if let p = step["profile"]?.doubleValue {
+                guard p >= 0, p <= 1 else { return fail("profile is 0 (flat) to 1 (full); 0.5 is a true round.") }
+                softening.profile = p
+            }
+            return .success(.soften(choice, softening))
         }
         if step["smooth"] != nil {
             guard let chosen = face(step["smooth"]), let f = chosen else { return fail("smooth is a face's id or last: the solid joined to it becomes a smooth object.") }

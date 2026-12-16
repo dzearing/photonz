@@ -311,6 +311,7 @@ extension AppCommandID {
         case .modelerRoundCorners: "app.dashed"
         case .modelerKeepLevel: "level"
         case .modelerDivide: "squareshape.split.3x3"
+        case .modelerMakeSharp: "square"
         case .modelerMakeSmooth: "capsule"
         case .modelerExtrude: "arrow.up.to.line.compact"
         case .modelerInset: "square.inset.filled"

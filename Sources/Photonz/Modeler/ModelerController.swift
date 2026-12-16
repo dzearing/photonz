@@ -620,6 +620,7 @@ final class ModelerController {
         guard down != optionDown else { return }
         optionDown = down
         if down, session.tool == .offset { toggleRoundCorners() }
+        if down, session.tool == .bevel { toggleBevelShape() }
         // Move and Rotate copy with Option held; the preview shows which.
         if down, [.move, .rotate].contains(session.tool) {
             change { $0.toggleCopying() }

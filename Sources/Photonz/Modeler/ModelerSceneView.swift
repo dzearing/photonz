@@ -617,7 +617,7 @@ final class ModelerStage {
         case .rectangle(let face, let plane, _, _), .circle(let face, let plane, _, _), .line(let face, let plane, _, _): (face, plane)
         case .helix(let plane, _, _, _, _): (nil, plane)
         case .pen(let d): (d.face, d.plane)
-        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale, .path, .reshape, .divide: nil
+        case .pull, .tape, .offset, .protractor, .move, .rotate, .scale, .path, .reshape, .divide, .bevel: nil
         }
     }
 
@@ -1049,14 +1049,30 @@ final class ModelerSceneNSView: SCNView {
         let r = ray(viewPoint(event))
         let session = controller.session
         let menu = NSMenu()
-        // On an edge: Divide, SketchUp's place for it.
-        if let edge = session.picker.edge(along: r, throughFaces: session.seesThrough)?.edge {
+        // On an edge: Divide, SketchUp's place for it, and Bevel (B) to
+        // round or cut it; on a softened edge's round, Bevel and Make Sharp.
+        let onEdge = session.picker.edge(along: r, throughFaces: session.seesThrough)?.edge
+        if let edge = onEdge {
             let item = NSMenuItem(title: "Divide", action: #selector(divideFromMenu(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = edge
             menu.addItem(item)
-            menu.addItem(.separator())
         }
+        if let edge = onEdge ?? session.picker.softEdge(along: r)?.edge, session.body.softenProblem(edge) == nil {
+            let bevel = NSMenuItem(title: ModelerTool.bevel.title, action: #selector(bevelFromMenu(_:)),
+                                   keyEquivalent: ModelerTool.bevel.letter.map { String($0) } ?? "")
+            bevel.keyEquivalentModifierMask = []
+            bevel.target = self
+            bevel.representedObject = edge
+            menu.addItem(bevel)
+            if session.body.softening(of: edge) != nil {
+                let sharp = NSMenuItem(title: "Make Sharp", action: #selector(makeSharpFromMenu(_:)), keyEquivalent: "")
+                sharp.target = self
+                sharp.representedObject = edge
+                menu.addItem(sharp)
+            }
+        }
+        if !menu.items.isEmpty { menu.addItem(.separator()) }
         // On a smooth object: its part is picked (unless it already is),
         // and the cage's commands act on the pick.
         if let hit = session.cageUnder(r) {
@@ -1215,6 +1231,16 @@ final class ModelerSceneNSView: SCNView {
                 row("Lock Blueprint", #selector(lockBlueprint(_:))),
                 .separator(),
                 row("Delete Blueprint", #selector(deleteBlueprint(_:)))]
+    }
+
+    @objc private func bevelFromMenu(_ sender: NSMenuItem) {
+        guard let edge = sender.representedObject as? Int else { return }
+        controller.startBevel(edge: edge)
+    }
+
+    @objc private func makeSharpFromMenu(_ sender: NSMenuItem) {
+        guard let edge = sender.representedObject as? Int else { return }
+        controller.makeSharp(edge: edge)
     }
 
     @objc private func divideFromMenu(_ sender: NSMenuItem) {

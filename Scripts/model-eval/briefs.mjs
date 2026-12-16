@@ -396,4 +396,31 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'board-rounded-top-chamfered-bottom',
+    nouns: ['chopping board', 'cutting board'],
+    ask: 'Model a chopping board 400 by 250 mm and 20 mm thick. Round over the four edges around its top by 6 mm and chamfer the four edges around its bottom by 2 mm; leave the four upright corner edges sharp.',
+    measure(parts) {
+      const s = sizes(parts, [0.02, 0.25, 0.4], '400 x 250 x 20 mm');
+      const soft = parts.flatMap(p => p.body.softened || []);
+      const o = overall(parts);
+      const atY = (e, y) => Math.abs(e.from[1] - y) < 0.001 && Math.abs(e.to[1] - y) < 0.001;
+      const top = soft.filter(e => atY(e, o.hi[1]));
+      const bottom = soft.filter(e => atY(e, o.lo[1]));
+      const upright = soft.filter(e => Math.abs(e.from[1] - e.to[1]) > 0.001);
+      const near = (v, w) => Math.abs(v - w) < 0.0002;
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'the four top edges rounded 6 mm', pass: top.length === 4 && top.every(e => e.shape === 'round' && near(e.size, 0.006)),
+            detail: top.map(e => `${e.shape} ${(e.size * 1000).toFixed(1)} mm`).join(', ') || 'none softened at the top' },
+          { name: 'the four bottom edges chamfered 2 mm', pass: bottom.length === 4 && bottom.every(e => e.shape === 'bevel' && near(e.size, 0.002)),
+            detail: bottom.map(e => `${e.shape} ${(e.size * 1000).toFixed(1)} mm`).join(', ') || 'none softened at the bottom' },
+          { name: 'the upright corners stay sharp', pass: upright.length === 0, detail: `${upright.length} upright edges softened` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

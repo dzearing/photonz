@@ -14,6 +14,16 @@ public struct ModelerTriangle: Hashable, Sendable {
     public var a: Vec3
     public var b: Vec3
     public var c: Vec3
+    /// On a softened edge's round or bevel: that edge.
+    public var edge: Int?
+
+    public init(face: Int, a: Vec3, b: Vec3, c: Vec3, edge: Int? = nil) {
+        self.face = face
+        self.a = a
+        self.b = b
+        self.c = c
+        self.edge = edge
+    }
 }
 
 extension ModelerBody {
@@ -21,6 +31,13 @@ extension ModelerBody {
     /// Every face cut into triangles, each wound anticlockwise seen from the
     /// side its face looks to.
     public func triangles(detail: ModelerDetail) -> [ModelerTriangle] {
+        if softenings?.isEmpty == false {
+            return softened(detail: detail).triangles.map { t in
+                var edge: Int?
+                if case .round(let e, _) = t.owner { edge = e }
+                return ModelerTriangle(face: t.owner.face, a: t.p.0, b: t.p.1, c: t.p.2, edge: edge)
+            }
+        }
         var out: [ModelerTriangle] = []
         for fid in faces.keys.sorted() {
             guard let f = faces[fid] else { continue }
@@ -118,7 +135,22 @@ extension ModelerBody {
     public func mesh(detail: ModelerDetail = .standard, cageLevel: ModelerCageLevel = .render,
                      sweepDetail: ModelerDetail? = nil) -> PrimitiveMesh {
         var mesh = PrimitiveMesh()
-        for fid in faces.keys.sorted() {
+        if softenings?.isEmpty == false {
+            for t in softened(detail: detail).triangles {
+                let name: String
+                switch t.owner {
+                case .face(let f): name = "Face\(f)"
+                case .round(let e, _): name = "Round\(e)"
+                case .corner(let v, _): name = "Corner\(v)"
+                }
+                let ids = [(t.p.0, t.n.0), (t.p.1, t.n.1), (t.p.2, t.n.2)].map { p, n -> UInt32 in
+                    let uv = SIMD2(Float(p.x + p.z), Float(p.y))
+                    return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)), uv)
+                }
+                mesh.triangle(name, ids[0], ids[1], ids[2])
+            }
+        }
+        for fid in faces.keys.sorted() where softenings?.isEmpty != false {
             guard let f = faces[fid] else { continue }
             let name = "Face\(fid)"
             for t in faceTriangles(fid, f, detail: detail) {

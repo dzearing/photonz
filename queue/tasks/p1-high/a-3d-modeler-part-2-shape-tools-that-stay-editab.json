@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.716Z",
-  "updated": "2026-12-16T13:20:40.809Z",
+  "updated": "2026-12-16T20:16:01.244Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -96,6 +96,10 @@
     {
       "t": "2026-12-16T13:20:40.808Z",
       "note": "seq 230 -> 250"
+    },
+    {
+      "t": "2026-12-16T20:16:01.242Z",
+      "note": "2026-12-16: straight-edge rounds and bevels landed with soften-any-edge-in-one-step-bevel-or-round-one-e (Bevel, B); curved edges stay on that task. This task keeps spin, combine, bend, twist and taper."
     }
   ]
 }

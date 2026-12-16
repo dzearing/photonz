@@ -314,6 +314,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerRoundCorners = "modeler_round_corners"
     case modelerKeepLevel = "modeler_keep_level"
     case modelerDivide = "modeler_divide"
+    case modelerMakeSharp = "modeler_make_sharp"
     case modelerMakeSmooth = "modeler_make_smooth"
     case modelerExtrude = "modeler_extrude"
     case modelerInset = "modeler_inset"
@@ -1193,6 +1194,12 @@ public enum AppCommandTable {
                  options: [.init("into", .amount(minimum: 2, maximum: 1000),
                                  "How many equal pieces. Left out, Divide starts on the edge: moving along it changes the count, a typed count and Return lands it.")],
                  also: ["Divide Edge", "Segments", "Split Edge Evenly", "Equal Parts", "Divide Line"]),
+            // Soft edges made sharp again (`ModelerSoften.swift`): the picked
+            // rounded or bevelled edges lose their softening, one step; also
+            // on a soft edge's right-click menu. Bevel (B) softens them.
+            make(.modelerMakeSharp, "Make Sharp", "Edit > Tools", .edit,
+                 needs: "a rounded or bevelled edge picked in the modelling view",
+                 also: ["Remove Fillet", "Remove Bevel", "Remove Chamfer", "Unround", "Sharp Edge", "Clear Soften"]),
             // Smooth objects shaped by hand (`ModelerSession+Cage.swift`): a
             // solid made smooth, then its cage's picked points, edges and
             // faces worked on, each one step. Also on the cage's right-click

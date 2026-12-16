@@ -104,6 +104,7 @@ struct ModelerPickInspector: View {
             case .edge(let e):
                 size("Length", e.length, .length, typeable: e.isStraight, modeler)
                 readOnly("Ends", ModelerPickFacts.endsText(e, units))
+                softRows(modeler)
             case .vertex(let v):
                 readOnly("Position", ModelerPickFacts.pointText(v.position, units))
             case .several(let s):
@@ -111,6 +112,7 @@ struct ModelerPickInspector: View {
                 if s.edges > 0 {
                     readOnly("Edges", "\(s.edges)")
                     readOnly("Length", units.words(s.length))
+                    softRows(modeler)
                 }
                 if s.vertices > 0 { readOnly("Points", "\(s.vertices)") }
             case .model(let m):
@@ -121,6 +123,76 @@ struct ModelerPickInspector: View {
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
+    }
+
+    /// The picked edges' softening (Bevel, `ModelerController+Bevel`):
+    /// Sharp, Round or Bevel, and once soft its size, a bevel's steps and
+    /// the profile. Each change is one undo.
+    @ViewBuilder
+    private func softRows(_ modeler: ModelerController) -> some View {
+        if !modeler.pickedSoftenable.isEmpty {
+            let soft = modeler.pickedSoftening
+            VideoKit.DropdownRow(
+                label: "Soften", value: soft?.shape.title ?? "Sharp",
+                choices: [
+                    .item("Sharp", isOn: soft == nil) { modeler.softenPicked(nil) },
+                    .item("Round", isOn: soft?.shape == .round) { modeler.softenPicked(shape: .round) },
+                    .item("Bevel", isOn: soft?.shape == .bevel) { modeler.softenPicked(shape: .bevel) },
+                ])
+            .panelReadout(soft?.shape.title ?? "Sharp")
+            .playtestField("Modeler Soften")
+            if let soft {
+                softNumber("Size", Double(soft.size) / modeler.view.units.unit.metres, suffix: modeler.view.units.fieldMark,
+                           step: modeler.view.units.unit == .metres ? 0.01 : 1,
+                           floor: 0.0001 / modeler.view.units.unit.metres, ceiling: nil, whole: false,
+                           shown: modeler.view.units.number(soft.size),
+                           read: { modeler.view.units.length($0).map { CGFloat($0 / modeler.view.units.unit.metres) } }) { v in
+                    modeler.changePickedSoftening { $0.size = v * modeler.view.units.unit.metres }
+                }
+                if soft.shape == .bevel {
+                    softNumber("Steps", Double(soft.segments ?? 1), suffix: nil, step: 1, floor: 1, ceiling: 64, whole: true,
+                               shown: "\(soft.segments ?? 1)", read: nil) { v in
+                        modeler.changePickedSoftening { $0.segments = Int(v.rounded()) }
+                    }
+                }
+                softNumber("Profile", soft.profile * 100, suffix: "%", step: 5, floor: 0, ceiling: 100, whole: true,
+                           shown: "\(Int((soft.profile * 100).rounded()))", read: nil) { v in
+                    modeler.changePickedSoftening { $0.profile = v / 100 }
+                }
+            }
+        }
+    }
+
+    private func softNumber(_ label: String, _ value: Double, suffix: String?, step: Double, floor: Double, ceiling: Double?, whole: Bool,
+                            shown: String, read: ((String) -> CGFloat?)?, land: @escaping (Double) -> Void) -> some View {
+        VideoKit.FieldRow(label: label) {
+            PanelNumberField(
+                showing: .number(shown),
+                label: label,
+                leading: "",
+                suffix: suffix,
+                width: .flexible(least: 60),
+                floor: CGFloat(floor),
+                ceiling: ceiling.map { CGFloat($0) },
+                wholeNumbers: whole,
+                playtest: (label, "Modeler"),
+                stepEach: { direction, coarse in
+                    var next = value + Double(direction) * step * (coarse ? 10 : 1)
+                    next = max(floor, ceiling.map { min($0, next) } ?? next)
+                    land(next)
+                },
+                spell: { whole ? "\(Int($0.rounded()))" : String(format: "%g", Double($0)) },
+                look: .well,
+                read: read,
+                land: { typed in
+                    let v = Double(typed)
+                    if v.isFinite, abs(v - value) > 1e-9 { land(v) }
+                    return nil
+                })
+            .frame(maxWidth: .infinity)
+        }
+        .panelReadout(shown + (suffix.map { " " + $0 } ?? ""))
+        .playtestField("Modeler \(label)")
     }
 
     /// The model's unit and how finely it reads: SketchUp's Model Info >

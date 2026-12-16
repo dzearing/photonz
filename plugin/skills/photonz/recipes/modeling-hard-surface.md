@@ -35,6 +35,21 @@ read `recipes/modeling.md` first.
   corners; `"hole": n` copies the face's nth hole outward instead (a frame
   round an opening).
 
+## Soft edges: round or bevel
+
+`{"soften": [[x, y, z], ...], "size": r}` rounds the edge passing within 5 cm
+of each point (a radius r); `"shape": "bevel"` cuts it flat instead, `size`
+then how far the cut runs back along each face, `"segments": n` its flat
+steps. `{"soften": {"face": id}}` takes every edge of a face, `{"solid": id}`
+every edge of its solid, `"all"` the body's. Soften an edge again to change
+it; `"shape": "sharp"` takes it off. Corners where softened edges meet blend
+on their own, so soften one now and its neighbour later. Do it last: the
+faces stay sharp underneath, so ids and sizes keep reading as drawn. The
+answer's `softened` lists each edge with `size` and `largest`: a size past
+`largest` was clamped to it, so a round meant to be a full half circle (a
+pill) wants `largest` read first. Straight edges between flat faces only:
+a circle's rim and a sweep's edges are refused, in words.
+
 ## Hollow shells
 
 A thin-walled box or tube: draw the footprint, `offset` it by minus the wall
@@ -82,6 +97,7 @@ walls. Keep it in the same `layer`.
 - Every opening meant to go through: a `holes` count on the face behind it,
   or new faces facing sideways inside the opening.
 - Roof or slope faces: `facing` with a y part between 0 and 1.
-- `volume` above 0; a shell's far below the full block's.
+- `volume` above 0; a shell's far below the full block's (rounded edges take
+  a little off it too).
 - Four views (`recipes/modeling.md`): openings dark through to the other side
   from the front, nothing floating, the roof meeting the walls.
