@@ -553,6 +553,9 @@ sweep_pass() {
   # Inside the once a day floor, the rotating check instead: about ten minutes
   # of walks, every one whose script changed plus the next chunk of the set.
   # This is what keeps a floor from being a trade of safety for speed.
+  # Off since 2026-12-16, the user: "can we not do them". Only the whole set
+  # runs now, every three days. PHOTONZ_ROTATING_CHECKS=1 turns them back on.
+  [[ "${PHOTONZ_ROTATING_CHECKS:-0}" == 1 ]] || return 0
   if queue/bin/sweep.sh slice-due; then
     echo "[go-loop] $(date +%T) rotating walk check before the next task ($(queue/bin/sweep.sh why-not))" | tee -a "$LOG"
     Q busy "running a rotating walk check (about 10 minutes) before the next task"
