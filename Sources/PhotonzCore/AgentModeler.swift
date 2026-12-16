@@ -650,6 +650,9 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         /// A blend: how many shapes it turns into after its start, and its ease.
         public var blendsInto: Int?
         public var ease: String?
+        /// How many flat faces its surface is (a wedge 5); nil when it curves
+        /// or twists.
+        public var flatFaces: Int?
     }
 
     /// A path drawn on its own, waiting for a face to follow it.
@@ -778,7 +781,8 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             return Sweep(id: id, hold: sweep?.hold.rawValue ?? "follow", closed: m.closed, capped: sweep?.capped ?? true,
                          length: Self.rounded(length), volume: Self.rounded(vol),
                          trimmedAt: m.trimmedAt.isEmpty ? nil : m.trimmedAt.map(Self.triple),
-                         blendsInto: sweep?.blend?.sections.count, ease: sweep?.blend?.easeWord)
+                         blendsInto: sweep?.blend?.sections.count, ease: sweep?.blend?.easeWord,
+                         flatFaces: m.flatFaces())
         }
         let smooth = body.cageMeshes(.render)
         cages = smooth.isEmpty ? nil : smooth.compactMap { id, m in

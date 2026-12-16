@@ -423,4 +423,25 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'wedge-from-edge-to-square',
+    nouns: ['doorstop'],
+    ask: 'Model a big doorstop: a clean wedge whose sharp front edge is a straight 500 mm line on the floor, rising to a flat back that is a 500 mm square standing upright 1 m behind that edge. Flat faces only, no creases.',
+    measure(parts) {
+      const s = sizes(parts, [0.5, 0.5, 1.0], '500 x 500 x 1000 mm');
+      const blended = sweeps(parts).filter(w => (w.blendsInto || 0) >= 1);
+      const flat = faces(parts).filter(f => f.shape === 'flat').length;
+      // A sweep from the edge says its own flat face count; a solid built
+      // from faces counts them directly.
+      const count = blended.length ? blended.map(w => w.flatFaces) : [flat];
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'five flat faces, no crease', pass: count.length === 1 && count[0] === 5, detail: `flat faces: ${count.join(', ')}` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

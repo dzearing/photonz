@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.05,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T18:49:40.403Z",
-  "updated": "2026-12-16T18:49:40.550Z",
+  "updated": "2026-12-16T22:06:31.986Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-16, watching the filmed reel queue/reels/2026-12-16-one-day-in-the-modeler-filmed-draft-3.mp4 at about 0:46: \"wedges are incorrect. I expected the bottom corners of the square to line to the edges of the target line. Instead, only the top corners did while the bottom seem to align to the center... It's not a wedge!\" The frames are in queue/audits/2026-12-16-user-wedge-folds-to-centre.jpg: the far face has a crease running into the middle of the line.\n\nSuspected cause (read from the code, not yet confirmed in a test): Sources/PhotonzCore/ModelerBlend.swift, ModelerBlendMatch.init, about lines 230 to 320. A line is kept as an outline that goes out along it and comes back ('mirrored'), and every shape is matched by its fraction of the way round its outline (walked.cumulative / length - offset). A square's four corners sit at 0, 0.25, 0.5 and 0.75 of the way round. After folding ('folded(u) = min(v, 1-v)'), the corners at 0 and 0.5 land on the line's ends, and the ones at 0.25 and 0.75 land at fold 0.25, the line's MIDDLE. That is exactly what the user sees.\n\nA true wedge needs the matching to go by corners, not by the fraction of the way round. The square's outline is split at the two corners chosen as the line's ends, and each half (one edge parallel to the line plus half of each side edge, or better, the parallel edge only with the side edges collapsed to the ends) is spread over the line's way out or way back. A likely shape for this: pick the square's two opposite sides whose direction best matches the line's. Map one of them along the line's way out and the other along its way back. Map each of the two side edges to a single end of the line (all of their columns at fold 0 or 0.5). For a smooth shape (a circle), spread by fraction within each half, starting at the two points nearest the line's ends.\n\nShipped in 6484361c6 by task follow-path-blends-from-one-shape-into-another-a, which is done. Its acceptance asked for a wedge, and the audit pictures (queue/audits/2026-12-16-edge-ends-3-wedge-sc.png, -5) show the crease too. So this is a promise that was missed, not a new feature. Keep the user's earlier blend rulings from that task: ends keep their drawn place and facing; all-flat gives one flat face; a mixed flat and tilted pair is refused.",
@@ -32,6 +32,52 @@
     {
       "t": "2026-12-16T18:49:40.549Z",
       "note": "seq 365 -> 0.05"
+    },
+    {
+      "t": "2026-12-16T20:30:09.074Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T20:36:25.992Z",
+      "note": "Reproduced (ModelerBlendEdgeTests.wedge, mesh tracks first vs last joint): square corner (-250,0) -> line x -126 mm; (250,0) -> +124 mm; (250,500) -> +126 mm; (-250,500) -> -124 mm. Every corner lands ~125 mm in from an end on a 500 mm line, none on an end. Cause confirmed: line blends match by fraction of the way round, so corners fold to quarter points."
+    },
+    {
+      "t": "2026-12-16T21:45:08.602Z",
+      "note": "Edge-ends walk caught a regression in my first cut: two curve ends a rounding apart (0.4999999999999998 vs 0.5) both survived as corners and the dedupe kept the wrong one, losing the far end ('no area'). Fixed by collapsing near-equal places; test curveToCurveSheet. Rebuilding probe to rerun walks."
+    },
+    {
+      "t": "2026-12-16T21:55:12.443Z",
+      "note": "owns these walks: modeler-follow-path-wedge-walk, modeler-blend-edge-ends-walk, modeler-wedge-turned-square-walk"
+    },
+    {
+      "t": "2026-12-16T22:06:31.548Z",
+      "note": "Fix: ModelerBlendMatch.byLine/ends (Sources/PhotonzCore/ModelerBlend.swift). With a line among the shapes, every shape is read on one common way round in four stretches (line's first end, out, far end, back); a closed shape holds at each end the corners on that side of its middle along the line, joined by edges that stay on that side (sign rule, so a 30 degree square sends two corners to each end), a side with no corner holds its furthest point; the rest spreads evenly by length. Every place along the line is mirrored onto both sides so the line's two sides meet point for point. Shape-to-shape blends untouched (old path)."
+    },
+    {
+      "t": "2026-12-16T22:06:31.628Z",
+      "note": "Chose the sign rule (corner's side of the shape's middle along the line) over an edge-angle rule because a tall thin rectangle turned 30 degrees would otherwise collapse its long edges to the ends; chose a level corner (45 degree diamond) to go to the line's middle rather than an end so the diamond stays symmetric."
+    },
+    {
+      "t": "2026-12-16T22:06:31.713Z",
+      "note": "Verified: ModelerBlendCornerTests (9 tests: user's wedge at 3 details both directions, 5 flat faces sorted [3,3,4,4,4], rectangle, circle spread within 0.01, 30 and 45 degree turns, square at the start, S curve to arch, flatFaces answer). All 67 blend tests + walks modeler-follow-path*, modeler-blend* (7) and new modeler-wedge-turned-square-walk green; full Scripts/test.sh green except AlignmentRedragPerfTests stopwatch under load (passes alone, folded into main-s-ci-goes-green-again-a-glass-test-that-fai)."
+    },
+    {
+      "t": "2026-12-16T22:06:31.806Z",
+      "note": "Agent side: sweeps entry now carries flatFaces (ModelerSweepMesh.flatFaces, nil past 32 planes); taught in recipes/modeling-sweeps.md (the Follow Path edge-ends section lives there, modeling.md maps to it) and modeling.md's answer list. New brief wedge-from-edge-to-square: PASS, 500x500x1000 mm, 5 flat faces, $0.52 (agent pushed a triangle rather than Follow Path)."
+    },
+    {
+      "t": "2026-12-16T22:06:31.895Z",
+      "note": "Reels: re-filmed Scripts/playtest/reels/modeler-day-wedge.json (713 frames, no blank, longest gap 18 ms) posted as an after; re-cut the whole day reel with cut-modeler-day.py as 'One day in the modeler, filmed (draft 4)'. Pictures checked: true-wedge-iso/right (flat faces, sharp edges), film-last and reel-0m46 at the user's draft-3 angle (no crease), t30/t45 (sound, no self-crossing)."
+    },
+    {
+      "t": "2026-12-16T22:06:31.985Z",
+      "note": "left rough: with the path meeting a kept-facing shape at a slant, the tilt eases along the path so sides between corners bow slightly (measured 2.5 mm off-plane at one joint in a 30 degree test with a rising path); not filed, the user's wedge and square-on paths are flat. left rough: concave shapes (L, star) fold every corner on one side to that end. Neither cleared the follow-up bar without a person seeing it."
     }
+  ],
+  "started": "2026-12-16T20:30:09.073Z",
+  "walks": [
+    "modeler-follow-path-wedge-walk",
+    "modeler-blend-edge-ends-walk",
+    "modeler-wedge-turned-square-walk"
   ]
 }

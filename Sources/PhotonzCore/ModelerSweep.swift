@@ -182,6 +182,26 @@ public struct ModelerSweepMesh: Sendable {
     public var corners: [(Vec3, Vec3, Vec3)] {
         triangles.map { (positions[$0.0], positions[$0.1], positions[$0.2]) }
     }
+
+    /// How many flat faces its surface is (a wedge from a line to a square:
+    /// 5, a box: 6), its triangles grouped by the plane they lie in, within
+    /// 0.01 degree; nil when it is more than `limit` of them, as a curved or
+    /// twisted surface is.
+    public func flatFaces(limit: Int = 32) -> Int? {
+        let size = max(1e-9, ModelerSweep.extent(positions))
+        let level = cos(0.01 * Double.pi / 180)
+        var planes: [(n: Vec3, d: Double)] = []
+        for t in triangles {
+            let a = positions[t.0]
+            let c = (positions[t.1] - a).cross(positions[t.2] - a)
+            guard c.length > 1e-12 * size * size else { continue }
+            let n = c.normalized, d = n.dot(a)
+            if planes.contains(where: { $0.n.dot(n) > level && abs($0.d - d) < 1e-6 * size }) { continue }
+            planes.append((n, d))
+            if planes.count > limit { return nil }
+        }
+        return planes.count
+    }
 }
 
 // MARK: Turning curves into points

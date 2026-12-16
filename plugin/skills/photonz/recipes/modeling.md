@@ -83,7 +83,7 @@ was made at, where it rests with no keys. It never passes its own base.
 
 `body.bounds` (`min`, `max` corners, metres), `body.volume` (0 while it is only
 open faces), `faces`, and when present `sweeps` (`length`, `volume`,
-`blendsInto`, any `trimmedAt`), `paths` (drawn paths waiting to be followed)
+`blendsInto`, `flatFaces`, any `trimmedAt`), `paths` (drawn paths waiting to be followed)
 and `cages` (smooth objects: points, faces, `closed`, their own `bounds`).
 These are your measurements: check them, not a picture, for sizes.
 

@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-16-one-day-in-the-modeler-filmed-draft-4.mp4",
+    "title": "One day in the modeler, filmed (draft 4)",
+    "added": "2026-12-16T21:55:55.439Z",
+    "task": "follow-path-from-a-line-to-a-square-makes-a-true",
+    "madeOn": "working tree on main after 57118200e, Photonz Probe",
+    "kind": "sample",
+    "notes": "Same cut as draft 3; only the wedge shot (about 0:40 to 0:50) is re-filmed: the square's corners now run to the line's ends, no crease"
+  },
+  {
+    "file": "2026-12-16-modeler-day-the-wedge-shot-re-filmed-with-corners-on-the-lin.mp4",
+    "title": "Modeler day: the wedge shot, re-filmed with corners on the line's ends",
+    "added": "2026-12-16T21:33:44.516Z",
+    "task": "follow-path-from-a-line-to-a-square-makes-a-true",
+    "madeOn": "working tree on main after 57118200e, Photonz Probe",
+    "kind": "after",
+    "notes": "Watch the far face: flat, every square corner runs to an end of the line, no crease into the middle"
+  },
+  {
     "file": "2026-12-16-one-day-in-the-modeler-filmed-draft-3.mp4",
     "title": "One day in the modeler, filmed (draft 3)",
     "added": "2026-12-16T17:47:12.440Z",

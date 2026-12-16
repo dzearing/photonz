@@ -1,0 +1,30 @@
+{
+  "feature": "Follow Path from a line to a square makes a true wedge",
+  "epic": "modeler-3d",
+  "summary": "Follow Path from a line to a shape now matches the shape by the line's two ends: each corner of the square runs to the nearer end of the line, so a square standing over a parallel line is a clean wedge of five flat faces with no crease into the line's middle.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured with ModelerBlendCornerTests and the walks modeler-follow-path-wedge-walk and modeler-wedge-turned-square-walk on the probe (Screen Recording granted, screen unlocked).",
+  "switched": {},
+  "try": [
+    { "do": "In a picture, choose Layer > Model a Solid, then pick Iso in the view menu at the top left of the modelling view." },
+    { "do": "With the Path tool (A), draw a 0.5 m line on the ground; with Rectangle (R, Left arrow for upright) draw a 0.5 m square standing a metre behind it." },
+    { "do": "With the Path tool (A), draw a path along the ground from the line's middle to the middle of the square's bottom edge." },
+    { "do": "Press U for Follow Path, click the line, then click the path.", "shot": "2026-12-16-true-wedge-iso-sc.png" },
+    { "do": "Turn the view to the right side: the ramp runs straight from the line to the square's top.", "shot": "2026-12-16-true-wedge-right-sc.png" },
+    { "do": "Before, for comparison: the same walk on the old build, iso and right.", "shot": "2026-12-16-edge-ends-3-wedge-sc.png" },
+    { "do": "Watch the re-cut reel 'One day in the modeler, filmed (draft 4)' on the Reels page at 0:46, the moment you flagged in draft 3.", "shot": "2026-12-16-true-wedge-reel-0m46.png" },
+    { "do": "Draw the square turned 30 or 45 degrees about the path and Follow Path again: corners go to their nearer end; a diamond's top and bottom go to the line's middle.", "shot": "2026-12-16-true-wedge-t45-back-sc.png" }
+  ],
+  "evaluate": [
+    "Is the wedge at 0:46 of draft 4 the shape you expected from a line and an upright square?",
+    "With the square turned 30 degrees, is two corners to each end of the line what you expect, with the long sides twisting between them?",
+    "With a diamond (45 degrees), should the top and bottom corners meet the line's middle as they do now, or should they pick an end?",
+    "A circle to a line now starts at its leftmost and rightmost points and spreads evenly along the line on each side; does that read right?"
+  ],
+  "rough": [
+    "Measured before the fix: in your wedge every square corner landed about 125 mm in from an end of the 500 mm line (x = -126, +124, +126, -124 mm), none on an end. After: all four within 0.1 mm of an end, 5 flat faces (2 three sided, 3 four sided), none bending more than 0.01 degree.",
+    "When the path meets the square at a slant (not square to it), each slice along the way tilts toward the square, so the sides between corners bow very slightly instead of lying dead flat; with the path square to the shape, as in your wedge, they are flat.",
+    "A shape with dents (an L, a star) holds every corner on one side of its middle at that end of the line, so its steps fold onto the end; convex shapes (squares, rectangles, turned squares, circles) behave as you would expect.",
+    "The turned-square pictures are framed from a fixed camera and partly cropped; they show the solids are sound, not a polished angle.",
+    "The model eval's new wedge brief passed (500 x 500 x 1000 mm, five flat faces), but the agent built it by pushing a triangle rather than with Follow Path from a line; both are fine ways to the same wedge."
+  ]
+}

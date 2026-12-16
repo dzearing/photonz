@@ -66,7 +66,13 @@ in one plane join into one flat shape (the answer gives its path id).
 
 An end can be a line or a curve (an open `drawPath`), met anywhere along it:
 `followPath` with `profile` its id and `path` a path from it to the other
-end. A line to a shape is a closed wedge, the line its sharp edge. A line or
+end. A line to a shape is a closed wedge, the line its sharp edge: the
+shape's corners on each side of its middle (along the line) run to that end
+of the line, the edges between them shrink to it, and the rest runs along the
+line (a smooth shape from its two points furthest along it, spread evenly).
+So a square standing over a line parallel to it is 5 flat faces; check the
+`sweeps` entry's `flatFaces` (nil when a side curves or twists, as it does
+for a square turned on the path). A line or
 curve to another is an open panel (`capped` false, `volume` 0): a curved
 sheet, a twisted quad, a straight edge flowing into an arch. Both lines and
 the path in one plane make one flat shape instead (four sided between two
