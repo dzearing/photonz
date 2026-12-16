@@ -1,0 +1,35 @@
+{
+  "id": "an-inner-glow-on-a-shape-with-no-fill-glows-insi",
+  "title": "An inner glow on a shape with no fill glows inside the shape's outline, the way it does with a fill",
+  "goal": "Putting an inner glow (or an inner shadow) on a rectangle, oval or closed path that has only an outline and no fill should still glow inward from the edge across the shape's inside. Today nothing visible appears.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 0.06,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-16T23:44:49.024Z",
+  "updated": "2026-12-16T23:44:49.169Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-16: \"if i apply an inner glow to an object without a fill, it doesn't appear. (for example a rectangle)\". Not reproduced in the app from the intake window (the MCP cannot set an inner glow); the runner must reproduce first.\n\nSuspected cause, from the code: Sources/PhotonzRender/DocumentRenderer.swift, innerShadowed(_:shadow:) about line 4549, which inner glows also use (shadowed() turns each GlowEffect into a ShadowStyle via GlowEffect.asShadow and runs it through innerShadowed, line 4467). Its mask is the rendered layer's own alpha (CIColorMatrix keeping A). With no fill, the alpha is only the outline's 2 pt, so the glow is clipped to the thin stroke and reads as nothing. Photoshop draws a shape's inner effects inside the shape even when its fill is 0 percent.\n\nLikely fix: for a closed shape layer (rectangle, ellipse, rounded rectangle, closed path), build the inner-effect mask from the shape's filled outline (the same path the fill would paint, antialiased the same way), not from what was painted; keep the painted alpha for everything else. Watch the comment at line 4462: inner casts must not change what the layer COVERS, so the glow lands only inside the outline and the layer's hit area is not grown. Check LayerEffects.swift around line 835 ('an inner glow on a shape that is already bright reads as nothing') in case a guard there also hides it.",
+  "acceptance": [
+    "Reproduce first, in the Next release: a rectangle with a 2 pt outline and no fill, Effects > Inner Glow at its default settings. Write in the audit what is drawn (a render, and the glow's measured coverage inside the rectangle: how much of the interior changes from the background).",
+    "After the fix, the same rectangle glows inward from its edge across its inside, matching the glow on the same rectangle with a fill set to 0 percent opacity, within 2 levels per pixel. The background shows through the unglowed middle. The same holds for an oval, a rounded rectangle and a closed Pen path, and for Inner Shadow.",
+    "An open path, a line, an arrow and words are unchanged (they have no inside; their inner effects keep reading off what they paint), and a filled shape's inner glow is pixel-identical to before.",
+    "Effects on a layer that is a picture are unchanged.",
+    "A render test in Scripts/test.sh holds the unfilled rectangle, oval and Pen path cases and the unchanged ones.",
+    "The audit under queue/audits/ shows before and after for each case at full size.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T23:44:49.026Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-16T23:44:49.168Z",
+      "note": "seq 4120 -> 0.06"
+    }
+  ]
+}
