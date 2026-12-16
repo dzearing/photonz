@@ -1,0 +1,27 @@
+{
+  "id": "the-app-crashed-in-closure-1-in-playtestwalkcame",
+  "title": "The app crashed in closure #1 in PlaytestWalkCamera.start",
+  "goal": "Crash watch caught a crash in the loop's probe app at 2026-12-16 08:59:05.00 -0800: EXC_BREAKPOINT (SIGTRAP) in closure #1 in PlaytestWalkCamera.start(_:windowSize:). Read the report, reproduce it, fix the cause, and add a test that would have caught it.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 4110,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-16T18:09:52.486Z",
+  "updated": "2026-12-16T18:09:52.489Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Report: /Users/dzearing/Library/Logs/DiagnosticReports/Photonz Probe-2026-12-16-085905.ips\nException: EXC_BREAKPOINT SIGTRAP\nMessages: \nStack (app frames):\nclosure #1 in PlaytestWalkCamera.start(_:windowSize:) (PlaytestWalkCamera.swift)",
+  "acceptance": [
+    "Reproduced (or the exact conditions shown from the report) before the fix",
+    "The cause fixed in Photonz code, with a test or walk that fails before and passes after",
+    "crash-watch shows no new report with this signature for a week of walks"
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T18:09:52.488Z",
+      "note": "created (crash-watch)"
+    }
+  ]
+}
