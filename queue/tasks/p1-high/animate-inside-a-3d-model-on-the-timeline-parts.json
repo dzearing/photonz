@@ -1,0 +1,36 @@
+{
+  "id": "animate-inside-a-3d-model-on-the-timeline-parts",
+  "title": "Animate inside a 3D model on the timeline: parts that move, turn and fade on their own, and shape values (a push-pull, a blend, a bevel) that change over time",
+  "goal": "On a video, a person can key the parts of a model separately (a door swings open on its hinge, a roof lifts off, a drawer slides out) and key the numbers that made its shape (how far a face is pulled, how far a blend has grown, how round an edge is), so a model can build itself or come apart on screen. Materials and colours of a part can be keyed too.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.16,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-16T02:52:05.538Z",
+  "updated": "2026-12-16T02:52:06.196Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
+  "acceptance": [
+    "Reproduce first: in the audit, with pictures, what can be keyed on a model layer today (from code: position, scale, rotation, rotationX/Y, depth, opacity, glow, shadow, blur, the scene camera and light, move_piece moves) and confirm in a walk that nothing inside the model (a part, a push-pull distance, a material) can be keyed.",
+    "UI first in the mock, held to the modeler UX bar (objectives modeler-3d): parts of a model appear as rows under the model's layer in the timeline, folded by default, using the timeline's own key lanes and Add Key; no second timeline. Count the controls added and justify each.",
+    "Parts keyed on their own: a part's or group's place, turn (about a pivot it can be given: a door's hinge edge, picked with one click on an edge), size and opacity. A walk keys the house's front door opening 90 degrees on its hinge over 1 s and the roof lifting 1 m, and frames at 0, 0.5 and 1 s show the door hinged at its edge (measured: the hinge edge moves under 1 mm) and nothing else in the house moving.",
+    "Shape values keyed: a push-pull distance, a Follow Path blend's progress along its path, a bevel's size, a cage crease weight, each from the step's own history so the solid rebuilds at every frame. Measured: a box push-pulled from 0 to 2 m over 2 s has its height within 1 mm of the keyed curve at ten sampled frames; playback holds 30 fps on the house at preview size (frame times in the audit), with a cached rebuild where a frame repeats.",
+    "A part's material and colour keyed: colour crossfades; switching material (wood to glass) dissolves over the key's span, never pops (floor 11: every change tweens).",
+    "Build on, don't fork: reuse the layer key lanes and curves (PropertyKeys, LayerMotion), the parts task's part rows and pivots, and the real light renderer; depends on groups-and-components-in-the-modelling-view-sepa for parts.",
+    "Agents: keying a part or a shape value is a step an agent can call (by part name and step id), named in the modelling recipe per the runner rule, with one Scripts/model-eval.sh brief that animates a door opening and checks the hinge by reading frames.",
+    "A short reel in queue/audits/ (the house assembling itself: floor, walls rising by push-pull, roof dropping on, door swinging open) judged at full size and frame by frame per the agency bar; audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T02:52:05.572Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-16T02:52:06.195Z",
+      "note": "seq 307.5 -> 0.16"
+    }
+  ]
+}

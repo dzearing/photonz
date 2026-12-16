@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.12,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:17:33.160Z",
-  "updated": "2026-12-16T00:30:46.974Z",
+  "updated": "2026-12-16T01:10:36.187Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Daily digest design review 2026-12-14, judging the focus as a user: every modeler audit starts with a picture and Layer > Model a Solid (queue/audits/2026-12-14-house-1-front-right-textured-sc.png shows the Image chip while modelling). The manager pass of 2026-12-13 left this as an open thread (queue/manager/2026-12-13-1455.md, Open threads). Focus success item 1 needs it. Memory: the user wants a standard Mac File menu, New = Image or Video only.\n\nUser, 2026-12-15 (pulled from seq 210 to 0.12): \"when I create a new image, i am seeing like... 2d tools - drawing, painting, etc how will 3d integrate\" and before it \"explain to me how i get into this mode\". Today: Photonz Next, Layer > Model a Solid (EditorCommands.swift:2265, flag next-modeler, on by default in Next only); nothing else opens it, no double click on a model layer.",
@@ -39,6 +39,22 @@
     {
       "t": "2026-12-16T00:30:46.973Z",
       "note": "seq 210 -> 0.12"
+    },
+    {
+      "t": "2026-12-16T00:56:24.721Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T01:01:09.368Z",
+      "note": "Adversarial review before building: (1) a newcomer at Next starts with Cmd N, New Image, and sees only 2D tools; nothing on screen says 3D exists. (2) A tool bar holds tools: the 3D entry is the 3D tool set's entry (like the Blade on a video's bar), picking it swaps the bar to the modelling tools on a new model, or steps into the picked model. (3) A Photoshop user double clicks a smart object's THUMBNAIL to open it, and the NAME to rename; so a model layer's thumbnail steps in, the name still renames. On the canvas a double click on a model steps in, the way it descends into a group. (4) The modelling view already starts an empty model with Rectangle in hand, so the clicks from launch are Cmd N, New Image, 3D, corner, corner: 4 clicks plus a key, against SketchUp's template, Rectangle, corner, corner (4 clicks). (5) The Layers list cannot show a model's parts yet: parts are task groups-and-components-in-the-modelling-view-sepa, not built; this task names it in rough. (6) The chip: while modelling it reads Model with a cube and no chevron, since the mode list does not apply inside the modelling view. Chose the tool bar entry over a New option because the user settled New as Image or Video (2026-10-22)."
+    },
+    {
+      "t": "2026-12-16T01:10:36.186Z",
+      "note": "owns these walks: modeler-door-walk"
     }
+  ],
+  "started": "2026-12-16T00:56:24.720Z",
+  "walks": [
+    "modeler-door-walk"
   ]
 }

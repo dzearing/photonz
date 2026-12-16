@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.678Z",
-  "updated": "2026-12-15T21:50:12.471Z",
+  "updated": "2026-12-16T01:51:05.109Z",
   "deps": [
     "move-rotate-and-scale-in-the-modelling-view-with"
   ],
@@ -54,6 +54,10 @@
     {
       "t": "2026-12-15T21:50:12.470Z",
       "note": "seq 150 -> 0.15"
+    },
+    {
+      "t": "2026-12-16T01:51:05.108Z",
+      "note": "From someone-who-has-never-used-photonz-finds-3d-mode (2026-12-15): its checklist asks that on stepping into a model the Layers list shows the model's parts. Today the list shows the model as one layer (Modelled Solid) while modelling; the parts belong here. When parts land, stepping in from the 3D Model entry or a double click should show them in Layers."
     }
   ]
 }
