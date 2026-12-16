@@ -25084,3 +25084,18 @@
 {"t":"2026-12-16T20:16:00.191Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
 {"t":"2026-12-16T20:16:01.245Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
 {"t":"2026-12-16T20:16:45.647Z","ev":"task_pending","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":"in_progress","note":"Straight-edge Bevel landed (101f0c3b7). Left pending: curved and swept edges, curved-panel seams, a size that changes along an edge, test (i), the roof-ridge handle picture, and 60 fps on 200 faces (282 ms debug today). See log."}
+{"t":"2026-12-16T20:30:08.864Z","ev":"slice_pass","walks":11,"passed":10,"failed":1,"seconds":491,"of":1333,"couldNotRun":0,"timedOut":false,"rotating":true,"from":235,"to":237,"moved":2}
+{"t":"2026-12-16T20:30:09.079Z","ev":"task_started","id":"follow-path-from-a-line-to-a-square-makes-a-true","title":"Follow Path from a line to a square makes a true wedge: each corner of the square runs to an end of the line","priority":"p1-high"}
+{"t":"2026-12-16T20:30:38.230Z","ev":"task_created","id":"walk-testing-takes-minutes-not-hours-a-lean-set","priority":"p1-high","title":"Walk testing takes minutes, not hours: a lean set that runs in under 15 minutes and still catches what breaks"}
+{"t":"2026-12-16T20:30:38.392Z","ev":"task_resequenced","id":"walk-testing-takes-minutes-not-hours-a-lean-set","from":4120,"to":0.01}
+{"t":"2026-12-16T20:36:25.994Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T21:45:08.604Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T21:55:12.445Z","ev":"task_walks","id":"follow-path-from-a-line-to-a-square-makes-a-true","walks":["modeler-follow-path-wedge-walk","modeler-blend-edge-ends-walk","modeler-wedge-turned-square-walk"]}
+{"t":"2026-12-16T22:06:13.458Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T22:06:31.550Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T22:06:31.630Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T22:06:31.715Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T22:06:31.808Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T22:06:31.897Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T22:06:31.987Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
+{"t":"2026-12-16T22:07:03.565Z","ev":"task_done","id":"follow-path-from-a-line-to-a-square-makes-a-true","from":"in_progress","note":"Line blends now match shapes by the line's ends (ModelerBlend.byLine): the user's wedge goes from every corner ~125 mm in from an end to all four on the ends within 0.1 mm, 5 flat faces. flatFaces in the sweep answer + skill + model-eval brief (pass). Verified by ModelerBlendCornerTests, all blend tests, 8 modeler walks incl. new turned-square walk, full test.sh; wedge shot re-filmed and day reel re-cut as draft 4. Commit 96aac0d98."}

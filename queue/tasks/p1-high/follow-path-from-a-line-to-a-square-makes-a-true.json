@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.05,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T18:49:40.403Z",
-  "updated": "2026-12-16T22:06:31.986Z",
+  "updated": "2026-12-16T22:07:03.564Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-16, watching the filmed reel queue/reels/2026-12-16-one-day-in-the-modeler-filmed-draft-3.mp4 at about 0:46: \"wedges are incorrect. I expected the bottom corners of the square to line to the edges of the target line. Instead, only the top corners did while the bottom seem to align to the center... It's not a wedge!\" The frames are in queue/audits/2026-12-16-user-wedge-folds-to-centre.jpg: the far face has a crease running into the middle of the line.\n\nSuspected cause (read from the code, not yet confirmed in a test): Sources/PhotonzCore/ModelerBlend.swift, ModelerBlendMatch.init, about lines 230 to 320. A line is kept as an outline that goes out along it and comes back ('mirrored'), and every shape is matched by its fraction of the way round its outline (walked.cumulative / length - offset). A square's four corners sit at 0, 0.25, 0.5 and 0.75 of the way round. After folding ('folded(u) = min(v, 1-v)'), the corners at 0 and 0.5 land on the line's ends, and the ones at 0.25 and 0.75 land at fold 0.25, the line's MIDDLE. That is exactly what the user sees.\n\nA true wedge needs the matching to go by corners, not by the fraction of the way round. The square's outline is split at the two corners chosen as the line's ends, and each half (one edge parallel to the line plus half of each side edge, or better, the parallel edge only with the side edges collapsed to the ends) is spread over the line's way out or way back. A likely shape for this: pick the square's two opposite sides whose direction best matches the line's. Map one of them along the line's way out and the other along its way back. Map each of the two side edges to a single end of the line (all of their columns at fold 0 or 0.5). For a smooth shape (a circle), spread by fraction within each half, starting at the two points nearest the line's ends.\n\nShipped in 6484361c6 by task follow-path-blends-from-one-shape-into-another-a, which is done. Its acceptance asked for a wedge, and the audit pictures (queue/audits/2026-12-16-edge-ends-3-wedge-sc.png, -5) show the crease too. So this is a promise that was missed, not a new feature. Keep the user's earlier blend rulings from that task: ends keep their drawn place and facing; all-flat gives one flat face; a mixed flat and tilted pair is refused.",
@@ -72,6 +72,10 @@
     {
       "t": "2026-12-16T22:06:31.985Z",
       "note": "left rough: with the path meeting a kept-facing shape at a slant, the tilt eases along the path so sides between corners bow slightly (measured 2.5 mm off-plane at one joint in a 30 degree test with a rising path); not filed, the user's wedge and square-on paths are flat. left rough: concave shapes (L, star) fold every corner on one side to that end. Neither cleared the follow-up bar without a person seeing it."
+    },
+    {
+      "t": "2026-12-16T22:07:03.562Z",
+      "note": "Line blends now match shapes by the line's ends (ModelerBlend.byLine): the user's wedge goes from every corner ~125 mm in from an end to all four on the ends within 0.1 mm, 5 flat faces. flatFaces in the sweep answer + skill + model-eval brief (pass). Verified by ModelerBlendCornerTests, all blend tests, 8 modeler walks incl. new turned-square walk, full test.sh; wedge shot re-filmed and day reel re-cut as draft 4. Commit 96aac0d98."
     }
   ],
   "started": "2026-12-16T20:30:09.073Z",
@@ -79,5 +83,6 @@
     "modeler-follow-path-wedge-walk",
     "modeler-blend-edge-ends-walk",
     "modeler-wedge-turned-square-walk"
-  ]
+  ],
+  "completed": "2026-12-16T22:07:03.563Z"
 }
