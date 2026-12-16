@@ -189,12 +189,13 @@ public enum ModelerStep: Hashable, Sendable {
     /// A path that ends on (or passes through) other lone shapes blends
     /// into them (`ModelerBlend.swift`), unless `into` says otherwise.
     case followFace(ModelerFaceChoice, along: ModelerPathChoice, hold: ModelerSweepHold, capped: Bool,
-                    into: ModelerBlendInto = .found, ease: ModelerBlendEase = .even)
+                    into: ModelerBlendInto = .found, ease: ModelerBlendEase = .even, curve: EasingCurve? = nil)
     /// A blended sweep's change of shape reset: where along the path it
     /// happens (`ease`), and its shapes' seams turned round their outlines
     /// (`turns`, one per shape after the start, a fraction of the way
-    /// round). Nil keeps what it had.
-    case blendSweep(Int, ease: ModelerBlendEase?, turns: [Double]?)
+    /// round). Nil keeps what it had. A named `ease` clears a drawn curve;
+    /// a drawn `curve` (`cubic-bezier`) wins over the named ease.
+    case blendSweep(Int, ease: ModelerBlendEase?, turns: [Double]?, curve: EasingCurve? = nil)
     /// A drawn path taken away.
     case erasePath(Int)
     /// The whole open surface a face is part of turned over, its back made
@@ -413,7 +414,7 @@ extension ModelerBody {
             return try addSweep(sweep)
         case .drawPath(let path):
             return try addPath(path)
-        case .followFace(let choice, let along, let hold, let capped, let into, let ease):
+        case .followFace(let choice, let along, let hold, let capped, let into, let ease, let curve):
             // A shape (a drawn closed flat path) is a profile as a face is, and
             // a drawn line or curve is an end (a wedge's edge, a panel's side).
             var fid: Int
@@ -422,11 +423,15 @@ extension ModelerBody {
             } else {
                 fid = try face(choice, last: last)
             }
-            return try followPath(face: fid, along: along, hold: hold, capped: capped, into: into, ease: ease).sweep
-        case .blendSweep(let id, let ease, let turns):
+            return try followPath(face: fid, along: along, hold: hold, capped: capped, into: into, ease: ease, curve: curve).sweep
+        case .blendSweep(let id, let ease, let turns, let curve):
             guard var sweep = sweeps?[id] else { throw ModelerError.noSuchFace }
             guard var blend = sweep.blend else { throw ModelerError.wouldBreak("that sweep carries one shape and has no blend to change") }
-            if let ease { blend.ease = ease }
+            if let ease {
+                blend.ease = ease
+                blend.curve = nil
+            }
+            if let curve { blend.curve = curve }
             if let turns {
                 for (k, t) in turns.enumerated() where k < blend.sections.count { blend.sections[k].turn = t }
             }
@@ -497,8 +502,8 @@ extension ModelerBody {
         case .transformSolid(let c, _, _): subject = "the solid with " + faceName(c)
         case .followPath(_, let reshape): subject = reshape.map { "sweep \($0)" } ?? "the sweep"
         case .drawPath: subject = "the path"
-        case .followFace(let c, _, _, _, _, _): subject = faceName(c) + " swept along its path"
-        case .blendSweep(let id, _, _): subject = "sweep \(id)"
+        case .followFace(let c, _, _, _, _, _, _): subject = faceName(c) + " swept along its path"
+        case .blendSweep(let id, _, _, _): subject = "sweep \(id)"
         case .erasePath(let id): subject = "path \(id)"
         case .smooth(let c): subject = "the solid with " + faceName(c)
         case .cage(let id, _): subject = id.map { "smooth object \($0)" } ?? "the smooth object"
@@ -514,7 +519,7 @@ extension ModelerBody {
             return "the shape or line lies outside \(subject), or a line on it never reaches from edge to edge, so nothing was cut."
         case .noSuchFace:
             if case .followPath = step { return "there is no \(subject); the last answer lists the body's sweeps." }
-            if case .followFace(_, .loop, _, _, _, _) = step { return "there is no face with that id to follow round; the last answer lists the body's faces." }
+            if case .followFace(_, .loop, _, _, _, _, _) = step { return "there is no face with that id to follow round; the last answer lists the body's faces." }
             return "there is no \(subject); the last answer lists the body's faces."
         case .notAFlatFace:
             if case .followFace = step { return "\(subject) is not made: only a flat face can be a profile." }
@@ -701,7 +706,7 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             return Sweep(id: id, hold: sweep?.hold.rawValue ?? "follow", closed: m.closed, capped: sweep?.capped ?? true,
                          length: Self.rounded(length), volume: Self.rounded(vol),
                          trimmedAt: m.trimmedAt.isEmpty ? nil : m.trimmedAt.map(Self.triple),
-                         blendsInto: sweep?.blend?.sections.count, ease: sweep?.blend?.ease.rawValue)
+                         blendsInto: sweep?.blend?.sections.count, ease: sweep?.blend?.easeWord)
         }
         let smooth = body.cageMeshes(.render)
         cages = smooth.isEmpty ? nil : smooth.compactMap { id, m in
@@ -847,7 +852,7 @@ extension AgentTools {
                 "whole": ["type": "boolean"],
                 "copies": ["type": "integer", "minimum": 1],
                 "between": ["type": "integer", "minimum": 1],
-                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a trim round an opening, a rail along a coil, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, for what a hand slides along on a slope); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one face but not the other it is refused; two flat shapes and a path all in one plane join into one flat shape, its id the answer's); a line or curve (an open drawPath) is an end too, met anywhere along it: line to shape makes a wedge, line to line an open panel; \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut or easeInOut says where along the path the change happens.", "properties": [
+                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a trim round an opening, a rail along a coil, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, for what a hand slides along on a slope); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one face but not the other it is refused; two flat shapes and a path all in one plane join into one flat shape, its id the answer's); a line or curve (an open drawPath) is an end too, met anywhere along it: line to shape makes a wedge, line to line an open panel; \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut, easeInOut or a drawn curve [x1, y1, x2, y2] (cubic-bezier) says where along the path the change happens.", "properties": [
                     "profile": ["type": ["array", "object", "integer", "string"]],
                     "holes": ["type": "array"],
                     "path": ["type": ["array", "object", "integer"]],
@@ -856,10 +861,10 @@ extension AgentTools {
                     "open": ["type": "boolean"],
                     "reshape": ["type": "integer"],
                     "into": ["type": ["string", "integer", "array"]],
-                    "ease": ["type": "string", "enum": ["even", "easeIn", "easeOut", "easeInOut"]],
+                    "ease": ["type": ["string", "array"], "description": "even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier."],
                 ]],
-                "blend": ["type": "integer", "description": "A blended sweep's id: with \"ease\" (even, easeIn, easeOut, easeInOut) moves where along its path the change of shape happens; with \"turn\" (a fraction of the way round, or a list, one per shape after the start) turns that shape's seam round its outline when the automatic match is not the one you want."],
-                "ease": ["type": "string", "enum": ["even", "easeIn", "easeOut", "easeInOut"]],
+                "blend": ["type": "integer", "description": "A blended sweep's id: with \"ease\" (even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier) moves where along its path the change of shape happens; with \"turn\" (a fraction of the way round, or a list, one per shape after the start) turns that shape's seam round its outline when the automatic match is not the one you want."],
+                "ease": ["type": ["string", "array"], "description": "A blend's: even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier."],
                 "turn": ["type": ["number", "array"]],
                 "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
                 "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
@@ -1354,16 +1359,44 @@ extension AgentTools {
             }
         }
         var ease = ModelerBlendEase.even
-        if let word = o["ease"]?.stringValue {
-            guard let e = Self.blendEase(word) else { return fail("ease is even, easeIn, easeOut or easeInOut.") }
-            ease = e
+        var curve: EasingCurve?
+        if let raw = o["ease"] {
+            switch Self.blendTiming(raw) {
+            case .success(let timing):
+                if let e = timing.ease { ease = e }
+                curve = timing.curve
+            case .failure(let error): return fail(error.message)
+            }
         }
-        return .success(.followFace(face, along: along, hold: hold, capped: !(o["open"]?.boolValue ?? false), into: into, ease: ease))
+        return .success(.followFace(face, along: along, hold: hold, capped: !(o["open"]?.boolValue ?? false), into: into,
+                                    ease: ease, curve: curve))
     }
 
     static func blendEase(_ word: String) -> ModelerBlendEase? {
         let key = word.lowercased().filter { $0.isLetter }
         return ModelerBlendEase.allCases.first { $0.rawValue.lowercased() == key }
+    }
+
+    struct BlendTiming {
+        var ease: ModelerBlendEase?
+        var curve: EasingCurve?
+    }
+
+    /// A blend's `ease`: a named one, or a drawn curve as the four numbers
+    /// of `cubic-bezier(x1, y1, x2, y2)`, its handles' runs along the path
+    /// (x) from 0 to 1.
+    static func blendTiming(_ raw: AgentJSON) -> Result<BlendTiming, AgentToolError> {
+        let words = "ease is even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier, x1 and x2 from 0 to 1."
+        if let word = raw.stringValue {
+            guard let e = blendEase(word) else { return .failure(AgentToolError(words)) }
+            return .success(BlendTiming(ease: e))
+        }
+        guard let list = raw.arrayValue, list.count == 4 else { return .failure(AgentToolError(words)) }
+        let n = list.compactMap(\.doubleValue)
+        guard n.count == 4, n.allSatisfy(\.isFinite), (0...1).contains(n[0]), (0...1).contains(n[2]) else {
+            return .failure(AgentToolError(words))
+        }
+        return .success(BlendTiming(curve: .custom(x1: n[0], y1: n[1], x2: n[2], y2: n[3])))
     }
 
     /// {"blend": a sweep's id, "ease", "turn": a number or one per shape}:
@@ -1372,9 +1405,14 @@ extension AgentTools {
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError("blend: \(words)")) }
         guard let id = step["blend"]?.intValue else { return fail("blend is a blended sweep's id from the answer's sweeps.") }
         var ease: ModelerBlendEase?
-        if let word = step["ease"]?.stringValue {
-            guard let e = blendEase(word) else { return fail("ease is even, easeIn, easeOut or easeInOut.") }
-            ease = e
+        var curve: EasingCurve?
+        if let raw = step["ease"] {
+            switch blendTiming(raw) {
+            case .success(let timing):
+                ease = timing.ease
+                curve = timing.curve
+            case .failure(let error): return .failure(AgentToolError("blend: \(error.message)"))
+            }
         }
         var turns: [Double]?
         if let raw = step["turn"] {
@@ -1386,8 +1424,8 @@ extension AgentTools {
                 return fail("turn is a fraction of the way round each shape's outline (0.25 a quarter), or a list, one per shape after the start.")
             }
         }
-        guard ease != nil || turns != nil else { return fail("say ease, turn or both.") }
-        return .success(.blendSweep(id, ease: ease, turns: turns))
+        guard ease != nil || curve != nil || turns != nil else { return fail("say ease, turn or both.") }
+        return .success(.blendSweep(id, ease: ease, turns: turns, curve: curve))
     }
 
     /// {"move" | "rotate" | "scale": face or [faces], ...}: what moves, the

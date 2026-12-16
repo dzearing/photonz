@@ -571,7 +571,7 @@ extension ModelerSweep {
                 local.append([t.local])
                 blendToMatch?.sections[k].profile = ModelerBlend.reread(section.profile, from: f, across: t.across, up: t.up)
             }
-            tilts = (0..<V).map { ModelerBlendMatch.through(local, at: places, ease: .even, t: along[$0] / total).first ?? ModelerXY(0, 0) }
+            tilts = (0..<V).map { ModelerBlendMatch.through(local, at: places, amount: { $0 }, t: along[$0] / total).first ?? ModelerXY(0, 0) }
         }
 
         let match = try blendToMatch.map { try ModelerBlendMatch(start: startToMatch, blend: $0, detail: detail) }

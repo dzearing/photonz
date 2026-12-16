@@ -1,0 +1,47 @@
+{
+ "feature": "Follow Path blends: reshape the end shape afterwards, and draw the blend's curve",
+ "epic": "modeler-3d",
+ "summary": "A blend stays editable after it is made: with Select over it, the points of every shape it blends through show where that shape stands, the circle at the far end included, and dragging one reshapes that shape on its own plane while the whole tube follows, as one undo. Where along the path the change happens can now be a curve you draw (right-click > Blend > Draw a Curve), beside Even, Ease In, Ease Out and Ease In and Out.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Open the modelling view (Model a Solid). Walks: modeler-follow-path-blend-walk (by hand, steps 6b to 6e are this slice) and modeler-blend-ease-walk (the same blend under each curve, real light).",
+ "switched": {},
+ "try": [
+  {
+   "do": "Make the upright square to circle U tube as before (R and C with the Left arrow, the Pen for the U, then U, click the square, click the U).",
+   "shot": "2026-12-16-blend-reshape-3-blended-sc.png"
+  },
+  {
+   "do": "Press Space for Select and hover the tube: the path, the square and the circle show with their points; hover the circle's far point and it rings red.",
+   "shot": "2026-12-16-blend-reshape-6b-end-shape-points-sc.png"
+  },
+  {
+   "do": "Drag that point outward: the circle end stretches into an egg as you drag and the whole tube follows; the end stays standing where you drew it.",
+   "shot": "2026-12-16-blend-reshape-6c-circle-reshaped-sc.png"
+  },
+  {
+   "do": "Right-click the tube, Blend > Draw a Curve: drag the two handles, then Use This Curve. The notice says Blend: Drawn Curve.",
+   "shot": "2026-12-16-blend-reshape-6d-draw-a-curve-sc.png"
+  },
+  {
+   "do": "Press Command Z twice: the drawn curve comes off, then the circle is round again, one undo each.",
+   "shot": "2026-12-16-blend-reshape-6e-reshape-undone-sc.png"
+  },
+  {
+   "do": "Compare the same square to circle under each curve: Even, Ease In, Ease Out, Ease In and Out, and a drawn curve that holds the square almost to the end.",
+   "shot": "2026-12-16-blend-ease-each.png"
+  }
+ ],
+ "evaluate": [
+  "Is dragging the circle's points after the blend the way you expected to reshape an end?",
+  "Do two points on a circle (its start and the point opposite) give you enough to shape it, or do you want more points on a drawn circle?",
+  "Is right-click > Blend > Draw a Curve where you would look for the blend's curve?",
+  "Does the drawn curve's picture (square held, quick flare at the end) show the control you meant by a custom curve?"
+ ],
+ "rough": [
+  "A circle has only two points to drag (its start and the point opposite), so pulling one makes an egg rather than a free shape; a drawn shape with more points gives more control. Left in this task's log.",
+  "The curve editor's popover opens beside the right-click point and can sit over part of the tube while it is open; it closes on Use This Curve. Left in this task's log.",
+  "Each move of a drag on an end shape checks the whole tube (a blend's shape everywhere hangs on both ends): 34 ms a move in a debug build, 1.24 ms median and 2.74 ms worst with the sources built -O as the app is. Measured in ModelerSweepPerfTests.",
+  "Fixed on the way: the real light picture kept a mesh by its triangle count, size and first and last corner, so two blends differing only in their curve (or a blend re-eased from the right-click menu) drew the first one's shape; it now reads the shape through as well (LitMeshShapeKeyTests).",
+  "An agent cannot yet reshape one end shape of an existing blend in place (followPath reshape takes a whole new sweep and drops the blend); it undoes and blends again. Left in this task's log.",
+  "No mock covers Follow Path blends; built to the user's words of 2026-12-15 (a custom curve, end shapes editable after the blend)."
+ ]
+}

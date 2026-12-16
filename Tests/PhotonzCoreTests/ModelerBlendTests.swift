@@ -329,7 +329,7 @@ struct ModelerBlendStepTests {
     @Test("An agent draws a square, a circle and a path between them, and followPath blends; the answer says so, and blend resets the ease and turns the seam")
     func agentBlends() throws {
         let call = try AgentModelerTests.call(Self.squareCirclePath)
-        guard case .followFace(_, _, _, _, let into, let ease)? = call.steps.last else {
+        guard case .followFace(_, _, _, _, let into, let ease, _)? = call.steps.last else {
             Issue.record("not a followPath step")
             return
         }
@@ -358,7 +358,7 @@ struct ModelerBlendStepTests {
     @Test("into none carries the square unchanged and leaves the circle lying there")
     func intoNone() throws {
         let call = try AgentModelerTests.call(#"{"steps": [{"followPath": {"profile": 1, "path": 2, "into": "none"}}]}"#)
-        guard case .followFace(_, _, _, _, let into, _)? = call.steps.first else { Issue.record("not followPath"); return }
+        guard case .followFace(_, _, _, _, let into, _, _)? = call.steps.first else { Issue.record("not followPath"); return }
         #expect(into == ModelerBlendInto.none)
     }
 

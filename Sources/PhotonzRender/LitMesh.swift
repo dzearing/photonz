@@ -137,6 +137,25 @@ public struct LitMesh: @unchecked Sendable {
 
     public var triangleCount: Int { surfaceOfTriangle.count }
 
+    /// A cheap print of its shape for the traced picture's keys: up to 97
+    /// corners read evenly through it (ends included), so two meshes with
+    /// the same count, size and ends but a different middle (two Follow
+    /// Path blends eased differently) are told apart. `LitMeshShapeKeyTests`.
+    public var shapeKey: Int {
+        var hasher = Hasher()
+        let n = positions.count
+        hasher.combine(n)
+        guard n > 0 else { return hasher.finalize() }
+        let reads = min(n, 97)
+        for k in 0..<reads {
+            let p = positions[reads == 1 ? 0 : k * (n - 1) / (reads - 1)]
+            hasher.combine(p.x.bitPattern)
+            hasher.combine(p.y.bitPattern)
+            hasher.combine(p.z.bitPattern)
+        }
+        return hasher.finalize()
+    }
+
     /// The most triangles one mesh brings; a bigger one is thinned evenly.
     public static let mostTriangles = 400_000
 

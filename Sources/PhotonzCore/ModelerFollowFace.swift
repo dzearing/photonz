@@ -77,7 +77,7 @@ extension ModelerBody {
     @discardableResult
     public mutating func followPath(face faceID: Int, along choice: ModelerPathChoice, hold: ModelerSweepHold,
                                     capped: Bool = true, into: ModelerBlendInto = .found,
-                                    ease: ModelerBlendEase = .even) throws -> ModelerFollowMade {
+                                    ease: ModelerBlendEase = .even, curve: EasingCurve? = nil) throws -> ModelerFollowMade {
         let shape = isShape(faceID)
         let line = isLineEnd(faceID)
         if !shape, !line {
@@ -125,7 +125,7 @@ extension ModelerBody {
                     removeFace(id)
                 }
             }
-            let blend = sections.isEmpty ? nil : ModelerBlend(sections: sections, ease: ease, startFacing: startFacing)
+            let blend = sections.isEmpty ? nil : ModelerBlend(sections: sections, ease: ease, startFacing: startFacing, curve: curve)
             let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped && !sheet, blend: blend))
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return ModelerFollowMade(sweep: id, stoodSquare: stood, blended: sections.count)

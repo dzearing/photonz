@@ -25,7 +25,9 @@ import Foundation
 //   outline runs on a smooth (Catmull-Rom) curve through its shapes, so the
 //   solid has no kink at a middle shape.
 // * Where along the path the change happens is a curve: even, ease in, ease
-//   out, or in and out (`ModelerBlendEase`).
+//   out, or in and out (`ModelerBlendEase`), or one a person draws
+//   (`ModelerBlend.curve`, the same `cubic-bezier` curve keys are drawn with).
+//   Tests: `ModelerBlendCurveTests`.
 //
 // The path, its no-twist frame, its mitres and its fold trimming are the
 // plain sweep's (`ModelerSweep.mesh`); only the shape at each joint changes.
@@ -112,12 +114,28 @@ public struct ModelerBlend: Hashable, Codable, Sendable {
     public var ease: ModelerBlendEase
     /// The start profile kept where it was drawn (nil: square to the path).
     public var startFacing: ModelerBlendFacing?
+    /// A curve the person drew for where the change happens (two handles of
+    /// a `cubic-bezier`); it wins over `ease`. Nil: the named ease.
+    public var curve: EasingCurve?
 
-    public init(sections: [ModelerBlendSection], ease: ModelerBlendEase = .even, startFacing: ModelerBlendFacing? = nil) {
+    public init(sections: [ModelerBlendSection], ease: ModelerBlendEase = .even, startFacing: ModelerBlendFacing? = nil,
+                curve: EasingCurve? = nil) {
         self.sections = sections
         self.ease = ease
         self.startFacing = startFacing
+        self.curve = curve
     }
+
+    /// How far through the change a fraction `t` of the way from one shape
+    /// to the next is: the drawn curve's, else the named ease's.
+    public func amount(_ t: Double) -> Double {
+        if let curve { return curve.value(at: min(1, max(0, t))) }
+        return ease.amount(t)
+    }
+
+    /// What it reads as for an agent: the ease's name, or the drawn curve
+    /// as `cubic-bezier(x1, y1, x2, y2)`.
+    public var easeWord: String { curve?.title ?? ease.rawValue }
 
     /// Whether any of its shapes keeps the facing it was drawn with.
     public var keepsFacing: Bool { startFacing != nil || sections.contains { $0.facing != nil } }
@@ -174,7 +192,8 @@ struct ModelerBlendMatch {
     var at: [Double]
     /// `corner[k][c]`: column c is a corner of shape k.
     var corner: [[Bool]]
-    var ease: ModelerBlendEase
+    /// How far through the change each fraction between two shapes is.
+    var timing: ModelerBlend
 
     /// Columns that are a corner of some shape (their shading is split).
     var cornerAny: [Bool] { (0..<(rows.first?.count ?? 0)).map { c in corner.contains { $0[c] } } }
@@ -335,7 +354,7 @@ struct ModelerBlendMatch {
         self.rows = rows
         self.at = at
         self.corner = cornerRows
-        self.ease = blend.ease
+        self.timing = blend
         self.degenerate = degenerate
         self.halfColumn = fold.firstIndex(where: { $0 >= 0.5 }) ?? 0
         if degenerate.allSatisfy({ $0 }), halfColumn == 0 { throw ModelerError.tooFewCorners }
@@ -385,20 +404,20 @@ struct ModelerBlendMatch {
     /// The shape a fraction `t` of the way along the path: on a smooth curve
     /// through the shapes, eased between each pair, and held past the last.
     func shape(at t: Double) -> [ModelerXY] {
-        Self.through(rows, at: at, ease: ease, t: t)
+        Self.through(rows, at: at, amount: timing.amount, t: t)
     }
 
     /// Values (rows of points, one row per place) a fraction `t` of the way
     /// along: on a smooth curve through them, eased between each pair, and
     /// held past the last.
-    static func through(_ rows: [[ModelerXY]], at: [Double], ease: ModelerBlendEase, t: Double) -> [ModelerXY] {
+    static func through(_ rows: [[ModelerXY]], at: [Double], amount: (Double) -> Double, t: Double) -> [ModelerXY] {
         let n = rows.count
         guard n > 1, let last = at.last else { return rows.first ?? [] }
         if t >= last { return rows[n - 1] }
         var k = 0
         while k + 1 < n - 1, t >= at[k + 1] { k += 1 }
         let span = at[k + 1] - at[k]
-        let s = ease.amount((t - at[k]) / span)
+        let s = amount((t - at[k]) / span)
         // Hermite through k and k+1 with Catmull-Rom tangents (per unit along
         // the path); the ends take the straight line to their neighbour.
         let h00 = 2 * s * s * s - 3 * s * s + 1, h10 = s * s * s - 2 * s * s + s
@@ -425,7 +444,7 @@ struct ModelerBlendMatch {
         if t >= last { return corner[n - 1][c] ? 1 : 0 }
         var k = 0
         while k + 1 < n - 1, t >= at[k + 1] { k += 1 }
-        let s = ease.amount((t - at[k]) / (at[k + 1] - at[k]))
+        let s = timing.amount((t - at[k]) / (at[k + 1] - at[k]))
         return (corner[k][c] ? 1 : 0) * (1 - s) + (corner[k + 1][c] ? 1 : 0) * s
     }
 

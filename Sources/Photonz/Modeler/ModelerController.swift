@@ -651,6 +651,13 @@ final class ModelerController {
         say("Blend: \(ease.label)")
     }
 
+    /// The right-click menu's Blend > Draw a Curve: where along the path the
+    /// change happens, by a curve the person drew, one step.
+    func setBlend(of sweep: Int, curve: EasingCurve) {
+        apply([.blendSweep(sweep, ease: nil, turns: nil, curve: curve)])
+        say("Blend: Drawn Curve")
+    }
+
     /// The right-click menu's Turn Seam: every shape after the start turned
     /// round its outline by `by` of the way round, one step.
     func turnBlendSeam(of sweep: Int, by: Double) {

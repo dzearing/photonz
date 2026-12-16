@@ -520,9 +520,9 @@ final class ModelerStage {
         if let id = session.shownSweep, let sweep = (session.preview ?? session.body).sweeps?[id] {
             let path = sweep.path
             let run = path.points(detail: .standard)
-            // The path, and the profile standing where the sweep starts: both
+            // The path, and every shape standing where it stands (a blend's end too): all
             // are handles a drag reshapes (`ModelerSweep.handles`).
-            if let node = Self.lines([run] + sweep.startSection, colour: .controlAccentColor, onTop: true) {
+            if let node = Self.lines([run] + sweep.shapeOutlines, colour: .controlAccentColor, onTop: true) {
                 draftNode.addChildNode(node)
             }
             let anchors = sweep.handles
@@ -1081,11 +1081,17 @@ final class ModelerSceneNSView: SCNView {
                 let sub = NSMenu()
                 for ease in ModelerBlendEase.allCases {
                     let row = NSMenuItem(title: ease.label, action: #selector(setBlendEase(_:)), keyEquivalent: "")
-                    row.state = blend.ease == ease ? .on : .off
+                    row.state = blend.curve == nil && blend.ease == ease ? .on : .off
                     row.target = self
                     row.representedObject = [sweep, ModelerBlendEase.allCases.firstIndex(of: ease) ?? 0]
                     sub.addItem(row)
                 }
+                // A curve of the person's own, drawn with the curve editor keys use.
+                let draw = NSMenuItem(title: "Draw a Curve\u{2026}", action: #selector(drawBlendCurve(_:)), keyEquivalent: "")
+                draw.state = blend.curve != nil ? .on : .off
+                draw.target = self
+                draw.representedObject = [Double(sweep), Double(viewPoint(event).x), Double(viewPoint(event).y)]
+                sub.addItem(draw)
                 sub.addItem(.separator())
                 for (title, by) in [("Turn Seam Left", -1.0 / 16), ("Turn Seam Right", 1.0 / 16)] {
                     let row = NSMenuItem(title: title, action: #selector(turnBlendSeam(_:)), keyEquivalent: "")
@@ -1292,6 +1298,29 @@ final class ModelerSceneNSView: SCNView {
         guard let pair = sender.representedObject as? [Int], pair.count == 2,
               ModelerBlendEase.allCases.indices.contains(pair[1]) else { return }
         controller.setBlend(of: pair[0], ease: ModelerBlendEase.allCases[pair[1]])
+    }
+
+    /// Draw a Curve on a blend: the curve editor keys use, in a popover where
+    /// the right click was, starting from the blend's own curve.
+    @objc private func drawBlendCurve(_ sender: NSMenuItem) {
+        guard let v = sender.representedObject as? [Double], v.count == 3,
+              let blend = controller.session.body.sweeps?[Int(v[0])]?.blend else { return }
+        let sweep = Int(v[0])
+        let start: EasingCurve = blend.curve ?? {
+            switch blend.ease {
+            case .even: .linear
+            case .easeIn: .easeIn
+            case .easeOut: .easeOut
+            case .easeInOut: .easeInOut
+            }
+        }()
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.contentViewController = NSHostingController(rootView: CurveEditor(curve: start) { [weak self, weak popover] drawn in
+            self?.controller.setBlend(of: sweep, curve: drawn)
+            popover?.performClose(nil)
+        })
+        popover.show(relativeTo: NSRect(x: v[1] - 2, y: bounds.height - v[2] - 2, width: 4, height: 4), of: self, preferredEdge: .maxX)
     }
 
     @objc private func turnBlendSeam(_ sender: NSMenuItem) {

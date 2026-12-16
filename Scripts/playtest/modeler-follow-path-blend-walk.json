@@ -479,6 +479,142 @@
   },
   {
    "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    2.25,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "describe",
+   "stage": "6b-end-shape-points",
+   "note": "Select over the blend: its path, the square and the circle show with their points, the circle's far point under the pointer ringed red"
+  },
+  {
+   "do": "snapshot",
+   "name": "6b-end-shape-points"
+  },
+  {
+   "do": "move",
+   "at": [
+    2.25,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "drag",
+   "from": [
+    2.25,
+    0,
+    0
+   ],
+   "to": [
+    2.6,
+    0,
+    0
+   ],
+   "space": "model",
+   "steps": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "describe",
+   "stage": "6c-circle-reshaped",
+   "note": "The circle's far point dragged out across the circle's own plane: the circle end stretches into an egg and the whole tube follows, as one step, the end still standing where it was drawn"
+  },
+  {
+   "do": "snapshot",
+   "name": "6c-circle-reshaped"
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    1.125,
+    0,
+    0.825
+   ],
+   "space": "model",
+   "choose": "Blend > Draw a Curve…"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "6d-draw-a-curve",
+   "note": "Right-click the tube, Blend > Draw a Curve: the curve editor keys use, starting from the blend's even curve"
+  },
+  {
+   "do": "snapshot",
+   "name": "6d-draw-a-curve"
+  },
+  {
+   "do": "press",
+   "control": "Use This Curve"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expect",
+   "control": "Modeler notice",
+   "reads": "Blend: Drawn Curve"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "6e-reshape-undone",
+   "note": "Command Z twice: the drawn curve, then the circle's reshape, each come off in one undo; the circle is round again"
+  },
+  {
+   "do": "snapshot",
+   "name": "6e-reshape-undone"
+  },
+  {
+   "do": "key",
    "key": "r"
   },
   {

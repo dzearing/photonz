@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-16T16:08:43.709Z",
+  "updated": "2026-12-16T16:16:59.240Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -162,6 +162,14 @@
     {
       "t": "2026-12-16T16:08:43.708Z",
       "note": "walks modeler-follow-path-blend-walk, modeler-blend-test-set-walk, modeler-follow-path-wedge-walk, modeler-blend-edge-ends-walk -> modeler-follow-path-blend-walk, modeler-blend-test-set-walk, modeler-follow-path-wedge-walk, modeler-blend-edge-ends-walk, modeler-blend-ease-walk"
+    },
+    {
+      "t": "2026-12-16T16:16:59.138Z",
+      "note": "Slice 5: a blend's end shapes (and middle shapes) are handles after the blend: Select shows every shape's points where that shape stands, kept as drawn; dragging one reshapes that shape on its own plane and the tube follows live, one step, one undo (ModelerBlendReshapeTests; walk modeler-follow-path-blend-walk steps 6b-6e). Speed per drag move: 34 ms debug, 1.24 ms median / 2.74 ms worst built -O (ModelerSweepPerfTests.blendReshapeSpeed). Drawn blend curve: ModelerBlend.curve (EasingCurve, cubic-bezier) wins over the named ease; right-click Blend > Draw a Curve opens the keys' curve editor; agents pass ease [x1,y1,x2,y2] to followPath or blend, answer reads cubic-bezier(...) (ModelerBlendCurveTests). Pictures of the same blend with each curve: walk modeler-blend-ease-walk, queue/audits/2026-12-16-blend-ease-each.png. Fixed on the way: the real light renderer kept GPU meshes keyed by count, extent and first/last corner, so blends differing only in curve drew the first one's shape (reproduced: five eased blends rendered byte-identical; LitMesh.shapeKey added to both keys, LitMeshShapeKeyTests, walk then gave five different pictures). Skill: recipes/modeling-sweeps.md teaches drawn curves; brief square-holds-then-flares-round failed first (agent chose easeIn), passed after the skill said named eases start changing at once (0.55 dollars, 12 calls). Full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-16T16:16:59.239Z",
+      "note": "Left rough, on this task: a drawn circle has only two points to drag, so a pull makes an egg; the curve popover opens beside the right-click and can sit over the tube while open; an agent cannot reshape one end of an existing blend in place (followPath reshape takes a whole sweep and drops the blend); in the eval run the agent first drew a circle on air and was refused (only polygons go on air), recovered on its own. Chose the keys' existing curve editor in a popover from the right-click Blend menu over a new panel control, because the blend's verbs already live on that menu and the editor is the one people know from keys."
     }
   ],
   "started": "2026-12-16T15:12:40.269Z",

@@ -237,6 +237,27 @@ export const briefs = [
     },
   },
   {
+    id: 'square-holds-then-flares-round',
+    nouns: ['duct'],
+    ask: 'Model a duct 2 m long that stays a 300 mm square almost the whole way and only turns into a 300 mm round pipe over its last 300 mm or so, one smooth piece.',
+    measure(parts) {
+      const s = sizes(parts, [0.3, 0.3, 2.0], '300 x 300 x 2000 mm');
+      const blended = sweeps(parts).filter(w => (w.blendsInto || 0) >= 1);
+      // The change kept to the far end: a drawn blend curve, or a square held
+      // part way along as a shape of its own.
+      const late = blended.filter(w => String(w.ease || '').startsWith('cubic-bezier') || (w.blendsInto || 0) >= 2);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'one smooth piece from square to round', pass: blended.length === 1, detail: `${blended.length} blended sweeps` },
+          { name: 'the change kept to the far end', pass: late.length === 1, detail: blended.map(w => `ease ${w.ease}, ${w.blendsInto} shapes after the start`).join('; ') || 'no blend' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'canopy-sheet',
     nouns: ['canopy'],
     ask: 'Model a thin canopy: one smooth curved sheet whose front edge is a straight 1.2 m line on the floor and whose back edge is an arch 1.2 m across and 500 mm tall at its middle, standing 800 mm behind the front edge.',

@@ -401,6 +401,9 @@ public final class LightTransport {
         let pictures: [ObjectIdentifier?]
         /// The last corner: where a sheet laid on a face is.
         let last: SIMD3<Float>
+        /// Its shape read through (`LitMesh.shapeKey`): a blend eased
+        /// differently has the same count, size and ends.
+        let shape: Int
         let glass: [Float]
         /// Each surface's real material: a change of one numbers the
         /// surfaces' entries again (`meshNatures`).
@@ -441,6 +444,8 @@ public final class LightTransport {
         let extent: SIMD3<Float>
         let first: SIMD3<Float>
         let last: SIMD3<Float>
+        /// Its shape read through (`LitMesh.shapeKey`).
+        let shape: Int
     }
     struct GPULocalTri {
         var p0, p1, p2, n0, n1, n2, uv01, uv2: SIMD4<Float>
@@ -457,7 +462,8 @@ public final class LightTransport {
         // The last corner too: a sheet laid on a face moves with what it
         // carries while the solid's own triangles stay where they were.
         let key = LocalMeshKey(name: name, triangles: mesh.triangleCount, extent: mesh.extent,
-                               first: mesh.positions.first ?? .zero, last: mesh.positions.last ?? .zero)
+                               first: mesh.positions.first ?? .zero, last: mesh.positions.last ?? .zero,
+                               shape: mesh.shapeKey)
         if let hit = localMeshes[key] { return hit }
         let n = mesh.triangleCount
         guard n > 0, let buffer = device.makeBuffer(length: n * MemoryLayout<GPULocalTri>.stride,
@@ -498,7 +504,8 @@ public final class LightTransport {
             return MeshKey(name: solid.name, triangles: mesh.triangleCount, extent: mesh.extent, size: size,
                            position: solid.position, rotation: solid.rotation,
                            pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } },
-                           last: mesh.positions.last ?? .zero, glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers),
+                           last: mesh.positions.last ?? .zero, shape: mesh.shapeKey,
+                           glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers),
                            glows: solid.glow?.shines ?? false)
         }
         if let last = lastMeshWorld, last.key == key { return last }

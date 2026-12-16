@@ -257,7 +257,7 @@ extension ModelerSession {
     /// The same for steps that landed, read off the body before and after
     /// them; nil when they made no sweep by hand or there is nothing to say.
     public static func followNotice(_ steps: [ModelerStep], before: ModelerBody, after: ModelerBody) -> String? {
-        guard case .followFace(.id(let face), let along, let hold, _, _, _)? = steps.last,
+        guard case .followFace(.id(let face), let along, let hold, _, _, _, _)? = steps.last,
               let path = try? before.resolvedPath(along, for: face) else { return nil }
         let stood = (try? before.profile(of: face, toFollow: path, hold: hold))?.1 ?? false
         let made = Set((after.sweeps ?? [:]).keys).subtracting((before.sweeps ?? [:]).keys)

@@ -1,0 +1,152 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-blend-ease-walk",
+ "seed": "Follow Path blends at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): the same square to circle blend along a straight 2 m path under each blend curve (even, ease in, ease out, ease in and out, and a drawn cubic-bezier), rendered under the same real window light from the same camera, so the place the change happens can be compared.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"window\", \"angle\": 140, \"altitude\": 35, \"softness\": 0.6, \"haze\": 0, \"dust\": 0, \"floor\": \"matte\", \"floorColor\": \"#D8D4CC\", \"environment\": \"studio\", \"strength\": 0.8}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 14, \"swing\": -12}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"lock_layer\", \"arguments\": {\"layers\": [\"$layer(Background)\"], \"on\": false}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Background)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[2.0, 0.5, -0.3], {\"arc\": [[2.0, 0.8, 0.0], [2.0, 0.5, 0.3]]}, {\"arc\": [[2.0, 0.2, 0.0], [2.0, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\", \"ease\": \"even\"}}], \"name\": \"Ease even\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 360, \"y\": 220, \"width\": 1200, \"height\": 640}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 6
+  },
+  {
+   "do": "describe",
+   "stage": "even",
+   "note": "Even: the change spread evenly along the path"
+  },
+  {
+   "do": "render",
+   "name": "even"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Ease even)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[2.0, 0.5, -0.3], {\"arc\": [[2.0, 0.8, 0.0], [2.0, 0.5, 0.3]]}, {\"arc\": [[2.0, 0.2, 0.0], [2.0, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\", \"ease\": \"easeIn\"}}], \"name\": \"Ease ease-in\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 360, \"y\": 220, \"width\": 1200, \"height\": 640}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 6
+  },
+  {
+   "do": "describe",
+   "stage": "ease-in",
+   "note": "Ease In: square held longer, the change mostly near the circle"
+  },
+  {
+   "do": "render",
+   "name": "ease-in"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Ease ease-in)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[2.0, 0.5, -0.3], {\"arc\": [[2.0, 0.8, 0.0], [2.0, 0.5, 0.3]]}, {\"arc\": [[2.0, 0.2, 0.0], [2.0, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\", \"ease\": \"easeOut\"}}], \"name\": \"Ease ease-out\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 360, \"y\": 220, \"width\": 1200, \"height\": 640}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 6
+  },
+  {
+   "do": "describe",
+   "stage": "ease-out",
+   "note": "Ease Out: most of the change near the square"
+  },
+  {
+   "do": "render",
+   "name": "ease-out"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Ease ease-out)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[2.0, 0.5, -0.3], {\"arc\": [[2.0, 0.8, 0.0], [2.0, 0.5, 0.3]]}, {\"arc\": [[2.0, 0.2, 0.0], [2.0, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\", \"ease\": \"easeInOut\"}}], \"name\": \"Ease ease-in-out\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 360, \"y\": 220, \"width\": 1200, \"height\": 640}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 6
+  },
+  {
+   "do": "describe",
+   "stage": "ease-in-out",
+   "note": "Ease In and Out: slow at both ends, quickest in the middle"
+  },
+  {
+   "do": "render",
+   "name": "ease-in-out"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Ease ease-in-out)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0.0, 0.25, 0.25], [0.0, 0.25, -0.25], [0.0, 0.75, -0.25], [0.0, 0.75, 0.25], [0.0, 0.25, 0.25]], \"closed\": true}, {\"drawPath\": [[2.0, 0.5, -0.3], {\"arc\": [[2.0, 0.8, 0.0], [2.0, 0.5, 0.3]]}, {\"arc\": [[2.0, 0.2, 0.0], [2.0, 0.5, -0.3]]}], \"closed\": true}, {\"drawPath\": [[0, 0.5, 0], [2, 0.5, 0]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\", \"ease\": [0.8, 0, 1, 0.2]}}], \"name\": \"Ease drawn\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 360, \"y\": 220, \"width\": 1200, \"height\": 640}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 6
+  },
+  {
+   "do": "describe",
+   "stage": "drawn",
+   "note": "A drawn curve, cubic-bezier(0.8, 0, 1, 0.2): the square kept almost to the end, then a quick flare into the circle"
+  },
+  {
+   "do": "render",
+   "name": "drawn"
+  }
+ ]
+}

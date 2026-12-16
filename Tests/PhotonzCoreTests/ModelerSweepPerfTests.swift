@@ -85,4 +85,40 @@ struct ModelerSweepPerfTests {
             #expect(roomMS < 16, "room drag \(roomMS) ms a move")
         }
     }
+
+    /// A blend reshaped after it is made (the task: "moving a point on either
+    /// end shape or on the path updates the solid at 60 fps"): dragging a
+    /// point of the circle at the end of the user's upright square to circle
+    /// U tube, a move being the drag's check and the view's triangles and
+    /// edges at the check's coarse cut, as for a path point. A blend's shape
+    /// at every joint hangs on the whole path, so the check reads the whole
+    /// tube (about 2,100 triangles), not the place that changed. Measured on
+    /// 2026-12-16: 34 ms a move here (a debug build; most of it the check
+    /// that nothing passes through anything), 1.24 ms median and 2.74 ms
+    /// worst with the sources built -O, the app's build. Held to 48 ms here:
+    /// three frames of a debug build, well under one of the app's.
+    @Test("Dragging a point of a blend's end shape re-sweeps the blend inside a 60 fps frame")
+    func blendReshapeSpeed() throws {
+        var (body, square, _, path, _) = try ModelerBlendFacingTests.upright()
+        let made = try body.followPath(face: square, along: .path(path), hold: .level)
+        let sweep = try #require(body.sweeps?[made.sweep])
+        let anchor = sweep.pathHandleCount + sweep.profile.anchors.count
+        let out = (sweep.handles[anchor] - Vec3(1, 0.4, 0)).normalized
+        var k = 0
+        func move(draw: Bool) {
+            k += 1
+            let moved = sweep.moving(handle: anchor, by: out * (0.0002 * Double(k % 200 + 1)))
+            var trial = body
+            guard (try? trial.reshapeSweep(made.sweep, to: moved, whileDragging: true)) != nil else { return }
+            guard draw else { return }
+            _ = trial.mesh(detail: .standard, cageLevel: .view, sweepDetail: .coarse)
+            _ = trial.edgeLines(detail: .standard, sweepDetail: .coarse)
+        }
+        let checkMS = CPUYardstick.calibratedMS(rounds: 7) { move(draw: false) }
+        let moveMS = CPUYardstick.calibratedMS(rounds: 7) { move(draw: true) }
+        print("Blend reshape speed: \(String(format: "%.2f", checkMS)) ms to check a move of the end shape, \(String(format: "%.2f", moveMS)) ms with the view's triangles")
+        if PerfGate.isOn {
+            #expect(moveMS < 48, "blend end shape drag \(moveMS) ms a move")
+        }
+    }
 }
