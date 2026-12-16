@@ -24820,3 +24820,15 @@
 {"t":"2026-12-16T03:11:44.777Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
 {"t":"2026-12-16T03:11:57.581Z","ev":"task_note","id":"a-modelled-solid-back-on-the-picture-is-picked-b"}
 {"t":"2026-12-16T03:19:44.065Z","ev":"task_done","id":"someone-who-has-never-used-photonz-finds-3d-mode","from":"in_progress","note":"A picture's tool bar ends with 3D Model (a cube before the Hand); one click opens the modelling view on a new model with the Rectangle in hand, 4 clicks from a fresh launch to a first rectangle (SketchUp: 4). Double click the model on the canvas or its Layers thumbnail steps back in, Done or Esc goes back, the chip reads Model. The swap measured 0 frames with both tool sets and 0 with neither. Mock section drawn first. Walk modeler-door-walk passes; audit queue/audits/2026-12-15-modeler-door.json. Layers parts are groups-and-components-in-the-modelling-view-sepa; filed a-modelled-solid-back-on-the-picture-is-picked-b. Commit 294534e4f."}
+{"t":"2026-12-16T03:40:34.480Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-16T03:42:53.454Z","ev":"slice_pass","walks":11,"passed":10,"failed":1,"seconds":632,"of":1325,"couldNotRun":0,"timedOut":false,"rotating":true,"from":221,"to":222,"moved":1}
+{"t":"2026-12-16T03:42:53.693Z","ev":"task_started","id":"groups-and-components-in-the-modelling-view-sepa","title":"Parts in the modelling view, the SketchUp way: a model built from separate parts (walls, roof, floor, doors, windows) that group, move together, hide, solo and edit in isolation, using the Layers list's groups","priority":"p1-high"}
+{"t":"2026-12-16T05:15:10.106Z","ev":"task_walks","id":"groups-and-components-in-the-modelling-view-sepa","walks":["modeler-parts-walk"]}
+{"t":"2026-12-16T05:24:32.368Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
+{"t":"2026-12-16T05:25:04.627Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T05:25:04.712Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T05:25:04.796Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T05:25:04.882Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T05:25:04.966Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T05:25:05.053Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T05:25:25.997Z","ev":"task_pending","id":"groups-and-components-in-the-modelling-view-sepa","from":"in_progress","note":"First slice shipped in f2b66ce07 (parts kernel, model_solid part/group, Layers rows with hide/solo/lock/rename, enter/leave with faint surroundings, Cmd G / Shift Cmd G, mock section, walk, audit). Open: moving groups with Move/Rotate/Scale, drawing onto another part from the top level, snapping to faint parts, components by hand, row right-click menu, agent part steps, model-eval brief, the component house walk; see log."}
