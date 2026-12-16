@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-16T02:52:06.196Z",
+  "updated": "2026-12-16T11:03:03.133Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -31,6 +31,30 @@
     {
       "t": "2026-12-16T02:52:06.195Z",
       "note": "seq 307.5 -> 0.16"
+    },
+    {
+      "t": "2026-12-16T09:58:18.815Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T10:01:45.766Z",
+      "note": "Adversarial pass before building: a Premiere/C4D user expects a part's keys as rows folded under the model's track, keyed with the same diamonds and curves, a pivot they set once (a door's hinge) and keys at the playhead. Traps: (1) a model is ONE scene file today, so moving a part per frame would mean rebuilding the file every frame; split the file into a node per part and only re-pose nodes. (2) the real-light path flattens the file to one mesh and centres it on its bounds, so a lifted roof would shift the whole house; centre posed meshes on the rest bounds. (3) the model's picture is fitted to its rest bounds; a part moving outside them can be clipped by the layer's region. Plan for this pass: core keys+poses (TDD), split file, SceneKit and real-light posing, an agent tool key_part, a walk keying the house's door on its hinge and the roof lifting. Timeline part rows, shape values and material keys are later passes."
+    },
+    {
+      "t": "2026-12-16T11:02:42.760Z",
+      "note": "owns these walks: model-part-keys-door-roof-walk"
+    },
+    {
+      "t": "2026-12-16T11:02:42.847Z",
+      "note": "Pass 1 landed: parts and groups keyed (move, turn about a hinge or pivot, size, opacity) as LayerMotions beside the parts; a node per part in the model file so playback only re-poses nodes; real-light mesh posed about the rest middle; agent tool key_part in recipes/modeling.md; model-eval brief lid-opens-on-its-hinge PASS (hinge on back edge, opens up, 12 calls, $0.56); walk model-part-keys-door-roof-walk (door on its left edge, roof lifted 1 m, walls still; play 60/60 frames in 2 s, 1.3 ms median draw). Hinge measured in ModelerPartKeysTests: under 1 mm at 0, 250, 500, 750, 1000 ms. Pictures looked at: 1-at-0s, 2-at-half-second, 3-at-1s captures: door closed, half open, open toward the viewer on its left edge, roof rising, walls unmoved. Chose a new tool key_part over a part argument on set_keys because set_keys' property list is a layer's and a part's move is 3D in metres. Chose to make the eval brief a chest lid rather than a door because the skill already says door (the nouns rule). Left for later passes (items 2, 3 UI half, 4, 5, 8): timeline part rows folded under the model and a one-click hinge (mock first), shape values from step history, material/colour keys with a dissolve, the assembling-house reel. Left rough (no task of its own, all inside this task's later passes): under real light a fading part vanishes at half way; the model's picture fits its rest bounds so a far-flung part can be cut at the layer box; the panel's Surface row shows internal face names like Face10000009 (pre-existing)."
+    },
+    {
+      "t": "2026-12-16T11:03:03.132Z",
+      "note": "Pass 1 shipped in e1d065a9e: parts and groups keyed (move, turn on a hinge, size, opacity) for agents via key_part, played by the canvas and real light; walk model-part-keys-door-roof-walk and eval brief lid-opens-on-its-hinge pass. Still open: timeline part rows folded under the model with a one-click hinge (mock first), shape values keyed, material and colour keys, the assembling-house reel."
     }
+  ],
+  "started": "2026-12-16T09:58:18.814Z",
+  "walks": [
+    "model-part-keys-door-roof-walk"
   ]
 }
