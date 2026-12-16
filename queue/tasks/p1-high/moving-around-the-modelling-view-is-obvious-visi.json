@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.1,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T21:18:38.775Z",
-  "updated": "2026-12-15T23:13:41.149Z",
+  "updated": "2026-12-15T23:18:37.025Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"it is unclear to me how to move around the 3d space.\"\n\nWhat exists (read from code, not yet confirmed in the app): Sources/Photonz/Modeler/ModelerSceneView.swift:1251 scrollWheel (precise deltas: orbit, Shift pans; wheel: zoom toward the pointer), :1272 magnify (pinch zoom), :1227 otherMouseDown (middle drag orbit, Shift pans), :858 Control-drag or the Orbit tool orbits. Sources/PhotonzCore/ModelerSession.swift:547 `inToolBar: Bool { self != .orbit }` hides the Orbit tool from the tool bar; its key is O (:609), hint 'Drag turns. Shift drag pans' (:554). Camera orbit in ModelerSession.swift:154 turns about the camera's target, not the point under the pointer. The viewport header (ModelerViewportHeader.swift) has views, projection, frame all and frame selection, but nothing for orbit or pan.\n\nTrap: Command 0 may already be taken by frame all in the header (check), and Z may collide with an existing key in the modelling tool set; name every collision. Keep the cube and hint small and clear of the model (never cover what is being manipulated). Agents are unaffected (modeler_view already sets the camera), but the skill's modelling recipe mentions the cube's views if a command is added.",
@@ -43,6 +43,15 @@
     {
       "t": "2026-12-15T23:13:41.148Z",
       "note": "manager 2026-12-15: epic was '3d-modeler', which is no epic in objectives.json; set to modeler-3d so the dashboard counts it under the focus."
+    },
+    {
+      "t": "2026-12-15T23:14:53.576Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-15T23:18:37.024Z",
+      "note": "Adversarial read before building: a SketchUp user presses O/H/Z and expects Orbit/Pan/Zoom; today only O exists (hidden from the tool bar), H and Z do nothing, Shift Z does nothing in the modelling view (it is Punch In on video, never reached here since the view takes plain keys first). Orbit turns about the camera target, so a person zoomed in on a corner swings the model out of view. Nothing on screen says any gesture exists: the Select tooltip mentions Control drag, nothing names two fingers, pinch or the wheel. The modelling view has no status line in the app or the mock; a new permanent strip would break the task's own 'nothing new permanently on screen' item and UX-PATTERNS §4, so the reminder rides in the tool bar tooltips instead (logged as a Chose line when built). Plan: view cube per viewport (AppKit drawn, click face/edge/corner, drag orbits, home for Iso), Pan (H) and Zoom (Z) tools kept out of the tool bar like Orbit, Shift Z frame all, Option two-finger zoom, Option or middle double click centres, orbit about the point under the pointer, one-time card + Help > Modelling Controls."
     }
-  ]
+  ],
+  "started": "2026-12-15T23:14:53.575Z"
 }

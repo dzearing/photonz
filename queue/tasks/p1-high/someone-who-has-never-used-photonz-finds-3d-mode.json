@@ -4,17 +4,19 @@
   "goal": "Today the only way into the modeler is Layer > Model a Solid inside a picture, and the window still says Image the whole time. The focus success list asks for a SketchUp user to build a house without being taught, which cannot happen if they cannot find where modelling starts. Give 3D modelling a door a newcomer finds in Next at default settings.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 210,
+  "seq": 0.12,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:17:33.160Z",
-  "updated": "2026-12-15T13:43:55.576Z",
+  "updated": "2026-12-16T00:30:46.974Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "Daily digest design review 2026-12-14, judging the focus as a user: every modeler audit starts with a picture and Layer > Model a Solid (queue/audits/2026-12-14-house-1-front-right-textured-sc.png shows the Image chip while modelling). The manager pass of 2026-12-13 left this as an open thread (queue/manager/2026-12-13-1455.md, Open threads). Focus success item 1 needs it. Memory: the user wants a standard Mac File menu, New = Image or Video only.",
+  "notes": "Daily digest design review 2026-12-14, judging the focus as a user: every modeler audit starts with a picture and Layer > Model a Solid (queue/audits/2026-12-14-house-1-front-right-textured-sc.png shows the Image chip while modelling). The manager pass of 2026-12-13 left this as an open thread (queue/manager/2026-12-13-1455.md, Open threads). Focus success item 1 needs it. Memory: the user wants a standard Mac File menu, New = Image or Video only.\n\nUser, 2026-12-15 (pulled from seq 210 to 0.12): \"when I create a new image, i am seeing like... 2d tools - drawing, painting, etc how will 3d integrate\" and before it \"explain to me how i get into this mode\". Today: Photonz Next, Layer > Model a Solid (EditorCommands.swift:2265, flag next-modeler, on by default in Next only); nothing else opens it, no double click on a model layer.",
   "acceptance": [
     "A playtest from a fresh launch with no document open reaches a push-pull on a new solid at Next defaults, and the audit counts the clicks it took and names each one; the count is no more than SketchUp takes from its Welcome window to a first rectangle",
+    "How 3D sits with 2D, drawn in the modelling mock first and held to the modeler UX bar: a 3D model is a layer in a picture or a video like any other (it composes with words, photos and paint, is lit and filmed), and the 2D canvas and the modelling view are two ways of working on one document, not two apps. Recommended doors, to be confirmed in the mock: (a) one 3D tool in the 2D tool bar that opens the modelling view on a new model; (b) double click a model layer on the canvas or in the Layers list to step into it, the way the parts task steps into a part; (c) Done or Esc steps back out to the canvas with the model placed where it was. Layer > Model a Solid stays. Only one of (a) and a New option may exist, per the File > New rule below.",
+    "On entering, the change is unmistakable and calm: the tool bar swaps from 2D tools to the 3D tools with one smooth transition, the document chip reads Model, the Layers list shows the model's parts, and the way back (Done) is in the same place every time. Measured: a walk photographs the 2D tool bar, the transition at 0, 0.15 and 0.3 s, and the 3D tool bar; no frame shows both tool sets overlapping or an empty bar.",
     "While modelling, the window and its document chip say what the person is doing (a model), not Image",
     "File > New stays Image or Video, as the user settled; if the best door needs New to change, that is a decision card with a marked screenshot, not a quiet change",
     "The door is checked against UX-PATTERNS placement (one purpose per area) and named in the audit with a screenshot",
@@ -33,6 +35,10 @@
     {
       "t": "2026-12-15T13:43:55.575Z",
       "note": "seq 100 -> 210"
+    },
+    {
+      "t": "2026-12-16T00:30:46.973Z",
+      "note": "seq 210 -> 0.12"
     }
   ]
 }
