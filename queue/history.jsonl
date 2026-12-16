@@ -24795,3 +24795,13 @@
 {"t":"2026-12-15T23:13:41.150Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
 {"t":"2026-12-15T23:13:41.237Z","ev":"task_note","id":"dimensions-in-the-modelling-view-a-length-label"}
 {"t":"2026-12-15T23:14:35.838Z","ev":"manager","filed":3,"readyBefore":146,"readyAfter":147,"report":"queue/manager/2026-12-15-1514.md"}
+{"t":"2026-12-15T23:14:53.488Z","ev":"manager_pass","exit":0,"ready":147}
+{"t":"2026-12-15T23:14:53.582Z","ev":"task_started","id":"moving-around-the-modelling-view-is-obvious-visi","title":"Moving around the modelling view is obvious: visible orbit, pan and zoom controls, a view cube, and a one-time hint naming the gestures","priority":"p1-high"}
+{"t":"2026-12-15T23:18:37.026Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
+{"t":"2026-12-16T00:30:46.975Z","ev":"task_resequenced","id":"someone-who-has-never-used-photonz-finds-3d-mode","from":210,"to":0.12}
+{"t":"2026-12-16T00:54:47.451Z","ev":"task_walks","id":"moving-around-the-modelling-view-is-obvious-visi","walks":["modeler-moving-around-walk"]}
+{"t":"2026-12-16T00:55:23.985Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
+{"t":"2026-12-16T00:55:24.074Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
+{"t":"2026-12-16T00:55:24.164Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
+{"t":"2026-12-16T00:55:24.252Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
+{"t":"2026-12-16T00:55:56.388Z","ev":"task_done","id":"moving-around-the-modelling-view-is-obvious-visi","from":"in_progress","note":"View cube per viewport (click face/edge/corner, drag orbits, house = Iso), Pan H / Zoom Z / Shift Z, Option two-finger zoom, Option or middle double click centres, orbit about the point under the pointer, one-time Moving Around card + Help > Modelling Controls, tool tips carry the reminder. Mock drawn first. Verified: 14 core tests, walk modeler-moving-around-walk green with 11 real pictures (every orbit route 0.0 pt drift, model on screen every frame), six related modeler walks green, full suite's own failures fixed. Audit 2026-12-15-moving-around-the-modelling-view.json. Commit adefa303d."}
