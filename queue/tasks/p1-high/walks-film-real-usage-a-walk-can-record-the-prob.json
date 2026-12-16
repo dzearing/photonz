@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.05,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T16:09:37.553Z",
-  "updated": "2026-12-16T16:09:38.768Z",
+  "updated": "2026-12-16T18:09:05.878Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-16: \"make a reel of the last 24 hours of progress\" then \"make sure it includes not just screenshots but footage of usage\". The intake window cannot film: its terminal has no Screen Recording grant (SCShareableContent fails -3801), walks' filmWindow is one key or press for at most 7 s, and taking over the person's screen is not acceptable while they work. So the camera belongs in the probe's playtest harness (Sources/Photonz/Playtest/), which already films windows for filmWindow/filmThumb/filmHover through the window server; reuse that capture path, extended to run across steps. Walks run behind the person's windows (shown: true keeps the window at full alpha).\n\nThe walks to borrow from for the reel's shots: modeler-follow-path-blend-walk, the edge-ends walk, the moving-around walk, modeler-door-walk, the model parts and house walks, the model-shape-keys and part-keys/looks walks (audits 2026-12-15 and 2026-12-16 name them). Run them with a long pause before each drag where a viewer needs to read.\n\nRelated, broader and later: an-agent-can-record-the-most-credible-moments-of (seq 260) records any app for agents; this task only films the probe for walks, and that task can reuse it.\n\nReel rules: queue/reel-lessons.md (no canned cursor, the pointer only where a person's action is the point, which here it is; no yo-yo; words in focus; every change tweens). No em dashes, never Claude or Anthropic in the copy. The intake window's earlier modeler reels are queue/reels/2026-12-15-*.mp4: do not repeat their form.",
@@ -29,6 +29,51 @@
     {
       "t": "2026-12-16T16:09:38.767Z",
       "note": "seq 365 -> 0.05"
+    },
+    {
+      "t": "2026-12-16T16:29:02.483Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T17:50:58.178Z",
+      "note": "owns these walks: modeler-day-footage-walk"
+    },
+    {
+      "t": "2026-12-16T18:08:55.580Z",
+      "note": "Reproduced: filmWindow is one key or press for at most 7 s, filmCanvas is the brush canvas only, walk drags landed in 8 moves 10 ms apart; the probe holds Screen Recording (Grants line), the intake terminal does not."
+    },
+    {
+      "t": "2026-12-16T18:08:55.669Z",
+      "note": "Built: filmStart/filmStop (PlaytestFootage, PlaytestWalkCamera: ScreenCaptureKit window capture to H.264 MP4 at full Retina size on its own 30/60 fps clock, drawn Mac arrow + press ring), seconds on drag/move/click/pinch/modelerGesture (HandGlide, PlaytestScript.handSeconds), FootageCheck (stalls over 100 ms, blank, half drawn, pointer jump over 40 px). While a take rolls every pointer step and press glides at a hand's pace and keys type at a rhythm."
+    },
+    {
+      "t": "2026-12-16T18:08:55.757Z",
+      "note": "Draft 1 pointer jumped 46 and 62 px when the main thread ran long; fixed by drawing the pointer along its planned glide by the clock (as the window server draws a real cursor) with events kept in step. All seven takes then: longest gap 49 ms, pointer at most 36 px a frame."
+    },
+    {
+      "t": "2026-12-16T18:08:55.853Z",
+      "note": "Chose a day ledger (clock spine, lit entry) beside full-height footage over full-bleed footage with captions because the white canvas and the lit timeline backdrop make overlaid captions illegible, and the ledger says 'a day of progress' by itself."
+    },
+    {
+      "t": "2026-12-16T18:08:55.948Z",
+      "note": "Reel drafts 1 to 3 posted (queue/reels/2026-12-16-one-day-in-the-modeler-filmed-draft-*.mp4); draft 3 is 53.8 s, floors ok except two light falls that are the app's own picture (audit rough)."
+    },
+    {
+      "t": "2026-12-16T18:08:56.037Z",
+      "note": "left rough: panel drag steps (dragPanel, dragHandle, dragTile, dragGrip) do not move the drawn pointer in a take; no shot needed one, so not filed."
+    },
+    {
+      "t": "2026-12-16T18:08:56.122Z",
+      "note": "left rough: the reel was cut with ffmpeg and a CoreText card script (Scripts/playtest/reels/cut-modeler-day.py) rather than inside a Photonz video document; faster for seven long takes, not a gap a person meets."
+    },
+    {
+      "t": "2026-12-16T18:09:05.876Z",
+      "note": "Walk steps filmStart/filmStop film the probe's window to MP4 at full Retina size with a drawn pointer and press ring; seconds on pointer steps (and every pointer step while a take rolls) glide at a hand's pace; filmStop fails a take on a stall over 100 ms, a blank or half drawn frame or a pointer jump over 40 px. Proven by modeler-day-footage-walk (clean in focus-drill) and seven shot walks in Scripts/playtest/reels; the 53.8 s reel 'One day in the modeler, filmed (draft 3)' is on the Reels page, floors in the audit. WalkFootageTests + full Scripts/test.sh green."
     }
-  ]
+  ],
+  "started": "2026-12-16T16:29:02.482Z",
+  "walks": [
+    "modeler-day-footage-walk"
+  ],
+  "completed": "2026-12-16T18:09:05.877Z"
 }

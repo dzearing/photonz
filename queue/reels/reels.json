@@ -1,5 +1,32 @@
 [
   {
+    "file": "2026-12-16-one-day-in-the-modeler-filmed-draft-3.mp4",
+    "title": "One day in the modeler, filmed (draft 3)",
+    "added": "2026-12-16T17:47:12.440Z",
+    "task": "walks-film-real-usage-a-walk-can-record-the-prob",
+    "madeOn": "0.30.0 probe build of main + this task's walk camera",
+    "kind": "after",
+    "notes": "53.8 s of real footage from seven filmed walks. Watch the hand: every drag, orbit and press is a hand's pace, drawn where the walk's pointer is."
+  },
+  {
+    "file": "2026-12-16-one-day-in-the-modeler-filmed-draft-2.mp4",
+    "title": "One day in the modeler, filmed (draft 2)",
+    "added": "2026-12-16T17:44:52.980Z",
+    "task": "walks-film-real-usage-a-walk-can-record-the-prob",
+    "madeOn": "0.30.0 probe build of main + this task's walk camera",
+    "kind": "sample",
+    "notes": "The day's ledger now holds still; only the lit entry changes between shots."
+  },
+  {
+    "file": "2026-12-16-one-day-in-the-modeler-filmed-draft-1.mp4",
+    "title": "One day in the modeler, filmed (draft 1)",
+    "added": "2026-12-16T17:44:09.940Z",
+    "task": "walks-film-real-usage-a-walk-can-record-the-prob",
+    "madeOn": "0.30.0 probe build of main + this task's walk camera",
+    "kind": "sample",
+    "notes": "Real footage from walks: the hand, every drag and orbit, at the speed a person works. The ledger on the left is the day's clock."
+  },
+  {
     "file": "2026-12-15-overnight-in-the-modeler-seven-updates.mp4",
     "title": "Overnight in the modeler: seven updates",
     "added": "2026-12-15T14:44:27.623Z",

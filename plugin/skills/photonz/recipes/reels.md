@@ -63,7 +63,12 @@ slide deck. The form came from the product.
   of text turns into a road, a control pushed into until it is the frame;
 - one hero object studied in light;
 - a typographic piece, where the words are the picture;
-- a real recording of someone using it, simply playing;
+- a real recording of someone using it, simply playing. Footage of use
+  beats stills of results: film the window (not the screen) while the work
+  is done at a hand's pace, the pointer visible where the hand is, a beat of
+  stillness before each action so the eye arrives first, and trim the waits.
+  Photonz films itself this way in its scripted walks (`filmStart` and
+  `filmStop` round the steps, `seconds` on a drag for its pace);
 - the screen mocked up cleanly (a web page with `preview_web_page`, or a
   `new_picture`) and shot, so each key shot holds exactly what the story
   needs rather than what a screenshot happened to contain.

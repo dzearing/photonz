@@ -1,0 +1,187 @@
+{
+ "out": "/tmp/photonz-playtest/reels/modeler-day-timeline",
+ "clock": 400,
+ "seed": "Filmed: a video holding the house of parts, keyed on the timeline: the floor and walls rise by push-pull, the roof drops on and fades in, the door swings open on its hinge, and the roof turns from varnished wood to clear glass, played under real light. From model-shape-keys-house-assembles-walk and model-part-looks-door-roof-walk.",
+ "setup": {
+  "timelineOpen": true,
+  "forget": [
+   "all"
+  ],
+  "shown": true
+ },
+ "steps": [
+  {
+   "do": "blankVideo"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "action",
+   "action": "videoPause"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Floor\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 0.2}], \"name\": \"House\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall North\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, -1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall South\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall East\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall West\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Door\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 2.025], \"width\": 0.9, \"height\": 0.05}, {\"pushPull\": \"last\", \"distance\": 2.0}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Roof Slab\", \"group\": \"Roof\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6.6, \"height\": 4.6}, {\"pushPull\": \"last\", \"distance\": 0.25}, {\"move\": \"last\", \"by\": [0, 2.7, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$picked\", \"tip\": -18, \"swing\": -32}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_shape",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Floor\", \"face\": 9, \"property\": \"pushPull\", \"keys\": [{\"seconds\": 0, \"value\": 0, \"curve\": \"Ease Out\"}, {\"seconds\": 0.4, \"value\": 0.2}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_shape",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Wall North\", \"face\": 9, \"property\": \"pushPull\", \"keys\": [{\"seconds\": 0.3, \"value\": 0, \"curve\": \"Ease In Out\"}, {\"seconds\": 1.5, \"value\": 2.5}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_shape",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Wall South\", \"face\": 9, \"property\": \"pushPull\", \"keys\": [{\"seconds\": 0.3, \"value\": 0, \"curve\": \"Ease In Out\"}, {\"seconds\": 1.5, \"value\": 2.5}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_shape",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Wall East\", \"face\": 9, \"property\": \"pushPull\", \"keys\": [{\"seconds\": 0.3, \"value\": 0, \"curve\": \"Ease In Out\"}, {\"seconds\": 1.5, \"value\": 2.5}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_shape",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Wall West\", \"face\": 9, \"property\": \"pushPull\", \"keys\": [{\"seconds\": 0.3, \"value\": 0, \"curve\": \"Ease In Out\"}, {\"seconds\": 1.5, \"value\": 2.5}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_shape",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Door\", \"face\": 9, \"property\": \"pushPull\", \"keys\": [{\"seconds\": 0.3, \"value\": 0, \"curve\": \"Ease In Out\"}, {\"seconds\": 1.5, \"value\": 2.0}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_part",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Roof\", \"property\": \"move\", \"keys\": [{\"seconds\": 1.5, \"value\": [0, 1.2, 0], \"curve\": \"Ease Out\"}, {\"seconds\": 2.3, \"value\": [0, 0, 0]}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_part",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Roof\", \"property\": \"opacity\", \"keys\": [{\"seconds\": 1.4, \"value\": 0, \"curve\": \"Linear\"}, {\"seconds\": 1.7, \"value\": 100}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_part",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Door\", \"property\": \"turn\", \"hinge\": {\"from\": [-0.45, 0.2, 2.05], \"to\": [-0.45, 2.2, 2.05]}, \"keys\": [{\"seconds\": 2.4, \"value\": 0, \"curve\": \"Ease In Out\"}, {\"seconds\": 3.2, \"value\": -90}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "key_part",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Roof\", \"property\": \"material\", \"keys\": [{\"seconds\": 3.4, \"value\": \"varnished-wood\", \"curve\": \"Ease In Out\"}, {\"seconds\": 4.6, \"value\": \"clear-glass\"}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"on\": true, \"kind\": \"sun\", \"angle\": 130, \"altitude\": 45, \"environment\": \"studio\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$picked\", \"x\": 260, \"y\": 60, \"width\": 1400, \"height\": 931}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_playhead",
+   "arguments": "{\"seconds\": 0}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5,
+   "onTheClock": true
+  },
+  {
+   "do": "filmStart",
+   "name": "timeline",
+   "fps": 60
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "action",
+   "action": "videoPlay"
+  },
+  {
+   "do": "wait",
+   "seconds": 4.95,
+   "onTheClock": true
+  },
+  {
+   "do": "action",
+   "action": "videoPause"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "filmStop",
+   "name": "timeline"
+  }
+ ]
+}

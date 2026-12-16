@@ -1,0 +1,29 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-day-footage-walk",
+ "seed": "Walks film real usage at Next defaults, no flag changed (task walks-film-real-usage-a-walk-can-record-the-prob). A take rolls on the probe's window across a stretch of steps: a box is drawn with two clicks, pulled up by a drag at a hand's pace, and the view turned with two fingers, with the walk's pointer drawn in where it is. filmStop writes footage.mp4 at the window's full Retina size and fails the walk on a stall over 100ms, a blank frame or a half drawn one.",
+ "setup": { "forget": ["all"], "shown": true },
+ "steps": [
+  { "do": "blank", "canvasWidth": 1600, "canvasHeight": 1000, "width": 1280, "height": 860 },
+  { "do": "wait", "seconds": 1 },
+  { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"model_a_solid\"}" },
+  { "do": "wait", "seconds": 1.2 },
+  { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}" },
+  { "do": "wait", "seconds": 0.8 },
+  { "do": "filmStart", "name": "footage", "fps": 60 },
+  { "do": "wait", "seconds": 0.6, "onTheClock": true },
+  { "do": "key", "key": "r" },
+  { "do": "move", "at": [-1, 0, -1], "space": "model" },
+  { "do": "click", "at": [-1, 0, -1], "space": "model" },
+  { "do": "move", "at": [1, 0, 1], "space": "model", "seconds": 0.9 },
+  { "do": "click", "at": [1, 0, 1], "space": "model" },
+  { "do": "wait", "seconds": 0.4, "onTheClock": true },
+  { "do": "key", "key": "p" },
+  { "do": "move", "at": [0, 0, 0], "space": "model" },
+  { "do": "drag", "from": [0, 0, 0], "to": [0, 1.5, 0], "space": "model", "seconds": 1.2 },
+  { "do": "wait", "seconds": 0.5, "onTheClock": true },
+  { "do": "modelerGesture", "gesture": "scroll", "at": [640, 420], "by": [-160, 0], "seconds": 1.4, "keepsModelInView": true, "expect": "turned" },
+  { "do": "wait", "seconds": 0.6, "onTheClock": true },
+  { "do": "filmStop", "name": "footage" },
+  { "do": "snapshot", "name": "after-take" }
+ ]
+}

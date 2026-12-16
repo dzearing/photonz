@@ -17,11 +17,21 @@ public struct PlaytestScript: Sendable, Equatable {
     /// What has to be put right before the first step runs.
     public var setup: PlaytestSetup
     public var steps: [PlaytestStep]
+    /// How long the hand takes over a pointer step, by the step's index, for
+    /// the steps that said (`seconds` on a drag, move, click, pinch or
+    /// modelling gesture): the pointer glides there along `HandGlide` instead
+    /// of landing at once, which is what a filmed walk needs.
+    public var handSeconds: [Int: Double]
 
-    public init(out: String? = nil, setup: PlaytestSetup = PlaytestSetup(), steps: [PlaytestStep]) {
+    /// The steps whose `seconds` is the hand's pace rather than anything else.
+    public static let handPacedSteps: Set<String> = ["drag", "move", "click", "pinch", "modelerGesture"]
+
+    public init(out: String? = nil, setup: PlaytestSetup = PlaytestSetup(), steps: [PlaytestStep],
+                handSeconds: [Int: Double] = [:]) {
         self.out = out
         self.setup = setup
         self.steps = steps
+        self.handSeconds = handSeconds
     }
 
     /// Everything a walk file may say at the top level. `seed` is prose about
@@ -61,15 +71,23 @@ public struct PlaytestScript: Sendable, Equatable {
                 "\"\(stray)\" is not something a walk can say; it takes "
                     + Self.knownKeys.joined(separator: ", "))
         }
+        var handSeconds: [Int: Double] = [:]
         let steps = try rawSteps.enumerated().map { index, entry -> PlaytestStep in
             guard let fields = entry as? [String: Any] else {
                 throw PlaytestScriptError.invalidField(index: index, step: "?", field: "do", reason: "each step is an object")
+            }
+            if let name = fields["do"] as? String, Self.handPacedSteps.contains(name), fields["seconds"] != nil {
+                guard let seconds = (fields["seconds"] as? NSNumber)?.doubleValue, seconds > 0, seconds <= 10 else {
+                    throw PlaytestScriptError.invalidField(index: index, step: name, field: "seconds",
+                        reason: "is how long the hand takes, more than 0 and at most 10 seconds")
+                }
+                handSeconds[index] = seconds
             }
             return try PlaytestStep(index: index, fields: fields)
         }
         return PlaytestScript(out: top["out"] as? String,
                               setup: try PlaytestSetup(fields: top["setup"]),
-                              steps: steps)
+                              steps: steps, handSeconds: handSeconds)
     }
 
     /// Where a walk writes when it does not say: a folder of its own under
@@ -4854,6 +4872,13 @@ public enum PlaytestStep: Sendable, Equatable {
     /// `SlideCadence`). Frames go to `<name>-<n>-sc.png`, the readings to
     /// `<name>.json`. Needs the Screen Recording grant.
     case filmWindow(PlaytestSlideFilm)
+    /// Rolls a camera on the editor's window, as the screen shows it, across
+    /// every step until the `filmStop` naming it, and writes `<name>.mp4`
+    /// (`PlaytestFootage`). Needs the Screen Recording grant.
+    case filmStart(PlaytestFootage)
+    /// Stops the take `filmStart` began (the one rolling, when unnamed),
+    /// writes it out and checks it (`FootageCheck`).
+    case filmStop(String?)
     /// Films the menu bar along the top of the screen for `seconds` while the
     /// walk's last step goes on (a video playing), and counts the frames in
     /// which the app's menus changed; more than `atMostChanges` fails the walk.
@@ -5240,7 +5265,7 @@ public enum PlaytestStep: Sendable, Equatable {
         "dragClip", "dragFile", "dragHandle", "dragMotionKey", "dragOver", "dragRow", "dragTrack", "dragSection", "dragTile", "dragTiming",
         "dragTitlePart", "dragPart", "markZoom", "expectZoomSteady",
         "dropComponent",
-        "boxToEdge", "clickRuler", "dragRuler", "dragTracks", "dropImage", "dropOnLibrary", "dropOnTimeline", "expect", "expectBox", "expectBuilds", "expectCallout", "expectSizeMeasure", "expectCaption", "expectChrome", "expectClickReaches", "expectClip", "expectClipPictures", "expectExpandedCut", "expectSpeedCurve", "expectCorners", "expectCue", "expectSpaceHandles", "expectGrips", "grip", "hoverGrips", "expectTilt", "expectReshape", "expectFlip", "expectCamera", "expectTransformBar", "expectEdited", "memory", "expectFeet", "expectField", "expectFrameSharp", "expectInk", "expectChipContrast", "expectNamesClearOfWords", "expectApart", "expectHint", "expectIconPreviews", "expectInView", "expectLanding", "expectPlaceTag", "expectLayers", "expectLevel", "expectRowSpan", "expectRows", "expectTracks", "expectListStill", "expectMeasures", "expectNotice", "expectOneNumberPerName", "expectOneUnit", "expectOpenRefused", "expectPath", "expectPenMarks", "expectPicked", "expectPlaybackNeverBlank", "expectSoundPitch", "expectSoundUnbroken", "expectPlaybackShows", "expectReadout", "expectFresh", "expectBrushResponsive", "filmCanvas", "expectPaintStill", "pickBrush", "expectRecording", "expectRegion", "expectSVG", "expectScrubSmooth", "expectTransitionPlaysAsExported", "expectJumpWhilePlaying", "expectWordsSteady", "expectSectionFits", "expectSections", "expectPaneGap", "expectTitleBarClear", "expectSharp", "expectShows", "expectStoredRecording", "expectTimeline", "expectTimelinePick", "expectKeyPick", "expectKeyRows", "expectRowKeys", "expectKeyValues", "expectDrawn", "expectSoundLine", "expectToast", "expectTutorialStep", "expectTutorialTracks", "expectWaveform", "expectWindows", "expectHistory", "exportQuality", "filmHover", "filmMenuBar", "filmThumb", "filmWindow", "focus", "hover", "hoverHandles", "importPicks", "key", "measureMode", "menuShot", "menus", "statusMenu", "move", "open",
+        "boxToEdge", "clickRuler", "dragRuler", "dragTracks", "dropImage", "dropOnLibrary", "dropOnTimeline", "expect", "expectBox", "expectBuilds", "expectCallout", "expectSizeMeasure", "expectCaption", "expectChrome", "expectClickReaches", "expectClip", "expectClipPictures", "expectExpandedCut", "expectSpeedCurve", "expectCorners", "expectCue", "expectSpaceHandles", "expectGrips", "grip", "hoverGrips", "expectTilt", "expectReshape", "expectFlip", "expectCamera", "expectTransformBar", "expectEdited", "memory", "expectFeet", "expectField", "expectFrameSharp", "expectInk", "expectChipContrast", "expectNamesClearOfWords", "expectApart", "expectHint", "expectIconPreviews", "expectInView", "expectLanding", "expectPlaceTag", "expectLayers", "expectLevel", "expectRowSpan", "expectRows", "expectTracks", "expectListStill", "expectMeasures", "expectNotice", "expectOneNumberPerName", "expectOneUnit", "expectOpenRefused", "expectPath", "expectPenMarks", "expectPicked", "expectPlaybackNeverBlank", "expectSoundPitch", "expectSoundUnbroken", "expectPlaybackShows", "expectReadout", "expectFresh", "expectBrushResponsive", "filmCanvas", "expectPaintStill", "pickBrush", "expectRecording", "expectRegion", "expectSVG", "expectScrubSmooth", "expectTransitionPlaysAsExported", "expectJumpWhilePlaying", "expectWordsSteady", "expectSectionFits", "expectSections", "expectPaneGap", "expectTitleBarClear", "expectSharp", "expectShows", "expectStoredRecording", "expectTimeline", "expectTimelinePick", "expectKeyPick", "expectKeyRows", "expectRowKeys", "expectKeyValues", "expectDrawn", "expectSoundLine", "expectToast", "expectTutorialStep", "expectTutorialTracks", "expectWaveform", "expectWindows", "expectHistory", "exportQuality", "filmHover", "filmMenuBar", "filmStart", "filmStop", "filmThumb", "filmWindow", "focus", "hover", "hoverHandles", "importPicks", "key", "measureMode", "menuShot", "menus", "statusMenu", "move", "open",
         "labelsWhole", "panel", "panelEdge", "panelMargins", "panelMenu", "panelStart", "pen", "pickUpTile", "pinch", "press", "timeTileClicks",
         "timelinePinch",
         "readClipboard", "render", "reveal", "rightClick", "spaceHandle", "scrollPanel", "selectRow", "setLensAmount", "speed", "shortcut", "snapshot", "startGuide", "tool", "toolBar", "toolFlyout", "type", "wait", "waitFor", "wheel", "writeFrame", "measureFade", "measureColor", "writePicture", "writeRecording", "writeSVG", "writeVideo", "windowDrag", "windowClick", "modelerGesture",
@@ -5411,6 +5436,8 @@ public enum PlaytestStep: Sendable, Equatable {
         case .filmThumb: "filmThumb"
         case .filmHover: "filmHover"
         case .filmWindow: "filmWindow"
+        case .filmStart: "filmStart"
+        case .filmStop: "filmStop"
         case .filmMenuBar: "filmMenuBar"
         case .expectBox: "expectBox"
         case .expectField: "expectField"
@@ -7291,6 +7318,25 @@ public enum PlaytestStep: Sendable, Equatable {
             }
             self = .filmMenuBar(name: try f.optionalString("name") ?? "menubar", seconds: seconds,
                                 atMostChanges: ceiling)
+        case "filmStart":
+            let fps = Int(try f.optionalNumber("fps") ?? 60)
+            guard fps == 30 || fps == 60 else { throw f.invalid("fps", "a take is filmed at 30 or 60 frames a second") }
+            let scale = try f.optionalNumber("scale")
+            if let scale, !(1...3).contains(scale) { throw f.invalid("scale", "is pixels per point, 1 to 3") }
+            var region: CGRect?
+            if fields["region"] != nil {
+                let box = try f.optionalNumbers("region")
+                guard box.count == 4, box[2] > 0, box[3] > 0 else {
+                    throw f.invalid("region", "is [x, y, width, height] in window points from the top left, "
+                        + "with a width and height above 0")
+                }
+                region = CGRect(x: box[0], y: box[1], width: box[2], height: box[3])
+            }
+            self = .filmStart(PlaytestFootage(name: try f.string("name"), fps: fps, scale: scale, region: region,
+                                              chrome: try f.optionalFlag("chrome") ?? true,
+                                              pointer: try f.optionalFlag("pointer") ?? true))
+        case "filmStop":
+            self = .filmStop(try f.optionalString("name"))
         case "filmWindow":
             let keyName = try f.optionalString("key"), press = try f.optionalString("press")
             let trigger: PlaytestThumbFilm.Trigger

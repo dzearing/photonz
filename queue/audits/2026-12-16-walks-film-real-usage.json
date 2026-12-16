@@ -1,0 +1,50 @@
+{
+  "feature": "Walks film real usage, and the modeler's day cut from that footage",
+  "epic": "modeler-3d",
+  "summary": "A scripted walk can now roll a camera on the app's window across any stretch of its steps and leave a real video: the pointer glides and drags at a hand's pace and is drawn into the footage with a ring on each press. The first use is a 54 second reel of the modeler's last day made almost entirely of that footage.",
+  "setup": "Watch the reel on the dashboard's Reels page or in ~/Movies/Photonz Reels: 'One day in the modeler, filmed (draft 3)'. Filmed in the probe (Photonz Probe, release Next, no switch changed from its default) by the walks in Scripts/playtest/reels/, cut by Scripts/playtest/reels/cut-modeler-day.py. The camera itself is proved by Scripts/playtest/modeler-day-footage-walk.json.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open the Reels page and play 'One day in the modeler, filmed (draft 3)'.",
+      "shot": "2026-12-16-modeler-day-footage-sheet.png"
+    },
+    {
+      "do": "Watch the pointer through the push-pull at about 19 s: it eases out of rest, drags at a hand's speed and the height readout follows it.",
+      "shot": "2026-12-16-modeler-day-footage-full-frame.png"
+    },
+    {
+      "do": "Watch the house of parts at about 30 s: the roof's eye, Option on Ground Floor, the double click into Wall East, then the upper floor moved up.",
+      "shot": "2026-12-16-modeler-day-footage-house.png"
+    },
+    {
+      "do": "Read the ledger on the left as the shots change: only the lit entry changes, nothing jumps."
+    },
+    {
+      "do": "Hold on the end card at 50 s and read the link.",
+      "shot": "2026-12-16-modeler-day-footage-end-card.png"
+    },
+    {
+      "do": "The raw camera, one walk's take: a box drawn, pulled up and orbited, with the drawn pointer.",
+      "shot": "2026-12-16-walk-take-smoke-sheet.png"
+    }
+  ],
+  "evaluate": [
+    "Does the footage read as someone using the app, rather than a slideshow of results?",
+    "Is the drawn pointer the right size and quiet enough, or does it pull the eye from the model?",
+    "Is the day's ledger on the left the right spine for a progress reel, or would you rather the footage fill the frame with a small time stamp?",
+    "Are the speeds right: 1.2x to 1.8x on most shots, real time on the timeline playback?",
+    "Is 54 seconds the right length for a day of work?"
+  ],
+  "rough": [
+    "Plan. For: the user, catching up on a day of modeler work. The one thing: in one day the modeler learned to blend, build in parts and animate, and here it is being used. Messages in order of the clock: blends 09:55, moving around 16:55, from any picture 19:19, components 22:52, parts 01:04, the timeline 03:02, wedges 06:55, then where to get it. Form chosen for this film: a day ledger (the clock as the spine, each feature at the time it landed, the current one lit) beside full height real footage, dissolves between shots. Not the earlier modeler reels' form (rendered 3D slides and cards). Script refined once: draft 1's ledger re-laid itself per shot so dissolves showed two ledgers; draft 2 holds every entry in place; draft 3 cut the view cube's Top, Home, Front (read as in, out, in) and an orbit's reversal.",
+    "The film I would make with anything: one continuous take over the day, the window never cut, the clock running in the corner and the hand moving straight from one feature to the next. Today each feature needs its own walk and setup, so the film is seven takes dissolved together. Not filed: it is a walk-authoring cost, not something a person using the app meets.",
+    "Floors (Scripts/reel-floors.mjs, queue/audits/2026-12-16-modeler-day-footage-floors.txt): yo-yo, jump back, link (18.6 to 1, 4 s), in focus and words all ok. Light reads two falls at 36.5 s and 48.5 s: the app's own picture changing (the walls going see-through as you step into Wall East, and the dissolve from the timeline's lit backdrop to the dark modelling view), not a stage light; floor 4 is about a lit stage. Judged at full size: footage and ledger text crisp at 1920x1080; dissolves are plain fades of 0.35 s.",
+    "Footage checks, every take (filmStop): no stretch over 100 ms without a frame (longest 49 ms), no blank or half drawn frame, the drawn pointer moved at most 36 px a frame at 60 fps (the bar is 40). The first build failed this at 46 and 62 px when the main thread ran long; the pointer is now drawn along its glide by the clock, as the window server draws a real cursor, and the events keep step with it.",
+    "Reproduced first: filmWindow films one key or press for at most 7 s (PlaytestScript, 'a slide is filmed for 0.1 to 7 seconds'), filmCanvas films the brush's canvas only, and every walk drag landed in 8 moves a hundredth of a second apart. The intake terminal has no Screen Recording grant (the task notes record SCShareableContent failing -3801); the probe holds it (Grants line: probe Screen Recording granted), so the camera lives in the probe's harness.",
+    "Left rough: steps that drag in the panel (dragPanel, dragHandle, dragTile, dragGrip) do not move the drawn pointer yet, so in a take the hand would sit still while a row moves. No shot here needed one; logged on this task.",
+    "Left rough: the roof keyed from wood to clear glass reads as dark grain while it plays under real light (about 44 to 47 s); folded into animate-inside-a-3d-model-on-the-timeline-parts.",
+    "Cut outside the app: the reel was assembled with ffmpeg and a small CoreText card script (Scripts/playtest/reels/cut-modeler-day.py, reel-card.swift) rather than in a Photonz video document. Faster for seven long takes; logged on this task, not filed.",
+    "focus-drill: queue/bin/focus-drill.sh modeler-day-footage-walk reads clean (0 of 137 ticks lost, nothing covered): a take films behind the person's windows without taking a key."
+  ]
+}

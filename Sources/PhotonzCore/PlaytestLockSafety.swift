@@ -361,6 +361,10 @@ public enum PlaytestLockSafety {
         // window by its id as `snapshot` does. segmented-thumb-film-walk is its
         // watch.
         "filmThumb",
+        // Added 2026-12-16 by reading, NOT yet watched under a lock: a take
+        // films the window by its id as `snapshot` does and looks up no name.
+        // modeler-day-footage-walk is its watch.
+        "filmStart", "filmStop",
         "snapshot",
         "tool", "toolBar", "type", "wait", "waitFor", "writePicture", "writeRecording", "writeSVG",
         // The agent channel works on a locked screen by design: nothing in it

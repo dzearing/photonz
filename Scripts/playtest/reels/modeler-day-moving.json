@@ -1,0 +1,217 @@
+{
+ "out": "/tmp/photonz-playtest/reels/modeler-day-moving",
+ "clock": 400,
+ "seed": "Filmed: the view cube's Top, Home and Front, then two fingers orbit the house about the point under the pointer. From modeler-moving-around-walk.",
+ "setup": {
+  "forget": [
+   "all"
+  ],
+  "shown": true
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 4, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"draw\": \"rectangle\", \"on\": \"last\", \"center\": [1, 2.5, -1], \"width\": 0.6, \"height\": 0.6}, {\"pushPull\": \"last\", \"distance\": 1}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "expect",
+   "menu": "Iso",
+   "present": true
+  },
+  {
+   "do": "expect",
+   "control": "View Cube",
+   "present": true
+  },
+  {
+   "do": "describe",
+   "stage": "1-first-open",
+   "note": "The modelling view opened for the first time: the Moving Around card at the top left names Orbit (two fingers), Pan (Shift two fingers) and Zoom (pinch); the view cube sits at the top right under the header, showing Front, Right and Top, with a small house beside it"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-first-open"
+  },
+  {
+   "do": "filmStart",
+   "name": "moving",
+   "fps": 60
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "windowClick",
+   "on": "View Cube Top"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "menu": "Top",
+   "present": true
+  },
+  {
+   "do": "windowClick",
+   "on": "View Cube Home"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "menu": "Iso",
+   "present": true
+  },
+  {
+   "do": "windowClick",
+   "on": "View Cube Front"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "menu": "Front",
+   "present": true
+  },
+  {
+   "do": "windowClick",
+   "on": "View Cube Home"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "windowClick",
+   "on": "View Cube"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "menu": "Custom",
+   "present": true
+  },
+  {
+   "do": "windowClick",
+   "on": "View Cube Home"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "modelerGesture",
+   "gesture": "scroll",
+   "at": [
+    500,
+    420
+   ],
+   "by": [
+    -196,
+    0
+   ],
+   "steps": 24,
+   "keepsModelInView": true,
+   "expect": "turned",
+   "seconds": 1.6
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "modelerGesture",
+   "gesture": "scroll",
+   "at": [
+    420,
+    360
+   ],
+   "by": [
+    0,
+    -120
+   ],
+   "steps": 24,
+   "keepsModelInView": true,
+   "expect": "turned",
+   "seconds": 1.6
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "modelerGesture",
+   "gesture": "scroll",
+   "at": [
+    600,
+    470
+   ],
+   "by": [
+    196,
+    60
+   ],
+   "steps": 24,
+   "keepsModelInView": true,
+   "expect": "turned",
+   "seconds": 1.6
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "filmStop",
+   "name": "moving"
+  }
+ ]
+}

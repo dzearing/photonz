@@ -370,6 +370,8 @@ private final class Run {
     /// walk, behind the person's windows, so a walk timing playback times a
     /// window that is really being drawn.
     private var keepsTheWindowShown = false
+    /// What the walk's setup said of `keepsTheWindowShown`, for after a take.
+    private var setupShown = false
     /// `setup.timedWithoutMarkers`: a timed press or action takes the walk's
     /// markers down for its own length.
     private var timesWithoutMarkers = false
@@ -552,6 +554,7 @@ private final class Run {
         holdsTheFront = script.setup.front
         if holdsTheFront { note(0, "setup", "the probe holds the front for this walk (setup front)") }
         keepsTheWindowShown = script.setup.shown
+        setupShown = script.setup.shown
         if keepsTheWindowShown {
             note(0, "setup", "the editor's window stays shown for this walk, behind the person's windows, "
                  + "so the main thread is timed drawing a window on screen (setup shown)")
@@ -590,6 +593,7 @@ private final class Run {
         var completed = 0
         for (index, step) in script.steps.enumerated() {
             let number = index + 1
+            handPace = script.handSeconds[index]
             do {
                 await holdTheFront()
                 PlaytestSchedulingRole.shared.takeTheFrontAppsRole()
@@ -612,18 +616,24 @@ private final class Run {
                     try await perform(step, number: number)
                 }
                 PlaytestHarness.sendWindowsBehindThePerson()
+                // While a take rolls, keys go in at a typing rhythm rather
+                // than all in one frame, so a viewer sees a value typed.
+                if walkCamera != nil, case .key = step { await sleep(0.11) }
                 completed = number
             } catch let lockedOut as LockedOut {
                 note(number, step.name, "COULD NOT RUN: \(lockedOut)")
+                await stopALeftOverTake(number: number)
                 finish(status: PlaytestScreenState.lockedStatus, steps: completed,
                        error: "step \(number) (\(step.name)): \(lockedOut)")
                 return
             } catch {
                 note(number, step.name, "FAILED: \(error)")
+                await stopALeftOverTake(number: number)
                 finish(status: "failed", steps: completed, error: "step \(number) (\(step.name)): \(error)")
                 return
             }
         }
+        await stopALeftOverTake(number: completed)
         // Every step of every guide this walk drove had to point at a control
         // that was really on screen. A step that pointed at nothing fails the
         // walk here even when the walk itself never looked, which is the
@@ -814,6 +824,16 @@ private final class Run {
     /// into Edit draws its first frames, and no person's app does either
     /// (2026-11-17). The film notes the state once it has stopped.
     private var filming = false
+    /// The take a `filmStart` rolled, until its `filmStop`.
+    private var walkCamera: PlaytestWalkCamera?
+    /// `seconds` on this pointer step: how long the hand takes over it.
+    private var handPace: Double?
+    /// Where the walk's pointer last was, window points (AppKit's way up),
+    /// so the next glide starts from it.
+    private var handAt: CGPoint?
+    /// Whether pointer steps travel at a hand's pace: when the step says how
+    /// long, or a camera is rolling (a viewer would see a jump).
+    private var handPaced: Bool { handPace != nil || walkCamera != nil }
 
     private func finish(status: String, steps: Int, error: String?) {
         // A screen that locked WHILE the walk ran takes the answer with it,
@@ -1458,6 +1478,12 @@ private final class Run {
 
         case .move(let target, let modifiers):
             if case .point(let at) = target, let (scene, p) = modelerTarget(at) {
+                await glideHand(to: scene.convert(p, to: nil)) { inWindow in
+                    if let e = self.mouseEvent(.mouseMoved, at: scene.convert(inWindow, from: nil), on: scene,
+                                               flags: self.eventFlags(modifiers), clicks: 0) {
+                        scene.mouseMoved(with: e)
+                    }
+                }
                 if let e = mouseEvent(.mouseMoved, at: p, on: scene, flags: eventFlags(modifiers), clicks: 0) {
                     scene.mouseMoved(with: e)
                 }
@@ -1500,6 +1526,11 @@ private final class Run {
             canvas.pointerModifiers = flags
             PlaytestPointer.restingModifiers = flags
             holdSpace(modifiers.contains(.space), on: canvas)
+            await glideHand(to: inWindow) { along in
+                if let e = self.mouseEvent(.mouseMoved, at: canvas.convert(along, from: nil), on: canvas, flags: flags) {
+                    canvas.mouseMoved(with: e)
+                }
+            }
             let inCanvas = canvas.convert(inWindow, from: nil)
             if let event = mouseEvent(.mouseMoved, at: inCanvas, on: canvas, flags: flags) {
                 canvas.mouseMoved(with: event)
@@ -1628,9 +1659,19 @@ private final class Run {
             // its own (`ModelerSceneNSView`).
             if let (scene, p) = modelerTarget(at) {
                 let flags = eventFlags(modifiers)
+                await glideHand(to: scene.convert(p, to: nil)) { inWindow in
+                    if let e = self.mouseEvent(.mouseMoved, at: scene.convert(inWindow, from: nil), on: scene,
+                                               flags: flags, clicks: 0) {
+                        scene.mouseMoved(with: e)
+                    }
+                }
                 for click in 1...max(count, 1) {
+                    PlaytestWalkHand.shared.press(true)
                     if let e = mouseEvent(.leftMouseDown, at: p, on: scene, flags: flags, clicks: click) { scene.mouseDown(with: e) }
+                    if handPaced { await sleep(0.07) }
                     if let e = mouseEvent(.leftMouseUp, at: p, on: scene, flags: flags, clicks: click) { scene.mouseUp(with: e) }
+                    PlaytestWalkHand.shared.press(false)
+                    if handPaced, click < count { await sleep(0.09) }
                 }
                 await sleep(0.05)
                 note(number, step.name, "at \(short(at.point)) in the modelling view", state: describe())
@@ -1664,6 +1705,13 @@ private final class Run {
             // instead would commit the edit, which is not what the same click
             // does in the app.
             let target = canvas.superview.flatMap { canvas.hitTest(canvas.convert(p, to: $0)) } ?? canvas
+            await glideHand(to: canvas.convert(p, to: nil)) { along in
+                if let e = self.mouseEvent(.mouseMoved, at: canvas.convert(along, from: nil), on: canvas, flags: flags) {
+                    canvas.mouseMoved(with: e)
+                }
+            }
+            PlaytestWalkHand.shared.press(true, at: canvas.convert(p, to: nil))
+            defer { PlaytestWalkHand.shared.press(false) }
             let t0 = CACurrentMediaTime()
             if target === canvas {
                 if let event = mouseEvent(.leftMouseDown, at: p, on: canvas, flags: flags, clicks: count) { canvas.mouseDown(with: event) }
@@ -1697,7 +1745,22 @@ private final class Run {
                 let b = modelerPoint(to, in: scene)
                 let flags = eventFlags(modifiers)
                 let later = halfway.map { eventFlags($0) } ?? flags
+                let paced = handPaced
+                let pace = handPace
+                if paced {
+                    // Out of the drag's own seconds: the trip to where it
+                    // starts goes at the hand's own pace.
+                    handPace = nil
+                    await glideHand(to: scene.convert(a, to: nil)) { inWindow in
+                        if let e = self.mouseEvent(.mouseMoved, at: scene.convert(inWindow, from: nil), on: scene,
+                                                   flags: flags, clicks: 0) {
+                            scene.mouseMoved(with: e)
+                        }
+                    }
+                    handPace = pace
+                }
                 if let e = mouseEvent(.mouseMoved, at: a, on: scene, flags: flags, clicks: 0) { scene.mouseMoved(with: e) }
+                PlaytestWalkHand.shared.press(true, at: scene.convert(a, to: nil))
                 if let e = mouseEvent(.leftMouseDown, at: a, on: scene, flags: flags) { scene.mouseDown(with: e) }
                 // What each move costs while the button is down (the model
                 // follows the pointer and is drawn again), and the longest
@@ -1706,16 +1769,38 @@ private final class Run {
                 MainThreadMeter.shared.install()
                 MainThreadMeter.shared.reset()
                 var moveMS: [Double] = []
-                for i in 1...max(steps, 1) {
-                    let t = CGFloat(i) / CGFloat(max(steps, 1))
-                    let p = CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+                // At a hand's pace the travel is one move a frame along a
+                // gentle curve (`HandGlide`); otherwise the walk's own steps.
+                let path: [CGPoint] = paced
+                    ? HandGlide.points(from: a, to: b, seconds: pace ?? max(0.7, HandGlide.travelSeconds(
+                        distance: hypot(b.x - a.x, b.y - a.y)) * 1.4))
+                    : (1...max(steps, 1)).map { i in
+                        let t = CGFloat(i) / CGFloat(max(steps, 1))
+                        return CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+                    }
+                if paced { await sleep(0.12) }
+                func moveTo(_ p: CGPoint, _ i: Int) {
+                    let t = CGFloat(i + 1) / CGFloat(path.count)
                     if let e = mouseEvent(.leftMouseDragged, at: p, on: scene, flags: t > 0.5 ? later : flags) {
                         let began = ProcessInfo.processInfo.systemUptime
                         scene.mouseDragged(with: e)
                         moveMS.append((ProcessInfo.processInfo.systemUptime - began) * 1000)
                     }
-                    await sleep(0.01)
                 }
+                if paced {
+                    var i = 0
+                    await follow(path.map { scene.convert($0, to: nil) }, from: scene.convert(a, to: nil)) { inWindow in
+                        moveTo(scene.convert(inWindow, from: nil), i)
+                        i += 1
+                    }
+                } else {
+                    for (i, p) in path.enumerated() {
+                        moveTo(p, i)
+                        await sleep(0.01)
+                    }
+                }
+                handAt = scene.convert(b, to: nil)
+                if paced { await sleep(0.12) }
                 await sleep(0.05)
                 let midDrag = String(format: "; moves median %.1fms, slowest %.1fms; longest pass mid drag %.1fms",
                                      moveMS.isEmpty ? 0 : moveMS.sorted()[moveMS.count / 2], moveMS.max() ?? 0, MainThreadMeter.shared.longestMS)
@@ -1729,8 +1814,11 @@ private final class Run {
                     held = ", held \(hold).png"
                 }
                 if let e = mouseEvent(.leftMouseUp, at: b, on: scene, flags: later) { scene.mouseUp(with: e) }
+                PlaytestWalkHand.shared.press(false)
                 await sleep(0.05)
-                note(number, step.name, "\(short(from.point)) to \(short(to.point)) in the modelling view in \(steps) moves\(held)\(midDrag)",
+                note(number, step.name, "\(short(from.point)) to \(short(to.point)) in the modelling view in \(path.count) moves"
+                     + (paced ? String(format: " over %.2fs at a hand's pace", Double(path.count) / HandGlide.fps) : "")
+                     + "\(held)\(midDrag)",
                      state: describe())
                 break
             }
@@ -1770,20 +1858,50 @@ private final class Run {
             let simulatedBefore = PaintRasterizer.strokesSimulated
             var pressMS: Double = 0
             let laterSpace = (halfway ?? modifiers).contains(.space)
+            // At a hand's pace (a filmed walk, or `seconds` on the step) the
+            // pointer comes to the start first and the travel is one move a
+            // frame, easing out of rest and into the landing.
+            let paced = handPaced
+            let pace = handPace
+            if paced {
+                handPace = nil
+                await glideHand(to: canvas.convert(a, to: nil)) { inWindow in
+                    if let e = self.mouseEvent(.mouseMoved, at: canvas.convert(inWindow, from: nil), on: canvas,
+                                               flags: flags) {
+                        canvas.mouseMoved(with: e)
+                    }
+                }
+                handPace = pace
+            }
+            let steps = paced
+                ? HandGlide.points(from: a, to: b, seconds: pace ?? max(0.6, HandGlide.travelSeconds(
+                    distance: hypot(b.x - a.x, b.y - a.y)) * 1.3)).count
+                : steps
             holdSpace(modifiers.contains(.space), on: canvas)
+            PlaytestWalkHand.shared.press(true, at: canvas.convert(a, to: nil))
             if let event = mouseEvent(.leftMouseDown, at: a, on: canvas, flags: flags) {
                 let began = ProcessInfo.processInfo.systemUptime
                 canvas.mouseDown(with: event)
                 pressMS = (ProcessInfo.processInfo.systemUptime - began) * 1000
             }
+            if paced { await sleep(0.1) }
+            // At a hand's pace the camera draws the pointer along the drag by
+            // the clock, and each move waits for its own moment.
+            let pathStart: TimeInterval = paced
+                ? PlaytestWalkHand.shared.follow((1...steps).map { i in
+                    let t = CGFloat(HandGlide.ease(Double(i) / Double(steps)))
+                    return canvas.convert(CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t), to: nil)
+                }, from: canvas.convert(a, to: nil))
+                : 0
             for i in 1...steps {
-                let t = CGFloat(i) / CGFloat(steps)
+                let t = paced ? CGFloat(HandGlide.ease(Double(i) / Double(steps))) : CGFloat(i) / CGFloat(steps)
                 let shiver = wobble * shake[i % shake.count]
                 let sway = wobble * shake[(i + 3) % shake.count] / 2
                 let p = CGPoint(x: a.x + (b.x - a.x) * t + along.x * shiver + across.x * sway,
                                 y: a.y + (b.y - a.y) * t + along.y * shiver + across.y * sway)
                 let moveFlags = t > 0.5 ? laterFlags : flags
                 if t > 0.5 { holdSpace(laterSpace, on: canvas) }
+                if !paced { PlaytestWalkHand.shared.put(canvas.convert(p, to: nil)) }
                 if let event = mouseEvent(.leftMouseDragged, at: p, on: canvas, flags: moveFlags) {
                     let began = ProcessInfo.processInfo.systemUptime
                     canvas.mouseDragged(with: event)
@@ -1793,7 +1911,12 @@ private final class Run {
                 }
                 guides.record(canvas.liveSnapGuides)
                 gridLines.record(canvas.liveGridSnapLines)
-                await sleep(0.02)
+                if paced {
+                    let wait = pathStart + Double(i) / HandGlide.fps - PlaytestWindowFilm.hostNow
+                    if wait > 0 { await sleep(wait) }
+                } else {
+                    await sleep(0.02)
+                }
                 // The hand holds still part way, button down: no moves at all
                 // for that long, the way a person keeps an airbrush on a spot.
                 if let pause, i == max(1, min(steps, Int((pause.at * Double(steps)).rounded()))) {
@@ -1847,7 +1970,10 @@ private final class Run {
                 heldPicture = canvas.playtestPicture()
             }
             let simulatedByRelease = PaintRasterizer.strokesSimulated
+            if paced { await sleep(0.1) }
             if let event = mouseEvent(.leftMouseUp, at: b, on: canvas, flags: laterFlags) { canvas.mouseUp(with: event) }
+            PlaytestWalkHand.shared.press(false, at: canvas.convert(b, to: nil))
+            handAt = canvas.convert(b, to: nil)
             holdSpace(false, on: canvas)
             for film in canvasFilms.values where film.releasedAt == nil { film.released(canvas) }
             await sleep(0.05)
@@ -4393,6 +4519,10 @@ private final class Run {
             note(number, step.name, try await filmHover(film, number: number), state: describe())
         case .filmWindow(let film):
             note(number, step.name, try await filmWindow(film, number: number), state: describe())
+        case .filmStart(let footage):
+            note(number, step.name, try await startTake(footage), state: describe())
+        case .filmStop(let name):
+            note(number, step.name, try await stopTake(named: name), state: describe())
 
         case .filmMenuBar(let name, let seconds, let atMostChanges):
             note(number, step.name, try await filmMenuBar(name: name, seconds: seconds, atMostChanges: atMostChanges),
@@ -9468,6 +9598,13 @@ private final class Run {
                     target.name, moved, NSStringFromRect(target.box), NSStringFromRect(now.box)))
             }
         }
+        // A filmed press shows the hand going to the control and pressing it.
+        if handPaced, window === self.window {
+            await glideHand(to: target.point) { _ in }
+            PlaytestWalkHand.shared.press(true, at: target.point)
+            await sleep(0.07)
+            PlaytestWalkHand.shared.press(false)
+        }
         let stamp = ProcessInfo.processInfo.systemUptime
         guard let down = NSEvent.mouseEvent(
                 with: .leftMouseDown, location: target.point, modifierFlags: flags, timestamp: stamp,
@@ -14192,6 +14329,148 @@ private final class Run {
                 + "the top of the screen saw the menus move: \(name)-menubar-changed-sc.png is the first frame that did")
         }
         return said
+    }
+
+    /// Carries the walk's pointer to `target` (window points, AppKit's way
+    /// up) the way a hand does, handing each place on the way to `deliver`,
+    /// one a frame (`HandGlide`). Only at a hand's pace: otherwise the
+    /// pointer lands at once, as every walk's always has.
+    private func glideHand(to target: CGPoint, deliver: (CGPoint) -> Void) async {
+        defer {
+            handAt = target
+            PlaytestWalkHand.shared.put(target)
+        }
+        guard handPaced, let from = handAt else { return }
+        let distance = hypot(target.x - from.x, target.y - from.y)
+        guard distance > 0.5 else { return }
+        let seconds = handPace ?? HandGlide.travelSeconds(distance: distance)
+        await follow(HandGlide.points(from: from, to: target, seconds: seconds), from: from, deliver: deliver)
+        // A hand settles on a spot a moment before it acts there.
+        await sleep(0.08)
+    }
+
+    /// Carries the hand along `path` (window points, one place a frame), the
+    /// camera drawing it there by the clock, and hands each place to
+    /// `deliver` at its own moment, so the app's events keep step with the
+    /// pointer the viewer sees even when a pass runs long.
+    private func follow(_ path: [CGPoint], from: CGPoint, deliver: (CGPoint) -> Void) async {
+        let start = PlaytestWalkHand.shared.follow(path, from: from)
+        for (index, point) in path.enumerated() {
+            deliver(point)
+            let due = start + Double(index + 1) / HandGlide.fps
+            let wait = due - PlaytestWindowFilm.hostNow
+            if wait > 0 { await sleep(wait) }
+        }
+    }
+
+    /// `filmStart`: rolls a camera on the editor's window until `filmStop`.
+    private func startTake(_ footage: PlaytestFootage) async throws -> String {
+        guard walkCamera == nil else {
+            throw Failure(description: "the take \"\(walkCamera?.footage.name ?? "")\" is still rolling; "
+                + "a walk films one take at a time, so stop it with filmStop first")
+        }
+        guard CGPreflightScreenCaptureAccess() else {
+            captures.skippedUngranted()
+            throw Failure(description: "filming the window needs the probe's Screen Recording grant, and it has none")
+        }
+        let host = try requireWindow()
+        guard let content = host.contentView else { throw Failure(description: "the window has no content view") }
+        // Shown for the whole take, behind the person's own windows: a
+        // window at alpha 0 films as nothing.
+        keepsTheWindowShown = true
+        if host.alphaValue < 1 {
+            Self.keepBehindThePerson(host)
+            host.alphaValue = 1
+            harnessWork { host.display() }
+            await sleep(0.3)
+        }
+        await lendTheFrontLookForAPicture(host)
+        let frame = host.frame
+        let scale = CGFloat(footage.scale ?? Double(host.backingScaleFactor))
+        // What is kept, in window points AppKit's way up.
+        var crop = CGRect(origin: .zero, size: frame.size)
+        if !footage.chrome {
+            let below = content.bounds.height - content.safeAreaInsets.top
+            crop = CGRect(x: 0, y: 0, width: frame.width, height: below)
+        }
+        if let region = footage.region {
+            let asked = CGRect(x: region.minX, y: frame.height - region.maxY, width: region.width, height: region.height)
+            crop = crop.intersection(asked)
+            guard !crop.isEmpty else {
+                throw Failure(description: "the region \(NSStringFromRect(region)) is outside the window "
+                    + "(\(Int(frame.width)) x \(Int(frame.height)) points)")
+            }
+        }
+        let shareable = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+        guard let scWindow = shareable.windows.first(where: { $0.windowID == CGWindowID(host.windowNumber) }) else {
+            throw Failure(description: "window \(host.windowNumber) is not in shareable content")
+        }
+        let url = out.appendingPathComponent("\(footage.name).mp4")
+        let camera = PlaytestWalkCamera(footage: footage, url: url, crop: crop, scale: scale)
+        try await camera.start(scWindow, windowSize: frame.size)
+        // The first picture from the window server, so the take never opens
+        // on black.
+        let began = Date()
+        while !camera.hasAPicture, Date().timeIntervalSince(began) < 2 { await sleep(0.02) }
+        guard camera.hasAPicture else {
+            _ = await camera.stop()
+            throw Failure(description: "the window server sent no picture of the window in 2 seconds")
+        }
+        walkCamera = camera
+        if handAt == nil, footage.pointer {
+            // The hand comes in from where a person's would rest: the middle
+            // of the window, a little low.
+            handAt = CGPoint(x: frame.width * 0.55, y: frame.height * 0.35)
+            PlaytestWalkHand.shared.put(handAt ?? .zero)
+        }
+        return String(format: "rolling \"%@\" at %d fps, %.0f x %.0f px (%.0f pixels a point)%@%@",
+                      footage.name, footage.fps, crop.width * scale, crop.height * scale, scale,
+                      footage.chrome ? "" : ", title bar left out", footage.pointer ? ", pointer drawn in" : "")
+    }
+
+    /// `filmStop`: ends the take, writes it out and checks its frames.
+    private func stopTake(named name: String?) async throws -> String {
+        guard let camera = walkCamera else {
+            throw Failure(description: "no take is rolling; filmStop ends the one a filmStart began")
+        }
+        if let name, name != camera.footage.name {
+            throw Failure(description: "the take rolling is \"\(camera.footage.name)\", not \"\(name)\"")
+        }
+        let (said, report) = await endTake(camera)
+        if !report.passes {
+            throw FailedAfterActing(description: said)
+        }
+        return said
+    }
+
+    /// Ends `camera`'s take and says what it wrote.
+    private func endTake(_ camera: PlaytestWalkCamera) async -> (String, FootageReport) {
+        let beforeTheStop = MainThreadMeter.shared.mark()
+        defer { MainThreadMeter.shared.forget(since: beforeTheStop) }
+        walkCamera = nil
+        keepsTheWindowShown = setupShown
+        let report = await camera.stop()
+        PlaytestWalkHand.shared.forget()
+        handAt = nil
+        harnessWork {
+            write(json: ["frames": report.frames, "seconds": report.seconds, "longestGapMS": report.longestGapMS,
+                         "stalls": report.stalls.map { ["frame": $0.frame, "ms": $0.ms] },
+                         "blank": report.blank, "halfDrawn": report.halfDrawn,
+                         "longestPointerJumpPx": report.longestPointerJump, "pointerJumps": report.pointerJumps,
+                         "passes": report.passes],
+                  to: "\(camera.footage.name)-footage.json")
+        }
+        let failed = camera.writerError.map { "; THE VIDEO WRITER FAILED: \($0)" } ?? ""
+        return ("\(camera.footage.name).mp4: " + report.summary + failed, report)
+    }
+
+    /// A take still rolling when the walk ends (it failed, or forgot its
+    /// filmStop) is written out all the same: footage up to a failure is
+    /// exactly what shows it.
+    private func stopALeftOverTake(number: Int) async {
+        guard let camera = walkCamera else { return }
+        let (said, _) = await endTake(camera)
+        note(number, "filmStop", "the walk ended with the take still rolling, so it was stopped here: " + said)
     }
 
     private func filmWindow(_ film: PlaytestSlideFilm, number: Int) async throws -> String {
@@ -21700,11 +21979,31 @@ private final class Run {
         }
         // The point in AppKit's terms for a press (y up from the bottom).
         func appKit(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: scene.bounds.height - p.y) }
+        // At a hand's pace the pointer comes to the spot first, and the
+        // fingers move one frame at a time, easing in and out.
+        let paced = handPaced
+        let pace = handPace
+        if paced {
+            handPace = nil
+            await glideHand(to: scene.convert(appKit(a), to: nil)) { inWindow in
+                if let e = self.mouseEvent(.mouseMoved, at: scene.convert(inWindow, from: nil), on: scene,
+                                           flags: flags, clicks: 0) {
+                    scene.mouseMoved(with: e)
+                }
+            }
+            await sleep(0.15)
+        }
+        let eased = paced ? max(n, Int(((pace ?? 1.0) * HandGlide.fps).rounded())) : n
+        /// The share of the gesture the `i`th of `eased` events carries.
+        func share(_ i: Int) -> Double {
+            paced ? HandGlide.ease(Double(i + 1) / Double(eased)) - HandGlide.ease(Double(i) / Double(eased))
+                : 1 / Double(n)
+        }
         switch g.kind {
         case .scroll:
             let start = ProcessInfo.processInfo.systemUptime
-            for i in 0..<n {
-                scene.twoFingers(dx: g.by.dx / Double(n), dy: g.by.dy / Double(n), at: a, flags: flags,
+            for i in 0..<eased {
+                scene.twoFingers(dx: g.by.dx * share(i), dy: g.by.dy * share(i), at: a, flags: flags,
                                  began: i == 0, time: start + Double(i) * 0.016)
                 frame()
                 await sleep(0.016)
@@ -21716,9 +22015,8 @@ private final class Run {
                 await sleep(0.016)
             }
         case .pinch:
-            let each = pow(1 + g.by.dx, 1 / Double(n)) - 1
-            for _ in 0..<n {
-                scene.pinch(by: each, at: a)
+            for i in 0..<eased {
+                scene.pinch(by: pow(1 + g.by.dx, share(i)) - 1, at: a)
                 frame()
                 await sleep(0.016)
             }
@@ -21864,9 +22162,12 @@ private final class Run {
         }
         let front = await takeTheFrontForADrag()
         if !still {
+            await glideHand(to: point) { _ in }
             if let moved = event(.mouseMoved, clicks: 0, pressure: 0) { NSApp.postEvent(moved, atStart: false) }
             await sleep(0.15)
         }
+        if handPaced { PlaytestWalkHand.shared.press(true, at: point) }
+        defer { if handPaced { PlaytestWalkHand.shared.press(false) } }
         for click in 1...count {
             guard let down = event(.leftMouseDown, clicks: click, pressure: 1),
                   let up = event(.leftMouseUp, clicks: click, pressure: 0) else { break }

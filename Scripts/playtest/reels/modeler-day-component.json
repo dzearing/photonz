@@ -1,0 +1,312 @@
+{
+ "out": "/tmp/photonz-playtest/reels/modeler-day-component",
+ "clock": 400,
+ "seed": "Filmed: a window made a component, copied along the wall with Option Move and x3, then one copy pushed deeper and every copy follows. From modeler-component-copies-walk.",
+ "setup": {
+  "forget": [
+   "all"
+  ],
+  "shown": true
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"name\": \"Window Wall\", \"part\": \"Wall\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [3, 0, 0.1], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}]}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"layer\": \"$picked\", \"part\": \"Window\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0.9, 0, 0.25], \"width\": 0.8, \"height\": 0.1}, {\"pushPull\": \"last\", \"distance\": 1.0}, {\"move\": \"last\", \"by\": [0, 1, 0], \"whole\": true}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "press",
+   "control": "Window"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "action",
+   "action": "makeComponent"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "1-component",
+   "note": "the window part picked from its row and made a component (Layer > Make Component): the component mark beside its name"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-window-component"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "filmStart",
+   "name": "component",
+   "fps": 60
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "key",
+   "key": "m"
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    1.0,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.5,
+    1.0,
+    0.3
+   ],
+   "space": "model",
+   "modifiers": [
+    "option"
+   ]
+  },
+  {
+   "do": "move",
+   "at": [
+    1.7,
+    1.0,
+    0.3
+   ],
+   "space": "model",
+   "modifiers": [
+    "option"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "key",
+   "key": "1"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "key",
+   "key": "x"
+  },
+  {
+   "do": "key",
+   "key": "3"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "row": "Window 2",
+   "present": true
+  },
+  {
+   "do": "expect",
+   "row": "Window 3",
+   "present": true
+  },
+  {
+   "do": "expect",
+   "row": "Window 4",
+   "present": true
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "press",
+   "control": "Window 3",
+   "count": 2
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "control": "Editing Part",
+   "present": true
+  },
+  {
+   "do": "key",
+   "key": "p"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "move",
+   "at": [
+    3.9,
+    1.5,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    3.9,
+    1.5,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "move",
+   "at": [
+    3.9,
+    1.5,
+    0.45
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "appKey",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2,
+   "onTheClock": true
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "filmStop",
+   "name": "component"
+  }
+ ]
+}

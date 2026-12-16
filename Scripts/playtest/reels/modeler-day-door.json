@@ -1,0 +1,177 @@
+{
+ "out": "/tmp/photonz-playtest/reels/modeler-day-door",
+ "clock": 400,
+ "seed": "Filmed: a new picture, the 3D Model entry at the end of its tool bar, two clicks and a push-pull make a block, Done, and a double click on the block steps back in. From modeler-door-walk.",
+ "setup": {
+  "forget": [
+   "all"
+  ],
+  "firstModelling": true,
+  "shown": true
+ },
+ "steps": [
+  {
+   "do": "startFromFrontDoor",
+   "press": "New Image",
+   "width": 1280,
+   "height": 900,
+   "card": "door-0-new-window"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "expect",
+   "control": "3D Model",
+   "present": true
+  },
+  {
+   "do": "filmStart",
+   "name": "door",
+   "fps": 60
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "move",
+   "control": "3D Model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2,
+   "onTheClock": true
+  },
+  {
+   "do": "press",
+   "control": "3D Model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "control": "Mode",
+   "reads": "Model"
+  },
+  {
+   "do": "expect",
+   "control": "Done",
+   "present": true
+  },
+  {
+   "do": "move",
+   "at": [
+    430,
+    378
+   ]
+  },
+  {
+   "do": "click",
+   "at": [
+    430,
+    378
+   ]
+  },
+  {
+   "do": "move",
+   "at": [
+    520,
+    470
+   ]
+  },
+  {
+   "do": "click",
+   "at": [
+    520,
+    470
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "expectLayers",
+   "count": 2
+  },
+  {
+   "do": "press",
+   "control": "Push Pull"
+  },
+  {
+   "do": "drag",
+   "from": [
+    470,
+    425
+   ],
+   "to": [
+    470,
+    330
+   ],
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.9,
+   "onTheClock": true
+  },
+  {
+   "do": "press",
+   "control": "Done"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "control": "Mode",
+   "reads": "Image"
+  },
+  {
+   "do": "expect",
+   "control": "3D Model",
+   "present": true
+  },
+  {
+   "do": "click",
+   "at": [
+    720,
+    384
+   ],
+   "count": 2
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "control": "Mode",
+   "reads": "Model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "filmStop",
+   "name": "door"
+  }
+ ]
+}

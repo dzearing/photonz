@@ -1,0 +1,467 @@
+{
+ "out": "/tmp/photonz-playtest/reels/modeler-day-blend",
+ "clock": 400,
+ "seed": "Filmed: Follow Path (U), the square, then the U: one tube turning from the square into the circle, then the view turned round it. From modeler-follow-path-blend-walk.",
+ "setup": {
+  "forget": [
+   "all"
+  ],
+  "shown": true
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1600,
+   "canvasHeight": 1000,
+   "width": 1500,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "key",
+   "key": "r"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "left"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "expect",
+   "control": "Modeler notice",
+   "reads": "Rectangle stands across Green"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0.5,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": ","
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "c"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "left"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "move",
+   "at": [
+    2,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    2,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "move",
+   "at": [
+    2.25,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.15
+  },
+  {
+   "do": "key",
+   "key": "0"
+  },
+  {
+   "do": "key",
+   "key": "."
+  },
+  {
+   "do": "key",
+   "key": "2"
+  },
+  {
+   "do": "key",
+   "key": "5"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.5,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.5,
+    0,
+    0
+   ],
+   "to": [
+    0.5,
+    0,
+    1.1
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    1.75,
+    0,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "drag",
+   "from": [
+    1.75,
+    0,
+    0
+   ],
+   "to": [
+    1.75,
+    0,
+    -1.1
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "describe",
+   "stage": "1-drawn",
+   "note": "An upright square (Rectangle, Left arrow) and an upright circle (Circle, Left arrow) side by side facing the front, and a U drawn with the Pen from the square's corner, out of its face, round and back into the circle's edge"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "1-drawn"
+  },
+  {
+   "do": "filmStart",
+   "name": "blend",
+   "fps": 60
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "key",
+   "key": "u"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "move",
+   "at": [
+    0.25,
+    0.25,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "click",
+   "at": [
+    0.25,
+    0.25,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "move",
+   "at": [
+    1.125,
+    0,
+    0.825
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "click",
+   "at": [
+    1.125,
+    0,
+    0.825
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "expect",
+   "control": "Modeler notice",
+   "reads": "Blended 2 shapes"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"top\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8,
+   "onTheClock": true
+  },
+  {
+   "do": "modelerGesture",
+   "gesture": "scroll",
+   "at": [
+    700,
+    460
+   ],
+   "by": [
+    -150,
+    -30
+   ],
+   "seconds": 2.2,
+   "keepsModelInView": true
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0,
+   "onTheClock": true
+  },
+  {
+   "do": "filmStop",
+   "name": "blend"
+  }
+ ]
+}
