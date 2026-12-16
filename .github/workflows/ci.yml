@@ -128,12 +128,11 @@ jobs:
       # Everything but queue/audits: 3.8 GB of audit pictures nothing here
       # reads, and fetching them was three of every run's minutes (2026-10-26).
       # A sparse checkout fetches only the blobs it writes out.
-      # fetch-depth 200: "A stopped sweep picks up where it stopped" below
-      # looks back through the last 200 commits for one the app has changed
-      # since, to stand in for code landing between two parts of a run. The
-      # default depth of 1 has no such commit, and main was red on that alone
-      # from 2026-11-21 02:44 until this. The sparse checkout makes it a
-      # blob-less fetch, so the extra history is commits and trees only.
+      # fetch-depth 200: "The walk check runs after code lands" below looks
+      # back through recent commits for one that changed code and one that
+      # changed only the queue's own files. The default depth of 1 has neither.
+      # The sparse checkout makes it a blob-less fetch, so the extra history is
+      # commits and trees only.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 200
@@ -179,26 +178,6 @@ jobs:
           fi
           echo "queue/playtest.lock is not tracked."
 
-      # Eleven files tell whoever is working here how big the walk sweep is, and
-      # that number is the whole reason a task runner may not start one. Typed
-      # in by hand it went stale: on 2026-09-19 every one of them still said 322
-      # walks and 52 minutes while the set had grown to 532 and a full run to an
-      # hour and three quarters. It is counted now, and this is what stops the
-      # next hundred walks making them wrong again in silence.
-      - name: The sweep's size is the size it really is
-        run: |
-          node queue/bin/sweep-size.mjs
-          node queue/bin/sweep-size.mjs --check
-          node queue/bin/sweep-size-drill.mjs
-
-      # The rotating walk check sat at walk 157 for two days (2026-11-20 to
-      # 11-22): a check stopped on the clock moved the rotation nowhere, and
-      # every check was planned at the median pace however slow its walks.
-      # This holds the schedule's arithmetic: when each check runs, which
-      # walks it takes, and where a stopped one leaves the rotation.
-      - name: The rotating walk check moves on through the set
-        run: node queue/bin/sweep-schedule-drill.mjs
-
       # Main failed CI on every push from 2026-11-03 to 11-10 and nothing the
       # loop showed or a runner read said so. This holds the reading of the
       # last finished run, and the words the dashboard, the loop and every
@@ -206,32 +185,14 @@ jobs:
       - name: A red main is said out loud
         run: node queue/bin/ci-main-drill.mjs
 
-      # The sweep is the only thing that says whether what the loop just built
-      # broke the app, and on 2026-09-18 a killed loop threw away 126 walk
-      # answers AND the request that asked for them, so nothing checked the app
-      # for a day. These hold the reading of a run and the picking-up of a
-      # killed one honest.
-      - name: A sweep that is cut short still counts
+      # The walk check is the one thing that says whether what the loop just
+      # built broke a journey through the app. These hold the reading of a run
+      # (a crash, a run that went blind, walks that waited for the person) and
+      # where its failures land (the owning task, or one standing task) honest.
+      - name: The walk check runs after code lands and its failures reach a task
         run: |
           node queue/bin/sweep-parse-drill.mjs
-          node queue/bin/sweep-interrupt-drill.mjs
-
-      # And a run that was STOPPED is finished, not started again: on
-      # 2026-10-22 a whole-set run reached 989 of 1011 walks in five hours and
-      # was put down when the user came back, and the next was due to start
-      # again at walk one. From 11-05 to 11-20 six runs in a row were thrown away
-      # because code had landed. This holds the remainder (code landed or not),
-      # the merge into one run of the set inside a three day window, and the
-      # standing task reading it honest, end to end.
-      - name: A stopped sweep picks up where it stopped
-        run: node queue/bin/sweep-resume-drill.mjs
-
-      # And a sweep that loses the app part way through says the run went blind
-      # rather than writing down every walk after that point as broken. One did
-      # on 2026-09-21: 438 of 553 named as failing, on code that had passed 537
-      # of 544 that morning, and the loop sent runners at that list for a day.
-      - name: A sweep that goes blind says so
-        run: node queue/bin/sweep-blind-drill.mjs
+          node queue/bin/walk-check-drill.mjs
 
       # --release, not the bare default. The default variant is the DEV bundle,
       # which meant this step built "dist/Photonz Dev.app" while the upload

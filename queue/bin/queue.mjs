@@ -23,7 +23,7 @@
 //                                            covers it, and where a rough edge goes when it does not
 //                                            earn its own task (queue/bin/follow-up-bar.md)
 //   node queue/bin/queue.mjs walks <id> [<walk> ... | --none]
-//                                            the scripted walks this task owns, so the sweep's
+//                                            the scripted walks this task owns, so the walk check's
 //                                            failing list says so instead of guessing it from the
 //                                            task's wording. --none says the walks it names are only
 //                                            examples. With no arguments it prints what the task says
@@ -215,7 +215,7 @@ try {
     case 'log':
       out(q.noteTask(args[0], args.slice(1).join(' ')).id);
       break;
-    // Ownership of a failing walk, said rather than guessed. The sweep reads
+    // Ownership of a failing walk, said rather than guessed. The walk check reads
     // title, goal, notes and acceptance for walk names when a task has not
     // said, and a name quoted as an example reads exactly like a name claimed
     // as work: on 2026-09-14 one failing walk came out owned by three tasks,
@@ -225,7 +225,7 @@ try {
       const t = q.readTaskDetail(args[0]);
       if (!t) throw new Error(`no task ${args[0]}`);
       if (args.length === 1) {
-        out(!Array.isArray(t.walks) ? 'has not said; the sweep guesses from its wording'
+        out(!Array.isArray(t.walks) ? 'has not said; the walk check guesses from its wording'
           : t.walks.length ? t.walks.join('\n') : 'owns no walks; the ones it names are examples');
         break;
       }

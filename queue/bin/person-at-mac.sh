@@ -12,7 +12,6 @@
 #     a picture of an open menu, a real drag, or `setup.front`), in
 #     Scripts/probe-app.sh and Scripts/playtest.sh: each takes every key;
 #   - Scripts/probe-app.sh with no walk: it brings the app to the front;
-#   - the whole walk set (queue/bin/sweep.sh due and run), two hours of it;
 #   - the focus drill itself, whose stand-in for the person takes the front.
 # Walks themselves never move the real cursor or post events through the HID
 # system (PlaytestPointer.swift), so only a person resets this clock.

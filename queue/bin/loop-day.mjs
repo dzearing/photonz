@@ -61,8 +61,8 @@ const ms = (t) => Date.parse(t);
 // The loop does ONE thing at a time: it claims a task, or it runs a sweep, or
 // it runs the digest, never two at once. So a task's span ends at whichever
 // comes first, its own terminal event or the next thing the loop started. That
-// is not a nicety. queue/bin/sweep-report.mjs reopens the standing walk task
-// every time a sweep files failures onto it, which puts a task_started in the
+// is not a nicety. The old sweep's report reopened the standing walk task
+// every time a sweep filed failures onto it, which puts a task_started in the
 // history with no terminal event after it, and read literally that one task
 // swallowed eight hours and three sweeps of 2026-09-20.
 export function spansFrom(events, { now = Date.now() } = {}) {
@@ -83,7 +83,10 @@ export function spansFrom(events, { now = Date.now() } = {}) {
         marks.push({ t, type: 'end', id: e.id });
         break;
       case 'sweep_pass':
-      case 'slice_pass': {
+      case 'slice_pass':
+      // The walk check (queue/bin/walk-check.sh) replaced both on 2026-12-16;
+      // it is counted with the checks.
+      case 'walk_check': {
         const secs = Number(e.seconds) || 0;
         if (secs > 0) {
           runs.push({
@@ -171,7 +174,7 @@ export function sentences(r) {
   out.push(`The loop's ${Math.round(r.windowMinutes / 60)} hours from ${r.from} to ${r.to}:`);
   out.push(`  tasks    ${String(r.minutes.tasks).padStart(5)}m  ${pct(r.share.tasks).padStart(6)}   ${r.counts.tasks} task(s)`);
   out.push(`  sweeps   ${String(r.minutes.sweeps).padStart(5)}m  ${pct(r.share.sweeps).padStart(6)}   ${r.counts.sweeps} full-set run(s)`);
-  out.push(`  slices   ${String(r.minutes.slices).padStart(5)}m  ${pct(r.share.slices).padStart(6)}   ${r.counts.slices} rotating check(s)`);
+  out.push(`  slices   ${String(r.minutes.slices).padStart(5)}m  ${pct(r.share.slices).padStart(6)}   ${r.counts.slices} walk check(s), rotating or lean`);
   out.push(`  between  ${String(r.minutes.between).padStart(5)}m  ${pct(r.share.between).padStart(6)}   startup, digest, manager pass, idle`);
   const building = r.share.tasks;
   out.push(building > 0.5

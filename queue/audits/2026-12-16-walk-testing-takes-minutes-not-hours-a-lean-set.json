@@ -1,0 +1,49 @@
+{
+  "feature": "Walk testing takes minutes, not hours: the lean walk check",
+  "epic": "unmanned-loop",
+  "summary": "The loop no longer runs 1,337 walks over 7.5 hours. After any task that lands code it runs a lean set of 46 end-to-end walks, one or a few per surface plus every walk that caught a real bug no unit test covers, in about 12 minutes, and writes each failure onto its task the same day.",
+  "setup": "Nothing to switch. The set is Scripts/walk-check.json; the loop runs it with queue/bin/walk-check.sh. Measured with Scripts/playtest-all.sh --no-build and window pictures off (PHOTONZ_PLAYTEST_CAPTURES=off), the way the loop runs it, on this Mac on 2026-12-16 with the person working at it.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open the dashboard's Summary page and find the Walk check tile under Development loop: it says how many of the set passed, how long ago and how long it took."
+    },
+    {
+      "do": "Open Scripts/walk-check.json: each walk names the surface it covers and why it is in the set."
+    },
+    {
+      "do": "Open queue/audits/2026-12-16-walk-sort.json: every one of the 1,337 walks with its class (KEEP, MERGE, MOVE, DELETE), its reason and its time in the last whole set."
+    },
+    {
+      "do": "After the next task that changes the app, watch the loop's banner say it is running the walk check, and the tile update a few minutes later."
+    },
+    {
+      "do": "Open the task Walks that fail in the full sweep: the walk check writes failing walks there, and it now judges the 25 retired failing walks."
+    }
+  ],
+  "evaluate": [
+    "Is a check of about 12 minutes after each code change the right size, or should it be smaller still?",
+    "Are the 46 walks the journeys you would pick, one or a few per surface (picture, redline, capture, video, modeler, 3D, library, tutorials, menus and windows, Ask)?",
+    "Is it right that walks needing the Mac to themselves (menu pictures, real drags, Ask's 23 GB model) skip while you are working and run at the next check instead of waiting for you?",
+    "Should the 1,231 retired walks marked MOVE leave the repo faster than area by area as their unit tests are written?"
+  ],
+  "measured": {
+    "lastWholeSet": "1,331 walks timed at 28,240 s (470.7 min) on 2026-12-14/15; median 14 s, mean 21 s, p90 29 s, slowest 384 s (ask-animates-an-icon-walk). The slowest 10 percent (134 walks, mostly Ask) took 39.6 percent of the time.",
+    "last30Days": "36 whole-set sittings (69.2 h) and 117 rotating checks (23.3 h): 92.4 hours of the loop's wall clock, about 3.1 h a day. 215 h over 60 days.",
+    "failures30Days": "91 distinct walks failed: 20 were real app bugs (about 7 causes), 10 stale walks updated, 22 flaky, 3 harness faults, 7 stopped failing with no cause recorded, 29 never judged (the open walk task, red since 23 Nov to 6 Dec, read by triage as mostly expectations behind the app).",
+    "failures60Days": "167 distinct walks leaving out the macOS 27.0.1 week when walk clicks stopped registering (312 more walks failed only then, a harness fault fixed by f0ca90e3): 48 real (about 16 causes), 39 stale, 10 harness, 29 flaky, 12 unexplained, 29 never judged.",
+    "tokens": "Since 2026-12-02 runners used 5,834M cache-read and 25.0M output tokens in 287 sessions. Fixing walk failures was one task, about 0.4 percent; the walk machinery itself about 1.1 percent. Walk commands inside feature tasks were about 17.5 percent of cache-read tokens and 28 percent of runners' tool time (65 of 235 hours), estimated by matching tool calls that ran walks. Tokens are not recorded per task anywhere; these come from the runners' own transcripts.",
+    "insideAWalk": "Run 1 of the check: 42 walks, 722 s of wall clock, 631 s inside the harness and 91 s launching and quitting the probe (2.2 s a walk). Inside: waits that never went quiet 211 s (pacing had already cut 266 s of asked-for waiting), snapshot drawing and capture about 91 s, actions 81 s, presses 54 s.",
+    "runs": "Three timed runs, the loop's way (window pictures off, --no-build): run 1 (45 walks, probe still drawing snapshots) 12 m 13 s, 42 walks ran and 3 waited for the person at the Mac; run 2 (46 walks, snapshot drawing skipped) 12 m 44 s, all 46 ran, 43 passed; run 3 (46 walks, through queue/bin/walk-check.sh run itself, recording and filing included) 11 m 59 s, all 46 ran, 42 passed, and each of the 4 failures was written onto the open task that owns it. All three under 15 minutes, against 470.7 minutes for the last whole set: about 39 times less wall clock per check.",
+    "probeBuild": "A probe build after a change to the app module is a full optimised build, 13 m 52 s on this Mac. It is the same compiled product as the dev app, which the loop already rebuilds after every task that lands code, so the check's own build is nearly free in the loop.",
+    "testSuite": "Scripts/test.sh green on 2026-12-16 with WalkCheckSetTests and the ledger's new test: about 19,400 tests, 622 s warm (89 s of it building the two changed test files). The walk work added four quick tests and did not slow it; the suite had already outgrown the 2 minutes CLAUDE.md states (123 to 128 s for 14,756 tests on 2026-10-30), filed as scripts-test-sh-takes-about-2-minutes-again-not."
+  },
+  "rough": [
+    "1,231 retired walks are sorted MOVE (their check belongs in a unit, render or perf test) but those tests are not written: the walks stop running today and stay on disk, runnable by name, and a runner deletes an area's retired walks when its tests cover them (runner prompt; the folder ceiling in WalkCheckSetTests only lets the count go down). Converting all of them now would cost far more runner time than the walks ever did.",
+    "The 25 retired walks that fail today (DELETE in the sort) are not deleted here: a few may show real regressions (a cross-fade falling 999 frames behind, the video panel order). The open task walks-that-fail-in-the-full-sweep-28 now judges each one, unit test first if it is real.",
+    "Three walks in the set fail today on open bugs their own tasks already own (caption-pick-answers-at-once, section-fold-motion, transition-picker-at-a-cut), so the check is red until those land. an-editing-session-walk failed twice in three runs on one main-thread pass of 61 to 71 ms against its 60 ms limit; that is written onto a-60-frame-a-second-recording-edits-and-exports, which names the walk.",
+    "Walks that need the Mac to themselves (5 in the set, plus 2 Ask walks whose model takes the GPU) skip while a person is working and are tried at the next check, so a daytime check can be partial; it says how many waited.",
+    "Walks still run one at a time. Two probes cannot run side by side: they share one settings domain, one bundle id and the Screen Recording grant, and walks forget and restore settings at start and end.",
+    "Window pictures and snapshot drawings are skipped in a check run; a failing walk is re-run on its own for its pictures, which the standing task's notes say."
+  ]
+}

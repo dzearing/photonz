@@ -24824,3 +24824,14 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Walks `modeler-follow-path-wedge-walk` (by hand: wedge, one undo, twisted panel) and `modeler-blend-edge-ends-walk` (wedge, quad, twisted panel, the user's line-to-arch panel, curve-to-curve sheet under a real light). Skill `recipes/modeling-sweeps.md`; model-eval brief `canopy-sheet` passes from the skill alone (15 calls, 0.1 percent size error, $0.52). Audit `queue/audits/2026-12-16-follow-path-blends-from-one-shape-into-another-a.json`.
 - Filed `a-modelled-solid-placed-on-the-canvas-under-the` (p2): after set_camera the lit model draws outside its layer box.
 - Next on the task: reshaping an end shape after the blend at 60 fps with a seam marker, a custom ease curve with a picture per ease, holes.
+
+## 2026-12-16: walk testing takes minutes, not hours (the lean walk check)
+
+- The loop no longer runs the whole walk set (1,337 walks, about 7.5 hours, 92 hours of loop wall clock in the last 30 days for about seven real bugs). After any task that lands code it runs the walk check: the 46 walks in `Scripts/walk-check.json`, one or a few journeys per surface plus every walk that caught a real bug in 60 days with no unit test (`queue/bin/walk-check.sh`, `walk-check-record.mjs`, drilled by `walk-check-drill.mjs`). Failures go onto their owning task or the standing walk task.
+- A check run skips window captures and snapshot drawings (`PHOTONZ_PLAYTEST_CAPTURES=off`, `PlaytestCaptureLedger.skippedForSpeed`).
+- `WalkCheckSetTests`: the set stays at or under 60, every entry exists and says why, and the walk folder never grows past `folderCeiling`.
+- Removed: the whole-set sweep, rotating check, sittings, resume, answers, size quoting and their drills and CI steps; `queue/bin/sweep.sh` is a pointer. The dashboard's Walk check tile reads `queue/walk-check/last.json`.
+- Every walk sorted with a reason in `queue/audits/2026-12-16-walk-sort.json`; the Lens capsule check was merged into `lens-walk`. The 25 retired failing walks go to `walks-that-fail-in-the-full-sweep-28` to judge.
+- Next: retired walks leave the repo area by area as unit tests cover them; the three open bugs that keep the check red (caption pick, section fold, transition settings) are on their own tasks.
+- Timed three times the loop's way: 12m13s (45 walks, 3 waited for the person), 12m44s and 11m59s (46 of 46, the last through `walk-check.sh run` itself, which wrote each of its 4 failures onto the owning task). `Scripts/test.sh` green: about 19,400 tests in 622 s warm. The suite had already outgrown its 2 minutes before this work; filed `scripts-test-sh-takes-about-2-minutes-again-not` (p2).
+- Main's red CI (run 49897763992, slice 3 parked in AVAssetReader inside VideoExportBudgetTests and DocumentMovieWriterTests until the 30 minute timeout) is noted on `main-s-ci-goes-green-again-a-glass-test-that-fai`.

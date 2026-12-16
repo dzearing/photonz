@@ -138,78 +138,54 @@ The machine you run on is the user's. Anything you start, you finish.
     `timeout: 600000`, the ten minute ceiling, which leaves room for a slow
     machine or the wrapper's one rebuild after a signal 10 or 11.
   - `swift build` and a handful of walks: foreground, same timeout.
-  - Something longer than ten minutes does not belong in your task at all (the
-    whole walk set is the only one, and it has its own rule below).
+  - Something longer than ten minutes does not belong in your task at all.
 
   If you do end a turn saying you are waiting, the loop gives the same session
   ONE more turn to finish, once per claim, and says so in your log. A second
   stop is a failure like any other.
 
-- **Walks run while the person works; only a walk that needs the Mac to itself waits for them.** On 2026-09-26 the user could not type while the loop tested, because the probe took their keyboard and focus. That was fixed in the harness and the app, and `queue/bin/focus-drill.sh --all` measured every walk the same day: none takes a key or covers their window. So a walk launches whoever is at the Mac. Two things still wait for a minute with no keyboard or mouse input (`queue/bin/person-at-mac.sh`): a walk that needs the Mac to itself (`queue/bin/walk-needs-the-mac.mjs` names them: a picture of an open menu, a real drag with `windowDrag` or `dragGrip`, or `"front": true` in its setup, each of which takes every key on the Mac while it lasts), which also quits the probe the moment input arrives, and a bare `Scripts/probe-app.sh` with no walk, which brings the app to the front like any app. When one of those gives up it prints `Verdict: DEFERRED` and exits **6**: it did not run, nothing is broken, never file it and never count it as a failure. Do the rest of your task, try it again once near the end, and if it is still deferred say so in the task log and on the audit (`"setup"` names the walk to run) rather than waiting out the person. The whole set still waits for fifteen minutes of absence. Never set `PHOTONZ_IGNORE_PERSON=1` yourself: that switch is for a person running a walk by hand while they watch. If you add a way for a walk to put up a window or a panel, run `queue/bin/focus-drill.sh <your walk>` (it needs the person away) and make it read `clean`.
+- **Walks run while the person works; only a walk that needs the Mac to itself waits for them.** On 2026-09-26 the user could not type while the loop tested, because the probe took their keyboard and focus. That was fixed in the harness and the app, and `queue/bin/focus-drill.sh --all` measured every walk the same day: none takes a key or covers their window. So a walk launches whoever is at the Mac. Two things still wait for a minute with no keyboard or mouse input (`queue/bin/person-at-mac.sh`): a walk that needs the Mac to itself (`queue/bin/walk-needs-the-mac.mjs` names them: a picture of an open menu, a real drag with `windowDrag` or `dragGrip`, or `"front": true` in its setup, each of which takes every key on the Mac while it lasts), which also quits the probe the moment input arrives, and a bare `Scripts/probe-app.sh` with no walk, which brings the app to the front like any app. When one of those gives up it prints `Verdict: DEFERRED` and exits **6**: it did not run, nothing is broken, never file it and never count it as a failure. Do the rest of your task, try it again once near the end, and if it is still deferred say so in the task log and on the audit (`"setup"` names the walk to run) rather than waiting out the person. Never set `PHOTONZ_IGNORE_PERSON=1` yourself: that switch is for a person running a walk by hand while they watch. If you add a way for a walk to put up a window or a panel, run `queue/bin/focus-drill.sh <your walk>` (it needs the person away) and make it read `clean`.
 
-- **Run the walks you touched, never the whole sweep.** There are two checks and
-  they are not interchangeable. While you build, run the one or few walks your
-  change affects: each costs about ten seconds.
+- **Check with a unit or render test; a walk is for a journey.** The loop runs
+  one set of walks, the walk check (`Scripts/walk-check.json`): at most 60
+  end-to-end journeys, one or a few per surface, in minutes, between tasks after
+  any task that lands code, with every failure written onto its task. Until
+  2026-12-16 every walk anyone wrote was run, 1,337 of them in about 7.5 hours,
+  and over 30 days the loop spent about 92 hours on walks for about seven real
+  bugs; the user called it "the absolute largest waste of time and tokens". So:
+
+  * **What your change does is proved by a unit or render test** in
+    `Scripts/test.sh`: the document after a command, a layout number, a label,
+    a count, a picture rendered offscreen. That is the check that stays.
+  * **Commit a new walk only for a new end-to-end journey** through a surface
+    no test can follow, and put it in `Scripts/walk-check.json` with its surface
+    and why, in place of one, under the ceiling of 60. The walk folder only
+    shrinks: to add a walk file, delete a retired one (a walk the check does not
+    run whose check is covered by a test, or that checks something gone).
+    `WalkCheckSetTests` fails the suite otherwise. When your unit tests cover
+    what a retired walk in your area checked (its class and reason are in
+    `queue/audits/2026-12-16-walk-sort.json`), delete that walk and lower
+    `folderCeiling` to match: that is how the old set leaves the repo.
+  * **To watch your change in the app**, run an existing walk that reaches it,
+    or write a throwaway walk outside the repo (absolute fixture paths) and run
+    it with `Scripts/playtest.sh <file> --no-build`; it is evidence for your
+    audit, not something to commit.
+  * **Keep the set green.** When you change what something is called, what it
+    says, what kind of control it is, or add to a list a walk reads whole (a
+    menu, the search count, a section order), grep the walks in the set for
+    the old words (`grep -l '<the old words>' Scripts/playtest/*.json`), update
+    them in the same commit, and run them. Most walk failures in the old set
+    were exactly this.
+  * **Run the walks you touched**, seconds each, and the whole check when your
+    change touches every surface (the shell, the renderer, the harness):
   ```
   Scripts/playtest.sh Scripts/playtest/<name>.json --no-build
   Scripts/playtest-all.sh --no-build <name-fragment>   # a handful at once
+  Scripts/playtest-all.sh --no-build                   # the walk check, minutes
+  queue/bin/walk-check.sh status                       # what the loop's last check found
   ```
-  The walks your change affects include ones you never opened. When you change
-  what something is called, what it says, or what kind of control it is, look
-  for walks that still expect the old way, update them in the same commit, and
-  run them: `grep -l '<the old words>' Scripts/playtest/*.json`. Four times
-  between 2026-10-03 and 2026-10-08 a change left other walks expecting the old
-  shape (a title's single Fade row, a shadow's Kind as a dropdown twice, a lifted
-  clip called Sample Talk copy). Each one turned rotating checks red and cost a
-  separate task to fix walks that were wrong, not the app.
-  The same goes for a change that ADDS to a list a walk reads whole: a new
-  keyable property (walks read "1 of 24 properties"), a new item on a menu or
-  right-click, a new command (the search count), a section that moves in the
-  panel. Grep for the old number or the old list and run what it finds. The
-  whole set that finished on 2026-12-06 had 30 failing walks, and most looked
-  like exactly this: Animating Count 28 not 24, the panel's sections in a new
-  order, menus with new items.
-  The whole set is about 1320 walks and about 465 minutes, which is 46 times the 600s ceiling
-  on your background work, so starting it inside a task ends with you
-  terminated and your task handed back unfinished. That is not hypothetical:
-  eight of the twenty recorded runner failures are exactly this, including
-  2026-09-07 16:22 ("The full walk sweep is still running (it re-runs all 253
-  walks)") and 2026-09-08 00:03 ("Background tasks still running after 600s;
-  terminating"). Every one of those tasks was finished later by a different
-  runner, so the sweep did not cost work, it cost cycles of the focus.
-
-  `Scripts/playtest-all.sh` with no walk named now refuses to run for this
-  reason. When you genuinely need the whole set (you changed something every
-  walk touches, or you rewrote a batch of walks), ask for one and finish your
-  task:
-  ```
-  queue/bin/sweep.sh request "<why you want the whole set>"
-  queue/bin/sweep.sh status        # what the last sweep found
-  ```
-  It returns instantly, and **asking is not starting**: the full set runs at
-  most once every three days, and between those the loop runs a rotating
-  check of about ten minutes (every walk whose script changed, then the next
-  chunk of the set) so a regression is still caught the day it lands. Your
-  request waits for the next full run and is served by it along with everybody
-  else's.
-
-  **Landed code is the ask: neither check waits for a request.** Code is
-  anything under `Sources`, `Scripts`, `Resources`, `Vendor` or the package
-  files; a commit of only the queue's own files, docs or unit tests starts
-  nothing. So you never ask just to get your change walked: committing it is
-  enough. `queue/bin/sweep.sh schedule` says the whole of it;
-  `queue/bin/sweep.sh status` says why nothing is running right now.
-
-  If you changed something EVERY walk touches (the renderer, the shell, the
-  walk harness itself) you can jump that floor, and it costs the loop two
-  hours, so say it on purpose:
-
-  ```
-  queue/bin/sweep.sh request --now "<why the whole set, right now>"
-  ```
-
-  **You do not wait for it and you do not report on it.** Say in your task log
-  that you asked for one and why, and finish.
+  **Committing is the request**: the loop runs the check after your task if
+  you landed code. There is nothing to ask for and nothing to wait on.
 
 - **A walk that says CRASHED means the app DIED, and that is yours to chase.**
   A walk has five endings and they are different news: it ran (`ok` or
@@ -233,12 +209,12 @@ The machine you run on is the user's. Anything you start, you finish.
   no app. Nothing ran that walk, so it is unanswered, and it is never a walk to
   file a bug against. Five of them in a row and the run stops itself and says it
   has GONE BLIND, because marching the rest of the set past an app that is not
-  there is how a sweep on 2026-09-21 reported 438 of 553 walks broken on code
+  there is how a run on 2026-09-21 reported 438 of 553 walks broken on code
   that had passed 537 of 544 that morning. What to chase then is why
   `Scripts/probe-app.sh` will not launch, not any of the walks.
 
-- **If your task owns a failing walk, say so on the task.** The sweep's list of
-  failures says which of them another open task is already on, so nobody
+- **If your task owns a failing walk, say so on the task.** The walk check writes
+  a failing walk onto the open task that owns it, so nobody
   re-diagnoses a walk somebody is fixing. When a task has not said, that is
   guessed from the walk name appearing anywhere in its words, and a name quoted
   as an example reads exactly like a name claimed as work. Say it and the guess
@@ -449,7 +425,7 @@ Write the findings into the task log. A mock assumption the app cannot deliver b
 **Prove a control works the way a hand uses it.** A walk that opens a menu, dropdown or button by accessibility press (by name) proves the control exists, not that a person can click it. On 2026-09-28 the user found every panel dropdown dead to the pointer while every walk that pressed them by name was green. Any walk that is the proof a control works for a person clicks it at a point on its face with the pointer step, and a control whose hit target is a near-transparent overlay is a defect.
 
 **Two checks every UI task must pass before `done`:**
-1. **Default config.** At least one walk reaches the feature with NO `flags` in its setup, i.e. exactly as a person running Next gets it. A walk that forces a flag proves nothing about what the user sees. **The queue checks this for you:** name the task's walks (`queue.mjs walks <id> <walk> ...`) and `queue.mjs status <id> done` on an app task is refused, naming the walk and the switch, when every walk it names switches ON something that is off at Next defaults. The defaults are read from `FeatureCatalog.swift` itself (`node queue/bin/flag-defaults.mjs` lists them), so the fix is to turn the switch on by default there or to name a walk that needs no switch, never to reword anything. A feature that is genuinely meant to stay off by default says so in words first: `queue.mjs off-by-default <id> "<why>"`.
+1. **Default config.** At least one walk you ran reaches the feature with NO `flags` in its setup, i.e. exactly as a person running Next gets it (an existing walk or a throwaway one outside the repo is fine; it need not be committed). A walk that forces a flag proves nothing about what the user sees. **The queue checks this for you:** name the task's walks (`queue.mjs walks <id> <walk> ...`) and `queue.mjs status <id> done` on an app task is refused, naming the walk and the switch, when every walk it names switches ON something that is off at Next defaults. The defaults are read from `FeatureCatalog.swift` itself (`node queue/bin/flag-defaults.mjs` lists them), so the fix is to turn the switch on by default there or to name a walk that needs no switch, never to reword anything. A feature that is genuinely meant to stay off by default says so in words first: `queue.mjs off-by-default <id> "<why>"`.
 2. **Side by side with the mock.** Put a picture of the shipped surface next to the matching mock frame (name the page and section) and list every difference in the audit. Differences in layout, colour, control type, spacing or copy length are defects to fix in this task or to file as p1, not notes. A criterion that needs a person's judgement is your call, logged as `Chose ... because ...` with its pictures in the audit; a runner never ticks it as if it had been measured. **The queue checks this for you too:** every `rough` line in your audit that describes a difference from a mock has to name what settles it, in the line itself: the id of a decision card (open or answered) or of the task that covers it, the user's own answer with its date ("your call on 2026-09-29"), or the written rule ("UX-PATTERNS §7"). "Filed as its own task" with no id names nothing. Until each one does, `queue.mjs status <id> done` is refused, naming the audit line. Lines that say no mock covers the surface, that the app goes further than the mock, that it matches, or that a long mock line moved behind the question mark are not differences. `node queue/bin/queue.mjs mock-check <id>` shows what the gate will read before you try.
 
 ## When a feature is ready: write its audit

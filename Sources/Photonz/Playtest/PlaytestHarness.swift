@@ -445,6 +445,13 @@ private final class Run {
     /// how a walk that has turned flaky says whether the pacing is what moved
     /// under it.
     private let pace = PlaytestSettle.named(ProcessInfo.processInfo.environment["PHOTONZ_PLAYTEST_PACE"])
+    /// `PHOTONZ_PLAYTEST_CAPTURES=off` is the loop's walk check
+    /// (`queue/bin/walk-check.sh`): it answers whether the app still works after
+    /// a task, nobody looks at its pictures unless a walk fails, and each window
+    /// capture costs about 0.6 s, a fifth of a quick walk, and a snapshot's
+    /// offscreen drawing about 0.35 s more. A snapshot step writes neither,
+    /// and the run says so (`PlaytestCaptureLedger.skippedForSpeed`).
+    private let skipWindowCaptures = ProcessInfo.processInfo.environment["PHOTONZ_PLAYTEST_CAPTURES"] == "off"
     /// Seconds of sleeping the watched waits gave back over this walk, so the
     /// saving is on the record rather than inferred from a stopwatch.
     private var pacedAway: Double = 0
@@ -3216,9 +3223,19 @@ private final class Run {
             // and it is not a pass the app made anybody wait through. Layout
             // the app still owes is laid out first, on the app's account.
             content.layoutSubtreeIfNeeded()
-            try harnessWork { try snapshot(content, name: name) }
-            await screenCapture(window, name: name)
-            note(number, step.name, "\(name).png \(Int(content.bounds.width))x\(Int(content.bounds.height)) pt")
+            // A walk check (`PHOTONZ_PLAYTEST_CAPTURES=off`) answers whether
+            // the app still works, and nobody reads its pictures: the
+            // offscreen drawing is about 0.35 s a snapshot, and the 48 walks
+            // of the check take 271 of them. A walk run on its own still
+            // writes both.
+            if skipWindowCaptures {
+                captures.skippedForSpeed()
+                note(number, step.name, "\(name).png skipped: a walk check takes no pictures")
+            } else {
+                try harnessWork { try snapshot(content, name: name) }
+                await screenCapture(window, name: name)
+                note(number, step.name, "\(name).png \(Int(content.bounds.width))x\(Int(content.bounds.height)) pt")
+            }
 
         case .render(let name, let scale):
             let editor = try requireEditor()
@@ -23245,6 +23262,11 @@ private final class Run {
     /// Recording: the preflight never prompts, so an ungranted probe just
     /// logs that it skipped and the walk goes on.
     private func screenCapture(_ window: NSWindow, name: String) async {
+        if skipWindowCaptures {
+            captures.skippedForSpeed()
+            note(0, "capture", "\(name)-sc.png skipped: a walk check takes no window pictures")
+            return
+        }
         guard CGPreflightScreenCaptureAccess() else {
             captures.skippedUngranted()
             note(0, "capture", "no Screen Recording grant; skipped")

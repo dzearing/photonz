@@ -157,9 +157,8 @@ else
 fi
 if [[ "$BEFORE" == "$AFTER" ]]; then ok "and took no second hold ($BEFORE before, $AFTER after)"
 else bad "a second hold appeared ($BEFORE before, $AFTER after)"; fi
-# No pidfile is the signal to sweep.sh stop_the_run and sweep-recover.mjs that
-# there is no hold of the sweep's to release, so neither of them reaches for
-# the loop's.
+# No pidfile is the signal to queue/bin/walk-check.sh that there is no hold of
+# the run's to release, so it never reaches for the loop's.
 if [[ -e "$WALKPID" ]]; then bad "it wrote a pidfile for a hold it did not take"
 else ok "and left no pidfile, so nothing downstream goes looking for the loop's"; fi
 release_awake

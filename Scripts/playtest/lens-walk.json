@@ -76,6 +76,16 @@
     { "do": "shortcut", "key": "z", "modifiers": ["command"], "menuItem": "Undo" },
     { "do": "wait", "seconds": 0.8 },
     { "do": "describe", "stage": "11-undone", "note": "two undos step back over the rounding and the move; the lens is back where it was drawn" },
-    { "do": "snapshot", "name": "11-undone" }
+    { "do": "snapshot", "name": "11-undone" },
+
+    { "do": "tool", "tool": "select", "comment": "Merged in from tool-and-library-dropdowns-open-on-a-click-walk (2026-12-16, lean walk set): the capsule over the tool bar reads the Lens tool's kind back after a pick. It once kept reading Lens Blur while the panel said Greyscale (604399eef)." },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "tool", "tool": "lens" },
+    { "do": "waitFor", "condition": "tool", "value": "lens" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "panelMenu", "menu": "Tool Lens", "choose": "Greyscale" },
+    { "do": "wait", "seconds": 0.6 },
+    { "do": "expect", "menu": "Tool Lens", "reads": "Greyscale" },
+    { "do": "snapshot", "name": "12-capsule-follows-the-pick" }
   ]
 }

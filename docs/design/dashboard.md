@@ -125,34 +125,17 @@ The dashboard server had the same trap, since node caches an imported module
 forever and it had been up a day. It now re-imports `queue-lib.mjs` whenever the
 file changes, so the page is never behind the queue.
 
-The sweep is on the hero too, under the heartbeat: the last run's pass count and
-age, or how many runs have been asked for and never served. It runs between
-tasks and nothing else on the page would ever have mentioned it.
+The walk check is on the hero too, under the heartbeat, and in the health
+tiles: how many of the lean set passed, how long ago and how long it took,
+with what failed, crashed, waited for the person or was refused by a locked
+screen. It runs between tasks after a task lands code
+(`queue/bin/walk-check.sh`), so nothing else on the page would ever mention
+it. A check that crashed the app or lost it altogether gets an amber strip.
 
-A sweep the LOCK stopped is its own case. The walks find every control by its
-name and a locked screen takes the names away, so the run covers only the part
-of the set that never asks for one and hands its request back. That used to
-reach the page as `complete: false`, which
-is the shape of a sweep that ran out of time, and the hero said "walk sweep cut
-short at 0 walks": a sweep that broke rather than a machine that needs
-unlocking. The Mac locked on 2026-09-15 and two days of work shipped with no
-whole-app check behind it while the page read as a slow sweep. So the state
-carries `screenLocked` through, and `blindSince` with it (the first of the
-unbroken run of locked sweeps, which understates rather than overstates), and
-the hero says "no walk sweep for 2 days: the screen is locked · 83 waiting" in
-red, over an amber strip that says why it matters, how many are waiting, when
-the last try was, and that unlocking the Mac is the whole fix. Drill:
-`queue/bin/sweep-line-drill.mjs`.
-
-A sweep that ran the lock-safe part is a third state again, landed 2026-09-17.
-It has real counts for a real part of the set, so the hero says "walk sweep
-222/224 5m ago, part of the set: locked · 2 failing" and the strip under it
-reads "Only part of the walk set has run for 2 days: the Mac's screen is
-locked", with how many walks cannot run, how many did, and what they found. The
-state carries `partial`, `couldNotRun` and `total` beside `screenLocked` so the
-page can tell a part from a whole, and the same sentences are said by
-`queue/bin/sweep.sh status` and written onto the standing failing-walks task
-(`queue/bin/sweep-parse.mjs`, one voice for all three).
+Until 2026-12-16 this line carried the whole-set sweep instead: requests,
+floors, sittings, resumes, rotating checks, answer ages and locked partial
+runs, each a state of its own. The lean set replaced all of it, and with it
+the drill that held it.
 
 ## When a task walks out on its changes
 

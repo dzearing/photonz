@@ -159,6 +159,9 @@ done
 ENVS=()
 [[ -n "${PHOTONZ_PLAYTEST_PACE:-}" ]] && ENVS=(--env "PHOTONZ_PLAYTEST_PACE=$PHOTONZ_PLAYTEST_PACE")
 [[ "${PHOTONZ_ALLOW_LOCKED_WALK:-}" == "1" ]] && ENVS+=(--env "PHOTONZ_ALLOW_LOCKED_WALK=1")
+# The loop's walk check skips window captures to save their time
+# (queue/bin/walk-check.sh); the offscreen drawings are still written.
+[[ "${PHOTONZ_PLAYTEST_CAPTURES:-}" == "off" ]] && ENVS+=(--env "PHOTONZ_PLAYTEST_CAPTURES=off")
 # The probe keeps off the Mac's real clipboard (PlaytestPrivateClipboard). Only
 # Scripts/clipboard-timing/, which measures that clipboard on purpose, asks.
 [[ "${PHOTONZ_PROBE_REAL_CLIPBOARD:-}" == "1" ]] && ENVS+=(--env "PHOTONZ_PROBE_REAL_CLIPBOARD=1")

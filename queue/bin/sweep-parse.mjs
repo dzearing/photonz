@@ -201,7 +201,7 @@ export function parseSweepLog(text, { total = 0, timedOut = false, interrupted =
     complete: Boolean(counts) && !timedOut && !interrupted && couldNotRun === 0
       && blindWalks.length === 0,
     timedOut: Boolean(timedOut),
-    // The run did not stop itself: something stopped it (sweep-record.mjs
+    // The run did not stop itself: something stopped it (the walk check
     // says what, as stoppedBy). On 2026-09-18 the loop was killed 126 walks into a sweep and every one of
     // those answers was thrown away, along with the request that asked for it.
     interrupted: Boolean(interrupted),
@@ -288,7 +288,7 @@ function sweepSentencesPlain(r) {
     ];
   }
   // A run written down in parts, because it was stopped and carried on from
-  // (queue/bin/sweep-resume.mjs). Said, so "in 5h 12m" is not read as one sitting.
+  // (the old sweep's resume). Said, so "in 5h 12m" is not read as one sitting.
   const parts = Array.isArray(r.parts) && r.parts.length > 1 ? r.parts.length : 0;
   const inParts = parts ? ` over ${parts} parts` : '';
   if (r.complete === false) {

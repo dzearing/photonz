@@ -9,9 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readCatalog, flagDefaults, forcedOn } from './flag-defaults.mjs';
-import { DEFAULTS as SWEEP_DEFAULTS, walkNames as sweepWalkNames } from './sweep-schedule.mjs';
-import { answerAges, answerSentence } from './sweep-answers.mjs';
-import { resumable as sweepResumable } from './sweep-resume.mjs';
 import { readCiMain, ciLine, failingWhere } from './ci-main.mjs';
 import { mockDifferences, auditNamesIn } from './mock-differences.mjs';
 
@@ -342,7 +339,7 @@ export function draftTask({ title, goal = '', epic = '', priority = 'p2-normal',
   };
   // `walks` is the scripted walks this task owns, and it is absent unless the
   // task says. Absent and empty mean different things to the sweep (see
-  // declaredWalks in sweep-notes.mjs): absent is "nobody has said", empty is
+  // declaredWalks in walk-owners.mjs): absent is "nobody has said", empty is
   // "I mention walks and own none of them", so an empty array is NOT dropped.
   if (Array.isArray(walks)) task.walks = normalizeWalks(walks);
   return task;
@@ -1623,128 +1620,28 @@ export function loopScript(status = readStatus(), alive = loopAlive(status)) {
   };
 }
 
-// ---- the full walk sweep ----------------------------------------------------
-// A runner cannot run the whole walk set: it is
-// about 1320 walks and about 465 minutes, and a runner's background work is cut
-// off at 600s. So it asks with queue/bin/sweep.sh request and the loop runs one
-// between tasks. Requests that nothing ever serves used to be invisible: seven
-// of them sat unserved for three days because the loop had no code to run
-// them. The dashboard shows this so a stalled sweep says so on its own.
-const SWEEP = join(QUEUE, 'sweep');
-// Hours between whole-set runs, read from the one copy in
-// queue/bin/sweep-schedule.mjs so the dashboard's wait cannot drift from it
-// (it said twelve here for a week after the floor went to a day).
-const SWEEP_FLOOR_HOURS = SWEEP_DEFAULTS.floorHours;
-// A sweep the LOCK stopped is not a sweep that broke. The walks find every
-// control by its name and a locked screen takes those names away, so the run
-// files nothing, claims nothing and hands its request back
-// (Sources/Photonz/Playtest/PlaytestScreenState.swift). sweep.sh records that as
-// screenLocked; this used to flatten it into complete:false, which is the shape
-// of a sweep that ran out of time, so the dashboard read two days of a locked
-// Mac as "cut short at 0 walks". Carry the flag, and with it how long the run
-// of locked sweeps has been going.
-export function sweepState(history = null) {
-  const latest = readJSON(join(SWEEP, 'latest.json'), null);
-  const req = readJSON(join(SWEEP, 'requested.json'), { requests: [] });
-  const requests = Array.isArray(req.requests) ? req.requests : [];
-  const screenLocked = !!(latest && latest.screenLocked);
-  // A pending request is now the NORMAL state between full sweeps, not a
-  // stalled one: runners ask after every task and the full set runs at most
-  // twice a day (queue/bin/sweep-schedule.mjs). So the page needs to know how
-  // long that wait has left, or it would sit amber round the clock and stop
-  // meaning anything.
-  const floorHours = Number(process.env.PHOTONZ_SWEEP_FLOOR_HOURS || SWEEP_FLOOR_HOURS);
-  const began = latest && latest.began ? Date.parse(latest.began) : NaN;
-  const nextFullInHours = Number.isFinite(began)
-    ? Math.max(0, floorHours - (Date.now() - began) / 3600000)
-    : 0;
-  // The rotating check that runs in the gaps. Never the state of the walk set,
-  // and labelled that way everywhere it is shown.
-  const slice = readJSON(join(SWEEP, 'last-slice.json'), null);
+// ---- the walk check ---------------------------------------------------------
+// The lean set of end-to-end walks the loop runs between tasks after a task
+// lands code (queue/bin/walk-check.sh, Scripts/walk-check.json). It replaced on
+// 2026-12-16 the whole-set sweep (1,337 walks, about 7.5 hours), its rotating
+// check, sittings and resume, and with them this state's requests, floors and
+// answer ages. The dashboard shows the last check and whether code has landed
+// since, so a check that is owed and not run says so on its own.
+const WALK_CHECK = join(QUEUE, 'walk-check');
+export function walkCheckState() {
+  const last = readJSON(join(WALK_CHECK, 'last.json'), null);
+  const set = readJSON(join(REPO, 'Scripts', 'walk-check.json'), { walks: [] });
   return {
-    pending: requests.length,
-    floorHours,
-    nextFullInHours,
-    urgent: requests.some((r) => r && r.now),
-    rotating: slice ? {
-      ended: slice.ended, walks: slice.walks, of: slice.of,
-      passed: slice.passed, failed: (slice.failed || []).length,
-      seconds: slice.seconds,
+    walks: Array.isArray(set.walks) ? set.walks.length : 0,
+    ceiling: set.ceiling || null,
+    last: last ? {
+      ended: last.ended, seconds: last.seconds, walkSeconds: last.walkSeconds || 0,
+      head: last.head || null, of: last.of || 0, walks: last.walks || 0, passed: last.passed || 0,
+      failed: (last.failed || []).length, failing: last.failed || [],
+      crashed: (last.crashed || []).length, deferred: (last.deferred || []).length,
+      couldNotRun: last.couldNotRun || 0, timedOut: !!last.timedOut, blind: !!last.blind,
     } : null,
-    oldestRequest: requests.length ? requests[0].t : null,
-    reasons: requests.slice(-3).map((r) => ({ by: r.by, why: r.why })),
-    last: latest ? {
-      ended: latest.ended, seconds: latest.seconds, walks: latest.walks,
-      passed: latest.passed, failed: (latest.failed || []).length,
-      complete: latest.complete !== false,
-      screenLocked,
-      // A PARTIAL sweep ran the walks a locked screen cannot touch and was
-      // refused the rest. Its counts are real and they are a part, so the page
-      // needs both halves: what ran, and what is still out of reach.
-      partial: !!(latest && latest.partial),
-      couldNotRun: latest.couldNotRun || 0,
-      total: latest.total || 0,
-      // A run that was CUT SHORT, and which of the two ways. Interrupted means
-      // something stopped it (stoppedBy says what: the person came back, the
-      // loop was put down, or it was killed): on 2026-09-18 the loop was killed 126
-      // walks into a sweep and the page said nothing at all, because the record
-      // was only ever written at the end. Both now reach the page, and both say
-      // how much of the set they covered rather than a bare number of walks.
-      interrupted: !!latest.interrupted,
-      stoppedBy: latest.stoppedBy || null,
-      timedOut: !!latest.timedOut,
-      // Carried on from a stopped run: how many parts the record is in.
-      parts: Array.isArray(latest.parts) ? latest.parts.length : 1,
-    } : null,
-    // How long since every walk last had an answer from a whole-set run
-    // (queue/bin/sweep-answers.mjs). From 2026-11-04 to 11-20 the set did not
-    // finish once and nothing on the page said so.
-    answers: sweepAnswers(floorHours),
-    // The rest of a stopped run, owed as soon as the Mac is free rather than at
-    // the floor: without it the page said "next full in 61h" while 1075 walks
-    // were due that evening. Read without git (the walks whose script changed
-    // are the schedule's business), so it is the size of the rest, give or
-    // take a rewritten walk.
-    resume: sweepResume(latest, floorHours),
-    // When the app last had a whole-app check behind it: null unless the screen
-    // is locking sweeps out right now.
-    blindSince: screenLocked ? lockedRunBegan(latest, history) : null,
   };
-}
-
-function sweepResume(latest, windowHours) {
-  try {
-    if (!latest || latest.complete !== false || !latest.interrupted) return null;
-    const p = sweepResumable({ record: latest, set: sweepWalkNames(), head: latest.head || 'unknown', now: Date.now(), windowHours });
-    return p.ok ? { walks: p.walks.length, of: p.of } : null;
-  } catch { return null; }
-}
-
-function sweepAnswers(windowHours) {
-  try {
-    const a = answerAges(readJSON(join(SWEEP, 'answers.json'), { walks: {} }), sweepWalkNames(), Date.now());
-    return {
-      of: a.of, unanswered: a.unanswered, oldestAt: a.oldestAt, oldestWalk: a.oldestWalk,
-      oldestHours: a.oldestHours, since: a.since, windowHours,
-      inWindow: a.unanswered === 0 && a.oldestHours !== null && a.oldestHours <= windowHours,
-      sentence: answerSentence(a, windowHours),
-    };
-  } catch { return null; }
-}
-
-// The start of the unbroken run of locked sweeps: walk the recorded sweeps back
-// from the newest while every one of them says the screen was locked. It is a
-// floor rather than the moment the Mac locked (nothing records that), so the
-// answer only ever understates how long the loop has been blind. With no
-// recorded sweeps to walk, the locked sweep itself is the floor.
-function lockedRunBegan(latest, history = null) {
-  const passes = (history || readHistory()).filter((e) => e.ev === 'sweep_pass');
-  let began = latest.began || latest.ended || null;
-  for (let i = passes.length - 1; i >= 0; i--) {
-    if (!passes[i].screenLocked) break;
-    began = passes[i].t;
-  }
-  return began;
 }
 
 // ---- leftovers: a dirty tree a runner walked away from ----------------------
@@ -2305,7 +2202,7 @@ export function aggregateState({ tasks: includeTasks = true } = {}) {
     },
     // history is already read whole above; hand it over rather than read it
     // again on every four-second poll
-    sweep: sweepState(history),
+    walkCheck: walkCheckState(),
     leftovers: leftoversState(),
     // The app the user actually opens. Says nothing at all when it is current,
     // which is the normal case; see devAppState for why it is only ever a

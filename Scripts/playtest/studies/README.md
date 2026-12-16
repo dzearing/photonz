@@ -1,9 +1,7 @@
 # Study walks
 
-Walks kept out of the sweep on purpose. `Scripts/playtest-all.sh` and
-`queue/bin/sweep.sh` both glob `Scripts/playtest/*.json`, which does not reach
-this folder, so nothing in here runs in the walk set proper
-(`queue/bin/sweep-size.mjs` says how big that is today).
+Walks kept out of the walk check on purpose. Nothing runs them on its own: the
+walk check runs only the walks named in `Scripts/walk-check.json`.
 
 A walk belongs here when it **measures** rather than **asserts**: it exists to
 read numbers out of the running app for a study, and it has no claim that could

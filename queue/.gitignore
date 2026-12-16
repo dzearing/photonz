@@ -3,31 +3,14 @@
 status.json
 loop.log
 
-# Walk sweep results: the loop rewrites these and the per-run logs are large.
-# queue/sweep/README.md explains the folder and stays tracked.
-sweep/*.log
-sweep/latest.json
-# The last run that went blind: the app stopped launching part way through, so
-# it is kept apart from latest.json and never read as the state of the set.
-sweep/blind.json
-sweep/answers.json
-sweep/requested.json
-sweep/.claimed.json
-# The rotating check's state: where it has got to in the set, what it last
-# found, and the pick it is running. Same reason, same folder.
-sweep/rotation.json
-sweep/last-slice.json
-sweep/.slice-pick.json
-sweep/.slice-walks.txt
-sweep/.awake.pid
-sweep/.resume-walks.txt
-sweep/.resume-claim.json
+# The walk check's record and its run logs (queue/bin/walk-check.sh).
+walk-check/
+# The whole-set sweep's leftovers, from before the walk check (2026-12-16).
+sweep/
 # What the last finished CI run on main said (queue/bin/ci-main.mjs). One
 # machine's reading of GitHub, refreshed between tasks, not queue state.
 ci-main.json
 ci-main.json.tmp
-# Which sitting of a whole-set run this is (sweep.sh run): the fourth runs to the end.
-sweep/.sittings
 
 # Reels that must never be published (spec ads for real brands): reel-add.mjs --private.
 reels/private/

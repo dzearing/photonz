@@ -35,90 +35,50 @@ Photonz is a native macOS (arm64, macOS 26+) photo/screenshot editor. SwiftUI sh
 | App + DMG | `Scripts/build-app.sh --dmg` |
 | Run the app | `open "dist/Photonz Dev.app"` |
 | Run the app *as an agent* | `Scripts/probe-app.sh [file]` → builds and launches `dist/Photonz Probe.app` (`….photonz.probe`). Unmanned runners use this, never the dev app — see below |
-| Full walk sweep | Not yours to run: it is about 1320 walks and about 465 minutes, 46 times the 600s ceiling on an agent's background work. `queue/bin/sweep.sh request "<why>"` puts it on the pile; the loop runs the full set at most once every three days, and a rotating check (at most every four hours) after a task that lands code, asked for or not (`queue/bin/sweep.sh schedule`). `Scripts/playtest-all.sh --no-build <name-fragment>` runs just the walks you touched, in seconds |
-| Where the loop's day went | `queue/bin/loop-day.mjs` (add `--hours 48`): the share of wall clock spent building, sweeping and idle |
+| Walk check | `Scripts/playtest-all.sh --no-build`: the lean set in `Scripts/walk-check.json`, at most 60 end-to-end walks, minutes long. The loop runs it between tasks after any task that lands code (`queue/bin/walk-check.sh`); `queue/bin/walk-check.sh status` says what the last one found. `Scripts/playtest-all.sh --no-build <name-fragment>` runs just the walks you touched, in seconds |
+| Where the loop's day went | `queue/bin/loop-day.mjs` (add `--hours 48`): the share of wall clock spent building, walking and idle |
 | Scripted playtest | `Scripts/playtest.sh <walk.json>` → drives the probe editor from a JSON script (keys, clicks, drags), writes offscreen renders + `log.json`. Probe-only, compiled out of release. See `docs/design/playtest-harness.md`; example: `Scripts/playtest/redline-walk.json` |
 | Regenerate icon | `swift Scripts/make-icon.swift` (only when intentionally changing it) |
 
-### How often the whole walk set runs
+### The walk check: a lean set, not a whole set
 
-Asking for a sweep does not start one. Runners ask after every task, and while
-every ask started a whole-set run the loop spent most of its life re-running
-walks: thirteen runs in twenty four hours on 2026-09-21, 835 minutes of a 1440
-minute day, 58 per cent of its wall clock against 41 per cent building
-(`queue/bin/loop-day.mjs --hours 24`).
+Walks are for JOURNEYS: a person going through one surface of the app end to
+end (editing a picture, redlining, capturing, cutting and exporting a video,
+modelling, Ask, tutorials, menus and windows), which no unit test can follow.
+Everything else a walk could check (a layout number, a label, a count, the
+document after a command, a picture) is a unit or render test in
+`Scripts/test.sh`, which runs about 15,000 of them in two minutes.
 
-The schedule now:
+The set the loop runs is `Scripts/walk-check.json`: at most 60 walks, each with
+the surface it covers and why it is there, and it runs in minutes. The loop runs
+it between tasks after any task that lands code (code is anything under
+`Sources`, `Scripts`, `Resources`, `Vendor` or the package files), with window
+photographs off to save their time, and puts every walk that fails onto the
+open task that owns it or onto one standing walk task, the same day
+(`queue/bin/walk-check.sh`, `queue/bin/walk-check-record.mjs`, drilled by
+`queue/bin/walk-check-drill.mjs`). Committing is the request; there is nothing
+to ask for.
 
-* **The full set runs at most once every seventy two hours**, so every three
-  days, and only when code has landed since the last one (once a day until
-  2026-11-05, when the user cut it: about five tasks were done a day and a
-  whole set had grown to five or six hours). Requests pile up in between and
-  the next run serves them all.
-* **The loop runs NO walk sets since 2026-12-16**, neither the whole set nor
-  rotating checks (the user: "this is the absolute largest waste of time and
-  tokens. 7 1/2 hour test run is not acceptable"). `queue/bin/go-loop.sh` skips
-  both unless `PHOTONZ_WALK_SWEEPS=1` / `PHOTONZ_ROTATING_CHECKS=1`. A runner
-  still runs the walks it touched (`Scripts/playtest-all.sh --no-build
-  <name-fragment>`). The task walk-testing-takes-minutes-not-hours-a-lean-set replaces
-  the set with a lean one. Everything below describes the old schedule.
-* **In between, after a task that lands code, a rotating check**, at most one
-  every four hours: about ten
-  minutes of walks, made of the end-to-end walks every check runs
-  (`an-editing-session-walk`: a whole video edit at Next defaults, failing on
-  any blank frame while it plays), every walk whose script changed since the
-  last check, and the next chunk of the set, carrying on where it stopped, so
-  the rotation works through the whole set in ten minute pieces between runs.
-  Each walk is planned at its own recent time, so a check holds about thirty
-  quick walks or two or three slow Ask ones, and at six checks a day a lap of
-  the set takes about eleven days (measured 2026-11-22; `queue/bin/sweep.sh
-  schedule` prints today's number): most walks are answered by the whole set
-  first. Changed walks take at most half a check and the rest wait for the
-  next one.
-* **A check stopped on the clock keeps what it finished.** The rotation moves
-  on past the walks it answered, the walk it was in and every one after it run
-  first next time, and a changed walk it never reached is carried over. Until
-  2026-11-22 a stop moved nothing, so the next check ran the same slow Ask
-  walks and was stopped again: the rotation sat at walk 157 for two days.
-* **A rotating check is not a sweep.** It never closes the standing walk task,
-  and thirty walks passing is never the state of seven hundred. A walk it finds
-  broken lands on a task the same day: onto the open task that owns it (it said
-  so with `queue.mjs walks`, or its words name the walk), otherwise onto the
-  standing walk task, which the check opens if none is open. An owner blocked
-  on one of your cards does not count, since no runner claims it until the
-  card is answered: the standing task takes that walk as well. At most one new
-  task per check, naming only the walks it saw fail
-  (`queue/bin/sweep-slice-record.mjs`, drilled by
-  `queue/bin/slice-owner-drill.mjs`).
-* **A whole-set run that is stopped part way picks up where it stopped, code
-  landed or not.** When the person comes back and the run is put down, the next
-  one runs only the walks it never answered, the ones it saw fail, any whose
-  script changed since and any whose answer is over three days old, as soon as
-  the Mac is free again (rotating checks carry on until then), and the parts are
-  written down as one run of the set that can close the standing walk task once
-  every walk has an answer inside one three day window. Until 2026-11-21 landed
-  code threw the stopped run away, and six runs in a row were (5 to 20
-  November). `queue/bin/sweep.sh status` says on its `Answers:` line how long
-  since every walk last had an answer (`queue/bin/sweep-resume.mjs`,
-  `queue/bin/sweep-answers.mjs`, drilled by `queue/bin/sweep-resume-drill.mjs`).
-* **A whole-set run takes 90 minute sittings.** It puts itself down after a
-  sitting the way it does for a person coming back, a task runs, and the next
-  sitting carries on where it stopped; the fourth sitting of one set runs to
-  the end so the set is always answered inside its three day window. Until
-  2026-11-26 a run took the whole seven hours in one go and the loop built
-  nothing from 01:16 to 08:32 (`PHOTONZ_SWEEP_SITTING_MINUTES`, 0 turns it off).
-* **A change every walk touches can jump the floor**:
-  `queue/bin/sweep.sh request --now "<why the whole set, right now>"`.
+Why: until 2026-12-16 the loop ran every walk ever written, 1,337 of them in
+about 7.5 hours, every three days in sittings, plus a rotating check in
+between. In the 30 days before that it spent about 92 hours of wall clock on
+walks and they found about seven real bugs; most failures were walks expecting
+an old label, count or order. The user: "this is the absolute largest waste of
+time and tokens. 7 1/2 hour test run is not acceptable". The numbers and the
+sort of every walk are in `queue/audits/2026-12-16-walk-testing-takes-minutes-not-hours-a-lean-set.json`.
 
-**Landed code is the ask: neither check waits for a request.** Code is
-anything under `Sources`, `Scripts`, `Resources`, `Vendor` or the package files;
-a commit of only the queue's own files, docs or unit tests starts nothing.
-Until 2026-10-02 both checks waited for a request, and runners ask only when
-they need the whole set, so seven app commits landed with no walk check at all.
+The rules that keep it lean, held by `WalkCheckSetTests` in `Scripts/test.sh`:
 
-`queue/bin/sweep.sh schedule` prints this, out of the code that runs it
-(`queue/bin/sweep-schedule.mjs`), and `queue/bin/sweep.sh status` says why
-nothing is running right now.
+* **A new walk only for a new journey**, and it goes into the set in place of
+  one, under the ceiling of 60. A walk that checks your own change is a unit or
+  render test instead.
+* **The walk folder only shrinks** (`folderCeiling` in `Scripts/walk-check.json`).
+  The walks not in the set are retired: nothing runs them, they still run by
+  name, and to add a journey walk you delete a retired one.
+* **Run the walks you touched while you build**:
+  `Scripts/playtest-all.sh --no-build <name-fragment>`, seconds each. When you
+  change a label, count or order a walk in the set reads, update that walk in
+  the same commit.
 
 ### Walks run while the person works
 
@@ -130,10 +90,9 @@ reads or picks from a menu without opening it on screen.
 `queue/bin/focus-drill.sh` proves it: a stand-in for the person holds the front
 while walks run and every walk and step that took a key or covered their window
 is named. `--all` measured all 630 walks that evening and every one read clean
-or showed only the menu it photographs; its standing set runs after every
-rotating check.
+or showed only the menu it photographs.
 
-So walks and the rotating check run while the person is at the Mac. Only these
+So walks and the walk check run while the person is at the Mac. Only these
 still wait for them to step away (`queue/bin/person-at-mac.sh`, HIDIdleTime):
 
 * **a walk that needs the Mac to itself** (93 of them,
@@ -144,13 +103,11 @@ still wait for them to step away (`queue/bin/person-at-mac.sh`, HIDIdleTime):
   back), and one whose setup says `"front": true` (the probe is the active app
   for the whole walk: a live menu bar, clicks SwiftUI takes only in the app in
   front; 27 walks, found on 2026-09-26 when the probe stopped coming forward and
-  38 walks went red). It waits a minute of no input (inside a rotating check it
-  does not wait, it is skipped and comes round in the whole set), and quits the
+  38 walks went red). It waits a minute of no input (inside the walk check it
+  does not wait, it is skipped and tried again at the next check), and quits the
   probe the moment input arrives: exit 6, `DEFERRED`, never a failure;
 * **`Scripts/probe-app.sh` with no walk**: nothing tells the app a walk is
   driving it, so opening a file brings it to the front like any app;
-* **the whole set**: fifteen minutes of absence, and it puts itself down when
-  they come back, its request going back on the pile. It runs at most once every three days.
 
 `PHOTONZ_IGNORE_PERSON=1` is for a person running a walk by hand while they
 watch. Anything new that puts up a window or panel during a walk is run through
@@ -185,19 +142,15 @@ needs a name and how many of its pictures forcing it would still get, and
 `Scripts/playtest.sh` exits 3. `Scripts/playtest-all.sh` carries on to the rest
 of the walks and counts the refusals separately.
 
-So a sweep on a locked Mac is a **partial sweep**: it runs the walks a lock
-cannot touch, records what they found, files any walk that failed in them, and
-says in numbers how much of the set that was and how much was refused. It is
-never allowed to read as the state of the walk set, and the request for a full
-sweep stays pending until the screen is unlocked. While the screen stays locked
-the loop runs that partial at most once per commit, so it does not spend forty
-minutes between every pair of tasks re-checking code it has already covered. Every launch
-prints the state on its `Grants:` line (`· screen locked`).
+So a walk check on a locked Mac is a **partial check**: it runs the walks a
+lock cannot touch, records what they found, files any walk that failed in them,
+and says how many were refused. Every launch prints the state on its `Grants:`
+line (`· screen locked`).
 
 Nothing tries to unlock the Mac, and nothing can: a Mac already locked stays
 locked until a person logs in. What the loop does do is stop the NEXT lock. It
 takes one power assertion when it starts and holds it until it stops, gaps
-between sweeps included, so a Mac that is unlocked when the loop starts is still
+between tasks included, so a Mac that is unlocked when the loop starts is still
 unlocked in the morning. The `Grants:` line says when that hold is on
 (`· the loop is holding this Mac awake`). Until 2026-09-21 only a sweep held it,
 for the length of that sweep, and the Mac locked itself in a gap between two of

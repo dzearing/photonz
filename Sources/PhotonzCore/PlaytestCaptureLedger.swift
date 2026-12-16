@@ -40,6 +40,11 @@ public struct PlaytestCaptureLedger: Sendable, Equatable {
     public private(set) var refusals: [String] = []
     /// How many steps were skipped for want of a Screen Recording grant.
     public private(set) var ungranted: Int = 0
+    /// How many pictures a walk check skipped on purpose. The loop's check
+    /// (`PHOTONZ_PLAYTEST_CAPTURES=off`) answers whether the app works and
+    /// nobody looks at its pictures unless a walk fails, so it does not spend
+    /// the 0.6 s each one costs.
+    public private(set) var skippedOnPurpose: Int = 0
     /// The pictures in `written` that show the window's background look, the
     /// way AppKit draws a window behind another app: the system's blue button
     /// turns white or grey, a picked segment and an on switch turn grey.
@@ -88,6 +93,11 @@ public struct PlaytestCaptureLedger: Sendable, Equatable {
         ungranted += 1
     }
 
+    /// Records a picture a walk check skipped on purpose, to save its time.
+    public mutating func skippedForSpeed() {
+        skippedOnPurpose += 1
+    }
+
     /// Why this run failed to photograph the app, or nil when it did not fail.
     ///
     /// Only a refusal that had no excuse counts, and the grant is now the only
@@ -121,6 +131,11 @@ public struct PlaytestCaptureLedger: Sendable, Equatable {
                     + behind.joined(separator: ", ")
             }
             return line
+        }
+        if skippedOnPurpose > 0 {
+            let many = skippedOnPurpose != 1
+            return "none on purpose. This was a walk check, which skips its \(skippedOnPurpose) "
+                + "picture\(many ? "s" : "") to save time; run the walk on its own for \(many ? "them" : "it")."
         }
         if !granted || ungranted > 0 {
             return "none. This app holds no Screen Recording grant, so it may not photograph its own window."

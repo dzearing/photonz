@@ -25099,3 +25099,21 @@
 {"t":"2026-12-16T22:06:31.897Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
 {"t":"2026-12-16T22:06:31.987Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
 {"t":"2026-12-16T22:07:03.565Z","ev":"task_done","id":"follow-path-from-a-line-to-a-square-makes-a-true","from":"in_progress","note":"Line blends now match shapes by the line's ends (ModelerBlend.byLine): the user's wedge goes from every corner ~125 mm in from an end to all four on the ends within 0.1 mm, 5 flat faces. flatFaces in the sweep answer + skill + model-eval brief (pass). Verified by ModelerBlendCornerTests, all blend tests, 8 modeler walks incl. new turned-square walk, full test.sh; wedge shot re-filmed and day reel re-cut as draft 4. Commit 96aac0d98."}
+{"t":"2026-12-16T22:07:32.756Z","ev":"loop_reloaded","from":"0e9d87d7865c","to":"7259601e3364"}
+{"t":"2026-12-16T22:07:32.917Z","ev":"loop_started","pid":8405}
+{"t":"2026-12-16T22:07:32.970Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
+{"t":"2026-12-16T22:07:33.257Z","ev":"task_started","id":"walk-testing-takes-minutes-not-hours-a-lean-set","title":"Walk testing takes minutes, not hours: a lean set that runs in under 15 minutes and still catches what breaks","priority":"p1-high"}
+{"t":"2026-12-16T22:38:12.572Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
+{"t":"2026-12-16T22:41:11.231Z","ev":"task_note","id":"walk-testing-takes-minutes-not-hours-a-lean-set"}
+{"t":"2026-12-16T22:41:11.321Z","ev":"task_note","id":"walk-testing-takes-minutes-not-hours-a-lean-set"}
+{"t":"2026-12-16T22:41:11.411Z","ev":"task_note","id":"walk-testing-takes-minutes-not-hours-a-lean-set"}
+{"t":"2026-12-16T22:41:11.504Z","ev":"task_note","id":"walk-testing-takes-minutes-not-hours-a-lean-set"}
+{"t":"2026-12-16T23:20:05.219Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T23:30:28.389Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
+{"t":"2026-12-16T23:30:28.437Z","ev":"task_note","id":"picking-a-caption-answers-at-once-again"}
+{"t":"2026-12-16T23:30:28.487Z","ev":"task_note","id":"folding-a-section-that-lets-the-panel-fit-again"}
+{"t":"2026-12-16T23:30:28.533Z","ev":"task_note","id":"a-picked-transition-shows-its-own-settings-in-th"}
+{"t":"2026-12-16T23:44:49.028Z","ev":"task_created","id":"an-inner-glow-on-a-shape-with-no-fill-glows-insi","priority":"p1-high","title":"An inner glow on a shape with no fill glows inside the shape's outline, the way it does with a fill"}
+{"t":"2026-12-16T23:44:49.170Z","ev":"task_resequenced","id":"an-inner-glow-on-a-shape-with-no-fill-glows-insi","from":4120,"to":0.06}
+{"t":"2026-12-16T23:46:59.001Z","ev":"task_created","id":"scripts-test-sh-takes-about-2-minutes-again-not","priority":"p2-normal","title":"Scripts/test.sh takes about 2 minutes again, not 10"}
+{"t":"2026-12-16T23:47:20.819Z","ev":"task_walks","id":"walk-testing-takes-minutes-not-hours-a-lean-set","walks":[]}

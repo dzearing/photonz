@@ -135,8 +135,8 @@ and only when that alert is the one new one; anybody else's alert is left alone.
 
 `Scripts/playtest-all.sh` counts crashes apart from failures
 (`==> 3 passed, 1 failed, 2 crashed`), lists what each died in above the counts,
-and still puts their names in the list under it, so the sweep files them like
-any other broken walk (`queue/bin/sweep-parse.mjs`).
+and still puts their names in the list under it, so the walk check files them
+like any other broken walk (`queue/bin/sweep-parse.mjs`).
 
 The example walk, `Scripts/playtest/redline-walk.json`, opens the settings
 fixture and walks the whole redline flow: Distance, Size, Gap, Alignment, a
@@ -239,8 +239,8 @@ made only of the first runs, with nothing to set:
 | --- | --- | --- |
 | The harness | Runs it. `status` is the real verdict, with `screenLocked: true` and `lockSafe: true`, and `pictureLabel` says what the pictures cost. | `status: "locked"`, naming the step that needs a name and how many pictures forcing it would still get. |
 | `Scripts/playtest.sh` | Exits 0 or 1 as usual, and prints the label to put under any picture that is shipped. | Exits **3**, not 1. |
-| `Scripts/playtest-all.sh` | Counts it as a pass or a failure like any other. | Prints `COULD NOT RUN`, carries on to the rest of the walks named, and exits 3 at the end. A whole sweep (`PHOTONZ_SWEEP=1`) stops at the first one instead. |
-| `queue/bin/sweep.sh` | — | Files nothing, records `screenLocked: true`, and hands the request back: half the set covered is not the state of the walk set. |
+| `Scripts/playtest-all.sh` | Counts it as a pass or a failure like any other. | Prints `COULD NOT RUN`, carries on to the rest of the walks named, and exits 3 at the end. |
+| `queue/bin/walk-check.sh` | — | Files nothing for it and counts it as could-not-run in the check's record. |
 | `Scripts/probe-app.sh` | Says `· screen locked` on its `Grants:` line, with the cost spelled out. | Same. |
 
 Opening a panel menu joined that list on 2026-09-22, and it was the biggest
@@ -555,7 +555,7 @@ still be heard.
 `soundExpectPlaying` and `soundScrubAcrossIt` fail when the probe is audible
 or holds an `audio-out` assertion while its sound plays, so every walk that
 plays sound is the check, and `an-editing-session-walk` carries one, which puts
-it in every rotating check.
+it in every walk check.
 
 **To hear a walk**, run it by hand with the switch on:
 
@@ -567,47 +567,32 @@ PHOTONZ_PROBE_SOUND=1 Scripts/playtest.sh Scripts/playtest/hear-the-scrub-walk.j
 `Probe sound: heard out loud, as asked`. The dev and release apps are never
 touched: the switch is compiled into the probe alone.
 
-`Scripts/playtest-all.sh` runs every walk in the folder and prints a line each.
-Run it twice in a row: the same answers both times is what says the set can be
-trusted.
+`Scripts/playtest-all.sh` with no walk named runs the walk check, the lean set
+in `Scripts/walk-check.json`, and prints a line each. Run it twice in a row: the
+same answers both times is what says the set can be trusted.
 
-### The whole set is the loop's job, not a runner's
+### The walk check: a lean set, run by the loop
 
-The set is about 1320 walks and about 465 minutes, counted by
-`queue/bin/sweep-size.mjs` rather than typed in here. A task runner's
-background work is terminated at 600s, so a runner that starts the whole set is
-killed waiting for it and its task is handed back unfinished; eight of the
-twenty recorded runner failures are exactly that. `Scripts/playtest-all.sh`
-therefore refuses to run with no walk named unless `PHOTONZ_SWEEP=1` is set,
-and points at the way that survives:
-
-```bash
-queue/bin/sweep.sh request "<why you want the whole set>"   # instant, from a task
-queue/bin/sweep.sh status                                   # what the last sweep found
-```
-
-The go loop runs the sweep between tasks, in its own shell, where nothing kills
-it and no task is in flight to fight it for the probe app. Any walk that fails
-comes back as the standing task first filed as "Walks that fail in the full
-sweep" (triage may rename it; the sweep finds it by its `standing` mark). Full
-detail: `queue/sweep/README.md`.
-
-**Asking is not starting.** Runners ask after essentially every task, and while
-every ask started a whole-set run the loop did thirteen of them in twenty four
-hours and spent 58 per cent of its wall clock re-running walks
-(`queue/bin/loop-day.mjs --hours 24`, 2026-09-21). The full set now runs at most
-once every twelve hours; in between, after any task that lands code, the loop
-runs a **rotating check** of about ten minutes: every walk whose script changed
-since the last check, then the next chunk of the set, carrying on where it
-stopped. A rotating check is never the state of the walk set and never closes
-the standing task; a walk it finds broken goes onto that task the same day. The
-rules live in `queue/bin/sweep-schedule.mjs` and print out of it:
+Walks are for journeys through the app that no unit test can follow. The loop
+runs one set of them, `Scripts/walk-check.json`: at most 60 walks, each with the
+surface it covers and why it is there, in minutes, between tasks after any task
+that lands code (`queue/bin/walk-check.sh`). A check skips window captures
+(`PHOTONZ_PLAYTEST_CAPTURES=off`; the offscreen drawings are still written), does
+not wait for a person at the Mac (a walk that needs the Mac to itself is skipped
+and tried at the next check), and writes each walk that fails onto the open task
+that owns it, or onto one standing walk task (`queue/bin/walk-check-record.mjs`).
 
 ```bash
-queue/bin/sweep.sh schedule                                 # the rules
-queue/bin/sweep.sh request --now "<why the whole set now>"  # jump the floor
-queue/bin/loop-day.mjs                                      # where the day went
+Scripts/playtest-all.sh --no-build     # the walk check, by hand
+queue/bin/walk-check.sh status         # what the loop's last check found
 ```
+
+Until 2026-12-16 the loop ran every walk in the folder, 1,337 of them in about
+7.5 hours, every three days in sittings with a rotating check in between: about
+92 hours of the loop's wall clock in 30 days, for about seven real bugs. The
+other walks are retired: nothing runs them, they still run by name, and the
+folder only shrinks (`WalkCheckSetTests`). What a walk used to check that is not
+a journey belongs in a unit or render test in `Scripts/test.sh`.
 
 Naming walks is never gated, and while you are building it is the check you
 want: `Scripts/playtest-all.sh --no-build caption` is seconds, not an hour.

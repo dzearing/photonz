@@ -36,6 +36,23 @@ struct PlaytestCaptureLedgerTests {
             == "2 real pictures of the window: a-start-sc.png, b-styled-sc.png")
     }
 
+    // The loop's walk check runs the lean set after every task that lands
+    // code, and nobody looks at its pictures unless a walk fails: a window
+    // capture is about 0.6 s, a fifth of a quick walk (gap-then-size, measured
+    // 2026-12-16). So a check run skips them on purpose, and says so, and a
+    // skipped picture is never a refusal: the walk is answering whether the
+    // app works, not making an audit.
+    @Test("A check run skips its pictures on purpose and says so")
+    func checkRunSkipsPictures() {
+        var ledger = PlaytestCaptureLedger()
+        ledger.skippedForSpeed()
+        ledger.skippedForSpeed()
+        #expect(ledger.written.isEmpty)
+        #expect(ledger.failure(granted: true) == nil)
+        #expect(ledger.report(granted: true)
+            == "none on purpose. This was a walk check, which skips its 2 pictures to save time; run the walk on its own for them.")
+    }
+
     @Test("One picture reads as one, not as 1 pictures")
     func oneReadsAsOne() {
         var ledger = PlaytestCaptureLedger()

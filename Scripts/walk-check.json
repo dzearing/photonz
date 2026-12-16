@@ -1,0 +1,237 @@
+{
+  "about": "The walk check: the lean set of end-to-end walks the go loop runs between tasks after a task lands code (queue/bin/walk-check.sh), and what Scripts/playtest-all.sh runs with no walk named. At most `ceiling` walks, held by WalkCheckSetTests in Scripts/test.sh. A walk earns a place here only as a journey a person takes through one surface that no unit or render test can follow, or as the walk that caught a real bug no test covers yet. Everything else a walk could check belongs in a unit or render test. Chosen 2026-12-16 (task walk-testing-takes-minutes-not-hours-a-lean-set); the sort of every other walk, with its reason, is in queue/audits/2026-12-16-walk-sort.json.",
+  "ceiling": 60,
+  "folderCeiling": 1337,
+  "walks": [
+    {
+      "walk": "panel-shows-what-is-picked-walk",
+      "surface": "Picture editing",
+      "why": "The panel follows what is picked across a picture's layers: the core loop of editing a picture."
+    },
+    {
+      "walk": "layers-list-follows-pick-walk",
+      "surface": "Picture editing",
+      "why": "Picking on the canvas and in the Layers list stay in step."
+    },
+    {
+      "walk": "selection-type-and-shape-walk",
+      "surface": "Picture editing",
+      "why": "Drawing and picking shapes and text with the tools, end to end."
+    },
+    {
+      "walk": "path-reshape-walk",
+      "surface": "Picture editing",
+      "why": "Drawing a path with the pen and reshaping it by its points."
+    },
+    {
+      "walk": "each-brush-shows-its-own-settings-walk",
+      "surface": "Picture editing",
+      "why": "Painting with each brush and its own settings."
+    },
+    {
+      "walk": "arrow-styles-walk",
+      "surface": "Picture editing",
+      "why": "Drawing arrows and restyling them, the annotation journey."
+    },
+    {
+      "walk": "text-style-arming-walk",
+      "surface": "Picture editing",
+      "why": "Typing text and styling it before and after it is placed."
+    },
+    {
+      "walk": "glow-effect-walk",
+      "surface": "Picture editing",
+      "why": "Adding an effect from the panel and seeing it drawn."
+    },
+    {
+      "walk": "every-panel-keeps-its-margins-walk",
+      "surface": "Picture editing",
+      "why": "Caught a real bug in the last 60 days: the panel spilled 7 pt over the canvas (6037d21c8)."
+    },
+    {
+      "walk": "opening-a-section-folds-the-near-side-walk",
+      "surface": "Picture editing",
+      "why": "Caught a real bug in the last 30 days: on a video the panel cut off the Library and Appearance (d4bfb48eb)."
+    },
+    {
+      "walk": "section-fold-motion-walk",
+      "surface": "Picture editing",
+      "why": "An open real bug: the panel rebuilds twice when a section folds."
+    },
+    {
+      "walk": "separate-shadow-walk",
+      "surface": "Picture editing",
+      "why": "Caught a real bug in the last 60 days that no unit test covers: the Layers list went blank after an undo shrank it (07df11ac4)."
+    },
+    {
+      "walk": "a-notice-lets-a-click-through-walk",
+      "surface": "Picture editing",
+      "why": "Caught a real bug in the last 60 days that no unit test covers: a notice’s glass swallowed clicks meant for the picture (7f1ecd99e)."
+    },
+    {
+      "walk": "redline-walk",
+      "surface": "Redline",
+      "why": "The redline journey: measure a screenshot, mark it up and copy the spec."
+    },
+    {
+      "walk": "gap-then-size",
+      "surface": "Redline",
+      "why": "Measuring a gap, then a size, then a distance, and copying the spec list."
+    },
+    {
+      "walk": "caliper-catches-a-drawn-edge-walk",
+      "surface": "Redline",
+      "why": "The caliper snapping to edges a person drew."
+    },
+    {
+      "walk": "capture-to-redline-steps-walk",
+      "surface": "Capture and History",
+      "why": "From a capture straight into redlining it."
+    },
+    {
+      "walk": "landing-on-a-screenshot-walk",
+      "surface": "Capture and History",
+      "why": "Opening a screenshot from History and landing in the editor."
+    },
+    {
+      "walk": "history-filter-command-arrows-walk",
+      "surface": "Capture and History",
+      "why": "Moving through History by keyboard with a filter on."
+    },
+    {
+      "walk": "a-captured-window-s-shadow-is-light-and-editable-walk",
+      "surface": "Capture and History",
+      "why": "A captured window's shadow, as a layer you can edit."
+    },
+    {
+      "walk": "an-editing-session-walk",
+      "surface": "Video edit and export",
+      "why": "The whole video edit at Next defaults: clips, a cut, a title, export, and playback that never shows a blank frame."
+    },
+    {
+      "walk": "command-s-saves-a-video-project-walk",
+      "surface": "Video edit and export",
+      "why": "Saving a video edit as a project and opening it again."
+    },
+    {
+      "walk": "caption-two-lines-walk",
+      "surface": "Video edit and export",
+      "why": "Captions on a recording, split over two lines."
+    },
+    {
+      "walk": "caption-pick-answers-at-once-walk",
+      "surface": "Video edit and export",
+      "why": "An open real bug: picking a caption stalls the app 90 to 150 ms."
+    },
+    {
+      "walk": "video-library-catalog-walk",
+      "surface": "Video edit and export",
+      "why": "The video Library: caught a real bug in the last 60 days, the Library moving under a double click (e746181ab)."
+    },
+    {
+      "walk": "drawn-shape-gets-a-timeline-row-walk",
+      "surface": "Video edit and export",
+      "why": "A shape drawn on a video gets its own row on the timeline."
+    },
+    {
+      "walk": "transition-picker-at-a-cut-walk",
+      "surface": "Video edit and export",
+      "why": "A transition picked at a cut; an open real bug, a picked transition shows no settings."
+    },
+    {
+      "walk": "a-click-on-the-cut-opens-its-tiles-walk",
+      "surface": "Video edit and export",
+      "why": "Clicking a cut opens it; the cut cluster caught real bugs in the last 60 days (9cb260dbd, 03eb6f222)."
+    },
+    {
+      "walk": "saved-name-card-on-another-frame-walk",
+      "surface": "Video edit and export",
+      "why": "Titles and name cards; caught a real crash in the last 30 days drawing a Motion Blur name card's Library tile (1c0df67f6)."
+    },
+    {
+      "walk": "command-drag-ripple-trims-an-edge-walk",
+      "surface": "Video edit and export",
+      "why": "Trimming a clip on the timeline by hand, and Escape calling the drag off half way: a real bug on macOS 27 with no unit test (03eb6f222)."
+    },
+    {
+      "walk": "modeler-house-walk",
+      "surface": "Modeler",
+      "why": "Building a house in the modeler from the drawing tools, end to end."
+    },
+    {
+      "walk": "modeler-follow-path-blend-walk",
+      "surface": "Modeler",
+      "why": "Follow Path and blends, the sweep tools."
+    },
+    {
+      "walk": "room-means-one-thing-walk",
+      "surface": "3D and lenses",
+      "why": "A picture set in a 3D room."
+    },
+    {
+      "walk": "lens-walk",
+      "surface": "3D and lenses",
+      "why": "Picking a lens and seeing it drawn."
+    },
+    {
+      "walk": "component-preview-walk",
+      "surface": "Library and components",
+      "why": "Making a component and previewing it."
+    },
+    {
+      "walk": "component-drag-lands-a-copy-walk",
+      "surface": "Library and components",
+      "why": "Caught a real bug in the last 60 days: Escape did nothing in Edit Original (6037d21c8)."
+    },
+    {
+      "walk": "component-name-rename-walk",
+      "surface": "Library and components",
+      "why": "Naming a component; the name field losing the keyboard was a real bug in the last 60 days (1d31de231)."
+    },
+    {
+      "walk": "starter-shelf-walk",
+      "surface": "Library and components",
+      "why": "The starter shelf of built-in components."
+    },
+    {
+      "walk": "tutorial-make-something-move-walk",
+      "surface": "Tutorials",
+      "why": "A guide driven step by step through animating a picture."
+    },
+    {
+      "walk": "tutorial-add-a-second-clip-walk",
+      "surface": "Tutorials",
+      "why": "A video guide; the Library cluster of real bugs went through it."
+    },
+    {
+      "walk": "every-command-in-the-menu-bar-walk",
+      "surface": "Menus and windows",
+      "why": "Every command is in the menu bar with its key."
+    },
+    {
+      "walk": "front-door-walk",
+      "surface": "Menus and windows",
+      "why": "The Welcome window and opening a document from it."
+    },
+    {
+      "walk": "icon-picture-from-the-new-sheet-walk",
+      "surface": "Menus and windows",
+      "why": "File > New and the new-document sheet."
+    },
+    {
+      "walk": "closed-windows-give-their-memory-back-walk",
+      "surface": "Menus and windows",
+      "why": "Caught a real bug in the last 30 days: closed windows kept their editors alive (75f8a3456)."
+    },
+    {
+      "walk": "ask-makes-an-icon-walk",
+      "surface": "Ask",
+      "why": "Ask makes something real with the model on this Mac."
+    },
+    {
+      "walk": "ask-stops-a-running-request-walk",
+      "surface": "Ask",
+      "why": "Stopping an Ask request part way."
+    }
+  ]
+}

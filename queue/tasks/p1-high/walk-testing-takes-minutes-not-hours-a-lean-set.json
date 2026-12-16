@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 0.01,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T20:30:38.226Z",
-  "updated": "2026-12-16T20:30:38.391Z",
+  "updated": "2026-12-16T23:47:20.818Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-16, intake window: \"this is the absolute largest waste of time and tokens. 7 1/2 hour test run is not acceptable\" and \"we need to slimify the list of tests, or find a better process to test much faster\". Earlier: \"can we not do them\" (rotating checks).\n\nDone in the intake window the same day: the loop's whole-set run and its rotating checks are both switched off in queue/bin/go-loop.sh sweep_pass (PHOTONZ_WALK_SWEEPS, PHOTONZ_ROTATING_CHECKS, both default 0); a rotating check that was running was stopped. Until this task lands, nothing runs walks except a runner running the ones it touched.\n\nNumbers: 1,336 walk scripts in Scripts/playtest/. The last whole-set run (2026-12-15) took 490 minutes over 6 parts, 1283 of 1314 passing; its 31 failures were almost all video and timeline walks (queue/bin/sweep.sh status). A rotating check covered 11 walks in 8 minutes, so many walks take 30 to 60 s each; Ask walks are minutes each. Walks need the probe app on screen, one at a time; a lot of each walk's time is likely launch, window setup, waiting and fixed sleeps, and every step's offscreen render. Look there for speed before cutting.\n\nThe unit suite (Scripts/test.sh, about 15,000 tests in about 2 minutes) is the fast path: most walks check things a PhotonzCore or render test can check (layout numbers, document state after a command, a picture). The harness lives in Sources/Photonz/Playtest/ and docs/design/playtest-harness.md. Do not break the filmed walks (Scripts/playtest/reels/), which make reels rather than test anything; they stay, outside the test set.",
@@ -31,6 +31,32 @@
     {
       "t": "2026-12-16T20:30:38.390Z",
       "note": "seq 4120 -> 0.01"
+    },
+    {
+      "t": "2026-12-16T22:07:33.251Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T22:41:11.229Z",
+      "note": "Measured: the last whole set (2026-12-14/15) timed 1,331 walks at 28,240 s (470.7 min); median 14 s, mean 21 s, p90 29 s; slowest 10% (134 walks, mostly Ask) took 39.6% of the time. Last 30 days: 36 whole-set sittings (69.2 h) + 117 rotating checks (23.3 h) = 92.4 h of loop wall clock. 91 distinct walks failed in 30 days: 20 real app bugs (about 7 causes), 10 stale walks, 22 flaky, 3 harness faults, 7 unexplained, 29 never judged. 60 days (leaving out the macOS 27.0.1 click fault week): 167 walks, 48 real (about 16 causes). Runner tokens on fixing walk failures since 2026-12-02: one task, about 0.4% of runner cache-read tokens; walk commands inside feature tasks were about 17.5% of cache-read tokens and 28% of runners' tool time."
+    },
+    {
+      "t": "2026-12-16T22:41:11.319Z",
+      "note": "Chose a list of walks (Scripts/walk-check.json) over moving 1,290 retired walk files into a subfolder, because walks open fixtures by relative path and about 25 unit tests read the walk folder; a move would break far more than it saves. The folder is held to only shrink instead (WalkCheckSetTests folderCeiling)."
+    },
+    {
+      "t": "2026-12-16T22:41:11.409Z",
+      "note": "Chose to skip window captures in the loop's check (PHOTONZ_PLAYTEST_CAPTURES=off; offscreen drawings still written) because they were about 0.6 s each, 22% of gap-then-size; a person runs a walk on its own when they want its pictures."
+    },
+    {
+      "t": "2026-12-16T22:41:11.502Z",
+      "note": "Adversarial review: (1) A lean set loses coverage of whatever the retired walks checked; mitigated by keeping one walk per surface plus every walk that caught a real bug in 60 days with no unit test (separate-shadow, a-notice-lets-a-click-through, command-drag-ripple-trims-an-edge, closed-windows-give-their-memory-back, component-name-rename, saved-name-card...), and merging the Lens capsule check into lens-walk. (2) Walks that need the Mac (menus, drags, Ask's 23 GB model) defer while the person works, so a daytime check is partial; it says how many waited and they run at the next check. (3) Probe build is 14 min after a change to the app module, but the dev-app refresh the loop already does builds the same product, so the check's build is near free."
+    },
+    {
+      "t": "2026-12-16T23:47:20.817Z",
+      "note": "owns no walks; the ones it names are examples"
     }
-  ]
+  ],
+  "started": "2026-12-16T22:07:33.250Z",
+  "walks": []
 }

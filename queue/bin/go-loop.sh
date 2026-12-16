@@ -42,12 +42,6 @@ set -u
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO"
 export GO_LOOP_PID=$$
-# The whole walk set every three days, not every day (the user, 2026-11-05: 96
-# tasks waiting and about five done a day; at 1,098 walks a whole set takes five
-# to six hours, 22 per cent of the loop's week). Rotating checks still run, at
-# most every four hours (sweep-schedule.mjs sliceFloorHours), and a runner can
-# still ask for the whole set straight away.
-export PHOTONZ_SWEEP_FLOOR_HOURS="${PHOTONZ_SWEEP_FLOOR_HOURS:-72}"
 # The absolute path of THIS file, kept for the reload check below. :A resolves
 # it whole, so the check still works if the loop was started through a relative
 # path or a symlink.
@@ -322,30 +316,6 @@ refresh_dev_app() { # $1 = git rev before the task ran
     || echo "[go-loop] $(date +%T) dev app refresh failed; see the log" | tee -a "$LOG"
 }
 
-# Keep every quote of the walk sweep's size true. CI fails on any that drifts
-# out of band (queue/bin/sweep-size.mjs --check), and walks arrive at about
-# twenty a day, so a number typed in by hand is wrong within days: between
-# 2026-09-13 and 2026-10-13 that step failed CI on most pushes to main, and
-# because it runs first, the tests behind it never ran at all. So the loop
-# brings the quotes back into line after every task, before it pushes, and at
-# HALF the CI band, so a runner's push has the other half to itself.
-#
-# All of it, the git commit included, is done in node (sweep-size.mjs --sync).
-# Until 2026-11-10 this function did `git commit -- $files` itself, and zsh
-# does not word-split an unquoted $files: git got ONE pathspec eleven lines long
-# and refused it, the rewrite stayed in the tree, and the check (which read the
-# tree, not HEAD) passed from then on while main failed CI for a week.
-keep_sweep_size_true() {
-  (( SANDBOX == 0 )) || return 0
-  local out
-  out=$(node queue/bin/sweep-size.mjs --sync 2>&1)
-  case "$out" in
-    *"within half the CI band"*) return 0 ;;
-  esac
-  echo "[go-loop] $(date +%T) $out" | tee -a "$LOG"
-  return 0
-}
-
 # Kill anything a runner left spinning on the user's machine. A runner testing
 # the perf gate once spawned ten CPU burners on purpose and cleaned up with
 # `kill $(jobs -p)`, which is empty in a non-interactive shell: ten cores were
@@ -492,85 +462,35 @@ say_about_the_hold() {
     echo "[go-loop] holding the Mac awake for as long as this loop runs (caffeinate pid $AWAKE). The screen is ALREADY LOCKED and this does not unlock it: only a person logging in can. It stops the NEXT lock, so once somebody does, the screen stays up." | tee -a "$LOG"
     Q event loop_awake "{\"held\":true,\"pid\":$AWAKE,\"screenLocked\":true}"
   else
-    echo "[go-loop] holding the Mac awake for as long as this loop runs (caffeinate pid $AWAKE), gaps between sweeps included." | tee -a "$LOG"
+    echo "[go-loop] holding the Mac awake for as long as this loop runs (caffeinate pid $AWAKE), gaps between walk checks included." | tee -a "$LOG"
     Q event loop_awake "{\"held\":true,\"pid\":$AWAKE,\"screenLocked\":false}"
   fi
 }
 
-# The walk checks, run BETWEEN tasks. A runner cannot run the whole set: it is
-# about 1320 walks and about 465 minutes (queue/bin/sweep-size.mjs counts it, so
-# this comment cannot go stale on its own) and a runner's background work is
-# terminated at 600s, which
-# is how eight of the twenty recorded runner failures happened (2026-09-07
-# 16:22 and 2026-09-08 00:03 among them). So a runner asks with
-# `queue/bin/sweep.sh request`, and the loop does the waiting here, in its own
-# shell, with no task claimed and nothing else touching the probe app.
+# The walk check, run BETWEEN tasks after a task lands code: the lean set of
+# end-to-end walks in Scripts/walk-check.json, minutes long, with no task
+# claimed and nothing else touching the probe app (queue/bin/walk-check.sh).
 #
-# ASKING IS NOT STARTING. Runners ask after every task, and until 2026-09-21
-# every ask started a whole-set run: thirteen of them in twenty four hours,
-# 835 minutes of a 1440 minute day, 58 per cent of the loop's wall clock
-# (queue/bin/loop-day.mjs --hours 24). The schedule now decides
-# (queue/bin/sweep-schedule.mjs): the full set at most once a day,
-# and a ten minute ROTATING CHECK after each task that lands code, asked for or
-# not (2026-10-02), so a regression is still caught
-# the day it lands.
-sweep_pass() {
+# It replaced on 2026-12-16 a whole set of 1,337 walks (about 7.5 hours, run in
+# 90 minute sittings every three days) and a ten minute rotating check that
+# took eleven days to get round it. In the 30 days before, the loop spent about
+# 92 hours of wall clock on walks; the user: "this is the absolute largest waste
+# of time and tokens". Anything a walk used to check that is not a journey
+# through the app is a unit or render test now, and runs in Scripts/test.sh.
+# PHOTONZ_WALK_CHECK=0 turns the check off.
+walk_check_pass() {
   (( SANDBOX == 0 )) || return 0
-  local full part what
-  # Off since 2026-12-16, the user: "this is the absolute largest waste of
-  # time and tokens. 7 1/2 hour test run is not acceptable". The loop runs no
-  # walk sets at all until the lean set replaces them (task
-  # walk-testing-takes-minutes-not-hours-a-lean-set). PHOTONZ_WALK_SWEEPS=1 turns the
-  # whole-set run back on.
-  [[ "${PHOTONZ_WALK_SWEEPS:-0}" == 1 ]] || return 0
-  if queue/bin/sweep.sh due; then
-    # With the screen locked only the walks that never ask for a control by name
-    # can run, which is about half the set. Say which of the two is happening,
-    # because one of them leaves most of the set unchecked.
-    # How long to say it takes, worked out from this machine's own recorded
-    # sweeps (queue/bin/sweep-size.mjs) rather than written down here.
-    full=$(queue/bin/sweep-size.mjs --minutes 2>/dev/null || echo 105)
-    part=$(queue/bin/sweep-size.mjs --partial-minutes 2>/dev/null || echo 55)
-    what="the full walk sweep (about $full minutes)"
-    if screen_locked; then
-      what="the part of the walk sweep a locked screen cannot touch (about $part minutes)"
-    fi
-    # A whole-set run that was stopped is finished, not started again, when
-    # nothing a walk runs has changed (queue/bin/sweep-resume.mjs). Say so, or
-    # a twenty five walk remainder is announced as five hours of the Mac.
-    local rest
-    rest=$(queue/bin/sweep.sh what 2>/dev/null)
-    [[ -n "$rest" ]] && what="$rest"
-    # Say WHY, in the same sentence the rotating check prints. A full sweep is
-    # two hours, and until 2026-09-22 this line said only "due", so a sweep
-    # that fired on a collapsed floor looked exactly like one that fired on a
-    # full twelve hours. It took two runner passes to find that the 01:30 sweep
-    # of 2026-09-22 ran twenty two minutes after a check had said "6.4h"; the
-    # reason was in the decision the whole time and nothing printed it.
-    echo "[go-loop] $(date +%T) walk sweep due ($(queue/bin/sweep.sh why)); running $what before the next task" | tee -a "$LOG"
-    Q busy "running $what before the next task"
-    banner "**Go loop** running $what. No task is claimed while it runs."
-    state busy
-    queue/bin/sweep.sh run 2>&1 | tee -a "$LOG"
-    Q event sweep_pass "$(queue/bin/sweep.sh summary 2>/dev/null || echo '{}')"
-    return 0
-  fi
-
-  # Inside the once a day floor, the rotating check instead: about ten minutes
-  # of walks, every one whose script changed plus the next chunk of the set.
-  # This is what keeps a floor from being a trade of safety for speed.
-  # Off since 2026-12-16, the user: "can we not do them". Only the whole set
-  # runs now, every three days. PHOTONZ_ROTATING_CHECKS=1 turns them back on.
-  [[ "${PHOTONZ_ROTATING_CHECKS:-0}" == 1 ]] || return 0
-  if queue/bin/sweep.sh slice-due; then
-    echo "[go-loop] $(date +%T) rotating walk check before the next task ($(queue/bin/sweep.sh why-not))" | tee -a "$LOG"
-    Q busy "running a rotating walk check (about 10 minutes) before the next task"
-    banner "**Go loop** running a rotating walk check, about 10 minutes. No task is claimed while it runs."
-    state busy
-    queue/bin/sweep.sh slice 2>&1 | tee -a "$LOG"
-    Q event slice_pass "$(queue/bin/sweep.sh slice-summary 2>/dev/null || echo '{}')"
-    return 0
-  fi
+  [[ "${PHOTONZ_WALK_CHECK:-1}" == 1 ]] || return 0
+  queue/bin/walk-check.sh due || return 0
+  local n
+  n=$(queue/bin/walk-check.sh list 2>/dev/null | wc -l | tr -d ' ')
+  echo "[go-loop] $(date +%T) code landed since the last walk check; running the $n walks of the lean set before the next task" | tee -a "$LOG"
+  Q busy "running the walk check ($n walks, minutes) before the next task"
+  banner "**Go loop** running the walk check, $n walks. No task is claimed while it runs."
+  state busy
+  queue/bin/walk-check.sh run 2>&1 | tee -a "$LOG"
+  Q event walk_check "$(queue/bin/walk-check.sh summary 2>/dev/null || echo '{}')"
+  return 0
 }
 
 # ---- adopting a fix to this file -------------------------------------------
@@ -759,9 +679,9 @@ while :; do
   # and nowhere else: no task is claimed and no sweep is running yet.
   reload_if_changed
 
-  # A sweep a runner asked for is served here, between tasks, before anything
+  # The walk check, when code has landed since the last one, before anything
   # else in the pass claims work.
-  sweep_pass
+  walk_check_pass
 
   # Daily digest + triage: once per calendar day, at or after 05:00 so it reads
   # as a morning report rather than a midnight one. (10# forces base-10: date
@@ -864,7 +784,6 @@ TASK FILE: $TASK_FILE" "$SESSION"
   # claimed, so that task starts from a tree it owns.
   settle_leftovers task "$TASK_ID" "$OUTCOME" "$TASK_TITLE"
   commit_queue_records "$TASK_TITLE"
-  keep_sweep_size_true
   # Runners push their own commits; this catches anything they left behind.
   [[ $SANDBOX == 0 ]] && { git push -q origin main >> "$LOG" 2>&1 || true; }
 

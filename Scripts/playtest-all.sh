@@ -1,14 +1,22 @@
 #!/bin/bash
-# Runs every scripted walk in Scripts/playtest, one after another, and prints a
-# line per walk saying whether it passed. The point is repeatability: a walk
-# that only passes the first time it is ever run on a machine is worse than no
-# walk, so run this twice in a row and expect the same answers both times.
+# Runs scripted walks one after another and prints a line per walk saying
+# whether it passed. The point is repeatability: a walk that only passes the
+# first time it is ever run on a machine is worse than no walk, so run this
+# twice in a row and expect the same answers both times.
 #
-#   Scripts/playtest-all.sh --no-build a b  only the walks whose names match
+#   Scripts/playtest-all.sh                 the walk check: the lean set named in
+#                                           Scripts/walk-check.json, minutes long
+#   Scripts/playtest-all.sh --no-build a b  only the walks whose names match,
+#                                           in or out of the lean set
 #   Scripts/playtest-all.sh --only <file>   only the walks named in that file,
 #                                           one exact name per line
 #   Scripts/playtest-all.sh --no-build      reuse the built probe
-#   PHOTONZ_SWEEP=1 Scripts/playtest-all.sh  all of them (see the gate below)
+#
+# There is no whole set to run any more. Until 2026-12-16 it was 1,337 walks
+# and about 7.5 hours, and the user called it "the absolute largest waste of
+# time and tokens"; the go loop now runs the lean set between tasks
+# (queue/bin/walk-check.sh) and everything else is checked by unit and render
+# tests in Scripts/test.sh. A walk not in the set still runs by name.
 #
 # Exits 0 when every walk passed, 1 when one failed or crashed, 5 when the run
 # WENT BLIND because the app stopped launching, and 3 when the
@@ -19,26 +27,13 @@
 # "no done.json" a slow walk prints, and four sweeps in a row read twenty-one
 # crashes as seven slow walks (2026-09-17 night).
 # Never touches "dist/Photonz Dev.app".
-#
-# The whole set is hundreds of walks and several hours (queue/bin/sweep-size.mjs
-# counts it; the refusal below asks it live), and it is GATED behind
-# PHOTONZ_SWEEP=1. That is not a build flag, it is a guard rail: a task runner
-# has its background work killed at 600s, and eight of the twenty recorded
-# runner failures are a runner that started this script and was terminated
-# waiting for it. Runners ask for a sweep instead, and the go loop runs it
-# between tasks where nothing can kill it:
-#
-#   queue/bin/sweep.sh request "<why you want the whole set>"
-#
-# Naming walks (the third form above) is not gated: a handful of walks is
-# seconds of work and is what you should be running while you build.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
 BUILD=1
 PATTERNS=()
 # An EXACT list of walks to run, one name per line, for the loop's rotating
-# check (queue/bin/sweep.sh slice). Substring patterns cannot express "these
+# check (queue/bin/walk-check.sh). Substring patterns cannot express "these
 # fifty and no others": a name is a substring of itself but also of its
 # neighbours, so a list of fifty would quietly run sixty.
 ONLY_FILE=""
@@ -62,35 +57,10 @@ if [[ -n "$ONLY_FILE" ]]; then
   ONLY_NAMES=$'\n'"$(cat "$ONLY_FILE")"$'\n'
 fi
 
-# The whole set is many times the 600s ceiling on a task runner's background
-# work (the refusal prints the size as queue/bin/sweep-size.mjs counts it today;
-# no number is typed in this file, so it cannot drift and turn CI red, which a
-# quoted one did from 2026-11-03 to 11-10), so running it from inside a task ends with
-# the runner terminated and its task handed back unfinished. Point whoever did
-# that at the way that survives instead of letting them start the run.
-if (( ${#PATTERNS[@]} == 0 )) && [[ -z "$ONLY_FILE" && "${PHOTONZ_SWEEP:-0}" != 1 ]]; then
-  SIZE=$(node queue/bin/sweep-size.mjs --phrase 2>/dev/null || echo "hundreds of walks and several hours")
-  echo "!! Refusing to run the whole walk set here: it is" >&2
-  echo "!! $SIZE, and a task runner's background work" >&2
-  cat >&2 <<'EOM'
-!! is terminated at 600s, so this run would be killed
-!! and the task that started it would be handed back unfinished.
-!!
-!! Ask the go loop for a sweep instead. It runs between tasks, where nothing
-!! kills it, and files a task naming any walk that fails:
-!!
-!!     queue/bin/sweep.sh request "<why you want the whole set>"
-!!     queue/bin/sweep.sh status        # what the last sweep found
-!!
-!! While you are building, run only the walks you touched. Each is ~10s:
-!!
-!!     Scripts/playtest.sh Scripts/playtest/<name>.json --no-build
-!!     Scripts/playtest-all.sh --no-build <name-fragment>
-!!
-!! If you are a person at a terminal and you really do want to sit through the
-!! whole set, re-run with PHOTONZ_SWEEP=1.
-EOM
-  exit 2
+# No walk named: the walk check's lean set (Scripts/walk-check.json).
+if (( ${#PATTERNS[@]} == 0 )) && [[ -z "$ONLY_FILE" ]]; then
+  ONLY_NAMES=$'\n'"$(node -e 'for (const w of JSON.parse(require("fs").readFileSync("Scripts/walk-check.json", "utf8")).walks) console.log(w.walk)')"$'\n'
+  [[ -n "${ONLY_NAMES//$'\n'/}" ]] || { echo "!! Scripts/walk-check.json names no walks" >&2; exit 2; }
 fi
 
 # Build the PROBE BUNDLE, which is the thing every walk below then runs
@@ -121,19 +91,13 @@ fi
 # can neither wake nor unlock a screen. Nothing here fights a person who locked
 # the Mac on purpose; the walks simply say they could not run.
 #
-# How long to hold for is SIZED FROM THE SET, not written down. It was a flat two
-# hours, chosen when a sweep was 52 minutes; by 2026-09-19 the set was 532 walks
-# and a full sweep 106 minutes, so a run a little slower than usual would have
-# outlived its own hold, let the screen idle into a lock with a hundred walks to
-# go, and reported every one of them as refused. The hold has to outlast the
-# sweep's wall-clock CAP rather than a good sweep, so it is that plus ten
-# minutes for the probe build (queue/bin/sweep-size.mjs --awake-seconds).
+# How long to hold for: an hour is four times the walk check's budget, and a
+# run of named walks is shorter still. PHOTONZ_WALK_AWAKE_SECONDS overrides it.
 AWAKE=""
 awake_seconds() {
-  if [[ -n "${PHOTONZ_WALK_AWAKE_SECONDS:-}" ]]; then echo "$PHOTONZ_WALK_AWAKE_SECONDS"; return; fi
-  queue/bin/sweep-size.mjs --awake-seconds 2>/dev/null || echo 11400
+  echo "${PHOTONZ_WALK_AWAKE_SECONDS:-3600}"
 }
-# The hold outlives a SIGKILL, and the sweep's wall-clock stop is a SIGKILL: the
+# The hold outlives a SIGKILL, and the walk check's wall-clock stop is a SIGKILL: the
 # trap below cannot run then, so the caffeinate is orphaned and holds the Mac
 # awake for the rest of its -t. Seen for real on 2026-09-19, three hours of hold
 # left behind by one forced stop. So the pid is written where the caller asked
@@ -146,8 +110,8 @@ awake_seconds() {
 # second one buys: assertions do not stack into a stronger hold, and two of them
 # is two things to put down and one of them to get wrong. So defer to it, and
 # leave no pidfile of our own, which is exactly what tells whoever stops this
-# run (sweep.sh stop_the_run, sweep-recover.mjs) that there is no hold of ours
-# to release. Neither of them ever touches the loop's, and the loop's is
+# run (queue/bin/walk-check.sh) that there is no hold of ours
+# to release. It never touches the loop's, and the loop's is
 # released by the loop's own pid going away, so it cannot outlive the loop.
 hold_awake() {
   command -v caffeinate >/dev/null 2>&1 || return 0
@@ -187,7 +151,7 @@ FAILED=()
 # Walks whose APP DIED part way through. Never folded into the failures: a
 # failure is the app saying no, a crash is the app being gone, and only one of
 # those means every walk after it is running against a question mark. Their
-# names still go in the list under the counts, because the sweep files a bug
+# names still go in the list under the counts, because the walk check files a bug
 # from that list and a crash is the most filable thing there is.
 CRASHED=()
 CRASH_WHY=()
@@ -365,8 +329,8 @@ printf '==> %d walks in %dm %02ds' "$RAN" $((TOTAL / 60)) $((TOTAL % 60))
 [[ -n "$SLOWEST" ]] && printf '; slowest %s at %ds' "$SLOWEST" "$SLOWEST_S"
 echo
 # Exit 3 means THE SET WAS NOT COVERED: some walks were refused for the lock, so
-# whatever ran is a part and never the state of the set. The sweep records it as
-# a partial, keeps its request pending, and still files any walk that FAILED in
+# whatever ran is a part and never the state of the set. The check records it as
+# a partial and still files any walk that FAILED in
 # the part that ran.
 # Exit 5 means THE RUN WENT BLIND: the app stopped launching, so a stretch of
 # the set was never put in front of anything. It outranks the lock, because a

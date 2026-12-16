@@ -930,120 +930,35 @@
     if (L.state === 'running') return { cls: 'run', ic: '', label: 'Running', note: '' };
     return { cls: 'idle', ic: 'ic-pause', label: 'Idle', note: 'Waiting for ready tasks. Queue one below or resolve a blocker.' };
   }
-  // The walk sweep runs between tasks, so nothing else on the page would ever
-  // mention it. Seven requests once sat unserved for three days with no sign of
-  // it anywhere; this is that sign.
-  //
-  // A PENDING REQUEST IS NOT A STALL any more. Runners ask after every task and
-  // the full set runs at most twice a day, so amber-on-pending would be amber
-  // round the clock and would stop meaning anything. It goes amber only when
-  // the wait is over and nothing has run.
+  // The walk check runs between tasks after a task lands code: the lean set of
+  // end-to-end walks (queue/bin/walk-check.sh). It replaced the whole-set sweep
+  // and its rotating check on 2026-12-16, so this line says one thing: what the
+  // last check found and how long it took.
   function sweepLine() {
-    var W = S.sweep || { pending: 0, last: null };
-    var waiting = W.pending && !(W.nextFullInHours > 0);
-    var cls = waiting ? 'db-sweep waiting' : 'db-sweep';
-    if (!W.last) {
-      return '<span class="' + cls + '">' + (W.pending
-        ? 'walk sweep: ' + W.pending + ' asked for since ' + rel(W.oldestRequest) + ', none run yet'
-        : 'no walk sweep run yet') + '</span>';
-    }
-    // A locked Mac and a sweep that ran out of time both end with no walks run,
-    // and they need opposite things from a person: one needs the Mac unlocked,
-    // the other needs looking into. Say which.
-    if (W.last.screenLocked) {
-      // A locked Mac still runs the walks that never ask for a control by name,
-      // so there are two lockeds: one where a part of the set ran and has
-      // numbers, and one where nothing got through at all.
-      if (W.last.partial) {
-        var p = 'walk sweep ' + W.last.passed + '/' + W.last.walks + ' ' + rel(W.last.ended)
-          + ', part of the set: locked';
-        if (W.last.failed) p += ' · ' + W.last.failed + ' failing';
-        return '<span class="db-sweep blind" title="The screen is locked, so only the walks that never ask for a control by name could run.">' + esc(p) + '</span>';
-      }
-      var b = 'no walk sweep for ' + span(W.blindSince || W.last.ended) + ': the screen is locked';
-      if (W.pending) b += ' · ' + W.pending + ' waiting';
-      return '<span class="db-sweep blind" title="Unlock the Mac and the loop runs one between tasks.">' + esc(b) + '</span>';
-    }
-    var t = 'walk sweep ' + W.last.passed + '/' + W.last.walks + ' ' + rel(W.last.ended);
-    // A cut-short run counts itself AGAINST THE SET. "cut short at 126 walks"
-    // reads like a number somebody chose; "126 of 532" says how much of the app
-    // went unchecked, which is the whole point of saying it was cut short.
-    if (!W.last.complete) {
-      t = 'walk sweep ' + (W.last.interrupted
-          ? (W.last.stoppedBy === 'person' ? 'stopped when you came back' : 'interrupted')
-          : 'cut short')
-        + ' at ' + W.last.walks + (W.last.total ? ' of ' + W.last.total : '') + ' walks ' + rel(W.last.ended);
-    }
-    else if (W.last.failed) t += ' · ' + W.last.failed + ' failing';
-    // How long the set has gone without an answer: the promise is every walk
-    // inside one three day window, and from 2026-11-04 to 11-20 it was broken
-    // for over two weeks with nothing here saying so.
-    var A = W.answers;
-    if (A && A.of) {
-      if (A.unanswered) t += ' · ' + A.unanswered + ' walks unanswered' + (A.since ? ' since ' + rel(A.since) : '');
-      else if (A.oldestHours !== null) t += ' · every walk answered within ' + (A.oldestHours >= 48
-        ? Math.floor(A.oldestHours / 24) + 'd' : Math.max(1, Math.round(A.oldestHours)) + 'h');
-      if (!A.inWindow) cls = 'db-sweep waiting';
-    }
-    // What is happening in the gap: how long until the next full one, and what
-    // the rotating check covered last. The rotating check is a slice of the set
-    // and says so, so its green can never be read as the set passing.
-    if (W.resume && W.resume.walks) {
-      t += ' · ' + W.resume.walks + ' more run when the Mac is free';
-    } else if (W.pending && W.nextFullInHours > 0) {
-      t += ' · next full ' + (W.nextFullInHours >= 1
-        ? 'in ' + Math.round(W.nextFullInHours) + 'h'
-        : 'within the hour');
-    } else if (W.pending) {
-      t += ' · ' + W.pending + ' asked for, due now';
-    }
-    if (W.rotating) {
-      t += ' · rotating check ' + W.rotating.walks + ' of ' + W.rotating.of + ' ' + rel(W.rotating.ended)
-        + (W.rotating.failed ? ', ' + W.rotating.failed + ' failing' : '');
-    }
-    return '<span class="' + cls + '" title="' + (A && A.sentence ? esc(A.sentence) + ' ' : '') + 'The full set runs at most once every '
-      + (W.floorHours || 12) + ' hours. A run stopped part way carries on from where it stopped the next time the Mac is free. In between the loop runs a rotating check of about ten minutes: every walk whose script changed, then the next chunk of the set. A rotating check is a slice, never the state of the walk set.">' + t + '</span>';
+    var W = S.walkCheck || { walks: 0, last: null };
+    var c = W.last;
+    if (!c) return '<span class="db-sweep">no walk check run yet</span>';
+    var mins = function (s) { return Math.floor(s / 60) + 'm ' + ('0' + (s % 60)).slice(-2) + 's'; };
+    var t = 'walk check ' + c.passed + '/' + c.of + ' ' + rel(c.ended) + ' in ' + mins(c.seconds || 0);
+    var cls = 'db-sweep';
+    if (c.failed) { t += ' · ' + c.failed + ' failing'; cls = 'db-sweep waiting'; }
+    if (c.crashed) { t += ' · ' + c.crashed + ' crashed'; cls = 'db-sweep blind'; }
+    if (c.deferred) t += ' · ' + c.deferred + ' waited for you';
+    if (c.couldNotRun) t += ' · ' + c.couldNotRun + ' locked out';
+    if (c.timedOut) { t += ' · stopped on its cap'; cls = 'db-sweep waiting'; }
+    if (c.blind) { t += ' · went blind'; cls = 'db-sweep blind'; }
+    return '<span class="' + cls + '" title="' + esc((c.failing || []).join(', ')) + '">' + esc(t) + '</span>';
   }
 
-  // The walks are the only check that says whether what the loop just built
-  // broke the app, and a locked screen stops every one of them. That is worth
-  // more than a grey line in the corner: on 2026-09-15 the Mac locked and two
-  // days of work shipped with no whole-app check behind it while the page read
-  // "cut short at 0 walks". Same strip the stale-script warning uses.
+  // A walk check that crashed the app or lost it altogether is news worth a
+  // strip, not a grey line in the corner.
   function blindStrip() {
-    var W = S.sweep;
-    if (!W || !W.last || !W.last.screenLocked) return '';
-    var h = '<div class="db-herr warn"><i class="ic ic-warning"></i><div>';
-    if (W.last.partial) {
-      // The honest version of a locked Mac: a part of the set ran, and saying
-      // which part is what stops it being read as either a clean bill of health
-      // or as silence.
-      h += '<b>Only part of the walk set has run for ' + esc(span(W.blindSince || W.last.ended)) + ': the Mac’s screen is locked</b>';
-      h += '<p>The scripted walks find every control by its name, and a locked screen takes those names away, so '
-        + W.last.couldNotRun + ' of the ' + W.last.total + ' walks cannot run at all. The other ' + W.last.walks
-        + ' never ask for a name, so they do run and photograph the app for real: the last sweep '
-        + rel(W.last.ended) + ' passed ' + W.last.passed + ' of them'
-        + (W.last.failed ? ' and ' + W.last.failed + ' failed' : '') + '. '
-        + 'What the refused walks check is unknown, not passing. ';
-      if (W.pending) {
-        h += W.pending + (W.pending === 1 ? ' sweep is' : ' sweeps are') + ' waiting'
-          + (W.oldestRequest ? ', the oldest asked for ' + rel(W.oldestRequest) : '') + '. ';
-      }
-      h += 'Unlock the Mac and the loop runs a full one between tasks.</p></div></div>';
-      return h;
-    }
-    h += '<b>No walk sweep has run for ' + esc(span(W.blindSince || W.last.ended)) + ': the Mac’s screen is locked</b>';
-    h += '<p>The scripted walks find every control by its name, and a locked screen takes those names away, so the whole-app check cannot run and nothing built since has been checked against it. ';
-    if (W.pending) {
-      h += W.pending + (W.pending === 1 ? ' sweep is' : ' sweeps are') + ' waiting'
-        + (W.oldestRequest ? ', the oldest asked for ' + rel(W.oldestRequest) : '') + '. ';
-    }
-    // Bound the claim: this is what the last ATTEMPT found. Without it a Mac
-    // unlocked with nothing waiting would leave the page saying "locked" for
-    // as long as nobody asked for another sweep.
-    h += 'The last try was ' + rel(W.last.ended) + '. Unlock the Mac and the loop runs one between tasks.</p>';
-    h += '</div></div>';
-    return h;
+    var c = (S.walkCheck || {}).last;
+    if (!c || !(c.crashed || c.blind)) return '';
+    return '<div class="db-herr warn"><i class="ic ic-warning"></i><div><b>The last walk check '
+      + (c.blind ? 'lost the app part way through' : 'crashed the app') + '</b><p>'
+      + esc(c.blind ? 'The probe stopped launching, so the walks after that point never ran.' : c.crashed + ' walk(s) ended with the app gone.')
+      + ' The failing walks are on their tasks in the queue.</p></div></div>';
   }
 
   // A runner that ran out of its turn left files changed in the repository. The
@@ -1250,11 +1165,10 @@
     var beatAge = L.updatedAt ? (Date.now() - new Date(L.updatedAt)) / 60000 : 1e9;
     h += hTile(beatAge < 10 ? 'good' : beatAge < 60 ? 'warn' : 'bad', 'Heartbeat', rel(L.updatedAt), '', 'When the loop last wrote its status.');
     h += hTile(S.counts.byStatus.blocked ? 'warn' : 'good', 'Queue', S.counts.byStatus.pending + ' waiting', S.counts.byStatus.blocked + ' blocked', '');
-    var W = S.sweep || {}, A = W.answers;
-    if (A && A.of) {
-      var answered = A.of - (A.unanswered || 0);
-      h += hTile(A.inWindow ? 'good' : 'warn', 'Walk checks', answered + ' of ' + A.of, A.inWindow ? 'all answered in time' : (A.unanswered || 0) + ' waiting for an answer', plain(sweepLine()), 100 * answered / A.of);
-    } else h += hTile('', 'Walk checks', W.last ? W.last.passed + ' of ' + W.last.walks : 'none yet', '', plain(sweepLine()));
+    var WC = (S.walkCheck || {}).last;
+    h += hTile(!WC ? '' : WC.crashed || WC.blind ? 'bad' : WC.failed || WC.timedOut ? 'warn' : 'good', 'Walk check',
+      WC ? WC.passed + ' of ' + WC.of : 'none yet', WC && WC.failed ? WC.failed + ' failing' : WC ? 'all passing' : '', plain(sweepLine()),
+      WC && WC.of ? 100 * WC.passed / WC.of : undefined);
     var F = S.leftovers;
     h += hTile(F && F.stuck ? 'bad' : F && F.open ? 'warn' : 'good', 'Set-aside work', F && F.open ? F.open + ' waiting' : 'none', F && F.open && F.latest ? (F.latest.label || F.latest.task || '') : '', F && F.open ? plain(leftoversLine()) : 'No runner left changed files behind.');
     var D = S.devApp;
