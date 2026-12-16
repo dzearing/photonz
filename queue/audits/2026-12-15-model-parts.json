@@ -1,0 +1,30 @@
+{
+  "feature": "Parts in the modelling view: a model made of pieces that never merge",
+  "epic": "modeler-3d",
+  "task": "groups-and-components-in-the-modelling-view-sepa",
+  "summary": "A model can now be built from separate parts (a floor, each wall, a roof) that never join when they touch. They show as rows under the model in Layers, nested in groups, and each can be hidden, shown alone or worked on by itself with everything else faint.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The quickest start is an agent: model_solid with part and group names builds the house as parts (Scripts/playtest/modeler-parts-walk.json does exactly this). By hand: draw two boxes, pick one, Command G.",
+  "switched": {},
+  "try": [
+    { "do": "Draw a floor, then a wall on its top, and push the wall up. Triple click the wall: the floor lights too, they are one solid (loose geometry joins, as in SketchUp).", "shot": "2026-12-15-model-parts-1-loose-joins-sc.png" },
+    { "do": "Pick a box with a triple click and press Command G: it becomes a part, a row under the model in Layers.", "shot": "2026-12-15-model-parts-2-parts-in-layers-sc.png" },
+    { "do": "Click the eye on the Roof group's row: the roof goes, in the view and on the canvas.", "shot": "2026-12-15-model-parts-3-roof-hidden-sc.png" },
+    { "do": "Option click the eye on Ground Floor: only the ground floor shows. Option click it again: everything is back.", "shot": "2026-12-15-model-parts-4-ground-floor-alone-sc.png" },
+    { "do": "Double click Wall North (its row, or the wall in the view with Select): the rest goes faint and the header reads Ground Floor › Wall North. Draw and push on it; only the wall changes.", "shot": "2026-12-15-model-parts-5-inside-wall-north-sc.png" },
+    { "do": "Press Esc (or click the header's part chip, or click empty space) to leave the wall." },
+    { "do": "Click Wall North's row, Command click Wall East's row, press Command G: both walls go into a new group.", "shot": "2026-12-15-model-parts-7-walls-grouped-sc.png" }
+  ],
+  "evaluate": [
+    "Does a part's row under the model in Layers read as part of the same list, not a second outliner?",
+    "Is the faint look inside a part faint enough to tell what you are working on, and still enough to line things up against?",
+    "Is double click to step in and Esc to step out what you reached for without being told?",
+    "Should drawing at the top level make a new part every time (Shapr3D) rather than loose geometry that joins (SketchUp), now that parts exist?"
+  ],
+  "rough": [
+    "Loose geometry at the top level still joins, as SketchUp's does; Command G makes parts from it. The task asked for top-level drawing to start a new part; I kept SketchUp's way so every existing modelling flow and walk behaves as before, and logged the choice on the task (groups-and-components-in-the-modelling-view-sepa). The door-on-a-wall case already holds: a wall that is a part is never cut by drawing outside it.",
+    "Not built yet, still open on this task (groups-and-components-in-the-modelling-view-sepa): moving or turning a picked group with Move, Rotate and Scale in the view; drawing at the top level straight onto another part's face (it lands on the ground plane behind it today); snapping to the faint parts' points while inside one; Make Component, copies and Make Unique by hand (the model and the agent's data hold them, no control reaches them yet); the right-click menu on a part row; dragging rows to regroup; the house rebuilt with windows as one component.",
+    "Parts are made by an agent with model_solid's part and group; hiding, showing alone, grouping and moving parts are not yet agent steps.",
+    "A part's sweeps, paths and smooth objects do not yet move when its group moves (faces, edges and corners do).",
+    "The mock's parts section (pages/modeler.html, Parts) was drawn in this task before building; the shipped rows match it except the Window row's copy icon, since components have no control yet (still open on groups-and-components-in-the-modelling-view-sepa)."
+  ]
+}

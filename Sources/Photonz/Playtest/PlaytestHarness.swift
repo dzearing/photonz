@@ -8533,8 +8533,10 @@ private final class Run {
                 editor.isBlankVideoDialogPresented = false
                 editor.createBlankVideo(size: BlankVideo.defaultPreset.size,
                                         lengthMS: BlankVideo.lengthMS(seconds: BlankVideo.defaultLengthSeconds))
-            case .group: editor.groupSelection()
-            case .ungroup: editor.ungroupSelection()
+            // The menu row's own command, so the modelling view's Make
+            // Group answers it as the menu does.
+            case .group: editor.run(.group)
+            case .ungroup: editor.run(.ungroup)
             case .stackSelection: editor.stackSelection(.stack)
             case .gridSelection: editor.stackSelection(.grid)
             case .roomAroundContents:

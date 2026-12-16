@@ -532,8 +532,9 @@ extension EditorState {
         case .turnIntoText: turnIntoTextForSelection()
         case .arrangeInCollage: arrangeSelectionAsCollage()
         case .newCollageLayer: newEmptyCollageLayer()
-        case .group: groupSelection()
-        case .ungroup: ungroupSelection()
+        // In the modelling view, SketchUp's Make Group on the model's parts.
+        case .group: if let modeler { modeler.makeGroup() } else { groupSelection() }
+        case .ungroup: if let modeler { modeler.ungroup() } else { ungroupSelection() }
         case .stackSelection: stackSelection(.stack)
         case .gridSelection: stackSelection(.grid)
         case .frameSelection: frameSelection()
@@ -854,8 +855,8 @@ extension EditorState {
         case .simplifyPieces: return canSimplifyPieces
         case .turnIntoText: return canTurnIntoTextSelection
         case .arrangeInCollage: return canArrangeCollage
-        case .group: return canGroupSelection
-        case .ungroup: return canUngroupSelection
+        case .group: return modeler.map(\.canMakeGroup) ?? canGroupSelection
+        case .ungroup: return modeler.map(\.canUngroup) ?? canUngroupSelection
         case .stackSelection, .gridSelection: return canStackSelection
         case .frameSelection: return canFrameSelection
         case .makeComponent: return canMakeComponent

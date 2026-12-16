@@ -41,6 +41,17 @@ final class ModelerController {
     /// The scene the viewports share, made by the first of them.
     @ObservationIgnored private(set) var stage: ModelerStage?
 
+    // MARK: Parts (`ModelerController+Parts.swift`)
+
+    /// The part being worked on alone (double click to enter, Esc to
+    /// leave); nil is the model's loose body.
+    var openPart: UUID?
+    /// The parts and groups picked whole, at the top level or in Layers.
+    var pickedParts: [UUID] = []
+    /// What is drawn round the body being worked on: every other shown part
+    /// (and, inside a part, the loose body), dimmed inside a part.
+    @ObservationIgnored var surroundingsCache: (key: SurroundingsKey, assembly: ModelerAssembly)?
+
     init(editor: EditorState, layerID: UUID?, body: ModelerBody, guides: [ModelerGuide] = [], colorHex: String,
          settings: ModelerViewSettings) {
         self.editor = editor
@@ -684,7 +695,7 @@ final class ModelerController {
         guard let editor else { return }
         do {
             let before = session.body
-            let (id, body) = try editor.modelSolid(layerID, steps: steps, colorHex: colorHex)
+            let (id, body) = try editor.modelSolid(layerID, steps: steps, colorHex: colorHex, part: openPart)
             layerID = id
             session.replaceBody(body)
             bump()
@@ -731,8 +742,16 @@ final class ModelerController {
             bump()
             return
         }
-        if let body = editor.modeledBody(of: layer), body != session.body {
+        if let openPart, !editor.modelParts(layerID).parts.contains(where: { $0.id == openPart }) {
+            // Undone past the part's making: back to the loose body.
+            self.openPart = nil
+        }
+        pickedParts = pickedParts.filter { editor.modelParts(layerID).node($0) != nil }
+        if let body = workedBody(of: layer), body != session.body {
             session.replaceBody(body)
+            bump()
+        } else {
+            // The parts round it may have changed (hidden, moved, undone).
             bump()
         }
     }
@@ -838,10 +857,12 @@ final class ModelerController {
         if blueprintKey(event) { return true }
         change { $0.holdOption(event.modifierFlags.contains(.option)) }
         switch event.keyCode {
-        case 53: // Escape: drop what is being drawn, or leave the view
+        case 53: // Escape: drop what is being drawn, leave the part, or leave the view
             if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil || session.measured != nil
             || session.cageLoopCut != nil {
                 change { $0.cancel() }
+            } else if openPart != nil {
+                leavePart()
             } else {
                 editor?.closeModeler()
             }

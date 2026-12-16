@@ -122,6 +122,19 @@
 #modeler .md-film .md-fade{opacity:.3;display:flex;align-items:center}
 #modeler .md-lrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(10,132,255,.14);max-width:300px;font-size:12px}
 #modeler .md-lrow .md-th{width:40px;height:30px;border-radius:4px;background:#d9d6cf;display:grid;place-items:center;box-shadow:0 0 0 2px var(--accent)}
+/* Parts (groups-and-components-in-the-modelling-view-sepa): rows under the model in Layers, the header's part chip */
+#modeler .md-parts{display:grid;grid-template-columns:300px 1fr;gap:var(--s4);align-items:start;margin:var(--s3) 0 var(--s5)}
+#modeler .md-plist{background:rgba(255,255,255,.04);border-radius:10px;padding:6px;display:grid;gap:2px;font-size:12px}
+#modeler .md-prow{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px}
+#modeler .md-prow.sel{background:rgba(10,132,255,.22)}
+#modeler .md-prow.open{background:rgba(10,132,255,.32);font-weight:600}
+#modeler .md-prow.off .nm{color:var(--dim)}
+#modeler .md-prow .tw{width:12px;font-size:9px;color:var(--dim);text-align:center}
+#modeler .md-prow .nm{flex:1}
+#modeler .md-prow .n{font-size:10px;color:var(--dim)}
+#modeler .md-prow .ic{width:12px;height:12px;opacity:.75}
+#modeler .md-pchip{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:999px;background:rgba(10,132,255,.22);font-size:11px;font-weight:500}
+#modeler .md-pnote{font-size:11px;color:var(--dim);line-height:1.4}
 </style>
 </head>
 <body class="page">
@@ -277,6 +290,30 @@
     <div class="md-door">
       <div class="md-dl"><b>4 · Back in later</b>Double click the model on the canvas, or its thumbnail here.</div>
       <div class="md-lrow"><span class="md-th"><i class="ic sm ic-cube"></i></span><span>Small House</span></div>
+    </div>
+  </div>
+
+  <div class="md-h3">Parts: a model built from pieces that never merge</div>
+  <div class="caption">
+    <div class="c"><div class="lab">The rule</div><p>Loose geometry joins, as in SketchUp: a wall drawn on a floor's top is one solid with it. A <b>part</b> is a body of its own: nothing drawn or pushed in one changes another. <b>⌘G</b> makes the loose pieces picked into a part, or wraps picked parts in a group; <b>⇧⌘G</b> takes a group apart.</p></div>
+    <div class="c"><div class="lab g2">One list</div><p>Parts are rows under the model in <b>Layers</b>, with the same twist, indent, eye and padlock as any layer. Click a row to pick the part, Option click its eye to show it alone (again shows all), double click the name to rename, double click the row to step in. Right click: Edit Part, Show Only This, Make Component, Make Unique, Ungroup.</p></div>
+    <div class="c"><div class="lab g2">Working inside one</div><p>Double click a part (in the view or its row) to work on it alone: the rest goes faint, and the viewport header shows the part's name in a chip. <b>Esc</b>, a click on the chip or a click on nothing leaves.</p></div>
+  </div>
+  <div class="md-parts">
+    <div class="md-plist" aria-label="Layers while modelling a house built from parts">
+      <div class="md-prow sel"><span class="tw">▾</span><i class="ic ic-cube"></i><span class="nm">Small House</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:24px"><span class="tw">▾</span><i class="ic ic-folder"></i><span class="nm">Ground Floor</span><span class="n">4</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-cube"></i><span class="nm">Floor</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow open" style="padding-left:40px"><span class="tw"></span><i class="ic ic-cube"></i><span class="nm">Wall North</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-cube"></i><span class="nm">Wall East</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-copy"></i><span class="nm">Window</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow off" style="padding-left:24px"><span class="tw">▸</span><i class="ic ic-folder"></i><span class="nm">Roof</span><span class="n">1</span><i class="ic ic-lock"></i><i class="ic ic-eye-off"></i></div>
+      <div class="md-prow"><span class="tw"></span><i class="ic ic-image"></i><span class="nm">Background</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+    </div>
+    <div>
+      <div class="md-pnote" style="margin-bottom:8px"><b>The viewport header while inside Wall North</b>: the chip sits after the pick modes and goes when you leave.</div>
+      <div class="md-chip" style="margin-right:6px">Iso ⌄</div><div class="md-chip" style="margin-right:6px">Shaded ⌄</div><span class="md-pchip"><i class="ic sm ic-cube"></i>Ground Floor › Wall North</span>
+      <div class="md-pnote" style="margin-top:14px"><b>Controls on screen, default state</b>: none added. The part rows appear only once a model has parts, and the chip only while inside one. Make Group and Ungroup are the Layer menu's own Group rows (⌘G, ⇧⌘G); Edit Part, Show Only This and the component rows live on the row's right-click menu.</div>
     </div>
   </div>
 

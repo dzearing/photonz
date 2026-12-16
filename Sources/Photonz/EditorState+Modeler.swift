@@ -38,45 +38,102 @@ extension EditorState {
     }
 
     /// Does `steps` to `layerID`'s modelled solid, or to a new one when nil,
-    /// as one undo step. Returns the layer and the body as it now is. Nothing
+    /// as one undo step. With `part`, the steps work on that part's own body
+    /// (`ModelerParts.swift`), where it stands, and nothing else changes.
+    /// Returns the layer and the body worked on as it now is. Nothing
     /// changes when a step cannot be done.
     @discardableResult
     func modelSolid(_ layerID: UUID?, steps: [ModelerStep], colorHex: String? = nil, frame: CGRect? = nil,
-                    name: String? = nil, material: NaturalMaterial?? = nil) throws -> (UUID, ModelerBody) {
+                    name: String? = nil, material: NaturalMaterial?? = nil,
+                    part: UUID? = nil) throws -> (UUID, ModelerBody) {
         guard let document else { throw ModelerFailure(words: "no document is open.") }
         var body = ModelerBody()
         var existing: Layer?
+        var modeled: ModeledSolid?
         if let layerID {
             guard let layer = document.layer(id: layerID) else { throw ModelerFailure(words: "no layer \(layerID.uuidString).") }
-            guard layer.model?.modeled != nil, let start = modeledBody(of: layer) else {
+            guard let kept = layer.model?.modeled, let start = modeledBody(of: layer) else {
                 throw ModelerFailure(words: "\(layer.name) is not a modelled solid; leave layer out to start one.")
             }
             body = start
             existing = layer
+            modeled = kept
         }
-        let before = body
+        var editing: ModelerPart?
+        if let part {
+            guard let modeled, let node = modeled.partTree.node(part), !node.isGroup else {
+                throw ModelerFailure(words: "no part \(part.uuidString) in this model.")
+            }
+            guard let start = partBody(node) else { throw ModelerFailure(words: "\(node.name) could not be read.") }
+            body = start
+            editing = node
+        }
         do {
             try body.run(steps)
         } catch let failure as ModelerStepFailure {
             throw ModelerFailure(words: "step \(failure.step): \(failure.words)")
         }
-        let colour = colorHex ?? existing?.model?.modeled?.colorHex ?? ModeledSolid.defaultColor
-        guard let made = PrimitiveModel.make(body, colorHex: colour) else {
+        let colour = colorHex ?? modeled?.colorHex ?? ModeledSolid.defaultColor
+        var next = modeled ?? ModeledSolid(body: ModelRef(fileExtension: ModeledSolid.fileExtension), colorHex: colour)
+        next.colorHex = colour
+        if let editing {
+            let kept = try body.unplaced(from: editing.place)
+            let ref = keepModelerBody(kept)
+            var tree = next.partTree
+            if let component = editing.component { tree.setComponentBody(component, to: ref) }
+            else { tree.update(editing.id) { $0.body = ref } }
+            next.partTree = tree
+        } else {
+            next.body = keepModelerBody(body)
+        }
+        let layer = try settleModel(existing, next, frame: frame, name: name, material: material)
+        return (layer, body)
+    }
+
+    /// The exact body kept in the store, by a new ref.
+    func keepModelerBody(_ body: ModelerBody) -> ModelRef {
+        let ref = ModelRef(fileExtension: ModeledSolid.fileExtension)
+        store.register(model: body.stored(), as: ref)
+        return ref
+    }
+
+    /// A part's body where it stands (a component's copy placed).
+    func partBody(_ part: ModelerPart) -> ModelerBody? {
+        guard let ref = part.body, let data = store.modelData(for: ref), let body = ModelerBody(stored: data) else { return nil }
+        return try? body.placed(at: part.place)
+    }
+
+    /// A stored body by ref.
+    func storedModelerBody(_ ref: ModelRef) -> ModelerBody? {
+        store.modelData(for: ref).flatMap(ModelerBody.init(stored:))
+    }
+
+    /// The whole model as drawn: its loose body and every shown part.
+    func assembledModel(_ modeled: ModeledSolid, leavingOut: UUID? = nil, loose: Bool = true) -> ModelerAssembly {
+        ModelerAssembly(loose: loose ? storedModelerBody(modeled.body) : nil, tree: modeled.partTree,
+                        leavingOut: leavingOut) { storedModelerBody($0) }
+    }
+
+    /// Writes `modeled` to `existing` (or a new layer when nil) as one undo
+    /// step: its picture and file made again from the loose body and every
+    /// shown part, the layer's box following the model as it grows so it
+    /// keeps its scale and place. Returns the layer's id.
+    @discardableResult
+    func settleModel(_ existing: Layer?, _ modeled: ModeledSolid, frame: CGRect? = nil, name: String? = nil,
+                     material: NaturalMaterial?? = nil) throws -> UUID {
+        guard let document else { throw ModelerFailure(words: "no document is open.") }
+        let whole = assembledModel(modeled).body
+        guard let made = PrimitiveModel.make(whole, colorHex: modeled.colorHex) else {
             throw ModelerFailure(words: "the steps left no faces to draw.")
         }
         let asset = ModelRef(fileExtension: made.fileExtension)
         store.register(model: made.data, as: asset)
-        let bodyRef = ModelRef(fileExtension: ModeledSolid.fileExtension)
-        store.register(model: body.stored(), as: bodyRef)
-        var modeled = ModeledSolid(body: bodyRef, colorHex: colour)
-        // The tape measure's guides stay as the body changes under them.
-        modeled.guides = existing?.model?.modeled?.guides
         let light = document.light ?? SceneLight()
 
         if let layer = existing, var model = layer.model {
             // It keeps its scale and place as it grows or shrinks.
             var box = layer.frame
-            if let old = before.bounds(), let new = body.bounds() {
+            if let was = model.modeled, let old = assembledModel(was).body.bounds(), let new = whole.bounds() {
                 box = ModelerPlacement.frame(layer.frame, from: old, to: new)
             }
             let poster = Self.modelPoster(asset, data: made.data, box: box, canvas: document.canvasSize,
@@ -97,7 +154,7 @@ extension EditorState {
                     if let name, !name.isEmpty { $0.name = name }
                 }
             }
-            return (layer.id, body)
+            return layer.id
         }
 
         let box = frame.map { SolidPrimitive.box($0, aspect: Double(made.aspect)) }
@@ -115,6 +172,6 @@ extension EditorState {
             $0.addLayer(layer)
         }
         selectedLayerID = layer.id
-        return (layer.id, body)
+        return layer.id
     }
 }

@@ -26,6 +26,9 @@ public struct ModeledSolid: Hashable, Codable, Sendable {
     /// The guides laid on it in the modelling view (`ModelerGuide`): drawing
     /// aids, never drawn on the canvas. Nil is none.
     public var guides: [ModelerGuide]?
+    /// Its parts (`ModelerParts.swift`): bodies of their own beside the
+    /// loose one, in groups, as the Layers list shows them. Nil is none.
+    public var parts: [ModelerPart]?
 
     /// The kind a body's bytes are kept as.
     public static let fileExtension = "pzsolid"
@@ -754,6 +757,13 @@ public struct AgentModelerCall: Hashable, Sendable {
     public var name: String?
     /// A real material for the whole solid: nil leaves it, `.some(nil)` takes it off.
     public var material: NaturalMaterial??
+    /// The part the steps work on, by name or id (`ModelerParts.swift`): its
+    /// own body, never merged with the rest; a name the model has not got
+    /// starts a new part. Nil works on the loose body.
+    public var part: String?
+    /// The group a new part goes in, by name; made when the model has none
+    /// of that name.
+    public var group: String?
 
     public init(layer: String? = nil, steps: [ModelerStep] = [], colorHex: String? = nil, frame: CGRect? = nil,
                 name: String? = nil, material: NaturalMaterial?? = nil) {
@@ -836,6 +846,8 @@ extension AgentTools {
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
             "material": ["type": "string", "enum": materialWords, "description": "A real material for the whole solid, drawn under a real light: the same list as extrude's. One face or sweep: set_model surface Face<id> or Sweep<id>."],
             "name": ["type": "string", "description": "The layer's name in the Layers list."],
+            "part": ["type": "string", "description": "A part of the model, by name or id: the steps work on its own body alone, which never merges with the rest (a wall on a floor stays a wall). A new name starts a new part. Leave it out for the model's loose body. The answer lists parts."],
+            "group": ["type": "string", "description": "With part: the group a new part goes in, made if the model has none of that name (Ground Floor, Roof)."],
         ], required: ["steps"]))
 
     static func modelerRequest(_ args: [String: AgentJSON], document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -870,6 +882,11 @@ extension AgentTools {
             call.frame = frame
         }
         call.name = args["name"]?.stringValue
+        call.part = args["part"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+        call.group = args["group"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+        if call.group != nil, call.part == nil {
+            return fail("group is where a new part goes; say part too, the part's name.")
+        }
         return .success(.modelSolid(document: document, call: call))
     }
 

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.15,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.678Z",
-  "updated": "2026-12-16T01:51:05.109Z",
+  "updated": "2026-12-16T05:25:05.052Z",
   "deps": [
     "move-rotate-and-scale-in-the-modelling-view-with"
   ],
@@ -58,6 +58,42 @@
     {
       "t": "2026-12-16T01:51:05.108Z",
       "note": "From someone-who-has-never-used-photonz-finds-3d-mode (2026-12-15): its checklist asks that on stepping into a model the Layers list shows the model's parts. Today the list shows the model as one layer (Modelled Solid) while modelling; the parts belong here. When parts land, stepping in from the 3D Model entry or a double click should show them in Layers."
+    },
+    {
+      "t": "2026-12-16T03:42:53.681Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T05:15:10.104Z",
+      "note": "owns these walks: modeler-parts-walk"
+    },
+    {
+      "t": "2026-12-16T05:25:04.625Z",
+      "note": "Reproduced today (audit shot 1-loose-joins): a floor and a wall drawn on its top in one model are one solid, 8 faces (two boxes apart would be 12); nothing could be picked, moved or hidden alone."
+    },
+    {
+      "t": "2026-12-16T05:25:04.710Z",
+      "note": "Chose SketchUp's loose-geometry-plus-groups over 'every top-level drawing starts a new part' because the user named SketchUp's way twice, it keeps every existing modelling flow and the ~35 modeler walks unchanged, and a model never gets parts nobody asked for. Command G makes a part from the loose pieces picked (the whole piece a pick belongs to, never a box with a hole), or wraps picked parts in a group."
+    },
+    {
+      "t": "2026-12-16T05:25:04.794Z",
+      "note": "Chose parts inside the model (ModeledSolid.parts, one body per part by ref, a tree of groups) over parts as document layers because separate model layers are separate 2D pictures that never share depth; the Layers list draws the tree as rows under the model while modelling (ModelPartRows)."
+    },
+    {
+      "t": "2026-12-16T05:25:04.880Z",
+      "note": "Shipped this pass: core ModelerParts.swift (tree, group/ungroup, hide, lock, solo, components sharing one body, places; ModelerAssembly; bodies placed side by side with stable id blocks; taking pieces out) with 16 tests; model_solid part + group (answer lists parts); editor part ops (EditorState+ModelParts.swift); modelling view: surroundings drawn round the worked body and faint inside a part, Select click picks a part whole, double click enters, Esc/header chip/empty click leaves, Cmd G / Shift Cmd G; Layers rows with twist, eye (Option = solo), lock, rename, click to pick, double click to enter; mock section Parts in pages/modeler.html; walk modeler-parts-walk (7 real captures, passes); skill recipes/modeling.md teaches part/group. Audit queue/audits/2026-12-15-model-parts.json. Full Scripts/test.sh green but for one speed check (theDomesGrainIsAtLeastHalvedAtTheSameCost) that passed alone, folded into the-text-flipping-frame-budget-passes-alone-and."
+    },
+    {
+      "t": "2026-12-16T05:25:04.964Z",
+      "note": "Left for the next pass (task stays open): Move/Rotate/Scale of a picked part or group in the view (EditorState.moveModelParts exists, no tool reaches it); top-level drawing onto another part's face (session needs the surroundings as a host plane: a polygon on air in that plane); snapping to the faint parts; Make Component/copies/Make Unique by hand (EditorState has makeModelComponent/copyModelComponent/makeModelPartUnique); the part row right-click menu (removed: needs menu bar rows and AgentReach entries); drag to regroup; agent steps for hide/solo/group/move/copy; a model-eval brief (the eval reads one body per layer, needs one per part); the house rebuilt with windows as a component; fuzz test with groups; the audit's mock line 5 still fails mock-check's wording."
+    },
+    {
+      "t": "2026-12-16T05:25:05.051Z",
+      "note": "Found and fixed while walking: rows read the keyboard's live modifiers, so a walk's click with Option or Command looked plain (now the click event's own); SwiftUI's double-tap gesture held single clicks back about 0.3 s, so a fast Command G grouped only the first pick (now one tap gesture reads the click count). The walk 'action group' step now runs the menu's own command so it reaches the modelling view."
     }
+  ],
+  "started": "2026-12-16T03:42:53.680Z",
+  "walks": [
+    "modeler-parts-walk"
   ]
 }

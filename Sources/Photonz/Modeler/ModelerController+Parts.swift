@@ -1,0 +1,211 @@
+import Foundation
+import PhotonzCore
+
+// MARK: - Parts in the modelling view
+//
+// SketchUp's groups (`ModelerParts.swift`): the session works on ONE body at
+// a time, the model's loose body or the part opened by a double click, and
+// everything else is drawn round it (`surroundings`), dimmed inside a part.
+// A click at the top level on a part picks it whole; a double click enters
+// it; Esc or a click on nothing leaves. Make Group (Cmd G) makes a part from
+// the loose geometry picked, or wraps picked parts in a group.
+
+/// What the drawing round the worked body depends on.
+struct SurroundingsKey: Equatable {
+    var modeled: ModeledSolid
+    var openPart: UUID?
+}
+
+extension ModelerController {
+
+    /// The model's parts tree as the document has it.
+    var partTree: ModelerPartTree {
+        guard let layerID, let editor else { return ModelerPartTree() }
+        return editor.modelParts(layerID)
+    }
+
+    /// The part being worked on, when one is open.
+    var openPartNode: ModelerPart? { openPart.flatMap { partTree.node($0) } }
+
+    /// Where the viewport header says you are: the groups round the open
+    /// part and the part, outermost first; empty at the top level.
+    var partTrail: [String] {
+        guard let openPart, let node = partTree.node(openPart) else { return [] }
+        return partTree.ancestors(of: openPart).map(\.name) + [node.name]
+    }
+
+    /// The body the session works on, read from `layer`: the open part's,
+    /// else the loose one.
+    func workedBody(of layer: Layer) -> ModelerBody? {
+        guard let editor else { return nil }
+        if let openPart, let node = layer.model?.modeled?.partTree.node(openPart) {
+            return editor.partBody(node)
+        }
+        return editor.modeledBody(of: layer)
+    }
+
+    /// Everything shown round the worked body; nil when there is nothing.
+    var surroundings: ModelerAssembly? {
+        guard let editor, let layerID, let modeled = editor.document?.layer(id: layerID)?.model?.modeled,
+              modeled.parts != nil else { return nil }
+        let key = SurroundingsKey(modeled: modeled, openPart: openPart)
+        if let kept = surroundingsCache, kept.key == key { return kept.assembly }
+        let made = editor.assembledModel(modeled, leavingOut: openPart, loose: openPart != nil)
+        surroundingsCache = (key, made)
+        return made
+    }
+
+    /// The part under `ray` in the surroundings, when it is nearer than
+    /// anything of the worked body.
+    func partUnder(_ ray: ModelerRay) -> ModelerPart? {
+        guard let round = surroundings, !round.body.faces.isEmpty else { return nil }
+        let picker = ModelerPicker(round.body)
+        guard let hit = picker.face(along: ray) else { return nil }
+        if let own = session.picker.face(along: ray), own.t <= hit.t { return nil }
+        guard let part = round.part(owning: hit.face) else { return nil }
+        // At the top level a click on a part in a group picks the group
+        // round it, outermost first (Layers' rule: a group is one thing
+        // until you step in).
+        if openPart == nil, let outer = partTree.ancestors(of: part.id).first { return outer }
+        return part
+    }
+
+    /// Whether anything of the model is under `ray`.
+    func anythingUnder(_ ray: ModelerRay) -> Bool {
+        if session.picker.face(along: ray) != nil || session.under(ray) != nil { return true }
+        guard let round = surroundings else { return false }
+        return ModelerPicker(round.body).face(along: ray) != nil
+    }
+
+    // MARK: Picking and entering
+
+    /// A Select click, before the session's own picking. True when it was a
+    /// part's: picked whole on one click, entered on two. A click on
+    /// nothing inside a part leaves it.
+    func selectClick(_ ray: ModelerRay, clicks: Int, change: ModelerPickChange) -> Bool {
+        if let part = partUnder(ray) {
+            if clicks >= 2 {
+                enter(part.id)
+            } else {
+                pickPart(part.id, change)
+            }
+            return true
+        }
+        if !pickedParts.isEmpty, change == .replace {
+            pickedParts = []
+            bump()
+        }
+        if openPart != nil, clicks == 1, change == .replace, !anythingUnder(ray) {
+            leavePart()
+            return true
+        }
+        return false
+    }
+
+    /// Picks a part or group whole (a click on it, or its row in Layers).
+    func pickPart(_ id: UUID, _ change: ModelerPickChange = .replace) {
+        switch change {
+        case .replace: pickedParts = [id]
+        default:
+            if let i = pickedParts.firstIndex(of: id) { pickedParts.remove(at: i) } else { pickedParts.append(id) }
+        }
+        self.change { $0.clearPick() }
+        bump()
+    }
+
+    /// Enters a part to work on it alone, or a group to pick inside it.
+    func enter(_ id: UUID) {
+        guard let layerID, let editor, let layer = editor.document?.layer(id: layerID),
+              let node = partTree.node(id) else { return }
+        guard partTree.isEditable(id) else {
+            say("\(node.name) is locked")
+            return
+        }
+        if node.isGroup {
+            // A group opens to show its parts; the first is entered.
+            guard let first = partTree.parts(in: id).first(where: { partTree.isShown($0.id) }) else { return }
+            enter(first.id)
+            return
+        }
+        openPart = id
+        pickedParts = []
+        if let body = workedBody(of: layer) {
+            change { $0.replaceBody(body) }
+        }
+        change { $0.clearPick() }
+        bump()
+    }
+
+    /// Back to the top level: the loose body worked on, every part whole.
+    func leavePart() {
+        guard let left = openPart, let layerID, let editor, let layer = editor.document?.layer(id: layerID) else { return }
+        openPart = nil
+        pickedParts = [left]
+        if let body = editor.modeledBody(of: layer) { change { $0.replaceBody(body) } }
+        change { $0.clearPick() }
+        bump()
+    }
+
+    // MARK: Make Group
+
+    /// Cmd G: the loose geometry picked becomes a part; parts picked are
+    /// wrapped in a group. True when something was made.
+    @discardableResult
+    func makeGroup() -> Bool {
+        guard let editor, let layerID else {
+            say("Draw something first")
+            return false
+        }
+        if pickedParts.count >= 1 {
+            guard let group = editor.groupModelParts(layerID, pickedParts) else { return false }
+            pickedParts = [group]
+            bump()
+            say("Grouped")
+            return true
+        }
+        guard openPart == nil else {
+            say("Leave the part to group it")
+            return false
+        }
+        guard !session.picks.isEmpty, let made = editor.makePart(layerID, from: session.picks) else {
+            say("Pick something to group")
+            return false
+        }
+        if let layer = editor.document?.layer(id: layerID), let body = editor.modeledBody(of: layer) {
+            change { $0.replaceBody(body) }
+        }
+        change { $0.clearPick() }
+        pickedParts = [made]
+        bump()
+        say("Made a part")
+        return true
+    }
+
+    /// Shift Cmd G: the picked groups come apart.
+    @discardableResult
+    func ungroup() -> Bool {
+        guard let editor, let layerID else { return false }
+        let groups = pickedParts.filter { partTree.node($0)?.isGroup == true }
+        guard !groups.isEmpty else { return false }
+        var freed: [UUID] = []
+        for g in groups { freed += editor.ungroupModelPart(layerID, g) }
+        pickedParts = freed
+        bump()
+        return true
+    }
+
+    /// Whether Make Group would do something now.
+    var canMakeGroup: Bool {
+        !pickedParts.isEmpty || (openPart == nil && !session.picks.isEmpty && layerID != nil)
+    }
+
+    var canUngroup: Bool { pickedParts.contains { partTree.node($0)?.isGroup == true } }
+
+    /// The faces of the picked parts in the surroundings, for the pick's
+    /// highlight.
+    var pickedPartFaces: Set<Int> {
+        guard !pickedParts.isEmpty, let round = surroundings else { return [] }
+        let inside = Set(pickedParts.flatMap { partTree.parts(in: $0).map(\.id) })
+        return Set(round.body.faces.keys.filter { round.part(owning: $0).map { inside.contains($0.id) } ?? false })
+    }
+}

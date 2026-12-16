@@ -78,6 +78,8 @@ struct ModelingView: View {
         .onChange(of: bodyRef) { _, _ in controller.syncFromDocument() }
         // An undo of a guide laid or deleted changes no body.
         .onChange(of: documentGuides) { _, _ in controller.syncFromDocument() }
+        // Nor does a part hidden, grouped, moved or renamed (`ModelerParts`).
+        .onChange(of: documentParts) { _, _ in controller.syncFromDocument() }
         // Nor does a blueprint added, moved or taken away, by hand, undo or agent.
         .onChange(of: editorState.document?.blueprints ?? []) { _, _ in controller.blueprintsChanged() }
         // View ▸ Standard Views ▸ Save View…: a name is typed, so a sheet
@@ -131,6 +133,11 @@ struct ModelingView: View {
         }
         .clipped()
         .id(pane)
+    }
+
+    /// The modelled layer's parts as the document has them now.
+    private var documentParts: [ModelerPart]? {
+        controller.layerID.flatMap { editorState.document?.layer(id: $0)?.model?.modeled?.parts }
     }
 
     /// The modelled layer's guides as the document has them now.

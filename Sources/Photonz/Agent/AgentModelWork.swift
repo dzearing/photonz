@@ -115,18 +115,45 @@ enum AgentModelWork {
         }
         let id: UUID
         let body: ModelerBody
+        var part: UUID?
         do {
-            (id, body) = try editor.modelSolid(target, steps: call.steps, colorHex: call.colorHex, frame: call.frame,
-                                               name: call.name, material: call.material)
+            if let said = call.part {
+                (id, part, body) = try editor.modelSolidPart(target, part: said, group: call.group, steps: call.steps,
+                                                             colorHex: call.colorHex, frame: call.frame,
+                                                             name: call.name, material: call.material)
+            } else {
+                (id, body) = try editor.modelSolid(target, steps: call.steps, colorHex: call.colorHex, frame: call.frame,
+                                                   name: call.name, material: call.material)
+            }
         } catch let failure as EditorState.ModelerFailure {
             throw Failure("model_solid: \(failure.words) Nothing was changed.")
         }
         guard let layer = editor.document?.layer(id: id) else { throw Failure("model_solid: the layer went away.") }
+        let tree = layer.model?.modeled?.partTree ?? ModelerPartTree()
         return .json(Modeled(layer: id.uuidString, name: layer.name,
                              frame: AgentDocumentRead.Rect(x: Double(layer.frame.minX), y: Double(layer.frame.minY),
                                                            width: Double(layer.frame.width),
                                                            height: Double(layer.frame.height)),
-                             body: ModelerRead(body)))
+                             part: part.flatMap { tree.node($0)?.name },
+                             body: ModelerRead(body),
+                             parts: tree.isEmpty ? nil : PartRead.list(tree)))
+    }
+
+    /// A model's parts as an agent reads them: name, the group round it,
+    /// shown or hidden, and the component it is a copy of.
+    struct PartRead: Encodable {
+        var id: String
+        var name: String
+        var group: String?
+        var hidden: Bool?
+        var component: String?
+
+        static func list(_ tree: ModelerPartTree) -> [PartRead] {
+            tree.parts.map { p in
+                PartRead(id: p.id.uuidString, name: p.name, group: tree.parent(of: p.id)?.name,
+                         hidden: tree.isShown(p.id) ? nil : true, component: p.component?.uuidString)
+            }
+        }
     }
 
     /// set_blueprint: a picture added to a flat view, or a blueprint sized,
@@ -193,7 +220,10 @@ enum AgentModelWork {
         var layer: String
         var name: String
         var frame: AgentDocumentRead.Rect
+        /// The part the steps worked on; nil for the loose body.
+        var part: String?
         var body: ModelerRead
+        var parts: [PartRead]?
     }
 
     private struct Solid: Encodable {

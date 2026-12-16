@@ -213,7 +213,15 @@ final class ModelerStage {
         var body: ModelerBody
         var sweepDetail: ModelerDetail?
         var look: ModelerViewport.Look
+        /// The parts drawn round it (`ModelerController+Parts.swift`), the
+        /// faces of those picked whole, and whether they are dimmed.
+        var round: ModelerBody?
+        var roundLit: Set<Int> = []
+        var dimmed = false
     }
+
+    /// The surroundings cut into triangles, kept while they stay the same.
+    private var roundShape: (body: ModelerBody, shape: ModelerViewport.Shape)?
 
     func redraw() {
         let session = controller.session
@@ -265,7 +273,9 @@ final class ModelerStage {
                                             colourHex: controller.colorHex, lit: lit,
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
                                             dark: dark, scale: scale)
-            let wanted = Drawn(body: shown, sweepDetail: sweepDetail, look: look)
+            let round = controller.surroundings?.body
+            let wanted = Drawn(body: shown, sweepDetail: sweepDetail, look: look, round: round,
+                               roundLit: controller.pickedPartFaces, dimmed: controller.openPart != nil)
             if wanted != drawn[slot] {
                 drawn[slot] = wanted
                 drawModel(look, slot: slot)
@@ -621,6 +631,7 @@ final class ModelerStage {
     private func drawModel(_ look: ModelerViewport.Look, slot: Int) {
         let holder = drawingNodes[slot]
         holder.childNodes.forEach { $0.removeFromParentNode() }
+        drawSurroundings(look, slot: slot, into: holder)
         guard let cut = shape?.shape else { return }
         let made = ModelerViewport.model(cut, look: look)
         ModelerViewport.categorize(made, slot: slot)
@@ -637,6 +648,26 @@ final class ModelerStage {
             Self.castNoShadow(cage)
             holder.addChildNode(cage)
         }
+    }
+
+    /// The other parts round the body being worked on: as the model is
+    /// drawn at the top level (the picked ones lit), faint inside a part,
+    /// SketchUp's Edit Group look.
+    private func drawSurroundings(_ look: ModelerViewport.Look, slot: Int, into holder: SCNNode) {
+        guard let wanted = drawn[slot], let round = wanted.round, !round.faces.isEmpty || round.sweeps != nil else { return }
+        if roundShape?.body != round { roundShape = (round, ModelerViewport.Shape(round)) }
+        guard let cut = roundShape?.shape else { return }
+        var roundLook = look
+        roundLook.lit = wanted.roundLit
+        let made = ModelerViewport.model(cut, look: roundLook)
+        ModelerViewport.categorize(made, slot: slot)
+        let node = SCNNode()
+        for part in [made.faces, made.depth, made.edges, made.cage].compactMap({ $0 }) {
+            if part !== made.faces { Self.castNoShadow(part) }
+            node.addChildNode(part)
+        }
+        if wanted.dimmed { node.opacity = 0.28 }
+        holder.addChildNode(node)
     }
 
     private func drawHiddenEdges(_ look: ModelerViewport.Look, distance: Double) {
@@ -990,6 +1021,8 @@ final class ModelerSceneNSView: SCNView {
             let r = ray(from)
             let flags = event.modifierFlags
             let change = ModelerPickChange(shift: flags.contains(.shift), command: flags.contains(.command))
+            // A part picked whole, entered, or left (`ModelerController+Parts`).
+            if controller.selectClick(r, clicks: event.clickCount, change: change) { return }
             switch event.clickCount {
             case 2: controller.change { $0.pickLoop(r, change) }
             case 3...: controller.change { $0.pickConnected(r, change) }

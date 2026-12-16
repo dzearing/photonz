@@ -90,6 +90,28 @@ struct ModelerViewportHeader: View {
                     pickModeButton(kind)
                 }
             }
+            // The part being worked on alone, and the groups round it, as
+            // SketchUp's Edit Group: a click leaves it (as Esc does).
+            if !controller.partTrail.isEmpty {
+                Rectangle().fill(Color.primary.opacity(0.15)).frame(width: 1, height: 14).padding(.horizontal, 2)
+                Button {
+                    controller.leavePart()
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "cube").font(.system(size: 10))
+                        Text(controller.partTrail.joined(separator: " \u{203A} "))
+                            .font(.system(size: 11, weight: .medium))
+                            .lineLimit(1)
+                            .truncationMode(.head)
+                    }
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(Color.accentColor.opacity(0.22)))
+                }
+                .buttonStyle(.plain)
+                .panelHelp("Leave the part (Esc)")
+                .playtestControl("Editing Part", detail: controller.partTrail.joined(separator: " > "))
+            }
             Spacer(minLength: 0)
             iconButton("arrow.up.left.and.arrow.down.right", name: "Frame All", tip: "Frame All (\u{2318}0)") {
                 run(.modelerFrameAll)

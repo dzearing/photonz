@@ -27,6 +27,14 @@ model wants the model, so do not light a set unless they asked for a picture.
   box on the canvas) go on the first call. A solid's colour is `color` or
   `material` here (`set_layer` `fill` does not paint it), and where it sits on
   the canvas is only framing: leave it unless they asked for a picture.
+- **Separate things are parts.** Loose geometry joins: a wall drawn on a
+  floor's top becomes one solid with it. Give each thing that should stay
+  apart (floor, each wall, roof, a door) its own `part` name on the same
+  `layer`: its steps then work on that part's own body, which never merges
+  with the rest, and a new name starts a new part (draw it on the ground and
+  `move` it `whole` into place). `group` files a new part under a group
+  (Ground Floor, Roof), made when missing. The answer lists `parts` (name,
+  group, hidden); its `body` is the part's alone.
 - **Steps run in order and land as one undo, or none.** A refused step names
   itself and changes nothing. Chain steps in one call when each acts on the one
   before: `"last"` is the face the step before made or moved.

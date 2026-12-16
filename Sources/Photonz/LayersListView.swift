@@ -782,6 +782,12 @@ struct LayersListView: View {
                     // carry once it moves. Measured in the list's points, so
                     // where it started names the row.
                     .gesture(carryGesture(displays), including: lifts ? .all : .subviews)
+                // The model being modelled shows its parts under its row
+                // (`ModelPartRows`): one list, not a second outliner.
+                if let modeler = editorState.modeler, modeler.layerID == display.id,
+                   !modeler.partTree.isEmpty {
+                    ModelPartRows(controller: modeler, depth: display.row.depth)
+                }
             }
             // The Canvas pseudo-layer: pinned at the very bottom (beneath the
             // Background it frames). Not a real layer — no eye/lock/delete/
