@@ -25031,3 +25031,9 @@
 {"t":"2026-12-16T13:25:40.561Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-16T13:25:54.660Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
 {"t":"2026-12-16T13:26:42.654Z","ev":"digest","file":"2026-12-16.md"}
+{"t":"2026-12-16T13:27:01.129Z","ev":"task_started","id":"follow-path-blends-from-one-shape-into-another-a","title":"Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one","priority":"p1-high"}
+{"t":"2026-12-16T14:55:04.551Z","ev":"task_created","id":"a-modelled-solid-placed-on-the-canvas-under-the","priority":"p2-normal","title":"A modelled solid placed on the canvas under the real light sits inside its own layer box"}
+{"t":"2026-12-16T14:55:39.814Z","ev":"task_walks","id":"follow-path-blends-from-one-shape-into-another-a","walks":["modeler-follow-path-blend-walk","modeler-blend-test-set-walk","modeler-follow-path-wedge-walk","modeler-blend-edge-ends-walk"]}
+{"t":"2026-12-16T14:55:39.905Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-16T14:55:39.992Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
+{"t":"2026-12-16T14:56:22.348Z","ev":"task_pending","id":"follow-path-blends-from-one-shape-into-another-a","from":"in_progress","note":"Slice 4 landed in 6484361c6: lines and curves as ends (wedge, flat quad, twisted panel, line-to-arch and curve-to-curve sheets), by hand and for agents, walks green, brief canopy-sheet passes, full suite green, audit updated. Still open: reshaping end shapes after the blend at 60 fps with a seam marker, a custom ease curve with a picture per ease, holes."}
