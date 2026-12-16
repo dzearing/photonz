@@ -16,6 +16,11 @@ import Foundation
 // * Its arcs stay true arcs and its holes stay holes.
 // * A face's outline as the path starts where the profile touches it, split
 //   there on the true line or arc, and closes back with no seam.
+// * An end can be a line or a curve drawn on its own (`isLineEnd`), met by
+//   the path anywhere along it: a line to a shape is a closed wedge, the
+//   line its sharp edge; lines at both ends are an open panel (the user,
+//   2026-12-15). A line is carried as an outline out along it and back, with
+//   no area (`ModelerBlendMatch.mirrored`). Tests: `ModelerBlendEdgeTests`.
 // * The lone face and the drawn path are taken in by the sweep, as Follow Me
 //   takes in its face; a face of a closed solid stays, and the sweep starts
 //   from it. All of it is one step: refused, nothing changes.
@@ -74,7 +79,8 @@ extension ModelerBody {
                                     capped: Bool = true, into: ModelerBlendInto = .found,
                                     ease: ModelerBlendEase = .even) throws -> ModelerFollowMade {
         let shape = isShape(faceID)
-        if !shape {
+        let line = isLineEnd(faceID)
+        if !shape, !line {
             guard let face = faces[faceID] else { throw ModelerError.noSuchFace }
             guard case .plane = face.surface else { throw ModelerError.notAFlatFace }
         }
@@ -83,17 +89,21 @@ extension ModelerBody {
         let stood: Bool
         var sections: [ModelerBlendSection] = []
         var startFacing: ModelerBlendFacing?
+        // Lines at every end make an open panel, not a solid.
+        let sheet = line && !stops.isEmpty && stops.allSatisfy { isLineEnd($0.id) }
         if stops.isEmpty {
+            if line { throw Self.lineAlone }
             (profile, stood) = try self.profile(of: faceID, toFollow: path, hold: hold)
         } else {
+            // The shapes (or lines) and the path all in one plane: one flat
+            // face joining them.
+            if let plane = flatJoinPlane(face: faceID, path: path, stops: stops, hold: hold), let end = stops.first {
+                return try joinFlat(face: faceID, end: end.id, along: choice, path: path, in: plane)
+            }
             // A blend keeps every shape where and how it was drawn; a path
             // running along one is refused rather than the shape turned.
+            // Only one end flat to the path is refused.
             if let refused = refusal(face: faceID, path: path, stops: stops, hold: hold) {
-                // The shapes and the path all in one plane: one flat face
-                // joining them. Only one end flat to the path is refused.
-                if let plane = flatJoinPlane(face: faceID, path: path, stops: stops, hold: hold), let end = stops.first {
-                    return try joinFlat(face: faceID, end: end.id, along: choice, path: path, in: plane)
-                }
                 throw ModelerError.pathAlongFace(refused.end)
             }
             guard let start = ModelerSweep.startFrame(of: path, hold: hold) else { throw ModelerError.tooFewCorners }
@@ -109,14 +119,14 @@ extension ModelerBody {
         do {
             if case .path(let id) = choice { try removePath(id) }
             for id in [faceID] + stops.map(\.id) {
-                if isShape(id) {
+                if isShape(id) || isLineEnd(id) {
                     try removePath(id)
                 } else if standsAlone(id) {
                     removeFace(id)
                 }
             }
             let blend = sections.isEmpty ? nil : ModelerBlend(sections: sections, ease: ease, startFacing: startFacing)
-            let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped, blend: blend))
+            let id = try addSweep(ModelerSweep(profile: profile, path: path, hold: hold, capped: capped && !sheet, blend: blend))
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
             return ModelerFollowMade(sweep: id, stoodSquare: stood, blended: sections.count)
         } catch {
@@ -177,7 +187,7 @@ extension ModelerBody {
         do {
             if case .path(let id) = choice { try removePath(id) }
             for id in [faceID, endID] {
-                if isShape(id) { try removePath(id) } else { removeFace(id) }
+                if isShape(id) || isLineEnd(id) { try removePath(id) } else { removeFace(id) }
             }
             let id = try addPath(joined)
             if let problem = check(changedSince: saved).first { throw ModelerError.wouldBreak(problem) }
@@ -196,7 +206,7 @@ extension ModelerBody {
         }
         let all = [(id: faceID, at: 0.0)] + stops
         for stop in all {
-            guard let plane = flatPlane(of: stop.id), let (point, d) = along(stop.at) else { continue }
+            guard let (point, d) = along(stop.at), let plane = endPlane(of: stop.id, along: d) else { continue }
             if ModelerBlend.meeting(d, plane.normal) < ModelerBlend.shallowestMeeting {
                 let end: ModelerPathEnd = stop.at <= 0 ? .start : (stop.at >= 1 - 1e-6 ? .end : .middle)
                 let place = stop.at >= 1 - 1e-6 ? (ModelerSweepPath.end(of: path.start, path.segments) ?? point) : point
@@ -223,15 +233,68 @@ extension ModelerBody {
         return nil
     }
 
+    /// Whether `id` is a line or a curve drawn on its own (an open drawn
+    /// path, no spiral in it): Follow Path takes it as an end, a wedge's
+    /// sharp edge or a panel's side.
+    public func isLineEnd(_ id: Int) -> Bool {
+        guard let p = paths?[id], !p.closed, !p.segments.isEmpty else { return false }
+        return !p.segments.contains { if case .helix = $0 { true } else { false } }
+    }
+
+    /// Refused: a line with nothing to blend into.
+    static let lineAlone = ModelerError.wouldBreak("a line or a curve sweeps only into a shape or another line where the path ends; draw the path on to one")
+
+    /// A line end's run of points, and whether it is straight (its points
+    /// all on the line through its ends) or bends in one plane (that
+    /// plane). Nil when it is not a line end, or bends out of any one plane.
+    func lineShape(_ id: Int) -> (points: [Vec3], plane: ModelerPlane?)? {
+        guard isLineEnd(id), let p = paths?[id] else { return nil }
+        let pts = p.joints(detail: .standard).points
+        guard let first = pts.first, let last = pts.last, pts.count >= 2 else { return nil }
+        let size = max(Self.size(of: pts), 1e-9)
+        let chord = last - first
+        if chord.length > 1e-9 * size {
+            let e = chord.normalized
+            if pts.allSatisfy({ (($0 - first) - e * ($0 - first).dot(e)).length <= 1e-7 * size }) { return (pts, nil) }
+        }
+        // Its bend's plane (Newell's normal of the run closed on its chord).
+        var n = Vec3.zero
+        for i in pts.indices {
+            let a = pts[i], b = pts[(i + 1) % pts.count]
+            n = n + Vec3((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y))
+        }
+        guard n.length > 1e-12 * size * size else { return (pts, nil) }
+        let plane = ModelerPlane(origin: first, normal: n.normalized)
+        guard pts.allSatisfy({ abs(plane.distance(to: $0)) <= 1e-7 * size }) else { return nil }
+        return (pts, plane)
+    }
+
+    /// The plane an end's cross-section lies in where the path meets it
+    /// running `d`: a face's or shape's own plane; a curve's own plane; for
+    /// a straight line, the plane through it squarest to the path (lying
+    /// along the path only when the path runs along the line).
+    func endPlane(of id: Int, along d: Vec3) -> ModelerPlane? {
+        if let flat = flatPlane(of: id) { return flat }
+        guard let (pts, own) = lineShape(id), let first = pts.first, let last = pts.last else { return nil }
+        if let own { return own }
+        let e = (last - first).normalized
+        let n = d - e * d.dot(e)
+        guard n.length > 1e-9 else { return ModelerPlane(origin: first, normal: e.anyPerpendicular) }
+        return ModelerPlane(origin: first, normal: n.normalized)
+    }
+
     /// A face (or shape) as a blend's profile kept where it was drawn: read
     /// on the axes of `frame` (where on the path it stands) tilted onto its
     /// plane, about the point there, and those axes as its facing.
     public func profile(of faceID: Int, keeping frame: (origin: Vec3, along: Vec3, up: Vec3, across: Vec3)) throws
         -> (ModelerProfile, ModelerBlendFacing) {
-        guard let plane = flatPlane(of: faceID) else { throw ModelerError.notAFlatFace }
+        guard let plane = endPlane(of: faceID, along: frame.along) else { throw ModelerError.notAFlatFace }
         let rawLoops: [(start: Vec3, segments: [ModelerPathSegment])]
         if let shape = paths?[faceID], shape.flatPlane() != nil {
             rawLoops = [(shape.start, shape.segments)]
+        } else if isLineEnd(faceID), let line = paths?[faceID], let back = line.reversed() {
+            // A line or a curve: out along it and back, an outline with no area.
+            rawLoops = [(line.start, line.segments + back.segments)]
         } else {
             guard let face = faces[faceID] else { throw ModelerError.notAFlatFace }
             rawLoops = face.loops.map { segments(of: $0) }
@@ -262,21 +325,59 @@ extension ModelerBody {
 
     /// The lone flat faces and shapes `path` meets (ends on, or passes
     /// through), with how far along it meets each, in order.
+    /// A line or a curve counts only where the path starts or ends on it,
+    /// and not when the path carries straight on along it.
     public func blendStops(along path: ModelerSweepPath, excluding: [Int]) -> [(id: Int, at: Double)] {
-        var ids = (paths ?? [:]).keys.filter { isShape($0) }
+        var ids = (paths ?? [:]).keys.filter { isShape($0) || isLineEnd($0) }
         ids += faces.keys.filter { id in
             guard case .plane? = faces[id]?.surface else { return false }
             let uses = edgeUses()
             return faces[id]?.loops.allSatisfy { $0.allSatisfy { (uses[$0.edge] ?? []).count < 2 } } ?? false
         }
-        return ids.filter { !excluding.contains($0) }.compactMap { id in touch(id, along: path).map { (id, $0) } }
-            .sorted { $0.at < $1.at }
+        return ids.filter { !excluding.contains($0) }.compactMap { id -> (id: Int, at: Double)? in
+            guard let at = touch(id, along: path) else { return nil }
+            if isLineEnd(id) {
+                guard at < 1e-6 || at > 1 - 1e-6, !runsAlong(id, path: path, atEnd: at > 0.5) else { return nil }
+            }
+            return (id, at)
+        }.sorted { $0.at < $1.at }
+    }
+
+    /// Whether `path` runs along the line end `id` (within 5 degrees of it)
+    /// where it starts, or ends, on it.
+    func runsAlong(_ id: Int, path: ModelerSweepPath, atEnd: Bool) -> Bool {
+        guard let (pts, _) = lineShape(id) else { return false }
+        let frame = atEnd ? ModelerSweep.frame(of: path, hold: .follow, at: 1) : ModelerSweep.startFrame(of: path, hold: .follow)
+        guard let frame, pts.count >= 2 else { return false }
+        // The line's way where the path meets it.
+        var best: (d: Double, dir: Vec3)?
+        for i in 0..<(pts.count - 1) {
+            let gap = Self.distance(from: frame.origin, toSegment: pts[i], pts[i + 1])
+            if gap < (best?.d ?? .infinity) { best = (gap, (pts[i + 1] - pts[i]).normalized) }
+        }
+        guard let dir = best?.dir else { return false }
+        let angle = ModelerCurveSampler.angle(dir, frame.along)
+        return min(angle, .pi - angle) < ModelerBlend.shallowestMeeting
     }
 
     /// How far along `path` (0 to 1) it first meets the flat face or shape
     /// `id`, on it or inside its outline; the end wins when the path ends on
     /// it. Nil when it never does.
     func touch(_ id: Int, along path: ModelerSweepPath) -> Double? {
+        if let (run, _) = lineShape(id) {
+            // A line or a curve: where the path's joints pass on it.
+            let near = ModelerDetail.standard.chord * 2 + 1e-9 * max(1, Self.size(of: run))
+            func meets(_ p: Vec3) -> Bool {
+                (0..<(run.count - 1)).contains { Self.distance(from: p, toSegment: run[$0], run[$0 + 1]) <= near }
+            }
+            let C = path.joints(detail: .standard).points
+            guard C.count >= 2 else { return nil }
+            var along = [0.0]
+            for i in 1..<C.count { along.append(along[i - 1] + (C[i] - C[i - 1]).length) }
+            guard let total = along.last, total > 0 else { return nil }
+            if let last = C.last, meets(last) { return 1 }
+            return C.indices.first { meets(C[$0]) }.map { along[$0] / total }
+        }
         let plane: ModelerPlane
         let outline: [Vec3]
         if let shape = paths?[id], let flat = shape.flatPlane() {

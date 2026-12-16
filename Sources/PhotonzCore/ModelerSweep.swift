@@ -600,14 +600,15 @@ extension ModelerSweep {
         }
         // A profile whose sides cross (a corner dragged past a side) has no
         // inside to sweep.
-        for (i, a) in loops.enumerated() {
+        // A line (a wedge's edge, a panel's side) has no inside to cross.
+        for (i, a) in loops.enumerated() where !Self.isLine(a) {
             let pa = a.map { ($0.x, $0.y) }
             let crossed = ModelerTriangulate.crossesItself(pa)
                 || loops[(i + 1)...].contains { ModelerTriangulate.crosses(pa, $0.map { ($0.x, $0.y) }) }
             if crossed { throw ModelerError.wouldBreak("the profile would cross itself") }
         }
         if let match {
-            for row in match.rows.dropFirst() where ModelerTriangulate.crossesItself(row.map { ($0.x, $0.y) }) {
+            for row in match.rows.dropFirst() where !Self.isLine(row) && ModelerTriangulate.crossesItself(row.map { ($0.x, $0.y) }) {
                 throw ModelerError.wouldBreak("the profile would cross itself")
             }
         }
@@ -618,7 +619,7 @@ extension ModelerSweep {
         let shapes: [[ModelerXY]] = match.map { m in (0..<V).map { m.shape(at: along[$0] / total) } } ?? [flat]
         func shape(_ i: Int) -> [ModelerXY] { match == nil ? flat : shapes[i] }
         if match != nil {
-            for row in shapes where ModelerTriangulate.crossesItself(row.map { ($0.x, $0.y) }) {
+            for row in shapes where !Self.isLine(row) && ModelerTriangulate.crossesItself(row.map { ($0.x, $0.y) }) {
                 throw ModelerError.wouldBreak("the shapes would cross themselves part way along")
             }
         }
@@ -764,7 +765,9 @@ extension ModelerSweep {
                 }
             }
             func id(_ r: Int, _ c: Int) -> Int { first + r * cols + c }
-            for k in 0..<m {
+            // A sheet between lines is one side only: out along the lines.
+            let sides = match?.sheet == true ? (match?.halfColumn ?? m) : m
+            for k in 0..<sides {
                 let k1 = (k + 1) % m
                 let c0 = colOut[k], c1 = colIn[k1]
                 for s in 0..<S {
@@ -841,6 +844,8 @@ extension ModelerSweep {
             let plainTris = ModelerTriangulate.triangulate(outer: loops[0].map { ($0.x, $0.y) },
                                                            holes: loops.dropFirst().map { $0.map { ($0.x, $0.y) } })
             for (joint, square) in [(0, -D[0]), (V - 1, D[S - 1])] {
+                // A line at an end (a wedge's edge) closes on itself: no cap.
+                if let match, match.degenerate[joint == 0 ? 0 : match.degenerate.count - 1] { continue }
                 // A shape kept as drawn faces the way it was drawn.
                 var facing = square
                 if let t = tilts?[joint], hypot(t.x, t.y) > 1e-12 {
@@ -887,12 +892,35 @@ extension ModelerSweep {
             }
             for i in 0..<V where (!closed && (i == 0 || i == V - 1)) || sharp[i] {
                 var ring = (0..<loop.count).map { tracks[i][base + $0] }
+                // A sheet's edge, or a line a wedge ends on, is drawn once, not out and back.
+                if let match, match.sheet || (i == 0 && match.degenerate[0]) || (i == V - 1 && match.degenerate[match.degenerate.count - 1]) {
+                    out.edgeLines.append(Array(ring[0...min(match.sheet ? match.halfColumn : Self.turnBack(ring), ring.count - 1)]))
+                    continue
+                }
                 if let f = ring.first { ring.append(f) }
                 out.edgeLines.append(ring)
             }
             base += loop.count
         }
         return out
+    }
+
+    /// Whether a row of profile points only runs out along a line or a curve
+    /// and back (no area): a blend's line end, or any row of a sheet.
+    static func isLine(_ row: [ModelerXY]) -> Bool {
+        var per = 0.0
+        for i in row.indices {
+            let a = row[i], b = row[(i + 1) % row.count]
+            per += hypot(b.x - a.x, b.y - a.y)
+        }
+        return abs(ModelerTriangulate.signedArea(row.map { ($0.x, $0.y) })) <= 1e-9 * per * per
+    }
+
+    /// The point a run out along a line and back turns back at: the furthest
+    /// from its start.
+    static func turnBack(_ ring: [Vec3]) -> Int {
+        guard let first = ring.first else { return 0 }
+        return ring.indices.max { (ring[$0] - first).length < (ring[$1] - first).length } ?? 0
     }
 
     /// The sweep as triangles, refused unless it is a sound solid: watertight

@@ -58,6 +58,19 @@ thickness for one yet, and `open` leaves a bare skin with `volume` 0. A path wit
 but not the other is refused, naming that end; two flat shapes and a path all
 in one plane join into one flat shape (the answer gives its path id).
 
+## A wedge or a panel from a line or a curve
+
+An end can be a line or a curve (an open `drawPath`), met anywhere along it:
+`followPath` with `profile` its id and `path` a path from it to the other
+end. A line to a shape is a closed wedge, the line its sharp edge. A line or
+curve to another is an open panel (`capped` false, `volume` 0): a curved
+sheet, a twisted quad, a straight edge flowing into an arch. Both lines and
+the path in one plane make one flat shape instead (four sided between two
+lines). Refused when the path runs within 5 degrees along the line. Check:
+the line's ends are corners in the four views, and a panel's `sweeps` entry
+shows `capped` false. In a new model, draw the ends, the path and the
+`followPath` in one call: lines alone have nothing to draw and are refused.
+
 ## Check it
 
 - `sweeps`: one per sweep, with `length` (the path's), `volume`, and

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-16T13:20:37.628Z",
+  "updated": "2026-12-16T14:55:39.991Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -134,11 +134,29 @@
     {
       "t": "2026-12-16T13:20:37.627Z",
       "note": "seq 0.3 -> 20"
+    },
+    {
+      "t": "2026-12-16T13:27:01.123Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T14:55:39.812Z",
+      "note": "walks modeler-follow-path-blend-walk, modeler-blend-test-set-walk -> modeler-follow-path-blend-walk, modeler-blend-test-set-walk, modeler-follow-path-wedge-walk, modeler-blend-edge-ends-walk"
+    },
+    {
+      "t": "2026-12-16T14:55:39.903Z",
+      "note": "Slice 4, answering the USER note of 2026-12-15 18:02 (edges as ends): a drawn line or curve is an end of Follow Path, met anywhere along it, kept where drawn. Line on the ground to an upright square = closed wedge, the line its sharp edge exactly (ModelerBlendEdgeTests: watertight at three details, every point at the line's end on the line within 0.1 mm, square corners exact, path meeting the line at its middle, either end or a third along, square-to-line the same). Two parallel lines = one flat quad shape whose 4 corners are the lines' ends (area exact). Skew lines = an open twisted panel, corners the lines' ends. Line to Bezier arch = smooth open sheet on the true curve at 0.1 mm detail. Line + flat square + path on the ground = one flat shape. Path within 5 degrees along the line refused (0 and 4.9 tested). By hand: walk modeler-follow-path-wedge-walk green (line by Path tool, upright square, path, U, click line, click path: Blended 2 shapes; one undo; twisted panel: Made a panel). Agent: followPath profile = a drawn line's id; skill recipes/modeling-sweeps.md; brief canopy-sheet PASS from the skill alone (0.1 percent, 15 calls, 0.52 dollars). Fixed on the way: a new model whose first step is a lone line said Can't do that here; it is now held until a step makes faces. Full Scripts/test.sh green."
+    },
+    {
+      "t": "2026-12-16T14:55:39.990Z",
+      "note": "Left rough, on this task: the wedge's side face carries a soft shading band because arc-length matching maps the square's whole upright side onto a short stretch near the line's end, not onto its end point (side flat within about a degree; a shading fix tried and measured no different, reverted). Lines can only be ends, never a middle shape. Chose to pick a line on the first Follow Path click only when no face is under the pointer, because an existing test showed a face beside a path's start should still win. Chose to refuse a lone line with no shape or line at the path's other end over sweeping it into a ribbon, because nobody asked for ribbons; asked in the audit."
     }
   ],
-  "started": "2026-12-15T19:02:01.933Z",
+  "started": "2026-12-16T13:27:01.122Z",
   "walks": [
     "modeler-follow-path-blend-walk",
-    "modeler-blend-test-set-walk"
+    "modeler-blend-test-set-walk",
+    "modeler-follow-path-wedge-walk",
+    "modeler-blend-edge-ends-walk"
   ]
 }

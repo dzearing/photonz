@@ -187,18 +187,18 @@ extension ModelerBody {
     func flatJoinPlane(face faceID: Int, path: ModelerSweepPath, stops: [(id: Int, at: Double)],
                        hold: ModelerSweepHold) -> ModelerPlane? {
         guard stops.count == 1, let stop = stops.first, stop.at > 1 - 1e-6,
-              let a = flatPlane(of: faceID), let b = flatPlane(of: stop.id),
               let s0 = ModelerSweep.startFrame(of: path, hold: hold),
-              let s1 = ModelerSweep.frame(of: path, hold: hold, at: 1) else { return nil }
+              let s1 = ModelerSweep.frame(of: path, hold: hold, at: 1),
+              let a = joinNormal(of: faceID, along: s0.along), let b = joinNormal(of: stop.id, along: s1.along) else { return nil }
         let limit = ModelerBlend.shallowestMeeting
-        guard ModelerBlend.meeting(s0.along, a.normal) < limit, ModelerBlend.meeting(s1.along, b.normal) < limit else { return nil }
+        guard ModelerBlend.meeting(s0.along, a) < limit, ModelerBlend.meeting(s1.along, b) < limit else { return nil }
         let pts = path.joints(detail: .standard).points
         guard let first = pts.first, let last = pts.last else { return nil }
         let chord = last - first
         let length = zip(pts, pts.dropFirst()).reduce(0) { $0 + ($1.1 - $1.0).length }
         guard length > 0 else { return nil }
-        let nA = a.normal.normalized
-        var nB = b.normal.normalized
+        let nA = a.normalized
+        var nB = b.normalized
         if nB.dot(nA) < 0 { nB = -nB }
         // The path's own plane, or for a straight path the shapes' facing
         // with its part along the path taken out.
@@ -229,12 +229,26 @@ extension ModelerBody {
         return plane
     }
 
-    /// The outline of a lone flat face or shape as pieces, laid into `plane`.
+    /// The way an end of a flat join faces: a face's or shape's plane, a
+    /// curve's own plane, and for a straight line the plane holding it and
+    /// the path's way `d` there (nil when the path runs along it).
+    func joinNormal(of id: Int, along d: Vec3) -> Vec3? {
+        if let flat = flatPlane(of: id) { return flat.normal }
+        guard let (pts, own) = lineShape(id), let first = pts.first, let last = pts.last else { return nil }
+        if let own { return own.normal }
+        let n = d.cross(last - first)
+        return n.length > 1e-12 ? n.normalized : nil
+    }
+
+    /// The outline of a lone flat face or shape as pieces, laid into `plane`;
+    /// a line or a curve runs out along itself and back.
     func joinLoop(_ id: Int, in plane: ModelerPlane) throws -> ModelerJoinLoop {
         var start: Vec3
         var segs: [ModelerPathSegment]
         if let shape = paths?[id], shape.flatPlane() != nil {
             (start, segs) = (shape.start, shape.segments)
+        } else if isLineEnd(id), let line = paths?[id], let back = line.reversed() {
+            (start, segs) = (line.start, line.segments + back.segments)
         } else {
             guard let face = faces[id], face.loops.count == 1, let loop = face.loops.first else {
                 throw ModelerError.wouldBreak("a shape with a hole cannot be joined yet")

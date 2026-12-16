@@ -181,6 +181,15 @@ struct ModelerBlendMatch {
     /// Columns that are a corner of every shape (drawn as an edge).
     var cornerAll: [Bool] { (0..<(rows.first?.count ?? 0)).map { c in corner.allSatisfy { $0[c] } } }
 
+    /// `degenerate[k]`: shape k is a line or a curve, not a closed shape
+    /// (an outline that runs out along it and back, with no area).
+    var degenerate: [Bool]
+    /// Every shape is a line or a curve: the blend is an open sheet, made of
+    /// the columns from 0 to `halfColumn` (out along the lines) only.
+    var sheet: Bool { !degenerate.isEmpty && degenerate.allSatisfy { $0 } }
+    /// The column at the far end of the lines (half way round), for a sheet.
+    var halfColumn: Int
+
     init(start: ModelerProfile, blend: ModelerBlend, detail: ModelerDetail) throws {
         let profiles = [start] + blend.sections.map(\.profile)
         guard profiles.allSatisfy(\.holes.isEmpty) else {
@@ -193,11 +202,20 @@ struct ModelerBlendMatch {
             }
             at.append(min(1, s.at))
         }
-        // Each outline anticlockwise, as flat points with its corners.
+        // Each outline anticlockwise, as flat points with its corners. A line
+        // or a curve (out along it and back, no area) is kept as its way out
+        // mirrored exactly, so its two sides meet point for point.
         var loops: [[ModelerXY]] = []
         var corners: [[Bool]] = []
+        var degenerate: [Bool] = []
         for p in profiles {
             var (pts, corner) = p.outline.points(detail: detail)
+            if let line = Self.mirrored(pts, corner) {
+                loops.append(line.points)
+                corners.append(line.corner)
+                degenerate.append(true)
+                continue
+            }
             guard pts.count >= 3 else { throw ModelerError.tooFewCorners }
             let area = ModelerTriangulate.signedArea(pts.map { ($0.x, $0.y) })
             guard abs(area) > 1e-14 else { throw ModelerError.tooFewCorners }
@@ -208,46 +226,109 @@ struct ModelerBlendMatch {
             }
             loops.append(pts)
             corners.append(corner)
+            degenerate.append(false)
         }
         let walked = loops.map(Walked.init)
-        // Each shape's seam turned to lie nearest the one before.
+        // The first line among the shapes: every column is read folded onto
+        // its way out, so a column and its mirror (the same point of the line,
+        // on its other side) are one place.
+        let k0 = degenerate.firstIndex(of: true)
+        // Each shape's seam turned to lie nearest the one before. A line after
+        // the first one is turned by a whole half or not at all, so all the
+        // lines fold the same way.
         var offset = [0.0]
         for k in 1..<max(1, walked.count) {
+            if let k0, k > k0, degenerate[k] {
+                let same = offset[k0], flipped = offset[k0] + 0.5
+                let pick = Self.turnCost(walked[k - 1], offset[k - 1], walked[k], same)
+                    <= Self.turnCost(walked[k - 1], offset[k - 1], walked[k], flipped) ? same : flipped
+                let turn = (blend.sections[k - 1].turn * 2).rounded() / 2
+                offset.append(pick + turn)
+                continue
+            }
             let best = Self.bestTurn(walked[k - 1], from: offset[k - 1], walked[k])
             offset.append(best + blend.sections[k - 1].turn)
+        }
+        func frac(_ u: Double) -> Double {
+            var f = u - u.rounded(.down)
+            if f >= 1 - 1e-12 { f = 0 }
+            return f
         }
         // The columns: every shape's own points, read on the common turn.
         var marks: [(u: Double, corner: Bool)] = []
         for (k, w) in walked.enumerated() {
             for (i, s) in w.cumulative.dropLast().enumerated() {
-                var u = s / w.length - offset[k]
-                u -= u.rounded(.down)
-                if u >= 1 - 1e-12 { u = 0 }
-                marks.append((u, corners[k][i]))
+                marks.append((frac(s / w.length - offset[k]), corners[k][i]))
             }
         }
-        marks.sort { $0.u < $1.u }
         // Places closer than this along the outline are one column; a corner
         // wins the place when only one of them is a corner.
         let merge = 1e-3
-        var columns: [(u: Double, corner: Bool)] = []
-        for m in marks {
-            if let last = columns.last, m.u - last.u < merge, !(m.corner && last.corner) {
-                if m.corner, !last.corner { columns[columns.count - 1] = m }
-                continue
+        func merged(_ marks: [(u: Double, corner: Bool)]) -> [(u: Double, corner: Bool)] {
+            var columns: [(u: Double, corner: Bool)] = []
+            for m in marks.sorted(by: { $0.u < $1.u }) {
+                if let last = columns.last, m.u - last.u < merge, !(m.corner && last.corner) {
+                    if m.corner, !last.corner { columns[columns.count - 1] = m }
+                    continue
+                }
+                columns.append(m)
             }
-            columns.append(m)
+            return columns
         }
-        // The seam (column 0) is the start shape's start.
-        if let last = columns.last, columns.count > 1, 1 - last.u < merge, !(last.corner && (columns.first?.corner ?? false)) {
-            if last.corner { columns[0] = (0, true) }
-            columns.removeLast()
+        // `fold[c]`: for a blend with a line, where column c lies on the first
+        // line's way out (0 to 0.5).
+        var columns: [(u: Double, corner: Bool)]
+        var fold: [Double] = []
+        if let k0 {
+            func folded(_ u: Double) -> Double {
+                let v = frac(u + offset[k0])
+                return min(v, 1 - v)
+            }
+            // A line is read finely along its length (it has only its ends
+            // as points when straight), so a panel between two lines bends
+            // smoothly and a wedge's sides run evenly to its edge.
+            let along = max(16, min(256, Int((Double.pi / max(detail.maxAngle, 1e-3)).rounded(.up))))
+            var half = marks.map { (u: folded($0.u), corner: $0.corner) }
+            half += (0...along).map { (u: 0.5 * Double($0) / Double(along), corner: false) }
+            var places = merged(half)
+            // The line's two ends are always places of their own.
+            if let first = places.first, first.u != 0 { places[0].u = 0 }
+            if let last = places.last, abs(last.u - 0.5) < merge { places[places.count - 1].u = 0.5 } else { places.append((0.5, false)) }
+            var both: [(u: Double, corner: Bool, fold: Double)] = []
+            for p in places {
+                both.append((frac(p.u - offset[k0]), p.corner, p.u))
+                if p.u > 0, p.u < 0.5 { both.append((frac(1 - p.u - offset[k0]), p.corner, p.u)) }
+            }
+            both.sort { $0.u < $1.u }
+            // The seam (column 0) is the start shape's start.
+            if let zero = both.indices.min(by: { min(both[$0].u, 1 - both[$0].u) < min(both[$1].u, 1 - both[$1].u) }) {
+                both = Array(both[zero...] + both[..<zero])
+                both[0].u = 0
+            }
+            columns = both.map { ($0.u, $0.corner) }
+            fold = both.map(\.fold)
+        } else {
+            columns = merged(marks)
+            // The seam (column 0) is the start shape's start.
+            if let last = columns.last, columns.count > 1, 1 - last.u < merge, !(last.corner && (columns.first?.corner ?? false)) {
+                if last.corner { columns[0] = (0, true) }
+                columns.removeLast()
+            }
+            if let first = columns.first, first.u != 0 { columns[0].u = 0 }
         }
-        if let first = columns.first, first.u != 0 { columns[0].u = 0 }
         guard columns.count >= 3 else { throw ModelerError.tooFewCorners }
         var rows: [[ModelerXY]] = []
         var cornerRows: [[Bool]] = []
         for (k, w) in walked.enumerated() {
+            if let k0, degenerate[k] {
+                // Read on the way out only: a column and its mirror are the
+                // very same point.
+                let same = abs(frac(offset[k] - offset[k0])) < 0.25 || abs(frac(offset[k] - offset[k0]) - 1) < 0.25
+                let f = fold.map { same ? $0 : 0.5 - $0 }
+                rows.append(f.map { w.point(at: $0) })
+                cornerRows.append(f.map { w.hasCorner(at: $0, within: merge, corners: corners[k]) })
+                continue
+            }
             rows.append(columns.map { w.point(at: $0.u + offset[k]) })
             cornerRows.append(columns.map { c in w.hasCorner(at: c.u + offset[k], within: merge, corners: corners[k]) })
         }
@@ -255,6 +336,50 @@ struct ModelerBlendMatch {
         self.at = at
         self.corner = cornerRows
         self.ease = blend.ease
+        self.degenerate = degenerate
+        self.halfColumn = fold.firstIndex(where: { $0 >= 0.5 }) ?? 0
+        if degenerate.allSatisfy({ $0 }), halfColumn == 0 { throw ModelerError.tooFewCorners }
+    }
+
+    /// A loop that runs out along a line or a curve and back (no area, each
+    /// point met again on the way back) as its way out and that way exactly
+    /// mirrored; nil when it encloses a shape.
+    static func mirrored(_ pts: [ModelerXY], _ corner: [Bool]) -> (points: [ModelerXY], corner: [Bool])? {
+        let n = pts.count
+        guard n >= 2 else { return nil }
+        var cum = [0.0]
+        for i in 0..<n {
+            let a = pts[i], b = pts[(i + 1) % n]
+            cum.append(cum[i] + hypot(b.x - a.x, b.y - a.y))
+        }
+        guard let total = cum.last, total > 1e-12 else { return nil }
+        let area = ModelerTriangulate.signedArea(pts.map { ($0.x, $0.y) })
+        guard abs(area) <= 1e-9 * total * total else { return nil }
+        // The turn back: the point half way round.
+        guard let ib = (1..<n).min(by: { abs(cum[$0] - total / 2) < abs(cum[$1] - total / 2) }) else { return nil }
+        let out = Array(pts[0...ib])
+        // Each point of the way back lies on the way out.
+        let back = Array(pts[ib...]) + [pts[0]]
+        let reach = 1e-6 * total
+        func near(_ p: ModelerXY) -> Bool {
+            for i in 0..<(out.count - 1) {
+                let a = out[i], b = out[i + 1]
+                let d = ModelerBody.distance(from: p.v3, toSegment: a.v3, b.v3)
+                if d <= reach + 1e-12 { return true }
+            }
+            return false
+        }
+        guard back.allSatisfy(near) else { return nil }
+        let outCorner = Array(corner[0...ib])
+        return (out + out.dropFirst().dropLast().reversed(), outCorner + outCorner.dropFirst().dropLast().reversed())
+    }
+
+    /// How far apart `a` turned by `aTurn` and `b` turned by `bTurn` lie,
+    /// both centred and scaled to the same size.
+    static func turnCost(_ a: Walked, _ aTurn: Double, _ b: Walked, _ bTurn: Double) -> Double {
+        let n = 128
+        let pa = a.normalised(samples: n, turn: aTurn), pb = b.normalised(samples: n, turn: bTurn)
+        return zip(pa, pb).reduce(0) { $0 + ($1.0.x - $1.1.x) * ($1.0.x - $1.1.x) + ($1.0.y - $1.1.y) * ($1.0.y - $1.1.y) }
     }
 
     /// The shape a fraction `t` of the way along the path: on a smooth curve

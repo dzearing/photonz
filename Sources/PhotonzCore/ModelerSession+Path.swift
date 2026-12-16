@@ -19,7 +19,9 @@ import Foundation
 // handed). Two turns until others are typed.
 //
 // Follow Path (U): click the profile face (or have it picked with Select),
-// then click the path, or another face to go round its outline. One step.
+// a shape, or a line or a curve drawn on its own (a wedge's sharp edge, a
+// panel's side), then click the path, or another face to go round its
+// outline. One step.
 // Option tapped switches level hold (a handrail stays upright) and turning
 // with the path (a banked tube); the view says which.
 
@@ -184,9 +186,10 @@ extension ModelerSession {
     }
 
     /// What Follow Path will carry: a shape clicked (a drawn closed flat
-    /// path), else the one face picked, when it is flat.
+    /// path) or a line or a curve clicked (an end a wedge or a panel starts
+    /// from), else the one face picked, when it is flat.
     public var followProfile: Int? {
-        if let profileShape, body.isShape(profileShape) { return profileShape }
+        if let profileShape, body.isShape(profileShape) || body.isLineEnd(profileShape) { return profileShape }
         guard picks.count == 1, case .face(let id) = picks[0], case .plane? = body.faces[id]?.surface else { return nil }
         return id
     }
@@ -200,7 +203,16 @@ extension ModelerSession {
                 picks = []
                 return nil
             }
-            if let face = hit.face, case .plane? = body.faces[face]?.surface { picks = [.face(face)] }
+            if let face = hit.face, case .plane? = body.faces[face]?.surface {
+                picks = [.face(face)]
+                return nil
+            }
+            // A line or a curve drawn on its own (a wedge's edge), where no
+            // face is under the pointer.
+            if let line = picker.path(along: ray).flatMap({ body.isLineEnd($0) ? $0 : nil }) {
+                profileShape = line
+                picks = []
+            }
             return nil
         }
         if let path = picker.path(along: ray, excluding: profile) {
@@ -253,6 +265,8 @@ extension ModelerSession {
         let shapes = Set((after.paths ?? [:]).keys).subtracting((before.paths ?? [:]).keys)
         if made.isEmpty, shapes.contains(where: { after.isShape($0) }) { return "Joined 2 shapes" }
         let trims = made.compactMap { try? after.sweeps?[$0]?.mesh() }.reduce(0) { $0 + $1.trimmedAt.count }
+        // Lines at both ends make an open panel.
+        if made.contains(where: { after.sweeps?[$0]?.blend != nil && after.sweeps?[$0]?.capped == false }) { return "Made a panel" }
         let blended = made.compactMap { after.sweeps?[$0]?.blend?.sections.count }.reduce(0, +)
         return followNotice(stoodSquare: stood, trims: trims, blended: blended)
     }

@@ -1,0 +1,31 @@
+{
+  "feature": "Follow Path from a line or a curve: wedges and panels",
+  "epic": "modeler-3d",
+  "summary": "An end of Follow Path can now be a single line or curve, not only a shape. A line on the ground with a path from it to an upright square makes a closed wedge whose sharp edge is the line; two lines (or a line and a curve) make an open panel; lines and path all in one plane make one flat face.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open the modelling view (Model a Solid). Walks: modeler-follow-path-wedge-walk (by hand) and modeler-blend-edge-ends-walk (the test set through the agent tool).",
+  "switched": {},
+  "try": [
+    { "do": "With the Path tool (A), click a point on the ground and a second point half a metre along, then press Return: a lone line.", "shot": "2026-12-16-edge-ends-1-drawn-sc.png" },
+    { "do": "Draw an upright square a metre behind it (Rectangle, R, then the Left arrow), and a path (A) from the middle of the line to the square's bottom edge." },
+    { "do": "Press U, click the line, then click the path: one closed wedge, the line its sharp edge, the square its back. The notice says Blended 2 shapes.", "shot": "2026-12-16-edge-ends-3-wedge-sc.png" },
+    { "do": "Switch to the Right view: the wedge's side is a triangle from the line up to the square's top.", "shot": "2026-12-16-edge-ends-5-wedge-right-sc.png" },
+    { "do": "Press Command Z once: the line, the square and the path come back as drawn.", "shot": "2026-12-16-edge-ends-6-undone-sc.png" },
+    { "do": "Draw a line on the ground, a standing line a metre behind it, and a path joining them; press U, click the first line, click the path: a twisted open panel (Made a panel).", "shot": "2026-12-16-edge-ends-8-panel-sc.png" },
+    { "do": "Under a real light: the straight edge flowing into a Bezier arch, the panel you described, and two curves making one smooth sheet.", "shot": "2026-12-16-edge-ends-f-iso-sc.png" },
+    { "do": "The S curve on the ground into a standing arch, as a smooth sheet.", "shot": "2026-12-16-edge-ends-s-iso-sc.png" }
+  ],
+  "evaluate": [
+    "Is clicking the line first, then the path, how you expected to make the wedge?",
+    "Does the panel from a straight edge into an arch look like the one you described?",
+    "Should a lone line with no path drawn on to a shape be refused (it is now), or carried along the path as a flat ribbon?",
+    "Is Made a panel the right word for what lines at both ends make?"
+  ],
+  "rough": [
+    "The wedge's side is not a perfect flat triangle: the square's whole upright side is matched to a short stretch near the line's end rather than to its very end point, so a soft shading band crosses the side (flat within about a degree, measured). Left in the task log; the loft task (surfaces-from-curves-blend-through-cross-section) is where matching rules get richer.",
+    "Under the real light on the canvas the model is drawn larger than and outside its own layer box after set_camera (see the w and f pictures); filed as a-modelled-solid-placed-on-the-canvas-under-the.",
+    "A model whose first step is a lone line had nothing to draw, so the modelling view said Can't do that here; it now holds such steps until a step makes faces, and they land together as the model's first undo. An agent's model_solid still refuses lines alone in a new model; the skill says to send the ends, path and followPath in one call.",
+    "A line can only be an end, never a shape in the middle of the path; a flat join takes exactly two ends.",
+    "No mock covers Follow Path's line ends; built to the user's words of 2026-12-15 (a line at one end with a path from its midpoint to an upright square makes a wedge; edge to edge makes a quad).",
+    "Still open on this task: reshaping an end shape after the blend at 60 fps with a seam marker, a custom ease curve with a picture per ease, holes, flat models drawing on the canvas (a-flat-model-with-no-thickness-shows-on-the-canv)."
+  ]
+}

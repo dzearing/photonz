@@ -1,0 +1,199 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-blend-edge-ends-walk",
+ "seed": "Follow Path from a line or a curve at Next defaults, no flag changed (task follow-path-blends-from-one-shape-into-another-a): through model_solid, each end kept exactly where it was drawn, each case its own layer under a real window light: (w) the user's wedge, a line on the ground to an upright square from the line's middle; (v) the same from the line's end; (q) two parallel lines make one flat quad; (t) a line to an upright line, a twisted open panel; (f) the user's panel, a straight edge to a Bezier arch; (s) two curves, a smooth sheet.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_light",
+   "arguments": "{\"kind\": \"window\", \"angle\": 140, \"altitude\": 35, \"softness\": 0.6, \"haze\": 0, \"dust\": 0, \"floor\": \"matte\", \"floorColor\": \"#D8D4CC\", \"environment\": \"studio\", \"strength\": 0.8}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_camera",
+   "arguments": "{\"tip\": 28, \"swing\": -35}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"lock_layer\", \"arguments\": {\"layers\": [\"$layer(Background)\"], \"on\": false}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Background)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.25, 0, 0], [0.25, 0, 0]]}, {\"drawPath\": [[-0.25, 0, 1], [0.25, 0, 1], [0.25, 0.5, 1], [-0.25, 0.5, 1], [-0.25, 0, 1]], \"closed\": true}, {\"drawPath\": [[0, 0, 0], [0, 0, 1]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Edge w\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "w-iso",
+   "note": "(w) The user's wedge: a line on the ground, a path along the ground from its middle to an upright square: a closed wedge, the line its sharp edge, the square its back, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "w-iso"
+  },
+  {
+   "do": "snapshot",
+   "name": "w-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Edge w)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.25, 0, 0], [0.25, 0, 0]]}, {\"drawPath\": [[-0.25, 0, 1], [0.25, 0, 1], [0.25, 0.5, 1], [-0.25, 0.5, 1], [-0.25, 0, 1]], \"closed\": true}, {\"drawPath\": [[-0.25, 0, 0], [-0.25, 0, 1]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Edge v\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "v-iso",
+   "note": "(v) The same wedge with the path leaving the line at its end, not its middle, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "v-iso"
+  },
+  {
+   "do": "snapshot",
+   "name": "v-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Edge v)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.5, 0, 0], [0.5, 0, 0]]}, {\"drawPath\": [[-0.3, 0.6, 1], [0.3, 0.6, 1]]}, {\"drawPath\": [[0, 0, 0], [0, 0.6, 1]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Edge q\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "q-iso",
+   "note": "(q) Two parallel lines, one on the ground and one 60 cm up a metre back, joined by a path: one flat four sided face whose corners are the lines' ends, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "q-iso"
+  },
+  {
+   "do": "snapshot",
+   "name": "q-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Edge q)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.5, 0, 0], [0.5, 0, 0]]}, {\"drawPath\": [[0, 0, 1], [0, 0.8, 1]]}, {\"drawPath\": [[0, 0, 0], [0, 0, 1]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Edge t\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "t-iso",
+   "note": "(t) A line on the ground and an upright line a metre on: a twisted four sided panel, open, its corners the lines' ends, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "t-iso"
+  },
+  {
+   "do": "snapshot",
+   "name": "t-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Edge t)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.5, 0, 0], [0.5, 0, 0]]}, {\"drawPath\": [[-0.5, 0, 1], {\"curve\": [[-0.5, 0.5, 1], [0.5, 0.5, 1], [0.5, 0, 1]]}]}, {\"drawPath\": [[0, 0, 0], [0, 0.375, 1]]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Edge f\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "f-iso",
+   "note": "(f) The user's panel: a straight edge on the ground and a Bezier arch standing a metre on, joined by a path: one smooth open sheet, the arch its far edge as a true curve, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "f-iso"
+  },
+  {
+   "do": "snapshot",
+   "name": "f-iso"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_layer",
+   "arguments": "{\"layer\": \"$layer(Edge f)\", \"visible\": false}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[-0.5, 0, 0], {\"curve\": [[-0.2, 0, 0.25], [0.2, 0, -0.25], [0.5, 0, 0]]}]}, {\"drawPath\": [[-0.5, 0, 1.2], {\"curve\": [[-0.5, 0.6, 1.2], [0.5, 0.6, 1.2], [0.5, 0, 1.2]]}]}, {\"drawPath\": [[0, 0, 0], {\"curve\": [[0, 0, 0.6], [0, 0.2, 1.0], [0, 0.45, 1.2]]}]}, {\"followPath\": {\"profile\": 1, \"path\": 3, \"hold\": \"level\"}}], \"name\": \"Edge s\", \"material\": \"soft-touch-plastic\", \"color\": \"#3D7FCF\", \"frame\": {\"x\": 460, \"y\": 200, \"width\": 1000, \"height\": 680}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "s-iso",
+   "note": "(s) Two curves: an S curve on the ground and an arch standing a metre on, joined along a curved path: a smooth sheet, under a real window light, iso"
+  },
+  {
+   "do": "render",
+   "name": "s-iso"
+  },
+  {
+   "do": "snapshot",
+   "name": "s-iso"
+  }
+ ]
+}

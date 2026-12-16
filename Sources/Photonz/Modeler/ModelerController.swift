@@ -95,6 +95,10 @@ final class ModelerController {
     /// The guides as the document has them: when the session's differ, the
     /// tape measure laid one or Delete took one, and the document is told.
     @ObservationIgnored private var keptGuides: [ModelerGuide] = []
+    /// Steps a new model took before it had anything to draw (a lone line
+    /// drawn first, to sweep from later): held in the view until a step
+    /// leaves faces to draw, then landed with it as the model's first undo.
+    @ObservationIgnored private var heldSteps: [ModelerStep] = []
 
     func bump() {
         // A carry that ended without landing (Esc, another tool) puts the
@@ -734,10 +738,12 @@ final class ModelerController {
     /// Runs `steps` as one undo step on the layer (making it if need be).
     func apply(_ steps: [ModelerStep]) {
         guard let editor else { return }
+        let held = layerID == nil ? heldSteps : []
         do {
             let before = session.body
-            let (id, body) = try editor.modelSolid(layerID, steps: steps, colorHex: colorHex, part: openPart)
+            let (id, body) = try editor.modelSolid(layerID, steps: held + steps, colorHex: colorHex, part: openPart)
             layerID = id
+            heldSteps = []
             session.replaceBody(body)
             bump()
             if let words = ModelerSession.followNotice(steps, before: before, after: body) { say(words) }
@@ -746,6 +752,14 @@ final class ModelerController {
             var label = "Can't do that here"
             do {
                 try trial.run(steps)
+                // A new model with only lines and paths so far: nothing to
+                // draw yet, so the view holds them.
+                if layerID == nil, openPart == nil, trial.faces.isEmpty, (trial.sweeps ?? [:]).isEmpty, trial.paths != nil {
+                    heldSteps = held + steps
+                    session.replaceBody(trial)
+                    bump()
+                    return
+                }
             } catch let failure as ModelerStepFailure {
                 if let reason = failure.reason { label = ModelerSession.label(for: reason) }
             } catch {}

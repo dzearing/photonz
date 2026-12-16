@@ -414,9 +414,10 @@ extension ModelerBody {
         case .drawPath(let path):
             return try addPath(path)
         case .followFace(let choice, let along, let hold, let capped, let into, let ease):
-            // A shape (a drawn closed flat path) is a profile as a face is.
+            // A shape (a drawn closed flat path) is a profile as a face is, and
+            // a drawn line or curve is an end (a wedge's edge, a panel's side).
             var fid: Int
-            if case .id(let id) = choice, isShape(id) {
+            if case .id(let id) = choice, isShape(id) || isLineEnd(id) {
                 fid = id
             } else {
                 fid = try face(choice, last: last)
@@ -694,7 +695,9 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             var length = 0.0
             let V = m.joints.count
             for s in m.runs.indices { length += (m.joints[(s + 1) % V] - m.joints[s]).length }
-            let vol = m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }
+            // An open skin (ends left open, a panel) holds no volume.
+            let holds = m.closed || (sweep?.capped ?? true)
+            let vol = holds ? m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 } : 0
             return Sweep(id: id, hold: sweep?.hold.rawValue ?? "follow", closed: m.closed, capped: sweep?.capped ?? true,
                          length: Self.rounded(length), volume: Self.rounded(vol),
                          trimmedAt: m.trimmedAt.isEmpty ? nil : m.trimmedAt.map(Self.triple),
@@ -844,7 +847,7 @@ extension AgentTools {
                 "whole": ["type": "boolean"],
                 "copies": ["type": "integer", "minimum": 1],
                 "between": ["type": "integer", "minimum": 1],
-                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a trim round an opening, a rail along a coil, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, for what a hand slides along on a slope); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one face but not the other it is refused; two flat shapes and a path all in one plane join into one flat shape, its id the answer's); \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut or easeInOut says where along the path the change happens.", "properties": [
+                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a trim round an opening, a rail along a coil, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, for what a hand slides along on a slope); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one face but not the other it is refused; two flat shapes and a path all in one plane join into one flat shape, its id the answer's); a line or curve (an open drawPath) is an end too, met anywhere along it: line to shape makes a wedge, line to line an open panel; \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut or easeInOut says where along the path the change happens.", "properties": [
                     "profile": ["type": ["array", "object", "integer", "string"]],
                     "holes": ["type": "array"],
                     "path": ["type": ["array", "object", "integer"]],

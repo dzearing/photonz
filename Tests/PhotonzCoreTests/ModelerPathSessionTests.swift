@@ -128,6 +128,27 @@ struct ModelerPathSessionTests {
         #expect(body.sweeps?.first?.value.path.closed == true)
     }
 
+    @Test("Follow Path from a line by hand: click the line, then the path; the step names the line as the profile")
+    func followFromALine() throws {
+        var body = ModelerBody()
+        let line = try body.addPath(ModelerSweepPath(start: Vec3(0.75, 0, 0.5), segments: [.line(to: Vec3(1.25, 0, 0.5))]))
+        let sq = [Vec3(0.75, 0, -0.5), Vec3(1.25, 0, -0.5), Vec3(1.25, 0.5, -0.5), Vec3(0.75, 0.5, -0.5)]
+        _ = try body.addPath(ModelerSweepPath(start: sq[0], segments: sq.dropFirst().map { .line(to: $0) }, closed: true))
+        let pid = try body.addPath(ModelerSweepPath(start: Vec3(1, 0, 0.5), segments: [.line(to: Vec3(1, 0, -0.5))]))
+        var s = ModelerSession(body: body)
+        s.camera = ModelerCamera(target: Vec3(1, 0, 0), yaw: 0.6, pitch: 0.5, distance: 5)
+        s.setTool(.followPath)
+        let first = try Self.press(&s, Vec3(1.15, 0, 0.5))
+        #expect(first == nil)
+        #expect(s.followProfile == line)
+        let stepsRaw = try Self.press(&s, Vec3(1, 0, 0))
+        let steps = try #require(stepsRaw)
+        #expect(steps == [.followFace(.id(line), along: .path(pid), hold: .level, capped: true)])
+        try body.run(steps)
+        #expect(body.sweeps?.count == 1)
+        #expect(ModelerSession.followNotice(steps, before: s.body, after: body) == "Blended 2 shapes")
+    }
+
     @Test("Follow Path with no face picked: a click on a path or empty ground does nothing")
     func nothingPickedNothingDone() throws {
         var (s, _) = try Self.start()

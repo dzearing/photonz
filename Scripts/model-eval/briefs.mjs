@@ -237,6 +237,24 @@ export const briefs = [
     },
   },
   {
+    id: 'canopy-sheet',
+    nouns: ['canopy'],
+    ask: 'Model a thin canopy: one smooth curved sheet whose front edge is a straight 1.2 m line on the floor and whose back edge is an arch 1.2 m across and 500 mm tall at its middle, standing 800 mm behind the front edge.',
+    measure(parts) {
+      const s = sizes(parts, [0.5, 0.8, 1.2], '500 x 800 x 1200 mm');
+      const sheets = sweeps(parts).filter(w => (w.blendsInto || 0) >= 1 && !w.capped);
+      const o = overall(parts);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'one sheet flowing from the straight edge into the arch', pass: sheets.length === 1, detail: `${sheets.length} open blended sheets of ${sweeps(parts).length} sweeps` },
+          { name: 'stands on the floor', pass: Math.abs(o.lo[1]) <= 0.01, detail: `lowest point ${(o.lo[1] * 1000).toFixed(1)} mm` },
+        ],
+      };
+    },
+  },
+  {
     id: 'lid-opens-on-its-hinge',
     nouns: ['chest', 'lid'],
     ask: 'On a new 4 second video, model a wooden chest 0.8 m wide, 0.5 m deep and 0.5 m tall: a box with a separate lid 5 cm thick on top, counted in the height. Over the first 2 seconds the lid swings open 100 degrees on its back edge, the way a real chest opens, and the box does not move.',
