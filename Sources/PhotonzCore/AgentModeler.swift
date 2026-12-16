@@ -29,6 +29,21 @@ public struct ModeledSolid: Hashable, Codable, Sendable {
     /// Its parts (`ModelerParts.swift`): bodies of their own beside the
     /// loose one, in groups, as the Layers list shows them. Nil is none.
     public var parts: [ModelerPart]?
+    /// Keys inside the model: its parts and groups moving, turning, growing
+    /// and fading on the timeline (`ModelerPartKeys.swift`). Nil is none.
+    public var partKeys: [ModelerPartKeys]?
+    /// Whether its model file holds a node of its own per part, so a part's
+    /// keys move that node alone. Nil is a file made before parts could be
+    /// keyed: keying one makes the file again.
+    public var partNodes: Bool?
+    /// Where each part stands at the moment being drawn: set only on the
+    /// copy of the layer handed to the renderer
+    /// (`Layer.withModelPartsShown`), never kept in the file.
+    public var shownPoses: [UUID: ModelerPartPose]?
+
+    enum CodingKeys: String, CodingKey {
+        case body, colorHex, guides, parts, partKeys, partNodes
+    }
 
     /// The kind a body's bytes are kept as.
     public static let fileExtension = "pzsolid"

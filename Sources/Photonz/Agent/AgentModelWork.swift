@@ -26,9 +26,33 @@ enum AgentModelWork {
             return try setDevice(AgentDocuments.editor(id).get(), call)
         case .setBlueprint(let id, let call):
             return try setBlueprint(AgentDocuments.editor(id).get(), call)
+        case .keyPart(let id, let call):
+            return try keyPart(AgentDocuments.editor(id).get(), call)
         default:
             throw Failure("not a model request")
         }
+    }
+
+    /// key_part: one part or group of a modelled solid keyed on the
+    /// timeline (`AgentPartKeys.swift`), as one undo step.
+    private static func keyPart(_ editor: EditorState, _ call: AgentKeyPart) throws -> Answer {
+        guard editor.document != nil else { throw Failure("key_part: no document is open.") }
+        // A model file made before parts could be keyed is written again
+        // with a node per part, so the keys move that part alone.
+        if let id = UUID(uuidString: call.layer), let layer = editor.document?.layer(id: id),
+           let modeled = layer.model?.modeled, !modeled.partTree.isEmpty, modeled.partNodes != true {
+            _ = try? editor.settleModel(layer, modeled)
+        }
+        guard var changed = editor.document else { throw Failure("key_part: no document is open.") }
+        let answer: AgentPartKeysSet
+        switch changed.agentKeyPart(call, bounds: { editor.modelRowBounds($0) }) {
+        case .success(let made): answer = made
+        case .failure(let refused): throw Failure(refused.message)
+        }
+        if changed.isKeyedPicture, !editor.isKeyedPicture { editor.beginPictureLap() }
+        editor.asOneUndoStep { editor.perform { $0 = changed } }
+        if let id = UUID(uuidString: call.layer) { editor.selectLayer(id) }
+        return .json(answer)
     }
 
     private static func addModel(_ editor: EditorState, _ call: AgentModelCall) throws -> Answer {

@@ -122,7 +122,10 @@ async function measureOne(id, dir, seconds, exit) {
   let measured = { error: null, checks: [{ name: 'built a modelled solid', pass: false, detail: 'no model_solid answer survived' }] };
   const pieces = measuredParts(parts);
   if (pieces.length) {
-    measured = brief.measure(pieces);
+    // What key_part answered, for a brief that animates parts.
+    const keyed = results.filter(r => !r.error && r.use?.name === 'mcp__photonz__key_part')
+      .map(r => ({ input: r.use.input, answer: parseJSON(r.text) })).filter(k => k.answer);
+    measured = brief.measure(pieces, { keyed });
     measured.checks.unshift({ name: 'built a modelled solid', pass: true, detail: `${pieces.length} part(s): ${pieces.map(p => p.name).join(', ')}` });
   }
   const score = {

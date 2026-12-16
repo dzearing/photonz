@@ -24791,3 +24791,11 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Frame All and Frame Selection count parts (a model all of parts framed nothing before).
 - Walk `modeler-component-copies-walk`; model-eval brief `shelf-of-parts` passes from the skill alone (0.0% size error, 11 calls, uses arrange).
 - Next on the task: drawing at the top level onto another part's face, snapping to faint parts, drag to regroup, sweeps and smooth objects following a moved part, the house rebuilt with a component window.
+
+## 2026-12-16: parts of a model keyed on a video, pass 1
+
+- A part or group of a modelled solid keys move (x, y, z metres from where it was built), turn (degrees about its pivot or hinge), size and opacity on the timeline. Each keyed value is a `LayerMotion` (the timeline's own keys and curves) kept on the model beside its parts (`ModeledSolid.partKeys`, `ModelerPartKeys.swift`); a part's pivot is stored on its row (`ModelerPart.pivot`). At a moment, `Layer.moved(toMotionTimeMS:)` hands the renderer each part's pose (`ModeledSolid.shownPoses`, never saved); groups carry their parts, inside out.
+- A model with parts is now written a SceneKit node per part (`PrimitiveModel.make(_ assembly:)`, surfaces keep their names), so a frame only re-poses nodes (`ModelRenderer.poseParts`), nothing rebuilt; the real-light mesh is read posed about the rest middle (`LitMesh.make(modelData:fileExtension:posed:)`), a part under half opacity left out. Older models are re-written on their first key.
+- Agent tool `key_part` (`AgentPartKeys.swift`), taught in `recipes/modeling.md`; model-eval brief `lid-opens-on-its-hinge` passes from the skill alone (size error 0, hinge on the back edge, opens upward, 12 calls).
+- Walk `model-part-keys-door-roof-walk`: the door turns on its left edge and the roof lifts while the walls hold; playing 60 of 60 frames over 2 s, 1.3 ms a picture. Audit `queue/audits/2026-12-16-model-part-keys.json`.
+- Next on the task: part rows folded under the model on the timeline (mock first) with a one-click hinge, shape values keyed from step history, material and colour keys, the assembling-house reel.

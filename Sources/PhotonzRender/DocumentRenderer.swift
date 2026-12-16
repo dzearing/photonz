@@ -681,6 +681,8 @@ public final class DocumentRenderer: @unchecked Sendable {
                                       screens: screens)
         shot.border = seen.border
         shot.worn = model.worn
+        // A model's keyed parts, where they stand now (`ModelerPartKeys.swift`).
+        shot.partPoses = model.modeled?.shownPoses ?? [:]
         // Words, a picture or a clip put on a face, drawn as they are now.
         shot.sheets = Self.faceSheets(of: layer, in: document) { shown in
             self.facePicture(shown, in: document, store: store)

@@ -77,6 +77,10 @@ public struct ModelerPart: Hashable, Codable, Sendable, Identifiable {
     /// Where a component's copy stands (`ModelerPartPlace`); nil is where its
     /// body says.
     public var place: ModelerPartPlace?
+    /// What its keys turn and size it about (`ModelerPartKeys.swift`): a
+    /// door's hinge. Nil is the middle of its bounds, upright, written here
+    /// when it is first keyed.
+    public var pivot: ModelerPartPivot?
 
     public init(id: UUID = UUID(), name: String, body: ModelRef) {
         self.id = id

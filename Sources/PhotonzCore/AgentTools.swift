@@ -122,6 +122,7 @@ public enum AgentRequest: Hashable, Sendable {
     case restyleIcon(document: String?, change: AgentIconRestyle)
     // Keys (`AgentKeys.swift`)
     case setKeys(document: String?, call: AgentSetKeys)
+    case keyPart(document: String?, call: AgentKeyPart)
     case removeKeys(document: String?, call: AgentRemoveKeys)
     case setTiming(document: String?, timing: AgentTiming)
     case changeKeys(document: String?, call: AgentChangeKeys)
@@ -390,7 +391,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + flightTools + lightTools + modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool] + maskTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + partKeyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + flightTools + lightTools + modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool] + maskTools
         + musicTools + musicPresetTools + pointerTools + pieceMoveTools + framingTools + watchTools + shotTools + makeReelTools
 
     /// Slice 3: build a picture out of real layers and export it.
@@ -744,6 +745,8 @@ public enum AgentTools {
             return iconRequest(name, args, document: document)
         case _ where keyToolNames.contains(name):
             return keyRequest(name, args, document: document)
+        case _ where partKeyToolNames.contains(name):
+            return partKeyRequest(name, args, document: document)
         case _ where reelToolNames.contains(name):
             return reelRequest(name, args, document: document)
         case _ where titleRestyleToolNames.contains(name):

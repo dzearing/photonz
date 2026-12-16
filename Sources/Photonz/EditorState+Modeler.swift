@@ -123,8 +123,15 @@ extension EditorState {
     func settleModel(_ existing: Layer?, _ modeled: ModeledSolid, frame: CGRect? = nil, name: String? = nil,
                      material: NaturalMaterial?? = nil) throws -> UUID {
         guard let document else { throw ModelerFailure(words: "no document is open.") }
-        let whole = assembledModel(modeled).body
-        guard let made = PrimitiveModel.make(whole, colorHex: modeled.colorHex) else {
+        let assembly = assembledModel(modeled)
+        let whole = assembly.body
+        // A model with parts is written a node per part, so keys can move
+        // one part and leave the rest (`ModelerPartKeys.swift`).
+        var modeled = modeled
+        let split = !modeled.partTree.isEmpty
+        modeled.partNodes = split ? true : nil
+        guard let made = split ? PrimitiveModel.make(assembly, colorHex: modeled.colorHex)
+                : PrimitiveModel.make(whole, colorHex: modeled.colorHex) else {
             throw ModelerFailure(words: "the steps left no faces to draw.")
         }
         let asset = ModelRef(fileExtension: made.fileExtension)

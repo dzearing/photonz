@@ -236,4 +236,60 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'lid-opens-on-its-hinge',
+    nouns: ['chest', 'lid'],
+    ask: 'On a new 4 second video, model a wooden chest 0.8 m wide, 0.5 m deep and 0.5 m tall: a box with a separate lid 5 cm thick on top, counted in the height. Over the first 2 seconds the lid swings open 100 degrees on its back edge, the way a real chest opens, and the box does not move.',
+    measure(parts, { keyed = [] } = {}) {
+      const s = sizes(parts, [0.5, 0.5, 0.8], '500 x 500 x 800 mm (closed)');
+      const turns = keyed.filter(k => k.input?.property === 'turn');
+      const turn = turns[turns.length - 1];
+      const named = (p, n) => { const a = (p.name || '').toLowerCase(), b = String(n).toLowerCase(); return a === b || a.endsWith('/' + b); };
+      const lid = turn && parts.find(p => named(p, turn.answer.part));
+      const values = (turn?.input?.keys || []).map(k => Number(k.value)).filter(Number.isFinite);
+      const swing = values.length ? Math.max(...values) - Math.min(...values) : 0;
+      const pivot = turn?.answer?.pivot;
+      // The hinge runs along the lid's back edge: level, at its back face
+      // (largest or smallest z, or x when the chest stands sideways) and at
+      // its top or bottom, within 2 cm.
+      let hinge = 'no turn keyed';
+      let onEdge = false;
+      if (pivot && lid) {
+        const b = lid.body.bounds, [ax, ay, az] = pivot.axis, [px, py, pz] = pivot.point;
+        const level = Math.abs(ay) < 0.05;
+        const along = Math.abs(ax) > Math.abs(az) ? 0 : 2;
+        const across = along === 0 ? 2 : 0;
+        const atSide = Math.min(Math.abs([px, py, pz][across] - b.min[across]), Math.abs([px, py, pz][across] - b.max[across]));
+        const atHeight = Math.min(Math.abs(py - b.min[1]), Math.abs(py - b.max[1]));
+        onEdge = level && atSide < TOL && atHeight < TOL;
+        hinge = `axis [${pivot.axis}], point [${pivot.point}]; ${level ? 'level' : 'not level'}, ${(atSide * 1000).toFixed(0)} mm from a side face, ${(atHeight * 1000).toFixed(0)} mm from its top or bottom`;
+      }
+      // Its middle, turned the most the keys say about the hinge, rises:
+      // it opens up, not down into the box.
+      let rises = false, rise = 0;
+      if (pivot && lid && values.length) {
+        const b = lid.body.bounds, c = [0, 1, 2].map(i => (b.min[i] + b.max[i]) / 2);
+        const k = pivot.axis, p = pivot.point, v = c.map((x, i) => x - p[i]);
+        const far = values.reduce((m, x) => Math.abs(x) > Math.abs(m) ? x : m, 0) * Math.PI / 180;
+        const cross = [k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0]];
+        const dot = k[0] * v[0] + k[1] * v[1] + k[2] * v[2];
+        const y = v[1] * Math.cos(far) + cross[1] * Math.sin(far) + k[1] * dot * (1 - Math.cos(far));
+        rise = y - v[1];
+        rises = rise > 0.05;
+      }
+      const others = keyed.filter(k => k !== turn && lid && !named(lid, k.answer.part));
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'a separate lid part is keyed to turn', pass: !!lid, detail: turn ? `turn keyed on ${turn.answer.part}` : 'no key_part turn' },
+          { name: 'the lid swings 100 degrees', pass: Math.abs(swing - 100) < 2, detail: `keys span ${swing} degrees` },
+          { name: 'it turns on its back edge', pass: onEdge, detail: hinge },
+          { name: 'it opens upward', pass: rises, detail: `its middle rises ${(rise * 1000).toFixed(0)} mm at the widest key` },
+          { name: 'nothing else is keyed', pass: others.length === 0, detail: others.map(k => k.answer.part).join(', ') || 'only the lid' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

@@ -12,6 +12,21 @@ import PhotonzRender
 
 extension EditorState {
 
+    /// The box round every part inside `row` (itself when it is a part),
+    /// where each stands, in the model's metres; nil when none can be read.
+    func modelRowBounds(_ row: ModelerPart) -> (Vec3, Vec3)? {
+        var box: (Vec3, Vec3)?
+        for part in row.selfAndDescendants where !part.isGroup {
+            guard let (lo, hi) = partBody(part)?.bounds() else { continue }
+            guard let (l, h) = box else {
+                box = (lo, hi)
+                continue
+            }
+            box = (Vec3(min(l.x, lo.x), min(l.y, lo.y), min(l.z, lo.z)), Vec3(max(h.x, hi.x), max(h.y, hi.y), max(h.z, hi.z)))
+        }
+        return box
+    }
+
     /// The parts tree of a modelled layer; empty for anything else.
     func modelParts(_ layerID: UUID) -> ModelerPartTree {
         document?.layer(id: layerID)?.model?.modeled?.partTree ?? ModelerPartTree()

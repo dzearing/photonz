@@ -55,6 +55,20 @@ model wants the model, so do not light a set unless they asked for a picture.
   Left 2; none on a slanted or round face), `center`, `facing` (which way it
   looks), `size` [across, up], `area`, `holes`.
 
+## Animating parts on a video
+
+A model on a video plays its parts on the timeline with `key_part` (`layer`,
+`part` by name, a group carries every part in it): `property` `move` (`value`
+[x, y, z] metres from where it was built), `turn` (degrees about its pivot),
+`size` or `opacity` (percents); `keys` with `seconds`, `value` and `curve`;
+`replace` starts that value over. A hinged piece turns on its hinge: give
+`hinge` `from` and `to`, two points on that edge, once; it is kept. A positive
+turn is anticlockwise seen from the `to` end (hinge running up: +x swings
+toward -z seen from above). `pivot` [x, y, z]
+is a point to turn and grow about instead; with neither, the middle of its
+bounds. The answer gives the `pivot` kept and `keyedParts`. Check the motion
+with `video_frame` at the keys' moments: a hinge edge stays put.
+
 ## What every answer hands back
 
 `body.bounds` (`min`, `max` corners, metres), `body.volume` (0 while it is only

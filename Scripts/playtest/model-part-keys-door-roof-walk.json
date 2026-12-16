@@ -1,0 +1,136 @@
+{
+  "out": "/tmp/photonz-playtest/model-part-keys-door-roof-walk",
+  "clock": 180,
+  "seed": "Parts of a model keyed on a video, at Next defaults with no flag changed (task animate-inside-a-3d-model-on-the-timeline-parts). model_solid builds a house of parts on a new video: Floor and four walls and a Door in Ground Floor, a Roof Slab in Roof. key_part turns the Door from 0 to -90 degrees over the first second about its hinge edge (its left edge, given once as two points), and moves the Roof group up 1 m over the same second. Frames at 0, 0.5 and 1 s show the door swinging on its left edge and the roof lifting while the walls and floor hold still; playing from 0:00 keeps at least 24 new pictures a second.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blankVideo"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Floor\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 0.2}], \"name\": \"House\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall North\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, -1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall South\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall East\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall West\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Door\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 2.025], \"width\": 0.9, \"height\": 0.05}, {\"pushPull\": \"last\", \"distance\": 2.0}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Roof Slab\", \"group\": \"Roof\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6.6, \"height\": 4.6}, {\"pushPull\": \"last\", \"distance\": 0.25}, {\"move\": \"last\", \"by\": [0, 2.7, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"tip\": -18, \"swing\": -32}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "key_part",
+      "arguments": "{\"layer\": \"$picked\", \"part\": \"Door\", \"property\": \"turn\", \"hinge\": {\"from\": [-0.45, 0.2, 2.05], \"to\": [-0.45, 2.2, 2.05]}, \"keys\": [{\"seconds\": 0, \"value\": 0, \"curve\": \"Linear\"}, {\"seconds\": 1, \"value\": -90}]}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "key_part",
+      "arguments": "{\"layer\": \"$picked\", \"part\": \"Roof\", \"property\": \"move\", \"keys\": [{\"seconds\": 0, \"value\": [0, 0, 0], \"curve\": \"Linear\"}, {\"seconds\": 1, \"value\": [0, 1, 0]}]}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 0}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "1-at-0s",
+      "note": "0:00: the door shut in the south wall, the roof on the walls"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-at-0s"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 0.5}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "2-at-half-second",
+      "note": "0:00.5: the door half open on its left edge, the roof half a metre up"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-at-half-second"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 1}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "3-at-1s",
+      "note": "0:01: the door open a quarter turn toward the viewer, its left edge where it was; the roof a metre up; the walls and floor unmoved"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-at-1s"
+    },
+    {
+      "do": "speed",
+      "measure": "play",
+      "fromMS": 0,
+      "seconds": 2,
+      "atLeastPerSecond": 24,
+      "worstGapMS": 120
+    }
+  ]
+}

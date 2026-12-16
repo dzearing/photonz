@@ -67,6 +67,12 @@ public final class ModelRenderer: @unchecked Sendable {
         /// its colour rather than burning to white.
         var keyScale: CGFloat = 1
         var lastDrawn: Int
+        /// A model file made with a node per part
+        /// (`PrimitiveModel.make(_:colorHex:)` on an assembly): each part's
+        /// node by its id, so keys move that part alone.
+        var partNodes: [UUID: SCNNode] = [:]
+        /// The parts posed for the last picture, put back before the next.
+        var posedParts: Set<UUID> = []
 
         init(scene: SCNScene, holder: SCNNode, model: SCNNode, size: SIMD3<Float>, camera: SCNNode,
              key: SCNNode, renderer: SCNRenderer, materials: [String: [SCNMaterial]], lastDrawn: Int) {
@@ -168,6 +174,10 @@ public final class ModelRenderer: @unchecked Sendable {
         /// picture of part of the region be clamped out to the whole of it
         /// with nothing but clear past its edge (`DocumentRenderer.seenPart`).
         public var border = 0
+        /// Where a model's keyed parts stand at this moment
+        /// (`ModeledSolid.shownPoses`), by part id; a part not listed stands
+        /// where it was built.
+        public var partPoses: [UUID: ModelerPartPose] = [:]
 
         public init(region: CGRect, box: CGRect, pixelSize: CGSize, pose: ModelPose, view: ModelView,
                     light: SceneLight, screens: [String: CGImage]) {
@@ -223,6 +233,7 @@ public final class ModelRenderer: @unchecked Sendable {
         SCNTransaction.begin()
         SCNTransaction.disableActions = true
         pose(model, shot: shot)
+        poseParts(model, shot.partPoses)
         light(model, shot.light)
         dress(model, screens: shot.screens, worn: shot.worn)
         lay(shot.sheets, on: model)
@@ -334,6 +345,9 @@ public final class ModelRenderer: @unchecked Sendable {
         let extent = SIMD3<Float>(Float(high.x - low.x), Float(high.y - low.y), Float(high.z - low.z))
         let middle = SIMD3<Float>(Float(low.x + high.x) / 2, Float(low.y + high.y) / 2, Float(low.z + high.z) / 2)
         guard let entry = assemble(model, extent: extent, middle: middle, device: device) else { return nil }
+        model.enumerateHierarchy { node, _ in
+            if let id = PrimitiveModel.part(ofNode: node.name) { entry.partNodes[id] = node }
+        }
         loaded[ref.id] = entry
         return entry
     }
@@ -424,6 +438,32 @@ public final class ModelRenderer: @unchecked Sendable {
             camera.projectionTransform = Self.orthographicMatrix(region: shot.region, near: 1,
                                                                  far: reach * 8 + 20)
         }
+    }
+
+    /// Each keyed part's node moved, turned, sized and faded where its keys
+    /// have it; every part posed last time and not now put back.
+    private func poseParts(_ model: Loaded, _ poses: [UUID: ModelerPartPose]) {
+        guard !model.partNodes.isEmpty else { return }
+        for id in model.posedParts where poses[id] == nil {
+            model.partNodes[id]?.simdTransform = matrix_identity_float4x4
+            model.partNodes[id]?.opacity = 1
+        }
+        var posed: Set<UUID> = []
+        for (id, pose) in poses {
+            guard let node = model.partNodes[id] else { continue }
+            node.simdTransform = Self.matrix(pose)
+            node.opacity = CGFloat(pose.opacity)
+            posed.insert(id)
+        }
+        model.posedParts = posed
+    }
+
+    /// A part's pose as SceneKit's matrix: the model's own space, so it
+    /// needs no flip.
+    static func matrix(_ pose: ModelerPartPose) -> simd_float4x4 {
+        let c = pose.columns.map(Float.init)
+        return simd_float4x4(SIMD4(c[0], c[1], c[2], c[3]), SIMD4(c[4], c[5], c[6], c[7]),
+                             SIMD4(c[8], c[9], c[10], c[11]), SIMD4(c[12], c[13], c[14], c[15]))
     }
 
     /// The scene light, as a key light shining from where it stands. Its

@@ -1,0 +1,29 @@
+{
+  "feature": "Parts of a 3D model keyed on a video (pass 1: move, turn on a hinge, size, opacity)",
+  "epic": "modeler-3d",
+  "summary": "On a video, a part or group of a model can now move, turn about a hinge, grow and fade on its own: a door swings open on its edge while the roof lifts off and the walls stay put. This pass is reachable by an agent (key_part); the timeline rows to key parts by hand come next.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Keys are set through an agent (key_part), the way the walk model-part-keys-door-roof-walk does; there are no part rows on the timeline yet.",
+  "switched": {},
+  "try": [
+    { "do": "File > New Video, then ask your agent to build a small house as parts (Floor, four walls and a Door in Ground Floor, a Roof Slab in Roof).", "shot": "2026-12-16-model-part-keys-1-at-0s-sc.png" },
+    { "do": "Ask it to swing the Door open a quarter turn on its left edge over the first second, and lift the Roof group a metre over the same second." },
+    { "do": "Drag the playhead to 0:00.5: the door is half open on its left edge and the roof half a metre up.", "shot": "2026-12-16-model-part-keys-2-at-half-second-sc.png" },
+    { "do": "Drag to 0:01: the door is open toward you, its hinge edge where it was; the roof is a metre up; the floor and walls have not moved.", "shot": "2026-12-16-model-part-keys-3-at-1s-sc.png" },
+    { "do": "Press Space to play from 0:00 and watch it move at full speed." }
+  ],
+  "evaluate": [
+    "Does the door read as hinged on its edge, the way a real door opens?",
+    "Does the roof lifting feel like the house coming apart, not the whole picture moving?",
+    "Is playback smooth to your eye on the house (the walk measured 60 of 60 frames over 2 s, 1.3 ms a picture)?",
+    "When parts get rows on the timeline, should they fold under the model's row, as in Premiere's nested properties?"
+  ],
+  "rough": [
+    "No part rows on the timeline yet: a person cannot key a part by hand, and the House clip shows no diamonds for its part keys (the panel says Animating nothing yet). That is the next pass of this task (animate-inside-a-3d-model-on-the-timeline-parts), UI placed in the mock first.",
+    "Shape values (push-pull distance, blend progress, bevel, crease) and a part's material and colour cannot be keyed yet: later passes of this task (animate-inside-a-3d-model-on-the-timeline-parts).",
+    "Under a real light a part fading out disappears at half way rather than dissolving (the tracer draws a surface or none); in the normal view it fades smoothly. Left in this task's log for the material and opacity pass (animate-inside-a-3d-model-on-the-timeline-parts).",
+    "The model's picture is fitted to where its parts are at rest, so a part flying far beyond the house can be cut at the edge of the layer's box. The roof lifted 1 m was not cut here.",
+    "The hinge is picked by giving two points; the one click on an edge in the modelling view the task asks for comes with the timeline rows.",
+    "The panel's Surface row names a part's face Face10000009, the model's internal id: not new, noted in the task log.",
+    "No mock covers part keys yet; the mock is drawn with the timeline rows."
+  ]
+}

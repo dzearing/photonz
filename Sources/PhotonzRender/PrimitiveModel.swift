@@ -70,6 +70,48 @@ public enum PrimitiveModel {
         make(body.mesh(detail: .standard), colorHex: colorHex, fileExtension: "scn", twoSided: true)
     }
 
+    /// The name of the node a part's faces are drawn in, in a model file
+    /// made with a node per part (`make(_:colorHex:)` on an assembly): what
+    /// the renderer moves when the part's keys move it.
+    public static func partNodeName(_ id: UUID) -> String { "\(partNodePrefix)\(id.uuidString)" }
+    public static let partNodePrefix = "photonzPart:"
+
+    /// The part a node in such a file draws, from its name.
+    public static func part(ofNode name: String?) -> UUID? {
+        guard let name, name.hasPrefix(partNodePrefix) else { return nil }
+        return UUID(uuidString: String(name.dropFirst(partNodePrefix.count)))
+    }
+
+    /// A model with parts as a model file with a node of its own per part
+    /// (`ModelerPartKeys.swift`), so keys can move one part and leave the
+    /// rest: the loose body is one node ("Solid"), each shown part another
+    /// (`partNodeName`). Every face keeps the surface name it would have in
+    /// one node, so what is worn on a face finds it either way. Nil for a
+    /// model with no faces.
+    public static func make(_ assembly: ModelerAssembly, colorHex: String) -> Made? {
+        let whole = assembly.body.mesh(detail: .standard)
+        guard whole.triangleCount > 0 else { return nil }
+        let scene = SCNScene()
+        let own = srgb(colorHex)
+        for (part, mesh) in whole.splitting(by: { assembly.part(ofSurface: $0)?.id }) where mesh.triangleCount > 0 {
+            let solid = node(mesh, colorHex: colorHex)
+            solid.name = part.map(partNodeName) ?? "Solid"
+            for material in solid.geometry?.materials ?? [] {
+                material.isDoubleSided = true
+                material.diffuse.contents = own
+            }
+            scene.rootNode.addChildNode(solid)
+        }
+        let staging = FileManager.default.temporaryDirectory
+            .appendingPathComponent("photonz-solid-\(UUID().uuidString).scn")
+        defer { try? FileManager.default.removeItem(at: staging) }
+        guard scene.write(to: staging, options: nil, delegate: nil, progressHandler: nil),
+              let data = try? Data(contentsOf: staging) else { return nil }
+        let e = whole.extent
+        return Made(data: data, fileExtension: "scn", materials: whole.surfaceNames,
+                    aspect: e.y > 1e-6 ? CGFloat(e.x / e.y) : 1)
+    }
+
     /// `mesh` as a model file in `colorHex`: USDZ, or `scn` (SceneKit's own
     /// archive, which keeps every surface and its colour as given).
     public static func make(_ mesh: PrimitiveMesh, colorHex: String, fileExtension: String = "usdz",

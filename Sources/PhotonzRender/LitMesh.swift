@@ -320,6 +320,34 @@ public struct LitMesh: @unchecked Sendable {
         return make(from: scene.rootNode)
     }
 
+    /// A model file's meshes with each part node of a file made per part
+    /// (`PrimitiveModel.partNodeName`) moved where `posed` has it, about the
+    /// middle the whole has at rest and at its rest size: the model holds
+    /// still while its parts move. A part faded below half is left out (the
+    /// tracer draws a surface or none).
+    public static func make(modelData data: Data, fileExtension: String,
+                            posed: [UUID: ModelerPartPose]) -> LitMesh? {
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("photonz-litmesh-\(UUID().uuidString).\(fileExtension)")
+        defer { try? FileManager.default.removeItem(at: file) }
+        guard (try? data.write(to: file)) != nil, let scene = try? SCNScene(url: file, options: nil) else {
+            return nil
+        }
+        guard let rest = make(from: scene.rootNode) else { return nil }
+        let (lo, hi) = scene.rootNode.boundingBox
+        let middle = SIMD3<Float>(Float(lo.x + hi.x) / 2, Float(lo.y + hi.y) / 2, Float(lo.z + hi.z) / 2)
+        let holder = SCNNode(), inner = SCNNode()
+        for child in scene.rootNode.childNodes { inner.addChildNode(child) }
+        inner.simdPosition = -middle
+        holder.addChildNode(inner)
+        inner.enumerateHierarchy { node, _ in
+            guard let id = PrimitiveModel.part(ofNode: node.name), let pose = posed[id] else { return }
+            node.simdTransform = ModelRenderer.matrix(pose)
+            node.isHidden = pose.opacity < 0.5
+        }
+        return make(from: holder, box: rest.extent)
+    }
+
     private mutating func centre() {
         var lo = SIMD3<Float>(repeating: .greatestFiniteMagnitude), hi = -lo
         for p in positions { lo = simd_min(lo, p); hi = simd_max(hi, p) }
