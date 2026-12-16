@@ -31,6 +31,32 @@ struct LightTransportPerfTests {
         print(String(format: "[light] preview 1080p: median %.1f ms", median))
     }
 
+    /// Smoothing the dome's bounced light (`LightTransport.smoothsBouncedLight`)
+    /// is a few passes over the picture: the same cost as leaving it rough,
+    /// within a fifth (or 4 ms, for a frame this small). The rough frame is
+    /// the ruler, each timed five times turn about and the quickest of each
+    /// compared. Moved here from `LightEnvironmentRenderTests` on 2026-12-16,
+    /// where it was timed while the rest of the suite held the cores.
+    @Test func smoothingTheDomesGrainCostsAboutTheSame() throws {
+        let lt = try #require(LightTransport())
+        let scene = LightEnvironmentRenderTests.bleedScene(cubeHex: "#8A8A8A")
+        let size = LightEnvironmentRenderTests.size
+        let q = LightTransport.Quality(samples: 4, airSteps: 8, bounces: 2, samplesPerPass: 4)
+        defer { lt.smoothsBouncedLight = true }
+        lt.smoothsBouncedLight = false
+        _ = lt.render(scene, size: size, quality: q)
+        var roughs: [Double] = [], smooths: [Double] = []
+        for _ in 0..<5 {
+            lt.smoothsBouncedLight = false
+            roughs.append(try #require(lt.render(scene, size: size, quality: q)).gpuMS)
+            lt.smoothsBouncedLight = true
+            smooths.append(try #require(lt.render(scene, size: size, quality: q)).gpuMS)
+        }
+        let roughMS = roughs.min() ?? 0, smoothMS = smooths.min() ?? 0
+        #expect(smoothMS <= roughMS * 1.2 + 4, "\(roughMS) ms -> \(smoothMS) ms")
+        print(String(format: "[light] dome smoothing: %.1f ms rough, %.1f ms smooth", roughMS, smoothMS))
+    }
+
     /// The material balls (`LitStudio.materialBalls`) in the materials that
     /// cost the most to draw, the canvas's quick look at 1080p: wood works
     /// out its rings four times a point, glass bends every ray. Held to the

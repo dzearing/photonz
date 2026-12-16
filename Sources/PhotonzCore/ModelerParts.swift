@@ -477,13 +477,21 @@ extension ModelerBody {
         return (left, taken)
     }
 
-    /// Every corner, edge end and face of the body moved by `motion`, sweeps
-    /// paths and smooth objects not yet (they stay); used to carry a part
-    /// with its group. Throws when a round face cannot follow (a scale that
-    /// is not the same every way across a circle).
+    /// Everything in the body moved by `motion`: corners, edges and faces,
+    /// its sweeps, paths and smooth objects (`ModelerWholeMotion.swift`);
+    /// used to carry a part with its group and to stand a component copy
+    /// where it stands. Throws, changing nothing, when something round
+    /// cannot follow (a scale that is not the same every way across a
+    /// circle, a sweep's shape or an arc in a path).
     public mutating func moveWhole(_ motion: ModelerMotion) throws {
         guard !motion.isNothing else { return }
-        try transformUnchecked(Set(vertices.keys), motion)
+        var out = self
+        let curves = try curvesMoved(motion)
+        try out.transformUnchecked(Set(vertices.keys), motion)
+        out.sweeps = curves.sweeps
+        out.paths = curves.paths
+        out.cages = curves.cages
+        self = out
     }
 }
 

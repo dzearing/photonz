@@ -226,31 +226,21 @@ struct LightEnvironmentRenderTests {
         return (diffs.map { ($0 - m) * ($0 - m) }.reduce(0, +) / Double(diffs.count)).squareRoot()
     }
 
-    @Test func theDomesGrainIsAtLeastHalvedAtTheSameCost() throws {
+    /// What it costs is timed in the stopwatch suite (`LightTransportPerfTests`,
+    /// `smoothingTheDomesGrainCostsAboutTheSame`): timed here while the rest of
+    /// the suite holds the cores it read 43 ms against 25 (2026-12-16).
+    @Test func theDomesGrainIsAtLeastHalved() throws {
         let lt = try #require(Self.renderer)
         let scene = Self.bleedScene(cubeHex: "#8A8A8A")
         let patch = try #require(Self.bleedCamera.project(Vec3(-0.3, 0.45, -0.5), in: Self.size))
         let q = LightTransport.Quality(samples: 4, airSteps: 8, bounces: 2, samplesPerPass: 4)
         lt.smoothsBouncedLight = false
         defer { lt.smoothsBouncedLight = true }
-        _ = lt.render(scene, size: Self.size, quality: q)
-        // Each is timed three times, turn about, and the quickest of each is
-        // compared: one frame timed while the rest of the suite holds the GPU
-        // read 155 ms against 3 ms in a full run (2026-12-15) and 1 ms alone.
-        var roughs: [LightTransport.Frame] = [], smooths: [LightTransport.Frame] = []
-        for _ in 0..<3 {
-            lt.smoothsBouncedLight = false
-            roughs.append(try #require(lt.render(scene, size: Self.size, quality: q)))
-            lt.smoothsBouncedLight = true
-            smooths.append(try #require(lt.render(scene, size: Self.size, quality: q)))
-        }
-        let rough = roughs[0], smooth = smooths[0]
+        let rough = try #require(lt.render(scene, size: Self.size, quality: q))
+        lt.smoothsBouncedLight = true
+        let smooth = try #require(lt.render(scene, size: Self.size, quality: q))
         let a = Self.noise(Shot(rough.image), around: patch), b = Self.noise(Shot(smooth.image), around: patch)
         #expect(b <= a * 0.5, "grain \(a) -> \(b)")
-        // The smoothing is a few passes over the picture: the same cost
-        // within a fifth (or 4 ms, for a frame this small).
-        let roughMS = roughs.map(\.gpuMS).min() ?? 0, smoothMS = smooths.map(\.gpuMS).min() ?? 0
-        #expect(smoothMS <= roughMS * 1.2 + 4, "\(roughMS) ms -> \(smoothMS) ms")
     }
 
     @Test func exportsCarryThreeBounces() {
