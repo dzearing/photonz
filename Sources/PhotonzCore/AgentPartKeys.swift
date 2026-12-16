@@ -127,6 +127,7 @@ extension AgentTools {
                 "pivot": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3,
                           "description": "[x, y, z]: a point it turns (about the upright) and grows about, kept on the part. The middle of its bounds when neither this nor hinge was ever given."],
             ], required: ["layer", "part", "property", "keys"])),
+        shapeKeyTool,
     ]
 
     static let partKeyToolNames: Set<String> = Set(partKeyTools.map(\.name))

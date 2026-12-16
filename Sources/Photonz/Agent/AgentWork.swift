@@ -139,7 +139,7 @@ enum AgentWork {
         case .setSound, .addLens, .setEffect, .restyleTitle, .setCaptions, .setClip, .setCamera, .setMask,
              .setFraming, .setLight, .flyCamera:
             return try await AgentReelWork.answer(request)
-        case .addModel, .addSolid, .modelSolid, .setModel, .extrude, .setDevice, .setBlueprint, .keyPart:
+        case .addModel, .addSolid, .modelSolid, .setModel, .extrude, .setDevice, .setBlueprint, .keyPart, .keyShape:
             return try AgentModelWork.answer(request)
         case .makeMusic, .listMusicTakes, .placeMusic, .listMusicPresets, .listMusicGenres, .placeMusicPreset,
              .addSoundEffect:

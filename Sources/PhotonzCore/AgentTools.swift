@@ -123,6 +123,7 @@ public enum AgentRequest: Hashable, Sendable {
     // Keys (`AgentKeys.swift`)
     case setKeys(document: String?, call: AgentSetKeys)
     case keyPart(document: String?, call: AgentKeyPart)
+    case keyShape(document: String?, call: AgentKeyShape)
     case removeKeys(document: String?, call: AgentRemoveKeys)
     case setTiming(document: String?, timing: AgentTiming)
     case changeKeys(document: String?, call: AgentChangeKeys)
@@ -746,7 +747,8 @@ public enum AgentTools {
         case _ where keyToolNames.contains(name):
             return keyRequest(name, args, document: document)
         case _ where partKeyToolNames.contains(name):
-            return partKeyRequest(name, args, document: document)
+            return name == shapeKeyTool.name ? shapeKeyRequest(name, args, document: document)
+                : partKeyRequest(name, args, document: document)
         case _ where reelToolNames.contains(name):
             return reelRequest(name, args, document: document)
         case _ where titleRestyleToolNames.contains(name):

@@ -1,0 +1,28 @@
+{
+  "feature": "A model builds itself on a video: push-pull distances keyed",
+  "epic": "modeler-3d",
+  "summary": "On a video, how far a face of a model was push-pulled can now change over time, so walls rise out of their footprints and a box grows to its height, alongside the part moves, hinge turns and fades from the first pass. Agents reach it with key_shape; there is no timeline row or panel control for it yet.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The house is built and keyed by an agent (the walk model-shape-keys-house-assembles-walk does exactly this in the probe); a person cannot yet key a push-pull by hand.",
+  "switched": {},
+  "try": [
+    { "do": "Ask your agent: on a new video, build a house of parts (floor, four walls, a door, a roof) and make it assemble itself: the walls rise out of the floor, then the roof drops on, then the door swings open.", "shot": "2026-12-16-model-shape-keys-1-at-0s-sc.png" },
+    { "do": "Drag the playhead to 0:00.9: the walls and the door are half way up, the floor already at its full thickness.", "shot": "2026-12-16-model-shape-keys-2-walls-rising-sc.png" },
+    { "do": "Drag to 0:01.5: the walls stand at full height and the roof is coming in above them.", "shot": "2026-12-16-model-shape-keys-3-walls-up-sc.png" },
+    { "do": "Drag to 0:02.3: the roof sits on the walls.", "shot": "2026-12-16-model-shape-keys-4-roof-on-sc.png" },
+    { "do": "Drag to 0:03.2: the door has swung open on its left edge.", "shot": "2026-12-16-model-shape-keys-5-door-open-sc.png" },
+    { "do": "Press Space at 0:00 and watch the house build itself in three seconds." }
+  ],
+  "evaluate": [
+    "Does a wall rising out of its footprint read as the push-pull a SketchUp user would have done by hand?",
+    "At 0:00, is a flat footprint on the ground the right start, or should a part not yet built be invisible?",
+    "Is the playback smooth on your Mac (the walk measured 90 of 90 frames over 3 s, draws 3.9 ms median, 10.1 ms worst)?",
+    "Would you expect to key a push-pull from the timeline yourself, under the model's row, before using it from an agent?"
+  ],
+  "rough": [
+    "No timeline rows or panel control yet for part keys or shape keys: only agents can set them. The folded part rows under the model's layer are the next pass of this task (animate-inside-a-3d-model-on-the-timeline-parts), mock first.",
+    "Only push-pull distances are keyed. A sweep blend's progress, a bevel's size and a cage crease weight, and a part's material and colour, are later passes of this task (animate-inside-a-3d-model-on-the-timeline-parts).",
+    "A keyed face's depth is read as how far it stands from the first face behind it, so a wall top over a window opening reads the height above the window, not the whole wall. The answer says what it read (built), so an agent sees it.",
+    "At zero a face rests half a millimetre above its base rather than vanishing: the footprint shows, as SketchUp shows a drawn face before it is pulled. In the walk the walls start 0.2 m above the floor's flattened slab, because the walls were built standing on the floor's top.",
+    "No reel yet: the assembling-house reel judged at the agency bar is the last pass of this task (animate-inside-a-3d-model-on-the-timeline-parts)."
+  ]
+}

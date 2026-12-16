@@ -73,6 +73,9 @@ public final class ModelRenderer: @unchecked Sendable {
         var partNodes: [UUID: SCNNode] = [:]
         /// The parts posed for the last picture, put back before the next.
         var posedParts: Set<UUID> = []
+        /// The geometry each node had in the file, by node name, while a
+        /// keyed shape has it made again (`ModelShapeMemo.swift`).
+        var restGeometry: [String: SCNGeometry] = [:]
 
         init(scene: SCNScene, holder: SCNNode, model: SCNNode, size: SIMD3<Float>, camera: SCNNode,
              key: SCNNode, renderer: SCNRenderer, materials: [String: [SCNMaterial]], lastDrawn: Int) {
@@ -178,6 +181,9 @@ public final class ModelRenderer: @unchecked Sendable {
         /// (`ModeledSolid.shownPoses`), by part id; a part not listed stands
         /// where it was built.
         public var partPoses: [UUID: ModelerPartPose] = [:]
+        /// A model's nodes made again for its keyed shape at this moment
+        /// (`ModelShapeMemo`), by node name; none is the file as built.
+        public var shapeMeshes: [String: PrimitiveMesh] = [:]
 
         public init(region: CGRect, box: CGRect, pixelSize: CGSize, pose: ModelPose, view: ModelView,
                     light: SceneLight, screens: [String: CGImage]) {
@@ -234,6 +240,9 @@ public final class ModelRenderer: @unchecked Sendable {
         SCNTransaction.disableActions = true
         pose(model, shot: shot)
         poseParts(model, shot.partPoses)
+        if !shot.shapeMeshes.isEmpty || !model.restGeometry.isEmpty {
+            model.model.reshapeModelParts(shot.shapeMeshes, rest: &model.restGeometry)
+        }
         light(model, shot.light)
         dress(model, screens: shot.screens, worn: shot.worn)
         lay(shot.sheets, on: model)

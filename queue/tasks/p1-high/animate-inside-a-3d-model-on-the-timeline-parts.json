@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.16,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-16T11:03:03.133Z",
+  "updated": "2026-12-16T12:17:09.848Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -51,10 +51,23 @@
     {
       "t": "2026-12-16T11:03:03.132Z",
       "note": "Pass 1 shipped in e1d065a9e: parts and groups keyed (move, turn on a hinge, size, opacity) for agents via key_part, played by the canvas and real light; walk model-part-keys-door-roof-walk and eval brief lid-opens-on-its-hinge pass. Still open: timeline part rows folded under the model with a one-click hinge (mock first), shape values keyed, material and colour keys, the assembling-house reel."
+    },
+    {
+      "t": "2026-12-16T11:13:58.063Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T12:17:09.847Z",
+      "note": "walks model-part-keys-door-roof-walk -> model-part-keys-door-roof-walk, model-shape-keys-house-assembles-walk"
+    },
+    {
+      "t": "2026-12-16T12:17:27.000Z",
+      "note": "Pass 2: push-pull distances keyed. A model keeps no step history, so a keyed face's distance is read back from the body (how far it stands from the face behind it, on the part's own body) and a frame moves the face's corners along its normal by the difference, never past its base (0.5 mm short). Only the keyed part's node is remade per frame, memoised by value, on the canvas and under real light. Agent tool key_shape (part by name, face as model_solid answered, pushPull) in recipes/modeling.md; brief bollard-rises-from-the-ground PASS (8 calls, $0.39). Measured: ModelerShapeKeysTests box 0 to 2 m over 2 s within 1 mm of the keyed curve at ten frames; walk model-shape-keys-house-assembles-walk (floor and walls rise, roof drops on, door swings) 90 of 90 frames over 3 s, 3.9 ms median, 10.1 ms worst draw. Pictures looked at: 1-at-0s (footprints only), 2-walls-rising (walls and door half up), 3-walls-up (full height, roof coming in), 4-roof-on (seated), 5-door-open (open on its left edge). Chose a new tool key_shape over a property on key_part because key_part keys a part and a push-pull is a face. Chose reading the distance off the body over storing step history because the model file keeps only the body; the answer's built says what was read. Left rough (inside this task's later passes): a wall top over a window opening reads its depth to the window head; at zero the footprint shows rather than vanishing. Still open: timeline rows folded under the model with a one-click hinge (mock first), blend progress, bevel size and crease weight keys, material and colour keys with a dissolve, the assembling-house reel."
     }
   ],
-  "started": "2026-12-16T09:58:18.814Z",
+  "started": "2026-12-16T11:13:58.062Z",
   "walks": [
-    "model-part-keys-door-roof-walk"
+    "model-part-keys-door-roof-walk",
+    "model-shape-keys-house-assembles-walk"
   ]
 }

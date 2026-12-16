@@ -128,7 +128,7 @@ extension EditorState {
         // A model with parts is written a node per part, so keys can move
         // one part and leave the rest (`ModelerPartKeys.swift`).
         var modeled = modeled
-        let split = !modeled.partTree.isEmpty
+        let split = !modeled.partTree.isEmpty || modeled.hasShapeKeys
         modeled.partNodes = split ? true : nil
         guard let made = split ? PrimitiveModel.make(assembly, colorHex: modeled.colorHex)
                 : PrimitiveModel.make(whole, colorHex: modeled.colorHex) else {

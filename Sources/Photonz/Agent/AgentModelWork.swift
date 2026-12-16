@@ -28,6 +28,8 @@ enum AgentModelWork {
             return try setBlueprint(AgentDocuments.editor(id).get(), call)
         case .keyPart(let id, let call):
             return try keyPart(AgentDocuments.editor(id).get(), call)
+        case .keyShape(let id, let call):
+            return try keyShape(AgentDocuments.editor(id).get(), call)
         default:
             throw Failure("not a model request")
         }
@@ -51,6 +53,31 @@ enum AgentModelWork {
         }
         if changed.isKeyedPicture, !editor.isKeyedPicture { editor.beginPictureLap() }
         editor.asOneUndoStep { editor.perform { $0 = changed } }
+        if let id = UUID(uuidString: call.layer) { editor.selectLayer(id) }
+        return .json(answer)
+    }
+
+    /// key_shape: a number that made a modelled solid's shape keyed on the
+    /// timeline (`AgentShapeKeys.swift`), as one undo step.
+    private static func keyShape(_ editor: EditorState, _ call: AgentKeyShape) throws -> Answer {
+        guard var changed = editor.document else { throw Failure("key_shape: no document is open.") }
+        let answer: AgentShapeKeysSet
+        switch changed.agentKeyShape(call, body: { modeled, part in
+            part.map { editor.partBody($0) } ?? editor.storedModelerBody(modeled.body)
+        }) {
+        case .success(let made): answer = made
+        case .failure(let refused): throw Failure(refused.message)
+        }
+        if changed.isKeyedPicture, !editor.isKeyedPicture { editor.beginPictureLap() }
+        editor.asOneUndoStep {
+            editor.perform { $0 = changed }
+            // A model file of one node is written again a node per part, so
+            // a frame remakes only the part whose face is keyed.
+            if let id = UUID(uuidString: call.layer), let layer = editor.document?.layer(id: id),
+               let modeled = layer.model?.modeled, modeled.partNodes != true {
+                _ = try? editor.settleModel(layer, modeled)
+            }
+        }
         if let id = UUID(uuidString: call.layer) { editor.selectLayer(id) }
         return .json(answer)
     }

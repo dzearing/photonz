@@ -683,6 +683,9 @@ public final class DocumentRenderer: @unchecked Sendable {
         shot.worn = model.worn
         // A model's keyed parts, where they stand now (`ModelerPartKeys.swift`).
         shot.partPoses = model.modeled?.shownPoses ?? [:]
+        // ...and its keyed faces as far out as their keys have them now
+        // (`ModelerShapeKeys.swift`).
+        if let modeled = model.modeled { shot.shapeMeshes = ModelShapeMemo.shared.meshes(for: modeled, asset: model.asset.id, store: store) }
         // Words, a picture or a clip put on a face, drawn as they are now.
         shot.sheets = Self.faceSheets(of: layer, in: document) { shown in
             self.facePicture(shown, in: document, store: store)

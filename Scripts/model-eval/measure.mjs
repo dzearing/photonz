@@ -125,7 +125,10 @@ async function measureOne(id, dir, seconds, exit) {
     // What key_part answered, for a brief that animates parts.
     const keyed = results.filter(r => !r.error && r.use?.name === 'mcp__photonz__key_part')
       .map(r => ({ input: r.use.input, answer: parseJSON(r.text) })).filter(k => k.answer);
-    measured = brief.measure(pieces, { keyed });
+    // ...and what key_shape answered, for one that animates a shape value.
+    const shaped = results.filter(r => !r.error && r.use?.name === 'mcp__photonz__key_shape')
+      .map(r => ({ input: r.use.input, answer: parseJSON(r.text) })).filter(k => k.answer);
+    measured = brief.measure(pieces, { keyed, shaped });
     measured.checks.unshift({ name: 'built a modelled solid', pass: true, detail: `${pieces.length} part(s): ${pieces.map(p => p.name).join(', ')}` });
   }
   const score = {

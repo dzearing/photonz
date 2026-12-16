@@ -69,6 +69,12 @@ is a point to turn and grow about instead; with neither, the middle of its
 bounds. The answer gives the `pivot` kept and `keyedParts`. Check the motion
 with `video_frame` at the keys' moments: a hinge edge stays put.
 
+A model builds itself with `key_shape`: `property` `pushPull` keys how far a
+flat `face` (its id in model_solid's answer; with `part`, that part's answer)
+stands out from the face behind it, in metres, so a wall rises out of its
+footprint (`value` 0) to its height. The answer's `built` is the distance it
+was made at, where it rests with no keys. It never passes its own base.
+
 ## What every answer hands back
 
 `body.bounds` (`min`, `max` corners, metres), `body.volume` (0 while it is only

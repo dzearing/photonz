@@ -40,9 +40,16 @@ public struct ModeledSolid: Hashable, Codable, Sendable {
     /// copy of the layer handed to the renderer
     /// (`Layer.withModelPartsShown`), never kept in the file.
     public var shownPoses: [UUID: ModelerPartPose]?
+    /// Keys on the numbers that made its shape: how far a face was
+    /// push-pulled, over time (`ModelerShapeKeys.swift`). Nil is none.
+    public var shapeKeys: [ModelerShapeKeys]?
+    /// How far each keyed face stands from where it was built at the moment
+    /// being drawn, by face id: set only on the copy handed to the renderer
+    /// (`Layer.withModelShapesShown`), never kept in the file.
+    public var shownShifts: [Int: Double]?
 
     enum CodingKeys: String, CodingKey {
-        case body, colorHex, guides, parts, partKeys, partNodes
+        case body, colorHex, guides, parts, partKeys, partNodes, shapeKeys
     }
 
     /// The kind a body's bytes are kept as.

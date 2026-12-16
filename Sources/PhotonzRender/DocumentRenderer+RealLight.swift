@@ -445,13 +445,19 @@ extension DocumentRenderer {
             // A model whose parts are keyed is read with each part where its
             // keys have it now, about the middle the model has at rest, so a
             // roof lifting off never shifts the house (`ModelerPartKeys.swift`).
+            // Its keyed faces are as far out as their keys have them now
+            // (`ModelerShapeKeys.swift`).
             let poses = model.modeled?.shownPoses ?? [:]
-            let mesh = poses.isEmpty
+            let shapes = model.modeled.map { ModelShapeMemo.shared.meshes(for: $0, asset: model.asset.id, store: store) } ?? [:]
+            var shown = Hasher()
+            shown.combine(poses)
+            shown.combine(model.modeled?.shownShifts?.mapValues { Int(($0 * 10_000).rounded()) })
+            let mesh = poses.isEmpty && shapes.isEmpty
                 ? RealLightMemo.shared.mesh(for: .model(model.asset.id)) {
                     LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension)
                 }
-                : RealLightMemo.shared.mesh(for: .posedModel(model.asset.id, poses.hashValue)) {
-                    LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension, posed: poses)
+                : RealLightMemo.shared.mesh(for: .posedModel(model.asset.id, shown.finalize())) {
+                    LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension, posed: poses, reshaped: shapes)
                 }
             var screens: [String: CGImage] = [:]
             for screen in model.screens ?? [] where model.face(named: screen.material) == nil {

@@ -292,4 +292,33 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'bollard-rises-from-the-ground',
+    nouns: ['bollard'],
+    ask: 'On a new 3 second video, model a concrete bollard 0.6 m square and 1.2 m tall standing on the ground. Over the first 2 seconds it grows up out of the ground, from flat on the ground to its full height, its footprint staying where it is, and then holds.',
+    measure(parts, { shaped = [], keyed = [] } = {}) {
+      const s = sizes(parts, [0.6, 0.6, 1.2], '600 x 600 x 1200 mm (at rest)');
+      const pulls = shaped.filter(k => k.input?.property === 'pushPull');
+      const pull = pulls[pulls.length - 1];
+      const keys = (pull?.input?.keys || []).map(k => ({ t: Number(k.seconds), v: Number(k.value) }))
+        .filter(k => Number.isFinite(k.t) && Number.isFinite(k.v)).sort((a, b) => a.t - b.t);
+      const first = keys[0], last = keys[keys.length - 1];
+      const top = keys.find(k => Math.abs(k.t - 2) < 0.05 && Math.abs(k.v - 1.2) < 0.02);
+      const built = Number(pull?.answer?.built);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'its height is keyed by push-pull', pass: !!pull, detail: pull ? `key_shape on face ${pull.answer.face}` : 'no key_shape pushPull' },
+          { name: 'the keyed face was pulled 1.2 m when built', pass: Math.abs(built - 1.2) < TOL * 1.2, detail: `built ${built}` },
+          { name: 'it starts flat on the ground', pass: !!first && first.v <= 0.02 && first.t <= 0.05, detail: first ? `${first.v} m at ${first.t} s` : 'no keys' },
+          // Full height by 2 s, and held there by any key after it.
+          { name: 'it reaches full height at 2 s and holds', pass: !!top && keys.filter(k => k.t >= top.t).every(k => Math.abs(k.v - 1.2) < 0.02),
+            detail: top ? `${top.v} m at ${top.t} s; last key ${last.v} m at ${last.t} s` : `no key of 1.2 m near 2 s` },
+          { name: 'nothing is moved or sized instead', pass: keyed.length === 0, detail: keyed.map(k => `${k.input?.property} on ${k.answer?.part}`).join(', ') || 'only the push-pull' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

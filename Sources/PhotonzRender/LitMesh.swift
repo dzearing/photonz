@@ -324,9 +324,10 @@ public struct LitMesh: @unchecked Sendable {
     /// (`PrimitiveModel.partNodeName`) moved where `posed` has it, about the
     /// middle the whole has at rest and at its rest size: the model holds
     /// still while its parts move. A part faded below half is left out (the
-    /// tracer draws a surface or none).
+    /// tracer draws a surface or none). `reshaped` is the nodes a keyed
+    /// shape makes again, by name (`ModelShapeMemo`).
     public static func make(modelData data: Data, fileExtension: String,
-                            posed: [UUID: ModelerPartPose]) -> LitMesh? {
+                            posed: [UUID: ModelerPartPose], reshaped: [String: PrimitiveMesh] = [:]) -> LitMesh? {
         let file = FileManager.default.temporaryDirectory
             .appendingPathComponent("photonz-litmesh-\(UUID().uuidString).\(fileExtension)")
         defer { try? FileManager.default.removeItem(at: file) }
@@ -340,6 +341,9 @@ public struct LitMesh: @unchecked Sendable {
         for child in scene.rootNode.childNodes { inner.addChildNode(child) }
         inner.simdPosition = -middle
         holder.addChildNode(inner)
+        // Keyed faces as far out as their keys have them (`ModelShapeMemo`).
+        var built: [String: SCNGeometry] = [:]
+        if !reshaped.isEmpty { inner.reshapeModelParts(reshaped, rest: &built) }
         inner.enumerateHierarchy { node, _ in
             guard let id = PrimitiveModel.part(ofNode: node.name), let pose = posed[id] else { return }
             node.simdTransform = ModelRenderer.matrix(pose)

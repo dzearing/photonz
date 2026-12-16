@@ -1927,9 +1927,11 @@ extension Layer {
         // it is, on the same clock (`TextReveal.swift`).
         // ...and a number that counts up says where it has got to.
         // ...and a model's parts stand where their own keys put them
-        // (`ModelerPartKeys.swift`).
+        // (`ModelerPartKeys.swift`), its faces as far out as theirs do
+        // (`ModelerShapeKeys.swift`).
         return moved.withTextRevealShown(atMotionMS: ms).withTextCountShown(atMotionMS: ms)
             .withClockShown(atMotionMS: ms).withModelPartsShown(atMotionMS: ms, cycleMS: cycleMS)
+            .withModelShapesShown(atMotionMS: ms, cycleMS: cycleMS)
     }
 }
 
