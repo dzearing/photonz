@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.12,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:17:33.160Z",
-  "updated": "2026-12-16T03:11:40.663Z",
+  "updated": "2026-12-16T03:19:44.064Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Daily digest design review 2026-12-14, judging the focus as a user: every modeler audit starts with a picture and Layer > Model a Solid (queue/audits/2026-12-14-house-1-front-right-textured-sc.png shows the Image chip while modelling). The manager pass of 2026-12-13 left this as an open thread (queue/manager/2026-12-13-1455.md, Open threads). Focus success item 1 needs it. Memory: the user wants a standard Mac File menu, New = Image or Video only.\n\nUser, 2026-12-15 (pulled from seq 210 to 0.12): \"when I create a new image, i am seeing like... 2d tools - drawing, painting, etc how will 3d integrate\" and before it \"explain to me how i get into this mode\". Today: Photonz Next, Layer > Model a Solid (EditorCommands.swift:2265, flag next-modeler, on by default in Next only); nothing else opens it, no double click on a model layer.",
@@ -59,10 +59,15 @@
     {
       "t": "2026-12-16T03:11:40.625Z",
       "note": "Left rough (not filed, below the follow-up bar): (a) the modelling view opens about 0.35 s after the click, the picture still while it does (pre-existing cost of building the SCNView, plus the 50 ms reveal); (b) Done or Esc back to the picture is a cut, not the swap reversed; (c) no door on a video's bar, the modelling view does not open on a document with time; (d) the 3D Model tooltip did not show in the walk's hover picture. Walks updated for the new slot: design-mode-tool-strip-walk (More and Show Everything lists) and brush-sits-after-crop-walk (its click on the fourth slot moves left 19 pt because the centred bar is one slot wider). Filed a-modelled-solid-back-on-the-picture-is-picked-b. Skill: no agent-facing tool changed, so no skill update."
+    },
+    {
+      "t": "2026-12-16T03:19:44.062Z",
+      "note": "A picture's tool bar ends with 3D Model (a cube before the Hand); one click opens the modelling view on a new model with the Rectangle in hand, 4 clicks from a fresh launch to a first rectangle (SketchUp: 4). Double click the model on the canvas or its Layers thumbnail steps back in, Done or Esc goes back, the chip reads Model. The swap measured 0 frames with both tool sets and 0 with neither. Mock section drawn first. Walk modeler-door-walk passes; audit queue/audits/2026-12-15-modeler-door.json. Layers parts are groups-and-components-in-the-modelling-view-sepa; filed a-modelled-solid-back-on-the-picture-is-picked-b. Commit 294534e4f."
     }
   ],
   "started": "2026-12-16T00:56:24.720Z",
   "walks": [
     "modeler-door-walk"
-  ]
+  ],
+  "completed": "2026-12-16T03:19:44.063Z"
 }

@@ -24805,3 +24805,18 @@
 {"t":"2026-12-16T00:55:24.164Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
 {"t":"2026-12-16T00:55:24.252Z","ev":"task_note","id":"moving-around-the-modelling-view-is-obvious-visi"}
 {"t":"2026-12-16T00:55:56.388Z","ev":"task_done","id":"moving-around-the-modelling-view-is-obvious-visi","from":"in_progress","note":"View cube per viewport (click face/edge/corner, drag orbits, house = Iso), Pan H / Zoom Z / Shift Z, Option two-finger zoom, Option or middle double click centres, orbit about the point under the pointer, one-time Moving Around card + Help > Modelling Controls, tool tips carry the reminder. Mock drawn first. Verified: 14 core tests, walk modeler-moving-around-walk green with 11 real pictures (every orbit route 0.0 pt drift, model on screen every frame), six related modeler walks green, full suite's own failures fixed. Audit 2026-12-15-moving-around-the-modelling-view.json. Commit adefa303d."}
+{"t":"2026-12-16T00:56:24.727Z","ev":"task_started","id":"someone-who-has-never-used-photonz-finds-3d-mode","title":"Someone who has never used Photonz finds 3D modelling and starts a model without being told where it is","priority":"p1-high"}
+{"t":"2026-12-16T01:01:09.370Z","ev":"task_note","id":"someone-who-has-never-used-photonz-finds-3d-mode"}
+{"t":"2026-12-16T01:10:36.188Z","ev":"task_walks","id":"someone-who-has-never-used-photonz-finds-3d-mode","walks":["modeler-door-walk"]}
+{"t":"2026-12-16T01:51:05.110Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T02:50:54.668Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
+{"t":"2026-12-16T02:52:05.574Z","ev":"task_created","id":"animate-inside-a-3d-model-on-the-timeline-parts","priority":"p1-high","title":"Animate inside a 3D model on the timeline: parts that move, turn and fade on their own, and shape values (a push-pull, a blend, a bevel) that change over time"}
+{"t":"2026-12-16T02:52:06.197Z","ev":"task_resequenced","id":"animate-inside-a-3d-model-on-the-timeline-parts","from":307.5,"to":0.16}
+{"t":"2026-12-16T03:10:44.195Z","ev":"task_created","id":"a-modelled-solid-back-on-the-picture-is-picked-b","priority":"p2-normal","title":"A modelled solid back on the picture is picked by a box that fits it: its handles sit on its drawn edges"}
+{"t":"2026-12-16T03:11:01.045Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
+{"t":"2026-12-16T03:11:01.132Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T03:11:40.491Z","ev":"task_note","id":"someone-who-has-never-used-photonz-finds-3d-mode"}
+{"t":"2026-12-16T03:11:40.664Z","ev":"task_note","id":"someone-who-has-never-used-photonz-finds-3d-mode"}
+{"t":"2026-12-16T03:11:44.777Z","ev":"task_note","id":"the-text-flipping-frame-budget-passes-alone-and"}
+{"t":"2026-12-16T03:11:57.581Z","ev":"task_note","id":"a-modelled-solid-back-on-the-picture-is-picked-b"}
+{"t":"2026-12-16T03:19:44.065Z","ev":"task_done","id":"someone-who-has-never-used-photonz-finds-3d-mode","from":"in_progress","note":"A picture's tool bar ends with 3D Model (a cube before the Hand); one click opens the modelling view on a new model with the Rectangle in hand, 4 clicks from a fresh launch to a first rectangle (SketchUp: 4). Double click the model on the canvas or its Layers thumbnail steps back in, Done or Esc goes back, the chip reads Model. The swap measured 0 frames with both tool sets and 0 with neither. Mock section drawn first. Walk modeler-door-walk passes; audit queue/audits/2026-12-15-modeler-door.json. Layers parts are groups-and-components-in-the-modelling-view-sepa; filed a-modelled-solid-back-on-the-picture-is-picked-b. Commit 294534e4f."}
