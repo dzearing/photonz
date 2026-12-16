@@ -1,0 +1,37 @@
+{
+  "id": "follow-path-from-a-line-to-a-square-makes-a-true",
+  "title": "Follow Path from a line to a square makes a true wedge: each corner of the square runs to an end of the line",
+  "goal": "When a line and an upright square are joined by Follow Path, the result should be a clean wedge. The square's two edges that run the same way as the line each run straight to the whole line, and its other two edges shrink to the line's two ends. Today two of the square's corners run to the line's ends but the other two fold in to its middle, so the solid is creased and is not a wedge.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.05,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-16T18:49:40.403Z",
+  "updated": "2026-12-16T18:49:40.550Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-16, watching the filmed reel queue/reels/2026-12-16-one-day-in-the-modeler-filmed-draft-3.mp4 at about 0:46: \"wedges are incorrect. I expected the bottom corners of the square to line to the edges of the target line. Instead, only the top corners did while the bottom seem to align to the center... It's not a wedge!\" The frames are in queue/audits/2026-12-16-user-wedge-folds-to-centre.jpg: the far face has a crease running into the middle of the line.\n\nSuspected cause (read from the code, not yet confirmed in a test): Sources/PhotonzCore/ModelerBlend.swift, ModelerBlendMatch.init, about lines 230 to 320. A line is kept as an outline that goes out along it and comes back ('mirrored'), and every shape is matched by its fraction of the way round its outline (walked.cumulative / length - offset). A square's four corners sit at 0, 0.25, 0.5 and 0.75 of the way round. After folding ('folded(u) = min(v, 1-v)'), the corners at 0 and 0.5 land on the line's ends, and the ones at 0.25 and 0.75 land at fold 0.25, the line's MIDDLE. That is exactly what the user sees.\n\nA true wedge needs the matching to go by corners, not by the fraction of the way round. The square's outline is split at the two corners chosen as the line's ends, and each half (one edge parallel to the line plus half of each side edge, or better, the parallel edge only with the side edges collapsed to the ends) is spread over the line's way out or way back. A likely shape for this: pick the square's two opposite sides whose direction best matches the line's. Map one of them along the line's way out and the other along its way back. Map each of the two side edges to a single end of the line (all of their columns at fold 0 or 0.5). For a smooth shape (a circle), spread by fraction within each half, starting at the two points nearest the line's ends.\n\nShipped in 6484361c6 by task follow-path-blends-from-one-shape-into-another-a, which is done. Its acceptance asked for a wedge, and the audit pictures (queue/audits/2026-12-16-edge-ends-3-wedge-sc.png, -5) show the crease too. So this is a promise that was missed, not a new feature. Keep the user's earlier blend rulings from that task: ends keep their drawn place and facing; all-flat gives one flat face; a mixed flat and tilted pair is refused.",
+  "acceptance": [
+    "First reproduce today's fault with the user's case: a straight line on the ground, an upright square standing off it with its bottom edge parallel to the line, joined by a path from the line's midpoint to the square. Write in the audit where each of the square's four corners lands on the line, measured in mm.",
+    "After the fix, every corner of the square meets an end of the line within 0.1 mm: the two corners at one end of an edge parallel to the line go to one end of the line, and the other two go to the other end. No column of the solid meets the line's middle from a corner.",
+    "The wedge's faces are flat where the shapes allow it: a square and a parallel line joined by a straight path give exactly 5 faces (2 triangles and 3 quads) with no crease, measured by face count and the most any face bends out of its plane (under 0.01 degree).",
+    "When the square is turned relative to the line (rotated 30 and 45 degrees about the path), the corners still go to the line's nearest ends without the solid twisting through itself; the audit shows both.",
+    "Edge to edge (two lines making a quad panel) and shape to shape blends give the same result as before: the existing blend and edge-ends tests and walks (modeler-follow-path-wedge-walk and the follow-blend walks) still pass.",
+    "Unit tests in PhotonzCoreTests cover the corner matching: square to line, rectangle to line, circle to line (the circle's points spread evenly from one end of the line to the other on each side), and a turned square.",
+    "The filmed wedge shot (Scripts/playtest/reels/modeler-day-wedge.json) is re-filmed. The audit under queue/audits/ shows the before and after at the same angle, plus an iso and a side view.",
+    "The skill's recipes/modeling.md part for Follow Path, edge ends, says how the corners are matched, and Scripts/model-eval.sh has a wedge brief that checks the face count.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T18:49:40.405Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-16T18:49:40.549Z",
+      "note": "seq 365 -> 0.05"
+    }
+  ]
+}
