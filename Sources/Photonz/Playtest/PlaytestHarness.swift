@@ -4456,6 +4456,9 @@ private final class Run {
         case .wheel(let control, let by, let modifiers):
             note(number, step.name, try await turnWheel(over: control, by: by, holding: modifiers), state: describe())
 
+        case .modelerGesture(let gesture):
+            note(number, step.name, try await modelerGesture(gesture), state: describe())
+
         case .scrollPanel(let row, let by):
             let rows = try panelTargets().filter { $0.kind == .row }
             let target: PanelTargetView
@@ -21598,6 +21601,120 @@ private final class Run {
         }
         find(content)
         return found
+    }
+
+    /// A gesture in the modelling view no other step makes, each event
+    /// through the viewport's own call for it, and what the camera did.
+    private func modelerGesture(_ g: PlaytestModelerGesture) async throws -> String {
+        guard let modeler = editor?.modeler, let (scene, raw) = modelerTarget(g.at) else {
+            throw Failure(description: "the modelling view is not open; a modelerGesture needs it")
+        }
+        // The viewport's own terms, from its top left, as its gesture calls
+        // take them (`modelerTarget` hands back AppKit's, y up).
+        let a = CGPoint(x: raw.x, y: scene.bounds.height - raw.y)
+        let before = modeler.camera(of: scene.pane)
+        let size = scene.bounds.size
+        let bounds = modeler.session.body.framingBounds()
+        // What the pointer is over when the gesture begins: its drift on
+        // screen is how far the model slid out from under the hand.
+        let under = modeler.session.orbitPivot(along: before.ray(at: a, in: size))
+        let flags = eventFlags(g.modifiers)
+        let n = max(g.steps, 1)
+        var lost = 0
+        var frames = 0
+        func onScreen() -> Bool {
+            guard let (lo, hi) = bounds else { return true }
+            let camera = modeler.camera(of: scene.pane)
+            let corners = [lo.x, hi.x].flatMap { x in [lo.y, hi.y].flatMap { y in [lo.z, hi.z].map { Vec3(x, y, $0) } } }
+            let box = corners.compactMap { camera.project($0, in: size) }
+                .reduce(CGRect.null) { $0.union(CGRect(origin: $1, size: .zero)) }
+            return !box.isNull && box.intersects(CGRect(origin: .zero, size: size))
+        }
+        func frame() {
+            frames += 1
+            if !onScreen() { lost += 1 }
+        }
+        // The point in AppKit's terms for a press (y up from the bottom).
+        func appKit(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: scene.bounds.height - p.y) }
+        switch g.kind {
+        case .scroll:
+            let start = ProcessInfo.processInfo.systemUptime
+            for i in 0..<n {
+                scene.twoFingers(dx: g.by.dx / Double(n), dy: g.by.dy / Double(n), at: a, flags: flags,
+                                 began: i == 0, time: start + Double(i) * 0.016)
+                frame()
+                await sleep(0.016)
+            }
+        case .wheel:
+            for _ in 0..<n {
+                scene.wheel(notches: g.by.dy / Double(n), at: a)
+                frame()
+                await sleep(0.016)
+            }
+        case .pinch:
+            let each = pow(1 + g.by.dx, 1 / Double(n)) - 1
+            for _ in 0..<n {
+                scene.pinch(by: each, at: a)
+                frame()
+                await sleep(0.016)
+            }
+        case .middleDrag:
+            if let e = mouseEvent(.otherMouseDown, at: appKit(a), on: scene, flags: flags) { scene.otherMouseDown(with: e) }
+            for i in 1...n {
+                let t = CGFloat(i) / CGFloat(n)
+                let p = CGPoint(x: a.x + g.by.dx * t, y: a.y + g.by.dy * t)
+                if let e = mouseEvent(.otherMouseDragged, at: appKit(p), on: scene, flags: flags) {
+                    scene.otherMouseDragged(with: e)
+                }
+                frame()
+                await sleep(0.016)
+            }
+            let end = CGPoint(x: a.x + g.by.dx, y: a.y + g.by.dy)
+            if let e = mouseEvent(.otherMouseUp, at: appKit(end), on: scene, flags: flags) { scene.otherMouseUp(with: e) }
+        case .middleDoubleClick:
+            for click in 1...2 {
+                if let e = mouseEvent(.otherMouseDown, at: appKit(a), on: scene, flags: flags, clicks: click) {
+                    scene.otherMouseDown(with: e)
+                }
+                if let e = mouseEvent(.otherMouseUp, at: appKit(a), on: scene, flags: flags, clicks: click) {
+                    scene.otherMouseUp(with: e)
+                }
+                await sleep(0.05)
+            }
+            // The view glides there.
+            await sleep(ModelerCamera.moveSeconds + 0.25)
+            frame()
+        }
+        await sleep(0.1)
+        let after = modeler.camera(of: scene.pane)
+        let turned = abs(after.yaw - before.yaw) + abs(after.pitch - before.pitch)
+        let slid = (after.target - before.target).length
+        let zoom = after.distance / max(before.distance, 1e-9)
+        var said = String(format: "%@ at %@ in viewport %d: turned %.0f°, slid %.2f m, distance x%.2f",
+                          g.kind.rawValue, short(a), scene.pane + 1, turned * 180 / .pi, slid, zoom)
+        if let under, let was = before.project(under, in: size), let now = after.project(under, in: size) {
+            said += String(format: "; the point under the pointer drifted %.1f pt", hypot(now.x - was.x, now.y - was.y))
+        }
+        said += "; the model was on screen in \(frames - lost) of \(frames) frames"
+        if g.keepsModelInView, lost > 0 {
+            throw Failure(description: said + ": THE MODEL LEFT THE VIEW in \(lost) frames")
+        }
+        if let expect = g.expect {
+            let met: Bool
+            switch expect {
+            case .turned: met = turned > 0.05
+            case .slid: met = slid > 1e-3 && turned < 1e-6
+            case .closer: met = zoom < 0.95
+            case .further: met = zoom > 1.05
+            case .centred:
+                let landed = under.flatMap { after.project($0, in: size) }
+                met = turned < 1e-6 && slid > 1e-3
+                    && (landed.map { hypot($0.x - size.width / 2, $0.y - size.height / 2) < 4 } ?? false)
+            }
+            guard met else { throw Failure(description: said + ": expected the camera \(expect.rawValue)") }
+            said += "; \(expect.rawValue), as claimed"
+        }
+        return said
     }
 
     /// The viewport a walk's point lands in, and the point in its own

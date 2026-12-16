@@ -1,0 +1,59 @@
+{
+  "feature": "Moving around the modelling view",
+  "epic": "modeler-3d",
+  "task": "moving-around-the-modelling-view-is-obvious-visi",
+  "summary": "Each viewport now has a small view cube in its top right corner: click a face, edge or corner for that view, drag it to orbit, or click the house for Iso. The first time the modelling view opens, a small card names orbit, pan and zoom for a trackpad or a mouse. SketchUp's keys and mouse work: O, H, Z, Shift Z, middle drag, wheel, and a double click to centre. Orbiting now turns about the point under the pointer, so the model no longer swings out of view.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open any picture and choose Layer > Model a Solid. Measured with the walk Scripts/playtest/modeler-moving-around-walk.json (it starts the modelling view as if for the first time).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > Model a Solid. The first time, the Moving Around card sits at the top left and the view cube at the top right.",
+      "shot": "2026-12-15-moving-around-1-first-open-sc.png"
+    },
+    {
+      "do": "Click the cube's TOP face, then the house beside the cube to get back to Iso.",
+      "shot": "2026-12-15-moving-around-2-cube-top-sc.png"
+    },
+    {
+      "do": "Click the cube's corner where Top, Front and Right meet.",
+      "shot": "2026-12-15-moving-around-4-cube-edge-sc.png"
+    },
+    {
+      "do": "Put the pointer on the model and turn the view with two fingers. Hold Shift to pan, pinch to zoom, or hold Option and use two fingers to zoom.",
+      "shot": "2026-12-15-moving-around-5-two-finger-orbit-sc.png"
+    },
+    {
+      "do": "With a mouse: middle drag orbits, Shift middle drag pans, the wheel zooms, and a middle double click centres the view on that point.",
+      "shot": "2026-12-15-moving-around-7-centred-sc.png"
+    },
+    {
+      "do": "Press O, H or Z and drag with the left button. Shift Z frames the whole model again.",
+      "shot": "2026-12-15-moving-around-9-shift-z-sc.png"
+    },
+    {
+      "do": "Choose Help > Modelling Controls to see every key and gesture.",
+      "shot": "2026-12-15-moving-around-11-help-card-sc.png"
+    },
+    {
+      "do": "Press Control Option Q for four viewports: each gets its own smaller cube.",
+      "shot": "2026-12-15-moving-around-10-four-up-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Without reading anything, could a SketchUp user now move around (O, H, Z, middle drag, wheel)?",
+    "When you orbit from a corner of the model, does that corner stay under your fingers the way you expect?",
+    "Is the cube small and calm enough at the top right, or does it ever get in the way of what you are drawing?",
+    "Does the card go away at the right moment (your first orbit, pan or zoom) and stay gone?",
+    "Do faces jumping to a flat view and corners to a perspective view feel right?"
+  ],
+  "rough": [
+    "Reproduce first. Before this change the camera could be moved with: two fingers (orbit), Shift two fingers (pan), pinch and a mouse wheel (zoom), middle drag (orbit) and Shift middle drag (pan), Control drag (orbit), and an Orbit tool on O kept out of the tool bar. None had any sign on screen: the only mention was the Select tooltip's 'Control drag or O orbits'. H, Z and Shift Z did nothing, and orbit turned about the camera's target, so a view zoomed toward a corner lost the model in a 90 degree turn (the unit test ninetyDegreesKeepsTheModel measures the old orbit losing it; every new orbit route in the walk kept it on screen in every frame, with 0.0 pt drift of the point under the pointer).",
+    "No status line: the modelling view has none in the app or the mock, and a new permanent strip would break this task's own rule that nothing new stays on screen, and the chrome copy budget (UX-PATTERNS \u00a74). The reminder ('Two fingers orbit, Shift pans, pinch zooms') instead ends every tool bar tooltip until orbit, pan and zoom have each been used once.",
+    "Key moves (UX-PATTERNS \u00a77): H and Z are Photoshop's Hand and Zoom on the picture; inside the modelling view SketchUp's Pan and Zoom take them, as M, Q, S and the other tool letters already do. Shift Z is a video's Punch In; in the modelling view it is SketchUp's Zoom Extents (Frame All). Nothing that already had a key in the modelling view moved.",
+    "It matches the mock (pages/modeler.html, states First open and Four viewports, where the cube, its house and the card were placed before building): 2026-12-15-moving-around-mock-first-open.png and -mock-four-up.png sit beside the app's 1-first-open and 10-four-up pictures.",
+    "The app goes further than the mock with the cube's labels: each lies on its face as the cube turns.",
+    "Controls on screen in the default state: 22 before, 23 after (the cube, with its house). Orbit, Pan and Zoom stay out of the tool bar: they are keys, gestures and rows in Edit > Tools.",
+    "Option double click with Select still lets its first click pick what is under it, so the pick changes as the view centres. Kept in the task's log; it did not clear the follow-up bar.",
+    "The card picks Trackpad or Mouse from the last device used; a Mac with both shows whichever moved last, and the card's own switch changes it."
+  ]
+}

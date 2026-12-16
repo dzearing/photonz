@@ -352,6 +352,10 @@ public enum PlaytestLockSafety {
         // hands the window a wheel event. The first locked run of
         // transport-volume-walk is its watch; if it refuses there, take it out.
         "wheel",
+        // Added 2026-12-15 by reading, NOT yet watched under a lock: it hands
+        // the modelling view's own viewport its gesture calls and reads the
+        // camera, never a name. modeler-moving-around-walk is its watch.
+        "modelerGesture",
         // Added 2026-09-29 by reading, NOT yet watched under a lock: it finds
         // the rail in the app's own register as `press` does, and films the
         // window by its id as `snapshot` does. segmented-thumb-film-walk is its

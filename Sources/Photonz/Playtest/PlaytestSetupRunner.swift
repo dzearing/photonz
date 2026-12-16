@@ -140,6 +140,8 @@ extension PlaytestMemory {
             [HistoryOverlay.filterKey, HistoryOverlayController.heightKey]
         case .ask:
             [AskLocalModel.builtInChoiceKey, AskLocalModel.choiceKey, AskRuntime.settingKey]
+        case .modelling:
+            [ModelerController.navigationKey]
         }
     }
 }
@@ -221,6 +223,18 @@ struct PlaytestSetupRunner {
             }
             said.append("forgot \(setup.forget.map(\.rawValue).joined(separator: ", "))"
                         + " (\(keys.count) settings)")
+        }
+        // The modelling view's first-time card: only a walk about it sees it,
+        // so every other walk's pictures are the view a person who knows it
+        // has. Put back with the rest after the walk.
+        if setup.firstModelling {
+            UserDefaults.standard.removeObject(forKey: ModelerController.navigationKey)
+            said.append("the modelling view opens as it does the first time")
+        } else {
+            let seen = ModelerNavigationHint(used: Set(ModelerMove.allCases), dismissed: true)
+            if let data = try? JSONEncoder().encode(seen) {
+                UserDefaults.standard.set(data, forKey: ModelerController.navigationKey)
+            }
         }
         // Every walk says afresh, so one walk's Edit never leaks into the
         // next walk's View.

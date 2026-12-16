@@ -84,6 +84,86 @@ final class ModelerController {
         if picks != hasPick { hasPick = picks }
         if session.pickMode != pickMode { pickMode = session.pickMode }
         redraw?()
+        for cube in cubes.compactMap(\.view) { cube.needsDisplay = true }
+    }
+
+    // MARK: Moving around (`ModelerNavigation.swift`)
+
+    /// The view cubes on screen, drawn again whenever a camera moves.
+    @ObservationIgnored var cubes: [WeakCube] = []
+
+    struct WeakCube {
+        weak var view: ModelerViewCubeNSView?
+    }
+
+    /// Whether the person has been shown how to move around, kept with the
+    /// app's settings (it is about them, not the model).
+    private(set) var navigation: ModelerNavigationHint = ModelerController.savedNavigation()
+    /// Help ▸ Modelling Controls asked for the card, with every key.
+    private(set) var showsAllControls = false
+
+    static let navigationKey = "modeler.navigationHint"
+
+    private static func savedNavigation() -> ModelerNavigationHint {
+        guard let data = UserDefaults.standard.data(forKey: navigationKey),
+              let hint = try? JSONDecoder().decode(ModelerNavigationHint.self, from: data) else {
+            return ModelerNavigationHint()
+        }
+        return hint
+    }
+
+    private func keepNavigation(_ next: ModelerNavigationHint) {
+        guard next != navigation else { return }
+        navigation = next
+        if let data = try? JSONEncoder().encode(next) { UserDefaults.standard.set(data, forKey: Self.navigationKey) }
+    }
+
+    /// The card naming orbit, pan and zoom is up.
+    var showsNavigationCard: Bool { showsAllControls || navigation.showsCard }
+
+    /// A person orbited, panned or zoomed, with `pointer` when it is known:
+    /// the first-time card goes, and the tool bar's reminder forgets it.
+    func moved(_ move: ModelerMove, with pointer: ModelerPointerKind? = nil) {
+        var next = navigation
+        next.moved(move, with: pointer)
+        keepNavigation(next)
+    }
+
+    /// The card's close button, or Escape on it.
+    func closeNavigationCard() {
+        showsAllControls = false
+        var next = navigation
+        next.dismissed = true
+        keepNavigation(next)
+    }
+
+    /// Help ▸ Modelling Controls: the card with every key, until closed.
+    func showAllControls() {
+        showsAllControls = true
+    }
+
+    /// The card's Trackpad or Mouse.
+    func setNavigationPointer(_ pointer: ModelerPointerKind) {
+        var next = navigation
+        next.pointer = pointer
+        keepNavigation(next)
+    }
+
+    /// A click on the view cube: a face's standard view, or the view from
+    /// between a corner's or an edge's faces.
+    func showCube(_ spot: ModelerViewCube.Spot, pane: Int) {
+        activate(pane)
+        if let standard = spot.standardView {
+            show(standard)
+        } else {
+            fly(to: ModelerViewCube.camera(for: spot, from: session.camera))
+        }
+    }
+
+    /// Option double click, or a double click with the middle button: the
+    /// view slides to look at `point`.
+    func centre(on point: Vec3) {
+        fly(to: session.camera.centred(on: point))
     }
 
     /// The corners each viewport sees, kept until the body, its camera, its
@@ -744,6 +824,11 @@ final class ModelerController {
             return true
         }
         guard flags.intersection([.command, .control]).isEmpty else { return false }
+        // ⇧Z, SketchUp's Zoom Extents: Frame All, as ⌘0 is.
+        if flags == .shift, event.keyCode == 6, session.typed.isEmpty {
+            editor?.run(.modelerFrameAll)
+            return true
+        }
         if session.draft == nil, session.cageLoopCut == nil, session.cagePick != nil, let command = Self.cageKey(event, flags),
            session.cageCommand(command) != nil {
             runCage(command)

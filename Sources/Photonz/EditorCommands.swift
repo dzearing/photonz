@@ -2908,6 +2908,17 @@ struct EditorCommands: Commands {
         // looks for them. The track submenus and the hub window are their own
         // task; this is the one row that proves the framework.
         CommandGroup(replacing: .help) {
+            // Every way to move around the modelling view, in the card the
+            // view shows the first time it opens (`ModelerNavigationCard`).
+            // Always listed, dimmed off the modelling view: the menu bar is
+            // only rebuilt on an event, so a row that came and went with the
+            // view could be missing just after it opened.
+            // The focused window's modelling view, else any open one (a
+            // window that is not key still has its view up).
+            let modelling = editor?.modeler ?? EditorState.liveEditors.lazy.compactMap(\.modeler).first
+            Button("Modelling Controls") { modelling?.showAllControls() }
+                .disabled(modelling == nil)
+            Divider()
             if Experiments.shared.tutorialsEnabled {
                 let tutorials = tutorialMenu
                 if !tutorials.isEmpty {

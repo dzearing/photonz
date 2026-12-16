@@ -82,6 +82,24 @@ struct ModelingView: View {
                 }
             }
         }
+        .overlay(alignment: .topTrailing) {
+            // The view cube: the viewport's one permanent way to move
+            // around, clear of the header (`pages/modeler.html`).
+            ModelerViewCubeOverlay(controller: controller, pane: pane, compact: four)
+                .padding(.top, ModelerViewportHeader.height + (four ? 6 : 10))
+                .padding(.trailing, four ? 8 : 12)
+        }
+        .overlay(alignment: .topLeading) {
+            // The first time the view opens, the card naming orbit, pan and
+            // zoom, in the active viewport only.
+            if controller.showsNavigationCard, pane == controller.activePane {
+                ModelerNavigationCard(controller: controller)
+                    .padding(.top, ModelerViewportHeader.height + 10)
+                    .padding(.leading, 12)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: controller.showsNavigationCard)
         .overlay(alignment: .top) {
             ModelerViewportHeader(controller: controller, pane: pane, compact: four)
         }
@@ -167,6 +185,13 @@ struct ModelingView: View {
         }
     }
 
+    /// A tool's tip's second line, ending with how to move around until
+    /// orbit, pan and zoom have each been used once.
+    private func toolDetail(_ tool: ModelerTool) -> String? {
+        let lines = [tool.detail, controller.navigation.reminder].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
     private var toolBar: some View {
         HStack(spacing: 6) {
             ForEach(ModelerTool.allCases.filter(\.inToolBar), id: \.self) { tool in
@@ -176,7 +201,9 @@ struct ModelingView: View {
                     Image(systemName: tool.symbol).font(.system(size: 15, weight: .medium))
                 }
                 .buttonStyle(.tool(isActive: controller.session.tool == tool, in: toolNamespace))
-                .toolTip(tool.title, key: tool.keyName, detail: tool.detail, fallback: tool.help)
+                // Until each of orbit, pan and zoom has been used once, every
+                // tool's tip ends by naming them.
+                .toolTip(tool.title, key: tool.keyName, detail: toolDetail(tool), fallback: tool.help)
                 .accessibilityLabel(tool.title)
                 .playtestControl(tool.title, detail: "Modeler tool bar")
             }

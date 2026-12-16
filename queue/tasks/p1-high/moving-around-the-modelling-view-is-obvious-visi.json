@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T21:18:38.775Z",
-  "updated": "2026-12-15T23:18:37.025Z",
+  "updated": "2026-12-16T00:55:24.251Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"it is unclear to me how to move around the 3d space.\"\n\nWhat exists (read from code, not yet confirmed in the app): Sources/Photonz/Modeler/ModelerSceneView.swift:1251 scrollWheel (precise deltas: orbit, Shift pans; wheel: zoom toward the pointer), :1272 magnify (pinch zoom), :1227 otherMouseDown (middle drag orbit, Shift pans), :858 Control-drag or the Orbit tool orbits. Sources/PhotonzCore/ModelerSession.swift:547 `inToolBar: Bool { self != .orbit }` hides the Orbit tool from the tool bar; its key is O (:609), hint 'Drag turns. Shift drag pans' (:554). Camera orbit in ModelerSession.swift:154 turns about the camera's target, not the point under the pointer. The viewport header (ModelerViewportHeader.swift) has views, projection, frame all and frame selection, but nothing for orbit or pan.\n\nTrap: Command 0 may already be taken by frame all in the header (check), and Z may collide with an existing key in the modelling tool set; name every collision. Keep the cube and hint small and clear of the model (never cover what is being manipulated). Agents are unaffected (modeler_view already sets the camera), but the skill's modelling recipe mentions the cube's views if a command is added.",
@@ -51,7 +51,30 @@
     {
       "t": "2026-12-15T23:18:37.024Z",
       "note": "Adversarial read before building: a SketchUp user presses O/H/Z and expects Orbit/Pan/Zoom; today only O exists (hidden from the tool bar), H and Z do nothing, Shift Z does nothing in the modelling view (it is Punch In on video, never reached here since the view takes plain keys first). Orbit turns about the camera target, so a person zoomed in on a corner swings the model out of view. Nothing on screen says any gesture exists: the Select tooltip mentions Control drag, nothing names two fingers, pinch or the wheel. The modelling view has no status line in the app or the mock; a new permanent strip would break the task's own 'nothing new permanently on screen' item and UX-PATTERNS §4, so the reminder rides in the tool bar tooltips instead (logged as a Chose line when built). Plan: view cube per viewport (AppKit drawn, click face/edge/corner, drag orbits, home for Iso), Pan (H) and Zoom (Z) tools kept out of the tool bar like Orbit, Shift Z frame all, Option two-finger zoom, Option or middle double click centres, orbit about the point under the pointer, one-time card + Help > Modelling Controls."
+    },
+    {
+      "t": "2026-12-16T00:54:47.449Z",
+      "note": "owns these walks: modeler-moving-around-walk"
+    },
+    {
+      "t": "2026-12-16T00:55:23.983Z",
+      "note": "Chose to carry the navigation reminder in every tool bar tooltip (until orbit, pan and zoom have each been used once) over a new status line, because the modelling view has no status line in the app or the mock, and a permanent strip breaks this task's own 'nothing new permanently on screen' item and UX-PATTERNS §4."
+    },
+    {
+      "t": "2026-12-16T00:55:24.072Z",
+      "note": "Chose faces to jump to their standard (flat, parallel) view and edges and corners to a perspective view from between, over keeping the current projection, because that is what the header's View menu already does for the same views. Chose the card's position top left under the header, mirroring the cube, so neither sits over the model at its framed middle."
+    },
+    {
+      "t": "2026-12-16T00:55:24.162Z",
+      "note": "Built: core ModelerNavigation.swift (orbit about a pivot, centred(on:), Zoom tool drag, view cube spots/faces/tiles/cameras, ModelerNavigationHint) with 14 tests incl. the old orbit losing the model in a 90 degree turn; Pan (H) and Zoom (Z) tools kept out of the tool bar; Shift Z Frame All; Option two-finger zoom; Option or middle double click centres; ModelerViewCube.swift (AppKit-drawn cube, house for Iso, first-time card); Help > Modelling Controls (always listed, dimmed off the modelling view: the menu bar is not rebuilt until an event). Walk harness: modelerGesture step (scroll, wheel, pinch, middleDrag, middleDoubleClick with keepsModelInView and expect) and setup firstModelling; every other walk gets the card already seen so their pictures do not change. Walk modeler-moving-around-walk green, 11 real pictures; every orbit route kept the point under the pointer still (0.0 pt) and the model on screen in every frame. Six related modeler walks green. Full test.sh: the two failures it found were mine and are fixed (segmented control, Help row named); the cage 16 ms stopwatch test failed once under Spotlight load and passed alone."
+    },
+    {
+      "t": "2026-12-16T00:55:24.250Z",
+      "note": "Left rough (below the follow-up bar): Option double click with Select lets its first click pick what is under it, so the pick changes as the view centres. A walk cannot read Edit > Tools while modelling (the menu bar a walk reads is frozen at launch with nothing key), so Pan and Zoom rows there are covered by code (ModelerTool.allCases) not by a walk."
     }
   ],
-  "started": "2026-12-15T23:14:53.575Z"
+  "started": "2026-12-15T23:14:53.575Z",
+  "walks": [
+    "modeler-moving-around-walk"
+  ]
 }

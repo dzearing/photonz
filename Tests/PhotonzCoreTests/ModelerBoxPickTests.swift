@@ -179,7 +179,7 @@ struct ModelerBoxPickTests {
         #expect(ModelerTool.orbit.letter == "o")
         #expect(ModelerTool.orbit.help == "Orbit (O)")
         #expect(!ModelerTool.orbit.inToolBar)
-        #expect(ModelerTool.allCases.filter { !$0.inToolBar } == [.orbit])
+        #expect(ModelerTool.allCases.filter { !$0.inToolBar } == [.orbit, .pan, .zoom])
         #expect(ModelerTool.select.detail != nil)
         for tool in ModelerTool.allCases {
             if let detail = tool.detail { #expect(detail.count <= 30, "\(tool): \(detail)") }

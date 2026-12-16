@@ -237,6 +237,11 @@ public struct PlaytestSetup: Sendable, Equatable {
     /// so a guard read on one says nothing about the window a person watches
     /// (`a-long-captioned-recording-plays-walk`, 2026-11-16).
     public var shown: Bool
+    /// The modelling view opens as it does the very first time, with the
+    /// card naming orbit, pan and zoom. Every other walk opens it with the
+    /// card already seen and every move made, so their pictures are of the
+    /// view a person who knows it has.
+    public var firstModelling: Bool = false
     /// A generated capture folder of this many captures, one in three of them
     /// a recording, in place of the person's own Screenshots folder, for the
     /// length of the walk. For a walk about how history copes with a big
@@ -309,7 +314,7 @@ public struct PlaytestSetup: Sendable, Equatable {
                 scratch: [String] = [], expectNoControl: [String] = [],
                 flags: [PlaytestFlagChoice] = [], timelineOpen: Bool? = nil, timelineRoom: Bool = false,
                 screenWideWindow: Bool = false,
-                front: Bool = false, behindLook: Bool = false, shown: Bool = false,
+                front: Bool = false, behindLook: Bool = false, shown: Bool = false, firstModelling: Bool = false,
                 history: Int? = nil, timedWithoutMarkers: Bool = false, askModelMissing: Bool = false,
                 askModelsOnly: [String]? = nil, offline: Bool = false, agentHome: Bool = false, musicToolsMissing: Bool = false, askMac: Int? = nil,
                 askSearch: Int? = nil, askReplies: [String] = [], askSeconds: Int? = nil,
@@ -333,6 +338,7 @@ public struct PlaytestSetup: Sendable, Equatable {
         self.front = front
         self.behindLook = behindLook
         self.shown = shown
+        self.firstModelling = firstModelling
         self.forget = forget
         self.captures = captures
         self.scratch = scratch
@@ -354,7 +360,7 @@ public struct PlaytestSetup: Sendable, Equatable {
     }
 
     /// The known keys, named in the error when a walk uses another one.
-    static let knownKeys = ["agentHome", "askMac", "askModelMissing", "askModelsOnly", "askReplies", "askSearch", "askSeconds", "behindLook", "captures", "expectNoControl", "flags", "forget", "front", "history", "musicToolsMissing", "offline", "referenceEdit", "scratch", "screenWideWindow", "shown",
+    static let knownKeys = ["agentHome", "askMac", "askModelMissing", "askModelsOnly", "askReplies", "askSearch", "askSeconds", "behindLook", "captures", "expectNoControl", "firstModelling", "flags", "forget", "front", "history", "musicToolsMissing", "offline", "referenceEdit", "scratch", "screenWideWindow", "shown",
                             "timedWithoutMarkers", "timelineOpen", "timelineRoom", "wideEdit"]
 
     /// The word a walk writes in `forget` to start from a machine that has
@@ -475,6 +481,7 @@ public struct PlaytestSetup: Sendable, Equatable {
                   front: try Self.yesOrNo(fields["front"], field: "front") ?? false,
                   behindLook: try Self.yesOrNo(fields["behindLook"], field: "behindLook") ?? false,
                   shown: try Self.yesOrNo(fields["shown"], field: "shown") ?? false,
+                  firstModelling: try Self.yesOrNo(fields["firstModelling"], field: "firstModelling") ?? false,
                   history: try Self.count(fields["history"], field: "history"),
                   timedWithoutMarkers: try Self.yesOrNo(fields["timedWithoutMarkers"],
                                                         field: "timedWithoutMarkers") ?? false,
@@ -621,6 +628,10 @@ public enum PlaytestMemory: String, CaseIterable, Sendable, Hashable, Codable {
     /// in use for every walk after it (`ask-deletes-an-older-model-walk`,
     /// 2026-11-01).
     case ask
+    /// Whether the modelling view's card naming orbit, pan and zoom has been
+    /// seen, and which of the three moves have been made. Every walk is
+    /// handed a seen one unless it says `firstModelling`.
+    case modelling
 }
 
 /// One feature a walk switches on or off for the length of its run.
@@ -730,6 +741,49 @@ public struct PlaytestKey: Hashable, Sendable {
 /// (`boxToEdge`).
 public enum PlaytestEdge: String, CaseIterable, Hashable, Codable, Sendable {
     case left, right, top, bottom
+}
+
+/// A gesture in the modelling view no other step makes
+/// (`PlaytestStep.modelerGesture`).
+public struct PlaytestModelerGesture: Hashable, Sendable {
+    public enum Kind: String, CaseIterable, Hashable, Sendable {
+        /// Two fingers on a trackpad: `by` is the points they travel.
+        case scroll
+        /// A mouse wheel: `by`'s second number is the notches turned.
+        case wheel
+        /// A pinch: `by`'s first number is the whole magnification, 0.5
+        /// opening the fingers by half.
+        case pinch
+        /// A drag with the middle button: `by` is the points it travels.
+        case middleDrag
+        /// A double click with the middle button.
+        case middleDoubleClick
+    }
+
+    /// What the camera must have done by the end.
+    public enum Outcome: String, CaseIterable, Hashable, Sendable {
+        case turned, slid, closer, further, centred
+    }
+
+    public var kind: Kind
+    public var at: PlaytestPoint
+    public var by: CGVector
+    public var steps: Int
+    public var modifiers: [PlaytestModifier]
+    /// Claims the model's box was on screen after every event.
+    public var keepsModelInView: Bool
+    public var expect: Outcome?
+
+    public init(kind: Kind, at: PlaytestPoint, by: CGVector, steps: Int, modifiers: [PlaytestModifier],
+                keepsModelInView: Bool, expect: Outcome?) {
+        self.kind = kind
+        self.at = at
+        self.by = by
+        self.steps = steps
+        self.modifiers = modifiers
+        self.keepsModelInView = keepsModelInView
+        self.expect = expect
+    }
 }
 
 public enum PlaytestModifier: String, CaseIterable, Hashable, Codable, Sendable {
@@ -4987,6 +5041,15 @@ public enum PlaytestStep: Sendable, Equatable {
     /// whatever watches the window's wheel sees it (⌥ over an open value
     /// graph zooms its values).
     case wheel(control: String, by: Double, modifiers: [PlaytestModifier] = [])
+    /// A gesture in the modelling view no other step makes: two fingers on a
+    /// trackpad (`scroll`), a mouse wheel (`wheel`), a pinch (`pinch`), a drag
+    /// or a double click with the middle button, at a point of the modelling
+    /// view, each event through the very call the gesture makes. It reports
+    /// what the camera did and how far the point under the pointer drifted;
+    /// `keepsModelInView` claims the model stayed on screen after every event
+    /// and `expect` what the camera must have done (turned, slid, closer,
+    /// further, centred).
+    case modelerGesture(PlaytestModelerGesture)
     /// Scroll the dock until a named control is where a person could press it,
     /// however far that turns out to be.
     ///
@@ -5174,7 +5237,7 @@ public enum PlaytestStep: Sendable, Equatable {
         "boxToEdge", "clickRuler", "dragRuler", "dragTracks", "dropImage", "dropOnLibrary", "dropOnTimeline", "expect", "expectBox", "expectBuilds", "expectCallout", "expectSizeMeasure", "expectCaption", "expectChrome", "expectClickReaches", "expectClip", "expectClipPictures", "expectExpandedCut", "expectSpeedCurve", "expectCorners", "expectCue", "expectSpaceHandles", "expectGrips", "grip", "hoverGrips", "expectTilt", "expectReshape", "expectFlip", "expectCamera", "expectTransformBar", "expectEdited", "memory", "expectFeet", "expectField", "expectFrameSharp", "expectInk", "expectChipContrast", "expectNamesClearOfWords", "expectApart", "expectHint", "expectIconPreviews", "expectInView", "expectLanding", "expectPlaceTag", "expectLayers", "expectLevel", "expectRowSpan", "expectRows", "expectTracks", "expectListStill", "expectMeasures", "expectNotice", "expectOneNumberPerName", "expectOneUnit", "expectOpenRefused", "expectPath", "expectPenMarks", "expectPicked", "expectPlaybackNeverBlank", "expectSoundPitch", "expectSoundUnbroken", "expectPlaybackShows", "expectReadout", "expectFresh", "expectBrushResponsive", "filmCanvas", "expectPaintStill", "pickBrush", "expectRecording", "expectRegion", "expectSVG", "expectScrubSmooth", "expectTransitionPlaysAsExported", "expectJumpWhilePlaying", "expectWordsSteady", "expectSectionFits", "expectSections", "expectPaneGap", "expectTitleBarClear", "expectSharp", "expectShows", "expectStoredRecording", "expectTimeline", "expectTimelinePick", "expectKeyPick", "expectKeyRows", "expectRowKeys", "expectKeyValues", "expectDrawn", "expectSoundLine", "expectToast", "expectTutorialStep", "expectTutorialTracks", "expectWaveform", "expectWindows", "expectHistory", "exportQuality", "filmHover", "filmMenuBar", "filmThumb", "filmWindow", "focus", "hover", "hoverHandles", "importPicks", "key", "measureMode", "menuShot", "menus", "statusMenu", "move", "open",
         "labelsWhole", "panel", "panelEdge", "panelMargins", "panelMenu", "panelStart", "pen", "pickUpTile", "pinch", "press", "timeTileClicks",
         "timelinePinch",
-        "readClipboard", "render", "reveal", "rightClick", "spaceHandle", "scrollPanel", "selectRow", "setLensAmount", "speed", "shortcut", "snapshot", "startGuide", "tool", "toolBar", "toolFlyout", "type", "wait", "waitFor", "wheel", "writeFrame", "measureFade", "measureColor", "writePicture", "writeRecording", "writeSVG", "writeVideo", "windowDrag", "windowClick",
+        "readClipboard", "render", "reveal", "rightClick", "spaceHandle", "scrollPanel", "selectRow", "setLensAmount", "speed", "shortcut", "snapshot", "startGuide", "tool", "toolBar", "toolFlyout", "type", "wait", "waitFor", "wheel", "writeFrame", "measureFade", "measureColor", "writePicture", "writeRecording", "writeSVG", "writeVideo", "windowDrag", "windowClick", "modelerGesture",
     ].sorted()
 
     /// True for a wait that bounds the longest pass (`longestUnderMS`): it is
@@ -5364,6 +5427,7 @@ public enum PlaytestStep: Sendable, Equatable {
         case .expectPreview: "expectPreview"
         case .scrollPanel: "scrollPanel"
         case .wheel: "wheel"
+        case .modelerGesture: "modelerGesture"
         case .reveal: "reveal"
         case .describe: "describe"
         case .clearClipboard: "clearClipboard"
@@ -7381,6 +7445,21 @@ public enum PlaytestStep: Sendable, Equatable {
         case "wheel":
             self = .wheel(control: try f.string("control"), by: try f.number("by"),
                           modifiers: try f.optionalModifiers("modifiers") ?? [])
+        case "modelerGesture":
+            let by = try f.optionalNumbers("by")
+            guard by.count <= 2 else { throw f.invalid("by", "is [dx, dy] in points, or one number for a pinch") }
+            let outcome = try f.optionalString("expect")
+            guard outcome == nil || PlaytestModelerGesture.Outcome(rawValue: outcome ?? "") != nil else {
+                throw f.invalid("expect", "must be one of turned, slid, closer, further, centred")
+            }
+            self = .modelerGesture(PlaytestModelerGesture(
+                kind: try f.enumValue("gesture", PlaytestModelerGesture.Kind.self),
+                at: try f.point("at"),
+                by: CGVector(dx: by.first ?? 0, dy: by.count > 1 ? by[1] : 0),
+                steps: Int(try f.optionalNumber("steps") ?? 12),
+                modifiers: try f.modifiers(),
+                keepsModelInView: try f.optionalFlag("keepsModelInView") ?? false,
+                expect: outcome.flatMap(PlaytestModelerGesture.Outcome.init(rawValue:))))
         case "scrollPanel":
             self = .scrollPanel(row: fields["row"] as? String, by: try f.number("by"))
         case "reveal":

@@ -539,12 +539,17 @@ public enum ModelerTyped {
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
     case select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, followPath, eraser,
-         tape, protractor, orbit
+         tape, protractor, orbit, pan, zoom
 
-    /// Shown on the tool bar. Orbit is a tool (O, Edit > Tools) but is about
-    /// how you look at the model, which the tool bar never holds
-    /// (UX-PATTERNS, the placement contract's viewport header row).
-    public var inToolBar: Bool { self != .orbit }
+    /// Shown on the tool bar. Orbit, Pan and Zoom are tools (O, H, Z, Edit >
+    /// Tools, SketchUp's keys) but are about how you look at the model, which
+    /// the tool bar never holds (UX-PATTERNS, the placement contract's
+    /// viewport header row): the view cube, the gestures and the keys carry
+    /// them.
+    public var inToolBar: Bool { !movesTheView }
+
+    /// Orbit, Pan or Zoom: a drag with it moves the view, not the model.
+    public var movesTheView: Bool { self == .orbit || self == .pan || self == .zoom }
 
     /// The tooltip's second line, for a tool whose drag does more than one
     /// thing: how each gesture is reached.
@@ -552,6 +557,8 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         switch self {
         case .select: "Drag a box. \u{2303} drag or O orbits"
         case .orbit: "Drag turns. \u{21E7} drag pans"
+        case .pan: "Drag slides the view"
+        case .zoom: "Drag up moves in"
         default: nil
         }
     }
@@ -575,6 +582,8 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .tape: "Tape Measure"
         case .protractor: "Protractor"
         case .orbit: "Orbit"
+        case .pan: "Pan"
+        case .zoom: "Zoom"
         }
     }
 
@@ -605,8 +614,11 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         // SketchUp gives the protractor no key; D (degrees) is free in the
         // view and is never part of a typed size.
         case .protractor: "d"
-        // SketchUp's O, free in the view.
+        // SketchUp's O, H and Z, free in the view (Photoshop's H and Z,
+        // Hand and Zoom, keep them on the picture).
         case .orbit: "o"
+        case .pan: "h"
+        case .zoom: "z"
         }
     }
 
@@ -635,6 +647,8 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .tape: "ruler"
         case .protractor: "angle"
         case .orbit: "rotate.3d"
+        case .pan: "hand.raised"
+        case .zoom: "magnifyingglass"
         }
     }
 
@@ -1424,7 +1438,7 @@ public struct ModelerSession: Sendable {
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         switch tool {
-        case .select, .move, .rotate, .scale, .orbit:
+        case .select, .move, .rotate, .scale, .orbit, .pan, .zoom:
             return nil
         case .eraser:
             if let path = picker.path(along: ray) { return [.erasePath(path)] }

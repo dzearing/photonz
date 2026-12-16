@@ -63,6 +63,31 @@
 /* the panel while modelling */
 #modeler .md-ro{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:right}
 #modeler .md-pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+
+/* MOVING AROUND (added 2026-12-15, task moving-around-the-modelling-view-is-obvious-visi).
+   One permanent control per viewport: the view cube, top right under the
+   header, turned as the camera is. A click on a face looks straight at it, on
+   an edge or a corner from between; a drag orbits; the small house is Iso.
+   Orbit, pan and zoom are gestures and SketchUp's keys (O, H, Z), named in a
+   card the first time the view opens and in Help > Modelling Controls, never
+   a row of buttons. */
+#modeler .md-cube{position:absolute;top:40px;right:12px;width:72px;height:72px;z-index:4}
+#modeler .md-quad .md-cube{top:36px;right:8px;width:56px;height:56px}
+#modeler .md-cube svg{position:static;width:100%;height:100%}
+#modeler .md-cube .md-home{position:absolute;left:-14px;top:-2px;width:16px;height:16px;display:grid;place-items:center;color:var(--dim);cursor:pointer}
+#modeler .md-cube .md-home:hover{color:var(--ink)}
+#modeler .md-cube polygon{cursor:pointer}
+#modeler .md-cube polygon.md-tile:hover{fill:var(--accent);fill-opacity:.55}
+#modeler .md-navcard{position:absolute;top:40px;left:12px;z-index:4;width:260px;padding:10px 12px;border-radius:12px;
+  background:var(--glass-chrome);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);
+  border:1px solid var(--edge-lo);box-shadow:inset 0 1px 0 var(--edge-hi),0 8px 24px rgba(0,0,0,.28)}
+#modeler .md-navcard.md-all{width:260px}
+#modeler .md-navcard .md-nh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#modeler .md-navcard .md-nh b{font-size:12px;font-weight:600;flex:1;white-space:nowrap}
+#modeler .md-navcard .md-nx{width:16px;height:16px;display:grid;place-items:center;color:var(--dim);cursor:pointer}
+#modeler .md-navcard table{border-collapse:collapse;font-size:11px}
+#modeler .md-navcard td{padding:2px 14px 2px 0;white-space:nowrap}
+#modeler .md-navcard td:first-child{color:var(--dim)}
 </style>
 </head>
 <body class="page">
@@ -83,6 +108,7 @@
       <button data-md-state="wire">Wireframe, an edge picked</button>
       <button data-md-state="tex">Textured</button>
       <button data-md-state="quad">Four viewports</button>
+      <button data-md-state="first">First open</button>
     </span>
   </div>
 
@@ -162,6 +188,26 @@
       <tr><td>Rotate</td><td class="md-key">Q</td><td class="md-why">SketchUp's. Photoshop's Quick Mask keeps Q on the picture.</td></tr>
       <tr><td>Scale</td><td class="md-key">S</td><td class="md-why">SketchUp's. Photoshop's Clone Stamp keeps S on the picture.</td></tr>
       <tr><td>While a size is being typed</td><td class="md-key">any letter</td><td class="md-why">Belongs to the size (m, cm, ft, x5), as Space already does: the tool letters wait until Return.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="md-h3">Moving around</div>
+  <table class="md-tab">
+    <thead><tr><th>Move</th><th>Trackpad</th><th>Mouse</th><th>Key</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Orbit</td><td class="md-key">two fingers</td><td class="md-key">middle drag</td><td class="md-key">O, or ⌃ drag</td><td class="md-why">SketchUp's. It turns about the point of the model under the pointer when it begins, else the pick, else the model, so the model never swings out of view.</td></tr>
+      <tr><td>Pan</td><td class="md-key">⇧ two fingers</td><td class="md-key">⇧ middle drag</td><td class="md-key">H</td><td class="md-why">SketchUp's H. Photoshop's Hand keeps H on the picture.</td></tr>
+      <tr><td>Zoom</td><td class="md-key">pinch, ⌥ two fingers</td><td class="md-key">wheel</td><td class="md-key">Z (drag up moves in)</td><td class="md-why">Toward the pointer. Photoshop's Zoom keeps Z on the picture.</td></tr>
+      <tr><td>Frame All</td><td colspan="2" class="md-key">the header's button</td><td class="md-key">⇧Z, ⌘0</td><td class="md-why">⇧Z is SketchUp's Zoom Extents; in the modelling view it means only this (Punch In is a video's).</td></tr>
+      <tr><td>Centre on a point</td><td class="md-key">⌥ double click</td><td class="md-key">middle double click</td><td class="md-key">none</td><td class="md-why">SketchUp's middle double click; ⌥ for a trackpad, which has no middle button.</td></tr>
+      <tr><td>A standard view, or from a corner</td><td colspan="2" class="md-key">click the view cube</td><td class="md-key">⌥⌘0, 1, 3, 7</td><td class="md-why">Faces go flat and straight on, edges and corners look from between in perspective; the house is Iso.</td></tr>
+    </tbody>
+  </table>
+  <div class="md-h3">Controls on screen, default state, one viewport</div>
+  <table class="md-tab">
+    <tbody>
+      <tr><td>Before</td><td class="md-key">22</td><td class="md-why">Header 9 (View, Projection, Display, Show, three pick modes, Frame All, Frame Selection, Four Viewports counted as one each), tool bar 16 tools and Done less the separators: the header and tool bar as built on 2026-12-15.</td></tr>
+      <tr><td>After</td><td class="md-key">22 + 1</td><td class="md-why">The view cube, with its house as part of it. It is the only new permanent control: Orbit, Pan and Zoom stay out of the tool bar (keys, gestures, Edit ▸ Tools), and the card shows once.</td></tr>
     </tbody>
   </table>
 </section>
@@ -417,6 +463,61 @@
     return h;
   }
 
+  /* ---------- the view cube and the card that names the gestures ---------- */
+  function cube(vp, i) {
+    const wrap = document.createElement('div');
+    wrap.className = 'md-cube';
+    wrap.title = 'View Cube\nClick a face. Drag orbits';
+    const side = state.quad ? 56 : 72, sc = (side / 2 - 3) / Math.sqrt(3);
+    const cam = camera(vp.view, false);
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('viewBox', `${-side/2} ${-side/2} ${side} ${side}`);
+    const pr = p => [dot(p, cam.r) * sc, -dot(p, cam.u) * sc];
+    // the mock's model is z up and its front faces -y
+    const SIDES = [
+      { n: [0,-1,0], a: [1,0,0], u: [0,0,1], lab: 'FRONT', spot: 'front' },
+      { n: [1,0,0],  a: [0,1,0], u: [0,0,1], lab: 'RIGHT', spot: 'right' },
+      { n: [0,1,0],  a: [-1,0,0],u: [0,0,1], lab: 'BACK',  spot: 'back' },
+      { n: [-1,0,0], a: [0,-1,0],u: [0,0,1], lab: 'LEFT',  spot: 'left' },
+      { n: [0,0,1],  a: [1,0,0], u: [0,1,0], lab: 'TOP',   spot: 'top' },
+      { n: [0,0,-1], a: [1,0,0], u: [0,-1,0],lab: 'BOTTOM',spot: 'bottom' },
+    ];
+    const toEye = cam.f.map(c => -c);
+    const seen = SIDES.map(sd => Object.assign({ facing: dot(sd.n, toEye) }, sd)).filter(sd => sd.facing > 1e-3).sort((a, b) => a.facing - b.facing);
+    const pt = (sd, x, y) => pr([0,1,2].map(k => sd.n[k] + sd.a[k] * x + sd.u[k] * y));
+    const el = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+    const cuts = [-1, -0.4, 0.4, 1];
+    for (const sd of seen) {
+      const light = 0.55 + 0.45 * Math.max(0, dot(sd.n, norm([0.3, -0.5, 0.8])));
+      const g = Math.round(255 * (0.20 + 0.16 * light));
+      el('polygon', { points: [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x, y]) => pt(sd, x, y).join(',')).join(' '), fill: `rgb(${g},${g},${g+2})`, stroke: 'rgb(158,160,166)', 'stroke-width': 1, 'stroke-linejoin': 'round' });
+      // nine tiles: the middle is the face, the strips its edges, the corners its corners
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+        const q = [[cuts[a],cuts[b]],[cuts[a+1],cuts[b]],[cuts[a+1],cuts[b+1]],[cuts[a],cuts[b+1]]];
+        const t = el('polygon', { class: 'md-tile', points: q.map(([x, y]) => pt(sd, x, y).join(',')).join(' '), fill: 'transparent' });
+        if (a === 1 && b === 1) t.dataset.mdCube = sd.spot;
+      }
+      if (sd.facing > 0.32) {
+        const c = pt(sd, 0, 0);
+        const tx = el('text', { x: c[0], y: c[1] + 3, 'text-anchor': 'middle', 'font-size': state.quad ? 6 : 7, 'font-weight': 600, fill: '#eef0f3', 'pointer-events': 'none', 'letter-spacing': '.3' });
+        tx.textContent = sd.lab;
+      }
+    }
+    wrap.appendChild(svg);
+    const home = document.createElement('span');
+    home.className = 'md-home'; home.title = 'Home (⌥⌘0)'; home.dataset.mdHome = i;
+    home.innerHTML = '<i class="ic xs ic-home"></i>';
+    wrap.appendChild(home);
+    return wrap;
+  }
+  function navCard() {
+    const d = document.createElement('div');
+    d.className = 'md-navcard';
+    d.innerHTML = `<div class="md-nh"><b>Moving Around</b><span class="seg sm"><button class="on">Trackpad</button><button>Mouse</button></span><span class="md-nx" title="Close" data-md-closecard><i class="ic xs ic-x"></i></span></div>
+      <table><tr><td>Orbit</td><td>Two fingers</td></tr><tr><td>Pan</td><td>⇧ two fingers</td></tr><tr><td>Zoom</td><td>Pinch</td></tr></table>`;
+    return d;
+  }
+
   /* ---------- the panel while modelling ---------- */
   const row = (label, control) => `<div class="irow"><span class="rl">${label}</span>${control}</div>`;
   const num = (v, unit, name) => `<span class="stepper sm block"><input value="${v}" aria-label="${name}"><span class="u">${unit}</span></span>`;
@@ -470,6 +571,7 @@
       { view: 'front', persp: false, mode: 'wire' },
       { view: 'right', persp: false, mode: 'wire' },
       { view: 'iso', persp: true, mode: 'shaded' } ] },
+    first:  { quad: false, pick: 'none', navCard: true, vps: [{ view: 'iso', persp: true, mode: 'shaded' }] },
   };
   let state = null, stateKey = 'shaded';
   function apply(key) {
@@ -485,14 +587,17 @@
     state.vps.forEach((vp, i) => {
       const box = document.createElement('div');
       box.className = 'md-vp' + (state.quad && state.active === i ? ' md-active' : '');
+      box.dataset.mdVp = i;
       const svg = document.createElementNS(SVGNS, 'svg');
       svg.setAttribute('aria-label', `${VIEWS[vp.view].label} viewport, ${MODES[vp.mode]}`);
       box.appendChild(svg);
       box.appendChild(header(vp, i));
+      box.appendChild(cube(vp, i));
+      if (state.navCard && i === 0) box.appendChild(navCard());
       vpsEl.appendChild(box);
     });
     requestAnimationFrame(() => {
-      vpsEl.querySelectorAll('svg').forEach((svg, i) => draw(svg, Object.assign({ quad: state.quad, uid: 'md' + i }, state.vps[i])));
+      vpsEl.querySelectorAll(':scope > .md-vp > svg').forEach((svg, i) => draw(svg, Object.assign({ quad: state.quad, uid: 'md' + i }, state.vps[i])));
     });
     const p = PANELS[state.pick];
     kindEl.textContent = p.kind;
@@ -505,6 +610,13 @@
   root.addEventListener('click', e => {
     const st = e.target.closest('[data-md-state]');
     if (st) { apply(st.dataset.mdState); return; }
+    const face = e.target.closest('[data-md-cube]');
+    if (face && VIEWS[face.dataset.mdCube]) {
+      const vp = state.vps[+face.closest('.md-vp').dataset.mdVp || 0]; vp.view = face.dataset.mdCube; vp.persp = false; render(); return;
+    }
+    const home = e.target.closest('[data-md-home]');
+    if (home) { const vp = state.vps[+home.dataset.mdHome]; vp.view = 'iso'; vp.persp = true; render(); return; }
+    if (e.target.closest('[data-md-closecard]')) { state.navCard = false; render(); return; }
     const lay = e.target.closest('[data-md-layout]');
     if (lay) {
       if (lay.dataset.mdLayout === 'four') apply('quad');

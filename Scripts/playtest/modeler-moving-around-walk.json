@@ -1,0 +1,557 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-moving-around-walk",
+  "seed": "Moving around the modelling view at Next defaults, no flag changed (task moving-around-the-modelling-view-is-obvious-visi). A 4 by 4 house 2.5 high with a chimney is made with model_solid and the modelling view opened as it is the very first time (firstModelling): the Moving Around card names orbit, pan and zoom and the view cube sits top right. The cube's Top, Home and Front are clicked with real clicks posted to the window, and its middle (the Top Front Right corner at Iso). Then every route: two-finger orbit from three points with the house on screen in every frame, Shift two fingers, pinch, Option two fingers, the wheel, middle drag and Shift middle drag, a middle double click to centre, O, H and Z with a drag each, Shift Z, Option double click, and four-up. Points are modelling-view points from its top left.",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "firstModelling": true
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 4, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"draw\": \"rectangle\", \"on\": \"last\", \"center\": [1, 2.5, -1], \"width\": 0.6, \"height\": 0.6}, {\"pushPull\": \"last\", \"distance\": 1}]}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "expect",
+      "menu": "Iso",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "control": "Moving Around",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "control": "View Cube",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "1-first-open",
+      "note": "The modelling view opened for the first time: the Moving Around card at the top left names Orbit (two fingers), Pan (Shift two fingers) and Zoom (pinch); the view cube sits at the top right under the header, showing Front, Right and Top, with a small house beside it"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-first-open"
+    },
+    {
+      "do": "windowClick",
+      "on": "View Cube Top"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "menu": "Top",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "2-cube-top",
+      "note": "A click on the cube's TOP face: the view looks straight down in parallel, the header reads Top, and the cube shows its top face square on"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-cube-top"
+    },
+    {
+      "do": "windowClick",
+      "on": "View Cube Home"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "menu": "Iso",
+      "present": true
+    },
+    {
+      "do": "windowClick",
+      "on": "View Cube Front"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "menu": "Front",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "3-cube-front",
+      "note": "The house beside the cube went back to Iso, then a click on FRONT looks straight at the front"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-cube-front"
+    },
+    {
+      "do": "windowClick",
+      "on": "View Cube Home"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "windowClick",
+      "on": "View Cube"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "menu": "Custom",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "4-cube-edge",
+      "note": "A click on the middle of the cube at Iso lands on the corner where Top, Front and Right meet: the view looks from that corner, in perspective, and the header reads Custom"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-cube-edge"
+    },
+    {
+      "do": "windowClick",
+      "on": "View Cube Home"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "scroll",
+      "at": [
+        500,
+        420
+      ],
+      "by": [
+        -196,
+        0
+      ],
+      "steps": 24,
+      "keepsModelInView": true,
+      "expect": "turned"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "scroll",
+      "at": [
+        420,
+        360
+      ],
+      "by": [
+        0,
+        -120
+      ],
+      "steps": 24,
+      "keepsModelInView": true,
+      "expect": "turned"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "scroll",
+      "at": [
+        600,
+        470
+      ],
+      "by": [
+        196,
+        60
+      ],
+      "steps": 24,
+      "keepsModelInView": true,
+      "expect": "turned"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "expect",
+      "control": "Moving Around",
+      "present": false
+    },
+    {
+      "do": "describe",
+      "stage": "5-two-finger-orbit",
+      "note": "Two fingers turned the view three times from three points on the house, each about the point under the pointer: the house stayed on screen in every frame and the card went away at the first move"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-two-finger-orbit"
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "scroll",
+      "at": [
+        500,
+        420
+      ],
+      "by": [
+        80,
+        40
+      ],
+      "steps": 12,
+      "modifiers": [
+        "shift"
+      ],
+      "expect": "slid"
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "pinch",
+      "at": [
+        500,
+        420
+      ],
+      "by": [
+        0.5
+      ],
+      "steps": 12,
+      "expect": "closer"
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "scroll",
+      "at": [
+        500,
+        420
+      ],
+      "by": [
+        0,
+        120
+      ],
+      "steps": 12,
+      "modifiers": [
+        "option"
+      ],
+      "expect": "further"
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "wheel",
+      "at": [
+        500,
+        420
+      ],
+      "by": [
+        0,
+        4
+      ],
+      "steps": 4,
+      "expect": "closer"
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "middleDrag",
+      "at": [
+        500,
+        420
+      ],
+      "by": [
+        150,
+        0
+      ],
+      "steps": 15,
+      "keepsModelInView": true,
+      "expect": "turned"
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "middleDrag",
+      "at": [
+        500,
+        420
+      ],
+      "by": [
+        -60,
+        -30
+      ],
+      "steps": 10,
+      "modifiers": [
+        "shift"
+      ],
+      "expect": "slid"
+    },
+    {
+      "do": "describe",
+      "stage": "6-after-gestures",
+      "note": "After Shift two fingers (pan), a pinch and Option two fingers (zoom), a wheel, a middle drag (orbit) and a Shift middle drag (pan)"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-after-gestures"
+    },
+    {
+      "do": "modelerGesture",
+      "gesture": "middleDoubleClick",
+      "at": [
+        520,
+        430
+      ],
+      "expect": "centred"
+    },
+    {
+      "do": "describe",
+      "stage": "7-centred",
+      "note": "A middle double click on the house slid the view so that point is in the middle of the viewport"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-centred"
+    },
+    {
+      "do": "key",
+      "key": "o"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "drag",
+      "from": [
+        500,
+        420
+      ],
+      "to": [
+        620,
+        420
+      ],
+      "steps": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "key",
+      "key": "h"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "drag",
+      "from": [
+        500,
+        420
+      ],
+      "to": [
+        440,
+        380
+      ],
+      "steps": 10
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "key",
+      "key": "z"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "drag",
+      "from": [
+        500,
+        420
+      ],
+      "to": [
+        500,
+        340
+      ],
+      "steps": 10
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "describe",
+      "stage": "8-o-h-z",
+      "note": "SketchUp's keys: O then a drag orbits, H then a drag pans, Z then a drag up zooms in toward where it began"
+    },
+    {
+      "do": "snapshot",
+      "name": "8-o-h-z"
+    },
+    {
+      "do": "key",
+      "key": "z",
+      "modifiers": [
+        "shift"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "9-shift-z",
+      "note": "Shift Z, SketchUp's Zoom Extents: the whole house framed again"
+    },
+    {
+      "do": "snapshot",
+      "name": "9-shift-z"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "click",
+      "at": [
+        520,
+        430
+      ],
+      "count": 2,
+      "modifiers": [
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "key",
+      "key": "z",
+      "modifiers": [
+        "shift"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "menus",
+      "stage": "11-help-menu",
+      "menu": "Help",
+      "choose": "Help > Modelling Controls"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Moving Around",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "11-help-card",
+      "note": "Help > Modelling Controls brings the card back with every key: Orbit (two fingers or O), Pan (Shift two fingers or H), Zoom (pinch, Option two fingers or Z), Control drag, centring, Shift Z or Command 0, and the cube"
+    },
+    {
+      "do": "snapshot",
+      "name": "11-help-card"
+    },
+    {
+      "do": "windowClick",
+      "on": "Moving Around Pointer"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "windowClick",
+      "on": "Close Moving Around"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Moving Around",
+      "present": false
+    },
+    {
+      "do": "key",
+      "key": "q",
+      "modifiers": [
+        "control",
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "expect",
+      "menu": "Top",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "10-four-up",
+      "note": "Four viewports: each has its own smaller cube at its top right, turned to its own view (Top, Front, Right, Iso)"
+    },
+    {
+      "do": "snapshot",
+      "name": "10-four-up"
+    }
+  ]
+}

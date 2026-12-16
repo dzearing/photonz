@@ -168,6 +168,8 @@ struct EveryMenuCommandHasANameTests {
     // MARK: The lists
 
     static let leftOut: [String: String] = [
+        "viewAndHelpCommands: \"Modelling Controls\"":
+            "shows a person the card naming the modelling view's gestures; an agent moves the view with modeler_view",
         "addSoundEffectRow: kind.title":
             "a sound effect cut from the music at the playhead; add_sound_effect lays any kind at any moment",
         "sceneRows: move.title":

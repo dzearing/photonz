@@ -23,9 +23,14 @@ import SwiftUI
 //   (left to right what is wholly inside, right to left what it touches), and
 //   a drag that starts on a thing only clicks it, so nothing moves by surprise;
 // * the Orbit tool's left drag (O), Control and the left button, and the
-//   middle button orbit, Shift pans;
-// * two fingers on a trackpad orbit, Shift pans; a pinch or a mouse wheel zooms
-//   toward the pointer.
+//   middle button orbit, Shift pans; the Pan tool (H) pans and the Zoom
+//   tool (Z) zooms, up moves in;
+// * two fingers on a trackpad orbit, Shift pans, Option zooms; a pinch or a
+//   mouse wheel zooms toward the pointer;
+// * an orbit turns about the point of the model under the pointer where it
+//   began, else the pick, else the model (`ModelerSession.orbitPivot`);
+// * Option double click, or a double click with the middle button, centres
+//   the view on the point clicked.
 //
 // A press or a scroll in a viewport makes it the active one first.
 
@@ -655,7 +660,11 @@ final class ModelerSceneNSView: SCNView {
     weak var editor: EditorState?
 
     private let cameraNode = SCNNode()
-    private var orbiting: (last: CGPoint, pan: Bool)?
+    private var orbiting: (last: CGPoint, pan: Bool, pivot: Vec3?)?
+    /// The Zoom tool's drag: where it went down and where it was last.
+    private var zooming: (at: CGPoint, last: CGPoint)?
+    /// What a two-finger orbit turns about, found where the gesture began.
+    private var scrollPivot: (pivot: Vec3?, at: TimeInterval)?
     /// Where Select's press went down, and whether it went down on empty
     /// space (a drag from there draws a box) or on a thing (only a click).
     private var selecting: (at: CGPoint, onEmpty: Bool)?
@@ -854,9 +863,21 @@ final class ModelerSceneNSView: SCNView {
             movingBlueprintFrom = p
             return
         }
-        // Control, or the Orbit tool, turns the camera (Shift pans).
-        if event.modifierFlags.contains(.control) || controller.session.tool == .orbit {
-            orbiting = (p, event.modifierFlags.contains(.shift))
+        // Option double click: the view centres on the point clicked.
+        if event.clickCount == 2, event.modifierFlags.contains(.option), controller.session.draft == nil {
+            centre(at: p)
+            return
+        }
+        // Control, or the Orbit tool, turns the camera (Shift pans); the Pan
+        // tool slides it; the Zoom tool moves it in and out.
+        let tool = controller.session.tool
+        if event.modifierFlags.contains(.control) || tool == .orbit || tool == .pan {
+            let pan = tool == .pan || event.modifierFlags.contains(.shift)
+            orbiting = (p, pan, pan ? nil : controller.session.orbitPivot(along: ray(p)))
+            return
+        }
+        if tool == .zoom {
+            zooming = (p, p)
             return
         }
         // Select on a sweep's path point moves it; anywhere else a click
@@ -894,6 +915,14 @@ final class ModelerSceneNSView: SCNView {
             orbit(to: p)
             return
         }
+        if let (at, last) = zooming {
+            let size = bounds.size
+            controller.cameraMovedByHand()
+            controller.change { $0.camera.zoomDrag(by: Double(p.y - last.y), toward: at, in: size) }
+            controller.moved(.zoom)
+            zooming = (at, p)
+            return
+        }
         if let (from, onEmpty) = selecting {
             guard onEmpty, boxing || hypot(p.x - from.x, p.y - from.y) > ModelerSession.dragSlop else { return }
             boxing = true
@@ -916,8 +945,9 @@ final class ModelerSceneNSView: SCNView {
             controller.endBlueprintMove()
             return
         }
-        if orbiting != nil {
+        if orbiting != nil || zooming != nil {
             orbiting = nil
+            zooming = nil
             return
         }
         if let (from, _) = selecting {
@@ -1224,9 +1254,20 @@ final class ModelerSceneNSView: SCNView {
         controller.followFrom(ray(p))
     }
 
+    /// Who is driving the middle button: a mouse.
+    private var middleIsDown = false
+
     override func otherMouseDown(with event: NSEvent) {
         controller.activate(pane)
-        orbiting = (viewPoint(event), event.modifierFlags.contains(.shift))
+        let p = viewPoint(event)
+        // A double click with the middle button centres, as SketchUp's does.
+        if event.clickCount == 2 {
+            centre(at: p)
+            return
+        }
+        middleIsDown = true
+        let pan = event.modifierFlags.contains(.shift)
+        orbiting = (p, pan, pan ? nil : controller.session.orbitPivot(along: ray(p)))
     }
 
     override func otherMouseDragged(with event: NSEvent) {
@@ -1235,45 +1276,89 @@ final class ModelerSceneNSView: SCNView {
 
     override func otherMouseUp(with event: NSEvent) {
         orbiting = nil
+        middleIsDown = false
+    }
+
+    /// Centres the view on the point of the model, or the ground, at `p`.
+    private func centre(at p: CGPoint) {
+        controller.activate(pane)
+        guard let point = controller.session.centrePoint(along: ray(p)) else { return }
+        controller.centre(on: point)
+        controller.moved(.pan, with: middleIsDown ? .mouse : nil)
     }
 
     private func orbit(to p: CGPoint) {
-        guard let (last, pan) = orbiting else { return }
+        guard let (last, pan, pivot) = orbiting else { return }
         controller.cameraMovedByHand()
         let dx = Double(p.x - last.x), dy = Double(p.y - last.y)
         let size = bounds.size
         controller.change {
-            if pan { $0.camera.pan(by: dx, dy, in: size) } else { $0.camera.orbit(by: dx, dy) }
+            if pan { $0.camera.pan(by: dx, dy, in: size) } else { $0.camera.orbit(by: dx, dy, about: pivot) }
         }
-        orbiting = (p, pan)
+        controller.moved(pan ? .pan : .orbit, with: middleIsDown ? .mouse : nil)
+        orbiting = (p, pan, pivot)
     }
 
     override func scrollWheel(with event: NSEvent) {
-        controller.activate(pane)
-        controller.cameraMovedByHand()
         let p = viewPoint(event)
-        let size = bounds.size
         if event.hasPreciseScrollingDeltas {
-            // Two fingers: orbit, or pan with Shift.
-            let dx = -Double(event.scrollingDeltaX), dy = -Double(event.scrollingDeltaY)
-            controller.change {
-                if event.modifierFlags.contains(.shift) {
-                    $0.camera.pan(by: -dx, -dy, in: size)
-                } else {
-                    $0.camera.orbit(by: dx, dy)
-                }
-            }
+            let fresh = event.phase == .began || event.phase == .mayBegin
+                || (event.phase.isEmpty && event.momentumPhase.isEmpty && event.timestamp - (scrollPivot?.at ?? 0) > 0.3)
+            twoFingers(dx: Double(event.scrollingDeltaX), dy: Double(event.scrollingDeltaY), at: p,
+                       flags: event.modifierFlags, began: fresh, time: event.timestamp)
         } else {
-            let steps = Double(event.scrollingDeltaY)
-            controller.change { $0.camera.zoom(by: pow(0.88, steps), toward: p, in: size) }
+            wheel(notches: Double(event.scrollingDeltaY), at: p)
         }
     }
 
-    override func magnify(with event: NSEvent) {
+    /// Two fingers on a trackpad moved `dx`, `dy` at `p`: orbit, pan with
+    /// Shift, zoom with Option. `began` is a new gesture: an orbit finds what
+    /// it turns about there and keeps it through the gesture and its glide,
+    /// so the pivot never jumps as the model turns under a still pointer.
+    func twoFingers(dx rawX: Double, dy rawY: Double, at p: CGPoint, flags: NSEvent.ModifierFlags, began: Bool,
+                    time: TimeInterval) {
         controller.activate(pane)
         controller.cameraMovedByHand()
-        let p = viewPoint(event)
         let size = bounds.size
-        controller.change { $0.camera.zoom(by: 1 / max(1 + Double(event.magnification), 0.2), toward: p, in: size) }
+        let dx = -rawX, dy = -rawY
+        if flags.contains(.option) {
+            // Fingers up moves in, as the Zoom tool's drag up does.
+            controller.change { $0.camera.zoomDrag(by: rawY, toward: p, in: size) }
+            controller.moved(.zoom, with: .trackpad)
+        } else if flags.contains(.shift) {
+            controller.change { $0.camera.pan(by: -dx, -dy, in: size) }
+            controller.moved(.pan, with: .trackpad)
+        } else {
+            if began || scrollPivot == nil {
+                scrollPivot = (controller.session.orbitPivot(along: ray(p)), time)
+            } else if let kept = scrollPivot {
+                scrollPivot = (kept.pivot, time)
+            }
+            let pivot = scrollPivot?.pivot
+            controller.change { $0.camera.orbit(by: dx, dy, about: pivot) }
+            controller.moved(.orbit, with: .trackpad)
+        }
+    }
+
+    /// A mouse wheel turned `notches` at `p`: zoom toward it.
+    func wheel(notches: Double, at p: CGPoint) {
+        controller.activate(pane)
+        controller.cameraMovedByHand()
+        let size = bounds.size
+        controller.change { $0.camera.zoom(by: pow(0.88, notches), toward: p, in: size) }
+        controller.moved(.zoom, with: .mouse)
+    }
+
+    override func magnify(with event: NSEvent) {
+        pinch(by: Double(event.magnification), at: viewPoint(event))
+    }
+
+    /// A pinch of `magnification` at `p` (a trackpad's own, or a walk's).
+    func pinch(by magnification: Double, at p: CGPoint) {
+        controller.activate(pane)
+        controller.cameraMovedByHand()
+        let size = bounds.size
+        controller.change { $0.camera.zoom(by: 1 / max(1 + magnification, 0.2), toward: p, in: size) }
+        controller.moved(.zoom, with: .trackpad)
     }
 }
