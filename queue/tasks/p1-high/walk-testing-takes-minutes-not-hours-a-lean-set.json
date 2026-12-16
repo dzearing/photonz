@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 0.01,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T20:30:38.226Z",
-  "updated": "2026-12-16T23:47:20.818Z",
+  "updated": "2026-12-16T23:48:17.031Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-16, intake window: \"this is the absolute largest waste of time and tokens. 7 1/2 hour test run is not acceptable\" and \"we need to slimify the list of tests, or find a better process to test much faster\". Earlier: \"can we not do them\" (rotating checks).\n\nDone in the intake window the same day: the loop's whole-set run and its rotating checks are both switched off in queue/bin/go-loop.sh sweep_pass (PHOTONZ_WALK_SWEEPS, PHOTONZ_ROTATING_CHECKS, both default 0); a rotating check that was running was stopped. Until this task lands, nothing runs walks except a runner running the ones it touched.\n\nNumbers: 1,336 walk scripts in Scripts/playtest/. The last whole-set run (2026-12-15) took 490 minutes over 6 parts, 1283 of 1314 passing; its 31 failures were almost all video and timeline walks (queue/bin/sweep.sh status). A rotating check covered 11 walks in 8 minutes, so many walks take 30 to 60 s each; Ask walks are minutes each. Walks need the probe app on screen, one at a time; a lot of each walk's time is likely launch, window setup, waiting and fixed sleeps, and every step's offscreen render. Look there for speed before cutting.\n\nThe unit suite (Scripts/test.sh, about 15,000 tests in about 2 minutes) is the fast path: most walks check things a PhotonzCore or render test can check (layout numbers, document state after a command, a picture). The harness lives in Sources/Photonz/Playtest/ and docs/design/playtest-harness.md. Do not break the filmed walks (Scripts/playtest/reels/), which make reels rather than test anything; they stay, outside the test set.",
@@ -55,8 +55,13 @@
     {
       "t": "2026-12-16T23:47:20.817Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-16T23:48:17.029Z",
+      "note": "After any task that lands code, the loop now runs a lean walk check: 46 end-to-end walks (Scripts/walk-check.json, each with the surface it covers and why) through queue/bin/walk-check.sh, with pictures skipped. Timed three times at 12m13s, 12m44s and 11m59s, against 470.7 minutes for the whole set. Each failing walk is written onto its owning task the same day. The sweep, rotation, sittings and resume machinery are gone; CLAUDE.md, the runner prompt, the docs and the dashboard tile are rewritten. WalkCheckSetTests holds the set at 60 or fewer and only lets the walk folder shrink. Every walk is sorted with a reason (queue/audits/2026-12-16-walk-sort.json) and the measurements are in the audit. Rough: 1,231 retired walks are marked MOVE without their unit tests yet, and a runner deletes them area by area. The 25 failing retired walks go to walks-that-fail-in-the-full-sweep-28. The check is red on 3 open bugs their tasks own. test.sh had already grown to 622 s, filed as scripts-test-sh-takes-about-2-minutes-again-not."
     }
   ],
   "started": "2026-12-16T22:07:33.250Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-16T23:48:17.030Z"
 }
