@@ -24841,3 +24841,16 @@
 {"t":"2026-12-16T06:52:14.396Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
 {"t":"2026-12-16T06:52:14.482Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
 {"t":"2026-12-16T06:52:40.464Z","ev":"task_pending","id":"groups-and-components-in-the-modelling-view-sepa","from":"in_progress","note":"Pass 2 shipped in 5d1336f77 (moving/copying parts and groups by hand, components and Make Unique, model_solid arrange, walk modeler-component-copies-walk, model-eval shelf-of-parts passes). Open: top-level drawing onto another part, snapping to faint parts, drag to regroup, sweeps following a moved part, the house proof walk with groups and a component window."}
+{"t":"2026-12-16T07:03:35.674Z","ev":"task_started","id":"groups-and-components-in-the-modelling-view-sepa","title":"Parts in the modelling view, the SketchUp way: a model built from separate parts (walls, roof, floor, doors, windows) that group, move together, hide, solo and edit in isolation, using the Layers list's groups","priority":"p1-high"}
+{"t":"2026-12-16T07:04:01.324Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T07:51:22.026Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T07:51:22.117Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T07:51:22.207Z","ev":"task_walks","id":"groups-and-components-in-the-modelling-view-sepa","walks":["modeler-parts-walk","modeler-component-copies-walk","modeler-parts-house-walk"]}
+{"t":"2026-12-16T08:33:33.756Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T08:34:21.455Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T08:34:21.543Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T09:04:34.535Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T09:34:44.309Z","ev":"task_note","id":"groups-and-components-in-the-modelling-view-sepa"}
+{"t":"2026-12-16T09:34:44.398Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-16T09:35:02.169Z","ev":"task_created","id":"parts-in-the-modelling-view-a-dragged-row-scroll","priority":"p2-normal","title":"Parts in the modelling view: a dragged row scrolls the Layers list, and leaving a part lets go of it"}
+{"t":"2026-12-16T09:47:28.974Z","ev":"task_done","id":"groups-and-components-in-the-modelling-view-sepa","from":"in_progress","note":"Pass 3 landed (77f77094d, 94f959d42). Drawing on another part's face makes a face of its own on that plane, facing out; the part is never cut. Inside a part the faint parts take shapes and snap. Part rows drag to regroup, and agents can regroup through model_solid arrange. View > Show > Hide Rest of Model added. Sweeps, paths and smooth objects now move with their group and stand where component copies stand. The house proof walk passes with 11 real pictures, along with modeler-parts-walk and modeler-component-copies-walk. Full Scripts/test.sh is green. Audit: queue/audits/2026-12-16-model-parts-house.json. Follow-up filed: parts-in-the-modelling-view-a-dragged-row-scroll."}

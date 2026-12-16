@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.15,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.678Z",
-  "updated": "2026-12-16T06:52:40.463Z",
+  "updated": "2026-12-16T09:47:28.973Z",
   "deps": [
     "move-rotate-and-scale-in-the-modelling-view-with"
   ],
@@ -122,11 +122,45 @@
     {
       "t": "2026-12-16T06:52:40.462Z",
       "note": "Pass 2 shipped in 5d1336f77 (moving/copying parts and groups by hand, components and Make Unique, model_solid arrange, walk modeler-component-copies-walk, model-eval shelf-of-parts passes). Open: top-level drawing onto another part, snapping to faint parts, drag to regroup, sweeps following a moved part, the house proof walk with groups and a component window."
+    },
+    {
+      "t": "2026-12-16T07:03:35.669Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T07:51:22.024Z",
+      "note": "Pass 3 review before building: a SketchUp user at the top level draws a door on a wall and expects it to sit on the wall (loose, on the wall's plane), never cut it; today the session only saw the loose body, so the pointer fell through other parts to the ground, and their corners never snapped. They also expect to drag a row in the outliner into another group. Plan: the session gets the other parts as read-only surroundings (drawn on, snapped to, never changed), a regroup arrange word, a drag on part rows, and the house walk."
+    },
+    {
+      "t": "2026-12-16T07:51:22.115Z",
+      "note": "Chose a face in the air on the other part's plane (SketchUp's loose geometry) over a new part made for every top-level drawing, keeping pass 1's decision; Command G makes it a part. Chose a 24-sided face for a circle drawn on another part over a true round edge, because a face in the air has no round-edge form yet (SketchUp's circle is 24 sides too)."
+    },
+    {
+      "t": "2026-12-16T07:51:22.205Z",
+      "note": "walks modeler-parts-walk, modeler-component-copies-walk -> modeler-parts-walk, modeler-component-copies-walk, modeler-parts-house-walk"
+    },
+    {
+      "t": "2026-12-16T08:34:21.453Z",
+      "note": "Pass 3 shipped: the session takes the other parts as surroundings (ModelerSession+Surroundings.swift): a rectangle, circle or closed line begun on another part's face lands as a face in the air on that plane facing out (a door drawn on a wall from outside sits on it), push-pull and the rest never reach them, and inference snaps to their corners, middles and edges (on the ground too). Regroup: ModelerPartTree.move/drop, a drag on part rows in Layers (ring on a group = inside, line = above/below; picked rows travel together), and model_solid arrange regroup with into. Fixed on the way: the Layers pane never counted part rows, so its grab bar stopped at 171pt with a house's parts in a scroll nobody could open (now 627pt). New walk step dragPanel. Walk modeler-parts-house-walk passes with 10 real pictures (Window 3 and Door land in Upper Floor and Ground Floor, Window 4 by regroup); modeler-parts-walk and modeler-component-copies-walk pass. Model-eval brief two-section-cabinet passes from the skill alone (0.0% size error, the agent used regroup). Scripts/test.sh: all green but AlignmentRedragPerfTests once under load, green alone; folded into main-s-ci-goes-green-again."
+    },
+    {
+      "t": "2026-12-16T08:34:21.541Z",
+      "note": "Left rough, not filed (each below the follow-up bar or a known edge): a circle drawn on another part is a 24-sided face; inside a part the nearest face takes the shape even when faint (SketchUp does the same); a row dragged past the Layers pane's bottom does not scroll the list; after Escape leaves a part the part stays picked beside the next shape drawn; dragPanel's reach check did not catch a row scrolled out of the pane (settling and re-reading both rows fixed the drag itself); a part's sweeps and smooth objects following a group move is still untested by hand."
+    },
+    {
+      "t": "2026-12-16T09:34:44.307Z",
+      "note": "Pass 3 finish: View > Show > Hide Rest of Model (modeler_hide_rest_of_model, kept in ModelerDisplay.hidesRestOfModel): inside a part the rest is not drawn and does not snap or take shapes; the house walk photographs it inside Wall East (6b) and the mock's Parts section notes it. Reproduced then fixed: a part's sweeps, paths and smooth objects stayed where they were drawn when its group moved, and every component copy drew its sweep at home (moveWhole moved faces only). New ModelerWholeMotion.swift carries them (paths and arcs, helices, cages, sweeps with their profile turned in its plane so a tip about a level axis still meets the path as before, blends' facings); a stretch that would make anything round oval is refused and changes nothing. Tests: ModelerWholeMoveTests (move, turn about up, tip, even scale, level rail, refusal, component copy)."
+    },
+    {
+      "t": "2026-12-16T09:47:28.971Z",
+      "note": "Pass 3 landed (77f77094d, 94f959d42). Drawing on another part's face makes a face of its own on that plane, facing out; the part is never cut. Inside a part the faint parts take shapes and snap. Part rows drag to regroup, and agents can regroup through model_solid arrange. View > Show > Hide Rest of Model added. Sweeps, paths and smooth objects now move with their group and stand where component copies stand. The house proof walk passes with 11 real pictures, along with modeler-parts-walk and modeler-component-copies-walk. Full Scripts/test.sh is green. Audit: queue/audits/2026-12-16-model-parts-house.json. Follow-up filed: parts-in-the-modelling-view-a-dragged-row-scroll."
     }
   ],
-  "started": "2026-12-16T05:25:55.095Z",
+  "started": "2026-12-16T07:03:35.668Z",
   "walks": [
     "modeler-parts-walk",
-    "modeler-component-copies-walk"
-  ]
+    "modeler-component-copies-walk",
+    "modeler-parts-house-walk"
+  ],
+  "completed": "2026-12-16T09:47:28.972Z"
 }

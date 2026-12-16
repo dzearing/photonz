@@ -1,0 +1,28 @@
+{
+  "id": "parts-in-the-modelling-view-a-dragged-row-scroll",
+  "title": "Parts in the modelling view: a dragged row scrolls the Layers list, and leaving a part lets go of it",
+  "goal": "Two rough edges left by the parts work. Dragging a part row toward the top or bottom edge of the Layers pane does not scroll the list, so a row cannot be dropped into a group scrolled out of sight. And after Escape leaves a part, that part stays picked (its row lit and its faces outlined), so the next shape drawn at the top level is highlighted beside it.",
+  "epic": "",
+  "priority": "p2-normal",
+  "seq": 4100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-16T09:35:02.165Z",
+  "updated": "2026-12-16T09:35:02.168Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Filed from groups-and-components-in-the-modelling-view-sepa pass 3 (2026-12-16). Row drag lives in Sources/Photonz/Modeler/ModelPartRows.swift (regroupDrag); leaving a part in ModelerController+Parts.swift.",
+  "acceptance": [
+    "Reproduce both first in the probe with the house from modeler-parts-house-walk: a row dragged to the pane edge, and Escape out of Wall East then drawing a rectangle (picture of the wall still lit in 2026-12-16-model-parts-house-7-door-drawn-on-the-wall-sc.png)",
+    "A part row held near the top or bottom of the Layers pane scrolls the list at a pace that grows with closeness to the edge, as Finder and the Layers list for pictures do, and the drop ring or line follows the row under the pointer",
+    "Escape out of a part leaves nothing picked, as SketchUp does; a click on the part afterwards picks it as before",
+    "The house walk (or a new one) shows both with real pictures"
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T09:35:02.167Z",
+      "note": "created (manual)"
+    }
+  ]
+}
