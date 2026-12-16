@@ -1,0 +1,36 @@
+{
+  "id": "walk-testing-takes-minutes-not-hours-a-lean-set",
+  "title": "Walk testing takes minutes, not hours: a lean set that runs in under 15 minutes and still catches what breaks",
+  "goal": "Testing the app by driving it should take minutes. Today 1,336 scripted walks take about 7½ hours, and the loop has spent a large share of its time and tokens running them and chasing their failures. Replace them with a much smaller set, push what can be checked without the app on screen down into fast unit tests, and make the whole thing run in under 15 minutes.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 0.01,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-16T20:30:38.226Z",
+  "updated": "2026-12-16T20:30:38.391Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-16, intake window: \"this is the absolute largest waste of time and tokens. 7 1/2 hour test run is not acceptable\" and \"we need to slimify the list of tests, or find a better process to test much faster\". Earlier: \"can we not do them\" (rotating checks).\n\nDone in the intake window the same day: the loop's whole-set run and its rotating checks are both switched off in queue/bin/go-loop.sh sweep_pass (PHOTONZ_WALK_SWEEPS, PHOTONZ_ROTATING_CHECKS, both default 0); a rotating check that was running was stopped. Until this task lands, nothing runs walks except a runner running the ones it touched.\n\nNumbers: 1,336 walk scripts in Scripts/playtest/. The last whole-set run (2026-12-15) took 490 minutes over 6 parts, 1283 of 1314 passing; its 31 failures were almost all video and timeline walks (queue/bin/sweep.sh status). A rotating check covered 11 walks in 8 minutes, so many walks take 30 to 60 s each; Ask walks are minutes each. Walks need the probe app on screen, one at a time; a lot of each walk's time is likely launch, window setup, waiting and fixed sleeps, and every step's offscreen render. Look there for speed before cutting.\n\nThe unit suite (Scripts/test.sh, about 15,000 tests in about 2 minutes) is the fast path: most walks check things a PhotonzCore or render test can check (layout numbers, document state after a command, a picture). The harness lives in Sources/Photonz/Playtest/ and docs/design/playtest-harness.md. Do not break the filmed walks (Scripts/playtest/reels/), which make reels rather than test anything; they stay, outside the test set.",
+  "acceptance": [
+    "First measure and write in the audit: each walk's time from the last whole-set run (queue/sweep/*.log, queue/sweep/answers.json, Scripts/test-weights-like data if any), the share of total time taken by the slowest 10 percent, how many walks failed in the last 30 days and how many of those failures were real app bugs versus a flaky or stale walk (from the queue's task history), and the tokens runners spent on walk failures over the last two weeks (queue/history.jsonl, runner logs).",
+    "Sort every walk into one of: KEEP (an end-to-end user journey no unit test can cover, one per major surface: picture editing, redline, capture, video edit and export, modeler, Ask, tutorials, menus and windows), MOVE (what it checks is logic or layout that a unit test or an offscreen render test in Scripts/test.sh checks faster; write that test, then delete the walk), MERGE (several walks over the same screen become one), or DELETE (duplicated, stale, or checking something that no longer exists). The list with the reason for each is in the audit.",
+    "The kept set is at most about 60 walks and runs end to end in under 15 minutes on this Mac, measured three times. Walks that can run at the same time run side by side if the probe allows it, and wasted time inside walks (fixed sleeps, waiting for animations it could skip, rebuilding) is cut and measured.",
+    "Nothing real is lost: before deleting, every walk that caught a real bug in the last 60 days is either kept, merged, or has a MOVE test that fails on that bug's old code (checked by running the new test against the commit before the fix).",
+    "Scripts/test.sh still finishes in about its current 2 minutes, or the audit says how much the moved tests added and why it is worth it.",
+    "The loop runs the lean set after each task that lands code (it fits in the time a rotating check took), and the whole-set schedule, the rotation, the sittings and the resume machinery in queue/bin (sweep-schedule.mjs, sweep-resume.mjs, sweep-answers.mjs, the slice code and its drills) are removed or reduced to what the lean set needs. CLAUDE.md's walk sections are rewritten to say the new, short story. The PHOTONZ_WALK_SWEEPS and PHOTONZ_ROTATING_CHECKS switches added in queue/bin/go-loop.sh on 2026-12-16 are replaced by the lean run.",
+    "The runner prompt (queue/bin/runner-prompt.md) is changed so a runner adds a walk only for a new end-to-end journey, and checks anything else with a unit or render test; a walk count ceiling is enforced by a check in Scripts/test.sh.",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T20:30:38.228Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-16T20:30:38.390Z",
+      "note": "seq 4120 -> 0.01"
+    }
+  ]
+}

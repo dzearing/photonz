@@ -55,11 +55,13 @@ The schedule now:
   2026-11-05, when the user cut it: about five tasks were done a day and a
   whole set had grown to five or six hours). Requests pile up in between and
   the next run serves them all.
-* **Rotating checks are OFF since 2026-12-16** (the user: "can we not do
-  them"). `queue/bin/go-loop.sh` skips them unless `PHOTONZ_ROTATING_CHECKS=1`;
-  only the whole set runs, every three days, and the walks a runner touched
-  (`Scripts/playtest-all.sh --no-build <name-fragment>`) are its own to run.
-  What follows describes them as they work when switched back on.
+* **The loop runs NO walk sets since 2026-12-16**, neither the whole set nor
+  rotating checks (the user: "this is the absolute largest waste of time and
+  tokens. 7 1/2 hour test run is not acceptable"). `queue/bin/go-loop.sh` skips
+  both unless `PHOTONZ_WALK_SWEEPS=1` / `PHOTONZ_ROTATING_CHECKS=1`. A runner
+  still runs the walks it touched (`Scripts/playtest-all.sh --no-build
+  <name-fragment>`). The task walk-testing-takes-minutes-not-hours-a-lean-set replaces
+  the set with a lean one. Everything below describes the old schedule.
 * **In between, after a task that lands code, a rotating check**, at most one
   every four hours: about ten
   minutes of walks, made of the end-to-end walks every check runs

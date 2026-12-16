@@ -517,6 +517,12 @@ say_about_the_hold() {
 sweep_pass() {
   (( SANDBOX == 0 )) || return 0
   local full part what
+  # Off since 2026-12-16, the user: "this is the absolute largest waste of
+  # time and tokens. 7 1/2 hour test run is not acceptable". The loop runs no
+  # walk sets at all until the lean set replaces them (task
+  # walk-testing-takes-minutes-not-hours-a-lean-set). PHOTONZ_WALK_SWEEPS=1 turns the
+  # whole-set run back on.
+  [[ "${PHOTONZ_WALK_SWEEPS:-0}" == 1 ]] || return 0
   if queue/bin/sweep.sh due; then
     # With the screen locked only the walks that never ask for a control by name
     # can run, which is about half the set. Say which of the two is happening,
