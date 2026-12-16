@@ -4,12 +4,12 @@
   "goal": "On a video, a person can key the parts of a model separately (a door swings open on its hinge, a roof lifts off, a drawer slides out) and key the numbers that made its shape (how far a face is pulled, how far a blend has grown, how round an edge is), so a model can build itself or come apart on screen. Materials and colours of a part can be keyed too.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 0.16,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-16T12:17:57.294Z",
+  "updated": "2026-12-16T13:20:37.492Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -21,7 +21,8 @@
     "A part's material and colour keyed: colour crossfades; switching material (wood to glass) dissolves over the key's span, never pops (floor 11: every change tweens).",
     "Build on, don't fork: reuse the layer key lanes and curves (PropertyKeys, LayerMotion), the parts task's part rows and pivots, and the real light renderer; depends on groups-and-components-in-the-modelling-view-sepa for parts.",
     "Agents: keying a part or a shape value is a step an agent can call (by part name and step id), named in the modelling recipe per the runner rule, with one Scripts/model-eval.sh brief that animates a door opening and checks the hinge by reading frames.",
-    "A short reel in queue/audits/ (the house assembling itself: floor, walls rising by push-pull, roof dropping on, door swinging open) judged at full size and frame by frame per the agency bar; audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+    "A short reel in queue/audits/ (the house assembling itself: floor, walls rising by push-pull, roof dropping on, door swinging open) judged at full size and frame by frame per the agency bar; audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
+    "On a video at Next defaults a person can start a model and step into an existing one (double click, as on a picture) to edit it in the modelling view, and come back to the timeline where they left it; today the modelling view does not open on a document with time (2026-12-15-modeler-door audit)"
   ],
   "log": [
     {
@@ -67,11 +68,48 @@
     {
       "t": "2026-12-16T12:17:57.293Z",
       "note": "Pass 2 shipped in c4934db49: push-pull distances keyed (key_shape), remade per frame for the keyed part only, on the canvas and under real light; walk model-shape-keys-house-assembles-walk (house assembles itself, 90 of 90 frames over 3 s) and brief bollard-rises-from-the-ground pass. Still open: timeline rows folded under the model with a one-click hinge (mock first), blend/bevel/crease keys, material and colour keys, the assembling-house reel."
+    },
+    {
+      "t": "2026-12-16T12:18:24.639Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T12:21:16.644Z",
+      "note": "Pass 3 starts: a part's colour and material keyed (item 5). Plan: key_part takes color (#RRGGBB, crossfades) and material (a material name, dissolves by tweening every real property: colour, polish, metal, coat, glass, grain fading out then in); shown on the canvas preview and under real light; a walk on the house; skill + brief. Main red is ModelerFuzzTests slice flake, owned by main-s-ci-goes-green-again-a-glass-test-that-fai (logged there 11:14)."
+    },
+    {
+      "t": "2026-12-16T13:15:49.251Z",
+      "note": "walks model-part-keys-door-roof-walk, model-shape-keys-house-assembles-walk -> model-part-keys-door-roof-walk, model-shape-keys-house-assembles-walk, model-part-looks-door-roof-walk"
+    },
+    {
+      "t": "2026-12-16T13:15:49.339Z",
+      "note": "Pass 3: a part's colour and material keyed (item 5). key_part property color (#RRGGBB, crossfades) and material (a material's name; the run between two keys dissolves one into the next by tweening every real property: colour, polish, metal, coat, glass, grain fading out then in). Shown on the canvas (part node materials laid each frame, given back after) and under real light (LitMesh.surfaceParts + looking). Measured: ModelerPartLooksTests steps every property at 30 fps with no jump beyond the curve's own speed; ModelPartNodesTests reads the keyed lid blue on the canvas and half see-through under real light while the floor keeps its own. Walk model-part-looks-door-roof-walk ok: 60 of 60 frames over 2 s, 2.4 ms median, 8.1 ms worst. Pictures looked at: 1-at-0s (door red, roof wood), 2-at-half-second (door purple, roof lighter), 3-at-1s (door blue, roof pale glass), 4-real-light-half (purple door, roof grain fading), 5-real-light-glass (blue door, glass roof, grainy while settling). Brief stool-seat-turns-to-glass PASS (run 2, 41 calls, $1.15): the measure was corrected twice after reading the runs, both measurement bugs (it took the last material call when the agent also held the legs in glossy plastic; it wanted a red channel over 100 for 'deep red', and #4A0408 is deep red), never the agent's build. Chose a tween of real properties over a two-picture cross-dissolve because the path tracer draws one material per surface and a tween is continuous on both renderers. Chose material keys that name a material at every key (no 'plain' key) because the plain look has no real material to tween from. Left rough (no task of its own): model_solid refuses arrange on a first call without layer (both eval runs hit it once and recovered); the canvas preview shows glass as a pale solid, as it did before. Full Scripts/test.sh: one failure, BusyVideoSizeTests:319 (owned by find-out-why-a-busy-mp4-export-test-misses-its-w, logged there), passes alone. Still open: timeline rows folded under the model with a one-click hinge (mock first), blend/bevel/crease keys, the assembling-house reel."
+    },
+    {
+      "t": "2026-12-16T13:16:31.368Z",
+      "note": "Pass 3 shipped in ac474f1cf: a part's colour (crossfades) and material (dissolves, every real property tweened) keyed via key_part color/material, on the canvas and under real light; walk model-part-looks-door-roof-walk and brief stool-seat-turns-to-glass pass; audit 2026-12-16-model-part-looks.json. Still open: timeline rows folded under the model with a one-click hinge (mock first), blend/bevel/crease keys, the assembling-house reel."
+    },
+    {
+      "t": "2026-12-16T13:19:59.016Z",
+      "note": "digest 2026-12-16 design review: three passes in a row (e1d065a9e, c4934db49, ac474f1cf) each shipped for agents only; every audit's rough list opens with 'a person cannot key a part by hand'. A feature exists only if a person at Next defaults can reach it, so the next pass is the timeline part rows (mock first, folded under the model, one-click hinge), before blend, bevel or crease keys add more agent-only reach."
+    },
+    {
+      "t": "2026-12-16T13:20:14.091Z",
+      "note": "digest 2026-12-16, folded from the 2026-12-15-modeler-door audit's rough list: 'no door on a video's bar, the modelling view does not open on a document with time'. So on a video a person can neither start a model from the tool bar nor step into one to edit it; only an agent can. The user's question was 'can you use the 3d objects in videos'; the person's half of that is part of this task."
+    },
+    {
+      "t": "2026-12-16T13:20:14.178Z",
+      "note": "triage 2026-12-16: acceptance item added: On a video at Next defaults a person can start a model and step into an existing one (double click, as on a picture) to "
+    },
+    {
+      "t": "2026-12-16T13:20:37.491Z",
+      "note": "seq 0.16 -> 10"
     }
   ],
-  "started": "2026-12-16T11:13:58.062Z",
+  "started": "2026-12-16T12:18:24.638Z",
   "walks": [
     "model-part-keys-door-roof-walk",
-    "model-shape-keys-house-assembles-walk"
+    "model-shape-keys-house-assembles-walk",
+    "model-part-looks-door-roof-walk"
   ]
 }

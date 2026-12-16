@@ -2,14 +2,14 @@
   "id": "parts-in-the-modelling-view-a-dragged-row-scroll",
   "title": "Parts in the modelling view: a dragged row scrolls the Layers list, and leaving a part lets go of it",
   "goal": "Two rough edges left by the parts work. Dragging a part row toward the top or bottom edge of the Layers pane does not scroll the list, so a row cannot be dropped into a group scrolled out of sight. And after Escape leaves a part, that part stays picked (its row lit and its faces outlined), so the next shape drawn at the top level is highlighted beside it.",
-  "epic": "",
+  "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 4100,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T09:35:02.165Z",
-  "updated": "2026-12-16T09:35:02.168Z",
+  "updated": "2026-12-16T13:20:43.580Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed from groups-and-components-in-the-modelling-view-sepa pass 3 (2026-12-16). Row drag lives in Sources/Photonz/Modeler/ModelPartRows.swift (regroupDrag); leaving a part in ModelerController+Parts.swift.",
@@ -23,6 +23,14 @@
     {
       "t": "2026-12-16T09:35:02.167Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-16T13:19:06.226Z",
+      "note": "triage 2026-12-16: epic (none) -> modeler-3d: two rough edges of the modelling view's parts (row drag does not scroll Layers, Escape leaves a part picked), both things a person hits building a house of parts"
+    },
+    {
+      "t": "2026-12-16T13:20:43.579Z",
+      "note": "seq 4100 -> 80"
     }
   ]
 }

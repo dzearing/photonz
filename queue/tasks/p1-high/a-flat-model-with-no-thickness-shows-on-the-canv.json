@@ -4,12 +4,12 @@
   "goal": "A modelled solid that is only flat (one face drawn in the air, a shape drawn with the Pen, the one flat face Follow Path makes from two flat shapes, and soon an open panel) draws nothing at all on the canvas under the real light, though it shows in the modelling view. It should render like any other model, seen from either side.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 305,
+  "seq": 100,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T19:59:24.375Z",
-  "updated": "2026-12-15T19:59:24.378Z",
+  "updated": "2026-12-16T13:20:38.745Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-15 by the follow-path-blends runner: `Scripts/playtest.sh Scripts/playtest/modeler-flat-model-renders-walk.json --no-build` -> status ok, flat-face.png and flat-shape.png are both 1471589 bytes, identical to the walk's empty frame and to modeler-blend-test-set-walk k-iso.png; the model_solid answer for the face reads bounds min [0,0.3,0] max [2,0.3,1], frame 680x680. The flat joined shape does show in the modelling view (modeler-follow-path-blend-walk 7-flat-joined-top-sc.png). Leads: PrimitiveModel.make (Sources/PhotonzRender/PrimitiveModel.swift) gives aspect 1 when mesh.extent.y is under 1e-6, and EditorState.modelSolid (Sources/Photonz/EditorState+Modeler.swift) boxes the layer by that aspect; the poster and the real-light render may frame a zero-height box badly. Faces are already two-sided (twoSided: true). Blocks the panel slice of follow-path-blends-from-one-shape-into-another-a.",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-15T19:59:24.377Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-16T13:18:09.788Z",
+      "note": "triage 2026-12-16 re-ran Scripts/playtest.sh Scripts/playtest/modeler-flat-model-renders-walk.json --no-build on the probe built 04:50 (HEAD ac474f1cf): walk complete, flat-face.png and flat-shape.png both 1471589 bytes and identical (cmp), a floor and wall with no blue shape; model_solid still answers frame 680x680. Reproduced, stays p1."
+    },
+    {
+      "t": "2026-12-16T13:20:38.744Z",
+      "note": "seq 305 -> 100"
     }
   ],
   "walks": [

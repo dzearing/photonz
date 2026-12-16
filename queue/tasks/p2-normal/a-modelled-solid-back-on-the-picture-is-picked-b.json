@@ -4,12 +4,12 @@
   "goal": "After Done in the modelling view, the solid drawn on the picture and its selection box are the same size and in the same place, so dragging a handle moves the edge the person sees.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 28.75,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T03:10:44.191Z",
-  "updated": "2026-12-16T03:11:57.580Z",
+  "updated": "2026-12-16T13:20:43.131Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the runner on someone-who-has-never-used-photonz-finds-3d-mode (2026-12-15). Not the straight-on look itself, which is item (3) of a-3d-modeler-part-1-open-any-solid-and-edit-its's next-runner list; this is the box not matching whatever is drawn. Likely the rendered picture keeps a margin (lighting, shadow room) that the layer frame does not count, or the frame is the footprint while the picture includes the height.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-16T03:11:57.578Z",
       "note": "Lead: a model's picture is its box plus its turning room (docs/progress/log.md 2026-12-15, a-modelled-solid-never-vanishes-when-zooming-it). In door-6-back-sc.png the cream reaches about 37 pt past the box on the left, right and top and 0 below, so the room may be painted with the solid's pale shading instead of left clear. Check what in the room is not transparent before changing any bounds."
+    },
+    {
+      "t": "2026-12-16T13:20:43.130Z",
+      "note": "seq 28.75 -> 50"
     }
   ]
 }

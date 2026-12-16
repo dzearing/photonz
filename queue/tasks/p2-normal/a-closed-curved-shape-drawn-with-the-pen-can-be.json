@@ -4,12 +4,12 @@
   "goal": "A person draws a closed shape with curves using the Pen in the modelling view (a rounded tab, a cove outline) and pulls it up with Push Pull into a solid whose curved sides stay smooth, as they can a rectangle or a circle today. Today such a shape can only be swept with Follow Path; Push Pull ignores it.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 27.5,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:30:28.263Z",
-  "updated": "2026-12-15T20:41:20.991Z",
+  "updated": "2026-12-16T13:20:42.993Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by sweep-a-curved-profile-along-any-curved-path-the slice 3: a closed flat Pen drawing is kept as a SHAPE (ModelerBody.paths, a closed ModelerSweepPath of true cubics, ModelerBody.isShape) rather than a B-rep face, because the kernel edges (ModelerCurve) are only lines and arcs; push-pull, imprint and offset would each need a cubic edge kind (or a Bezier cylinder surface for the side walls). Follow Path already carries shapes as profiles.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-15T20:41:20.990Z",
       "note": "Acceptance line added by an-agent-builds-3d-models-accurately-from-the-ph (2026-12-15): modelling is now taught in plugin/skills/photonz/recipes/modeling*.md and proven by Scripts/model-eval.sh; a new capability lands in the right recipe file and a brief that uses it."
+    },
+    {
+      "t": "2026-12-16T13:20:42.992Z",
+      "note": "seq 27.5 -> 40"
     }
   ]
 }

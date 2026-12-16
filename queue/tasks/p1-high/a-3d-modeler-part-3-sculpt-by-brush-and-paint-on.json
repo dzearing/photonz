@@ -4,12 +4,12 @@
   "goal": "Finish the modeler with the organic side: sculpt an object with brushes (push, pull, smooth, pinch, flatten, crease, with symmetry), unwrap its surface automatically, and paint colour, roughness and glow straight onto it with Photonz's brushes, so a person or an agent can make a prop no simple shape can.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 240,
+  "seq": 260,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.870Z",
-  "updated": "2026-12-15T13:43:55.835Z",
+  "updated": "2026-12-16T13:20:40.947Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -61,6 +61,10 @@
     {
       "t": "2026-12-15T13:43:55.834Z",
       "note": "seq 130 -> 240"
+    },
+    {
+      "t": "2026-12-16T13:20:40.946Z",
+      "note": "seq 240 -> 260"
     }
   ]
 }

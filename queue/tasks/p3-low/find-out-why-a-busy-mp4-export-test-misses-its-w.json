@@ -4,12 +4,12 @@
   "goal": "The test that checks an exported video lands at the size the Export sheet promised failed once inside a full test run and passed alone a minute later, so the full suite can go red on unchanged code.",
   "epic": "unmanned-loop",
   "priority": "p3-low",
-  "seq": 400,
+  "seq": 390,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T12:32:13.184Z",
-  "updated": "2026-12-14T13:16:23.051Z",
+  "updated": "2026-12-16T13:20:57.150Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-09 by task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig. Full run (Scripts/test.sh, PhotonzMedia stage): BusyVideoSizeTests.swift:191 \"An easy recording's weigh is what lands\": near(landed 149988, weighed 119402) failed. The run before it, same code but for a test table, passed it. Scripts/test.sh --filter BusyVideoSizeTests right after: 8 tests passed. Not reproduced on demand, hence p2.",
@@ -45,6 +45,14 @@
     {
       "t": "2026-12-14T13:16:23.050Z",
       "note": "seq 450 -> 400"
+    },
+    {
+      "t": "2026-12-16T13:15:10.209Z",
+      "note": "2026-12-16 full Scripts/test.sh (part looks pass): BusyVideoSizeTests.swift:319 'A long document, still and then busy, weighs from its stretches what lands' landed 2338557 vs weighed 1840982 in the 419-test slice; passed alone right after (Scripts/test.sh --filter BusyVideoSizeTests, 8 of 8)."
+    },
+    {
+      "t": "2026-12-16T13:20:57.149Z",
+      "note": "seq 400 -> 390"
     }
   ]
 }

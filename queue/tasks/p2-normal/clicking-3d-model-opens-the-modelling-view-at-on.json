@@ -1,0 +1,33 @@
+{
+  "id": "clicking-3d-model-opens-the-modelling-view-at-on",
+  "title": "Clicking 3D Model opens the modelling view at once, without the picture holding still for a third of a second first",
+  "goal": "When a person clicks the 3D Model button, or double clicks a model to step in, the picture sits frozen for about a third of a second before the modelling view starts to appear. It is the main thing that keeps the click from feeling instant. The view should start answering within one frame and finish its entrance smoothly.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 60,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-16T13:20:21.645Z",
+  "updated": "2026-12-16T13:20:43.297Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Measured by someone-who-has-never-used-photonz-finds-3d-mode (audit queue/audits/2026-12-15-modeler-door.json, rough item 2; numbers in queue/audits/2026-12-15-modeler-door-swap-sets.json, script queue/audits/2026-12-15-modeler-door-swap-measure.py): filmed at 120 frames a second, the modelling view takes about 0.35 s to open after the click and the picture holds still meanwhile; the tool swap that follows takes 0.16 s. The runner put it down to building the 3D view itself plus a 50 ms reveal, and said the cost predates the door. Leads: build or keep a warm 3D view ahead of the first click (on hover over the button, or once a model exists in the document), and give its memory back when modelling is not in use (objectives principle: light on memory).",
+  "acceptance": [
+    "Reproduce first: re-run the swap measurement on today's build and write the click-to-first-changed-frame time in the audit",
+    "From a fresh document, the first frame that differs after the click lands within 1 refresh (under 17 ms at 60 Hz) and the modelling view is fully in within 0.25 s, measured the same way at 120 frames a second",
+    "Stepping back into a model by double click meets the same numbers",
+    "Memory: the app's footprint with no model open is no larger than today's, measured before and after; any warm view is let go when the document has no model",
+    "A walk photographs the click at 0, 1 and 4 refreshes; audit written under queue/audits/"
+  ],
+  "log": [
+    {
+      "t": "2026-12-16T13:20:21.647Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-16T13:20:43.296Z",
+      "note": "seq 29.375 -> 60"
+    }
+  ]
+}

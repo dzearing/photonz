@@ -4,12 +4,12 @@
   "goal": "A detailed car has hundreds of parts. A person can find, name, hide and isolate them, repeat a part as cheap copies, and the view stays smooth.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 110,
+  "seq": 190,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:40.707Z",
-  "updated": "2026-12-15T21:50:12.656Z",
+  "updated": "2026-12-16T13:25:54.659Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -37,6 +37,14 @@
     {
       "t": "2026-12-15T21:50:12.655Z",
       "note": "The parts list (nested groups, names, hide, lock, isolate) is now built by groups-and-components-in-the-modelling-view-sepa at the user's ask on 2026-12-15, in the Layers list; this task keeps instances at scale and the 3M triangle, 500 part speed budget on top of it."
+    },
+    {
+      "t": "2026-12-16T13:20:39.974Z",
+      "note": "seq 110 -> 190"
+    },
+    {
+      "t": "2026-12-16T13:25:54.658Z",
+      "note": "digest 2026-12-16, from the 2026-12-16-model-parts-components audit: the Layers pane's split keeps only four or five part rows on screen at default size, so the house of parts (17 rows) needs the divider dragged down before its parts can be browsed. A parts list for a big model has to start with enough room, or grow into the room the sections below leave."
     }
   ]
 }

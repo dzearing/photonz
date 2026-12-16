@@ -4,12 +4,12 @@
   "goal": "Today a sweep carries one shape along a path unchanged. A person should be able to put a different shape at each end of a path (a square, a circle, any curved outline) and have the solid change smoothly from one to the other along the way, with no rigid rules about the two shapes matching. The same blending makes panels: a flat sheet whose one edge is straight and whose other edge is a Bezier curve, with the surface between them flowing smoothly.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 0.3,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:52:14.703Z",
-  "updated": "2026-12-15T20:41:20.462Z",
+  "updated": "2026-12-16T13:20:37.628Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"if i have a square, then a circle, and draw a line from the edge of the square to the edge of the circle, and use the follow command, can we have the shape tween from one shape to another? This was a huge shortcoming in sketchup. there was a very rigid set of rules about follow me. I want this same kind of flexibility for things like panels where we can say have a plane that has a bezier curve on one size, and we can tween how it all connects smoothly\". Today: Follow Path takes a single face (Sources/PhotonzCore/ModelerFollowFace.swift:48, followPath(face:along:hold:...); agent step AgentModeler.swift:135 followPath(ModelerSweep, reshape:)); there is no loft or second profile anywhere in Sources (grep loft/Loft found nothing), not yet confirmed by a walk. Overlap: surfaces-from-curves-blend-through-cross-section (seq 60, pending) asks for a loft through sections in general; this task is the path-guided blend the user asked for and lands first; the loft task should reuse its shape matching. Traps: matching shapes by point index twists the blend (match by arc length and line up starts); blending corner shapes to smooth ones makes slivers at the corners unless the corners are carried as sharp lines that soften; a blend along a tight bend can fold just as a plain sweep can, so it needs the same fold trimming.",
@@ -130,6 +130,10 @@
     {
       "t": "2026-12-15T20:41:20.461Z",
       "note": "Acceptance line added by an-agent-builds-3d-models-accurately-from-the-ph (2026-12-15): modelling is now taught in plugin/skills/photonz/recipes/modeling*.md and proven by Scripts/model-eval.sh; a new capability lands in the right recipe file and a brief that uses it."
+    },
+    {
+      "t": "2026-12-16T13:20:37.627Z",
+      "note": "seq 0.3 -> 20"
     }
   ],
   "started": "2026-12-15T19:02:01.933Z",

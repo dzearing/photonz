@@ -4,12 +4,12 @@
   "goal": "The user sees what the modeler can really do: a screen recording of building something from an empty ground, and three objects a person would be proud to show, each in wireframe, shaded and textured with a turntable.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 220,
+  "seq": 240,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.981Z",
-  "updated": "2026-12-15T23:13:11.928Z",
+  "updated": "2026-12-16T13:20:40.672Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its",
     "move-rotate-and-scale-in-the-modelling-view-with",
@@ -62,6 +62,10 @@
     {
       "t": "2026-12-15T23:13:11.927Z",
       "note": "manager 2026-12-15: the house by hand is now its own task, a-small-house-built-by-hand-in-the-modelling-vie (clicks and keys only, counted against SketchUp); reuse its walk as the house object here."
+    },
+    {
+      "t": "2026-12-16T13:20:40.671Z",
+      "note": "seq 220 -> 240"
     }
   ]
 }
