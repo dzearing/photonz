@@ -93,91 +93,169 @@ extension EditorState {
         changeModelParts(layerID) { $0.solo(id) }
     }
 
-    /// Moves, turns or sizes every part inside `id` (a part or a group) by
+    /// Moves, turns or sizes every part inside `ids` (parts or groups) by
     /// `motion`, as one undo step: each part's body goes with it, and a
     /// component's copy moves its place, so the parts keep their places
     /// relative to each other. False when something could not follow.
     @discardableResult
-    func moveModelParts(_ layerID: UUID, _ id: UUID, by motion: ModelerMotion) -> Bool {
+    func moveModelParts(_ layerID: UUID, _ ids: [UUID], by motion: ModelerMotion) -> Bool {
         guard let layer = document?.layer(id: layerID), let modeled = layer.model?.modeled else { return false }
         var tree = modeled.partTree
-        let moving = tree.parts(in: id)
+        let moving = Self.distinctParts(ids, in: tree)
         guard !moving.isEmpty, moving.allSatisfy({ tree.isEditable($0.id) }) else { return false }
         for part in moving {
-            guard let body = partBody(part) else { return false }
-            var moved = body
-            do { try moved.moveWhole(motion) } catch { return false }
-            if part.component != nil {
-                // A copy keeps its shared body and stands somewhere new: the
-                // place that takes the shared body to where it now is.
-                guard let place = Self.place(for: part, after: motion) else { return false }
-                tree.update(part.id) { $0.place = place.isIdentity ? nil : place }
-            } else {
-                let ref = keepModelerBody(moved)
-                tree.update(part.id) { $0.body = ref }
-            }
+            var carried = part
+            guard carry(&carried, by: motion) else { return false }
+            tree.update(part.id) { $0 = carried }
         }
         var next = modeled
         next.partTree = tree
         return (try? settleModel(layer, next)) != nil
     }
 
-    /// Where a copy stands after `motion`: moves and turns about the upright
-    /// carry over; anything else cannot (a copy is never stretched alone).
-    static func place(for part: ModelerPart, after motion: ModelerMotion) -> ModelerPartPlace? {
-        var place = part.place ?? .identity
-        switch motion {
-        case .move(let d):
-            place.offset = place.offset + d
-        case .rotate(let c, let axis, let deg):
-            let up = axis.normalized
-            guard abs(abs(up.y) - 1) < 1e-9 else { return nil }
-            let degrees = up.y > 0 ? deg : -deg
-            // Turned about c: the offset turns about c too.
-            place.offset = ModelerMotion.rotate(centre: c, axis: Vec3(0, 1, 0), degrees: degrees).apply(place.offset)
-            place.turn += degrees
-        case .scale:
-            return nil
-        }
-        return place
-    }
-
-    /// Make Component: a part becomes the first copy of a component. Returns
-    /// the component's id.
+    /// Copies of the rows `ids`, one for each share of `motion` (1 is one
+    /// whole step away, 2 twice as far, 0.5 half way: Move's x5 and /5), as
+    /// one undo step; the rows stay where they were. A component's copy
+    /// shares its body with the rest. Returns the copies' top ids, nil when
+    /// something could not follow.
     @discardableResult
-    func makeModelComponent(_ layerID: UUID, _ id: UUID) -> UUID? {
-        guard let part = modelParts(layerID).node(id), !part.isGroup else { return nil }
-        if let existing = part.component { return existing }
-        let component = UUID()
-        changeModelParts(layerID) { $0.update(id) { $0.component = component } }
-        return component
-    }
-
-    /// Another copy of `id`'s component (making it one first) standing at
-    /// `place` relative to the shared body, put at the top of the same list.
-    @discardableResult
-    func copyModelComponent(_ layerID: UUID, _ id: UUID, at place: ModelerPartPlace, name: String? = nil) -> UUID? {
-        guard let component = makeModelComponent(layerID, id), let source = modelParts(layerID).node(id) else { return nil }
-        var copy = ModelerPart(name: name ?? modelParts(layerID).freshName(source.name), body: source.body ?? ModelRef(fileExtension: ModeledSolid.fileExtension))
-        copy.component = component
-        copy.place = place.isIdentity ? nil : place
-        let parent = modelParts(layerID).parent(of: id)?.id
-        guard changeModelParts(layerID, { $0.insert(copy, into: parent) }) else { return nil }
-        return copy.id
-    }
-
-    /// Make Unique: a copy gets a body of its own, as it stands, and stops
-    /// following the others.
-    func makeModelPartUnique(_ layerID: UUID, _ id: UUID) {
-        guard let part = modelParts(layerID).node(id), part.component != nil, let body = partBody(part) else { return }
-        let ref = keepModelerBody(body)
-        changeModelParts(layerID) { tree in
-            tree.update(id) {
-                $0.component = nil
-                $0.place = nil
-                $0.body = ref
+    func copyModelParts(_ layerID: UUID, _ ids: [UUID], by motion: ModelerMotion, shares: [Double] = [1]) -> [UUID]? {
+        guard let layer = document?.layer(id: layerID), let modeled = layer.model?.modeled, !shares.isEmpty else { return nil }
+        var tree = modeled.partTree
+        let tops = Self.outermost(ids, in: tree)
+        guard !tops.isEmpty else { return nil }
+        var made: [UUID] = []
+        for top in tops {
+            for share in shares {
+                let step = motion.times(share)
+                guard let copy = tree.duplicate(top, follow: { carry(&$0, by: step) }) else { return nil }
+                made.append(copy)
             }
         }
+        var next = modeled
+        next.partTree = tree
+        guard (try? settleModel(layer, next)) != nil else { return nil }
+        return made
+    }
+
+    /// One part carried by `motion`: its own body moved, or, for a
+    /// component's copy, its place. False when it cannot follow (a copy is
+    /// never stretched alone).
+    private func carry(_ part: inout ModelerPart, by motion: ModelerMotion) -> Bool {
+        if part.component != nil {
+            guard let place = (part.place ?? .identity).moved(by: motion) else { return false }
+            part.place = place.isIdentity ? nil : place
+            return true
+        }
+        guard var body = partBody(part) else { return false }
+        do { try body.moveWhole(motion) } catch { return false }
+        part.body = keepModelerBody(body)
+        part.place = nil
+        return true
+    }
+
+    /// The parts inside `ids`, each once.
+    static func distinctParts(_ ids: [UUID], in tree: ModelerPartTree) -> [ModelerPart] {
+        var seen = Set<UUID>()
+        return ids.flatMap { tree.parts(in: $0) }.filter { seen.insert($0.id).inserted }
+    }
+
+    /// `ids` less any that sit inside another of them.
+    static func outermost(_ ids: [UUID], in tree: ModelerPartTree) -> [UUID] {
+        let set = Set(ids)
+        return ids.filter { id in tree.node(id) != nil && !tree.ancestors(of: id).contains { set.contains($0.id) } }
+    }
+
+    /// Make Component: each part in the picked rows becomes a component,
+    /// so copies made after share its body. Returns the components made.
+    @discardableResult
+    func makeModelComponent(_ layerID: UUID, _ ids: [UUID]) -> [UUID] {
+        var made: [UUID] = []
+        changeModelParts(layerID) { tree in
+            for id in ids { made += tree.makeComponent(id) }
+        }
+        return made
+    }
+
+    /// Make Unique: each copy in the picked rows gets a body of its own,
+    /// as it stands, and stops following the others.
+    @discardableResult
+    func makeModelPartUnique(_ layerID: UUID, _ ids: [UUID]) -> Bool {
+        var changed = false
+        changeModelParts(layerID) { tree in
+            for id in ids {
+                if tree.makeUnique(id, body: { part in partBody(part).map { keepModelerBody($0) } }) { changed = true }
+            }
+        }
+        return changed
+    }
+
+    // MARK: An agent's arrange list
+
+    /// model_solid's `arrange`: each action done to the parts named, in
+    /// order, as ONE undo step with whatever steps came before it (the
+    /// caller groups them). Throws the first name the model has not got or
+    /// the first action that cannot be done; nothing is changed then.
+    func arrangeModelParts(_ layerID: UUID, _ actions: [ModelerPartAction]) throws {
+        guard let layer = document?.layer(id: layerID), let modeled = layer.model?.modeled else {
+            throw ModelerFailure(words: "that layer is not a modelled solid.")
+        }
+        var tree = modeled.partTree
+        for (i, action) in actions.enumerated() {
+            func fail(_ words: String) -> ModelerFailure { ModelerFailure(words: "arrange \(i + 1): \(words)") }
+            let rows: [ModelerPart]
+            switch tree.rows(named: action.names) {
+            case .success(let found): rows = found
+            case .failure(let missing):
+                let have = tree.all.map(\.name).joined(separator: ", ")
+                throw fail("no part or group called \(missing.name)\(have.isEmpty ? "; the model has no parts yet" : " (it has \(have))").")
+            }
+            let ids = rows.map(\.id)
+            switch action {
+            case .hide: for id in ids { tree.setHidden(id, true) }
+            case .show: for id in ids { tree.setHidden(id, false) }
+            case .lock: for id in ids { tree.setLocked(id, true) }
+            case .unlock: for id in ids { tree.setLocked(id, false) }
+            case .solo: if let id = ids.first, !tree.isSolo(id) { tree.solo(id) }
+            case .showAll: for row in tree.all { tree.setHidden(row.id, false) }
+            case .group(_, let name):
+                guard tree.group(ids, name: name ?? tree.freshName("Group")) != nil else {
+                    throw fail("those rows are not in one list, so they cannot be grouped.")
+                }
+            case .ungroup:
+                guard let id = ids.first, tree.node(id)?.isGroup == true else { throw fail("\(rows[0].name) is not a group.") }
+                tree.ungroup(id)
+            case .rename(_, let to): if let id = ids.first { tree.rename(id, to: to) }
+            case .component: for id in ids { tree.makeComponent(id) }
+            case .unique:
+                for id in ids { tree.makeUnique(id, body: { part in partBody(part).map { keepModelerBody($0) } }) }
+            case .move(_, let motion, let copies):
+                guard ids.allSatisfy({ tree.parts(in: $0).allSatisfy { tree.isEditable($0.id) } }) else {
+                    throw fail("a part named is locked.")
+                }
+                if copies == 0 {
+                    for part in Self.distinctParts(ids, in: tree) {
+                        var carried = part
+                        guard carry(&carried, by: motion) else {
+                            throw fail("\(part.name) is a component's copy; copies move and turn about the upright but never stretch alone (make it unique first).")
+                        }
+                        tree.update(part.id) { $0 = carried }
+                    }
+                } else {
+                    for top in Self.outermost(ids, in: tree) {
+                        for n in 1...copies {
+                            let step = motion.times(Double(n))
+                            guard tree.duplicate(top, follow: { carry(&$0, by: step) }) != nil else {
+                                throw fail("a copy of \(tree.node(top)?.name ?? "it") could not follow that motion.")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        var next = modeled
+        next.partTree = tree
+        try settleModel(layer, next)
     }
 }
 

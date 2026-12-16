@@ -1,0 +1,30 @@
+{
+  "feature": "Parts you can move, copy and share: components in the modelling view",
+  "epic": "modeler-3d",
+  "task": "groups-and-components-in-the-modelling-view-sepa",
+  "summary": "A part or group picked whole now moves, turns and sizes with Move, Rotate and Scale, and Option leaves a copy. Make Component on a part or group makes its copies share one body, so changing one window changes every window; Make Unique lets one go its own way.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The quickest start: ask an agent to build a wall and a window as two parts (model_solid with part), then Layer > Model a Solid. The walk Scripts/playtest/modeler-component-copies-walk.json does exactly this.",
+  "switched": {},
+  "try": [
+    { "do": "Click the Window row under the model in Layers, then Layer > Make Component (or right-click the row). A purple mark appears beside its name.", "shot": "2026-12-16-model-parts-1-window-component-sc.png" },
+    { "do": "Press M, hold Option and press on the window, slide right: a copy follows and the window stays.", "shot": "2026-12-16-model-parts-2-copy-follows-sc.png" },
+    { "do": "Type 1.5 and Return, then x3 and Return: three copies in all, 1.5 m apart, each its own row.", "shot": "2026-12-16-model-parts-3-three-copies-sc.png" },
+    { "do": "Double click Window 3's row, press P and pull its front out 0.2 m, then Esc: every window changed.", "shot": "2026-12-16-model-parts-4-all-changed-sc.png" },
+    { "do": "Pick Window 4, Layer > Make Unique, step in and push its front back: only it changes.", "shot": "2026-12-16-model-parts-5-one-unique-sc.png" },
+    { "do": "Pick the wall and every window (Command click rows), Command G, then M, press a corner, Up arrow, type 0.1, Return: the whole group rises 10 cm together.", "shot": "2026-12-16-model-parts-6-group-lifted-sc.png" },
+    { "do": "Command Z: the group is back on the ground in one step.", "shot": "2026-12-16-model-parts-7-group-back-sc.png" }
+  ],
+  "evaluate": [
+    "Is Option with Move on a picked part the way you expected to copy a window, and is x3 after it the way you expected to make more?",
+    "Does the purple mark beside each copy's name tell you which parts change together?",
+    "After Make Unique, is it clear that this window no longer follows the others?",
+    "When the wall and windows move as a group, does anything look stretched or left behind?"
+  ],
+  "rough": [
+    "No new control is on screen: Make Component and Make Unique are the Layer menu's own rows, also on a part row's right-click menu with Ungroup. The mock's Parts section (pages/modeler.html) was updated in this task to draw the component mark, the copies and Move on a picked group, and matches what shipped.",
+    "Every copy wears the same filled mark: a model's component has no original, unlike a picture component whose copies are outlined. Chose that because any copy can be edited and all follow.",
+    "A component's copy moves and turns about the upright but never stretches or tips alone (Scale on a copy says so); make it unique first. x3 after an Option copy of parts was walked; /3 runs the same path but no walk checks it yet.",
+    "The Layers pane's split keeps four or five part rows on screen; the rest scroll. A long parts list needs the divider dragged down.",
+    "Still open on groups-and-components-in-the-modelling-view-sepa: drawing at the top level straight onto another part's face (it lands behind it on the ground plane), snapping to the faint parts' points while inside one, dragging rows to regroup, a part's sweeps and smooth objects following when its group moves, and the whole house rebuilt with a component window."
+  ]
+}

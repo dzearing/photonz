@@ -1205,6 +1205,15 @@ public struct ModelerSession: Sendable {
         if let mode, let pick = cagePick, let cage = body.cages?[pick.cage] { cagePick = pick.converted(to: mode, in: cage) }
     }
 
+    /// Picks exactly `picks`, replacing the pick: a part carried whole by
+    /// Move, Rotate or Scale (`ModelerPartsArrange.swift`) is every face and
+    /// edge of it.
+    public mutating func pickExactly(_ picks: [ModelerPick]) {
+        self.picks = picks
+        cagePick = nil
+        pickedGuide = nil
+    }
+
     /// Lets go of the pick.
     public mutating func clearPick() {
         picks = []

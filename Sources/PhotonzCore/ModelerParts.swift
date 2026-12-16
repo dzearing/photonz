@@ -375,6 +375,9 @@ extension ModelerBody {
         return out
     }
 
+    /// How far `placing` moves the ids of the body placed beside this one.
+    public var placingShift: Int { nextID - 1 }
+
     /// Several bodies side by side in one (`placing`).
     public static func placed(_ bodies: [ModelerBody]) -> ModelerBody {
         bodies.reduce(ModelerBody()) { $0.placing($1) }
@@ -473,9 +476,16 @@ public struct ModelerAssembly: Sendable {
     /// part's stored body; a part whose body cannot be read is left out.
     public init(loose: ModelerBody?, tree: ModelerPartTree, leavingOut: UUID? = nil,
                 bodies: (ModelRef) -> ModelerBody?) {
+        self.init(loose: loose, tree: tree, leaving: leavingOut.map { [$0] } ?? [], bodies: bodies)
+    }
+
+    /// The same, leaving out every part in `leaving` (parts being carried
+    /// by Move, drawn with the worked body instead).
+    public init(loose: ModelerBody?, tree: ModelerPartTree, leaving: Set<UUID>,
+                bodies: (ModelRef) -> ModelerBody?) {
         let all = tree.parts
         var out = loose ?? ModelerBody()
-        for (i, part) in all.enumerated() where part.id != leavingOut && tree.isShown(part.id) {
+        for (i, part) in all.enumerated() where !leaving.contains(part.id) && tree.isShown(part.id) {
             guard let ref = part.body, let stored = bodies(ref), let placed = try? stored.placed(at: part.place) else { continue }
             out = out.placing(placed, shift: Self.block * (i + 1))
         }

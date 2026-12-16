@@ -544,6 +544,7 @@ struct AgentReachTests {
         "CanvasMenuRows.swift › bareCanvasMenuRows": "The canvas, on an empty spot",
         "CanvasSelectionGrips.swift › chipResetMenuRows": "The canvas selection's mode chip",
         "CaptionStyleInspector.swift › body (right-click)": "A saved caption style",
+        "ModelPartRows.swift › partRow (right-click)": "A part's row under a model in Layers, while modelling",
         "ColorGradeEffectRows.swift › body (right-click)": "A colour grade row",
         "EffectsListInspector.swift › body (right-click)": "A Bloom row (Amount, Halation, Fringe)",
         "ComponentPanel.swift › body (right-click)": "A component tile, and a property chip",

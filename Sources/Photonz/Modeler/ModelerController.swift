@@ -51,6 +51,13 @@ final class ModelerController {
     /// What is drawn round the body being worked on: every other shown part
     /// (and, inside a part, the loose body), dimmed inside a part.
     @ObservationIgnored var surroundingsCache: (key: SurroundingsKey, assembly: ModelerAssembly)?
+    /// Parts picked whole and being carried by Move, Rotate or Scale: drawn
+    /// with the worked body while the move is under way, landed through the
+    /// parts tree (`ModelerController+Parts.swift`).
+    var carrying: PartCarry?
+    /// The parts Move last copied with Option, so x5 or /5 typed after it
+    /// makes more of them.
+    @ObservationIgnored var lastPartCopy: PartCarry?
 
     init(editor: EditorState, layerID: UUID?, body: ModelerBody, guides: [ModelerGuide] = [], colorHex: String,
          settings: ModelerViewSettings) {
@@ -87,6 +94,12 @@ final class ModelerController {
     @ObservationIgnored private var keptGuides: [ModelerGuide] = []
 
     func bump() {
+        // A carry that ended without landing (Esc, another tool) puts the
+        // loose body back.
+        if carrying != nil, session.draft == nil {
+            landCarry(nil)
+            return
+        }
         if session.guides != keptGuides { keepGuides() }
         revision &+= 1
         refreshTitles()
@@ -438,7 +451,10 @@ final class ModelerController {
 
     /// The camera, looking from where it does, moved to see the whole model.
     private func framedAll(_ camera: ModelerCamera) -> ModelerCamera {
-        if let (lo, hi) = session.body.framingBounds() { return camera.framing(lo, hi) }
+        // The parts drawn round the worked body count too: a model built
+        // all of parts has an empty loose body.
+        let whole = surroundings.map { session.body.placing($0.body) } ?? session.body
+        if let (lo, hi) = whole.framingBounds() { return camera.framing(lo, hi) }
         var empty = camera
         empty.target = ModelerCamera.start.target
         empty.distance = ModelerCamera.start.distance
@@ -452,6 +468,18 @@ final class ModelerController {
 
     /// Frame Selection: what is picked, from where the view already looks.
     func frameSelection() {
+        if session.picks.isEmpty, !pickedParts.isEmpty, let round = surroundings {
+            // Parts picked whole: their faces in what is drawn round the body.
+            let points = ModelerPicking.points(of: pickedPartFaces.map { .face($0) }, in: round.body)
+            guard var lo = points.first else { return }
+            var hi = lo
+            for p in points {
+                lo = Vec3(min(lo.x, p.x), min(lo.y, p.y), min(lo.z, p.z))
+                hi = Vec3(max(hi.x, p.x), max(hi.y, p.y), max(hi.z, p.z))
+            }
+            fly(to: session.camera.framing(lo, hi))
+            return
+        }
         guard let (lo, hi) = session.pickedBounds() else { return }
         fly(to: session.camera.framing(lo, hi))
     }
@@ -500,11 +528,20 @@ final class ModelerController {
         bump()
     }
 
+    /// Changes the session without a redraw (the caller redraws).
+    func quietly(_ work: (inout ModelerSession) -> Void) {
+        work(&session)
+    }
+
     /// Changes the session and runs whatever steps it hands back.
     func act(_ work: (inout ModelerSession) -> [ModelerStep]?) {
         let steps = work(&session)
+        if carrying != nil, session.draft == nil {
+            landCarry(steps)
+            return
+        }
         bump()
-        if let steps { apply(steps) }
+        if let steps, !landPartArray(steps) { apply(steps) }
     }
 
     /// Edit > Tools > Divide with a count: the picked edge divided at once.

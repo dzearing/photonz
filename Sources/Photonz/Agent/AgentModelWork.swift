@@ -113,11 +113,19 @@ enum AgentModelWork {
             }
             target = found
         }
-        let id: UUID
-        let body: ModelerBody
+        var id: UUID
+        var body: ModelerBody
         var part: UUID?
+        let before = editor.document
         do {
-            if let said = call.part {
+            if call.steps.isEmpty {
+                // Only arranging parts: the model as it stands.
+                guard let target, let layer = document.layer(id: target), layer.model?.modeled != nil,
+                      let loose = editor.modeledBody(of: layer) else {
+                    throw EditorState.ModelerFailure(words: "arrange works on a modelled solid; layer is its id.")
+                }
+                (id, body) = (target, loose)
+            } else if let said = call.part {
                 (id, part, body) = try editor.modelSolidPart(target, part: said, group: call.group, steps: call.steps,
                                                              colorHex: call.colorHex, frame: call.frame,
                                                              name: call.name, material: call.material)
@@ -125,7 +133,17 @@ enum AgentModelWork {
                 (id, body) = try editor.modelSolid(target, steps: call.steps, colorHex: call.colorHex, frame: call.frame,
                                                    name: call.name, material: call.material)
             }
+            if !call.arrange.isEmpty {
+                try editor.arrangeModelParts(id, call.arrange)
+                if let part, let layer = editor.document?.layer(id: id),
+                   let node = layer.model?.modeled?.partTree.node(part), let now = editor.partBody(node) {
+                    body = now
+                }
+            }
         } catch let failure as EditorState.ModelerFailure {
+            // Steps that landed before an arrange that could not be done are
+            // taken back: all of the call or none.
+            if editor.document != before { editor.undo() }
             throw Failure("model_solid: \(failure.words) Nothing was changed.")
         }
         guard let layer = editor.document?.layer(id: id) else { throw Failure("model_solid: the layer went away.") }
@@ -136,7 +154,7 @@ enum AgentModelWork {
                                                            height: Double(layer.frame.height)),
                              part: part.flatMap { tree.node($0)?.name },
                              body: ModelerRead(body),
-                             parts: tree.isEmpty ? nil : PartRead.list(tree)))
+                             parts: tree.isEmpty ? nil : PartRead.list(tree, editor: editor)))
     }
 
     /// A model's parts as an agent reads them: name, the group round it,
@@ -147,11 +165,18 @@ enum AgentModelWork {
         var group: String?
         var hidden: Bool?
         var component: String?
+        /// Where it stands and how much it holds, so a part moved or copied
+        /// by arrange is measured without being read whole.
+        var bounds: ModelerRead.Bounds?
+        var volume: Double?
 
-        static func list(_ tree: ModelerPartTree) -> [PartRead] {
+        @MainActor
+        static func list(_ tree: ModelerPartTree, editor: EditorState) -> [PartRead] {
             tree.parts.map { p in
-                PartRead(id: p.id.uuidString, name: p.name, group: tree.parent(of: p.id)?.name,
-                         hidden: tree.isShown(p.id) ? nil : true, component: p.component?.uuidString)
+                let read = editor.partBody(p).map(ModelerRead.init)
+                return PartRead(id: p.id.uuidString, name: p.name, group: tree.parent(of: p.id)?.name,
+                                hidden: tree.isShown(p.id) ? nil : true, component: p.component?.uuidString,
+                                bounds: read?.bounds, volume: read.map { ($0.volume * 1e9).rounded() / 1e9 })
             }
         }
     }

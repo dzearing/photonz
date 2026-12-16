@@ -34,7 +34,16 @@ model wants the model, so do not light a set unless they asked for a picture.
   with the rest, and a new name starts a new part (draw it on the ground and
   `move` it `whole` into place). `group` files a new part under a group
   (Ground Floor, Roof), made when missing. The answer lists `parts` (name,
-  group, hidden); its `body` is the part's alone.
+  group, hidden, component); its `body` is the part's alone.
+- **Arrange parts by name with `arrange`** (after any steps, same call, no
+  steps needed): `{"do": "move", "part": "Upper Floor", "by": [0,0.1,0]}`
+  carries a part or a whole group without stretching what it touches;
+  `rotate` (center, angle), `scale` (factor); `copy` with `copies: n` leaves
+  n copies a `by` apart. For repeated things (windows) say `component` on
+  the first, then `copy` it: the copies share one body, so steps on any one
+  copy (`part: "Window 3"`) change them all, and `unique` lets one go its own
+  way. Also `hide`, `show`, `solo`, `showAll`, `lock`, `group` (`part` a list,
+  `name`), `ungroup`, `rename`.
 - **Steps run in order and land as one undo, or none.** A refused step names
   itself and changes nothing. Chain steps in one call when each acts on the one
   before: `"last"` is the face the step before made or moved.

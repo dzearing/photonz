@@ -165,6 +165,32 @@ export const briefs = [
     },
   },
   {
+    id: 'shelf-of-parts',
+    nouns: ['bookshelf', 'bookcase'],
+    ask: 'Model a bookshelf 1.8 m tall, 0.9 m wide and 0.3 m deep: two sides, a top, a bottom and four evenly spaced shelves between them, all 18 mm boards. Keep every board a separate piece I can move on its own, and make the four shelves identical so that changing one changes them all.',
+    measure(parts) {
+      const s = sizes(parts, [0.3, 0.9, 1.8], '300 x 900 x 1800 mm');
+      const boards = parts.filter(p => p.body.volume > 0);
+      const byComponent = new Map();
+      for (const p of parts) if (p.component) byComponent.set(p.component, (byComponent.get(p.component) || 0) + 1);
+      const shared = Math.max(0, ...byComponent.values());
+      const thin = boards.filter(p => {
+        const e = [0, 1, 2].map(i => p.body.bounds.max[i] - p.body.bounds.min[i]).sort((a, b) => a - b);
+        return Math.abs(e[0] - 0.018) < 0.002;
+      });
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'eight separate boards', pass: boards.length >= 8, detail: `${boards.length} parts with volume` },
+          { name: 'boards 18 mm thick', pass: thin.length >= 8, detail: `${thin.length} of ${boards.length} are 18 mm at their thinnest` },
+          { name: 'four shelves share one body', pass: shared >= 4, detail: `largest set of copies of one component: ${shared}` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'square-to-round',
     nouns: ['duct'],
     ask: 'Model a duct transition 2 m long that starts as a 300 mm square and ends as a 300 mm round pipe.',

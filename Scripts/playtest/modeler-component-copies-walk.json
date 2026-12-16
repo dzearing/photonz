@@ -1,0 +1,556 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-component-copies-walk",
+  "seed": "Components and moving parts in the modelling view, at Next defaults with no flag changed (task groups-and-components-in-the-modelling-view-sepa). A wall and a window are made as two parts by model_solid and opened with Layer > Model a Solid, seen from the front. The window's row picked, Layer > Make Component makes it a component. Move (M) with Option on the picked window leaves a copy 1.5 m along (typed), x3 makes three copies in all. A double click on Window 3's row steps into it; Push Pull pulls its front 0.2 m and all four windows change. Window 4 is made unique and pushed back: only it changes. The wall and windows grouped with Command G and lifted 10 cm with Move and the Up arrow, then Command Z puts them back. Points are model points (space model).",
+  "setup": {
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blank",
+      "canvasWidth": 1200,
+      "canvasHeight": 800,
+      "width": 1280,
+      "height": 900
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"name\": \"Window Wall\", \"part\": \"Wall\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [3, 0, 0.1], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}]}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"layer\": \"$picked\", \"part\": \"Window\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0.9, 0, 0.25], \"width\": 0.8, \"height\": 0.1}, {\"pushPull\": \"last\", \"distance\": 1.0}, {\"move\": \"last\", \"by\": [0, 1, 0], \"whole\": true}]}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"model_a_solid\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "press",
+      "control": "Window"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "action",
+      "action": "makeComponent"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "describe",
+      "stage": "1-component",
+      "note": "the window part picked from its row and made a component (Layer > Make Component): the component mark beside its name"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-window-component"
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "move",
+      "at": [
+        0.5,
+        1.0,
+        0.3
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        0.5,
+        1.0,
+        0.3
+      ],
+      "space": "model",
+      "modifiers": [
+        "option"
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        1.7,
+        1.0,
+        0.3
+      ],
+      "space": "model",
+      "modifiers": [
+        "option"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "describe",
+      "stage": "2-copy-follows",
+      "note": "Move (M) with Option on the window picked whole: a copy follows the pointer along the red axis, the window stays"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-copy-follows"
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "key",
+      "key": "x"
+    },
+    {
+      "do": "key",
+      "key": "3"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "row": "Window 2",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "row": "Window 3",
+      "present": true
+    },
+    {
+      "do": "expect",
+      "row": "Window 4",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "3-three-copies",
+      "note": "1.5 typed lands the first copy 1.5 m along; x3 makes three copies in all, each its own row in Layers, the wall untouched"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-three-copies"
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "press",
+      "control": "Window 3",
+      "count": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Editing Part",
+      "present": true
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        3.9,
+        1.5,
+        0.3
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        3.9,
+        1.5,
+        0.3
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        3.9,
+        1.5,
+        0.45
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "2"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "appKey",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "agentTool",
+      "tool": "run_command",
+      "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "4-all-changed",
+      "note": "inside Window 3 its front pulled out 0.2 m: the window and all three copies changed together"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-all-changed"
+    },
+    {
+      "do": "press",
+      "control": "Window 4"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.3
+    },
+    {
+      "do": "action",
+      "action": "detachInstance"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "press",
+      "control": "Window 4",
+      "count": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "key",
+      "key": "p"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "move",
+      "at": [
+        5.4,
+        1.5,
+        0.5
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        5.4,
+        1.5,
+        0.5
+      ],
+      "space": "model"
+    },
+    {
+      "do": "move",
+      "at": [
+        5.4,
+        1.5,
+        0.4
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "-"
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "5"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "appKey",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "key",
+      "key": "space"
+    },
+    {
+      "do": "describe",
+      "stage": "5-one-unique",
+      "note": "Window 4 made unique (Layer > Make Unique) and pushed back 0.15 m: only it changed, the other three still match"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-one-unique"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"layer\": \"$picked\", \"arrange\": [{\"do\": \"showAll\"}]}"
+    },
+    {
+      "do": "press",
+      "control": "Wall"
+    },
+    {
+      "do": "press",
+      "control": "Window",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "press",
+      "control": "Window 2",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "press",
+      "control": "Window 3",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "press",
+      "control": "Window 4",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "action",
+      "action": "group"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "row": "Group",
+      "present": true
+    },
+    {
+      "do": "key",
+      "key": "m"
+    },
+    {
+      "do": "move",
+      "at": [
+        6,
+        0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "click",
+      "at": [
+        6,
+        0,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "key",
+      "key": "up"
+    },
+    {
+      "do": "move",
+      "at": [
+        6,
+        0.3,
+        0.2
+      ],
+      "space": "model"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.2
+    },
+    {
+      "do": "key",
+      "key": "0"
+    },
+    {
+      "do": "key",
+      "key": "."
+    },
+    {
+      "do": "key",
+      "key": "1"
+    },
+    {
+      "do": "key",
+      "key": "return"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "6-group-lifted",
+      "note": "the wall and its four windows grouped (Command G) and lifted 10 cm with Move, the Up arrow and 0.1 typed: everything kept its place relative to the rest"
+    },
+    {
+      "do": "snapshot",
+      "name": "6-group-lifted"
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ],
+      "menuItem": "Undo"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "describe",
+      "stage": "7-group-back",
+      "note": "Command Z: the group back on the ground in one step"
+    },
+    {
+      "do": "snapshot",
+      "name": "7-group-back"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    }
+  ]
+}

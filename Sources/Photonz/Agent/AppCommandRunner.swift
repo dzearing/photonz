@@ -538,8 +538,9 @@ extension EditorState {
         case .stackSelection: stackSelection(.stack)
         case .gridSelection: stackSelection(.grid)
         case .frameSelection: frameSelection()
-        case .makeComponent: makeComponent()
-        case .makeUnique: detachInstance()
+        // In the modelling view, on the model's parts picked whole.
+        case .makeComponent: if let modeler { modeler.makeComponent() } else { makeComponent() }
+        case .makeUnique: if let modeler { modeler.makeUnique() } else { detachInstance() }
         case .align:
             if let edge = call.word("edge").flatMap(LayerAlignment.init(rawValue:)) { alignSelection(edge) }
         case .spaceEvenly:
@@ -859,8 +860,8 @@ extension EditorState {
         case .ungroup: return modeler.map(\.canUngroup) ?? canUngroupSelection
         case .stackSelection, .gridSelection: return canStackSelection
         case .frameSelection: return canFrameSelection
-        case .makeComponent: return canMakeComponent
-        case .makeUnique: return canDetachInstance
+        case .makeComponent: return modeler.map(\.canMakeComponent) ?? canMakeComponent
+        case .makeUnique: return modeler.map(\.canMakeUnique) ?? canDetachInstance
         case .align:
             return call.word("edge").flatMap(LayerAlignment.init(rawValue:)).map { canAlignSelection($0) }
                 ?? canAlignSelection

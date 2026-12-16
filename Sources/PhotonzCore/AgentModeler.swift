@@ -764,6 +764,9 @@ public struct AgentModelerCall: Hashable, Sendable {
     /// The group a new part goes in, by name; made when the model has none
     /// of that name.
     public var group: String?
+    /// What is done to the model's parts after the steps, in order
+    /// (`ModelerPartsArrange.swift`).
+    public var arrange: [ModelerPartAction] = []
 
     public init(layer: String? = nil, steps: [ModelerStep] = [], colorHex: String? = nil, frame: CGRect? = nil,
                 name: String? = nil, material: NaturalMaterial?? = nil) {
@@ -780,7 +783,7 @@ extension AgentTools {
 
     static let modelerTool = AgentTool(
         name: "model_solid",
-        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, divide, split, pushPull, offset, move/rotate/scale (copies), followPath and drawPath (sweeps, blends), reverse, smooth and cage (a soft body). The answer measures it: faces, sweeps, paths, cages, volume, bounds. How to build to size: the Photonz skill, recipes/modeling.md.",
+        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, divide, split, pushPull, offset, move/rotate/scale (copies), followPath and drawPath (sweeps, blends), reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures it: faces, sweeps, paths, cages, volume, bounds. How to build to size: the Photonz skill, recipes/modeling.md.",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
@@ -848,14 +851,25 @@ extension AgentTools {
             "name": ["type": "string", "description": "The layer's name in the Layers list."],
             "part": ["type": "string", "description": "A part of the model, by name or id: the steps work on its own body alone, which never merges with the rest (a wall on a floor stays a wall). A new name starts a new part. Leave it out for the model's loose body. The answer lists parts."],
             "group": ["type": "string", "description": "With part: the group a new part goes in, made if the model has none of that name (Ground Floor, Roof)."],
-        ], required: ["steps"]))
+            "arrange": arrangeProperty,
+        ]))
 
     static func modelerRequest(_ args: [String: AgentJSON], document: String?) -> Result<AgentRequest, AgentToolError> {
         func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("model_solid: \(words)")) }
         var call = AgentModelerCall()
         call.layer = args["layer"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
-        guard let list = args["steps"]?.arrayValue, !list.isEmpty else {
-            return fail("say steps: a list of draw, line, erase, split, pushPull, offset, move, rotate, scale and followPath steps.")
+        for (i, item) in (args["arrange"]?.arrayValue ?? []).enumerated() {
+            switch partAction(item) {
+            case .success(let action): call.arrange.append(action)
+            case .failure(let words): return fail("arrange \(i + 1): \(words.message)")
+            }
+        }
+        if !call.arrange.isEmpty, call.layer == nil {
+            return fail("arrange works on a model's parts; say layer, the model's id.")
+        }
+        let list = args["steps"]?.arrayValue ?? []
+        guard !list.isEmpty || !call.arrange.isEmpty else {
+            return fail("say steps: a list of draw, line, erase, split, pushPull, offset, move, rotate, scale and followPath steps (or arrange, for parts).")
         }
         for (i, item) in list.enumerated() {
             switch modelerStep(item) {

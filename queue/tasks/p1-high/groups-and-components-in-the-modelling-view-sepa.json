@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.15,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.678Z",
-  "updated": "2026-12-16T05:25:25.996Z",
+  "updated": "2026-12-16T06:52:14.481Z",
   "deps": [
     "move-rotate-and-scale-in-the-modelling-view-with"
   ],
@@ -94,10 +94,35 @@
     {
       "t": "2026-12-16T05:25:25.995Z",
       "note": "First slice shipped in f2b66ce07 (parts kernel, model_solid part/group, Layers rows with hide/solo/lock/rename, enter/leave with faint surroundings, Cmd G / Shift Cmd G, mock section, walk, audit). Open: moving groups with Move/Rotate/Scale, drawing onto another part from the top level, snapping to faint parts, components by hand, row right-click menu, agent part steps, model-eval brief, the component house walk; see log."
+    },
+    {
+      "t": "2026-12-16T05:25:55.096Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-16T05:27:46.304Z",
+      "note": "Pass 2 plan and review before building. A SketchUp user picks a group and presses M: the group should follow the pointer whole, Option leaves a copy, typed distance lands it; today Move on a picked part does nothing (the session only sees the loose body). Make Component and Make Unique already exist as Layer menu commands for pictures; in the modelling view they will act on picked parts/groups (Photoshop/SketchUp users look there, no new button). A group made a component: each part inside becomes one component so a window of frame plus glass copies whole and an edit in one copy reaches all. Risk: Move snapping a carried part onto the loose body must never merge them; the preview is only a picture and the landing goes through the parts tree, so it cannot. Agent: model_solid gains an arrange list (hide, show, solo, lock, group, ungroup, move, rotate, copy, component, unique) so an agent can do what a hand does to parts."
+    },
+    {
+      "t": "2026-12-16T06:36:22.556Z",
+      "note": "walks modeler-parts-walk -> modeler-parts-walk, modeler-component-copies-walk"
+    },
+    {
+      "t": "2026-12-16T06:52:14.307Z",
+      "note": "Pass 2 shipped: Move/Rotate/Scale (with Option copies and x3 arrays) carry a part or group picked whole and land through the parts tree; Make Component / Make Unique (Layer menu rows and a part row's right-click menu with Ungroup) on parts and groups, a group made a component shares each part; the component mark on copies' rows; model_solid arrange (hide, show, solo, showAll, lock, group, ungroup, move, rotate, scale, copy, component, unique, rename) and parts' bounds/volume in the answer; Frame All and Frame Selection count parts. Walk modeler-component-copies-walk passes with 7 real captures; its read of the answer: Window, 2 and 3 each 0.3 m deep, 1.5 m apart, one component; Window 4 unique at 0.15 m; wall unchanged. modeler-parts, modeler-window-row and modeler-house walks pass. Model-eval brief shelf-of-parts passes from the skill alone (0.0% size error, 11 calls, uses arrange). Audit queue/audits/2026-12-16-model-parts-components.json."
+    },
+    {
+      "t": "2026-12-16T06:52:14.394Z",
+      "note": "Chose filled component marks on every copy (no original/outlined split as picture components have) because any copy of a model's component can be edited and all follow. Chose Make Component on a group to make each part inside a component of its own (copies of the group then share per part) over a group-level definition, because it reuses the shared-body model and an edit inside any copy's part reaches every copy."
+    },
+    {
+      "t": "2026-12-16T06:52:14.480Z",
+      "note": "Still open after pass 2 (task stays open): top-level drawing onto another part's face; snapping to faint parts' points while inside one; drag rows to regroup; a part's sweeps, paths and smooth objects following when its group moves (moveWhole moves faces/edges/corners only); the elaborate house rebuilt with Ground Floor / Upper Floor / Roof groups and a component window (the proof walk); rows beyond the Layers pane's split need scrolling. Left rough, not filed: the Layers split shows four or five part rows before scrolling."
     }
   ],
-  "started": "2026-12-16T03:42:53.680Z",
+  "started": "2026-12-16T05:25:55.095Z",
   "walks": [
-    "modeler-parts-walk"
+    "modeler-parts-walk",
+    "modeler-component-copies-walk"
   ]
 }

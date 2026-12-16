@@ -24782,3 +24782,12 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Mock first: `modeler.html` section "Getting in and out: how 3D sits with 2D", and a `cube` glyph in `icons.mjs`. Walk `modeler-door-walk`; swap measure `queue/audits/2026-12-15-modeler-door-swap-measure.py`; audit `queue/audits/2026-12-15-modeler-door.json`.
 - Filed `a-modelled-solid-back-on-the-picture-is-picked-b` (the box is smaller than the drawn solid). Made `theDomesGrainIsAtLeastHalvedAtTheSameCost` compare the quickest of three timings (it failed every full run under load). A modeler fuzz slice failed once in four runs; replay logged on modeler part 1.
 - Next: the modelling view opens about 0.35 s after the click; the way back is a cut, not the swap reversed.
+
+## 2026-12-16: modelling view parts, pass 2 (moving, copying, components)
+
+- A part or group picked whole is carried by Move, Rotate and Scale: it joins the worked body for the length of the move (the session's own snapping, axis locks, typed distances, Option copies and x5 arrays), and lands through the parts tree, never the kernel's joining (`ModelerController+Parts.swift`, `carryPickedParts`/`landCarry`).
+- Make Component and Make Unique (the Layer menu's rows, and a part row's right-click menu with Ungroup) work on parts and groups; a group made a component makes each part in it one. Copies wear the component mark beside their names.
+- model_solid takes `arrange` (hide, show, solo, showAll, lock, group, ungroup, move, rotate, scale, copy, component, unique, rename), steps optional; its answer lists each part's bounds and volume. Core: `ModelerPartsArrange.swift`, tested in `ModelerPartsArrangeTests` (with a parts-never-merge fuzz).
+- Frame All and Frame Selection count parts (a model all of parts framed nothing before).
+- Walk `modeler-component-copies-walk`; model-eval brief `shelf-of-parts` passes from the skill alone (0.0% size error, 11 calls, uses arrange).
+- Next on the task: drawing at the top level onto another part's face, snapping to faint parts, drag to regroup, sweeps and smooth objects following a moved part, the house rebuilt with a component window.

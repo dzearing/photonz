@@ -8625,7 +8625,9 @@ private final class Run {
                 } else {
                     actionDetail = "no frame was made"
                 }
-            case .makeComponent: editor.makeComponent()
+            // The menu row's own command, so the modelling view's Make
+            // Component answers it as the menu does.
+            case .makeComponent: editor.run(.makeComponent)
             case .shareSelectedComponent:
                 // The picked original, the component a picked copy follows, or
                 // the picked Library tile: since originals left the canvas,
@@ -8646,7 +8648,7 @@ private final class Run {
             case .knobUsesSavedColor: editor.answerFirstColorKnobWithSavedColor()
             case .cycleChoice: editor.cycleInstanceChoice()
             case .makeChoice: editor.makeChoice()
-            case .detachInstance: editor.detachInstance()
+            case .detachInstance: editor.run(.makeUnique)
             case .addComponentVersion: editor.addComponentVersion()
             case .showNextComponentVersion: editor.showNextComponentVersion()
             case .chooseNextShelfComponentVersion:

@@ -85,6 +85,15 @@ struct ModelPartRows: View {
                         if Self.clicks >= 2 { beginRename(part) } else { click(part) }
                     }
             }
+            // The Layers list's component mark, by its rule: it sits with
+            // the name. Every copy of a model's component is equal, so each
+            // wears the filled mark.
+            if tree.isComponent(part.id) {
+                ComponentGlyphShape(isInstance: false)
+                    .fill(ComponentGlyph.color)
+                    .frame(width: 12, height: 12)
+                    .panelHelp("A component: its copies change together")
+            }
             Spacer(minLength: 4)
             if part.isGroup {
                 Text("\(part.children?.count ?? 0)")
@@ -136,9 +145,27 @@ struct ModelPartRows: View {
         .onTapGesture {
             if Self.clicks >= 2 { controller.enter(part.id) } else { click(part) }
         }
+        // The row's verbs, the Layer menu's own rows on the part (picked
+        // first, as a right click on a layer row picks it).
+        .contextMenu {
+            Button("Make Component") { rowCommand(part) { $0.makeComponent() } }
+                .disabled(tree.isComponent(part.id))
+            Button("Make Unique") { rowCommand(part) { $0.makeUnique() } }
+                .disabled(!tree.holdsComponent(part.id))
+            if part.isGroup {
+                Button("Ungroup") { rowCommand(part) { $0.ungroup() } }
+            }
+        }
         .playtestTarget(part.name, kind: .row,
                         detail: [part.isGroup ? "group" : "part", picked ? "picked" : nil, open ? "open" : nil,
                                  shown ? nil : "hidden"].compactMap { $0 }.joined(separator: ", "))
+    }
+
+    /// A right-click row's command on `part`: picked first unless it
+    /// already is.
+    private func rowCommand(_ part: ModelerPart, _ run: (ModelerController) -> Bool) {
+        if !controller.pickedParts.contains(part.id) { controller.pickPart(part.id) }
+        _ = run(controller)
     }
 
     /// The keys held for the click being answered: the click's own, so a

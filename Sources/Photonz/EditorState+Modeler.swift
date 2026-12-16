@@ -109,9 +109,10 @@ extension EditorState {
     }
 
     /// The whole model as drawn: its loose body and every shown part.
-    func assembledModel(_ modeled: ModeledSolid, leavingOut: UUID? = nil, loose: Bool = true) -> ModelerAssembly {
+    func assembledModel(_ modeled: ModeledSolid, leavingOut: UUID? = nil, loose: Bool = true,
+                        leaving: Set<UUID> = []) -> ModelerAssembly {
         ModelerAssembly(loose: loose ? storedModelerBody(modeled.body) : nil, tree: modeled.partTree,
-                        leavingOut: leavingOut) { storedModelerBody($0) }
+                        leaving: leaving.union(leavingOut.map { [$0] } ?? [])) { storedModelerBody($0) }
     }
 
     /// Writes `modeled` to `existing` (or a new layer when nil) as one undo

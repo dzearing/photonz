@@ -63,8 +63,30 @@ async function measureOne(id, dir, seconds, exit) {
     }
     if (name !== 'model_solid') continue;
     const a = parseJSON(r.text);
-    if (a?.layer && a.body) last.set(a.layer, { layer: a.layer, name: a.name, body: a.body, document: r.use.input?.document });
+    if (!a?.layer || !a.body) continue;
+    const kept = last.get(a.layer) || { partBodies: new Map() };
+    // A model built from parts answers with the worked part's body and the
+    // list of every part (where each stands now): keep both.
+    if (a.part) kept.partBodies.set(a.part, a.body);
+    last.set(a.layer, { ...kept, layer: a.layer, name: a.name, body: a.part ? kept.body : a.body,
+                        list: a.parts || null, document: r.use.input?.document });
   }
+
+  // One entry per thing measured: a layer's loose body, and each shown part
+  // where it stands (its own last body when it has not moved since, else
+  // its bounds and volume from the parts list).
+  const near = (b, c) => b && c && [0, 1, 2].every(i => Math.abs(b.min[i] - c.min[i]) < 1e-6 && Math.abs(b.max[i] - c.max[i]) < 1e-6);
+  const measuredParts = layers => layers.flatMap(l => {
+    if (!l.list) return [l];
+    const out = l.body && (l.body.faces || []).length ? [l] : [];
+    for (const p of l.list) {
+      if (p.hidden || !p.bounds) continue;
+      const own = l.partBodies.get(p.name);
+      out.push({ layer: l.layer, name: `${l.name}/${p.name}`, component: p.component,
+                 body: near(own?.bounds, p.bounds) ? own : { bounds: p.bounds, volume: p.volume, faces: [] } });
+    }
+    return out;
+  });
 
   let parts = [...last.values()];
   const renders = [];
@@ -98,9 +120,10 @@ async function measureOne(id, dir, seconds, exit) {
   } finally { mcp?.close(); }
 
   let measured = { error: null, checks: [{ name: 'built a modelled solid', pass: false, detail: 'no model_solid answer survived' }] };
-  if (parts.length) {
-    measured = brief.measure(parts);
-    measured.checks.unshift({ name: 'built a modelled solid', pass: true, detail: `${parts.length} part(s): ${parts.map(p => p.name).join(', ')}` });
+  const pieces = measuredParts(parts);
+  if (pieces.length) {
+    measured = brief.measure(pieces);
+    measured.checks.unshift({ name: 'built a modelled solid', pass: true, detail: `${pieces.length} part(s): ${pieces.map(p => p.name).join(', ')}` });
   }
   const score = {
     brief: id, ask: brief.ask,
@@ -108,7 +131,7 @@ async function measureOne(id, dir, seconds, exit) {
     pass: measured.checks.every(c => c.pass),
     sizeError: measured.error == null ? null : Number(measured.error.toFixed(4)),
     checks: measured.checks,
-    bounds: parts.length ? overall(parts).extent.map(v => Number(v.toFixed(4))) : null,
+    bounds: pieces.length ? overall(pieces).extent.map(v => Number(v.toFixed(4))) : null,
     photonzCalls: photonz.length,
     modelSolidCalls: calls.model_solid || 0,
     calls, refusals, skillFilesRead: read,

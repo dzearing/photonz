@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-16T05:24:32.367Z",
+  "updated": "2026-12-16T06:50:18.723Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
@@ -104,6 +104,10 @@
     {
       "t": "2026-12-16T05:24:32.366Z",
       "note": "2026-12-15: theDomesGrainIsAtLeastHalvedAtTheSameCost (LightEnvironmentRenderTests) failed in a full Scripts/test.sh run (smoothMS 116.3 > bar 8.5) and passed alone in 0.9s straight after; another speed check outside the quiet stage."
+    },
+    {
+      "t": "2026-12-16T06:50:18.722Z",
+      "note": "Seen again 2026-12-16 in a full Scripts/test.sh run (groups-and-components pass 2): theDomesGrainIsAtLeastHalvedAtTheSameCost read 3.5 ms -> 33.0 ms under the full run, passed alone at 0.8 s right after."
     }
   ]
 }

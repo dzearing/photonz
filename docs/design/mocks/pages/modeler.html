@@ -135,6 +135,7 @@
 #modeler .md-prow .ic{width:12px;height:12px;opacity:.75}
 #modeler .md-pchip{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:999px;background:rgba(10,132,255,.22);font-size:11px;font-weight:500}
 #modeler .md-pnote{font-size:11px;color:var(--dim);line-height:1.4}
+#modeler .md-cmark{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:#9a5cff;margin-right:4px}
 </style>
 </head>
 <body class="page">
@@ -306,13 +307,16 @@
       <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-cube"></i><span class="nm">Floor</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
       <div class="md-prow open" style="padding-left:40px"><span class="tw"></span><i class="ic ic-cube"></i><span class="nm">Wall North</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
       <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-cube"></i><span class="nm">Wall East</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
-      <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-copy"></i><span class="nm">Window</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-copy"></i><span class="nm">Window</span><span class="md-cmark" title="A component: its copies change together"></span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow sel" style="padding-left:40px"><span class="tw"></span><i class="ic ic-copy"></i><span class="nm">Window 2</span><span class="md-cmark"></span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:40px"><span class="tw"></span><i class="ic ic-copy"></i><span class="nm">Window 3</span><span class="md-cmark"></span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
       <div class="md-prow off" style="padding-left:24px"><span class="tw">▸</span><i class="ic ic-folder"></i><span class="nm">Roof</span><span class="n">1</span><i class="ic ic-lock"></i><i class="ic ic-eye-off"></i></div>
       <div class="md-prow"><span class="tw"></span><i class="ic ic-image"></i><span class="nm">Background</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
     </div>
     <div>
       <div class="md-pnote" style="margin-bottom:8px"><b>The viewport header while inside Wall North</b>: the chip sits after the pick modes and goes when you leave.</div>
       <div class="md-chip" style="margin-right:6px">Iso ⌄</div><div class="md-chip" style="margin-right:6px">Shaded ⌄</div><span class="md-pchip"><i class="ic sm ic-cube"></i>Ground Floor › Wall North</span>
+      <div class="md-pnote" style="margin-top:14px"><b>Moving parts</b>: with a part or group picked whole, Move (M), Rotate (Q) and Scale (S) carry it whole, never stretching what it touches; Option leaves a copy and x3 typed after makes three. <b>Layer › Make Component</b> on a part or group makes copies share one body: the purple mark sits by each copy's name, and an edit inside any one changes all. <b>Make Unique</b> lets one go its own way.</div>
       <div class="md-pnote" style="margin-top:14px"><b>Controls on screen, default state</b>: none added. The part rows appear only once a model has parts, and the chip only while inside one. Make Group and Ungroup are the Layer menu's own Group rows (⌘G, ⇧⌘G); Edit Part, Show Only This and the component rows live on the row's right-click menu.</div>
     </div>
   </div>

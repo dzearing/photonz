@@ -343,6 +343,14 @@ extension ModelerSession {
         return [.transform(made.picks, made.motion, copies: shares)]
     }
 
+    /// Remembers `made` as the copy x5 or /5 repeats, whatever body it was
+    /// made in: parts carried whole are copied in the parts tree, so their
+    /// picks name a body the session no longer holds (`ModelerController`
+    /// lands the array on the parts).
+    public mutating func rememberCopy(_ made: ModelerCopyMade?) {
+        lastCopy = made
+    }
+
     /// Whether a character typed with nothing under way goes to an array
     /// count: right after a copy.
     var takesArrayCount: Bool { draft == nil && lastCopy != nil && [.move, .rotate].contains(tool) }

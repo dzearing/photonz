@@ -954,6 +954,8 @@ final class ModelerSceneNSView: SCNView {
             controller.act { $0.doubleClick(r, at: p) }
             return
         }
+        // Move, Rotate or Scale on parts picked whole carries them.
+        controller.carryPickedParts()
         controller.act {
             $0.holdOption(event.modifierFlags.contains(.option))
             return $0.press(r, at: p)
