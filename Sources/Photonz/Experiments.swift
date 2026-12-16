@@ -524,7 +524,8 @@ extension Experiments {
     func toolBarLayout(inTime: Bool) -> ToolBarLayout {
         ToolBarLayout.bar(withFrame: framesEnabled, withLens: lensEnabled,
                           withPen: penEnabled, withComponent: componentsEnabled,
-                          withHand: handToolEnabled, withBrush: brushEnabled && !inTime)
+                          withHand: handToolEnabled, withBrush: brushEnabled && !inTime,
+                          withModel: modelerEnabled && !inTime)
     }
 
     /// `next-brush`: the Brush right after Crop on a picture's bar,

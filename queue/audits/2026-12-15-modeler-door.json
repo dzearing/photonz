@@ -1,0 +1,51 @@
+{
+  "feature": "Finding 3D modelling: a 3D Model entry on a picture's tool bar, a double click to step back into a model, and one smooth swap of the tool bar",
+  "epic": "modeler-3d",
+  "summary": "A picture's tool bar now ends with a cube, 3D Model, just before the Hand. One click opens the modelling view on a new model with the Rectangle in hand, so a fresh launch reaches a first rectangle in four clicks, SketchUp's count. On the way in, the picture tools fade out, the capsule reshapes and the modelling tools fade in. Done or Esc goes back. A double click on the model, on the canvas or on its Layers thumbnail, steps back in. The title bar chip reads Model the whole time. The mock drew all of this first, in a new section of the modelling page.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from Scripts/playtest/modeler-door-walk.json on the probe from a fresh launch with nothing remembered, screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    {
+      "do": "From a fresh launch, pick New Image on the Welcome window.",
+      "shot": "2026-12-15-modeler-door-0-new-window-sc.png"
+    },
+    {
+      "do": "Find the cube at the end of the tool bar, just before the Hand, and hover it: 3D Model, Model in 3D on this picture.",
+      "shot": "2026-12-15-modeler-door-1-picture-bar-sc.png"
+    },
+    {
+      "do": "Click it and watch the tool bar: the picture tools fade, the capsule changes shape, the modelling tools arrive. The chip in the title bar reads Model, and Done sits at the right end of the bar.",
+      "shot": "2026-12-15-modeler-door-swap-strip.png"
+    },
+    {
+      "do": "The Rectangle is already in hand: click two corners on the ground.",
+      "shot": "2026-12-15-modeler-door-4-rectangle-sc.png"
+    },
+    {
+      "do": "Pick Push Pull and drag the rectangle up into a block.",
+      "shot": "2026-12-15-modeler-door-5-pulled-sc.png"
+    },
+    {
+      "do": "Press Done: you are back on the picture, the chip says Image, and the model is a layer.",
+      "shot": "2026-12-15-modeler-door-6-back-sc.png"
+    },
+    {
+      "do": "Double click the model on the canvas to step back in, press Done, then double click its thumbnail in Layers, then press Esc.",
+      "shot": "2026-12-15-modeler-door-7-double-click-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Would you have found the cube at the end of the tool bar without being told, and does 3D Model say what it does?",
+    "Does the tool bar's change on the way in read as one bar changing its tools (the strip), or would you rather it slid or cut?",
+    "Is double clicking the model the way you would expect to go back into it?",
+    "Should the cube also be on a video's tool bar? Today it is only on pictures."
+  ],
+  "rough": [
+    "Clicks from a fresh launch to the first rectangle: New Image (1), 3D Model (1), first corner (1), second corner (1) = 4. SketchUp from its Welcome window: pick a template and start (1), Rectangle (1, or the R key), two corners (2) = 4. To the first push-pull: Push Pull (1) and one drag.",
+    "The swap, filmed at 120 frames a second and measured on the bar's rows (queue/audits/2026-12-15-modeler-door-swap-measure.py, numbers in 2026-12-15-modeler-door-swap-sets.json): 0 frames show both tool sets, 0 show neither; the swap takes about 0.16 s once it starts. Before the swap starts, the modelling view takes about 0.35 s to open after the click, and the picture holds still while it does. That cost was there before this work; it is the main thing that keeps the click from feeling instant. Left in the task log.",
+    "Placement (UX-PATTERNS, the placement contract): the tool bar is for picking the thing you will use on the canvas. 3D Model is not a tool you keep in hand, it is a way into the modelling view, so it is the nearest fit, not a perfect one. It sits in its own group at the end, before the Hand, the way Blade sits on a video's bar, and it is also under Layer > Model a Solid in the menu bar. Chose the tool bar because the task asks for exactly one door there and the alternative, a New option, would break File > New staying Image or Video. Picture: 2026-12-15-modeler-door-1-picture-bar-sc.png.",
+    "Mock side by side (docs/design/mocks/pages/modeler.html, 'Getting in and out', 2026-12-15-3d-door-mock.png): the door, the swap, the chip and the double click match. Two differences. The mock's Layers row shows the model's parts under it; the app shows one Modelled Solid row, which groups-and-components-in-the-modelling-view-sepa settles (logged there). Going back to the picture with Done or Esc is a cut, not the reverse of the swap; left in the task log.",
+    "Back on the picture the model's selection box is smaller than the solid drawn there and sits inside it (picture 6): filed as a-modelled-solid-back-on-the-picture-is-picked-b. The solid is drawn straight on, so a block reads as a pale rectangle; that is item (3) of a-3d-modeler-part-1-open-any-solid-and-edit-its, and the panel's face name 'Face9' is in that task too.",
+    "The door is not on a video's bar: the modelling view does not open on a document with time yet. In the Design mode it folds under More with the other picture tools."
+  ]
+}

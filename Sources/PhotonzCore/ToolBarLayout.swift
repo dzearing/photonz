@@ -156,6 +156,11 @@ public struct ToolBarLayout: Hashable, Sendable {
         /// nothing to cut), so it is not a `Tool`: it is the same Blade the
         /// timeline's own bar holds, and only a document with time shows it.
         case blade
+        /// The way into 3D modelling (`ModelerDoor`). Not a canvas tool
+        /// either: picking it swaps the bar for the modelling tools, on a new
+        /// model or the picked one, the way the Blade arms the timeline. Its
+        /// own family, so a picture's bar says plainly that 3D is here.
+        case model
     }
 
     public let families: [[Entry]]
@@ -219,7 +224,8 @@ public struct ToolBarLayout: Hashable, Sendable {
     /// picture window folds under More.
     public static func bar(withFrame: Bool, withLens: Bool = false,
                            withPen: Bool = false, withComponent: Bool = false,
-                           withHand: Bool = false, withBrush: Bool = false) -> ToolBarLayout {
+                           withHand: Bool = false, withBrush: Bool = false,
+                           withModel: Bool = false) -> ToolBarLayout {
         var drawing: [Entry] = [.tool(.arrow), .group(.shapes), .tool(.highlight),
                                 .tool(.text)]
         drawing.append(withLens ? .tool(.lens) : .tool(.zoomCallout))
@@ -234,6 +240,11 @@ public struct ToolBarLayout: Hashable, Sendable {
             drawing,
             [.tool(.fill)],
         ]
+        // The 3D entry is its own family after Fill and before the Hand
+        // (`pages/modeler.html`, Getting in and out): no slot anybody has
+        // learned moves for it, and the Hand stays last, where Photoshop
+        // keeps it.
+        if withModel { families.append([.model]) }
         if withHand { families.append([.tool(.hand)]) }
         return ToolBarLayout(families: families)
     }
@@ -426,7 +437,7 @@ public struct ToolBarFold: Hashable, Sendable {
         switch entry {
         case .tool(let tool): layout.entry(for: tool) ?? entry
         case .group(let group): group.tools.lazy.compactMap { layout.entry(for: $0) }.first ?? entry
-        case .blade: entry
+        case .blade, .model: entry
         }
     }
 

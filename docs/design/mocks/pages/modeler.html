@@ -88,12 +88,46 @@
 #modeler .md-navcard table{border-collapse:collapse;font-size:11px}
 #modeler .md-navcard td{padding:2px 14px 2px 0;white-space:nowrap}
 #modeler .md-navcard td:first-child{color:var(--dim)}
+
+/* GETTING IN AND OUT (2026-12-15, task someone-who-has-never-used-photonz-finds-3d-mode).
+   How 3D sits with 2D: a model is a layer of the picture, and the modelling
+   view is a second way of working on the same document. Each frame below is a
+   strip of the real window: a .cnv holding the floating .tbar, the title bar's
+   chip, a Layers row. */
+#modeler .md-doors{display:grid;grid-template-columns:1fr;gap:var(--s3);margin:var(--s3) 0 var(--s5)}
+#modeler .md-door{display:grid;grid-template-columns:150px 1fr;gap:var(--s3);align-items:center}
+#modeler .md-door .md-dl{font-size:11px;color:var(--dim);line-height:1.35}
+#modeler .md-door .md-dl b{display:block;color:var(--ink);font-size:12px;font-weight:600;margin-bottom:2px}
+#modeler .md-doorcv{position:relative;height:86px;border-radius:10px;overflow:hidden;background:#e9e9eb}
+#modeler .md-doorcv.md-dark{background:#1f2023}
+#modeler .md-doorcv .tbar{bottom:14px}
+#modeler .md-doorcv .tool.md-hot{box-shadow:0 0 0 2px var(--accent) inset}
+#modeler .md-tip{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:11px;padding:4px 8px;border-radius:6px;
+  background:var(--glass-chrome);border:1px solid var(--edge-lo);white-space:nowrap}
+#modeler .md-tip b{font-weight:600}
+#modeler .md-tip span{color:var(--dim)}
+#modeler .md-tb{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border-radius:10px;background:#2a2b2e;color:#e8e8ea;font-size:11px}
+#modeler .md-lights{display:flex;gap:6px}
+#modeler .md-lights i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+#modeler .md-lights i:nth-child(2){background:#febc2e}
+#modeler .md-lights i:nth-child(3){background:#28c840}
+#modeler .md-chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+#modeler .md-chip .ic{width:11px;height:11px;opacity:.7}
+#modeler .md-arrow{color:var(--dim);font-size:13px}
+#modeler .md-film{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+#modeler .md-film .md-doorcv{height:78px}
+#modeler .md-film .tbar{transform:translateX(-50%) scale(.6);transform-origin:bottom center;max-width:none}
+#modeler .md-film .tbar .ovf{display:inline-grid}
+#modeler .md-film figcaption{font-size:11px;color:var(--dim);margin-top:4px}
+#modeler .md-film .md-fade{opacity:.3;display:flex;align-items:center}
+#modeler .md-lrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(10,132,255,.14);max-width:300px;font-size:12px}
+#modeler .md-lrow .md-th{width:40px;height:30px;border-radius:4px;background:#d9d6cf;display:grid;place-items:center;box-shadow:0 0 0 2px var(--accent)}
 </style>
 </head>
 <body class="page">
 <main class="stage">
 <section class="screen on" id="modeler">
-  <div class="scen-head"><span class="pip" style="background:#6fb3ff"></span><h2>The modelling view: a header on every viewport, four ways to draw the model, one or four views</h2><span class="k">· Layer ▸ Model a Solid, as the next modeler tasks build it</span></div>
+  <div class="scen-head"><span class="pip" style="background:#6fb3ff"></span><h2>The modelling view: a header on every viewport, four ways to draw the model, one or four views</h2><span class="k">· the 3D Model entry on a picture's tool bar, a double click on a model, or Layer ▸ Model a Solid</span></div>
 
   <div class="caption">
     <div class="c"><div class="lab">The rule</div><p>How you <b>look</b> at the model lives in a slim header across the top of each viewport: which view, perspective or parallel, how it is drawn, what else shows, framing, and one or four viewports. The tool bar keeps tools only. Every header row is also in <b>View</b> with its key.</p></div>
@@ -152,6 +186,97 @@
           <div class="dgrp-b" style="padding:0" id="mdProps"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <div class="md-h3">Getting in and out: how 3D sits with 2D</div>
+  <div class="caption">
+    <div class="c"><div class="lab">The model</div><p>A 3D model is a <b>layer</b> of the picture or the video, like words, a photo or paint: it is lit, placed and filmed with the rest. The canvas and the modelling view are two ways of working on one document, not two apps, so File ▸ New stays Image or Video.</p></div>
+    <div class="c"><div class="lab g2">The doors</div><p>One <b>3D Model</b> entry at the end of a picture's tool bar, before the Hand: it swaps the bar for the modelling tools on a new model, Rectangle in hand, or steps into the picked model. A double click on a model on the canvas, or on its thumbnail in Layers, steps into it (the name still renames). Layer ▸ Model a Solid stays.</p></div>
+    <div class="c"><div class="lab g2">The way back</div><p><b>Done</b> is always the last thing on the modelling bar, and Esc with nothing being drawn does the same. The bar swaps back and the model sits on the picture where it was, picked. While modelling the title bar's chip reads <b>Model</b>.</p></div>
+  </div>
+
+  <div class="md-doors">
+    <div class="md-door">
+      <div class="md-dl"><b>1 · The door</b>A picture's tool bar, the 3D Model entry under the pointer. Its own family, so a hairline either side.</div>
+      <div class="cnv md-doorcv"><span class="md-tip"><b>3D Model</b> <span>Model in 3D on this picture</span></span><div class="tbar">
+          <span class="tstrip">
+            <button class="tool on" title="Select (V)"><i class="ic sm ic-cursor"></i></button>
+            <button class="tool" title="Selection (M)"><i class="ic sm ic-lasso"></i></button>
+            <button class="tool" title="Crop (C)"><i class="ic sm ic-crop"></i></button>
+            <button class="tool" title="Brush (B)"><i class="ic sm ic-brush"></i></button>
+            <button class="tool" title="Measure (I)"><i class="ic sm ic-ruler"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Arrow (A)"><i class="ic sm ic-arrow-annotate"></i></button>
+            <button class="tool" title="Shapes (U)"><i class="ic sm ic-square"></i></button>
+            <button class="tool" title="Text (T)"><i class="ic sm ic-text"></i></button>
+            <button class="tool" title="Pen (P)"><i class="ic sm ic-pen"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Fill (G)"><i class="ic sm ic-fill"></i></button>
+            <span class="tsep"></span>
+            <button class="tool md-hot" title="3D Model"><i class="ic sm ic-cube"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Hand (H)"><i class="ic sm ic-hand"></i></button>
+          </span>
+        </div></div>
+    </div>
+    <div class="md-door">
+      <div class="md-dl"><b>2 · The swap</b>One calm change: the same glass reshapes while the picture tools go and the modelling tools come. Never both sets at once, never an empty bar.</div>
+      <div class="md-film">
+        <figure style="margin:0"><div class="cnv md-doorcv"><div class="tbar"><span class="tstrip">
+            <button class="tool on" title="Select (V)"><i class="ic sm ic-cursor"></i></button>
+            <button class="tool" title="Selection (M)"><i class="ic sm ic-lasso"></i></button>
+            <button class="tool" title="Crop (C)"><i class="ic sm ic-crop"></i></button>
+            <button class="tool" title="Brush (B)"><i class="ic sm ic-brush"></i></button>
+            <button class="tool" title="Measure (I)"><i class="ic sm ic-ruler"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Arrow (A)"><i class="ic sm ic-arrow-annotate"></i></button>
+            <button class="tool" title="Shapes (U)"><i class="ic sm ic-square"></i></button>
+            <button class="tool" title="Text (T)"><i class="ic sm ic-text"></i></button>
+            <button class="tool" title="Pen (P)"><i class="ic sm ic-pen"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Fill (G)"><i class="ic sm ic-fill"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="3D Model"><i class="ic sm ic-cube"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Hand (H)"><i class="ic sm ic-hand"></i></button>
+          </span></div></div><figcaption>0 s · the picture's tools</figcaption></figure>
+        <figure style="margin:0"><div class="cnv md-doorcv md-dark"><div class="tbar"><span class="md-fade"><span class="tstrip">
+            <button class="tool" title="Select (Space)"><i class="ic sm ic-cursor"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Line (L)"><i class="ic sm ic-line"></i></button>
+            <button class="tool on" title="Rectangle (R)"><i class="ic sm ic-square"></i></button>
+            <button class="tool" title="Circle (C)"><i class="ic sm ic-circle"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Push Pull (P)"><i class="ic sm ic-layers"></i></button>
+            <button class="tool" title="Move (M)"><i class="ic sm ic-move"></i></button>
+            <button class="tool" title="Rotate (Q)"><i class="ic sm ic-rotate-right"></i></button>
+            <span class="tsep"></span>
+            <button class="btn primary sm" title="Back to the picture (Esc)">Done</button>
+          </span></span></div></div><figcaption>0.15 s · the glass reshaped, the modelling tools arriving</figcaption></figure>
+        <figure style="margin:0"><div class="cnv md-doorcv md-dark"><div class="tbar"><span class="tstrip">
+            <button class="tool" title="Select (Space)"><i class="ic sm ic-cursor"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Line (L)"><i class="ic sm ic-line"></i></button>
+            <button class="tool on" title="Rectangle (R)"><i class="ic sm ic-square"></i></button>
+            <button class="tool" title="Circle (C)"><i class="ic sm ic-circle"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Push Pull (P)"><i class="ic sm ic-layers"></i></button>
+            <button class="tool" title="Move (M)"><i class="ic sm ic-move"></i></button>
+            <button class="tool" title="Rotate (Q)"><i class="ic sm ic-rotate-right"></i></button>
+            <span class="tsep"></span>
+            <button class="btn primary sm" title="Back to the picture (Esc)">Done</button>
+          </span></div></div><figcaption>0.3 s · the modelling tools, Rectangle in hand</figcaption></figure>
+      </div>
+    </div>
+    <div class="md-door">
+      <div class="md-dl"><b>3 · The window says so</b>The chip at the left of the title bar reads Model while modelling. No chevron: the mode list is for pictures.</div>
+      <div class="md-tb"><span class="md-lights"><i></i><i></i><i></i></span><span class="md-chip"><i class="ic sm ic-image"></i>Image ⌄</span><span class="md-arrow">→</span><span class="md-lights"><i></i><i></i><i></i></span><span class="md-chip"><i class="ic sm ic-cube"></i>Model</span></div>
+    </div>
+    <div class="md-door">
+      <div class="md-dl"><b>4 · Back in later</b>Double click the model on the canvas, or its thumbnail here.</div>
+      <div class="md-lrow"><span class="md-th"><i class="ic sm ic-cube"></i></span><span>Small House</span></div>
     </div>
   </div>
 

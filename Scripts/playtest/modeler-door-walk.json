@@ -1,0 +1,255 @@
+{
+  "out": "/tmp/photonz-playtest/modeler-door-walk",
+  "seed": "Finding 3D modelling from nothing, at Next defaults with no switch changed (task someone-who-has-never-used-photonz-finds-3d-mode). A newcomer opens File > New (the New window), presses New Image, and finds the 3D Model entry at the end of the picture's tool bar. Pressing it by pointer swaps the bar for the modelling tools in one calm change, filmed; the title bar's chip reads Model; Rectangle is already in hand, so two clicks draw a floor, and Push Pull dragged up makes a block. Done goes back to the picture with the model picked and the chip reading Image again. A double click on the model on the canvas steps straight back in, Done, and a double click on its thumbnail in Layers steps in again. Clicks counted: New Image, 3D Model, corner, corner (a first rectangle in four), then Push Pull and one drag. Points in the modelling view are its own, from its top left, for the starting camera at this window size (as modeler-first-solid-walk).",
+  "setup": {
+    "forget": [
+      "all"
+    ],
+    "firstModelling": true
+  },
+  "steps": [
+    {
+      "do": "startFromFrontDoor",
+      "press": "New Image",
+      "width": 1280,
+      "height": 900,
+      "card": "door-0-new-window"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "control": "3D Model",
+      "present": true
+    },
+    {
+      "do": "move",
+      "control": "3D Model"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "1-picture-bar",
+      "note": "A new picture: its tool bar ends with the 3D Model entry (a cube) in a family of its own before the Hand, under the pointer with its tip up"
+    },
+    {
+      "do": "snapshot",
+      "name": "door-1-picture-bar"
+    },
+    {
+      "do": "filmWindow",
+      "name": "door-2-swap",
+      "press": "3D Model",
+      "seconds": 0.7
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "control": "Mode",
+      "reads": "Model"
+    },
+    {
+      "do": "expect",
+      "control": "Done",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "3-modelling",
+      "note": "The modelling view on a new model: the chip reads Model, the bar holds the modelling tools with Rectangle in hand and Done at its end"
+    },
+    {
+      "do": "snapshot",
+      "name": "door-3-modelling"
+    },
+    {
+      "do": "move",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        430,
+        378
+      ]
+    },
+    {
+      "do": "move",
+      "at": [
+        520,
+        470
+      ]
+    },
+    {
+      "do": "click",
+      "at": [
+        520,
+        470
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "expectLayers",
+      "count": 2
+    },
+    {
+      "do": "describe",
+      "stage": "4-rectangle",
+      "note": "Two clicks drew a floor on the ground: the first rectangle, four clicks from the New window"
+    },
+    {
+      "do": "snapshot",
+      "name": "door-4-rectangle"
+    },
+    {
+      "do": "press",
+      "control": "Push Pull"
+    },
+    {
+      "do": "drag",
+      "from": [
+        470,
+        425
+      ],
+      "to": [
+        470,
+        330
+      ],
+      "steps": 12
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "describe",
+      "stage": "5-pulled",
+      "note": "Push Pull dragged the floor up into a block"
+    },
+    {
+      "do": "snapshot",
+      "name": "door-5-pulled"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "expect",
+      "control": "Mode",
+      "reads": "Image"
+    },
+    {
+      "do": "expect",
+      "control": "3D Model",
+      "present": true
+    },
+    {
+      "do": "describe",
+      "stage": "6-back",
+      "note": "Done: back on the picture, the block on it and picked, the picture's tool bar back with the 3D Model entry, the chip reading Image"
+    },
+    {
+      "do": "snapshot",
+      "name": "door-6-back"
+    },
+    {
+      "do": "click",
+      "at": [
+        720,
+        384
+      ],
+      "count": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "control": "Mode",
+      "reads": "Model"
+    },
+    {
+      "do": "describe",
+      "stage": "7-double-click",
+      "note": "A double click on the block on the canvas stepped back into the modelling view on it, the chip reading Model"
+    },
+    {
+      "do": "snapshot",
+      "name": "door-7-double-click"
+    },
+    {
+      "do": "press",
+      "control": "Done"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "control": "Mode",
+      "reads": "Image"
+    },
+    {
+      "do": "press",
+      "control": "Modelled Solid thumbnail",
+      "count": 2
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "control": "Mode",
+      "reads": "Model"
+    },
+    {
+      "do": "describe",
+      "stage": "8-thumbnail",
+      "note": "A double click on the model's thumbnail in Layers stepped into it too"
+    },
+    {
+      "do": "snapshot",
+      "name": "door-8-thumbnail"
+    },
+    {
+      "do": "key",
+      "key": "escape"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "control": "Mode",
+      "reads": "Image"
+    },
+    {
+      "do": "describe",
+      "stage": "9-escape",
+      "note": "Escape with nothing being drawn went back to the picture"
+    }
+  ]
+}

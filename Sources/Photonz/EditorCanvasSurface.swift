@@ -87,6 +87,7 @@ struct EditorCanvasSurface: View {
                    onSelectLayer: { editorState.selectLayer($0) },
                    onSelectLayerInGroup: { editorState.selectLayer($0, inGroup: $1) },
                    onReadTheWordsThenType: { editorState.readTheWordsThenType(id: $0) },
+                   onStepIntoModel: { editorState.stepIntoModel(id: $0) },
                    onEditCaptionWord: { editorState.editCaptionWord(atCanvasPoint: $0) },
                    onExtendSelection: { editorState.extendSelection(toLayer: $0) },
                    onAddSweptLayers: { editorState.addSweptLayersToSelection(in: $0, inside: $1) },

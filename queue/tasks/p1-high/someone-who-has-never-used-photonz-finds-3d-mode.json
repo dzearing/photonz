@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T13:17:33.160Z",
-  "updated": "2026-12-16T01:10:36.187Z",
+  "updated": "2026-12-16T03:11:40.663Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Daily digest design review 2026-12-14, judging the focus as a user: every modeler audit starts with a picture and Layer > Model a Solid (queue/audits/2026-12-14-house-1-front-right-textured-sc.png shows the Image chip while modelling). The manager pass of 2026-12-13 left this as an open thread (queue/manager/2026-12-13-1455.md, Open threads). Focus success item 1 needs it. Memory: the user wants a standard Mac File menu, New = Image or Video only.\n\nUser, 2026-12-15 (pulled from seq 210 to 0.12): \"when I create a new image, i am seeing like... 2d tools - drawing, painting, etc how will 3d integrate\" and before it \"explain to me how i get into this mode\". Today: Photonz Next, Layer > Model a Solid (EditorCommands.swift:2265, flag next-modeler, on by default in Next only); nothing else opens it, no double click on a model layer.",
@@ -51,6 +51,14 @@
     {
       "t": "2026-12-16T01:10:36.186Z",
       "note": "owns these walks: modeler-door-walk"
+    },
+    {
+      "t": "2026-12-16T03:11:40.488Z",
+      "note": "Built: ToolBarLayout.Entry.model (PhotonzCore/ToolBarLayout.swift, withModel only with next-modeler on a picture, not a video), ModelerDoor (PhotonzCore/ModelerDoor.swift: words, swap timings, stepsIn), tests in ModelerDoorTests. App: EditorView's modelEntryButton, EditorState.enterModelling/stepIntoModel (Modeler/ModelerController.swift), double click on the canvas (CanvasPointerDrags) and on the Layers thumbnail (LayersRow), chip reads Model (TitlebarModeChip). The swap: the picture bar stays in the tree (pictureBarLeaving) until ModelingView is on screen, because opening the modeler blocks the main thread for about 0.3 s and a swap timed from the click had already finished by then; ModelingView's bar starts at the picture bar's width (modelerBarArrival) and springs to its own. The SCNView is hidden until 50 ms after its first place(), which removed a two frame white flash. PlaytestHarness.requireCanvas finds the canvas again after Done rebuilds it. Walk modeler-door-walk passes all 49 steps; the swap measure reads 0 frames both, 0 neither."
+    },
+    {
+      "t": "2026-12-16T03:11:40.625Z",
+      "note": "Left rough (not filed, below the follow-up bar): (a) the modelling view opens about 0.35 s after the click, the picture still while it does (pre-existing cost of building the SCNView, plus the 50 ms reveal); (b) Done or Esc back to the picture is a cut, not the swap reversed; (c) no door on a video's bar, the modelling view does not open on a document with time; (d) the 3D Model tooltip did not show in the walk's hover picture. Walks updated for the new slot: design-mode-tool-strip-walk (More and Show Everything lists) and brush-sits-after-crop-walk (its click on the fourth slot moves left 19 pt because the centred bar is one slot wider). Filed a-modelled-solid-back-on-the-picture-is-picked-b. Skill: no agent-facing tool changed, so no skill update."
     }
   ],
   "started": "2026-12-16T00:56:24.720Z",

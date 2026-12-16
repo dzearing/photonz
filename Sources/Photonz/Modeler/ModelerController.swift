@@ -906,9 +906,38 @@ extension EditorState {
             colour = modeled.colorHex
             guides = modeled.guides ?? []
         }
+        // The picture's bar fades out over the modelling bar while that
+        // one's glass reshapes from it (`ModelingView.toolBar`).
+        if toolBarWidth > 0 {
+            modelerBarArrival = toolBarWidth
+            pictureBarLeaving = true
+            pictureBarFaded = false
+            // A backstop only: the modelling view lets the bar go itself.
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                self?.pictureBarLeaving = false
+            }
+        }
         modeler = ModelerController(editor: self, layerID: layerID, body: body, guides: guides, colorHex: colour,
                                     settings: modelerView)
         modeler?.viewChanged(modelerView)
+    }
+
+    /// The 3D Model entry on a picture's tool bar (`ModelerDoor`): the
+    /// picked modelled solid, else a new model with Rectangle in hand.
+    func enterModelling() {
+        openModeler()
+    }
+
+    /// A double click on a modelled solid, on the canvas or on its thumbnail
+    /// in Layers: pick it and step into it. Anything else is left alone.
+    @discardableResult
+    func stepIntoModel(id: UUID) -> Bool {
+        guard modeler == nil, Experiments.shared.modelerEnabled,
+              ModelerDoor.stepsIn(model: document?.layer(id: id)?.model) else { return false }
+        selectedLayerID = id
+        openModeler()
+        return modeler != nil
     }
 
     /// How the modelling view looks at the model: kept with the document
@@ -937,6 +966,9 @@ extension EditorState {
         guard let modeler else { return }
         modeler.keepCamera()
         let made = modeler.layerID
+        pictureBarLeaving = false
+        pictureBarFaded = false
+        modelerBarArrival = nil
         self.modeler = nil
         if let made, document?.layer(id: made) != nil { selectedLayerID = made }
     }

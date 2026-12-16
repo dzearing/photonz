@@ -4129,6 +4129,17 @@ final class EditorState {
     /// The modelling view, while it is up in place of the canvas
     /// (`ModelingView`, `next-modeler`).
     var modeler: ModelerController?
+    /// The picture's tool bar is fading out over the modelling view's for the
+    /// first moments of stepping in (`ModelerDoor`): one calm swap, never both
+    /// tool sets at once and never no bar.
+    var pictureBarLeaving = false
+    /// The picture's bar has begun to fade: set by the modelling view once it
+    /// has drawn, because opening it holds the main thread for a moment and a
+    /// fade started at the click would be over before anybody saw it.
+    var pictureBarFaded = false
+    /// The picture's bar width when the modelling view opened: the modelling
+    /// bar's glass starts there and reshapes to its own. Taken once.
+    @ObservationIgnored var modelerBarArrival: CGFloat?
 
     /// Next (`next-measure-panel`): the "Copied" notice that is up right now,
     /// if any. Raised by Copy as Spec List, Copy Measurement and Copy Image,

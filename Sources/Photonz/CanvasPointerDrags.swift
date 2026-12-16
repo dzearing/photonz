@@ -385,6 +385,14 @@ extension CanvasNSView {
             refreshOverlays()
             return
         }
+        // A double click on a modelled solid steps into the modelling view on
+        // it, the way a double click on a group steps into the group
+        // (`ModelerDoor`). After the group walk, so a model inside a group is
+        // picked by the first double click and stepped into by the next.
+        if event.clickCount == 2, let hit = document?.canvasHitTest(p, zoom: viewport.zoom),
+           ModelerDoor.stepsIn(model: hit.model), onStepIntoModel(hit.id) {
+            return
+        }
         // A double click on the words of a COPY types them, in ONE gesture.
         // A copy is one object — clicking it picks the whole thing and there
         // is nothing inside to select — so the extra step a group asks for

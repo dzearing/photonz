@@ -24773,3 +24773,12 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 - Fix: `DocumentRenderer.seenPart` never asks past the renderer. What fit before draws exactly as before; a region that does not fit is cut to the canvas, and in a sharp tile to the tile's patch (`@TaskLocal shownPart`, set by `renderTile`) plus as much room as the caps allow, at full detail; still too big draws smaller and enlarged, never nil. Extruded shapes now share it.
 - Tests `SolidAtZoomTests` (red before: 50 issues). Harness: `expectSharp` takes `matchesWhole` (percent): the sharp copy against the same view of the whole picture. Walk `a-solid-stays-drawn-at-every-zoom-walk` (16.6% differing at 150% before, 0.46% after; worst 2.4% at 800%).
 - Audit `queue/audits/2026-12-15-a-modelled-solid-never-vanishes-when-zooming-it.json`.
+
+## 2026-12-15 — Finding 3D modelling from a picture (task someone-who-has-never-used-photonz-finds-3d-mode)
+
+- A picture's tool bar ends with a cube, 3D Model, in its own group before the Hand (`ToolBarLayout.Entry.model`, `withModel` only with next-modeler and never on a video). One click opens the modelling view on a new model with the Rectangle in hand: four clicks from a fresh launch to a first rectangle, SketchUp's count.
+- Back in: a double click on the model on the canvas or on its Layers thumbnail (`EditorState.stepIntoModel`, `ModelerDoor.stepsIn`). Done or Esc goes back. The title chip reads Model with no chevron while modelling.
+- The swap: picture tools fade, the capsule springs from the picture bar's width to its own, modelling tools fade in (`ModelerDoor.Swap`, tested to never show both or neither). The picture bar stays in the tree until the modelling view is on screen, because opening it blocks the main thread for about 0.3 s. The SCNView stays hidden until its first frame is placed (a two-frame white flash before).
+- Mock first: `modeler.html` section "Getting in and out: how 3D sits with 2D", and a `cube` glyph in `icons.mjs`. Walk `modeler-door-walk`; swap measure `queue/audits/2026-12-15-modeler-door-swap-measure.py`; audit `queue/audits/2026-12-15-modeler-door.json`.
+- Filed `a-modelled-solid-back-on-the-picture-is-picked-b` (the box is smaller than the drawn solid). Made `theDomesGrainIsAtLeastHalvedAtTheSameCost` compare the quickest of three timings (it failed every full run under load). A modeler fuzz slice failed once in four runs; replay logged on modeler part 1.
+- Next: the modelling view opens about 0.35 s after the click; the way back is a cut, not the swap reversed.

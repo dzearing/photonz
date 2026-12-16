@@ -234,14 +234,23 @@ struct LightEnvironmentRenderTests {
         lt.smoothsBouncedLight = false
         defer { lt.smoothsBouncedLight = true }
         _ = lt.render(scene, size: Self.size, quality: q)
-        let rough = try #require(lt.render(scene, size: Self.size, quality: q))
-        lt.smoothsBouncedLight = true
-        let smooth = try #require(lt.render(scene, size: Self.size, quality: q))
+        // Each is timed three times, turn about, and the quickest of each is
+        // compared: one frame timed while the rest of the suite holds the GPU
+        // read 155 ms against 3 ms in a full run (2026-12-15) and 1 ms alone.
+        var roughs: [LightTransport.Frame] = [], smooths: [LightTransport.Frame] = []
+        for _ in 0..<3 {
+            lt.smoothsBouncedLight = false
+            roughs.append(try #require(lt.render(scene, size: Self.size, quality: q)))
+            lt.smoothsBouncedLight = true
+            smooths.append(try #require(lt.render(scene, size: Self.size, quality: q)))
+        }
+        let rough = roughs[0], smooth = smooths[0]
         let a = Self.noise(Shot(rough.image), around: patch), b = Self.noise(Shot(smooth.image), around: patch)
         #expect(b <= a * 0.5, "grain \(a) -> \(b)")
         // The smoothing is a few passes over the picture: the same cost
         // within a fifth (or 4 ms, for a frame this small).
-        #expect(smooth.gpuMS <= rough.gpuMS * 1.2 + 4, "\(rough.gpuMS) ms -> \(smooth.gpuMS) ms")
+        let roughMS = roughs.map(\.gpuMS).min() ?? 0, smoothMS = smooths.map(\.gpuMS).min() ?? 0
+        #expect(smoothMS <= roughMS * 1.2 + 4, "\(roughMS) ms -> \(smoothMS) ms")
     }
 
     @Test func exportsCarryThreeBounces() {

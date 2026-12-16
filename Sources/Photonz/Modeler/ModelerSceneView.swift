@@ -701,6 +701,26 @@ final class ModelerSceneNSView: SCNView {
         registerForDraggedTypes([.fileURL])
         setAccessibilityLabel(pane == ModelerViewSettings.mainPane ? "Model" : "Model, viewport \(pane + 1)")
         setAccessibilityRole(.group)
+        // Unseen until SceneKit has drawn it once with its camera placed:
+        // its first render came in the system's look with the camera at the
+        // origin, a white frame with a flat horizon on every way into the
+        // modelling view (modeler-door-walk, 2026-12-15). The viewport draws
+        // the ground's colour behind it meanwhile (`ModelingView`).
+        updateBackground()
+        alphaValue = 0
+    }
+
+    /// Whether the view has been shown after its first placed render.
+    private var revealed = false
+
+    private func revealOnceDrawn() {
+        guard !revealed, window != nil, bounds.width > 0, bounds.height > 0 else { return }
+        revealed = true
+        Task { @MainActor [weak self] in
+            // Two or three display frames: the placed camera's render lands.
+            try? await Task.sleep(for: .milliseconds(50))
+            self?.alphaValue = 1
+        }
     }
 
     @available(*, unavailable)
@@ -745,7 +765,11 @@ final class ModelerSceneNSView: SCNView {
     private var isDark: Bool { effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua }
 
     private func updateBackground() {
-        backgroundColor = isDark ? NSColor(white: 0.13, alpha: 1) : NSColor(white: 0.93, alpha: 1)
+        let ground = isDark ? NSColor(white: 0.13, alpha: 1) : NSColor(white: 0.93, alpha: 1)
+        backgroundColor = ground
+        // The layer too, which is what shows before SceneKit has drawn.
+        wantsLayer = true
+        layer?.backgroundColor = ground.cgColor
     }
 
     /// Points in the view, top-left origin, as the session reads them.
@@ -777,6 +801,7 @@ final class ModelerSceneNSView: SCNView {
         let up = camera.up
         cameraNode.simdLook(at: SIMD3(Float(camera.target.x), Float(camera.target.y), Float(camera.target.z)),
                             up: SIMD3(Float(up.x), Float(up.y), Float(up.z)), localFront: SIMD3(0, 0, -1))
+        revealOnceDrawn()
     }
 
     static let axisColours: [ModelerAxis: NSColor] = [

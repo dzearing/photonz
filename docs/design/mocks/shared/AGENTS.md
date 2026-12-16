@@ -1093,7 +1093,7 @@ The full searchable library, with the grid and the drawing rules, is
 
 **Shapes & vector** — square circle line triangle polygon frame bezier node corner-radius path-close boolean-union boolean-subtract boolean-intersect boolean-exclude flatten
 
-**Layers & structure** — layers layer-add group ungroup component instance mask clip eye eye-off lock unlock opacity blend merge
+**Layers & structure** — layers cube layer-add group ungroup component instance mask clip eye eye-off lock unlock opacity blend merge
 
 **Transform & arrange** — flip-horizontal flip-vertical rotate-left rotate-right align-left align-center-h align-right align-top align-middle align-bottom distribute-h distribute-v bring-forward send-backward swap scale flow-horizontal flow-vertical
 

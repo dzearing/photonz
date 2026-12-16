@@ -246,6 +246,7 @@ export const CATEGORIES = [
     note: 'Layers are everything in Photonz, so this group has to be the most legible one in the set.',
     icons: [
       ['layers', P('M12 3.2L3.1 7.6 12 12l8.9-4.4z') + P('M3.1 16.4L12 20.8l8.9-4.4M3.1 12L12 16.4 20.9 12'), 'The layer stack', 'stack z-order composite'],
+      ['cube', P('M12 3.2l7.8 4.4v8.8L12 20.8l-7.8-4.4V7.6z') + P('M4.2 7.6L12 12l7.8-4.4M12 12v8.8'), 'A 3D model: step into the modelling view', '3d model solid modeler'],
       ['layer-add', P('M12 3.2L3.1 7.6 12 12l8.9-4.4z') + P('M3.1 12l4.4 2.2M12 16.4l3.4-1.7') + P('M17.6 14.4v6M14.6 17.4h6'), 'Add a layer', 'new-layer insert'],
       ['group', P('M3.6 8.4V5.4A1.8 1.8 0 0 1 5.4 3.6h3M15.6 3.6h3a1.8 1.8 0 0 1 1.8 1.8v3M20.4 15.6v3a1.8 1.8 0 0 1-1.8 1.8h-3M8.4 20.4h-3a1.8 1.8 0 0 1-1.8-1.8v-3') + R(8.8, 8.8, 6.4, 6.4, 1.6), 'Group the selection', 'nest folder cmd-g'],
       ['ungroup', P('M3.6 8.4V5.4A1.8 1.8 0 0 1 5.4 3.6h3M15.6 3.6h3a1.8 1.8 0 0 1 1.8 1.8v3M20.4 15.6v3a1.8 1.8 0 0 1-1.8 1.8h-3M8.4 20.4h-3a1.8 1.8 0 0 1-1.8-1.8v-3') + P('M9.2 12h5.6'), 'Break the group apart', 'unnest release flatten-group'],

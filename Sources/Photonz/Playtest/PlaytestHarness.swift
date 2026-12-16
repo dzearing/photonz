@@ -21751,6 +21751,13 @@ private final class Run {
     }
 
     private func requireCanvas() throws -> CanvasNSView {
+        // The canvas is built afresh when the modelling view hands the picture
+        // back (Done), so the one found at the open may no longer be in the
+        // window: a click handed to it went nowhere (modeler-door-walk,
+        // 2026-12-15). Find the one on screen again.
+        if canvas?.window == nil, let content = window?.contentView, let found = Self.findCanvas(content) {
+            canvas = found
+        }
         guard let canvas else { throw Failure(description: "no canvas is open; add an \"open\" step first") }
         return canvas
     }

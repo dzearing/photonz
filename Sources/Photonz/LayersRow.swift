@@ -504,6 +504,11 @@ struct LayersRow: View, Equatable {
         .highPriorityGesture(
             TapGesture().modifiers(.command).onEnded { editorState.selectLayerPixels(id: id) }
         )
+        // A double click on a modelled solid's THUMBNAIL steps into it, as
+        // Photoshop opens a smart object from its thumbnail; the name still
+        // renames (`ModelerDoor`).
+        .simultaneousGesture(TapGesture(count: 2).onEnded { editorState.stepIntoModel(id: id) })
+        .playtestControl("\(display.name) thumbnail", detail: "Layers")
         .panelHelp("Command-click to select the layer's pixels")
     }
 

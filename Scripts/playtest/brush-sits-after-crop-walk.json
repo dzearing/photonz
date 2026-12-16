@@ -40,6 +40,7 @@
         "Pen",
         "Component insert",
         "Fill",
+        "3D Model",
         "Hand"
       ],
       "lit": "Select"
@@ -57,7 +58,7 @@
       "comment": "A pointer click on the fourth slot, where the image mock draws the Brush, picks it up: the proof a hand finds it there.",
       "do": "windowClick",
       "at": [
-        362,
+        343,
         805
       ]
     },

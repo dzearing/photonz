@@ -27,7 +27,7 @@ public enum ToolMenu {
                 tools.append(tool)
             case .group(let group):
                 tools += group.tools
-            case .blade:
+            case .blade, .model:
                 continue
             }
         }

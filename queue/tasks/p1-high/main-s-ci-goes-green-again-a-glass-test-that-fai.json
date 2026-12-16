@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-15T23:13:41.061Z",
+  "updated": "2026-12-16T03:11:01.131Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -203,6 +203,10 @@
     {
       "t": "2026-12-15T23:13:41.060Z",
       "note": "manager 2026-12-15: CI red since 2026-12-14 18:21 (5 red runs, last green 06d4de5a1). Of the three failures, ModelerViewportPerfTests.swift:550 is a flat bar (cost < 1.0 ms as the gap between two medians), and CLAUDE.md asks for budgets read against a ruler taken beside them (MachineSpeed.swift, PerfClock.swift). On the CI VM's paravirtual GPU it read 1.254 ms. Read it as a share of the without-blueprints frame, or against the ruler, and the slice-2 red goes. DeviceScreenCloseUpTests 'close 0.0' followed 'command buffer exited with error status' GPU errors, so that test got a failed render rather than a wrong one: retry or skip on a GPU error, never read a blank frame as the answer. Four runners logged the same red today and moved on: it is worth one sitting."
+    },
+    {
+      "t": "2026-12-16T03:11:01.130Z",
+      "note": "2026-12-15 (runner on someone-who-has-never-used-photonz-finds-3d-mode, no kernel change in that work): ModelerFuzzTests slice 5 failed one full Scripts/test.sh run with refusedWouldBreak 1 ('split would break: face 172 is inside out') and passed in the two runs before it. Same seed, so it is the run-to-run set order the test's comment names. Replay saved at queue/audits/2026-12-15-modeler-fuzz-slice5-would-break.txt."
     }
   ]
 }

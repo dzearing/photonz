@@ -18,6 +18,24 @@ struct ModelingView: View {
     let controller: ModelerController
     @Namespace private var toolNamespace
 
+    init(controller: ModelerController) {
+        self.controller = controller
+        // Hidden from the very first frame when stepping in from a picture's
+        // bar: set in onAppear, the tools flashed for one frame on top of the
+        // picture's (modeler-door-walk, 2026-12-15).
+        let arriving = controller.editor?.modelerBarArrival
+        _barWidth = State(initialValue: arriving)
+        _barToolsShown = State(initialValue: arriving == nil)
+    }
+    /// Stepping in from a picture: the width the bar's glass starts at (the
+    /// picture's bar), reshaping to its own; nil once it has (`ModelerDoor`).
+    @State private var barWidth: CGFloat?
+    /// The tools themselves, which arrive once the picture's have gone.
+    @State private var barToolsShown = true
+    /// The bar's own width, measured, for the glass to reshape to.
+    @State private var barNaturalWidth: CGFloat = 0
+    @State private var barArrivalPending = false
+
     var body: some View {
         let view = controller.view
         Group {
@@ -74,6 +92,9 @@ struct ModelingView: View {
     private func viewport(_ pane: Int, four: Bool) -> some View {
         GeometryReader { geo in
             ZStack(alignment: .topLeading) {
+                // The ground's colour, what shows for the moment before the
+                // 3D view has drawn (`ModelerSceneNSView.revealOnceDrawn`).
+                Color(white: colorScheme == .dark ? 0.13 : 0.93)
                 ModelerSceneRepresentable(controller: controller, editor: editorState, pane: pane)
                 ModelerPickMarks(controller: controller, pane: pane, size: geo.size)
                 if !four || (controller.pointerPane ?? controller.activePane) == pane {
@@ -214,9 +235,58 @@ struct ModelingView: View {
                 .playtestControl("Done", detail: "Modeler tool bar")
         }
         .padding(.horizontal, 12)
-        .frame(height: 44)
+        .fixedSize()
+        .opacity(barToolsShown ? 1 : 0)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width in
+            barNaturalWidth = width
+            if barArrivalPending, barWidth != nil, editorState.pictureBarFaded {
+                withAnimation(.spring(duration: 0.3, bounce: 0)) { barWidth = width }
+            }
+        }
+        // The picture's bar height, so stepping in and out never moves the
+        // bar's line (`EditorChromeLayout.ToolBarSpacing`).
+        .frame(width: barWidth, height: Self.barHeight)
         .glassEffect(.regular, in: .capsule)
         .contentShape(.capsule)
+        .onAppear { arriveFromThePictureBar() }
+    }
+
+    static var barHeight: CGFloat { max(Experiments.shared.toolBar.height, 38) }
+
+    /// Stepping in from a picture whose bar was up: the glass starts at that
+    /// bar's width with no tools on it, reshapes to this bar's own, and the
+    /// modelling tools fade in once the picture's have faded out above it.
+    /// Never both sets at once and never no bar (`ModelerDoor`; measured by
+    /// `modeler-door-walk`).
+    private func arriveFromThePictureBar() {
+        guard let from = editorState.modelerBarArrival, from > 0 else { return }
+        editorState.modelerBarArrival = nil
+        barWidth = from
+        barToolsShown = false
+        barArrivalPending = true
+        // Begun only once the view has drawn: opening the modelling view
+        // holds the main thread for a moment, and a swap timed from the click
+        // was over before its first frame (the picture's bar gone, an empty
+        // capsule for 100ms; modeler-door-walk, 2026-12-15). Until then the
+        // picture's bar stays up in front, so there is always a bar.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(40))
+            barArrivalPending = false
+            reshapeBar(to: barNaturalWidth)
+        }
+    }
+
+    private func reshapeBar(to width: CGFloat) {
+        let swap = ModelerDoor.Swap.self
+        editorState.pictureBarFaded = true
+        if width > 0 { withAnimation(.spring(duration: swap.reshape, bounce: 0)) { barWidth = width } }
+        withAnimation(.linear(duration: swap.fadeIn).delay(swap.fadeInDelay)) { barToolsShown = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(swap.total + 0.04))
+            editorState.pictureBarLeaving = false
+            try? await Task.sleep(for: .seconds(max(0, swap.reshape - swap.total)))
+            barWidth = nil
+        }
     }
 }
 

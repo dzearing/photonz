@@ -108,12 +108,20 @@ struct TitlebarModeChip: View {
     /// The whole accessory: room for the widest label, and the gap before it.
     static let boxWidth: CGFloat = 176
 
+    /// While the modelling view is up the window is modelling, whatever mode
+    /// the picture is in, and the chip says so (`ModelerDoor`). The mode list
+    /// is about how a picture's panel is arranged, so it is not offered then:
+    /// the chip is a plain label with no chevron, and Done is the way back.
+    private var isModelling: Bool { editorState?.modeler != nil }
+
     private var label: String {
-        editorState?.windowModeLabel ?? WindowModes.image.title
+        if isModelling { return ModelerDoor.chipTitle }
+        return editorState?.windowModeLabel ?? WindowModes.image.title
     }
 
     private var symbol: String {
-        editorState?.windowMode.symbol ?? WindowModes.image.symbol
+        if isModelling { return ModelerDoor.symbol }
+        return editorState?.windowMode.symbol ?? WindowModes.image.symbol
     }
 
     var body: some View {
@@ -136,12 +144,14 @@ struct TitlebarModeChip: View {
                 Text(label)
                     .font(.system(size: 11, weight: .medium))
                     .lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 7, weight: .bold))
-                    // Secondary, not tertiary: tertiary read 1.9:1 on the
-                    // title bar (`LegibilitySheet`).
-                    .foregroundStyle(.secondary)
-                    .measuredInk()
+                if !isModelling {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 7, weight: .bold))
+                        // Secondary, not tertiary: tertiary read 1.9:1 on the
+                        // title bar (`LegibilitySheet`).
+                        .foregroundStyle(.secondary)
+                        .measuredInk()
+                }
             }
             .padding(.leading, 8)
             .padding(.trailing, 7)
@@ -154,6 +164,8 @@ struct TitlebarModeChip: View {
             .contentShape(.capsule)
         }
         .buttonStyle(.plain)
+        // A label while modelling, not a dimmed button: it still reads in full.
+        .allowsHitTesting(!isModelling)
         .fixedSize()
         .frame(width: Self.boxWidth - Self.leadingInset,
                height: Self.barHeight, alignment: .leading)

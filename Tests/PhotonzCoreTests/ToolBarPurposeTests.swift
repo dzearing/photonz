@@ -54,7 +54,9 @@ struct ToolBarPurposeTests {
             let tools: [Tool] = switch entry {
             case .tool(let tool): [tool]
             case .group(let group): group.tools
-            case .blade: []
+            // The Blade and the 3D Model entry each hand you a set of tools
+            // (the timeline's, the modelling view's), not a view or a setting.
+            case .blade, .model: []
             }
             for tool in tools {
                 #expect(!Self.notTools.contains(tool.rawValue),

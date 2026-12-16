@@ -149,7 +149,8 @@ struct EditorView: View {
                         // the canvas, so Edit only has to slide it up.
                         let toolBarHidden = editorState.isWatching
                         // The modelling view brings its own bar.
-                        if editorState.editArrival.showsToolBar, !showsFrontDoor, editorState.modeler == nil,
+                        if editorState.editArrival.showsToolBar, !showsFrontDoor,
+                           editorState.modeler == nil || editorState.pictureBarLeaving,
                            !toolBarHidden || editorState.isEditorKeptBehindView {
                         AsleepBehindView(asleep: editorState.editPiecesAsleep) {
                         VStack(spacing: EditorChromeLayout.toolBarStackGap) {
@@ -214,7 +215,12 @@ struct EditorView: View {
                         // (`ViewEditSlide`); every other way it animates here.
                         .viewEditSlideLayer(.toolBar)
                         .animation(editorState.viewEditSlide == nil ? .viewEditMode : nil, value: toolBarHidden)
-                        .allowsHitTesting(!toolBarHidden)
+                        // Stepping into the modelling view: this bar fades out
+                        // over the modelling bar, whose glass is reshaping from
+                        // it (`ModelerDoor`), then leaves.
+                        .opacity(editorState.modeler != nil && editorState.pictureBarFaded ? 0 : 1)
+                        .animation(.linear(duration: ModelerDoor.Swap.fadeOut), value: editorState.pictureBarFaded)
+                        .allowsHitTesting(!toolBarHidden && editorState.modeler == nil)
                         .accessibilityHidden(editorState.editPiecesOutOfReach)
                         .environment(\.editPiecesOutOfReach, editorState.editPiecesOutOfReach)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -1531,6 +1537,21 @@ struct EditorView: View {
         .keyboardShortcut("b", modifiers: [])
     }
 
+    /// The 3D Model entry (`ModelerDoor`): the modelling tools on a new
+    /// model, or the picked modelled solid. Never lit: while modelling, the
+    /// modelling view's own bar stands in this one's place.
+    private var modelEntryButton: some View {
+        Button {
+            editorState.enterModelling()
+        } label: {
+            Image(systemName: ModelerDoor.symbol).font(.system(size: 15, weight: .medium))
+        }
+        .buttonStyle(.tool(isActive: false, in: toolbarNamespace))
+        .toolTip(ModelerDoor.title, detail: ModelerDoor.detail, fallback: ModelerDoor.title)
+        .accessibilityLabel(ModelerDoor.title)
+        .playtestControl(ModelerDoor.title, detail: "the tool bar")
+    }
+
     /// The trailing "…" menu that lists the tools that didn't fit. Picking one
     /// activates it (and, since the active tool is never overflowed, it then
     /// pops back into the visible row).
@@ -1659,6 +1680,8 @@ struct EditorView: View {
         case shapes
         /// The timeline's Blade, on a video's bar (`ToolBarFold.video`).
         case blade
+        /// The way into 3D modelling (`ModelerDoor`), on a picture's bar.
+        case model
 
         /// The slot for one entry of `ToolBarLayout`.
         init(_ entry: ToolBarLayout.Entry) {
@@ -1670,6 +1693,7 @@ struct EditorView: View {
             // family lives inside the button rather than beside it.
             case .group(.bounds): self = .crop
             case .blade: self = .blade
+            case .model: self = .model
             case .tool(let tool): self = ToolbarSlot.allCases.first { $0.tool == tool } ?? .select
             }
         }
@@ -1707,6 +1731,7 @@ struct EditorView: View {
             case .hand: Tool.hand.barTitle
             case .brush: Tool.brush.barTitle
             case .blade: "Blade"
+            case .model: ModelerDoor.title
             }
         }
 
@@ -1734,6 +1759,7 @@ struct EditorView: View {
             case .hand: Tool.hand.barSymbol
             case .brush: Tool.brush.barSymbol
             case .blade: "scissors"
+            case .model: ModelerDoor.symbol
             }
         }
 
@@ -1774,7 +1800,7 @@ struct EditorView: View {
             case .component: .component
             case .hand: .hand
             case .brush: .brush
-            case .marquee, .shapes, .resize, .blade: nil
+            case .marquee, .shapes, .resize, .blade, .model: nil
             }
         }
     }
@@ -1792,7 +1818,7 @@ struct EditorView: View {
         let brush = Experiments.shared.brushEnabled && !editorState.documentHasTime
         guard Experiments.shared.toolGroupsEnabled else {
             return ToolbarSlot.allCases.filter {
-                $0 != .shapes && $0 != .blade && ($0 != .frame || frames) && ($0 != .lens || lens)
+                $0 != .shapes && $0 != .blade && $0 != .model && ($0 != .frame || frames) && ($0 != .lens || lens)
                     && ($0 != .zoomCallout || !lens) && ($0 != .pen || pen)
                     && ($0 != .component || component) && ($0 != .hand || hand)
                     && ($0 != .brush || brush)
@@ -1835,6 +1861,7 @@ struct EditorView: View {
             }
         case .shapes: groupButton(.shapes)
         case .blade: bladeButton
+        case .model: modelEntryButton
         case .arrow: toolButton(.arrow, "arrow.up.right", "Arrow")
         case .line: toolButton(.line, "line.diagonal", "Line")
         case .rectangle: toolButton(.rectangle, "rectangle", "Rectangle")
@@ -1928,6 +1955,7 @@ struct EditorView: View {
         switch slot {
         case .resize: editorState.isResizeDialogPresented = true
         case .blade: armBladeFromBar()
+        case .model: editorState.enterModelling()
         default:
             if let group = slot.group {
                 pickFromBar(editorState.lastTool(in: group))

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-16T02:50:54.667Z",
+  "updated": "2026-12-16T03:11:44.776Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
@@ -96,6 +96,10 @@
     {
       "t": "2026-12-16T02:50:54.666Z",
       "note": "2026-12-15 (runner on someone-who-has-never-used-photonz-finds-3d-mode): another one. LightEnvironmentRenderTests.theDomesGrainIsAtLeastHalvedAtTheSameCost failed in a full Scripts/test.sh run (smooth.gpuMS 58.04 <= rough.gpuMS*1.2+4 = 6.86, LightEnvironmentRenderTests.swift:244) and passed twice alone in 0.9 s right after. A GPU timing comparison outside the PerfTests stage, read while the rest of the suite holds the GPU."
+    },
+    {
+      "t": "2026-12-16T03:11:44.763Z",
+      "note": "Same day: made that comparison time each version three times, turn about, and compare the quickest of each (LightEnvironmentRenderTests.theDomesGrainIsAtLeastHalvedAtTheSameCost). It passed the next full run. Still a speed check outside the quiet speed stage, so it stays on this task's list to move into a PerfTests suite against a ruler."
     }
   ]
 }
