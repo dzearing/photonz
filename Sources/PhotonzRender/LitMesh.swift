@@ -105,6 +105,10 @@ public struct LitMesh: @unchecked Sendable {
     public var surfaces: [Surface]
     /// Surface names, as the file names them, index for index.
     public var surfaceNames: [String?]
+    /// The part of a model made a node per part each surface belongs to
+    /// (`PrimitiveModel.partNodeName`), index for index; nil, or past the
+    /// end, for a surface of no part.
+    public var surfaceParts: [UUID?] = []
     /// Width, height and depth of its bounds.
     public var extent: SIMD3<Float>
     /// For an extruded layer, the outline it was pushed back from: where a
@@ -216,6 +220,37 @@ public struct LitMesh: @unchecked Sendable {
         return copy
     }
 
+    /// The mesh with each keyed part wearing its look at this moment
+    /// (`ModelerPartLooks.swift`): a material, dissolved as far as its keys
+    /// have it, made in full; a colour alone recolours what the part wears
+    /// (`worn` gives a surface's material by name) unless that keeps its own
+    /// colour. `base` is the model's own colour.
+    public func looking(_ looks: [UUID: ModelerPartLook], base: String,
+                        worn: (String?) -> NaturalMaterial?) -> LitMesh {
+        guard !looks.isEmpty else { return self }
+        var copy = self
+        for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay {
+            guard i < surfaceParts.count, let part = surfaceParts[i], let look = looks[part] else { continue }
+            let name = i < surfaceNames.count ? surfaceNames[i] : nil
+            var s = copy.surfaces[i]
+            if let made = look.litMaterial(baseHex: base) {
+                s.color = LightTransport.linear(made.rgb)
+                if look.keepsItsOwnColor { s.picture = nil }
+                s.roughness = Float(made.roughness)
+                s.metalness = Float(made.metalness)
+                s.clearcoat = Float(made.clearcoat)
+                s.transmission = Float(made.transmission)
+                s.emission = 0
+                s.layers = made.surface
+            } else if let hex = look.colorHex {
+                if worn(name)?.takesColor == false { continue }
+                s.color = LightTransport.linear(LitMaterial(colorHex: hex).rgb)
+            }
+            copy.surfaces[i] = s
+        }
+        return copy
+    }
+
     // MARK: Reading SceneKit
 
     /// Every triangle under `root`, in `root`'s own frame, centred on their
@@ -236,10 +271,18 @@ public struct LitMesh: @unchecked Sendable {
         var surfaceOf: [UInt16] = []
         var surfaces: [Surface] = []
         var names: [String?] = []
+        var parts: [UUID?] = []
         var surfaceIndex: [ObjectIdentifier: UInt16] = [:]
 
         root.enumerateHierarchy { node, _ in
             guard let geometry = node.geometry, !node.isHidden else { return }
+            // The part whose node this sits in, if any.
+            var part: UUID?
+            var up: SCNNode? = node
+            while let n = up, part == nil, n !== root {
+                part = PrimitiveModel.part(ofNode: n.name)
+                up = n.parent
+            }
             let toRoot = root.simdConvertTransform(matrix_identity_float4x4, from: node)
             let normalMatrix = simd_transpose(simd_inverse(simd_float3x3(
                 SIMD3(toRoot.columns.0.x, toRoot.columns.0.y, toRoot.columns.0.z),
@@ -266,10 +309,12 @@ public struct LitMesh: @unchecked Sendable {
                         surfaceIndex[key] = slot
                         surfaces.append(Self.surface(of: material))
                         names.append(material.name)
+                        parts.append(part)
                     }
                 } else if surfaces.isEmpty {
                     surfaces.append(Surface(color: SIMD3(0.7, 0.7, 0.7)))
                     names.append(nil)
+                    parts.append(nil)
                 }
                 var t = 0
                 while t + 2 < indices.count {
@@ -300,6 +345,7 @@ public struct LitMesh: @unchecked Sendable {
 
         var mesh = LitMesh(positions: positions, normals: normals, uvs: uvs, surfaceOfTriangle: surfaceOf,
                            surfaces: surfaces, surfaceNames: names, extent: .zero)
+        mesh.surfaceParts = parts
         if mesh.triangleCount > mostTriangles { mesh.thin(to: mostTriangles) }
         if let box {
             mesh.extent = box

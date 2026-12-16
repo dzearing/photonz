@@ -1,0 +1,177 @@
+{
+  "out": "/tmp/photonz-playtest/model-part-looks-door-roof-walk",
+  "clock": 180,
+  "seed": "A part's colour and material keyed on a video, at Next defaults with no flag changed (task animate-inside-a-3d-model-on-the-timeline-parts, pass 3). model_solid builds the house of parts; key_part keys the Door's colour red to blue and the Roof group's material varnished wood to clear glass over a second. Frames at 0, 0.5 and 1 s show the door crossfading and the roof dissolving with nothing else changing; playing keeps at least 24 new pictures a second; then under real light at 0.5 and 1 s.",
+  "setup": {
+    "timelineOpen": true,
+    "forget": [
+      "all"
+    ]
+  },
+  "steps": [
+    {
+      "do": "blankVideo"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "action",
+      "action": "videoPause"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Floor\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 0.2}], \"name\": \"House\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall North\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, -1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall South\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall East\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Wall West\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Door\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 2.025], \"width\": 0.9, \"height\": 0.05}, {\"pushPull\": \"last\", \"distance\": 2.0}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "model_solid",
+      "arguments": "{\"part\": \"Roof Slab\", \"group\": \"Roof\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6.6, \"height\": 4.6}, {\"pushPull\": \"last\", \"distance\": 0.25}, {\"move\": \"last\", \"by\": [0, 2.7, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_layer",
+      "arguments": "{\"layer\": \"$picked\", \"tip\": -18, \"swing\": -32}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "key_part",
+      "arguments": "{\"layer\": \"$picked\", \"part\": \"Door\", \"property\": \"color\", \"keys\": [{\"seconds\": 0, \"value\": \"#C0392B\", \"curve\": \"Linear\"}, {\"seconds\": 1, \"value\": \"#2E6FD8\"}]}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "key_part",
+      "arguments": "{\"layer\": \"$picked\", \"part\": \"Roof\", \"property\": \"material\", \"keys\": [{\"seconds\": 0, \"value\": \"varnished-wood\", \"curve\": \"Linear\"}, {\"seconds\": 1, \"value\": \"clear-glass\"}]}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 0}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "1-at-0s",
+      "note": "0:00: the door red, the roof varnished wood; walls and floor in the model's own grey"
+    },
+    {
+      "do": "snapshot",
+      "name": "1-at-0s"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 0.5}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "2-at-half-second",
+      "note": "0:00.5: the door half way from red to blue (a purple), the roof half way from wood to glass"
+    },
+    {
+      "do": "snapshot",
+      "name": "2-at-half-second"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 1}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.2
+    },
+    {
+      "do": "describe",
+      "stage": "3-at-1s",
+      "note": "0:01: the door blue, the roof glass (pale and polished); walls and floor unchanged"
+    },
+    {
+      "do": "snapshot",
+      "name": "3-at-1s"
+    },
+    {
+      "do": "speed",
+      "measure": "play",
+      "fromMS": 0,
+      "seconds": 2,
+      "atLeastPerSecond": 24,
+      "worstGapMS": 120
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true, \"kind\": \"sun\", \"angle\": 130, \"altitude\": 45, \"environment\": \"studio\"}"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 0.5}"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "describe",
+      "stage": "4-real-light-half",
+      "note": "under real light at 0:00.5: the roof half dissolved, partly see-through, the door purple"
+    },
+    {
+      "do": "snapshot",
+      "name": "4-real-light-half"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 1}"
+    },
+    {
+      "do": "wait",
+      "seconds": 8
+    },
+    {
+      "do": "describe",
+      "stage": "5-real-light-glass",
+      "note": "under real light at 0:01: the roof clear glass, the walls seen through it, the door blue"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-real-light-glass"
+    }
+  ]
+}

@@ -68,6 +68,10 @@ toward -z seen from above). `pivot` [x, y, z]
 is a point to turn and grow about instead; with neither, the middle of its
 bounds. The answer gives the `pivot` kept and `keyedParts`. Check the motion
 with `video_frame` at the keys' moments: a hinge edge stays put.
+`property` `color` (`value` #RRGGBB) crossfades a part's colour from key to
+key; `material` (`value` a material's name, as `model_solid` takes) dissolves
+one material into the next over the run, never a cut, so key the old material
+where the change starts and the new one where it ends. Neither moves anything.
 
 A model builds itself with `key_shape`: `property` `pushPull` keys how far a
 flat `face` (its id in model_solid's answer; with `part`, that part's answer)

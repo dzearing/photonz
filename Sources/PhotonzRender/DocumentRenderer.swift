@@ -683,6 +683,10 @@ public final class DocumentRenderer: @unchecked Sendable {
         shot.worn = model.worn
         // A model's keyed parts, where they stand now (`ModelerPartKeys.swift`).
         shot.partPoses = model.modeled?.shownPoses ?? [:]
+        // ...and what they wear now, their colour and material
+        // (`ModelerPartLooks.swift`).
+        shot.partLooks = model.modeled?.shownLooks ?? [:]
+        if let modeled = model.modeled { shot.baseColorHex = modeled.colorHex }
         // ...and its keyed faces as far out as their keys have them now
         // (`ModelerShapeKeys.swift`).
         if let modeled = model.modeled { shot.shapeMeshes = ModelShapeMemo.shared.meshes(for: modeled, asset: model.asset.id, store: store) }

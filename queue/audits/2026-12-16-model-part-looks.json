@@ -1,0 +1,46 @@
+{
+  "feature": "A model's parts change colour and material on a video",
+  "epic": "modeler-3d",
+  "summary": "On a video, a part or group of a model can now be keyed to change colour (it crossfades) and to change what it is made of (wood dissolving into glass over the run, never a cut), on the canvas and under real light. Agents reach it with key_part; there is no timeline row or panel control for it yet.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The house is built and keyed by an agent (the walk model-part-looks-door-roof-walk does exactly this in the probe); a person cannot yet key a part's colour or material by hand.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Ask your agent: on a new video, build a house of parts (floor, walls, a door, a roof), then over one second turn the door from red to blue and the roof from varnished wood into clear glass.",
+      "shot": "2026-12-16-model-part-looks-1-at-0s-sc.png"
+    },
+    {
+      "do": "Drag the playhead to 0:00.5: the door is purple, half way, and the roof is half way from wood to glass.",
+      "shot": "2026-12-16-model-part-looks-2-at-half-second-sc.png"
+    },
+    {
+      "do": "Drag to 0:01: the door is blue and the roof is glass; the walls and floor never changed.",
+      "shot": "2026-12-16-model-part-looks-3-at-1s-sc.png"
+    },
+    {
+      "do": "Ask your agent for a real sun light and go back to 0:00.5: the roof's wood grain is fading as it turns glassy.",
+      "shot": "2026-12-16-model-part-looks-4-real-light-half-sc.png"
+    },
+    {
+      "do": "Drag to 0:01 under the real light: the roof is clear glass, the door blue.",
+      "shot": "2026-12-16-model-part-looks-5-real-light-glass-sc.png"
+    },
+    {
+      "do": "Press Space at 0:00 and watch both changes play.",
+      "shot": "2026-12-16-model-part-looks-strip.png"
+    }
+  ],
+  "evaluate": [
+    "Does wood turning into glass read as one material becoming another, or would you rather see a visible dissolve (a wipe or speckle) between the two?",
+    "Is the purple the door passes through at half way what you expect from red to blue, or should colour pass through a brighter mix?",
+    "On the canvas without a real light, glass shows as a pale solid. Is that enough to judge the change while editing?",
+    "Is the playback smooth on your Mac (the walk measured 60 of 60 frames over 2 s, draws 2.4 ms median, 8.1 ms worst)?"
+  ],
+  "rough": [
+    "No mock covers this surface yet: part keys of any kind are set by agents only, with no timeline row or panel control; the folded part rows under the model's layer, mock first, are the next pass of animate-inside-a-3d-model-on-the-timeline-parts.",
+    "A material change is a tween of every real property (colour, polish, metal, coat, glass; a grain fades out over the first half and the other grows over the second), not a cross-dissolve of two pictures. Under real light it reads as the material changing; on the canvas preview glass has no see-through, as before.",
+    "Material keys need a material at each key: there is no key for the plain look a part has before it wears any material. An agent keys the starting material at the first moment.",
+    "Under real light the glass roof is grainy in the frame taken 8 s after the move (the path tracer still settling), as any glass is.",
+    "Shape values for a blend, a bevel and a crease weight, and the assembling-house reel, are still open passes of this task (animate-inside-a-3d-model-on-the-timeline-parts)."
+  ]
+}

@@ -17,6 +17,10 @@ public enum AgentPartKeyed: String, CaseIterable, Hashable, Sendable {
     case size
     /// Percent: 0 gone, 100 as built.
     case opacity
+    /// #RRGGBB: crossfades from key to key (`ModelerPartLooks.swift`).
+    case color
+    /// A real material by name: dissolves from key to key.
+    case material
 
     /// The values it writes.
     var properties: [ModelerPartProperty] {
@@ -25,8 +29,13 @@ public enum AgentPartKeyed: String, CaseIterable, Hashable, Sendable {
         case .turn: [.turn]
         case .size: [.size]
         case .opacity: [.opacity]
+        case .color: [.color]
+        case .material: [.material]
         }
     }
+
+    /// Whether its keys hold words (a colour, a material) rather than numbers.
+    var isLook: Bool { self == .color || self == .material }
 }
 
 /// One key as an agent states it: one number, or x, y and z for a move.
@@ -34,11 +43,14 @@ public struct AgentPartKey: Hashable, Sendable {
     public var atMS: Int
     public var values: [Double]
     public var curve: EasingCurve?
+    /// A colour's #RRGGBB or a material's name, for those; nil otherwise.
+    public var word: String?
 
-    public init(atMS: Int, values: [Double], curve: EasingCurve? = nil) {
+    public init(atMS: Int, values: [Double], curve: EasingCurve? = nil, word: String? = nil) {
         self.atMS = atMS
         self.values = values
         self.curve = curve
+        self.word = word
     }
 }
 
@@ -101,22 +113,24 @@ extension AgentTools {
         "description": "[x, y, z] in the model's metres (y up).",
     ]
 
+    private static let materialNames = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
+
     static let partKeyTools: [AgentTool] = [
         AgentTool(
             name: "key_part",
-            description: "Key one part or group of a modelled solid on a video's timeline: a hinged piece swings open, a group lifts off, a part fades in. move is x, y, z metres from where it was built, turn degrees about its pivot or hinge, size and opacity percents. A group's keys carry every part in it. Keys already there stay unless replace is true. One undo step. How: recipes/modeling.md in the Photonz skill.",
+            description: "Key one part or group of a modelled solid on a video's timeline: a hinged piece swings open, a group lifts off, a part fades, recolours or turns into another material. move is x, y, z metres, turn degrees about its pivot or hinge, size and opacity percents. A group's keys carry its parts. Keys already there stay unless replace is true. One undo step. How: recipes/modeling.md.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents. The document in front when left out."],
                 "layer": ["type": "string", "description": "The model layer's id from read_document or model_solid's answer."],
                 "part": ["type": "string", "description": "The part or group by its name or id, as model_solid's answer lists them."],
                 "property": ["type": "string", "enum": .array(AgentPartKeyed.allCases.map { .string($0.rawValue) }),
-                             "description": "move, turn, size or opacity."],
+                             "description": "move, turn, size, opacity, color or material."],
                 "keys": ["type": "array", "description": "The keys, in any order.", "items": [
                     "type": "object",
                     "properties": [
                         "seconds": ["type": "number", "minimum": 0, "description": "The moment, from the start of the video."],
-                        "value": ["description": "A number; for move, [x, y, z] in metres from where it was built (0, 0, 0 is where it stands).",
-                                  "anyOf": [["type": "number"], ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3]]],
+                        "value": ["description": .string("A number; for move, [x, y, z] in metres from where it was built (0, 0, 0 is where it stands); for color, #RRGGBB; for material, one of \(materialNames). The run to the next key crossfades the colour or dissolves the material."),
+                                  "anyOf": [["type": "number"], ["type": "string"], ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3]]],
                         "curve": ["type": "string", "description": .string("The run from this key to the next: \(AgentKeyCurve.words). Ease in out when left out.")],
                     ],
                     "required": ["seconds", "value"], "additionalProperties": false,
@@ -136,7 +150,7 @@ extension AgentTools {
                                document: String?) -> Result<AgentRequest, AgentToolError> {
         func fail(_ words: String) -> Result<AgentRequest, AgentToolError> { .failure(AgentToolError("\(name): \(words)")) }
         guard let word = args["property"]?.stringValue, let keyed = AgentPartKeyed(rawValue: word) else {
-            return fail("say property: move, turn, size or opacity.")
+            return fail("say property: move, turn, size, opacity, color or material.")
         }
         let part = (args["part"]?.stringValue ?? "").trimmingCharacters(in: .whitespaces)
         guard !part.isEmpty else { return fail("say part, by its name in model_solid's answer.") }
@@ -147,15 +161,25 @@ extension AgentTools {
             guard let seconds = key["seconds"]?.doubleValue, seconds >= 0, let json = key["value"] else {
                 return fail("each key has seconds and a value.")
             }
-            var values: [Double]
-            if keyed == .move {
+            var values: [Double] = []
+            var word: String?
+            if keyed == .color {
+                guard let said = json.stringValue, let hex = hexColour(said) else { return fail("a color's value is #RRGGBB.") }
+                word = hex
+            } else if keyed == .material {
+                guard let said = json.stringValue, let known = NaturalMaterial(named: said) else {
+                    let names = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
+                    return fail("a material's value is one of \(names).")
+                }
+                word = known.rawValue
+            } else if keyed == .move {
                 guard let v = xyz(json) else { return fail("a move's value is [x, y, z] in metres from where it was built.") }
                 values = [v.x, v.y, v.z]
             } else {
                 guard let n = json.doubleValue else { return fail("\(keyed.rawValue) takes a number.") }
                 values = [n]
             }
-            for (property, value) in zip(keyed.properties, values) {
+            for (property, value) in zip(keyed.properties, values) where !keyed.isLook {
                 if let problem = property.problem(with: value) { return fail(problem) }
             }
             var curve: EasingCurve?
@@ -165,7 +189,7 @@ extension AgentTools {
                 }
                 curve = named
             }
-            keys.append(AgentPartKey(atMS: Int((seconds * 1000).rounded()), values: values, curve: curve))
+            keys.append(AgentPartKey(atMS: Int((seconds * 1000).rounded()), values: values, curve: curve, word: word))
         }
         keys.sort { $0.atMS < $1.atMS }
         for (one, next) in zip(keys, keys.dropFirst()) where next.atMS - one.atMS <= PropertyKeys.nearMS {
@@ -222,7 +246,16 @@ extension PhotonzDocument {
 
         startKeyLap()
         let clocks = call.keys.map { clipKeyClock(owner, atDocumentMS: $0.atMS) }
-        for (i, property) in call.keyed.properties.enumerated() {
+        if call.keyed == .color {
+            modeled.settingPartColorKeys(node.id, zip(clocks, call.keys).map { ($0, $1.word ?? modeled.colorHex, $1.curve) },
+                                         replace: call.replace)
+        } else if call.keyed == .material {
+            let keys = zip(clocks, call.keys).compactMap { clock, key in
+                key.word.flatMap(NaturalMaterial.init(rawValue:)).map { (clock, $0, key.curve) }
+            }
+            modeled.settingPartMaterialKeys(node.id, keys, replace: call.replace)
+        }
+        for (i, property) in call.keyed.properties.enumerated() where !call.keyed.isLook {
             let values = call.keys.map { $0.values.indices.contains(i) ? $0.values[i] : property.rest }
             // An axis a move never leaves and nothing has keyed yet gets no row.
             if call.keyed == .move, modeled.partMotion(node.id, property) == nil,

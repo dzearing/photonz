@@ -32,11 +32,21 @@ public enum ModelerPartProperty: String, CaseIterable, Hashable, Codable, Sendab
     case size
     /// How solid it looks, in percent: 0 is gone, 100 as built.
     case opacity
+    /// What colour it wears, `#RRGGBB` keys that crossfade
+    /// (`ModelerPartLooks.swift`); the model's own colour where unkeyed.
+    case color
+    /// What it is made of: each key holds a real material and the run
+    /// between two keys dissolves one into the next (`ModelerPartLooks.swift`).
+    case material
+
+    /// Whether it moves, turns, sizes or fades the part (its pose), rather
+    /// than changing what it wears.
+    public var poses: Bool { self != .color && self != .material }
 
     /// What it is when nothing keys it.
     public var rest: Double {
         switch self {
-        case .moveX, .moveY, .moveZ, .turn: 0
+        case .moveX, .moveY, .moveZ, .turn, .color, .material: 0
         case .size, .opacity: 100
         }
     }
@@ -50,6 +60,8 @@ public enum ModelerPartProperty: String, CaseIterable, Hashable, Codable, Sendab
         case .turn: "Turn"
         case .size: "Size"
         case .opacity: "Opacity"
+        case .color: "Colour"
+        case .material: "Material"
         }
     }
 
@@ -60,7 +72,8 @@ public enum ModelerPartProperty: String, CaseIterable, Hashable, Codable, Sendab
         case .moveX, .moveY, .moveZ: .depth
         case .turn: .rotation
         case .size: .scale
-        case .opacity: .opacity
+        case .opacity, .material: .opacity
+        case .color: .color
         }
     }
 
@@ -111,6 +124,9 @@ public struct ModelerPartKeys: Hashable, Codable, Sendable, Identifiable {
     public var property: ModelerPartProperty
     /// Its keys, exactly as a layer's are (`PropertyKeys.swift`).
     public var motion: LayerMotion
+    /// For a material's keys, the materials their numbers name, by index
+    /// (`ModelerPartLooks.swift`); nil for anything else.
+    public var materials: [NaturalMaterial]?
 
     public init(part: UUID, property: ModelerPartProperty, motion: LayerMotion) {
         self.part = part
@@ -264,7 +280,7 @@ extension ModeledSolid {
 
     /// The pose `node`'s own keys give it at `ms`; nil when nothing keys it.
     public func ownPose(of node: ModelerPart, atMS ms: Int, cycleMS: Int) -> ModelerPartPose? {
-        guard (partKeys ?? []).contains(where: { $0.part == node.id }) else { return nil }
+        guard (partKeys ?? []).contains(where: { $0.part == node.id && $0.property.poses }) else { return nil }
         func v(_ p: ModelerPartProperty) -> Double { partValue(node.id, p, atMS: ms, cycleMS: cycleMS) }
         let pivot = node.pivot ?? ModelerPartPivot(point: .zero)
         return .made(move: Vec3(v(.moveX), v(.moveY), v(.moveZ)), degrees: v(.turn), size: max(v(.size), 0) / 100,
@@ -310,6 +326,10 @@ extension Layer {
         guard var content = model, var modeled = content.modeled, modeled.hasPartKeys else { return self }
         let poses = modeled.partPoses(atMS: ms, cycleMS: cycleMS)
         modeled.shownPoses = poses.isEmpty ? nil : poses
+        // ...and wear the colour and material their keys give them now
+        // (`ModelerPartLooks.swift`).
+        let looks = modeled.partLooks(atMS: ms, cycleMS: cycleMS)
+        modeled.shownLooks = looks.isEmpty ? nil : looks
         content.modeled = modeled
         var shown = self
         shown.model = content

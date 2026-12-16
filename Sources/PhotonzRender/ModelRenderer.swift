@@ -73,6 +73,9 @@ public final class ModelRenderer: @unchecked Sendable {
         var partNodes: [UUID: SCNNode] = [:]
         /// The parts posed for the last picture, put back before the next.
         var posedParts: Set<UUID> = []
+        /// The surfaces a keyed colour or material was laid on last frame,
+        /// to give back what they wore before it (`lookParts`).
+        var lookedMaterials: [SCNMaterial] = []
         /// The geometry each node had in the file, by node name, while a
         /// keyed shape has it made again (`ModelShapeMemo.swift`).
         var restGeometry: [String: SCNGeometry] = [:]
@@ -184,6 +187,13 @@ public final class ModelRenderer: @unchecked Sendable {
         /// A model's nodes made again for its keyed shape at this moment
         /// (`ModelShapeMemo`), by node name; none is the file as built.
         public var shapeMeshes: [String: PrimitiveMesh] = [:]
+        /// What a model's keyed parts wear at this moment, their colour and
+        /// material (`ModeledSolid.shownLooks`), by part id; a part not
+        /// listed wears what it was given.
+        public var partLooks: [UUID: ModelerPartLook] = [:]
+        /// The model's own colour, which a keyed material that takes a
+        /// colour wears where no colour is keyed.
+        public var baseColorHex = ModeledSolid.defaultColor
 
         public init(region: CGRect, box: CGRect, pixelSize: CGSize, pose: ModelPose, view: ModelView,
                     light: SceneLight, screens: [String: CGImage]) {
@@ -244,7 +254,9 @@ public final class ModelRenderer: @unchecked Sendable {
             model.model.reshapeModelParts(shot.shapeMeshes, rest: &model.restGeometry)
         }
         light(model, shot.light)
+        unlookParts(model)
         dress(model, screens: shot.screens, worn: shot.worn)
+        lookParts(model, shot.partLooks, base: shot.baseColorHex, worn: shot.worn)
         lay(shot.sheets, on: model)
         SCNTransaction.commit()
         SCNTransaction.flush()
@@ -466,6 +478,65 @@ public final class ModelRenderer: @unchecked Sendable {
         }
         model.posedParts = posed
     }
+
+    /// Gives every surface a keyed look was laid on last frame back what it
+    /// wore before, so this frame starts from the file and what is worn.
+    private func unlookParts(_ model: Loaded) {
+        for material in model.lookedMaterials {
+            guard let original = material.value(forKey: Self.lookedFromKey) as? SCNMaterial else { continue }
+            material.lightingModel = original.lightingModel
+            material.diffuse.contents = original.diffuse.contents
+            material.roughness.contents = original.roughness.contents
+            material.metalness.contents = original.metalness.contents
+            material.clearCoat.contents = original.clearCoat.contents
+            material.clearCoatRoughness.contents = original.clearCoatRoughness.contents
+            material.setValue(nil, forKey: Self.lookedFromKey)
+        }
+        model.lookedMaterials = []
+    }
+
+    /// Lays each keyed part's colour or material at this moment on its own
+    /// node's surfaces (`ModelerPartLooks.swift`): a material, dissolved as
+    /// far as its keys have it, as near as SceneKit's shading comes (the
+    /// path tracer draws it in full under a real light); a colour alone
+    /// recolours what the part wears, unless that keeps its own colour.
+    private func lookParts(_ model: Loaded, _ looks: [UUID: ModelerPartLook], base: String, worn: [ModelWorn]?) {
+        guard !looks.isEmpty, !model.partNodes.isEmpty else { return }
+        let whole = worn?.first { $0.surface == nil }?.material
+        for (id, look) in looks {
+            guard let node = model.partNodes[id] else { continue }
+            let lit = look.litMaterial(baseHex: base)
+            node.enumerateHierarchy { child, _ in
+                guard child.name != Self.sheetName, let geometry = child.geometry else { return }
+                for material in geometry.materials where material.value(forKey: "photonzScreen") as? Bool != true {
+                    if lit == nil {
+                        let wears = worn?.first { $0.surface == material.name }?.material ?? whole
+                        if wears?.takesColor == false { continue }
+                    }
+                    if material.value(forKey: Self.lookedFromKey) == nil, let original = material.copy() as? SCNMaterial {
+                        material.setValue(original, forKey: Self.lookedFromKey)
+                    }
+                    model.lookedMaterials.append(material)
+                    if let lit {
+                        let rgb = lit.rgb
+                        material.lightingModel = .physicallyBased
+                        material.diffuse.contents = CGColor(srgbRed: CGFloat(rgb.x), green: CGFloat(rgb.y),
+                                                            blue: CGFloat(rgb.z), alpha: 1)
+                        material.roughness.contents = NSNumber(value: lit.roughness)
+                        material.metalness.contents = NSNumber(value: lit.metalness)
+                        material.clearCoat.contents = NSNumber(value: lit.clearcoat)
+                        material.clearCoatRoughness.contents = NSNumber(value: 0.05)
+                    } else if let hex = look.colorHex {
+                        let rgb = LitMaterial(colorHex: hex).rgb
+                        material.diffuse.contents = CGColor(srgbRed: CGFloat(rgb.x), green: CGFloat(rgb.y),
+                                                            blue: CGFloat(rgb.z), alpha: 1)
+                    }
+                }
+            }
+        }
+    }
+
+    static let lookedFromKey = "photonzLookedFrom"
 
     /// A part's pose as SceneKit's matrix: the model's own space, so it
     /// needs no flip.

@@ -321,4 +321,40 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'stool-seat-turns-to-glass',
+    nouns: ['stool'],
+    ask: 'On a new 3 second video, model a small stool 0.4 m square and 0.45 m tall: a seat 4 cm thick on four legs 3 cm square at its corners, the seat a separate part from the legs. Over the first 2 seconds the seat gradually turns from raw wood into clear glass while the legs change colour from white to a deep red. Nothing moves.',
+    measure(parts, { keyed = [] } = {}) {
+      const s = sizes(parts, [0.4, 0.4, 0.45], '400 x 400 x 450 mm');
+      const of = p => keyed.filter(k => k.input?.property === p);
+      const keysOf = k => (k?.input?.keys || []).map(x => ({ t: Number(x.seconds), v: String(x.value).toLowerCase() }))
+        .sort((a, b) => a.t - b.t);
+      // The material keys that end in glass (a part may also be given a
+      // held material to wear its colour in).
+      const material = of('material').filter(k => keysOf(k).some(x => x.v === 'clear-glass')).at(-1) ?? of('material').at(-1);
+      const mk = keysOf(material);
+      const colour = of('color').at(-1), ck = keysOf(colour);
+      const rgb = h => /^#[0-9a-f]{6}$/.test(h) ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : null;
+      const startWhite = ck.length && rgb(ck[0].v) && rgb(ck[0].v).every(c => c > 200) && ck[0].t <= 0.05;
+      const endRed = ck.length && rgb(ck.at(-1).v) && (([r, g, b]) => r > 50 && r > 2 * g && r > 2 * b)(rgb(ck.at(-1).v))
+        && Math.abs(ck.at(-1).t - 2) < 0.1;
+      const moved = keyed.filter(k => !['color', 'material', 'opacity'].includes(k.input?.property));
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'the seat is keyed raw wood at 0 s to clear glass at 2 s', pass: !!material && mk.length >= 2 && mk[0].v === 'raw-wood' && mk[0].t <= 0.05
+              && mk.at(-1).v === 'clear-glass' && Math.abs(mk.at(-1).t - 2) < 0.1,
+            detail: material ? `${material.answer?.part}: ${mk.map(k => `${k.v} at ${k.t} s`).join(', ')}` : 'no material keyed' },
+          { name: 'the legs are keyed white to a deep red by 2 s', pass: !!colour && !!startWhite && !!endRed,
+            detail: colour ? `${colour.answer?.part}: ${ck.map(k => `${k.v} at ${k.t} s`).join(', ')}` : 'no colour keyed' },
+          { name: 'the seat and the legs are different parts', pass: !!material && !!colour && material.answer?.part !== colour.answer?.part,
+            detail: `${material?.answer?.part} / ${colour?.answer?.part}` },
+          { name: 'nothing moves', pass: moved.length === 0, detail: moved.map(k => `${k.input?.property} on ${k.answer?.part}`).join(', ') || 'only looks keyed' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

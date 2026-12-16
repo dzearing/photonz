@@ -47,6 +47,10 @@ public struct ModeledSolid: Hashable, Codable, Sendable {
     /// being drawn, by face id: set only on the copy handed to the renderer
     /// (`Layer.withModelShapesShown`), never kept in the file.
     public var shownShifts: [Int: Double]?
+    /// What each keyed part wears at the moment being drawn, its colour and
+    /// material (`ModelerPartLooks.swift`), by part id: set only on the copy
+    /// handed to the renderer, never kept in the file.
+    public var shownLooks: [UUID: ModelerPartLook]?
 
     enum CodingKeys: String, CodingKey {
         case body, colorHex, guides, parts, partKeys, partNodes, shapeKeys
