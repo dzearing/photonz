@@ -1,0 +1,33 @@
+{
+  "reel": "A sports car built in the modeler: an original mid-engined supercar assembled part by part on a black studio stage, then the paint and materials wash over it and it turns under the light",
+  "length": "44 s, 1920 x 1080, 30 fps, no words, no music",
+  "madeOn": "Photonz Probe, through the agent tools only (model_solid, key_part, set_keys, set_light, add_shape, trim, export); every piece is one model_solid call, made by Scripts/sports-car-reel.mjs from the shapes in Scripts/sports-car/",
+  "who": "The person who asked for it, and anyone deciding whether the modeler can make a real product: they know what a car looks like and will judge it the way they judge a car advert",
+  "oneThing": "Everything in a supercar, frame to paint, made with the modeler's own tools and seen going together in the order a factory builds it",
+  "idea": "The assembly line in one take: the car builds itself out of the dark, mechanicals first so you see what the body hides, then the body closes over it in grey and the finish runs over it nose to tail",
+  "ideasTurnedDown": [
+    "Exploded view that collapses: shows the parts but not the order a car is built in, and hides the body's shape until the last second",
+    "A turntable of the finished car only: no build, which the user asked to see",
+    "Wireframe to clay to paint passes on the whole car at once: the modeler draws no wireframe in a render, and it says nothing about the mechanical parts"
+  ],
+  "form": "One continuous shot, no cuts: one object assembled in light on a black seamless stage, the camera on a slow turntable that never reverses (high rear three-quarter looking into the engine bay, past the side, to a low front three-quarter)",
+  "formsWeighed": [
+    "Cut between close-ups of each system (engine, brakes, cockpit): reads as a product film but loses the sense of one car growing",
+    "Top-down plan view build: clear order, but a supercar's character is in its side and three-quarter views"
+  ],
+  "opening": "Black stage, the overhead light already on and the floor's reflection lit; the carbon floor pan arrives within the first 1.2 s so the film starts moving at once",
+  "endCard": "No card and no words: the finished red car under the light, turning slowly for the last 7 s, the reflection under it",
+  "look": "Black seamless sweep, one big soft light high overhead, the studio's soft boxes turned behind the camera so the paint carries long highlights, a cool rim from behind. Built in a light grey primer; finished in deep red gloss with black carbon and trim, dark alloy wheels, yellow calipers and springs, tinted glass, a gold heat shield and polished exhaust",
+  "beats": [
+    { "seconds": "0 to 1.2", "shows": "the empty stage", "moves": "nothing yet", "camera": "high rear three-quarter, turning", "words": "", "handover": "the floor pan fades up and slides into place", "why": "a held breath before the build, short enough not to read as a still" },
+    { "seconds": "1.2 to 6.4", "shows": "the chassis: carbon floor pan, tub sides, bulkheads, front rails, rear frame tubes, roll hoop", "moves": "each part slides in from where nothing stands in its way and fades up over the first third of its move", "camera": "looking down into the tub", "words": "", "handover": "the uprights arrive at the four corners", "why": "the frame first, as a car is built" },
+    { "seconds": "6.2 to 11.6", "shows": "suspension and brakes: uprights, wishbones, dampers with coil springs, discs, hats and calipers, steering rack, tie rods, anti-roll bar", "moves": "arms from outside, springs dropping onto dampers, calipers sliding over the discs radially", "camera": "still high, turning toward the side", "words": "", "handover": "the engine block drops in behind the cockpit", "why": "the corners are what the wheels will hang on" },
+    { "seconds": "11.4 to 17.4", "shows": "a V8: sump, block, heads, cam covers, coil packs, plenum, eight trumpets, eight headers, collectors, pipes, muffler, gold heat shield, four tips, clutch housing, gearbox, drive shafts, pulleys", "moves": "heavy parts drop from above, headers arrive from outside on the diagonal", "camera": "the engine bay is nearest the lens", "words": "", "handover": "the first wheel slides on", "why": "the mid-engine layout is the car's identity and the body will hide it" },
+    { "seconds": "17.4 to 20.6", "shows": "four wheels: tyres, ten-spoke rims, hubs, nuts", "moves": "each slides onto its hub spinning down, the way a wheel gun seats it", "camera": "side on", "words": "", "handover": "the seats drop in", "why": "a beat of motion before the cockpit's small parts" },
+    { "seconds": "20.4 to 23.6", "shows": "seats with red bolsters, console, pedals, column, dash, binnacle, steering wheel", "moves": "dropping in from above", "camera": "side on", "words": "", "handover": "the shell closes over everything", "why": "the last thing seen before the body covers it" },
+    { "seconds": "23.6 to 29.8", "shows": "the body: the one-piece shell, engine cover with louvres, splitter, front intake, diffuser and fins, rear grille, spoiler, sill blades, side intakes, mirrors", "moves": "the shell and the engine cover close in place from 6 percent larger (they wrap parts already there, so nothing may pass through them); the rest arrive from outside", "camera": "turning past the side toward the nose", "words": "", "handover": "the canopy closes", "why": "the reveal of the shape, in grey so the form reads before the colour" },
+    { "seconds": "29.6 to 32.6", "shows": "the glass canopy, then the headlamps with their light blades and the tail light bar", "moves": "canopy closes in place; lamps settle onto the nose from just above", "camera": "front three-quarter", "words": "", "handover": "the finish starts at the nose", "why": "the face of the car, last detail before colour" },
+    { "seconds": "32.8 to 36.6", "shows": "the materials wash: deep red paint, carbon, dark alloy, ceramic discs, yellow calipers, tinted glass, chrome and gold run over the grey from nose to tail", "moves": "each part's material and colour tween over 1.3 s, timed by where it sits along the car", "camera": "front three-quarter, lowering", "words": "", "handover": "the wash reaches the tail", "why": "the finish is the second reveal, and it travels the length of the car like a paint booth" },
+    { "seconds": "36.6 to 44", "shows": "the finished car", "moves": "only the turntable", "camera": "low front three-quarter, still turning", "words": "", "handover": "end", "why": "time to look at it, as the user asked: a slow move around it, lit" }
+  ]
+}

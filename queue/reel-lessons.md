@@ -265,3 +265,9 @@ rules; the craft floors above still apply.
   rendered-light-is-smooth-no-static-or-speckle-on; draft 2 "the floor is far
   far better") and bands across the bonnet (task
   smooth-bodies-shade-smoothly-no-bands-or-ridges).
+- **Reread the task log before every draft, not only at the start.** Draft 2
+  kept the rotationX tip and the one-piece shell although USER notes saying
+  otherwise had landed in the task log (14:30Z, 14:33Z) while draft 1 was
+  being judged. Before each export, list every USER line in the log and tick
+  it off against the film; a note that needs a tool not yet built means
+  releasing the task behind that tool, not shipping around it.

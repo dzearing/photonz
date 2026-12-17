@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-17-a-sports-car-built-in-the-modeler-draft-2.mp4",
+    "title": "A sports car built in the modeler (draft 2)",
+    "added": "2026-12-17T16:07:41.735Z",
+    "task": "a-reel-of-a-highly-detailed-sports-car-being-bui",
+    "madeOn": "0.31.0 probe at 73f09179f",
+    "kind": "sample",
+    "notes": "Draft 2, not final. An original mid-engine supercar, 230 parts and 262,048 triangles, built in 172 tool calls each one undo: empty black studio, chassis and suspension, engine, wheels, cabin, a subdivision-cage body with creases, glass, lights, then a wash from grey primer to deep red gloss and a slow move around the finished car. Reads as a sports car; still softer than real supercars at the nose and sides, and two one-frame jumps (1.33 s, 24.4 s) come from an app fade bug that is filed."
+  },
+  {
+    "file": "2026-12-17-a-sports-car-built-in-the-modeler-draft-1.mp4",
+    "title": "A sports car built in the modeler (draft 1)",
+    "added": "2026-12-17T14:24:16.887Z",
+    "task": "a-reel-of-a-highly-detailed-sports-car-being-bui",
+    "madeOn": "0.31.0+main 40005ff5b, Photonz Probe",
+    "kind": "sample",
+    "notes": "480p draft: chassis, suspension, engine, wheels, interior, body, glass, lights arrive in order, then paint washes over the clay; 254 parts, every one made by model_solid"
+  },
+  {
     "file": "2026-12-17-materials-lie-on-any-shape-draft-3.mp4",
     "title": "Materials lie on any shape (draft 3)",
     "added": "2026-12-17T12:53:05.401Z",

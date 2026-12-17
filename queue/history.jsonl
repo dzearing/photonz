@@ -25338,3 +25338,47 @@
 {"t":"2026-12-17T13:25:09.244Z","ev":"task_resequenced","id":"claude-md-says-one-thing-about-when-the-walk-che","from":4100,"to":760}
 {"t":"2026-12-17T13:25:22.887Z","ev":"triage","summary":"dropped 6 (1 unreproduced p1 crash from a runner build, 4 tasks about retired walks folded into the standing walk task, 1 moot sweep-count bug), moved 1 (slow test suite p2->p1), filed 1 (rules disagree on the walk check), retitled 1, acceptance added to 2 (wood species differ in more than colour; the panel says whose look it shows), folded 6 findings into open tasks, reset 0, renumbered 127 open tasks to clean steps of 10"}
 {"t":"2026-12-17T13:26:12.662Z","ev":"digest","file":"2026-12-17.md"}
+{"t":"2026-12-17T13:26:34.185Z","ev":"task_started","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","title":"A reel of a highly detailed sports car being built and textured in the modeler, start to finish, with today's tools","priority":"p1-high"}
+{"t":"2026-12-17T13:31:14.272Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-17T14:24:16.984Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-17T14:30:39.023Z","ev":"task_created","id":"rendered-light-is-smooth-no-static-or-speckle-on","priority":"p1-high","title":"Rendered light is smooth: no static or speckle on floors, walls, glass or paint, in drafts and in final exports"}
+{"t":"2026-12-17T14:30:39.168Z","ev":"task_resequenced","id":"rendered-light-is-smooth-no-static-or-speckle-on","from":405,"to":0.065}
+{"t":"2026-12-17T14:30:39.275Z","ev":"task_created","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor","priority":"p1-high","title":"A model stands on the floor in one shared 3D world: wheels touch the ground in every frame while the view moves round it"}
+{"t":"2026-12-17T14:30:39.415Z","ev":"task_resequenced","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor","from":405,"to":0.065}
+{"t":"2026-12-17T14:30:39.504Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-17T14:33:44.965Z","ev":"task_created","id":"smooth-bodies-shade-smoothly-no-bands-or-ridges","priority":"p1-high","title":"Smooth bodies shade smoothly: no bands or ridges across a hood or any surface blended through sections"}
+{"t":"2026-12-17T14:33:45.107Z","ev":"task_resequenced","id":"smooth-bodies-shade-smoothly-no-bands-or-ridges","from":405,"to":0.066}
+{"t":"2026-12-17T14:33:45.207Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
+{"t":"2026-12-17T14:33:45.296Z","ev":"task_note","id":"surfaces-from-curves-blend-through-cross-section"}
+{"t":"2026-12-17T14:33:45.382Z","ev":"task_note","id":"panels-and-soft-edges-split-a-surface-along-a-cu"}
+{"t":"2026-12-17T14:33:45.471Z","ev":"task_resequenced","id":"smooth-modelling-by-shaping-a-cage-subdivision-s","from":150,"to":0.067}
+{"t":"2026-12-17T14:33:45.556Z","ev":"task_resequenced","id":"surfaces-from-curves-blend-through-cross-section","from":180,"to":0.0675}
+{"t":"2026-12-17T14:33:45.641Z","ev":"task_resequenced","id":"panels-and-soft-edges-split-a-surface-along-a-cu","from":200,"to":0.068}
+{"t":"2026-12-17T14:33:45.728Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-17T14:35:21.364Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-17T15:08:29.674Z","ev":"task_created","id":"a-rounded-edge-is-the-edges-you-see-clicking-the","priority":"p1-high","title":"A rounded edge is the edges you see: clicking the round picks its real edges, and lines snap to their ends and middles, never to the old sharp corner floating in space"}
+{"t":"2026-12-17T15:08:29.821Z","ev":"task_resequenced","id":"a-rounded-edge-is-the-edges-you-see-clicking-the","from":405,"to":0.06}
+{"t":"2026-12-17T15:10:57.898Z","ev":"task_created","id":"rounded-edges-survive-push-pull-pushing-a-face-k","priority":"p1-high","title":"Rounded edges survive push-pull: pushing a face keeps every round, and the solid never tears"}
+{"t":"2026-12-17T15:10:58.042Z","ev":"task_resequenced","id":"rounded-edges-survive-push-pull-pushing-a-face-k","from":405,"to":0.061}
+{"t":"2026-12-17T15:10:58.128Z","ev":"task_note","id":"a-rounded-edge-is-the-edges-you-see-clicking-the"}
+{"t":"2026-12-17T15:11:26.531Z","ev":"task_note","id":"rounded-edges-survive-push-pull-pushing-a-face-k"}
+{"t":"2026-12-17T15:11:26.651Z","ev":"task_created","id":"the-modeler-holds-up-when-tools-are-combined-eve","priority":"p1-high","title":"The modeler holds up when tools are combined: every basic tool on every kind of solid, tested together, before anything new is built"}
+{"t":"2026-12-17T15:11:26.816Z","ev":"task_resequenced","id":"the-modeler-holds-up-when-tools-are-combined-eve","from":405,"to":0.062}
+{"t":"2026-12-17T15:12:55.321Z","ev":"task_created","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","priority":"p1-high","title":"Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube"}
+{"t":"2026-12-17T15:12:55.459Z","ev":"task_resequenced","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","from":405,"to":0.063}
+{"t":"2026-12-17T15:30:30.106Z","ev":"task_created","id":"the-side-pane-is-never-clipped-it-keeps-a-sensib","priority":"p1-high","title":"The side pane is never clipped: it keeps a sensible minimum width, the window cannot be made narrower than it needs, and every control in it fits"}
+{"t":"2026-12-17T15:30:30.252Z","ev":"task_resequenced","id":"the-side-pane-is-never-clipped-it-keeps-a-sensib","from":4120,"to":0.064}
+{"t":"2026-12-17T16:04:51.375Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-17T16:04:51.456Z","ev":"task_note","id":"smooth-bodies-shade-smoothly-no-bands-or-ridges"}
+{"t":"2026-12-17T16:04:51.540Z","ev":"task_note","id":"surfaces-from-curves-blend-through-cross-section"}
+{"t":"2026-12-17T16:04:51.622Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
+{"t":"2026-12-17T16:04:51.701Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
+{"t":"2026-12-17T16:04:51.783Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
+{"t":"2026-12-17T16:04:51.863Z","ev":"task_note","id":"car-materials-and-studio-light-clear-coat-metall"}
+{"t":"2026-12-17T16:04:51.947Z","ev":"task_note","id":"a-hyper-detailed-sports-car-built-only-with-the"}
+{"t":"2026-12-17T16:05:03.903Z","ev":"task_created","id":"dark-rubber-soft-touch-fabric-and-velvet-render","priority":"p1-high","title":"Dark rubber, soft-touch, fabric and velvet render dark instead of a light tan grey"}
+{"t":"2026-12-17T16:05:19.288Z","ev":"task_created","id":"a-model-part-keyed-to-fade-in-fades-under-a-real","priority":"p1-high","title":"A model part keyed to fade in fades under a real light, and the model never jumps for a frame"}
+{"t":"2026-12-17T16:08:49.282Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-17T16:21:07.180Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-17T16:29:35.723Z","ev":"task_note","id":"car-materials-and-studio-light-clear-coat-metall"}
+{"t":"2026-12-17T16:29:35.807Z","ev":"task_resequenced","id":"car-materials-and-studio-light-clear-coat-metall","from":220,"to":0.069}
