@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:08:29.670Z",
-  "updated": "2026-12-17T15:08:29.820Z",
+  "updated": "2026-12-17T15:10:58.127Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"bug: i create a cube, round a side, click the new edge it created, selects some non beveled edge that's floating in space. also if I try to draw a line that say targets the midpoint of the new edge, it doesn't target it, it targets the floating invisible edge\". Screenshot: queue/audits/2026-12-17-user-rounded-edge-picks-ghost.png (Properties shows Edge 'Front and Right', Length 2 m, Ends 2, 2.25, 0 -> 2, 2.25, 2, Soften Round 0.193 m: the original corner).\n\nCause from the design (not reproduced live by me): Sources/PhotonzCore/ModelerSoften.swift header: 'The body keeps its sharp edges as they were drawn and remembers, per edge, how soft each is (softenings); the round itself is made only when the body is cut into triangles (softened(detail:))'. So picking and snapping still run on the sharp topology (ModelerBody.softenings, line 65), while the screen draws the softened mesh. The fix must keep that non-destructive design (resizing a round rebuilds from the sharp edges) and add a picking and snapping layer over the softened result that maps back to the softened edge; do not bake the round into the topology. Related, not the same: soften-any-edge-in-one-step (pending) owns applying rounds to many edges.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-17T15:08:29.819Z",
       "note": "seq 405 -> 0.06"
+    },
+    {
+      "t": "2026-12-17T15:10:58.126Z",
+      "note": "Sibling filed: rounded-edges-survive-push-pull-pushing-a-face-k (push-pull drops rounds and tears the solid). Same root family: rounds kept per edge id and built only when drawn."
     }
   ]
 }
