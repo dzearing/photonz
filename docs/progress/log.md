@@ -24854,3 +24854,9 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - `PatternSwatch` renders a pattern flat through the shared shader; `SurfaceRepeat` measures repeat by autocorrelation, with `standout` (how far a peak rises above its row) so straight plank joints are not read as a repeat.
 - Numbers, pictures and the reel: `queue/audits/2026-12-16-materials-never-visibly-repeat-and-come-at-true.json`. Render cost +4 to +6%.
 - Open: wood reads like pine beside real oak (logged on realistic-wood-species-grain-cuts-and-finishes-p); a frame's members can show a board joint across them.
+
+## 2026-12-17: a rounded edge is the edges you see
+
+- Picking and snapping on a softened body now read the lines it is drawn with, not the sharp topology: `ModelerSoftPart`/`ModelerSoftLine` tag every softened line, `ModelerPicker.seenLines` drives picks, snaps, crossings and corners, and `ModelerSession.pickedParts` says which piece of a round was clicked while the pick stays `.edge(id)` (so Soften edits the round as one thing).
+- Tests: `ModelerSoftPickingTests`. Audit: `queue/audits/2026-12-17-a-rounded-edge-is-the-edges-you-see-clicking-the.json`.
+- Open: point mode cannot pick a round's new corners; face mode on the strip picks a flat face beside it; box picks still read sharp edges.

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.06,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:08:29.670Z",
-  "updated": "2026-12-17T15:10:58.127Z",
+  "updated": "2026-12-17T17:36:54.056Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"bug: i create a cube, round a side, click the new edge it created, selects some non beveled edge that's floating in space. also if I try to draw a line that say targets the midpoint of the new edge, it doesn't target it, it targets the floating invisible edge\". Screenshot: queue/audits/2026-12-17-user-rounded-edge-picks-ghost.png (Properties shows Edge 'Front and Right', Length 2 m, Ends 2, 2.25, 0 -> 2, 2.25, 2, Soften Round 0.193 m: the original corner).\n\nCause from the design (not reproduced live by me): Sources/PhotonzCore/ModelerSoften.swift header: 'The body keeps its sharp edges as they were drawn and remembers, per edge, how soft each is (softenings); the round itself is made only when the body is cut into triangles (softened(detail:))'. So picking and snapping still run on the sharp topology (ModelerBody.softenings, line 65), while the screen draws the softened mesh. The fix must keep that non-destructive design (resizing a round rebuilds from the sharp edges) and add a picking and snapping layer over the softened result that maps back to the softened edge; do not bake the round into the topology. Related, not the same: soften-any-edge-in-one-step (pending) owns applying rounds to many edges.",
@@ -33,6 +33,39 @@
     {
       "t": "2026-12-17T15:10:58.126Z",
       "note": "Sibling filed: rounded-edges-survive-push-pull-pushing-a-face-k (push-pull drops rounds and tears the solid). Same root family: rounds kept per edge id and built only when drawn."
+    },
+    {
+      "t": "2026-12-17T16:31:05.509Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-17T16:46:49.878Z",
+      "note": "Reproduced on main (old code) with a core test on a 1 m box, top front edge rounded 0.2: drawing on the top near the old corner snapped Midpoint at (0.5, 1, 0), the old corner's middle; near the round's real side line (0.51, 1, 0.21) it found nothing (grid); a click through the old corner picked edge 20 at (0.5, 1, 0); the picked edge was lit as (1,1,0)->(0,1,0), the old corner. Cause: ModelerPicker's edge runs, snap points, crossings and corners all read the sharp topology while the view draws the softened mesh."
+    },
+    {
+      "t": "2026-12-17T17:22:58.146Z",
+      "note": "Built: the softened build now tags every line it draws (ModelerSoftPart: .edge cut back, .side(edge, face), .end(edge, vertex)) and keeps each face's cut-back outline. ModelerPicker picks, snaps (corners, middles, on-edge, crossings, directions) and finds corners from those lines; corners a round replaced are hidden from point mode. ModelerSession.pickedParts remembers which piece of a round was clicked (a line, the strip, a corner patch) while the pick stays .edge(id), so Soften controls, resize, Bevel/Round and Make Sharp all still work. pickMarks/hoverMarks/seenRuns light what is drawn; the panel reads the piece (ModelerPickFacts.facts(of:parts:in:)). Chose keeping the pick as the edge plus a display part over a new ModelerPick case because 20 files switch over ModelerPick and the round must stay editable as one thing."
+    },
+    {
+      "t": "2026-12-17T17:22:58.353Z",
+      "note": "Verified live in the probe (throwaway walk /tmp/rounded-pick/walk.json, no flags, real captures): top side click lights that line, Properties 'Top edge of round', Ends 0,0.8,1 -> 1,0.8,1 m, Soften Round 0.2; front side click lights the front line; strip click lights the round's outline, 'Round'; click at the old corner picks the round; Line tool shows Midpoint on the round's top line and only On face near the old corner's middle. Looked at 1-top-side, 3-strip, 5-line-side-middle, 6-line-old-corner captures. Unit tests: Tests/PhotonzCoreTests/ModelerSoftPickingTests.swift (17)."
+    },
+    {
+      "t": "2026-12-17T17:22:58.514Z",
+      "note": "Left rough (below the follow-up bar, all named in the audit): point mode cannot pick a round's new corners (snap only); face mode on the strip picks a flat face beside it; box picks still read sharp edges; the round's own Ends row is long and cut off; a cut-back neighbour's Length/Ends stay the modelled edge. Also: an accidental 'git stash pop' after a failed stash (index lock) applied the parked reel-forms stash d5ea65f7; reverted those files to HEAD, deleted its 3 untracked files after checking they matched the stash byte for byte, and put it back with git stash store under its original message."
+    },
+    {
+      "t": "2026-12-17T17:36:40.409Z",
+      "note": "owns these walks: modeler-bevel-walk"
+    },
+    {
+      "t": "2026-12-17T17:36:54.054Z",
+      "note": "Clicking a round's lines picks those lines (lit where they are drawn, Properties 'Top edge of round' with real ends, Soften controls intact); the strip picks the round; a corner patch picks the rounds meeting there; every tool snaps to the round's corners, middles (true curve) and lines, never the old sharp corner. Core: ModelerSoften (tagged lines, face outlines), ModelerPicker/Inference, ModelerSession.pickedParts, ModelerPickMarks, ModelerPickFacts. 17 unit tests (ModelerSoftPickingTests); reproduced on the old code first; verified live in the probe with real captures; modeler-bevel-walk ok; full suite green but for a ModelerFuzzTests count floor that passed on re-run (folded into the CI task). Audit 2026-12-17-a-rounded-edge-is-the-edges-you-see-clicking-the.json."
     }
-  ]
+  ],
+  "started": "2026-12-17T16:31:05.508Z",
+  "walks": [
+    "modeler-bevel-walk"
+  ],
+  "completed": "2026-12-17T17:36:54.055Z"
 }

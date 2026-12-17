@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-17T16:04:51.374Z",
+  "updated": "2026-12-17T17:36:22.535Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -307,6 +307,14 @@
     {
       "t": "2026-12-17T16:04:51.373Z",
       "note": "2026-12-17 (sports car reel runner): main red again, run 49985247628 (commit 5ff635dea), Test slice 2 of 3: '##[error]The action Run tests has timed out after 30 minutes'. Last suite before it: 'Real light, no specks' passed after 1239.9 s, its test aSpotsPoolIsNotSpeckledEither() alone 880.7 s (gh run view 49985247628 --log-failed | grep -B2 'timed out'). One suite eats two thirds of the slice's 30 minutes on the runner."
+    },
+    {
+      "t": "2026-12-17T17:04:38.742Z",
+      "note": "Seen again 2026-12-17 on run 50089252352 (commit 73f09179f): slices 1 and 3 hit the 30 minute timeout; in slice 1 the MCP protocol tests ('The server's complaint ... is the reply's error', 'tools/call with bad arguments ...') each took 713 to 803 s on the runner. Seen by the runner on a-rounded-edge-is-the-edges-you-see-clicking-the, not touched."
+    },
+    {
+      "t": "2026-12-17T17:36:22.534Z",
+      "note": "Another flake that can turn a run red: ModelerFuzzTests 'Ten thousand random draws...' slice 3 read erased 20 against its floor '> 20' (ModelerFuzzTests.swift:350) in a full Scripts/test.sh on 2026-12-17, with every soundness count 0; re-run with --filter ModelerFuzzTests read erased 30 and passed. The floor sits too close to what a slice can read; seen by a-rounded-edge-is-the-edges-you-see-clicking-the, which does not touch draw/erase/push-pull."
     }
   ]
 }
