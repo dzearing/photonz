@@ -38,6 +38,11 @@ final class ModelerController {
     /// The 3D views' redraw, run after every change (`ModelerStage`).
     @ObservationIgnored var redraw: (() -> Void)?
     @ObservationIgnored private var noticeClock: Task<Void, Never>?
+    /// Position Pattern is on: a drag on a face moves its pattern
+    /// (`ModelerController+PatternPlace.swift`).
+    var positioningPattern = false
+    /// The Position Pattern drag under way, if any.
+    @ObservationIgnored var patternDrag: PatternPlaceDrag?
     /// The scene the viewports share, made by the first of them.
     @ObservationIgnored private(set) var stage: ModelerStage?
 
@@ -564,6 +569,7 @@ final class ModelerController {
     }
 
     func setTool(_ tool: ModelerTool) {
+        if positioningPattern, tool != .select { setPositioningPattern(false) }
         change { $0.setTool(tool) }
     }
 
@@ -829,6 +835,12 @@ final class ModelerController {
         }
     }
 
+    /// A hint that stays up until something takes it down (a mode's).
+    func hold(_ words: String) {
+        noticeClock?.cancel()
+        notice = words
+    }
+
     /// Takes a hint down before its time, when what it asked for is over.
     func clearNotice() {
         noticeClock?.cancel()
@@ -918,6 +930,11 @@ final class ModelerController {
         }
         // Set Size's distance, and Delete on a picked blueprint.
         if blueprintKey(event) { return true }
+        // Return, Enter or Escape ends Position Pattern before anything else.
+        if positioningPattern, [36, 76, 53].contains(event.keyCode) {
+            setPositioningPattern(false)
+            return true
+        }
         change { $0.holdOption(event.modifierFlags.contains(.option)) }
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, leave the part, or leave the view

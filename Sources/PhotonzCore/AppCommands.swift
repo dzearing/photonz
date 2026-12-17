@@ -316,6 +316,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerDivide = "modeler_divide"
     case modelerMakeSharp = "modeler_make_sharp"
     case modelerMakeSmooth = "modeler_make_smooth"
+    case modelerPositionPattern = "modeler_position_pattern"
     case modelerExtrude = "modeler_extrude"
     case modelerInset = "modeler_inset"
     case modelerLoopCut = "modeler_loop_cut"
@@ -1200,6 +1201,13 @@ public enum AppCommandTable {
             make(.modelerMakeSharp, "Make Sharp", "Edit > Tools", .edit,
                  needs: "a rounded or bevelled edge picked in the modelling view",
                  also: ["Remove Fillet", "Remove Bevel", "Remove Chamfer", "Unround", "Sharp Edge", "Clear Soften"]),
+            // Position Pattern (`PatternDrag.swift`): a drag on a face
+            // carries its pattern, Shift turns it; on again or off again.
+            // Also on a face's right-click menu, SketchUp's place for it.
+            make(.modelerPositionPattern, "Position Pattern", "Edit > Tools", .edit,
+                 needs: "a model wearing a pattern in the modelling view",
+                 also: ["Position Texture", "Move Texture", "Texture Position", "Align Texture", "Rotate Texture",
+                        "Move Pattern", "Texture Offset", "UV Offset"]),
             // Smooth objects shaped by hand (`ModelerSession+Cage.swift`): a
             // solid made smooth, then its cage's picked points, edges and
             // faces worked on, each one step. Also on the cage's right-click

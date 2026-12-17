@@ -1,0 +1,29 @@
+{
+  "feature": "Position Pattern: drag a face's pattern into place",
+  "epic": "modeler-3d",
+  "task": "materials-go-on-any-part-of-a-model-and-lie-on-i",
+  "summary": "In the modelling view you can now slide a face's boards, tiles or photo by dragging on the face, and turn them with Shift held, the way SketchUp's Position Texture works. Each drag is one undo step and only the face you drag moves.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures are from a throwaway walk on the probe (queue/audits/2026-12-17-position-pattern-walk.json.txt), screen unlocked, Screen Recording granted.",
+  "switched": {},
+  "try": [
+    { "do": "Make a box in the modelling view, set Finish to Raw Wood and Pattern to Walnut, and pick Textured in the viewport header." },
+    { "do": "Right-click the top of the box and choose Position Pattern (it is also in Edit > Tools). A pill reads Drag moves · ⇧ drag turns.", "shot": "2026-12-17-position-pattern-2-position-on-sc.png" },
+    { "do": "Drag on the top toward the front: the boards slide with the pointer, the sides stay as they were.", "shot": "2026-12-17-position-pattern-3-slid-10cm-across-sc.png" },
+    { "do": "Press Command Z once: the whole drag goes back in one step.", "shot": "2026-12-17-position-pattern-4-undone-one-step-sc.png" },
+    { "do": "Hold Shift and drag round the middle of the top: the boards turn with the pointer in 15 degree steps (Option with Shift turns freely).", "shot": "2026-12-17-position-pattern-4b-turned-quarter-sc.png" },
+    { "do": "Press Return or Escape, or click off the model, to stop positioning." }
+  ],
+  "evaluate": [
+    "Does the pattern feel stuck to the pointer as you drag, with nothing jumping at the press?",
+    "Is it right that dragging one face moves only that face, as SketchUp does, rather than the whole model's pattern?",
+    "Is Shift drag about the face's middle a natural way to turn boards, or would you rather grab a handle?",
+    "Would you look for Position Pattern on the face's right-click menu first?"
+  ],
+  "rough": [
+    "With nothing picked the panel shows the whole model's Turn (0°) even after you turned the top; pick the top to see its own 90°.",
+    "On a face that shows a whole part's level pattern edge on (a wall under level boards), a drag follows the pointer along the run only and Shift does not turn it; the pill then says to use Turn in the panel, which gives the face its own facing.",
+    "The right-click menu was not photographed: a picture of an open menu needs the Mac to itself. The menu row and the Edit > Tools row are in the build and reached by the walk through the command they both run.",
+    "The first move of a drag on a face that still shows the whole model's pattern takes up to 24 ms (it takes its own copy then); later moves cost 0.2 ms.",
+    "Matches the modeler mock's Position Pattern state (docs/design/mocks/pages/modeler.html, State > Position Pattern): the same right-click row and the same pill words."
+  ]
+}

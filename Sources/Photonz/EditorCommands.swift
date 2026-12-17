@@ -1481,6 +1481,12 @@ struct EditorCommands: Commands {
         // has it too); a closed solid's faces already face out.
         Button("Reverse Faces") { modeler.reversibleFace.map(modeler.reverseFaces) }
             .disabled(modeler.reversibleFace == nil)
+        // A drag on a face carries its pattern (the face's right-click menu
+        // has it too, SketchUp's place for Position Texture).
+        Toggle("Position Pattern", isOn: Binding(
+            get: { modeler.positioningPattern },
+            set: { _ in editor?.run(.modelerPositionPattern) }))
+            .disabled(!(editor?.canRun(.modelerPositionPattern) ?? false))
         // The picked edge cut into equal pieces (the edge's right-click menu
         // has it too, SketchUp's place for it).
         Button("Divide") { editor?.run(.modelerDivide) }

@@ -313,6 +313,7 @@ extension AppCommandID {
         case .modelerDivide: "squareshape.split.3x3"
         case .modelerMakeSharp: "square"
         case .modelerMakeSmooth: "capsule"
+        case .modelerPositionPattern: "arrow.up.and.down.and.arrow.left.and.right"
         case .modelerExtrude: "arrow.up.to.line.compact"
         case .modelerInset: "square.inset.filled"
         case .modelerLoopCut: "circle.dotted.circle"

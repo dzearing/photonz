@@ -913,6 +913,10 @@ final class ModelerSceneNSView: SCNView {
             controller.sizingClick(ray(p))
             return
         }
+        // Position Pattern: a press on a patterned face carries its pattern.
+        if controller.positioningPattern, !event.modifierFlags.contains(.control), controller.pressPattern(ray(p)) {
+            return
+        }
         // Select on the picked blueprint slides it rather than orbiting.
         if controller.session.tool == .select, !event.modifierFlags.contains(.control),
            !controller.session.pressesSomething, controller.pressesPickedBlueprint(ray(p), pane: pane) {
@@ -964,6 +968,11 @@ final class ModelerSceneNSView: SCNView {
 
     override func mouseDragged(with event: NSEvent) {
         let p = viewPoint(event)
+        if controller.patternDrag != nil {
+            let flags = event.modifierFlags
+            controller.dragPattern(ray(p), shift: flags.contains(.shift), option: flags.contains(.option))
+            return
+        }
         if let from = movingBlueprintFrom {
             controller.moveBlueprint(from: from, to: p, pane: pane, size: bounds.size)
             movingBlueprintFrom = p
@@ -998,6 +1007,10 @@ final class ModelerSceneNSView: SCNView {
 
     override func mouseUp(with event: NSEvent) {
         let p = viewPoint(event)
+        if controller.patternDrag != nil {
+            controller.releasePattern()
+            return
+        }
         if movingBlueprintFrom != nil {
             movingBlueprintFrom = nil
             controller.endBlueprintMove()
@@ -1141,6 +1154,15 @@ final class ModelerSceneNSView: SCNView {
             smooth.target = self
             smooth.representedObject = face
             menu.addItem(smooth)
+        }
+        // On a face showing a pattern: Position Pattern, SketchUp's
+        // Position Texture (`ModelerController+PatternPlace`).
+        if session.picker.surface(along: r)?.face != nil, controller.canPositionPattern {
+            if !menu.items.isEmpty { menu.addItem(.separator()) }
+            let place = NSMenuItem(title: "Position Pattern", action: #selector(positionPatternFromMenu(_:)), keyEquivalent: "")
+            place.target = self
+            place.state = controller.positioningPattern ? .on : .off
+            menu.addItem(place)
         }
         // On a blueprint, locked or not: its own rows (a locked one only
         // offers to unlock).
@@ -1363,6 +1385,10 @@ final class ModelerSceneNSView: SCNView {
     @objc private func switchSweepHold(_ sender: NSMenuItem) {
         guard let sweep = sender.representedObject as? Int else { return }
         controller.switchHold(of: sweep)
+    }
+
+    @objc private func positionPatternFromMenu(_ sender: NSMenuItem) {
+        controller.setPositioningPattern(!controller.positioningPattern)
     }
 
     @objc private func reverseFacesFromMenu(_ sender: NSMenuItem) {

@@ -6280,6 +6280,19 @@ final class EditorState {
         if let mark { history?.squash(since: mark) }
     }
 
+    /// The same for a gesture whose edits land one pointer event at a time
+    /// (Position Pattern's drag): the mark at the press, then
+    /// `endOneUndoStep(since:)` at the release folds them into one step.
+    func beginOneUndoStep() -> History.Mark? {
+        flushSelectionToHistory()
+        return history?.mark
+    }
+
+    func endOneUndoStep(since mark: History.Mark?) {
+        flushSelectionToHistory()
+        if let mark { history?.squash(since: mark) }
+    }
+
     /// The same, for a body that waits on work it starts (a file read in, a
     /// mix written out), so what lands while it waits is folded in too.
     func asOneUndoStepAwaiting(_ body: () async -> Void) async {

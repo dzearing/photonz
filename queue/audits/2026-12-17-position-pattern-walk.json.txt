@@ -1,0 +1,166 @@
+{
+ "out": "/tmp/photonz-playtest/position-pattern-walk-2",
+ "seed": "Throwaway: Position Pattern on, a drag on the top of a box slides its boards with the pointer, a Shift drag turns them, one undo each.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 1.2, \"height\": 0.8}, {\"pushPull\": \"last\", \"distance\": 0.5}], \"material\": \"raw-wood\", \"pattern\": {\"kind\": \"stripes\", \"species\": \"walnut\", \"size\": 0.2}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "snapshot",
+   "name": "1-boards-before"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_position_pattern\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "control": "Modeler notice",
+   "reads": "Drag moves \u00b7 \u21e7 drag turns"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-position-on"
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "to": [
+    0.0,
+    0.5,
+    0.1
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "read_document",
+   "arguments": "{}"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-slid-10cm-across"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "read_document",
+   "arguments": "{}"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-undone-one-step"
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.4,
+    0.5,
+    0.0
+   ],
+   "to": [
+    0.0,
+    0.5,
+    -0.4
+   ],
+   "space": "model",
+   "steps": 16,
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "read_document",
+   "arguments": "{}"
+  },
+  {
+   "do": "snapshot",
+   "name": "4b-turned-quarter"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "snapshot",
+   "name": "5-position-off"
+  }
+ ]
+}

@@ -151,6 +151,7 @@
     <div class="c"><div class="lab g2">What a 3D user expects</div><p>Blender and Cinema 4D put the view, the shading and the layout on a strip over each viewport; SketchUp users expect L, R, C, P, E, M, Q, S, A for tools and to type a size at any moment. Both hold here, so the view keys carry modifiers and bare letters stay the tools'.</p></div>
     <div class="c"><div class="lab g2">The panel while modelling</div><p>The pick is a face, an edge or nothing in the model, so the panel says that: its name (Front, Top, or none for a slanted face), its size as numbers you type, its finish. The picture layer's own sections (Opacity, Blending, Masked by, Key It, Corner Radius, Effects, Motion) are not shown until Done.</p></div>
     <div class="c"><div class="lab g2">Patterns on a finish</div><p>Under Finish, <b>Pattern</b> lays boards, tiles, stone or wood grain over it (None, Noise, Cells, Stripes, Rings, Photo…). Only when one is picked do <b>Size</b> (real units: a 15 cm plank), <b>Turn</b> and <b>Relief</b> appear. <b>Photo…</b> asks for a picture of a real surface on the Mac (it stays where it is); a <b>Photo</b> row then names the file and picks another, and Size is how wide one copy of it is. On a face they are that face's own; with nothing picked, the whole model's. Colour, contrast and the rest are an agent's or a later popover's, never more rows.</p></div>
+    <div class="c"><div class="lab g2">Placing a pattern by hand</div><p><b>Position Pattern</b>, on a face's right-click menu and in Edit ▸ Tools, is SketchUp's Position Texture: a drag on a face carries its pattern with the pointer, and ⇧ drag turns it about the face's middle in 15° steps. A face showing the whole model's pattern takes its own copy, so only that face moves. Each drag is one undo step; Return, Escape or a click off the model ends it.</p></div>
   </div>
 
   <div class="md-states">
@@ -159,6 +160,7 @@
       <button data-md-state="shaded" class="on">Shaded, a face picked</button>
       <button data-md-state="wire">Wireframe, an edge picked</button>
       <button data-md-state="tex">Textured</button>
+      <button data-md-state="place">Position Pattern</button>
       <button data-md-state="quad">Four viewports</button>
       <button data-md-state="first">First open</button>
     </span>
@@ -698,6 +700,31 @@
     return d;
   }
 
+  /* Position Pattern: the face's right-click menu has it (Edit > Tools too);
+     while it is on, a drag on a face carries its pattern with the pointer,
+     a Shift drag turns it about the face's middle; Return, Escape or a
+     click off the model ends it. The notice pill names the two gestures. */
+  function placeMenu() {
+    const m = document.createElement('div');
+    m.className = 'popover menu md-pop';
+    m.style.cssText = 'left:46%;top:30%;min-width:180px';
+    for (const [t, k, on] of [['Follow Path', 'U'], ['Reverse Faces'], ['Make Smooth'], '-', ['Position Pattern', '', true]]) {
+      if (t === '-') { const s = document.createElement('div'); s.className = 'menu-sep'; m.appendChild(s); continue; }
+      const it = document.createElement('div');
+      it.className = 'menuitem' + (on ? ' md-hot' : '');
+      it.innerHTML = `${t}${k ? `<span class="sc">${k}</span>` : ''}`;
+      if (on) it.style.cssText = 'background:var(--accent);color:#fff';
+      m.appendChild(it);
+    }
+    return m;
+  }
+  function placeHint() {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;padding:5px 12px;border-radius:999px;background:rgba(30,31,34,.82);color:#eef0f3;font-size:12px;backdrop-filter:blur(12px)';
+    d.textContent = 'Drag moves · ⇧ drag turns';
+    return d;
+  }
+
   /* ---------- the panel while modelling ---------- */
   const row = (label, control) => `<div class="irow"><span class="rl">${label}</span>${control}</div>`;
   const num = (v, unit, name) => `<span class="stepper sm block"><input value="${v}" aria-label="${name}"><span class="u">${unit}</span></span>`;
@@ -755,6 +782,7 @@
     shaded: { quad: false, pick: 'face', vps: [{ view: 'iso', persp: true, mode: 'shaded', pickFace: 'front' }] },
     wire:   { quad: false, pick: 'edge', vps: [{ view: 'iso', persp: true, mode: 'wire', pickEdge: true }] },
     tex:    { quad: false, pick: 'roof', vps: [{ view: 'iso', persp: true, mode: 'tex', pickFace: 'roofF' }] },
+    place:  { quad: false, pick: 'roof', placing: true, vps: [{ view: 'iso', persp: true, mode: 'tex', pickFace: 'roofF' }] },
     quad:   { quad: true,  pick: 'none', active: 3, vps: [
       { view: 'top', persp: false, mode: 'wire' },
       { view: 'front', persp: false, mode: 'wire' },
@@ -783,6 +811,7 @@
       box.appendChild(header(vp, i));
       box.appendChild(cube(vp, i));
       if (state.navCard && i === 0) box.appendChild(navCard());
+      if (state.placing && i === 0) { box.appendChild(placeMenu()); box.appendChild(placeHint()); }
       vpsEl.appendChild(box);
     });
     requestAnimationFrame(() => {
