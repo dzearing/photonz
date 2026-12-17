@@ -25142,3 +25142,12 @@
 {"t":"2026-12-17T02:18:17.744Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-17T02:38:22.168Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T02:38:57.917Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 1 shipped in 06a8b49ae: generated patterns (noise, cells, stripes, rings) on a model or one face, sized in metres, turned, shifted, with bump relief; drawn in real light, Textured and on the canvas; set_model and the panel set them; skill teaches it. Not reached yet: photo materials, true displacement, blind realism score, 1M-triangle speed, app size measure, drag-to-place, model_solid pattern, reel. Audit: queue/audits/2026-12-16-materials-go-on-any-part-of-a-model-and-lie-on-i.json"}
+{"t":"2026-12-17T03:03:13.368Z","ev":"task_note","id":"picking-a-caption-answers-at-once-again"}
+{"t":"2026-12-17T03:03:13.417Z","ev":"task_note","id":"folding-a-section-that-lets-the-panel-fit-again"}
+{"t":"2026-12-17T03:03:13.466Z","ev":"task_note","id":"a-picked-transition-shows-its-own-settings-in-th"}
+{"t":"2026-12-17T03:03:13.531Z","ev":"walk_check","walks":46,"of":46,"passed":43,"failed":3,"crashed":0,"deferred":0,"couldNotRun":0,"seconds":765,"walkSeconds":756,"timedOut":false,"head":"d83af977150ffa787eb9f81fee179c5a86d12626"}
+{"t":"2026-12-17T03:03:13.732Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
+{"t":"2026-12-17T03:03:34.412Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-17T03:05:30.618Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-17T04:07:32.142Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-17T04:07:32.227Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 2 (photo materials) shipped in 11b7217fb; displacement, realism score, speed and size measures, drag-in, eval brief and reel remain"}
