@@ -477,10 +477,13 @@ say_about_the_hold() {
 # 92 hours of wall clock on walks; the user: "this is the absolute largest waste
 # of time and tokens". Anything a walk used to check that is not a journey
 # through the app is a unit or render test now, and runs in Scripts/test.sh.
-# PHOTONZ_WALK_CHECK=0 turns the check off.
+# Off since 2026-12-16, the user: "can we stop the walk like after every check,
+# just go". The loop goes straight from one task to the next; walks run only
+# when someone asks (Scripts/playtest-all.sh --no-build <name-fragment>).
+# PHOTONZ_WALK_CHECK=1 turns the check back on.
 walk_check_pass() {
   (( SANDBOX == 0 )) || return 0
-  [[ "${PHOTONZ_WALK_CHECK:-1}" == 1 ]] || return 0
+  [[ "${PHOTONZ_WALK_CHECK:-0}" == 1 ]] || return 0
   queue/bin/walk-check.sh due || return 0
   local n
   n=$(queue/bin/walk-check.sh list 2>/dev/null | wc -l | tr -d ' ')

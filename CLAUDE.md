@@ -35,7 +35,7 @@ Photonz is a native macOS (arm64, macOS 26+) photo/screenshot editor. SwiftUI sh
 | App + DMG | `Scripts/build-app.sh --dmg` |
 | Run the app | `open "dist/Photonz Dev.app"` |
 | Run the app *as an agent* | `Scripts/probe-app.sh [file]` → builds and launches `dist/Photonz Probe.app` (`….photonz.probe`). Unmanned runners use this, never the dev app — see below |
-| Walk check | `Scripts/playtest-all.sh --no-build`: the lean set in `Scripts/walk-check.json`, at most 60 end-to-end walks, minutes long. The loop runs it between tasks after any task that lands code (`queue/bin/walk-check.sh`); `queue/bin/walk-check.sh status` says what the last one found. `Scripts/playtest-all.sh --no-build <name-fragment>` runs just the walks you touched, in seconds |
+| Walk check | `Scripts/playtest-all.sh --no-build`: the lean set in `Scripts/walk-check.json`, at most 60 end-to-end walks, minutes long. Since 2026-12-16 the loop does NOT run it between tasks (the user: "can we stop the walk like after every check, just go"; `PHOTONZ_WALK_CHECK=1` turns it back on); run it by hand with `queue/bin/walk-check.sh run`; `queue/bin/walk-check.sh status` says what the last one found. `Scripts/playtest-all.sh --no-build <name-fragment>` runs just the walks you touched, in seconds |
 | Where the loop's day went | `queue/bin/loop-day.mjs` (add `--hours 48`): the share of wall clock spent building, walking and idle |
 | Scripted playtest | `Scripts/playtest.sh <walk.json>` → drives the probe editor from a JSON script (keys, clicks, drags), writes offscreen renders + `log.json`. Probe-only, compiled out of release. See `docs/design/playtest-harness.md`; example: `Scripts/playtest/redline-walk.json` |
 | Regenerate icon | `swift Scripts/make-icon.swift` (only when intentionally changing it) |
@@ -49,7 +49,7 @@ Everything else a walk could check (a layout number, a label, a count, the
 document after a command, a picture) is a unit or render test in
 `Scripts/test.sh`, which runs about 15,000 of them in two minutes.
 
-The set the loop runs is `Scripts/walk-check.json`: at most 60 walks, each with
+The set (run by hand since 2026-12-16, not by the loop) is `Scripts/walk-check.json`: at most 60 walks, each with
 the surface it covers and why it is there, and it runs in minutes. The loop runs
 it between tasks after any task that lands code (code is anything under
 `Sources`, `Scripts`, `Resources`, `Vendor` or the package files), with window
