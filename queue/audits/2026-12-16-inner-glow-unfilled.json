@@ -1,0 +1,28 @@
+{
+  "feature": "Inner glow and inner shadow on a shape with no fill",
+  "epic": "",
+  "summary": "An inner glow or inner shadow on an outline-only rectangle, oval, rounded box or closed Pen path now glows inward from the edge across the shape's inside, as it does on a filled shape. Before, it only tinted the thin outline and looked like nothing happened.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Proved in the renderer by UnfilledInnerGlowRenderTests (Scripts/test.sh) and in the probe by a throwaway walk with no flags (draw a rectangle, Fill off, Add Effect > Glow, Kind Inner).",
+  "switched": {},
+  "try": [
+    { "do": "Press R and drag out a rectangle on a new image." },
+    { "do": "In Appearance, untick Fill so only the outline is left.", "shot": "2026-12-16-inner-glow-unfilled-1-outline-only-sc.png" },
+    { "do": "In Effects, press + and choose Glow, then set Kind to Inner.", "shot": "2026-12-16-inner-glow-unfilled-2-inner-glow-sc.png" },
+    { "do": "Look at the inside of the rectangle: a blue glow fades in from every edge and the middle stays clear." },
+    { "do": "Try the same on an oval, a rectangle with a corner radius, and a closed Pen path.", "shot": "2026-12-16-inner-glow-unfilled-before-after.png" },
+    { "do": "Add Shadow and set it to Inner on the outline-only rectangle: the shadow gathers under the top edge, inside." },
+    { "do": "Tick Fill again: the glow looks exactly as it did before this change." }
+  ],
+  "evaluate": [
+    "Does the glow on an outline-only box read as the same effect you get on a filled box?",
+    "Is it right that the glow also tints the outline itself (it lies over the border, as on a filled shape)?",
+    "On an open Pen path the inner glow still shows only on the line. Is that what you expect, or should an open path glow inside the shape its ends would close?"
+  ],
+  "rough": [
+    "Measured inside each 240 by 180 shape (pixels changed from the background, inset past the outline): rectangle 0% before, 39.6% after; oval 3.7% to 36.2%; rounded box 1.0% to 39.0%; closed Pen path 4.8% to 41.7%; inner shadow 0% to 29.9%; fill at 0% opacity 0% to 39.6%, identical to no fill. The before numbers above zero are the outline itself crossing the measured area.",
+    "A filled box and an open Pen path render byte-identical to before (compared PNGs from the same renderer before and after the change).",
+    "The glow lies over the outline as it does over a filled shape's edge, so a red outline turns purple-blue under a blue glow. Same as the filled case; left as is.",
+    "SVG export draws no inner effects for any shape yet, filled or not; unchanged here.",
+    "No mock covers this surface."
+  ]
+}

@@ -3241,7 +3241,22 @@ public final class DocumentRenderer: @unchecked Sendable {
                         castStandIn: true, playing: playing)
             }
             : nil
-        image = shadowed(image, glows: glows, shadows: shadows, castFrom: castFrom)
+        // A closed shape whose fill does not cover its inside (an outline, a
+        // fill at nought) casts its inner glow and inner shadow across the
+        // whole inside, read off the same layer drawn with its inside solid
+        // (`InsideStandIn.swift`). Everything else reads off what it paints.
+        let castsInside = shadows.contains { $0.paints && $0.kind == .inner }
+            || glows.contains { $0.paints && $0.kind == .inner }
+        let insideFrom: CIImage? = castsInside
+            ? layer.insideStandIn.flatMap { solid in
+                ciImage(for: solid, origin: origin, in: document, store: store, backdrop: backdrop,
+                        onDesignedSurface: onDesignedSurface, contentScale: contentScale,
+                        magnifyNearest: magnifyNearest, space: space, projection: projection,
+                        castStandIn: true, playing: playing)
+            }
+            : nil
+        image = shadowed(image, glows: glows, shadows: shadows, castFrom: castFrom,
+                         insideFrom: insideFrom)
         let finished = glazed(faded(image, opacity: layer.style.opacity), silhouette: silhouette,
                               backdrop: backdrop, radius: layer.style.backgroundBlurRadius,
                               zoom: layer.style.backgroundBlurZoom)
@@ -4448,7 +4463,8 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// into it (`docs/design/shape-parts.md`, "How the list grows"). A list of
     /// one drop shadow paints exactly what one shadow always painted.
     private func shadowed(_ image: CIImage, glows: [GlowEffect] = [],
-                          shadows: [ShadowStyle], castFrom: CIImage? = nil) -> CIImage {
+                          shadows: [ShadowStyle], castFrom: CIImage? = nil,
+                          insideFrom: CIImage? = nil) -> CIImage {
         // A glow IS a shadow with nowhere to fall, so it is drawn down this
         // same path rather than through a second halo engine that would have
         // to be kept in step with the first (`GlowEffect.asShadow`).
@@ -4463,12 +4479,14 @@ public final class DocumentRenderer: @unchecked Sendable {
         // Every one of these reads its silhouette off `result`, whose alpha is
         // the layer's own throughout: an inner cast is clipped back to the
         // silhouette, so it changes what the layer is COLOURED and never what
-        // it covers.
+        // it covers. The one exception is `insideFrom`, a closed shape's whole
+        // inside where its own fill leaves it uncovered: an outline's inner
+        // glow lights the inside of the outline, as it would with a fill.
         for glow in lit.filter({ $0.kind == .inner }).reversed() {
-            result = innerShadowed(result, shadow: glow)
+            result = innerShadowed(result, shadow: glow, inside: insideFrom)
         }
         for shadow in painted.filter({ $0.kind == .inner }).reversed() {
-            result = innerShadowed(result, shadow: shadow)
+            result = innerShadowed(result, shadow: shadow, inside: insideFrom)
         }
         // Then behind, nearest the eye first: each one goes UNDER what is
         // already there, so the last entry in the list ends up furthest back.
@@ -4546,12 +4564,15 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// of darkness lands under whichever edge the shadow is thrown from. It is
     /// then clipped back to the silhouette, which is the whole difference from
     /// a drop shadow: an inner shadow never puts a pixel outside its layer.
-    private func innerShadowed(_ image: CIImage, shadow: ShadowStyle) -> CIImage {
-        let box = image.extent
+    ///
+    /// `inside`, when given, is what counts as the layer's inside in place of
+    /// what it paints: a closed shape drawn with its inside solid.
+    private func innerShadowed(_ image: CIImage, shadow: ShadowStyle, inside: CIImage? = nil) -> CIImage {
+        let box = inside.map { image.extent.union($0.extent) } ?? image.extent
         guard !box.isInfinite, !box.isEmpty else { return image }
         let color = ciColor(hex: shadow.colorHex, alpha: shadow.opacity)
         // The layer's own alpha, as a mask: what is in, and how much.
-        let mask = image.applyingFilter("CIColorMatrix", parameters: [
+        let mask = (inside ?? image).applyingFilter("CIColorMatrix", parameters: [
             "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 0),
             "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0),
             "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0),
