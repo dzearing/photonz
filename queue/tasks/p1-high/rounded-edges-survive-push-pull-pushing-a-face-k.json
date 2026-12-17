@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.061,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:10:57.894Z",
-  "updated": "2026-12-17T15:11:26.530Z",
+  "updated": "2026-12-17T18:53:32.861Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"also, if i extrude this face, the round edge goes away\". Pictures: queue/audits/2026-12-17-user-push-rounded-before.png (face 'Front 2', 2 x 1 m, a strip of the front of a rounded cube, picked with the push tool) and -after.png (pushed 1.25 m: no rounds left, the front pushed as a whole box, and a torn notch at the bottom right).\n\nSuspect, not confirmed: rounds are stored per edge id on the body (ModelerBody.softenings, Sources/PhotonzCore/ModelerBody.swift line 65; ModelerSoften.swift) and built only at tessellation (ModelerTessellate.swift lines 34 and 138). Push-pull rebuilds or renumbers edges and does not carry softenings to the moved edges, so the rounds are lost, or a stale id lands on a wrong edge, which may be the torn notch. Also check why pushing a strip appears to move the whole front. Same root family as a-rounded-edge-is-the-edges-you-see-clicking-the (picking and snapping on the sharp corner); a shared fix (a stable mapping from softened edges through edits) may serve both, but keep each task's acceptance.",
@@ -33,6 +33,41 @@
     {
       "t": "2026-12-17T15:11:26.529Z",
       "note": "USER, 2026-12-17 07:10: \"if i bevel and then extrude the new face, the whole model disappears\" (round all four front edges, pick the front face that is left, 2 x 2 m, push it: the whole solid vanishes; queue/audits/2026-12-17-user-bevel-then-push-vanishes.png). Then: \"these are basic features and this feels untested and unpolished\". Add to acceptance: pushing a face whose every edge is rounded keeps the solid and its rounds; a body that would come out empty or broken is refused with one sentence and left as it was, never drawn as nothing."
+    },
+    {
+      "t": "2026-12-17T17:43:14.165Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-17T18:25:42.587Z",
+      "note": "Reproduced in PhotonzCore (scratch test, 2 m cube, rounds 0.193): after any push the softenings still name the old edge ids (5, 11, 13, 18 MISSING EDGE), so the rounds vanish; with only the front's four edges rounded every softening points at a gone edge and softened() returned 0 triangles (volume 0): the user's 'whole model disappears'. With all twelve rounded, the length edges merged in tidy() kept or lost their round by dictionary order (19 lost, 6/8/21 kept): the torn corner. Splitting a rounded edge left the second half sharp (dropped [11,13] at build). Pushing a strip in core moves only the strip."
+    },
+    {
+      "t": "2026-12-17T18:25:42.688Z",
+      "note": "Fix: splitEdge gives both halves the round; mergeStraight keeps a round either part had; pushPull moves each outline edge's round to its moved copy and then settles (settleSoftenings: a touched round that can no longer be built is taken off and named with a reason; a body that still does not close throws and is put back); softened() with every round gone builds the plain faces instead of nothing. Toast via ModelerSession.roundsNotice ('Dropped 3 rounds: too short'). Tests: ModelerRoundsThroughPushTests (8), all of which fail on the old code (checked by stashing the fix). Push on a rounded cube 5.5 ms debug vs 0.4 plain."
+    },
+    {
+      "t": "2026-12-17T18:48:56.474Z",
+      "note": "Verified live in the probe (grants on, screen unlocked): walk B (agent steps) rounded cube, split, strip pushed 1.25: only the strip moved, every round kept, no tear; undo shows the split rounded cube, redo the push. Walk C by hand (P, click front, type 1.25, Return) on a front-bevelled cube: grows to 3.25 deep with the bevels carried, no vanish; push in -1.7: toast 'Dropped 4 bevels: too short', 0.3 m slab whole. modeler-house-walk and modeler-follow-path-blend-walk ok. Pictures queue/audits/2026-12-17-rounds-push-*-sc.png, all opened and checked."
+    },
+    {
+      "t": "2026-12-17T18:48:56.563Z",
+      "note": "Chose dropping a round with no room over shrinking it because the checklist says dropped with a note; the toast names count and reason, not which edges (left rough: a person would see which, since those corners are sharp now; not filed)."
+    },
+    {
+      "t": "2026-12-17T18:48:56.650Z",
+      "note": "left rough, not filed: (1) the view does not reframe after a push grows the box past the window (SketchUp does not either); (2) a push through a wall does not carry the pushed face's rounds to the hole's far rim (an edge case, nobody has hit it); (3) no model-eval brief added: this fixes how an existing step behaves and adds no capability, so the skill line in modeling-hard-surface.md is the change."
+    },
+    {
+      "t": "2026-12-17T18:48:56.739Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-17T18:53:32.859Z",
+      "note": "Rounds now survive push-pull: a pushed face carries its rounds, lengthened edges stay round end to end, split edges keep the round on both halves, new sides are sharp, a round with no room is taken off with a toast (Dropped 4 bevels: too short), and a solid whose rounds all failed draws sharp instead of vanishing. Commit 1ac0d05e1; ModelerRoundsThroughPushTests (8, each failing on the old code); verified in the probe (strip push, undo/redo, hand push of a bevelled front, push too far); audit queue/audits/2026-12-17-rounded-edges-survive-push-pull-pushing-a-face-k.json. Full suite green."
     }
-  ]
+  ],
+  "started": "2026-12-17T17:43:14.164Z",
+  "walks": [],
+  "completed": "2026-12-17T18:53:32.860Z"
 }
