@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.205,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T04:19:58.493Z",
-  "updated": "2026-12-17T04:19:58.640Z",
+  "updated": "2026-12-17T07:49:39.882Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-16: \"i think the common problem is repeating textures. I see it here in your examples. Or the scale of the texture is wrong (too small usually). Not sure how we can deal with that to make things a little more randomized, especially for wood\".\n\nSeen in the runner's own audits: queue/audits/2026-12-16-photo-material-6-repeat-as-taken-vs-made-to-tile.png (left: the same knot four times on a 2x2 grid plus a visible seam; right, 'made to tile': four identical knot columns), and 2026-12-16-material-patterns-2-textured-whole-model-sc.png (Raw Wood + Stripes at 15 cm on a 2 x 1.2 x 0.8 m cabinet: flat shaded strips with no grain, front face blank).\n\nCode: photo materials are one tile made seamless in Sources/PhotonzRender/PhotoMaterialLibrary.swift (TileablePhoto, sheet up to `largest` px) and repeated straight; code patterns in Sources/PhotonzCore/MaterialPattern.swift (kinds stripes/cells/photo, `size`) and Sources/PhotonzRender/MaterialPatternShader.swift. Known techniques: per-cell random offset/rotation (texture bombing), Heitz and Neyret 2018 histogram-preserving stochastic tiling (3 hex-grid samples, cheap in a shader), procedural wood as a 3D grain field (rings + noise warp) cut per board so each board is a different slice. Per-board random values from a hash of the board index plus a stored seed, so renders are deterministic.\n\nOverlaps: materials-go-on-any-part-of-a-model-and-lie-on-i (in progress, placement/scale/relief) owns placement; this task owns variation and true-size defaults and builds on it. realistic-wood-species-grain-cuts-and-finishes-p (seq 0.21) owns species, cuts and floor layouts; it must use this task's per-board variation rather than inventing its own, so this one is sequenced just before it. architectural-surfaces-... (0.22) gets the same no-repeat rule for marble, tile, carpet.",
@@ -32,6 +32,35 @@
     {
       "t": "2026-12-17T04:19:58.638Z",
       "note": "seq 365 -> 0.205"
+    },
+    {
+      "t": "2026-12-17T05:38:18.185Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-17T05:42:48.703Z",
+      "note": "plan: (1) core: true-size start numbers per material (wood boards 14 cm x ~1.65 m, grain 4 mm), a grain spacing on the pattern, Vary = next seed; (2) shader: photo laid by hex stochastic tiling (Heitz/Neyret-style, variance-preserving blend, per-patch random offset and mirror, no rotation so grain keeps its way); stripes become a 3D lattice of boards so every face carries them, each board a random length (0.56-1.44 of mean) and its own slice of a continuous grain field (heart offset, tilt, tone, figure); (3) a flat swatch renderer + FFT autocorrelation measure to score repeats before/after; (4) Vary in the Pattern dropdown (mock says no more rows), grain on set_model, skill. Adversarial: a Photoshop/SketchUp user expects a texture to just not tile visibly and to come at real size; random lengths and board-per-board grain are what Twinmotion/Enscape floors do; risk is blending mush (edge energy bar) and boards on end faces (end grain rings from the same field so grain turns the corner)."
+    },
+    {
+      "t": "2026-12-17T05:57:15.012Z",
+      "note": "before (flat swatch + FFT autocorrelation, MaterialRepeatTests): knotted-board photo at 0.6 m on a 4x3 m wall repeats at 1.000 (0, 36 px); stripes boards all 1.652 m long; a part's front face under whole-part boards has spread 0.0 (blank); today's Raw Wood + Stripes floor scores 0.327. Swatch matches a CPU straight repeat to 1e-7."
+    },
+    {
+      "t": "2026-12-17T07:28:32.030Z",
+      "note": "owns these walks: modeler-units-walk"
+    },
+    {
+      "t": "2026-12-17T07:49:11.359Z",
+      "note": "not done yet: 2026-12-16-materials-never-visibly-repeat-and-come-at-true.json rough line 8 (\"Vary is the last item in the Pattern menu rather than its own row, because the mock says…\") differs from the mock and names nothing that settles it"
+    },
+    {
+      "t": "2026-12-17T07:49:39.880Z",
+      "note": "Landed e770fe199. Boards made by code: solid 3D lattice, each board its own length (stagger 15 cm) and cut of grain, every face. Photos laid in random patches (whole-pixel offsets, rows/tiles kept on their grid). True size per material; Pattern > Vary saved as seed; new grain argument in the skill. Repeat before/after: wood photo 1.003 -> 0.105, stone 1.005 -> 0.040, boards 0.459 -> 0.269, laminate 1.003 -> 0.565 that is only its row joints (0.03 above its row; standout measure added and tested). Sharpness within 2.3%, render +4 to +6%, app growth ~35 KB source. Audit queue/audits/2026-12-16-materials-never-visibly-repeat-and-come-at-true.json, reel 2026-12-17-floors-that-never-repeat.mp4. Wood realism (pine-like vs oak) logged on realistic-wood-species-grain-cuts-and-finishes-p; frame members can show a board joint across them (logged here). CI not claimed: main is red on another task."
     }
-  ]
+  ],
+  "started": "2026-12-17T05:38:18.184Z",
+  "walks": [
+    "modeler-units-walk"
+  ],
+  "completed": "2026-12-17T07:49:39.881Z"
 }
