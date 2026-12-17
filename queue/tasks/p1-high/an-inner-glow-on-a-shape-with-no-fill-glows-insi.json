@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 0.06,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T23:44:49.024Z",
-  "updated": "2026-12-16T23:44:49.169Z",
+  "updated": "2026-12-17T00:47:15.499Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-16: \"if i apply an inner glow to an object without a fill, it doesn't appear. (for example a rectangle)\". Not reproduced in the app from the intake window (the MCP cannot set an inner glow); the runner must reproduce first.\n\nSuspected cause, from the code: Sources/PhotonzRender/DocumentRenderer.swift, innerShadowed(_:shadow:) about line 4549, which inner glows also use (shadowed() turns each GlowEffect into a ShadowStyle via GlowEffect.asShadow and runs it through innerShadowed, line 4467). Its mask is the rendered layer's own alpha (CIColorMatrix keeping A). With no fill, the alpha is only the outline's 2 pt, so the glow is clipped to the thin stroke and reads as nothing. Photoshop draws a shape's inner effects inside the shape even when its fill is 0 percent.\n\nLikely fix: for a closed shape layer (rectangle, ellipse, rounded rectangle, closed path), build the inner-effect mask from the shape's filled outline (the same path the fill would paint, antialiased the same way), not from what was painted; keep the painted alpha for everything else. Watch the comment at line 4462: inner casts must not change what the layer COVERS, so the glow lands only inside the outline and the layer's hit area is not grown. Check LayerEffects.swift around line 835 ('an inner glow on a shape that is already bright reads as nothing') in case a guard there also hides it.",
@@ -30,6 +30,29 @@
     {
       "t": "2026-12-16T23:44:49.168Z",
       "note": "seq 4120 -> 0.06"
+    },
+    {
+      "t": "2026-12-17T00:12:02.205Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-17T00:16:17.111Z",
+      "note": "Reproduced with a render test (Tests/PhotonzRenderTests/UnfilledInnerGlowRenderTests.swift, Scripts/test.sh --filter UnfilledInnerGlowRenderTests): unfilled rectangle, oval, rounded box and closed Pen path with the default inner glow light 0.0 of the band 4 to 12 pt inside the edge (edgeBandCoverage -> 0.0); inner shadow alpha under the top edge 0. Filled box, open path, line, arrow, picture pass. Cause confirmed: innerShadowed clips to the painted alpha, which is the 2 pt outline."
+    },
+    {
+      "t": "2026-12-17T00:47:15.322Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-17T00:47:15.403Z",
+      "note": "Fix: Sources/PhotonzRender/InsideStandIn.swift + DocumentRenderer innerShadowed(inside:). Probe walk at Next defaults (no flags; rectangle, Fill off, Glow > Inner) shows the glow inside the outline; pictures in the audit, looked at: before shows only the tinted line, after shows the glow fading in from every edge. Not filed (below bar): SVG export draws no inner effects for any shape; open paths keep reading their line (asked in the audit's evaluate). CI red is owned by main-s-ci-goes-green-again-a-glass-test-that-fai. Full suite: one load-sensitive perf p95 (AlignmentRedragPerfTests) over budget in the full run, passes alone at 33 ms vs 60."
+    },
+    {
+      "t": "2026-12-17T00:47:15.497Z",
+      "note": "Inner glow and inner shadow on an outline-only rectangle, oval, rounded box or closed Pen path now glow across the shape's inside (interior coverage 0% -> ~40%); filled shapes and open paths byte-identical. Render tests UnfilledInnerGlowRenderTests, probe walk at Next defaults, audit queue/audits/2026-12-16-inner-glow-unfilled.json. Commit a5311ba6b."
     }
-  ]
+  ],
+  "started": "2026-12-17T00:12:02.204Z",
+  "walks": [],
+  "completed": "2026-12-17T00:47:15.498Z"
 }
