@@ -1,0 +1,33 @@
+{
+  "id": "a-model-stands-on-the-floor-in-one-shared-3d-wor",
+  "title": "A model stands on the floor in one shared 3D world: wheels touch the ground in every frame while the view moves round it",
+  "goal": "In the sports car reel the car seems to tip up off the floor near the end, its wheels not planted. A model, its floor, its shadow and its reflection must all live in one 3D world, so when the view swings or lowers around the car, the car stays planted and the floor, shadow and reflection move with it exactly as they would on a real set.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.065,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T14:30:39.271Z",
+  "updated": "2026-12-17T14:30:39.414Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17: \"i noticed at 44s at the end, the car almost seems to be angled off the ground, its wheels are not cemented on the ground. What is going on, is this true 3d or a layer on a layer separately animated in different coordinate systems?\" Frame: queue/audits/2026-12-17-user-car-floor-speckle-44s.png (front wheels' reflections fall well below and left of the tyres; the shadow under the nose looks detached).\n\nSuspect, NOT confirmed: Scripts/sports-car-reel.mjs lines 206 to 213 key the model layer's rotationY from 38 to -58 degrees and rotationX ('tip') from -15 to -7 over the film. The glossy floor and the light come from set_light on the canvas (the lit room, Sources/PhotonzCore/LitRest.swift, LitStage.standSolid), not from the model. If rotationX tips the model inside its layer while the room's floor stays level, the car pitches 7 to 15 degrees against the floor, changing as it goes: two coordinate systems, which is what the user guessed. Check whether LitRest lets a tipped model come to rest, and whether a model layer's tip turns the object or the view. Related: 3d-models-as-layers-a-real-object-in-the-scene-l (done or open, check), the floor-2 measure in StageFloors.swift, the car reel task a-reel-of-a-highly-detailed-sports-car-being-bui.",
+  "acceptance": [
+    "Reproduce first, and answer the user's question in the audit in plain words: is the car true 3D standing on a 3D floor, or a model layer turned on its own over a floor drawn separately? Show it with frames of the car reel at 0, 22 and 44 s and the numbers: the gap between each tyre's lowest point and the floor, and the car's pitch against the floor.",
+    "Measured bar, which today's reel must FAIL: through any camera move (orbit, tilt up or down, dolly, height change), every tyre's contact point stays within 1 px of the floor at 1080p, the car's pitch against the floor holds within 0.2 degrees, and its contact shadow and reflection start at the tyres. Watch_video's stageFloors floor 2 (things on a floor stand on it) catches a tipped or floating model, not just a sunken one.",
+    "Moving the view round a model is a camera move in the same world as the floor (orbit, tilt, height), not a tilt of the model layer against a floor that stays put. If tilting a model layer (rotationX, 'tip') keeps meaning tipping the object itself, the agent tools and the reel recipes stop using it to mean 'look from higher', and the shipped skill says which to use.",
+    "The car reel's last 15 s re-rendered with the fix, wheels planted throughout, frames stepped one by one in the audit.",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T14:30:39.273Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T14:30:39.413Z",
+      "note": "seq 405 -> 0.065"
+    }
+  ]
+}

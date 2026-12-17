@@ -1,0 +1,35 @@
+{
+  "id": "rendered-light-is-smooth-no-static-or-speckle-on",
+  "title": "Rendered light is smooth: no static or speckle on floors, walls, glass or paint, in drafts and in final exports",
+  "goal": "Modelled scenes come out covered in sparkling static: white specks scattered across a glossy floor around a model, grain in the soft light on the back wall, glitter on windscreens and paint. Real light on a smooth floor is soft and even; speckle should only ever appear when a surface really is gritty. Every render, from the live view to a draft to the final export, comes out clean.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.065,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T14:30:39.019Z",
+  "updated": "2026-12-17T14:30:39.167Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17, on the sports car reel draft 1 at 44 s: \"the ground appears to have serious static. I think this is a critical problem with the rendering and maybe lighting computation. There isn't a clear reason to me why i'm seeing speckling on the floor. This has come up in many of the renderings ... The rendering should have been extremely smooth and light only causes speckling when the texturing of the floor is gritty. Most of the time, light becomes diffused and distributed naturally so that speckling like this is soft and non visible.\" Pictures: queue/audits/2026-12-17-user-car-floor-speckle-screenshot.png and -44s.png (the draft frame, 852x480).\n\nWhat I saw, not yet proven: specks cluster on the floor around and under the car and on the windscreen, and the back-wall light patch is grainy. Suspects, each to be measured: (1) glass caustics, Sources/PhotonzRender/LightTransport.swift about line 1488: photons thrown at every glass solid from every light, perJob = samples x 65,536 capped at 4M; a car's windscreen and lights are glass solids, and a draft's low sample count makes the photons sparse, which lands as dots; (2) fireflies from glossy bounces, LightTransportShaders.swift about line 2250 already handles one such path ('a rare and far too bright speck on a dark glossy floor'), others may remain; (3) sample counts: Quality.export is 48 samples, .moving 4, .preview 4 (LightTransport.swift lines 43 to 68); which one a draft: true, 480p export uses is not checked. The earlier sparkle at a pane's foot (reel-lessons floor 5, fixed 2026-12-12) was caustics drawn on the wrong surface; this may be a cousin. No denoiser found in LightTransport.\n\nThe car reel task (a-reel-of-a-highly-detailed-sports-car-being-bui) needs this for its final; it should not hand-tune around it.",
+  "acceptance": [
+    "Reproduce first: render the user's frame (queue/reels/2026-12-17-a-sports-car-built-in-the-modeler-draft-1.mp4 at 44 s, Scripts/sports-car-reel.mjs, or its saved .photonz) as draft and as final export, and say in the audit which share of the specks comes from which source, measured by turning each off in turn: glass caustic photons, glossy floor reflections of small bright highlights (fireflies), too few samples, the haze or the area light on the wall. Do not fix before this is measured.",
+    "Measured bar, which today's frame must FAIL: on a smooth glossy or matte floor, a smooth wall and the car's paint and glass, the share of pixels brighter than their 9 x 9 neighbourhood median by more than 0.1 (linear) is under 0.05 percent, and the local standard deviation in flat regions is under 1.5 levels of 255, at both draft and export quality. Before and after numbers in the audit.",
+    "Fixes at the source, not by smearing the picture: for example clamping or path-regularising rare high-energy paths, enough and better-distributed caustic photons (or caustics only where glass really focuses light), sample counts that scale with what the scene needs, and a denoiser guided by albedo, normals and depth so edges, text and fine textures (wood grain, a gritty floor) stay as sharp as before (edge energy on a textured floor and on readable words within 5 percent of today's).",
+    "A floor whose material is really gritty still shows its grain: an explicit check of a rough concrete floor before and after.",
+    "Draft exports are clean too: a draft may be smaller or lower res, never noisier. The live modelling view settles to clean within a second of the camera stopping.",
+    "Cost: final export time per 1080p frame within 1.5x today's, measured; app growth under 3 MB.",
+    "Full-size crops of floor, wall, glass and paint before and after, plus a re-export of the car reel's last 10 s, in an audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T14:30:39.021Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T14:30:39.166Z",
+      "note": "seq 405 -> 0.065"
+    }
+  ]
+}
