@@ -502,6 +502,8 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         edge.end = v
         edges[edgeID] = edge
         let second = addEdge(edge.curve, v, oldEnd)
+        // Both halves keep the round the whole edge had.
+        if let s = softenings?[edgeID] { softenings?[second] = s }
         for (fid, var f) in faces {
             var changed = false
             for li in f.loops.indices {
@@ -532,13 +534,25 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// becomes a solid; a face of a solid grows the solid or cuts into it, and
     /// sides that land in line with the faces beside them join those faces.
     /// With `newFace` the face is copied out instead of moved, leaving its old
-    /// outline as a seam. Returns the moved face.
+    /// outline as a seam. Rounds on the face's outline move with it, rounds
+    /// elsewhere stay, and the sides it stands up are sharp. Returns the moved
+    /// face.
     @discardableResult
     public mutating func pushPull(_ faceID: Int, by distance: Double, newFace: Bool = false) throws -> Int {
+        try pushPullSettling(faceID, by: distance, newFace: newFace).face
+    }
+
+    /// `pushPull`, also naming every round it had to take off because it
+    /// could no longer be built (an edge too short for it, or no longer
+    /// between two flat faces at an angle).
+    public mutating func pushPullSettling(_ faceID: Int, by distance: Double,
+                                          newFace: Bool = false) throws -> (face: Int, droppedRounds: [ModelerDroppedRound]) {
         let saved = self
         do {
             let r = try pushPullUnchecked(faceID, by: distance, newFace: newFace)
-            if check(changedSince: saved).isEmpty { return r }
+            if check(changedSince: saved).isEmpty {
+                return (r, try settleSoftenings(since: saved))
+            }
         } catch {
             self = saved
             throw error
@@ -601,10 +615,22 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             throw ModelerError.blocked(at: free)
         }
         let sides = try extrude(faceID, by: distance)
+        // A round on the face's outline moves with the face: the edge it was
+        // on is now the foot of a side (or gone, joined into the face beside
+        // it), and the edge the face carries out is the corner it rounded.
+        if let map = softenings, !map.isEmpty, let moved = faces[faceID] {
+            // `extrude` swaps each edge of the loops for its moved copy in place.
+            for (o, n) in zip(face.loops.flatMap { $0.map(\.edge) }, moved.loops.flatMap { $0.map(\.edge) }) {
+                guard let s = map[o] else { continue }
+                softenings?[n] = s
+                softenings?[o] = nil
+            }
+        }
         if !newFace {
             for (side, oldEdge) in sides { joinIfInLine(side, across: oldEdge) }
             tidy()
         }
+        pruneSoftenings()
         return faceID
     }
 
@@ -849,6 +875,10 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         guard usesCount == plan.count * 2 else { return false }
         edges[e1] = Edge(curve: .line, start: far1, end: far2)
         edges[e2] = nil
+        // One edge now runs the length of both: it keeps the round either
+        // had (an edge a push lengthened stays round its whole length).
+        if let s = softenings?[e1] ?? softenings?[e2] { softenings?[e1] = s }
+        softenings?[e2] = nil
         // Later positions first, so earlier ones in the same loop stay put.
         for step in plan.sorted(by: { $0.index > $1.index }) {
             guard var f = faces[step.face] else { continue }
@@ -961,6 +991,11 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// face that is new or different from `old`, its edges, and the solids it
     /// belongs to.
     func check(changedSince old: ModelerBody) -> [String] {
+        check(only: changedFaces(since: old))
+    }
+
+    /// Every face that is new or different from `old`, or whose corners moved.
+    func changedFaces(since old: ModelerBody) -> Set<Int> {
         var touched = Set<Int>()
         for (fid, f) in faces where old.faces[fid] != f { touched.insert(fid) }
         // A face whose corners moved is changed too, though its loops are not.
@@ -971,7 +1006,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
                 if f.loops.contains(where: { l in l.contains { movedVertices.contains(start(of: $0)) } }) { touched.insert(fid) }
             }
         }
-        return check(only: touched)
+        return touched
     }
 
     func check(only: Set<Int>?) -> [String] {

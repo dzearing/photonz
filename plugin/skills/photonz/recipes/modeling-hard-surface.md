@@ -43,11 +43,11 @@ then how far the cut runs back along each face, `"segments": n` its flat
 steps. `{"soften": {"face": id}}` takes every edge of a face, `{"solid": id}`
 every edge of its solid, `"all"` the body's. Soften an edge again to change
 it; `"shape": "sharp"` takes it off. Corners where softened edges meet blend
-on their own, so soften one now and its neighbour later. Do it last: the
-faces stay sharp underneath, so ids and sizes keep reading as drawn. The
-answer's `softened` lists each edge with `size` and `largest`: a size past
-`largest` was clamped to it, so a round meant to be a full half circle (a
-pill) wants `largest` read first. Straight edges between flat faces only:
+on their own. Faces stay sharp underneath (ids read as drawn), and a later
+split or pushPull keeps rounds: a pushed face takes its rounds along, new
+sides are sharp, a round with no room is dropped. `softened` lists each
+edge with `size` and `largest` (a size past it was clamped): a full half
+circle (a pill) wants `largest` read first. Straight edges between flat faces only:
 a circle's rim and a sweep's edges are refused, in words.
 
 ## Hollow shells

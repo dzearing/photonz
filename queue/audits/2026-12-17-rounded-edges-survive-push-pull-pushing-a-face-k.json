@@ -1,0 +1,29 @@
+{
+  "feature": "Rounded edges survive push-pull",
+  "epic": "modeler-3d",
+  "summary": "Pushing or pulling a face on a rounded or bevelled solid now keeps the rounds: the pushed face carries its rounds with it, edges that run longer stay round end to end, and the solid never tears or disappears. A round with no room left is taken off with a short toast saying why.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from the probe (Screen Recording granted, screen unlocked) driven by two walks run outside the repo: a 2 m cube rounded 0.193 m, split and pushed (agent steps, then undo and redo), and a 2 m cube with its front edges bevelled, pushed by hand with the Push Pull tool.",
+  "switched": {},
+  "try": [
+    { "do": "Before: your strip pushed out lost every round and tore at the bottom right; your bevelled front pushed out made the whole solid vanish.", "shot": "2026-12-17-user-push-rounded-after.png" },
+    { "do": "Make a 2 m box in the modelling view, press B and round every edge.", "shot": "2026-12-17-rounds-push-1-rounded-sc.png" },
+    { "do": "Draw a line across the front with L to split off a strip.", "shot": "2026-12-17-rounds-push-2-split-sc.png" },
+    { "do": "Press P, click the strip, type 1.25 and press Return: only the strip comes out, and its rounds come with it.", "shot": "2026-12-17-rounds-push-3-strip-pushed-sc.png" },
+    { "do": "Press Cmd-Z: the split cube is back with every round. Press Shift-Cmd-Z to push again.", "shot": "2026-12-17-rounds-push-4-undone-sc.png" },
+    { "do": "On a new box, bevel only the four front edges, then press P, click the front and type 1.25: the box grows and the bevels move out with the front.", "shot": "2026-12-17-rounds-push-7-bevelled-pushed-sc.png" },
+    { "do": "Undo, then push the front in by -1.7: the box is too thin for the bevels, so they come off and a toast says Dropped 4 bevels: too short.", "shot": "2026-12-17-rounds-push-8-too-far-sc.png" }
+  ],
+  "evaluate": [
+    "When a strip is pushed out, is a sharp inside corner where it meets the rest of the front what you expect?",
+    "When the box grows, should the long edges stay round their whole new length (they do now)?",
+    "When a push leaves no room for a round, would you rather it shrink to fit than come off?",
+    "Does Dropped 4 bevels: too short tell you enough, or do you want the edges picked too?"
+  ],
+  "rough": [
+    "No mock covers rounds through a push; this follows SketchUp's push-pull with the rounds kept as settings, as the task asks.",
+    "A round with no room is taken off, not shrunk to fit, as the task's checklist asks; the toast says how many and why but does not point at which edges (the agent's answer lists every round that is left).",
+    "The modelling view does not reframe after a push that grows the box past the window, so the first bevelled push runs off the left edge until Frame All.",
+    "Pushing a face through to the far side of a wall (a hole) does not carry the face's rounds to the hole's far rim; rounds there stay on the near rim or are taken off if they no longer fit.",
+    "A push on a rounded solid costs about 5.5 ms (debug build) against 0.4 ms on a sharp one, since it checks the rounds still close; drawing the rounded solid each frame (18 ms debug) still costs more."
+  ]
+}

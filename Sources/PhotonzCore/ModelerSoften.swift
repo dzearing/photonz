@@ -62,6 +62,17 @@ public struct ModelerSoftening: Hashable, Codable, Sendable {
     public static let defaultProfile = 0.5
 }
 
+/// A round an edit took off because it could no longer be built: the edge it
+/// was on, how it was softened, and why, in a person's words.
+public struct ModelerDroppedRound: Hashable, Sendable {
+    public var edge: Int
+    public var softening: ModelerSoftening
+    /// Why, as a sentence's end ("its edge is now too short for it").
+    public var why: String
+    /// Why, in a word or two for a toast ("too short").
+    public var label: String
+}
+
 /// What a soften step did: the edges softened, and any whose size was too
 /// big for the faces beside it, with the size each was clamped to.
 public struct ModelerSoftenResult: Hashable, Sendable {
@@ -206,6 +217,50 @@ extension ModelerBody {
     public mutating func unsoften(_ edgeIDs: [Int]) {
         for id in edgeIDs { softenings?[id] = nil }
         if softenings?.isEmpty == true { softenings = nil }
+    }
+
+    /// After an edit (a push-pull): every round on an edge the edit touched
+    /// that can no longer be built is taken off, and each is named with the
+    /// reason; rounds the edit did not touch are left exactly as they were.
+    /// Throws, for the caller to put the body back, when what is left still
+    /// does not close.
+    @discardableResult
+    mutating func settleSoftenings(since old: ModelerBody) throws -> [ModelerDroppedRound] {
+        pruneSoftenings()
+        guard let map = softenings, !map.isEmpty else { return [] }
+        let touchedFaces = changedFaces(since: old)
+        var touched = Set<Int>()
+        for fid in touchedFaces { for l in faces[fid]?.loops ?? [] { for c in l { touched.insert(c.edge) } } }
+        for (id, s) in map where old.softenings?[id] != s { touched.insert(id) }
+        var dropped: [ModelerDroppedRound] = []
+        func drop(_ id: Int, _ why: String, _ label: String) {
+            guard let s = softenings?[id] else { return }
+            softenings?[id] = nil
+            dropped.append(ModelerDroppedRound(edge: id, softening: s, why: why, label: label))
+        }
+        for id in map.keys.sorted() where touched.contains(id) {
+            guard let s = map[id] else { continue }
+            if let problem = softenProblem(id) {
+                drop(id, problem, problem.contains("curved") ? "by a curved face" : "no edge left")
+            } else if let most = largestSoftSize(id, shape: s.shape), s.size > most * (1 + 1e-6) {
+                drop(id, "its edge is now too short for it", "too short")
+            }
+        }
+        for _ in 0..<8 where softenings?.isEmpty == false {
+            let built = softened(detail: .coarse)
+            // A round the edit did not touch that was already left sharp
+            // stays as the person set it.
+            let bad = built.dropped.intersection(touched).filter { softenings?[$0] != nil }
+            if bad.isEmpty {
+                guard built.isSound, !built.triangles.isEmpty else { break }
+                if softenings?.isEmpty == true { softenings = nil }
+                return dropped
+            }
+            for id in bad.sorted() { drop(id, "the corner it ends at cannot be rounded", "won't close") }
+        }
+        if softenings?.isEmpty == true { softenings = nil }
+        if softenings == nil { return dropped }
+        throw ModelerError.wouldBreak("the rounds would not close")
     }
 
     /// Forgets softenings of edges that no longer exist.
@@ -590,16 +645,17 @@ extension ModelerBody {
             }
         }
 
+        // With nothing left to soften this still builds the plain faces: a
+        // body whose rounds all failed is drawn sharp, never as nothing.
         var built: SoftBuild?
-        for _ in 0..<8 {
+        for _ in 0..<9 {
             let b = buildSoft(soft, cornersAt: cornersAt, uses: uses, detail: detail, tol: tol)
             if b.dropped.isEmpty { built = b; break }
             for id in b.dropped { soft[id] = nil }
             result.dropped.formUnion(b.dropped)
-            if soft.isEmpty { break }
         }
-        guard let built, !soft.isEmpty else {
-            result.isSound = soft.isEmpty
+        guard let built else {
+            result.isSound = false
             return result
         }
         result.isSound = built.sound

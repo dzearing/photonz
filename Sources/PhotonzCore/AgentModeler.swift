@@ -337,6 +337,8 @@ extension ModelerBody {
                 throw ModelerStepFailure(step: i + 1, words: failure.words, reason: failure.reason)
             }
         }
+        // A round on an edge an edit took away goes with it.
+        pruneSoftenings()
         return made
     }
 

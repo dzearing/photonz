@@ -760,7 +760,8 @@ final class ModelerController {
             heldSteps = []
             session.replaceBody(body)
             bump()
-            if let words = ModelerSession.followNotice(steps, before: before, after: body) { say(words) }
+            if let words = ModelerSession.followNotice(steps, before: before, after: body)
+                ?? ModelerSession.roundsNotice(steps, before: before) { say(words) }
         } catch {
             var trial = session.body
             var label = "Can't do that here"

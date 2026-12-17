@@ -210,3 +210,27 @@ extension ModelerPicker {
         return best
     }
 }
+
+// MARK: Rounds through a push
+
+extension ModelerSession {
+    /// What a push-pull did to rounds it could not keep, for the toast:
+    /// "Dropped 1 round: too short"; nil when every round came through (or
+    /// the steps were not a push-pull).
+    public static func roundsNotice(_ steps: [ModelerStep], before: ModelerBody) -> String? {
+        guard steps.count == 1, case .pushPull(.id(let face), let d, let newFace)? = steps.first,
+              before.softenings?.isEmpty == false else { return nil }
+        var trial = before
+        guard let dropped = try? trial.pushPullSettling(face, by: d, newFace: newFace).droppedRounds else { return nil }
+        return roundsNotice(dropped)
+    }
+
+    /// The toast for `dropped`: how many, and why when they share a reason.
+    public static func roundsNotice(_ dropped: [ModelerDroppedRound]) -> String? {
+        guard let first = dropped.first else { return nil }
+        let noun = dropped.allSatisfy { $0.softening.shape == .bevel } ? "bevel" : "round"
+        let count = dropped.count == 1 ? "1 \(noun)" : "\(dropped.count) \(noun)s"
+        let same = dropped.allSatisfy { $0.label == first.label }
+        return same ? "Dropped \(count): \(first.label)" : "Dropped \(count)"
+    }
+}
