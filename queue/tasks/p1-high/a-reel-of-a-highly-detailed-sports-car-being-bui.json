@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.07,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T13:24:16.536Z",
-  "updated": "2026-12-17T13:24:16.679Z",
+  "updated": "2026-12-17T13:31:14.271Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"make a new reel using everything so far to model and texture a highly detailed sports car. consider the body, the mechanical parts, don't just draw a stick figure. and show it being built in an animation.\"\n\nNot the same as a-hyper-detailed-sports-car-built-only-with-the (seq 210), which is the later proof of the full car toolset (subdivision cages, panels, studio light) and waits on those tasks. This one is NOW, with what has landed: true wedges and Follow Path (96aac0d98), smooth objects, bevel, parts/groups/components, 3D on the timeline, glowing solids and frosted glass, material placement and photo materials (11b7217fb, 06a8b49ae; materials-go-on-any-part-of-a-model-and-lie-on-i is still in progress), the one-take camera flight. Its gaps list should feed the toolset tasks; the 210 task can reuse its brief and parts.\n\nNo real car brands (repo is public; also no copying a real model). Reels: read queue/reel-lessons.md and plugin/skills/photonz/recipes/reels.md first; judge at full size, never from 256 px sheets. The MCP may drive a stale /Applications/Photonz.app: use the probe or check the version. Big models: watch orbit and render time; if the part count makes the app crawl, that is a finding for big-models-stay-workable-a-parts-list-to-browse (seq 190).",
@@ -33,6 +33,15 @@
     {
       "t": "2026-12-17T13:24:16.678Z",
       "note": "seq 405 -> 0.07"
+    },
+    {
+      "t": "2026-12-17T13:26:34.179Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-17T13:31:14.270Z",
+      "note": "USER, 2026-12-17: \"needs to be something like a lambo or ferrari, yes you can design but it must look impressive, sleek, refined. with the right colors, sheen, materials\". So: an original design in the Italian mid-engine supercar class, no real badge, name or exact copy. Low and wide (height about 1.1 m against 2.0 m width, 4.5 m long), cab-forward with a long rear deck over the engine, a sharp wedge nose, deep side intakes ahead of the rear wheels, big wheels filling the arches with little gap, a fast windscreen. Surfaces taut and clean, few strong character lines, nothing lumpy or boxy; if today's tools give faceted or blocky panels, smooth them (smooth objects, bevels, blends) until the silhouette reads sleek at full size. Colour: a signature supercar colour in deep gloss with clear-coat sheen (racing red, saturated yellow, or a dark metallic), against black gloss and carbon accents, polished or dark alloy rims, chrome or titanium exhaust tips, tinted glass, matte rubber, and the brake calipers in a contrast colour. Sheen: sharp highlights rolling along the body, reflections that follow its curves, lit as a studio would (soft overhead strip, rim light, dark glossy floor) so the shape reads from the reflections. Bar: shown beside photos of real supercars in the audit (for reference only, never in the reel), it must read as the same class in silhouette and finish at full size; a boxy, flat-shaded or toy-looking car fails and is reworked before the user sees it."
     }
-  ]
+  ],
+  "started": "2026-12-17T13:26:34.178Z"
 }
