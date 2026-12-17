@@ -1,0 +1,37 @@
+{
+  "id": "materials-never-visibly-repeat-and-come-at-true",
+  "title": "Materials never visibly repeat and come at true size: every board, stone and photo surface varies like the real thing, wood first",
+  "goal": "Today a material is one small patch copied over and over, so the same knot or streak marches across a surface in rows, and the default size is usually too small (boards and grain read like a miniature). Make every surface vary the way real material does, with no repeat a person can spot, and make each material arrive at its real-world size on its own, wood first.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.205,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T04:19:58.493Z",
+  "updated": "2026-12-17T04:19:58.640Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-16: \"i think the common problem is repeating textures. I see it here in your examples. Or the scale of the texture is wrong (too small usually). Not sure how we can deal with that to make things a little more randomized, especially for wood\".\n\nSeen in the runner's own audits: queue/audits/2026-12-16-photo-material-6-repeat-as-taken-vs-made-to-tile.png (left: the same knot four times on a 2x2 grid plus a visible seam; right, 'made to tile': four identical knot columns), and 2026-12-16-material-patterns-2-textured-whole-model-sc.png (Raw Wood + Stripes at 15 cm on a 2 x 1.2 x 0.8 m cabinet: flat shaded strips with no grain, front face blank).\n\nCode: photo materials are one tile made seamless in Sources/PhotonzRender/PhotoMaterialLibrary.swift (TileablePhoto, sheet up to `largest` px) and repeated straight; code patterns in Sources/PhotonzCore/MaterialPattern.swift (kinds stripes/cells/photo, `size`) and Sources/PhotonzRender/MaterialPatternShader.swift. Known techniques: per-cell random offset/rotation (texture bombing), Heitz and Neyret 2018 histogram-preserving stochastic tiling (3 hex-grid samples, cheap in a shader), procedural wood as a 3D grain field (rings + noise warp) cut per board so each board is a different slice. Per-board random values from a hash of the board index plus a stored seed, so renders are deterministic.\n\nOverlaps: materials-go-on-any-part-of-a-model-and-lie-on-i (in progress, placement/scale/relief) owns placement; this task owns variation and true-size defaults and builds on it. realistic-wood-species-grain-cuts-and-finishes-p (seq 0.21) owns species, cuts and floor layouts; it must use this task's per-board variation rather than inventing its own, so this one is sequenced just before it. architectural-surfaces-... (0.22) gets the same no-repeat rule for marble, tile, carpet.",
+  "acceptance": [
+    "No visible repeat on any material, photo-made or code-made: a 4 m by 3 m wall or floor rendered at 1920 px shows no feature (knot, streak, vein, speckle) repeating on a grid. Measured: autocorrelation of the rendered surface has no peak above 0.3 at any offset other than zero, against today's photo tile (queue/audits/2026-12-16-photo-material-6-repeat-as-taken-vs-made-to-tile.png), which must FAIL that bar. Numbers before and after in the audit.",
+    "Wood is varied per piece, as a real floor or frame is: each board, beam or plank gets its own cut from a long continuous grain field (its own offset, flip, tone shift, a slightly different figure), boards have staggered random lengths in a realistic range, and grain runs along each board. No two neighbouring boards share a figure. A plank floor and a frame are shown side by side with a real photo of each in the audit.",
+    "Photo materials are broken up without a seam: the person's photo is laid with randomised placement and blended (for example texture bombing, or histogram-preserving blending of randomly offset and rotated copies) so the knot in the left half of today's repeat picture appears at no regular spacing, with colour and contrast held (mean and spread within 3 percent of the source photo).",
+    "True size by default: every material carries its real-world dimensions (board width 9 to 20 cm and length 0.9 to 2.4 m by species and cut, grain line spacing in millimetres, marble veins, tile and brick sizes, carpet pile), so picking it on a 2 m cabinet or a 5 m room gives the right scale with no typing. The current 15 cm Stripes default on the cabinet in queue/audits/2026-12-16-material-patterns-2-textured-whole-model-sc.png is judged against it. Size stays adjustable.",
+    "Every face of a part carries the material and grain continues around a corner the way wood does (the front of that cabinet is blank today).",
+    "A one-click Vary (or Reshuffle) on the material gives a new random arrangement with the same look, saved in the document so it renders the same every time and on export.",
+    "No visible blur or mush from the blending: full-size crops at 1:1 show grain as sharp as the source photo (edge energy within 10 percent).",
+    "Cost: render time for a textured frame within 10 percent of today's; app growth under 1 MB, measured.",
+    "Audit under queue/audits/ with before/after renders at full size, the autocorrelation numbers, and the side-by-side with real photos; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T04:19:58.496Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T04:19:58.638Z",
+      "note": "seq 365 -> 0.205"
+    }
+  ]
+}
