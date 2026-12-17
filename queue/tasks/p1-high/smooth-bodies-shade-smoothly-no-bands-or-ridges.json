@@ -1,0 +1,32 @@
+{
+  "id": "smooth-bodies-shade-smoothly-no-bands-or-ridges",
+  "title": "Smooth bodies shade smoothly: no bands or ridges across a hood or any surface blended through sections",
+  "goal": "A car's hood, made by blending through a row of cross sections, shows visible bands across it, as if it were a stack of flat strips. A smooth surface must shade and reflect as one continuous curve, with highlights rolling across it unbroken, however many sections it was built from.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.066,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T14:33:44.961Z",
+  "updated": "2026-12-17T14:33:45.106Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17, on the sports car reel draft 1: \"I see banding on the hood.\" Frames: queue/audits/2026-12-17-user-car-hood-banding-40s.png and 2026-12-17-user-car-floor-speckle-44s.png (ridges run across the bonnet).\n\nSuspects, not confirmed: the body parts are lofts through polygon sections (Scripts/sports-car/parts.mjs loft(), stations 5.5 to 12 cm apart), blended by ModelerBlend (Sources/PhotonzCore/ModelerBlend.swift, Catmull-Rom between shapes); if each span between sections is flat-shaded or the normals are not shared across the join, the studio strip light breaks into bands. Also Scripts/sports-car-reel.mjs retries a refused blend through every 2nd or 3rd section, which coarsens the surface. Related: the speckle task (rendered-light-is-smooth-no-static-or-speckle-on) is separate; the reflection-stripes checker in check-a-surface-like-a-car-studio-reflection-str would measure this once it exists.",
+  "acceptance": [
+    "Reproduce first: build the bonnet from Scripts/sports-car (centreSection lofted every 12 cm, parts.mjs line 272) and render it close up under the reel's studio light; say in the audit whether the bands come from flat-shaded facets between sections (normals not smoothed across them), too few samples along the path, the blend dropping to every 2nd or 3rd section when refused (sports-car-reel.mjs blendEvery), or the sections themselves wobbling.",
+    "Measured bar, which today's bonnet must FAIL: along a line across the hood the rendered brightness has no step or reversal larger than 1 level of 255 that is not in the shape itself, and the curvature of the surface (measured on the mesh) is continuous across every section join. Reflection stripes across the hood run as smooth unbroken curves (stripes picture in the audit, full size).",
+    "The fix lives in the modeler (smooth normals across blended sections, a surface fitted through the sections rather than flat strips between them, enough subdivision for the render), so every blended or lofted shape benefits, not just this car. Crisp edges a person asked for stay crisp.",
+    "Before and after crops at full size of the hood and two other blended shapes, in an audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T14:33:44.963Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T14:33:45.105Z",
+      "note": "seq 405 -> 0.066"
+    }
+  ]
+}
