@@ -1,0 +1,34 @@
+{
+  "id": "orbiting-a-model-is-a-true-120-fps-on-a-promotio",
+  "title": "Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube",
+  "goal": "Turning the view around a simple rounded cube feels laggy, not the 120 frames a second this Mac's display can show. Orbit, pan and zoom in the modelling view must keep up with the fingers at the display's full rate, on a simple shape and on a big model.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.063,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T15:12:55.317Z",
+  "updated": "2026-12-17T15:12:55.458Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17: \"when I rotate aroudn this basic shape, it feels laggy like not 120fps\". Screenshot: queue/audits/2026-12-17-user-bevel-then-push-vanishes.png (same shape: a 2 m cube with its front edges rounded, Shaded, the probe). Related, not the same: big-models-stay-workable-a-parts-list-to-browse owns million-face models; this task owns the basic orbit loop and the frame rate cap, which the big-model task builds on. The sports car reel's build diary should report orbit frame time at 50, 150 and all parts; use its numbers if it has them.",
+  "acceptance": [
+    "Reproduce and measure first, in the probe on this Mac (ProMotion, 120 Hz): orbit with a trackpad and a mouse around the user's shape (a 2 m cube, front edges rounded 0.193 m, Shaded) and record the delivered frame rate, frame time p50/p95/p99 and dropped frames over 5 s of continuous orbit, plus the time from an input event to the frame showing it. Profile one orbit with Instruments (Time Profiler and the Core Animation or Metal frame view) and name in the audit where each frame's time goes. Today's numbers must FAIL the bar below.",
+    "Bar: on that shape, 120 fps delivered with p99 frame time under 8.3 ms and no dropped frames over 5 s of orbit, pan and zoom, on trackpad and mouse; on a 254-part model (the sports car) at least 120 fps p95 and never under 60. Input-to-photon under 20 ms. All measured, numbers in the audit before and after.",
+    "Suspects to check, none confirmed: SCNView's preferredFramesPerSecond is never set (Sources/Photonz/Modeler/ModelerSceneView.swift, class at line 687, rendersContinuously false, 4x multisampling at line 721), and SceneKit's default is 60; every orbit event runs the controller's full bump() (ModelerController.swift line 108: syncSurroundings, revision += 1 on an @Observable that SwiftUI views like the Properties pane may re-read, refreshTitles, refreshPickFacts) then redraw(), which lays the ground, may rebuild the hidden-edge dashes whenever the camera distance changes (drawHiddenEdges, line 672) and the surroundings (drawSurroundings, line 656); camera-only moves should touch only the camera. Also: each trackpad scroll event drives its own redraw rather than one per display frame.",
+    "A camera-only move does no model, SwiftUI or inspector work: it moves the camera and asks for one frame on the next display refresh. A perf test in a ...PerfTests suite (judged against MachineSpeed, not a flat number) holds the per-event cost of a camera move.",
+    "Nothing looks worse: edges, dashes, the ground grid and shadows as sharp as before (full-size before and after crops in the audit).",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T15:12:55.319Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T15:12:55.457Z",
+      "note": "seq 405 -> 0.063"
+    }
+  ]
+}
