@@ -139,28 +139,26 @@ extension ModelerPicker {
     func snapPoints(on plane: ModelerPlane) -> [SnapPoint] {
         func inPlane(_ p: Vec3) -> Bool { abs(plane.distance(to: p)) < 1e-6 }
         var out: [SnapPoint] = []
-        for id in body.vertices.keys.sorted() {
-            guard let v = body.vertices[id], inPlane(v.position) else { continue }
-            out.append(SnapPoint(point: v.position, kind: .endpoint))
-        }
+        // Corners as drawn: on a softened body the round's corners, never
+        // the sharp corner it replaced.
+        for c in seenCorners where inPlane(c) { out.append(SnapPoint(point: c, kind: .endpoint)) }
         // The points of paths and shapes drawn on their own.
         for p in body.pathAnchors where inPlane(p) { out.append(SnapPoint(point: p, kind: .endpoint)) }
-        // The points Divide left on edges.
-        out += divisionSnaps(on: plane)
-        for id in body.edges.keys.sorted() {
-            guard let edge = body.edges[id] else { continue }
-            let a = body.position(edge.start), b = body.position(edge.end)
-            guard inPlane(a), inPlane(b) else { continue }
-            switch edge.curve {
-            case .line:
-                out.append(SnapPoint(point: (a + b) * 0.5, kind: .midpoint, edge: id))
-            case .arc(let c, let axis, _):
+        // The points Divide left on edges (not on one a round replaced).
+        out += divisionSnaps(on: plane).filter { $0.edge.map { body.softening(of: $0) == nil } ?? true }
+        for line in seenLines {
+            guard let id = line.part.edge, line.points.allSatisfy(inPlane) else { continue }
+            if case .edge = line.part, let edge = body.edges[id], case .arc(let c, let axis, _) = edge.curve {
                 guard inPlane(c) else { continue }
                 out.append(SnapPoint(point: c, kind: .center, edge: id))
                 guard edge.start != edge.end else { continue }
                 let half = body.sweep(of: edge) / 2
-                let d0 = a - c
+                let d0 = body.position(edge.start) - c
                 out.append(SnapPoint(point: c + d0 * cos(half) + axis.cross(d0) * sin(half), kind: .midpoint, edge: id))
+            } else {
+                // A straight edge's middle as drawn; a round's curve's on
+                // the true curve.
+                out.append(SnapPoint(point: line.middle, kind: .midpoint, edge: id))
             }
         }
         return out
@@ -169,9 +167,9 @@ extension ModelerPicker {
     /// The straight edges lying in `plane`, as unit directions.
     func straightDirections(on plane: ModelerPlane) -> [(edge: Int, direction: Vec3)] {
         var out: [(Int, Vec3)] = []
-        for id in body.edges.keys.sorted() {
-            guard let edge = body.edges[id], case .line = edge.curve else { continue }
-            let a = body.position(edge.start), b = body.position(edge.end)
+        for line in seenLines where line.isStraight {
+            guard let id = line.part.edge, let (a, b) = line.ends else { continue }
+            if case .edge = line.part, case .arc? = body.edges[id]?.curve { continue }
             guard abs(plane.distance(to: a)) < 1e-6, abs(plane.distance(to: b)) < 1e-6, (b - a).length > 1e-9 else { continue }
             out.append((id, (b - a).normalized))
         }
@@ -189,21 +187,27 @@ extension ModelerPicker {
             let d = (q - near).length
             if d <= reach, d < (best?.2 ?? .infinity) { best = (q, edge, d) }
         }
-        for id in body.edges.keys.sorted() {
-            guard let edge = body.edges[id] else { continue }
-            let a = body.position(edge.start), b = body.position(edge.end)
-            guard abs(plane.distance(to: a)) < 1e-6, abs(plane.distance(to: b)) < 1e-6 else { continue }
-            switch edge.curve {
+        // origin + direction t = a + (b - a) u, solved in the plane.
+        func segment(_ a: Vec3, _ b: Vec3, _ id: Int) {
+            let e = b - a
+            let den = direction.cross(e).dot(n)
+            guard abs(den) > 1e-12 else { return }
+            let w = a - origin
+            let t = w.cross(e).dot(n) / den
+            let u = w.cross(direction).dot(n) / den
+            guard u >= -1e-9, u <= 1 + 1e-9, abs(t) > 1e-9 else { return }
+            consider(origin + direction * t, id)
+        }
+        for line in seenLines {
+            guard let id = line.part.edge, let edge = body.edges[id] else { continue }
+            guard line.points.allSatisfy({ abs(plane.distance(to: $0)) < 1e-6 }) else { continue }
+            let a = body.position(edge.start)
+            var curve = edge.curve
+            // A round's lines and an edge cut back to one are met as drawn.
+            if case .edge = line.part {} else { curve = .line }
+            switch curve {
             case .line:
-                // origin + direction t = a + (b - a) u, solved in the plane.
-                let e = b - a
-                let den = direction.cross(e).dot(n)
-                guard abs(den) > 1e-12 else { continue }
-                let w = a - origin
-                let t = w.cross(e).dot(n) / den
-                let u = w.cross(direction).dot(n) / den
-                guard u >= -1e-9, u <= 1 + 1e-9, abs(t) > 1e-9 else { continue }
-                consider(origin + direction * t, id)
+                for (p, q) in zip(line.points, line.points.dropFirst()) { segment(p, q, id) }
             case .arc(let c, let axis, let r):
                 guard abs(plane.distance(to: c)) < 1e-6 else { continue }
                 let w = origin - c
@@ -228,7 +232,7 @@ extension ModelerPicker {
     /// origin.
     public func corner(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle) -> Vec3? {
         var best: (Vec3, Double)?
-        for p in body.vertices.values.map(\.position) + body.pathAnchors {
+        for p in seenCorners + body.pathAnchors {
             let w = p - ray.origin
             let t = w.dot(ray.direction)
             guard t > 1e-6 else { continue }

@@ -261,12 +261,12 @@ final class ModelerController {
     /// (`ModelerPickInspector`). Changed only when the body or the pick
     /// changes, so an orbit does not draw the panel again.
     private(set) var pickFacts: ModelerPickFacts.Facts = .model(.init(faces: 0, width: 0, depth: 0, height: 0))
-    @ObservationIgnored private var factsOf: (body: ModelerBody, picks: [ModelerPick])?
+    @ObservationIgnored private var factsOf: (body: ModelerBody, picks: [ModelerPick], parts: [ModelerPick: ModelerSoftPart])?
 
     private func refreshPickFacts() {
-        if let factsOf, factsOf.picks == session.picks, factsOf.body == session.body { return }
-        factsOf = (session.body, session.picks)
-        let facts = ModelerPickFacts.facts(of: session.picks, in: session.body)
+        if let factsOf, factsOf.picks == session.picks, factsOf.parts == session.pickedParts, factsOf.body == session.body { return }
+        factsOf = (session.body, session.picks, session.pickedParts)
+        let facts = session.pickFacts
         if facts != pickFacts { pickFacts = facts }
     }
 

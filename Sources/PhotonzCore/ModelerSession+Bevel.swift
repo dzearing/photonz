@@ -190,13 +190,23 @@ extension ModelerSession {
 extension ModelerPicker {
     /// The softened edge whose round the ray lands on first, and the point.
     public func softEdge(along ray: ModelerRay) -> (edge: Int, point: Vec3)? {
-        var best: (edge: Int, t: Double)?
-        var nearest = Double.infinity
+        guard let hit = nearestTriangle(along: ray), let edge = hit.triangle.edge else { return nil }
+        return (edge, ray.point(at: hit.t))
+    }
+
+    /// The round strip or corner patch the ray lands on first; nil when
+    /// what it lands on first is a face, or nothing.
+    public func softPiece(along ray: ModelerRay) -> ModelerTriangle? {
+        guard let hit = nearestTriangle(along: ray), hit.triangle.edge != nil || hit.triangle.corner != nil else { return nil }
+        return hit.triangle
+    }
+
+    func nearestTriangle(along ray: ModelerRay) -> (triangle: ModelerTriangle, t: Double)? {
+        var best: (triangle: ModelerTriangle, t: Double)?
         for tri in triangles {
-            guard let t = Self.hit(ray, tri.a, tri.b, tri.c), t < nearest else { continue }
-            nearest = t
-            best = tri.edge.map { ($0, t) }
+            guard let t = Self.hit(ray, tri.a, tri.b, tri.c), t < (best?.t ?? .infinity) else { continue }
+            best = (tri, t)
         }
-        return best.map { ($0.edge, ray.point(at: $0.t)) }
+        return best
     }
 }

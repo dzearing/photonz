@@ -1,0 +1,32 @@
+{
+  "feature": "A rounded edge is the edges you see",
+  "epic": "modeler-3d",
+  "summary": "Clicking a rounded or bevelled edge now picks the lines you see on it (where it meets each face, its curved ends, or the round itself), and drawing tools snap to those lines' ends and middles. The old sharp corner floating in front of the round is never picked, lit or snapped to.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Before: the user's own screenshot of 2026-12-17. After: a 1 m box with its top front edge rounded 0.2 m, made in the probe by a walk run outside the repo (no flags).",
+  "switched": {},
+  "try": [
+    { "do": "Before: the edge picked was the old sharp corner, floating in front of the round.", "shot": "2026-12-17-user-rounded-edge-picks-ghost.png" },
+    { "do": "Make a box in the modelling view, then press B and round one of its top edges.", "shot": "2026-12-17-rounded-edge-1-top-side-sc.png" },
+    { "do": "Press Space for Select and click the line where the round meets the top: that line lights, and Properties says Top edge of round with its own ends and the Soften controls.", "shot": "2026-12-17-rounded-edge-1-top-side-sc.png" },
+    { "do": "Click the line where the round meets the front: that line lights instead.", "shot": "2026-12-17-rounded-edge-2-front-side-sc.png" },
+    { "do": "Click the curved strip itself (or where the old corner was): the round's outline lights and Properties says Round.", "shot": "2026-12-17-rounded-edge-3-strip-sc.png" },
+    { "do": "Press L and hover the middle of the round's top line: it says Midpoint, right on the line.", "shot": "2026-12-17-rounded-edge-5-line-side-middle-sc.png" },
+    { "do": "Hover near where the old corner's middle was: it says only On face, with nothing to snap to there.", "shot": "2026-12-17-rounded-edge-6-line-old-corner-sc.png" },
+    { "do": "With a line of the round picked, change Size in Properties, or choose Bevel or Sharp from Soften: the round changes and stays picked." }
+  ],
+  "evaluate": [
+    "When you click a line of a round, is the line that lights the one you clicked?",
+    "Is 'Top edge of round' a clear name in the Properties header, or would 'Round' alone read better?",
+    "Does clicking the curved strip lighting the round's whole outline read as picking the round?",
+    "Does the Line tool land where you expect on a round's lines and curved ends?"
+  ],
+  "rough": [
+    "No mock covers picking on a round; this follows SketchUp and Fusion, where what you see is what you pick.",
+    "In point mode (key 1) the round's corners are not points you can pick: the old corner is gone, but the new corners are only snap targets, not pickable points.",
+    "In face mode (key 3) clicking the curved strip still picks a flat face beside it, since a round is not a face of its own yet.",
+    "A box drag (window or crossing) still decides by the old sharp edges, so a window round a round's visible lines may miss it.",
+    "The Ends row of the round itself is long (0, 0.941, 0.941 → 1, 0.941, 0.941 m) and is cut off in the panel.",
+    "A sharp edge beside a round is lit only as far as it is drawn, but its Length and Ends in Properties are still the full edge as modelled, since a typed Length changes that edge.",
+    "The 'before' picture is the user's own screenshot; the old build was not rebuilt to photograph it again."
+  ]
+}

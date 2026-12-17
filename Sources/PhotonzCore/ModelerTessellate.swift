@@ -16,13 +16,16 @@ public struct ModelerTriangle: Hashable, Sendable {
     public var c: Vec3
     /// On a softened edge's round or bevel: that edge.
     public var edge: Int?
+    /// On the patch where softened edges meet at a corner: that corner.
+    public var corner: Int?
 
-    public init(face: Int, a: Vec3, b: Vec3, c: Vec3, edge: Int? = nil) {
+    public init(face: Int, a: Vec3, b: Vec3, c: Vec3, edge: Int? = nil, corner: Int? = nil) {
         self.face = face
         self.a = a
         self.b = b
         self.c = c
         self.edge = edge
+        self.corner = corner
     }
 }
 
@@ -31,19 +34,27 @@ extension ModelerBody {
     /// Every face cut into triangles, each wound anticlockwise seen from the
     /// side its face looks to.
     public func triangles(detail: ModelerDetail) -> [ModelerTriangle] {
-        if softenings?.isEmpty == false {
-            return softened(detail: detail).triangles.map { t in
-                var edge: Int?
-                if case .round(let e, _) = t.owner { edge = e }
-                return ModelerTriangle(face: t.owner.face, a: t.p.0, b: t.p.1, c: t.p.2, edge: edge)
-            }
-        }
+        if softenings?.isEmpty == false { return Self.triangles(of: softened(detail: detail)) }
         var out: [ModelerTriangle] = []
         for fid in faces.keys.sorted() {
             guard let f = faces[fid] else { continue }
             out += faceTriangles(fid, f, detail: detail).map { ModelerTriangle(face: fid, a: $0.0, b: $0.1, c: $0.2) }
         }
         return out
+    }
+
+    /// A softened body's triangles, each saying the round or corner patch
+    /// it lies on.
+    static func triangles(of soft: ModelerSoftened) -> [ModelerTriangle] {
+        soft.triangles.map { t in
+            var edge: Int?, corner: Int?
+            switch t.owner {
+            case .round(let e, _): edge = e
+            case .corner(let v, _): corner = v
+            case .face: break
+            }
+            return ModelerTriangle(face: t.owner.face, a: t.p.0, b: t.p.1, c: t.p.2, edge: edge, corner: corner)
+        }
     }
 
     func faceTriangles(_ fid: Int, _ f: Face, detail: ModelerDetail) -> [(Vec3, Vec3, Vec3)] {

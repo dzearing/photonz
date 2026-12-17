@@ -313,6 +313,80 @@ extension ModelerBody {
 
 // MARK: - The softened body as triangles
 
+/// What a piece of a softened body is, as a person sees it: a line drawn on
+/// it, the round's own strip, or the patch where rounds meet at a corner.
+/// A round's lines and strip all stand for its edge, so picking any of them
+/// keeps the round editable as one thing.
+public enum ModelerSoftPart: Hashable, Sendable {
+    /// A sharp edge as drawn: cut back where it meets a round.
+    case edge(Int)
+    /// Where the round along `edge` meets `face`.
+    case side(edge: Int, face: Int)
+    /// The curve the round along `edge` ends on at corner `vertex`.
+    case end(edge: Int, vertex: Int)
+    /// The round (or bevel) strip along `edge`.
+    case round(edge: Int)
+    /// The patch where softened edges meet at corner `vertex`.
+    case corner(vertex: Int)
+
+    /// The edge it stands for; nil for a corner patch, which stands for
+    /// every softened edge meeting there.
+    public var edge: Int? {
+        switch self {
+        case .edge(let e), .side(let e, _), .end(let e, _), .round(let e): e
+        case .corner: nil
+        }
+    }
+
+    /// One of a round's lines, rather than a surface or a sharp edge.
+    public var isRoundLine: Bool {
+        switch self {
+        case .side, .end: true
+        default: false
+        }
+    }
+}
+
+/// A line a softened body is drawn with, and what it is.
+public struct ModelerSoftLine: Hashable, Sendable {
+    public var part: ModelerSoftPart
+    public var points: [Vec3]
+    /// Its middle: on a round's end curve, on the true curve.
+    public var middle: Vec3
+
+    public init(_ part: ModelerSoftPart, _ points: [Vec3], middle: Vec3? = nil) {
+        self.part = part
+        self.points = points
+        self.middle = middle ?? ModelerSoftLine.halfway(points)
+    }
+
+    /// Its ends: the first and last points.
+    public var ends: (Vec3, Vec3)? {
+        guard let a = points.first, let b = points.last else { return nil }
+        return (a, b)
+    }
+
+    public var length: Double {
+        zip(points, points.dropFirst()).reduce(0) { $0 + ($1.1 - $1.0).length }
+    }
+
+    /// Straight: two points.
+    public var isStraight: Bool { points.count == 2 }
+
+    /// Halfway along a run of points.
+    static func halfway(_ points: [Vec3]) -> Vec3 {
+        guard let first = points.first else { return .zero }
+        let total = zip(points, points.dropFirst()).reduce(0) { $0 + ($1.1 - $1.0).length }
+        var left = total / 2
+        for (a, b) in zip(points, points.dropFirst()) {
+            let l = (b - a).length
+            if l >= left, l > 0 { return a + (b - a) * (left / l) }
+            left -= l
+        }
+        return points.last ?? first
+    }
+}
+
 /// A softened body cut into triangles: trimmed faces, the rounds, the
 /// corners, and the lines to draw.
 public struct ModelerSoftened: Sendable {
@@ -338,9 +412,14 @@ public struct ModelerSoftened: Sendable {
     }
 
     public var triangles: [Triangle] = []
-    /// Edges, cut back where they were softened, and the lines a round
-    /// meets its faces along.
-    public var lines: [[Vec3]] = []
+    /// Edges, cut back where they were softened, the lines a round meets
+    /// its faces along and the curves it ends on, each saying what it is.
+    public var pieces: [ModelerSoftLine] = []
+    /// The pieces as runs of points to draw.
+    public var lines: [[Vec3]] { pieces.map(\.points) }
+    /// Each flat face's outline as drawn, cut back where it meets a round:
+    /// outer loop first, then its holes.
+    public var faceOutlines: [Int: [[Vec3]]] = [:]
     /// Softened edges that were left sharp this time (a corner they meet at
     /// cannot be built yet).
     public var dropped: Set<Int> = []
@@ -527,7 +606,8 @@ extension ModelerBody {
         var tris = built.triangles
         ModelerSoftMesh.fixTJunctions(&tris, tolerance: scale * 1e-7)
         result.triangles = tris
-        result.lines = built.lines
+        result.pieces = built.pieces
+        result.faceOutlines = built.faceOutlines
         return result
     }
 
@@ -542,7 +622,8 @@ extension ModelerBody {
 
     struct SoftBuild {
         var triangles: [ModelerSoftened.Triangle] = []
-        var lines: [[Vec3]] = []
+        var pieces: [ModelerSoftLine] = []
+        var faceOutlines: [Int: [[Vec3]]] = [:]
         var dropped: Set<Int> = []
         var sound = true
     }
@@ -621,6 +702,7 @@ extension ModelerBody {
         // 2. Each softened edge's two ends: the curve from the left face's
         // corner to the right face's.
         var ends: [Int: [Int: [Vec3]]] = [:]   // edge -> vertex -> points (u 0...1)
+        var endMiddles: [Int: [Int: Vec3]] = [:]   // edge -> vertex -> the curve's middle (u 0.5)
         for g in soft.values {
             for v in [g.start, g.end] {
                 guard let fan = fans[v],
@@ -645,12 +727,13 @@ extension ModelerBody {
                     }
                     planeN = planeN.normalized
                 }
-                let pts = g.params.map { u -> Vec3 in
+                func onEnd(_ u: Double) -> Vec3 {
                     let q = g.point(u, at: pv)
                     let s = planeN.dot(planeP - q) / planeN.dot(dv)
                     return q + dv * s
                 }
-                ends[g.id, default: [:]][v] = pts
+                ends[g.id, default: [:]][v] = g.params.map(onEnd)
+                endMiddles[g.id, default: [:]][v] = onEnd(0.5)
             }
         }
         if !out.dropped.isEmpty { return out }
@@ -680,8 +763,8 @@ extension ModelerBody {
                 Self.addOriented(&out.triangles, owner, (a0, n0), (b0, n0), (b1, n1))
                 Self.addOriented(&out.triangles, owner, (a0, n0), (b1, n1), (a1, n1))
             }
-            out.lines.append([e0[0], e1[0]])
-            out.lines.append([e0[us.count - 1], e1[us.count - 1]])
+            out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.left), [e0[0], e1[0]]))
+            out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.right), [e0[us.count - 1], e1[us.count - 1]]))
         }
 
         // 4. Corners: the curve round each fan; a face whose own corner
@@ -694,7 +777,7 @@ extension ModelerBody {
                 // An open fan (a sheet's edge): nothing to fill; the end
                 // curves are its edge.
                 for g in soft.values where g.start == v || g.end == v {
-                    if let e = ends[g.id]?[v] { out.lines.append(e) }
+                    if let e = ends[g.id]?[v] { out.pieces.append(ModelerSoftLine(.end(edge: g.id, vertex: v), e, middle: endMiddles[g.id]?[v])) }
                 }
                 continue
             }
@@ -787,6 +870,7 @@ extension ModelerBody {
                 loops3D.append(clean)
             }
             guard let outer = loops3D.first, outer.count >= 3 else { continue }
+            out.faceOutlines[fid] = loops3D
             let flat = loops3D.map { $0.map(pl.local) }
             let before = ModelerTriangulate.signedArea(polygon(of: f.loops[0], detail: detail).map(pl.local))
             if ModelerTriangulate.crossesItself(flat[0]) || ModelerTriangulate.signedArea(flat[0]) * before <= 0 {
@@ -819,13 +903,13 @@ extension ModelerBody {
                 s = [trimmed(e.start), trimmed(e.end)]
                 if (s[1] - s[0]).dot(position(e.end) - position(e.start)) <= tol { continue }
             }
-            out.lines.append(s)
+            out.pieces.append(ModelerSoftLine(.edge(id), s))
         }
         // End curves where a round ends on a face.
         for g in soft.values.sorted(by: { $0.id < $1.id }) {
             for v in [g.start, g.end] {
                 guard let fan = fans[v], fan.closed, let e = ends[g.id]?[v] else { continue }
-                out.lines.append(e)
+                out.pieces.append(ModelerSoftLine(.end(edge: g.id, vertex: v), e, middle: endMiddles[g.id]?[v]))
             }
         }
         return out
@@ -981,6 +1065,69 @@ extension ModelerBody {
                     emit(ring[i], ring[j], next[j])
                     emit(ring[i], next[j], next[i])
                 }
+            }
+        }
+    }
+}
+
+// MARK: - Picks as they are drawn
+
+/// Picks as runs to draw: edges as their lines, faces as their outline,
+/// points as places. On a softened body every run is a line the body is
+/// drawn with: a round's line, its outline, an edge cut back to it, or a
+/// face's outline cut back to it, never the sharp corner a round replaced.
+public struct ModelerPickMarks: Sendable {
+    public var edges: [[Vec3]] = []
+    /// Closed: the first point is repeated at the end.
+    public var outlines: [[Vec3]] = []
+    public var points: [Vec3] = []
+
+    public init(_ picks: [ModelerPick], parts: [ModelerPick: ModelerSoftPart] = [:], in body: ModelerBody,
+                soft: ModelerSoftened?) {
+        let pieces = soft?.pieces ?? []
+        var drawn: Set<ModelerSoftPart> = []
+        func draw(_ wanted: (ModelerSoftPart) -> Bool) -> Bool {
+            var any = false
+            for line in pieces where wanted(line.part) {
+                any = true
+                if drawn.insert(line.part).inserted { edges.append(line.points) }
+            }
+            return any
+        }
+        func roundOutline(_ edge: Int) -> Bool {
+            draw { part in
+                switch part {
+                case .side(edge, _), .end(edge, _): true
+                default: false
+                }
+            }
+        }
+        for pick in picks {
+            switch pick {
+            case .edge(let id):
+                let found: Bool
+                switch parts[pick] {
+                case let part? where part.isRoundLine: found = draw { $0 == part }
+                case .side?, .end?: found = false
+                case .round(let e)?: found = roundOutline(e)
+                case .corner(let v)?:
+                    found = draw { part in
+                        if case .end(_, v) = part { return true }
+                        return false
+                    }
+                case .edge?, nil: found = false
+                }
+                // Picked some other way, or the piece it was picked by is
+                // gone (the round made sharp): the edge as it is drawn now.
+                if !found, !draw({ $0 == .edge(id) }), !roundOutline(id), pieces.isEmpty {
+                    edges.append(body.points(ofEdge: id))
+                }
+            case .face(let id):
+                if var o = soft?.faceOutlines[id]?.first ?? body.outline(of: id, detail: .standard), let first = o.first {
+                    o.append(first)
+                    outlines.append(o)
+                }
+            case .vertex(let id): if let v = body.vertices[id] { points.append(v.position) }
             }
         }
     }

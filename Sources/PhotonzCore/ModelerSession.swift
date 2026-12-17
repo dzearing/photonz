@@ -212,18 +212,71 @@ public struct ModelerPicker: Sendable {
     public let triangles: [ModelerTriangle]
     private let planes: [Int: ModelerPlane]
     public let body: ModelerBody
-    /// Every edge as a run of points, for finding the one under the pointer.
+    /// The body with its softened edges built, when any is soft: what the
+    /// view draws, so what is picked and snapped to.
+    public let soft: ModelerSoftened?
+    /// Every line the body is drawn with, saying what each is: its edges,
+    /// and on a softened body the edges cut back where they meet a round
+    /// and the round's own lines, never the sharp corner it replaced.
+    public let seenLines: [ModelerSoftLine]
+    /// Every line as a run of points and the edge it stands for, for
+    /// finding the one under the pointer.
     private let edgeRuns: [(edge: Int, points: [Vec3])]
+    /// Corners the view does not draw: those a round has replaced.
+    public let hiddenVertices: Set<Int>
+    /// The corners the view does draw: every corner of the body but those a
+    /// round replaced, and the corners the rounds made.
+    let seenCorners: [Vec3]
 
     public init(_ body: ModelerBody, detail: ModelerDetail = .standard) {
-        triangles = body.triangles(detail: detail)
+        let soft = body.softenings?.isEmpty == false ? body.softened(detail: detail) : nil
+        self.soft = soft
+        triangles = soft.map(ModelerBody.triangles(of:)) ?? body.triangles(detail: detail)
         var planes: [Int: ModelerPlane] = [:]
         for (id, face) in body.faces {
             if case .plane(let p) = face.surface { planes[id] = p }
         }
         self.planes = planes
         self.body = body
-        edgeRuns = body.edges.keys.sorted().map { ($0, body.samples(of: $0, detail: detail)) }
+        if let soft, !soft.pieces.isEmpty {
+            seenLines = soft.pieces
+            var hidden = Set<Int>()
+            for line in soft.pieces where line.part.isRoundLine {
+                if let id = line.part.edge, let e = body.edges[id] { hidden.formUnion([e.start, e.end]) }
+            }
+            hiddenVertices = hidden
+            var corners: [Vec3] = body.vertices.keys.sorted().compactMap { hidden.contains($0) ? nil : body.vertices[$0]?.position }
+            var seen = Set(corners.map { ModelerSoftMesh.key($0) })
+            for line in soft.pieces {
+                for p in [line.points.first, line.points.last].compactMap({ $0 }) where seen.insert(ModelerSoftMesh.key(p)).inserted {
+                    corners.append(p)
+                }
+            }
+            seenCorners = corners
+        } else {
+            seenLines = body.edges.keys.sorted().map { ModelerSoftLine(.edge($0), body.samples(of: $0, detail: detail)) }
+            hiddenVertices = []
+            seenCorners = body.vertices.keys.sorted().compactMap { body.vertices[$0]?.position }
+        }
+        edgeRuns = seenLines.compactMap { line in line.part.edge.map { ($0, line.points) } }
+    }
+
+    /// The line the ray passes nearest, as `edge(along:)` finds it, and what
+    /// that line is.
+    public func line(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle,
+                     throughFaces: Bool = false) -> (line: ModelerSoftLine, point: Vec3)? {
+        let wall = throughFaces ? .infinity : face(along: ray)?.t ?? .infinity
+        var best: (index: Int, point: Vec3, score: Double)?
+        for (k, line) in seenLines.enumerated() where line.part.edge != nil {
+            let run = line.points
+            for i in 0..<max(0, run.count - 1) {
+                let (t, q, gap) = Self.closest(ray, run[i], run[i + 1])
+                guard t > 1e-6, t <= wall * 1.01 + 1e-6 else { continue }
+                let score = gap / t
+                if score <= angle, score < (best?.score ?? .infinity) { best = (k, q, score) }
+            }
+        }
+        return best.map { (seenLines[$0.index], $0.point) }
     }
 
     /// The edge the ray passes nearest, within `angle` as seen from its
@@ -232,17 +285,8 @@ public struct ModelerPicker: Sendable {
     /// With `throughFaces` (X-ray, Wireframe) nothing hides one.
     public func edge(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle,
                      throughFaces: Bool = false) -> (edge: Int, point: Vec3)? {
-        let wall = throughFaces ? .infinity : face(along: ray)?.t ?? .infinity
-        var best: (edge: Int, point: Vec3, score: Double)?
-        for run in edgeRuns {
-            for i in 0..<max(0, run.points.count - 1) {
-                let (t, q, gap) = Self.closest(ray, run.points[i], run.points[i + 1])
-                guard t > 1e-6, t <= wall * 1.01 + 1e-6 else { continue }
-                let score = gap / t
-                if score <= angle, score < (best?.score ?? .infinity) { best = (run.edge, q, score) }
-            }
-        }
-        return best.map { ($0.edge, $0.point) }
+        guard let found = line(along: ray, angle: angle, throughFaces: throughFaces), let edge = found.line.part.edge else { return nil }
+        return (edge, found.point)
     }
 
     /// The nearest point on segment a-b to the ray: how far along the ray,
@@ -261,9 +305,9 @@ public struct ModelerPicker: Sendable {
     /// The corner lying in `plane` nearest `p`, within `within`.
     public func corner(near p: Vec3, within: Double, on plane: ModelerPlane) -> Vec3? {
         var best: (Vec3, Double)?
-        for v in body.vertices.values where abs(plane.distance(to: v.position)) < 1e-6 {
-            let d = (v.position - p).length
-            if d <= within, d < (best?.1 ?? .infinity) { best = (v.position, d) }
+        for c in seenCorners where abs(plane.distance(to: c)) < 1e-6 {
+            let d = (c - p).length
+            if d <= within, d < (best?.1 ?? .infinity) { best = (c, d) }
         }
         return best?.0
     }
@@ -1052,7 +1096,14 @@ public struct ModelerSession: Sendable {
     public private(set) var offsetHole = 0
     /// Everything Select has picked, in the order it was picked: what Frame
     /// Selection frames (`ModelerPicking`).
-    public internal(set) var picks: [ModelerPick] = []
+    public internal(set) var picks: [ModelerPick] = [] {
+        didSet { if !pickedParts.isEmpty { pickedParts = pickedParts.filter { picks.contains($0.key) } } }
+    }
+    /// On a softened body, which piece of it each picked edge was picked
+    /// by: a line of its round, its strip, or a corner patch. The pick is
+    /// the edge (so the round stays editable as one thing); this is what is
+    /// lit and what the panel reads. An edge picked any other way has none.
+    public internal(set) var pickedParts: [ModelerPick: ModelerSoftPart] = [:]
     /// The last thing picked: what the panel tells of when it is alone.
     public var picked: ModelerPick? { picks.last }
     /// Select picks only this kind (keys 1, 2, 3); nil picks an edge, else
@@ -1060,6 +1111,8 @@ public struct ModelerSession: Sendable {
     public private(set) var pickMode: ModelerPickKind?
     /// In a pick mode, what a click would pick now: lit on the pointer's way.
     public private(set) var hoverPick: ModelerPick?
+    /// The piece of a softened body `hoverPick` is under the pointer by.
+    public private(set) var hoverPart: ModelerSoftPart?
     /// The guides laid with the tape measure, kept with the model
     /// (`ModeledSolid.guides`).
     public private(set) var guides: [ModelerGuide] = []
@@ -1106,6 +1159,11 @@ public struct ModelerSession: Sendable {
             if let now = ModelerPickFacts.following(pick, from: self.body, to: body), !kept.contains(now) { kept.append(now) }
         }
         picks = kept
+        // A round made sharp has no lines of its own left to be picked by.
+        pickedParts = pickedParts.filter { pick, _ in
+            if case .edge(let id) = pick { return body.softening(of: id) != nil }
+            return true
+        }
         if var made = lastCopy {
             made.picks = made.picks.compactMap { ModelerPickFacts.following($0, from: self.body, to: body) }
             lastCopy = made.picks.isEmpty ? nil : made
@@ -1147,7 +1205,70 @@ public struct ModelerSession: Sendable {
             return
         }
         pickedGuide = nil
-        picks = ModelerPicking.apply(under(ray).map { [$0] } ?? [], to: picks, change)
+        let found = seen(under: ray)
+        var parts = pickedParts
+        picks = ModelerPicking.apply(found.map(\.pick), to: picks, change)
+        parts = parts.filter { picks.contains($0.key) }
+        for (pick, part) in found {
+            if picks.contains(pick), let part { parts[pick] = part } else { parts[pick] = nil }
+        }
+        pickedParts = parts
+    }
+
+    /// What a click picks under the ray, with the piece of a softened body
+    /// it was picked by: a round's line picks that line's round, its strip
+    /// the round, and a corner patch every round meeting there.
+    public func seen(under ray: ModelerRay) -> [(pick: ModelerPick, part: ModelerSoftPart?)] {
+        guard picker.soft != nil else { return under(ray).map { [($0, nil)] } ?? [] }
+        switch pickMode {
+        case .vertex?, .face?:
+            return under(ray).map { [($0, nil)] } ?? []
+        case .edge?, nil:
+            if let found = picker.line(along: ray, throughFaces: seesThrough), let edge = found.line.part.edge {
+                return [(.edge(edge), found.line.part.isRoundLine ? found.line.part : nil)]
+            }
+            if let tri = picker.softPiece(along: ray) {
+                if let edge = tri.edge { return [(.edge(edge), .round(edge: edge))] }
+                if let v = tri.corner {
+                    let rounds = picker.seenLines.compactMap { line -> Int? in
+                        if case .end(let e, v) = line.part { return e }
+                        return nil
+                    }
+                    return Array(Set(rounds)).sorted().map { (.edge($0), .corner(vertex: v)) }
+                }
+            }
+            return pickMode == .edge ? [] : picker.face(along: ray).map { [(.face($0.face), nil)] } ?? []
+        }
+    }
+
+    /// The picks as they are drawn: on a softened body the lines the round
+    /// is drawn with, never the sharp edge it replaced. While a change is
+    /// previewed, on the preview.
+    public func pickMarks() -> ModelerPickMarks {
+        if let preview {
+            let soft = preview.softenings?.isEmpty == false ? preview.softened(detail: .standard) : nil
+            return ModelerPickMarks(picks, parts: pickedParts, in: preview, soft: soft)
+        }
+        return ModelerPickMarks(picks, parts: pickedParts, in: picker.body, soft: picker.soft)
+    }
+
+    /// An edge as it is drawn: cut back where it meets a round, or a
+    /// softened edge's round outline; never the sharp corner a round
+    /// replaced.
+    public func seenRuns(ofEdge edge: Int) -> [[Vec3]] {
+        ModelerPickMarks([.edge(edge)], in: picker.body, soft: picker.soft).edges
+    }
+
+    /// The pick under the pointer in a pick mode, as it is drawn.
+    public func hoverMarks() -> ModelerPickMarks? {
+        hoverPick.map { pick in
+            ModelerPickMarks([pick], parts: hoverPart.map { [pick: $0] } ?? [:], in: picker.body, soft: picker.soft)
+        }
+    }
+
+    /// What the panel says about the picks.
+    public var pickFacts: ModelerPickFacts.Facts {
+        ModelerPickFacts.facts(of: picks, parts: pickedParts, in: picker)
     }
 
     /// What a click picks under the ray, by the pick mode.
@@ -1394,7 +1515,9 @@ public struct ModelerSession: Sendable {
            let refused = body.followRefusal(face: profile, along: .path(path), hold: sweepHold) {
             followRefused = ModelerFollowRefusal(end: refused.end, at: refused.at)
         }
-        hoverPick = tool == .select && pickMode != nil ? under(ray) : nil
+        let hovered = tool == .select && pickMode != nil ? seen(under: ray).first : nil
+        hoverPick = hovered?.pick
+        hoverPart = hovered?.part
         hoverPoint = nil
         if tool == .select, draft == nil {
             hoverJoint = picker.sweepJoint(along: ray)

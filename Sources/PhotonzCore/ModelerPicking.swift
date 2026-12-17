@@ -458,7 +458,7 @@ extension ModelerPicker {
     public func vertex(along ray: ModelerRay, angle: Double = ModelerSession.snapAngle * 1.5,
                        throughFaces: Bool = false) -> Int? {
         var best: (id: Int, score: Double)?
-        for id in body.vertices.keys.sorted() {
+        for id in body.vertices.keys.sorted() where !hiddenVertices.contains(id) {
             guard let p = body.vertices[id]?.position else { continue }
             let t = (p - ray.origin).dot(ray.direction)
             guard t > 1e-6 else { continue }
@@ -483,7 +483,7 @@ extension ModelerPicker {
     /// Wireframe) every corner in the view.
     public func visibleVertices(camera: ModelerCamera, in size: CGSize, throughFaces: Bool) -> [(id: Int, at: CGPoint)] {
         var out: [(id: Int, at: CGPoint)] = []
-        for id in body.vertices.keys.sorted() {
+        for id in body.vertices.keys.sorted() where !hiddenVertices.contains(id) {
             guard let p = body.vertices[id]?.position, let at = camera.project(p, in: size),
                   at.x >= -4, at.y >= -4, at.x <= size.width + 4, at.y <= size.height + 4 else { continue }
             if !throughFaces {

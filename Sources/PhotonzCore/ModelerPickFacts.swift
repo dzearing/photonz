@@ -368,3 +368,37 @@ public enum ModelerPickFacts {
         return nil
     }
 }
+
+extension ModelerPickFacts {
+    /// What the picks are, read off the body as it is drawn: an edge picked
+    /// by a line of its round reads as that line (its own ends and length),
+    /// by the round's strip as the round, never as the sharp corner the
+    /// round replaced. Anything else reads as `facts(of:in:)` says.
+    public static func facts(of picks: [ModelerPick], parts: [ModelerPick: ModelerSoftPart],
+                             in picker: ModelerPicker) -> Facts {
+        let body = picker.body
+        guard picks.count == 1, let pick = picks.first, case .edge(let id) = pick, let part = parts[pick],
+              let softening = body.softening(of: id) else { return facts(of: picks, in: body) }
+        let word = softening.shape == .round ? "round" : "bevel"
+        let lines = picker.seenLines
+        switch part {
+        case .side(_, let face):
+            guard let line = lines.first(where: { $0.part == part }), let (a, b) = line.ends else { break }
+            let side = faceNames(body)[face] ?? "Side"
+            return .edge(EdgeFacts(id: id, name: "\(side) edge of \(word)", length: line.length, start: a, end: b,
+                                   isStraight: false))
+        case .end:
+            guard let line = lines.first(where: { $0.part == part }), let (a, b) = line.ends else { break }
+            return .edge(EdgeFacts(id: id, name: "End of \(word)", length: line.length, start: a, end: b, isStraight: false))
+        case .round, .corner:
+            // The round from the middle of one end curve to the other's.
+            let middles = lines.filter { if case .end(id, _) = $0.part { return true } else { return false } }.map(\.middle)
+            guard middles.count == 2 else { break }
+            return .edge(EdgeFacts(id: id, name: softening.shape.title, length: (middles[1] - middles[0]).length,
+                                   start: middles[0], end: middles[1], isStraight: false))
+        case .edge:
+            break
+        }
+        return facts(of: picks, in: body)
+    }
+}

@@ -418,8 +418,10 @@ struct ModelerPickMarks: View {
         let corners = session.pickMode == .vertex && session.tool == .select
             ? controller.visibleCorners(pane: pane, size: size) : []
         // While Move, Rotate or Scale is under way the picks ride along.
-        let marks = Self.marks(session.picks, in: session.preview ?? session.body)
-        let hover = session.hoverPick.map { Self.marks([$0], in: session.body) }
+        // On a softened body the lines a round is drawn with, never the
+        // sharp corner it replaced (`ModelerPickMarks`).
+        let marks = session.pickMarks()
+        let hover = session.hoverMarks()
         let pickedText = session.cagePick?.countText ?? ModelerPickFacts.countText(session.picks)
         // A smooth object's cage: its pick (riding along while it is
         // dragged), the part a press would take, its creases, the points in
@@ -616,24 +618,5 @@ struct ModelerPickMarks: View {
             }
         }
         return out
-    }
-
-    /// Picks as runs to draw: edges as their points, faces as their outline
-    /// (lit by the model itself when picked, outlined when only hovered),
-    /// points as places.
-    static func marks(_ picks: [ModelerPick], in body: ModelerBody) -> (edges: [[Vec3]], outlines: [[Vec3]], points: [Vec3]) {
-        var edges: [[Vec3]] = [], outlines: [[Vec3]] = [], points: [Vec3] = []
-        for pick in picks {
-            switch pick {
-            case .edge(let id): edges.append(body.points(ofEdge: id))
-            case .face(let id):
-                if var o = body.outline(of: id, detail: .standard), let first = o.first {
-                    o.append(first)
-                    outlines.append(o)
-                }
-            case .vertex(let id): if let v = body.vertices[id] { points.append(v.position) }
-            }
-        }
-        return (edges, outlines, points)
     }
 }

@@ -322,7 +322,7 @@ final class ModelerStage {
 
         // The edge the eraser would take, in the redline red.
         if session.tool == .eraser, let edge = session.hoverEdge,
-           let node = Self.lines([session.body.points(ofEdge: edge)], colour: Self.redline, onTop: true) {
+           let node = Self.lines(session.seenRuns(ofEdge: edge), colour: Self.redline, onTop: true) {
             draftNode.addChildNode(node)
         }
 
@@ -466,7 +466,7 @@ final class ModelerStage {
         }
         switch guide {
         case .parallel(let edge), .perpendicular(let edge):
-            if let node = Self.lines([session.body.points(ofEdge: edge)], colour: colour, onTop: true) {
+            if let node = Self.lines(session.seenRuns(ofEdge: edge), colour: colour, onTop: true) {
                 pointNode.addChildNode(node)
             }
         case .axis, .held, .faceNormal:
