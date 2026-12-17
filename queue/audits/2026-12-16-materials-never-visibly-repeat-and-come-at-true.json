@@ -29,7 +29,7 @@
     "App growth: about 35 KB of source including the shader text (embedded as a string); the one new file compiles to 0.2 MB debug before optimisation. Bar 1 MB.",
     "Wood realism: next to real oak and laminate our boards look like pine, with no knots, no ray flecks at a distance, and grain that fades on a frame seen whole. Folded into realistic-wood-species-grain-cuts-and-finishes-p, which owns species.",
     "A frame's members get the floor's board rows, so a 9 cm member can show a joint across it. Logged here, under the follow-up bar: a frame part wants one board per member.",
-    "Vary is the last item in the Pattern menu rather than its own row, because the mock says never add rows; if the user wants a button, the materials mock settles it.",
+    "Vary is the last item in the Pattern menu, as the mock has it (modeler.html, Patterns on a finish: the rest is an agent's or a later popover's, never more rows).",
     "A photo of rows is placed on whole rows only along the rows' direction; across, plank ends are free. Photos with no grid (most wood and stone) move freely."
   ],
   "reel": {
