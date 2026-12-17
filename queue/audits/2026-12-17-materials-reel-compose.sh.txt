@@ -1,0 +1,17 @@
+#!/bin/zsh
+# compose.sh <frames dir> <W> <H> <out.mp4>
+F=$1; W=$2; H=$3; O=$4; C=/tmp/pz-reel/cap
+cap() { # name start end
+  echo "[$1]scale=${W}:${H},format=rgba,fade=t=in:st=$2:d=0.4:alpha=1,fade=t=out:st=$(( $3 - 0.4 )):d=0.4:alpha=1[$5]"
+}
+ffmpeg -loglevel error -y -framerate 30 -i $F/f%04d.png \
+ -loop 1 -t 14 -framerate 30 -i $C/c1.png -loop 1 -t 14 -framerate 30 -i $C/c2.png \
+ -loop 1 -t 14 -framerate 30 -i $C/c3.png -loop 1 -t 14 -framerate 30 -i $C/c4.png \
+ -loop 1 -t 14 -framerate 30 -i $C/end.png -filter_complex "\
+[1]scale=${W}:${H},format=rgba,fade=t=in:st=1.6:d=0.4:alpha=1,fade=t=out:st=3.3:d=0.4:alpha=1[a];\
+[2]scale=${W}:${H},format=rgba,fade=t=in:st=3.9:d=0.4:alpha=1,fade=t=out:st=5.8:d=0.4:alpha=1[b];\
+[3]scale=${W}:${H},format=rgba,fade=t=in:st=6.6:d=0.4:alpha=1,fade=t=out:st=8.5:d=0.4:alpha=1[c];\
+[4]scale=${W}:${H},format=rgba,fade=t=in:st=8.9:d=0.4:alpha=1,fade=t=out:st=10.7:d=0.4:alpha=1[d];\
+[5]scale=${W}:${H},format=rgba,fade=t=in:st=11.2:d=0.6:alpha=1[e];\
+[0][a]overlay=shortest=1[x1];[x1][b]overlay[x2];[x2][c]overlay[x3];[x3][d]overlay[x4];[x4][e]overlay,format=yuv420p[v]" \
+ -map "[v]" -frames:v 420 -c:v libx264 -crf 18 -preset slow -movflags +faststart $O

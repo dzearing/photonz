@@ -1,0 +1,62 @@
+{
+ "feature": "Materials judged against real photographs, a photo's grain keeps its way, and a reel",
+ "epic": "modeler-3d",
+ "task": "materials-go-on-any-part-of-a-model-and-lie-on-i",
+ "summary": "Ten real surfaces (two wood floors, a log round, marble, granite, concrete, cobbles, slate tiles, brushed metal, plaster) were rendered with today's plain finishes, with the new patterns and with a photo of the surface as the material, and a fresh agent was shown each render beside a real photograph to pick the photograph. It picked it every time, so the realism bar is not met yet; the numbers and its reasons are below. On the way a real defect was found and fixed: a photo with a slanted grain (veined marble, brushed metal, a streaked wall) was laid as herringbone, because each patch was mirrored. Now every patch keeps the photo's slant.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Renders come from the app's real-light renderer in a throwaway test harness (not committed), 1024 px at 160 samples, overcast sky plus a sun. Reference photographs are Wikimedia Commons pictures linked in Scripts/material-judge/surfaces.json with licence and author, fetched into the gitignored queue/reels/private/material-judge/surfaces/ and never committed. Judge: node Scripts/material-judge.mjs <renders> <out> --photos Scripts/material-judge/surfaces.json --trials 6 (a new agent session per pair, render and photograph cut alike, A and B dealt at random). Photo materials: the left half of each photograph is laid as the material and judged against the right half (--half right), a part of the surface it never showed.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Look at today's plain finishes (top row) beside the new patterns (bottom row) on the ten surfaces: wood floor, hickory floor, log round, marble, granite, concrete, cobbles, slate tiles, brushed metal, plaster.",
+   "shot": "2026-12-17-material-realism-plain-vs-patterns.png"
+  },
+  {
+   "do": "Model a box in the modelling view, set Pattern to Photo… and pick a photo of veined marble or brushed metal: the veins run one way across the whole top. Before this change the same photo came out as herringbone (left); now it keeps its slant (right).",
+   "shot": "2026-12-17-photo-grain-keeps-its-way.png"
+  },
+  {
+   "do": "Watch the reel: clay pieces take oak boards at their true size, the boards narrow from 14 to 7 cm on every face, then stone with its relief cut in, its joints catching a sun that drops low.",
+   "shot": "2026-12-17-materials-reel-sheet.png"
+  },
+  {
+   "do": "Open the Reels page on the dashboard and play 'Materials lie on any shape'."
+  }
+ ],
+ "evaluate": [
+  "Do the boards on the round post and the pebble read as wood that wraps the shape, with no seam where the faces meet?",
+  "Does the stone's relief under the low sun look like real joints, or like a bump drawn on?",
+  "Of the three ways to get a surface (plain finish, pattern, your own photo), does the photo look closest to real to you too?",
+  "Is a reel of three plain shapes the right way to show materials, or would you rather see them on a room or a piece of furniture?"
+ ],
+ "rough": [
+  "Blind realism score, not met. Judge picked the photograph: plain finishes 40 of 40 (4 trials each, sure 0.6 to 0.97); generated patterns 60 of 60 (6 each, mean sure 0.81 marble to 0.97 cobbles); a photo as the material 42 of 42 (6 each, sure 0.67 plaster, 0.68 slate, 0.72 marble, 0.76 concrete, 0.85 brushed metal, 0.92 wood, 0.93 granite). 0 of 10 at chance against the bar of 6 of 10; the task stays open on this item.",
+  "What the judge names for generated patterns: smooth repeating grain bands and no plank gaps on wood, a disc with side grain rather than rings for the log round, soft blurry noise for marble, flat noise with no crystals or glints for granite, even Voronoi tiles for cobbles, no surface relief on plaster and concrete. Folded with the numbers into realistic-wood-species-grain-cuts-and-finishes-p and architectural-surfaces-textured-painted-walls-ma, which own those subjects and carry the same bar.",
+  "What it names for photo materials (this task's own, next to climb): the same patch of photo visible twice in a small area; scalloped patch outlines on big-grained granite; plank joints smeared where patches blend across them; a sheen baked into the photo (the brushed metal) broken into blocks. Left in this task's log as the next pass.",
+  "Found making the reel and filed: thin black slivers along some deep joints of cut-in relief under a low sun (deep-relief-cut-into-a-model-draws-no-black-sliv, p2, reproduction attached).",
+  "The reel was meant to turn the boards a quarter. Turning a whole part's boards shows the box and post sides as a grid of board ends (draft 2 at 4.6 s), so the final shows the boards resized instead, and keeping turned boards lying along every face is now on this task's checklist.",
+  "The reel was made with the app's renderer from a test harness, not from a Photonz video document: the modeller cannot yet key a material change or a sun moving over a model in the timeline. The captions are drawn over the frames afterwards.",
+  "The side by side of renders and photographs lives in queue/reels/private/material-realism/ (this Mac only), because the photographs are not ours to commit.",
+  "No mock covers the realism score or the reel; the fix changes no control."
+ ],
+ "reelPlan": {
+  "for": "A person who models rooms and furniture and wants renders that look built, not drawn.",
+  "oneThing": "A material lies on any shape the way the real thing does: at its true size, turned where you want, wrapping every corner, with relief that catches the light.",
+  "imagined": "A bare clay room where a floor of oak boards rolls out plank by plank, walls take plaster, a stone hearth rises with its joints throwing shadows as the sun sets through a window; a person drags one face's boards round by hand.",
+  "today": "Three clay pieces (a box, a round post, a smoothed pebble) on a floor, one slow orbit with no cuts. Oak boards sweep onto them, narrow to half their width on every face, then stone sweeps in and the sun drops until its joints cast shadows. It ends on the name and link. Gaps between the two: the modeller has no keyed material change or sun path in a video, and no room set to dress; the reel is rendered from the renderer directly.",
+  "messages": [
+   "Boards at their true size",
+   "Set their width in real units",
+   "Stone with real relief",
+   "Its joints catch a low sun",
+   "Materials in Photonz, github.com/dzearing/photonz"
+  ],
+  "script": "Draft 1 (640x360, 8 samples) set the timing: 0 to 1.2 s clay; 1.2 to 2.8 s boards sweep in from the left; 3.4 to 5.6 s boards narrow from 14 to 7 cm (a turn in draft 2 showed board ends as a grid on the sides); 6.0 to 7.6 s stone sweeps in; 7.0 to 10.6 s the sun falls from 52 to 10 degrees; 11.2 s the name and link fade in and hold to 14 s. Refined for the final: the camera raised so no grey sky band shows, the sun brightened as it falls so the light reads as low rather than dusk, the air's haze and dust turned off (it washed the low-sun frames out).",
+  "critical": [
+   "the board ends meeting round the post's curve",
+   "the boards narrowing on the box's top and sides together",
+   "the stone joints' shadows at the lowest sun",
+   "the link, held 2.8 s"
+  ],
+  "form": "A hero study in light: one continuous orbit, the material and the sun are what change. Not a slideshow, no pointer (no person's action is the point), no aurora backdrop: a warm floor under a real sky."
+ }
+}

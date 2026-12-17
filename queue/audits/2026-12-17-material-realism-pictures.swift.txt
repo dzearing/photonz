@@ -1,0 +1,181 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+import Testing
+import PhotonzCore
+@testable import PhotonzRender
+
+/// Throwaway: the renders for the materials task's blind realism score. Not committed.
+@Suite("ZZ realism pairs", .serialized)
+struct ZZRealismPairs {
+    static let out = ProcessInfo.processInfo.environment["PZ_REALISM_OUT"] ?? "/tmp/pz-realism/renders"
+    static let only = ProcessInfo.processInfo.environment["PZ_REALISM_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+    static let samples = Int(ProcessInfo.processInfo.environment["PZ_REALISM_SAMPLES"] ?? "128") ?? 128
+
+    static func save(_ image: CGImage, _ dir: String, _ name: String) {
+        let folder = "\(out)/\(dir)"
+        try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let url = URL(fileURLWithPath: folder).appendingPathComponent(name + ".png")
+        guard let d = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
+        CGImageDestinationAddImage(d, image, nil)
+        CGImageDestinationFinalize(d)
+    }
+
+    static func discMesh(radius: Double, height: Double, material: LitMaterial) throws -> LitMesh {
+        var b = ModelerBody()
+        try b.run([.draw(.circle(center: Vec3(0, 0, 0), radius: radius), on: nil),
+                   .pushPull(.last, by: height, newFace: false)])
+        var m = try #require(PrimitiveModel.litMesh(b.mesh(detail: .standard), colorHex: material.colorHex))
+        for i in m.surfaces.indices {
+            m.surfaces[i].roughness = Float(material.roughness)
+            m.surfaces[i].layers = material.surface
+        }
+        return m
+    }
+
+    struct Subject {
+        var id: String
+        var before: LitMaterial
+        var after: LitMaterial
+        var camera: LitCamera
+        var env: LitEnvironment
+        var sun: (Vec3, Double)?
+        var exposure: Double = 0
+        var disc: Bool = false
+        var ground: LitMaterial? = nil
+        var slab: Vec3 = Vec3(6, 0.04, 6)
+    }
+
+    static func wood(_ species: WoodSpecies, tint: String, size: Double, stretch: Double, varnished: Bool,
+                     cut: WoodCut = .plain, knots: Double? = nil, relief: Double = 0.0006) -> LitMaterial {
+        var p = MaterialPattern(kind: .stripes, on: varnished ? .varnishedWood : .rawWood)
+        p.size = size
+        p.stretch = stretch
+        p.relief = relief
+        p.wood = WoodLook(species: species, cut: cut, knots: knots)
+        let base = (varnished ? NaturalMaterial.varnishedWood : NaturalMaterial.rawWood).material(tintHex: tint)
+        return base.laid(p, placement: nil)
+    }
+
+    static var subjects: [Subject] {
+        let down = { (h: Double, fov: Double) in
+            LitCamera(position: Vec3(0, h, 0.12 * h), target: Vec3(0, 0, 0), fieldOfView: fov)
+        }
+        let overcast = LitEnvironment(.overcast, intensity: 1)
+        let room = LitEnvironment(.windowRoom, intensity: 1.2)
+        let studio = LitEnvironment(.studio, intensity: 1)
+        let ceramic = NaturalMaterial.ceramic
+        return [
+            Subject(id: "wood-floor",
+                    before: NaturalMaterial.varnishedWood.material(tintHex: "#C87A40"),
+                    after: wood(.cherry, tint: "#D88A50", size: 0.1, stretch: 14, varnished: false),
+                    camera: down(0.95, 36), env: overcast, sun: (Vec3(-0.5, 0.6, 0.3), 1.2), exposure: -0.6),
+            Subject(id: "hickory-floor",
+                    before: NaturalMaterial.varnishedWood.material(tintHex: "#8A4A26"),
+                    after: wood(.hickory, tint: "#8A4A26", size: 0.12, stretch: 10, varnished: true),
+                    camera: LitCamera(position: Vec3(0, 0.7, 1.6), target: Vec3(0, 0, -0.2), fieldOfView: 50),
+                    env: LitEnvironment(.sunset, intensity: 1), sun: (Vec3(-0.2, 0.25, -1), 2.5), exposure: -0.3),
+            Subject(id: "end-grain",
+                    before: NaturalMaterial.rawWood.material(tintHex: "#C09070"),
+                    after: {
+                        let p = MaterialPattern(kind: .rings, size: 0.004, colorHex: "#9A6248", contrast: 0.5,
+                                                sharpness: 0.5, warp: 0.5, relief: 0.0002)
+                        return NaturalMaterial.rawWood.material(tintHex: "#C09070").laid(p, placement: nil)
+                    }(),
+                    camera: LitCamera(position: Vec3(0, 0.62, 0.18), target: Vec3(0, 0.02, 0), fieldOfView: 40),
+                    env: studio, sun: (Vec3(-0.4, 0.8, 0.5), 1.0), disc: true,
+                    ground: NaturalMaterial.paper.material(tintHex: "#E4E4E4")),
+            Subject(id: "marble",
+                    before: ceramic.material(tintHex: "#D2CBC2"),
+                    after: ceramic.material(tintHex: "#D6CFC6").laid(
+                        MaterialPattern(kind: .noise, size: 0.18, colorHex: "#9C8C74", contrast: 0.45, sharpness: 0.85,
+                                        warp: 0.9, stretch: 3, relief: 0.0001), placement: MaterialPlacement(turn: 35)),
+                    camera: down(0.5, 40), env: overcast, sun: (Vec3(0.3, 0.7, -0.6), 0.8), exposure: -0.3),
+            Subject(id: "granite",
+                    before: ceramic.material(tintHex: "#A8643A"),
+                    after: ceramic.material(tintHex: "#B87048").laid(
+                        MaterialPattern(kind: .noise, size: 0.006, colorHex: "#2A2018", contrast: 0.7, sharpness: 0.9,
+                                        warp: 0.3, relief: 0.0001), placement: nil),
+                    camera: down(0.3, 40), env: overcast, sun: (Vec3(-0.3, 0.8, 0.4), 0.8), exposure: -0.5),
+            Subject(id: "concrete",
+                    before: NaturalMaterial.paper.material(tintHex: "#C8C8C8"),
+                    after: NaturalMaterial.paper.material(tintHex: "#C8C8C8").laid(
+                        MaterialPattern(kind: .noise, size: 0.3, colorHex: "#8C8C8C", contrast: 0.2, sharpness: 0.3,
+                                        warp: 0.5, stretch: 4, relief: 0.0008), placement: MaterialPlacement(turn: 90)),
+                    camera: down(1.6, 40), env: overcast, sun: (Vec3(0.6, 0.5, 0.2), 0.8)),
+            Subject(id: "cobbles",
+                    before: ceramic.material(tintHex: "#B4A492"),
+                    after: NaturalMaterial.paper.material(tintHex: "#B8A894").laid(
+                        MaterialPattern(kind: .cells, size: 0.3, colorHex: "#6E6458", contrast: 0.55, sharpness: 0.75,
+                                        warp: 0.35, relief: 0.02), placement: nil),
+                    camera: LitCamera(position: Vec3(0, 1.6, 1.1), target: Vec3(0, 0, -0.2), fieldOfView: 45),
+                    env: overcast, sun: (Vec3(-0.6, 0.55, -0.3), 1.4)),
+            Subject(id: "slate-tiles",
+                    before: ceramic.material(tintHex: "#5C6670"),
+                    after: NaturalMaterial.paper.material(tintHex: "#5E6872").laid(
+                        MaterialPattern(kind: .stripes, size: 0.15, colorHex: "#C8CCD0", contrast: 0.25, sharpness: 0.95,
+                                        warp: 0.1, stretch: 2, relief: 0.001), placement: nil),
+                    camera: down(1.0, 40), env: overcast, sun: (Vec3(0.2, 0.8, 0.4), 0.6)),
+            Subject(id: "brushed-metal",
+                    before: NaturalMaterial.polishedSteel.material(tintHex: "#C8C8C8"),
+                    after: NaturalMaterial.brushedAluminum.material(tintHex: "#C8C8C8").laid(
+                        MaterialPattern(kind: .stripes, size: 0.002, colorHex: "#9A9A9A", contrast: 0.15, sharpness: 0.3,
+                                        warp: 0.2, stretch: 200, relief: 0.00002), placement: MaterialPlacement(turn: 30)),
+                    camera: LitCamera(position: Vec3(0.2, 0.45, 0.55), target: Vec3(0, 0, 0), fieldOfView: 40),
+                    env: studio, sun: (Vec3(0.2, 0.5, -0.8), 2.0)),
+            Subject(id: "plaster",
+                    before: NaturalMaterial.paper.material(tintHex: "#9A9B9B"),
+                    after: NaturalMaterial.paper.material(tintHex: "#9A9B9B").laid(
+                        MaterialPattern(kind: .noise, size: 0.04, colorHex: "#5E605F", contrast: 0.25, sharpness: 0.35,
+                                        warp: 0.6, relief: 0.0006), placement: nil),
+                    camera: down(1.2, 40), env: overcast, sun: (Vec3(0.7, 0.35, 0.1), 0.7)),
+        ]
+    }
+
+    static func render(_ s: Subject, _ material: LitMaterial) throws -> CGImage {
+        var solids: [LitSolid] = []
+        var meshes: [String: LitMesh] = [:]
+        if s.disc {
+            solids.append(LitSolid.box(size: Vec3(6, 0.02, 6), at: Vec3(0, -0.01, 0),
+                                       material: s.ground ?? NaturalMaterial.paper.material(tintHex: "#E0E0E0"), name: "floor"))
+            let m = try discMesh(radius: 0.15, height: 0.035, material: material)
+            let e = m.extent
+            solids.append(LitSolid(name: "disc", shape: .mesh("disc", size: Vec3(Double(e.x), Double(e.y), Double(e.z))),
+                                   position: Vec3(0, Double(e.y) / 2, 0), material: material))
+            meshes["disc"] = m
+        } else {
+            solids.append(LitSolid.box(size: s.slab, at: Vec3(0, -s.slab.y / 2, 0), material: material, name: "slab"))
+        }
+        var lights: [LitLight] = []
+        if let (dir, i) = s.sun { lights.append(.sun(from: dir, intensity: i)) }
+        var scene = LitScene(camera: s.camera, lights: lights, solids: solids, environment: s.env)
+        scene.lens = LitLens(bloom: 0, flare: 0, exposure: s.exposure)
+        var q = LightTransport.Quality.still
+        q.samples = samples
+        let lt = try #require(LightTransport())
+        return try #require(lt.render(scene, size: CGSize(width: 1024, height: 1024), quality: q, meshes: meshes)).image
+    }
+
+    static let photoSet: [String: (NaturalMaterial, Double, Double)] = [
+        "wood-floor": (.rawWood, 0.3, 0.0006), "marble": (.ceramic, 0.25, 0.0001), "granite": (.ceramic, 0.1, 0.0001),
+        "concrete": (.paper, 1.2, 0.0008), "slate-tiles": (.paper, 0.4, 0.001), "brushed-metal": (.brushedAluminum, 0.15, 0.00002),
+        "plaster": (.paper, 0.5, 0.0008),
+    ]
+
+    @Test func photoMaterials() throws {
+        for s in Self.subjects where Self.photoSet[s.id] != nil && (Self.only?.contains(s.id) ?? true) {
+            let (base, size, relief) = try #require(Self.photoSet[s.id])
+            var p = MaterialPattern(kind: .photo, size: size, relief: relief)
+            p.photo = "/tmp/pz-realism/halves/\(s.id).jpg"
+            Self.save(try Self.render(s, base.material(tintHex: "#FFFFFF").laid(p, placement: nil)), "photo", s.id)
+        }
+    }
+
+    @Test func renders() throws {
+        for s in Self.subjects where Self.only?.contains(s.id) ?? true {
+            Self.save(try Self.render(s, s.before), "before", s.id)
+            Self.save(try Self.render(s, s.after), "after", s.id)
+        }
+    }
+}

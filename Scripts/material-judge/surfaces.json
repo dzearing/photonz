@@ -1,0 +1,94 @@
+{
+ "wood-floor": {
+  "page": "https://commons.wikimedia.org/wiki/File:Scuffed_parquet_flooring.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Scuffed_parquet_flooring.jpg/1280px-Scuffed_parquet_flooring.jpg",
+  "title": "File:Scuffed parquet flooring.jpg",
+  "license": "CC0",
+  "artist": "FW Studio",
+  "words": "a wood plank floor or wall, close up"
+ },
+ "hickory-floor": {
+  "page": "https://commons.wikimedia.org/wiki/File:Wood_flooring_made_of_hickory_wood.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Wood_flooring_made_of_hickory_wood.jpg/1280px-Wood_flooring_made_of_hickory_wood.jpg",
+  "title": "File:Wood flooring made of hickory wood.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Loadmaster (David R. Tribble)",
+  "words": "a varnished hardwood floor",
+  "crop": [
+   0,
+   0.38,
+   1,
+   0.62
+  ]
+ },
+ "end-grain": {
+  "page": "https://commons.wikimedia.org/wiki/File:Tree_Trunk_Cross_Section_-_Kolkata_2011-06-04_3689.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Tree_Trunk_Cross_Section_-_Kolkata_2011-06-04_3689.JPG/1280px-Tree_Trunk_Cross_Section_-_Kolkata_2011-06-04_3689.JPG",
+  "title": "File:Tree Trunk Cross Section - Kolkata 2011-06-04 3689.JPG",
+  "license": "CC BY 3.0",
+  "artist": "Biswarup Ganguly",
+  "words": "a round slice cut from a log, showing its growth rings"
+ },
+ "marble": {
+  "page": "https://commons.wikimedia.org/wiki/File:Marble_Top.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Marble_Top.jpg/1280px-Marble_Top.jpg",
+  "title": "File:Marble Top.jpg",
+  "license": "CC0",
+  "artist": "Ambadyanands",
+  "words": "a marble surface"
+ },
+ "granite": {
+  "page": "https://commons.wikimedia.org/wiki/File:Capao_bonito_granite.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Capao_bonito_granite.JPG/1280px-Capao_bonito_granite.JPG",
+  "title": "File:Capao bonito granite.JPG",
+  "license": "CC BY-SA 2.5",
+  "artist": "Eurico Zimbres",
+  "words": "a polished granite surface"
+ },
+ "concrete": {
+  "page": "https://commons.wikimedia.org/wiki/File:White_Concrete_(217280287).jpeg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/White_Concrete_%28217280287%29.jpeg/1280px-White_Concrete_%28217280287%29.jpeg",
+  "title": "File:White Concrete (217280287).jpeg",
+  "license": "CC BY 3.0",
+  "artist": "Tyto Albatraoz",
+  "words": "a smooth concrete wall",
+  "crop": [
+   0,
+   0.38,
+   0.55,
+   0.6
+  ]
+ },
+ "cobbles": {
+  "page": "https://commons.wikimedia.org/wiki/File:Cobblestones_street_Pompeii.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Cobblestones_street_Pompeii.jpg/1280px-Cobblestones_street_Pompeii.jpg",
+  "title": "File:Cobblestones street Pompeii.jpg",
+  "license": "CC0",
+  "artist": "Jebulon",
+  "words": "a cobblestone pavement"
+ },
+ "slate-tiles": {
+  "page": "https://commons.wikimedia.org/wiki/File:Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg/1280px-Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg",
+  "title": "File:Grey blue slate slightly chipped stack bond tiled rectangle floor paving texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a floor of slate tiles"
+ },
+ "brushed-metal": {
+  "page": "https://commons.wikimedia.org/wiki/File:Brushed_Aluminium.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Brushed_Aluminium.jpg/1280px-Brushed_Aluminium.jpg",
+  "title": "File:Brushed Aluminium.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Andrezadnik",
+  "words": "a sheet of brushed metal"
+ },
+ "plaster": {
+  "page": "https://commons.wikimedia.org/wiki/File:Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg/1280px-Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg",
+  "title": "File:Grey speckled rough moderately worn grubby seamless concrete building wall texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a rough grey rendered or plastered wall"
+ }
+}

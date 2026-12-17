@@ -1,0 +1,22 @@
+import AppKit
+let W = 1280, H = 720
+func card(_ name: String, _ lines: [(String, CGFloat, NSFont.Weight)], at origin: CGPoint) {
+    let img = NSImage(size: NSSize(width: W, height: H))
+    img.lockFocus()
+    var y = origin.y
+    for (text, size, weight) in lines {
+        let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: size, weight: weight),
+                                                    .foregroundColor: NSColor(calibratedRed: 0.13, green: 0.11, blue: 0.10, alpha: 1)]
+        let s = NSAttributedString(string: text, attributes: attrs)
+        s.draw(at: NSPoint(x: origin.x, y: y))
+        y -= size * 1.35
+    }
+    img.unlockFocus()
+    let rep = NSBitmapImageRep(data: img.tiffRepresentation!)!
+    try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "/tmp/pz-reel/cap/\(name).png"))
+}
+card("c1", [("Oak boards at their true size", 40, .semibold)], at: CGPoint(x: 72, y: 70))
+card("c2", [("Set their width in real units", 40, .semibold)], at: CGPoint(x: 72, y: 70))
+card("c3", [("Stone with real relief", 40, .semibold)], at: CGPoint(x: 72, y: 70))
+card("c4", [("Its joints catch a low sun", 40, .semibold)], at: CGPoint(x: 72, y: 70))
+card("end", [("Materials in Photonz", 64, .bold), ("github.com/dzearing/photonz", 30, .medium)], at: CGPoint(x: 72, y: 636))

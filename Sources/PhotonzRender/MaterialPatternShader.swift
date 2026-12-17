@@ -759,9 +759,10 @@ inline float4 pzTile(texture2d<float> t, float4 rect, float2 uv) {
 
 /// Where a photo is laid so it never repeats: the plane is cut into
 /// overlapping patches on a triangle grid, about `pzPatches` across a tile,
-/// each its own randomly placed copy of the tile (moved anywhere in it, and
-/// mirrored across its width or not, never turned, so a grain keeps its
-/// way), and every point is the blend of the three patches round it (Heitz
+/// each its own randomly placed copy of the tile (moved anywhere in it,
+/// never mirrored or turned, so a grain on a slant, a vein or a brushing,
+/// keeps its way in every patch rather than reading as herringbone), and
+/// every point is the blend of the three patches round it (Heitz
 /// and Neyret 2018). The blend keeps the photo's spread: taken from its
 /// average and divided by the weights' length, so the seams between patches
 /// are neither paler nor flatter than the photo.
@@ -769,7 +770,6 @@ constant float pzPatchesATile = 2.2;
 
 struct PzLay {
     float2 uv[3];
-    float2 side[3];
     float3 w;
     float norm;
 };
@@ -802,16 +802,14 @@ inline PzLay pzLay(float2 uv, float seed, float2 grid, float2 texels) {
     for (int k = 0; k < 3; k++) {
         float3 rr = pzRand3(int3(int2(v[k]), int(seed)), 7u);
         float2 shift = rr.xy * 8.0;
-        // A photo of a grid moves by whole steps of it, never mirrored, so
-        // its joints stay in line.
+        // A photo of a grid moves by whole steps of it, so its joints stay
+        // in line.
         if (grid.x > 0.0) shift.x = round(shift.x / grid.x) * grid.x;
         if (grid.y > 0.0) shift.y = round(shift.y / grid.y) * grid.y;
         // By whole pixels of the photo, so a patch's pixels land where the
         // photo's own do and are never smeared between two.
         shift = round(shift * texels) / max(texels, float2(1.0));
-        float side = (rr.z > 0.5 && grid.x <= 0.0 && grid.y <= 0.0) ? -1.0 : 1.0;
-        l.side[k] = float2(side, 1.0);
-        l.uv[k] = uv * l.side[k] + shift;
+        l.uv[k] = uv + shift;
     }
     return l;
 }
@@ -822,7 +820,7 @@ inline float4 pzLaid(texture2d<float> t, float4 rect, thread const PzLay &l, flo
     float4 a = float4(0);
     for (int k = 0; k < 3; k++) {
         if (l.w[k] < 1e-4) continue;
-        a += l.w[k] * (pzTile(t, rect, l.uv[k] + d * l.side[k]) - mean);
+        a += l.w[k] * (pzTile(t, rect, l.uv[k] + d) - mean);
     }
     return mean + a / l.norm;
 }

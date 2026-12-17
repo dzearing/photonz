@@ -1,0 +1,159 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+import Testing
+import PhotonzCore
+@testable import PhotonzRender
+
+/// Throwaway: the frames of the materials task's reel. Not committed.
+@Suite("ZZ material reel", .serialized)
+struct ZZMaterialReel {
+    static let env = ProcessInfo.processInfo.environment
+    static let out = env["PZ_REEL_OUT"] ?? "/tmp/pz-reel/frames"
+    static let width = Int(env["PZ_REEL_W"] ?? "480") ?? 480
+    static let height = Int(env["PZ_REEL_H"] ?? "270") ?? 270
+    static let samples = Int(env["PZ_REEL_SAMPLES"] ?? "8") ?? 8
+    static let from = Int(env["PZ_REEL_FROM"] ?? "0") ?? 0
+    static let to = Int(env["PZ_REEL_TO"] ?? "419") ?? 419
+    static let step = Int(env["PZ_REEL_STEP"] ?? "1") ?? 1
+    static let fps = 30.0
+
+    static func ease(_ t: Double) -> Double { let c = min(max(t, 0), 1); return c * c * (3 - 2 * c) }
+    static func phase(_ s: Double, _ a: Double, _ b: Double) -> Double { ease((s - a) / (b - a)) }
+
+    static func body(_ kind: Int) throws -> ModelerBody {
+        var b = ModelerBody()
+        switch kind {
+        case 0:
+            try b.run([.draw(.rectangle(center: Vec3(0, 0, 0), width: 0.5, height: 0.5), on: nil),
+                       .pushPull(.last, by: 0.5, newFace: false)])
+        case 1:
+            try b.run([.draw(.circle(center: Vec3(0, 0, 0), radius: 0.25), on: nil),
+                       .pushPull(.last, by: 0.6, newFace: false)])
+        default:
+            try b.run([.draw(.rectangle(center: Vec3(0, 0, 0), width: 0.5, height: 0.5), on: nil),
+                       .pushPull(.last, by: 0.4, newFace: false), .smooth(.last)])
+        }
+        return b
+    }
+
+    nonisolated(unsafe) static var bodies: [ModelerBody] = []
+
+    nonisolated(unsafe) static var meshCache: [String: LitMesh] = [:]
+
+    static func mesh(_ kind: Int, _ material: LitMaterial) throws -> LitMesh {
+        let key = "\(kind)-\(material.hashValue)"
+        if let m = meshCache[key] { return m }
+        let m = try makeMesh(kind, material)
+        meshCache[key] = m
+        return m
+    }
+
+    static func makeMesh(_ kind: Int, _ material: LitMaterial) throws -> LitMesh {
+        if bodies.isEmpty { bodies = try (0..<3).map(body) }
+        var m = try #require(PrimitiveModel.litMesh(bodies[kind].mesh(detail: .standard), colorHex: material.colorHex))
+        for i in m.surfaces.indices {
+            m.surfaces[i].roughness = Float(material.roughness)
+            m.surfaces[i].layers = material.surface
+        }
+        return m
+    }
+
+    static let clay = NaturalMaterial.paper.material(tintHex: "#D9D4CB")
+    static func boards(size: Double) -> LitMaterial {
+        var p = MaterialPattern(kind: .stripes, on: .rawWood)
+        p.wood = WoodLook(species: .whiteOak)
+        p.size = size
+        return NaturalMaterial.rawWood.material(tintHex: "#C9A27A").laid(p, placement: nil)
+    }
+    static let stone = NaturalMaterial.ceramic.material(tintHex: "#D8D2C8").laid(
+        MaterialPattern(kind: .cells, size: 0.1, colorHex: "#5A5048", contrast: 0.35, sharpness: 0.55, warp: 0.4,
+                        relief: 0.008), placement: nil)
+
+    static func frame(_ s: Double, _ material: LitMaterial, _ lt: LightTransport) throws -> CGImage {
+        let a = (-32 + 60 * phase(s, 0, 14)) * Double.pi / 180
+        let h = 1.55 - 0.3 * phase(s, 0, 14)
+        let r = 2.35
+        let camera = LitCamera(position: Vec3(sin(a) * r, h, cos(a) * r), target: Vec3(0, 0.27, 0), fieldOfView: 36)
+        let e = (52 - 42 * phase(s, 7.0, 10.6)) * Double.pi / 180
+        let sun = Vec3(-cos(e) * 0.9, sin(e), -cos(e) * 0.35)
+        var solids: [LitSolid] = [LitSolid.box(size: Vec3(40, 0.02, 40), at: Vec3(0, -0.01, 0),
+                                               material: NaturalMaterial.paper.material(tintHex: "#B9B3AA"), name: "floor")]
+        var meshes: [String: LitMesh] = [:]
+        for (k, x) in [(0, -0.78), (1, 0.0), (2, 0.78)] {
+            let m = try mesh(k, material)
+            let ex = m.extent
+            let name = "piece\(k)"
+            solids.append(LitSolid(name: name, shape: .mesh(name, size: Vec3(Double(ex.x), Double(ex.y), Double(ex.z))),
+                                   position: Vec3(x, Double(ex.y) / 2, 0), material: material))
+            meshes[name] = m
+        }
+        var scene = LitScene(camera: camera, lights: [.sun(from: sun, colorHex: "#FFF2E0", intensity: 3.2 * (sin(52 * Double.pi / 180) / sin(e)).squareRoot())], solids: solids,
+                             environment: LitEnvironment(.overcast, intensity: 0.55))
+        scene.lens = LitLens(bloom: 0.15, flare: 0, exposure: -0.15)
+        scene.air = LitAir(density: 0, dust: 0)
+        let q = LightTransport.Quality(samples: samples, airSteps: 1, bounces: 2, samplesPerPass: 4, displaces: true)
+        return try #require(lt.render(scene, size: CGSize(width: width, height: height), quality: q, meshes: meshes)).image
+    }
+
+    static func pixels(_ image: CGImage) -> [UInt8] {
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        bytes.withUnsafeMutableBytes { raw in
+            let ctx = CGContext(data: raw.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                bytesPerRow: width * 4, space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
+            ctx?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        }
+        return bytes
+    }
+
+    /// `b` sweeps in over `a` from the left, a soft slanted edge at `p` (0 to 1).
+    static func wipe(_ a: CGImage, _ b: CGImage, _ p: Double) -> CGImage? {
+        let pa = pixels(a), pb = pixels(b)
+        var o = pa
+        let edge = -0.12 + p * 1.24
+        for y in 0..<height {
+            for x in 0..<width {
+                let u = Double(x) / Double(width) * 0.85 + Double(y) / Double(height) * 0.15
+                let m = 1 - ease((u - (edge - 0.06)) / 0.12)
+                let i = (y * width + x) * 4
+                for c in 0..<3 { o[i + c] = UInt8(Double(pa[i + c]) * (1 - m) + Double(pb[i + c]) * m) }
+            }
+        }
+        guard let provider = CGDataProvider(data: Data(o) as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                       space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                       bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue), provider: provider,
+                       decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    }
+
+    static func save(_ image: CGImage, _ n: Int) {
+        try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+        let url = URL(fileURLWithPath: out).appendingPathComponent(String(format: "f%04d.png", n))
+        guard let d = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
+        CGImageDestinationAddImage(d, image, nil)
+        CGImageDestinationFinalize(d)
+    }
+
+    @Test func frames() throws {
+        let lt = try #require(LightTransport())
+        for n in stride(from: Self.from, through: Self.to, by: Self.step) {
+            let s = Double(n) / Self.fps
+            let width = 0.14 - 0.07 * Self.phase(s, 3.4, 5.6)
+            let image: CGImage
+            if s < 1.2 {
+                image = try Self.frame(s, Self.clay, lt)
+            } else if s < 2.8 {
+                image = try #require(Self.wipe(try Self.frame(s, Self.clay, lt), try Self.frame(s, Self.boards(size: 0.14), lt), Self.phase(s, 1.2, 2.8)))
+            } else if s < 6.0 {
+                image = try Self.frame(s, Self.boards(size: width), lt)
+            } else if s < 7.6 {
+                image = try #require(Self.wipe(try Self.frame(s, Self.boards(size: 0.07), lt), try Self.frame(s, Self.stone, lt), Self.phase(s, 6.0, 7.6)))
+            } else {
+                image = try Self.frame(s, Self.stone, lt)
+            }
+            Self.save(image, n)
+        }
+    }
+}

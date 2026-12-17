@@ -24,6 +24,16 @@
 // <out>/judge.json (every trial, the answer, the reason) and
 // <out>/table.md (per material: how often the judge was right; at or under
 // 70 percent means the render passed for a photograph about as often as not).
+//
+// Surfaces (queue task materials-go-on-any-part-of-a-model-and-lie-on-i):
+//   node Scripts/material-judge.mjs <renders dir> <out dir> --photos Scripts/material-judge/surfaces.json
+// judges close renders of a surface (a floor, a worktop, a wall) against a
+// photograph of one. Each entry there says what the pair shows ("words") and
+// may crop the photograph to the surface ("crop": [x, y, w, h], fractions);
+// the render's subject is its middle. Its photographs are fetched into the
+// gitignored queue/reels/private/material-judge/<set>/. `--half left|right`
+// cuts each photograph to that half: the other half can then be laid as a
+// photo material and judged against a part of the surface it never showed.
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -34,11 +44,16 @@ const flag = (name, dflt) => { const i = args.indexOf(name); return i < 0 ? dflt
 const trials = +flag('--trials', 5);
 const jobs = +flag('--jobs', 6);
 const only = flag('--only', '');
+const photosFile = flag('--photos', '');
+const half = flag('--half', '');
 const [rendersDir, outDir] = args;
 if (!rendersDir || !outDir) { console.error('usage: material-judge.mjs <renders dir> <out dir> [--trials 5] [--only a,b] [--jobs 6]'); process.exit(2); }
 const here = path.dirname(new URL(import.meta.url).pathname);
-const photos = JSON.parse(fs.readFileSync(path.join(here, 'material-judge', 'photos.json'), 'utf8'));
-const cache = path.join(os.homedir(), 'Library', 'Caches', 'Photonz Material Judge');
+const surfaces = !!photosFile;
+const photos = JSON.parse(fs.readFileSync(photosFile || path.join(here, 'material-judge', 'photos.json'), 'utf8'));
+const cache = surfaces
+  ? path.join(here, '..', 'queue', 'reels', 'private', 'material-judge', path.basename(photosFile, '.json'))
+  : path.join(os.homedir(), 'Library', 'Caches', 'Photonz Material Judge');
 fs.mkdirSync(cache, { recursive: true });
 fs.mkdirSync(outDir, { recursive: true });
 const pairs = path.join(outDir, 'pairs');
@@ -79,20 +94,33 @@ for (const [material, photo] of Object.entries(photos)) {
   if (!fs.existsSync(local)) {
     const get = url => execFileSync('curl', ['-sfL', '-A', 'material-eval/1.0 (research script)', '-o', local, url]);
     try { get(photo.thumb.replace(/\/\d+px-/, '/1280px-')); } catch { get(photo.thumb); }
+    if (photo.crop) {
+      const [x, y, w, h] = photo.crop;
+      const tmp = local + '.crop.jpg';
+      execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', local, '-vf', `crop=iw*${w}:ih*${h}:iw*${x}:ih*${y}`, '-q:v', '2', tmp]);
+      fs.renameSync(tmp, local);
+    }
+  }
+  let reference = local;
+  if (half) {
+    reference = path.join(outDir, `${material}-${half}-half.jpg`);
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', local, '-vf', `crop=iw/2:ih:${half === 'right' ? 'iw/2' : '0'}:0`, '-q:v', '2', reference]);
   }
   for (let t = 0; t < trials; t++) {
     const [kind, mirror] = kinds[t % kinds.length];
     const renderFirst = Math.random() < 0.5;
     const id = `${material}-${t}`;
     const a = path.join(pairs, `${id}-A.jpg`), b = path.join(pairs, `${id}-B.jpg`);
-    cut(render, kind, mirror, kind === 'whole' ? { x: 0.42, y: 0.5 } : { x: 0.27, y: 0.47 }, renderFirst ? a : b);
-    cut(local, kind, mirror, null, renderFirst ? b : a);
+    const subject = surfaces ? null : kind === 'whole' ? { x: 0.42, y: 0.5 } : { x: 0.27, y: 0.47 };
+    cut(render, kind, mirror, subject, renderFirst ? a : b);
+    cut(reference, kind, mirror, null, renderFirst ? b : a);
     work.push({ id, material, kind, mirror, real: renderFirst ? 'B' : 'A', a, b });
   }
 }
 
 function ask(item) {
-  const prompt = `Two pictures, A and B, both show something made of ${titles[item.material] ?? item.material}. One is a real photograph of a real object. The other is a computer rendering. Read both images (A: ${item.a}, B: ${item.b}), look closely at how the surface takes the light, its reflections, its texture and its edges, and say which one is the real photograph. Answer with ONLY a JSON object, no prose around it: {"real": "A" or "B", "sure": a number from 0.5 to 1, "why": "one short sentence"}.`;
+  const shows = photos[item.material].words ?? `something made of ${titles[item.material] ?? item.material}`;
+  const prompt = `Two pictures, A and B, both show ${shows}. One is a real photograph of a real object. The other is a computer rendering. Read both images (A: ${item.a}, B: ${item.b}), look closely at how the surface takes the light, its reflections, its texture and its edges, and say which one is the real photograph. Answer with ONLY a JSON object, no prose around it: {"real": "A" or "B", "sure": a number from 0.5 to 1, "why": "one short sentence"}.`;
   return new Promise(resolve => {
     const child = spawn('perl', ['-e', 'alarm shift; exec @ARGV', '240', 'claude', '-p', prompt, '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
       '--allowedTools', 'Read', '--disallowedTools', 'Skill', 'Bash', 'Write', 'Edit', 'Agent', 'WebFetch', 'WebSearch',

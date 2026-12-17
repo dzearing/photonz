@@ -205,6 +205,58 @@ struct PhotoMaterialRenderTests {
         #expect(raised > flat * 2.5 && raised > 0.02, "relief spread \(raised) against flat \(flat)")
     }
 
+    @Test func aDiagonalGrainKeepsItsWayInEveryPatch() throws {
+        // Veined marble, brushed metal, a streaked wall: a photo whose grain
+        // runs on a slant. Laid in random patches, every patch must keep that
+        // slant; one mirrored across its width runs the other diagonal, and
+        // the surface reads as herringbone (the blind realism score's pairs,
+        // 2026-12-17). Uneven veins along x + y = constant, tiling on a 96 px
+        // photo: uneven, so it is not taken for a grid of joints.
+        let path = try Self.photoFile("slant", 96, 96) { x, y in
+            let t = 2 * Double.pi * Double(x + y) / 96
+            let v = UInt8(120 + 45 * sin(3 * t + 0.4) + 35 * sin(5 * t + 2.1) + 25 * sin(8 * t + 4.0))
+            return (v, v, v)
+        }
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let lt = try #require(MaterialPatternRenderTests.renderer)
+        let camera = LitCamera(position: Vec3(0, 0.9, 0.06), target: Vec3(0, 0.1, 0), fieldOfView: 40)
+        let slab = LitSolid.box(size: Vec3(0.7, 0.2, 0.7), at: .zero, material: Self.photoMaterial(path, size: 0.2),
+                                name: "slab")
+        let scene = LitScene(camera: camera, lights: [.sun(from: Vec3(0.2, 1, 0.3), intensity: 3)], solids: [slab],
+                             ambient: 0.2)
+        let size = CGSize(width: 640, height: 480)
+        let frame = try #require(lt.render(scene, size: size, quality: MaterialPatternRenderTests.quality))
+        MaterialPatternRenderTests.keep(frame.image)
+        let shot = NaturalMaterialRenderTests.Shot(frame.image)
+        func luma(_ p: Vec3) throws -> Double {
+            let at = try #require(camera.project(p, in: size))
+            let c = shot.at(Int(at.x.rounded()), Int(at.y.rounded()))
+            return Double(c.x + c.y + c.z) / 3
+        }
+        // In each 4 cm window of the top, how much the light changes along one
+        // diagonal against the other: along the grain it hardly changes.
+        let top = MaterialPatternRenderTests.top, step = 0.004
+        var ways: [Bool] = []
+        for wx in stride(from: -0.16, through: 0.16, by: 0.04) {
+            for wz in stride(from: -0.16, through: 0.16, by: 0.04) {
+                var one = 0.0, other = 0.0
+                for i in 0..<8 {
+                    for j in 0..<8 {
+                        let p = Vec3(wx + Double(i) * 0.005, top, wz + Double(j) * 0.005)
+                        let here = try luma(p)
+                        one += abs(try luma(p + Vec3(step, 0, step)) - here)
+                        other += abs(try luma(p + Vec3(step, 0, -step)) - here)
+                    }
+                }
+                guard max(one, other) > 0.5 else { continue }
+                ways.append(one < other)
+            }
+        }
+        let first = ways.filter { $0 }.count, second = ways.count - first
+        #expect(ways.count >= 50, "windows with grain: \(ways.count)")
+        #expect(min(first, second) <= ways.count / 20, "windows one way \(first), the other way \(second)")
+    }
+
     @Test func aStandingFaceShowsThePhotoToo() throws {
         // The slab's front faces the camera's way: box projection gives it the
         // photo from the axis it faces, not a smear of one row.
