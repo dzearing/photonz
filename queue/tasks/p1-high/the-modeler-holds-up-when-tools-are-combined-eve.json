@@ -1,0 +1,33 @@
+{
+  "id": "the-modeler-holds-up-when-tools-are-combined-eve",
+  "title": "The modeler holds up when tools are combined: every basic tool on every kind of solid, tested together, before anything new is built",
+  "goal": "Basic modelling steps break as soon as they are combined: round an edge then click it, round then push, bevel then push (the whole model vanishes). Each tool was tested alone, not after the others. Before any new modelling feature, every basic tool must work on the result of every other, and be proven to by tests that run the combinations, so the modeler feels solid and finished.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.062,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T15:11:26.647Z",
+  "updated": "2026-12-17T15:11:26.815Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17, after three bugs in five minutes in the probe (round then click picks a ghost edge; round then push drops the rounds and tears the solid; bevel all front edges then push the front face and the model vanishes): \"these are basic features and this feels untested and unpolished\".\n\nWhy it slipped: rounds are a per-edge note built only when drawn (Sources/PhotonzCore/ModelerSoften.swift, ModelerBody.softenings), and each later tool (pick, snap, push-pull) was built and tested against plain sharp bodies. Nothing ran tools on each other's output. Sequence this ahead of new modeler features (cage modelling, surfaces from curves, panels are queued right after); the sports car reel depends on all of this working.",
+  "acceptance": [
+    "A matrix in the audit: each basic tool (draw line, rectangle, circle, push-pull, move, rotate, scale, offset, follow path, round, bevel, split a face, erase, select edge, face and point, snap) applied to the result of each other, on a box, a cylinder, a rounded box and a blended shape. Every cell run in the probe through the agent tools or a walk, marked works, wrong (with a picture) or refused (with the sentence). Today's three user bugs appear in it as wrong.",
+    "A combination test in PhotonzCore that generates random sequences of 2 to 6 of these steps (seeded, thousands per run, a few seconds) and checks after each step: the body is closed with no slivers, gaps or inside-out faces; it is never empty unless the step was a delete; every edge or face a person can see can be picked and snapped to, and nothing that cannot be seen can; undo then redo gives the same body. Any failing sequence is shrunk to its shortest form and kept as a named regression test.",
+    "Every wrong or failing cell is fixed or filed: fixed in this task when it is in the basic set, otherwise a p1 follow-up task each, named in the audit. The three user bugs are owned by a-rounded-edge-is-the-edges-you-see-clicking-the and rounded-edges-survive-push-pull-pushing-a-face-k; this task does not duplicate them but its tests must cover them.",
+    "The runner prompt and the modeler's tasks gain the rule: a modelling tool is not done until it is run on the output of the other basic tools (rounded, bevelled, pushed, blended bodies), not only on a fresh box. Write it into queue/bin/runner-prompt.md where modeler work is described.",
+    "The combination test runs in Scripts/test.sh in under 10 seconds; an audit under queue/audits/ with the matrix and pictures of each fixed cell before and after; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T15:11:26.649Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T15:11:26.814Z",
+      "note": "seq 405 -> 0.062"
+    }
+  ]
+}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:10:57.894Z",
-  "updated": "2026-12-17T15:10:58.041Z",
+  "updated": "2026-12-17T15:11:26.530Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"also, if i extrude this face, the round edge goes away\". Pictures: queue/audits/2026-12-17-user-push-rounded-before.png (face 'Front 2', 2 x 1 m, a strip of the front of a rounded cube, picked with the push tool) and -after.png (pushed 1.25 m: no rounds left, the front pushed as a whole box, and a torn notch at the bottom right).\n\nSuspect, not confirmed: rounds are stored per edge id on the body (ModelerBody.softenings, Sources/PhotonzCore/ModelerBody.swift line 65; ModelerSoften.swift) and built only at tessellation (ModelerTessellate.swift lines 34 and 138). Push-pull rebuilds or renumbers edges and does not carry softenings to the moved edges, so the rounds are lost, or a stale id lands on a wrong edge, which may be the torn notch. Also check why pushing a strip appears to move the whole front. Same root family as a-rounded-edge-is-the-edges-you-see-clicking-the (picking and snapping on the sharp corner); a shared fix (a stable mapping from softened edges through edits) may serve both, but keep each task's acceptance.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-17T15:10:58.040Z",
       "note": "seq 405 -> 0.061"
+    },
+    {
+      "t": "2026-12-17T15:11:26.529Z",
+      "note": "USER, 2026-12-17 07:10: \"if i bevel and then extrude the new face, the whole model disappears\" (round all four front edges, pick the front face that is left, 2 x 2 m, push it: the whole solid vanishes; queue/audits/2026-12-17-user-bevel-then-push-vanishes.png). Then: \"these are basic features and this feels untested and unpolished\". Add to acceptance: pushing a face whose every edge is rounded keeps the solid and its rounds; a body that would come out empty or broken is refused with one sentence and left as it was, never drawn as nothing."
     }
   ]
 }
