@@ -2,6 +2,20 @@
 
 All notable user-visible changes. Format: `## <version> — <date>`, newest first.
 
+## 0.31.0 — 2026-12-16
+
+**A 3D modeler (Next).** Open Model a Solid from any picture's tool bar and build real solids by hand: draw lines, rectangles, circles, arcs and Pen curves on faces, then push and pull them into shape, typing exact sizes in millimetres, inches or feet. Move, Rotate, Scale, Offset, Tape Measure and Protractor work like the tools you know, with snapping, axis locks and guides. A view cube and the O, H and Z keys orbit, pan and zoom, and four viewports can show different views at once in Wireframe, Shaded, Textured or X-ray.
+
+**Shapes beyond boxes (Next).** Follow Path sweeps a shape along any path, blends a square into a circle, and turns a line and a shape into a wedge or two lines into a panel. Helix makes springs and spirals. Smooth objects are shaped by a cage of points, edges and faces. Bevel rounds or chamfers any straight edge and stays editable. Blueprints stand behind the flat views at real size to trace.
+
+**Parts, groups and components (Next).** A model is made of parts that never merge by accident, grouped in Layers the way you would group walls, floors and a roof. Hide, solo and lock parts, step inside one to edit it alone, move and copy them, and make components where changing one changes every copy.
+
+**3D on the timeline (Next).** Key a model's parts to move, turn on a hinge, grow or fade, key how far a face is pushed out, and key a part's colour and material, so a house can assemble itself or a door swing open.
+
+**Reels that look made, not assembled.** The camera can fly one smooth path through a scene, drawn on the canvas and edited on its own row. Every transition moves both shots smoothly with nothing popping or clipping, words meant to be read stay in focus while the camera moves, solids can glow from within, and frosted glass reads as glossy and softly blurred. Lit glass reels export about three and a half times faster.
+
+**Fixes.** A modelled solid no longer vanishes when a zoom settles with part of it off screen. An inner glow on a shape with no fill now glows inside its outline. A picture on a pane's face stands on a glossy floor instead of sinking into it.
+
 ## 0.30.0 — 2026-12-10
 
 **Real materials (Next).** Solids and 3D models can be glass, metal, plastic, wood, velvet, fabric, ceramic, rubber or paper, each lit like the real thing and a little worn, with smudged polish, fine scratches and uneven grain. Fur, plush and felt grow real strands that glow when lit from behind.
