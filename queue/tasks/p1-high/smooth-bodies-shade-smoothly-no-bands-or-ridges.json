@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T14:33:44.961Z",
-  "updated": "2026-12-17T14:33:45.106Z",
+  "updated": "2026-12-17T16:04:51.455Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17, on the sports car reel draft 1: \"I see banding on the hood.\" Frames: queue/audits/2026-12-17-user-car-hood-banding-40s.png and 2026-12-17-user-car-floor-speckle-44s.png (ridges run across the bonnet).\n\nSuspects, not confirmed: the body parts are lofts through polygon sections (Scripts/sports-car/parts.mjs loft(), stations 5.5 to 12 cm apart), blended by ModelerBlend (Sources/PhotonzCore/ModelerBlend.swift, Catmull-Rom between shapes); if each span between sections is flat-shaded or the normals are not shared across the join, the studio strip light breaks into bands. Also Scripts/sports-car-reel.mjs retries a refused blend through every 2nd or 3rd section, which coarsens the surface. Related: the speckle task (rendered-light-is-smooth-no-static-or-speckle-on) is separate; the reflection-stripes checker in check-a-surface-like-a-car-studio-reflection-str would measure this once it exists.",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-17T14:33:45.105Z",
       "note": "seq 405 -> 0.066"
+    },
+    {
+      "t": "2026-12-17T16:04:51.454Z",
+      "note": "2026-12-17 (sports car reel runner), found building a car body from blends: a blend section drawn as a polygon on air makes every one of its points a crease column (ModelerBlend corner[k][c]), so a 7 point fender section shades as 7 flat bands running the length of the car. Seen in draft 1 (queue/reels/2026-12-17-a-sports-car-built-in-the-modeler-draft-1.mp4, the front fender at 36 s). The same sections drawn as a closed drawPath with curve runs are refused as unsound (logged on surfaces-from-curves). The reel's second pass went to smooth cage bodies instead (Scripts/sports-car/shell.mjs)."
     }
   ]
 }

@@ -1,0 +1,29 @@
+{
+  "id": "dark-rubber-soft-touch-fabric-and-velvet-render",
+  "title": "Dark rubber, soft-touch, fabric and velvet render dark instead of a light tan grey",
+  "goal": "A black tyre in rubber renders black, as a black box in glossy plastic does. Today rubber and soft-touch plastic coloured #000000 render a light tan grey under a studio light, because each matte material's subsurface colour is its own colour mixed 45 percent toward white (Sources/PhotonzCore/NaturalMaterial.swift, `lighter`, used by soft-touch, rubber, fabric and velvet), so the subsurface lifts any dark colour to mid grey. The sports car reel had to put its tyres in black gloss plastic and build in a gloss primer because of it.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 405,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T16:05:03.899Z",
+  "updated": "2026-12-17T16:05:03.902Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui); the car frame with a rubber tyre tan beside black gloss ones was in /tmp only, the reproduction script above stands in for it.",
+  "acceptance": [
+    "Reproduce first: node queue/audits/2026-12-17-dark-rubber-renders-grey.mjs <out.png> shows rubber and soft-touch black boxes tan beside a black glossy one (queue/audits/2026-12-17-dark-rubber-renders-grey.png); say in the audit what the picture shows today",
+    "Black and near-black rubber, soft-touch plastic, fabric and velvet render within a few percent of the same colour in glossy plastic (diffuse brightness), under the studio set and under a plain window light, measured in a render test (PhotonzRender) written before the fix",
+    "Light colours in those materials look as they do today (the existing material swatch and look tests stay green), and their soft subsurface glow stays: it follows the colour instead of white",
+    "The sports car reel's tyres go back to rubber (Scripts/sports-car/parts.mjs LOOKS.rubber) and a frame shows them black, in the audit",
+    "Pictures judged at full size before closing; audit under queue/audits/"
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T16:05:03.901Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:39.640Z",
-  "updated": "2026-12-17T13:23:52.823Z",
+  "updated": "2026-12-17T16:04:51.862Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -47,6 +47,10 @@
     {
       "t": "2026-12-17T13:23:52.822Z",
       "note": "seq 180 -> 220"
+    },
+    {
+      "t": "2026-12-17T16:04:51.861Z",
+      "note": "2026-12-17 (sports car reel runner): for the car reel, missing today: clear coat metallic paint (the car is glossy plastic in deep red), carbon weave (black gloss plastic), leather, tyre rubber that reads black with tread, and lights that glow (no emissive part, so the film has no lights-on beat). The dark rubber bug is filed on its own (dark-rubber-and-soft-touch-render-grey)."
     }
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "id": "a-model-part-keyed-to-fade-in-fades-under-a-real",
+  "title": "A model part keyed to fade in fades under a real light, and the model never jumps for a frame",
+  "goal": "key_part opacity 0 to 100 on a modelled solid's part makes it fade in smoothly under a real light, and the model holds its framing on every frame. Today, under set_light kind window, the part is not drawn at all until its opacity reaches about half, then appears at full strength; and on one frame near that moment the whole model is drawn at a different size and place, then snaps back on the next frame. In the sports car reel (queue/reels/2026-12-17-a-sports-car-built-in-the-modeler.mp4) the floor pan and the body shell pop in, and the whole car jumps for one frame at 1.33 s and 24.4 s (watch_video: '3 jumps mid-move (a hitch): 1.33 s, 1.37 s, 24.37 s').",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 407.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T16:05:19.284Z",
+  "updated": "2026-12-17T16:05:19.287Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui). video_frame shows it as export does: the shell absent at 23.9 and 24.1 s, present and framed larger at 24.4 s, framed as before at 24.5 s.",
+  "acceptance": [
+    "Reproduce first: node queue/audits/2026-12-17-part-fade-pops-and-jumps.mjs <out-prefix> writes frames every 0.2 s of a part fading over 1 to 3 s beside a box that does not move (queue/audits/2026-12-17-part-fade-pops-and-jumps.png today: the part is absent to 1.8 s, solid from 2.0 s, and the 2.6 s frame is framed differently); say which of the two faults is which in the code",
+    "A part at opacity 25, 50 and 75 percent is drawn see-through in proportion, in video_frame and in export, under every real light kind, held by a render test written before the fix",
+    "The model's framing is the same on every frame of a stretch where only part opacity changes (a render or layout test reading the drawn bounds frame by frame)",
+    "watch_video on the sports car reel's saved document (Scripts/sports-car-reel.mjs re-run) reports no hitch at 1.33 s or 24.4 s; the reel is re-exported and posted with reel-add as the after",
+    "Related: a-3d-pane-fades-in-and-out-when-its-opacity-is-k (p2, a glass pane that pops instead of fading); close it too if the same fix covers it, or say why not",
+    "Pictures judged at full size before closing; audit under queue/audits/"
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T16:05:19.286Z",
+      "note": "created (manual)"
+    }
+  ]
+}

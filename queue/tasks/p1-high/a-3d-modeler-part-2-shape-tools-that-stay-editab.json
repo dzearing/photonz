@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.716Z",
-  "updated": "2026-12-17T13:23:53.500Z",
+  "updated": "2026-12-17T16:04:51.781Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -104,6 +104,10 @@
     {
       "t": "2026-12-17T13:23:53.499Z",
       "note": "seq 250 -> 290"
+    },
+    {
+      "t": "2026-12-17T16:04:51.780Z",
+      "note": "2026-12-17 (sports car reel runner): a car body wants wheel arches cut out of a solid (subtract a cylinder), drilled or slotted brake discs and a grille's holes; with no subtract the sports car reel shapes its arches into the cage sections instead (Scripts/sports-car/shell.mjs archAt)."
     }
   ]
 }
