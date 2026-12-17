@@ -444,4 +444,45 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'boards-along-a-top',
+    nouns: ['worktop', 'countertop', 'counter'],
+    ask: 'Model a kitchen worktop 1.8 m long, 600 mm deep and 40 mm thick, finished in oak boards 90 mm wide that run along its length, with the joints between the boards slightly grooved.',
+    measure(parts, { dressed = [] } = {}) {
+      const s = sizes(parts, [0.04, 0.6, 1.8], '40 x 600 x 1800 mm');
+      // What the model ended up wearing: each set_model call changes only
+      // what it says, so later calls win, key by key.
+      const pattern = {};
+      let turn = 0, material = null;
+      for (const d of dressed) {
+        const i = d.input || {};
+        if (i.material) material = i.material;
+        if (typeof i.pattern === 'string') { if (i.pattern === 'none') { for (const k of Object.keys(pattern)) delete pattern[k]; } else pattern.kind = i.pattern; }
+        else if (i.pattern && typeof i.pattern === 'object') Object.assign(pattern, i.pattern);
+        if (typeof i.turn === 'number') turn = i.turn;
+      }
+      const kind = String(pattern.kind || '').toLowerCase();
+      const boards = ['stripes', 'stripe', 'boards', 'planks'].includes(kind);
+      const size = Number(pattern.size);
+      // The run on a level top: (cos t, 0, -sin t). It must lie along the
+      // longest side.
+      const o = overall(parts);
+      const longX = o.extent[0] >= o.extent[2];
+      const a = turn * Math.PI / 180;
+      const runAlong = Math.abs(longX ? Math.cos(a) : Math.sin(a));
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'wears boards (a pattern of stripes)', pass: boards, detail: `pattern kind ${kind || 'none'}${material ? `, material ${material}` : ''}` },
+          { name: 'boards 90 mm wide', pass: size > 0 && Math.abs(size - 0.09) / 0.09 <= 0.1, detail: `pattern size ${Number.isFinite(size) ? (size * 1000).toFixed(1) + ' mm' : 'not set'}` },
+          { name: 'the boards run along the length', pass: runAlong > 0.95, detail: `turn ${turn} degrees, the long side along ${longX ? 'x' : 'z'}` },
+          // Grooved by the pattern's relief, or cut as real faces.
+          { name: 'the joints grooved', pass: (Number(pattern.relief) > 0 && Number(pattern.relief) <= 0.005) || faces(parts).length > 6,
+            detail: `relief ${pattern.relief ?? 'not set'} m, ${faces(parts).length} faces` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

@@ -1,0 +1,136 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+import Testing
+import PhotonzCore
+@testable import PhotonzRender
+
+/// Throwaway: the audit's pictures for materials slice 3. Not committed.
+@Suite("ZZ material audit pictures", .serialized)
+struct ZZMaterialAuditPictures {
+    static let out = ProcessInfo.processInfo.environment["PHOTONZ_MATERIAL_AUDIT"] ?? "/tmp/pz-audit"
+
+    static func save(_ image: CGImage, _ name: String) {
+        try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+        let url = URL(fileURLWithPath: out).appendingPathComponent(name + ".png")
+        guard let d = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else { return }
+        CGImageDestinationAddImage(d, image, nil)
+        CGImageDestinationFinalize(d)
+    }
+
+    enum Kind { case box, post, smooth }
+
+    static func body(_ kind: Kind) throws -> ModelerBody {
+        var b = ModelerBody()
+        switch kind {
+        case .box:
+            try b.run([.draw(.rectangle(center: Vec3(0, 0, 0), width: 0.5, height: 0.5), on: nil),
+                       .pushPull(.last, by: 0.5, newFace: false)])
+        case .post:
+            try b.run([.draw(.circle(center: Vec3(0, 0, 0), radius: 0.25), on: nil),
+                       .pushPull(.last, by: 0.5, newFace: false)])
+        case .smooth:
+            try b.run([.draw(.rectangle(center: Vec3(0, 0, 0), width: 0.5, height: 0.5), on: nil),
+                       .pushPull(.last, by: 0.5, newFace: false), .smooth(.last)])
+        }
+        return b
+    }
+
+    static func mesh(_ kind: Kind, _ material: LitMaterial) throws -> LitMesh {
+        let b = try body(kind)
+        var m = try #require(PrimitiveModel.litMesh(b.mesh(detail: .standard), colorHex: material.colorHex))
+        for i in m.surfaces.indices {
+            m.surfaces[i].roughness = Float(material.roughness)
+            m.surfaces[i].layers = material.surface
+        }
+        return m
+    }
+
+    static func scene(_ solids: [(String, Vec3, LitMesh)], camera: LitCamera, sun: Vec3,
+                      material: LitMaterial) -> (LitScene, [String: LitMesh]) {
+        var list: [LitSolid] = [LitSolid.box(size: Vec3(6, 0.02, 6), at: Vec3(0, -0.01, 0),
+                                             material: LitMaterial(colorHex: "#BDB8B0", roughness: 0.8), name: "floor")]
+        var meshes: [String: LitMesh] = [:]
+        for (name, at, mesh) in solids {
+            let e = mesh.extent
+            list.append(LitSolid(name: name, shape: .mesh(name, size: Vec3(Double(e.x), Double(e.y), Double(e.z))),
+                                 position: at + Vec3(0, Double(e.y) / 2, 0), material: material))
+            meshes[name] = mesh
+        }
+        return (LitScene(camera: camera, lights: [.sun(from: sun, intensity: 3)], solids: list, ambient: 0.35), meshes)
+    }
+
+    static func boards(size: Double, turn: Double, relief: Double = 0.002) -> LitMaterial {
+        let p = MaterialPattern(kind: .stripes, size: size, colorHex: "#4A2E1A", contrast: 0.55, sharpness: 0.9,
+                                warp: 0.5, stretch: 8, relief: relief)
+        return NaturalMaterial.rawWood.material(tintHex: "#C9A27A").laid(p, placement: MaterialPlacement(turn: turn))
+    }
+
+    static let threeCam = LitCamera(position: Vec3(0, 1.0, 2.1), target: Vec3(0, 0.25, 0), fieldOfView: 38)
+
+    static func three(_ material: LitMaterial, quality: LightTransport.Quality, sun: Vec3 = Vec3(-0.6, 0.7, 0.8),
+                      size: CGSize = CGSize(width: 900, height: 520)) throws -> CGImage {
+        let solids = [("box", Vec3(-0.75, 0, 0), try mesh(.box, material)),
+                      ("post", Vec3(0, 0, 0), try mesh(.post, material)),
+                      ("smooth", Vec3(0.75, 0, 0), try mesh(.smooth, material))]
+        let (s, meshes) = scene(solids, camera: threeCam, sun: sun, material: material)
+        let lt = try #require(LightTransport())
+        return try #require(lt.render(s, size: size, quality: quality, meshes: meshes)).image
+    }
+
+    @Test func scalesAndTurns() throws {
+        var q = LightTransport.Quality.still
+        q.samples = 96
+        for (i, size) in [0.04, 0.08, 0.16].enumerated() {
+            for turn in [0.0, 90.0] {
+                let img = try Self.three(Self.boards(size: size, turn: turn), quality: q)
+                Self.save(img, "scale-\(i)-\(Int(size * 100))cm-turn-\(Int(turn))")
+            }
+        }
+    }
+
+    @Test func cornerCloseUp() throws {
+        var q = LightTransport.Quality.still
+        q.samples = 128
+        for (label, pattern) in [("cells", MaterialPattern(kind: .cells, size: 0.08, colorHex: "#3A3530", contrast: 0.6,
+                                                           sharpness: 0.8, warp: 0.3, relief: 0.003)),
+                                 ("boards", MaterialPattern(kind: .stripes, size: 0.06, colorHex: "#4A2E1A", contrast: 0.55,
+                                                            sharpness: 0.9, warp: 0.5, stretch: 8, relief: 0.002))] {
+            let mat = NaturalMaterial.rawWood.material(tintHex: "#C9A27A").laid(pattern, placement: nil)
+            let cam = LitCamera(position: Vec3(0.55, 0.85, 0.6), target: Vec3(0.2, 0.45, 0.2), fieldOfView: 32)
+            let (s, meshes) = Self.scene([("box", Vec3(0, 0, 0), try Self.mesh(.box, mat))], camera: cam,
+                                         sun: Vec3(-0.6, 0.7, 0.8), material: mat)
+            let lt = try #require(LightTransport())
+            let img = try #require(lt.render(s, size: CGSize(width: 700, height: 520), quality: q, meshes: meshes)).image
+            Self.save(img, "corner-\(label)")
+        }
+    }
+
+    @Test func reliefUnderALowSun() throws {
+        var q = LightTransport.Quality.still
+        q.samples = 96
+        let pattern = MaterialPattern(kind: .cells, size: 0.1, colorHex: "#5A5048", contrast: 0.35, sharpness: 0.55,
+                                      warp: 0.4, relief: 0.008)
+        let mat = NaturalMaterial.ceramic.material(tintHex: "#D8D2C8").laid(pattern, placement: nil)
+        for (label, displaces) in [("bump", false), ("cut-in", true)] {
+            var qq = q
+            qq.displaces = displaces
+            let img = try Self.three(mat, quality: qq, sun: Vec3(-1, 0.16, 0.25))
+            Self.save(img, "low-sun-\(label)")
+        }
+    }
+
+    @Test func photoMaterials() throws {
+        let folder = "/tmp/pz-photos"
+        var q = LightTransport.Quality.still
+        q.samples = 96
+        for (name, size, relief) in [("wood_table_001", 0.5, 0.0015), ("rock_wall_08", 0.6, 0.006)] {
+            var p = MaterialPattern(kind: .photo, size: size, relief: relief)
+            p.photo = "\(folder)/\(name).jpg"
+            let mat = NaturalMaterial.ceramic.material(tintHex: "#FFFFFF").laid(p, placement: nil)
+            let img = try Self.three(mat, quality: q, sun: Vec3(-0.8, 0.35, 0.6))
+            Self.save(img, "photo-\(name)")
+        }
+    }
+}

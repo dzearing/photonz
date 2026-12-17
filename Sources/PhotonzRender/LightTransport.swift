@@ -26,12 +26,18 @@ public final class LightTransport {
         /// Samples are run in passes of this many, so a long render never
         /// holds the graphics chip in one go.
         public var samplesPerPass: Int
+        /// Whether a material's relief really moves the surface
+        /// (`MaterialDisplacement`): its joints sink, its outline is
+        /// notched and a low sun throws their shadows. Only a finished frame
+        /// does; a preview draws relief as a bump on the surface as it is.
+        public var displaces: Bool
 
-        public init(samples: Int, airSteps: Int, bounces: Int, samplesPerPass: Int = 4) {
+        public init(samples: Int, airSteps: Int, bounces: Int, samplesPerPass: Int = 4, displaces: Bool = false) {
             self.samples = samples
             self.airSteps = airSteps
             self.bounces = bounces
             self.samplesPerPass = samplesPerPass
+            self.displaces = displaces
         }
 
         public static let preview = Quality(samples: 4, airSteps: 40, bounces: 1, samplesPerPass: 4)
@@ -42,7 +48,7 @@ public final class LightTransport {
         /// (3.3 s a 720p frame of Lamplighter, 1.2 s at 16) and the frames
         /// read the same against a 192-sample still (mean difference 0.60
         /// against 0.61 out of 255, measured 2026-12-13).
-        public static let export = Quality(samples: 48, airSteps: 16, bounces: 3, samplesPerPass: 4)
+        public static let export = Quality(samples: 48, airSteps: 16, bounces: 3, samplesPerPass: 4, displaces: true)
         /// A finished still picture (an exported or copied picture, what an
         /// agent looks at): four times a video frame's samples. A frame of
         /// a video is seen for a thirtieth of a second and thousands are
@@ -50,7 +56,7 @@ public final class LightTransport {
         /// glass, gold and a shadow's edge were grainy enough to call it a
         /// render (natural-materials, 2026-12-09). About 0.3 s for a
         /// 960 by 640 picture of metal and 0.7 s of clear glass.
-        public static let still = Quality(samples: 192, airSteps: 96, bounces: 3, samplesPerPass: 4)
+        public static let still = Quality(samples: 192, airSteps: 96, bounces: 3, samplesPerPass: 4, displaces: true)
         /// A document's look on the canvas (`DocumentRenderer+RealLight`):
         /// traced no bigger than 1280 pixels, so it can afford three times
         /// the preview's samples and its shadows' edges are not grain.
@@ -427,6 +433,30 @@ public final class LightTransport {
         var n0, n1, n2, uv01, uv2, rect, color, mat: SIMD4<Float>
     }
     private var lastMeshWorld: MeshWorld?
+
+    /// Meshes with their relief moved into their shape
+    /// (`MaterialDisplacement`), kept while their shape and materials are
+    /// the same, so a video's frames cut each one once.
+    private struct DisplacedKey: Hashable {
+        let shape: Int
+        let triangles: Int
+        let extent: SIMD3<Float>
+        let natures: [LitSurface?]
+    }
+    private var displaced: [DisplacedKey: LitMesh] = [:]
+    /// The most meshes kept cut: each can be half a million triangles.
+    static let mostDisplaced = 3
+
+    private func displacedMesh(_ mesh: LitMesh) -> LitMesh {
+        guard mesh.surfaces.contains(where: { MaterialDisplacement.relief(of: $0) != nil }) else { return mesh }
+        let key = DisplacedKey(shape: mesh.shapeKey, triangles: mesh.triangleCount, extent: mesh.extent,
+                               natures: mesh.surfaces.map(\.layers))
+        if let hit = displaced[key] { return hit }
+        let made = MaterialDisplacement.displaced(mesh)
+        if displaced.count >= Self.mostDisplaced { displaced.removeAll() }
+        displaced[key] = made
+        return made
+    }
     private var lastMeshAtlas: Atlas?
 
     /// How much a mesh `extent` big is scaled to fit `size`: evenly, as big
@@ -480,6 +510,13 @@ public final class LightTransport {
         guard n > 0, let buffer = device.makeBuffer(length: n * MemoryLayout<GPULocalTri>.stride,
                                                     options: .storageModeShared) else { return nil }
         let out = buffer.contents().bindMemory(to: GPULocalTri.self, capacity: n)
+        // A corner sunk by relief carries how far in how much longer than
+        // one its facing is (`placeMeshes`, `natureAt`).
+        let sinks = mesh.sinks.count == mesh.positions.count ? mesh.sinks : []
+        func facing(_ n: SIMD3<Float>, _ i: Int) -> SIMD4<Float> {
+            guard !sinks.isEmpty, sinks[i] > 0, simd_length_squared(n) > 1e-12 else { return SIMD4(n, 0) }
+            return SIMD4(simd_normalize(n) * (1 + sinks[i]), 0)
+        }
         mesh.positions.withUnsafeBufferPointer { p in
             mesh.normals.withUnsafeBufferPointer { nn in
                 mesh.uvs.withUnsafeBufferPointer { uv in
@@ -488,7 +525,7 @@ public final class LightTransport {
                             let i = t * 3
                             out[t] = GPULocalTri(
                                 p0: SIMD4(p[i], 0), p1: SIMD4(p[i + 1], 0), p2: SIMD4(p[i + 2], 0),
-                                n0: SIMD4(nn[i], 0), n1: SIMD4(nn[i + 1], 0), n2: SIMD4(nn[i + 2], 0),
+                                n0: facing(nn[i], i), n1: facing(nn[i + 1], i + 1), n2: facing(nn[i + 2], i + 2),
                                 uv01: SIMD4(uv[i].x, uv[i].y, uv[i + 1].x, uv[i + 1].y),
                                 uv2: SIMD4(uv[i + 2].x, uv[i + 2].y, Float(sf[t]), 0))
                         }
@@ -1060,7 +1097,8 @@ public final class LightTransport {
             guard case let .mesh(name, _) = solid.shape, let mesh = meshes[name], mesh.triangleCount > 0 else {
                 return nil
             }
-            return (solid, mesh)
+            // A finished frame moves each material's relief into its shape.
+            return (solid, quality.displaces ? displacedMesh(mesh) : mesh)
         }
         let meshPipes = meshSolids.isEmpty ? nil : meshPipelines()
         // Real materials' entries: the meshes' surfaces first, numbered as

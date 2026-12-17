@@ -128,7 +128,11 @@ async function measureOne(id, dir, seconds, exit) {
     // ...and what key_shape answered, for one that animates a shape value.
     const shaped = results.filter(r => !r.error && r.use?.name === 'mcp__photonz__key_shape')
       .map(r => ({ input: r.use.input, answer: parseJSON(r.text) })).filter(k => k.answer);
-    measured = brief.measure(pieces, { keyed, shaped });
+    // ...and what set_model was asked, for one that dresses the model in a
+    // material and its pattern.
+    const dressed = results.filter(r => !r.error && r.use?.name === 'mcp__photonz__set_model' && !/^error/i.test(r.text || ''))
+      .map(r => ({ input: r.use.input, answer: r.text }));
+    measured = brief.measure(pieces, { keyed, shaped, dressed });
     measured.checks.unshift({ name: 'built a modelled solid', pass: true, detail: `${pieces.length} part(s): ${pieces.map(p => p.name).join(', ')}` });
   }
   const score = {

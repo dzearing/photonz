@@ -1364,7 +1364,7 @@ inline float detailRelief(int kind) {
 /// `n`, all faded out where a ring or a thread is smaller than the pixel
 /// (`footprint`, metres a pixel covers there) so it never sparkles.
 inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float3 p, thread float3 &n,
-                     float footprint, texture2d<float> photos) {
+                     float footprint, texture2d<float> photos, float3 lift = float3(0)) {
     constant float4 *e = natures + idx * NATURE_STRIDE;
     m.conductor = e[0].w > 0.5; m.cn = e[0].xyz; m.ck = e[1].xyz;
     m.aniso = e[1].w;
@@ -1429,9 +1429,10 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
         }
     }
     // A pattern made by code over its colour, polish and relief
-    // (`MaterialPattern`), measured in the solid's own frame.
+    // (`MaterialPattern`), measured in the solid's own frame, where the
+    // surface was before relief sank it (`lift`).
     if (e[13].w > 0.5) {
-        float3 dp = p - float3(e[6].w, e[7].w, e[8].w);
+        float3 dp = p + lift - float3(e[6].w, e[7].w, e[8].w);
         float3 qp = r0 * dp.x + r1 * dp.y + r2 * dp.z;
         float3 nqp = r0 * n.x + r1 * n.y + r2 * n.z;
         float3 t = patternOn(e[13], e[14], e[15], e[16], e[17], e[18], e[19], e[20], photos, qp, nqp, footprint,
@@ -1966,6 +1967,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // Out of the solid: the corners' normal, or the face's own
                 // (wound outward) where they disagree.
                 nOut = dot(n, face) >= 0 ? n : face;
+                // How far relief sank the surface here: its pattern is read
+                // back where the surface was (`MaterialDisplacement`).
+                float sunk = max(length(tri.n0.xyz) - 1.0, 0.0) * w0 + max(length(tri.n1.xyz) - 1.0, 0.0) * h.bary.x
+                    + max(length(tri.n2.xyz) - 1.0, 0.0) * h.bary.y;
+                float3 lift = nOut * sunk;
                 if (dot(face, v) < 0) face = -face;
                 if (dot(n, face) < 0) n = -n;
                 // A shading normal facing away from the eye is bent back.
@@ -2010,7 +2016,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 p += face * 1e-3;
                 int ni = int(tri.uv2.z + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 200000;
-                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas);
+                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas, lift);
 #else
                 break;
 #endif
@@ -2811,9 +2817,15 @@ kernel void placeMeshes(constant LocalTri *local [[buffer(0)]],
     f = fl > 0 ? f / fl : float3(0, 0, 1);
     uint si = min(uint(t.uv2.z), max(place.info.w, 1u) - 1u) + place.info.z;
     MeshTri m;
-    m.n0 = float4(turn(t.n0.xyz), f.x);
-    m.n1 = float4(turn(t.n1.xyz), f.y);
-    m.n2 = float4(turn(t.n2.xyz), f.z);
+    // A corner's facing longer than one by how far relief sank it, in the
+    // mesh's units: scaled to the world's with the corner.
+    auto facing = [&](float3 n) {
+        float l = length(n);
+        return l > 1.0 ? turn(n / l) * (1.0 + (l - 1.0) * s) : turn(n);
+    };
+    m.n0 = float4(facing(t.n0.xyz), f.x);
+    m.n1 = float4(facing(t.n1.xyz), f.y);
+    m.n2 = float4(facing(t.n2.xyz), f.z);
     m.uv01 = t.uv01;
     // z: the surface's real material, one past its entry (0: none).
     m.uv2 = float4(t.uv2.xy, surfaces[si * 4 + 3].x, surfaces[si * 4 + 3].y);   // w: a sheet on a face

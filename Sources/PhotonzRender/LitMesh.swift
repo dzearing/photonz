@@ -115,6 +115,11 @@ public struct LitMesh: @unchecked Sendable {
     /// a position here plus this is the point in the model, which is where
     /// a pattern laid in the model's metres is measured from.
     public var middle: SIMD3<Float> = .zero
+    /// How far each corner was sunk into the surface by its material's
+    /// relief (`MaterialDisplacement`), in the mesh's own units; empty when
+    /// none was. A pattern is read where the corner was, so its colour
+    /// stays on the shape it carved.
+    public var sinks: [Float] = []
     /// For an extruded layer, the outline it was pushed back from: where a
     /// material with fibres (fur, plush, felt) roots its strands.
     public var fibreOutline: FibreOutline?

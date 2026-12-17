@@ -1,0 +1,31 @@
+{
+  "feature": "Relief that really cuts into a model in a finished picture (materials slice 3)",
+  "epic": "modeler-3d",
+  "summary": "A pattern's Relief is no longer only shading. In a finished picture or export the surface is really cut: joints between boards and tiles sink, the outline is notched, and under a low sun each groove throws its own shadow. Tops stay on the model's measured surface, so sizes stay true. The canvas and the modelling view keep the quick shading version.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The pictures in steps 3 to 6 are finished renders from the app's own real-light renderer, made in a test harness (queue/audits/2026-12-16-material-relief-pictures.swift.txt), not window captures. The photos in step 6 are two CC0 Poly Haven textures (wood_table_001, rock_wall_08), read where they sit and never copied.",
+  "switched": {},
+  "try": [
+    { "do": "Model a box (click the cube in the tool bar, draw with R, push up with P), set Finish to Raw Wood, Pattern to Stripes, and type 2 in Relief.", "shot": "2026-12-16-material-relief-0-panel-relief-row-sc.png" },
+    { "do": "In the panel's Light section turn the light on, set Kind to Sun and bring it low, then export the picture (File > Export…): the joints are cut in, not painted on.", "shot": "2026-12-16-material-relief-5-groove-shadows-bump-vs-cut-in.png" },
+    { "do": "Compare the same tiles under a low sun on the canvas and in the exported picture: the export's outlines are notched at every joint.", "shot": "2026-12-16-material-relief-3-low-sun-bump-vs-cut-in.png" },
+    { "do": "Change Size to 4, 8 and 16 cm and Turn to 0 and 90 on a box, a round post and a smoothed solid.", "shot": "2026-12-16-material-relief-1-three-sizes-two-turns.png" },
+    { "do": "Look closely at a corner: tiles and boards carry on round it with no seam, and the cut joints meet at the edge.", "shot": "2026-12-16-material-relief-2-corners-no-seam.png" },
+    { "do": "Set Pattern to Photo… and pick a photo of stone, Relief 6 mm: the stone's dark joints sink and the outline goes rough.", "shot": "2026-12-16-material-relief-4-photo-wood-and-stone.png" }
+  ],
+  "evaluate": [
+    "Does a grooved floor or wall in an exported picture now read as real joints rather than painted lines?",
+    "Is it right that relief cuts in (tops stay at the size you typed) rather than standing proud of the surface?",
+    "Is it fine that the canvas still shows relief as shading only, with the real cut appearing only in an export?",
+    "On the stone photo, does the rough outline look like stone, or too noisy?"
+  ],
+  "rough": [
+    "Relief is cut only on models (meshes). A plain box solid placed as a primitive, not modelled, still draws relief as shading in an export.",
+    "The cut is capped at 400,000 triangles a model: on a big surface with fine joints the cut is coarser, so a narrow joint can read shallower than its Relief (the bump shading still draws it).",
+    "Cutting a model takes about a second the first time it is exported with relief (1.4 s for 393,000 triangles in a debug build), then it is kept for the rest of the export.",
+    "A face square to the boards' run shows the pattern end on (one or two broad bands), as in step 4's box fronts; giving that face its own Turn fixes it. Logged in this task, under the follow-up bar.",
+    "Speed in the modelling view: a 1,024,000 triangle interior wearing 20 patterned materials orbits at a 0.40 ms median, 1.09 ms at the 95th, at 2030 by 1736 with 4x multisampling (picture: 2026-12-16-material-relief-6-1m-triangle-interior.png). The bar was 16 ms.",
+    "App size: this task's new code compiles to about 410 KB (debug, before optimisation) and adds no pictures; the whole app grew 7.1 MB from v0.30.0 to v0.31.0, which is five days of all work, not this task.",
+    "A fresh agent given only the skill built a 1.8 m worktop in oak boards 90 mm wide with grooved joints, to size, in 10 calls (picture: 2026-12-16-material-relief-7-agent-worktop-boards.png). Its first try swapped the boards for wood rings; the skill now says a wood finish already has grain.",
+    "Still open in this task: the blind realism score against reference photos, dragging a photo in from Finder or History, dragging on a face to move a pattern, a pattern on model_solid's own call, and the reel. No mock covers this slice: it changes no control."
+  ]
+}

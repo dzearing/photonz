@@ -129,9 +129,9 @@ struct ModelerViewportPerfTests {
         }
 
         /// One frame from `step` degrees round the model, drawn and waited for.
-        func draw(_ step: Int) {
+        func draw(_ step: Int, reach: Double = 2.6) {
             let yaw = Double(step) * 3 * .pi / 180
-            let distance = radius * 2.6
+            let distance = radius * reach
             let eye = centre + Vec3(sin(yaw) * distance * 0.8, distance * 0.55, cos(yaw) * distance * 0.8)
             camera.simdPosition = SIMD3(Float(eye.x), Float(eye.y), Float(eye.z))
             camera.simdLook(at: SIMD3(Float(centre.x), Float(centre.y), Float(centre.z)), up: SIMD3(0, 1, 0),
@@ -548,5 +548,99 @@ struct ModelerViewportPerfTests {
         // of two medians taken back to back on this machine, so the machine's
         // own speed is in both and cancels.
         #expect(cost < 1.0, "four 4K blueprints cost \(cost)ms a frame")
+    }
+
+    // MARK: A big interior wearing patterns
+
+    /// Twenty wavy panels over the 20,000 face model's ground, 160 by 160
+    /// squares each: 1,024,000 triangles, each panel its own surface, as an
+    /// interior's floors, walls and counters are
+    /// (`materials-go-on-any-part-of-a-model-and-lie-on-i`).
+    static let interior: ModelerViewport.Shape = {
+        var mesh = PrimitiveMesh()
+        let (lo, hi) = bounds
+        let span = Float(hi.x - lo.x) / 5, deep = Float(hi.z - lo.z) / 4
+        let n = 160
+        for k in 0..<20 {
+            let ox = Float(lo.x) + Float(k % 5) * span, oz = Float(lo.z) + Float(k / 5) * deep
+            let start = UInt32(mesh.positions.count)
+            for j in 0...n {
+                for i in 0...n {
+                    let u = Float(i) / Float(n), v = Float(j) / Float(n)
+                    let a: Float = u * 9 + Float(k), b: Float = v * 7
+                    let y: Float = 0.3 * sin(a) * cos(b)
+                    let x: Float = ox + u * span * 0.95, z: Float = oz + v * deep * 0.95
+                    mesh.positions.append(SIMD3(x, y, z))
+                    let dx: Float = -2.7 / span * cos(a) * cos(b), dz: Float = 2.1 / deep * sin(a) * sin(b)
+                    mesh.normals.append(simd_normalize(SIMD3<Float>(dx, 1, dz)))
+                    mesh.uvs.append(SIMD2(u, v))
+                }
+            }
+            var indices: [UInt32] = []
+            indices.reserveCapacity(n * n * 6)
+            for j in 0..<n {
+                for i in 0..<n {
+                    let a = start + UInt32(j * (n + 1) + i), b = a + 1, c = a + UInt32(n + 1), d = c + 1
+                    indices += [a, c, b, b, c, d]
+                }
+            }
+            mesh.surfaces.append(.init(name: "Face\(k)", indices: indices))
+        }
+        let (blo, bhi) = mesh.bounds
+        mesh.extent = bhi - blo
+        return ModelerViewport.Shape(mesh: mesh, runs: [])
+    }()
+
+    /// Twenty materials, each panel its own, each wearing a pattern made by
+    /// code (every kind, at several sizes).
+    static var interiorDress: ModelerViewport.Dress {
+        let materials = NaturalMaterial.allCases
+        let kinds = MaterialPattern.Kind.made
+        var worn: [ModelWorn] = []
+        for k in 0..<20 {
+            let size: Double = 0.05 + 0.03 * Double(k % 5)
+            let pattern = MaterialPattern(kind: kinds[k % kinds.count], size: size, colorHex: "#3A2E24",
+                                          contrast: 0.7, relief: 0.002, seed: k)
+            worn.append(ModelWorn(surface: "Face\(k)", material: materials[k % materials.count], pattern: pattern))
+        }
+        return ModelerViewport.Dress(worn: worn)
+    }
+
+    @Test("A 1,000,000 triangle interior wearing 20 patterned materials orbits inside 16.7 ms in Textured mode")
+    func patternedInteriorHoldsSixty() throws {
+        let shape = Self.interior
+        #expect(shape.mesh.surfaces.reduce(0) { $0 + $1.indices.count } / 3 >= 1_000_000)
+        let stage = try #require(Stage(width: 2030, height: 1736))
+        let look = ModelerViewport.Look(display: .textured, colourHex: ModeledSolid.defaultColor,
+                                        dress: Self.interiorDress, dark: true)
+        stage.model.removeFromParentNode()
+        stage.model = SCNNode()
+        let made = ModelerViewport.model(shape, look: look)
+        for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { stage.model.addChildNode(node) }
+        stage.scene.lightingEnvironment.contents = ModelRenderer.studio
+        stage.scene.rootNode.addChildNode(stage.model)
+        // Close in, so the patterned panels fill the picture.
+        stage.draw(0, reach: 0.9)
+        stage.draw(1, reach: 0.9)
+        var frames: [Double] = []
+        // This Mac, 2026-12-16: median 0.40 ms, 95th 1.09 ms, debug build,
+        // 2030 by 1736 at 4x multisampling with the panels filling the
+        // picture; 60 fps is 16.7 ms.
+        _ = MachineSpeed.checkFrames("Modelling view orbit, Textured, 1,024,000 triangles, 20 patterned materials",
+                                     baselineMS: 0.5, frames: 30) { step in
+            let start = ContinuousClock.now
+            stage.draw(step + 2, reach: 0.9)
+            frames.append(Self.ms(ContinuousClock.now - start))
+        }
+        frames.sort()
+        let small = stage.renderer.snapshot(atTime: 0, with: CGSize(width: 406, height: 348), antialiasingMode: .none)
+        if let dump = ProcessInfo.processInfo.environment["PHOTONZ_MODELER_PERF_DUMP"],
+           let tiff = small.tiffRepresentation {
+            try? tiff.write(to: URL(fileURLWithPath: "\(dump)/patterned-interior.tiff"))
+        }
+        let seen = Self.drawnShare(small)
+        #expect(seen > 0.6, "the panels cover \(seen) of the picture")
+        print(String(format: "[perf] modelling view, Textured, %d triangles, 20 patterned materials, 2030x1736 4x MSAA orbit: frame median %.2fms, 95th %.2fms",
+                     made.triangles, frames[frames.count / 2], frames[frames.count * 95 / 100]))
     }
 }

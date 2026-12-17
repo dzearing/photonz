@@ -343,6 +343,34 @@ inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e6, float4 e7, tex
     return slope;
 }
 
+/// How high the pattern of the eight entries stands at `q` facing `nq` (the
+/// frame they were measured in), 0 (a joint, a groove) to 1: the height whose
+/// slope `patternOn` tilts a surface by, read whole, for relief that moves
+/// the surface itself (`MaterialDisplacement`). A photo's is its relief
+/// tile's, box projected as its colour is.
+inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
+                           texture2d<float> photo, float3 q, float3 nq) {
+    int kind = int(e0.w + 0.5);
+    if (kind <= 0 || e1.x <= 0) return 1.0;
+    float size = e1.x;
+    float3 along = e3.xyz, across = e4.xyz, upward = cross(along, across);
+    float3 s = (float3(dot(q, along), dot(q, across), dot(q, upward)) - e5.xyz) / size;
+    if (kind == 5) {
+        float aspect = max(e1.z, 1e-3);
+        float3 ns = float3(dot(nq, along), dot(nq, across), dot(nq, upward));
+        float3 a = pow(abs(ns), float3(8.0));
+        a /= max(a.x + a.y + a.z, 1e-6);
+        float2 uv[3] = { float2(s.y, -s.z / aspect), float2(s.x, -s.z / aspect), float2(s.x, -s.y / aspect) };
+        float h = 0;
+        for (int k = 0; k < 3; k++) {
+            if (a[k] < 1e-3) continue;
+            h += a[k] * pzTile(photo, e7, uv[k]).r;
+        }
+        return h;
+    }
+    return patternAt(kind, s, e1.z, e1.w, e2.x, e2.w).y;
+}
+
 /// The eight entries of a pattern (`MaterialPatternShader.entries`) laid on a
 /// surface at `q` (metres, the frame they were measured in) facing `nq` there:
 /// its colour pulled toward the pattern's, its polish toward the pattern's,
