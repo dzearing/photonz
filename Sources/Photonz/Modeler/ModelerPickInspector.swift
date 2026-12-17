@@ -303,9 +303,11 @@ struct ModelerFinishInspector: View {
                 case .face(let f):
                     let surface = "Face\(f.id)"
                     ModelMaterialRow(layer: id, model: model, surface: surface)
+                    ModelerPatternRows(layer: id, model: model, surface: surface, units: modeler.view.units)
                     shows(layer: id, model: model, surface: surface)
                 default:
                     ModelMaterialRow(layer: id, model: model, surface: nil, saysSeveral: true)
+                    ModelerPatternRows(layer: id, model: model, surface: nil, units: modeler.view.units)
                 }
             }
             .padding(.horizontal, EditorChromeLayout.panelEdgeInset)

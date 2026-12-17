@@ -121,6 +121,9 @@ extension LitSurface {
             s.detailStrength = other.detailStrength * (2 * t - 1)
         }
         if wear != nil || other.wear != nil { s.wear = mix(wear ?? 0, other.wear ?? 0) }
+        // A pattern cannot be mixed with another: each holds its half.
+        s.pattern = t < 0.5 ? pattern : other.pattern
+        s.placement = t < 0.5 ? placement : other.placement
         // Fibres shrink to nothing on the way out and grow on the way in.
         let shortest = LitFibre.shortest
         if t < 0.5, var f = fibre {

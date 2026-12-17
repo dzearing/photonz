@@ -1,0 +1,29 @@
+{
+  "feature": "Patterns on a model's material: boards, tiles, stone and wood grain in real sizes (slice 1)",
+  "epic": "modeler-3d",
+  "summary": "A model, or one face of it, can now wear a pattern made by code over its material: noise, cells, stripes or rings, sized in real units, turned and given relief. It shows the same in the modeller's Textured view, on the canvas and under real light, and wraps corners with no seam.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Photo materials, true displacement, the realism blind test, the speed and app size measures and the reel are later slices of this task.",
+  "switched": {},
+  "try": [
+    { "do": "Make a box: in a new image click the cube in the tool bar (Model a Solid), draw a rectangle with R and push it up with P.", "shot": "2026-12-16-material-patterns-2-textured-whole-model-sc.png" },
+    { "do": "With nothing picked, set Finish to Raw Wood in the panel, then Pattern to Stripes." },
+    { "do": "Switch the view header's display to Textured and look at the top: boards 15 cm wide, staggered." },
+    { "do": "Type 30 in Size, then 90 in Turn, and watch the boards widen and swing round." },
+    { "do": "Click the top face: its own Pattern rows appear under Finish; change its Turn so only the top's boards run the other way.", "shot": "2026-12-16-material-patterns-3-top-face-picked-sc.png" },
+    { "do": "Press Done and look at the canvas: the same boards on the model there.", "shot": "2026-12-16-material-patterns-1-canvas-boards-sc.png" },
+    { "do": "Set Relief to 2 mm and look under real light with a low sun: the joints catch the light (shown here on the test slabs).", "shot": "2026-12-16-material-patterns-render-tests-sheet.png" }
+  ],
+  "evaluate": [
+    "Are Pattern, Size, Turn and Relief the right four rows under Finish, or is one of them noise?",
+    "Do boards in centimetres and relief in millimetres read naturally next to a model in metres?",
+    "On the cabinet's front the boards are seen end on as one band; is that what you expect of a solid pattern, or should a standing face start with its own run?",
+    "Is the stripes pattern believable as floorboards once wood's own grain is on it, or does it need grain inside each board first?"
+  ],
+  "rough": [
+    "No mock covered patterns; the face panel of docs/design/mocks/pages/modeler.html now draws Pattern, Size, Turn and Relief under Finish and a note card says the rest stays with agents. The app matches that drawing.",
+    "A face square to a pattern's run shows it end on (a whole cabinet's front reads as one band): that is how a solid pattern cuts. Giving the face its own pattern with its own Turn fixes it; an automatic per-face run is not built.",
+    "Not built yet in this task: a photo turned into a material, true displacement at final quality (relief is a bump today, so a groove does not yet cast its own shadow), the blind realism scoring, the 1 million triangle speed measure, the app size measure, dragging on a face to move a pattern, pattern on model_solid's own call, and the reel.",
+    "A part with keyed colour or material keys loses its pattern at the keyed moments under real light (the keyed look replaces the layers).",
+    "The fourth walk step meant for real light stayed in the modeller, so the real-light pictures here are the render tests' slab renders, not the window."
+  ]
+}

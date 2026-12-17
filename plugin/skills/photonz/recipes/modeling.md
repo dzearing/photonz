@@ -9,6 +9,7 @@ Read this page first, then only the one deeper file the object needs.
 | One soft rounded body you shape by pulling points: a handheld device, a pebble, a bottle, a car body | `recipes/modeling-smooth.md` |
 | A profile carried along a line: trims round an opening, rails, pipes, coils, a lathe-turned body, one shape turning into another | `recipes/modeling-sweeps.md` |
 | A real object you have drawings or photos of | `recipes/modeling-reference.md` |
+| Boards, tiles, stone or wood grain on it, in real sizes | `recipes/modeling-materials.md` |
 
 Objects mix: a hollow box with a swept trim reads two files. Staging and
 filming a finished solid is `recipes/product-shots.md`; a person asking for a

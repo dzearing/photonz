@@ -197,14 +197,16 @@ public final class LightTransport {
     // MARK: Real materials
 
     /// `float4`s an entry of a real material takes (`natureAt` in the shader).
-    static let natureStride = 13
+    static let natureStride = 13 + MaterialPatternShader.stride
 
     /// A real material's layers as the shader reads them, with the frame of
     /// the solid wearing it (`rows`, `position`), so its detail is fixed to
-    /// the solid and sized in metres.
+    /// the solid and sized in metres. A mesh's pattern is laid in its model's
+    /// own metres: `modelScale` is how big one of them is drawn and
+    /// `modelMiddle` where the solid's middle is in the model.
     static func nature(_ layers: LitSurface, rows: (Vec3, Vec3, Vec3), at position: Vec3,
                        glow: SIMD4<Float> = .zero, glowLight: Int = -1,
-                       half: Vec3 = .zero) -> [SIMD4<Float>] {
+                       half: Vec3 = .zero, modelScale: Double = 1, modelMiddle: Vec3 = .zero) -> [SIMD4<Float>] {
         let s = layers.bounded
         let n = s.conductor?.n ?? .zero, k = s.conductor?.k ?? .zero
         let sheen = linear(s.sheenRGB) * Float(s.sheen)
@@ -226,7 +228,7 @@ public final class LightTransport {
             v4(rows.0, position.x), v4(rows.1, position.y), v4(rows.2, position.z),
             Self.fibreShape(s.fibre), Self.fibreLook(s.fibre, steps: 0, shellOnly: false),
             glow, v4(half),
-        ]
+        ] + MaterialPatternShader.entries(s.pattern, placement: s.placement, scale: modelScale, middle: modelMiddle)
     }
 
     /// A glowing solid's light from within as a material entry carries it:
@@ -285,6 +287,9 @@ public final class LightTransport {
         var slots: [[Float]] = []
         for (solid, mesh) in solids {
             let rows = solid.rotationRows
+            var drawnAt = 1.0
+            if case let .mesh(_, size) = solid.shape { drawnAt = meshScale(extent: mesh.extent, size: size) }
+            let middle = Vec3(Double(mesh.middle.x), Double(mesh.middle.y), Double(mesh.middle.z))
             let glow = glowEntry(solid.glow)
             let glowLight = glowLights[solid.name] ?? -1
             slots.append(mesh.surfaces.map { surface in
@@ -294,7 +299,8 @@ public final class LightTransport {
                 guard let layers = surface.layers ?? (glows ? LitSurface() : nil) else { return 0 }
                 let slot = Float(entries.count / natureStride + 1)
                 entries += nature(layers, rows: rows, at: solid.position, glow: glows ? glow : .zero,
-                                  glowLight: glows ? glowLight : -1, half: (solid.standingSize ?? .zero) * 0.5)
+                                  glowLight: glows ? glowLight : -1, half: (solid.standingSize ?? .zero) * 0.5,
+                                  modelScale: drawnAt > 0 ? drawnAt : 1, modelMiddle: middle)
                 return slot
             })
         }

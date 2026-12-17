@@ -102,7 +102,7 @@ struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · 
 
 constant float PI = 3.14159265358979;
 /// `float4`s a real material's entry takes (`LightTransport.natureStride`).
-constant int NATURE_STRIDE = 13;
+constant int NATURE_STRIDE = 19;
 constant float EPS = 1e-3;
 constant float IOR = 1.5;
 
@@ -1356,6 +1356,8 @@ inline float detailRelief(int kind) {
     return kind == 1 ? 0.12 : (kind == 2 ? 0.06 : (kind == 3 ? 0.55 : 0.1));
 }
 
+\#(MaterialPatternShader.source)
+
 /// Dresses `m` in the real material entry `idx` of `natures`
 /// (`NATURE_STRIDE` `float4`s an entry, `LightTransport.nature`): its layers, and its detail at `p` (a
 /// point in the world) shading its colour, varying its polish and tilting
@@ -1425,6 +1427,15 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
             m.coatRough = mix(m.coatRough, 1.0, w.dust);
             m.base = mix(m.base, float3(0.5), w.dust);
         }
+    }
+    // A pattern made by code over its colour, polish and relief
+    // (`MaterialPattern`), measured in the solid's own frame.
+    if (e[13].w > 0.5) {
+        float3 dp = p - float3(e[6].w, e[7].w, e[8].w);
+        float3 qp = r0 * dp.x + r1 * dp.y + r2 * dp.z;
+        float3 nqp = r0 * n.x + r1 * n.y + r2 * n.z;
+        float3 t = patternOn(e[13], e[14], e[15], e[16], e[17], e[18], qp, nqp, footprint, m.base, m.rough, sharpest);
+        if (dot(t, t) > 0) n = normalize(n - float3(dot(r0, t), dot(r1, t), dot(r2, t)));
     }
     float scale = e[5].x, strength = e[5].y;
     if (kind == 0 || strength <= 0) return;

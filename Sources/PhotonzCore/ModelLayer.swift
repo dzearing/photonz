@@ -64,10 +64,19 @@ public struct ModelWorn: Hashable, Codable, Sendable {
     /// The surface it is worn on; nil is every surface.
     public var surface: String?
     public var material: NaturalMaterial
+    /// A pattern made by code laid on the material (`MaterialPattern`): boards,
+    /// tiles, mottling, rings. Nil is the material plain.
+    public var pattern: MaterialPattern?
+    /// Where the pattern lies (`MaterialPlacement`); nil is level, from the
+    /// model's own origin.
+    public var placement: MaterialPlacement?
 
-    public init(surface: String?, material: NaturalMaterial) {
+    public init(surface: String?, material: NaturalMaterial, pattern: MaterialPattern? = nil,
+                placement: MaterialPlacement? = nil) {
         self.surface = surface
         self.material = material
+        self.pattern = pattern
+        self.placement = placement
     }
 }
 
@@ -119,10 +128,18 @@ public struct ModelContent: Hashable, Codable, Sendable {
         var list = worn ?? []
         if let surface {
             guard materials.contains(surface) else { return }
+            // A new material keeps the pattern and placement laid on the
+            // old one: boards stay boards from raw wood to varnished.
+            let was = list.first { $0.surface == surface }
             list.removeAll { $0.surface == surface }
-            if let material { list.append(ModelWorn(surface: surface, material: material)) }
+            if let material {
+                list.append(ModelWorn(surface: surface, material: material, pattern: was?.pattern,
+                                      placement: was?.placement))
+            }
         } else {
-            list = material.map { [ModelWorn(surface: nil, material: $0)] } ?? []
+            let was = list.first { $0.surface == nil }
+            list = material.map { [ModelWorn(surface: nil, material: $0, pattern: was?.pattern,
+                                             placement: was?.placement)] } ?? []
         }
         // The whole model's first, then the surfaces' in the file's order.
         list.sort { a, b in

@@ -468,7 +468,10 @@ extension DocumentRenderer {
             }
             var dressed = mesh?.dressed(screens: screens)
             // A real material worn on a surface, or the whole model.
-            if model.worn != nil { dressed = dressed?.wearing { model.material(for: $0) } }
+            if model.worn != nil {
+                dressed = dressed?.wearing { model.material(for: $0) }
+                    .laying { name in model.pattern(for: name).map { ($0, model.placement(for: name)) } }
+            }
             // ...and a keyed part's colour and material now (`ModelerPartLooks.swift`).
             if let modeled = model.modeled, let looks = modeled.shownLooks, !looks.isEmpty {
                 dressed = dressed?.looking(looks, base: modeled.colorHex) { model.material(for: $0) }

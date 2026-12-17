@@ -245,6 +245,10 @@ public struct LitSurface: Hashable, Codable, Sendable {
     public var wear: Double?
     /// Fibres standing up off it (fur, plush, felt). Nil for a bare surface.
     public var fibre: LitFibre?
+    /// A pattern made by code over its colour, polish and relief
+    /// (`MaterialPattern`), and where it lies. Nil is none.
+    public var pattern: MaterialPattern?
+    public var placement: MaterialPlacement?
 
     public init(conductor: LitConductor? = nil, ior: Double = 1.5, absorptionDistance: Double = 0,
                 anisotropy: Double = 0, coatRoughness: Double = 0.075, sheen: Double = 0,
@@ -280,6 +284,8 @@ public struct LitSurface: Hashable, Codable, Sendable {
         s.detailStrength = unit(detailStrength)
         s.wear = wear.map(unit)
         s.fibre = fibre?.bounded
+        s.pattern = pattern?.bounded
+        s.placement = placement?.bounded
         return s
     }
 

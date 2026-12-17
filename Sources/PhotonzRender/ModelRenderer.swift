@@ -601,13 +601,18 @@ public final class ModelRenderer: @unchecked Sendable {
     }
 
     private func dress(_ model: Loaded, screens: [String: CGImage], worn: [ModelWorn]? = nil) {
-        let whole = worn?.first { $0.surface == nil }?.material
+        let whole = worn?.first { $0.surface == nil }
         for (name, materials) in model.materials {
-            let wears = worn?.first { $0.surface == name && !name.isEmpty }?.material ?? whole
+            let entry = worn?.first { $0.surface == name && !name.isEmpty } ?? whole
+            let wears = entry?.material
+            // A pattern made by code over the material (`MaterialPattern`).
+            let laid = screens[name] == nil && wears != nil
+                ? entry?.pattern.map { ($0, entry?.placement ?? MaterialPlacement()) } : nil
             for material in materials {
                 if screens[name] == nil {
                     if let wears { Self.wear(wears, on: material) } else { Self.takeOffWorn(material) }
                 }
+                MaterialPatternShader.lay(laid, on: material)
                 if let picture = screens[name] {
                     material.lightingModel = .physicallyBased
                     material.diffuse.contents = CGColor(gray: 0, alpha: 1)

@@ -336,23 +336,49 @@ public enum ModelerViewport {
     /// is drawn in `backTint` (Shaded), as SketchUp tells a face's back from
     /// its front; without, only lit right (Textured and the pictures, where
     /// a face wears its material on both sides).
-    public static func seenFromEitherSide(_ material: SCNMaterial, backTint tinted: Bool, nudge: Float) {
+    public static func seenFromEitherSide(_ material: SCNMaterial, backTint tinted: Bool, nudge: Float,
+                                          pattern: (MaterialPattern, MaterialPlacement)? = nil) {
         let t = backTint
         let tint = tinted
             ? "_surface.diffuse.rgb = mix(_surface.diffuse.rgb, float3(\(t.x), \(t.y), \(t.z)), 0.85);" : ""
+        // A pattern made by code (`MaterialPatternShader`) laid where the
+        // real-light picture lays it: measured in the model's own metres from
+        // its origin, so a board lands in the same place in both.
+        var declarations = ""
+        var laying = ""
+        if let (laid, place) = pattern {
+            let entries = MaterialPatternShader.entries(laid, placement: place)
+            for (i, e) in entries.enumerated() {
+                material.setValue(NSValue(scnVector4: SCNVector4(e.x, e.y, e.z, e.w)), forKey: "photonzPattern\(i)")
+            }
+            let names = (0..<entries.count).map { "photonzPattern\($0)" }
+            // Functions first, then the arguments, then the body: SceneKit
+            // reads every line under `#pragma arguments` as an argument.
+            declarations = MaterialPatternShader.source + "\n#pragma arguments\n"
+                + names.map { "float4 \($0);" }.joined(separator: "\n") + "\n"
+            laying = MaterialPatternShader.surfaceBody(names)
+        }
+        let carried = pattern == nil ? "" : """
+            out.photonzModelPosition = _geometry.position.xyz;
+            out.photonzModelNormal = _geometry.normal;
+            """
         material.shaderModifiers = [
             .geometry: """
             #pragma varyings
             float3 photonzFaceNormal;
+            \(pattern == nil ? "" : "float3 photonzModelPosition;\nfloat3 photonzModelNormal;")
             #pragma body
             out.photonzFaceNormal = (scn_node.normalTransform * float4(_geometry.normal, 0.0)).xyz;
+            \(carried)
             \(behindTheEdges(nudge))
             """,
             .surface: """
+            \(declarations)#pragma body
             if (dot(in.photonzFaceNormal, _surface.view) < 0.0) {
                 if (dot(_surface.normal, _surface.view) < 0.0) { _surface.normal = -_surface.normal; }
                 \(tint)
             }
+            \(laying)
             """,
         ]
     }
@@ -479,13 +505,15 @@ public enum ModelerViewport {
         struct Wearing: Hashable {
             var picture: String?
             var material: NaturalMaterial?
+            var pattern: MaterialPattern?
+            var placement: MaterialPlacement?
             var lit: Bool
         }
-        let whole = dress.worn.first { $0.surface == nil }?.material
+        let whole = dress.worn.first { $0.surface == nil }
         let parts = shape.grouped { name in
-            Wearing(picture: dress.pictures[name] == nil ? nil : name,
-                    material: dress.worn.first(where: { $0.surface == name })?.material ?? whole,
-                    lit: isLit(name, lit))
+            let worn = dress.worn.first(where: { $0.surface == name }) ?? whole
+            return Wearing(picture: dress.pictures[name] == nil ? nil : name, material: worn?.material,
+                           pattern: worn?.pattern, placement: worn?.placement, lit: isLit(name, lit))
         }
         let geometry = SCNGeometry(sources: shape.sources(uvs: true), elements: parts.map(\.1))
         geometry.materials = parts.map { wearing, _ in
@@ -495,7 +523,9 @@ public enum ModelerViewport {
             material.roughness.contents = 0.55
             material.metalness.contents = 0
             material.isDoubleSided = true
-            seenFromEitherSide(material, backTint: false, nudge: shape.nudge)
+            let laid = wearing.picture == nil && wearing.material != nil
+                ? wearing.pattern.map { ($0, wearing.placement ?? MaterialPlacement()) } : nil
+            seenFromEitherSide(material, backTint: false, nudge: shape.nudge, pattern: laid)
             if let name = wearing.picture, let picture = dress.pictures[name] {
                 material.name = name
                 material.diffuse.contents = CGColor(gray: 0, alpha: 1)

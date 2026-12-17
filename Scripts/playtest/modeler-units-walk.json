@@ -422,6 +422,46 @@
     {
       "do": "snapshot",
       "name": "9-agent-cm"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_model",
+      "arguments": "{\"layer\": \"$picked\", \"material\": \"raw-wood\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern",
+      "at": [
+        "centre"
+      ],
+      "choose": "Stripes"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern",
+      "reads": "Stripes"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Size",
+      "reads": "15 cm"
+    },
+    {
+      "do": "describe",
+      "stage": "10-pattern-in-cm",
+      "note": "Raw Wood, then Pattern Stripes clicked open with the pointer: boards 15 cm wide, sized in centimetres beside a model read in centimetres"
+    },
+    {
+      "do": "snapshot",
+      "name": "10-pattern-in-cm"
     }
   ]
 }

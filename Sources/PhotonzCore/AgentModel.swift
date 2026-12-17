@@ -32,6 +32,19 @@ public struct AgentModelScreenCall: Hashable, Sendable {
     /// A real material for the surface (or the whole model): nil leaves it,
     /// `.some(nil)` takes it off.
     public var material: NaturalMaterial??
+    /// A pattern made by code to lay on the material (`MaterialPattern`):
+    /// what it says changes, the rest stays. Nil leaves it.
+    public var pattern: MaterialPattern.Change?
+    /// Takes the pattern off, leaving the material.
+    public var takesPatternOff = false
+    /// Degrees the pattern's run is turned; nil leaves it.
+    public var turn: Double?
+    /// Metres the pattern is moved along its run and across it; nil leaves it.
+    public var shift: [Double]?
+    /// The way the face it is set on looks, in the model's frame, which a
+    /// turn swings the run about: filled in by the app from a modelled
+    /// solid's face, never said by an agent.
+    public var facing: Vec3?
 
     public init(layer: String, surface: String?, show: String?, touchesScreen: Bool = true,
                 material: NaturalMaterial?? = nil) {
@@ -41,6 +54,9 @@ public struct AgentModelScreenCall: Hashable, Sendable {
         self.touchesScreen = touchesScreen
         self.material = material
     }
+
+    /// Whether the call lays, changes, moves or takes off a pattern.
+    public var touchesPattern: Bool { pattern != nil || takesPatternOff || turn != nil || shift != nil }
 }
 
 /// An extrude call: words, a shape or a still picture pushed back into a
@@ -175,8 +191,21 @@ extension PhotonzDocument {
             return .failure(AgentToolError("set_model: say surface, the one to show a picture on; read_document lists them."))
         }
         let face = call.surface.flatMap { model.face(named: $0) }
-        if face != nil, call.material != nil {
+        if face != nil, call.material != nil || call.touchesPattern {
             return .failure(AgentToolError("set_model: a face takes words or a picture, not a material; dress the solid without a surface."))
+        }
+        if call.touchesPattern {
+            // A pattern lies on a material: the surface's own, the one this
+            // call puts on, or the whole model's (which it then takes as its
+            // own, so the pattern is its alone).
+            let under: NaturalMaterial? = switch call.material {
+            case .some(let said): said
+            case .none: model.material(for: call.surface)
+            }
+            if under == nil, !call.takesPatternOff {
+                let what = call.surface.map { "on \($0)" } ?? "on the model"
+                return .failure(AgentToolError("set_model: a pattern lies on a material, and there is none \(what); say material too."))
+            }
         }
         var source: UUID?
         var area: CGRect?
@@ -205,6 +234,10 @@ extension PhotonzDocument {
                 $0.model?.setScreen(material: surface, source: source, area: area)
             }
             if let material = call.material { $0.model?.wear(material, on: call.surface) }
+            if call.touchesPattern, var m = $0.model {
+                m.layPattern(call)
+                $0.model = m
+            }
         }
         // Words on a face are drawn only there; taken off every face, they
         // stand on their own again.
@@ -218,6 +251,67 @@ extension PhotonzDocument {
 
 extension AgentTools {
 
+    /// set_model's pattern object read into what it changes.
+    static func patternChange(_ json: AgentJSON) -> Result<MaterialPattern.Change, AgentToolError> {
+        guard let o = json.objectValue else {
+            return .failure(AgentToolError("pattern is an object of named numbers (kind, size, color, ...) or \"none\"."))
+        }
+        var change = MaterialPattern.Change()
+        for (key, value) in o {
+            switch key {
+            case "kind":
+                guard let said = value.stringValue, let kind = MaterialPattern.Kind(named: said) else {
+                    let names = MaterialPattern.Kind.allCases.map(\.rawValue).joined(separator: ", ")
+                    return .failure(AgentToolError("pattern kind is one of \(names), not \(value.stringValue ?? value.typeName)."))
+                }
+                change.kind = kind
+            case "color":
+                guard let said = value.stringValue, let hex = hexColour(said) else {
+                    return .failure(AgentToolError("pattern color is #RRGGBB, not \(value.stringValue ?? value.typeName)."))
+                }
+                change.colorHex = hex
+            case "seed":
+                guard let n = value.intValue ?? value.doubleValue.map({ Int($0) }) else {
+                    return .failure(AgentToolError("pattern seed is a whole number."))
+                }
+                change.seed = n
+            case "size", "contrast", "sharpness", "warp", "stretch", "roughness", "relief":
+                guard let v = value.doubleValue, v.isFinite else {
+                    return .failure(AgentToolError("pattern \(key) is a number."))
+                }
+                switch key {
+                case "size": change.size = v
+                case "contrast": change.contrast = v
+                case "sharpness": change.sharpness = v
+                case "warp": change.warp = v
+                case "stretch": change.stretch = v
+                case "roughness": change.roughness = v
+                default: change.relief = v
+                }
+            default:
+                let names = MaterialPattern.Change.names.joined(separator: ", ")
+                return .failure(AgentToolError("pattern has no \(key); its numbers are \(names)."))
+            }
+        }
+        return .success(change)
+    }
+
+    /// set_model's pattern argument.
+    static let patternProperty: AgentJSON = [
+        "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding) or rings (growth rings about the run: wood grain). size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006). color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 8). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). seed picks another of its kind.",
+        "anyOf": .array([
+            .object(["type": "string", "enum": .array([.string("none")])]),
+            .object(["type": "object", "properties": .object([
+                "kind": .object(["type": "string", "description": .string(MaterialPattern.Kind.allCases.map(\.rawValue).joined(separator: ", "))]),
+                "size": .object(["type": "number"]), "color": .object(["type": "string"]),
+                "contrast": .object(["type": "number"]), "sharpness": .object(["type": "number"]),
+                "warp": .object(["type": "number"]), "stretch": .object(["type": "number"]),
+                "roughness": .object(["type": "number"]), "relief": .object(["type": "number"]),
+                "seed": .object(["type": "integer"]),
+            ])]),
+        ]),
+    ]
+
     static let modelTools: [AgentTool] = [
         AgentTool(
             name: "add_model",
@@ -230,13 +324,16 @@ extension AgentTools {
             ], required: ["path"])),
         AgentTool(
             name: "set_model",
-            description: "Show a picture or a clip layer on one surface of a model layer, by the surface's name from read_document (a laptop's Screen playing a recording, frame for frame), or words, a picture or a clip on a solid box's face (a terminal on a glass pane), part of the box from then on; take it off with show null; or dress a surface, or the whole model, in a real material. One undo step.",
+            description: "Show a picture or a clip layer on one surface of a model layer, by the surface's name from read_document (a laptop's Screen playing a recording), or words, a picture or a clip on a solid box's face (a terminal on a glass pane), part of the box from then on; take it off with show null; or dress a surface or the whole model in a real material with a pattern (boards, tiles, grain). One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The model layer's id from read_document."],
                 "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces, or a solid box's face under model.faces (Front, Back, Left, Right, Top, Bottom): words, a picture or a clip shown on a face become part of the box, kept where they lay over it and drawn only there. Leave it out with material to dress the whole model."],
                 "show": ["type": ["string", "null"], "description": "The id of the picture or clip layer to show there (on a face, words or a drawing too); null takes it off."],
                 "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material for the surface, or the whole model with no surface, drawn in full under a real light (set_light): the same list as extrude's. Plastic, cloth, ceramic, rubber, paper, anodized metal and glass keep the file's own colour; bare metals and wood wear their own. none takes it off (a surface then wears the whole model's). Leaves a screen as it is."],
+                "pattern": patternProperty,
+                "turn": ["type": "number", "description": "Degrees the pattern's run is turned about the face (about up for the whole model). 0 runs level, along x."],
+                "shift": ["type": "array", "items": ["type": "number"], "description": "[along, across] metres the pattern is moved, so a board's edge or a tile's joint lands where you want it."],
             ], required: ["layer"])),
     ]
 
@@ -416,14 +513,40 @@ extension AgentTools {
                 }
             }
             let surface = args["surface"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
+            var pattern: MaterialPattern.Change?
+            var takesPatternOff = false
+            if let said = args["pattern"] {
+                if said.stringValue?.lowercased() == "none" {
+                    takesPatternOff = true
+                } else {
+                    switch Self.patternChange(said) {
+                    case .success(let change): pattern = change
+                    case .failure(let error): return fail(error.message)
+                    }
+                }
+            }
+            let turn = args["turn"]?.doubleValue
+            if args["turn"] != nil, turn == nil || !(turn ?? 0).isFinite { return fail("turn is degrees, a number.") }
+            var shift: [Double]?
+            if let said = args["shift"] {
+                guard let pair = said.arrayValue?.compactMap(\.doubleValue), pair.count == 2, pair.allSatisfy(\.isFinite) else {
+                    return fail("shift is [along, across] in metres, two numbers.")
+                }
+                shift = pair
+            }
+            let touchesPattern = pattern != nil || takesPatternOff || turn != nil || shift != nil
             // About the screen when show is said, or when nothing else is.
-            let touchesScreen = args["show"] != nil || material == nil
+            let touchesScreen = args["show"] != nil || (material == nil && !touchesPattern)
             guard surface != nil || !touchesScreen else {
                 return fail("say surface: one of the model's surfaces from read_document (leave it out only with material, for the whole model).")
             }
-            return .success(.setModel(document: document, call: AgentModelScreenCall(
-                layer: layer, surface: surface, show: args["show"]?.stringValue, touchesScreen: touchesScreen,
-                material: material)))
+            var call = AgentModelScreenCall(layer: layer, surface: surface, show: args["show"]?.stringValue,
+                                            touchesScreen: touchesScreen, material: material)
+            call.pattern = pattern
+            call.takesPatternOff = takesPatternOff
+            call.turn = turn
+            call.shift = shift
+            return .success(.setModel(document: document, call: call))
         }
     }
 }
@@ -456,6 +579,48 @@ extension AgentDocumentRead {
         /// The surface; nil is the whole model.
         public var surface: String?
         public var material: String
+        /// The pattern laid on it, in set_model's words; nil for none.
+        public var pattern: PatternRead?
+        /// Degrees its run is turned, and metres it is moved along and
+        /// across; nil when not.
+        public var turn: Double?
+        public var shift: [Double]?
+
+        public init(surface: String?, material: String, pattern: PatternRead? = nil, turn: Double? = nil,
+                    shift: [Double]? = nil) {
+            self.surface = surface
+            self.material = material
+            self.pattern = pattern
+            self.turn = turn
+            self.shift = shift
+        }
+    }
+
+    /// A pattern made by code, every number by the name set_model takes.
+    public struct PatternRead: Codable, Hashable, Sendable {
+        public var kind: String
+        public var size: Double
+        public var color: String
+        public var contrast: Double
+        public var sharpness: Double
+        public var warp: Double
+        public var stretch: Double
+        public var roughness: Double?
+        public var relief: Double
+        public var seed: Int
+
+        init(_ p: MaterialPattern) {
+            kind = p.kind.rawValue
+            size = p.size
+            color = p.colorHex
+            contrast = p.contrast
+            sharpness = p.sharpness
+            warp = p.warp
+            stretch = p.stretch
+            roughness = p.roughness
+            relief = p.relief
+            seed = p.seed
+        }
     }
 
     public struct ModelScreenRead: Codable, Hashable, Sendable {
@@ -528,7 +693,12 @@ extension AgentDocumentRead {
             return tidy(value)
         }
         let screens = (model.screens ?? []).map { ModelScreenRead(surface: $0.material, shows: $0.source.uuidString) }
-        let worn = (model.worn ?? []).map { ModelMaterialRead(surface: $0.surface, material: $0.material.rawValue) }
+        let worn = (model.worn ?? []).map { w -> ModelMaterialRead in
+            let place = w.placement?.bounded
+            let shift = place.map { [tidy($0.shiftAlong), tidy($0.shiftAcross)] }
+            return ModelMaterialRead(surface: w.surface, material: w.material.rawValue, pattern: w.pattern.map(PatternRead.init),
+                                     turn: said(place?.turn), shift: shift == [0, 0] ? nil : shift)
+        }
         return ModelRead(surfaces: model.materials, faces: model.faceNames.isEmpty ? nil : model.faceNames, screens: screens.isEmpty ? nil : screens,
                          materials: worn.isEmpty ? nil : worn, shape: shape(of: model),
                          modeled: model.modeled == nil ? nil : true,

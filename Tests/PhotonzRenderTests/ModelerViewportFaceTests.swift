@@ -30,7 +30,8 @@ struct ModelerViewportFaceTests {
     /// and a depth-writing floor where the view lays them for `shape`, and
     /// `shape` drawn Shaded.
     static func picture(_ shape: ModelerViewport.Shape, eye: SIMD3<Float>, display: ModelerDisplay = .shaded,
-                        size: CGSize = CGSize(width: 320, height: 240)) -> CGImage? {
+                        size: CGSize = CGSize(width: 320, height: 240),
+                        dress: ModelerViewport.Dress = ModelerViewport.Dress()) -> CGImage? {
         guard let device = MTLCreateSystemDefaultDevice() else { return nil }
         let scene = SCNScene()
         scene.background.contents = ground
@@ -64,7 +65,7 @@ struct ModelerViewportFaceTests {
             scene.rootNode.addChildNode(node)
         }
         let look = ModelerViewport.Look(display: display, showsEdges: true, colourHex: ModeledSolid.defaultColor,
-                                        dark: true, scale: CGFloat(Double(ProcessInfo.processInfo.environment["PHOTONZ_FACE_SCALE"] ?? "2") ?? 2))
+                                        dress: dress, dark: true, scale: CGFloat(Double(ProcessInfo.processInfo.environment["PHOTONZ_FACE_SCALE"] ?? "2") ?? 2))
         let made = ModelerViewport.model(shape, look: look)
         for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
         let camera = SCNNode()

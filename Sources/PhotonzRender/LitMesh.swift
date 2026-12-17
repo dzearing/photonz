@@ -111,6 +111,10 @@ public struct LitMesh: @unchecked Sendable {
     public var surfaceParts: [UUID?] = []
     /// Width, height and depth of its bounds.
     public var extent: SIMD3<Float>
+    /// Where its middle was in the file's own frame before it was centred:
+    /// a position here plus this is the point in the model, which is where
+    /// a pattern laid in the model's metres is measured from.
+    public var middle: SIMD3<Float> = .zero
     /// For an extruded layer, the outline it was pushed back from: where a
     /// material with fibres (fur, plush, felt) roots its strands.
     public var fibreOutline: FibreOutline?
@@ -235,6 +239,20 @@ public struct LitMesh: @unchecked Sendable {
             s.layers = made.surface
             if let colorDepth, colorDepth > 0 { s.layers?.absorptionDistance = colorDepth }
             copy.surfaces[i] = s
+        }
+        return copy
+    }
+
+    /// The mesh with the pattern `pattern(for:)` gives a surface's name
+    /// laid on the material it wears (`MaterialPattern`), where its
+    /// placement says. A surface with no material, or a screen, is left
+    /// alone.
+    public func laying(_ pattern: (String?) -> (MaterialPattern, MaterialPlacement)?) -> LitMesh {
+        var copy = self
+        for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay && copy.surfaces[i].layers != nil {
+            guard let (laid, place) = pattern(i < surfaceNames.count ? surfaceNames[i] : nil) else { continue }
+            copy.surfaces[i].layers?.pattern = laid
+            copy.surfaces[i].layers?.placement = place
         }
         return copy
     }
@@ -422,6 +440,7 @@ public struct LitMesh: @unchecked Sendable {
         for p in positions { lo = simd_min(lo, p); hi = simd_max(hi, p) }
         let middle = (lo + hi) / 2
         for i in positions.indices { positions[i] -= middle }
+        self.middle += middle
         extent = hi - lo
     }
 

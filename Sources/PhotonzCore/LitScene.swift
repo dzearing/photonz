@@ -321,6 +321,13 @@ enum LitColor {
         return String(format: "#%02X%02X%02X", byte(c.x), byte(c.y), byte(c.z))
     }
 
+    /// Whether `hex` is a colour `#RRGGBB` (the hash may be left off).
+    static func isHex(_ hex: String) -> Bool {
+        var s = hex.trimmingCharacters(in: .whitespaces)
+        if s.hasPrefix("#") { s.removeFirst() }
+        return s.count == 6 && UInt32(s, radix: 16) != nil
+    }
+
     static func rgb(_ hex: String) -> Vec3 {
         var s = hex.trimmingCharacters(in: .whitespaces)
         if s.hasPrefix("#") { s.removeFirst() }

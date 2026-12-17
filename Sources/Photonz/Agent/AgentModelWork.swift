@@ -309,7 +309,14 @@ enum AgentModelWork {
         var model: AgentDocumentRead.ModelRead
     }
 
-    private static func setModel(_ editor: EditorState, _ call: AgentModelScreenCall) throws -> Answer {
+    private static func setModel(_ editor: EditorState, _ said: AgentModelScreenCall) throws -> Answer {
+        var call = said
+        // A pattern set on one face of a modelled solid is turned about
+        // that face.
+        if call.touchesPattern, call.facing == nil, let surface = call.surface, let id = UUID(uuidString: call.layer),
+           let layer = editor.document?.layer(id: id), let body = editor.modeledBody(of: layer) {
+            call.facing = body.patternFacing(of: surface)
+        }
         var probe = try AgentWork.document(of: editor)
         if case .failure(let error) = probe.agentSetModel(call) { throw Failure(error.message) }
         if probe != editor.document {
