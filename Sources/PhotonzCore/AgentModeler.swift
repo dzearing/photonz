@@ -867,6 +867,15 @@ public struct AgentModelerCall: Hashable, Sendable {
     public var name: String?
     /// A real material for the whole solid: nil leaves it, `.some(nil)` takes it off.
     public var material: NaturalMaterial??
+    /// A pattern made by code laid on the whole solid's material, as
+    /// set_model's (`MaterialPattern`): what it says changes, the rest stays.
+    public var pattern: MaterialPattern.Change?
+    /// Takes the whole solid's pattern off, leaving its material.
+    public var takesPatternOff = false
+    /// Degrees the pattern's run is turned about up; nil leaves it.
+    public var turn: Double?
+    /// Metres the pattern is moved along its run and across it; nil leaves it.
+    public var shift: [Double]?
     /// The part the steps work on, by name or id (`ModelerParts.swift`): its
     /// own body, never merged with the rest; a name the model has not got
     /// starts a new part. Nil works on the loose body.
@@ -886,6 +895,41 @@ public struct AgentModelerCall: Hashable, Sendable {
         self.frame = frame
         self.name = name
         self.material = material
+    }
+
+    /// Whether the call lays, changes, moves or takes off a pattern.
+    public var touchesPattern: Bool { pattern != nil || takesPatternOff || turn != nil || shift != nil }
+
+    /// The pattern part of the call in set_model's words, for the whole model.
+    var patternLay: AgentModelScreenCall {
+        var lay = AgentModelScreenCall(layer: layer ?? "", surface: nil, show: nil, touchesScreen: false)
+        lay.pattern = pattern
+        lay.takesPatternOff = takesPatternOff
+        lay.turn = turn
+        lay.shift = shift
+        return lay
+    }
+}
+
+extension ModelContent {
+
+    /// Why `call`'s pattern cannot lie on this model, in plain words: a
+    /// pattern lies on a material, the call's or the one the model wears.
+    /// Nil when it can (or the call says nothing about a pattern).
+    public func patternRefusal(for call: AgentModelerCall) -> String? {
+        guard call.touchesPattern, !call.takesPatternOff else { return nil }
+        let under: NaturalMaterial? = switch call.material {
+        case .some(let said): said
+        case .none: material(for: nil)
+        }
+        return under == nil ? "a pattern lies on a material, and the solid wears none; say material too." : nil
+    }
+
+    /// Dresses the whole model as `call` says: its material, then its
+    /// pattern, turn and shift. The call was checked first (`patternRefusal`).
+    public mutating func dress(_ call: AgentModelerCall) {
+        if let material = call.material { wear(material, on: nil) }
+        if call.touchesPattern { layPattern(call.patternLay) }
     }
 }
 
@@ -963,6 +1007,9 @@ extension AgentTools {
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
             "material": ["type": "string", "enum": materialWords, "description": "A real material for the whole solid, drawn under a real light: the same list as extrude's. One face or sweep: set_model surface Face<id> or Sweep<id>."],
+            "pattern": patternProperty,
+            "turn": ["type": "number", "description": "Degrees the pattern's run turns about up."],
+            "shift": ["type": "array", "items": ["type": "number"], "description": "[along, across] metres it moves."],
             "name": ["type": "string", "description": "The layer's name in the Layers list."],
             "part": ["type": "string", "description": "A part of the model, by name or id: the steps work on its own body alone, which never merges with the rest (a wall on a floor stays a wall). A new name starts a new part. Leave it out for the model's loose body. The answer lists parts."],
             "group": ["type": "string", "description": "With part: the group a new part goes in, made if the model has none of that name (Ground Floor, Roof)."],
@@ -1005,6 +1052,14 @@ extension AgentTools {
                 let names = NaturalMaterial.allCases.map(\.rawValue).joined(separator: ", ")
                 return fail("material is one of \(names) or none, not \(said).")
             }
+        }
+        switch patternWords(args) {
+        case .success(let words):
+            (call.pattern, call.takesPatternOff, call.turn, call.shift) = (words.pattern, words.takesOff, words.turn, words.shift)
+        case .failure(let error): return fail(error.message)
+        }
+        if call.layer == nil, call.touchesPattern, !call.takesPatternOff, (call.material ?? nil) == nil {
+            return fail("a pattern lies on a material; say material too.")
         }
         if let frame = region(args["frame"]) {
             guard frame.width >= 1, frame.height >= 1 else { return fail("the frame needs a width and height of at least 1.") }

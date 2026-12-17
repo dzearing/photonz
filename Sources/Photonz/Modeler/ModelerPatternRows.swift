@@ -185,17 +185,22 @@ extension EditorState {
 
     /// Lays, changes or takes off the pattern on `surface` of the model
     /// `layer` (the whole model with nil), or turns it, as one undo step. On
-    /// a modelled solid's face the pattern is turned about that face.
+    /// a modelled solid's face the pattern is turned about that face. With
+    /// `material`, the surface wears it first, in the same step. Whether
+    /// anything changed.
+    @discardableResult
     func setModelPattern(layer: UUID, surface: String?, change: MaterialPattern.Change?, off: Bool = false,
-                         turn: Double? = nil) {
-        var call = AgentModelScreenCall(layer: layer.uuidString, surface: surface, show: nil, touchesScreen: false)
+                         turn: Double? = nil, material: NaturalMaterial?? = nil) -> Bool {
+        var call = AgentModelScreenCall(layer: layer.uuidString, surface: surface, show: nil, touchesScreen: false,
+                                        material: material)
         call.pattern = change
         call.takesPatternOff = off
         call.turn = turn
         if let surface, let found = document?.layer(id: layer), let body = modeledBody(of: found) {
             call.facing = body.patternFacing(of: surface)
         }
-        guard var probe = document, case .success = probe.agentSetModel(call), probe != document else { return }
+        guard var probe = document, case .success = probe.agentSetModel(call), probe != document else { return false }
         perform { doc in _ = doc.agentSetModel(call) }
+        return true
     }
 }

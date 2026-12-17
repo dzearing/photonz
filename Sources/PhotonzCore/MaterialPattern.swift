@@ -428,6 +428,9 @@ extension LitMaterial {
         // Boards with their own grain replace the wood's own, which always
         // runs one way whatever way the boards are turned.
         if pattern.grain != nil, s.detail == .wood { s.detailStrength = 0 }
+        // A photo carries its own detail (its relief and polish are read
+        // from it); the material's made detail would run across it.
+        if pattern.kind == .photo { s.detailStrength = 0 }
         m.surface = s
         return m
     }

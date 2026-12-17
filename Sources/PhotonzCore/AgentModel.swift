@@ -330,6 +330,42 @@ extension AgentTools {
         return .success(change)
     }
 
+    /// What a call's pattern, turn and shift say (set_model's and
+    /// model_solid's alike).
+    struct PatternWords {
+        var pattern: MaterialPattern.Change?
+        var takesOff = false
+        var turn: Double?
+        var shift: [Double]?
+        var touches: Bool { pattern != nil || takesOff || turn != nil || shift != nil }
+    }
+
+    /// Reads pattern ("none" takes it off), turn and shift from a call.
+    static func patternWords(_ args: [String: AgentJSON]) -> Result<PatternWords, AgentToolError> {
+        var words = PatternWords()
+        if let said = args["pattern"] {
+            if said.stringValue?.lowercased() == "none" {
+                words.takesOff = true
+            } else {
+                switch patternChange(said) {
+                case .success(let change): words.pattern = change
+                case .failure(let error): return .failure(error)
+                }
+            }
+        }
+        if let said = args["turn"] {
+            guard let turn = said.doubleValue, turn.isFinite else { return .failure(AgentToolError("turn is degrees, a number.")) }
+            words.turn = turn
+        }
+        if let said = args["shift"] {
+            guard let pair = said.arrayValue?.compactMap(\.doubleValue), pair.count == 2, pair.allSatisfy(\.isFinite) else {
+                return .failure(AgentToolError("shift is [along, across] in metres, two numbers."))
+            }
+            words.shift = pair
+        }
+        return .success(words)
+    }
+
     /// set_model's pattern argument.
     static let patternProperty: AgentJSON = [
         "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind made by code fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding), rings (growth rings about the run: wood grain), or photo: a picture file of a real surface on this Mac (photo: its full path; it stays where it is), made to tile with no seam, its relief and polish read from its light and dark, laid on each face from the side it faces. size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006), or how wide one copy of a photo is. color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 11.8, each board then its own length about that). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). grain: metres between the growth lines each stripe board is cut through (0.004), every board its own slice of one log; 0 none. A new kind comes at its true size on the material (on wood, stripes are 14 cm boards with 4 mm grain; a photo spans 1 m). seed: another arrangement of the same look (Vary); photos are laid in randomly placed patches so no copy repeats. species: which wood boards or rings are (each with its own colours, ring spacing, rays, pores and knots; boards unless kind is rings). cut: plain (arches), quarter (straight lines, oak's flecks), rift, end (end grain blocks). figure: none, curly, burl. knots 0 clear to 1 rustic.",
@@ -553,28 +589,13 @@ extension AgentTools {
                 }
             }
             let surface = args["surface"]?.stringValue.flatMap { $0.isEmpty ? nil : $0 }
-            var pattern: MaterialPattern.Change?
-            var takesPatternOff = false
-            if let said = args["pattern"] {
-                if said.stringValue?.lowercased() == "none" {
-                    takesPatternOff = true
-                } else {
-                    switch Self.patternChange(said) {
-                    case .success(let change): pattern = change
-                    case .failure(let error): return fail(error.message)
-                    }
-                }
+            let words: PatternWords
+            switch Self.patternWords(args) {
+            case .success(let read): words = read
+            case .failure(let error): return fail(error.message)
             }
-            let turn = args["turn"]?.doubleValue
-            if args["turn"] != nil, turn == nil || !(turn ?? 0).isFinite { return fail("turn is degrees, a number.") }
-            var shift: [Double]?
-            if let said = args["shift"] {
-                guard let pair = said.arrayValue?.compactMap(\.doubleValue), pair.count == 2, pair.allSatisfy(\.isFinite) else {
-                    return fail("shift is [along, across] in metres, two numbers.")
-                }
-                shift = pair
-            }
-            let touchesPattern = pattern != nil || takesPatternOff || turn != nil || shift != nil
+            let (pattern, takesPatternOff, turn, shift) = (words.pattern, words.takesOff, words.turn, words.shift)
+            let touchesPattern = words.touches
             // About the screen when show is said, or when nothing else is.
             let touchesScreen = args["show"] != nil || (material == nil && !touchesPattern)
             guard surface != nil || !touchesScreen else {

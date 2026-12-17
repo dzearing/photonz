@@ -1315,6 +1315,12 @@ final class ModelerSceneNSView: SCNView {
         let urls = blueprintFiles(sender)
         guard !urls.isEmpty else { return false }
         controller.activate(pane)
+        // One photo let go on the model dresses it; on empty space, or
+        // several at once, they are blueprints to trace.
+        let p = convert(sender.draggingLocation, from: nil)
+        if urls.count == 1, controller.dropPhoto(urls[0], along: ray(CGPoint(x: p.x, y: bounds.height - p.y))) {
+            return true
+        }
         var took = false
         for url in urls where controller.dropBlueprint(url, pane: pane, size: bounds.size) { took = true }
         return took

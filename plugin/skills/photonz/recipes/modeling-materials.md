@@ -1,7 +1,8 @@
 # Materials that lie right
 
-`set_model` dresses a model, or one surface (`Face<id>`), in a `material`, then
-lays a `pattern` made by code on it. Sizes are the model's metres.
+`set_model` (`model_solid`: whole solid) dresses a model or a surface
+(`Face<id>`) in a `material`, then lays a `pattern` made by code on it, in
+metres.
 
 - **Kinds:** `noise` (plaster, stone), `cells` (tiles, flagstones), `stripes`
   (boards about `stretch` widths long), `rings` (grain).
@@ -19,7 +20,7 @@ plain (arches), quarter (oak flecks), rift, end; `figure` curly or burl;
 `knots` 0-1.
 
 Patterns wrap corners and curves seamlessly. A call changes only what it
-says; `"pattern": "none"` takes it off. Relief is cut in by `render_picture`
+says; `"none"` takes it off. Relief is cut in by `render_picture`
 (low sun); the canvas only shades.
 
 **A photo of a real surface** looks realest:

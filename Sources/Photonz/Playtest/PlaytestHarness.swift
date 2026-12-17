@@ -2310,8 +2310,9 @@ private final class Run {
 
         case .dropImage(let file, let at, _) where !modelerScenes().isEmpty:
             // The modelling view is up: the picture lands on the viewport
-            // under the point, through its own drag destination, as a
-            // blueprint in that viewport's view (`ModelerBlueprint`).
+            // under the point, through its own drag destination: on the
+            // model as its photo material (`ModelerPhotoDrop`), on empty
+            // space as a blueprint in that viewport's view (`ModelerBlueprint`).
             let url = try fileURL(file)
             guard FileManager.default.fileExists(atPath: url.path) else {
                 throw Failure(description: "there is no file at \(url.path) to drop")

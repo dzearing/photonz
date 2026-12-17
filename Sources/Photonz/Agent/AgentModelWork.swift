@@ -179,10 +179,12 @@ enum AgentModelWork {
             } else if let said = call.part {
                 (id, part, body) = try editor.modelSolidPart(target, part: said, group: call.group, steps: call.steps,
                                                              colorHex: call.colorHex, frame: call.frame,
-                                                             name: call.name, material: call.material)
+                                                             name: call.name, material: call.material,
+                                                             dress: call.touchesPattern ? call : nil)
             } else {
                 (id, body) = try editor.modelSolid(target, steps: call.steps, colorHex: call.colorHex, frame: call.frame,
-                                                   name: call.name, material: call.material)
+                                                   name: call.name, material: call.material,
+                                                   dress: call.touchesPattern ? call : nil)
             }
             if !call.arrange.isEmpty {
                 try editor.arrangeModelParts(id, call.arrange)

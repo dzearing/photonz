@@ -1,0 +1,25 @@
+{
+  "feature": "Drop a photo on a model to make it the material; an agent lays a pattern while modelling",
+  "epic": "modeler-3d",
+  "summary": "Drag a photo of a surface from the Finder or History onto a model in the modelling view and it becomes the model's material. With a face picked, it goes on that face only. Agents can now lay a pattern in the same model_solid call that builds the solid.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Verified on the probe with a throwaway walk (/tmp/pz-walk/drop-photo-walk.json) that lets files go through the viewport's own drag destination, the way the Finder does.",
+  "switched": {},
+  "try": [
+    { "do": "Make a box, pick it and choose Layer > Model a Solid, then pick Textured in the view's display menu." },
+    { "do": "Drag a photo of stone, wood or tiles from the Finder onto the box and let go.", "shot": "2026-12-17-photo-drop-2-modeler-stone-photo-whole-sc.png" },
+    { "do": "Drag another photo onto empty space beside the box: it becomes a blueprint to trace, as before.", "shot": "2026-12-17-photo-drop-3-empty-space-blueprint-sc.png" },
+    { "do": "Press Command-Z, click the front face to pick it, then drag a different photo onto that face.", "shot": "2026-12-17-photo-drop-4b-face-unpicked-sc.png" },
+    { "do": "Press Command-Z: the face goes back to the model's photo in one step." },
+    { "do": "Ask an agent to model a walnut box: model_solid with material and a pattern now lays the boards in the same call.", "shot": "2026-12-17-photo-drop-0-canvas-boards-from-model-solid-sc.png" }
+  ],
+  "evaluate": [
+    "Is 'drop on a picked face dresses that face, otherwise the whole model' what you expected, or should a drop always dress just the face under the pointer?",
+    "A model with no material yet takes Raw Wood under the photo. Does the photo read right on it, or should it start glossier or flatter?",
+    "Is it clear that a drop on empty space still makes a blueprint?"
+  ],
+  "rough": [
+    "There is no hover outline while the photo is in the air showing whether it will land on the model or become a blueprint (noted in the task log).",
+    "A face dressed by a drop takes the whole model's turn (90 degrees here) rather than starting level (noted in the task log).",
+    "No mock covers dragging a photo onto the model; the gesture follows SketchUp's 'use as texture' drop."
+  ]
+}

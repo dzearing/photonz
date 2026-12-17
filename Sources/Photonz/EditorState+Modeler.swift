@@ -45,7 +45,7 @@ extension EditorState {
     @discardableResult
     func modelSolid(_ layerID: UUID?, steps: [ModelerStep], colorHex: String? = nil, frame: CGRect? = nil,
                     name: String? = nil, material: NaturalMaterial?? = nil,
-                    part: UUID? = nil) throws -> (UUID, ModelerBody) {
+                    dress: AgentModelerCall? = nil, part: UUID? = nil) throws -> (UUID, ModelerBody) {
         guard let document else { throw ModelerFailure(words: "no document is open.") }
         var body = ModelerBody()
         var existing: Layer?
@@ -86,7 +86,7 @@ extension EditorState {
         } else {
             next.body = keepModelerBody(body)
         }
-        let layer = try settleModel(existing, next, frame: frame, name: name, material: material)
+        let layer = try settleModel(existing, next, frame: frame, name: name, material: material, dress: dress)
         return (layer, body)
     }
 
@@ -118,11 +118,15 @@ extension EditorState {
     /// Writes `modeled` to `existing` (or a new layer when nil) as one undo
     /// step: its picture and file made again from the loose body and every
     /// shown part, the layer's box following the model as it grows so it
-    /// keeps its scale and place. Returns the layer's id.
+    /// keeps its scale and place. `dress` lays a model_solid call's
+    /// material and pattern on it in the same step. Returns the layer's id.
     @discardableResult
     func settleModel(_ existing: Layer?, _ modeled: ModeledSolid, frame: CGRect? = nil, name: String? = nil,
-                     material: NaturalMaterial?? = nil) throws -> UUID {
+                     material: NaturalMaterial?? = nil, dress: AgentModelerCall? = nil) throws -> UUID {
         guard let document else { throw ModelerFailure(words: "no document is open.") }
+        if let dress, let refusal = (existing?.model ?? ModelContent(asset: modeled.body)).patternRefusal(for: dress) {
+            throw ModelerFailure(words: refusal)
+        }
         let assembly = assembledModel(modeled)
         let whole = assembly.body
         // A model with parts is written a node per part, so keys can move
@@ -153,6 +157,7 @@ extension EditorState {
             if model.screens?.isEmpty == true { model.screens = nil }
             model.materials = made.materials
             if let material { model.wear(material, on: nil) }
+            if let dress { model.dress(dress) }
             let settled = model
             perform { doc in
                 doc.updateLayer(id: layer.id) {
@@ -172,6 +177,7 @@ extension EditorState {
         var content = ModelContent(asset: asset, materials: made.materials)
         content.modeled = modeled
         if let material, let material { content.wear(material, on: nil) }
+        if let dress { content.dress(dress) }
         let drawn = Layer.model(content, poster: poster, name: name.flatMap { $0.isEmpty ? nil : $0 } ?? "Modelled Solid",
                                 frame: box)
         let layer = placedInTimeIfDrawnOnVideo(drawn)

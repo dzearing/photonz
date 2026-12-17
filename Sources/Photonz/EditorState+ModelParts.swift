@@ -311,7 +311,8 @@ extension EditorState {
     @discardableResult
     func modelSolidPart(_ layerID: UUID?, part said: String, group: String?, steps: [ModelerStep],
                         colorHex: String? = nil, frame: CGRect? = nil, name: String? = nil,
-                        material: NaturalMaterial?? = nil) throws -> (UUID, UUID, ModelerBody) {
+                        material: NaturalMaterial?? = nil,
+                        dress: AgentModelerCall? = nil) throws -> (UUID, UUID, ModelerBody) {
         guard let document else { throw ModelerFailure(words: "no document is open.") }
         var existing: Layer?
         var modeled: ModeledSolid?
@@ -328,7 +329,7 @@ extension EditorState {
             guard !found.isGroup else { throw ModelerFailure(words: "\(found.name) is a group; name one of its parts.") }
             guard let layerID else { throw ModelerFailure(words: "no model to find \(said) in.") }
             let (id, body) = try modelSolid(layerID, steps: steps, colorHex: colorHex, frame: frame, name: name,
-                                            material: material, part: found.id)
+                                            material: material, dress: dress, part: found.id)
             return (id, found.id, body)
         }
         // A new part: its body made from nothing by the steps.
@@ -355,7 +356,7 @@ extension EditorState {
         }
         parts.insert(made, into: into)
         next.partTree = parts
-        let id = try settleModel(existing, next, frame: frame, name: name, material: material)
+        let id = try settleModel(existing, next, frame: frame, name: name, material: material, dress: dress)
         return (id, made.id, body)
     }
 }
