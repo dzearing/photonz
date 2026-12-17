@@ -24839,3 +24839,9 @@ Released v0.30.0: real materials, fur and plush, light all round (studio, sky, s
 ## 2026-12-16: release v0.31.0
 
 Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-pull, Follow Path, blends and wedges, smooth objects, bevel, parts, groups and components, keying parts and shapes on the timeline), and the reel work since v0.30.0 (one-take camera flight, continuous transitions, words kept in focus, solids that glow, frosted glass). Scripts/test.sh passed on a clean worktree of main (19,423 tests); the DMG built locally. The tag-triggered Release ran out of GitHub's 30 minute test timeout on slice 1 (no failing test; main's CI has been red all day on runner-only GPU and timeout problems, owned by main-s-ci-goes-green-again-a-glass-test-that-fai), so it was re-run with skip_tests. DMG attached, latest download 200, site announces 0.31.0. The installed skill refreshes on the next launch of the updated app.
+
+## 2026-12-16 (evening): materials slice 2, a photo becomes a material
+
+- A photo of a real surface on the Mac (Pattern > Photo…, or set_model pattern {photo}) is laid on a model: made to tile (half-offset blend that keeps the photo's spread, `TileablePhoto`), relief and polish read from its light and dark, box projected (narrow blend at corners) in real units, turned and shifted like the code patterns. One Metal function in both the real-light trace (photo atlas, texture 19, material entry 19 -> 21 float4s) and SceneKit (texture argument). The file is read where it is, never copied.
+- Fixed: relief on the canvas was steepened by the model's fit scale (dark faces, dark lines on patterns); test `reliefIsAsDeepOnAModelDrawnScaledUp`.
+- Next in this task: true displacement, drag-in from Finder/History, blind realism score, 1M-triangle speed, app size, reel.

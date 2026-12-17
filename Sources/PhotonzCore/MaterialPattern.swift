@@ -37,6 +37,10 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         /// lines along a board and as rings on its end. `size` is the
         /// distance from one ring to the next.
         case rings
+        /// A person's own photo of a surface (`photo`), made to tile and laid
+        /// on by box projection, its relief and polish read from its light and
+        /// dark (`TileablePhoto`). `size` is how wide one copy of it is.
+        case photo
 
         public var title: String {
             switch self {
@@ -44,8 +48,12 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
             case .cells: "Cells"
             case .stripes: "Stripes"
             case .rings: "Rings"
+            case .photo: "Photo"
             }
         }
+
+        /// The kinds made by code, with no picture behind them.
+        public static let made: [Kind] = [.noise, .cells, .stripes, .rings]
 
         /// A kind as a person or an agent says it, loosely.
         public init?(named said: String) {
@@ -55,7 +63,8 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
                 return
             }
             let loose: [String: Kind] = ["cell": .cells, "stripe": .stripes, "ring": .rings, "mottle": .noise,
-                                         "tiles": .cells, "boards": .stripes, "planks": .stripes]
+                                         "tiles": .cells, "boards": .stripes, "planks": .stripes,
+                                         "picture": .photo, "image": .photo, "photograph": .photo]
             guard let hit = loose[key] else { return nil }
             self = hit
         }
@@ -84,10 +93,13 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
     public var relief: Double
     /// Which of the endless patterns of its kind it is.
     public var seed: Int
+    /// A photo pattern's picture: the full path of the file on this Mac,
+    /// read where it is and never copied in. Nil for a pattern made by code.
+    public var photo: String?
 
     public init(kind: Kind, size: Double? = nil, colorHex: String = "#000000", contrast: Double? = nil,
                 sharpness: Double? = nil, warp: Double? = nil, stretch: Double? = nil, roughness: Double? = nil,
-                relief: Double? = nil, seed: Int = 0) {
+                relief: Double? = nil, seed: Int = 0, photo: String? = nil) {
         self.kind = kind
         let start = kind.startNumbers
         self.size = size ?? start.size
@@ -99,6 +111,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         self.roughness = roughness
         self.relief = relief ?? start.relief
         self.seed = seed
+        self.photo = photo
     }
 
     /// The smallest feature drawn, in metres: a tenth of a millimetre.
@@ -124,6 +137,8 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         p.roughness = roughness.map(unit)
         p.relief = relief.isFinite && relief > 0 ? min(relief, Self.deepest, p.size * 0.5) : (relief == .infinity ? min(Self.deepest, p.size * 0.5) : 0)
         p.seed = abs(seed % 10_000)
+        let path = photo?.trimmingCharacters(in: .whitespacesAndNewlines)
+        p.photo = kind == .photo && path?.isEmpty == false ? path : nil
         return p
     }
 
@@ -140,12 +155,14 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         public var roughness: Double?
         public var relief: Double?
         public var seed: Int?
+        /// A photo's full path: says the kind is a photo.
+        public var photo: String?
 
         public init() {}
 
         /// The numbers by name, as they are said.
         public static let names = ["kind", "size", "color", "contrast", "sharpness", "warp", "stretch",
-                                   "roughness", "relief", "seed"]
+                                   "roughness", "relief", "seed", "photo"]
 
         public var isEmpty: Bool { self == Change() }
 
@@ -153,6 +170,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         /// kind's own numbers before the rest are said over it.
         public func applied(to pattern: MaterialPattern?) -> MaterialPattern {
             var p: MaterialPattern
+            let kind = kind ?? (photo != nil ? .photo : nil)
             if let kind, kind != pattern?.kind {
                 p = MaterialPattern(kind: kind)
                 if let pattern { p.colorHex = pattern.colorHex; p.seed = pattern.seed }
@@ -168,6 +186,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
             if let roughness { p.roughness = roughness }
             if let relief { p.relief = relief }
             if let seed { p.seed = seed }
+            if let photo { p.photo = photo }
             return p.bounded
         }
     }
@@ -181,6 +200,7 @@ extension MaterialPattern.Kind {
         case .cells: (0.3, 0.25, 0.85, 0.1, 1, 0.002)
         case .stripes: (0.15, 0.3, 0.9, 0.05, 8, 0.001)
         case .rings: (0.006, 0.5, 0.45, 0.5, 6, 0.000_2)
+        case .photo: (0.6, 1, 0.5, 0, 1, 0.001)
         }
     }
 }

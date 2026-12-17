@@ -102,7 +102,7 @@ struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · 
 
 constant float PI = 3.14159265358979;
 /// `float4`s a real material's entry takes (`LightTransport.natureStride`).
-constant int NATURE_STRIDE = 19;
+constant int NATURE_STRIDE = 21;
 constant float EPS = 1e-3;
 constant float IOR = 1.5;
 
@@ -1364,7 +1364,7 @@ inline float detailRelief(int kind) {
 /// `n`, all faded out where a ring or a thread is smaller than the pixel
 /// (`footprint`, metres a pixel covers there) so it never sparkles.
 inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float3 p, thread float3 &n,
-                     float footprint) {
+                     float footprint, texture2d<float> photos) {
     constant float4 *e = natures + idx * NATURE_STRIDE;
     m.conductor = e[0].w > 0.5; m.cn = e[0].xyz; m.ck = e[1].xyz;
     m.aniso = e[1].w;
@@ -1434,7 +1434,8 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
         float3 dp = p - float3(e[6].w, e[7].w, e[8].w);
         float3 qp = r0 * dp.x + r1 * dp.y + r2 * dp.z;
         float3 nqp = r0 * n.x + r1 * n.y + r2 * n.z;
-        float3 t = patternOn(e[13], e[14], e[15], e[16], e[17], e[18], qp, nqp, footprint, m.base, m.rough, sharpest);
+        float3 t = patternOn(e[13], e[14], e[15], e[16], e[17], e[18], e[19], e[20], photos, qp, nqp, footprint,
+                             m.base, m.rough, sharpest);
         if (dot(t, t) > 0) n = normalize(n - float3(dot(r0, t), dot(r1, t), dot(r2, t)));
     }
     float scale = e[5].x, strength = e[5].y;
@@ -1736,6 +1737,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float> envMap [[texture(16)]],
                   texture2d<float, access::write> outFrost [[texture(17)]],
                   texture2d<float, access::write> outFrostId [[texture(18)]],
+                  texture2d<float> photoAtlas [[texture(19)]],
                   device const float *envTables [[buffer(4)]]
                   MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
@@ -1954,7 +1956,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 m = surfaceAt(s, pL, nL, pics, fields);
                 int ni = int(s.extra.y + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 100000 + h.id;
-                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle);
+                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas);
             } else {
 #if HAS_MESH
                 constant MeshTri &tri = tris[h.prim];
@@ -2008,7 +2010,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 p += face * 1e-3;
                 int ni = int(tri.uv2.z + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 200000;
-                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle);
+                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas);
 #else
                 break;
 #endif

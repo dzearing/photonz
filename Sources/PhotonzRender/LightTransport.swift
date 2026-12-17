@@ -204,9 +204,12 @@ public final class LightTransport {
     /// the solid and sized in metres. A mesh's pattern is laid in its model's
     /// own metres: `modelScale` is how big one of them is drawn and
     /// `modelMiddle` where the solid's middle is in the model.
+    /// A photo pattern finds its tiles in the photo atlas by its file's path
+    /// (`photos`); one not there is drawn without it.
     static func nature(_ layers: LitSurface, rows: (Vec3, Vec3, Vec3), at position: Vec3,
                        glow: SIMD4<Float> = .zero, glowLight: Int = -1,
-                       half: Vec3 = .zero, modelScale: Double = 1, modelMiddle: Vec3 = .zero) -> [SIMD4<Float>] {
+                       half: Vec3 = .zero, modelScale: Double = 1, modelMiddle: Vec3 = .zero,
+                       photos: [String: MaterialPatternShader.PhotoPlace] = [:]) -> [SIMD4<Float>] {
         let s = layers.bounded
         let n = s.conductor?.n ?? .zero, k = s.conductor?.k ?? .zero
         let sheen = linear(s.sheenRGB) * Float(s.sheen)
@@ -228,7 +231,8 @@ public final class LightTransport {
             v4(rows.0, position.x), v4(rows.1, position.y), v4(rows.2, position.z),
             Self.fibreShape(s.fibre), Self.fibreLook(s.fibre, steps: 0, shellOnly: false),
             glow, v4(half),
-        ] + MaterialPatternShader.entries(s.pattern, placement: s.placement, scale: modelScale, middle: modelMiddle)
+        ] + MaterialPatternShader.entries(s.pattern, placement: s.placement, scale: modelScale, middle: modelMiddle,
+                                          photo: s.pattern?.photo.flatMap { photos[$0] })
     }
 
     /// A glowing solid's light from within as a material entry carries it:
@@ -281,8 +285,9 @@ public final class LightTransport {
 
     /// The meshes' real materials: their entries, and for each solid and
     /// surface the slot it is found at, one past its entry (0: none).
-    static func meshNatures(_ solids: [(LitSolid, LitMesh)],
-                            glowLights: [String: Int] = [:]) -> (entries: [SIMD4<Float>], slots: [[Float]]) {
+    static func meshNatures(_ solids: [(LitSolid, LitMesh)], glowLights: [String: Int] = [:],
+                            photos: [String: MaterialPatternShader.PhotoPlace] = [:])
+        -> (entries: [SIMD4<Float>], slots: [[Float]]) {
         var entries: [SIMD4<Float>] = []
         var slots: [[Float]] = []
         for (solid, mesh) in solids {
@@ -300,7 +305,7 @@ public final class LightTransport {
                 let slot = Float(entries.count / natureStride + 1)
                 entries += nature(layers, rows: rows, at: solid.position, glow: glows ? glow : .zero,
                                   glowLight: glows ? glowLight : -1, half: (solid.standingSize ?? .zero) * 0.5,
-                                  modelScale: drawnAt > 0 ? drawnAt : 1, modelMiddle: middle)
+                                  modelScale: drawnAt > 0 ? drawnAt : 1, modelMiddle: middle, photos: photos)
                 return slot
             })
         }
@@ -1061,7 +1066,23 @@ public final class LightTransport {
         // Real materials' entries: the meshes' surfaces first, numbered as
         // their world numbers them, then each solid's own.
         let glowSlots = Self.glowLightSlots(scene)
-        let meshNatures = Self.meshNatures(meshSolids, glowLights: glowSlots)
+        // Photos laid on materials share one atlas of their sheets.
+        let photoPaths = Array(Set(meshSolids.flatMap { $0.1.surfaces.compactMap { $0.layers?.pattern?.photo } }
+            + scene.solids.compactMap { $0.material.surface?.pattern?.photo })).sorted()
+        var photoSheets: [String: CGImage] = [:]
+        var prepared: [String: PreparedPhoto] = [:]
+        for path in photoPaths {
+            guard let photo = PhotoMaterialLibrary.shared.prepared(path) else { continue }
+            prepared[path] = photo
+            photoSheets[path] = photo.sheet
+        }
+        let photoAtlas = photoSheets.isEmpty ? nil : self.atlas(for: photoSheets.keys.sorted(), from: photoSheets,
+                                                           cache: &lastPhotoAtlas)
+        var photos: [String: MaterialPatternShader.PhotoPlace] = [:]
+        for (path, photo) in prepared {
+            if let at = photoAtlas?.rects[path] { photos[path] = MaterialPatternShader.PhotoPlace(photo, at: at) }
+        }
+        let meshNatures = Self.meshNatures(meshSolids, glowLights: glowSlots, photos: photos)
         var natures = meshNatures.entries
         var world: MeshWorld?
         var stages: [String: Double] = [:]
@@ -1132,7 +1153,7 @@ public final class LightTransport {
                 natureSlot = Float(natures.count / Self.natureStride + 1)
                 natures += Self.nature(layers, rows: (r0, r1, r2), at: solid.position, glow: glow,
                                        glowLight: glow != .zero ? glowSlots[solid.name] ?? -1 : -1,
-                                       half: (solid.standingSize ?? .zero) * 0.5)
+                                       half: (solid.standingSize ?? .zero) * 0.5, photos: photos)
                 // Fibres stand off a box or words (a card is paper thin).
                 if kind != 2, let fibre = layers.fibre {
                     uv = Self.fibreShape(fibre)
@@ -1342,6 +1363,7 @@ public final class LightTransport {
             enc.setTexture(p == 0 ? shone : shonePass, index: 15)
             enc.setTexture(p == 0 ? frost : frostPass, index: 17)
             enc.setTexture(frostIds, index: 18)
+            enc.setTexture(photoAtlas?.texture ?? blank, index: 19)
             bindMeshes(enc)
             enc.setTexture(depth, index: 1)
             enc.setTextures(picArray, range: 2..<6)
@@ -1586,6 +1608,8 @@ public final class LightTransport {
         let held: [CGImage]
     }
     private var lastAtlas: Atlas?
+    /// The photos laid on materials (`PhotoMaterialLibrary`), packed.
+    private var lastPhotoAtlas: Atlas?
     /// The widest an atlas is made.
     static let largestAtlas = 8192
 

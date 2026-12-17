@@ -347,15 +347,11 @@ public enum ModelerViewport {
         var declarations = ""
         var laying = ""
         if let (laid, place) = pattern {
-            let entries = MaterialPatternShader.entries(laid, placement: place)
-            for (i, e) in entries.enumerated() {
-                material.setValue(NSValue(scnVector4: SCNVector4(e.x, e.y, e.z, e.w)), forKey: "photonzPattern\(i)")
-            }
-            let names = (0..<entries.count).map { "photonzPattern\($0)" }
+            let names = MaterialPatternShader.bind(laid, placement: place, on: material)
             // Functions first, then the arguments, then the body: SceneKit
             // reads every line under `#pragma arguments` as an argument.
             declarations = MaterialPatternShader.source + "\n#pragma arguments\n"
-                + names.map { "float4 \($0);" }.joined(separator: "\n") + "\n"
+                + MaterialPatternShader.argumentLines(names) + "\n"
             laying = MaterialPatternShader.surfaceBody(names)
         }
         let carried = pattern == nil ? "" : """

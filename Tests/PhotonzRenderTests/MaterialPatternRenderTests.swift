@@ -85,7 +85,7 @@ struct MaterialPatternRenderTests {
 
     @Test func everyKindShows() throws {
         let plain = Self.spread(try Self.lumas(Self.ceramic(nil), along: Self.acrossZ))
-        for kind in MaterialPattern.Kind.allCases {
+        for kind in MaterialPattern.Kind.made {
             var p = MaterialPattern(kind: kind, colorHex: "#20201E", contrast: 0.9)
             p.relief = 0
             if kind == .noise { p.size = 0.04 }

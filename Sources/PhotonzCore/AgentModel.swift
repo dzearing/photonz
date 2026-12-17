@@ -275,6 +275,18 @@ extension AgentTools {
                     return .failure(AgentToolError("pattern seed is a whole number."))
                 }
                 change.seed = n
+            case "photo":
+                guard let said = value.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines), !said.isEmpty else {
+                    return .failure(AgentToolError("pattern photo is the full path of a picture file on this Mac."))
+                }
+                let path = (said as NSString).expandingTildeInPath
+                guard path.hasPrefix("/") else {
+                    return .failure(AgentToolError("pattern photo needs the full path of the picture (from /), not \(said)."))
+                }
+                guard FileManager.default.fileExists(atPath: path) else {
+                    return .failure(AgentToolError("pattern photo: there is no file at \(path)."))
+                }
+                change.photo = path
             case "size", "contrast", "sharpness", "warp", "stretch", "roughness", "relief":
                 guard let v = value.doubleValue, v.isFinite else {
                     return .failure(AgentToolError("pattern \(key) is a number."))
@@ -293,12 +305,14 @@ extension AgentTools {
                 return .failure(AgentToolError("pattern has no \(key); its numbers are \(names)."))
             }
         }
+        // A photo alone says what kind of pattern it is.
+        if change.photo != nil, change.kind == nil { change.kind = .photo }
         return .success(change)
     }
 
     /// set_model's pattern argument.
     static let patternProperty: AgentJSON = [
-        "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding) or rings (growth rings about the run: wood grain). size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006). color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 8). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). seed picks another of its kind.",
+        "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind made by code fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding), rings (growth rings about the run: wood grain), or photo: a picture file of a real surface on this Mac (photo: its full path; it stays where it is), made to tile with no seam, its relief and polish read from its light and dark, laid on each face from the side it faces. size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006), or how wide one copy of a photo is. color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 8). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). seed picks another of its kind.",
         "anyOf": .array([
             .object(["type": "string", "enum": .array([.string("none")])]),
             .object(["type": "object", "properties": .object([
@@ -308,6 +322,7 @@ extension AgentTools {
                 "warp": .object(["type": "number"]), "stretch": .object(["type": "number"]),
                 "roughness": .object(["type": "number"]), "relief": .object(["type": "number"]),
                 "seed": .object(["type": "integer"]),
+                "photo": .object(["type": "string"]),
             ])]),
         ]),
     ]
@@ -608,6 +623,8 @@ extension AgentDocumentRead {
         public var roughness: Double?
         public var relief: Double
         public var seed: Int
+        /// A photo pattern's file.
+        public var photo: String?
 
         init(_ p: MaterialPattern) {
             kind = p.kind.rawValue
@@ -620,6 +637,7 @@ extension AgentDocumentRead {
             roughness = p.roughness
             relief = p.relief
             seed = p.seed
+            photo = p.photo
         }
     }
 

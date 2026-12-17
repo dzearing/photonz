@@ -1,0 +1,30 @@
+{
+  "feature": "A photo of a real surface becomes a model's material (materials slice 2)",
+  "epic": "modeler-3d",
+  "summary": "Pattern now has Photo…: pick a picture of wood, stone or a painted wall on your Mac and the model wears it, made to repeat with no seam, sized in real units, its relief and polish read from its light and dark. It shows the same in the modeller's Textured view, on the canvas and under real light, and the photo stays where it is.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Any photo of a surface works; the pictures here use two CC0 Poly Haven textures (wood_table_001, rock_wall_08), cropped off centre so they do not tile on their own.",
+  "switched": {},
+  "try": [
+    { "do": "Make a box and a round post: in a new image click the cube in the tool bar (Model a Solid), draw with R and O, push each up with P." },
+    { "do": "With nothing picked, set Finish to Ceramic, then Pattern to Photo… and choose a photo of wood in the Open panel.", "shot": "2026-12-16-photo-material-4-panel-rows-sc.png" },
+    { "do": "Switch the view header's display to Textured: the wood covers the box and wraps round the post.", "shot": "2026-12-16-photo-material-1-textured-wood-sc.png" },
+    { "do": "Type 20 in Size and 90 in Turn: the grain gets finer and the top's grain swings round.", "shot": "2026-12-16-photo-material-2-textured-wood-20cm-turned-sc.png" },
+    { "do": "Open the Photo row and pick Choose Another…, a photo of stone; set Size to 80.", "shot": "2026-12-16-photo-material-3-textured-stone-sc.png" },
+    { "do": "Set Relief to 4 mm and look under real light with a low sun: joints and grain catch the light (renders of the same box at two sizes, turned, and with and without relief).", "shot": "2026-12-16-photo-material-5-real-light-sheet.png" },
+    { "do": "Compare the photo repeated as taken with the tile made from it: the line where it meets itself is gone.", "shot": "2026-12-16-photo-material-6-repeat-as-taken-vs-made-to-tile.png" }
+  ],
+  "evaluate": [
+    "Does a photo of your own floor or worktop look like the real thing on a model, or does it need more than this?",
+    "Is Photo… at the bottom of the Pattern list where you would look for it, or should a photo be its own row under Finish?",
+    "Is 60 cm the right size for a new photo to start at, or should it start from something in the photo?",
+    "On the wood, the grain's figure now shows twice per copy (left of the comparison picture is as taken, right made to tile): is that repetition noticeable on a whole floor?"
+  ],
+  "rough": [
+    "Made to tile by blending the photo with itself moved half way, so a strong figure (a knot, a big grain swirl) shows twice per copy; a whole floor of one photo can read as repeating. Seam score on the two test photos: 3.6 as taken to 0.65 made to tile (wood), 2.1 to 0.80 (stone).",
+    "Choosing a photo for the first time stalls the window for about a seventh of a second while it is made into a tile (the walk measured a 141 ms main-thread pass); after that it is kept.",
+    "Relief is a bump at preview and final quality; true displacement (silhouettes and shadows that really move) is still to come in this task.",
+    "Box projection mirrors the photo on opposite faces (front and back read as mirror images), as SketchUp's projected textures do.",
+    "Not yet: dragging a photo in from Finder or History onto a face, the blind realism score, the 1 million triangle speed measure, the app size measure and the reel. The canvas shows the photo the same as Textured; the canvas's own lighting is just dimmer on a face seen square on.",
+    "The mock's face panel (docs/design/mocks/pages/modeler.html, the roof face) now draws Pattern Photo, a Photo row with the file name, Size, Turn and Relief; the app matches that drawing."
+  ]
+}

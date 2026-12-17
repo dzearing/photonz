@@ -14,3 +14,10 @@ lays a `pattern` made by code on it. Sizes are the model's metres.
 Each pattern fills space, so it wraps corners and round faces with no seam. A
 call changes only what it says; `"pattern": "none"` takes it off. Check with
 `render_picture` under a low `set_light` sun: relief shows in raking light.
+
+**A photo of a real surface** (oak, granite, a painted wall) looks realest:
+`"pattern": {"photo": "/full/path/oak.jpg", "size": 0.6}`. The file stays put;
+it is made to tile with no seam, relief and polish read from its light and
+dark, each face taking it from the side it faces. `size`: metres one copy
+spans; `contrast` under 1 lets the material's colour through. Use a square,
+evenly lit, straight-on photo.

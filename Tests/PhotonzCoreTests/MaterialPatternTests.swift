@@ -16,7 +16,7 @@ struct MaterialPatternTests {
     // MARK: The pattern's own numbers
 
     @Test func everyKindHasANameAPersonReads() {
-        #expect(MaterialPattern.Kind.allCases.map(\.title) == ["Noise", "Cells", "Stripes", "Rings"])
+        #expect(MaterialPattern.Kind.allCases.map(\.title) == ["Noise", "Cells", "Stripes", "Rings", "Photo"])
     }
 
     @Test func aKindIsFoundByWhatAPersonCallsIt() {

@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/modeler-units-walk",
-  "seed": "Units and precision in the modelling view, at Next defaults with no flag changed (task precise-modelling-the-sketchup-way-a-tape-measur). A wall 4 m by 2.5 m by 20 cm is made by model_solid and opened with Layer > Model a Solid, seen from the front. With nothing picked the panel shows Units under the model's size. Millimetres from the Units list: the sizes read in mm. 2' typed into Width converts; the Precision list reads it finer. Command Z takes the width back and leaves the unit. Feet and Inches: sizes read to the eighth, the Tape Measure's tag and a rectangle's readout read feet and inches, a bare 36 typed is inches. Done and reopened, the unit is kept. An agent's run_command modeler_units sets centimetres. Points are model points (space model).",
+  "seed": "Units and precision in the modelling view, at Next defaults with no flag changed (task precise-modelling-the-sketchup-way-a-tape-measur). A wall 4 m by 2.5 m by 20 cm is made by model_solid and opened with Layer > Model a Solid, seen from the front. With nothing picked the panel shows Units under the model's size. Millimetres from the Units list: the sizes read in mm. 2' typed into Width converts; the Precision list reads it finer. Command Z takes the width back and leaves the unit. Feet and Inches: sizes read to the eighth, the Tape Measure's tag and a rectangle's readout read feet and inches, a bare 36 typed is inches. Done and reopened, the unit is kept. An agent's run_command modeler_units sets centimetres. Points are model points (space model). A photo laid on the finish reads Photo, its Photo row opens with a pointer click, and its size reads in cm.",
   "setup": {
     "forget": [
       "all"
@@ -462,6 +462,45 @@
     {
       "do": "snapshot",
       "name": "10-pattern-in-cm"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_model",
+      "arguments": "{\"layer\": \"$picked\", \"pattern\": {\"photo\": \"$walkFolder/fixtures/Busy photo 1200x800.png\", \"size\": 0.5}}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.0
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern",
+      "reads": "Photo"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern Photo",
+      "at": [
+        "centre"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.4
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Size",
+      "reads": "50 cm"
+    },
+    {
+      "do": "describe",
+      "stage": "11-photo-material",
+      "note": "A photo laid on the finish by an agent: Pattern reads Photo, the Photo row names the file and opens with a pointer click on its face"
+    },
+    {
+      "do": "snapshot",
+      "name": "11-photo-material"
     }
   ]
 }

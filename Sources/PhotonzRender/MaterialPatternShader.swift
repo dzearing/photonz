@@ -1,4 +1,5 @@
 import Foundation
+import Metal
 import PhotonzCore
 import SceneKit
 
@@ -27,11 +28,36 @@ enum MaterialPatternShader {
         case .cells: 2
         case .stripes: 3
         case .rings: 4
+        case .photo: 5
         }
     }
 
     /// How many `float4`s a pattern takes (`entries`).
-    static let stride = 6
+    static let stride = 8
+
+    /// Where a photo pattern's tiles are in the texture the shader is
+    /// handed, and what it fades to (`PreparedPhoto`).
+    struct PhotoPlace {
+        var colour: SIMD4<Float>
+        var relief: SIMD4<Float>
+        var mean: SIMD3<Float>
+        var width: Int
+        var aspect: Double
+
+        /// A prepared photo bound as its own texture.
+        init(_ photo: PreparedPhoto) {
+            self.init(photo, at: SIMD4(0, 0, 1, 1))
+        }
+
+        /// A prepared photo packed into an atlas at `at`.
+        init(_ photo: PreparedPhoto, at: SIMD4<Float>) {
+            colour = PreparedPhoto.within(photo.colourRect, at: at)
+            relief = PreparedPhoto.within(photo.reliefRect, at: at)
+            mean = photo.mean
+            width = photo.width
+            aspect = photo.aspect
+        }
+    }
 
     /// The pattern's frame and numbers as the entries a shader reads
     /// (`patternOn` in `source`): colour and kind; size, contrast, sharpness
@@ -41,9 +67,14 @@ enum MaterialPatternShader {
     /// where the frame the shader measures from sits in the model, so a
     /// pattern set in the model's metres lies the same however big the model
     /// is drawn. All zero for none.
+    ///
+    /// A photo pattern carries its average colour in place of a colour, its
+    /// tile's height over width and pixels across beside its size, and where
+    /// its colour and relief tiles are in the texture (`photo`); with no
+    /// photo found it is none.
     static func entries(_ pattern: MaterialPattern?, placement: MaterialPlacement?, scale: Double = 1,
-                        middle: Vec3 = .zero) -> [SIMD4<Float>] {
-        guard let p = pattern?.bounded, scale > 0, scale.isFinite else {
+                        middle: Vec3 = .zero, photo: PhotoPlace? = nil) -> [SIMD4<Float>] {
+        guard let p = pattern?.bounded, scale > 0, scale.isFinite, p.kind != .photo || photo != nil else {
             return Array(repeating: .zero, count: stride)
         }
         let place = (placement ?? MaterialPlacement()).bounded
@@ -55,12 +86,71 @@ enum MaterialPatternShader {
         let start = SIMD4(Float((place.shiftAlong - middle.dot(axes.along)) * scale),
                           Float((place.shiftAcross - middle.dot(axes.across)) * scale),
                           Float(-middle.dot(axes.facing) * scale), 0)
+        if p.kind == .photo, let photo {
+            return [
+                SIMD4(photo.mean.x, photo.mean.y, photo.mean.z, code(p.kind)),
+                SIMD4(Float(p.size * scale), Float(p.contrast), Float(photo.aspect), Float(photo.width)),
+                SIMD4(1, Float(p.roughness ?? -1), Float(p.relief * scale), Float(p.seed)),
+                LightTransport.v4(axes.along), LightTransport.v4(axes.across), start,
+                photo.colour, photo.relief,
+            ]
+        }
         return [
             SIMD4(c.x, c.y, c.z, code(p.kind)),
             SIMD4(Float(p.size * scale), Float(p.contrast), Float(p.sharpness), Float(p.warp)),
             SIMD4(Float(p.stretch), Float(p.roughness ?? -1), Float(p.relief * scale), Float(p.seed)),
             LightTransport.v4(axes.along), LightTransport.v4(axes.across), start,
+            .zero, .zero,
         ]
+    }
+
+    /// A 1 by 1 texture for a shader that reads a photo where none is laid.
+    static func blank(_ device: MTLDevice) -> MTLTexture? {
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1,
+                                                            mipmapped: false)
+        desc.usage = .shaderRead
+        return device.makeTexture(descriptor: desc)
+    }
+
+    /// The device SceneKit's photo textures are made on: the Mac's own
+    /// graphics chip, the one every view and offscreen renderer here draws
+    /// with.
+    nonisolated(unsafe) static let device = MTLCreateSystemDefaultDevice()
+
+    /// Sets the pattern's entries and its photo texture as a SceneKit
+    /// material's shader arguments (`argumentNames`), and returns the names.
+    @discardableResult
+    static func bind(_ laid: MaterialPattern, placement: MaterialPlacement, on material: SCNMaterial) -> [String] {
+        var photo: PhotoPlace?
+        var texture: MTLTexture?
+        if laid.kind == .photo, let path = laid.bounded.photo, let device,
+           let prepared = PhotoMaterialLibrary.shared.prepared(path) {
+            photo = PhotoPlace(prepared)
+            texture = PhotoMaterialLibrary.shared.texture(path, device: device)
+        }
+        let entries = entries(laid, placement: placement, photo: texture == nil ? nil : photo)
+        for (i, e) in entries.enumerated() {
+            material.setValue(NSValue(scnVector4: SCNVector4(e.x, e.y, e.z, e.w)), forKey: "photonzPattern\(i)")
+        }
+        if let tex = texture ?? device.flatMap(blankTexture) {
+            material.setValue(SCNMaterialProperty(contents: tex), forKey: photoArgument)
+        }
+        return (0..<entries.count).map { "photonzPattern\($0)" }
+    }
+
+    nonisolated(unsafe) private static var blankMade: MTLTexture?
+    private static func blankTexture(_ device: MTLDevice) -> MTLTexture? {
+        if let made = blankMade, made.device === device { return made }
+        blankMade = blank(device)
+        return blankMade
+    }
+
+    /// The name a SceneKit surface reads a photo's sheet by.
+    static let photoArgument = "photonzPhoto"
+
+    /// The arguments a SceneKit surface modifier declares for a pattern.
+    static func argumentLines(_ names: [String]) -> String {
+        names.map { "float4 \($0);" }.joined(separator: "\n") + "\ntexture2d<float> \(photoArgument);"
     }
 
     /// Lays `pattern` on a SceneKit material the canvas draws a model with
@@ -77,11 +167,7 @@ enum MaterialPatternShader {
             return
         }
         guard ours || material.shaderModifiers == nil else { return }
-        let entries = entries(laid, placement: place)
-        for (i, e) in entries.enumerated() {
-            material.setValue(NSValue(scnVector4: SCNVector4(e.x, e.y, e.z, e.w)), forKey: "photonzPattern\(i)")
-        }
-        let names = (0..<entries.count).map { "photonzPattern\($0)" }
+        let names = bind(laid, placement: place, on: material)
         material.shaderModifiers = [
             .geometry: """
             #pragma varyings
@@ -91,7 +177,7 @@ enum MaterialPatternShader {
             out.photonzModelPosition = _geometry.position.xyz;
             out.photonzModelNormal = _geometry.normal;
             """,
-            .surface: source + "\n#pragma arguments\n" + names.map { "float4 \($0);" }.joined(separator: "\n")
+            .surface: source + "\n#pragma arguments\n" + argumentLines(names)
                 + "\n#pragma body\n" + surfaceBody(names),
         ]
         material.setValue(true, forKey: layKey)
@@ -109,13 +195,18 @@ enum MaterialPatternShader {
             float photonzRough = _surface.roughness;
             float3 photonzN = normalize(in.photonzModelNormal);
             float photonzPx = max(length(dfdx(in.photonzModelPosition)), length(dfdy(in.photonzModelPosition)));
-            float3 photonzTilt = patternOn(\(names.joined(separator: ", ")), in.photonzModelPosition, photonzN,
-                                           photonzPx, photonzBase, photonzRough, 1.0);
+            float3 photonzTilt = patternOn(\(names.joined(separator: ", ")), \(photoArgument), in.photonzModelPosition,
+                                           photonzN, photonzPx, photonzBase, photonzRough, 1.0);
             _surface.diffuse.rgb = photonzBase;
             _surface.roughness = photonzRough;
             if (dot(photonzTilt, photonzTilt) > 0.0) {
-                float3 photonzTiltView = (scn_node.modelViewTransform * float4(photonzTilt, 0.0)).xyz;
-                float photonzSide = dot(_surface.normal, (scn_node.modelViewTransform * float4(photonzN, 0.0)).xyz) < 0.0 ? -1.0 : 1.0;
+                // Turned into the view, its length kept: a model drawn
+                // scaled up (the canvas fits it to its layer) must not
+                // steepen its relief by the same factor.
+                float3 photonzNView = (scn_node.modelViewTransform * float4(photonzN, 0.0)).xyz;
+                float photonzScale = max(length(photonzNView), 1e-6);
+                float3 photonzTiltView = (scn_node.modelViewTransform * float4(photonzTilt, 0.0)).xyz / photonzScale;
+                float photonzSide = dot(_surface.normal, photonzNView) < 0.0 ? -1.0 : 1.0;
                 _surface.normal = normalize(_surface.normal - photonzTiltView * photonzSide);
             }
         }
@@ -211,19 +302,71 @@ inline float2 patternAt(int kind, float3 s, float sharp, float warp, float stret
     return float2(0.0, 0.5);
 }
 
-/// The six entries of a pattern (`MaterialPatternShader.entries`) laid on a
+/// One repeat of a photo's tile (`rect`, inside its border in `t`) at `uv`
+/// tiles.
+inline float4 pzTile(texture2d<float> t, float4 rect, float2 uv) {
+    constexpr sampler ps(filter::linear, address::clamp_to_edge);
+    return t.sample(ps, rect.xy + fract(uv) * rect.zw, level(0));
+}
+
+/// A photo laid by box projection (`TileablePhoto.boxWeights`): at `s` (tiles
+/// along, across and out of the face it was set on) facing `ns` in that
+/// frame, each of the three axes' copies of the tile weighed by how square
+/// the surface faces that axis, narrowly blended round a corner. Colour,
+/// polish and relief all come from the photo's sheet (`PreparedPhoto`).
+/// Returns the slope of its relief in that frame, per tile.
+inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e6, float4 e7, texture2d<float> photo, float3 s,
+                      float3 ns, float fade, thread float3 &base, thread float &rough, float roughCap) {
+    float aspect = max(e1.z, 1e-3), across = max(e1.w, 1.0);
+    float3 a = pow(abs(ns), float3(8.0));
+    a /= max(a.x + a.y + a.z, 1e-6);
+    // Each axis's tile coordinates: across the face it looks along, the
+    // picture's top up (or away along the run on a level face).
+    float2 uv[3] = { float2(s.y, -s.z / aspect), float2(s.x, -s.z / aspect), float2(s.x, -s.y / aspect) };
+    float3 colour = float3(0); float polish = 0; float3 slope = float3(0);
+    float du = 1.0 / across, dv = 1.0 / (across * aspect);
+    for (int k = 0; k < 3; k++) {
+        if (a[k] < 1e-3) continue;
+        float3 srgb = saturate(pzTile(photo, e6, uv[k]).rgb);
+        colour += a[k] * select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
+        float4 r = pzTile(photo, e7, uv[k]);
+        polish += a[k] * r.g;
+        if (e2.z > 0) {
+            float gu = (pzTile(photo, e7, uv[k] + float2(du, 0)).r - r.r) / du;
+            float gv = -(pzTile(photo, e7, uv[k] + float2(0, dv)).r - r.r) / (dv * aspect);
+            slope += a[k] * (k == 0 ? float3(0, gu, gv) : (k == 1 ? float3(gu, 0, gv) : float3(gu, gv, 0)));
+        }
+    }
+    base = mix(base, mix(e0.rgb, colour, fade), e1.y);
+    if (e2.y >= 0) rough = e2.y;
+    rough = clamp(rough + (mix(0.5, polish, fade) - 0.5), 0.03, max(roughCap, rough));
+    return slope;
+}
+
+/// The eight entries of a pattern (`MaterialPatternShader.entries`) laid on a
 /// surface at `q` (metres, the frame they were measured in) facing `nq` there:
 /// its colour pulled toward the pattern's, its polish toward the pattern's,
 /// and `nq` tilted down the slope of its relief. A pattern finer than the
 /// pixel (`footprint`, metres) fades to its average so it never sparkles.
-/// Returns the tilt to subtract from the normal, in the same frame.
-inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float3 q, float3 nq,
+/// A photo pattern reads its tiles from `photo`. Returns the tilt to subtract
+/// from the normal, in the same frame.
+inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
+                        texture2d<float> photo, float3 q, float3 nq,
                         float footprint, thread float3 &base, thread float &rough, float roughCap) {
     int kind = int(e0.w + 0.5);
     if (kind <= 0 || e1.x <= 0) return float3(0);
     float size = e1.x;
     float3 along = e3.xyz, across = e4.xyz, upward = cross(along, across);
     float3 s = (float3(dot(q, along), dot(q, across), dot(q, upward)) - e5.xyz) / size;
+    if (kind == 5) {
+        // Whole while a tile spans a dozen pixels, its average at four.
+        float fadeP = saturate((size / max(footprint, 1e-7) - 4.0) / 8.0);
+        float3 ns = float3(dot(nq, along), dot(nq, across), dot(nq, upward));
+        float3 g = photoAt(e0, e1, e2, e6, e7, photo, s, ns, fadeP, base, rough, roughCap);
+        if (e2.z <= 0 || fadeP <= 0) return float3(0);
+        float3 tp = (along * g.x + across * g.y + upward * g.z) * (e2.z / size) * fadeP;
+        return tp - nq * dot(tp, nq);
+    }
     float sharp = e1.z, warp = e1.w, stretch = e2.x, seed = e2.w;
     float2 h = patternAt(kind, s, sharp, warp, stretch, seed);
     // Whole from three pixels a feature up, its average at one.

@@ -161,10 +161,46 @@ struct AgentPatternTests {
         #expect(worn.turn == 45)
     }
 
+    @Test func aPhotoOnThisMacBecomesThePattern() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("photonz-oak-\(UUID().uuidString).png")
+        try Data([0x89, 0x50]).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let c = try Self.call(#"{"layer":"L","pattern":{"kind":"photo","photo":"\#(file.path)","size":0.8}}"#)
+        #expect(c.pattern?.kind == .photo)
+        #expect(c.pattern?.photo == file.path)
+        #expect(c.pattern?.size == 0.8)
+        // A photo alone says what kind it is.
+        let bare = try Self.call(#"{"layer":"L","pattern":{"photo":"\#(file.path)"}}"#)
+        #expect(bare.pattern?.kind == .photo)
+    }
+
+    @Test func aPhotoThatIsNotThereIsRefusedInPlainWords() throws {
+        let missing = try AgentModelTests.refusal("set_model", #"{"layer":"L","pattern":{"photo":"/nowhere/oak.jpg"}}"#)
+        #expect(missing?.contains("/nowhere/oak.jpg") == true, "refused with: \(missing ?? "nothing")")
+        let relative = try AgentModelTests.refusal("set_model", #"{"layer":"L","pattern":{"photo":"oak.jpg"}}"#)
+        #expect(relative?.contains("full path") == true, "refused with: \(relative ?? "nothing")")
+    }
+
+    @Test func readDocumentSaysWhichPhotoAPatternIs() throws {
+        var (doc, model) = Self.doc()
+        _ = doc.agentSetModel(AgentModelScreenCall(layer: model.id.uuidString, surface: nil, show: nil,
+                                                   touchesScreen: false, material: .some(.ceramic)))
+        var c = AgentModelScreenCall(layer: model.id.uuidString, surface: nil, show: nil, touchesScreen: false)
+        var change = MaterialPattern.Change()
+        change.kind = .photo
+        change.photo = "/tmp/granite.jpg"
+        c.pattern = change
+        try doc.agentSetModel(c).get()
+        let layer = try #require(doc.layer(id: model.id))
+        let read = try #require(AgentDocumentRead.model(of: layer))
+        #expect(read.materials?.first?.pattern?.kind == "photo")
+        #expect(read.materials?.first?.pattern?.photo == "/tmp/granite.jpg")
+    }
+
     @Test func setModelTeachesPatternTurnAndShift() throws {
         let tool = try #require(AgentTools.all.first { $0.name == "set_model" })
         let text = tool.inputSchema.encodedString()
-        for word in ["pattern", "turn", "shift", "stripes", "relief", "stretch"] {
+        for word in ["pattern", "turn", "shift", "stripes", "relief", "stretch", "photo"] {
             #expect(text.contains(word), "set_model's schema never says \(word)")
         }
     }

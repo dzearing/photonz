@@ -1,10 +1,11 @@
+import AppKit
 import PhotonzCore
 import SwiftUI
 
 // MARK: - A pattern on the finish, in the modelling panel
 //
-// Under Finish: Pattern (None, Noise, Cells, Stripes, Rings) and, only when
-// one is picked, its Size in real units, its Turn and its Relief, as the
+// Under Finish: Pattern (None, Noise, Cells, Stripes, Rings, Photo…) and, a
+// photo's file in a Photo row when it is one; only when one is picked, its Size in real units, its Turn and its Relief, as the
 // modeller mock draws them (docs/design/mocks/pages/modeler.html, the face
 // panel; `materials-go-on-any-part-of-a-model-and-lie-on-i`). On a face they
 // are that face's own; with nothing picked, the whole model's. Colour,
@@ -27,16 +28,30 @@ struct ModelerPatternRows: View {
                 VideoKit.DropdownRow(
                     label: "Pattern", value: pattern?.kind.title ?? "None",
                     choices: [.item("None", isOn: pattern == nil) { set(off: true) }, .divider]
-                        + MaterialPattern.Kind.allCases.map { kind in
+                        + MaterialPattern.Kind.made.map { kind in
                             .item(kind.title, isOn: pattern?.kind == kind) {
                                 var change = MaterialPattern.Change()
                                 change.kind = kind
                                 set(change)
                             }
-                        })
+                        }
+                        + [.divider, .item("Photo…", isOn: pattern?.kind == .photo) { choosePhoto() }])
                 .panelReadout(pattern?.kind.title ?? "None")
                 .playtestField("Modeler Pattern")
-                .panelHelp("Boards, tiles, stone or wood grain laid over the finish, sized in real units.")
+                .panelHelp("Boards, tiles, stone, wood grain or a photo of a real surface laid over the finish, sized in real units.")
+                if let pattern, pattern.kind == .photo {
+                    let name = pattern.photo.map { ($0 as NSString).lastPathComponent } ?? "None"
+                    VideoKit.DropdownRow(
+                        label: "Photo", value: name,
+                        choices: [.item("Choose Another…") { choosePhoto() },
+                                  .item("Show in Finder", isEnabled: pattern.photo != nil) {
+                                      if let path = pattern.photo {
+                                          NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
+                                      }
+                                  }])
+                        .panelReadout(name)
+                        .playtestField("Modeler Pattern Photo")
+                }
                 if let pattern {
                     length("Size", pattern.size, fine: false) { metres in
                         var change = MaterialPattern.Change()
@@ -52,6 +67,21 @@ struct ModelerPatternRows: View {
                 }
             }
         }
+    }
+
+    /// A picture of a real surface, picked in the standard Open panel and
+    /// read where it is: the photo pattern names its file, never a copy.
+    private func choosePhoto() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.message = "Choose a photo of a surface"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        var change = MaterialPattern.Change()
+        change.kind = .photo
+        change.photo = url.path
+        set(change)
     }
 
     private func set(_ change: MaterialPattern.Change? = nil, off: Bool = false, turn: Double? = nil) {
