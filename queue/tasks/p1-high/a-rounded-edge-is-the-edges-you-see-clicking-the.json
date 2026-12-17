@@ -1,0 +1,34 @@
+{
+  "id": "a-rounded-edge-is-the-edges-you-see-clicking-the",
+  "title": "A rounded edge is the edges you see: clicking the round picks its real edges, and lines snap to their ends and middles, never to the old sharp corner floating in space",
+  "goal": "After rounding an edge of a cube, clicking the new rounded edge selects an invisible straight edge floating out in space where the sharp corner used to be, and drawing a line to the middle of the new edge snaps to that invisible edge instead. What a person sees is what they pick and snap to: the round's own edges and its curved face.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.06,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T15:08:29.670Z",
+  "updated": "2026-12-17T15:08:29.820Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17: \"bug: i create a cube, round a side, click the new edge it created, selects some non beveled edge that's floating in space. also if I try to draw a line that say targets the midpoint of the new edge, it doesn't target it, it targets the floating invisible edge\". Screenshot: queue/audits/2026-12-17-user-rounded-edge-picks-ghost.png (Properties shows Edge 'Front and Right', Length 2 m, Ends 2, 2.25, 0 -> 2, 2.25, 2, Soften Round 0.193 m: the original corner).\n\nCause from the design (not reproduced live by me): Sources/PhotonzCore/ModelerSoften.swift header: 'The body keeps its sharp edges as they were drawn and remembers, per edge, how soft each is (softenings); the round itself is made only when the body is cut into triangles (softened(detail:))'. So picking and snapping still run on the sharp topology (ModelerBody.softenings, line 65), while the screen draws the softened mesh. The fix must keep that non-destructive design (resizing a round rebuilds from the sharp edges) and add a picking and snapping layer over the softened result that maps back to the softened edge; do not bake the round into the topology. Related, not the same: soften-any-edge-in-one-step (pending) owns applying rounds to many edges.",
+  "acceptance": [
+    "Reproduce first in the probe: new model, a cube, Round one edge (0.193 m, profile 50 as in the user's screenshot), then click each line of the round and hover the Line tool over each; record what is picked and snapped, with pictures. Today it picks the sharp edge 'Front and Right' (ends 2, 2.25, 0 to 2, 2.25, 2), which must FAIL.",
+    "Clicking a line of the round picks that line (each of the two edges where the round meets the faces, and the round's end curves), shown in Properties with its real ends; clicking on the curved strip picks the round face. The original sharp edge is never picked, highlighted or drawn, at any zoom or angle.",
+    "The Line tool and every other drawing tool snap to the round's visible edges: their endpoints, midpoints and on-edge points, with the usual snap labels; nothing snaps to the old corner line, its ends or its midpoint.",
+    "Changing the round (size, profile, Round to Bevel) or removing it still works from what was picked: picking either edge of the round, or the round face, opens the same Soften controls, so the round stays editable as one thing.",
+    "Same for bevels and for several rounded edges meeting at a corner (the corner patch is pickable as a face and its edges snap).",
+    "Unit tests in PhotonzCore for picking and snapping on a softened body; the touched walk run by name; an audit under queue/audits/ with before and after pictures; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T15:08:29.672Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T15:08:29.819Z",
+      "note": "seq 405 -> 0.06"
+    }
+  ]
+}
