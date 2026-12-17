@@ -24845,3 +24845,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - A photo of a real surface on the Mac (Pattern > Photo…, or set_model pattern {photo}) is laid on a model: made to tile (half-offset blend that keeps the photo's spread, `TileablePhoto`), relief and polish read from its light and dark, box projected (narrow blend at corners) in real units, turned and shifted like the code patterns. One Metal function in both the real-light trace (photo atlas, texture 19, material entry 19 -> 21 float4s) and SceneKit (texture argument). The file is read where it is, never copied.
 - Fixed: relief on the canvas was steepened by the model's fit scale (dark faces, dark lines on patterns); test `reliefIsAsDeepOnAModelDrawnScaledUp`.
 - Next in this task: true displacement, drag-in from Finder/History, blind realism score, 1M-triangle speed, app size, reel.
+
+## 2026-12-16 (night): materials never visibly repeat, wood first
+
+- Boards made by code are a solid 3D board lattice (`MaterialPatternShader.swift`, kind 3): every board its own length (stagger kept 15 cm from the next row's ends), its own cut of a log's grain (heart, drift, tone, figure, pores, flecks), on every face of a part. `MaterialPattern.grain` (metres between growth lines) is new; a wood finish under grained boards drops its own one-way grain.
+- Photos are laid in random patches (triangle-grid stochastic tiling, variance-keeping blend, offsets snapped to whole photo pixels so nothing blurs, mirror but never rotation). A photo of rows or tiles (`PhotoMaterialLibrary.grid`, found on the photo as taken) moves only by whole rows or tiles.
+- True size by default per material (`MaterialPattern.Kind.trueSize(on:)`): wood boards 14 cm by about 1.65 m, grain 4 mm, tiles 30 cm, photo 1 m. Pattern > Vary sets a new seed.
+- `PatternSwatch` renders a pattern flat through the shared shader; `SurfaceRepeat` measures repeat by autocorrelation, with `standout` (how far a peak rises above its row) so straight plank joints are not read as a repeat.
+- Numbers, pictures and the reel: `queue/audits/2026-12-16-materials-never-visibly-repeat-and-come-at-true.json`. Render cost +4 to +6%.
+- Open: wood reads like pine beside real oak (logged on realistic-wood-species-grain-cuts-and-finishes-p); a frame's members can show a board joint across them.

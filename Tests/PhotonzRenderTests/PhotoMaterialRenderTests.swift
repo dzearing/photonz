@@ -180,10 +180,12 @@ struct PhotoMaterialRenderTests {
             }
             return zip(signs.dropFirst(), signs).filter { $0 != $1 }.count
         }
-        #expect(try swaps(turn: 0, alongX: true) >= 6)
-        #expect(try swaps(turn: 0, alongX: false) <= 1)
-        #expect(try swaps(turn: 90, alongX: false) >= 6)
-        #expect(try swaps(turn: 90, alongX: true) <= 1)
+        // Laid in random patches (`materials-never-visibly-repeat-and-come-at-true`)
+        // a patch's edge can swap it the other way too, but far less often.
+        let levelX = try swaps(turn: 0, alongX: true), levelZ = try swaps(turn: 0, alongX: false)
+        let turnedX = try swaps(turn: 90, alongX: true), turnedZ = try swaps(turn: 90, alongX: false)
+        #expect(levelX >= 6 && levelX >= levelZ * 2, "level: \(levelX) along x, \(levelZ) along z")
+        #expect(turnedZ >= 6 && turnedZ >= turnedX * 2, "turned: \(turnedZ) along z, \(turnedX) along x")
     }
 
     @Test func aMissingPhotoLeavesTheMaterialAsItIs() throws {

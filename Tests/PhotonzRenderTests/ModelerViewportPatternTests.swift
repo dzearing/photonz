@@ -90,13 +90,14 @@ struct ModelerViewportPatternTests {
     /// A 1 m square lying flat, drawn `scale` times its size, wearing
     /// `pattern` over ceramic, lit from above and seen from above: its mean
     /// brightness, 0 to 1.
-    static func scaledSquare(_ pattern: MaterialPattern, scale: Float) throws -> Double {
+    static func scaledSquare(_ pattern: MaterialPattern, scale: Float,
+                             diffuse: CGColor = CGColor(srgbRed: 0.85, green: 0.85, blue: 0.85, alpha: 1)) throws -> Double {
         let device = try #require(MTLCreateSystemDefaultDevice())
         let scene = SCNScene()
         let plane = SCNPlane(width: 1, height: 1)
         let material = SCNMaterial()
         material.lightingModel = .physicallyBased
-        material.diffuse.contents = CGColor(srgbRed: 0.85, green: 0.85, blue: 0.85, alpha: 1)
+        material.diffuse.contents = diffuse
         material.roughness.contents = NSNumber(value: 0.6)
         plane.materials = [material]
         MaterialPatternShader.lay((pattern, MaterialPlacement()), on: material)
@@ -155,10 +156,14 @@ struct ModelerViewportPatternTests {
         let path = try PhotoMaterialRenderTests.photoFile("grey", 32, 32) { _, _ in (128, 128, 128) }
         defer { try? FileManager.default.removeItem(atPath: path) }
         let photo = MaterialPattern(kind: .photo, size: 0.25, contrast: 1, relief: 0, photo: path)
+        // On a grey material, so the pattern reads the same grey however
+        // much of it is on (its boards each take their own shade).
         let code = MaterialPattern(kind: .stripes, size: 0.25, colorHex: "#808080", contrast: 1, sharpness: 1,
                                    warp: 0, stretch: 200, relief: 0)
+        let grey = CGColor(srgbRed: 128.0 / 255, green: 128.0 / 255, blue: 128.0 / 255, alpha: 1)
         for scale: Float in [1, 200] {
-            let a = try Self.scaledSquare(photo, scale: scale), b = try Self.scaledSquare(code, scale: scale)
+            let a = try Self.scaledSquare(photo, scale: scale)
+            let b = try Self.scaledSquare(code, scale: scale, diffuse: grey)
             #expect(abs(a - b) < 0.06, "at \(scale)x the grey photo reads \(a), the grey pattern \(b)")
         }
     }

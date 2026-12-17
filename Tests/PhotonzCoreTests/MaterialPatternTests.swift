@@ -71,7 +71,9 @@ struct MaterialPatternTests {
     @Test func everyKindStartsAtASensibleSize() {
         for kind in MaterialPattern.Kind.allCases {
             let p = MaterialPattern(kind: kind)
-            #expect(p.size > 0.001 && p.size < 1)
+            // A photo of a surface spans about a metre; everything else is
+            // under one.
+            #expect(p.size > 0.001 && p.size <= 1)
             #expect(p.bounded == p)
         }
     }

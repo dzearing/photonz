@@ -4,7 +4,8 @@ import SwiftUI
 
 // MARK: - A pattern on the finish, in the modelling panel
 //
-// Under Finish: Pattern (None, Noise, Cells, Stripes, Rings, Photo…) and, a
+// Under Finish: Pattern (None, Noise, Cells, Stripes, Rings, Photo…, and Vary
+// once one is laid: the same look arranged afresh) and, a
 // photo's file in a Photo row when it is one; only when one is picked, its Size in real units, its Turn and its Relief, as the
 // modeller mock draws them (docs/design/mocks/pages/modeler.html, the face
 // panel; `materials-go-on-any-part-of-a-model-and-lie-on-i`). On a face they
@@ -27,15 +28,7 @@ struct ModelerPatternRows: View {
             VStack(alignment: .leading, spacing: 2) {
                 VideoKit.DropdownRow(
                     label: "Pattern", value: pattern?.kind.title ?? "None",
-                    choices: [.item("None", isOn: pattern == nil) { set(off: true) }, .divider]
-                        + MaterialPattern.Kind.made.map { kind in
-                            .item(kind.title, isOn: pattern?.kind == kind) {
-                                var change = MaterialPattern.Change()
-                                change.kind = kind
-                                set(change)
-                            }
-                        }
-                        + [.divider, .item("Photo…", isOn: pattern?.kind == .photo) { choosePhoto() }])
+                    choices: patternChoices(pattern))
                 .panelReadout(pattern?.kind.title ?? "None")
                 .playtestField("Modeler Pattern")
                 .panelHelp("Boards, tiles, stone, wood grain or a photo of a real surface laid over the finish, sized in real units.")
@@ -71,6 +64,28 @@ struct ModelerPatternRows: View {
 
     /// A picture of a real surface, picked in the standard Open panel and
     /// read where it is: the photo pattern names its file, never a copy.
+    /// None, each kind made by code, a photo, and with one laid, Vary.
+    private func patternChoices(_ pattern: MaterialPattern?) -> [VideoKit.Choice] {
+        [.item("None", isOn: pattern == nil) { set(off: true) }, .divider]
+            + MaterialPattern.Kind.made.map { kind in
+                .item(kind.title, isOn: pattern?.kind == kind) {
+                    var change = MaterialPattern.Change()
+                    change.kind = kind
+                    set(change)
+                }
+            }
+            + [.divider, .item("Photo…", isOn: pattern?.kind == .photo) { choosePhoto() }]
+            + (pattern.map { laid in
+                [.divider, .item("Vary") {
+                    // Another arrangement of the same look: boards cut and
+                    // laid afresh, a photo's patches moved.
+                    var change = MaterialPattern.Change()
+                    change.seed = laid.varied.seed
+                    set(change)
+                }]
+            } ?? [])
+    }
+
     private func choosePhoto() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]

@@ -96,10 +96,14 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
     /// A photo pattern's picture: the full path of the file on this Mac,
     /// read where it is and never copied in. Nil for a pattern made by code.
     public var photo: String?
+    /// Boards' grain: metres between the growth lines each board is cut
+    /// through, every board its own slice of one long log. Nil is none (a
+    /// plain board of one shade, a painted stripe).
+    public var grain: Double?
 
     public init(kind: Kind, size: Double? = nil, colorHex: String = "#000000", contrast: Double? = nil,
                 sharpness: Double? = nil, warp: Double? = nil, stretch: Double? = nil, roughness: Double? = nil,
-                relief: Double? = nil, seed: Int = 0, photo: String? = nil) {
+                relief: Double? = nil, seed: Int = 0, photo: String? = nil, grain: Double? = nil) {
         self.kind = kind
         let start = kind.startNumbers
         self.size = size ?? start.size
@@ -112,7 +116,38 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         self.relief = relief ?? start.relief
         self.seed = seed
         self.photo = photo
+        self.grain = grain
     }
+
+    /// A pattern of `kind` at the real size it has on `material`: a board on
+    /// wood is a board's width and length with its grain, a tile on ceramic a
+    /// tile, a stripe on cloth a woven stripe; nil is the kind's own.
+    public init(kind: Kind, on material: NaturalMaterial?) {
+        self.init(kind: kind)
+        guard let material else { return }
+        let t = kind.trueSize(on: material)
+        size = t.size
+        stretch = t.stretch ?? stretch
+        relief = t.relief ?? relief
+        grain = t.grain
+        if let hex = t.colorHex { colorHex = hex }
+        if let c = t.contrast { contrast = c }
+        if let w = t.warp { warp = w }
+    }
+
+    /// The same look laid out another way: another of the endless patterns of
+    /// its kind, its numbers kept. What Vary does; saved in the document, so
+    /// it draws the same every time.
+    public var varied: MaterialPattern {
+        var p = self
+        // An odd step against an even multiplier: never the seed it came from.
+        p.seed = (bounded.seed * 1103 + 2741) % 10_000
+        return p
+    }
+
+    /// The finest and coarsest grain, in metres between growth lines.
+    public static let finestGrain = 0.000_5
+    public static let coarsestGrain = 0.05
 
     /// The smallest feature drawn, in metres: a tenth of a millimetre.
     public static let smallest = 0.000_1
@@ -139,6 +174,11 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         p.seed = abs(seed % 10_000)
         let path = photo?.trimmingCharacters(in: .whitespacesAndNewlines)
         p.photo = kind == .photo && path?.isEmpty == false ? path : nil
+        if let g = grain, g.isFinite, g > 0 {
+            p.grain = min(max(g, Self.finestGrain), Self.coarsestGrain)
+        } else {
+            p.grain = grain == .infinity ? Self.coarsestGrain : nil
+        }
         return p
     }
 
@@ -157,25 +197,33 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         public var seed: Int?
         /// A photo's full path: says the kind is a photo.
         public var photo: String?
+        /// Metres between a board's growth lines; 0 takes the grain off.
+        public var grain: Double?
 
         public init() {}
 
         /// The numbers by name, as they are said.
         public static let names = ["kind", "size", "color", "contrast", "sharpness", "warp", "stretch",
-                                   "roughness", "relief", "seed", "photo"]
+                                   "roughness", "relief", "seed", "photo", "grain"]
 
         public var isEmpty: Bool { self == Change() }
 
         /// `pattern` with these said over it; a new kind starts from that
-        /// kind's own numbers before the rest are said over it.
-        public func applied(to pattern: MaterialPattern?) -> MaterialPattern {
+        /// kind's own numbers, at its true size on `material` when one is
+        /// given, before the rest are said over it.
+        public func applied(to pattern: MaterialPattern?, on material: NaturalMaterial? = nil) -> MaterialPattern {
             var p: MaterialPattern
             let kind = kind ?? (photo != nil ? .photo : nil)
             if let kind, kind != pattern?.kind {
-                p = MaterialPattern(kind: kind)
-                if let pattern { p.colorHex = pattern.colorHex; p.seed = pattern.seed }
+                p = MaterialPattern(kind: kind, on: material)
+                if let pattern {
+                    // A colour someone chose carries over; one that was only
+                    // the last kind's start gives way to this one's.
+                    if pattern.colorHex != "#000000" || material == nil { p.colorHex = pattern.colorHex }
+                    p.seed = pattern.seed
+                }
             } else {
-                p = pattern ?? MaterialPattern(kind: .noise)
+                p = pattern ?? MaterialPattern(kind: .noise, on: material)
             }
             if let size { p.size = size }
             if let colorHex { p.colorHex = colorHex }
@@ -187,6 +235,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
             if let relief { p.relief = relief }
             if let seed { p.seed = seed }
             if let photo { p.photo = photo }
+            if let grain { p.grain = grain > 0 ? grain : nil }
             return p.bounded
         }
     }
@@ -200,7 +249,70 @@ extension MaterialPattern.Kind {
         case .cells: (0.3, 0.25, 0.85, 0.1, 1, 0.002)
         case .stripes: (0.15, 0.3, 0.9, 0.05, 8, 0.001)
         case .rings: (0.006, 0.5, 0.45, 0.5, 6, 0.000_2)
-        case .photo: (0.6, 1, 0.5, 0, 1, 0.001)
+        case .photo: (1.0, 1, 0.5, 0, 1, 0.001)
+        }
+    }
+}
+
+// MARK: True size
+
+extension MaterialPattern.Kind {
+    /// What a pattern of this kind measures on `material` in the real world.
+    /// Nil keeps the kind's own.
+    struct TrueSize {
+        var size: Double
+        var stretch: Double?
+        var relief: Double?
+        var grain: Double?
+        var colorHex: String?
+        var contrast: Double?
+        var warp: Double?
+    }
+
+    func trueSize(on material: NaturalMaterial) -> TrueSize {
+        // A photo of a floor, a wall or a worktop spans about a metre.
+        if self == .photo { return TrueSize(size: 1.0) }
+        switch material.family {
+        case .wood:
+            // Oak, ash or pine boards: 14 cm wide, 1.65 m long on average
+            // (each board its own length between 0.9 and 2.4 m), cut
+            // through growth lines 4 mm apart; a darker wood for the grain.
+            let dark = material == .varnishedWood ? "#3E2412" : "#6A4626"
+            switch self {
+            case .stripes: return TrueSize(size: 0.14, stretch: 11.8, relief: 0.000_6, grain: 0.004,
+                                           colorHex: dark, contrast: 0.5, warp: 0.5)
+            case .rings: return TrueSize(size: 0.004, relief: 0.000_15, colorHex: dark, contrast: 0.55)
+            case .cells: return TrueSize(size: 0.07, relief: 0.000_8, colorHex: dark, contrast: 0.3)
+            case .noise: return TrueSize(size: 0.08, colorHex: dark, contrast: 0.25)
+            case .photo: return TrueSize(size: 1.0)
+            }
+        case .cloth, .soft:
+            // A woven stripe or check, a fleck in the weave.
+            switch self {
+            case .stripes: return TrueSize(size: 0.012, stretch: 200, relief: 0.000_1)
+            case .cells: return TrueSize(size: 0.008, relief: 0.000_1)
+            case .rings: return TrueSize(size: 0.003)
+            case .noise: return TrueSize(size: 0.02)
+            case .photo: return TrueSize(size: 1.0)
+            }
+        case .metal:
+            // Tread plate, panels and brushed mottling.
+            switch self {
+            case .stripes: return TrueSize(size: 0.05, stretch: 20, relief: 0.000_3)
+            case .cells: return TrueSize(size: 0.025, relief: 0.000_5)
+            case .rings: return TrueSize(size: 0.002)
+            case .noise: return TrueSize(size: 0.03)
+            case .photo: return TrueSize(size: 1.0)
+            }
+        case .other, .plastic, .glass:
+            // Tiles 30 cm square, siding 10 cm, plaster's mottling.
+            switch self {
+            case .stripes: return TrueSize(size: 0.1, stretch: 30)
+            case .cells: return TrueSize(size: 0.3, relief: 0.002)
+            case .rings: return TrueSize(size: 0.006)
+            case .noise: return TrueSize(size: 0.06)
+            case .photo: return TrueSize(size: 1.0)
+            }
         }
     }
 }
@@ -281,6 +393,9 @@ extension LitMaterial {
         var s = m.surface ?? LitSurface()
         s.pattern = pattern
         s.placement = placement
+        // Boards with their own grain replace the wood's own, which always
+        // runs one way whatever way the boards are turned.
+        if pattern.grain != nil, s.detail == .wood { s.detailStrength = 0 }
         m.surface = s
         return m
     }
@@ -341,7 +456,8 @@ extension ModelContent {
         if call.takesPatternOff {
             setPattern(nil, on: surface)
         } else if let change = call.pattern {
-            setPattern(change.applied(to: wornEntry(for: surface)?.pattern), on: surface)
+            let entry = wornEntry(for: surface)
+            setPattern(change.applied(to: entry?.pattern, on: entry?.material), on: surface)
         }
         var place = wornEntry(for: surface)?.placement ?? MaterialPlacement()
         if let turn = call.turn { place.turn = turn }

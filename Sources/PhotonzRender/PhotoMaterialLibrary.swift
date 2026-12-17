@@ -37,6 +37,11 @@ public struct PreparedPhoto: @unchecked Sendable {
     public var aspect: Double { Double(height) / Double(max(width, 1)) }
     /// The tile as made: linear colour, after it was made to tile.
     public let tile: PhotoPixels
+    /// A photo of something laid out on a grid (tiles, bricks, panels):
+    /// the grid's step across and down as shares of the tile, so the photo
+    /// is moved only by whole steps where it is broken up and its joints
+    /// stay in line. Zero where it has none.
+    public var grid: SIMD2<Float> = .zero
 
     /// A rectangle of the sheet (`colourRect`, `reliefRect`) as it lands in
     /// a bigger picture the sheet was packed into at `at`.
@@ -190,8 +195,49 @@ public final class PhotoMaterialLibrary: @unchecked Sendable {
         let fw = Float(sw), fh = Float(sh)
         let colour = SIMD4(Float(b) / fw, Float(b) / fh, Float(w) / fw, Float(h) / fh)
         let reliefRect = SIMD4(Float(tw + b) / fw, Float(b) / fh, Float(w) / fw, Float(h) / fh)
-        return PreparedPhoto(sheet: sheet, colourRect: colour, reliefRect: reliefRect, mean: TileablePhoto.mean(tile),
-                             width: w, height: h, tile: tile)
+        var made = PreparedPhoto(sheet: sheet, colourRect: colour, reliefRect: reliefRect, mean: TileablePhoto.mean(tile),
+                                 width: w, height: h, tile: tile)
+        // Read from the photo as taken: making it tile blends it with itself
+        // moved half way, which would read as a grid of halves in any photo.
+        made.grid = grid(pixels)
+        return made
+    }
+
+    /// The step of a grid the photo is laid out on, across and down, as a
+    /// share of it, or zero each way it has none. Either a strong return
+    /// (autocorrelation over 0.6, risen 0.2 from a dip before it: tiles,
+    /// bricks) or a weak one that comes back at twice and three times the
+    /// step too (rows of planks, whose thin joints are a small part of the
+    /// picture beside their grain), and in both cases a step that divides
+    /// the photo a whole number of times.
+    static func grid(_ photo: PhotoPixels) -> SIMD2<Float> {
+        let w = photo.width, h = photo.height
+        guard w >= 8, h >= 8, let c = SurfaceRepeat.correlation(photo.luminance, width: w, height: h) else { return .zero }
+        func step(_ n: Int, _ at: (Int) -> Float) -> Float {
+            guard n >= 8 else { return 0 }
+            func top(_ d: Int) -> Bool { d > 1 && d <= n / 2 && at(d) >= at(d - 1) && at(d) >= at(d + 1) }
+            func divides(_ d: Int) -> Float? {
+                let times = (Double(n) / Double(d)).rounded()
+                return times >= 2 && abs(Double(n) - times * Double(d)) <= max(2, Double(d) * 0.03) ? Float(1 / times) : nil
+            }
+            var low: Float = 1
+            for d in 2...(n / 2) {
+                let v = at(d)
+                low = min(low, v)
+                if v > 0.6, v - low > 0.2, top(d) { return divides(d) ?? 0 }
+            }
+            for d in 4...max(4, n / 3) where top(d) && at(d) > 0.15 {
+                // Back again at twice and three times, each standing over the
+                // valley half a step before it.
+                let again = [2, 3].allSatisfy { k in
+                    let peak = ((k * d - 2)...(k * d + 2)).map { at($0) }.max() ?? 0
+                    return peak > 0.15 && peak > at(k * d - d / 2) + 0.05
+                }
+                if again, at(d) > at(d / 2) + 0.05, let share = divides(d) { return share }
+            }
+            return 0
+        }
+        return SIMD2(step(w) { c.at($0, 0) }, step(h) { c.at(0, $0) })
     }
 
     /// The picture's pixels as linear values, the sRGB curve taken off.

@@ -1,0 +1,42 @@
+{
+  "feature": "Materials never visibly repeat and come at true size, wood first",
+  "epic": "modeler-3d",
+  "summary": "Patterns no longer stamp one tile over and over. Boards on wood are now real boards: each one its own length (about 0.9 to 2.4 m), ends staggered from the next row, each its own cut of the grain with its own tone, laid on every face of a part (the cabinet's blank front now carries them). A photo of a surface is laid in randomly placed patches blended without a seam, keeping its colour, contrast and sharpness; a photo of rows or tiles only moves by whole rows or tiles so joints stay straight. A pattern picked with no size now comes at its real size for the material (wood boards 14 cm, grain 4 mm, tiles 30 cm, a photo 1 m). Pattern > Vary lays the same look out afresh and is saved in the document.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Steps 1 to 3 are window captures from the probe app (walk modeler-units-walk plus a throwaway walk). Steps 4 to 8 are pictures made by the app's own renderers in a throwaway test harness (deleted before commit), at 4 m by 3 m and 1920 px. The real photos beside ours are CC0 Poly Haven textures (laminate_floor_02, oak_veneer_01, wood_table_001, rock_wall_08), read where they sit and never committed. Repeat is measured by autocorrelation of the picture's detail (shading broader than a fortieth of its width taken off): the strongest peak away from the middle, and how far that peak stands above the straight line of shifts it sits on.",
+  "switched": {},
+  "try": [
+    { "do": "Model a box, set Finish to Raw Wood and Pattern to Stripes without touching Size: boards arrive 14 cm wide in staggered lengths, on the top, the front and the sides.", "shot": "2026-12-16-no-repeat-app-1-boards-sc.png" },
+    { "do": "Open Pattern again and choose Vary: the same boards are cut and laid afresh. The layout is kept in the document (its seed), so a reopen or an export draws the same one.", "shot": "2026-12-16-no-repeat-app-2-varied-sc.png" },
+    { "do": "Set Pattern to Photo… and pick a photo of a laminate floor: the rows run straight across the whole part and no plank end lines up with the one a tile over.", "shot": "2026-12-16-no-repeat-app-3-photo-sc.png" },
+    { "do": "Compare the old default cabinet (15 cm stripes, blank front) with today's (true size boards on every face).", "shot": "2026-12-16-no-repeat-1-cabinet-before-after.png" },
+    { "do": "Lay the same laminate photo over a 4 m by 3 m floor, before and after: before, every plank end repeats every metre (1.00); after, only the rows line up.", "shot": "2026-12-16-no-repeat-2-laminate-photo-before-after.png" },
+    { "do": "Lay a dark wood photo over the same floor: before, the same streak every 60 cm (1.00); after, 0.10.", "shot": "2026-12-16-no-repeat-3-wood-photo-swatch-before-after.png" },
+    { "do": "Compare boards made by code before and after on a 4 m by 3 m floor: before, every board one length (0.46, 0.21 above its line); after, 0.27 and 0.07.", "shot": "2026-12-16-no-repeat-4-boards-swatch-before-after.png" },
+    { "do": "Put our board floor and a frame beside real photos of a laminate floor and oak veneer; then look at 1:1 crops of each photo laid before and after for blur.", "shot": "2026-12-16-no-repeat-5-floor-beside-a-real-one.png" }
+  ],
+  "evaluate": [
+    "Does the board floor read as real boards of different lengths, or still as a pattern?",
+    "Does the wood look like the species you expect? Today it reads closer to pine than oak (broad figure, no knots).",
+    "Is Vary in the Pattern menu where you would look for it, or should it be its own button?",
+    "On a photo of planks or tiles, do the rows and joints look straight and believable across a big wall?",
+    "Is 14 cm boards and 1 m for a photo the size you expected when you pick a pattern without typing a size?"
+  ],
+  "rough": [
+    "Repeat numbers, before then after (strongest peak / how far it stands above its line): knotted board photo 1.00 / 0.15; wood photo 1.003, 0.84 / 0.105, 0.10; stone photo 1.005, 0.91 / 0.040, 0.04; laminate photo 1.003, 0.54 / 0.565, 0.03; code boards 0.459, 0.21 / 0.269, 0.07; other code kinds after 0.067 to 0.112. The real laminate photo as taken scores 0.143, 0.03. The bar was no peak above 0.3: every surface clears it except a photo of laminate, whose 0.565 is its row joints matching at every sideways shift a row apart (0.53 all along the row), not a repeat; it stands 0.03 above its row. A unit test now holds both (evenRowsOfJointsAreLinesNotARepeat, aPhotoOfPlanksKeepsItsRowsStraight).",
+    "Board lengths in a 4 m by 3 m floor: 1.29 to 1.92 m over 25 boards with the default stretch, no end within 15 cm of a neighbour row's end; the range follows Stretch.",
+    "Photo laid in patches against the photo tiled: mean within 0.2%, spread within 1.1%, edge energy within 2.3% (laminate, stone, wood). Without snapping patch offsets to whole photo pixels it lost 23 to 27% of its edges; the test catches that (it read -44%).",
+    "Render cost, finished picture, 1280 by 860 at 64 samples, median of 3: cabinet with the old default pattern 1141 to 1211 ms (+6.2%), new default 1138 to 1185 ms (+4.1%), photo floor 944 to 982 ms (+4.1%). Bar 10%.",
+    "App growth: about 35 KB of source including the shader text (embedded as a string); the one new file compiles to 0.2 MB debug before optimisation. Bar 1 MB.",
+    "Wood realism: next to real oak and laminate our boards look like pine, with no knots, no ray flecks at a distance, and grain that fades on a frame seen whole. Folded into realistic-wood-species-grain-cuts-and-finishes-p, which owns species.",
+    "A frame's members get the floor's board rows, so a 9 cm member can show a joint across it. Logged here, under the follow-up bar: a frame part wants one board per member.",
+    "Vary is the last item in the Pattern menu rather than its own row, because the mock says never add rows; if the user wants a button, the materials mock settles it.",
+    "A photo of rows is placed on whole rows only along the rows' direction; across, plank ends are free. Photos with no grid (most wood and stone) move freely."
+  ],
+  "reel": {
+    "file": "queue/reels/2026-12-17-floors-that-never-repeat.mp4",
+    "for": "The user, who said textures repeat and come too small.",
+    "one thing": "The same photo and the same boards, laid over a whole floor, no longer show a stamp.",
+    "messages": ["Before: one photo repeated, plank ends in columns. Now: the same photo, never twice.", "Before: every board one length. Now: each board its own."],
+    "format": "Two 4 s beats, split screen before and after, panning slowly across a 4 m floor so the eye can hunt for the repeat."
+  }
+}

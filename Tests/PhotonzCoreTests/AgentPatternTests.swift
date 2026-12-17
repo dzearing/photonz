@@ -157,7 +157,8 @@ struct AgentPatternTests {
         let read = try #require(AgentDocumentRead.model(of: layer))
         let worn = try #require(read.materials?.first)
         #expect(worn.pattern?.kind == "rings")
-        #expect(worn.pattern?.size == MaterialPattern(kind: .rings).size)
+        // Rings on raw wood come at the wood's own grain size.
+        #expect(worn.pattern?.size == MaterialPattern(kind: .rings, on: .rawWood).size)
         #expect(worn.turn == 45)
     }
 
