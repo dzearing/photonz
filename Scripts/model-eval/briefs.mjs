@@ -485,4 +485,38 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'quarter-sawn-oak-top',
+    nouns: ['tabletop', 'dining'],
+    ask: 'Model a dining table top 2 m long, 900 mm wide and 40 mm thick in quarter sawn white oak, the boards running along its length, so the oak shows its ray flecks.',
+    measure(parts, { dressed = [] } = {}) {
+      const s = sizes(parts, [0.04, 0.9, 2], '40 x 900 x 2000 mm');
+      const pattern = {};
+      let turn = 0;
+      for (const d of dressed) {
+        const i = d.input || {};
+        if (typeof i.pattern === 'string') { if (i.pattern === 'none') { for (const k of Object.keys(pattern)) delete pattern[k]; } else pattern.kind = i.pattern; }
+        else if (i.pattern && typeof i.pattern === 'object') Object.assign(pattern, i.pattern);
+        if (typeof i.turn === 'number') turn = i.turn;
+      }
+      const species = String(pattern.species || '').toLowerCase().replace(/[ _]/g, '-');
+      const cut = String(pattern.cut || '').toLowerCase();
+      const kind = String(pattern.kind || 'stripes').toLowerCase();
+      const o = overall(parts);
+      const longX = o.extent[0] >= o.extent[2];
+      const a = turn * Math.PI / 180;
+      const runAlong = Math.abs(longX ? Math.cos(a) : Math.sin(a));
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'white oak', pass: species === 'white-oak' || species === 'oak', detail: `species ${species || 'not set'}` },
+          { name: 'quarter sawn', pass: cut.startsWith('quarter'), detail: `cut ${cut || 'not set'}` },
+          { name: 'boards, not one log', pass: kind !== 'rings', detail: `kind ${kind}` },
+          { name: 'the boards run along the length', pass: runAlong > 0.95, detail: `turn ${turn} degrees, the long side along ${longX ? 'x' : 'z'}` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

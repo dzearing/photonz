@@ -100,10 +100,14 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
     /// through, every board its own slice of one long log. Nil is none (a
     /// plain board of one shade, a painted stripe).
     public var grain: Double?
+    /// Which wood boards or rings are, how they were cut and their figure
+    /// (`WoodLook`); nil is grain with no species. Only on boards and rings.
+    public var wood: WoodLook?
 
     public init(kind: Kind, size: Double? = nil, colorHex: String = "#000000", contrast: Double? = nil,
                 sharpness: Double? = nil, warp: Double? = nil, stretch: Double? = nil, roughness: Double? = nil,
-                relief: Double? = nil, seed: Int = 0, photo: String? = nil, grain: Double? = nil) {
+                relief: Double? = nil, seed: Int = 0, photo: String? = nil, grain: Double? = nil,
+                wood: WoodLook? = nil) {
         self.kind = kind
         let start = kind.startNumbers
         self.size = size ?? start.size
@@ -117,6 +121,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         self.seed = seed
         self.photo = photo
         self.grain = grain
+        self.wood = wood
     }
 
     /// A pattern of `kind` at the real size it has on `material`: a board on
@@ -179,6 +184,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         } else {
             p.grain = grain == .infinity ? Self.coarsestGrain : nil
         }
+        p.wood = Self.woodKinds.contains(kind) ? wood?.bounded : nil
         return p
     }
 
@@ -199,12 +205,22 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         public var photo: String?
         /// Metres between a board's growth lines; 0 takes the grain off.
         public var grain: Double?
+        /// Which wood (`WoodLook`): boards of it, or rings of it on rings.
+        public var species: WoodSpecies?
+        public var cut: WoodCut?
+        public var figure: WoodFigure?
+        /// How knotty, 0 to 1.
+        public var knots: Double?
 
         public init() {}
 
         /// The numbers by name, as they are said.
         public static let names = ["kind", "size", "color", "contrast", "sharpness", "warp", "stretch",
-                                   "roughness", "relief", "seed", "photo", "grain"]
+                                   "roughness", "relief", "seed", "photo", "grain", "species", "cut", "figure",
+                                   "knots"]
+
+        /// Says something about the wood.
+        var saysWood: Bool { species != nil || cut != nil || figure != nil || knots != nil }
 
         public var isEmpty: Bool { self == Change() }
 
@@ -213,7 +229,9 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         /// given, before the rest are said over it.
         public func applied(to pattern: MaterialPattern?, on material: NaturalMaterial? = nil) -> MaterialPattern {
             var p: MaterialPattern
-            let kind = kind ?? (photo != nil ? .photo : nil)
+            // Wood is boards unless it is said to be rings.
+            var kind = kind ?? (photo != nil ? .photo : nil)
+            if saysWood, !MaterialPattern.woodKinds.contains(kind ?? pattern?.kind ?? .noise) { kind = .stripes }
             if let kind, kind != pattern?.kind {
                 p = MaterialPattern(kind: kind, on: material)
                 if let pattern {
@@ -221,18 +239,32 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
                     // the last kind's start gives way to this one's.
                     if pattern.colorHex != "#000000" || material == nil { p.colorHex = pattern.colorHex }
                     p.seed = pattern.seed
+                    // Boards of a wood turned to rings stay that wood.
+                    if let look = pattern.wood, MaterialPattern.woodKinds.contains(kind) {
+                        p.takeWood(look, from: nil, on: material)
+                    }
                 }
             } else {
                 p = pattern ?? MaterialPattern(kind: .noise, on: material)
             }
+            if let sharpness { p.sharpness = sharpness }
+            if let warp { p.warp = warp }
+            if let roughness { p.roughness = roughness }
+            if let relief { p.relief = relief }
+            if saysWood {
+                // The wood first, so a number said beside it wins.
+                let old = p.wood
+                var look = old ?? WoodLook(species: species ?? WoodLook.species(for: material))
+                if let species { look.species = species }
+                if let cut { look.cut = cut }
+                if let figure { look.figure = figure }
+                if let knots { look.knots = knots }
+                p.takeWood(look, from: old, on: material)
+            }
             if let size { p.size = size }
             if let colorHex { p.colorHex = colorHex }
             if let contrast { p.contrast = contrast }
-            if let sharpness { p.sharpness = sharpness }
-            if let warp { p.warp = warp }
             if let stretch { p.stretch = stretch }
-            if let roughness { p.roughness = roughness }
-            if let relief { p.relief = relief }
             if let seed { p.seed = seed }
             if let photo { p.photo = photo }
             if let grain { p.grain = grain > 0 ? grain : nil }

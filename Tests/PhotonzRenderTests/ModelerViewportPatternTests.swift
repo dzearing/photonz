@@ -54,6 +54,23 @@ struct ModelerViewportPatternTests {
         #expect(b > a * 4 && b > 0.04, "striped spread \(b) against plain \(a)")
     }
 
+    @Test func aWoodShowsItsGrainInTextured() throws {
+        // A species compiles into SceneKit's surface as it does into the
+        // real-light trace, and shows its boards' grain, not a flat colour.
+        var change = MaterialPattern.Change()
+        change.species = .walnut
+        let walnut = change.applied(to: nil, on: .rawWood)
+        let eye = SIMD3<Float>(0, 3, 0.01)
+        let plain = try #require(ModelerViewportFaceTests.picture(try Self.floor(), eye: eye, display: .textured,
+                                                                  dress: Self.dressed(nil)))
+        let wood = try #require(ModelerViewportFaceTests.picture(try Self.floor(), eye: eye, display: .textured,
+                                                                 dress: Self.dressed(walnut)))
+        ModelerViewportFaceTests.keep(wood, "pattern-textured-walnut")
+        let a = Self.spread(Self.readings(plain).down), b = Self.spread(Self.readings(wood).down)
+        print("[wood] textured spread: walnut \(b), plain \(a)")
+        #expect(b > a * 4 && b > 0.02, "walnut spread \(b) against plain \(a)")
+    }
+
     @Test func aTurnSwingsThemInTexturedToo() throws {
         let eye = SIMD3<Float>(0, 6, 0.01)
         let level = Self.readings(try #require(ModelerViewportFaceTests.picture(

@@ -1,0 +1,31 @@
+{
+  "feature": "Wood species and cuts",
+  "epic": "modeler-3d",
+  "task": "realistic-wood-species-grain-cuts-and-finishes-p",
+  "summary": "A model's wood can now be a particular species (15 of them, from red oak to weathered grey) cut plain, quarter, rift or end grain, with knots and a curly or burl figure. Every board grows its own grain from that species' real numbers, so nothing is a stored picture.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Open any picture, Layer > Model a Solid, draw a flat slab (a floor or a worktop), set its Finish to Raw Wood and the view's display to Textured.",
+  "switched": {},
+  "try": [
+    { "do": "Open the Pattern menu under Finish and pick White Oak from its Wood section.", "shot": "2026-12-17-wood-quarter-sawn-in-app-sc.png" },
+    { "do": "Open Pattern again and pick Quarter Sawn under Cut: the lines straighten and pale ray flecks appear." },
+    { "do": "Pick Walnut from the same menu: the cut is kept, the wood turns dark brown.", "shot": "2026-12-17-wood-walnut-in-app-sc.png" },
+    { "do": "Pick Plain Sawn, then End Grain, and compare the arches with the end-grain blocks.", "shot": "2026-12-17-wood-cuts.png" },
+    { "do": "Turn Knots off and on from the same menu on Pine." },
+    { "do": "Look over all fifteen species side by side.", "shot": "2026-12-17-wood-species.png" },
+    { "do": "Look at quarter sawn white oak at full size, one pixel a half millimetre.", "shot": "2026-12-17-wood-quarter-sawn-full-size.png" }
+  ],
+  "evaluate": [
+    "Does keeping species, cut, figure and knots inside the one Pattern menu feel easier than rows of their own, or is the menu now too long?",
+    "Does quarter sawn white oak read as quarter sawn oak to you, flecks and all?",
+    "Do plain sawn boards read as real arches, or still as drawn ovals?",
+    "Is each species recognisably itself beside the others (walnut, cherry, maple, pine, fir)?"
+  ],
+  "rough": [
+    "Plain sawn faces still show more closed ovals than real boards do, so a whole floor of them reads as drawn rather than photographed. The next slice of this task (realistic-wood-species-grain-cuts-and-finishes-p) tunes it against reference photographs in the blind pick.",
+    "Burl reads as speckle, not swirling grain, and bamboo's strips are flat with faint nodes. Left on this task's log for its next slice.",
+    "The first time a species is picked, the modelling view shows the plain finish for about a second while its surface compiles; after that it is instant.",
+    "Not done yet in this slice, all still open on this task: finishes (oiled, satin, gloss, painted, stained, whitewashed), floor layouts (herringbone, chevron, parquet), grain that follows a beam's length by itself and turns at a mitre, the realism blind pick against reference photographs, the app size before and after, and the reel.",
+    "No mock covers wood species or cuts, so the app goes further than the mock here: Species, Cut, Figure and Knots are items inside the existing Pattern menu rather than rows of their own, as the modeller mock asks ('never more rows', docs/design/mocks/pages/modeler.html, Patterns on a finish).",
+    "The pictures of every species and cut are flat renders of the pattern with no light (PatternSwatch); the two -sc pictures are the probe's real window in Textured mode."
+  ]
+}

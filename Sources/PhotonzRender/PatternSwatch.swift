@@ -29,9 +29,7 @@ public enum PatternSwatch {
     public static func render(_ pattern: MaterialPattern, placement: MaterialPlacement? = nil,
                               baseHex: String, facing: Facing = .wall, metres: CGSize,
                               pixels width: Int, show: Show = .colour) -> CGImage? {
-        guard width > 0, metres.width > 0, metres.height > 0, let device = MaterialPatternShader.device,
-              let pipe = pipeline(device) else { return nil }
-        let height = max(1, Int((Double(width) * metres.height / metres.width).rounded()))
+        guard let device = MaterialPatternShader.device else { return nil }
         var place: MaterialPatternShader.PhotoPlace?
         var photo: MTLTexture?
         if pattern.kind == .photo {
@@ -40,7 +38,20 @@ public enum PatternSwatch {
             place = MaterialPatternShader.PhotoPlace(prepared)
             photo = tex
         }
-        var entries = MaterialPatternShader.entries(pattern, placement: placement, photo: place)
+        let entries = MaterialPatternShader.entries(pattern, placement: placement, photo: place)
+        return render(entries: entries, photo: photo, baseHex: baseHex, facing: facing, metres: metres,
+                      pixels: width, show: show)
+    }
+
+    /// The same, from a pattern's entries as the shader reads them, so a test
+    /// can turn one number of a species (its rays) off and see what it did.
+    static func render(entries given: [SIMD4<Float>], photo: MTLTexture? = nil, baseHex: String,
+                       facing: Facing = .wall, metres: CGSize, pixels width: Int,
+                       show: Show = .colour) -> CGImage? {
+        guard width > 0, metres.width > 0, metres.height > 0, let device = MaterialPatternShader.device,
+              let pipe = pipeline(device) else { return nil }
+        let height = max(1, Int((Double(width) * metres.height / metres.width).rounded()))
+        var entries = given
         let base = LightTransport.linear(LitMaterial(colorHex: baseHex).rgb)
         let face: Float = switch facing { case .floor: 0; case .wall: 1; case .side: 2 }
         var frame = SIMD4<Float>(Float(metres.width), Float(metres.height), face, Float(metres.width) / Float(width))

@@ -27,9 +27,9 @@ struct ModelerPatternRows: View {
             let place = model.placement(for: surface)
             VStack(alignment: .leading, spacing: 2) {
                 VideoKit.DropdownRow(
-                    label: "Pattern", value: pattern?.kind.title ?? "None",
+                    label: "Pattern", value: Self.title(of: pattern),
                     choices: patternChoices(pattern))
-                .panelReadout(pattern?.kind.title ?? "None")
+                .panelReadout(Self.title(of: pattern))
                 .playtestField("Modeler Pattern")
                 .panelHelp("Boards, tiles, stone, wood grain or a photo of a real surface laid over the finish, sized in real units.")
                 if let pattern, pattern.kind == .photo {
@@ -62,18 +62,57 @@ struct ModelerPatternRows: View {
         }
     }
 
-    /// A picture of a real surface, picked in the standard Open panel and
-    /// read where it is: the photo pattern names its file, never a copy.
-    /// None, each kind made by code, a photo, and with one laid, Vary.
+    /// What the Pattern row shows: a wood by its name, else the kind.
+    static func title(of pattern: MaterialPattern?) -> String {
+        guard let pattern else { return "None" }
+        return pattern.wood?.species.title ?? pattern.kind.title
+    }
+
+    /// None, each kind made by code, each wood, a photo, and with one laid,
+    /// Vary. A wood laid adds how it was cut and its figure, so species and
+    /// cut sit in the one menu the mock draws rather than in rows of their
+    /// own (the mock: "never more rows").
     private func patternChoices(_ pattern: MaterialPattern?) -> [VideoKit.Choice] {
-        [.item("None", isOn: pattern == nil) { set(off: true) }, .divider]
+        let wood = pattern?.wood
+        return [.item("None", isOn: pattern == nil) { set(off: true) }, .divider]
             + MaterialPattern.Kind.made.map { kind in
-                .item(kind.title, isOn: pattern?.kind == kind) {
+                .item(kind.title, isOn: pattern?.kind == kind && wood == nil) {
                     var change = MaterialPattern.Change()
                     change.kind = kind
                     set(change)
                 }
             }
+            + [.divider, .heading("Wood")]
+            + WoodSpecies.allCases.map { species in
+                .item(species.title, isOn: wood?.species == species) {
+                    var change = MaterialPattern.Change()
+                    change.species = species
+                    set(change)
+                }
+            }
+            + (wood.map { look in
+                [.divider, .heading("Cut")]
+                    + WoodCut.allCases.map { cut in
+                        .item(cut.title, isOn: look.cut == cut) {
+                            var change = MaterialPattern.Change()
+                            change.cut = cut
+                            set(change)
+                        }
+                    }
+                    + [.divider, .heading("Figure")]
+                    + WoodFigure.allCases.map { figure in
+                        .item(figure.title, isOn: look.figure == figure) {
+                            var change = MaterialPattern.Change()
+                            change.figure = figure
+                            set(change)
+                        }
+                    }
+                    + [.item("Knots", isOn: look.knotAmount > 0) {
+                        var change = MaterialPattern.Change()
+                        change.knots = look.knotAmount > 0 ? 0 : max(look.species.numbers.knots, 0.4)
+                        set(change)
+                    }]
+            } ?? [])
             + [.divider, .item("Photo…", isOn: pattern?.kind == .photo) { choosePhoto() }]
             + (pattern.map { laid in
                 [.divider, .item("Vary") {

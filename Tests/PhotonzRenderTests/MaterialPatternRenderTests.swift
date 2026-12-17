@@ -96,6 +96,21 @@ struct MaterialPatternRenderTests {
         }
     }
 
+    @Test func aSpeciesShowsInTheRealLightPicture() throws {
+        // A wood compiles into the trace and lights its own pale wood with
+        // its own grain (`realistic-wood-species-grain-cuts-and-finishes-p`).
+        var change = MaterialPattern.Change()
+        change.species = .walnut
+        change.relief = 0
+        let walnut = change.applied(to: nil, on: .rawWood)
+        let plain = try Self.lumas(Self.ceramic(nil), along: Self.acrossZ)
+        let wood = try Self.lumas(Self.ceramic(walnut), along: Self.acrossZ)
+        let mean = { (v: [Double]) in v.reduce(0, +) / Double(v.count) }
+        #expect(Self.spread(wood) > Self.spread(plain) * 3, "walnut spread \(Self.spread(wood))")
+        // Walnut's own dark brown, not the pale ceramic it lies on.
+        #expect(mean(wood) < mean(plain) * 0.6, "walnut \(mean(wood)) against ceramic \(mean(plain))")
+    }
+
     // MARK: Real units and the way it runs
 
     @Test func itsSizeIsInMetres() throws {

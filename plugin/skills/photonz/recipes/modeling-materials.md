@@ -5,21 +5,23 @@ lays a `pattern` made by code on it. Sizes are the model's metres.
 
 - **Kinds:** `noise` (plaster, stone), `cells` (tiles, flagstones), `stripes`
   (boards about `stretch` widths long), `rings` (grain).
-- **Real size:** a bare `kind` is true size (wood boards 14 cm, tiles 30 cm).
-- **One pattern a material:** wood finishes have grain, so boards are
-  `stripes` on one; `relief` grooves the joints, no cutting.
+- **Real size:** a bare `kind` is true size (boards 14 cm, tiles 30 cm).
 - **Look:** `color` with `contrast` (0 to 1), `sharpness`, `warp`,
   `roughness`, `relief` (metres deep: a tile joint 0.002), `grain` (metres
-  between growth lines); `seed` for another layout.
+  between growth lines); `seed` lays it afresh.
 - **Lie:** `turn` degrees about the face (level, along x, at 0); `shift`
-  [along, across] metres puts a joint where you want it.
+  [along, across] metres places a joint.
 
-Patterns fill space: they wrap corners and curves with no seam. A call
-changes only what it says; `"pattern": "none"` takes it off. Check relief with
-`render_picture` under a low `set_light` sun: a finished render cuts it in
-(joints sink and cast shadows, tops keep the measured size); the canvas shades.
+**A wood:** `"pattern": {"species": "white-oak", "cut": "quarter"}` lays
+boards of it (`"kind": "rings"`: one log down a beam) with its own colour,
+rings, rays, pores, knots; `color`/`contrast`/`grain` said after it win. `cut`
+plain (arches), quarter (oak flecks), rift, end; `figure` curly or burl;
+`knots` 0-1.
+
+Patterns wrap corners and curves seamlessly. A call changes only what it
+says; `"pattern": "none"` takes it off. Relief is cut in by `render_picture`
+(low sun); the canvas only shades.
 
 **A photo of a real surface** looks realest:
-`"pattern": {"photo": "/full/path/oak.jpg", "size": 1}` (metres one copy
-spans). The file stays put; it is laid in random patches;
-relief and polish read from its light and dark.
+`"pattern": {"photo": "/full/path/oak.jpg", "size": 1}` (metres a copy
+spans), laid in random patches, relief and polish read from its tones.
