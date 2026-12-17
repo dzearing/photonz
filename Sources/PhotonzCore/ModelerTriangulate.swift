@@ -179,6 +179,15 @@ public enum ModelerTriangulate {
         return out
     }
 
+    /// Inside the triangle or within `on` (a cross product, so an area) of
+    /// one of its sides.
+    static func pointInTriangle(_ q: Point, _ a: Point, _ b: Point, _ c: Point, on: Double) -> Bool {
+        let d1 = cross(a, b, q), d2 = cross(b, c, q), d3 = cross(c, a, q)
+        let neg = d1 < -on || d2 < -on || d3 < -on
+        let pos = d1 > on || d2 > on || d3 > on
+        return !(neg && pos)
+    }
+
     static func pointInTriangle(_ q: Point, _ a: Point, _ b: Point, _ c: Point) -> Bool {
         let d1 = cross(a, b, q), d2 = cross(b, c, q), d3 = cross(c, a, q)
         let neg = d1 < 0 || d2 < 0 || d3 < 0
@@ -205,16 +214,31 @@ public enum ModelerTriangulate {
             let a = pts[ia], b = pts[ib], c = pts[ic]
             let turn = cross(a, b, c)
             if abs(turn) <= eps {
-                // In a straight line, or doubling straight back: no area to keep.
-                ring.remove(at: i)
-                stall = 0
+                // Doubling straight back (a cut's two sides), or a point said
+                // twice: no area to keep. A corner part way along a straight
+                // side is kept: the face beside it has that corner too (a
+                // line drawn up to the side, a cylinder's rim unrolled flat),
+                // and leaving it out opens a crack along the side. It is a
+                // corner of a later ear's triangle instead. Only a ring with
+                // no other ear left drops it.
+                let onward = (b.0 - a.0) * (c.0 - b.0) + (b.1 - a.1) * (c.1 - b.1) > 0
+                if !onward || same(ia, ib) || same(ib, ic) || stall > n {
+                    ring.remove(at: i)
+                    stall = 0
+                } else {
+                    i += 1
+                    stall += 1
+                }
                 continue
             }
             var ear = turn > 0
             if ear {
                 for k in ring where !same(k, ia) && !same(k, ib) && !same(k, ic) {
                     let q = pts[k]
-                    if pointInTriangle(q, a, b, c) {
+                    // A corner on the ear's edge blocks it as one inside does
+                    // (the ear would cover it, a crack beside the next face),
+                    // with room for the rounding a turned face's corners carry.
+                    if pointInTriangle(q, a, b, c, on: eps * 100) {
                         ear = false
                         break
                     }

@@ -327,7 +327,9 @@ extension ModelerBody {
         var made: [Int] = []
         for (i, step) in steps.enumerated() {
             do {
+                let before = self
                 made.append(try runOne(step, last: made.last))
+                try keepRoundsWhole(since: before, after: step)
             } catch let error as ModelerError {
                 self = saved
                 throw ModelerStepFailure(step: i + 1, words: Self.words(for: error, in: step, last: made.last),
@@ -340,6 +342,24 @@ extension ModelerBody {
         // A round on an edge an edit took away goes with it.
         pruneSoftenings()
         return made
+    }
+
+    /// A step that leaves a round it did not mean to change unbuildable (a
+    /// shape drawn or offset onto a round's strip) is refused, so a rounded
+    /// solid is never left torn or drawn without its rounds. A push-pull
+    /// has already settled its own rounds (`settleSoftenings`), and a step
+    /// that sets rounds checks its own sizes.
+    mutating func keepRoundsWhole(since before: ModelerBody, after step: ModelerStep) throws {
+        guard let map = softenings, !map.isEmpty else { return }
+        switch step {
+        case .soften, .pushPull: return
+        default: break
+        }
+        let built = softened(detail: .coarse)
+        let was = before.softenings?.isEmpty == false ? before.softened(detail: .coarse) : nil
+        let newlyDropped = built.dropped.filter { map[$0] != nil && !(was?.dropped.contains($0) ?? false) }
+        if newlyDropped.isEmpty, isWhole(built) || was.map({ !before.isWhole($0) }) == true { return }
+        throw ModelerError.wouldBreak("it runs onto a rounded edge; draw it clear of the round, or take the round off first")
     }
 
     private func face(_ choice: ModelerFaceChoice, last: Int?) throws -> Int {

@@ -18,6 +18,7 @@ PhotonzRenderTests.BrushDynamicsRenderingTests	13.5
 PhotonzRenderTests.SeparatedShadowRoundTripTests	13.3
 PhotonzRenderTests.SeparateFixturePieceCountTests	12.8
 PhotonzRenderTests.TextRevealUnclippedTests	12.7
+PhotonzCoreTests.ModelerCombinationTests	12.1
 PhotonzRenderTests.LensDragSmearTests	10.8
 PhotonzRenderTests.SeparateWholeScreenshotTests	10.2
 PhotonzCoreTests.ElementBoundsTests	10.0

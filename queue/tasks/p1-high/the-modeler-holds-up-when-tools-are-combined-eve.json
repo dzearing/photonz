@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.062,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:11:26.647Z",
-  "updated": "2026-12-17T15:11:26.815Z",
+  "updated": "2026-12-17T23:05:27.406Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17, after three bugs in five minutes in the probe (round then click picks a ghost edge; round then push drops the rounds and tears the solid; bevel all front edges then push the front face and the model vanishes): \"these are basic features and this feels untested and unpolished\".\n\nWhy it slipped: rounds are a per-edge note built only when drawn (Sources/PhotonzCore/ModelerSoften.swift, ModelerBody.softenings), and each later tool (pick, snap, push-pull) was built and tested against plain sharp bodies. Nothing ran tools on each other's output. Sequence this ahead of new modeler features (cage modelling, surfaces from curves, panels are queued right after); the sports car reel depends on all of this working.",
@@ -28,6 +28,20 @@
     {
       "t": "2026-12-17T15:11:26.814Z",
       "note": "seq 405 -> 0.062"
+    },
+    {
+      "t": "2026-12-17T18:54:26.462Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-17T23:05:27.320Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-17T23:05:27.405Z",
+      "note": "Combination kit landed: Tests/PhotonzCoreTests/ModelerCombination.swift (starts, tools, checks incl. picking/snapping and stored round-trip) and ModelerCombinationTests.swift (52-row matrix, 1,008 seeded random runs in 16 slices, 14 shrunk regressions, user's three, onto-a-round refusals). Fixes: triangulator keeps corners part way along straight sides + tolerant ear test; cylinder sides cut as a ladder (falls back to strips past 22.5 deg steps); newFace push carries rounds onto in-line sides (roundOn), joins and welds overlapping faces after a push back (liesOver/weldOverlaps); ModelerBody.run refuses a step that breaks or drops a round (keepRoundsWhole, watertight check) and settleSoftenings uses the same check; a bevel's end middle snap sits on the cut. Matrix 0 wrong (412 works, 82 refused); random 0 wrong. Suite ~55 s CPU, ~12 s alone, over the 10 s asked: weighed 12.1 in test-weights.tsv. Filed offset-works-on-a-flat-face-with-curved-sides-a and a-swept-or-blended-shape-takes-the-basic-tools-d; split-half round refusal folded into soften-any-edge. Rule added to runner-prompt.md. Full Scripts/test.sh passed (exit 0). Probe pictures in the audit."
     }
-  ]
+  ],
+  "started": "2026-12-17T18:54:26.461Z",
+  "walks": []
 }

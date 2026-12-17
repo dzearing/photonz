@@ -87,10 +87,19 @@ extension ModelerBody {
             last = angle
             flat.append((angle, h))
         }
+        var out: [(Vec3, Vec3, Vec3)] = []
+        func add(_ p: [Vec3]) {
+            let centre = (p[0] + p[1] + p[2]) / 3
+            let n = (p[1] - p[0]).cross(p[2] - p[0])
+            out.append(n.dot(c.normal(at: centre)) >= 0 ? (p[0], p[1], p[2]) : (p[0], p[2], p[1]))
+        }
+        if let ladder = Self.ladder(flat) {
+            for t in ladder { add([t.0, t.1, t.2].map { loop[$0] }) }
+            return out
+        }
         var cuts: [Double] = []
         for a in flat.map(\.0).sorted() where cuts.last.map({ a - $0 > 1e-9 }) ?? true { cuts.append(a) }
         guard cuts.count >= 2 else { return [] }
-        var out: [(Vec3, Vec3, Vec3)] = []
         for k in 0..<(cuts.count - 1) {
             let lo = cuts[k], hi = cuts[k + 1]
             var piece = Self.clip(flat, keep: { $0.0 >= lo - 1e-12 }, at: { a, b in Self.cut(a, b, angle: lo) })
@@ -108,6 +117,111 @@ extension ModelerBody {
             }
         }
         return out
+    }
+
+    /// A face on a cylinder that is a band between two rims (its unrolled
+    /// outline two runs, each going one way round, joined at each end by a
+    /// side straight along the cylinder or a point), as rungs between the
+    /// rims' own corners: no corner is added, so the faces beside the rims
+    /// (a top cut by a line, the bottom's whole circle) meet it with no
+    /// crack, and no rung reaches further round than one step of either
+    /// rim. Nil for any other outline (cut into strips instead).
+    static func ladder(_ flat: [(Double, Double)]) -> [(Int, Int, Int)]? {
+        let n = flat.count
+        guard n >= 3, let lo = flat.map(\.0).min(), let hi = flat.map(\.0).max(), hi - lo > 1e-9 else { return nil }
+        let eps = 1e-9
+        // Each end: one run of corners in a row, straight along the
+        // cylinder (a seam, and a pushed part of the rim starting at it).
+        func run(_ at: (Int) -> Bool) -> [Int]? {
+            let ids = Set((0..<n).filter(at))
+            guard !ids.isEmpty, ids.count < n else { return nil }
+            guard let first = ids.first(where: { !ids.contains(($0 + n - 1) % n) }) else { return nil }
+            var out = [first]
+            while ids.contains((out[out.count - 1] + 1) % n), out.count < ids.count { out.append((out[out.count - 1] + 1) % n) }
+            guard out.count == ids.count else { return nil }
+            if out.count > 2 {
+                let rising = flat[out[1]].1 > flat[out[0]].1
+                for k in 1..<out.count where (flat[out[k]].1 > flat[out[k - 1]].1) != rising { return nil }
+            }
+            return out
+        }
+        guard let left = run({ abs(flat[$0].0 - lo) <= eps }), let right = run({ abs(flat[$0].0 - hi) <= eps }),
+              let leftLast = left.last, let rightFirst = right.first, let rightLast = right.last, let leftFirst = left.first else { return nil }
+        func chain(from a: Int, to b: Int) -> [Int] {
+            var out = [a]
+            var k = a
+            while k != b {
+                k = (k + 1) % n
+                out.append(k)
+            }
+            return out
+        }
+        // One rim takes the right end's run up to its last corner, the other
+        // the left end's run after its last: every corner of both ends is on
+        // a rim, the rims starting and ending side by side.
+        let one = chain(from: leftLast, to: right.count > 1 ? right[right.count - 2] : rightFirst)
+        let two = Array(chain(from: rightLast, to: left.count > 1 ? left[left.count - 2] : leftFirst).reversed())
+        // Each rim runs one way round in short steps (a drawn arc's): a long
+        // straight side across the cylinder (a seam turned off the axis when
+        // a cap was spun) is cut into strips instead, which follow it round.
+        for c in [one, two] {
+            for k in 1..<c.count {
+                let step = flat[c[k]].0 - flat[c[k - 1]].0
+                if step < -eps || step > .pi / 8 { return nil }
+            }
+        }
+        let span = max(hi - lo, (flat.map(\.1).max() ?? 0) - (flat.map(\.1).min() ?? 0))
+        let flatArea = 1e-12 * span * span
+        func area(_ t: (Int, Int, Int)) -> Double {
+            let a = flat[t.0], b = flat[t.1], c = flat[t.2]
+            return abs((b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0))
+        }
+        // Which run is the upper rim, and where a rim steps straight up or
+        // down (a pushed part of a cut top): the face lies on one side of
+        // such a step only, so its rung must reach a corner on that side.
+        let oneIsUpper = one.map { flat[$0].1 }.reduce(0, +) / Double(one.count)
+            > two.map { flat[$0].1 }.reduce(0, +) / Double(two.count)
+        func step(_ c: [Int], _ k: Int, upper: Bool) -> (angle: Double, insideRight: Bool)? {
+            guard k + 1 < c.count else { return nil }
+            let p = flat[c[k]], q = flat[c[k + 1]]
+            guard abs(q.0 - p.0) <= eps else { return nil }
+            let rising = q.1 > p.1
+            return (p.0, upper ? rising : !rising)
+        }
+        func reaches(_ s: (angle: Double, insideRight: Bool), _ third: Int) -> Bool {
+            s.insideRight ? flat[third].0 > s.angle + eps : flat[third].0 < s.angle - eps
+        }
+        var tris: [(Int, Int, Int)] = []
+        var i = 0, j = 0
+        while i < one.count - 1 || j < two.count - 1 {
+            let canOne = i < one.count - 1, canTwo = j < two.count - 1
+            var alongOne = !canTwo || (canOne && flat[one[i + 1]].0 <= flat[two[j + 1]].0)
+            if canOne, canTwo {
+                let sOne = step(one, i, upper: oneIsUpper), sTwo = step(two, j, upper: !oneIsUpper)
+                if let s = sOne, reaches(s, two[j]) {
+                    alongOne = true
+                } else if let s = sTwo, reaches(s, one[i]) {
+                    alongOne = false
+                } else if sOne != nil {
+                    alongOne = false
+                } else if sTwo != nil {
+                    alongOne = true
+                } else if abs(flat[one[i + 1]].0 - flat[two[j + 1]].0) <= eps {
+                    // Both rims reach the same angle next: a rim about to step
+                    // with the face on its left goes first, while the other
+                    // rim's corner is still to the left.
+                    if let s = step(one, i + 1, upper: oneIsUpper), !s.insideRight {
+                        alongOne = true
+                    } else if let s = step(two, j + 1, upper: !oneIsUpper), !s.insideRight {
+                        alongOne = false
+                    }
+                }
+            }
+            let t = alongOne ? (one[i], one[i + 1], two[j]) : (two[j], two[j + 1], one[i])
+            if alongOne { i += 1 } else { j += 1 }
+            if t.0 != t.1, t.1 != t.2, t.0 != t.2, area(t) > flatArea { tris.append(t) }
+        }
+        return tris
     }
 
     static func cut(_ a: (Double, Double), _ b: (Double, Double), angle: Double) -> (Double, Double) {

@@ -628,10 +628,64 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         }
         if !newFace {
             for (side, oldEdge) in sides { joinIfInLine(side, across: oldEdge) }
+            weldOverlaps()
             tidy()
+        } else {
+            // Keeping the face keeps a side that runs on from the face beside
+            // it as a seam, but a side lying back over the face beside it (a
+            // box's end pushed in, a pocket's floor pushed back up) joins it,
+            // or the solid folds onto itself.
+            let over = sides.filter { liesOver($0.0, across: $0.1) }
+            for (side, oldEdge) in over { joinIfInLine(side, across: oldEdge) }
+            if !over.isEmpty {
+                weldOverlaps()
+                tidy()
+            }
+            if let moved = faces[faceID] { roundOn(from: face, to: moved) }
         }
         pruneSoftenings()
         return faceID
+    }
+
+    /// Whether side face `sideID` lies in the surface of the face across
+    /// `edgeID` and on the same side of that edge as it: lying over it,
+    /// rather than running on from it.
+    func liesOver(_ sideID: Int, across edgeID: Int) -> Bool {
+        guard let side = faces[sideID], let uses = edgeUses()[edgeID], uses.count == 2,
+              let su = uses.first(where: { $0.face == sideID }), let nu = uses.first(where: { $0.face != sideID }),
+              let n = faces[nu.face],
+              side.surface.coincidence(with: n.surface, tolerance: Self.tolerance * 100) != nil else { return false }
+        // Each face lies to the left of the edge as its own loop walks it.
+        func inside(_ f: Face, forward: Bool) -> Vec3 {
+            let m = middle(of: Coedge(edge: edgeID, forward: forward))
+            return f.surface.normal(at: m.point).cross(m.tangent)
+        }
+        return inside(side, forward: su.forward).dot(inside(n, forward: nu.forward)) > 0
+    }
+
+    /// After a push that leaves its face behind as a seam: a side standing
+    /// up straight on from a rounded edge (a long edge of a rounded box,
+    /// pushed further along) is rounded the same, so the round runs on to
+    /// the moved face as it does when the push joins the sides, rather than
+    /// stopping at the seam where nothing can close it.
+    mutating func roundOn(from old: Face, to moved: Face) {
+        guard let map = softenings, !map.isEmpty else { return }
+        let outline = Set(old.loops.flatMap { $0.map(\.edge) })
+        for (o, n) in zip(old.loops.flatMap { $0 }, moved.loops.flatMap { $0 }) {
+            let v = start(of: o), w = start(of: n)
+            guard v != w, let side = edges.first(where: { ($0.value.start == v && $0.value.end == w) || ($0.value.start == w && $0.value.end == v) })?.key,
+                  softenings?[side] == nil else { continue }
+            let up = (position(w) - position(v)).normalized
+            for (id, e) in edges where map[id] != nil && !outline.contains(id) && (e.start == v || e.end == v) {
+                guard case .line = e.curve else { continue }
+                let far = e.start == v ? e.end : e.start
+                // In line, and running in from the far side to v.
+                if (position(v) - position(far)).normalized.dot(up) > 1 - 1e-9 {
+                    softenings?[side] = map[id]
+                    break
+                }
+            }
+        }
     }
 
     /// The face a flat face lands on when moved `distance` along its normal,
@@ -792,6 +846,91 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         faces[o.face] = n
         faces[sideID] = nil
         edges[edgeID] = nil
+    }
+
+    /// After a side joins the face it lies in: a corner lying part way along
+    /// a straight edge splits that edge there, and two straight edges
+    /// between the same two corners become one. A join that runs a side
+    /// back along part of another edge (half a cylinder's base pushed in
+    /// where the cut ends at the seam, a pocket's floor pushed back up)
+    /// then walks one edge there and back, which `tidy` takes out, rather
+    /// than leaving two edges lying over each other and a crack beside them.
+    mutating func weldOverlaps() {
+        var used = Set<Int>()
+        for f in faces.values { for l in f.loops { for c in l { used.insert(start(of: c)) } } }
+        let corners = used.sorted()
+        var split = true
+        var passes = 0
+        while split, passes < 256 {
+            split = false
+            passes += 1
+            search: for eid in edges.keys.sorted() {
+                guard let e = edges[eid], case .line = e.curve else { continue }
+                let a = position(e.start), b = position(e.end)
+                let ab = b - a
+                let len2 = ab.dot(ab)
+                guard len2 > 0 else { continue }
+                for v in corners where v != e.start && v != e.end {
+                    let p = position(v)
+                    let t = (p - a).dot(ab) / len2
+                    let reach = Self.tolerance / len2.squareRoot()
+                    guard t > reach, t < 1 - reach, (p - (a + ab * t)).length <= Self.tolerance else { continue }
+                    splitEdge(eid, atVertex: v)
+                    split = true
+                    break search
+                }
+            }
+        }
+        // The same two corners joined twice along one line: one edge.
+        var byEnds: [[Int]: Int] = [:]
+        for eid in edges.keys.sorted() {
+            guard let e = edges[eid], case .line = e.curve, e.start != e.end else { continue }
+            let key = [min(e.start, e.end), max(e.start, e.end)]
+            guard let keep = byEnds[key], let k = edges[keep] else {
+                byEnds[key] = eid
+                continue
+            }
+            let same = k.start == e.start
+            for (fid, var f) in faces {
+                var changed = false
+                for li in f.loops.indices {
+                    for ci in f.loops[li].indices where f.loops[li][ci].edge == eid {
+                        f.loops[li][ci] = Coedge(edge: keep, forward: same ? f.loops[li][ci].forward : !f.loops[li][ci].forward)
+                        changed = true
+                    }
+                }
+                if changed { faces[fid] = f }
+            }
+            if softenings?[keep] == nil, let s = softenings?[eid] { softenings?[keep] = s }
+            softenings?[eid] = nil
+            edges[eid] = nil
+        }
+    }
+
+    /// `splitEdge` at a corner the body already has.
+    mutating func splitEdge(_ edgeID: Int, atVertex v: Int) {
+        guard var edge = edges[edgeID] else { return }
+        let oldEnd = edge.end
+        edge.end = v
+        edges[edgeID] = edge
+        let second = addEdge(edge.curve, v, oldEnd)
+        if let s = softenings?[edgeID] { softenings?[second] = s }
+        for (fid, var f) in faces {
+            var changed = false
+            for li in f.loops.indices {
+                var out: [Coedge] = []
+                for c in f.loops[li] {
+                    if c.edge == edgeID {
+                        changed = true
+                        out += c.forward ? [c, Coedge(edge: second, forward: true)] : [Coedge(edge: second, forward: false), c]
+                    } else {
+                        out.append(c)
+                    }
+                }
+                f.loops[li] = out
+            }
+            if changed { faces[fid] = f }
+        }
     }
 
     /// Cleans up after faces join: a loop that runs along an edge and straight

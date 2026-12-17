@@ -246,13 +246,15 @@ extension ModelerBody {
                 drop(id, "its edge is now too short for it", "too short")
             }
         }
+        // A round that was already left sharp before the edit stays as the
+        // person set it; one the edit broke (touched, or meeting a new edge
+        // at its corner) is taken off and named.
+        let wasDropped = old.softenings?.isEmpty == false ? old.softened(detail: .coarse).dropped : []
         for _ in 0..<8 where softenings?.isEmpty == false {
             let built = softened(detail: .coarse)
-            // A round the edit did not touch that was already left sharp
-            // stays as the person set it.
-            let bad = built.dropped.intersection(touched).filter { softenings?[$0] != nil }
+            let bad = built.dropped.subtracting(wasDropped.subtracting(touched)).filter { softenings?[$0] != nil }
             if bad.isEmpty {
-                guard built.isSound, !built.triangles.isEmpty else { break }
+                guard isWhole(built), !built.triangles.isEmpty else { break }
                 if softenings?.isEmpty == true { softenings = nil }
                 return dropped
             }
@@ -261,6 +263,14 @@ extension ModelerBody {
         if softenings?.isEmpty == true { softenings = nil }
         if softenings == nil { return dropped }
         throw ModelerError.wouldBreak("the rounds would not close")
+    }
+
+    /// Whether a softened body as drawn is whole: its rounds sound and its
+    /// triangles closed, with no edge left open or walked twice.
+    func isWhole(_ built: ModelerSoftened) -> Bool {
+        guard built.isSound else { return false }
+        let sound = ModelerMeshSoundness(triangles: built.triangles.map(\.p), size: max(boundsSize(), 1e-6))
+        return sound.watertight
     }
 
     /// Forgets softenings of edges that no longer exist.
@@ -789,7 +799,15 @@ extension ModelerBody {
                     return q + dv * s
                 }
                 ends[g.id, default: [:]][v] = g.params.map(onEnd)
-                endMiddles[g.id, default: [:]][v] = onEnd(0.5)
+                // A bevel's end is straight cuts: its middle is on the cuts,
+                // not on the curve they are chords of (a midpoint snap off a
+                // drawn bevel, found by the combination runs, 2026-12-17).
+                let n = g.segments
+                if g.shape == .bevel, n % 2 == 1 {
+                    endMiddles[g.id, default: [:]][v] = (onEnd(Double(n / 2) / Double(n)) + onEnd(Double(n / 2 + 1) / Double(n))) * 0.5
+                } else {
+                    endMiddles[g.id, default: [:]][v] = onEnd(0.5)
+                }
             }
         }
         if !out.dropped.isEmpty { return out }

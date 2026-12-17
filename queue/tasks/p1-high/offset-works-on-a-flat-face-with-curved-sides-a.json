@@ -1,0 +1,29 @@
+{
+  "id": "offset-works-on-a-flat-face-with-curved-sides-a",
+  "title": "Offset works on a flat face with curved sides: a half circle or a rounded inset offsets instead of being called round",
+  "goal": "Offsetting a flat face whose outline mixes straight and curved sides (the half of a cylinder's top a line cut off, the inset an offset with round corners made) is refused with \"face 14 is round; drawing and push-pull work on flat faces\". The face is flat (its own answer calls it Top 2, shape flat), so the sentence is wrong and the step a person expects does not happen. Found by the combination matrix (the-modeler-holds-up-when-tools-are-combined-eve): cylinder line then offset, cylinder split then offset, box offset (round corners) then offset, rounded box offset then offset.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 408.75,
+  "status": "pending",
+  "release": "next",
+  "area": "modeler",
+  "created": "2026-12-17T23:02:47.898Z",
+  "updated": "2026-12-17T23:02:47.901Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Refusal comes from ModelerError.notAFlatFace in the offset path (AgentModeler.swift words(for:) .notAFlatFace). Combination kit: Tests/PhotonzCoreTests/ModelerCombination.swift.",
+  "acceptance": [
+    "Reproduction before the fix, in the probe: node Scripts/mcp-call.mjs model_solid with a circle r 0.8 on the ground pulled 1.5, a line across its Top at z -0.3, then {\"offset\": <the smaller top piece>, \"distance\": -0.1} answers 'face 14 is round; drawing and push-pull work on flat faces. Nothing was changed.' (2026-12-17)",
+    "Offset of a flat face with arcs and straight sides lands: the inset follows the arcs (concentric) and the straight sides, the new face is 'last', and pushing it in makes a pocket",
+    "Where an offset truly cannot be made (it would collapse), the sentence says that, never that a flat face is round",
+    "The four refused cells in the combination matrix (cylinder line/split then offset, box and rounded box offset then offset) read works; the matrix's refused count in ModelerCombinationTests drops by four",
+    "Runs on the other tools' results too (runner-prompt rule): a rounded box's top offset, a pushed face offset"
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T23:02:47.900Z",
+      "note": "created (manual)"
+    }
+  ]
+}
