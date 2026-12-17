@@ -4,12 +4,12 @@
   "goal": "Add the tools that turn simple pushed-and-pulled shapes into finished objects: spin a profile round an axis, combine solids by adding, cutting, intersecting and splitting, round or chamfer edges, and bend, twist and taper a whole object. Sweeping along a path, offsetting an outline and smoothing by a cage now have their own tasks. Agents can use every one.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 250,
+  "seq": 290,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.716Z",
-  "updated": "2026-12-16T20:16:01.244Z",
+  "updated": "2026-12-17T13:23:53.500Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -100,6 +100,10 @@
     {
       "t": "2026-12-16T20:16:01.242Z",
       "note": "2026-12-16: straight-edge rounds and bevels landed with soften-any-edge-in-one-step-bevel-or-round-one-e (Bevel, B); curved edges stay on that task. This task keeps spin, combine, bend, twist and taper."
+    },
+    {
+      "t": "2026-12-17T13:23:53.499Z",
+      "note": "seq 250 -> 290"
     }
   ]
 }

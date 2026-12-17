@@ -5,11 +5,11 @@
   "epic": "video-perf",
   "priority": "p2-normal",
   "seq": 230,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-11-25T14:48:11.754Z",
-  "updated": "2026-12-16T13:20:45.647Z",
+  "updated": "2026-12-17T13:23:17.785Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Command: Scripts/playtest.sh Scripts/playtest/timeline-sub-layer-rows-walk.json --no-build, run alone five times on 2026-11-25: 2 failed, 3 passed. Output of both failures: [31 dragPart] FAILED: Subtitle starts at 0.95s into the title after the drag, not 1.45s (it started at 0.45s). Also failed once in pass 3 of an-edit-with-50-tracks-and-100-clips-scrolls-pla on 2026-11-24. Not checked against an older build.",
@@ -105,6 +105,10 @@
     {
       "t": "2026-12-16T13:20:45.646Z",
       "note": "seq 170 -> 230"
+    },
+    {
+      "t": "2026-12-17T13:23:17.784Z",
+      "note": "triage 2026-12-17: about a walk retired on 2026-12-16 (not in Scripts/walk-check.json; nothing runs it). Folded into walks-that-fail-in-the-full-sweep-28, which judges retired walks once: delete if stale, unit test first if the app really broke."
     }
   ],
   "walks": [

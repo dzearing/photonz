@@ -4,12 +4,12 @@
   "goal": "A person shapes a coarse cage of points, edges and faces and sees the smooth surface it describes, live, the way car bodies are modelled in Blender. Pulling out faces, adding rings of edges and sliding edges reshape it, and chosen edges can be kept crisp.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 110,
+  "seq": 150,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.687Z",
-  "updated": "2026-12-16T13:20:38.881Z",
+  "updated": "2026-12-17T13:23:52.097Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -101,6 +101,10 @@
     {
       "t": "2026-12-16T13:20:38.880Z",
       "note": "seq 20 -> 110"
+    },
+    {
+      "t": "2026-12-17T13:23:52.096Z",
+      "note": "seq 110 -> 150"
     }
   ],
   "started": "2026-12-15T14:31:52.418Z",

@@ -4,12 +4,12 @@
   "goal": "Some speed checks (headlines flipping up letter by letter, the strip of moving icon previews) sit in ordinary test groups, so they are timed while the rest of the suite loads the machine. A busy run then fails them on code that is fine, and the runner cannot commit finished work. Move every such check to where speed checks are timed on their own.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 370,
+  "seq": 410,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-16T13:20:42.450Z",
+  "updated": "2026-12-17T13:23:54.654Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
@@ -116,6 +116,14 @@
     {
       "t": "2026-12-16T13:20:42.449Z",
       "note": "seq 310 -> 370"
+    },
+    {
+      "t": "2026-12-17T13:23:04.943Z",
+      "note": "triage 2026-12-17, folded from main-s-ci's log: ModelerBoxPickTests 'A box over 10,000 faces picks inside a 60 fps frame' read 16.33 ms against a flat 16 ms in a full Scripts/test.sh stopwatch pass (ModelerBoxPickTests.swift:244) and passed twice alone. A flat millisecond budget, not judged against a ruler as CLAUDE.md asks; same family as this task. The slow suite (scripts-test-sh-takes-about-2-minutes-again-not, now p1) is the likely load behind several of these."
+    },
+    {
+      "t": "2026-12-17T13:23:54.653Z",
+      "note": "seq 370 -> 410"
     }
   ]
 }

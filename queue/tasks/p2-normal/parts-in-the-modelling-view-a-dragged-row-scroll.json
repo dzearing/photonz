@@ -4,12 +4,12 @@
   "goal": "Two rough edges left by the parts work. Dragging a part row toward the top or bottom edge of the Layers pane does not scroll the list, so a row cannot be dropped into a group scrolled out of sight. And after Escape leaves a part, that part stays picked (its row lit and its faces outlined), so the next shape drawn at the top level is highlighted beside it.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 80,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T09:35:02.165Z",
-  "updated": "2026-12-16T13:20:43.580Z",
+  "updated": "2026-12-17T13:23:55.342Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed from groups-and-components-in-the-modelling-view-sepa pass 3 (2026-12-16). Row drag lives in Sources/Photonz/Modeler/ModelPartRows.swift (regroupDrag); leaving a part in ModelerController+Parts.swift.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-16T13:20:43.579Z",
       "note": "seq 4100 -> 80"
+    },
+    {
+      "t": "2026-12-17T13:23:55.341Z",
+      "note": "seq 80 -> 90"
     }
   ]
 }

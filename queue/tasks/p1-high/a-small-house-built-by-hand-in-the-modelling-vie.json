@@ -4,12 +4,12 @@
   "goal": "The modeler's first promise is that someone who knows SketchUp builds a small house here without being taught, in fewer steps. Nobody has checked it: today's house was built by agent calls, not by clicks and keys. This walks it the way a person would, counts every step against SketchUp, and fixes the small things that make it longer.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 90,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:08.117Z",
-  "updated": "2026-12-16T13:20:38.606Z",
+  "updated": "2026-12-17T13:23:51.902Z",
   "deps": [
     "a-door-a-gable-and-an-overhang-push-through-the"
   ],
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-16T13:20:38.605Z",
       "note": "seq 0.65 -> 90"
+    },
+    {
+      "t": "2026-12-17T13:23:51.901Z",
+      "note": "seq 90 -> 130"
     }
   ]
 }

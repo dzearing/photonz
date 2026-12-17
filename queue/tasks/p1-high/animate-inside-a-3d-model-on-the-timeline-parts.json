@@ -4,12 +4,12 @@
   "goal": "On a video, a person can key the parts of a model separately (a door swings open on its hinge, a roof lifts off, a drawer slides out) and key the numbers that made its shape (how far a face is pulled, how far a blend has grown, how round an edge is), so a model can build itself or come apart on screen. Materials and colours of a part can be keyed too.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 10,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-16T17:50:58.090Z",
+  "updated": "2026-12-17T13:23:51.226Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -108,6 +108,10 @@
     {
       "t": "2026-12-16T17:50:58.089Z",
       "note": "Seen filming the modeler's day reel (queue/reels/2026-12-16-one-day-in-the-modeler-filmed-draft-3.mp4, about 44 to 47 s): played under real light (set_light sun, studio) the roof keyed from varnished wood to clear glass reads as dark speckled grain while the video plays, not as glass; paused frames in model-part-looks-door-roof-walk look cleaner. Walk: Scripts/playtest/reels/modeler-day-timeline.json."
+    },
+    {
+      "t": "2026-12-17T13:23:51.225Z",
+      "note": "seq 10 -> 60"
     }
   ],
   "started": "2026-12-16T12:18:24.638Z",

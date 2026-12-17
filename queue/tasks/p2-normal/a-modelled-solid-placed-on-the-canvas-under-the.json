@@ -4,12 +4,12 @@
   "goal": "When a model is put on the canvas with a scene light and a turned camera, the lit picture draws the model much larger than its layer box and off to one side, so the box a person drags does not match what they see. The model should sit inside its box.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 85,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T14:55:04.547Z",
-  "updated": "2026-12-16T14:55:04.550Z",
+  "updated": "2026-12-17T13:23:55.044Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-16 by the follow-path-blends runner: Scripts/playtest.sh Scripts/playtest/modeler-blend-edge-ends-walk.json (status ok) -> w-iso-sc.png: layer Edge w selected with a 680 x 680 box in the middle of the canvas while the lit wedge is drawn far larger at the bottom right, outside the box; f-iso-sc.png the same for the panel (box 1000 x 375). Pictures copied as queue/audits/2026-12-16-edge-ends-w-iso-sc.png and -f-iso-sc.png. Setup of that walk: set_light window angle 140 altitude 35, set_camera tip 28 swing -35, model_solid frame {x 460, y 200, w 1000, h 680}. Slice 1 of follow-path-blends logged the same symptom (six model_solid renders on one canvas came out overlapping and end-on) and worked round it with the modelling view. Not reproduced without set_camera; the camera turn is the first suspect. Not filed p1: cause not isolated.",
@@ -22,6 +22,14 @@
     {
       "t": "2026-12-16T14:55:04.549Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-17T13:23:18.216Z",
+      "note": "triage 2026-12-17: same symptom family as a-modelled-solid-back-on-the-picture-is-picked-b (the solid's drawn picture overruns its layer box by about 37 pt, the model's turning room). Check whether one fix covers both before closing either."
+    },
+    {
+      "t": "2026-12-17T13:23:55.043Z",
+      "note": "seq 85 -> 60"
     }
   ],
   "walks": [

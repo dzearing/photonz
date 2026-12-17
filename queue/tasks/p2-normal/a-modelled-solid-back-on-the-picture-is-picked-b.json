@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-16T03:10:44.191Z",
-  "updated": "2026-12-16T13:20:43.131Z",
+  "updated": "2026-12-17T13:23:18.130Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the runner on someone-who-has-never-used-photonz-finds-3d-mode (2026-12-15). Not the straight-on look itself, which is item (3) of a-3d-modeler-part-1-open-any-solid-and-edit-its's next-runner list; this is the box not matching whatever is drawn. Likely the rendered picture keeps a margin (lighting, shadow room) that the layer frame does not count, or the frame is the footprint while the picture includes the height.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-16T13:20:43.130Z",
       "note": "seq 28.75 -> 50"
+    },
+    {
+      "t": "2026-12-17T13:23:18.129Z",
+      "note": "triage 2026-12-17: same symptom family as a-modelled-solid-placed-on-the-canvas-under-the (a lit model drawn far larger than its layer box with a turned camera). Different route in (Done from the modelling view, unlit), so kept separate and sequenced next to each other; whoever fixes one checks the other's walk before closing."
     }
   ]
 }

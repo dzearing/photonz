@@ -1,0 +1,38 @@
+{
+  "id": "a-reel-of-a-highly-detailed-sports-car-being-bui",
+  "title": "A reel of a highly detailed sports car being built and textured in the modeler, start to finish, with today's tools",
+  "goal": "Make a new reel that shows the modeler at its best right now: an original, highly detailed sports car (body, wheels and tyres, brakes, suspension, engine and the mechanical parts behind the body, interior, lights, glass) modelled and textured using everything the app can already do, and the film shows it being built, piece by piece, until it stands finished and lit.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.07,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T13:24:16.536Z",
+  "updated": "2026-12-17T13:24:16.679Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17: \"make a new reel using everything so far to model and texture a highly detailed sports car. consider the body, the mechanical parts, don't just draw a stick figure. and show it being built in an animation.\"\n\nNot the same as a-hyper-detailed-sports-car-built-only-with-the (seq 210), which is the later proof of the full car toolset (subdivision cages, panels, studio light) and waits on those tasks. This one is NOW, with what has landed: true wedges and Follow Path (96aac0d98), smooth objects, bevel, parts/groups/components, 3D on the timeline, glowing solids and frosted glass, material placement and photo materials (11b7217fb, 06a8b49ae; materials-go-on-any-part-of-a-model-and-lie-on-i is still in progress), the one-take camera flight. Its gaps list should feed the toolset tasks; the 210 task can reuse its brief and parts.\n\nNo real car brands (repo is public; also no copying a real model). Reels: read queue/reel-lessons.md and plugin/skills/photonz/recipes/reels.md first; judge at full size, never from 256 px sheets. The MCP may drive a stale /Applications/Photonz.app: use the probe or check the version. Big models: watch orbit and render time; if the part count makes the app crawl, that is a finding for big-models-stay-workable-a-parts-list-to-browse (seq 190).",
+  "acceptance": [
+    "Original design, not a copy of any real car, maker, badge or livery. A short design brief in the audit first: proportions, wheelbase, stance, character lines, what mechanical parts are shown and how (an open engine bay or a cutaway, the brakes behind spoked rims, a visible suspension corner).",
+    "Detail is real, not a stick figure: the body is shaped surfaces (smooth objects, Follow Path, blends, bevels, mirrored halves), not stacked boxes; wheels have rims with spokes, tyres with sidewall and tread, discs and calipers; the mechanical layer has at least an engine block with intake and exhaust, suspension arms and springs, and a chassis; plus seats, wheel and dash seen through the glass, lights behind glass, mirrors, grille and vents. Part count and face count in the audit; at least 150 parts.",
+    "Built only by driving the app's own tools (agent tools and walks), every step one undo in History; never geometry written into a file.",
+    "Textured with everything that exists: paint, chrome, rubber, glass, carbon, metal, leather or fabric, using the material placement, patterns and relief that have landed. Anything that would need a material that does not exist yet is noted in the gaps list, not faked with a flat colour.",
+    "The film shows the build: it opens on the empty stage, then the car assembles in an order a viewer can follow (chassis and mechanicals first, then the body closes over them, then glass, lights and finish, then materials wash on), keyed on the timeline with the existing 3D-on-the-timeline tools, and ends on the finished car lit, with a slow move around it. The form is chosen for this film (queue/reel-lessons.md, creative direction), not the last reel's template.",
+    "Clears every craft floor in queue/reel-lessons.md: node Scripts/reel-floors.mjs and watch_video's stageFloors clean, light holding steady, nothing passing through anything as parts arrive (floor 3), every arrival tweened (floor 11), any words in focus and readable (floors 9 and 12), the closing link if there is one held 2 s or more.",
+    "Judged at the agency bar before it is shown: full-size frames of the finished car from at least four angles at 1920 or more, every transition and every part's arrival stepped frame by frame; those frames and a contact sheet in the audit.",
+    "The reel is exported to queue/reels/ (never under private/) and named in the audit so the user can watch it; the intake window is told as soon as a draft exists.",
+    "Every place today's tools fell short (a shape that could not be made, a material that did not exist, a step that took far too many calls) is listed with the step it blocked and checked against the open car toolset tasks (smooth cage modelling, panels, curves, car materials and studio light, the hyper detailed car proof); each gap no task covers and that clears the follow-up bar is filed against modeler-3d at p1.",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T13:24:16.538Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T13:24:16.678Z",
+      "note": "seq 405 -> 0.07"
+    }
+  ]
+}

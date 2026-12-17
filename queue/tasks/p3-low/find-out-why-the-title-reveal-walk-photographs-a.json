@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p3-low",
   "seq": 160,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-11-30T05:02:42.325Z",
-  "updated": "2026-12-16T13:20:53.967Z",
+  "updated": "2026-12-17T13:23:17.874Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-11-29 by kinetic-type-that-hits-letters-words-and-lines-a. Ran: Scripts/playtest.sh Scripts/playtest/title-words-mask-reveal-walk.json --no-build -> status ok, Window captures: 10 real pictures. /tmp/photonz-playtest/title-words-mask-reveal-walk/3-stagger-f00-sc.png to f21-sc.png: canvas all black inside the Title Page box, transport reads 0:00 in each, panel shows the Title Page clip (Part: Whole Title) rather than the headline. Same on the new title-words-slam-in-walk (a copy picking Slam In). Not reproduced by hand in Photonz Dev; the reveal itself renders in export (Scripts/kinetic-type-reel.mjs frames), so this may be the walk only.",
@@ -60,6 +60,10 @@
     {
       "t": "2026-12-16T13:20:53.966Z",
       "note": "seq 170 -> 160"
+    },
+    {
+      "t": "2026-12-17T13:23:17.873Z",
+      "note": "triage 2026-12-17: about a walk retired on 2026-12-16 (not in Scripts/walk-check.json; nothing runs it). Folded into walks-that-fail-in-the-full-sweep-28, which judges retired walks once: delete if stale, unit test first if the app really broke."
     }
   ],
   "walks": [

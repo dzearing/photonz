@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p2-normal",
   "seq": 620,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-11-12T06:38:56.969Z",
-  "updated": "2026-12-16T13:20:51.033Z",
+  "updated": "2026-12-17T13:23:17.598Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-11-12 on HEAD bb0f48d7b: Scripts/playtest-all.sh comes-away title-presets-library-shelf -> title-presets-library-shelf-walk FAILED step 25 (pickUpTile): the tile \"Film Super\" is not all the way where a person could pull on it: it is at (1600, 312) (114, 106) and the window is (1728, 990). A `reveal` step scrolls the shelf until it is. The other three pick-up walks passed in the same run. Cause: 1db5bdff4 (A video's Library opened by hand is the mock's short shelf) capped the video shelf at header + 118pt, so its tiles scroll inside it. The walk passed at 05:02Z before that commit (a-walk-that-pulls-a-library-tile-by-hand-sees-it). Fix is most likely a {\"do\":\"reveal\",...} step before step 25; keep the short shelf, it is the mock.",
@@ -182,6 +182,10 @@
     {
       "t": "2026-12-16T13:20:51.032Z",
       "note": "seq 570 -> 620"
+    },
+    {
+      "t": "2026-12-17T13:23:17.597Z",
+      "note": "triage 2026-12-17: about a walk retired on 2026-12-16 (not in Scripts/walk-check.json; nothing runs it). Folded into walks-that-fail-in-the-full-sweep-28, which judges retired walks once: delete if stale, unit test first if the app really broke."
     }
   ],
   "walks": [
