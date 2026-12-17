@@ -17,5 +17,6 @@
 3. **Placing.** A bottom near the top of what holds it (its `frame`) or
    the floor rests there, centred, as does a picture, device or model;
    one its keys move does not. Turn with `swing` only;
-   `set_camera` `tip` 10, `focalLength` 85.
+   `set_camera` `tip` 10, `focalLength` 85. On video key the camera's
+   `tip`, not a piece's: it tilts off the floor.
 4. `render_picture`: one plinth, few props.

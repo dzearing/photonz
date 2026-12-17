@@ -90,6 +90,23 @@ backdrop and palette.
 - If the user said it reads as a slideshow, did the structure change, or only
   a number inside the same structure? (The user: "it's slide by slide still,
   no change in behavior".)
+- Would the hero object pass beside a photograph of the real thing? (The user
+  on the sports car reel, 2026-12-17: "needs to be something like a lambo or
+  ferrari ... it must look impressive, sleek, refined. with the right colors,
+  sheen, materials".) A designed product is judged against real photographs
+  of its class, at full size, before the user sees it: draft 1 was a
+  lumpy petrol-blue car made of separate panels and failed at a glance.
+  What carried it on the second pass (Scripts/sports-car-reel.mjs): one
+  smooth subdivision body instead of many panels, creases where a real body
+  has a line, a signature colour in deep gloss, black for everything below
+  the line, a black sweep with the light overhead and the studio's soft
+  boxes behind the camera so the paint carries highlights. Under this light
+  soft-touch plastic and rubber read near white whatever their colour (filed
+  on the car materials task); build in a glossy grey primer instead.
+- Does anything that wraps other parts fly in through them? A body, a canopy
+  or a cover closing over parts already there closes in place from a little
+  larger (a size key, 106 to 100 percent, with the fade), never dropped from
+  above through them (floor 3).
 
 ## Craft floors
 
@@ -214,3 +231,37 @@ mote measure; until then those two are checked by eye.
     `Scripts/reel-floors.mjs` as `12 in focus`; in the skill, floor 9 of
     `recipes/reels.md` and the lens paragraph of `recipes/reel-sets.md`.
 
+
+## Building a made thing on film (the sports car, 2026-12-17)
+
+The user on drafts 1 and 2 of the sports car reel. Creative direction, not
+rules; the craft floors above still apply.
+
+- **It stands on its floor.** "leaning, off the ground!!" Never key a model
+  layer's tip (rotationX) to look from higher; that pitches the object against
+  the room's floor. Move the camera (`set_camera` keys). Check every tyre or
+  foot touches the floor in stepped frames. Task:
+  a-model-stands-on-the-floor-in-one-shared-3d-wor. Landed in the skill:
+  `recipes/product-shots.md`, Placing.
+- **Believable means assembled.** "I expected separate panels like an actual
+  car. Otherwise you have no gaps anywhere. It's not believable." Each visible
+  piece its own part with shut lines between, grouped as it is assembled
+  ("grouped heirarchically so they move as a unit"), so the build shows pieces
+  arriving and seating, not one shell appearing ("the body come in
+  immediately, with no modeling, just one unit"). Landed in the skill:
+  `recipes/modeling.md`, Machines.
+- **Cut in, never stuck on.** "You left no indentations, for example, for the
+  headlights, so they have to be painted on", "weird primitives on the
+  headlight areas". Lamps, grilles and intakes sit in openings with depth.
+- **Every piece earns its place.** "parts that flow in but add no
+  definition", "Details should feel intentional." A part that adds nothing
+  seen is left out.
+- **No boxes standing in for soft things.** "the boxy interior parts, the
+  rectangle seats, the cubic side mirrors ... feel unpolished."
+- **Show what the glass is for.** "the interior isn't visible because the
+  glass is pretty opaque. It's ok to be tinted but ideally we can see some
+  amount of interior."
+- **Smooth light, smooth surfaces.** Speckle on the floor (task
+  rendered-light-is-smooth-no-static-or-speckle-on; draft 2 "the floor is far
+  far better") and bands across the bonnet (task
+  smooth-bodies-shade-smoothly-no-bands-or-ridges).

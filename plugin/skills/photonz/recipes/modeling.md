@@ -56,6 +56,11 @@ model wants the model, so do not light a set unless they asked for a picture.
   Left 2; none on a slanted or round face), `center`, `facing` (which way it
   looks), `size` [across, up], `area`, `holes`.
 
+## Machines
+
+A part per piece, grouped as built; 3 to 5 mm gaps; lamps, vents
+pushed in, not laid on.
+
 ## Animating parts on a video
 
 A model on a video plays its parts on the timeline with `key_part` (`layer`,
@@ -72,7 +77,7 @@ with `video_frame` at the keys' moments: a hinge edge stays put.
 `property` `color` (`value` #RRGGBB) crossfades a part's colour from key to
 key; `material` (`value` a material's name, as `model_solid` takes) dissolves
 one material into the next over the run, never a cut, so key the old material
-where the change starts and the new one where it ends. Neither moves anything.
+where the change starts and the new one where it ends.
 
 A model builds itself with `key_shape`: `property` `pushPull` keys how far a
 flat `face` (its id in model_solid's answer; with `part`, that part's answer)
@@ -86,7 +91,7 @@ was made at, where it rests with no keys. It never passes its own base.
 open faces), `faces`, and when present `sweeps` (`length`, `volume`,
 `blendsInto`, `flatFaces`, any `trimmedAt`), `paths` (drawn paths waiting to be followed)
 and `cages` (smooth objects: points, faces, `closed`, their own `bounds`).
-These are your measurements: check them, not a picture, for sizes.
+These are your measurements: check them, not a picture, for size.
 
 ## Do, measure, look, fix
 
@@ -108,15 +113,12 @@ These are your measurements: check them, not a picture, for sizes.
 
 ## What a wrong build looks like
 
-- `volume` 0: only faces, nothing pulled into a solid.
 - A size off by a wall or a profile's width: an offset or a profile went the
   wrong way (inside instead of outside).
 - A cut that left no `holes` and no new faces on the far side: it was pushed
   in less than the thickness, so it is a pocket, not a hole.
 - `bounds` far bigger than planned, or a piece missing from the render: a
   piece went the other way along its facing (pull it the negative distance).
-- A smooth body smaller than its box: that is how smooth surfaces work; see
-  `recipes/modeling-smooth.md`.
 
 ## When a step is refused
 
