@@ -1,0 +1,34 @@
+{
+  "id": "the-side-pane-is-never-clipped-it-keeps-a-sensib",
+  "title": "The side pane is never clipped: it keeps a sensible minimum width, the window cannot be made narrower than it needs, and every control in it fits",
+  "goal": "In a small editor window the side pane's controls run off the window's right edge: the Opacity number, the Move and Blending menus and the Add Key button are cut off. Nothing in the app should ever be clipped. The side pane keeps a minimum width at which every control fits, and the window cannot shrink below what the pane plus a usable canvas need.",
+  "epic": "",
+  "priority": "p1-high",
+  "seq": 0.064,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-17T15:30:30.102Z",
+  "updated": "2026-12-17T15:30:30.251Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-17: \"i am seeing ux in the sidepane get clipped in this screenshot... ux should never be clipped and i think the sidepane should have a reasonable minimum width to keep this from happening\". Screenshot: queue/audits/2026-12-17-user-sidepane-clipped.png (the small window 'Untitled 2 . 320 x 180'; the Properties pane's right side is cut off by the window edge: Opacity field '100' cut, Move and Blending menus cut, Add Key bar cut).\n\nWhat I found, not confirmed live: the pane's width is persisted (EditorState.inspectorWidthKey, default 264) and bounded 220 to 480 (InspectorResizeHandle in InspectorSections.swift line 1080), but the pane in the picture looks pushed past the window's right edge rather than narrowed, which suggests the window's minimum width does not account for the pane, so the HStack overflows instead of the canvas giving way. Check the window's minSize and whether the canvas column has a minimum that forces the overflow. Respect the Next release fork rule: if the editor view is forked in Sources/Photonz/Releases/Next, fix both.",
+  "acceptance": [
+    "Reproduce first in the probe: a video document at 320 x 180 (the user's 'Untitled 2'), window made as small as it goes, a layer picked so Properties shows Animating, Move, Appearance (Opacity slider and field, Blending, Key) and the Library header; then the same with an image, a model and a text layer picked. Pictures and the measured overflow (how many points each control runs past the pane's or window's edge) in the audit. Today's case (queue/audits/2026-12-17-user-sidepane-clipped.png) must FAIL.",
+    "A minimum pane width chosen from its widest row (label column + the widest control at its own minimum, with the pane's padding), measured across every section the pane can show, not guessed; InspectorResizeHandle.minWidth (220, Sources/Photonz/InspectorSections.swift line 1080) raised or rows reflowed so nothing overflows at it.",
+    "The window's minimum width is the pane's minimum plus a usable canvas and timeline, so shrinking the window never pushes the pane past the window's edge; when the window is too narrow for both, the pane collapses (as it does today for auto-collapse) rather than being cut.",
+    "A layout test in Scripts/test.sh renders every inspector section at the minimum width (offscreen, ImageRenderer) and fails when any control's frame extends past the pane's content edge; this covers new sections automatically.",
+    "The same rule checked for the modelling view's Properties pane and the Library: nothing clipped at minimum width.",
+    "Audit under queue/audits/ with before and after pictures at minimum window size; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-17T15:30:30.104Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-17T15:30:30.250Z",
+      "note": "seq 4120 -> 0.064"
+    }
+  ]
+}
