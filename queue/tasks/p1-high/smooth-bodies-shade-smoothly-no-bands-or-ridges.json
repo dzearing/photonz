@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T14:33:44.961Z",
-  "updated": "2026-12-18T13:59:26.554Z",
+  "updated": "2026-12-18T16:22:28.377Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17, on the sports car reel draft 1: \"I see banding on the hood.\" Frames: queue/audits/2026-12-17-user-car-hood-banding-40s.png and 2026-12-17-user-car-floor-speckle-44s.png (ridges run across the bonnet).\n\nSuspects, not confirmed: the body parts are lofts through polygon sections (Scripts/sports-car/parts.mjs loft(), stations 5.5 to 12 cm apart), blended by ModelerBlend (Sources/PhotonzCore/ModelerBlend.swift, Catmull-Rom between shapes); if each span between sections is flat-shaded or the normals are not shared across the join, the studio strip light breaks into bands. Also Scripts/sports-car-reel.mjs retries a refused blend through every 2nd or 3rd section, which coarsens the surface. Related: the speckle task (rendered-light-is-smooth-no-static-or-speckle-on) is separate; the reflection-stripes checker in check-a-surface-like-a-car-studio-reflection-str would measure this once it exists.",
@@ -35,6 +35,32 @@
     {
       "t": "2026-12-18T13:59:26.553Z",
       "note": "seq 0.066 -> 20"
+    },
+    {
+      "t": "2026-12-18T15:10:36.813Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T15:11:36.962Z",
+      "note": "Theories from reading, not yet reproduced: (1) every point of a polygon section is a crease column (ModelerBlendMatch.corner, ModelerSweep colIn/colOut), so each strip between points shades flat; (2) ModelerBlendMatch.through is Catmull-Rom, so curvature jumps at each section. CI red on main is slice timeouts, owned by main-s-ci-goes-green-again-a-glass-test-that-fai."
+    },
+    {
+      "t": "2026-12-18T15:14:53.261Z",
+      "note": "Reproduced on the probe (/tmp/bands/shapes.mjs: bonnet, fender, boat hull, reel light). Strips between section points shade flat with a hard line at each point; the bonnet also ripples, corners matched by arc length hop columns between sections. No section was dropped (blendsInto 10)."
+    },
+    {
+      "t": "2026-12-18T15:33:38.250Z",
+      "note": "Fix written (ModelerBlendSmooth.swift), 110 blend and sweep tests pass, worst step 4.3 -> 0.005 levels. A copy of the fix is in /tmp/bands/new while the old code is built for before pictures."
+    },
+    {
+      "t": "2026-12-18T16:22:28.068Z",
+      "note": "Looked at all six audit pictures: before shows strips, steps and broken stripes on hood, fender and hull; after shows one surface with unbroken stripes. Chose 'three or more points in a row turning under 30 degrees are a curve' over a setting because a drawn octagon, box or lone ridge must stay crisp with nothing to switch. Left rough: sections with different point counts still pair by distance round the outline (the skill says to match counts; surfaces-from-curves covers matching). Agent brief hull-through-five-sections passes."
+    },
+    {
+      "t": "2026-12-18T16:22:28.375Z",
+      "note": "Blended bodies shade as one smooth surface (Sources/PhotonzCore/ModelerBlendSmooth.swift). Hood's worst brightness step 4.6 -> 0.02 of 255, no curvature jump at sections, crisp corners kept. Verified by new tests, the full suite, before and after pictures from the app of the hood, a fender and a hull, and a fresh agent's brief. Audit 2026-12-18-smooth-blended-bodies.json. Main's CI was red before this (slice timeouts, main-s-ci-goes-green-again-a-glass-test-that-fai)."
     }
-  ]
+  ],
+  "started": "2026-12-18T15:10:36.812Z",
+  "completed": "2026-12-18T16:22:28.376Z"
 }
