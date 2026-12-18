@@ -12,8 +12,8 @@ Read this page first, then only the one deeper file the object needs.
 | Boards, tiles, stone or wood grain on it, in real sizes | `recipes/modeling-materials.md` |
 
 Objects mix: a hollow box with a swept trim reads two files. Staging and
-filming a finished solid is `recipes/product-shots.md`; a person asking for a
-model wants the model, so do not light a set unless they asked for a picture.
+filming a finished solid is `recipes/product-shots.md`, only when they asked
+for a picture.
 
 ## Ground rules
 
@@ -91,7 +91,7 @@ was made at, where it rests with no keys. It never passes its own base.
 open faces), `faces`, and when present `sweeps` (`length`, `volume`,
 `blendsInto`, `flatFaces`, any `trimmedAt`), `paths` (drawn paths waiting to be followed)
 and `cages` (smooth objects: points, faces, `closed`, their own `bounds`).
-These are your measurements: check them, not a picture, for size.
+Check sizes by these, not by a picture.
 
 ## Do, measure, look, fix
 
@@ -106,26 +106,25 @@ These are your measurements: check them, not a picture, for size.
    `layer`. When an outline must match, add the straight views the same way
    (front `tip` 0 `swing` 0, top `tip` -90, right `swing` -90). Set both back
    to 0 when done.
-   The layer is scaled to fit its front view, so a body deeper than it is
-   wide or tall runs off the canvas turned to its top or side: first make
-   the layer's `width` and `height` smaller by that ratio (`set_layer`).
+   The layer fits its front view, so a body deeper than it is wide or tall
+   runs off the canvas seen from the top or side: first shrink the layer's
+   `width` and `height` by that ratio (`set_layer`).
 5. **Fix** with another step, or `undo` the call and send it again changed.
 
 ## What a wrong build looks like
 
-- A size off by a wall or a profile's width: an offset or a profile went the
-  wrong way (inside instead of outside).
-- A cut that left no `holes` and no new faces on the far side: it was pushed
-  in less than the thickness, so it is a pocket, not a hole.
-- `bounds` far bigger than planned, or a piece missing from the render: a
-  piece went the other way along its facing (pull it the negative distance).
+- A size off by a wall or a profile's width: an offset or a profile went
+  inside instead of outside.
+- A cut that left no `holes` and no new faces on the far side: pushed in less
+  than the thickness, it is a pocket.
+- `bounds` far too big, or a piece missing from the render: a piece went the
+  other way along its facing (pull it the negative distance).
 
 ## When a step is refused
 
 Read its sentence: it names the step and the limit. "Runs into other geometry
-after d" and "would cut across a line beside it" mean the face met something
-on the way. Pull it no further than the distance named, or start that piece
-1 mm clear of what it would only touch, or cut the opening from the face it
+after d" and "would cut across a line beside it" mean the face met something.
+Pull it no further than that, or start the piece 1 mm clear of what it touches, or cut the opening from the face it
 reaches (`recipes/modeling-hard-surface.md`, Openings).
 
 ## The modelling view a person sees
@@ -141,7 +140,8 @@ shaded, textured or xray; `modeler_show_grid`, `_axes`, `_edges`,
 `modeler_pick_mode` `mode` vertex, edge, face or any, and a box pick `fromX`,
 `fromY`, `toX`, `toY` (from the active viewport's top left; left to right takes
 what is wholly inside, right to left what it touches; `change` add, remove or
-toggle); `modeler_divide` `into`; `modeler_round_corners`;
+toggle); `modeler_delete`;
+`modeler_divide` `into`; `modeler_round_corners`;
 `modeler_keep_level`; and on a smooth object `modeler_make_smooth`,
 `modeler_extrude`, `modeler_inset`, `modeler_loop_cut` `count`,
 `modeler_crease` `weight`, `modeler_merge`, `modeler_dissolve`,

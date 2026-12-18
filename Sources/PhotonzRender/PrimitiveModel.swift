@@ -102,14 +102,29 @@ public enum PrimitiveModel {
             }
             scene.rootNode.addChildNode(solid)
         }
-        let staging = FileManager.default.temporaryDirectory
-            .appendingPathComponent("photonz-solid-\(UUID().uuidString).scn")
-        defer { try? FileManager.default.removeItem(at: staging) }
-        guard scene.write(to: staging, options: nil, delegate: nil, progressHandler: nil),
-              let data = try? Data(contentsOf: staging) else { return nil }
+        guard let data = write(scene) else { return nil }
         let e = whole.extent
         return Made(data: data, fileExtension: "scn", materials: whole.surfaceNames,
                     aspect: e.y > 1e-6 ? CGFloat(e.x / e.y) : 1)
+    }
+
+    /// A model with nothing left in it to draw (its last face deleted, its
+    /// lines kept): a file that draws nothing, so the layer stays to be drawn
+    /// on again and one undo brings it all back.
+    public static func empty() -> Made? {
+        let scene = SCNScene()
+        let node = SCNNode()
+        node.name = "Solid"
+        scene.rootNode.addChildNode(node)
+        return write(scene).map { Made(data: $0, fileExtension: "scn", materials: [], aspect: 1) }
+    }
+
+    private static func write(_ scene: SCNScene) -> Data? {
+        let staging = FileManager.default.temporaryDirectory
+            .appendingPathComponent("photonz-solid-\(UUID().uuidString).scn")
+        defer { try? FileManager.default.removeItem(at: staging) }
+        guard scene.write(to: staging, options: nil, delegate: nil, progressHandler: nil) else { return nil }
+        return try? Data(contentsOf: staging)
     }
 
     /// `mesh` as a model file in `colorHex`: USDZ, or `scn` (SceneKit's own

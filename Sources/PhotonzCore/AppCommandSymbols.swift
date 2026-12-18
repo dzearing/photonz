@@ -307,6 +307,7 @@ extension AppCommandID {
         case .modelerShowBlueprints: "photo.on.rectangle"
         case .modelerHideRestOfModel: "square.3.layers.3d.down.right"
         case .modelerAddBlueprint: "photo.on.rectangle.angled"
+        case .modelerDelete: "trash.circle"
         case .modelerDeleteGuides: "eraser.line.dashed"
         case .modelerRoundCorners: "app.dashed"
         case .modelerKeepLevel: "level"

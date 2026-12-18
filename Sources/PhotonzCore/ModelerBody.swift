@@ -80,6 +80,11 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         faces.isEmpty && (sweeps ?? [:]).isEmpty && (paths != nil || !wires.isEmpty)
     }
 
+    /// Nothing at all in it, every line deleted included.
+    public var isBlank: Bool {
+        faces.isEmpty && edges.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty
+    }
+
     /// Two points closer than this are the same point (metres).
     public static let tolerance = 1e-7
 
@@ -169,13 +174,17 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         return c.forward ? e.end : e.start
     }
 
-    /// Every face's use of every edge: (face, loop, index in loop).
+    /// Every face's use of every edge: (face, loop, index in loop), the
+    /// lowest face first whatever order the table is walked in, so the same
+    /// steps always keep the same face when two are joined.
     func edgeUses() -> [Int: [(face: Int, loop: Int, index: Int, forward: Bool)]] {
         var uses: [Int: [(face: Int, loop: Int, index: Int, forward: Bool)]] = [:]
         for (fid, f) in faces {
             for (li, loop) in f.loops.enumerated() {
                 for (ci, c) in loop.enumerated() {
-                    uses[c.edge, default: []].append((fid, li, ci, c.forward))
+                    let list = uses[c.edge]
+                    let at = list?.firstIndex { $0.face > fid } ?? list?.count ?? 0
+                    uses[c.edge, default: []].insert((fid, li, ci, c.forward), at: at)
                 }
             }
         }
@@ -1239,7 +1248,10 @@ public struct ModelerBody: Hashable, Codable, Sendable {
                 }
             }
             if !problems.isEmpty { continue }
-            problems += checkWinding(fid, f)
+            // A corner a hair inside a curve lies outside the few straight
+            // segments that stand for it: a fault counts only when it is
+            // there on the true curve too.
+            if !checkWinding(fid, f).isEmpty { problems += checkWinding(fid, f, detail: .exact) }
         }
         if problems.isEmpty {
             for (component, volume) in closedVolumes(detail: .coarse, touching: only) where volume <= 0 {
@@ -1251,13 +1263,13 @@ public struct ModelerBody: Hashable, Codable, Sendable {
 
     /// The outline turns anticlockwise about the face's normal, holes the other
     /// way, and no loop crosses itself or another.
-    private func checkWinding(_ fid: Int, _ f: Face) -> [String] {
+    private func checkWinding(_ fid: Int, _ f: Face, detail: ModelerDetail = .coarse) -> [String] {
         let flat: [[(Double, Double)]]
         switch f.surface {
         case .plane(let p):
-            flat = f.loops.map { polygon(of: $0, detail: .coarse).map(p.local) }
+            flat = f.loops.map { polygon(of: $0, detail: detail).map(p.local) }
         case .cylinder(let c):
-            flat = f.loops.map { parameterPolygon(polygon(of: $0, detail: .coarse), on: c) }
+            flat = f.loops.map { parameterPolygon(polygon(of: $0, detail: detail), on: c) }
         }
         var problems: [String] = []
         for (li, l) in flat.enumerated() {

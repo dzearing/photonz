@@ -229,6 +229,9 @@ public enum ModelerError: Error, Hashable, Sendable {
     /// Erasing the edge would open a solid: the faces meeting there are at an
     /// angle, so there is no flat face to join them into.
     case wouldOpen
+    /// Delete on the line a round face closes along: the face is drawn from
+    /// it, so it goes only when the face does.
+    case roundSeam
     /// Move, Rotate or Scale with nothing picked, or a copy with no face.
     case nothingPicked
     /// A face joined to what moved would have to bend (or a circle become

@@ -1095,6 +1095,13 @@ final class ModelerSceneNSView: SCNView {
         let r = ray(viewPoint(event))
         let session = controller.session
         let menu = NSMenu()
+        // A part standing whole: it is picked, and Delete takes it.
+        if let part = controller.partUnder(r) {
+            if !controller.pickedParts.contains(part.id) { controller.pickPart(part.id) }
+            menu.addItem(deleteItem())
+            controller.activate(pane)
+            return menu
+        }
         // On an edge: Divide, SketchUp's place for it, and Bevel (B) to
         // round or cut it; on a softened edge's round, Bevel and Make Sharp.
         let onEdge = session.picker.edge(along: r, throughFaces: session.seesThrough)?.edge
@@ -1127,6 +1134,10 @@ final class ModelerSceneNSView: SCNView {
             }
             menu.autoenablesItems = false
             for item in cageItems() { menu.addItem(item) }
+            menu.addItem(.separator())
+            let delete = deleteItem()
+            delete.isEnabled = controller.session.canDeletePick
+            menu.addItem(delete)
             controller.activate(pane)
             return menu
         }
@@ -1197,6 +1208,15 @@ final class ModelerSceneNSView: SCNView {
             place.state = controller.positioningPattern ? .on : .off
             menu.addItem(place)
         }
+        // Delete, last of the geometry's rows: the line under the pointer,
+        // else the face, with the rest of the pick when it is part of it.
+        let target = (onEdge ?? session.picker.softEdge(along: r)?.edge).map(ModelerPick.edge)
+            ?? session.picker.surface(along: r)?.face.map(ModelerPick.face)
+        if let target, session.body.canDelete([target]) {
+            if !menu.items.isEmpty, menu.items.last?.isSeparatorItem != true { menu.addItem(.separator()) }
+            controller.pickUnderMenu(target)
+            menu.addItem(deleteItem())
+        }
         // On a blueprint, locked or not: its own rows (a locked one only
         // offers to unlock).
         if let b = controller.blueprint(under: r, pane: pane, takingLocked: true) {
@@ -1208,6 +1228,16 @@ final class ModelerSceneNSView: SCNView {
         controller.activate(pane)
         return menu
     }
+
+    /// The right-click's Delete, on the pick.
+    private func deleteItem() -> NSMenuItem {
+        let item = NSMenuItem(title: "Delete", action: #selector(deleteFromMenu(_:)), keyEquivalent: "\u{8}")
+        item.keyEquivalentModifierMask = []
+        item.target = self
+        return item
+    }
+
+    @objc private func deleteFromMenu(_ sender: NSMenuItem) { controller.deletePicked() }
 
     /// The right-click rows on a smooth object: its cage's commands, live
     /// when the pick suits them, with their keys, and its smoothness.

@@ -1402,6 +1402,41 @@ public struct ModelerSession: Sendable {
         pickedGuide = nil
     }
 
+    // MARK: Delete
+
+    /// Whether Delete would take the pick now: something of the model is
+    /// picked, and no shape or size is under way (the key is theirs then).
+    public var canDeletePick: Bool {
+        guard draft == nil, cageLoopCut == nil, typed.isEmpty else { return false }
+        return cagePick != nil ? cageDeletion != nil : body.canDelete(picks)
+    }
+
+    /// Delete: the step that takes everything picked (`ModelerDelete.swift`);
+    /// nil when nothing would go.
+    public func deletePick() -> [ModelerStep]? {
+        guard canDeletePick else { return nil }
+        return cagePick != nil ? cageDeletion : [.delete(picks)]
+    }
+
+    /// Why Delete takes nothing of the pick, in a toast's few words.
+    public var deleteRefusal: String {
+        cagePick != nil ? "A smooth object stays closed" : "Faces need that corner"
+    }
+
+    /// The pick a right-click's Delete acts on: the pick as it is when
+    /// `target` is part of it, else `target` alone.
+    public mutating func pickForDelete(_ target: ModelerPick) {
+        if !picks.contains(target) { pickExactly([target]) }
+    }
+
+    /// A smooth object's picked edges or points dissolve into what is round
+    /// them, so its surface stays whole; every face picked, the object goes.
+    private var cageDeletion: [ModelerStep]? {
+        guard let pick = cagePick, let cage = body.cages?[pick.cage] else { return nil }
+        if pick.faces.count == cage.faces.count { return [.cage(pick.cage, .delete)] }
+        return cageCommand(.dissolve)?.steps
+    }
+
     // MARK: Guides
 
     /// The guides as the document has them (on opening, after an undo).
@@ -2326,6 +2361,7 @@ public struct ModelerSession: Sendable {
         case .wouldBreak: "That would break the solid"
         case .noSuchEdge: "That edge is gone"
         case .wouldOpen: "That would open the solid"
+        case .roundSeam: "A round face needs that line"
         case .nothingPicked: "Pick something first"
         case .wouldBend: "A face beside it would bend"
         case .cannotCopy: "Copy the whole solid"

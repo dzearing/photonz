@@ -221,6 +221,11 @@ extension ModelerBody {
             if alongOne { i += 1 } else { j += 1 }
             if t.0 != t.1, t.1 != t.2, t.0 != t.2, area(t) > flatArea { tris.append(t) }
         }
+        // Rungs fanned over a thin part standing up from a rim cover ground
+        // outside the outline: the rungs then add up to more than it holds,
+        // and the strips cut the face instead.
+        let covered = tris.map(area).reduce(0, +), holds = 2 * abs(ModelerTriangulate.signedArea(flat))
+        guard abs(covered - holds) <= 1e-6 * max(holds, flatArea) else { return nil }
         return tris
     }
 

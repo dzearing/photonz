@@ -3272,8 +3272,8 @@ final class EditorState {
     }
     // Preview changes nothing, so it has nothing to undo, and the page being
     // tried is not to be taken back a step under the person trying it.
-    var canUndo: Bool { !isPreviewing && menuReadsHistory?.canUndo ?? false }
-    var canRedo: Bool { !isPreviewing && menuReadsHistory?.canRedo ?? false }
+    var canUndo: Bool { !isPreviewing && (modeler?.canUndoHeld == true || menuReadsHistory?.canUndo ?? false) }
+    var canRedo: Bool { !isPreviewing && (modeler?.canRedoHeld == true || menuReadsHistory?.canRedo ?? false) }
 
     /// The .photonz package backing this document; nil until first save (or
     /// always, for plain-image documents the user hasn't saved as a package).
@@ -6577,6 +6577,7 @@ final class EditorState {
 
     func undo() {
         guard !isPreviewing else { return }
+        if modeler?.undoHeld() == true { return }
         discardDragPreview() // undone edits may invalidate a held sprite
         if stylePreview != nil { stylePreview = nil }
         if paintPreview != nil { paintPreview = nil }
@@ -6609,6 +6610,7 @@ final class EditorState {
 
     func redo() {
         guard !isPreviewing else { return }
+        if modeler?.redoHeld() == true { return }
         discardDragPreview()
         if stylePreview != nil { stylePreview = nil }
         if paintPreview != nil { paintPreview = nil }

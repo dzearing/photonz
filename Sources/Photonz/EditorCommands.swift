@@ -512,6 +512,13 @@ struct EditorCommands: Commands {
             }
             .keyboardShortcut("v", modifiers: .command)
             .disabled(editor == nil && fieldEditor == nil)
+            // What is picked in the modelling view, under Paste where the
+            // Mac keeps it. Dimmed, ⌫ still reaches the view.
+            if editor?.modeler != nil {
+                Button("Delete") { editor?.run(.modelerDelete) }
+                    .keyboardShortcut(KeyEquivalent(DeleteKeyCharacters.menuRow(answersThePress: true)), modifiers: [])
+                    .disabled(!(editor?.canRun(.modelerDelete) ?? false))
+            }
             Divider()
             Button("Select All") {
                 if let fieldEditor { fieldEditor.selectAll(nil) } else { editor?.run(.selectAll) }

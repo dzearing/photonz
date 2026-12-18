@@ -134,8 +134,11 @@ extension EditorState {
         var modeled = modeled
         let split = !modeled.partTree.isEmpty || modeled.hasShapeKeys
         modeled.partNodes = split ? true : nil
-        guard let made = split ? PrimitiveModel.make(assembly, colorHex: modeled.colorHex)
-                : PrimitiveModel.make(whole, colorHex: modeled.colorHex) else {
+        // A model already on the picture can be emptied (its last face
+        // deleted): its layer stays, drawing nothing, to be drawn on again.
+        guard let made = (split ? PrimitiveModel.make(assembly, colorHex: modeled.colorHex)
+                : PrimitiveModel.make(whole, colorHex: modeled.colorHex))
+                ?? (existing == nil ? nil : PrimitiveModel.empty()) else {
             throw ModelerFailure(words: "the steps left no faces to draw.")
         }
         let asset = ModelRef(fileExtension: made.fileExtension)
@@ -145,8 +148,14 @@ extension EditorState {
         if let layer = existing, var model = layer.model {
             // It keeps its scale and place as it grows or shrinks.
             var box = layer.frame
-            if let was = model.modeled, let old = assembledModel(was).body.bounds(), let new = whole.bounds() {
-                box = ModelerPlacement.frame(layer.frame, from: old, to: new)
+            if let was = model.modeled, let new = whole.bounds() {
+                if let old = assembledModel(was).body.bounds() {
+                    box = ModelerPlacement.frame(layer.frame, from: old, to: new)
+                } else {
+                    // Drawn on again after it was emptied: a new model's box.
+                    box = Self.modelBox(aspect: made.aspect, canvas: document.canvasSize,
+                                        centre: CGPoint(x: layer.frame.midX, y: layer.frame.midY))
+                }
             }
             let poster = Self.modelPoster(asset, data: made.data, box: box, canvas: document.canvasSize,
                                           light: light, store: store)

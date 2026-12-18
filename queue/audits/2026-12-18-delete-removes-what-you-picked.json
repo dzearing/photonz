@@ -1,0 +1,28 @@
+{
+  "feature": "Delete removes what you picked in the modelling view",
+  "epic": "modeler-3d",
+  "summary": "Pick a line, press Delete and it goes; Forward Delete, Edit > Delete and the right-click menu do the same. A line across a face goes and the two pieces become one face again. An edge where faces meet takes those faces. A face goes and leaves its edges. Everything picked goes in one step and one Command Z brings it back. Lines on a new model also stay on screen now: before, they vanished as soon as you let go of them.",
+  "setup": "Photonz Dev, release Next, nothing changed from its default. In the modelling view, draw a rectangle, pull it into a block and draw a line across its top.",
+  "switched": {},
+  "try": [
+    { "do": "Before the fix: the line is picked, Delete and Forward Delete are pressed, and it is still there.", "shot": "2026-12-18-modeler-delete-before-2-pressed-sc.png" },
+    { "do": "Right click the line on the top. It lights up, and Delete is at the foot of the menu.", "shot": "2026-12-18-modeler-delete-line-menu-sc.png" },
+    { "do": "Choose Delete, or press it. The line goes and the top is one face again: 6 faces.", "shot": "2026-12-18-modeler-delete-line-gone-sc.png" },
+    { "do": "Pick the edge between the top and the front, then press Delete. Both faces go and you see inside.", "shot": "2026-12-18-modeler-delete-bounding-edge-gone-sc.png" },
+    { "do": "Press Command Z, then right click the front and choose Delete. Only that face goes.", "shot": "2026-12-18-modeler-delete-face-gone-sc.png" },
+    { "do": "Round an edge and press Delete on it. It goes sharp and stays picked; press Delete again and it goes.", "shot": "2026-12-18-modeler-delete-round-made-sharp-sc.png" },
+    { "do": "Open the Edit menu with something picked: Delete is under Paste, and dimmed when nothing is picked.", "shot": "2026-12-18-modeler-delete-edit-menu-sc.png" },
+    { "do": "On a new model draw two lines, pick one and press Delete: the other stays. Command Z brings it back.", "shot": "2026-12-18-modeler-delete-loose-deleted-sc.png" }
+  ],
+  "evaluate": [
+    "Is it right that the first Delete on a rounded edge only makes it sharp?",
+    "Deleting one side of a window leaves its other three sides as amber lines. Is that what you expect?",
+    "Does right click picking what is under the pointer get in your way?"
+  ],
+  "rough": [
+    "With everything deleted, the empty Modelled Solid layer stays in Layers until you delete it.",
+    "Delete on part of a smooth object takes its edges or points, or the whole object, but not some of its faces: it says A smooth object stays closed.",
+    "An agent does the same with a delete step in model_solid, or with modeler_delete on what is picked. A fresh agent built an open box with it, exact to size.",
+    "The pictures are from the probe, not Photonz Dev."
+  ]
+}

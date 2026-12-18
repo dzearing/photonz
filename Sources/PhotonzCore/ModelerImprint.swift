@@ -165,37 +165,47 @@ extension ModelerBody {
             guard a == b || fa.surface.coincidence(with: fb.surface, tolerance: Self.tolerance * 100) == 1 else {
                 throw ModelerError.wouldOpen
             }
-            guard case .plane(let plane) = fa.surface else { throw ModelerError.notAFlatFace }
-            var halves: [Coedge] = []
-            for f in a == b ? [fa] : [fa, fb] { for l in f.loops { halves += l.filter { $0.edge != edgeID } } }
-            edges[edgeID] = nil
-            // A line left joining a hole to the outline divides nothing once
-            // the faces are one: it goes too.
-            var pieces: [(loops: [[Coedge]], area: Double, interior: (Double, Double))] = []
-            for _ in 0..<(halves.count + 1) {
-                do {
-                    pieces = try facesFromHalves(halves, plane: plane)
-                    break
-                } catch let Bridge.edge(id) {
-                    halves.removeAll { $0.edge == id }
-                    edges[id] = nil
-                }
-            }
-            guard !pieces.isEmpty else { throw ModelerError.wouldBreak("nothing left to join") }
-            faces[a] = nil
-            faces[b] = nil
-            for (i, p) in pieces.enumerated() {
-                if i == 0 {
-                    faces[a] = Face(surface: fa.surface, loops: p.loops)
-                } else {
-                    _ = addFace(fa.surface, p.loops)
-                }
-            }
+            try joinFlat(across: edgeID)
             removeUnused()
             tidy()
             return faces[a] != nil ? a : nil
         default:
             throw ModelerError.wouldBreak("the edge is shared by \(uses.count) faces")
+        }
+    }
+
+    /// Takes an edge out from between two pieces of one flat face (or out of
+    /// the one face walking it both ways) and traces the face they make. The
+    /// edges left walked by nothing are the caller's to tidy or keep.
+    mutating func joinFlat(across edgeID: Int) throws {
+        let uses = edgeUses()[edgeID] ?? []
+        guard uses.count == 2, let fa = faces[uses[0].face], let fb = faces[uses[1].face] else { throw ModelerError.noSuchFace }
+        let a = uses[0].face, b = uses[1].face
+        guard case .plane(let plane) = fa.surface else { throw ModelerError.notAFlatFace }
+        var halves: [Coedge] = []
+        for f in a == b ? [fa] : [fa, fb] { for l in f.loops { halves += l.filter { $0.edge != edgeID } } }
+        edges[edgeID] = nil
+        // A line left joining a hole to the outline divides nothing once
+        // the faces are one: it goes too.
+        var pieces: [(loops: [[Coedge]], area: Double, interior: (Double, Double))] = []
+        for _ in 0..<(halves.count + 1) {
+            do {
+                pieces = try facesFromHalves(halves, plane: plane)
+                break
+            } catch let Bridge.edge(id) {
+                halves.removeAll { $0.edge == id }
+                edges[id] = nil
+            }
+        }
+        guard !pieces.isEmpty else { throw ModelerError.wouldBreak("nothing left to join") }
+        faces[a] = nil
+        faces[b] = nil
+        for (i, p) in pieces.enumerated() {
+            if i == 0 {
+                faces[a] = Face(surface: fa.surface, loops: p.loops)
+            } else {
+                _ = addFace(fa.surface, p.loops)
+            }
         }
     }
 

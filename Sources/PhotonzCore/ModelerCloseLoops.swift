@@ -35,6 +35,10 @@ import Foundation
 //    stroke that did make one drops its loose ends (the overshoot past a face
 //    a line was drawn across, as before).
 //
+// A stroke run over an edge already there draws nothing new, but when that
+// edge has room for a face it closes the area beside it: how an opening left
+// by Delete is closed again (`ModelerDelete.swift`).
+//
 // Everything is checked afterwards like any other step: a sound body or no
 // change at all. Tests: `ModelerCloseLoopTests`, `ModelerLineSplitTests`.
 
@@ -143,6 +147,8 @@ extension ModelerBody {
         }
         var newEdges: [Int] = []
         var newCurves: [Curve2] = []
+        // Edges already there that a stroke runs over.
+        var redrawn = Set<Int>()
         for (i, nc) in curves.enumerated() {
             var ts: [Double] = nc.isClosed ? [] : [0, 1]
             for bc in planeCurves {
@@ -185,7 +191,11 @@ extension ModelerBody {
                 let mid = nc.point(at: (t0 + t1) / 2)
                 // Running along an edge that is already there, or a piece
                 // of this stroke already made: nothing new.
-                if planeCurves.contains(where: { $0.parameter(of: mid, tol: tol) != nil }) { continue }
+                let under = planeCurves.indices.filter { planeCurves[$0].parameter(of: mid, tol: tol) != nil }
+                if !under.isEmpty {
+                    redrawn.formUnion(under.map { planeEdges[$0] })
+                    continue
+                }
                 if newCurves.contains(where: { $0.parameter(of: mid, tol: tol) != nil }) { continue }
                 let whole = nc.isClosed && params.isEmpty
                 let s = corner(nc.point(at: t0))
@@ -204,7 +214,13 @@ extension ModelerBody {
                 newCurves.append(piece)
             }
         }
-        guard !newEdges.isEmpty else { return ([], 0) }
+        // Drawing over an edge of an opening closes it, as in SketchUp: an
+        // edge with room for a face counts as a stroke drawn again.
+        if !redrawn.isEmpty {
+            let uses = edgeUses()
+            redrawn = redrawn.filter { (uses[$0]?.count ?? 0) < 2 }
+        }
+        guard !newEdges.isEmpty || !redrawn.isEmpty else { return ([], 0) }
 
         // 3. Every face the strokes run inside is divided on its own outline.
         // What stands beside it or lies against it (another solid's edges
@@ -233,8 +249,8 @@ extension ModelerBody {
         // way. An area under a face looking the other way (a solid's floor)
         // is left alone.
         let covered = { (q: (Double, Double)) in planeFaces.contains { inside(q, faceLoops[$0.0] ?? []) } }
-        if newEdges.indices.contains(where: { !covered(mids[$0]) }) {
-            made += closeOpenAreas(strokes: newSet, on: plane, covered: covered)
+        if !redrawn.isEmpty || newEdges.indices.contains(where: { !covered(mids[$0]) }) {
+            made += closeOpenAreas(strokes: newSet.union(redrawn), on: plane, covered: covered)
         }
 
         // 5. Loose ends: kept whole when nothing closed, else trimmed.
@@ -487,8 +503,20 @@ extension ModelerBody {
                     return list.isEmpty || (list.count == 1 && list[0].forward != c.forward)
                 }
             }
+            // Looking the plane's way it may not fit, and turned over it may:
+            // the side of an open solid, closed from inside the plane.
+            let fitsTurned = !shared && r.loops.allSatisfy { l in
+                l.indices.allSatisfy { i in
+                    let c = l[i], n = l[(i + 1) % l.count]
+                    guard real[c.edge] != nil, real[n.edge] != nil, end(of: c) == start(of: n) else { return false }
+                    let list = now[c.edge] ?? []
+                    return list.isEmpty || (list.count == 1 && list[0].forward == c.forward)
+                }
+            }
             if shared {
                 made.append(addFace(.plane(plane), r.loops))
+            } else if fitsTurned {
+                made.append(addFace(.plane(plane.flipped), r.loops.map { $0.reversed().map(\.reversed) }))
             } else {
                 // Its own copy: the loose lines it closed are its edges now.
                 for l in r.loops { for c in l { looseEdges?.remove(c.edge) } }

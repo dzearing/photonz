@@ -103,7 +103,11 @@ final class ModelerController {
     /// Steps a new model took before it had anything to draw (a lone line
     /// drawn first, to sweep from later): held in the view until a step
     /// leaves faces to draw, then landed with it as the model's first undo.
-    @ObservationIgnored private var heldSteps: [ModelerStep] = []
+    private var heldSteps: [ModelerStep] = []
+    /// The held steps as they were before each change to them, and those
+    /// taken back: ⌘Z and ⇧⌘Z while nothing is in the document yet.
+    private var heldUndo: [[ModelerStep]] = []
+    private var heldRedo: [[ModelerStep]] = []
 
     func bump() {
         // A carry that ended without landing (Esc, another tool) puts the
@@ -800,9 +804,12 @@ final class ModelerController {
             let (id, body) = try editor.modelSolid(layerID, steps: held + steps, colorHex: colorHex, part: openPart)
             layerID = id
             heldSteps = []
+            heldUndo = []
+            heldRedo = []
             session.replaceBody(body)
             bump()
             if let words = ModelerSession.followNotice(steps, before: before, after: body)
+                ?? ModelerSession.deleteNotice(steps, before: before)
                 ?? ModelerSession.roundsNotice(steps, before: before) { say(words) }
         } catch {
             var trial = session.body
@@ -812,8 +819,10 @@ final class ModelerController {
                 // A new model with only lines and paths so far (a Line
                 // click lands a loose edge): nothing to draw yet, so the
                 // view holds them until a face closes.
-                if layerID == nil, openPart == nil, trial.holdsOnlyLines {
-                    heldSteps = held + steps
+                if layerID == nil, openPart == nil, trial.holdsOnlyLines || trial.isBlank {
+                    heldUndo.append(held)
+                    heldRedo = []
+                    heldSteps = trial.isBlank ? [] : held + steps
                     session.replaceBody(trial)
                     bump()
                     return
@@ -823,6 +832,33 @@ final class ModelerController {
             } catch {}
             say(label)
         }
+    }
+
+    /// ⌘Z and ⇧⌘Z on lines held in the view (no face yet, so the
+    /// document has nothing of them): the last one drawn or deleted, back.
+    var canUndoHeld: Bool { layerID == nil && !heldUndo.isEmpty }
+    var canRedoHeld: Bool { layerID == nil && !heldRedo.isEmpty }
+
+    func undoHeld() -> Bool {
+        guard canUndoHeld, let steps = heldUndo.popLast() else { return false }
+        heldRedo.append(heldSteps)
+        holdAgain(steps)
+        return true
+    }
+
+    func redoHeld() -> Bool {
+        guard canRedoHeld, let steps = heldRedo.popLast() else { return false }
+        heldUndo.append(heldSteps)
+        holdAgain(steps)
+        return true
+    }
+
+    private func holdAgain(_ steps: [ModelerStep]) {
+        heldSteps = steps
+        var body = ModelerBody()
+        try? body.run(steps)
+        session.replaceBody(body)
+        bump()
     }
 
     /// Writes the session's guides into the document, one undo step. A model
@@ -994,12 +1030,8 @@ final class ModelerController {
         case 36, 76: // Return, Enter
             act { $0.enter() }
             return true
-        case 51, 117: // Delete: what was typed, else the picked guide
-            if session.draft == nil, session.pickedGuide != nil {
-                change { $0.deletePickedGuide() }
-            } else {
-                change { $0.deleteTyped() }
-            }
+        case 51, 117: // Delete: what was typed, else whatever is picked
+            deletePressed()
             return true
         case 124, 123, 126: // Right, Left, Up: hold the red, green or blue axis
             let axis: ModelerAxis = event.keyCode == 124 ? .red : event.keyCode == 123 ? .green : .blue

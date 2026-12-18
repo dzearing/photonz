@@ -16,7 +16,7 @@ import Foundation
 
 /// The basic tools, as the steps model_solid takes for them.
 enum ComboTool: String, CaseIterable, Sendable {
-    case line, closeLoop, rectangle, circle, pushPull, move, rotate, scale, offset, followPath, round, bevel, split, erase
+    case line, closeLoop, rectangle, circle, pushPull, move, rotate, scale, offset, followPath, round, bevel, split, erase, delete
 }
 
 /// What a combination starts from.
@@ -199,6 +199,12 @@ enum Combo {
             let e = pick(pool)
             return .erase(near: b.middle(of: ModelerBody.Coedge(edge: e, forward: true)).point)
         }
+        if tool == .delete {
+            // The face, one of its edges (the faces there go too), or both.
+            guard let id, b.faces[id] != nil else { return nil }
+            let e = pick(ModelerPickFacts.edges(of: id, in: b).sorted())
+            return .delete(pick([[.edge(e)], [.face(id)], [.face(id), .edge(e)]]))
+        }
         guard let id, let f = ComboFace(b, id) else {
             // Steps on the whole model need no face.
             return nil
@@ -253,7 +259,7 @@ enum Combo {
         case .round, .bevel:
             let s = ModelerSoftening(tool == .round ? .round : .bevel, size: pick([0.05, 0.1, 0.2, 0.35]))
             return .soften(pick([.face(.id(id)), .face(.id(id)), .solid(.id(id))]), s)
-        case .erase:
+        case .erase, .delete:
             return nil
         }
     }
@@ -267,8 +273,16 @@ enum Combo {
         // Never empty, unless the step was an erase.
         let empty = b.faces.isEmpty && (b.sweeps ?? [:]).isEmpty && (b.cages ?? [:]).isEmpty
         if empty, !before.faces.isEmpty || !(before.sweeps ?? [:]).isEmpty {
-            if case .erase = step {} else { out.append("the model is gone") }
+            switch step {
+            case .erase, .delete: break
+            default: out.append("the model is gone")
+            }
         }
+        // Delete opens a solid on purpose, and what is done to an open one
+        // may leave it open: its gaps are checked to be where its faces are
+        // missing, not that there are none.
+        var opened = before.components().contains { !$0.closed }
+        if case .delete = step { opened = true }
         // A lone flat face is a sheet waiting to be pushed (a triangle
         // closed against a solid's edge, as a shape drawn on the ground is):
         // open by nature, and allowed to lie along the solid's edge.
@@ -289,7 +303,7 @@ enum Combo {
                 sheets.formUnion(c.faces)
                 continue
             }
-            out.append("the solid with face \(c.faces.first ?? -1) is open")
+            if !opened { out.append("the solid with face \(c.faces.first ?? -1) is open") }
         }
         // A round that is set must be built: nothing silently dropped. With
         // picking, the drawn triangles are the picker's own, so the body is
@@ -340,7 +354,7 @@ enum Combo {
             openEdges = sound.openEdges
             tangledEdges = sound.tangledEdges
         }
-        if openEdges > 0 { out.append("the drawn model has \(openEdges) open edges (a gap)") }
+        if openEdges > 0, !(opened && Self.gapsAreRims(b, tris, soft, detail)) { out.append("the drawn model has \(openEdges) open edges (a gap)") }
         if tangledEdges > 0 { out.append("the drawn model has \(tangledEdges) tangled edges") }
         var specks = 0, insideOut = 0
         for (k, t) in tris.enumerated() {
@@ -363,6 +377,18 @@ enum Combo {
         if ModelerBody(stored: b.stored()) != b { out.append("the stored copy (what undo and redo keep) differs") }
         if let session, out.isEmpty { out += pickProblems(session, tris: seen) }
         return out
+    }
+
+    /// Whether every gap in the model as drawn is where a face is missing.
+    static func gapsAreRims(_ b: ModelerBody, _ tris: [(Vec3, Vec3, Vec3)], _ soft: ModelerSoftened?,
+                            _ detail: ModelerDetail) -> Bool {
+        if let soft { return b.isOpenOnlyAtRims(soft) }
+        let uses = b.edgeUses()
+        let rims = b.edges.keys.filter { uses[$0]?.count == 1 }.map { b.samples(of: $0, detail: detail) }
+        return ModelerSoftMesh.gaps(tris).allSatisfy { p, q in
+            let m = (p + q) * 0.5
+            return rims.contains { r in zip(r, r.dropFirst()).contains { segGap(m, $0, $1) <= 1e-3 * max(b.boundsSize(), 1) } }
+        }
     }
 
     /// What is seen can be picked and snapped to, and nothing else can.
@@ -465,6 +491,17 @@ enum Combo {
                 let g = (t.1 - t.0).cross(t.2 - t.0)
                 if g.length > 0 { outward = outward + g.normalized }
             }
+            // Looked at from across it, never along it: a line with a face
+            // missing beside it can have every face at its end look its way.
+            let along = (line.points[k + 1] - line.points[k]).normalized
+            let bare = b.wires.contains(edge) || isRim(edge, of: b)
+            if bare {
+                outward = outward - along * outward.dot(along)
+                if outward.length <= 1e-6 {
+                    let up = abs(along.y) < 0.9 ? Vec3(0, 1, 0) : Vec3(0, 0, 1)
+                    outward = up - along * up.dot(along)
+                }
+            }
             guard outward.length > 1e-9 else {
                 out.append("the \(line.part) line has no face beside it")
                 break
@@ -504,6 +541,9 @@ enum Combo {
         }
         return out
     }
+
+    /// Whether a face is missing beside `edge`: only one walks it.
+    static func isRim(_ edge: Int, of b: ModelerBody) -> Bool { b.edgeUses()[edge]?.count == 1 }
 
     static func segGap(_ p: Vec3, _ a: Vec3, _ b: Vec3) -> Double {
         let ab = b - a

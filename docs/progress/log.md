@@ -24889,3 +24889,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - A line that divides nothing is drawn in amber (`ModelerViewport.Look.looseColour`, `ModelerBody.looseLines`). Seen from under the ground, a face wins over the ground plane in front of it.
 - Tests: `ModelerLineSplitTests`, a picture test in `ModelerViewportFaceTests`. Audit: `queue/audits/2026-12-18-a-line-across-a-face-splits-it.json`.
 - Open: a shape closed against a lower block cannot be pulled past its height (filed, a-shape-drawn-against-a-lower-block-pulls-up-pas). Two known flakes seen again and logged on their tasks: the modeler fuzz, and the four 4K blueprints speed test.
+
+## 2026-12-18: Delete removes what you picked in the modelling view (go loop)
+
+- `ModelerBody.delete(_:)` (`ModelerDelete.swift`), run as `ModelerStep.delete`: a loose line goes; a dividing edge goes and its pieces join; a bounding edge takes its faces; a face leaves its edges; a corner takes its loose lines; a round goes sharp first. Both Delete keys, Edit > Delete, right click, a part's row in Layers and `modeler_delete` all land in `ModelerController+Delete.swift`. Right click now picks what is under the pointer.
+- A model of lines alone was never drawn (`ModelerViewport.model` returned early with no faces), so first lines vanished as they landed. Fixed. Lines held before the first face have their own undo (`undoHeld`).
+- An emptied model keeps its layer (`PrimitiveModel.empty`).
+- Two faults the random runs kept finding are fixed, with tests in `ModelerThinPartTests`: a sound face called crossed because it was checked against a coarse circle, and a round face cut to too much area over a hair-thin tower on its rim (`ladder`). `edgeUses()` is ordered now, so the same steps keep the same faces.
+- `modeler-house-walk` renumbered (it named faces an earlier commit had moved).
+- Open: `PHOTONZ_MODELER_RUNS=250` still finds four failures with no Delete in them, logged on their tasks.

@@ -222,8 +222,12 @@ public enum ModelerViewport {
     public static func model(_ shape: Shape, look: Look) -> Model {
         let runs = shape.runs
         var made = Model(faces: nil, depth: nil, edges: nil, runs: runs + shape.looseRuns, triangles: shape.mesh.triangleCount)
-        guard !shape.mesh.positions.isEmpty else { return made }
+        // Lines alone (a new model's first ones, or what a deleted face
+        // leaves) have no faces to draw, and are drawn all the same.
+        let hasFaces = !shape.mesh.positions.isEmpty
         switch look.display {
+        case _ where !hasFaces:
+            break
         case .shaded:
             made.faces = shadedFaces(shape, colourHex: look.colourHex, lit: look.lit)
         case .textured:

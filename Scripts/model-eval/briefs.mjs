@@ -444,6 +444,25 @@ export const briefs = [
     },
   },
   {
+    id: 'paper-shell-open-at-the-top',
+    nouns: ['gift box', 'giftbox'],
+    ask: 'Model a paper gift box standing on the floor with its lid off: 300 mm wide, 200 mm deep and 150 mm tall. Paper is as good as flat, so its walls are bare surfaces with no thickness at all: just the floor and four walls, open at the top so you look straight into it.',
+    measure(parts) {
+      const s = sizes(parts, [0.15, 0.2, 0.3], '300 x 200 x 150 mm');
+      const all = faces(parts);
+      const up = overall(parts).hi[1];
+      const lid = all.filter(f => Array.isArray(f.center) && Math.abs(f.center[1] - up) < 1e-4);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'five flat faces, no thickness', pass: parts.length === 1 && all.length === 5 && all.every(f => f.shape === 'flat'), detail: `${parts.length} parts, ${all.length} faces` },
+          { name: 'open at the top', pass: lid.length === 0, detail: `${lid.length} faces across the top` },
+        ],
+      };
+    },
+  },
+  {
     id: 'wedge-from-edge-to-square',
     nouns: ['doorstop'],
     ask: 'Model a big doorstop: a clean wedge whose sharp front edge is a straight 500 mm line on the floor, rising to a flat back that is a 500 mm square standing upright 1 m behind that edge. Flat faces only, no creases.',

@@ -726,22 +726,7 @@
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face948\", \"material\": \"polished-steel\"}"
-  },
-  {
-   "do": "agentTool",
-   "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face970\", \"material\": \"polished-steel\"}"
-  },
-  {
-   "do": "agentTool",
-   "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face971\", \"material\": \"polished-steel\"}"
-  },
-  {
-   "do": "agentTool",
-   "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face972\", \"material\": \"polished-steel\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face951\", \"material\": \"polished-steel\"}"
   },
   {
    "do": "agentTool",
@@ -751,7 +736,22 @@
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face957\", \"material\": \"clear-glass\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face974\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face975\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face976\", \"material\": \"polished-steel\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face960\", \"material\": \"clear-glass\"}"
   },
   {
    "do": "agentTool",
@@ -781,12 +781,7 @@
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face713\", \"material\": \"varnished-wood\"}"
-  },
-  {
-   "do": "agentTool",
-   "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face727\", \"material\": \"varnished-wood\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face714\", \"material\": \"varnished-wood\"}"
   },
   {
    "do": "agentTool",
@@ -801,12 +796,12 @@
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face735\", \"material\": \"varnished-wood\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face730\", \"material\": \"varnished-wood\"}"
   },
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face749\", \"material\": \"varnished-wood\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face736\", \"material\": \"varnished-wood\"}"
   },
   {
    "do": "agentTool",
@@ -821,22 +816,27 @@
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face923\", \"material\": \"varnished-wood\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face752\", \"material\": \"varnished-wood\"}"
   },
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face937\", \"material\": \"varnished-wood\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face926\", \"material\": \"varnished-wood\"}"
   },
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face938\", \"material\": \"varnished-wood\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face940\", \"material\": \"varnished-wood\"}"
   },
   {
    "do": "agentTool",
    "tool": "set_model",
-   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face939\", \"material\": \"varnished-wood\"}"
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face941\", \"material\": \"varnished-wood\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$layer(House)\", \"surface\": \"Face942\", \"material\": \"varnished-wood\"}"
   },
   {
    "do": "wait",

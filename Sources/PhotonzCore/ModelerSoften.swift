@@ -267,10 +267,39 @@ extension ModelerBody {
 
     /// Whether a softened body as drawn is whole: its rounds sound and its
     /// triangles closed, with no edge left open or walked twice.
+    /// A body that is open itself (a face deleted, a sheet on the ground) is
+    /// whole when it is drawn open only there.
     func isWhole(_ built: ModelerSoftened) -> Bool {
         guard built.isSound else { return false }
         let sound = ModelerMeshSoundness(triangles: built.triangles.map(\.p), size: max(boundsSize(), 1e-6))
-        return sound.watertight
+        guard sound.tangledEdges == 0 else { return false }
+        return sound.openEdges == 0 || isOpenOnlyAtRims(built)
+    }
+
+    /// Whether every gap in a softened body as drawn is where the body is
+    /// open: along an edge only one face walks, or round the end of a round
+    /// that runs out at one.
+    func isOpenOnlyAtRims(_ built: ModelerSoftened) -> Bool {
+        let uses = edgeUses()
+        let rims = edges.keys.filter { uses[$0]?.count == 1 }
+        guard !rims.isEmpty else { return false }
+        let runs = rims.map { samples(of: $0, detail: .coarse) }
+        var rimCorners = Set<Int>()
+        for id in rims { if let e = edges[id] { rimCorners.formUnion([e.start, e.end]) } }
+        // Round each open corner a round ends at, how far it cuts in.
+        var ends: [(at: Vec3, reach: Double)] = []
+        for (id, _) in softenings ?? [:] {
+            guard let e = edges[id] else { continue }
+            for v in [e.start, e.end] where rimCorners.contains(v) { ends.append((position(v), softReach(id) * 1.01)) }
+        }
+        let near = max(1e-6, boundsSize() * 1e-3)
+        return ModelerSoftMesh.gaps(built.triangles.map(\.p)).allSatisfy { a, b in
+            let m = (a + b) * 0.5
+            if ends.contains(where: { (m - $0.at).length <= $0.reach }) { return true }
+            return runs.contains { run in
+                zip(run, run.dropFirst()).contains { Self.distance(from: m, toSegment: $0, $1) <= near }
+            }
+        }
     }
 
     /// Forgets softenings of edges that no longer exist.
@@ -502,6 +531,20 @@ enum ModelerSoftMesh {
 
     static func key(_ p: Vec3, _ q: Double = 1e-7) -> Key {
         Key(x: Int64((p.x / q).rounded()), y: Int64((p.y / q).rounded()), z: Int64((p.z / q).rounded()))
+    }
+
+    /// The triangle sides no other triangle meets, as drawn.
+    static func gaps(_ tris: [(Vec3, Vec3, Vec3)]) -> [(Vec3, Vec3)] {
+        struct Side: Hashable { var a: Key, b: Key }
+        var sides: [Side: (Vec3, Vec3)] = [:]
+        for t in tris {
+            for (p, q) in [(t.0, t.1), (t.1, t.2), (t.2, t.0)] {
+                let a = key(p), b = key(q)
+                if a == b { continue }
+                if sides.removeValue(forKey: Side(a: b, b: a)) == nil { sides[Side(a: a, b: b)] = (p, q) }
+            }
+        }
+        return Array(sides.values)
     }
 
     static func openEdges(_ tris: [(Vec3, Vec3, Vec3)]) -> Int {

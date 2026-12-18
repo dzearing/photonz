@@ -165,6 +165,11 @@ public enum ModelerStep: Hashable, Sendable {
     /// The edge passing nearest the point (within 5 cm) erased: two pieces
     /// of one flat face join again; a lone face goes.
     case erase(near: Vec3)
+    /// What is picked taken away, whatever it is, as SketchUp's Delete does
+    /// (`ModelerDelete.swift`): lines, edges (and the faces that needed
+    /// them), faces, the loose lines at a corner; `near`, the edge passing
+    /// nearest each point (within 5 cm) too.
+    case delete([ModelerPick], near: [Vec3] = [])
     /// The edge passing nearest the point (within 5 cm) divided into `into`
     /// equal pieces, leaving points to snap to (`ModelerDivide.swift`).
     case divide(near: Vec3, into: Int)
@@ -359,7 +364,7 @@ extension ModelerBody {
     mutating func keepRoundsWhole(since before: ModelerBody, after step: ModelerStep) throws {
         guard let map = softenings, !map.isEmpty else { return }
         switch step {
-        case .soften, .pushPull: return
+        case .soften, .pushPull, .delete: return
         default: break
         }
         let built = softened(detail: .coarse)
@@ -427,6 +432,14 @@ extension ModelerBody {
         case .erase(let p):
             guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
             return try erase(edge: e) ?? last ?? -1
+        case .delete(let picks, let near):
+            let found = try near.map { p -> ModelerPick in
+                guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
+                return .edge(e)
+            }
+            try delete(picks + found)
+            // The face the step before made, while it is still there.
+            return last.flatMap { faces[$0] != nil ? $0 : nil } ?? -1
         case .offset(let choice, let d, let round):
             return try offset(face(choice, last: last), by: d, round: round)
         case .offsetHole(let choice, let hole, let d, let round):
@@ -580,6 +593,7 @@ extension ModelerBody {
             subject = faceName(c)
         case .lines: subject = "the ground"
         case .erase, .divide: subject = "the edge"
+        case .delete: subject = "what was picked"
         case .resize: subject = "the model"
         case .transform: subject = "what was picked"
         case .transformSolid(let c, _, _): subject = "the solid with " + faceName(c)
@@ -626,7 +640,10 @@ extension ModelerBody {
             return "there is no edge there; the last answer lists the body's faces and their corners."
         case .wouldOpen:
             return "that edge is where two faces meet at an angle, so erasing it would open the solid; nothing was erased."
+        case .roundSeam:
+            return "that is the line a round face closes along, so it goes only with the face; nothing was deleted."
         case .nothingPicked:
+            if case .delete = step { return "there is nothing there to delete: name faces or edges that are in the body, or corners with loose lines." }
             if case .soften = step { return "no edge there can be softened: soften needs straight edges between two flat faces." }
             return "nothing is picked to move: name faces (and edges or corners) that are in the body; a copy needs at least one face."
         case .wouldBend:
@@ -974,7 +991,7 @@ extension AgentTools {
 
     static let modelerTool = AgentTool(
         name: "model_solid",
-        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, divide, split, pushPull, offset, soften (round or bevel), move/rotate/scale (copies), followPath, drawPath, reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures faces, sweeps, paths, cages, volume, size. Building to size: the Photonz skill, recipes/modeling.md.",
+        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, delete, divide, split, pushPull, offset, soften (round or bevel), move/rotate/scale (copies), followPath, drawPath, reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures faces, sweeps, paths, cages, volume, size. To size: the Photonz skill, recipes/modeling.md.",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
@@ -986,6 +1003,7 @@ extension AgentTools {
                 "points": ["type": "array", "description": "A polygon's or line's corners, [[x,y,z], ...]; in a cage step, point numbers."],
                 "line": ["type": ["string", "integer"]],
                 "erase": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+                "delete": ["type": ["integer", "array"], "description": "A face's id or a list ([] for none): it goes and leaves its edges as lines. \"edges\": [[x,y,z], ...] (a point on each) go too: a line across a flat face joins its pieces, an edge where faces meet takes those faces and opens the solid, a rounded edge goes sharp. All in one step."],
                 "divide": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "into": ["type": "integer", "minimum": 2, "maximum": 1000],
                 "split": ["type": ["string", "integer"]],
@@ -1004,7 +1022,7 @@ extension AgentTools {
                 "axis": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
                 "angle": ["type": "number"],
                 "factor": ["type": ["number", "array"]],
-                "edges": ["type": "array", "description": "Edge ids to move with a face; in a cage step, edges as [a, b] point pairs."],
+                "edges": ["type": "array", "description": "Edge ids to move with a face; for delete, a point on each; in a cage step, edges as [a, b] point pairs."],
                 "corners": ["type": "array", "items": ["type": "integer"]],
                 "whole": ["type": "boolean"],
                 "copies": ["type": "integer", "minimum": 1],
@@ -1068,7 +1086,7 @@ extension AgentTools {
         }
         let list = args["steps"]?.arrayValue ?? []
         guard !list.isEmpty || !call.arrange.isEmpty else {
-            return fail("say steps: a list of draw, line, erase, split, pushPull, offset, move, rotate, scale and followPath steps (or arrange, for parts).")
+            return fail("say steps: a list of draw, line, erase, delete, split, pushPull, offset, move, rotate, scale and followPath steps (or arrange, for parts).")
         }
         for (i, item) in list.enumerated() {
             switch modelerStep(item) {
@@ -1187,6 +1205,31 @@ extension AgentTools {
             guard let at = point("erase"), let at else { return fail("erase is a point on the edge, [x, y, z].") }
             return .success(.erase(near: at))
         }
+        if step["delete"] != nil {
+            func ids(_ key: String) -> [Int]? {
+                guard let raw = step[key] else { return [] }
+                if let n = raw.intValue ?? raw.stringValue.flatMap(Int.init) { return [n] }
+                guard let list = raw.arrayValue else { return nil }
+                let out = list.compactMap(\.intValue)
+                return out.count == list.count ? out : nil
+            }
+            guard let fs = ids("delete"), let cs = ids("corners") else {
+                return fail("delete is a face's id or a list of them ([] for none); corners is a list of ids.")
+            }
+            // An edge is named by a point on it, as erase and soften do, or
+            // by its id.
+            var es: [Int] = [], near: [Vec3] = []
+            for raw in step["edges"]?.arrayValue ?? [] {
+                if let n = raw.intValue { es.append(n); continue }
+                guard let xs = raw.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else {
+                    return fail("delete's edges are points on them, [[x, y, z], ...].")
+                }
+                near.append(Vec3(xs[0], xs[1], xs[2]))
+            }
+            let picks = fs.map { ModelerPick.face($0) } + es.map { .edge($0) } + cs.map { .vertex($0) }
+            guard !picks.isEmpty || !near.isEmpty else { return fail("say what to delete: faces by id, or edges by a point on each.") }
+            return .success(.delete(picks, near: near))
+        }
         if step["divide"] != nil {
             guard let at = point("divide"), let at else { return fail("divide is a point on the edge, [x, y, z].") }
             guard let n = step["into"]?.intValue, n >= 2, n <= 1_000 else {
@@ -1303,7 +1346,7 @@ extension AgentTools {
             guard let chosen = face(step["reverse"]), let f = chosen else { return fail("reverse is a face's id or last.") }
             return .success(.reverse(f))
         }
-        return fail("a step is a draw, a line, an erase, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a reverse, a smooth or a cage.")
+        return fail("a step is a draw, a line, an erase, a delete, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a reverse, a smooth or a cage.")
     }
 
     /// {"cage": id or "last", "do": what, ...}: one change to a smooth

@@ -424,6 +424,7 @@ extension EditorState {
             } else {
                 modeler.chooseBlueprint()
             }
+        case .modelerDelete: modeler?.deletePressed()
         case .modelerDeleteGuides: modeler?.deleteAllGuides()
         case .modelerDivide:
             guard let modeler else { break }
@@ -784,6 +785,7 @@ extension EditorState {
         case .modelerShowGrid, .modelerShowAxes, .modelerShowEdges, .modelerShowGroundShadow, .modelerShowGuides,
              .modelerShowBlueprints, .modelerHideRestOfModel, .modelerAddBlueprint:
             return modeler != nil
+        case .modelerDelete: return modeler?.canDelete ?? false
         case .modelerDeleteGuides: return !(modeler?.session.guides.isEmpty ?? true)
         case .modelerDivide: return modeler?.session.pickedEdge != nil
         case .modelerMakeSharp: return modeler?.pickedSoftening != nil

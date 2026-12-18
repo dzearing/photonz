@@ -225,6 +225,16 @@ extension ModelerSession {
         return roundsNotice(dropped)
     }
 
+    /// What a delete did to rounds, for the toast: the picked edge is only
+    /// sharp now, or a round beside an opening went; nil when neither.
+    public static func deleteNotice(_ steps: [ModelerStep], before: ModelerBody) -> String? {
+        guard steps.count == 1, case .delete(let picks, _)? = steps.first, before.softenings?.isEmpty == false else { return nil }
+        var trial = before
+        guard let done = try? trial.delete(picks) else { return nil }
+        if let words = roundsNotice(done.droppedRounds) { return words }
+        return done.madeSharp.isEmpty ? nil : "Made sharp, edge kept"
+    }
+
     /// The toast for `dropped`: how many, and why when they share a reason.
     public static func roundsNotice(_ dropped: [ModelerDroppedRound]) -> String? {
         guard let first = dropped.first else { return nil }

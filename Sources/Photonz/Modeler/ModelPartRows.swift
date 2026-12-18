@@ -234,6 +234,9 @@ struct ModelPartRows: View {
             if part.isGroup {
                 Button("Ungroup") { rowCommand(part) { $0.ungroup() } }
             }
+            Divider()
+            Button("Delete", role: .destructive) { rowCommand(part) { $0.deletePicked(); return true } }
+                .disabled(!tree.isEditable(part.id))
         }
         .playtestTarget(part.name, kind: .row,
                         detail: [part.isGroup ? "group" : "part", picked ? "picked" : nil, open ? "open" : nil,

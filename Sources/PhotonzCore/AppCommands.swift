@@ -310,6 +310,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerShowBlueprints = "modeler_show_blueprints"
     case modelerHideRestOfModel = "modeler_hide_rest_of_model"
     case modelerAddBlueprint = "modeler_add_blueprint"
+    case modelerDelete = "modeler_delete"
     case modelerDeleteGuides = "modeler_delete_guides"
     case modelerRoundCorners = "modeler_round_corners"
     case modelerKeepLevel = "modeler_keep_level"
@@ -1247,6 +1248,11 @@ public enum AppCommandTable {
                            .init("render", .amount(minimum: 0, maximum: 4),
                                  "Levels the canvas, the real-light render and export use, 0 to 4.")],
                  also: ["Subdivision Levels", "Levels", "Render Levels", "Viewport Levels"]),
+            // Delete (`ModelerDelete.swift`): whatever is picked goes, one
+            // step; also the Delete keys and every right-click menu.
+            make(.modelerDelete, "Delete", "Edit", .edit,
+                 needs: "something picked in the modelling view",
+                 also: ["Delete Line", "Delete Edge", "Delete Face", "Remove", "Erase", "Clear"]),
             make(.modelerDeleteGuides, "Delete Guides", "Edit", .edit,
                  needs: "guides laid with the Tape Measure in the modelling view",
                  also: ["Erase Guides", "Clear Guides", "Remove Guides", "Construction Lines"]),

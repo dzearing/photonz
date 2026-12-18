@@ -19,8 +19,12 @@ read `recipes/modeling.md` first.
   the face or past it: an area they close (the solid's edges count) becomes a
   face, a face they cross splits, lone lines stay. A `drawPath` ending on
   edges closes one too. `{"split": face, "from", "to"}`
-  is one straight cut. `{"erase": [x, y, z]}` takes away the edge within 5 cm
-  of the point, joining the two flat faces it divided. `{"divide": [x, y, z],
+  is one straight cut. `{"erase": [x, y, z]}` joins the two flat
+  faces either side of the edge within 5 cm of the point. `{"delete": id or [ids]}`
+  takes faces and leaves their edges (a solid opens into a bare shell);
+  `"edges": [[x, y, z], ...]` with it, or with `"delete": []`, takes edges: a
+  dividing one joins its faces, a bounding one takes them, a round goes sharp.
+  `{"divide": [x, y, z],
   "into": n}` cuts an edge into n equal pieces whose points shapes snap to.
 
 ## Push and pull
@@ -57,8 +61,7 @@ A thin-walled box or tube: draw the footprint, `offset` it by minus the wall
 thickness, then pull the outer ring (the face with `holes` 1, not `"last"`)
 up to the wall height. A closed-bottom vessel: pull the whole footprint up,
 `offset` its top face inward by the wall, and push that inner face down to
-leave the floor thickness. Check `volume` against the solid you would have
-had: a shell holds far less.
+leave the floor thickness.
 
 ## Openings
 
@@ -66,10 +69,9 @@ had: a shell holds far less.
   `pushPull` `"last"` by minus the wall's thickness. Both sides of the wall
   then show one more in `holes`.
 - An opening that reaches a face's edge (one down to the floor) cannot be
-  pushed through from that face yet. Draw it instead on the face it reaches:
-  a rectangle on the wall's bottom face (or top), crossing it at the
-  opening's width, then `pushPull` it by minus the opening's height (in,
-  up into the wall).
+  pushed through from that face yet. Draw it on the face it reaches: a
+  rectangle across the wall's bottom (or top) face, as wide as the opening,
+  then `pushPull` it by minus the opening's height (up into the wall).
 
 ## Moving, turning, copying
 
