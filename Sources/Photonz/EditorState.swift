@@ -4918,6 +4918,30 @@ final class EditorState {
         sizeWindowToImageIfReady()
     }
 
+    /// Hold the window at least `width` wide: its own minimum, which a
+    /// person's resize respects, and, when it is already narrower (a video
+    /// opened in a small window), widened now from its left edge. The column
+    /// left of the panel cannot go below this without cutting what is in it
+    /// (`EditorChromeLayout.editorWindowFloor`); SwiftUI's own minimum stops
+    /// at the outer frame and never sees a floor inside the editor's
+    /// GeometryReader, so the window is told directly.
+    func holdWindowWidth(atLeast width: CGFloat) {
+        guard let window = hostWindow, width > 0 else { return }
+        var minimum = window.contentMinSize
+        if minimum.width != width {
+            minimum.width = max(EditorChromeLayout.minWindowWidth, width)
+            window.contentMinSize = minimum
+        }
+        let content = window.contentRect(forFrameRect: window.frame)
+        guard content.width < width - 0.5 else { return }
+        var frame = window.frame
+        frame.size.width += width - content.width
+        if let visible = (window.screen ?? NSScreen.main)?.visibleFrame, frame.maxX > visible.maxX {
+            frame.origin.x = max(visible.minX, visible.maxX - frame.width)
+        }
+        window.setFrame(frame, display: true)
+    }
+
     /// Grow/shrink the host window to the just-opened image and record the zoom
     /// to apply once the canvas is laid out. No-op until a window + screen exist.
     private func sizeWindowToImageIfReady() {

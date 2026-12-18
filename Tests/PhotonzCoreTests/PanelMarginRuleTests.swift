@@ -114,4 +114,16 @@ struct PanelMarginRuleTests {
                 == "the panel is 12pt wider than its 264pt dock: a section in it is too wide "
                     + "to fit, so the panel spills over the canvas and off the window")
     }
+
+    /// The user's small video window of 2026-12-17: a 264pt panel starting at
+    /// 556pt in a 783pt window ends 37pt past the edge, though every row in
+    /// it keeps its margin.
+    @Test func aPanelPushedPastTheWindowIsCaught() {
+        let panel = CGRect(x: 556, y: 0, width: 264, height: 580)
+        #expect(PanelMarginRule.pastWindow(panel: panel, windowWidth: 783) == 37)
+        #expect(PanelMarginRule.pastWindowSentence(37)
+                == "the panel runs 37pt past the window's right edge, so what is in it is cut off")
+        #expect(PanelMarginRule.pastWindow(panel: panel, windowWidth: 820) == nil)
+        #expect(PanelMarginRule.pastWindow(panel: .zero, windowWidth: 100) == nil)
+    }
 }

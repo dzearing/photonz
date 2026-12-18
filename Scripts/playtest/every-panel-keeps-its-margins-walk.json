@@ -1,6 +1,6 @@
 {
   "out": "/tmp/photonz-playtest/every-panel-keeps-its-margins-walk",
-  "seed": "Every section of the right hand panel keeps the panel's 14pt margin on both sides, and no section makes the panel wider than its dock, at Next defaults with no flag changed. Filed by the user on 2026-09-23: the video sections had no side margins and nothing compared a panel against the design rules. The panelMargins step reads every labelled row and control the panel registers for walks, and every word and control accessibility can see, by frame, and fails on any that comes closer than 14pt to an edge.",
+  "seed": "Every section of the right hand panel keeps the panel's 14pt margin on both sides, and no section makes the panel wider than its dock, at Next defaults with no flag changed. Filed by the user on 2026-09-23: the video sections had no side margins and nothing compared a panel against the design rules. The panelMargins step reads every labelled row and control the panel registers for walks, and every word and control accessibility can see, by frame, and fails on any that comes closer than 14pt to an edge. Since 2026-12-17 the whole walk runs with the panel at its narrowest (260pt, the width every section was measured to fit), so a section too wide for it fails here, and the panelMargins step also fails a panel pushed past the window's right edge (the user's small video window that day).",
   "setup": {
     "forget": [
       "all"
@@ -17,6 +17,10 @@
     {
       "do": "wait",
       "seconds": 1.2
+    },
+    {
+      "do": "action",
+      "action": "dockNarrowest"
     },
     {
       "do": "tool",
@@ -247,7 +251,7 @@
     {
       "do": "describe",
       "stage": "8-a-screen-in-the-narrowest-dock",
-      "note": "The dock dragged in to its narrowest, 220pt. A row that cannot fit its label and control side by side puts the control under the label; nothing pushes the panel wider than the dock."
+      "note": "The dock dragged in to its narrowest, 260pt. A row that cannot fit its label and control side by side puts the control under the label; nothing pushes the panel wider than the dock."
     },
     {
       "do": "panelMargins",

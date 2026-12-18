@@ -109,6 +109,21 @@ public enum PanelMarginRule {
         return over > tolerance ? over : nil
     }
 
+    /// How far the panel runs past the window's right edge, or nil when it
+    /// ends inside it. A panel can keep every margin and still be cut: on
+    /// 2026-12-17 a small video window laid the whole panel out 37pt past
+    /// its edge, every row inside it measured fine, and the user saw the
+    /// Opacity field and the menus cut off.
+    public static func pastWindow(panel: CGRect, windowWidth: CGFloat) -> CGFloat? {
+        guard panel.width > 0 else { return nil }
+        let over = panel.maxX - windowWidth
+        return over > tolerance ? over : nil
+    }
+
+    public static func pastWindowSentence(_ over: CGFloat) -> String {
+        "the panel runs \(Breach.points(over)) past the window's right edge, so what is in it is cut off"
+    }
+
     public static func overflowSentence(_ over: CGFloat, dockWidth: CGFloat) -> String {
         "the panel is \(Breach.points(over)) wider than its \(Breach.points(dockWidth)) dock: "
             + "a section in it is too wide to fit, so the panel spills over the canvas and off the window"

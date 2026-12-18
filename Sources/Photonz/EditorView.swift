@@ -48,6 +48,13 @@ struct EditorView: View {
     @State private var arrowheadScaleDraft: CGFloat?
     /// Docked inspector width, set by the 1px left resize handle; persisted.
     @StoredSetting("inspector.width") private var panelWidth = 264.0
+    /// How narrow the column left of the panel turned out to go, read off the
+    /// running window the one time it matters: when the column would not give
+    /// way and pushed the panel past the window's edge, it is at its own
+    /// minimum, so its width then IS that minimum. Zero until that happens.
+    /// Raises the measured floor (`EditorChromeLayout.columnFloor`) when a
+    /// longer time on the transport makes the row wider than it was measured.
+    @State private var measuredColumnFloor: CGFloat = 0
     /// Anchors the active-tool accent circle so it slides between buttons.
     @Namespace private var toolbarNamespace
     /// False until the document has first appeared, so the inspector pane doesn't
@@ -96,8 +103,17 @@ struct EditorView: View {
         @Bindable var editorState = editorState
         GeometryReader { geo in
             let inspectorShown = editorState.isInspectorShown
+            // The width the panel is DRAWN at: the person's own, or narrower
+            // (never under its minimum) when the column beside it cannot give
+            // way, so the panel is never pushed past the window's right edge.
+            // When not even the minimum fits it folds away instead
+            // (`updateInspectorAutoCollapse`). The stored width is untouched.
+            let paneWidth = EditorChromeLayout.sidePaneWidth(
+                windowWidth: geo.size.width, preferred: self.panelWidth, columnFloor: columnFloor)
+                ?? min(EditorChromeLayout.sidePaneMaximumWidth,
+                       max(EditorChromeLayout.sidePaneMinimumWidth, self.panelWidth))
             // Width the canvas (and thus the floating toolbar) actually gets.
-            let canvasWidth = geo.size.width - (inspectorShown ? panelWidth + 1 : 0)
+            let canvasWidth = geo.size.width - (inspectorShown ? paneWidth + 1 : 0)
             // Canvas and side column side by side, and the timing strip ACROSS
             // THE BOTTOM of both (`next-motion-strip`). It spans the whole
             // window on purpose: a lag is a relationship between two bars, so
@@ -237,7 +253,7 @@ struct EditorView: View {
                     // Keep a transient over-wide toolbar off the panel; open
                     // while the slide into Edit draws the picture past the
                     // canvas's new frame, under the panel and the dock.
-                    .modifier(ViewEditSlideCanvasClip(panelReach: inspectorShown ? panelWidth + 1 : 0))
+                    .modifier(ViewEditSlideCanvasClip(panelReach: inspectorShown ? paneWidth + 1 : 0))
                     .viewEditSlideLayer(.canvasClip)
                     // What the capsule takes, so every other bottom overlay
                     // (the Measure hint, the crop pill, the legend) clears one
@@ -260,6 +276,14 @@ struct EditorView: View {
                     timelineDock(windowSize: geo.size)
                 }
                 }
+                // The column's width as laid out. Wider than the room the
+                // panel left it means it would not shrink any further and has
+                // pushed the panel past the window's edge: remember that width
+                // as its floor, and the panel narrows or folds to make room.
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width in
+                    noteColumnWidth(width, windowWidth: geo.size.width,
+                                    panelReach: inspectorShown ? paneWidth + 1 : 0)
+                }
                 // The docked inspector. The 1px resize handle is the panel's own
                 // LEADING EDGE (grouped here, not a separate sibling), so the two
                 // slide in together as one surface — the border used to pop in
@@ -274,7 +298,7 @@ struct EditorView: View {
                 ZStack {
                 if inspectorShown || editorState.isInspectorKeptBehindView {
                     HStack(spacing: 0) {
-                        InspectorResizeHandle(width: $panelWidth)
+                        InspectorResizeHandle(width: $panelWidth, drawn: paneWidth)
                             // Only the 1px border runs edge-to-edge under the
                             // title bar; the panel's SCROLL content stays inset so
                             // its top row isn't clipped / unreachable.
@@ -287,7 +311,7 @@ struct EditorView: View {
                             // in what waited for play to stop (`PanelPlayHold`).
                             .playtestHover("panel") { editorState.notePointerInPanel($0) }
                             .modifier(PanelLengthUnit())
-                            .frame(width: panelWidth)
+                            .frame(width: paneWidth)
                             .tutorialAnchor(.panel)
                     }
                     .frame(width: inspectorShown ? nil : 0, alignment: .leading)
@@ -337,8 +361,8 @@ struct EditorView: View {
                     ColorDropNoteOverlay(
                         bounds: frame,
                         panel: inspectorShown
-                            ? CGRect(x: frame.maxX - panelWidth, y: frame.minY,
-                                     width: panelWidth, height: frame.height)
+                            ? CGRect(x: frame.maxX - paneWidth, y: frame.minY,
+                                     width: paneWidth, height: frame.height)
                             : nil)
                 }
                 .allowsHitTesting(false)
@@ -355,7 +379,7 @@ struct EditorView: View {
                 if Experiments.shared.askEnabled, inspectorShown {
                     GeometryReader { window in
                         let frame = window.frame(in: .global)
-                        AskHistoryCardOverlay(bounds: frame, panelLeft: frame.maxX - panelWidth - 1)
+                        AskHistoryCardOverlay(bounds: frame, panelLeft: frame.maxX - paneWidth - 1)
                     }
                 }
             }
@@ -408,6 +432,22 @@ struct EditorView: View {
             // initial size too, so opening small starts collapsed.
             .onChange(of: geo.size.width, initial: true) { _, width in
                 updateInspectorAutoCollapse(width: width)
+                // The window may have come along after the floor was set (a
+                // document opened into it), so it is held again here.
+                holdWindowFloor(windowWidth: width)
+            }
+            // The column's floor moves with the document (a video's transport
+            // sits beside the panel) and with what the window measured, and
+            // the panel may have to fold, or may come back, at the same width.
+            .onChange(of: columnFloor) { _, _ in
+                updateInspectorAutoCollapse(width: geo.size.width)
+            }
+            .onChange(of: timelineSitsBesidePanel) { _, _ in measuredColumnFloor = 0 }
+            .onChange(of: columnFloor, initial: true) { _, _ in
+                holdWindowFloor(windowWidth: geo.size.width)
+            }
+            .onChange(of: inspectorShown) { _, _ in
+                holdWindowFloor(windowWidth: geo.size.width)
             }
             // Arm the show/hide animation one runloop after the document first
             // loads (the same pass that inserts the pane at its opening state),
@@ -454,7 +494,12 @@ struct EditorView: View {
         // Fill the window even in the empty state — the HStack otherwise hugs
         // the toolbar's width and the background paints as a visible column
         // against the window's own background.
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        //
+        // The window cannot be made narrower than the column needs on its own
+        // (a video's transport row); between that and the room for the panel
+        // too, the panel folds away (`EditorChromeLayout.editorWindowFloor`).
+        .frame(minWidth: EditorChromeLayout.editorWindowFloor(columnFloor: columnFloor),
+               maxWidth: .infinity, maxHeight: .infinity)
         // New Window's front door, over the whole window, title bar band and
         // all: a window with no document has no canvas, no tool bar and no
         // panel to show (`ui-entry-wt.html`, step 2).
@@ -1642,7 +1687,8 @@ struct EditorView: View {
     /// `EditorState` because the button that overrides it is in the window's
     /// title bar, outside this view's tree.
     private func updateInspectorAutoCollapse(width: CGFloat) {
-        if EditorChromeLayout.shouldAutoCollapseInspector(windowWidth: width) {
+        if EditorChromeLayout.sidePaneWidth(windowWidth: width, preferred: panelWidth,
+                                            columnFloor: columnFloor) == nil {
             // Too narrow: hide, remembering that WE hid it (not the user).
             if editorState.isLayersPanelVisible {
                 editorState.isLayersPanelVisible = false
@@ -1653,6 +1699,50 @@ struct EditorView: View {
             editorState.isLayersPanelVisible = true
             editorState.isInspectorAutoHidden = false
         }
+    }
+
+    /// Whether a video's timeline and transport sit under the picture,
+    /// beside a full height panel, rather than across the whole window.
+    private var timelineSitsBesidePanel: Bool {
+        editorState.motionStripPhase != .none
+            && PanelColumn.timelineUnderPictureOnly(
+                documentHasTime: editorState.motionStripMeasuresADocument,
+                switchOn: Experiments.shared.panelRunsFullHeightEnabled)
+    }
+
+    /// How narrow the column left of the panel can go: the measured floor for
+    /// what it holds, or what this window measured, whichever is wider.
+    private var columnFloor: CGFloat {
+        max(EditorChromeLayout.columnFloor(documentHasTime: timelineSitsBesidePanel),
+            measuredColumnFloor)
+    }
+
+    /// Hold the window at the column's floor, or, when the person has asked
+    /// for the panel on a window too narrow for it beside the column (the
+    /// title bar's toggle keeps a panel the person asks for), widen the window
+    /// enough for both rather than cut either. Once it fits, the floor drops
+    /// back to the column's, so narrowing the window folds the panel again.
+    private func holdWindowFloor(windowWidth: CGFloat) {
+        var floor = EditorChromeLayout.editorWindowFloor(columnFloor: columnFloor)
+        if editorState.isInspectorShown, columnFloor > 0,
+           EditorChromeLayout.sidePaneWidth(windowWidth: windowWidth, preferred: panelWidth,
+                                            columnFloor: columnFloor) == nil {
+            floor = max(floor, EditorChromeLayout.editorWindowFloor(
+                columnFloor: columnFloor + EditorChromeLayout.sidePaneHandleWidth
+                    + EditorChromeLayout.sidePaneMinimumWidth))
+        }
+        editorState.holdWindowWidth(atLeast: floor)
+    }
+
+    /// Raise the column's floor when it held its ground against the window
+    /// (`measuredColumnFloor`). Only while the panel is really in place: in
+    /// the middle of the slide between View and Edit the column is being
+    /// drawn at a width nobody chose.
+    private func noteColumnWidth(_ width: CGFloat, windowWidth: CGFloat, panelReach: CGFloat) {
+        guard panelReach > 0, editorState.viewEditSlide == nil,
+              width + panelReach > windowWidth + 0.5,
+              width > columnFloor + 0.5, width < windowWidth else { return }
+        measuredColumnFloor = width.rounded(.up)
     }
 
     // MARK: Toolbar overflow model

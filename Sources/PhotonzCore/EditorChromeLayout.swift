@@ -661,4 +661,53 @@ public enum EditorChromeLayout {
     public static func shouldAutoCollapseInspector(windowWidth: CGFloat) -> Bool {
         windowWidth < inspectorAutoCollapseWidth
     }
+
+    // MARK: The side pane is never clipped
+
+    /// The narrowest the side pane is drawn, by the person's drag or by a
+    /// small window. Measured, not guessed: on 2026-12-17, with the pane held
+    /// at the old 220pt, an arrow's style grid and the Measure tool's section
+    /// would not go below 258pt and a text layer's below 239.5pt, so the pane
+    /// grew past its dock and off the window. Every control fits at this width.
+    public static let sidePaneMinimumWidth: CGFloat = 260
+    /// The widest the person can drag the pane.
+    public static let sidePaneMaximumWidth: CGFloat = 480
+    /// The hairline on the pane's leading edge that the person drags.
+    public static let sidePaneHandleWidth: CGFloat = 1
+
+    /// How narrow the column left of the pane can go before something in it
+    /// is cut: nothing on a picture (the tool bar is an overlay and fits
+    /// itself), and on a document with time the transport row under the
+    /// picture, whose volume, buttons, times and 180pt scrubber measured 556pt
+    /// at a 783pt window on 2026-12-17. A running window measures its own
+    /// column and raises this when the times are longer.
+    public static func columnFloor(documentHasTime: Bool) -> CGFloat {
+        documentHasTime ? 560 : 0
+    }
+
+    /// How wide to draw the side pane, or nil when it folds away.
+    ///
+    /// The person's own width when the window has room; narrower, down to
+    /// `sidePaneMinimumWidth`, when the column beside it cannot give way any
+    /// further; folded when not even the minimum fits, or below
+    /// `inspectorAutoCollapseWidth` as before. The pane and the column never
+    /// add up to more than the window, so the pane is never drawn past its
+    /// right edge. What the person stored is untouched: the window growing
+    /// back draws their width again.
+    public static func sidePaneWidth(windowWidth: CGFloat, preferred: CGFloat,
+                                     columnFloor: CGFloat) -> CGFloat? {
+        guard !shouldAutoCollapseInspector(windowWidth: windowWidth) else { return nil }
+        let wanted = min(sidePaneMaximumWidth, max(sidePaneMinimumWidth, preferred))
+        let room = (windowWidth - max(0, columnFloor) - sidePaneHandleWidth).rounded(.down)
+        guard room >= sidePaneMinimumWidth else { return nil }
+        return min(wanted, room)
+    }
+
+    /// The narrowest the editor window may be made: the general floor, or the
+    /// column's own floor when that is wider. Below the room for the column
+    /// AND the pane the pane folds away (`sidePaneWidth`), so the window only
+    /// has to hold the column.
+    public static func editorWindowFloor(columnFloor: CGFloat) -> CGFloat {
+        max(minWindowWidth, columnFloor.rounded(.up))
+    }
 }

@@ -1075,10 +1075,16 @@ struct DockHeaderChip: View {
 /// the value persists via the caller's `@AppStorage` binding.
 struct InspectorResizeHandle: View {
     @Binding var width: Double
+    /// The width the panel is drawn at right now, which a small window can
+    /// make narrower than the stored one (`EditorChromeLayout.sidePaneWidth`).
+    /// A drag starts from what the person sees.
+    var drawn: CGFloat? = nil
     @State private var dragStartWidth: Double?
 
-    static let minWidth: Double = 220
-    static let maxWidth: Double = 480
+    /// The narrowest a drag takes the panel: the width every section was
+    /// measured to fit (`EditorChromeLayout.sidePaneMinimumWidth`).
+    static let minWidth = Double(EditorChromeLayout.sidePaneMinimumWidth)
+    static let maxWidth = Double(EditorChromeLayout.sidePaneMaximumWidth)
 
     var body: some View {
         Divider()
@@ -1096,8 +1102,9 @@ struct InspectorResizeHandle: View {
                     .gesture(
                         DragGesture(coordinateSpace: .global)
                             .onChanged { value in
-                                let base = dragStartWidth ?? width
-                                if dragStartWidth == nil { dragStartWidth = width }
+                                let start = drawn.map(Double.init) ?? width
+                                let base = dragStartWidth ?? start
+                                if dragStartWidth == nil { dragStartWidth = start }
                                 // Dragging left (negative dx) widens the right panel.
                                 width = min(Self.maxWidth, max(Self.minWidth, base - value.translation.width))
                             }

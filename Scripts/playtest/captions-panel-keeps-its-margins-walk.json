@@ -157,7 +157,7 @@
     {
       "do": "describe",
       "stage": "3a-the-clip-in-the-narrowest-dock",
-      "note": "The clip's Properties (its clip line and Centre, picked from Animate a property), Time and Sound rows at 220pt: a value that cannot sit beside its name drops under it, so Centre keeps its name and px never wraps, and a long clip name is cut short before its times are."
+      "note": "The clip's Properties (its clip line and Centre, picked from Animate a property), Time and Sound rows at 260pt: a value that cannot sit beside its name drops under it, so Centre keeps its name and px never wraps, and a long clip name is cut short before its times are."
     },
     {
       "do": "panelMenu",
@@ -209,7 +209,7 @@
     {
       "do": "describe",
       "stage": "3-the-narrowest-dock",
-      "note": "The dock at its narrowest, 220pt: the bars share what width there is and cut a label short before the panel grows."
+      "note": "The dock at its narrowest, 260pt: the bars share what width there is and cut a label short before the panel grows."
     },
     {
       "do": "reveal",

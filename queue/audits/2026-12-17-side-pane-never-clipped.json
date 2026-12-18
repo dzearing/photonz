@@ -1,0 +1,28 @@
+{
+  "feature": "The side pane is never clipped",
+  "epic": "",
+  "summary": "A small window no longer pushes the side pane off its right edge. The pane narrows to fit, down to a 260pt minimum every section was measured to fit; below that it folds away (the title bar toggle stays). A video window cannot be made narrower than its transport row, and asking for the pane on a window too narrow for it widens the window instead of cutting anything.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures from the probe at the window widths named; measured with the walk's panelMargins readout, which now also fails a pane that runs past the window's edge.",
+  "switched": {},
+  "try": [
+    { "do": "Before: a recording in Edit with a 783pt wide window. The pane was laid out 37pt past the window's right edge, so Speed, Sound and every menu were cut.", "shot": "2026-12-17-side-pane-before-video-783-sc.png" },
+    { "do": "Open a recording, pick a graphic on it, and drag the window's right edge in to about 820pt wide. The pane narrows to fit and ends on the window's edge; Opacity, Blending and Add Key are whole.", "shot": "2026-12-17-side-pane-after-video-822-sc.png" },
+    { "do": "Keep dragging in. Below the room for the pane at its minimum beside the transport, the pane folds away; the toggle in the title bar is still there.", "shot": "2026-12-17-side-pane-after-video-783-folded-sc.png" },
+    { "do": "Click the pane toggle in the title bar on that narrow window. The window widens just enough for the pane rather than cutting it.", "shot": "2026-12-17-side-pane-after-asked-for-widens-sc.png" },
+    { "do": "Try to drag a video window narrower than about 560pt. It stops there, so the transport row is never cut.", "shot": "2026-12-17-side-pane-after-video-floor-560-sc.png" },
+    { "do": "On a picture, pick an arrow and drag the pane's left edge as far right as it goes. It stops at 260pt and the arrow styles grid fits; before, it went to 220pt and the grid pushed the pane off the window.", "shot": "2026-12-17-side-pane-after-arrow-at-260-sc.png" },
+    { "do": "Open a model in the modelling view with the pane at its narrowest. Width, Finish, Units and Precision all fit.", "shot": "2026-12-17-side-pane-after-modelling-at-260-sc.png" }
+  ],
+  "evaluate": [
+    "Is 260pt a minimum you would still want to drag the pane down to, or should it simply be fixed at its 264pt default?",
+    "On a small video window, is folding the pane the right call, or would you rather the window refused to get that narrow while the pane is open?",
+    "When you ask for the pane on a narrow window, is the window widening itself welcome, or surprising?"
+  ],
+  "rough": [
+    "The acceptance asked for a unit test that renders every inspector section offscreen at the minimum. The app's views have no test target (only the core, render and media modules do), so that check lives in the walk check instead: every-panel-keeps-its-margins-walk now runs every section at the 260pt minimum and fails on a section wider than the pane or a pane past the window's edge. The rule itself (pane width, fold, window floor) is unit tested in SidePaneFitTests.",
+    "Before picture of the arrow at 220pt: 2026-12-17-side-pane-before-arrow-at-220-sc.png. At 220pt the arrow and Measure sections measured 258pt and a text layer 239.5pt, which is where 260 comes from.",
+    "The video transport's floor is a measured 560pt; a running window raises it if a longer time readout makes the row wider (it reads the column's width when the column refuses to shrink).",
+    "At the 260pt minimum a recording clip's Speed and Fade menus end 12.9pt from the pane's edge rather than 14pt (a tenth of a point under the margin rule's tolerance). Nothing is cut; left in this task's log.",
+    "No mock covers the pane's minimum width or the window's minimum size."
+  ]
+}

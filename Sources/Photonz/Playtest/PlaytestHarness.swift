@@ -4719,7 +4719,13 @@ private final class Run {
             if let over {
                 verdict = PanelMarginRule.overflowSentence(over, dockWidth: dock) + "; " + verdict
             }
-            if (!breaches.isEmpty || over != nil) && !reportOnly {
+            let windowWidth = (try? requireWindow())?.contentView?.bounds.width ?? .infinity
+            let pastWindow = PanelMarginRule.pastWindow(panel: PanelEdgeProbe.shared.panel,
+                                                        windowWidth: windowWidth)
+            if let pastWindow {
+                verdict = PanelMarginRule.pastWindowSentence(pastWindow) + "; " + verdict
+            }
+            if (!breaches.isEmpty || over != nil || pastWindow != nil) && !reportOnly {
                 throw Failure(description: verdict)
             }
             note(number, step.name, verdict, state: margins)
@@ -16491,6 +16497,7 @@ private final class Run {
         }
         let state: [String: Any] = [
             "panelLeft": Self.round2(panel.minX), "panelWidth": Self.round2(panel.width),
+            "windowWidth": Self.round2(content.bounds.width),
             "dockWidth": Double(EditorState.persistedInspectorWidth),
             "margin": Double(PanelMarginRule.margin),
             "items": rows,
