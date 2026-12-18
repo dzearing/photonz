@@ -73,6 +73,13 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// The edges no face walks that are kept all the same: loose lines.
     public var wires: Set<Int> { looseEdges ?? [] }
 
+    /// Nothing but loose lines or paths so far, no face and no sweep: a new
+    /// model the view holds until its first face, since there is nothing to
+    /// draw on the picture yet.
+    public var holdsOnlyLines: Bool {
+        faces.isEmpty && (sweeps ?? [:]).isEmpty && (paths != nil || !wires.isEmpty)
+    }
+
     /// Two points closer than this are the same point (metres).
     public static let tolerance = 1e-7
 

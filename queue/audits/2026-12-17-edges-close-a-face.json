@@ -1,0 +1,46 @@
+{
+ "feature": "Edges that close an area make a face, the way SketchUp does",
+ "epic": "modeler-3d",
+ "summary": "A line, or a Pen curve, that closes an area now makes a face, and that face pushes and pulls like any other. Your case works by hand: an L pulled up 1 m, two Line clicks across its notch, and a triangle appears flush with the top. Push it down to the floor and the notch fills into one solid block of 7 faces. The solid's own edges count when a loop closes, on the ground, on a face, or on a face's plane past its edge. A line across a face still splits it. A line that closes nothing now stays as a loose edge you can see, click and snap to, where before it was refused or dropped, and a later line can close it into a face. Each Line click now lands its segment at once, like SketchUp, so the face appears the moment the loop closes. The agent's model_solid draws lines the same way (line on a face or on \"ground\"), and a Pen path whose ends land on edges closes a face too.",
+ "setup": "Photonz Probe built from this commit, release Next, no flag changed. Every picture is the probe's own window during a scripted walk (Scripts/playtest.sh) driving the real tools by key and click: L for Line, P for Push Pull, N for Pen, clicks and drags at model points. Screen unlocked.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Model a Solid on a blank picture, press L and click the six corners of an L on the ground, back to the first. Each segment lands as an edge and the last one closes the face. Push Pull it up 1 m.",
+   "shot": "2026-12-17-edges-close-a-face-1-l-block-sc.png"
+  },
+  {
+   "do": "Your report: Line from the tip of one arm to the tip of the other, across the notch (clicked from the top view so the corners cannot be mistaken for the walls under them). A triangle face appears flush with the top. Hold Push Pull over it and it highlights like any face.",
+   "shot": "2026-12-17-edges-close-a-face-2-notch-closed-sc.png"
+  },
+  {
+   "do": "Push the triangle down to the floor. The notch fills and the L becomes one block: 7 faces, 2 by 2 by 1 m.",
+   "shot": "2026-12-17-edges-close-a-face-3-notch-filled-sc.png"
+  },
+  {
+   "do": "Undo back to the L, press N and draw a Pen curve from one arm's corner to the other's, bowing out past the diagonal. From the top view the clicks land on the ground, so the curve closes a curved face against the L's own bottom edges. Push Pull highlights it.",
+   "shot": "2026-12-17-edges-close-a-face-5-curve-closed-sc.png"
+  },
+  {
+   "do": "Pull the curved face up 1 m. It stands as a curved wall and joins the L flush at the top, one solid. Note the hard lines down the wall: see rough.",
+   "shot": "2026-12-17-edges-close-a-face-6-curved-wall-sc.png"
+  }
+ ],
+ "evaluate": [
+  "Does the triangle across the notch appear where and when you expected, on the second click?",
+  "Each Line click now lands its segment as an edge straight away, so an unfinished outline stays as loose lines when you switch tools. Is that how you want it (it is SketchUp's way)?",
+  "A face pulled UP from the notch stands as its own prism touching the L only along edges, while pushed DOWN it fills the notch into the L. Is that the right split?",
+  "Is the curved wall usable as it is while its facet lines are fixed, or should a Pen curve wait until the wall comes out smooth?"
+ ],
+ "rough": [
+  "Before: reproduced through the app's own input path (ModelerSession press and release, as a click in the view sends them) on an L 2x2 with its notch pulled up 1 m. Clicks at (2,1,1) and (1,1,2) gave no step and the line carried on; the line step threw outsideFace, and the agent's line step was refused with 'the shape or line lies outside face 13'. No before picture: the old probe build was replaced before the audit, so the before state is this repro, logged in the task.",
+  "The curved wall shows a hard line at every facet (53 faces for one curve). Edges are lines or arcs only, so the Pen curve is cut into straight pieces, and every edge is drawn. Folded into a-closed-curved-shape-drawn-with-the-pen-can-be, which already asks for Pen walls with no visible facets.",
+  "In the iso view a click aimed at a notch corner can land on the wall under it ('On face'), and then the line is projected onto the top's plane and stays a loose line rather than closing the triangle. Clicking the corner as an endpoint closes it, as the walk does from the top view. Not filed: it is how inference picks today, not this change.",
+  "A first Line click on an empty model made nothing in the app at first: the view only held 'paths' for a model with no face yet, and loose edges are not paths, so the first segment was refused with 'Can't do that here'. Found by the walk, fixed (ModelerBody.holdsOnlyLines, used by ModelerController.apply) and unit tested.",
+  "A second loop closed against a flat sheet (not a solid) falls back to loose lines when its own copy would sit on the sheet's edge; and a box moved onto such a sheet overlaps it. Filed as a-solid-moved-onto-a-flat-sheet-lying-in-one-of; the combination kit names it as a known issue.",
+  "A face pulled up off the ground that lands exactly on a solid's faces joins it (fuse) only for straight-edged solids landing exactly; a curved or near landing stays a separate piece.",
+  "The agent's model_solid on a new model that only draws loose lines is refused with 'the steps left no faces to draw.'; the agent closes the loop in the same call instead.",
+  "The seeded fuzz in the modeler suites fails about 3 runs in 8 on unchanged main too (a loop that crosses itself, an arc corner off its circle). Pre-existing, filed as a-shape-drawn-across-a-face-edge-always-lands-th.",
+  "Clips: queue/reels/2026-12-18-edges-close-a-face-an-l-drawn-by-hand-a-line-across-its-notc.mp4 and queue/reels/2026-12-18-edges-close-a-face-a-pen-curve-between-the-l-s-corners-close.mp4 (walk footage at Next defaults)."
+ ]
+}

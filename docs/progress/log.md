@@ -24867,3 +24867,10 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Probe meter: `modelerGesture` with `measureFrames` and `seconds` drives one move per refresh and reports frames, drops and input-to-frame (`ModelerOrbitFrames`, `ModelerFrameMeter`).
 - Seeded the flaky MaterialRepeatTests repeat test that turned main red.
 - Open: a 40-120 ms system wait early in the first gesture; the 254-part car still to measure.
+
+## 2026-12-17: edges that close an area make a face (go loop)
+
+- Lines and Pen curves that close an area on a plane now make a face, the solid's own edges included (`ModelerCloseLoops.swift`: `drawEdges(_:on:)`, `closingFace(of:)`, `fuseOnto`). A line across a face still splits it; a line that closes nothing stays as a loose edge (`ModelerBody.wires`) until a later one closes it. The Line tool lands each click's segment at once (SketchUp style). Agent: `line` on a face or `"ground"`, `.lines` step.
+- A new model holding only loose lines waits for its first face (`ModelerBody.holdsOnlyLines`, used by `ModelerController.apply`): without it the first Line click on an empty model said "Can't do that here". The walk found it; the core tests could not.
+- Tests: `ModelerCloseLoopTests`; combination kit learned sheets and loose edges. Audit: `queue/audits/2026-12-17-edges-close-a-face.json`, two reels.
+- Open: a Pen curve's wall shows a line per facet (folded into a-closed-curved-shape-drawn-with-the-pen-can-be); a second loop against a flat sheet (a-solid-moved-onto-a-flat-sheet-lying-in-one-of); the modeler fuzz flakes on main too (a-shape-drawn-across-a-face-edge-always-lands-th).

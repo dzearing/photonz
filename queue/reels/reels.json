@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-18-edges-close-a-face-a-pen-curve-between-the-l-s-corners-close.mp4",
+    "title": "Edges close a face: a Pen curve between the L's corners closes a curved face that pulls up into a wall",
+    "added": "2026-12-18T04:46:18.117Z",
+    "task": "edges-that-close-an-area-make-a-face-sketchup-st",
+    "madeOn": "0.31.0, Photonz Next probe",
+    "kind": "after",
+    "notes": "From the top view the Pen's clicks land on the ground, so the curve closes against the L's own bottom edges; Push Pull 1 m stands a curved wall that fuses flush with the L's top. The wall shows a hard line per facet (follow-up filed)."
+  },
+  {
+    "file": "2026-12-18-edges-close-a-face-an-l-drawn-by-hand-a-line-across-its-notc.mp4",
+    "title": "Edges close a face: an L drawn by hand, a line across its notch makes a triangle, pushed down it fills the notch",
+    "added": "2026-12-18T04:46:17.098Z",
+    "task": "edges-that-close-an-area-make-a-face-sketchup-st",
+    "madeOn": "0.31.0, Photonz Next probe",
+    "kind": "after",
+    "notes": "Walk footage at Next defaults: Line draws the L segment by segment (each lands as an edge, the last closes the face), Push Pull 1 m, two Line clicks from the top view close the notch triangle flush with the top, Push Pull down fills the notch into one 7-face block."
+  },
+  {
     "file": "2026-12-17-a-sports-car-built-in-the-modeler-draft-2.mp4",
     "title": "A sports car built in the modeler (draft 2)",
     "added": "2026-12-17T16:07:41.735Z",

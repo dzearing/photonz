@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T14:30:28.263Z",
-  "updated": "2026-12-16T13:20:42.993Z",
+  "updated": "2026-12-18T04:46:35.778Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by sweep-a-curved-profile-along-any-curved-path-the slice 3: a closed flat Pen drawing is kept as a SHAPE (ModelerBody.paths, a closed ModelerSweepPath of true cubics, ModelerBody.isShape) rather than a B-rep face, because the kernel edges (ModelerCurve) are only lines and arcs; push-pull, imprint and offset would each need a cubic edge kind (or a Bezier cylinder surface for the side walls). Follow Path already carries shapes as profiles.",
@@ -31,6 +31,10 @@
     {
       "t": "2026-12-16T13:20:42.992Z",
       "note": "seq 27.5 -> 40"
+    },
+    {
+      "t": "2026-12-18T04:46:35.777Z",
+      "note": "2026-12-17 (edges-that-close-an-area-make-a-face-sketchup-st): a Pen curve whose ends land on a plane's edges now closes a face (ModelerBody.closingFace in ModelerCloseLoops.swift, samples the path with joints(detail: .standard) into straight edges), and Push Pull raises it, but the wall shows a hard line at every facet: 53 faces for one curve (queue/audits/2026-12-17-edges-close-a-face-6-curved-wall-sc.png). Edges are only lines or arcs and edgeLines draws every edge. The fix this task needs applies there too: fit the curve with arcs, or mark the facet seams soft through Push Pull."
     }
   ]
 }

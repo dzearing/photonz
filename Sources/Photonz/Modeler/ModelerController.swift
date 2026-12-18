@@ -809,9 +809,10 @@ final class ModelerController {
             var label = "Can't do that here"
             do {
                 try trial.run(steps)
-                // A new model with only lines and paths so far: nothing to
-                // draw yet, so the view holds them.
-                if layerID == nil, openPart == nil, trial.faces.isEmpty, (trial.sweeps ?? [:]).isEmpty, trial.paths != nil {
+                // A new model with only lines and paths so far (a Line
+                // click lands a loose edge): nothing to draw yet, so the
+                // view holds them until a face closes.
+                if layerID == nil, openPart == nil, trial.holdsOnlyLines {
                     heldSteps = held + steps
                     session.replaceBody(trial)
                     bump()

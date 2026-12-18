@@ -310,4 +310,16 @@ struct ModelerCloseLoopTests {
         #expect(ground.faces.count == 1)
         #expect(ground.check().isEmpty)
     }
+
+    @Test("A new model holding only loose lines or paths waits for its first face; once a face is made it is a model")
+    func onlyLinesSoFar() throws {
+        #expect(!ModelerBody().holdsOnlyLines)
+        var lines = ModelerBody()
+        try lines.run([.lines([Vec3(0, 0, 0), Vec3(2, 0, 0)], on: .ground)])
+        #expect(lines.faces.isEmpty)
+        #expect(lines.holdsOnlyLines)
+        try lines.run([.lines([Vec3(2, 0, 0), Vec3(0, 0, 1), Vec3(0, 0, 0)], on: .ground)])
+        #expect(lines.faces.count == 1)
+        #expect(!lines.holdsOnlyLines)
+    }
 }
