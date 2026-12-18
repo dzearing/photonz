@@ -25668,3 +25668,19 @@
 {"t":"2026-12-18T19:20:09.621Z","ev":"task_note","id":"smooth-modelling-by-shaping-a-cage-subdivision-s"}
 {"t":"2026-12-18T19:20:24.539Z","ev":"task_created","id":"an-agent-reads-every-point-of-a-big-cage-and-mak","priority":"p2-normal","title":"An agent reads every point of a big cage and makes one from a list of rings"}
 {"t":"2026-12-18T19:20:24.753Z","ev":"task_done","id":"smooth-modelling-by-shaping-a-cage-subdivision-s","from":"in_progress","note":"Smooth objects are shaped fully by hand: extrude, inset, slide and crease by pointer or number, ring picking, openings and bridging, each one undo and each an agent tool. A 5,116 quad cage holds 118 to 120 fps while a point is dragged. Audit 2026-12-18-cage-finished; commit cc0e0baad; full tests green; both briefs pass."}
+{"t":"2026-12-18T19:20:52.394Z","ev":"task_started","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle","title":"Placing a 3D model on the canvas has its own clear tools: its box fits what you see, nothing ever clips, and no 2D-only skewing","priority":"p1-high"}
+{"t":"2026-12-18T19:22:59.675Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T19:27:06.261Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T19:32:02.587Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T19:42:19.587Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T20:37:02.375Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T20:41:44.684Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T22:52:08.420Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T22:52:08.511Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T22:52:08.602Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T22:52:08.689Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T22:52:08.779Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T22:52:08.870Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T22:52:08.958Z","ev":"task_walks","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle","walks":[]}
+{"t":"2026-12-18T23:04:46.409Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
+{"t":"2026-12-18T23:04:46.559Z","ev":"task_done","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle","from":"in_progress","note":"A 3D model's box sits on what you see within 2 pt in every case, nothing is cut at any turn or size, and its chip is Size, 3D, Sit on Floor, Frame to Fit. Align, group drags, copies and the tag after Done fixed with it."}
