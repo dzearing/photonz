@@ -1,0 +1,27 @@
+{
+  "id": "one-line-that-closes-two-areas-at-once-makes-bot",
+  "title": "One line that closes two areas at once makes both faces",
+  "goal": "Drawing a ramp over a step, the second sloping line closes the far side and the slope together, but only the side becomes a face and the slope stays open. In SketchUp both fill in.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 109.6875,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T07:40:21.183Z",
+  "updated": "2026-12-18T07:40:21.186Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced in core on 2026-12-17: ModelerLineSnapTests.stepped() has 8 faces; the line (0,2,2.3)-(0,0.8,4.335) makes 9, then (2.37,2,2.3)-(2.37,0.8,4.335) makes 10, where 11 is right. ModelerSession.landing stops at the first plane that makes a face, because a second .lines step on the slope plane is a stroke over an edge already there: closeUnchecked returns early when newEdges is empty. Found while doing the-line-tool-snaps-to-every-corner-you-can-see.",
+  "acceptance": [
+    "On a step, a line down each side from the tall top corner to the low far corner makes both side triangles and the slope",
+    "Drawing over an edge that is already there fills an open flat area it borders, and changes nothing when there is none",
+    "The modeler combination and fuzz tests stay green"
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T07:40:21.185Z",
+      "note": "created (manual)"
+    }
+  ]
+}

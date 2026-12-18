@@ -135,9 +135,9 @@ extension ModelerPicker {
     }
 
     /// The corners, middles and centers lying in `plane`, the nearer kinds
-    /// first.
-    func snapPoints(on plane: ModelerPlane) -> [SnapPoint] {
-        func inPlane(_ p: Vec3) -> Bool { abs(plane.distance(to: p)) < 1e-6 }
+    /// first; with no plane, every one of them.
+    func snapPoints(on plane: ModelerPlane?) -> [SnapPoint] {
+        func inPlane(_ p: Vec3) -> Bool { plane.map { abs($0.distance(to: p)) < 1e-6 } ?? true }
         var out: [SnapPoint] = []
         // Corners as drawn: on a softened body the round's corners, never
         // the sharp corner it replaced.
@@ -251,11 +251,14 @@ extension ModelerPicker {
     /// - `lock`: a held direction from `from`.
     /// - `onFace`: the pointer is over a face, not the ground.
     /// - `guides`: the guides shown, which snap like geometry.
+    /// - `onlyDirections`: leave the body's own points and edges out (the Line
+    ///   tool finds those by sight, `seenSnap`): guides and directions only.
     public func infer(_ p: Vec3, on plane: ModelerPlane, reach: Double, grid spacing: Double,
                       from: Vec3? = nil, extra: [Vec3] = [], lock: ModelerLock? = nil,
                       onFace: Bool = false, guides: [ModelerGuide] = [],
-                      around: [ModelerPicker] = []) -> ModelerInference {
-        var points = snapPoints(on: plane)
+                      around: [ModelerPicker] = [], onlyDirections: Bool = false) -> ModelerInference {
+        let around = onlyDirections ? [] : around
+        var points = onlyDirections ? [] : snapPoints(on: plane)
         // The other parts' points snap as the body's own; their edges'
         // numbers are another body's, so none is named.
         for other in around {
@@ -298,7 +301,7 @@ extension ModelerPicker {
                 return Self.withAxis(ModelerInference(point: hit.point, kind: kind, edge: hit.edge), from: from)
             }
         }
-        if let on = pointOnEdge(near: p, within: reach, on: plane)
+        if !onlyDirections, let on = pointOnEdge(near: p, within: reach, on: plane)
             ?? around.lazy.compactMap({ $0.pointOnEdge(near: p, within: reach, on: plane) }).first {
             return Self.withAxis(ModelerInference(point: on, kind: .onEdge), from: from)
         }

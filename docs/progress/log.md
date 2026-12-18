@@ -24874,3 +24874,10 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - A new model holding only loose lines waits for its first face (`ModelerBody.holdsOnlyLines`, used by `ModelerController.apply`): without it the first Line click on an empty model said "Can't do that here". The walk found it; the core tests could not.
 - Tests: `ModelerCloseLoopTests`; combination kit learned sheets and loose edges. Audit: `queue/audits/2026-12-17-edges-close-a-face.json`, two reels.
 - Open: a Pen curve's wall shows a line per facet (folded into a-closed-curved-shape-drawn-with-the-pen-can-be); a second loop against a flat sheet (a-solid-moved-onto-a-flat-sheet-lying-in-one-of); the modeler fuzz flakes on main too (a-shape-drawn-across-a-face-edge-always-lands-th).
+
+## 2026-12-17: the Line tool lands on what you can see (go loop)
+
+- The Line tool finds corners, middles, centres and edges by the pointer's ray (`ModelerLineSnap.swift`, `seenSnap`), not only in the plane of the first click; hidden ones are left out unless the view sees through. With nothing to land on it draws on the face under the pointer when the line starts from that face, else on the plane it began on. `landing` picks the plane a segment lies on, first one it closes or divides a face on.
+- Not a regression: 06caa84a1, 1ac0d05e1, c3f91275e and 2a78fb17e all miss the user's corner when the first click falls on the ground side of the block's bottom corner.
+- Tests: `ModelerLineSnapTests`. Audit: `queue/audits/2026-12-17-the-line-tool-lands-on-what-you-can-see.json`.
+- Open: the same for Rectangle, Circle, Tape and Protractor; one line closing two areas makes one face (both filed p2). `modeler-house-walk` fails on a hard-coded `Face948`.

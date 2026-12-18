@@ -129,10 +129,10 @@ extension ModelerBody {
 }
 
 extension ModelerPicker {
-    /// The live division points lying in `plane`.
-    func divisionSnaps(on plane: ModelerPlane) -> [SnapPoint] {
+    /// The live division points lying in `plane`, or every one with no plane.
+    func divisionSnaps(on plane: ModelerPlane?) -> [SnapPoint] {
         body.liveDivisionsWithEdges.compactMap { p, edge in
-            abs(plane.distance(to: p)) < 1e-6 ? SnapPoint(point: p, kind: .division, edge: edge) : nil
+            plane.map({ abs($0.distance(to: p)) < 1e-6 }) ?? true ? SnapPoint(point: p, kind: .division, edge: edge) : nil
         }
     }
 }

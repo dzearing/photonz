@@ -1060,7 +1060,11 @@ public struct ModelerSession: Sendable {
     public internal(set) var penStandsAcross: ModelerAxis?
     /// A line segment just landed without closing anything: the line goes on
     /// from its end once the body comes back (`replaceBody`).
-    var lineCarriesOn: (face: Int?, plane: ModelerPlane, from: Vec3)?
+    var lineCarriesOn: (base: ModelerLineBase, from: Vec3)?
+    /// The plane the line under way began on, which it is drawn on again
+    /// when the pointer leaves the faces it starts from
+    /// (`ModelerLineSnap.swift`).
+    var lineBase: ModelerLineBase?
     /// A shape picked as Follow Path's profile (a drawn closed flat path).
     public internal(set) var profileShape: Int?
     /// The view's height in points, for the pen's screen-sized reach.
@@ -1193,8 +1197,10 @@ public struct ModelerSession: Sendable {
             }
         }
         if let c = carriesOn, tool == .line {
-            let face = c.face.flatMap { body.faces[$0] != nil ? $0 : nil }
-            draft = .line(face: face, plane: c.plane, points: [c.from], to: c.from)
+            var base = c.base
+            base.face = base.face.flatMap { body.faces[$0] != nil ? $0 : nil }
+            lineBase = base
+            draft = .line(face: base.face, plane: base.plane, points: [c.from], to: c.from)
         }
     }
 
@@ -1462,6 +1468,7 @@ public struct ModelerSession: Sendable {
         measured = nil
         draft = nil
         lineCarriesOn = nil
+        lineBase = nil
         airPlane = nil
         preview = nil
         typed = ""
@@ -1536,11 +1543,14 @@ public struct ModelerSession: Sendable {
         }
         if draft == nil {
             inference = nil
-            if [.line, .rectangle, .circle, .tape, .protractor, .path, .helix, .pen].contains(tool), let hit = hover,
+            if tool == .line {
+                inference = lineStart(ray)
+                hoverPoint = inference?.point
+            } else if [.rectangle, .circle, .tape, .protractor, .path, .helix, .pen].contains(tool), let hit = hover,
                let plane = hit.plane {
                 let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
                 inference = found
-                if tool == .line || tool == .path || tool == .pen { hoverPoint = found.point }
+                if tool == .path || tool == .pen { hoverPoint = found.point }
             }
             if tool == .pen, let corner = corner(along: ray) {
                 inference = ModelerInference(point: corner, kind: .endpoint)
@@ -1632,23 +1642,21 @@ public struct ModelerSession: Sendable {
             return nil
         }
         if draft == nil, pressToMoveCage(ray) { return nil }
+        if tool == .line {
+            startLine(ray)
+            return nil
+        }
         guard let hit = hover else { return nil }
         if pressToMove(ray, hit: hit) { return nil }
         airPlane = hoverOnSurroundings ? hit.plane : nil
         switch tool {
-        case .select, .move, .rotate, .scale, .orbit, .pan, .zoom, .bevel:
+        case .select, .line, .move, .rotate, .scale, .orbit, .pan, .zoom, .bevel:
             return nil
         case .eraser:
             if let path = picker.path(along: ray) { return [.erasePath(path)] }
             guard let found = picker.edge(along: ray, throughFaces: seesThrough) else { return nil }
             hoverEdge = found.edge
             return [.erase(near: found.point)]
-        case .line:
-            guard let plane = hit.plane else { return nil }
-            let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
-            inference = found
-            draft = .line(face: hit.face, plane: plane, points: [found.point], to: found.point)
-            return nil
         case .rectangle:
             guard let plane = hit.plane else { return nil }
             let found = infer(ray, on: plane, near: hit.point, onFace: hit.face != nil)
@@ -1758,6 +1766,7 @@ public struct ModelerSession: Sendable {
         if let start = pressedAt, hypot(Double(point.x - start.x), Double(point.y - start.y)) > Self.dragSlop {
             dragged = true
         }
+        if case .line? = draft { hover = surfaceHit(ray) }
         follow(ray)
     }
 
@@ -1863,12 +1872,8 @@ public struct ModelerSession: Sendable {
             }
             self.draft = .pull(face: face, anchor: anchor, normal: normal, distance: d)
             updatePreview()
-        case .line(let face, let plane, let points, _):
-            guard let t = ray.hit(plane) ?? ray.hit(plane.flipped) else { return }
-            let found = infer(ray, on: plane, near: plane.project(ray.point(at: t)), from: points.last,
-                              extra: points.count >= 3 ? [points[0]] : [], onFace: face != nil)
-            inference = found
-            self.draft = .line(face: face, plane: plane, points: points, to: found.point)
+        case .line:
+            followLine(ray)
         case .tape(let start, _):
             guard let hit = picker.surface(along: ray) else { return }
             var p = hit.point
@@ -1951,11 +1956,12 @@ public struct ModelerSession: Sendable {
     /// Where a point being drawn lands (`ModelerPicker.infer`), with the
     /// reach the pointer's ray gives at that depth.
     func infer(_ ray: ModelerRay, on plane: ModelerPlane, near p: Vec3, from: Vec3? = nil,
-                       extra: [Vec3] = [], onFace: Bool, grid: Double? = nil) -> ModelerInference {
+                       extra: [Vec3] = [], onFace: Bool, grid: Double? = nil,
+               onlyDirections: Bool = false) -> ModelerInference {
         let reach = Self.snapAngle * max((p - ray.origin).length, 1e-6)
         return picker.infer(p, on: plane, reach: reach, grid: grid ?? self.grid, from: from, extra: extra,
                             lock: from == nil ? nil : lock, onFace: onFace, guides: snapGuides,
-                            around: surroundings.map { [$0] } ?? [])
+                            around: surroundings.map { [$0] } ?? [], onlyDirections: onlyDirections)
     }
 
     // MARK: Holding a direction
@@ -2104,7 +2110,8 @@ public struct ModelerSession: Sendable {
     private mutating func click() -> [ModelerStep]? {
         guard case .line(let face, let plane, var points, let to)? = draft else { return nil }
         if let last = points.last, (last - to).length <= ModelerBody.tolerance * 100 { return nil }
-        if points.count >= 3, let first = points.first, (first - to).length <= ModelerBody.tolerance * 100 {
+        if points.count >= 3, let first = points.first, (first - to).length <= ModelerBody.tolerance * 100,
+           points.allSatisfy({ Self.lies($0, in: plane) }) {
             var steps: [ModelerStep] = [.draw(.polygon(points), on: face.map { .id($0) })]
             if face == nil, let air = airPlane, air == plane {
                 steps = [.draw(.polygon(Self.facing(points, air.normal)), on: .air)]
@@ -2115,7 +2122,7 @@ public struct ModelerSession: Sendable {
         points.append(to)
         typed = ""
         lock = nil
-        if face == nil, let air = airPlane, air == plane {
+        if face == nil, let air = airPlane, air == plane, points.allSatisfy({ Self.lies($0, in: air) }) {
             // On another part's plane: the run lands as one face when it closes.
             draft = .line(face: face, plane: plane, points: points, to: to)
             return nil
@@ -2123,20 +2130,20 @@ public struct ModelerSession: Sendable {
         // Edges first, faces follow (SketchUp): each segment lands as an edge
         // at once. When it closes an area or divides a face the line ends
         // there; otherwise it carries on from its end.
-        guard let from = points.dropLast().last else { return nil }
-        let step = ModelerStep.lines([from, to], on: plane)
-        var trial = body
-        guard (try? trial.run([step])) != nil else {
+        guard let landed = landing(points, drawn: plane) else {
             draft = .line(face: face, plane: plane, points: points, to: to)
             return nil
         }
-        if Set(trial.faces.keys) != Set(body.faces.keys) {
+        if landed.closed {
             cancel()
-            return [step]
+            return landed.steps
         }
-        draft = .line(face: face, plane: plane, points: [to], to: to)
-        lineCarriesOn = (face, plane, to)
-        return [step]
+        let on = carryingOn(from: to, drawn: plane, face: face)
+        airPlane = nil
+        lineBase = on
+        draft = .line(face: on.face, plane: on.plane, points: [to], to: to)
+        lineCarriesOn = (on, to)
+        return landed.steps
     }
 
     private mutating func updatePreview() {

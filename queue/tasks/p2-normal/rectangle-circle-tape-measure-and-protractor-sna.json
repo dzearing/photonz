@@ -1,0 +1,27 @@
+{
+  "id": "rectangle-circle-tape-measure-and-protractor-sna",
+  "title": "Rectangle, Circle, Tape Measure and Protractor snap to every corner you can see, as Line does",
+  "goal": "The Line tool now lands on any corner, edge middle or edge visible under the pointer. The other drawing and measuring tools still only offer what lies on the surface the pointer touches, so a corner is missed when the pointer is a hair outside it.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 109.375,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T07:40:21.041Z",
+  "updated": "2026-12-18T07:40:21.044Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced in core on 2026-12-17 with ModelerLineSnapTests.stepped(), ray at (0,2.01,-0.01): rectangle, circle, tape, protractor all print nothing, line prints endpoint (0,2,0). The sight search is ModelerSession.seenSnap (ModelerLineSnap.swift); Rectangle and Circle also need a plane for a corner off the plane under the pointer (resting(at:toward:)). Found while doing the-line-tool-snaps-to-every-corner-you-can-see.",
+  "acceptance": [
+    "With Rectangle, Circle, Tape Measure and Protractor, the pointer a hair outside a visible top corner offers that corner, and the click lands on it",
+    "The Tape Measure reads the distance between two visible corners on different faces",
+    "A corner hidden behind the model is not offered unless the view sees through"
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T07:40:21.043Z",
+      "note": "created (manual)"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "feature": "The Line tool lands on every corner you can see",
+  "epic": "modeler-3d",
+  "summary": "Any visible corner, edge middle or edge under the pointer is where a line lands, on the first click and every one after it, whatever surface the line began on. No commit today broke it: the line was tied to the surface your first click touched, and at a block's bottom corner that was the wall or the ground by a pixel or two.",
+  "setup": "Photonz Dev, release Next, nothing changed from its default. In the modelling view, make a tall block with a lower one in front, seen from the side as in your screenshot.",
+  "switched": {},
+  "try": [
+    { "do": "Press L and hold the pointer just outside a top corner of the tall block: it says Endpoint.", "shot": "2026-12-17-line-snap-first-click-sc.png" },
+    { "do": "Click just outside the tall block's bottom corner, on the ground side." },
+    { "do": "Move to the inner corner where the low block meets the tall one: it says Endpoint with the real length.", "shot": "2026-12-17-line-snap-after-sc.png" },
+    { "do": "Compare the same clicks before the fix: 4.809 m, to a spot on the ground behind the wall.", "shot": "2026-12-17-line-snap-before-sc.png" },
+    { "do": "Click the corner: the side splits in two.", "shot": "2026-12-17-line-snap-landed-sc.png" },
+    { "do": "Draw a line on the ground, then carry on up to the same corner.", "shot": "2026-12-17-line-snap-second-segment-sc.png" }
+  ],
+  "evaluate": [
+    "Does the line catch every corner you aim at, from any angle?",
+    "Does an edge ever grab the line when you wanted to run along an axis?",
+    "When the pointer is over a wall, is the line drawn on that wall as you expect?"
+  ],
+  "rough": [
+    "No mock covers snapping while a line is drawn.",
+    "Rectangle, Circle, Tape Measure and Protractor still miss a corner when the pointer is a hair outside it; filed as its own task.",
+    "A line that closes two areas at once, such as the last side of a ramp, makes only one of the two faces; filed as its own task.",
+    "Compared on four builds from today (06caa84a1, 1ac0d05e1, c3f91275e, 2a78fb17e): all four missed the corner in the same way. The pictures are from the probe, not Photonz Dev."
+  ]
+}
