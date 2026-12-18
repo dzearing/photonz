@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.059,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T01:27:41.565Z",
-  "updated": "2026-12-18T04:46:35.870Z",
+  "updated": "2026-12-18T05:02:36.768Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-17: \"i really don't like the modeling. it doesn't work like sketchup. For example I have an l shape extruded. I drat a line from one edge of the l to the other point of the l to form a triangle, but no tri appears. I expected that and then to extrude it. I expect that when i draw an edge and complete a contained area, that becomes a plane. This can happen with a line or with a bezier curve\" ... \"then i should be able to extrude that shape\".\n\nSuspect, read from code and NOT reproduced live (the runner must reproduce first). Sources/PhotonzCore/ModelerImprint.swift:1-60: drawLine(_:on:) imprints a line onto ONE flat face. The header says \"the part of it that runs past the face or over one of its edges is dropped, a loose end that divides nothing is dropped with it\", and the function throws outsideFace when the line divides nothing. A line across the L's notch lies entirely outside the top face (it only touches the face's corners), so it divides nothing and is dropped or refused. Nothing traces a new loop from new edges plus the body's existing boundary edges. The arrangement tracer in that file (clockwise-turn walk) already does the planar piece finding; the gap is that it only runs inside the host face's outline. ModelerBody.swift:241-244 and :334-336 are the other outsideFace refusals. ModelerSession+Pen.swift: a closed Pen path becomes a shape only when it closes on ITSELF, not when it closes against existing edges.\n\nTraps:\n- Keep loose edges as real, pickable edges, not a temporary overlay. SketchUp's model is that edges exist first and faces follow.\n- The new face must share the existing edges, not duplicate them, or push-pull tears the seam (see the push-pull rounds task 1ac0d05e1 for how tearing showed up).\n- The no-silent-drop rule interacts with today's overshoot trimming (\"a line drawn past both sides of a face splits it in two with no overshoot left behind\"). Keep the trimming where the overshoot closes nothing.\n\nRelated, not the same: draw-a-standing-shape-off-any-face-in-the-modell (seq 330; drawing on a plane standing up off a face). precise-modelling-the-sketchup-way-a-tape-measur. The user's bar is the modeler-ux-bar memory: SketchUp's power, Shapr3D polish.",
@@ -44,8 +44,21 @@
     {
       "t": "2026-12-18T04:46:35.869Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-18T05:02:36.584Z",
+      "note": "Chose: the Line tool lands each click's segment at once (SketchUp), so a loop closes into a face the moment it closes; an unfinished outline stays as loose edges. Chose: closing against edges a solid already uses twice makes the face its own copy (a sheet), and a pulled sheet whose walls land exactly on a straight-edged solid joins it (fuseOnto); pushing the notch triangle down fills the L, pulling it up stands a separate prism touching only along edges."
+    },
+    {
+      "t": "2026-12-18T05:02:36.668Z",
+      "note": "Walk found a real app bug the core tests could not: the first Line click on an empty model said 'Can't do that here' (the view held only paths for a faceless model). Fixed with ModelerBody.holdsOnlyLines, commit 2a78fb17e. Audit queue/audits/2026-12-17-edges-close-a-face.json, reels 2026-12-18-edges-close-a-face-*."
+    },
+    {
+      "t": "2026-12-18T05:02:36.766Z",
+      "note": "Lines and Pen curves that close an area make a face, the solid's own edges included, on the ground, on a face or on its plane past it: two Line clicks across an extruded L's notch make a triangle flush with the top that pushes down to fill the notch (one 7-face block) or pulls up. A line across a face still splits it; a line that closes nothing stays a loose, pickable edge until a later line closes it. The Line tool lands each segment per click; model_solid draws lines on a face or the ground the same way and a Pen path ending on edges closes a face. Shown by hand in the probe (audit + two reels). Rough: a Pen curve's wall shows a line per facet (folded into a-closed-curved-shape-drawn-with-the-pen-can-be)."
     }
   ],
   "started": "2026-12-18T02:25:54.022Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-18T05:02:36.767Z"
 }
