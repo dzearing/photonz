@@ -25411,3 +25411,11 @@
 {"t":"2026-12-17T23:05:27.322Z","ev":"task_walks","id":"the-modeler-holds-up-when-tools-are-combined-eve","walks":[]}
 {"t":"2026-12-17T23:05:27.407Z","ev":"task_note","id":"the-modeler-holds-up-when-tools-are-combined-eve"}
 {"t":"2026-12-17T23:06:14.270Z","ev":"task_done","id":"the-modeler-holds-up-when-tools-are-combined-eve","from":"in_progress","note":"Combination matrix (52 rows, 494 cells: 0 wrong) and 1,008 seeded random runs (0 wrong) check every basic tool on every other's result; 14 shrunk regressions; fixes to triangulation, cylinder sides, rounds through newFace pushes, overlap welding, round-tearing steps refused, bevel snap. Two gaps filed (offset on curved-sided flat faces, tools on sweeps), one folded into soften. Rule in runner-prompt.md. Missed: the suite takes about 12 s alone (55 s CPU), not under 10; weighed 12.1 s in test-weights.tsv. Audit: queue/audits/2026-12-17-the-modeler-holds-up-when-tools-are-combined-eve.json. Pushed dfa1174a5."}
+{"t":"2026-12-17T23:06:51.597Z","ev":"task_started","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","title":"Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube","priority":"p1-high"}
+{"t":"2026-12-17T23:51:44.761Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-17T23:51:44.847Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-18T00:41:42.361Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-18T00:41:42.446Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-18T00:41:42.533Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-18T00:41:42.620Z","ev":"task_walks","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","walks":[]}
+{"t":"2026-12-18T00:41:42.704Z","ev":"task_pending","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","from":"in_progress","note":"Camera-only orbit landed: moves reach the camera at 120 a second on the cube (was 65-85). Still open: one 40-120 ms system wait early in the first gesture, and the 254-part car not yet measured."}
