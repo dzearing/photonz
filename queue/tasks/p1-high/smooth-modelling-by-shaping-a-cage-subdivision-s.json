@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.687Z",
-  "updated": "2026-12-18T13:59:26.640Z",
+  "updated": "2026-12-18T18:00:51.517Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -121,9 +121,21 @@
     {
       "t": "2026-12-18T13:59:26.639Z",
       "note": "seq 0.067 -> 30"
+    },
+    {
+      "t": "2026-12-18T16:23:13.724Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T17:14:52.424Z",
+      "note": "Slice 3 under way: the view draws a smooth object from buffers of its own, so a dragged point rewrites only what it reaches (ModelerCageDrawing); view against what the render and export are given, on the car body: 0.30 percent Shaded, 0.54 percent Textured (bar 2); Extrude, Inset, Slide (Option G) and Crease follow the pointer or a typed number; Bridge takes two edge loops; a double click picks an edge loop. Fuzz 2,000 edits with both: 0 unsound. In-app frame times next (release probe build takes about 13 minutes here)."
+    },
+    {
+      "t": "2026-12-18T18:00:51.516Z",
+      "note": "Found by working the tools by hand: Slide's ring jumped to the other side between frames (a loop was walked in a set's random order, so left and right swapped; 3 of 1,835 fuzz edits landed differently twice). Fixed and tested: the same edit always gives the same cage. Also fixed: delete with faces named took the whole object; now it leaves an opening, by hand and for agents. Point dots redrawn each frame cost half the main thread; drag now 480 moves in 4.1 s at 120 fps (was 7.2 s)."
     }
   ],
-  "started": "2026-12-15T14:31:52.418Z",
+  "started": "2026-12-18T16:23:13.723Z",
   "walks": [
     "modeler-cage-car-walk",
     "modeler-cage-by-hand-walk"
