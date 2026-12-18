@@ -4,12 +4,12 @@
   "goal": "key_part opacity 0 to 100 on a modelled solid's part makes it fade in smoothly under a real light, and the model holds its framing on every frame. Today, under set_light kind window, the part is not drawn at all until its opacity reaches about half, then appears at full strength; and on one frame near that moment the whole model is drawn at a different size and place, then snaps back on the next frame. In the sports car reel (queue/reels/2026-12-17-a-sports-car-built-in-the-modeler.mp4) the floor pan and the body shell pop in, and the whole car jumps for one frame at 1.33 s and 24.4 s (watch_video: '3 jumps mid-move (a hitch): 1.33 s, 1.37 s, 24.37 s').",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 407.5,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T16:05:19.284Z",
-  "updated": "2026-12-17T16:05:19.287Z",
+  "updated": "2026-12-18T13:59:27.067Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui). video_frame shows it as export does: the shell absent at 23.9 and 24.1 s, present and framed larger at 24.4 s, framed as before at 24.5 s.",
@@ -25,6 +25,14 @@
     {
       "t": "2026-12-17T16:05:19.286Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-18T13:59:16.187Z",
+      "note": "triage 2026-12-18: ran the script in the checklist at 75adaab3f. The fade fault reproduces exactly (part absent to 1.8 s, full strength from 2.0 s). The framing jump did NOT show in this run: all 11 frames, 2.6 s included, look framed the same. Look for the jump on the sports car document at 1.33 and 24.4 s before chasing it in this script. Moved ahead of the sports car reel, whose parts pop in because of it."
+    },
+    {
+      "t": "2026-12-18T13:59:27.066Z",
+      "note": "seq 407.5 -> 80"
     }
   ]
 }

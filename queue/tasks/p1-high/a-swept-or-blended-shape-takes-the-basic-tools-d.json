@@ -4,12 +4,12 @@
   "goal": "Once a profile is carried along a path (Follow Path, a blend from a square into a circle) the result is a sweep with no faces the basic tools can aim at: nothing can be drawn on its flat end, the end cannot be pushed, offset, rounded or bevelled. A person who swept a handle and wants to cut a hole in its end, or round its end, cannot. Found by the combination matrix (the-modeler-holds-up-when-tools-are-combined-eve): all 13 cells on the blended start are refused because the body after the sweep lists no flat face, only a sweep.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 409.375,
+  "seq": 260,
   "status": "pending",
   "release": "next",
   "area": "modeler",
   "created": "2026-12-17T23:03:26.379Z",
-  "updated": "2026-12-17T23:03:26.382Z",
+  "updated": "2026-12-18T13:59:28.681Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Combination kit: Tests/PhotonzCoreTests/ModelerCombination.swift (ComboStart.blend, Combo.flatFaces). Matrix written with PHOTONZ_MODELER_MATRIX=<dir> Scripts/test.sh --filter ModelerCombinationTests.",
@@ -23,6 +23,14 @@
     {
       "t": "2026-12-17T23:03:26.381Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-18T13:59:15.994Z",
+      "note": "triage 2026-12-18: confirmed at 75adaab3f: a 0.5 m square followPath'd up and over answers faces [] and one capped sweep, so no step can name its flat ends."
+    },
+    {
+      "t": "2026-12-18T13:59:28.680Z",
+      "note": "seq 409.375 -> 260"
     }
   ]
 }

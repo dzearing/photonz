@@ -4,12 +4,12 @@
   "goal": "A detailed car has hundreds of parts. A person can find, name, hide and isolate them, repeat a part as cheap copies, and the view stays smooth.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 230,
+  "seq": 340,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:40.707Z",
-  "updated": "2026-12-17T16:04:51.700Z",
+  "updated": "2026-12-18T13:59:29.384Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -53,6 +53,10 @@
     {
       "t": "2026-12-17T16:04:51.699Z",
       "note": "2026-12-17 (sports car reel runner): (1) a model past the renderer's 400,000 triangle cap (LitMesh.mostTriangles) is thinned by keeping every nth triangle (LitMesh.thin), which punches holes through every surface. Reproduce: node queue/audits/2026-12-17-model-past-400k-triangles-is-shredded.mjs /tmp/thin -> /tmp/thin-round.png (six 6-turn springs with a round profile, about 110,000 triangles each: stippled with holes) beside /tmp/thin-eight-sided.png (8 sided profile: solid); crop in queue/audits/2026-12-17-model-past-400k-triangles-is-shredded.png. The car reel stays under the cap by giving small tubes 8 to 16 sided profiles. (2) model_solid's call time grows with the part count: median 309 ms, slowest 2.1 s at 230 parts ('built 230 parts from 172 pieces, 0 failed; median call 309 ms, slowest 2086 ms'), against 60 to 150 ms for the first parts."
+    },
+    {
+      "t": "2026-12-18T13:59:29.383Z",
+      "note": "seq 230 -> 340"
     }
   ]
 }

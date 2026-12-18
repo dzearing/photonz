@@ -1,0 +1,20 @@
+{
+  "id": "hidden-edges-read-as-fine-dots-not-long-dashes-2026-12-18T13-47-59-527Z",
+  "task": "hidden-edges-read-as-fine-dots-not-long-dashes",
+  "kind": "task",
+  "label": "Hidden edges read as fine dots, not long dashes",
+  "title": "Hidden edges read as fine dots, not long dashes",
+  "outcome": "ok",
+  "at": "2026-12-18T13:47:59.527Z",
+  "files": [
+    "after-grid.json",
+    "after-l.json"
+  ],
+  "count": 2,
+  "state": "stashed",
+  "stash": "0742f734a4ab11c44620fabeebe64c28d62acf6c",
+  "restore": "git stash apply 0742f734a4ab11c44620fabeebe64c28d62acf6c",
+  "why": "",
+  "handed": "2026-12-18T13:58:54.438Z",
+  "clearedWhy": "Dropped: two scratch orbit-meter walk files (after-grid.json, after-l.json) written to the repo root by mistake; they only pointed at /tmp/dots and their numbers are in queue/audits/2026-12-18-hidden-edge-dots-measured.txt."
+}

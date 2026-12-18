@@ -4,12 +4,12 @@
   "goal": "A black tyre in rubber renders black, as a black box in glossy plastic does. Today rubber and soft-touch plastic coloured #000000 render a light tan grey under a studio light, because each matte material's subsurface colour is its own colour mixed 45 percent toward white (Sources/PhotonzCore/NaturalMaterial.swift, `lighter`, used by soft-touch, rubber, fabric and velvet), so the subsurface lifts any dark colour to mid grey. The sports car reel had to put its tyres in black gloss plastic and build in a gloss primer because of it.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 405,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T16:05:03.899Z",
-  "updated": "2026-12-17T16:05:03.902Z",
+  "updated": "2026-12-18T13:59:26.982Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui); the car frame with a rubber tyre tan beside black gloss ones was in /tmp only, the reproduction script above stands in for it.",
@@ -24,6 +24,14 @@
     {
       "t": "2026-12-17T16:05:03.901Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-18T13:59:16.104Z",
+      "note": "triage 2026-12-18: reproduced at 75adaab3f with the script in the checklist: black rubber and soft-touch boxes render light tan beside a black glossy one. Moved ahead of the sports car reel, which needs black tyres."
+    },
+    {
+      "t": "2026-12-18T13:59:26.981Z",
+      "note": "seq 405 -> 70"
     }
   ]
 }

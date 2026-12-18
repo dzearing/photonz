@@ -3,13 +3,13 @@
   "title": "Rectangle, Circle, Tape Measure and Protractor snap to every corner you can see, as Line does",
   "goal": "The Line tool now lands on any corner, edge middle or edge visible under the pointer. The other drawing and measuring tools still only offer what lies on the surface the pointer touches, so a corner is missed when the pointer is a hair outside it.",
   "epic": "modeler-3d",
-  "priority": "p2-normal",
-  "seq": 109.375,
+  "priority": "p1-high",
+  "seq": 270,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T07:40:21.041Z",
-  "updated": "2026-12-18T07:40:21.044Z",
+  "updated": "2026-12-18T13:59:28.767Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced in core on 2026-12-17 with ModelerLineSnapTests.stepped(), ray at (0,2.01,-0.01): rectangle, circle, tape, protractor all print nothing, line prints endpoint (0,2,0). The sight search is ModelerSession.seenSnap (ModelerLineSnap.swift); Rectangle and Circle also need a plane for a corner off the plane under the pointer (resting(at:toward:)). Found while doing the-line-tool-snaps-to-every-corner-you-can-see.",
@@ -22,6 +22,18 @@
     {
       "t": "2026-12-18T07:40:21.043Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-18T13:59:15.676Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-18T13:59:15.834Z",
+      "note": "triage 2026-12-18: moved to p1. It is the rest of the user's 2026-12-17 report (snap to every corner you can see), which was fixed for Line only; read in code at 75adaab3f, not run: seenSnap is called only inside ModelerLineSnap.swift, the Line tool's file."
+    },
+    {
+      "t": "2026-12-18T13:59:28.766Z",
+      "note": "seq 109.375 -> 270"
     }
   ]
 }

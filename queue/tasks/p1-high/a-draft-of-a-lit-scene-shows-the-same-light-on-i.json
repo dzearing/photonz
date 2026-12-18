@@ -1,0 +1,34 @@
+{
+  "id": "a-draft-of-a-lit-scene-shows-the-same-light-on-i",
+  "title": "A draft of a lit scene shows the same light on its floor as the finished export",
+  "goal": "On a glossy studio floor, the canvas and a draft lose most of the broad soft reflections the finished export has: beside the sports car the floor is about a third as bright. Films are judged from drafts, so a person approves one floor and gets another.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 90,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T13:59:15.463Z",
+  "updated": "2026-12-18T13:59:27.154Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found by triage 2026-12-18 at 75adaab3f while checking a framing report that turned out wrong.\n\nCommand: PHOTONZ_SPECK_DOC=/tmp/car/d1/sports-car-build.photonz PHOTONZ_SPECK_TAG=tri PHOTONZ_SPECK_MODES=export852,draft1920,export Scripts/test.sh --filter SpeckProbeTests/probe (writes /tmp/speck/tri-*.png; rebuild the document with Scripts/sports-car-reel.mjs if /tmp was cleared).\n\nOutput, mean brightness 0 to 255 (crop as a share of the frame x, y, w, h): floor in front right (.55 .68 .20 .08) draft 15.7, finished 852 53.0, finished 1920 52.9; floor right of the car (.78 .68 .20 .10) draft 23.3, finished 50.5 and 50.3; floor left (.02 .55 .15 .10) draft 14.4, finished 22.9 and 22.8; wall 88.4 against 89.2 and paint 65.7 against 66.5 match. Picture, draft left and finished right: queue/audits/2026-12-18-draft-floor-loses-studio-reflections.png.\n\nPartly old, partly new: the speckle task's own frames in /tmp/speck read the front-right floor at 24.9 in a draft before its change (base-draft.png) and 17.1 after it (fix5-draft.png), while the finished frame stayed at 53. So b9c153beb took about 30 per cent more light off a draft floor that was already under half as bright. Suspect, not run: a glossy reflection of the studio's small bright boxes is found by few of a draft's samples, and sharpPrep (LightTransport) then brings the pixels that did find one down to their neighbours.",
+  "acceptance": [
+    "Reproduce first with the command in the notes; the four floor and wall numbers go in the audit",
+    "On the sports car frame at 44 s, each floor region's mean brightness in a draft is within 10 per cent of the finished frame's, where today the front right floor is 70 per cent darker",
+    "A render test holds it on an in-repo set (RealLightSmoothTests has the car's light and a glossy floor), and fails on today's code",
+    "The floor stays free of static: the speckle bar from rendered-light-is-smooth-no-static-or-speckle-on still holds in drafts (under 0.05 per cent specks)",
+    "The cost of a draft frame is measured before and after and stays within 10 per cent",
+    "Draft and finished frames side by side at full size in an audit under queue/audits/"
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T13:59:15.465Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-18T13:59:27.153Z",
+      "note": "seq 409.84375 -> 90"
+    }
+  ]
+}

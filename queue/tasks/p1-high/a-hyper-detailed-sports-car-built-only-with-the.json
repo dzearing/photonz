@@ -4,12 +4,12 @@
   "goal": "Build an original sports car (not a copy of a real model or brand) entirely in the app with the modeler's tools, checked the way a car studio checks one, so the user can see the tools work together and what is still missing.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 250,
+  "seq": 360,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:42.450Z",
-  "updated": "2026-12-17T16:04:51.946Z",
+  "updated": "2026-12-18T13:59:29.559Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -47,6 +47,10 @@
     {
       "t": "2026-12-17T16:04:51.945Z",
       "note": "2026-12-17: a baseline exists. The sports car reel (task a-reel-of-a-highly-detailed-sports-car-being-bui) built an original mid-engined car of 230 parts with today's model_solid only: smooth cage shell, canopy and engine cover, hard parts for everything else (Scripts/sports-car-reel.mjs, Scripts/sports-car/). Its audit queue/audits/2026-12-17-sports-car-build-reel.json lists what today's tools could not do, each logged on the car toolset task that owns it; the finished car beside two reference photographs is queue/audits/2026-12-17-sports-car-vs-references.jpg."
+    },
+    {
+      "t": "2026-12-18T13:59:29.558Z",
+      "note": "seq 250 -> 360"
     }
   ]
 }

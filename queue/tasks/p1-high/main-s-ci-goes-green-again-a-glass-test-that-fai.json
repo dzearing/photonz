@@ -1,15 +1,15 @@
 {
   "id": "main-s-ci-goes-green-again-a-glass-test-that-fai",
-  "title": "Main's CI goes green again: a glass test that fails only on the runner, and a slice that stalls until the 30 minute timeout",
+  "title": "Main's CI finishes green: no slice runs out of its 30 minutes, and no test fails only on the runner",
   "goal": "The checks GitHub runs on every push to main failed on 2026-12-12 with no change to the app's code since the last green run. One picture test of words on a glass pane saw a dark box behind the words on the runner only, and one test slice went silent for 16 minutes until it was stopped. Main stays red until both are understood and fixed.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 420,
+  "seq": 530,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-18T09:47:06.259Z",
+  "updated": "2026-12-18T13:59:31.070Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -17,7 +17,8 @@
     "The glass-beside-the-words test passes on GitHub's runner three runs in a row, or the reason it sees a dark box there (and not on this Mac) is found and fixed in the renderer",
     "The test that slice 1 sat in for 16 minutes is named, and it either finishes on the runner or the wrapper stops it with its name the way it does for a parked run here",
     "A CI run on main finishes green",
-    "The recording file writer tests (RecordingFileWriterTests.swift:89 and :250) pass on three GitHub runs of main in a row, or are shown to fail only for a reason a test can wait out, with the run ids (folded from main-goes-green-again-ci-slice-2-stops-running-o)"
+    "The recording file writer tests (RecordingFileWriterTests.swift:89 and :250) pass on three GitHub runs of main in a row, or are shown to fail only for a reason a test can wait out, with the run ids (folded from main-goes-green-again-ci-slice-2-stops-running-o)",
+    "No slice hits the 30 minute limit on three runs of main in a row, with the slowest tests on the runner and their times named in the audit"
   ],
   "log": [
     {
@@ -339,6 +340,14 @@
     {
       "t": "2026-12-18T09:47:06.258Z",
       "note": "Four 4K blueprints add under 1 ms (ModelerViewportPerfTests.swift:550) also flakes on this Mac, 2026-12-18: 2 of 10 runs on unchanged main read 1.29 and 1.82 ms, the other 8 between -0.86 and 0.35. The frame alone swings 1.1 to 2.2 ms between runs with no blueprints, so a difference of two medians taken one after the other is not cancelling the GPU's clock; interleave the two."
+    },
+    {
+      "t": "2026-12-18T13:59:16.849Z",
+      "note": "triage 2026-12-18: retitled, the glass test is no longer what keeps main red. Last four finished runs: 50269634760 (slice 1 out of time, slice 3 fuzz), 50250419944 (slice 3 fuzz), 50240795534 (slice 3 out of time, plus smoothingTheDomesGrainCostsAboutTheSame 975.8 against 710.3 ms), 50234640255 (slices 1 and 3 out of time, plus a HEVC writer error). 21 red runs since 2026-12-16. The fuzz half belongs to a-shape-drawn-across-a-face-edge-always-lands-th."
+    },
+    {
+      "t": "2026-12-18T13:59:31.069Z",
+      "note": "seq 420 -> 530"
     }
   ]
 }

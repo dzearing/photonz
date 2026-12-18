@@ -4,12 +4,12 @@
   "goal": "In the sports car reel the car seems to tip up off the floor near the end, its wheels not planted. A model, its floor, its shadow and its reflection must all live in one 3D world, so when the view swings or lowers around the car, the car stays planted and the floor, shadow and reflection move with it exactly as they would on a real set.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 0.065,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T14:30:39.271Z",
-  "updated": "2026-12-17T14:30:39.414Z",
+  "updated": "2026-12-18T13:59:26.467Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"i noticed at 44s at the end, the car almost seems to be angled off the ground, its wheels are not cemented on the ground. What is going on, is this true 3d or a layer on a layer separately animated in different coordinate systems?\" Frame: queue/audits/2026-12-17-user-car-floor-speckle-44s.png (front wheels' reflections fall well below and left of the tyres; the shadow under the nose looks detached).\n\nSuspect, NOT confirmed: Scripts/sports-car-reel.mjs lines 206 to 213 key the model layer's rotationY from 38 to -58 degrees and rotationX ('tip') from -15 to -7 over the film. The glossy floor and the light come from set_light on the canvas (the lit room, Sources/PhotonzCore/LitRest.swift, LitStage.standSolid), not from the model. If rotationX tips the model inside its layer while the room's floor stays level, the car pitches 7 to 15 degrees against the floor, changing as it goes: two coordinate systems, which is what the user guessed. Check whether LitRest lets a tipped model come to rest, and whether a model layer's tip turns the object or the view. Related: 3d-models-as-layers-a-real-object-in-the-scene-l (done or open, check), the floor-2 measure in StageFloors.swift, the car reel task a-reel-of-a-highly-detailed-sports-car-being-bui.",
@@ -28,6 +28,10 @@
     {
       "t": "2026-12-17T14:30:39.413Z",
       "note": "seq 405 -> 0.065"
+    },
+    {
+      "t": "2026-12-18T13:59:26.466Z",
+      "note": "seq 0.065 -> 10"
     }
   ]
 }

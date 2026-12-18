@@ -4,12 +4,12 @@
   "goal": "The modelling view's mock draws 10 tools; the app already has 16 in one flat row, and the car toolset you asked for will add mirroring, soft moves, cage editing, curve and surface tools, patterns, a parts list and surface checks. Each runner is placing its own controls with nothing to follow, so draw them in the mock first: how the tool bar groups many tools the way SketchUp and Shapr3D do, where cage editing and curves live, and what the parts list and surface checks look like.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 100,
+  "seq": 210,
   "status": "pending",
   "release": "next",
   "area": "mocks",
   "created": "2026-12-15T13:43:44.324Z",
-  "updated": "2026-12-17T13:23:51.613Z",
+  "updated": "2026-12-18T14:00:19.009Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the daily digest 2026-12-15. Evidence: five modeler audits from the last 24 hours say 'no mock draws' their feature (2026-12-15-modeler-box-pick, 2026-12-15-modeler-divide, 2026-12-15-modeler-window, 2026-12-15-modeler-faces-read, 2026-12-14-blueprints-in-the-modelling-views); the move audit notes the built tool bar already runs past the mock's (Offset, Tape Measure, Protractor added by placement rule); queue/audits/2026-12-15-modeler-window-4-through-sc.png shows 16 tools in one flat row with one divider before Done. This is the mock work the car tasks (build-half-get-both-live-mirroring-and-soft-move onward) need, so it runs right after the two car tasks already under way.",
@@ -20,7 +20,9 @@
     "A state for the parts list of a big model (browse, hide, isolate) placed in the one area whose purpose it shares, without a second layers list",
     "Each new state passes docs/design/mocks/shared/UX-PATTERNS.md and the mock audit; the keys table in the page covers every new tool's key by UX-PATTERNS section 7",
     "The open car-toolset tasks each get a log line naming the mock state they now build to",
-    "The mock counts the four-up layout's on-screen controls (today about 36 header controls plus four cubes and four home buttons) and draws a calmer arrangement that keeps every option one step away; the count before and after is written in the audit"
+    "The mock counts the four-up layout's on-screen controls (today about 36 header controls plus four cubes and four home buttons) and draws a calmer arrangement that keeps every option one step away; the count before and after is written in the audit",
+    "The mock and UX-PATTERNS say what each line in the modelling view means, as the app draws it now: hidden edges are fine even dots (the user, 2026-12-17; the mock still draws dashes), a line that divides nothing yet is amber, the picked edge and the three axes have their own colours, and no two meanings share a look",
+    "The right-click menu on a face and on an edge is drawn with the things people do most to it (Push Pull, Offset, Round and Bevel where they apply), not only the rarer ones it has today (Follow Path, Reverse Faces, Make Smooth, Delete)"
   ],
   "log": [
     {
@@ -54,6 +56,18 @@
     {
       "t": "2026-12-17T13:23:51.612Z",
       "note": "seq 60 -> 100"
+    },
+    {
+      "t": "2026-12-18T13:59:16.485Z",
+      "note": "triage 2026-12-18: added the line legend. Dots were the user's call and amber was a runner's, and neither the mock nor UX-PATTERNS records them, so the next runner has nothing to follow."
+    },
+    {
+      "t": "2026-12-18T13:59:28.239Z",
+      "note": "seq 100 -> 210"
+    },
+    {
+      "t": "2026-12-18T14:00:19.008Z",
+      "note": "triage 2026-12-18: right-clicking a face today offers Follow Path, Reverse Faces, Make Smooth and Delete (queue/audits/2026-12-18-modeler-delete-face-menu-sc.png); Push Pull, the thing a person most wants to do to a face, is only in the tool bar. Actions live where you click (objectives)."
     }
   ]
 }
