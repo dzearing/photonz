@@ -1,0 +1,52 @@
+{
+  "feature": "Smooth modelling: every cage tool by hand, and a big cage that keeps up",
+  "epic": "modeler-3d",
+  "summary": "You can now shape a smooth object entirely by hand. Extrude, Inset, Slide and Crease follow the pointer or a typed number, a double click picks a whole ring of edges, Delete opens a hole, and Bridge joins two rims. Dragging a point of a 5,116 face cage keeps up with your hand.",
+  "setup": "Release Next, every flag at its default. Pictures are from the unmanned probe build, taken on 2026-12-18 with the screen unlocked. Frame times: the 5,116 quad cage at level 3, one point dragged 480 times in 4 s on a 120 Hz screen, release build.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Draw a box (Rectangle, then Push Pull), right-click its top with Select and choose Make Smooth. Press 2, click a long edge, press Control R, type 3 and press Return."
+    },
+    {
+      "do": "Double click one of the new rings to pick all of it, press Option G and move the pointer: the ring slides along the body. Click to land it.",
+      "shot": "2026-12-18-cage-finished-1-slide-sc.png"
+    },
+    {
+      "do": "Press 3, click the top at one end, press Option E and move the pointer up, or type a distance. Click to land it; Escape drops it.",
+      "shot": "2026-12-18-cage-finished-2-extrude-sc.png"
+    },
+    {
+      "do": "Press 2, click a shoulder edge, Shift click the next ones, press Shift E, then Return: a crisp line along the body, pink on the cage. Move the pointer first for a softer one.",
+      "shot": "2026-12-18-cage-finished-3-crease-sc.png"
+    },
+    {
+      "do": "Press 3, click a face and press Delete: it leaves an opening. Where two openings face each other, double click one rim and Shift double click the other.",
+      "shot": "2026-12-18-cage-finished-4-two-loops-sc.png"
+    },
+    {
+      "do": "Choose Edit > Tools > Bridge: the two rims join into one closed body. Command Z takes it back in one step.",
+      "shot": "2026-12-18-cage-finished-5-bridged-sc.png"
+    },
+    {
+      "do": "Choose Wireframe in the bar at the top left: the far side of the cage shows as dots, as a solid's edges do.",
+      "shot": "2026-12-18-cage-finished-6-wireframe-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Does a ring slide the way you push it, every time?",
+    "Is it clear that Extrude, Inset, Slide and Crease wait for a click or Return, as Loop Cut does?",
+    "Does double clicking an edge pick the ring you expected?",
+    "Is an opening left by Delete what you want, rather than the face being filled in?"
+  ],
+  "rough": [
+    "Frame times while dragging: the screen drew at 118 to 120 frames a second in every mode, 99 in 100 of them within 10.4 ms. The moves themselves kept up fully in the best runs (480 in 4.0 s, none late) and took 7.9 s in the worst, about 61 changes a second, after a single stall of 0.13 to 0.18 s halfway. The stall comes in drags made soon after another edit, and its cause is not found.",
+    "Letting go of a point on a cage that size takes about 0.2 s, once, while the edit lands.",
+    "There is no measure of the old drawing on the same cage in the app: only that it rebuilt everything each frame. The first build of this work took 7.2 s for the same drag in Shaded; it is 4.0 s now.",
+    "The view and what the picture is given differ by 0.26 to 0.30 percent in Shaded and 0.54 percent in Textured (the bar was 2).",
+    "Inset works on each picked face on its own, not on several as one patch.",
+    "An agent's answer still leaves out the points and faces of a cage with more than 400, and there is no mirror and no cage made from a list of rings.",
+    "A whole car built from separate parts (bonnet, doors, fenders) is not shown here: the tools allow it, the car reel has to use them.",
+    "No mock covers shaping a cage; keys follow Blender where the modelling view leaves them free, and Slide is Option G (UX-PATTERNS §7)."
+  ]
+}

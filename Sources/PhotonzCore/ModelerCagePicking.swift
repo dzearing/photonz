@@ -158,8 +158,15 @@ public struct ModelerCagePicker: Sendable {
         let cage: ModelerCage
         let edges: [ModelerCage.EdgeKey]
         let corners: [(Vec3, Vec3, Vec3)]
-        /// Per cage face: its surface's box and the triangles in it.
-        let groups: [(lo: Vec3, hi: Vec3, triangles: [Int])]
+        /// The surface's triangles in the order of the cage face each is
+        /// part of; a face's are `triangles[starts[f]..<starts[f + 1]]`. One
+        /// list, since a list for each of 5,000 faces took longer to make
+        /// than everything else letting go of a dragged point does.
+        let triangles: [Int]
+        let starts: [Int]
+        /// The box round each face's stretch of surface in a tree, so a ray looks at a few of them: every
+        /// point of a 5,000 face cage is asked whether it is hidden.
+        let tree: ModelerBoxTree
     }
 
     let entries: [Entry]
@@ -171,20 +178,25 @@ public struct ModelerCagePicker: Sendable {
         for (id, mesh) in body.cageMeshes(.view) {
             guard let cage = body.cages?[id] else { continue }
             let corners = mesh.corners
-            var groups = [(lo: Vec3, hi: Vec3, triangles: [Int])](
-                repeating: (Vec3(.infinity, .infinity, .infinity), Vec3(-.infinity, -.infinity, -.infinity), []),
-                count: cage.faces.count)
-            for (i, f) in mesh.triangleFace.enumerated() where f >= 0 && f < groups.count {
+            let n = cage.faces.count
+            var starts = [Int](repeating: 0, count: n + 1)
+            for f in mesh.triangleFace where f >= 0 && f < n { starts[f + 1] += 1 }
+            for f in 0..<n { starts[f + 1] += starts[f] }
+            var next = starts
+            var triangles = [Int](repeating: 0, count: starts[n])
+            var boxes = [(Vec3, Vec3)](
+                repeating: (Vec3(.infinity, .infinity, .infinity), Vec3(-.infinity, -.infinity, -.infinity)), count: n)
+            for (i, f) in mesh.triangleFace.enumerated() where f >= 0 && f < n {
                 let (a, b, c) = corners[i]
-                var g = groups[f]
-                for p in [a, b, c] {
-                    g.lo = Vec3(min(g.lo.x, p.x), min(g.lo.y, p.y), min(g.lo.z, p.z))
-                    g.hi = Vec3(max(g.hi.x, p.x), max(g.hi.y, p.y), max(g.hi.z, p.z))
-                }
-                g.triangles.append(i)
-                groups[f] = g
+                var (lo, hi) = boxes[f]
+                lo = Vec3(min(lo.x, a.x, b.x, c.x), min(lo.y, a.y, b.y, c.y), min(lo.z, a.z, b.z, c.z))
+                hi = Vec3(max(hi.x, a.x, b.x, c.x), max(hi.y, a.y, b.y, c.y), max(hi.z, a.z, b.z, c.z))
+                boxes[f] = (lo, hi)
+                triangles[next[f]] = i
+                next[f] += 1
             }
-            out.append(Entry(id: id, cage: cage, edges: cage.edges, corners: corners, groups: groups))
+            out.append(Entry(id: id, cage: cage, edges: cage.edges, corners: corners, triangles: triangles, starts: starts,
+                             tree: ModelerBoxTree(boxes, empty: { starts[$0] == starts[$0 + 1] })))
         }
         entries = out
     }
@@ -213,12 +225,13 @@ public struct ModelerCagePicker: Sendable {
     public func surface(along ray: ModelerRay) -> ModelerCageHit? {
         var best: ModelerCageHit?
         for e in entries {
-            for (f, g) in e.groups.enumerated() where !g.triangles.isEmpty && Self.passes(ray, g.lo, g.hi) {
-                for i in g.triangles {
+            e.tree.visit(ray) { f in
+                for i in e.triangles[e.starts[f]..<e.starts[f + 1]] {
                     let (a, b, c) = e.corners[i]
                     guard let t = ModelerPicker.hit(ray, a, b, c), t < (best?.t ?? .infinity) else { continue }
                     best = ModelerCageHit(cage: e.id, part: .face(f), point: ray.point(at: t), t: t)
                 }
+                return true
             }
         }
         return best
@@ -345,12 +358,111 @@ extension ModelerCagePicker {
     /// Whether a smooth surface stands between `eye` and `p`.
     public func isHidden(_ p: Vec3, from eye: Vec3) -> Bool {
         let d = (p - eye).length
-        guard d > 1e-9, let hit = surface(along: ModelerRay(origin: eye, direction: p - eye)) else { return false }
-        return hit.t < d * 0.98
+        guard d > 1e-9 else { return false }
+        let ray = ModelerRay(origin: eye, direction: p - eye)
+        var blocked = false
+        for e in entries where !blocked {
+            e.tree.visit(ray) { f in
+                for i in e.triangles[e.starts[f]..<e.starts[f + 1]] {
+                    let (a, b, c) = e.corners[i]
+                    if let t = ModelerPicker.hit(ray, a, b, c), t < d * 0.98 {
+                        blocked = true
+                        return false
+                    }
+                }
+                return true
+            }
+        }
+        return blocked
     }
 
     /// Every cage point, and whether a smooth surface hides it from `eye`.
-    public func points(seenFrom eye: Vec3) -> [(at: Vec3, hidden: Bool)] {
-        entries.flatMap { e in e.cage.points.map { ($0, isHidden($0, from: eye)) } }
+    /// A big cage's are asked on every core at once.
+    public func points(seenFrom eye: Vec3) -> [ModelerCagePoint] {
+        entries.flatMap { e -> [ModelerCagePoint] in
+            let points = e.cage.points
+            let runs = points.count < 512 ? 1 : 16
+            let each = (points.count + runs - 1) / runs
+            var out = points.enumerated().map { ModelerCagePoint(cage: e.id, point: $0.offset, at: $0.element, hidden: false) }
+            out.withUnsafeMutableBufferPointer { buffer in
+                // Each run writes only its own stretch of the list.
+                nonisolated(unsafe) let into = buffer
+                DispatchQueue.concurrentPerform(iterations: runs) { r in
+                    for i in min(r * each, points.count)..<min((r + 1) * each, points.count) {
+                        into[i].hidden = isHidden(points[i], from: eye)
+                    }
+                }
+            }
+            return out
+        }
+    }
+}
+
+/// A cage's point as a viewport dots it.
+public struct ModelerCagePoint: Equatable, Sendable {
+    public var cage: Int
+    public var point: Int
+    public var at: Vec3
+    /// Whether a smooth surface stands in front of it.
+    public var hidden: Bool
+}
+
+/// Boxes in a tree of boxes, each half the one above: a ray visits the few it
+/// passes through.
+struct ModelerBoxTree: Sendable {
+    private struct Node {
+        var lo: Vec3, hi: Vec3
+        /// A leaf's boxes are `order[first..<first + count]`; a branch has
+        /// count 0, its children the next node and `first`.
+        var first: Int
+        var count: Int
+    }
+
+    private var nodes: [Node] = []
+    private var order: [Int] = []
+
+    init(_ boxes: [(Vec3, Vec3)], empty: (Int) -> Bool = { _ in false }) {
+        order = boxes.indices.filter { !empty($0) }
+        guard !order.isEmpty else { return }
+        let middles = boxes.map { ($0.0 + $0.1) * 0.5 }
+        func build(_ from: Int, _ to: Int) {
+            var lo = boxes[order[from]].0, hi = boxes[order[from]].1
+            var mlo = middles[order[from]], mhi = mlo
+            for k in from..<to {
+                let (l, h) = boxes[order[k]], m = middles[order[k]]
+                lo = Vec3(min(lo.x, l.x), min(lo.y, l.y), min(lo.z, l.z))
+                hi = Vec3(max(hi.x, h.x), max(hi.y, h.y), max(hi.z, h.z))
+                mlo = Vec3(min(mlo.x, m.x), min(mlo.y, m.y), min(mlo.z, m.z))
+                mhi = Vec3(max(mhi.x, m.x), max(mhi.y, m.y), max(mhi.z, m.z))
+            }
+            let me = nodes.count
+            nodes.append(Node(lo: lo, hi: hi, first: from, count: to - from))
+            guard to - from > 4 else { return }
+            let d = mhi - mlo
+            let key: (Int) -> Double = d.x >= d.y && d.x >= d.z ? { middles[$0].x } : d.y >= d.z ? { middles[$0].y } : { middles[$0].z }
+            order[from..<to].sort { (key($0), $0) < (key($1), $1) }
+            let mid = (from + to) / 2
+            build(from, mid)
+            nodes[me].first = nodes.count
+            nodes[me].count = 0
+            build(mid, to)
+        }
+        build(0, order.count)
+    }
+
+    /// Every box in a leaf the ray passes through, until `look` says stop.
+    func visit(_ ray: ModelerRay, _ look: (Int) -> Bool) {
+        guard !nodes.isEmpty else { return }
+        var stack = [0]
+        while let n = stack.popLast() {
+            let node = nodes[n]
+            guard ModelerCagePicker.passes(ray, node.lo, node.hi) else { continue }
+            if node.count == 0 {
+                stack.append(node.first)
+                stack.append(n + 1)
+            } else {
+                for k in node.first..<(node.first + node.count) where !look(order[k]) { return }
+            }
+        }
     }
 }

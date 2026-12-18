@@ -24913,3 +24913,14 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - `fly_camera` aims at a model's real middle in the room. The document has no mesh sizes, so callers pass `DocumentRenderer.modelSizes`.
 - `watch_video` floor 2 also names a model that leans (over 0.2 degrees) or hangs over its floor (`StageFloors.offTheFloor`).
 - Tests: `LitStageModelStandsTests`. Audit: `queue/audits/2026-12-18-car-planted.json`. Open: no control in the panel for standing a model on the floor.
+
+## 2026-12-18: smooth modelling is finished by hand (go loop)
+
+- Extrude, Inset, Slide (Option G) and Crease follow the pointer or a typed number and land on Return or a click (`ModelerSession+CagePull.swift`). A double click picks a ring of edges. Delete takes cage faces out and leaves an opening. Bridge joins two rims.
+- The view draws a smooth object from Metal buffers of its own (`ModelerCageDrawing`), so a dragged point writes only what it reaches. A 5,116 quad cage at level 3: 118 to 120 frames a second in every mode; the moves keep up at 61 a second at worst, 120 at best.
+- Point dots sit in an AppKit view of their own (`ModelerCageDots`): SwiftUI merges neighbouring canvases into one layer and paints all of it again when either changes.
+- A `Set` or `Dictionary` hands its members out in a new order each time one is made. Slide's two sides swapped between frames because of it. The cage fuzz now does every edit twice and compares; the solids' fuzz has the same flake, noted on its task.
+- Agents: `delete` with faces named used to take the whole smooth object. Now it opens them; with none it takes the object.
+- Wireframe and X-ray draw the cage's far edges as the same dots a solid has.
+- Brief `paperweight` added to the model eval; it and `mouse` pass, sizes within 0.1 percent. Audit: `queue/audits/2026-12-18-cage-finished.json`.
+- Open: letting go of a point on a cage that big takes 0.2 s; one unexplained stall of about 0.13 s in a drag soon after another edit.

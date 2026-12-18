@@ -1519,6 +1519,9 @@ struct EditorCommands: Commands {
         Button("Loop Cut") { editor?.run(.modelerLoopCut) }
             .keyboardShortcut("r", modifiers: .control)
             .disabled(!(editor?.canRun(.modelerLoopCut) ?? false))
+        Button("Slide") { editor?.run(.modelerSlide) }
+            .keyboardShortcut("g", modifiers: .option)
+            .disabled(!(editor?.canRun(.modelerSlide) ?? false))
         Button("Crease") { editor?.run(.modelerCrease) }
             .keyboardShortcut("e", modifiers: .shift)
             .disabled(!(editor?.canRun(.modelerCrease) ?? false))

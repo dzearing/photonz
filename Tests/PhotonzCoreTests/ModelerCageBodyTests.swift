@@ -107,6 +107,7 @@ struct ModelerCageBodyTests {
               {"cage": 4, "do": "scale", "faces": [2], "center": [0, 0, 0], "factor": 1.2},
               {"cage": 4, "do": "slide", "edges": [[8, 9], [9, 10]], "factor": -0.5},
               {"cage": 4, "do": "bridge", "faces": [3, 7]},
+              {"cage": 4, "do": "delete", "faces": [2, 3]},
               {"cage": 4, "do": "dissolve", "points": [5]},
               {"cage": 4, "do": "levels", "view": 1, "render": 3}
             ]}
@@ -118,7 +119,10 @@ struct ModelerCageBodyTests {
         #expect(call.steps[4] == .cage(4, .crease(edges: [ModelerCage.EdgeKey(0, 1), ModelerCage.EdgeKey(1, 3)], points: [], weight: 1)))
         #expect(call.steps[5] == .cage(4, .transform(points: [2, 3], faces: [], edges: [], .move(Vec3(0, 0.1, 0)))))
         #expect(call.steps[8] == .cage(4, .bridge(3, 7)))
-        #expect(call.steps[10] == .cage(4, .levels(view: 1, render: 3)))
+        #expect(call.steps[9] == .cage(4, .deleteFaces([2, 3])))
+        #expect(call.steps[11] == .cage(4, .levels(view: 1, render: 3)))
+        // Points named by mistake never take the whole object with them.
+        #expect(try AgentModelerTests.refusal(#"{"steps": [{"cage": 4, "do": "delete", "points": [1]}]}"#)?.contains("dissolve") == true)
         let fold = try AgentModelerTests.refusal(#"{"steps": [{"cage": 4, "do": "fold"}]}"#)
 
         #expect(fold?.contains("loopCut") == true)

@@ -318,6 +318,7 @@ extension AppCommandID {
         case .modelerExtrude: "arrow.up.to.line.compact"
         case .modelerInset: "square.inset.filled"
         case .modelerLoopCut: "circle.dotted.circle"
+        case .modelerSlide: "arrow.left.and.line.vertical.and.arrow.right"
         case .modelerCrease: "chevron.up"
         case .modelerMerge: "arrow.merge"
         case .modelerDissolve: "point.3.connected.trianglepath.dotted"

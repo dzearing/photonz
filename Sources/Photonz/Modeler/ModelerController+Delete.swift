@@ -17,7 +17,7 @@ extension ModelerController {
     /// The key: the last character typed while a size is being typed, else
     /// what is picked. With neither it does nothing.
     func deletePressed() {
-        if session.draft != nil || session.cageLoopCut != nil || !session.typed.isEmpty {
+        if session.draft != nil || session.cageCommandUnderWay || !session.typed.isEmpty {
             change { $0.deleteTyped() }
         } else {
             deletePicked()
@@ -33,13 +33,19 @@ extension ModelerController {
             deleteBlueprint(id)
         } else if !pickedParts.isEmpty, session.picks.isEmpty {
             deletePickedParts()
-        } else if let steps = session.deletePick() {
+        } else if let steps = takeDeletion() {
             // What the last Delete said is over with this one.
             clearNotice()
             apply(steps)
         } else if session.picked != nil || session.cagePick != nil {
             say(session.deleteRefusal)
         }
+    }
+
+    private func takeDeletion() -> [ModelerStep]? {
+        var steps: [ModelerStep]?
+        change { steps = $0.deletePick() }
+        return steps
     }
 
     /// A right-click on `target`: it is picked, unless it is part of the pick

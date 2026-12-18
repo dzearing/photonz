@@ -69,4 +69,39 @@ struct ModelerCageLiveTests {
             #expect(Self.same(try cage.mesh(level: level), try ModelerSubdivision(cage, level: level).mesh(cage.points)))
         }
     }
+
+    @Test("A surface changed in part says which corners changed, so a drawing of the one before needs only those")
+    func saysWhatChanged() throws {
+        let plans = ModelerCagePlanCache()
+        var cage = ModelerCagePerfTests.torus(around: 14, across: 9)
+        cage.setCrease(ModelerCage.EdgeKey(0, 1), 1)
+        let first = try plans.mesh(cage, level: 2)
+        var positions = first.positions, normals = first.normals
+        var revision = first.revision
+        for step in 1...4 {
+            cage.points[3].y += 0.07 * Double(step)
+            let m = try plans.mesh(cage, level: 2)
+            #expect(m.plan == first.plan)
+            #expect(m.basis == revision)
+            #expect(Set(m.changed).count == m.changed.count, "each corner once")
+            #expect(!m.changed.isEmpty && m.changed.count < m.positions.count / 3)
+            for g in m.changed {
+                positions[Int(g)] = m.positions[Int(g)]
+                normals[Int(g)] = m.normals[Int(g)]
+            }
+            revision = m.revision
+            #expect(positions == m.positions)
+            #expect(normals == m.normals)
+        }
+        // Asked again with nothing moved: the same state, nothing to take.
+        #expect(try plans.mesh(cage, level: 2).revision == revision)
+        // Everything moved: made whole, a state no partial change leads to.
+        for i in cage.points.indices { cage.points[i].x += 1 }
+        let whole = try plans.mesh(cage, level: 2)
+        #expect(whole.plan == first.plan)
+        #expect(whole.basis != revision && whole.revision != revision)
+        // Another shape is another plan.
+        cage.setCrease(ModelerCage.EdgeKey(0, 1), 0)
+        #expect(try plans.mesh(cage, level: 2).plan != first.plan)
+    }
 }

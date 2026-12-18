@@ -26,6 +26,7 @@ extension EditorState {
         case .modelerExtrude: .extrude
         case .modelerInset: .inset
         case .modelerLoopCut: .loopCut
+        case .modelerSlide: .slide
         case .modelerCrease: .crease
         case .modelerMerge: .merge
         case .modelerDissolve: .dissolve
@@ -435,9 +436,12 @@ extension EditorState {
             }
         case .modelerMakeSharp: modeler?.softenPicked(nil)
         case .modelerPositionPattern: modeler.map { $0.setPositioningPattern(!$0.positioningPattern) }
-        case .modelerMakeSmooth, .modelerExtrude, .modelerInset, .modelerMerge, .modelerDissolve, .modelerBridge:
+        case .modelerMakeSmooth, .modelerMerge, .modelerDissolve, .modelerBridge:
             if let command = Self.cageCommand(call.id) { modeler?.runCage(command) }
-        case .modelerCrease: modeler?.runCage(.crease, weight: call.amount("weight"))
+        case .modelerExtrude: modeler?.runCage(.extrude, amount: call.amount("distance"))
+        case .modelerInset: modeler?.runCage(.inset, amount: call.amount("distance"))
+        case .modelerSlide: modeler?.runCage(.slide, amount: call.amount("factor"))
+        case .modelerCrease: modeler?.runCage(.crease, amount: call.amount("weight"))
         case .modelerLoopCut:
             if let n = call.amount("count") {
                 modeler?.loopCut(count: Int(n.rounded()))
@@ -791,7 +795,7 @@ extension EditorState {
         case .modelerMakeSharp: return modeler?.pickedSoftening != nil
         case .modelerPositionPattern: return modeler?.canPositionPattern ?? false
         case .modelerMakeSmooth, .modelerExtrude, .modelerInset, .modelerMerge, .modelerDissolve, .modelerBridge,
-             .modelerCrease, .modelerLoopCut:
+             .modelerCrease, .modelerLoopCut, .modelerSlide:
             guard let command = Self.cageCommand(call.id) else { return false }
             return modeler?.session.cageCommand(command) != nil
         case .modelerSmoothness:

@@ -217,6 +217,106 @@ struct ModelerCageEditTests {
         #expect(c == before)
     }
 
+    /// A sheet of `n` quads in a row along x, at height `y`, facing up.
+    static func sheet(_ n: Int, y: Double, z: Double, from: Int = 0) -> (points: [Vec3], faces: [[Int]]) {
+        var pts: [Vec3] = []
+        for i in 0...n { pts += [Vec3(Double(i), y, z), Vec3(Double(i), y, z + 1)] }
+        let faces = (0..<n).map { i in [2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2].map { $0 + from } }
+        return (pts, faces)
+    }
+
+    @Test("Two loops of edges bridged: the rims of two sheets joined side to side, facing the same way")
+    func bridgeOpenRims() throws {
+        let a = Self.sheet(3, y: 0, z: 0), b = Self.sheet(3, y: 0, z: 3, from: 8)
+        var c = try ModelerCage(points: a.points + b.points, faces: a.faces + b.faces).validated()
+        // The far side of the first, the near side of the second.
+        let rimA = [E(1, 3), E(3, 5), E(5, 7)], rimB = [E(8, 10), E(10, 12), E(12, 14)]
+        let made = try c.bridge(edges: rimA + rimB)
+        Self.expectSound(c, closed: false, "rims bridged")
+        #expect(made.count == 3)
+        #expect(c.faces.count == 9)
+        for f in made { #expect(c.normal(of: f).y > 0.99, "the band faces as the sheets do") }
+        for i in 0...3 { #expect(c.edges.contains(E(2 * i + 1, 8 + 2 * i)), "point to the one across") }
+        // One rim, or two that do not match, are refused whole.
+        let before = c
+        #expect(throws: ModelerCageError.self) { _ = try c.bridge(edges: [E(0, 2)]) }
+        #expect(throws: ModelerCageError.self) { _ = try c.bridge(edges: [E(0, 2), E(2, 4), E(9, 11)]) }
+        #expect(c == before)
+    }
+
+    @Test("The outlines of two faces picked as edges are bridged as the faces are: a tunnel")
+    func bridgeFaceOutlines() throws {
+        var byFaces = ModelerCage.box(size: Vec3(4, 2, 2))
+        _ = try byFaces.inset(faces: Set(byFaces.faces.indices), by: 0.3)
+        var byEdges = byFaces
+        let pair = byFaces.faces.indices.filter { abs(byFaces.normal(of: $0).x) > 0.99 && abs(byFaces.centre(of: $0).x) > 1.9
+            && byFaces.faces[$0].allSatisfy { p in abs(byFaces.points[p].y) < 0.9 } }
+        #expect(pair.count == 2)
+        let outlines = pair.flatMap { f in
+            byFaces.faces[f].indices.map { E(byFaces.faces[f][$0], byFaces.faces[f][($0 + 1) % 4]) }
+        }
+        _ = try byFaces.bridge(pair[0], pair[1])
+        _ = try byEdges.bridge(edges: outlines)
+        Self.expectSound(byEdges, "tunnel")
+        #expect(byEdges.isClosed)
+        #expect(byEdges.faces.count == byFaces.faces.count)
+        #expect(abs(byEdges.cageVolume - byFaces.cageVolume) < 1e-9)
+    }
+
+    @Test("An edge's loop runs straight across every four-way point and closes; a box corner ends it")
+    func edgeLoop() throws {
+        var c = ModelerCage.box()
+        let ring = try c.loopCut(through: E(0, 1), count: 2)
+        let one = Set(c.edgeLoop(through: ring[0]))
+        #expect(one.count == 4)
+        #expect(one.isSubset(of: Set(ring)))
+        // A box's own corners have three edges: the loop stops at them.
+        #expect(c.edgeLoop(through: E(0, 2)) == [E(0, 2)])
+        // A sheet's rim goes all the way round.
+        let a = Self.sheet(3, y: 0, z: 0)
+        let s = ModelerCage(points: a.points, faces: a.faces)
+        #expect(s.edgeLoop(through: E(0, 2)).count == 8)
+    }
+
+    @Test("Faces taken out leave an opening; the rims of two bridge back; never all of them, never a torn point")
+    func deleteFaces() throws {
+        var c = ModelerCage.box()
+        _ = try c.loopCut(through: E(0, 1), count: 3)
+        c.setCrease(E(0, 1), 1)
+        let whole = c
+        // The band between the last two rings: its four faces all lie there.
+        let band = Set(c.faces.indices.filter { abs(c.centre(of: $0).x - 0.25) < 1e-9 })
+        #expect(band.count == 4)
+        try c.delete(faces: band)
+        Self.expectSound(c, closed: false, "band out")
+        #expect(c.faces.count == whole.faces.count - 4 && c.points.count == whole.points.count)
+        #expect(c.openEdges.count == 8)
+        _ = try c.bridge(edges: c.openEdges)
+        Self.expectSound(c, "band back")
+        #expect(abs(c.cageVolume - whole.cageVolume) < 1e-9)
+
+        var box = ModelerCage.box()
+        #expect(throws: ModelerCageError.self) { try box.delete(faces: Set(box.faces.indices)) }
+        #expect(throws: ModelerCageError.self) { try box.delete(faces: [99]) }
+        // One end out takes nothing but the face; the four points stay.
+        try box.delete(faces: [0])
+        #expect(box.faces.count == 5 && box.points.count == 8 && box.openEdges.count == 4)
+    }
+
+    @Test("A loop slides the same way every time it is asked to, however the edges are handed over")
+    func slideSideHolds() throws {
+        var c = ModelerCage.box()
+        let ring = try c.loopCut(through: E(0, 1), count: 1)
+        var wanted = c
+        try wanted.slide(edges: ring, by: 0.5)
+        for turn in 0..<200 {
+            var again = c
+            let k = turn % ring.count
+            try again.slide(edges: Array(ring[k...] + ring[..<k]), by: 0.5)
+            #expect(again == wanted)
+        }
+    }
+
     @Test("2,000 random cage edits: no crash, and every cage left behind is sound")
     func fuzz() throws {
         var seed = UInt64(0x5EED_CA6E)
@@ -227,33 +327,51 @@ struct ModelerCageEditTests {
         func pick(_ n: Int) -> Int { n <= 0 ? 0 : Int(next() % UInt64(n)) }
         func unit() -> Double { Double(next() % 10_000) / 10_000 }
         var c = ModelerCage.box()
-        var applied = 0, refused = 0, unsound = 0
+        var applied = 0, refused = 0, unsound = 0, changed = 0
+        func edit(_ c: inout ModelerCage) throws {
+            let edges = c.edges
+            switch pick(14) {
+            case 0:
+                let p = pick(c.points.count)
+                try c.move(points: [p], by: Vec3(unit() - 0.5, unit() - 0.5, unit() - 0.5))
+            case 1: _ = try c.extrude(faces: [pick(c.faces.count)], by: unit() * 0.6 - 0.1)
+            case 2: _ = try c.extrude(faces: [pick(c.faces.count), pick(c.faces.count)], by: unit() * 0.5)
+            case 3: _ = try c.inset(faces: [pick(c.faces.count)], by: unit() * 0.3)
+            case 4: _ = try c.loopCut(through: edges[pick(edges.count)], count: 1 + pick(2))
+            case 5:
+                let loop = try c.loopCut(through: edges[pick(edges.count)], count: 1)
+                try c.slide(edges: loop, by: unit() * 2 - 1)
+            case 6:
+                let e = edges[pick(edges.count)]
+                _ = try c.merge(points: [e.a, e.b])
+            case 7: try c.dissolve(edges: [edges[pick(edges.count)]])
+            case 8: try c.dissolve(points: [pick(c.points.count)])
+            case 9: _ = try c.bridge(pick(c.faces.count), pick(c.faces.count))
+            case 10:
+                let two = [c.faces[pick(c.faces.count)], c.faces[pick(c.faces.count)]]
+                _ = try c.bridge(edges: two.flatMap { f in f.indices.map { E(f[$0], f[($0 + 1) % f.count]) } })
+            case 11:
+                try c.slide(edges: c.edgeLoop(through: edges[pick(edges.count)]), by: unit() * 2 - 1)
+            case 12:
+                try c.delete(faces: [pick(c.faces.count)])
+            default:
+                c.setCrease(edges[pick(edges.count)], unit())
+            }
+        }
         for step in 0..<2000 {
             if c.faces.count > 300 { c = ModelerCage.box() }
-            let before = c
-            let edges = c.edges
+            let before = c, drawn = seed
             do {
-                switch pick(11) {
-                case 0:
-                    let p = pick(c.points.count)
-                    try c.move(points: [p], by: Vec3(unit() - 0.5, unit() - 0.5, unit() - 0.5))
-                case 1: _ = try c.extrude(faces: [pick(c.faces.count)], by: unit() * 0.6 - 0.1)
-                case 2: _ = try c.extrude(faces: [pick(c.faces.count), pick(c.faces.count)], by: unit() * 0.5)
-                case 3: _ = try c.inset(faces: [pick(c.faces.count)], by: unit() * 0.3)
-                case 4: _ = try c.loopCut(through: edges[pick(edges.count)], count: 1 + pick(2))
-                case 5:
-                    let loop = try c.loopCut(through: edges[pick(edges.count)], count: 1)
-                    try c.slide(edges: loop, by: unit() * 2 - 1)
-                case 6:
-                    let e = edges[pick(edges.count)]
-                    _ = try c.merge(points: [e.a, e.b])
-                case 7: try c.dissolve(edges: [edges[pick(edges.count)]])
-                case 8: try c.dissolve(points: [pick(c.points.count)])
-                case 9: _ = try c.bridge(pick(c.faces.count), pick(c.faces.count))
-                default:
-                    c.setCrease(edges[pick(edges.count)], unit())
-                }
+                try edit(&c)
                 applied += 1
+                // The same edit again lands on the same cage: what a drag
+                // shows is what is kept, and a saved step opens as it was.
+                let after = seed
+                var again = before
+                seed = drawn
+                try edit(&again)
+                seed = after
+                if again != c { changed += 1 }
             } catch is ModelerCageError {
                 refused += 1
                 if c != before { unsound += 1; c = before }
@@ -265,7 +383,8 @@ struct ModelerCageEditTests {
             }
             if step % 50 == 0 { _ = try? ModelerSubdivision(c, level: 1).mesh(c.points) }
         }
-        print("Cage fuzz: \(applied) applied, \(refused) refused, \(unsound) unsound")
+        print("Cage fuzz: \(applied) applied, \(refused) refused, \(unsound) unsound, \(changed) different the second time")
+        #expect(changed == 0)
         #expect(unsound == 0)
         #expect(applied > 600)
     }

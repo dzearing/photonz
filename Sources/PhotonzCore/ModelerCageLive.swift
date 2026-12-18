@@ -42,10 +42,13 @@ struct ModelerCageLive: Sendable {
     /// sum of them.
     var faceNormals: [Vec3]
     var groupSums: [Vec3]
+    /// The revision each corner was last changed at, so a corner four faces
+    /// share is written once a frame.
+    var groupStamp: [Int]
     var mesh: ModelerCageMesh
 
     /// The surface made whole from `points`.
-    init(_ plan: ModelerSubdivision, _ points: [Vec3]) {
+    init(_ plan: ModelerSubdivision, _ points: [Vec3], plan number: Int = -1, revision: Int = -1) {
         var ls = [points]
         for s in plan.levels { ls.append(s.apply(ls[ls.count - 1])) }
         levels = ls
@@ -60,12 +63,15 @@ struct ModelerCageLive: Sendable {
         }
         faceNormals = fns
         groupSums = sums
+        groupStamp = [Int](repeating: -2, count: sums.count)
         var m = ModelerCageMesh()
         m.positions = plan.groupPoint.map { p[$0] }
         m.normals = sums.map { $0.normalized }
         m.triangles = plan.triangles
         m.triangleFace = plan.triangleCageFace
         m.surfacePoints = p
+        m.plan = number
+        m.revision = revision
         mesh = m
     }
 
@@ -134,15 +140,21 @@ struct ModelerCageLive: Sendable {
             let s = plan.cornerStart[f]
             for i in plan.faces[f].indices { groupSums[plan.cornerGroup[s + i]] = groupSums[plan.cornerGroup[s + i]] + change }
         }
+        mesh.changed.removeAll(keepingCapacity: true)
         for f in faces {
             let s = plan.cornerStart[f]
             for i in plan.faces[f].indices {
                 let g = plan.cornerGroup[s + i]
+                if groupStamp[g] == mesh.revision { continue }
+                groupStamp[g] = mesh.revision
                 mesh.positions[g] = p[plan.groupPoint[g]]
                 mesh.normals[g] = groupSums[g].normalized
+                mesh.changed.append(Int32(g))
             }
         }
         for q in dirty { mesh.surfacePoints[Int(q)] = p[Int(q)] }
+        mesh.basis = mesh.revision
+        mesh.revision += 1
         return true
     }
 }
@@ -199,12 +211,18 @@ struct ModelerCageReach: Sendable {
 /// renderer from theirs. A surface being brought up to date is taken out of
 /// its place while that happens, so it is changed where it lies rather than
 /// copied; a second ask meanwhile makes its own.
-final class ModelerCagePlanCache: @unchecked Sendable {
-    static let shared = ModelerCagePlanCache()
+public final class ModelerCagePlanCache: @unchecked Sendable {
+    public static let shared = ModelerCagePlanCache()
+
+    /// One of its own, for a test that counts what is worked out again while
+    /// others ask the shared one.
+    public init() {}
 
     private struct Entry {
         let key: ModelerCageShapeKey
         let plan: ModelerSubdivision
+        /// The plan's number (`ModelerCageMesh.plan`).
+        let number: Int
         var reach: ModelerCageReach?
         var live: ModelerCageLive?
     }
@@ -212,10 +230,21 @@ final class ModelerCagePlanCache: @unchecked Sendable {
     private let lock = NSLock()
     private var kept: [Entry] = []
     private let size = 6
+    private var made = 0
+    private var wholes = 0
+
+    private func nextNumber() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        made += 1
+        return made
+    }
 
     /// The surface of `cage` at `level`, from a kept plan and surface when
     /// there is one.
-    func mesh(_ cage: ModelerCage, level: Int) throws -> ModelerCageMesh {
+    public func mesh(_ cage: ModelerCage, level: Int) throws -> ModelerCageMesh {
+        // Level 0 costs nothing and is never kept.
+        if level < 1 { return try ModelerSubdivision(cage, level: level).mesh(cage.points) }
         let key = ModelerCageShapeKey(cage, level: level)
         lock.lock()
         var found: Entry?
@@ -228,8 +257,9 @@ final class ModelerCagePlanCache: @unchecked Sendable {
 
         guard var entry = found else {
             let plan = try ModelerSubdivision(cage, level: level)
-            let live = ModelerCageLive(plan, cage.points)
-            keep(Entry(key: key, plan: plan, reach: nil, live: live))
+            let number = nextNumber()
+            let live = ModelerCageLive(plan, cage.points, plan: number, revision: 0)
+            keep(Entry(key: key, plan: plan, number: number, reach: nil, live: live))
             return live.mesh
         }
         if var live = entry.live {
@@ -242,7 +272,10 @@ final class ModelerCagePlanCache: @unchecked Sendable {
                 return mesh
             }
         }
-        let live = ModelerCageLive(entry.plan, cage.points)
+        // Made whole: a state of its own, changed from none. A second ask
+        // while the kept surface is out makes one too, and starts a count far
+        // from the first one's, so neither is ever taken for the other.
+        let live = ModelerCageLive(entry.plan, cage.points, plan: entry.number, revision: wholeRevision())
         entry.live = live
         keep(entry)
         return live.mesh
@@ -254,6 +287,14 @@ final class ModelerCagePlanCache: @unchecked Sendable {
         kept.removeAll { $0.key == entry.key }
         kept.append(entry)
         if kept.count > size { kept.removeFirst(kept.count - size) }
+    }
+
+    /// A revision no surface has had, a million past the last one given.
+    private func wholeRevision() -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        wholes += 1
+        return wholes * 1_000_000
     }
 
     /// Forgets every plan (tests).

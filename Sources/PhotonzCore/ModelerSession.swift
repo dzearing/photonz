@@ -1055,6 +1055,13 @@ public struct ModelerSession: Sendable {
     public internal(set) var movingCage: ModelerCagePick?
     /// A loop cut under way: the edge it cuts across and how many rings.
     public internal(set) var cageLoopCut: ModelerCageLoopCut?
+    /// An Extrude, Inset, Slide or Crease following the pointer
+    /// (`ModelerSession+CagePull.swift`).
+    public internal(set) var cagePull: ModelerCagePull?
+    /// What to pick once the step just handed back lands.
+    var cagePickAfter: ModelerCagePick?
+    /// A cage command is under way: the next click, Return or number is its.
+    public var cageCommandUnderWay: Bool { cageLoopCut != nil || cagePull != nil }
     /// The axis an arrow key stood the Pen's plane across before its first
     /// point (SketchUp's arrow keys on its drawing tools): the next shape is
     /// drawn upright, square to it, through wherever it starts. Kept from
@@ -1183,8 +1190,12 @@ public struct ModelerSession: Sendable {
         self.body = body
         picker = ModelerPicker(body)
         cagePicker = ModelerCagePicker(body)
-        cagePick = cagePick.flatMap { pick in body.cages?[pick.cage].flatMap(pick.fitting) }
+        cagePick = (cagePickAfter ?? cagePick).flatMap { pick in body.cages?[pick.cage].flatMap(pick.fitting) }
+        if deletingCagePick { cagePick = nil }
+        deletingCagePick = false
+        cagePickAfter = nil
         hoverCage = nil
+        cagePull = nil
         draft = nil
         preview = nil
         typed = ""
@@ -1310,6 +1321,7 @@ public struct ModelerSession: Sendable {
     /// (`ModelerPicking.loop`); in a pick mode, as that kind.
     public mutating func pickLoop(_ ray: ModelerRay, _ change: ModelerPickChange = .replace) {
         guard tool == .select else { return }
+        if pickCageLoop(ray, change) { return }
         pickedGuide = nil
         let hit = picker.face(along: ray)
         var found: [ModelerPick]
@@ -1407,20 +1419,23 @@ public struct ModelerSession: Sendable {
     /// Whether Delete would take the pick now: something of the model is
     /// picked, and no shape or size is under way (the key is theirs then).
     public var canDeletePick: Bool {
-        guard draft == nil, cageLoopCut == nil, typed.isEmpty else { return false }
+        guard draft == nil, !cageCommandUnderWay, typed.isEmpty else { return false }
         return cagePick != nil ? cageDeletion != nil : body.canDelete(picks)
     }
 
     /// Delete: the step that takes everything picked (`ModelerDelete.swift`);
     /// nil when nothing would go.
-    public func deletePick() -> [ModelerStep]? {
+    public mutating func deletePick() -> [ModelerStep]? {
         guard canDeletePick else { return nil }
+        // A cage's parts are numbered afresh once some go, so what is left of
+        // the pick would light others in their place.
+        deletingCagePick = cagePick != nil
         return cagePick != nil ? cageDeletion : [.delete(picks)]
     }
 
     /// Why Delete takes nothing of the pick, in a toast's few words.
     public var deleteRefusal: String {
-        cagePick != nil ? "A smooth object stays closed" : "Faces need that corner"
+        cagePick != nil ? "That would tear the surface" : "Faces need that corner"
     }
 
     /// The pick a right-click's Delete acts on: the pick as it is when
@@ -1431,9 +1446,17 @@ public struct ModelerSession: Sendable {
 
     /// A smooth object's picked edges or points dissolve into what is round
     /// them, so its surface stays whole; every face picked, the object goes.
+    private var deletingCagePick = false
+
     private var cageDeletion: [ModelerStep]? {
         guard let pick = cagePick, let cage = body.cages?[pick.cage] else { return nil }
         if pick.faces.count == cage.faces.count { return [.cage(pick.cage, .delete)] }
+        if !pick.faces.isEmpty {
+            // The faces go and leave an opening, when the rest holds together.
+            var trial = cage
+            guard (try? trial.delete(faces: pick.faces)) != nil else { return nil }
+            return [.cage(pick.cage, .deleteFaces(pick.faces))]
+        }
         return cageCommand(.dissolve)?.steps
     }
 
@@ -1512,6 +1535,8 @@ public struct ModelerSession: Sendable {
         moving = []
         movingCage = nil
         cageLoopCut = nil
+        cagePull = nil
+        cagePickAfter = nil
         lastCopy = nil
         if [.move, .rotate].contains(tool) { copyFace = false }
         lock = nil
@@ -1530,6 +1555,7 @@ public struct ModelerSession: Sendable {
     /// is being typed, its size otherwise.
     public var readout: String? {
         guard let draft else {
+            if let cagePull { return typed.isEmpty ? cagePull.words(units) : typed }
             if takesResizeLength, let measured { return typed.isEmpty ? units.words(measured.length) : typed }
             return takesArrayCount && !typed.isEmpty ? typed : nil
         }
@@ -1553,7 +1579,7 @@ public struct ModelerSession: Sendable {
         case .pen(let d)?: return d.to
         case .divide(_, _, let to)?: return to
         case .bevel(let d)?: return d.to
-        case nil: return measured?.to ?? lastCopy?.at
+        case nil: return cagePull?.anchor ?? measured?.to ?? lastCopy?.at
         }
     }
 
@@ -1573,7 +1599,9 @@ public struct ModelerSession: Sendable {
         hoverPick = hovered?.pick
         hoverPart = hovered?.part
         hoverPoint = nil
-        if tool == .select, draft == nil {
+        if cagePull != nil {
+            hoverCage = nil
+        } else if tool == .select, draft == nil {
             hoverJoint = picker.sweepJoint(along: ray)
             hoverSweep = hoverJoint?.sweep ?? picker.sweep(along: ray)
             hoverCage = hoverJoint == nil ? cageUnder(ray) : nil
@@ -1637,6 +1665,10 @@ public struct ModelerSession: Sendable {
             return nil
         }
         if cageLoopCut != nil { return commitCageLoopCut() }
+        if cagePull != nil {
+            followCagePull(ray)
+            return commitCagePull()
+        }
         if tool == .select, draft == nil, let hit = cageUnder(ray) {
             pressedAt = point
             dragged = false
@@ -1867,6 +1899,10 @@ public struct ModelerSession: Sendable {
     }
 
     private mutating func follow(_ ray: ModelerRay) {
+        if cagePull != nil {
+            followCagePull(ray)
+            return
+        }
         guard typed.isEmpty, let draft else { return }
         if case .divide = draft {
             followDivide(ray)
@@ -2272,7 +2308,7 @@ public struct ModelerSession: Sendable {
     /// A character typed. True when it went to the size being typed; false
     /// when nothing is being drawn, so the key is the app's (a tool's letter).
     public mutating func type(_ ch: Character) -> Bool {
-        guard draft != nil || cageLoopCut != nil || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
+        guard draft != nil || cageCommandUnderWay || takesArrayCount || takesResizeLength, let lower = ch.lowercased().first,
               Self.sizeCharacters.contains(lower) || (lower == "s" && isBevelling) else { return false }
         // The pen takes no sizes: its points are placed by hand.
         if case .pen? = draft { return false }
@@ -2292,6 +2328,7 @@ public struct ModelerSession: Sendable {
     /// Return: the size typed (or the shape as drawn) lands.
     public mutating func enter() -> [ModelerStep]? {
         if cageLoopCut != nil { return commitCageLoopCut() }
+        if cagePull != nil { return commitCagePull() }
         if takesResizeLength { return enterResize() }
         if takesArrayCount { return enterArray() }
         if movesSomething { return enterMove() }

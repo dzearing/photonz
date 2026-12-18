@@ -144,6 +144,7 @@ what is wholly inside, right to left what it touches; `change` add, remove or
 toggle); `modeler_delete`;
 `modeler_divide` `into`; `modeler_round_corners`;
 `modeler_keep_level`; and on a smooth object `modeler_make_smooth`,
-`modeler_extrude`, `modeler_inset`, `modeler_loop_cut` `count`,
-`modeler_crease` `weight`, `modeler_merge`, `modeler_dissolve`,
+`modeler_extrude` `distance`, `modeler_inset` `distance`, `modeler_loop_cut`
+`count`, `modeler_slide` `factor`, `modeler_crease` `weight` (always say the
+number), `modeler_merge`, `modeler_dissolve`,
 `modeler_bridge`, `modeler_smoothness` `view`, `render`.

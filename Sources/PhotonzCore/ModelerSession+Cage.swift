@@ -9,8 +9,9 @@ import Foundation
 // exactly that far, as Move's). Move, Rotate and Scale take the cage pick the
 // way they take a solid's. The cage commands work on the pick, each one
 // step: Make Smooth (a solid's picked face: the solid becomes a smooth
-// object), Extrude, Inset, Loop Cut (a count typed while it is under way),
-// Crease (fully sharp, or smooth again), Merge, Dissolve and Bridge. Each
+// object), Extrude, Inset, Slide and Crease (each following the pointer, or a
+// number typed: `ModelerSession+CagePull.swift`), Loop Cut (a count typed
+// while it is under way), Merge, Dissolve and Bridge. Each
 // command says what to pick after it lands (`ModelerCageCommandResult`).
 
 /// A loop cut under way across one edge of a cage.
@@ -22,7 +23,10 @@ public struct ModelerCageLoopCut: Hashable, Sendable {
 
 /// The cage commands a person runs on the pick.
 public enum ModelerCageCommand: String, CaseIterable, Hashable, Sendable {
-    case makeSmooth, extrude, inset, loopCut, crease, merge, dissolve, bridge
+    case makeSmooth, extrude, inset, loopCut, slide, crease, merge, dissolve, bridge
+
+    /// It follows the pointer, or takes a number, before it lands.
+    public var isPulled: Bool { [.extrude, .inset, .slide, .crease].contains(self) }
 
     public var title: String {
         switch self {
@@ -30,6 +34,7 @@ public enum ModelerCageCommand: String, CaseIterable, Hashable, Sendable {
         case .extrude: "Extrude"
         case .inset: "Inset"
         case .loopCut: "Loop Cut"
+        case .slide: "Slide"
         case .crease: "Crease"
         case .merge: "Merge"
         case .dissolve: "Dissolve"
@@ -93,6 +98,21 @@ extension ModelerSession {
             return false
         }
         cagePick = ModelerCagePick.applying([hit.part], cage: hit.cage, to: cagePick, change)
+        picks = []
+        pickedGuide = nil
+        return true
+    }
+
+    /// Select's double click on a cage: the loop of edges through the one
+    /// under it (Shift adds a second loop, for Bridge). False when no cage's
+    /// edge is there.
+    mutating func pickCageLoop(_ ray: ModelerRay, _ change: ModelerPickChange) -> Bool {
+        guard pickMode != .face, pickMode != .vertex, let hit = cageUnder(ray), let cage = body.cages?[hit.cage] else { return false }
+        guard case .edge(let edge) = hit.part else { return true }
+        // The double click's first click has already turned the edge itself
+        // on or off: the loop is always added by Shift, never flickered.
+        cagePick = ModelerCagePick.applying(cage.edgeLoop(through: edge).map { .edge($0) }, cage: hit.cage, to: cagePick,
+                                            change == .toggle ? .add : change)
         picks = []
         pickedGuide = nil
         return true
@@ -211,10 +231,11 @@ extension ModelerSession {
 
     // MARK: Commands
 
-    /// The steps `command` makes of the pick, and what to pick after; nil
-    /// when the pick does not suit it. `weight` is Crease's (left out,
-    /// fully sharp, or smooth again when the pick already is).
-    public func cageCommand(_ command: ModelerCageCommand, weight: Double? = nil) -> ModelerCageCommandResult? {
+    /// The steps `command` makes of the pick at once, and what to pick after;
+    /// nil when the pick does not suit it. `amount` is Extrude's or Inset's
+    /// metres, Slide's -1 to 1 or Crease's 0 to 1; left out, the one the
+    /// command starts from (half way, for a slide).
+    public func cageCommand(_ command: ModelerCageCommand, amount: Double? = nil) -> ModelerCageCommandResult? {
         if command == .makeSmooth {
             guard let face = picks.lazy.compactMap({ pick -> Int? in if case .face(let f) = pick { f } else { nil } }).first
             else { return nil }
@@ -222,35 +243,18 @@ extension ModelerSession {
         }
         guard let pick = cagePick, let cage = body.cages?[pick.cage] else { return nil }
         let id = pick.cage
-        func lengths(_ fs: Set<Int>) -> [Double] {
-            fs.flatMap { f -> [Double] in
-                let face = cage.faces[f]
-                return face.indices.map { (cage.points[face[$0]] - cage.points[face[($0 + 1) % face.count]]).length }
-            }
-        }
         switch command {
         case .makeSmooth:
             return nil
-        case .extrude:
-            guard !pick.faces.isEmpty else { return nil }
-            let ls = lengths(pick.faces)
-            let d = 0.25 * ls.reduce(0, +) / Double(max(ls.count, 1))
-            return ModelerCageCommandResult(steps: [.cage(id, .extrude(faces: pick.faces, distance: d))],
-                                            after: ModelerCagePick(cage: id, faces: pick.faces))
-        case .inset:
-            guard !pick.faces.isEmpty, let shortest = lengths(pick.faces).min(), shortest > 0 else { return nil }
-            return ModelerCageCommandResult(steps: [.cage(id, .inset(faces: pick.faces, distance: 0.2 * shortest))],
-                                            after: ModelerCagePick(cage: id, faces: pick.faces))
+        case .extrude, .inset, .slide, .crease:
+            var said = amount
+            if command == .slide { said = min(max(amount ?? 0.5, -1), 1) }
+            if command == .crease { said = amount.map { min(max($0, 0), 1) } }
+            guard let pull = cagePullFor(command, amount: said) else { return nil }
+            return ModelerCageCommandResult(steps: [.cage(id, pull.change)], after: pick)
         case .loopCut:
             guard let edge = loopCutEdge(pick, cage) else { return nil }
             return ModelerCageCommandResult(steps: [.cage(id, .loopCut(edge, count: 1))], after: nil)
-        case .crease:
-            guard !pick.edges.isEmpty || !pick.points.isEmpty else { return nil }
-            let sharp = pick.edges.allSatisfy { cage.crease(of: $0) >= 1 }
-                && pick.points.allSatisfy { cage.crease(ofPoint: $0) >= 1 }
-            let w = min(max(weight ?? (sharp ? 0 : 1), 0), 1)
-            return ModelerCageCommandResult(
-                steps: [.cage(id, .crease(edges: pick.edges.sorted(), points: pick.points, weight: w))], after: pick)
         case .merge:
             let pts = pick.faces.isEmpty ? pick.movedPoints(in: cage) : []
             guard pts.count >= 2 else { return nil }
@@ -262,6 +266,12 @@ extension ModelerSession {
             guard !pick.points.isEmpty else { return nil }
             return ModelerCageCommandResult(steps: [.cage(id, .dissolvePoints(pick.points))], after: nil)
         case .bridge:
+            if pick.faces.isEmpty, !pick.edges.isEmpty {
+                // Two loops of edges, when they can be joined.
+                var trial = cage
+                guard (try? trial.bridge(edges: pick.edges.sorted())) != nil else { return nil }
+                return ModelerCageCommandResult(steps: [.cage(id, .bridgeEdges(pick.edges.sorted()))], after: nil)
+            }
             guard pick.faces.count == 2 else { return nil }
             let fs = pick.faces.sorted()
             return ModelerCageCommandResult(steps: [.cage(id, .bridge(fs[0], fs[1]))], after: nil)

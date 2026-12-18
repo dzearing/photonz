@@ -38,6 +38,11 @@ public struct PrimitiveMesh: Hashable, Sendable {
     public struct Surface: Hashable, Sendable {
         public var name: String
         public var indices: [UInt32]
+
+        public init(name: String, indices: [UInt32]) {
+            self.name = name
+            self.indices = indices
+        }
     }
 
     public var positions: [SIMD3<Float>] = []

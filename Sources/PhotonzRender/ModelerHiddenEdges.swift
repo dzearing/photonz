@@ -31,7 +31,11 @@ extension ModelerViewport {
 
     /// The hidden edges: every edge as dots, dimmed, drawn whatever stands in
     /// front of it. The edges in front are drawn whole over theirs.
-    public static func hiddenEdges(_ runs: [[Vec3]], look: Look) -> SCNNode? {
+    ///
+    /// `keepsAll` leaves in an edge lying on another, so run `n` of two
+    /// points is always points 2n and 2n + 1 of the texture
+    /// (`moveDottedRun`).
+    public static func hiddenEdges(_ runs: [[Vec3]], look: Look, keepsAll: Bool = false) -> SCNNode? {
         var pieces: [ArraySlice<Vec3>] = []
         for run in runs where run.count > 1 {
             var from = 0
@@ -68,7 +72,7 @@ extension ModelerViewport {
             let i = piece.startIndex + (piece.count - 1) / 2, j = piece.startIndex + piece.count / 2
             let turned = (a.x, a.y, a.z) > (b.x, b.y, b.z)
             guard seen.insert(Same(a: turned ? b : a, b: turned ? a : b, middle: corner((piece[i] + piece[j]) * 0.5))).inserted
-            else { continue }
+                || keepsAll else { continue }
             meeting[a, default: 0] += 1
             meeting[b, default: 0] += 1
             kept.append((piece, a, b))
@@ -111,6 +115,27 @@ extension ModelerViewport {
         let node = SCNNode(geometry: geometry)
         node.renderingOrder = Order.hidden
         return node
+    }
+
+    /// Moves run `n` of `node` (`hiddenEdges` of runs of two points, all
+    /// kept) to lie from `a` to `b`. Its corners are read from the texture
+    /// alone, so nothing else is made again.
+    static func moveDottedRun(_ n: Int, of node: SCNNode, from a: Vec3, to b: Vec3) {
+        let held = node.geometry?.firstMaterial?.value(forKey: "photonzRuns") as? SCNMaterialProperty
+        guard let texture = held?.contents as? MTLTexture, (2 * n + 1) / dottedRow < texture.height else { return }
+        let region = MTLRegionMake2D((2 * n) % dottedRow, (2 * n) / dottedRow, 2, 1)
+        let stride = 2 * MemoryLayout<SIMD4<Float>>.stride
+        var ends = [SIMD4<Float>](repeating: .zero, count: 2)
+        ends.withUnsafeMutableBytes { bytes in
+            guard let base = bytes.baseAddress else { return }
+            texture.getBytes(base, bytesPerRow: stride, from: region, mipmapLevel: 0)
+        }
+        ends[0] = SIMD4(Float(a.x), Float(a.y), Float(a.z), ends[0].w)
+        ends[1] = SIMD4(Float(b.x), Float(b.y), Float(b.z), ends[1].w)
+        ends.withUnsafeBytes { bytes in
+            guard let base = bytes.baseAddress else { return }
+            texture.replace(region: region, mipmapLevel: 0, withBytes: base, bytesPerRow: stride)
+        }
     }
 
     private static func dottedPoints(_ points: [SIMD4<Float>]) -> MTLTexture? {

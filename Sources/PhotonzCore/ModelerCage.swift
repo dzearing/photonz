@@ -263,8 +263,7 @@ public struct ModelerCage: Hashable, Codable, Sendable {
     public func mesh(level: Int) throws -> ModelerCageMesh {
         // A kept plan, and only what moved worked out again
         // (`ModelerCageLive.swift`); level 0 costs nothing.
-        if level >= 1 { return try ModelerCagePlanCache.shared.mesh(self, level: level) }
-        return try ModelerSubdivision(self, level: level).mesh(points)
+        try ModelerCagePlanCache.shared.mesh(self, level: level)
     }
 }
 
@@ -292,6 +291,15 @@ public struct ModelerCageMesh: Sendable {
     /// The surface's own points (before any are doubled to break shading),
     /// and its quads' edges, for a wireframe of the surface.
     public var surfacePoints: [Vec3] = []
+    /// Which plan made it (-1: one not kept): two surfaces of one plan have
+    /// the same triangles, and differ only in where their corners are.
+    public internal(set) var plan = -1
+    /// Which state of its plan's kept surface this is, and the state it was
+    /// changed from: `changed` is every corner that differs from that one.
+    /// What draws state `basis` need only take those.
+    public internal(set) var revision = -1
+    public internal(set) var basis = -1
+    public internal(set) var changed: [Int32] = []
 
     public var corners: [(Vec3, Vec3, Vec3)] {
         triangles.map { (positions[$0.0], positions[$0.1], positions[$0.2]) }

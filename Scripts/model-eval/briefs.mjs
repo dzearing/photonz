@@ -145,6 +145,33 @@ export const briefs = [
     },
   },
   {
+    id: 'paperweight',
+    nouns: ['paperweight', 'paper weight'],
+    ask: 'Model a paperweight as one smooth rounded body 100 mm long, 70 mm wide and 35 mm tall, with a flat base whose edge stays a crisp line all the way round while everything above it is soft.',
+    measure(parts) {
+      const s = sizes(parts, [0.035, 0.07, 0.1], '100 x 70 x 35 mm');
+      const c = cages(parts);
+      const one = c[0];
+      // The fully creased edges lying in the base, and the points they join:
+      // a ring when each of those points ends exactly two of them.
+      const low = one?.points ? Math.min(...one.points.map(p => p[1])) : 0;
+      const base = (one?.creases || []).filter(([a, b, w]) => w >= 0.99 && one.points
+        && one.points[a][1] - low < 0.0005 && one.points[b][1] - low < 0.0005);
+      const ends = {};
+      for (const [a, b] of base) for (const p of [a, b]) ends[p] = (ends[p] || 0) + 1;
+      const ring = base.length >= 4 && Object.values(ends).every(n => n === 2);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'one smooth body', pass: c.length === 1 && parts.length === 1, detail: `${c.length} smooth objects in ${parts.length} parts` },
+          { name: 'a crisp edge round the flat base', pass: ring, detail: `${base.length} fully sharp edges in the base` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'picture-frame',
     nouns: ['picture frame', 'moulding', 'molding'],
     ask: 'Model a picture frame: a moulding 50 mm wide and 25 mm deep, with a rounded front, running all the way round a 600 by 400 mm opening.',

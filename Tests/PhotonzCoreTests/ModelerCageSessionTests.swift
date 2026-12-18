@@ -297,7 +297,7 @@ struct ModelerCageSessionTests {
             return
         }
         #expect(again == 0)
-        guard case .cage(_, .crease(_, _, let half))? = s.cageCommand(.crease, weight: 0.5)?.steps.first else {
+        guard case .cage(_, .crease(_, _, let half))? = s.cageCommand(.crease, amount: 0.5)?.steps.first else {
             Issue.record("no typed crease")
             return
         }
@@ -356,5 +356,164 @@ struct ModelerCageSessionTests {
         var (s, id) = try Self.session()
         s.setCagePick(ModelerCagePick(cage: id, faces: [0]))
         #expect(s.cageLevelsStep(view: 3, render: nil) == .cage(id, .levels(view: 3, render: nil)))
+    }
+
+    // MARK: Amounts that follow the pointer
+
+    @Test("Extrude follows the pointer out, shows it live, takes a typed length, and lands as one step with the face still picked")
+    func extrudeFollows() throws {
+        var (s, id) = try Self.session()
+        let cage = try #require(s.body.cages?[id])
+        let right = try #require(Self.face(cage, centredAt: Vec3(1, 0, 0)))
+        s.setCagePick(ModelerCagePick(cage: id, faces: [right]))
+        let began = s.startCagePull(.extrude)
+        #expect(began)
+        #expect(s.cageCommandUnderWay && s.pressesSomething)
+        s.grid = 0
+        // It shows at once, a quarter of the face's size out.
+        #expect(abs((s.cagePull?.amount ?? 0) - 0.5) < 1e-9)
+        #expect(s.preview?.cages?[id]?.faces.count == 10)
+        // The pointer's first place is where it starts from; then it follows.
+        s.move(Self.straight(1.2, 0), at: .zero)
+        #expect(abs((s.cagePull?.amount ?? 0) - 0.5) < 1e-9)
+        s.move(Self.straight(1.9, 0), at: CGPoint(x: 70, y: 0))
+        #expect(abs((s.cagePull?.amount ?? 0) - 1.2) < 1e-6)
+        #expect(s.readout != nil)
+        #expect(abs((s.readoutAnchor?.x ?? 0) - 2.2) < 1e-6)
+        let clicked = s.press(Self.straight(1.9, 0), at: CGPoint(x: 70, y: 0))
+        guard case .cage(id, .extrude(let fs, let d))? = clicked?.first else {
+            Issue.record("not an extrude: \(String(describing: clicked))")
+            return
+        }
+        #expect(fs == [right] && abs(d - 1.2) < 1e-6)
+        #expect(!s.cageCommandUnderWay && s.preview == nil)
+        var body = s.body
+        try body.run(clicked ?? [])
+        s.replaceBody(body)
+        #expect(s.cagePick?.faces == [right])
+        // Typed: exactly that far.
+        _ = s.startCagePull(.extrude)
+        for ch in "0.35" { _ = s.type(ch) }
+        #expect(s.readout == "0.35")
+        guard case .cage(_, .extrude(_, let typed))? = s.enter()?.first else {
+            Issue.record("a typed extrude did not land")
+            return
+        }
+        #expect(abs(typed - 0.35) < 1e-9)
+    }
+
+    @Test("Escape leaves a cage command with the cage as it was")
+    func pullCancels() throws {
+        var (s, id) = try Self.session()
+        s.setCagePick(ModelerCagePick(cage: id, faces: [0]))
+        let before = s.body
+        _ = s.startCagePull(.inset)
+        #expect(s.preview != nil)
+        s.cancel()
+        #expect(s.preview == nil && s.body == before && !s.cageCommandUnderWay)
+        #expect(s.cagePick?.faces == [0])
+    }
+
+    @Test("Crease goes from soft to sharp with the pointer, or to the number typed")
+    func creaseFollows() throws {
+        var (s, id) = try Self.session()
+        let cage = try #require(s.body.cages?[id])
+        let a = try #require(Self.point(cage, at: Vec3(-1, 1, 1))), b = try #require(Self.point(cage, at: Vec3(1, 1, 1)))
+        let edge = ModelerCage.EdgeKey(a, b)
+        s.setCagePick(ModelerCagePick(cage: id, edges: [edge]))
+        _ = s.startCagePull(.crease)
+        #expect(s.cagePull?.amount == 1 && s.readout == "100 %")
+        s.move(Self.straight(0, 3), at: .zero)
+        // Toward the edge: softer. Its length, 2, is the whole way.
+        s.move(Self.straight(0, 2), at: CGPoint(x: 0, y: 90))
+        #expect(abs((s.cagePull?.amount ?? 0) - 0.5) < 1e-6)
+        #expect(abs((s.preview?.cages?[id]?.crease(of: edge) ?? 0) - 0.5) < 1e-6)
+        for ch in "30" { _ = s.type(ch) }
+        guard case .cage(id, .crease(let es, _, let w))? = s.enter()?.first else {
+            Issue.record("a typed crease did not land")
+            return
+        }
+        #expect(es == [edge] && abs(w - 0.3) < 1e-9)
+    }
+
+    @Test("Slide carries a loop of edges along the surface with the pointer, both ways")
+    func slideFollows() throws {
+        var body = ModelerBody()
+        var box = ModelerCage.box()
+        let ring = try box.loopCut(through: ModelerCage.EdgeKey(0, 1), count: 1) // round x = 0
+        let id = try body.addCage(box)
+        var s = ModelerSession(body: body)
+        s.setTool(.select)
+        s.setPickMode(.edge)
+        // A double click picks the whole ring.
+        s.pickLoop(Self.ray(from: Vec3(0, 3, 10), to: Vec3(0, 0.3, 1)))
+        #expect(s.cagePick?.edges == Set(ring))
+        _ = s.startCagePull(.slide)
+        #expect(s.preview == nil)
+        s.move(Self.straight(0.5, 0.2), at: CGPoint(x: 50, y: 0))
+        let out = try #require(s.preview?.cages?[id])
+        for e in ring { #expect(abs(out.points[e.a].x - 0.5) < 1e-6 && abs(out.points[e.b].x - 0.5) < 1e-6) }
+        s.move(Self.straight(-0.25, 0.2), at: CGPoint(x: -25, y: 0))
+        #expect(abs((s.preview?.cages?[id]?.points[ring[0].a].x ?? 0) + 0.25) < 1e-6)
+        let steps = s.press(Self.straight(-0.25, 0.2), at: CGPoint(x: -25, y: 0))
+        guard case .cage(id, .slide(let es, let f))? = steps?.first else {
+            Issue.record("not a slide: \(String(describing: steps))")
+            return
+        }
+        #expect(Set(es) == Set(ring) && abs(abs(f) - 0.25) < 1e-6)
+    }
+
+    @Test("A sheet's open edge extrudes on out, and the new edge is the one picked next; two rims bridge")
+    func openEdges() throws {
+        let a = ModelerCageEditTests.sheet(2, y: 0, z: 0), b = ModelerCageEditTests.sheet(2, y: 0, z: 4, from: 6)
+        var body = ModelerBody()
+        let id = try body.addCage(ModelerCage(points: a.points + b.points, faces: a.faces + b.faces))
+        var s = ModelerSession(body: body)
+        s.setTool(.select)
+        let rim: Set<ModelerCage.EdgeKey> = [ModelerCage.EdgeKey(1, 3), ModelerCage.EdgeKey(3, 5)]
+        s.setCagePick(ModelerCagePick(cage: id, edges: rim))
+        _ = s.startCagePull(.extrude)
+        for ch in "1" { _ = s.type(ch) }
+        let landed = s.enter()
+        let steps = try #require(landed)
+        try body.run(steps)
+        s.replaceBody(body)
+        let cage = try #require(s.body.cages?[id])
+        #expect(cage.faces.count == 6)
+        let next = try #require(s.cagePick?.edges)
+        #expect(next.count == 2 && next.isDisjoint(with: rim))
+        for e in next { #expect(abs(cage.points[e.a].z - 2) < 1e-9 && abs(cage.points[e.a].y) < 1e-9) }
+        // With the other sheet's near rim picked too, Bridge joins them.
+        s.setCagePick(ModelerCagePick(cage: id, edges: next.union([ModelerCage.EdgeKey(6, 8), ModelerCage.EdgeKey(8, 10)])))
+        let made = try #require(s.cageCommand(.bridge))
+        try body.run(made.steps)
+        #expect(body.cages?[id]?.faces.count == 8)
+        #expect(body.cages?[id]?.problems().isEmpty == true)
+    }
+
+    @Test("What a ray meets and what hides a point, found through the tree, is what looking at every triangle finds")
+    func treeFindsWhatAllTrianglesFind() throws {
+        var body = ModelerBody()
+        var cage = ModelerCagePerfTests.torus(around: 16, across: 9)
+        cage.viewLevel = 1
+        _ = try body.addCage(cage)
+        let picker = ModelerCagePicker(body)
+        let corners = try cage.mesh(level: 1).corners
+        func nearest(_ ray: ModelerRay) -> Double? { corners.compactMap { ModelerPicker.hit(ray, $0.0, $0.1, $0.2) }.min() }
+        var met = 0, hidden = 0
+        for k in 0..<160 {
+            let a = Double(k) * 0.7
+            let eye = Vec3(6 * cos(a), 3 * sin(a * 1.3), 6 * sin(a))
+            let p = cage.points[(k * 37) % cage.points.count]
+            let ray = Self.ray(from: eye, to: p + Vec3(0.1 * sin(a * 3), 0.1, 0))
+            let want = nearest(ray), got = picker.surface(along: ray)?.t
+            #expect((want == nil) == (got == nil))
+            if let want, let got { #expect(abs(want - got) < 1e-9); met += 1 }
+            let d = (p - eye).length
+            let covers = (nearest(Self.ray(from: eye, to: p)) ?? .infinity) < d * 0.98
+            #expect(picker.isHidden(p, from: eye) == covers)
+            if covers { hidden += 1 }
+        }
+        #expect(met > 60 && hidden > 30 && hidden < 130)
     }
 }

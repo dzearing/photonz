@@ -36,6 +36,15 @@ extension ModelerBody {
         }
     }
 
+    /// The body with its smooth objects left out: what the modelling view cuts
+    /// into triangles, the smooth objects being drawn on their own.
+    public var withoutCages: ModelerBody {
+        guard cages != nil else { return self }
+        var out = self
+        out.cages = nil
+        return out
+    }
+
     /// The volume inside every closed cage's surface, at its render level.
     func cageVolume() -> Double {
         cageMeshes(.render).reduce(0) { sum, entry in

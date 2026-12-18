@@ -251,12 +251,16 @@ public enum ModelerCageChange: Hashable, Sendable {
     case loopCut(ModelerCage.EdgeKey, count: Int)
     case slide([ModelerCage.EdgeKey], factor: Double)
     case bridge(Int, Int)
+    /// Two loops of edges, in one list.
+    case bridgeEdges([ModelerCage.EdgeKey])
     case merge(Set<Int>)
     case dissolveEdges([ModelerCage.EdgeKey])
     case dissolvePoints(Set<Int>)
     /// Edges and points creased, 0 smooth to 1 fully sharp.
     case crease(edges: [ModelerCage.EdgeKey], points: Set<Int>, weight: Double)
     case levels(view: Int?, render: Int?)
+    /// Faces taken out, leaving an opening.
+    case deleteFaces(Set<Int>)
     /// The smooth object taken away.
     case delete
 }
@@ -277,7 +281,9 @@ extension ModelerCage {
         case .loopCut(let e, let n): _ = try loopCut(through: e, count: n)
         case .slide(let es, let f): try slide(edges: es, by: f)
         case .bridge(let a, let b): _ = try bridge(a, b)
+        case .bridgeEdges(let es): _ = try bridge(edges: es)
         case .merge(let pts): _ = try merge(points: pts)
+        case .deleteFaces(let fs): try delete(faces: fs)
         case .dissolveEdges(let es): try dissolve(edges: es)
         case .dissolvePoints(let pts): try dissolve(points: pts)
         case .crease(let es, let pts, let w):
@@ -1050,7 +1056,7 @@ extension AgentTools {
                 "segments": ["type": "integer", "minimum": 1, "maximum": 64],
                 "profile": ["type": "number", "minimum": 0, "maximum": 1],
                 "smooth": ["type": ["string", "integer"], "description": "A face's id or last: the solid joined to it (flat faces, straight edges, no holes) becomes a smooth object, a cage of points, edges and faces drawn as the rounded surface it describes (Catmull-Clark subdivision; a box becomes a pebble). Shape it with cage steps; the answer's cages list its points and faces by number."],
-                "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides: a tube joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete. Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
+                "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides, or the edges of two loops: a tube or band joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete (faces: they go, leaving an opening; none named: the whole object). Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
                 "do": ["type": "string", "enum": ["move", "rotate", "scale", "extrude", "inset", "loopCut", "slide", "bridge", "merge", "dissolve", "crease", "levels", "delete"]],
                 "faces": ["type": "array"],
                 "edge": ["type": "array"],
@@ -1443,9 +1449,15 @@ extension AgentTools {
             }
             change = .slide(edges, factor: f)
         case "bridge":
-            guard faces.count == 2 else { return fail("bridge needs faces: two faces with the same number of sides.") }
-            let pair = faces.sorted()
-            change = .bridge(pair[0], pair[1])
+            if !edges.isEmpty {
+                change = .bridgeEdges(edges)
+            } else {
+                guard faces.count == 2 else {
+                    return fail("bridge needs faces: two faces with the same number of sides, or edges: two loops of as many.")
+                }
+                let pair = faces.sorted()
+                change = .bridge(pair[0], pair[1])
+            }
         case "merge":
             change = .merge(points.union(edges.flatMap { [$0.a, $0.b] }))
         case "dissolve":
@@ -1462,7 +1474,10 @@ extension AgentTools {
         case "levels":
             change = .levels(view: step["view"]?.intValue, render: step["render"]?.intValue)
         case "delete":
-            change = .delete
+            guard points.isEmpty, edges.isEmpty else {
+                return fail("delete takes faces (they go and leave an opening) or nothing (the whole object goes); dissolve takes edges or points.")
+            }
+            change = faces.isEmpty ? .delete : .deleteFaces(faces)
         default:
             return fail("do is move, rotate, scale, extrude, inset, loopCut, slide, bridge, merge, dissolve, crease, levels or delete, not \(what).")
         }

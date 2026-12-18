@@ -776,6 +776,10 @@ public struct PlaytestModelerGesture: Hashable, Sendable {
         case middleDrag
         /// A double click with the middle button.
         case middleDoubleClick
+        /// A drag with the left button, the tool in hand's: with Select on a
+        /// smooth object's cage, the picked part. `by` is the points it
+        /// travels; only with `measureFrames`.
+        case leftDrag
     }
 
     /// What the camera must have done by the end.
@@ -7517,8 +7521,12 @@ public enum PlaytestStep: Sendable, Equatable {
             guard outcome == nil || PlaytestModelerGesture.Outcome(rawValue: outcome ?? "") != nil else {
                 throw f.invalid("expect", "must be one of turned, slid, closer, further, centred")
             }
+            let gesture = try f.enumValue("gesture", PlaytestModelerGesture.Kind.self)
+            if gesture == .leftDrag, try f.optionalFlag("measureFrames") != true {
+                throw f.invalid("gesture", "leftDrag only measures frames (\"measureFrames\": true); use drag for the rest")
+            }
             self = .modelerGesture(PlaytestModelerGesture(
-                kind: try f.enumValue("gesture", PlaytestModelerGesture.Kind.self),
+                kind: gesture,
                 at: try f.point("at"),
                 by: CGVector(dx: by.first ?? 0, dy: by.count > 1 ? by[1] : 0),
                 steps: Int(try f.optionalNumber("steps") ?? 12),

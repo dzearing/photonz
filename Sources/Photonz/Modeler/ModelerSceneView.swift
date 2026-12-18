@@ -78,6 +78,14 @@ final class ModelerStage {
     /// One drawing of the model per look the viewports on screen need
     /// (`ModelerViewSettings.drawings`), and what each was drawn from.
     private let drawingNodes = (0..<ModelerViewSettings.paneCount).map { _ in SCNNode() }
+    /// The smooth objects in each of those drawings, and the buffers they
+    /// are all drawn from, which a dragged cage changes where they lie.
+    private let cageNodes = (0..<ModelerViewSettings.paneCount).map { _ in SCNNode() }
+    private var cageDrawings: [ModelerCageDrawing] = []
+    private var cagesDrawn: [(look: ModelerViewport.Look, made: Int)?] = Array(repeating: nil, count: ModelerViewSettings.paneCount)
+    /// Counts up each time a smooth object's buffers are made anew.
+    private var cagesMade = 0
+    private let device = MTLCreateSystemDefaultDevice()
     private var drawn: [Drawn?] = Array(repeating: nil, count: ModelerViewSettings.paneCount)
     /// The look the hidden edges were last drawn in; nil when they are to be
     /// drawn again.
@@ -99,7 +107,7 @@ final class ModelerStage {
     init(controller: ModelerController) {
         self.controller = controller
         scene.rootNode.addChildNode(world)
-        for node in [blueprintNode, gridNode] + drawingNodes + [hiddenNode, blueprintMarks, draftNode, pointNode] {
+        for node in [blueprintNode, gridNode] + drawingNodes + cageNodes + [hiddenNode, blueprintMarks, draftNode, pointNode] {
             world.addChildNode(node)
         }
         addLights(to: scene.rootNode)
@@ -147,6 +155,7 @@ final class ModelerStage {
     /// Light and dark switched: draw the model again in the new colours.
     func appearanceChanged() {
         drawn = Array(repeating: nil, count: drawn.count)
+        cagesDrawn = Array(repeating: nil, count: cagesDrawn.count)
         redraw()
     }
 
@@ -227,7 +236,10 @@ final class ModelerStage {
         let session = controller.session
         let view = controller.view
         layGround(view.units.unit.groundLine)
-        let shown = session.preview ?? session.body
+        // Smooth objects are drawn on their own (`drawCages`), so a drag of a
+        // cage never cuts the rest of the model again.
+        let whole = session.preview ?? session.body
+        let shown = whole.withoutCages
         let hover = [.pushPull, .offset].contains(session.tool) && session.draft == nil ? session.hover?.face : nil
         let pulling: Int? = switch session.draft {
         case .pull(let face, _, _, _)?, .offset(let face, _, _, _, _, _)?: face
@@ -247,16 +259,20 @@ final class ModelerStage {
         // its check made (the full cut costs most of a frame on a long
         // path), and at full detail again where it lands.
         let sweepDetail: ModelerDetail? = session.reshapingASweep ? .coarse : nil
+        let cageNudge = updateCages(whole.cages ?? [:])
         let stale = shape?.body != shown || shape?.sweepDetail != sweepDetail
         if stale {
             hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
             dottedLook = nil
         }
         if stale {
-            shape = (shown, sweepDetail, ModelerViewport.Shape(shown, sweepDetail: sweepDetail))
-            // The ground a hair under the faces nudged behind their edges,
-            // so a face drawn on the ground is never under it.
-            let y = ModelerViewport.groundHeight(below: shape?.shape)
+            shape = (shown, sweepDetail, ModelerViewport.Shape(shown, sweepDetail: sweepDetail, drawsCages: false))
+        }
+        // The ground a hair under the faces nudged behind their edges, so a
+        // face drawn on the ground is never under it.
+        let y = min(ModelerViewport.groundHeight(below: shape?.shape), -2 * cageNudge)
+        if y != groundY {
+            groundY = y
             gridNode.position = SCNVector3(0, y, 0)
             shadowFloor.position = SCNVector3(0, y - 0.0005, 0)
         }
@@ -265,6 +281,10 @@ final class ModelerStage {
                 if drawn[slot] != nil {
                     drawingNodes[slot].childNodes.forEach { $0.removeFromParentNode() }
                     drawn[slot] = nil
+                }
+                if cagesDrawn[slot] != nil {
+                    cageNodes[slot].childNodes.forEach { $0.removeFromParentNode() }
+                    cagesDrawn[slot] = nil
                 }
                 continue
             }
@@ -279,6 +299,10 @@ final class ModelerStage {
             if wanted != drawn[slot] {
                 drawn[slot] = wanted
                 drawModel(look, slot: slot)
+            }
+            if cagesDrawn[slot].map({ $0.look != look || $0.made != cagesMade }) ?? true {
+                cagesDrawn[slot] = (look, cagesMade)
+                drawCages(look, slot: slot)
             }
         }
         if lightsForMaterials != wearsMaterials {
@@ -638,6 +662,35 @@ final class ModelerStage {
         ModelerViewport.lines(runs, colour: colour, onTop: onTop)
     }
 
+    /// Where the ground lies now, a hair under 0.
+    private var groundY: Float = 0
+
+    /// Each smooth object's buffers brought up to `cages`, made or let go;
+    /// how far back the furthest of them is drawn behind its wires.
+    private func updateCages(_ cages: [Int: ModelerCage]) -> Float {
+        let gone = cageDrawings.filter { cages[$0.id] == nil }
+        if !gone.isEmpty {
+            cageDrawings.removeAll { cages[$0.id] == nil }
+            cagesMade += 1
+        }
+        for id in cages.keys.sorted() {
+            guard let cage = cages[id], let device else { continue }
+            if let there = cageDrawings.first(where: { $0.id == id }) {
+                if !there.update(cage) { cagesMade += 1 }
+            } else if let new = ModelerCageDrawing(id: id, cage: cage, device: device) {
+                cageDrawings.append(new)
+                cagesMade += 1
+            }
+        }
+        return cageDrawings.map(\.nudge).max() ?? 0
+    }
+
+    private func drawCages(_ look: ModelerViewport.Look, slot: Int) {
+        let holder = cageNodes[slot]
+        holder.childNodes.forEach { $0.removeFromParentNode() }
+        for drawing in cageDrawings { show(drawing.nodes(look: look, slot: slot), in: holder, slot: slot) }
+    }
+
     // MARK: The model, as each display mode draws it
 
     private func drawModel(_ look: ModelerViewport.Look, slot: Int) {
@@ -645,7 +698,10 @@ final class ModelerStage {
         holder.childNodes.forEach { $0.removeFromParentNode() }
         drawSurroundings(look, slot: slot, into: holder)
         guard let cut = shape?.shape else { return }
-        let made = ModelerViewport.model(cut, look: look)
+        show(ModelerViewport.model(cut, look: look), in: holder, slot: slot)
+    }
+
+    private func show(_ made: ModelerViewport.Model, in holder: SCNNode, slot: Int) {
         ModelerViewport.categorize(made, slot: slot)
         if let faces = made.faces { holder.addChildNode(faces) }
         if let depth = made.depth {
@@ -965,7 +1021,14 @@ final class ModelerSceneNSView: SCNView {
         // with Shift or Command it changes the pick, as a click on a solid.
         let changing = event.modifierFlags.contains(.shift) || event.modifierFlags.contains(.command)
         let onCage = controller.session.tool == .select && controller.session.draft == nil
-            && controller.session.cageUnder(ray(p)) != nil
+            && !controller.session.cageCommandUnderWay && controller.session.cageUnder(ray(p)) != nil
+        // A double click on a cage's edge picks its loop (with Shift or
+        // Command the release below does, as a click on a solid's does).
+        if onCage, !changing, event.clickCount == 2 {
+            let r = ray(p)
+            controller.change { $0.pickLoop(r) }
+            return
+        }
         if controller.session.tool == .select,
            onCage ? changing : !controller.session.pressesSomething {
             selecting = (p, !onCage && controller.session.under(ray(p)) == nil)
@@ -1234,7 +1297,7 @@ final class ModelerSceneNSView: SCNView {
             item.keyEquivalentModifierMask = mask
             item.target = self
             item.representedObject = command.rawValue
-            item.isEnabled = command == .loopCut ? session.cageCommand(.loopCut) != nil : session.cageCommand(command) != nil
+            item.isEnabled = session.cageCommand(command) != nil
             return item
         }
         let levels = NSMenu(title: "Smoothness")
@@ -1251,7 +1314,7 @@ final class ModelerSceneNSView: SCNView {
         }
         let smoothness = NSMenuItem(title: "Smoothness", action: nil, keyEquivalent: "")
         smoothness.submenu = levels
-        return [row(.extrude, "e", .option), row(.inset, "i"), row(.loopCut, "r", .control), .separator(),
+        return [row(.extrude, "e", .option), row(.inset, "i"), row(.loopCut, "r", .control), row(.slide, "g", .option), .separator(),
                 row(.crease, "E", .shift), row(.merge, "m", .option), row(.dissolve, "x", .control), row(.bridge),
                 .separator(), smoothness]
     }

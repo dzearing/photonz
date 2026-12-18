@@ -224,6 +224,20 @@ final class ModelerController {
         return corners
     }
 
+    /// Every cage point and whether the smooth surface hides it, kept per
+    /// viewport until the cages or the eye change: a dragged pick does not
+    /// ask all of a big cage's again each frame.
+    func cagePoints(pane: Int) -> [ModelerCagePoint] {
+        let eye = camera(of: pane).eye
+        if let kept = cagePointsSeen[pane], kept.eye == eye, kept.cages == session.body.cages { return kept.points }
+        let points = session.cagePicker.points(seenFrom: eye)
+        cagePointsSeen[pane] = (session.body.cages, eye, points)
+        return points
+    }
+
+    @ObservationIgnored private var cagePointsSeen: [Int: (cages: [Int: ModelerCage]?, eye: Vec3,
+                                                           points: [ModelerCagePoint])] = [:]
+
     /// Picked edges cut into pieces in front of and behind the faces, kept
     /// per viewport until the body, the pick or the camera changes, so a
     /// pointer moving over the view does not cut them again.
@@ -731,12 +745,20 @@ final class ModelerController {
 
     /// A cage command on the pick (Edit ▸ Tools, the cage's right-click
     /// menu, its key): one step, and what it leaves picked.
-    func runCage(_ command: ModelerCageCommand, weight: Double? = nil) {
+    /// Extrude, Inset, Slide and Crease with no `amount` follow the pointer
+    /// until Return or a click lands them.
+    func runCage(_ command: ModelerCageCommand, amount: Double? = nil) {
         if command == .loopCut {
             startLoopCut()
             return
         }
-        guard let made = session.cageCommand(command, weight: weight) else {
+        if command.isPulled, amount == nil {
+            var started = false
+            change { started = $0.startCagePull(command) }
+            say(started ? command.title : "Pick part of a smooth object first")
+            return
+        }
+        guard let made = session.cageCommand(command, amount: amount) else {
             say("Pick part of a smooth object first")
             return
         }
@@ -930,13 +952,14 @@ final class ModelerController {
     // MARK: Keys
 
     /// The cage command a plain key runs with part of a smooth object
-    /// picked: I Inset, ⌥E Extrude, ⇧E Crease, ⌥M Merge (read off the key's
+    /// picked: I Inset, ⌥E Extrude, ⌥G Slide, ⇧E Crease, ⌥M Merge (read off the key's
     /// place, so Option's character does not hide it).
     static func cageKey(_ event: NSEvent, _ flags: NSEvent.ModifierFlags) -> ModelerCageCommand? {
         switch (event.keyCode, flags) {
         case (34, []): .inset
         case (14, .option): .extrude
         case (14, .shift): .crease
+        case (5, .option): .slide
         case (46, .option): .merge
         default: nil
         }
@@ -991,7 +1014,7 @@ final class ModelerController {
         }
         // A smooth object's commands on its picked parts, Blender's keys:
         // ⌃R Loop Cut and ⌃X Dissolve, and below, I, ⌥E and ⇧E.
-        if flags == .control, session.draft == nil, session.cageLoopCut == nil,
+        if flags == .control, session.draft == nil, !session.cageCommandUnderWay,
            let command: ModelerCageCommand = event.keyCode == 15 ? .loopCut : event.keyCode == 7 ? .dissolve : nil,
            session.cageCommand(command) != nil {
             runCage(command)
@@ -1003,7 +1026,7 @@ final class ModelerController {
             editor?.run(.modelerFrameAll)
             return true
         }
-        if session.draft == nil, session.cageLoopCut == nil, session.cagePick != nil, let command = Self.cageKey(event, flags),
+        if session.draft == nil, !session.cageCommandUnderWay, session.cagePick != nil, let command = Self.cageKey(event, flags),
            session.cageCommand(command) != nil {
             runCage(command)
             return true
@@ -1019,7 +1042,7 @@ final class ModelerController {
         switch event.keyCode {
         case 53: // Escape: drop what is being drawn, leave the part, or leave the view
             if session.draft != nil || !session.typed.isEmpty || session.lastCopy != nil || session.measured != nil
-            || session.cageLoopCut != nil {
+            || session.cageCommandUnderWay {
                 change { $0.cancel() }
             } else if openPart != nil {
                 leavePart()

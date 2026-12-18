@@ -262,6 +262,18 @@
   },
   {
    "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
    "seconds": 0.4
   },
   {
@@ -272,7 +284,7 @@
   {
    "do": "describe",
    "stage": "4-inset",
-   "note": "I insets the picked face: a smaller face inside it, picked, ready to pull out"
+   "note": "I insets the picked face, following the pointer until Return lands it: a smaller face inside it, picked, ready to pull out"
   },
   {
    "do": "snapshot",
@@ -290,6 +302,18 @@
    "seconds": 0.4
   },
   {
+   "do": "snapshot",
+   "name": "5a-extruding"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
    "do": "expect",
    "control": "Picked",
    "reads": "1 face"
@@ -297,7 +321,7 @@
   {
    "do": "describe",
    "stage": "5-extruded",
-   "note": "Option E extrudes the picked face: a short cab pulled out of the top"
+   "note": "Option E extrudes the picked face, following the pointer until Return lands it: a short cab pulled out of the top"
   },
   {
    "do": "snapshot",
@@ -584,6 +608,22 @@
    "seconds": 0.4
   },
   {
+   "do": "snapshot",
+   "name": "9a-creasing"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
    "do": "expect",
    "control": "Picked",
    "reads": "3 edges"
@@ -591,7 +631,7 @@
   {
    "do": "describe",
    "stage": "9-creased",
-   "note": "Shift E creases the three picked edges fully sharp: drawn pink on the cage, a crisp shoulder line on the smooth surface"
+   "note": "Shift E creases the three picked edges, fully sharp unless the pointer or a typed number says softer, and Return lands it: drawn pink on the cage, a crisp shoulder line on the smooth surface"
   },
   {
    "do": "snapshot",

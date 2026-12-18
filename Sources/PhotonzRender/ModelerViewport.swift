@@ -161,7 +161,11 @@ public enum ModelerViewport {
         /// `sweepDetail` draws sweeps at another cut than the faces: coarse
         /// while a sweep's path point is dragged, so each move draws at 60 fps
         /// on a long path, and at full detail again where it lands.
-        public init(_ body: ModelerBody, sweepDetail: ModelerDetail? = nil) {
+        ///
+        /// Without `drawsCages` the smooth objects are left out: the view
+        /// draws each from buffers of its own (`ModelerCageDrawing`).
+        public init(_ whole: ModelerBody, sweepDetail: ModelerDetail? = nil, drawsCages: Bool = true) {
+            let body = drawsCages ? whole : whole.withoutCages
             // Smooth objects at their view level, as Blender's viewport
             // levels: the canvas and export draw the render level.
             self.init(mesh: body.mesh(detail: .standard, cageLevel: .view, sweepDetail: sweepDetail),
@@ -170,13 +174,14 @@ public enum ModelerViewport {
                       cageRuns: body.cageLines())
         }
 
-        public init(mesh: PrimitiveMesh, runs: [[Vec3]], looseRuns: [[Vec3]] = [], cageRuns: [[Vec3]] = []) {
+        public init(mesh: PrimitiveMesh, runs: [[Vec3]], looseRuns: [[Vec3]] = [], cageRuns: [[Vec3]] = [],
+                    nudge said: Float? = nil) {
             self.mesh = mesh
             self.runs = runs
             self.looseRuns = looseRuns
             self.cageRuns = cageRuns
             let e = mesh.extent
-            let nudge = Float(max(Double(max(e.x, e.y, e.z)) * 0.0008, 1e-4))
+            let nudge = said ?? Float(max(Double(max(e.x, e.y, e.z)) * 0.0008, 1e-4))
             self.nudge = nudge
             exact = mesh.positions.map { SCNVector3($0.x, $0.y, $0.z) }
             normals = mesh.normals.map { SCNVector3($0.x, $0.y, $0.z) }
@@ -255,6 +260,12 @@ public enum ModelerViewport {
         }
         if !shape.cageRuns.isEmpty, let node = lines(shape.cageRuns, colour: look.cageColour, width: look.scale) {
             node.renderingOrder = Order.edges
+            // Behind the surface the cage's edges show too where a solid's
+            // do, as the same dots: a ring cut round a body is followed all
+            // the way round, and the far points have edges to them.
+            if look.display.showsHiddenEdges, let behind = hiddenEdges(shape.cageRuns, look: look, keepsAll: true) {
+                node.addChildNode(behind)
+            }
             made.cage = node
         }
         return made

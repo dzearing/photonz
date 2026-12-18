@@ -386,14 +386,17 @@ extension ModelerCage {
     // MARK: Slide
 
     /// The edges put in walking order, one chain or loop; throws for edges
-    /// that branch or fall apart.
+    /// that branch or fall apart. The same edges always walk the same way, by
+    /// their numbers: a set hands its members out in a new order each time
+    /// one is made, and a slide whose two sides swapped between one frame and
+    /// the next went the wrong way under the pointer.
     func chain(_ ids: [EdgeKey]) throws -> [(Int, Int)] {
-        let set = Set(ids)
+        let set = Set(ids).sorted()
         guard !set.isEmpty else { throw ModelerCageError.refused("pick a loop of edges") }
         var at: [Int: [EdgeKey]] = [:]
         for e in set { at[e.a, default: []].append(e); at[e.b, default: []].append(e) }
         if at.values.contains(where: { $0.count > 2 }) { throw ModelerCageError.refused("those edges branch: pick one loop") }
-        let start = at.first { $0.value.count == 1 }?.key ?? set.sorted().first?.a ?? 0
+        let start = at.filter { $0.value.count == 1 }.keys.min() ?? set[0].a
         var out: [(Int, Int)] = []
         var used = Set<EdgeKey>()
         var p = start
@@ -407,30 +410,37 @@ extension ModelerCage {
         return out
     }
 
-    /// A loop of edges slid along the edges either side of it: `factor` 1
-    /// takes it all the way to one side's next points, -1 to the other's.
-    public mutating func slide(edges ids: [EdgeKey], by factor: Double) throws {
+    /// Where each point of a loop of edges can slide: the point at the far
+    /// end of the edge on one side of it and on the other.
+    func slideTracks(of ids: [EdgeKey]) throws -> [Int: (left: Int?, right: Int?)] {
         let use = edgeFaces()
         for e in ids { try checkEdge(e, in: use) }
         let order = try chain(ids)
+        var target: [Int: (left: Int?, right: Int?)] = [:]
+        for (a, b) in order {
+            guard let on = use[EdgeKey(a, b)] else { continue }
+            var left: Int?, right: Int?
+            for x in on { if walks(x.face, a, b) { left = x.face } else { right = x.face } }
+            func neighbour(_ face: Int?, of p: Int, after: Bool) -> Int? {
+                guard let face, let i = faces[face].firstIndex(of: p) else { return nil }
+                let w = faces[face]
+                return w[(i + (after ? 1 : w.count - 1)) % w.count]
+            }
+            // Left face walks x -> a -> b -> y; right walks w -> b -> a -> z.
+            let la = neighbour(left, of: a, after: false), lb = neighbour(left, of: b, after: true)
+            let ra = neighbour(right, of: a, after: true), rb = neighbour(right, of: b, after: false)
+            if target[a] == nil { target[a] = (la, ra) }
+            if target[b] == nil { target[b] = (lb, rb) }
+        }
+        return target
+    }
+
+    /// A loop of edges slid along the edges either side of it: `factor` 1
+    /// takes it all the way to one side's next points, -1 to the other's.
+    public mutating func slide(edges ids: [EdgeKey], by factor: Double) throws {
+        let target = try slideTracks(of: ids)
         let f = min(max(factor, -1), 1)
         try transaction { c in
-            var target: [Int: (left: Int?, right: Int?)] = [:]
-            for (a, b) in order {
-                guard let on = use[EdgeKey(a, b)] else { continue }
-                var left: Int?, right: Int?
-                for x in on { if c.walks(x.face, a, b) { left = x.face } else { right = x.face } }
-                func neighbour(_ face: Int?, of p: Int, after: Bool) -> Int? {
-                    guard let face, let i = c.faces[face].firstIndex(of: p) else { return nil }
-                    let w = c.faces[face]
-                    return w[(i + (after ? 1 : w.count - 1)) % w.count]
-                }
-                // Left face walks x -> a -> b -> y; right walks w -> b -> a -> z.
-                let la = neighbour(left, of: a, after: false), lb = neighbour(left, of: b, after: true)
-                let ra = neighbour(right, of: a, after: true), rb = neighbour(right, of: b, after: false)
-                if target[a] == nil { target[a] = (la, ra) }
-                if target[b] == nil { target[b] = (lb, rb) }
-            }
             let start = c.points
             for (p, t) in target {
                 guard let to = f >= 0 ? t.left : t.right else { continue }
@@ -447,15 +457,86 @@ extension ModelerCage {
     public mutating func bridge(_ fa: Int, _ fb: Int) throws -> [Int] {
         try checkFaces([fa, fb])
         guard fa != fb else { throw ModelerCageError.refused("pick two different faces to bridge") }
-        let a = faces[fa], b = faces[fb]
-        guard a.count == b.count else {
-            throw ModelerCageError.refused("the faces need the same number of sides (\(a.count) and \(b.count))")
+        return try join(BridgeEnd(points: faces[fa], closed: true, face: fa),
+                        BridgeEnd(points: faces[fb], closed: true, face: fb), words: "faces", of: "sides")
+    }
+
+    /// Two loops of edges joined by a band of quads: each the rim of an
+    /// opening or the side of a sheet (edges with one face), or the outline of
+    /// one face, which is taken out first. Returns the new faces.
+    public mutating func bridge(edges ids: [EdgeKey]) throws -> [Int] {
+        let use = edgeFaces()
+        for e in ids { try checkEdge(e, in: use) }
+        let runs = Self.runs(of: ids)
+        guard runs.count == 2 else {
+            throw ModelerCageError.refused("pick two loops of edges to bridge (\(runs.count) picked)")
         }
-        guard Set(a).isDisjoint(with: b) else { throw ModelerCageError.refused("the faces touch: bridge two faces apart") }
+        let ends = try runs.map { try bridgeEnd($0, use) }
+        return try join(ends[0], ends[1], words: "loops", of: "edges")
+    }
+
+    /// What a bridge starts from: the points as the face to be taken out, or
+    /// the one missing from an opening, would walk them.
+    struct BridgeEnd {
+        var points: [Int]
+        var closed: Bool
+        var face: Int?
+    }
+
+    /// Edges sorted into the pieces they fall into, each joined by its points.
+    static func runs(of ids: [EdgeKey]) -> [[EdgeKey]] {
+        var left = Set(ids)
+        var out: [[EdgeKey]] = []
+        while let first = left.min() {
+            left.remove(first)
+            var run = [first], seen: Set<Int> = [first.a, first.b]
+            while let e = left.filter({ seen.contains($0.a) || seen.contains($0.b) }).min() {
+                left.remove(e)
+                run.append(e)
+                seen.formUnion([e.a, e.b])
+            }
+            out.append(run)
+        }
+        return out
+    }
+
+    private func bridgeEnd(_ run: [EdgeKey], _ use: [EdgeKey: [(face: Int, at: Int)]]) throws -> BridgeEnd {
+        let order = try chain(run)
+        let closed = run.count > 2 && order.first?.0 == order.last?.1
+        let set = Set(run)
+        if closed, let around = use[run[0]]?.map(\.face).first(where: { f in
+            faces[f].count == set.count && faces[f].indices.allSatisfy { i in
+                set.contains(EdgeKey(faces[f][i], faces[f][(i + 1) % faces[f].count]))
+            }
+        }), run.allSatisfy({ (use[$0]?.count ?? 0) == 2 }) {
+            return BridgeEnd(points: faces[around], closed: true, face: around)
+        }
+        guard run.allSatisfy({ use[$0]?.count == 1 }) else {
+            throw ModelerCageError.refused("bridge joins the rims of openings, or the outlines of two faces")
+        }
+        var points = order.map(\.0)
+        if !closed, let last = order.last { points.append(last.1) }
+        // The face that is there walks the rim one way; the one missing from
+        // the opening walks it the other.
+        let along = order.map { a, b in use[EdgeKey(a, b)]?.first.map { walks($0.face, a, b) } ?? false }
+        guard Set(along).count == 1 else { throw ModelerCageError.refused("the faces along that loop face both ways") }
+        if along[0] { points.reverse() }
+        return BridgeEnd(points: points, closed: closed, face: nil)
+    }
+
+    private mutating func join(_ ea: BridgeEnd, _ eb: BridgeEnd, words: String, of parts: String) throws -> [Int] {
+        let a = ea.points, b = eb.points
+        func count(_ e: BridgeEnd) -> Int { e.closed ? e.points.count : e.points.count - 1 }
+        guard ea.closed == eb.closed else { throw ModelerCageError.refused("one loop closes and the other does not") }
+        guard a.count == b.count else {
+            throw ModelerCageError.refused("the \(words) need the same number of \(parts) (\(count(ea)) and \(count(eb)))")
+        }
+        guard Set(a).isDisjoint(with: b) else { throw ModelerCageError.refused("the \(words) touch: bridge two \(words) apart") }
         let n = a.count
-        // Pair a[i] with b[(s - i) mod n], the offset that brings them closest.
-        var best = 0, bestCost = Double.infinity
-        for s in 0..<n {
+        // Pair a[i] with b[(s - i) mod n], the offset that brings them
+        // closest; two open rims pair end to end.
+        var best = n - 1, bestCost = Double.infinity
+        for s in 0..<n where ea.closed {
             var cost = 0.0
             for i in 0..<n {
                 let d = points[a[i]] - points[b[((s - i) % n + n) % n]]
@@ -463,18 +544,51 @@ extension ModelerCage {
             }
             if cost < bestCost { bestCost = cost; best = s }
         }
+        let gone = [ea.face, eb.face].compactMap { $0 }
         return try transaction { c in
             var tube: [[Int]] = []
-            for i in 0..<n {
+            for i in 0..<(ea.closed ? n : n - 1) {
                 let j = (i + 1) % n
                 let bi = b[((best - i) % n + n) % n], bj = b[((best - j) % n + n) % n]
                 tube.append([a[i], a[j], bj, bi])
             }
-            c.faces = c.faces.enumerated().filter { $0.offset != fa && $0.offset != fb }.map(\.element)
+            c.faces = c.faces.enumerated().filter { !gone.contains($0.offset) }.map(\.element)
             let first = c.faces.count
             c.faces += tube
             return Array(first..<c.faces.count)
         }
+    }
+
+    // MARK: Loops
+
+    /// The loop of edges `edge` is part of: on from each end to the edge
+    /// straight across every point where four edges meet, or along the rim
+    /// of an opening, until it closes or comes to a point of any other kind.
+    public func edgeLoop(through edge: EdgeKey) -> [EdgeKey] {
+        let use = edgeFaces()
+        guard let first = use[edge] else { return [] }
+        var at: [Int: [EdgeKey]] = [:]
+        for e in use.keys { at[e.a, default: []].append(e); at[e.b, default: []].append(e) }
+        let rim = first.count == 1
+        var loop: Set<EdgeKey> = [edge]
+        for start in [edge.a, edge.b] {
+            var p = start, e = edge
+            while true {
+                let others = (at[p] ?? []).filter { $0 != e }
+                let next: [EdgeKey]
+                if rim {
+                    next = others.filter { use[$0]?.count == 1 }
+                } else {
+                    guard others.count == 3 else { break }
+                    let beside = Set((use[e] ?? []).map(\.face))
+                    next = others.filter { o in (use[o] ?? []).allSatisfy { !beside.contains($0.face) } }
+                }
+                guard next.count == 1, let n = next.first, loop.insert(n).inserted else { break }
+                p = n.a == p ? n.b : n.a
+                e = n
+            }
+        }
+        return loop.sorted()
     }
 
     // MARK: Merge
@@ -486,7 +600,7 @@ extension ModelerCage {
         for p in ids where p < 0 || p >= points.count { throw ModelerCageError.refused("there is no point \(p)") }
         return try transaction { c in
             let keep = ids.min() ?? 0
-            let middle = ids.reduce(Vec3.zero) { $0 + c.points[$1] } * (1 / Double(ids.count))
+            let middle = ids.sorted().reduce(Vec3.zero) { $0 + c.points[$1] } * (1 / Double(ids.count))
             c.points[keep] = middle
             var creaseOf: [EdgeKey: Double] = [:]
             for cr in c.creases {
@@ -507,6 +621,22 @@ extension ModelerCage {
             // number does not change.
             c.compact()
             return keep
+        }
+    }
+
+    // MARK: Delete
+
+    /// Faces taken out, leaving an opening whose rim is open edges: to bridge
+    /// to another, or to extrude. Points no face uses any more go with them.
+    /// Never the last face (that is the object deleted), nor one that would
+    /// leave two pieces of surface held together by a point.
+    public mutating func delete(faces ids: Set<Int>) throws {
+        try checkFaces(ids)
+        guard ids.count < faces.count else { throw ModelerCageError.refused("those are all its faces: delete the object instead") }
+        try transaction { c in
+            c.faces = c.faces.enumerated().filter { !ids.contains($0.offset) }.map(\.element)
+            c.tidyCreases()
+            c.compact()
         }
     }
 

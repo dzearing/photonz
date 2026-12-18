@@ -401,6 +401,53 @@ struct SaveModelerViewDialog: View {
     }
 }
 
+/// `ModelerCageDotsCanvas` in an AppKit view of its own. Apart from the marks
+/// over them, so dragging a point of a big cage does not draw thousands of
+/// dots that have not moved again for every frame: that alone took half the
+/// main thread's time on a 5,000 face cage. As one more SwiftUI canvas it was
+/// not enough: SwiftUI put both canvases in one layer, and painted every dot
+/// again whenever a mark moved.
+struct ModelerCageDots: NSViewRepresentable, Equatable {
+    let canvas: ModelerCageDotsCanvas
+
+    final class Host: NSHostingView<ModelerCageDotsCanvas> {
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+
+    func makeNSView(context: Context) -> Host {
+        let host = Host(rootView: canvas)
+        host.sizingOptions = []
+        host.setAccessibilityElement(false)
+        return host
+    }
+
+    func updateNSView(_ host: Host, context: Context) {
+        if host.rootView != canvas { host.rootView = canvas }
+    }
+}
+
+/// The dots on a cage's points in point mode, small and dark ringed in white.
+/// The picked points are left to the marks, which follow the drag.
+struct ModelerCageDotsCanvas: View, Equatable {
+    let points: [ModelerCagePoint]
+    let picked: ModelerCagePick?
+    let camera: ModelerCamera
+    let size: CGSize
+
+    var body: some View {
+        Canvas { ctx, _ in
+            for point in points where picked?.cage != point.cage || picked?.points.contains(point.point) != true {
+                guard let c = camera.project(point.at, in: size) else { continue }
+                let r = CGRect(x: c.x - 3, y: c.y - 3, width: 6, height: 6)
+                var layer = ctx
+                if point.hidden { layer.opacity = 0.3 }
+                layer.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
+                layer.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
+            }
+        }
+    }
+}
+
 /// What Select has picked, drawn over the model the way `modeler.html` draws
 /// a picked edge: in the accent, 3 points wide, a white dot ringed in the
 /// accent at each end. A picked point is the same dot, larger. In a pick mode
@@ -435,9 +482,8 @@ struct ModelerPickMarks: View {
             return ModelerCagePick.applying([hit.part], cage: hit.cage, to: nil, .replace)?.marks(in: session.body)
         }
         let creases = shown.cageCreases()
-        let cageEye = camera.eye
         let cagePicker = session.cagePicker
-        let cagePoints = session.pickMode == .vertex && session.tool == .select ? cagePicker.points(seenFrom: cageEye) : []
+        let cagePoints = session.pickMode == .vertex && session.tool == .select ? controller.cagePoints(pane: pane) : []
         let loopCut = session.cageLoopCutPreview
         // Behind a face (unless the view sees through) a pick is drawn
         // faint, so a hidden corner never reads as a point on the face in
@@ -528,14 +574,6 @@ struct ModelerPickMarks: View {
                 let r = CGRect(x: c.x - 4, y: c.y - 4, width: 8, height: 8)
                 ctx.stroke(Path(ellipseIn: r), with: .color(pink), lineWidth: 1.5 + 1.5 * crease.weight)
             }
-            for point in cagePoints {
-                guard let c = camera.project(point.at, in: size) else { continue }
-                let r = CGRect(x: c.x - 3, y: c.y - 3, width: 6, height: 6)
-                var layer = ctx
-                if point.hidden { layer.opacity = 0.3 }
-                layer.fill(Path(ellipseIn: r), with: .color(.black.opacity(0.8)))
-                layer.stroke(Path(ellipseIn: r), with: .color(.white.opacity(0.9)), lineWidth: 1)
-            }
             if let cageHover {
                 for run in cageHover.outlines {
                     if let p = path(run) {
@@ -594,6 +632,12 @@ struct ModelerPickMarks: View {
                 let r = CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10)
                 ctx.fill(Path(ellipseIn: r), with: .color(Color(nsColor: ModelerSceneNSView.redline)))
                 ctx.stroke(Path(ellipseIn: r), with: .color(.white), lineWidth: 1.5)
+            }
+        }
+        .background {
+            if !cagePoints.isEmpty {
+                ModelerCageDots(canvas: ModelerCageDotsCanvas(points: cagePoints, picked: session.cagePick,
+                                                              camera: camera, size: size))
             }
         }
         .allowsHitTesting(false)

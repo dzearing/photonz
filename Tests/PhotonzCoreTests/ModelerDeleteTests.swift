@@ -259,7 +259,8 @@ struct ModelerDeleteTests {
         s.setTool(.select)
         s.pickExactly([.edge(try Self.edge(b, at: Vec3(2, 2, 1))), .face(try Self.face(b, Vec3(0, 0, 1))),
                        .edge(try Self.edge(b, at: Vec3(5.5, 0, 0)))])
-        let steps = try #require(s.deletePick())
+        let going1 = s.deletePick()
+        let steps = try #require(going1)
         #expect(steps.count == 1)
         var after = b
         try after.run(steps)
@@ -282,7 +283,8 @@ struct ModelerDeleteTests {
         let b = try Self.block()
         var s = ModelerSession(body: b)
         s.setTool(.select)
-        #expect(s.deletePick() == nil)
+        let going2 = s.deletePick()
+        #expect(going2 == nil)
         #expect(!s.canDeletePick)
         s.pickExactly([.face(try Self.face(b, Vec3(0, 1, 0)))])
         #expect(s.canDeletePick)
@@ -291,7 +293,8 @@ struct ModelerDeleteTests {
         _ = s.type("2")
         _ = s.type("5")
         #expect(!s.canDeletePick)
-        #expect(s.deletePick() == nil)
+        let going3 = s.deletePick()
+        #expect(going3 == nil)
         s.deleteTyped()
         #expect(s.typed == "2")
     }
@@ -314,13 +317,14 @@ struct ModelerDeleteTests {
         s.pickForDelete(one)
         #expect(s.picks == [one])
         s.pickExactly([.vertex(s.body.vertices.keys.min() ?? 0)])
-        #expect(s.deletePick() == nil)
+        let going4 = s.deletePick()
+        #expect(going4 == nil)
         #expect(s.deleteRefusal == "Faces need that corner")
         #expect(!s.body.isBlank)
         #expect(ModelerBody().isBlank)
     }
 
-    @Test("Delete on a smooth object: its picked edges dissolve, all of it picked goes whole")
+    @Test("Delete on a smooth object: a picked face leaves an opening, all of it picked goes whole")
     func aSmoothObject() throws {
         var b = try Self.block()
         let cage = try b.smooth(solidWith: try Self.face(b, Vec3(0, 1, 0)))
@@ -328,9 +332,17 @@ struct ModelerDeleteTests {
         s.setTool(.select)
         let faces = Set(try #require(b.cages?[cage]).faces.indices)
         s.setCagePick(ModelerCagePick(cage: cage, faces: faces))
-        #expect(s.deletePick() == [.cage(cage, .delete)])
+        let going5 = s.deletePick()
+        #expect(going5 == [.cage(cage, .delete)])
         s.setCagePick(ModelerCagePick(cage: cage, faces: [0]))
-        #expect(s.deletePick() == nil)
+        let going6 = s.deletePick()
+        let steps = try #require(going6)
+        #expect(steps == [.cage(cage, .deleteFaces([0]))])
+        try b.run(steps)
+        #expect(b.cages?[cage]?.openEdges.count == 4)
+        // The faces left are numbered afresh: none of them is lit in its place.
+        s.replaceBody(b)
+        #expect(s.cagePick == nil)
     }
 
     @Test("model_solid deletes faces by id and edges by a point on each, in one step")

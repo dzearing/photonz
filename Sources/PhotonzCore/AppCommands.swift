@@ -321,6 +321,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerExtrude = "modeler_extrude"
     case modelerInset = "modeler_inset"
     case modelerLoopCut = "modeler_loop_cut"
+    case modelerSlide = "modeler_slide"
     case modelerCrease = "modeler_crease"
     case modelerMerge = "modeler_merge"
     case modelerDissolve = "modeler_dissolve"
@@ -1217,20 +1218,29 @@ public enum AppCommandTable {
                  needs: "a face of a solid picked in the modelling view",
                  also: ["Subdivision Surface", "Subdivide", "Smooth Object", "SubD", "Catmull-Clark", "Round Off"]),
             make(.modelerExtrude, "Extrude", "Edit > Tools", .edit,
-                 needs: "faces of a smooth object's cage picked",
-                 also: ["Extrude Faces", "Extrude Region", "Pull Out Faces"]),
+                 needs: "faces or open edges of a smooth object's cage picked",
+                 options: [.init("distance", .amount(minimum: -1000, maximum: 1000),
+                                 "Metres out along their facing; negative goes in. Left out, Extrude starts: it follows the pointer until a click, or a typed length and Return, lands it.")],
+                 also: ["Extrude Faces", "Extrude Region", "Pull Out Faces", "Extrude Edges"]),
             make(.modelerInset, "Inset", "Edit > Tools", .edit,
                  needs: "faces of a smooth object's cage picked",
+                 options: [.init("distance", .amount(minimum: 0, maximum: 1000),
+                                 "Metres in from their sides. Left out, Inset starts: it follows the pointer until a click, or a typed length and Return, lands it.")],
                  also: ["Inset Faces", "Inset Face"]),
             make(.modelerLoopCut, "Loop Cut", "Edit > Tools", .edit,
                  needs: "an edge or a face of a smooth object's cage picked",
                  options: [.init("count", .amount(minimum: 1, maximum: 64),
                                  "How many rings of edges, evenly spaced, round the body across the picked edge. Left out, Loop Cut starts: a typed count and Return (or a click) lands it.")],
                  also: ["Edge Loop", "Add Edge Loop", "Loop Cut and Slide", "Ring Cut", "Supporting Edge"]),
+            make(.modelerSlide, "Slide", "Edit > Tools", .edit,
+                 needs: "a loop of edges of a smooth object's cage picked",
+                 options: [.init("factor", .amount(minimum: -1, maximum: 1),
+                                 "How far along the edges either side: 1 all the way to the next loop on one side, -1 on the other. Left out, Slide starts: it follows the pointer until a click, or a typed number and Return, lands it.")],
+                 also: ["Edge Slide", "Slide Edge", "Slide Loop", "Move Edge Loop"]),
             make(.modelerCrease, "Crease", "Edit > Tools", .edit,
                  needs: "edges or points of a smooth object's cage picked",
                  options: [.init("weight", .amount(minimum: 0, maximum: 1),
-                                 "0 smooth to 1 fully sharp (a hard edge on the smooth surface). Left out, fully sharp, or smooth again when the pick already is.")],
+                                 "0 smooth to 1 fully sharp (a hard edge on the smooth surface). Left out, Crease starts fully sharp (smooth again when the pick already is) and follows the pointer until a click, or a typed number and Return, lands it.")],
                  also: ["Edge Crease", "Sharpen Edge", "Hard Edge", "Sharp Edge", "Shoulder Line", "Uncrease"]),
             make(.modelerMerge, "Merge", "Edit > Tools", .edit,
                  needs: "two or more points, or an edge, of a smooth object's cage picked",
@@ -1239,7 +1249,7 @@ public enum AppCommandTable {
                  needs: "edges or points of a smooth object's cage picked",
                  also: ["Dissolve Edges", "Dissolve Vertices", "Remove Edge Loop", "Delete Edge"]),
             make(.modelerBridge, "Bridge", "Edit > Tools", .edit,
-                 needs: "two faces of a smooth object's cage picked, with as many sides",
+                 needs: "two matching faces or edge loops of a smooth object's cage picked",
                  also: ["Bridge Faces", "Bridge Edge Loops", "Connect Faces", "Tunnel"]),
             make(.modelerSmoothness, "Smoothness", "Edit > Tools", .edit,
                  needs: "a smooth object in the modelling view, picked or the only one",
