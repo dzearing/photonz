@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.0595,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T05:45:16.018Z",
-  "updated": "2026-12-18T05:45:16.164Z",
+  "updated": "2026-12-18T13:47:59.575Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-17 21:44: \"the wireframe occluded edges should be more dot dot dot than large dashes\". Screenshot queue/audits/2026-12-17-user-wireframe-dashes.png.\n\nFrom code (not run): Sources/PhotonzCore/ModelerDisplay.swift:204 dashes(_:length:limit:) cuts runs into equal dash and gap lengths in WORLD metres. The length is set from camera distance in Sources/Photonz/Modeler/ModelerSceneView.swift (around :483 and :576, max(distance * 0.012, 0.01)) and redrawn by drawHiddenEdges (:698) when the distance changes. In world space under perspective, edges running away from the camera get long dashes near and tiny ones far, which is the unevenness in the screenshot.\n\nOptions:\n- (a) Per-pane screen-space dots: a shader or line pattern using the projected length; best.\n- (b) Keep world-space dashes, make them much shorter with a longer gap, and recut per run from that run's own distance to the camera.\nLimit 600/4,000 dash caps exist; dots multiply the count, so watch the limit and the redraw cost on orbit. The 120 Hz orbit change made orbit move only the camera and 're-dash hidden edges only'. Redash cost is on the orbit path now; keep it off the per-frame path, or do dots in a shader.",
@@ -29,6 +29,39 @@
     {
       "t": "2026-12-18T05:45:16.163Z",
       "note": "seq 409.84375 -> 0.0595"
+    },
+    {
+      "t": "2026-12-18T12:28:20.152Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T13:47:24.387Z",
+      "note": "owns these walks: modeler-house-walk"
+    },
+    {
+      "t": "2026-12-18T13:47:24.473Z",
+      "note": "Reproduced first: the L block with a rounded end in Wireframe (probe, HEAD build) and a render test that reads dash and gap off the picture: 3.1 to 9.9 pt, up to 3.2x apart in one view. Dots are now laid by the GPU (Sources/PhotonzRender/ModelerHiddenEdges.swift): each edge's points sit in a float texture, every vertex adds up its run's length on screen and fits a whole number of dots, one on each end. No work per orbit or zoom; ModelerStage no longer re-dashes."
+    },
+    {
+      "t": "2026-12-18T13:47:24.554Z",
+      "note": "Gotchas: a SceneKit .fragment modifier that changes alpha needs '#pragma transparent', else it blends by the material's own alpha and the gaps come out as a dark band (the old dashes were drawn at 16 per cent instead of 40 for the same reason). Chose stronger dots (40 per cent dark, 60 light) over the dashes' strength because the dots were lost at it. Looked at: before/after near and far crops, near-far, X-ray, light, four views, 256 parts; all show even dots and solid front edges."
+    },
+    {
+      "t": "2026-12-18T13:47:24.634Z",
+      "note": "left rough: in a parallel view an edge half covered by a rounded face shows its dots along the covered half; the half-width edge itself predates this. Too small for a task. Also: AlignmentRedragPerfTests failed once in a full run at 65.3 ms against 64.8 with the Mac busy, 33 ms alone twice, and passed in the second full run. Main's CI red is the ModelerFuzzTests draw test, already on main-s-ci-goes-green-again-a-glass-test-that-fai."
+    },
+    {
+      "t": "2026-12-18T13:47:52.449Z",
+      "note": "Hidden edges in Wireframe and X-ray are fine even dots (1.75 pt, about 3.5 pt gaps) near and far, at every zoom and round curves, laid by the GPU in ModelerHiddenEdges.swift. Verified by ModelerHiddenEdgeDotsTests reading the drawn picture over 7 cameras (at most 1.16x apart, was 3.2x), real window captures in dark, light, X-ray and four views, orbit still 118 to 120 fps on the L block and 256 parts, full test suite green. Audit: 2026-12-18-hidden-edge-dots.json."
+    },
+    {
+      "t": "2026-12-18T13:47:59.574Z",
+      "note": "finished, but left 2 file(s) changed and uncommitted: after-grid.json, after-l.json. Put aside so the next task started clean; restore with `git stash apply 0742f734a4ab11c44620fabeebe64c28d62acf6c` before carrying on."
     }
-  ]
+  ],
+  "started": "2026-12-18T12:28:20.151Z",
+  "walks": [
+    "modeler-house-walk"
+  ],
+  "completed": "2026-12-18T13:47:52.450Z"
 }

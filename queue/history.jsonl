@@ -25498,3 +25498,10 @@
 {"t":"2026-12-18T12:17:09.786Z","ev":"task_walks","id":"delete-removes-what-you-picked-in-the-modelling","walks":[]}
 {"t":"2026-12-18T12:17:44.350Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
 {"t":"2026-12-18T12:17:44.446Z","ev":"task_done","id":"delete-removes-what-you-picked-in-the-modelling","from":"in_progress","note":"Delete and Forward Delete remove whatever is picked, one undo step; also Edit > Delete, right click, Layers and modeler_delete / model_solid delete. Lines on a new model are drawn and undoable. Commit 448a72250, tests green, audit 2026-12-18-delete-removes-what-you-picked.json."}
+{"t":"2026-12-18T12:28:20.158Z","ev":"task_started","id":"hidden-edges-read-as-fine-dots-not-long-dashes","title":"Hidden edges read as fine dots, not long dashes","priority":"p1-high"}
+{"t":"2026-12-18T13:47:24.389Z","ev":"task_walks","id":"hidden-edges-read-as-fine-dots-not-long-dashes","walks":["modeler-house-walk"]}
+{"t":"2026-12-18T13:47:24.475Z","ev":"task_note","id":"hidden-edges-read-as-fine-dots-not-long-dashes"}
+{"t":"2026-12-18T13:47:24.556Z","ev":"task_note","id":"hidden-edges-read-as-fine-dots-not-long-dashes"}
+{"t":"2026-12-18T13:47:24.636Z","ev":"task_note","id":"hidden-edges-read-as-fine-dots-not-long-dashes"}
+{"t":"2026-12-18T13:47:52.452Z","ev":"task_done","id":"hidden-edges-read-as-fine-dots-not-long-dashes","from":"in_progress","note":"Hidden edges in Wireframe and X-ray are fine even dots (1.75 pt, about 3.5 pt gaps) near and far, at every zoom and round curves, laid by the GPU in ModelerHiddenEdges.swift. Verified by ModelerHiddenEdgeDotsTests reading the drawn picture over 7 cameras (at most 1.16x apart, was 3.2x), real window captures in dark, light, X-ray and four views, orbit still 118 to 120 fps on the L block and 256 parts, full test suite green. Audit: 2026-12-18-hidden-edge-dots.json."}
+{"t":"2026-12-18T13:47:59.528Z","ev":"leftovers","id":"hidden-edges-read-as-fine-dots-not-long-dashes","task":"hidden-edges-read-as-fine-dots-not-long-dashes","state":"stashed","count":2,"stash":"0742f734a4ab11c44620fabeebe64c28d62acf6c"}
