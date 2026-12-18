@@ -25447,3 +25447,24 @@
 {"t":"2026-12-18T05:02:36.586Z","ev":"task_note","id":"edges-that-close-an-area-make-a-face-sketchup-st"}
 {"t":"2026-12-18T05:02:36.670Z","ev":"task_note","id":"edges-that-close-an-area-make-a-face-sketchup-st"}
 {"t":"2026-12-18T05:02:36.769Z","ev":"task_done","id":"edges-that-close-an-area-make-a-face-sketchup-st","from":"in_progress","note":"Lines and Pen curves that close an area make a face, the solid's own edges included, on the ground, on a face or on its plane past it: two Line clicks across an extruded L's notch make a triangle flush with the top that pushes down to fill the notch (one 7-face block) or pulls up. A line across a face still splits it; a line that closes nothing stays a loose, pickable edge until a later line closes it. The Line tool lands each segment per click; model_solid draws lines on a face or the ground the same way and a Pen path ending on edges closes a face. Shown by hand in the probe (audit + two reels). Rough: a Pen curve's wall shows a line per facet (folded into a-closed-curved-shape-drawn-with-the-pen-can-be)."}
+{"t":"2026-12-18T05:03:14.133Z","ev":"task_started","id":"rendered-light-is-smooth-no-static-or-speckle-on","title":"Rendered light is smooth: no static or speckle on floors, walls, glass or paint, in drafts and in final exports","priority":"p1-high"}
+{"t":"2026-12-18T05:38:42.450Z","ev":"task_created","id":"the-line-tool-snaps-to-every-corner-you-can-see","priority":"p1-high","title":"The Line tool snaps to every corner you can see again, as it did before tonight"}
+{"t":"2026-12-18T05:38:42.678Z","ev":"task_resequenced","id":"the-line-tool-snaps-to-every-corner-you-can-see","from":409.84375,"to":0.058}
+{"t":"2026-12-18T05:39:22.810Z","ev":"task_created","id":"delete-removes-what-you-picked-in-the-modelling","priority":"p1-high","title":"Delete removes what you picked in the modelling view: a line, an edge, a face, several at once"}
+{"t":"2026-12-18T05:39:23.034Z","ev":"task_resequenced","id":"delete-removes-what-you-picked-in-the-modelling","from":409.84375,"to":0.0585}
+{"t":"2026-12-18T05:39:23.176Z","ev":"task_note","id":"the-line-tool-snaps-to-every-corner-you-can-see"}
+{"t":"2026-12-18T05:41:43.602Z","ev":"task_created","id":"a-line-drawn-across-a-face-splits-it-into-faces","priority":"p1-high","title":"A line drawn across a face splits it into faces you can pick, every time"}
+{"t":"2026-12-18T05:41:43.745Z","ev":"task_resequenced","id":"a-line-drawn-across-a-face-splits-it-into-faces","from":409.84375,"to":0.0582}
+{"t":"2026-12-18T05:41:43.852Z","ev":"task_note","id":"the-line-tool-snaps-to-every-corner-you-can-see"}
+{"t":"2026-12-18T05:45:16.022Z","ev":"task_created","id":"hidden-edges-read-as-fine-dots-not-long-dashes","priority":"p1-high","title":"Hidden edges read as fine dots, not long dashes"}
+{"t":"2026-12-18T05:45:16.165Z","ev":"task_resequenced","id":"hidden-edges-read-as-fine-dots-not-long-dashes","from":409.84375,"to":0.0595}
+{"t":"2026-12-18T05:45:16.261Z","ev":"task_note","id":"a-line-drawn-across-a-face-splits-it-into-faces"}
+{"t":"2026-12-18T06:20:35.637Z","ev":"task_note","id":"a-shape-drawn-across-a-face-edge-always-lands-th"}
+{"t":"2026-12-18T06:20:45.351Z","ev":"task_created","id":"a-lit-scene-exported-at-1080p-is-framed-the-same","priority":"p2-normal","title":"A lit scene exported at 1080p is framed the same as its draft and its canvas"}
+{"t":"2026-12-18T06:23:04.378Z","ev":"task_walks","id":"rendered-light-is-smooth-no-static-or-speckle-on","walks":[]}
+{"t":"2026-12-18T06:23:04.456Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
+{"t":"2026-12-18T06:23:04.547Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
+{"t":"2026-12-18T06:23:04.630Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
+{"t":"2026-12-18T06:23:04.710Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
+{"t":"2026-12-18T06:23:04.789Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
+{"t":"2026-12-18T06:32:06.240Z","ev":"task_done","id":"rendered-light-is-smooth-no-static-or-speckle-on","from":"in_progress","note":"Static gone from real-light renders: the tracer now smooths the light it kept sharp where a pixel's samples disagree (guided by facing, depth, colour and variance) and brings down specks its few samples made (LightTransport sharpPrep/sharpAtrous). Sports car frame at 44 s: specks 0.133% (user's draft) -> 0.021% draft, 0.007% finished 1080p (bar 0.05%); floor grain 0.27-0.43 levels finished; wall 11 -> 0.56 draft. Words and rough concrete keep 97-101% of detail. Finished 1080p frame 1.008 -> 1.043 s. Verified by RealLightSmoothTests, full Scripts/test.sh green, re-export of the last 10 s on the Reels page; audit 2026-12-18-rendered-light-is-smooth.json. Commit b9c153beb."}
