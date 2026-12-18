@@ -1,0 +1,27 @@
+{
+  "feature": "Orbiting a model keeps up at 120 frames a second",
+  "epic": "modeler-3d",
+  "summary": "Orbit, pan and zoom in the modelling view now move the camera and nothing else, so on this Mac's 120 Hz screen the view follows the hand at the full rate instead of the 65 to 85 moves a second it managed before. One short stall about 2.7 seconds into the first orbit of a session is still there.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured in the probe on the built-in XDR display at 120 Hz with a throwaway walk (one move per display refresh for 5 s, frames stamped by SceneKit): the user's 2 m cube with its front edges rounded 0.193 m, Shaded, window 1800 by 1250.",
+  "switched": {},
+  "try": [
+    { "do": "Make a 2 m box, round its four front edges, and open it in the modelling view.", "shot": "2026-12-17-orbit-120-cube-sc.png" },
+    { "do": "Orbit it with two fingers on the trackpad for a few seconds, back and forth." },
+    { "do": "Orbit it with the middle mouse button held, then Shift two fingers to pan." },
+    { "do": "Pinch to zoom in and out." },
+    { "do": "Click the view cube's Top face, then Front, after an orbit." }
+  ],
+  "evaluate": [
+    "Does a two-finger orbit now feel locked to your fingers, with no 60 a second look?",
+    "Do you still see one small catch early in the first orbit after opening the view?",
+    "Does the view cube still land on the face you click right after an orbit?"
+  ],
+  "rough": [
+    "Before, on the cube: 600 moves took 7.07 s for a trackpad orbit (85 a second reached the camera), 9.16 s for a mouse orbit (65 a second), 8.73 s for a pinch and 5.75 s for a pan, with 11 dropped frames and a 68 ms worst frame on the orbit. A move's own work was 0.1 ms; the rest was SwiftUI drawing the panel, Layers and headers again for every move (Time Profiler and sample: about 95 percent of the main thread).",
+    "After, on the cube (same walk, typical run): trackpad orbit 600 moves in 5.15 s at 117.8 fps with 11 dropped, mouse orbit 5.05 s at 119.1 fps with 5 dropped, pan 5.00 s at 120.0 fps with 0 dropped, pinch 5.10 s at 119.2 fps with 5 dropped. Input to the frame showing it p99 5 to 9 ms, to the glass 13 to 18 ms (under the 20 ms bar). The main thread is about 8 percent busy during an orbit.",
+    "Not at the bar yet: the first gesture of a session has one wait of 40 to 120 ms about 2.7 s in, in every run and whichever gesture comes first; the process is idle during it (Time Profiler shows no work on any thread), so it is a wait on the system, not our drawing. Its cause is not found; the task stays open for it.",
+    "Frame time p99 reads 10.3 ms rather than under 8.3 ms because frames are stamped when SceneKit finishes them, which wobbles a millisecond or two around the refresh; the dropped count is the honest number for a frame shown twice.",
+    "The 254-part sports car was not measured: the walk opened the modelling view without the car layer picked, so its numbers were of an empty scene and are left out. The task stays open for it.",
+    "Nothing in how the model is drawn changed (no material, edge, dash, grid or shadow code was touched), so there is no before and after crop pair; the capture above is the after."
+  ]
+}

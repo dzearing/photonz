@@ -370,7 +370,7 @@ final class ModelerController {
         flight?.cancel()
         let from = session.camera
         if from.isAt(camera) || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
-            change { $0.camera = camera }
+            moveCamera { $0 = camera }
             keepCamera()
             return
         }
@@ -380,7 +380,7 @@ final class ModelerController {
             let length = Duration.seconds(ModelerCamera.moveSeconds)
             while !Task.isCancelled {
                 let t = min((clock.now - start) / length, 1)
-                self?.change { $0.camera = ModelerCamera.blend(from, camera, ModelerCamera.ease(t)) }
+                self?.moveCamera { $0 = ModelerCamera.blend(from, camera, ModelerCamera.ease(t)) }
                 if t >= 1 { break }
                 try? await Task.sleep(for: .milliseconds(8))
             }
@@ -406,6 +406,7 @@ final class ModelerController {
     /// last looked at. Not an undo step (`changeModelerView`).
     func keepCamera() {
         keeping?.cancel()
+        cameraRests &+= 1
         guard let editor, let layerID else { return }
         let camera = session.camera, pane = activePane
         guard editor.modelerView.camera(for: layerID, pane: pane) != camera else { return }
@@ -500,7 +501,7 @@ final class ModelerController {
     /// Zoom In and Zoom Out while modelling: toward the middle of the view.
     func zoom(in closer: Bool) {
         flight?.cancel()
-        change { $0.camera.zoom(by: closer ? 0.8 : 1.25, toward: nil, in: .zero) }
+        moveCamera { $0.zoom(by: closer ? 0.8 : 1.25, toward: nil, in: .zero) }
         cameraMovedByHand()
     }
 
@@ -533,6 +534,47 @@ final class ModelerController {
             pictures[screen.material] = picture
         }
         return ModelerViewport.Dress(worn: model.worn ?? [], pictures: pictures)
+    }
+
+    /// Bumped on every move of a camera, and read only by what is drawn
+    /// over the view at a point of the model (the size readout, the snap
+    /// hint, the pick marks, the view cube), so an orbit redraws those and
+    /// nothing else: the panel, Layers and the headers stay as they are.
+    private(set) var cameraRevision = 0
+    /// Bumped when a moved camera comes to rest (`keepCamera`): what only
+    /// needs the camera where it settles reads this, not `cameraRevision`.
+    private(set) var cameraRests = 0
+
+    /// A move of the active viewport's camera and nothing else (an orbit, a
+    /// pan, a zoom, a step of a fly-to): the camera moves and SceneKit draws
+    /// it at the next refresh. The session changes under the observation
+    /// that every view of it watches, through its own storage, so no view
+    /// that reads the session is drawn again for a move of the camera
+    /// (`orbiting-a-model-is-a-true-120-fps-on-a-promotio`: each orbit move
+    /// cost 0.1 ms and the SwiftUI pass it set off most of a frame).
+    func moveCamera(_ work: (inout ModelerCamera) -> Void) {
+        var camera = _session.camera
+        work(&camera)
+        guard camera != _session.camera else { return }
+        _session.camera = camera
+        cameraMoved()
+    }
+
+    /// What follows a camera move: the overlays, the headers when what they
+    /// say changed, the 3D views and the view cubes.
+    private func cameraMoved() {
+        cameraRevision &+= 1
+        refreshTitles()
+        if let stage { stage.cameraMoved() } else { redraw?() }
+        for cube in cubes.compactMap(\.view) { cube.needsDisplay = true }
+    }
+
+    /// Where viewport `pane` shows the model's `point`, for what is drawn
+    /// over the view there: read in a view, it is drawn again as the camera
+    /// moves.
+    func project(_ point: Vec3, pane: Int, in size: CGSize) -> CGPoint? {
+        _ = cameraRevision
+        return camera(of: pane).project(point, in: size)
     }
 
     /// Changes the session, and redraws.

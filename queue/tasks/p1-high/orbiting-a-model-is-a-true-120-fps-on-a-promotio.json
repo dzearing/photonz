@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:12:55.317Z",
-  "updated": "2026-12-17T15:12:55.458Z",
+  "updated": "2026-12-18T00:41:42.703Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"when I rotate aroudn this basic shape, it feels laggy like not 120fps\". Screenshot: queue/audits/2026-12-17-user-bevel-then-push-vanishes.png (same shape: a 2 m cube with its front edges rounded, Shaded, the probe). Related, not the same: big-models-stay-workable-a-parts-list-to-browse owns million-face models; this task owns the basic orbit loop and the frame rate cap, which the big-model task builds on. The sports car reel's build diary should report orbit frame time at 50, 150 and all parts; use its numbers if it has them.",
@@ -29,6 +29,40 @@
     {
       "t": "2026-12-17T15:12:55.457Z",
       "note": "seq 405 -> 0.063"
+    },
+    {
+      "t": "2026-12-17T23:06:51.595Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-17T23:51:44.759Z",
+      "note": "Measured before (probe, built-in XDR at 120 Hz, the user's 2 m cube with front edges rounded 0.193 m, Shaded): each orbit move's own handler cost 0.1 ms, but the main thread was ~95% busy (sample: SwiftUI graph updates from NSHostingView.layout and the observation flush ~70%, the probe-only window watcher ~10%), so a mouse orbit's 600 moves took 9.2 s (65 a second reached the camera) and a trackpad orbit's 7.1 s; SceneKit itself drew at 120. Cause: every camera move wrote the observed session and bumped revision, so every view reading the session (panel, Layers, headers, accessibility) was evaluated again per move. preferredFramesPerSecond was not the cap (SceneKit drew 120 a second already) but is now set to the screen's maximum."
+    },
+    {
+      "t": "2026-12-17T23:51:44.845Z",
+      "note": "Fixed main's red CI on the way: MaterialRepeatTests.theMeasureFindsAPlainRepeatAndNotALongGrainLine drew its lines from an unseeded random source and scored 0.323 against < 0.3 once (run 50131588239); seeded it (SplitMix64). No open task owned it."
+    },
+    {
+      "t": "2026-12-18T00:41:42.359Z",
+      "note": "Shipped: camera-only moves (ModelerController.moveCamera writes the session's own storage, bumps cameraRevision read only by the readout, snap hint, pick marks and view cube; ModelerStage.cameraMoved places cameras and re-dashes only; view cube walk hit areas follow cameraRests). SCNView preferredFramesPerSecond = screen max. Probe-only meter: modelerGesture measureFrames (ModelerFrameMeter, ModelerOrbitFrames in Core, tested). Perf test ModelerOrbitPerfTests. Cube after: orbit 600 moves in 5.15 s (was 7.07), mouse 5.05 (was 9.16), pan 5.00 (was 5.75), pinch 5.10 (was 8.73); input to glass p99 13-18 ms. Audit queue/audits/2026-12-17-orbit-120-fps.json."
+    },
+    {
+      "t": "2026-12-18T00:41:42.444Z",
+      "note": "LEFT OPEN (bar not met): (1) one 40-120 ms wait ~2.7 s into the first gesture of a session, every run, whichever gesture is first; Time Profiler (xctrace attach) shows the whole process idle in it, so it is a block on the system (window server / CA commit / SceneKit lock), not our work; making the view cube's per-move SwiftUI update rest-only did not move it. (2) The sports car is not measured: windowClick on the 'Sports car' lane moved the playhead but did not pick the layer, so model_a_solid opened an empty view; next attempt pick it via the Layers panel or an agent call, doc at /private/tmp/car/final2/sports-car-build.photonz. Walks to re-measure: /tmp/orbit-meter/cube-orbit.json (copy it from the audit's setup if /tmp is cleared: a blank 1440x1024, model_solid 2x2 rectangle, pushPull 2, soften the four front edges at z=1 size 0.193, run_command model_a_solid, then modelerGesture scroll/middleDrag/scroll+shift/pinch with seconds 5 and measureFrames true)."
+    },
+    {
+      "t": "2026-12-18T00:41:42.531Z",
+      "note": "Left rough (no task): the probe harness's 50-a-second window watch costs ~10% of the main thread during walks; the meter holds it while measuring. modeler-house-walk fails at step 144 on a face id (Face948) the kernel no longer makes; unrelated to the camera (passed on d83af9771, kernel commits since), the walk check will file it."
+    },
+    {
+      "t": "2026-12-18T00:41:42.618Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-18T00:41:42.702Z",
+      "note": "Camera-only orbit landed: moves reach the camera at 120 a second on the cube (was 65-85). Still open: one 40-120 ms system wait early in the first gesture, and the 254-part car not yet measured."
     }
-  ]
+  ],
+  "started": "2026-12-17T23:06:51.594Z",
+  "walks": []
 }

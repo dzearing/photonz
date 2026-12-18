@@ -87,7 +87,7 @@ final class ModelerViewCubeNSView: NSView {
             let dx = Double(p.x - press.last.x), dy = Double(p.y - press.last.y)
             let pivot = press.pivot
             controller.cameraMovedByHand()
-            controller.change { $0.camera.orbit(by: dx, dy, about: pivot) }
+            controller.moveCamera { $0.orbit(by: dx, dy, about: pivot) }
             controller.moved(.orbit)
         }
         press.last = p
@@ -183,6 +183,9 @@ struct ModelerViewCubeOverlay: View {
 
     var body: some View {
         let _ = controller.revision
+        // The faces' places for a walk follow the camera once it comes to
+        // rest, never at every move of an orbit: the cube draws itself.
+        let _ = controller.cameraRests
         let camera = controller.camera(of: pane)
         let scale = (Double(side) / 2 - 3) / 3.0.squareRoot()
         ZStack(alignment: .topLeading) {

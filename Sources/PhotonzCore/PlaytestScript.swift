@@ -791,9 +791,13 @@ public struct PlaytestModelerGesture: Hashable, Sendable {
     /// Claims the model's box was on screen after every event.
     public var keepsModelInView: Bool
     public var expect: Outcome?
+    /// Moves once per display refresh for the step's `seconds` and reports
+    /// the frames drawn meanwhile (`ModelerOrbitFrames`).
+    public var measureFrames: Bool
 
     public init(kind: Kind, at: PlaytestPoint, by: CGVector, steps: Int, modifiers: [PlaytestModifier],
-                keepsModelInView: Bool, expect: Outcome?) {
+                keepsModelInView: Bool, expect: Outcome?, measureFrames: Bool = false) {
+        self.measureFrames = measureFrames
         self.kind = kind
         self.at = at
         self.by = by
@@ -7520,7 +7524,8 @@ public enum PlaytestStep: Sendable, Equatable {
                 steps: Int(try f.optionalNumber("steps") ?? 12),
                 modifiers: try f.modifiers(),
                 keepsModelInView: try f.optionalFlag("keepsModelInView") ?? false,
-                expect: outcome.flatMap(PlaytestModelerGesture.Outcome.init(rawValue:))))
+                expect: outcome.flatMap(PlaytestModelerGesture.Outcome.init(rawValue:)),
+                measureFrames: try f.optionalFlag("measureFrames") ?? false))
         case "scrollPanel":
             self = .scrollPanel(row: fields["row"] as? String, by: try f.number("by"))
         case "reveal":

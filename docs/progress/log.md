@@ -24860,3 +24860,10 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Picking and snapping on a softened body now read the lines it is drawn with, not the sharp topology: `ModelerSoftPart`/`ModelerSoftLine` tag every softened line, `ModelerPicker.seenLines` drives picks, snaps, crossings and corners, and `ModelerSession.pickedParts` says which piece of a round was clicked while the pick stays `.edge(id)` (so Soften edits the round as one thing).
 - Tests: `ModelerSoftPickingTests`. Audit: `queue/audits/2026-12-17-a-rounded-edge-is-the-edges-you-see-clicking-the.json`.
 - Open: point mode cannot pick a round's new corners; face mode on the strip picks a flat face beside it; box picks still read sharp edges.
+
+## 2026-12-17 — orbiting at 120 fps (go loop)
+
+- Camera-only moves in the modelling view: an orbit, pan, zoom, view cube drag or fly step moves the camera through `ModelerController.moveCamera`, which skips the session's observation; only the readout, snap hint, pick marks and view cube read `cameraRevision`. Before, every move set off a SwiftUI pass over the panel, Layers and headers (~95% of the main thread); a mouse orbit reached the camera 65 times a second on a 120 Hz screen. Now 120.
+- Probe meter: `modelerGesture` with `measureFrames` and `seconds` drives one move per refresh and reports frames, drops and input-to-frame (`ModelerOrbitFrames`, `ModelerFrameMeter`).
+- Seeded the flaky MaterialRepeatTests repeat test that turned main red.
+- Open: a 40-120 ms system wait early in the first gesture; the 254-part car still to measure.

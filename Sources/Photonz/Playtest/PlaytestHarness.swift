@@ -22011,6 +22011,9 @@ private final class Run {
             }
             await sleep(0.15)
         }
+        if g.measureFrames {
+            return try await measuredModelerGesture(g, scene: scene, at: a, seconds: pace ?? 5, flags: flags)
+        }
         let eased = paced ? max(n, Int(((pace ?? 1.0) * HandGlide.fps).rounded())) : n
         /// The share of the gesture the `i`th of `eased` events carries.
         func share(_ i: Int) -> Double {
@@ -22094,6 +22097,104 @@ private final class Run {
             guard met else { throw Failure(description: said + ": expected the camera \(expect.rawValue)") }
             said += "; \(expect.rawValue), as claimed"
         }
+        return said
+    }
+
+    /// A modelling gesture held for `seconds`, one move of the hand at every
+    /// display refresh as a trackpad or a mouse sends them, and what reached
+    /// the screen meanwhile: the frames SceneKit drew, how far apart, how
+    /// many the display had to show twice, and how long a move waited for
+    /// the frame that showed it (`ModelerOrbitFrames`). The main thread's
+    /// own cost of each move is said too.
+    private func measuredModelerGesture(_ g: PlaytestModelerGesture, scene: ModelerSceneNSView, at a: CGPoint,
+                                        seconds: Double, flags: NSEvent.ModifierFlags) async throws -> String {
+        let meter = ModelerFrameMeter()
+        let frames = DisplayFrames(view: scene)
+        // The harness's own fifty-a-second window look stays off the main
+        // thread's clock while the hand moves: it is the walk's, not the app's.
+        PlaytestHarness.holdWindowWatch()
+        defer {
+            frames.invalidate()
+            PlaytestHarness.letWindowWatchGo()
+        }
+        // A refresh or two first, so the link knows the display's interval.
+        for _ in 0..<4 { await frames.next() }
+        let refresh = frames.refreshInterval
+        let count = max(2, Int((seconds / refresh).rounded()))
+        func appKit(_ p: CGPoint) -> CGPoint { CGPoint(x: p.x, y: scene.bounds.height - p.y) }
+        // Back and forth, so five seconds of orbit stays on the model.
+        func offset(_ i: Int) -> CGVector {
+            let t = Double(i) / Double(count)
+            let s = sin(t * 2 * .pi)
+            return CGVector(dx: g.by.dx * s, dy: g.by.dy * s)
+        }
+        if g.kind == .middleDrag, let e = mouseEvent(.otherMouseDown, at: appKit(a), on: scene, flags: flags) {
+            scene.otherMouseDown(with: e)
+        }
+        scene.delegate = meter
+        var events: [CFTimeInterval] = []
+        var costs: [Double] = []
+        var last = CGVector.zero
+        let start = ProcessInfo.processInfo.systemUptime
+        for i in 1...count {
+            await frames.next()
+            let now = offset(i)
+            let step = CGVector(dx: now.dx - last.dx, dy: now.dy - last.dy)
+            last = now
+            let began = CACurrentMediaTime()
+            switch g.kind {
+            case .scroll:
+                scene.twoFingers(dx: step.dx, dy: step.dy, at: a, flags: flags, began: i == 1,
+                                 time: start + Double(i) * refresh)
+            case .middleDrag:
+                let p = CGPoint(x: a.x + now.dx, y: a.y + now.dy)
+                if let e = mouseEvent(.otherMouseDragged, at: appKit(p), on: scene, flags: flags) {
+                    scene.otherMouseDragged(with: e)
+                }
+            case .pinch:
+                scene.pinch(by: step.dx, at: a)
+            case .wheel:
+                scene.wheel(notches: step.dy, at: a)
+            case .middleDoubleClick:
+                throw Failure(description: "a middle double click is not something to hold for seconds")
+            }
+            let ended = CACurrentMediaTime()
+            events.append(ended)
+            costs.append((ended - began) * 1000)
+        }
+        // The last move's frame lands.
+        for _ in 0..<3 { await frames.next() }
+        scene.delegate = nil
+        if g.kind == .middleDrag,
+           let e = mouseEvent(.otherMouseUp, at: appKit(CGPoint(x: a.x + last.dx, y: a.y + last.dy)), on: scene,
+                              flags: flags) {
+            scene.otherMouseUp(with: e)
+        }
+        let first = events.first ?? 0, end = (events.last ?? 0) + refresh * 1.5
+        let renders = meter.rendersAt.filter { $0 >= first && $0 <= end }
+        let result = ModelerOrbitFrames(rendersAtMS: renders.map { $0 * 1000 }, eventsAtMS: events.map { $0 * 1000 },
+                                        refreshMS: refresh * 1000)
+        let sorted = costs.sorted()
+        func q(_ p: Double) -> Double { sorted.isEmpty ? 0 : sorted[min(sorted.count - 1, Int(Double(sorted.count) * p))] }
+        // The moves themselves: a main thread held between two of them (by
+        // SwiftUI, a layout, a redraw) shows as a gap of more than a refresh.
+        let took = (events.last ?? 0) - first
+        let gapsInOrder = zip(events.dropFirst(), events).map { ($0 - $1) * 1000 }
+        let longestAt = gapsInOrder.indices.max { gapsInOrder[$0] < gapsInOrder[$1] }.map { $0 + 2 } ?? 0
+        let moveGaps = gapsInOrder.sorted()
+        let late = moveGaps.filter { $0 > refresh * 1500 }.count
+        // The refresh SceneKit drew each frame for, on its own clock: steadier
+        // than when it finished.
+        let drawnFor = meter.framesFor
+        let forFrames = ModelerOrbitFrames(rendersAtMS: drawnFor.suffix(renders.count).map { $0 * 1000 }, eventsAtMS: [],
+                                           refreshMS: refresh * 1000)
+        let said = String(format: "%@ for %.1f s, %d moves in %.2f s (%d came more than a refresh and a half apart, "
+            + "longest %.1f ms, before move %d): %@; by the refresh each was drawn for: p50 %.2f, p95 %.2f, p99 %.2f, worst %.2f ms, "
+            + "%d dropped; each move's own main thread work p50 %.2f, p95 %.2f, worst %.2f ms",
+            g.kind.rawValue, seconds, count, took, late, moveGaps.last ?? 0, longestAt, result.summary,
+            forFrames.p50MS, forFrames.p95MS, forFrames.p99MS, forFrames.worstMS, forFrames.dropped,
+            q(0.5), q(0.95), sorted.last ?? 0)
+        print("==> Orbit frames: " + said)
         return said
     }
 

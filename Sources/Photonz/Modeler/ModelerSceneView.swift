@@ -359,6 +359,31 @@ final class ModelerStage {
         for viewport in liveViews { viewport.place(drawings.slot[viewport.pane] ?? 0) }
     }
 
+    /// A camera moved and nothing else did: each viewport takes its camera
+    /// and SceneKit draws it at the next refresh. The model, the ground and
+    /// the surroundings stay as drawn. What is drawn at a size that reads
+    /// from where the camera stands (the marks of a line being drawn, the
+    /// snap point, guides, blueprints) is drawn again whole, and the hidden
+    /// edges' dashes when a zoom has moved the camera far.
+    func cameraMoved() {
+        let sized = [draftNode, pointNode, blueprintNode, blueprintMarks].contains { !$0.childNodes.isEmpty }
+        if sized {
+            redraw()
+            return
+        }
+        let view = controller.view
+        let drawings = view.drawings
+        let dashing = view.visiblePanes.filter { view.panes[$0].display.showsHiddenEdges }
+        if let pane = dashing.contains(controller.activePane) ? controller.activePane : dashing.first,
+           let slot = drawings.slot[pane], let look = drawn[slot]?.look {
+            let distance = controller.camera(of: pane).distance
+            if dashedAt.map({ abs(log(distance / $0)) > 0.3 }) ?? true {
+                drawHiddenEdges(look, distance: distance)
+            }
+        }
+        for viewport in liveViews { viewport.place(drawings.slot[viewport.pane] ?? 0) }
+    }
+
     /// The size of viewport `pane` on screen, when it is.
     func size(of pane: Int) -> CGSize? {
         liveViews.first { $0.pane == pane }?.bounds.size
@@ -720,6 +745,9 @@ final class ModelerSceneNSView: SCNView {
         autoenablesDefaultLighting = false
         antialiasingMode = .multisampling4X
         rendersContinuously = false
+        // As many frames as the display shows: 120 a second on a ProMotion
+        // screen (SceneKit's own default is 60).
+        preferredFramesPerSecond = 120
         let camera = SCNCamera()
         camera.zNear = 0.01
         camera.zFar = 5_000
@@ -770,6 +798,7 @@ final class ModelerSceneNSView: SCNView {
         // Keys reach the view through the window's key router, ahead of any
         // key equivalent (`TimelineKeyRouter`).
         if let window, let editor { TimelineKeyRouter.register(editor, in: window) }
+        if let screen = window?.screen ?? NSScreen.main { preferredFramesPerSecond = screen.maximumFramesPerSecond }
         updateBackground()
     }
 
@@ -985,7 +1014,7 @@ final class ModelerSceneNSView: SCNView {
         if let (at, last) = zooming {
             let size = bounds.size
             controller.cameraMovedByHand()
-            controller.change { $0.camera.zoomDrag(by: Double(p.y - last.y), toward: at, in: size) }
+            controller.moveCamera { $0.zoomDrag(by: Double(p.y - last.y), toward: at, in: size) }
             controller.moved(.zoom)
             zooming = (at, p)
             return
@@ -1439,8 +1468,8 @@ final class ModelerSceneNSView: SCNView {
         controller.cameraMovedByHand()
         let dx = Double(p.x - last.x), dy = Double(p.y - last.y)
         let size = bounds.size
-        controller.change {
-            if pan { $0.camera.pan(by: dx, dy, in: size) } else { $0.camera.orbit(by: dx, dy, about: pivot) }
+        controller.moveCamera {
+            if pan { $0.pan(by: dx, dy, in: size) } else { $0.orbit(by: dx, dy, about: pivot) }
         }
         controller.moved(pan ? .pan : .orbit, with: middleIsDown ? .mouse : nil)
         orbiting = (p, pan, pivot)
@@ -1470,10 +1499,10 @@ final class ModelerSceneNSView: SCNView {
         let dx = -rawX, dy = -rawY
         if flags.contains(.option) {
             // Fingers up moves in, as the Zoom tool's drag up does.
-            controller.change { $0.camera.zoomDrag(by: rawY, toward: p, in: size) }
+            controller.moveCamera { $0.zoomDrag(by: rawY, toward: p, in: size) }
             controller.moved(.zoom, with: .trackpad)
         } else if flags.contains(.shift) {
-            controller.change { $0.camera.pan(by: -dx, -dy, in: size) }
+            controller.moveCamera { $0.pan(by: -dx, -dy, in: size) }
             controller.moved(.pan, with: .trackpad)
         } else {
             if began || scrollPivot == nil {
@@ -1482,7 +1511,7 @@ final class ModelerSceneNSView: SCNView {
                 scrollPivot = (kept.pivot, time)
             }
             let pivot = scrollPivot?.pivot
-            controller.change { $0.camera.orbit(by: dx, dy, about: pivot) }
+            controller.moveCamera { $0.orbit(by: dx, dy, about: pivot) }
             controller.moved(.orbit, with: .trackpad)
         }
     }
@@ -1492,7 +1521,7 @@ final class ModelerSceneNSView: SCNView {
         controller.activate(pane)
         controller.cameraMovedByHand()
         let size = bounds.size
-        controller.change { $0.camera.zoom(by: pow(0.88, notches), toward: p, in: size) }
+        controller.moveCamera { $0.zoom(by: pow(0.88, notches), toward: p, in: size) }
         controller.moved(.zoom, with: .mouse)
     }
 
@@ -1505,7 +1534,7 @@ final class ModelerSceneNSView: SCNView {
         controller.activate(pane)
         controller.cameraMovedByHand()
         let size = bounds.size
-        controller.change { $0.camera.zoom(by: 1 / max(1 + magnification, 0.2), toward: p, in: size) }
+        controller.moveCamera { $0.zoom(by: 1 / max(1 + magnification, 0.2), toward: p, in: size) }
         controller.moved(.zoom, with: .trackpad)
     }
 }

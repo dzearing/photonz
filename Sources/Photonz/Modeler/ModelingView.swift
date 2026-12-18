@@ -156,7 +156,7 @@ struct ModelingView: View {
         let sizing = controller.sizingReadout
         if let words = sizing?.words ?? controller.session.readout,
            let anchor = sizing?.at ?? controller.session.readoutAnchor,
-           let p = controller.camera(of: pane).project(anchor, in: size) {
+           let p = controller.project(anchor, pane: pane, in: size) {
             Text(words)
                 .font(.system(size: 12, weight: .semibold).monospacedDigit())
                 .foregroundStyle(.white)
@@ -179,7 +179,7 @@ struct ModelingView: View {
     @ViewBuilder
     private func hint(in size: CGSize, pane: Int) -> some View {
         let _ = controller.revision
-        if let hint = controller.session.inference, let p = controller.camera(of: pane).project(hint.point, in: size),
+        if let hint = controller.session.inference, let p = controller.project(hint.point, pane: pane, in: size),
            p.x >= 0, p.y >= 0, p.x <= size.width, p.y <= size.height {
             ModelerHintMark(kind: hint.kind)
                 .position(p)
@@ -413,6 +413,7 @@ struct ModelerPickMarks: View {
 
     var body: some View {
         let _ = controller.revision
+        let _ = controller.cameraRevision
         let session = controller.session
         let camera = controller.camera(of: pane)
         let corners = session.pickMode == .vertex && session.tool == .select
