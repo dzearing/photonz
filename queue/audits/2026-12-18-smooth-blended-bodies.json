@@ -1,0 +1,29 @@
+{
+  "feature": "Bodies blended through sections shade smoothly",
+  "epic": "modeler-3d",
+  "summary": "A hood, fender or hull made by blending through a row of shapes is now one smooth surface. Highlights run across it unbroken, and real corners stay crisp.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures are from the test copy of the app, old code above and new below, same camera and light. The hood and fender are the sports car's own sections from draft 1 (2026-12-18-smooth-blend-shapes.mjs makes them).",
+  "switched": {},
+  "try": [
+    { "do": "Look at the car's hood: strips and steps above, one surface below.", "shot": "2026-12-18-smooth-blend-bonnet-before-after.png" },
+    { "do": "Look at stripes reflected in the same hood: broken above, unbroken curves below.", "shot": "2026-12-18-smooth-blend-bonnet-stripes.png" },
+    { "do": "Look at the front fender: the flat strips down its side are gone.", "shot": "2026-12-18-smooth-blend-fender-before-after.png" },
+    { "do": "Look at the fender's stripes.", "shot": "2026-12-18-smooth-blend-fender-stripes.png" },
+    { "do": "Look at a boat hull blended through five sections.", "shot": "2026-12-18-smooth-blend-hull-before-after.png" },
+    { "do": "In the modelling view, draw two shapes and a path between them, then use Follow Path: the blend is smooth and its square corners are still sharp." }
+  ],
+  "evaluate": [
+    "Are the bands you saw on the hood gone?",
+    "Do the highlights run across the hood and fender the way they would on real paint?",
+    "Does every edge you would want sharp still look sharp?"
+  ],
+  "rough": [
+    "Cause, reproduced on the draft 1 hood: every point of a section was treated as a hard corner, so each strip between two points shaded flat; corners were also paired by distance round the outline, so they slid sideways between sections and the surface rippled; and curvature jumped at each section. Too few samples and dropped sections were not the cause: all 11 sections were used.",
+    "Measured on the hood itself, worst step in brightness of 255: across 4.6 before and 0.02 now, along 0.77 and 0.07, corner to corner 6.0 and 0.06. On a test panel the curvature jump at a section went from 60 percent to none.",
+    "The old hood still has wide, soft waves from front to back. They are in its drawn lines, which level off at each point they were set at. The car's later body does not use those lines.",
+    "The fender keeps a hard line along its crown and one just below it, because its sections turn about 30 degrees or more there. The rule: three or more points in a row turning under 30 degrees are a curve; anything sharper, or a single shallow corner, stays crisp.",
+    "Sections drawn with different numbers of points are still paired by distance round the outline, so they can ripple. The skill now tells agents to give every section the same number of points.",
+    "Bright highlights have ragged, blotchy edges, in a high quality export too, and did before this change. Filed as its own task, the-edges-of-bright-highlights-on-glossy-paint-a.",
+    "The stripes were drawn from the model's surface by a script; stripes inside the app are the task check-a-surface-like-a-car-studio-reflection-str."
+  ]
+}

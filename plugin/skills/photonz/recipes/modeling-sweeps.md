@@ -49,18 +49,20 @@ Stand each shape where it goes (a `polygon` on `air`, or a closed flat
 `drawPath`), then `drawPath` from the first shape's face to the last: the
 path must leave each face, not lie in it. `followPath` with `profile` the
 first shape's id and `path` that path's id blends from shape to shape with no
-twist, every shape kept exactly where and how it was drawn. `into`: `none`
+twist, every shape kept as drawn. `into`: `none`
 keeps one profile all the way. `ease` `even`, `easeIn`, `easeOut`,
 `easeInOut`, or a drawn curve `[x1, y1, x2, y2]` as in cubic-bezier
-says where the change happens. The named eases all start changing at once;
-to hold one shape most of the way and change only near an end, draw it:
-`[0.9, 0, 1, 0]` keeps the first shape to about the last sixth,
-`[0, 0, 0.1, 1]` changes in the first sixth and holds the last shape; the answer's `sweeps` entry reads it back as `ease`. A later
+says where the change happens. The named eases start changing at once; to
+hold a shape, draw it: `[0.9, 0, 1, 0]` changes only in about the last sixth,
+`[0, 0, 0.1, 1]` in the first. A later
 `{"blend": sweep id, "ease": ..., "turn": 0.0625}` re-eases it, or turns an
-end shape's seam round when the match twists. A blend is solid all through: there is no wall
-thickness for one yet, and `open` leaves a bare skin with `volume` 0. A path within 5 degrees of lying in one face
+end shape's seam round when the match twists. A blend has no wall thickness yet, and `open` leaves a bare skin with `volume` 0. A path within 5 degrees of lying in one face
 but not the other is refused, naming that end; two flat shapes and a path all
 in one plane join into one flat shape (the answer gives its path id).
+
+A long curved body: 5 to 12 sections, each with the same number of points in
+the same order. Three or more points in a row each turning under 30 degrees
+read as one smooth curve; sharper ones stay crisp edges.
 
 ## A wedge or a panel from a line or a curve
 

@@ -1,0 +1,28 @@
+{
+  "id": "the-edges-of-bright-highlights-on-glossy-paint-a",
+  "title": "The edges of bright highlights on glossy paint are clean, not ragged and blotchy",
+  "goal": "On a shiny model under the studio light, the edge of a bright highlight breaks up into ragged blotches, even in a high quality export. A highlight on glossy paint should have a clean, soft edge.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 515,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T16:12:59.381Z",
+  "updated": "2026-12-18T16:12:59.384Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found 2026-12-18 while fixing bands on blended bodies; on the old blend code as well as the new. Command: node queue/audits/2026-12-18-smooth-blend-shapes.mjs final hull (probe running; writes /tmp/bands/hull-final.png and hull-export.mp4, so make /tmp/bands first). Output: 720p high quality mp4; frame at 1 s is queue/audits/2026-12-18-highlight-edges-blotchy-in-export.png, see the white highlight near the right end. The canvas picture of the fender shows it worst (2026-12-18-smooth-blend-fender-before-after.png, right half of the side). Not covered by rendered-light-is-smooth-no-static-or-speckle-on (done), whose bar counts lone bright specks and flat regions, not highlight edges.",
+  "acceptance": [
+    "Reproduce first with queue/audits/2026-12-18-smooth-blend-shapes.mjs (the hull) and say in the audit whether the blotches come from too few light samples or from the noise clean-up, by turning each off in turn",
+    "Measured bar that today fails: along the edge of the hull highlight, the edge strays from a smooth curve by under 1.5 pixels at 1280 wide, in the canvas picture and in a high quality export",
+    "Before and after crops at full size of the hull, the fender and the hood",
+    "Export time for the same scene grows by no more than 10 percent"
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T16:12:59.383Z",
+      "note": "created (manual)"
+    }
+  ]
+}

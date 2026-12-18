@@ -21,9 +21,12 @@ import Foundation
 // * Corners soften rather than sliver. A corner of one shape that is smooth
 //   in the next (a square into a circle) is carried as a crease whose
 //   shading softens along the way: sharp at the square, smooth at the circle.
-// * Tangent through the middle. With three or more shapes each place on the
-//   outline runs on a smooth (Catmull-Rom) curve through its shapes, so the
-//   solid has no kink at a middle shape.
+// * Smooth through the middle. With three or more shapes each place on the
+//   outline runs on a cubic spline through its shapes, so neither the slope
+//   nor the curvature jumps at a middle shape.
+// * Shapes with the same stretches (a bonnet's row of sections) go stretch
+//   for stretch, and points drawn along a curve are read as that curve
+//   (`ModelerBlendSmooth.swift`).
 // * Where along the path the change happens is a curve: even, ease in, ease
 //   out, or in and out (`ModelerBlendEase`), or one a person draws
 //   (`ModelerBlend.curve`, the same `cubic-bezier` curve keys are drawn with).
@@ -209,6 +212,19 @@ struct ModelerBlendMatch {
     /// The column at the far end of the lines (half way round), for a sheet.
     var halfColumn: Int
 
+    /// The slope each column runs through each shape with (per unit along).
+    private var slopes: [[ModelerXY]]
+
+    private init(rows: [[ModelerXY]], at: [Double], corner: [[Bool]], timing: ModelerBlend, degenerate: [Bool], halfColumn: Int) {
+        self.rows = rows
+        self.at = at
+        self.corner = corner
+        self.timing = timing
+        self.degenerate = degenerate
+        self.halfColumn = halfColumn
+        slopes = Self.slopes(rows, at: at)
+    }
+
     init(start: ModelerProfile, blend: ModelerBlend, detail: ModelerDetail) throws {
         let profiles = [start] + blend.sections.map(\.profile)
         guard profiles.allSatisfy(\.holes.isEmpty) else {
@@ -221,6 +237,12 @@ struct ModelerBlendMatch {
             }
             at.append(min(1, s.at))
         }
+        // Shapes with the same stretches go stretch for stretch, unless a
+        // person turned one by hand (`ModelerBlendSmooth.swift`).
+        if blend.sections.allSatisfy({ $0.turn == 0 }), let same = ModelerBlendStretches(profiles, detail: detail) {
+            self.init(rows: same.rows, at: at, corner: same.corner, timing: blend, degenerate: profiles.map { _ in false }, halfColumn: 0)
+            return
+        }
         // Each outline anticlockwise, as flat points with its corners. A line
         // or a curve (out along it and back, no area) is kept as its way out
         // mirrored exactly, so its two sides meet point for point.
@@ -229,6 +251,7 @@ struct ModelerBlendMatch {
         var degenerate: [Bool] = []
         for p in profiles {
             var (pts, corner) = p.outline.points(detail: detail)
+            if let smooth = ModelerBlendStretches([p], detail: detail), smooth.curved { (pts, corner) = (smooth.rows[0], smooth.corner[0]) }
             if let line = Self.mirrored(pts, corner) {
                 loops.append(line.points)
                 corners.append(line.corner)
@@ -291,12 +314,8 @@ struct ModelerBlendMatch {
                 cornerRows.append(columns.map { c in w.hasCorner(at: c.u + offset[k], within: merge, corners: corners[k]) })
             }
         }
-        self.rows = rows
-        self.at = at
-        self.corner = cornerRows
-        self.timing = blend
-        self.degenerate = degenerate
-        self.halfColumn = fold.firstIndex(where: { $0 >= 0.5 }) ?? 0
+        self.init(rows: rows, at: at, corner: cornerRows, timing: blend, degenerate: degenerate,
+                  halfColumn: fold.firstIndex(where: { $0 >= 0.5 }) ?? 0)
         if degenerate.allSatisfy({ $0 }), halfColumn == 0 { throw ModelerError.tooFewCorners }
     }
 
@@ -562,13 +581,13 @@ struct ModelerBlendMatch {
     /// The shape a fraction `t` of the way along the path: on a smooth curve
     /// through the shapes, eased between each pair, and held past the last.
     func shape(at t: Double) -> [ModelerXY] {
-        Self.through(rows, at: at, amount: timing.amount, t: t)
+        Self.through(rows, slopes: slopes, at: at, amount: timing.amount, t: t)
     }
 
     /// Values (rows of points, one row per place) a fraction `t` of the way
     /// along: on a smooth curve through them, eased between each pair, and
     /// held past the last.
-    static func through(_ rows: [[ModelerXY]], at: [Double], amount: (Double) -> Double, t: Double) -> [ModelerXY] {
+    static func through(_ rows: [[ModelerXY]], slopes: [[ModelerXY]], at: [Double], amount: (Double) -> Double, t: Double) -> [ModelerXY] {
         let n = rows.count
         guard n > 1, let last = at.last else { return rows.first ?? [] }
         if t >= last { return rows[n - 1] }
@@ -576,21 +595,8 @@ struct ModelerBlendMatch {
         while k + 1 < n - 1, t >= at[k + 1] { k += 1 }
         let span = at[k + 1] - at[k]
         let s = amount((t - at[k]) / span)
-        // Hermite through k and k+1 with Catmull-Rom tangents (per unit along
-        // the path); the ends take the straight line to their neighbour.
-        let h00 = 2 * s * s * s - 3 * s * s + 1, h10 = s * s * s - 2 * s * s + s
-        let h01 = -2 * s * s * s + 3 * s * s, h11 = s * s * s - s * s
-        func tangent(_ i: Int, _ c: Int) -> ModelerXY {
-            let lo = max(0, i - 1), hi = min(n - 1, i + 1)
-            let d = at[hi] - at[lo]
-            let a = rows[lo][c], b = rows[hi][c]
-            return ModelerXY((b.x - a.x) / d, (b.y - a.y) / d)
-        }
         return rows[k].indices.map { c in
-            let p0 = rows[k][c], p1 = rows[k + 1][c]
-            let m0 = tangent(k, c), m1 = tangent(k + 1, c)
-            return ModelerXY(h00 * p0.x + h10 * span * m0.x + h01 * p1.x + h11 * span * m1.x,
-                             h00 * p0.y + h10 * span * m0.y + h01 * p1.y + h11 * span * m1.y)
+            ModelerSplineSlopes.point(rows[k][c], slopes[k][c], rows[k + 1][c], slopes[k + 1][c], h: span, s)
         }
     }
 

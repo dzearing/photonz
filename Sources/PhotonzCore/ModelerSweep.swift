@@ -591,7 +591,8 @@ extension ModelerSweep {
                 local.append([t.local])
                 blendToMatch?.sections[k].profile = ModelerBlend.reread(section.profile, from: f, across: t.across, up: t.up)
             }
-            tilts = (0..<V).map { ModelerBlendMatch.through(local, at: places, amount: { $0 }, t: along[$0] / total).first ?? ModelerXY(0, 0) }
+            let slopes = ModelerBlendMatch.slopes(local, at: places)
+            tilts = (0..<V).map { ModelerBlendMatch.through(local, slopes: slopes, at: places, amount: { $0 }, t: along[$0] / total).first ?? ModelerXY(0, 0) }
         }
 
         let match = try blendToMatch.map { try ModelerBlendMatch(start: startToMatch, blend: $0, detail: detail) }
@@ -804,6 +805,10 @@ extension ModelerSweep {
                         normalSum[t.2] = normalSum[t.2] + n
                     }
                 }
+            }
+            if match != nil {
+                Self.slopeNormals(&normalSum, tracks: tracks, sharp: sharp, corner: loopCorners[li], sides: sides,
+                                  rowIn: rowIn, rowOut: rowOut, colIn: colIn, colOut: colOut, id: id)
             }
             // Smooth seams that are only texture seams share one normal.
             for r in rowJoint.indices {
@@ -1090,20 +1095,21 @@ extension ModelerSweep {
         let total = along[C.count - 1]
         guard total > 0 else { return (C, sharp) }
         let rows = min(256, max(8, Int((Double.pi / max(detail.maxAngle, 1e-6)).rounded(.up))))
+        let least = detail.maxAngle < 0.1 && C.count == 2 ? 3 : 1
         var pts = [C[0]], corner = [sharp[0]]
         for i in 1..<C.count {
             let a = along[i - 1], b = along[i]
-            // Places to cut inside this run, as distances along the path.
-            var cuts = stops.map { $0 * total }.filter { $0 > a + 1e-9 * total && $0 < b - 1e-9 * total }
-            let n = Int(((b - a) / total * Double(rows)).rounded(.up))
-            if n > 1 { cuts += (1..<n).map { a + (b - a) * Double($0) / Double(n) } }
-            cuts.sort()
-            var last = a
-            for c in cuts where c - last > 1e-6 * total && b - c > 1e-6 * total {
-                let t = (c - a) / (b - a)
-                pts.append(C[i - 1] + (C[i] - C[i - 1]) * t)
+            // The shapes standing inside this run, and each stretch between
+            // them cut evenly (an uneven row shades unevenly).
+            let marks = [a] + stops.map { $0 * total }.filter { $0 > a + 1e-6 * total && $0 < b - 1e-6 * total }.sorted() + [b]
+            func add(_ c: Double) {
+                pts.append(C[i - 1] + (C[i] - C[i - 1]) * ((c - a) / (b - a)))
                 corner.append(false)
-                last = c
+            }
+            for (m0, m1) in zip(marks, marks.dropFirst()) {
+                let n = max(m1 - m0 > 0.02 * total ? least : 1, Int(((m1 - m0) / total * Double(rows) - 1e-9).rounded(.up)))
+                for j in stride(from: 1, to: n, by: 1) { add(m0 + (m1 - m0) * Double(j) / Double(n)) }
+                if m1 < b { add(m1) }
             }
             pts.append(C[i])
             corner.append(sharp[i])

@@ -258,6 +258,24 @@ export const briefs = [
     },
   },
   {
+    id: 'hull-through-five-sections',
+    nouns: ['hull', 'boat'],
+    ask: 'Model a solid boat hull 2 m long, 500 mm wide and 300 mm deep by blending through five or more cross-sections along its length: widest in the middle, narrowing toward both ends, with a flat deck on top. Its curved sides must be smooth all over, with no lines running along them.',
+    measure(parts) {
+      const s = sizes(parts, [0.3, 0.5, 2.0], '300 x 500 x 2000 mm');
+      const blended = sweeps(parts).filter(w => (w.blendsInto || 0) >= 1);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'one piece blended through five or more sections', pass: blended.length === 1 && blended[0].blendsInto >= 4, detail: blended.map(w => `${w.blendsInto + 1} sections`).join('; ') || 'no blend' },
+          { name: 'curved, not flat strips', pass: blended.length === 1 && !blended[0].flatFaces, detail: `flat faces ${blended[0]?.flatFaces ?? 'none'}` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'canopy-sheet',
     nouns: ['canopy'],
     ask: 'Model a thin canopy: one smooth curved sheet whose front edge is a straight 1.2 m line on the floor and whose back edge is an arch 1.2 m across and 500 mm tall at its middle, standing 800 mm behind the front edge.',
