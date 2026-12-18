@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.0582,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T05:41:43.598Z",
-  "updated": "2026-12-18T07:42:43.636Z",
+  "updated": "2026-12-18T09:47:35.505Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-17 21:40: \"i drew some diagonals on a rect plan. I expected to create new selectable surfaces, but instead i keep selecting the rectangle\". Screenshot queue/audits/2026-12-17-user-diagonals-dont-split.png: a box's side with three lines fanned from the bottom-left corner to the top edge and the right edge; panel says 13 faces.\n\nNOT reproduced by the intake window. Since 0b2c24995 (20:17 today) the Line tool lands each click's segment as ModelerStep.lines([from, to], on: plane), with the header in Sources/PhotonzCore/ModelerCloseLoops.swift. Step 3 of that pass says a line across a face rebuilds it from its pieces; step 5 says a stroke that made or split no face is kept as LOOSE edges. So the user's lines most likely landed as loose edges. Suspects:\n1. The line's far end is not exactly on the edge (the snap bug the user hit a minute earlier, the-line-tool-snaps-to-every-corner-you-can-see, seq 0.058). Off the edge by more than imprintTolerance (1e-5 m), the stroke divides nothing and stays loose. Likely shared cause; fix them together if so.\n2. The plane the segment is landed on is not the face's plane. The first click starts on a corner shared by the ground, the side and the front, and the carried plane (lineCarriesOn) may be another face's or the ground's, so the pass never looks at the side face.\n3. The session's 'did it close' test, Set(trial.faces.keys) != Set(body.faces.keys) in ModelerSession's line click path, ends the line on a split, but a split that keeps ids could read as no change.\n\nRelated: delete-removes-what-you-picked-in-the-modelling (0.0585): the user also could not delete one of these lines.",
@@ -38,6 +38,33 @@
     {
       "t": "2026-12-18T07:42:43.635Z",
       "note": "Likely the same cause, fixed in the-line-tool-snaps-to-every-corner-you-can-see: a line begun a hair outside a box's corner was drawn on the GROUND behind the wall, so it looked drawn across the side and split nothing. The Line tool now draws on the face under the pointer and lands on any visible corner or edge. Reproduce the user's fanned diagonals on this build first."
+    },
+    {
+      "t": "2026-12-18T07:43:22.073Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T08:08:59.609Z",
+      "note": "REPRODUCED, and it is none of the three suspects. Tall block 2.37 x 2.25 x 2, a low block closed against its foot with Line and pulled 0.8 (6 + 7 = 13 faces, the user's count), then any one more push-pull. That push welds the corners where the two solids touch and leaves two edges lying on each other along the seam; closeUnchecked traced the whole plane at once, met a loop with no area, and gave up on every face of it. All three fan lines loose, faces 13 -> 13 -> 13, the wall's outline 7 edges as in the user's wireframe picture. Line ends are 0.0 from the edges. Search over 8,000 such models: 646 have all three lines loose. Fix: divide each face on its own outline, and weld before tracing open areas."
+    },
+    {
+      "t": "2026-12-18T09:47:06.338Z",
+      "note": "Chose amber for a line that divides nothing over dashes because dashes mean hidden edges, and over red, green or blue because those are the axes."
+    },
+    {
+      "t": "2026-12-18T09:47:06.417Z",
+      "note": "Left as it was: plain Select shows nothing under the pointer before the click; Faces mode (3) and Push/Pull do."
+    },
+    {
+      "t": "2026-12-18T09:47:06.498Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-18T09:47:35.503Z",
+      "note": "A line across a face splits it every time: the user's three diagonals go 13 -> 16 faces (13 -> 13 before), each piece picks, hovers (Faces mode) and push-pulls alone. Cause: coincident edges along the seam of two touching solids made closeUnchecked give up on the whole plane; line ends were 0.0 m off. Lines that divide nothing are amber. ModelerCloseLoops.swift, ModelerSession.swift, ModelerViewport.swift. Verified by hand-drawn clicks in the probe on old and new code, ModelerLineSplitTests (13 tests), Scripts/test.sh green. Audit 2026-12-18-a-line-across-a-face-splits-it.json."
     }
-  ]
+  ],
+  "started": "2026-12-18T07:43:22.072Z",
+  "walks": [],
+  "completed": "2026-12-18T09:47:35.504Z"
 }
