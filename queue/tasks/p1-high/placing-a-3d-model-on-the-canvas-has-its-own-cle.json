@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.0598,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T18:31:06.069Z",
-  "updated": "2026-12-18T22:52:08.957Z",
+  "updated": "2026-12-18T23:04:46.558Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-18: \"when sizing 3d items in the frame, the positioning tools are confusing. the object goes out of the positioning boundaries, the object is treated like any other 2d object, we show 2d effects like skewing and such, when i want to say it might make more sense ot have better placement tools for 3d (sitll consistent, just more prescriptive.) sometimes i use the 3d or scaling tools, i rotate it, the edges of the object get clipped. That makes no sense and is utterly unpredictable.\"\n\nFolds in two loop-filed p2 tasks, dropped in favour of this one:\n- a-modelled-solid-back-on-the-picture-is-picked-b: the box doesn't match the drawn solid after Done.\n- a-modelled-solid-placed-on-the-canvas-under-the: under a scene light and turned camera, the model draws much larger than its box and off to one side.\nRead their notes and logs for causes already found.\n\nFrom code (not run): Sources/Photonz/CanvasSelectionGrips.swift:41-50 offeredTransformModes. .reshape (Skew & distort) is gated on layer.canBeReshaped, so check what canBeReshaped says for a solid layer; the user says skewing is offered. .space (3D turn) is offered whenever turnInDepth is on, for any layer. Clipping suspect: the solid is rendered into the layer's frame rect, and a turn in depth or a scale doesn't grow that rect to the projected bounds. Not confirmed.\n\nRelated: a-model-stands-on-the-floor-in-one-shared-3d-wor (0.065, the car reel lean) is the same family, a model layer turned in its own coordinates. Keep the two consistent: turning the model in its layer vs moving the scene camera. Name which tool does what in the audit.",
@@ -86,8 +86,17 @@
     {
       "t": "2026-12-18T22:52:08.956Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-18T23:04:46.407Z",
+      "note": "Landed as f99124b74 and pushed. Full test run green twice. For the next runner: .git/rebase-merge holds only an autostash file from 2026-12-18 11:20 (made before this task, loop log files only), so git pull --rebase refuses; origin had not moved, so this went up as a plain fast-forward push and the folder was left alone."
+    },
+    {
+      "t": "2026-12-18T23:04:46.556Z",
+      "note": "A 3D model's box sits on what you see within 2 pt in every case, nothing is cut at any turn or size, and its chip is Size, 3D, Sit on Floor, Frame to Fit. Align, group drags, copies and the tag after Done fixed with it."
     }
   ],
   "started": "2026-12-18T19:20:52.387Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-18T23:04:46.557Z"
 }
