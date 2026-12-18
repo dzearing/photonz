@@ -60,8 +60,7 @@ it will show them, and scale a moving backdrop to 130 to 150 percent.
 `set_keys` scale, position, opacity, blur or `rotationY` with curves that
 settle: `Ease out expo` for a quick arrival, `Ease out back` for a small
 overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:
-a 100 to 104 percent push keeps a held shot alive. Move the camera, not every
-layer. A named move is one call: `set_camera` `seconds` 2 `move` `pushIn` (or
+a 100 to 104 percent push keeps a held shot alive. A named move is one call: `set_camera` `seconds` 2 `move` `pushIn` (or
 `pullOut`, `drift` for a slow creep under a held shot, `orbit` round the set,
 `shake` for a hit, and `whipLeft`, `whipRight`, `whipUp`, `whipDown` centred
 on a cut so it hides the join), with `duration` to stretch or shorten it;
@@ -69,27 +68,25 @@ fast moves smear by themselves (`shutter`). Keys are a path of your own:
 `set_camera` `seconds` with `depth`, `roll`, `tip`, `swing`, `curve`; `reset`
 clears. A key's `curve` is the move into it: a cut is the next shot's first
 key with `curve` `Hold`, to a framing that looks different. Pushing in and
-pulling out are emphasis: spend them where the story leans in, and hold each
-line of words still long enough to read; in, out, in, out by habit is the
-yo-yo the floors forbid.
+pulling out are emphasis: spend them where the story leans in; in, out, in,
+out by habit is the yo-yo the floors forbid.
 
 **One take**, when the film is a journey. Lay the set out along a route, build
 the stage first, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s,
 `layer`, `layers` or `x` `y` `z`, `fill` 0.9 close to 0.3 roomy, `swing` and
 `tip` varied so it arcs, `roll`). It eases, banks (`bank`), rises (`arc`),
 dodges pieces; `ease`, `creep` tune it; `stop` ends it. Keep it flowing past
-the pieces, not stopping on each group, and let things wake as the camera
-reaches them. The lens stays `set_camera`'s. Change the set mid-flight.
+the pieces, and let things wake as the camera reaches them. The lens stays `set_camera`'s.
 Read back `roughness` (under 0.2 is smooth), `travel`, `depth` and `turn`;
 let each piece come up as the camera heads for it, never read in flight.
-Layers turned in 3D (`set_layer` `swing`, `tip`, `depth`) part around it.
+Layers with `depth` part around it.
 Lit (`set_light` `on` true, a deep `shadowColor` of the set's tone), each
 piece shadows what is behind it, softer further forward: leave drop shadows
 off.
 
 **Real light.** `kind` `spot`, `bulb`, `sun` (hard) or `window` (soft); each
 piece stands off the wall by its depth with a real shadow; `dust` 0.2 to 0.4
-sets motes, glints that stay small even close up. `global` is the painted
+sets motes. `global` is the painted
 light. `cone` 5 to 10 is a blade (34 standard); `rim` true adds a cool light
 from the other side (`rimAngle`, `rimAltitude` 90 is a top light,
 `rimStrength`, `rimColor`). `rimSoftness` 0.4 is a glint on glass, 1 a broad
@@ -97,8 +94,6 @@ disc (by any face that meets the lens, `rimAltitude` 40 or lower); `floor`
 `glossy` or `mirror` is black glass under the lowest piece where it rests (a
 pane keyed up from below rises out of it) (`matte`, `satin`, `off`,
 `floorColor`, `floorGloss`; a cyc and plinths: `recipes/product-shots.md`).
-The room's light holds through the film unless the story changes it; a thing
-switching on adds its light to the room.
 
 **Glass that reads.** Keep the set dark. A pane lit from within: `add_solid`
 `material` `frosted-glass` (glossy, blurs what is behind, so shadows there do
@@ -109,9 +104,8 @@ last, so the colour comes in as the words do. It only adds light. Clear glass
 on a busy wall reads as nothing: give the face light or frost. Metal or gloss
 looks photographed with `environment` (`studio`, `overcast`, `sunset`,
 `window room`, an `.hdr`/`.exr`) lighting all round, in reflections;
-`environmentTurn`, `environmentStrength` 1. The light keys like the camera:
-`seconds` 0 `angle` 150, then `seconds` 4 `angle` 60 sweeps the shadows
-(`ease`). Depth 0 stands off the wall: words lie on it at depth -68 (1080p),
+`environmentTurn`, `environmentStrength` 1. The light keys too: `seconds` 0
+`angle` 150, `seconds` 4 `angle` 60 sweeps the shadows (`ease`). Depth 0 stands off the wall: words lie on it at depth -68 (1080p),
 solids -44 to -52; a flat headline wants a key at 60+. Solids ignore opacity
 keys; to dip to dark, key a huge dark box at `depth` 500.
 
@@ -151,8 +145,11 @@ sphere, `thickness`); a real one is `add_solid`. `set_effect` takes the
 ## Objects, devices and solid words
 
 A real object (a laptop, a product) is `add_model` (the `path` of a USDZ,
-USD, OBJ, PLY or STL), lit and shadowed, turned with `set_layer` `swing`,
-`tip`, `depth` (a group too: lit, it turns as one); `set_model` `surface`
+USD, OBJ, PLY or STL), lit and shadowed. Key `rotationY` and it turns on the
+floor as on a turntable, one size, planted (`set_model` `floor` true stands
+it there from anywhere). Look from higher, lower or round it with
+`fly_camera` stops on its `layer` (`tip`, `swing`): its own `tip` leans it
+off the floor. `set_model` `surface`
 (read_document's `model.surfaces`) with `show` (a clip's id) plays a
 recording on it, `material` dresses it; a box's `model.faces` (`Front`) carry
 words or a screenshot (`add_clip`, fitted on, and kept on the face through
@@ -164,7 +161,7 @@ A device: `set_device` on the clip: `device` `macbook-pro`, `display`,
 real light). The clip plays on its screen (`fit` auto, fill or fit); feed it
 1920 px wide or more. Lit: aim the key at it, key and rim near white, close
 screen shots keyed from the side, `blur` 0.5 at most. Key a turn with
-`set_keys` `rotationY` (`rotationX` negative looks down) over 3 to 4 s.
+`set_keys` `rotationY` over 3 to 4 s; look down with the camera's `tip`.
 Words, a shape or a logo become a real block with `extrude`: `look` satin,
 brushed, glass or graphite sizes the depth and a thin chamfer in one call
 (`depth`, `bevel`, `edge`, `finish` adjust it; `look` flat or `depth` 0 undoes

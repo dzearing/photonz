@@ -497,7 +497,7 @@ public enum AgentTools {
                 "fontSize": ["type": "number", "minimum": 4, "maximum": 1000, "description": "A text layer's new size."],
                 "brush": lineBrushProperty,
                 "rotation": ["type": "number", "description": "Turn, degrees clockwise."],
-                "tip": ["type": "number", "description": "3D tip, degrees; + top away."],
+                "tip": ["type": "number", "description": "3D tip, degrees; + top away. Leans the object itself: to look from higher, tip the camera."],
                 "swing": ["type": "number", "description": "3D swing, degrees; + right away."],
                 "depth": ["type": "number", "description": "3D depth, points; - is back."],
                 "keepThroughTransitions": ["type": "boolean", "description": "Video: a layer that ends or starts on a cut with a transition fades out or in with it. True keeps it at full strength instead."],

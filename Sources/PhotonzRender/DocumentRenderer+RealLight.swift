@@ -230,7 +230,8 @@ extension DocumentRenderer {
                    }) {
                     let e = mesh.extent, pose = layer.modelPose
                     solid = LitStageSolid(mesh: "", extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
-                                          tip: pose.rotationX, swing: pose.rotationY, primitive: model.primitive)
+                                          tip: pose.rotationX, swing: pose.rotationY, primitive: model.primitive,
+                                          turns: layer.turnsItPassesThrough)
                 }
                 // Where its keys hold it longest, so a piece rising out of
                 // the floor or sinking into it leaves the floor still.
@@ -350,11 +351,28 @@ extension DocumentRenderer {
             name: name, frame: outline ?? layer.frame, lift: layer.turn3D?.depth ?? 0,
             solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
                                  tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen,
-                                 primitive: layer.model?.primitive),
+                                 primitive: layer.model?.primitive, turns: layer.turnsItPassesThrough),
             moves: moves, carried: carried,
             // A solid's Glow is light it gives off from within; a device's
             // screen already shines with its own picture.
-            glow: device == nil ? layer.solidGlow : nil)
+            glow: device == nil ? layer.solidGlow : nil,
+            hold: carried.isEmpty ? layer.floorHold : .asLaid)
+    }
+
+    /// How big each 3D model's shape is at rest, in its own units, by layer:
+    /// what the document does not hold and needs to say where a model stands
+    /// in a lit room (`StageFloors.litRoom`, `PhotonzDocument.flyCamera`).
+    public static func modelSizes(in document: PhotonzDocument, store: ImageStore) -> [UUID: Vec3] {
+        var sizes: [UUID: Vec3] = [:]
+        for layer in document.flattenedLayers {
+            guard let model = layer.model, let data = store.modelData(for: model.asset),
+                  let mesh = RealLightMemo.shared.mesh(for: .model(model.asset.id), make: {
+                      LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension)
+                  }) else { continue }
+            let e = mesh.extent
+            sizes[layer.id] = Vec3(Double(e.x), Double(e.y), Double(e.z))
+        }
+        return sizes
     }
 }
 

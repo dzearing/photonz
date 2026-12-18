@@ -175,9 +175,10 @@ it on the frames named, not on the plan.
 1. **Words on an object stay on it** through the lens and every move: put
    them on its face. Check: `watch_video`'s `stageFloors` names any laid over
    a solid instead (floor 1).
-2. **Things on a floor stand on it**, never sliced into it; a reflection
-   starts at the bottom edge. Rising out of it while moving is fine. Check:
-   `stageFloors` floor 2, then `video_frame` where each piece lands.
+2. **Things on a floor stand on it**, level, never sliced into it or hanging
+   over it; a reflection starts at the bottom edge. To look from higher, the
+   camera moves, never the object's own `tip`. Rising out of it is fine.
+   Check: `stageFloors` floor 2, then `video_frame` where each piece lands.
 3. **Moving pieces never jump back or pass through each other.** Check:
    `watch_video` (a jump is a hitch) and frames where pieces cross.
 4. **The light does not change by accident.** It holds from shot to shot

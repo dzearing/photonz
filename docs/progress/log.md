@@ -24904,3 +24904,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Wireframe and X-ray draw a hidden edge as even dots, 1.75 pt long and 5.25 pt apart on screen, near and far, at any zoom and in every viewport. The GPU lays them (`Sources/PhotonzRender/ModelerHiddenEdges.swift`), so an orbit or zoom redraws nothing; the old dashes were cut in metres and cut again on a zoom.
 - A SceneKit `.fragment` modifier that changes alpha needs `#pragma transparent`, or the gaps come out as a dark band.
 - Tests read the dots off the drawn picture: `ModelerHiddenEdgeDotsTests`. Audit: `queue/audits/2026-12-18-hidden-edge-dots.json`.
+
+## 2026-12-18: a 3D model stands on its lit floor (go loop)
+
+- The car reel's lean was the car's own `rotationX` keyed over a level floor (25 to 8 degrees, far tyres 61 to 216 px up). `tip` still leans the object; looking from higher is the camera's job.
+- On a set with a floor, a solid its keys turn is stood once for every way they turn it (`LitStageSolid.turns`, `Layer.turnsItPassesThrough`, kept in `LitStage.placings`): one size, one place, a floor that holds still. Devices still follow their unlit outline.
+- `LitFloorHold`: a solid modelled here rests on a floor just under it, still or turning; `set_model` `floor` true stands any model there.
+- `fly_camera` aims at a model's real middle in the room. The document has no mesh sizes, so callers pass `DocumentRenderer.modelSizes`.
+- `watch_video` floor 2 also names a model that leans (over 0.2 degrees) or hangs over its floor (`StageFloors.offTheFloor`).
+- Tests: `LitStageModelStandsTests`. Audit: `queue/audits/2026-12-18-car-planted.json`. Open: no control in the panel for standing a model on the floor.

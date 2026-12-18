@@ -195,7 +195,8 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
     public var weirdFrames: [WeirdFrame]? = nil
     /// The craft floors only the document can show (`StageFloors`): words
     /// laid over a pane rather than on its face (1), a piece standing still
-    /// under the floor line (2), a glass pane that reads as nothing (5);
+    /// under the floor line, or a model leaning on its floor or hanging over
+    /// it (2), a glass pane that reads as nothing (5);
     /// nil where none are broken.
     public var stageFloors: [StageFloor]? = nil
 
@@ -271,6 +272,11 @@ public struct VideoWatchReport: Codable, Hashable, Sendable {
                 said.append("\(floor.what) from \(s(floor.atSeconds)): words laid over a pane stand apart from it and"
                     + " slide off its face as the camera or the pane moves. Put them on the face (set_model layer"
                     + " <the pane> surface Front show \(floor.layer)) so they move, turn and blur with it.")
+            case 2 where floor.what.contains(" leans up to "):
+                said.append("\(floor.what): its own tip turns the object, not the view. Put its tip (rotationX) back to 0"
+                    + " and look from higher or lower with the camera: fly_camera stops on \(floor.layer) with tip.")
+            case 2 where floor.what.contains(" hangs over the floor "):
+                said.append("\(floor.what). Stand it on the floor: set_model layer \(floor.layer) floor true.")
             case 2:
                 said.append("\(floor.what): the floor cuts it off. Stand it on the floor (add_solid floor true) or key it"
                     + " to stop at the floor line; rising out of the floor while it moves is fine.")
@@ -509,6 +515,8 @@ extension VideoWatchReport {
         public var wordsOffFaces: [StageFloors.WordsOffAFace] = []
         /// Pieces standing still under the floor line.
         public var belowTheFloor: [StageFloors.BelowTheFloor] = []
+        /// 3D models leaning on the floor they stand on, or hanging over it.
+        public var offTheFloor: [StageFloors.OffTheFloor] = []
         /// Glass panes read against what is behind them, and when.
         public var glass: [(layer: UUID, name: String, atMS: Int, read: StageFloors.GlassRead)] = []
 
@@ -643,6 +651,16 @@ extension VideoWatchReport {
             StageFloor(floor: 2, piece: $0.name, layer: $0.layer.uuidString, atSeconds: s($0.fromMS),
                        what: String(format: "%@ stands with %.0f%% of its height under the floor line from %.2f s to %.2f s",
                                     $0.name, $0.shareBelow * 100, s($0.fromMS), s($0.toMS)))
+        }
+        floors += m.offTheFloor.map { off in
+            let when = String(format: "from %.2f s to %.2f s", s(off.fromMS), s(off.toMS))
+            let what = switch off.fault {
+            case .leans(let degrees):
+                String(format: "%@ leans up to %.1f degrees against the floor it stands on ", off.name, degrees) + when
+            case .hangs(let share):
+                String(format: "%@ hangs over the floor by up to %.0f%% of its height ", off.name, max(share * 100, 1)) + when
+            }
+            return StageFloor(floor: 2, piece: off.name, layer: off.layer.uuidString, atSeconds: s(off.fromMS), what: what)
         }
         floors += m.glass.filter { $0.read.readsAsNothing }.map {
             StageFloor(floor: 5, piece: $0.name, layer: $0.layer.uuidString, atSeconds: s($0.atMS),

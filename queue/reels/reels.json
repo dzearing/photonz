@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-18-sports-car-last-15-s-car-leaning-off-the-floor-draft-2.mp4",
+    "title": "Sports car, last 15 s, car leaning off the floor (draft 2)",
+    "added": "2026-12-18T14:48:54.632Z",
+    "task": "a-model-stands-on-the-floor-in-one-shared-3d-wor",
+    "madeOn": "2026-12-17, Photonz Probe",
+    "kind": "before",
+    "notes": "The far tyres hang 60 to 95 px over the floor"
+  },
+  {
+    "file": "2026-12-18-a-sports-car-built-in-the-modeler-wheels-on-the-ground-draft.mp4",
+    "title": "A sports car built in the modeler, wheels on the ground (draft 3)",
+    "added": "2026-12-18T14:48:54.567Z",
+    "task": "a-model-stands-on-the-floor-in-one-shared-3d-wor",
+    "madeOn": "main of 2026-12-18 with the floor fix, Photonz Probe",
+    "kind": "after",
+    "notes": "The car stays level and planted the whole film; only the camera changes height"
+  },
+  {
     "file": "2026-12-18-sports-car-last-10-s-draft-1-as-the-user-saw-it.mp4",
     "title": "Sports car, last 10 s, draft 1 as the user saw it",
     "added": "2026-12-18T06:03:10.752Z",

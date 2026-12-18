@@ -20,7 +20,8 @@ import Foundation
 // A flat picture (a card: an app's window) and a model brought in rest the
 // same way, on a solid made from numbers under them: a window stands on a
 // plinth. They do not drop to the floor, so a set built before solids made
-// from numbers looks as it did.
+// from numbers looks as it did, unless they are told to stand on it or are
+// modelled here (`LitFloorHold`).
 
 enum LitRest {
 
@@ -227,8 +228,11 @@ extension LitStage {
         // past another jump onto its top and off again. One told to stand
         // on the floor (`SolidPrimitive.standsOnFloor`) is stood on it
         // every frame however its keys turn it, and on nothing else.
-        for entry in order where !entry.piece.moves || entry.mover.primitive?.standsOnFloor == true {
-            let grounded = entry.mover.primitive?.standsOnFloor == true
+        // A modelled solid its keys only turn stays on the floor it rests on
+        // the same way (`LitFloorHold.rests`).
+        for entry in order {
+            let grounded = entry.mover.primitive?.standsOnFloor == true || entry.piece.hold == .stands
+            guard !entry.piece.moves || grounded || entry.piece.hold == .rests else { continue }
             var mover = solids[entry.index]
             var points = LitRest.points(of: mover, entry.mover)
             let height = LitRest.height(of: mover, entry.mover, points: points)
@@ -250,7 +254,7 @@ extension LitStage {
             let grounds = others.compactMap { other in
                 other.mover.primitive.map { (entry: other, ground: LitRest.Ground(solids[other.index], $0)) }
             }
-            let floorTop = entry.mover.primitive == nil ? nil : floorTop
+            let floorTop = entry.mover.primitive == nil && entry.piece.hold == .asLaid ? nil : floorTop
 
             // What it would stand on: the highest other solid whose top is
             // under its foot (or a little over it) and that it is over.

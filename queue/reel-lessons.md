@@ -133,6 +133,17 @@ mote measure; until then those two are checked by eye.
    with part of it under the floor line, read off the room the real light
    stands up; rising out of the floor while it moves, or waiting wholly under
    it, is not named (pass 8's six panes rising pass).
+   And the car reel, 2026-12-17: "at 44s at the end, the car almost seems to
+   be angled off the ground, its wheels are not cemented on the ground. What
+   is going on, is this true 3d or a layer on a layer separately animated in
+   different coordinate systems?" To look from higher the script had keyed
+   the CAR's own tip, 26 down to 8 degrees, over a floor that stayed level:
+   far tyres 61 to 216 px over it. Look from higher, lower or round a thing
+   with the camera; the thing itself only turns about its upright. Check:
+   `stageFloors` floor 2 now also names a model that leans (over 0.2
+   degrees) or hangs over its floor. Landed 2026-12-18: the skill's
+   `reels.md` floor 2, `reel-sets.md` objects, `modeling.md`,
+   `product-shots.md`; `LitStageModelStandsTests`.
 3. **Moving pieces never jump back or pass through each other** (no piece
    reverses along its path; no two solids intersect). User: "they keep
    popping back into their original positions", "very jank."

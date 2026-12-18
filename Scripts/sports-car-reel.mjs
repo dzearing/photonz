@@ -29,10 +29,14 @@ const LENGTH = Number(valueOf("--length") ?? 44);
 // plastic, the usual clay, renders near white under this light: its
 // subsurface is mixed toward white; anodized metal shows noisy reflections)
 const CLAY = "#3C3F44", CLAY_MATERIAL = "glossy-plastic";
-// the camera starts high over the rear three-quarter, looking into the
-// engine bay while the chassis and mechanicals go in, and swings round past
-// the side to the front three-quarter for the paint and the finished car
-const SWING = [52, -72], TIP = [-26, -8];
+// the car turns on the floor as on a turntable, from its rear three-quarter
+// past its side to its front three-quarter; the camera starts high, looking
+// into the engine bay while the chassis and mechanicals go in, and comes down
+// for the finished car. How high it looks from is the CAMERA's tip, never the
+// car's own: keyed on the car it leaned it 26 to 8 degrees against the floor
+// and hung its far tyres over it (the user, 2026-12-17: "its wheels are not
+// cemented on the ground"; watch_video now names that as floor 2).
+const SWING = [52, -72], HEIGHT = [26, 8], FILL = [1, 0.82];
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 const photonz = await connect("sports-car");
@@ -265,7 +269,8 @@ if (!args.includes("--no-keys")) {
 // ---- look ----------------------------------------------------------------------
 
 async function look(name, tip, swing) {
-  await call("set_layer", on({ layer, tip, swing }));
+  await call("set_layer", on({ layer, tip: 0, swing }));
+  await call("fly_camera", on({ bank: 0, arc: 0, stops: [0, LENGTH].map((seconds) => ({ seconds, layer, tip, fill: 0.8 })) }));
   const { image } = await call("render_picture", on({ maxSize: W }));
   if (image) writeFileSync(path.join(out, `${name}.png`), Buffer.from(image.data, "base64"));
 }
@@ -288,19 +293,19 @@ await call("set_layer", on({ layer, x: W * 0.1, y: H * 0.2, width: W * 0.8, heig
 if (args.includes("--views")) {
   // the finished car: at the end of the film, before the camera is keyed
   if (!args.includes("--no-keys")) await call("set_playhead", on({ seconds: LENGTH - 0.1 })).catch((e) => log("playhead:", e.message.slice(-200)));
-  for (const [name, tip, swing] of [["view-34", -14, 35], ["view-side", -3, 0], ["view-front34", -12, -62], ["view-rear34", -14, 130], ["view-top", -80, 0]]) {
+  for (const [name, tip, swing] of [["view-34", 14, 35], ["view-side", 3, 0], ["view-front34", 12, -62], ["view-rear34", 14, 130], ["view-top", 80, 0]]) {
     await look(name, tip, swing);
   }
-  await call("set_layer", on({ layer, tip: -14, swing: -40 }));
+  await call("set_layer", on({ layer, swing: -40 }));
 }
 
-// the camera: the car turns slowly the whole film, never back, and the view
-// lowers a little toward the end for the finished car
+// the car turns slowly the whole film, never back, planted on the floor; the
+// camera looks at its middle and comes down toward the end
 if (!args.includes("--no-keys")) {
   await call("set_keys", on({ layer, property: "rotationY", replace: true, keys: [
     { seconds: 0, value: SWING[0], curve: "Linear" }, { seconds: LENGTH, value: SWING[1] }] })).catch((e) => log("swing:", e.message.slice(-200)));
-  await call("set_keys", on({ layer, property: "rotationX", replace: true, keys: [
-    { seconds: 0, value: TIP[0], curve: "Ease in out" }, { seconds: LENGTH, value: TIP[1] }] })).catch((e) => log("tip:", e.message.slice(-200)));
+  await call("fly_camera", on({ bank: 0, arc: 0, ease: 0.5, stops: [0, LENGTH].map((seconds, i) => ({ seconds, layer, tip: HEIGHT[i], fill: FILL[i] })) }))
+    .catch((e) => log("camera:", e.message.slice(-200)));
 }
 
 // frames to judge, at the moments named

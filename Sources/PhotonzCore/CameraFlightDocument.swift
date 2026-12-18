@@ -78,7 +78,10 @@ extension PhotonzDocument {
 
     /// A stop resolved: what it looks at, where that stands at the moment
     /// the camera arrives, and its size.
-    public func flightStop(_ ask: CameraStopAsk) -> Result<CameraStop, AgentToolError> {
+    /// A 3D model in a lit room is looked at where it really stands there:
+    /// its own middle, well off the wall and turned as it is, its size in
+    /// `sizes` (`DocumentRenderer.modelSizes`).
+    public func flightStop(_ ask: CameraStopAsk, sizes: [UUID: Vec3] = [:]) -> Result<CameraStop, AgentToolError> {
         let standing = flightStanding
         switch ask.target {
         case let .point(x, y, z, width, height):
@@ -91,6 +94,10 @@ extension PhotonzDocument {
         case let .layers(ids):
             guard !ids.isEmpty else { return .failure(AgentToolError("a stop needs a layer or a point.")) }
             let posed = drawn(atTimeMS: ask.atMS)
+            if ids.count == 1, isLitRoom, sizes[ids[0]] != nil, let layer = layer(id: ids[0]),
+               let stop = posed.flightStop(atModel: layer, ask, sizes: sizes) {
+                return .success(stop)
+            }
             var corners: [Point3D] = []
             for id in ids {
                 guard layer(id: id) != nil else {
@@ -112,6 +119,41 @@ extension PhotonzDocument {
                                        fill: ask.fill, swing: ask.swing, tip: ask.tip, roll: ask.roll,
                                        layer: ids.count == 1 ? ids[0] : nil, name: name))
         }
+    }
+
+    /// A stop that frames a 3D model by its own box in the room: aimed at its
+    /// middle, with the width and height that, at the distance a flight
+    /// stands from them, keep its nearest corner inside the share asked for.
+    private func flightStop(atModel layer: Layer, _ ask: CameraStopAsk, sizes: [UUID: Vec3]) -> CameraStop? {
+        guard let room = StageFloors.litRoom(of: self, sizes: sizes),
+              let solid = room.scene.solids.first(where: { $0.name == layer.id.uuidString }),
+              canvasSize.width > 0, canvasSize.height > 0 else { return nil }
+        let unit = LitStage.metresPerPoint(canvasSize)
+        func point(_ p: Vec3) -> Point3D {
+            Point3D(x: p.x / unit + Double(canvasSize.width) / 2, y: Double(canvasSize.height) / 2 - p.y / unit,
+                    z: p.z / unit)
+        }
+        var stop = CameraStop(atMS: ask.atMS, holdMS: ask.holdMS, x: 0, y: 0, width: 1, height: 1, fill: ask.fill,
+                              swing: ask.swing, tip: ask.tip, roll: ask.roll, layer: layer.id, name: layer.name)
+        let middle = point(solid.position), back = stop.back
+        let s = stop.swing * .pi / 180
+        let across = Point3D(x: cos(s), y: 0, z: -sin(s))
+        let up = Point3D(x: across.y * back.z - across.z * back.y, y: across.z * back.x - across.x * back.z,
+                         z: across.x * back.y - across.y * back.x)
+        // How far the eye stands from something a canvas across at full fill.
+        let flight = CameraFlight(stops: [stop], canvas: canvasSize, lit: true)
+        let geometry = CameraFlight.Geometry(camera: shownCamera, flight: flight)
+        let reach = max(geometry.eye * geometry.scale * geometry.zoom, 1e-6)
+        let w = Double(canvasSize.width), h = Double(canvasSize.height)
+        var wide = 1.0, tall = 1.0
+        for corner in LitStage.corners(of: solid) {
+            let p = point(corner) - middle
+            let nearer = p.dot(back) * stop.fill / reach
+            wide = max(wide, 2 * abs(p.dot(across)) + nearer * w)
+            tall = max(tall, 2 * abs(p.dot(up)) + nearer * h)
+        }
+        (stop.x, stop.y, stop.z, stop.width, stop.height) = (middle.x, middle.y, middle.z, wide, tall)
+        return stop
     }
 
     /// Every piece standing in the set at `ms` as a flat quad, for a flight
@@ -145,7 +187,8 @@ extension PhotonzDocument {
     public mutating func flyCamera(_ asks: [CameraStopAsk], bank: Double = CameraFlight.standardBank,
                                    creep: Double = CameraFlight.standardCreep,
                                    ramp: Double = CameraFlight.standardRamp,
-                                   arc: Double = CameraFlight.standardArc) -> Result<CameraFlight, AgentToolError> {
+                                   arc: Double = CameraFlight.standardArc,
+                                   sizes: [UUID: Vec3] = [:]) -> Result<CameraFlight, AgentToolError> {
         guard hasKeyClock else { return .failure(AgentToolError("a flight needs a clock: fly the camera in a video.")) }
         guard asks.count >= 2 else { return .failure(AgentToolError("a flight needs two stops or more.")) }
         let end = max(documentDurationMS, motionCycleLengthMS)
@@ -163,7 +206,7 @@ extension PhotonzDocument {
         }
         var stops: [CameraStop] = []
         for ask in ordered {
-            switch flightStop(ask) {
+            switch flightStop(ask, sizes: sizes) {
             case .failure(let error): return .failure(error)
             case .success(let stop): stops.append(stop)
             }

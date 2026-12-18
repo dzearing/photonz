@@ -170,6 +170,7 @@ enum AgentWatchWork {
         // nothing.
         measured.wordsOffFaces = StageFloors.wordsOffTheirFace(in: document).filter { $0.atMS < to }
         measured.belowTheFloor = await belowTheFloor(in: document, from: from, to: to)
+        measured.offTheFloor = await offTheFloor(in: document, store: editor.store, from: from, to: to)
         measured.glass = await glass(in: document, store: editor.store, from: from, to: to)
         // A hit made by turning the music up rather than by the music.
         measured.levelJumps = VideoWatch.levelJumps(document.audioMix(), fromMS: from, toMS: to)
@@ -375,6 +376,19 @@ enum AgentWatchWork {
         let times = Array(stride(from: from, to: to, by: step))
         return await Task.detached(priority: .userInitiated) {
             StageFloors.belowTheFloor(in: document, timesMS: times)
+        }.value
+    }
+
+    /// Every 3D model leaning on the floor it stands on, or hanging a little
+    /// over it (`StageFloors.offTheFloor`), read at the same moments.
+    private static func offTheFloor(in document: PhotonzDocument, store: ImageStore, from: Int,
+                                    to: Int) async -> [StageFloors.OffTheFloor] {
+        guard document.light?.real != nil, document.light?.floor != nil else { return [] }
+        let step = max(floorEveryMS, (to - from) / mostFloorMoments)
+        let times = Array(stride(from: from, to: to, by: step))
+        return await Task.detached(priority: .userInitiated) {
+            StageFloors.offTheFloor(in: document, timesMS: times,
+                                    sizes: DocumentRenderer.modelSizes(in: document, store: store))
         }.value
     }
 

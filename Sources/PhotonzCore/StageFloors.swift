@@ -15,6 +15,10 @@ import Foundation
 //      under the floor line is cut off by it (the user: "it seems like the
 //      screenshot is sunken into the floor"). A piece rising out of the
 //      floor, or sinking into it, is moving on purpose and is not named.
+//      A 3D model leaning against the floor it stands on, or hanging a
+//      little over it, is named too (the user, of a car whose own tip had
+//      been keyed to look from higher: "its wheels are not cemented on the
+//      ground").
 //   5  glass reads as an object: a pane that leaves what is behind it as it
 //      was, no brighter, no darker and no softer, reads as nothing (the
 //      user: "the glass surfaces are hard to understand because they are
@@ -119,17 +123,106 @@ public enum StageFloors {
         }
         let step = zip(timesMS, timesMS.dropFirst()).map { $1 - $0 }.max() ?? 0
         return stretches.compactMap { id, readings -> BelowTheFloor? in
-            // The longest run of readings next to each other.
-            var runs: [[(ms: Int, share: Double)]] = []
-            for reading in readings {
-                if let last = runs.last?.last, reading.ms - last.ms <= step { runs[runs.count - 1].append(reading) }
-                else { runs.append([reading]) }
-            }
-            guard let run = runs.max(by: { $0.count < $1.count }), let first = run.first, let last = run.last
-            else { return nil }
+            guard let run = longestRun(readings.map { ($0.ms, $0.share) }, step: step),
+                  let first = run.first, let last = run.last else { return nil }
             return BelowTheFloor(layer: id, name: names[id] ?? "", fromMS: first.ms, toMS: last.ms,
-                                 shareBelow: run.map(\.share).max() ?? 0)
+                                 shareBelow: run.map(\.by).max() ?? 0)
         }.sorted { $0.fromMS < $1.fromMS }
+    }
+
+    // MARK: 2, a model that leans on its floor or hangs over it
+
+    public struct OffTheFloor: Hashable, Sendable {
+        public enum Fault: Hashable, Sendable {
+            /// It leans against the floor by up to this many degrees.
+            case leans(Double)
+            /// Its foot hangs over the floor by up to this share of its height.
+            case hangs(Double)
+        }
+        public var layer: UUID
+        public var name: String
+        public var fromMS: Int
+        public var toMS: Int
+        public var fault: Fault
+    }
+
+    /// How far from level a model on a floor may stand, in degrees.
+    public static let levelTolerance = 0.2
+    /// How far over the floor, as a share of its height, a model still reads
+    /// as meant to stand on it. Higher, it is floating on purpose.
+    static let hangingReach = 0.4
+
+    /// Every 3D model (one modelled here or brought in, its size in `sizes`)
+    /// that leans against the floor it stands on, or stands still a little
+    /// over it with nothing under it, read at `timesMS`; one finding per
+    /// model and fault, over its longest stretch.
+    public static func offTheFloor(in document: PhotonzDocument, timesMS: [Int],
+                                   sizes: [UUID: Vec3]) -> [OffTheFloor] {
+        guard document.light?.real != nil, document.light?.floor != nil, !sizes.isEmpty else { return [] }
+        struct Stood { var name: String; var low: Double; var high: Double; var lean: Double; var held: Bool }
+        func stood(_ ms: Int) -> (top: Double, models: [UUID: Stood])? {
+            let shown = document.drawn(atTimeMS: ms)
+            guard let room = litRoom(of: shown, sizes: sizes), let top = floorTop(of: room.scene) else { return nil }
+            var models: [UUID: Stood] = [:]
+            let boxes = room.scene.solids.filter { UUID(uuidString: $0.name) != nil }.map { ($0.name, LitStage.corners(of: $0)) }
+            for solid in room.scene.solids {
+                guard let id = UUID(uuidString: solid.name), sizes[id] != nil, let layer = shown.layer(id: id),
+                      let model = layer.model, model.primitive == nil,
+                      let box = boxes.first(where: { $0.0 == solid.name })?.1,
+                      let low = box.map(\.y).min(), let high = box.map(\.y).max() else { continue }
+                let up = solid.rotationRows.1.y
+                let lean = acos(min(max(up, -1), 1)) * 180 / .pi
+                // Something else under it holds it up: a plinth, a table.
+                let held = boxes.contains { name, other in
+                    guard name != solid.name, let x0 = other.map(\.x).min(), let x1 = other.map(\.x).max(),
+                          let z0 = other.map(\.z).min(), let z1 = other.map(\.z).max(),
+                          let y1 = other.map(\.y).max() else { return false }
+                    return solid.position.x >= x0 && solid.position.x <= x1 && solid.position.z >= z0
+                        && solid.position.z <= z1 && abs(y1 - low) < (high - low) * 0.1
+                }
+                models[id] = Stood(name: layer.name, low: low, high: high, lean: lean, held: held)
+            }
+            return (top, models)
+        }
+        var leans: [UUID: [(ms: Int, by: Double)]] = [:], hangs: [UUID: [(ms: Int, by: Double)]] = [:]
+        var names: [UUID: String] = [:]
+        for ms in timesMS {
+            guard let now = stood(ms) else { continue }
+            var before: [UUID: Stood]?
+            for (id, model) in now.models {
+                let height = max(model.high - model.low, 1e-6), gap = model.low - now.top
+                guard !model.held, gap < height * hangingReach, model.high > now.top else { continue }
+                names[id] = model.name
+                if model.lean > levelTolerance { leans[id, default: []].append((ms, model.lean)) }
+                guard gap > sunkTolerance else { continue }
+                // Coming down onto the floor, or lifting off it, is a move.
+                if before == nil { before = stood(max(0, ms - stillStepMS))?.models ?? [:] }
+                if let was = before?[id], abs(was.low - model.low) > 0.001 { continue }
+                hangs[id, default: []].append((ms, gap / height))
+            }
+        }
+        let step = zip(timesMS, timesMS.dropFirst()).map { $1 - $0 }.max() ?? 0
+        func longest(_ found: [UUID: [(ms: Int, by: Double)]], _ fault: (Double) -> OffTheFloor.Fault) -> [OffTheFloor] {
+            found.compactMap { id, readings in
+                guard let run = longestRun(readings, step: step), let first = run.first, let last = run.last
+                else { return nil }
+                return OffTheFloor(layer: id, name: names[id] ?? "", fromMS: first.ms, toMS: last.ms,
+                                   fault: fault(run.map(\.by).max() ?? 0))
+            }
+        }
+        // One that leans hangs by its lean alone: named once, for the lean.
+        return (longest(leans) { .leans($0) } + longest(hangs.filter { leans[$0.key] == nil }) { .hangs($0) })
+            .sorted { $0.fromMS < $1.fromMS }
+    }
+
+    /// The longest run of readings next to each other.
+    private static func longestRun(_ readings: [(ms: Int, by: Double)], step: Int) -> [(ms: Int, by: Double)]? {
+        var runs: [[(ms: Int, by: Double)]] = []
+        for reading in readings {
+            if let last = runs.last?.last, reading.ms - last.ms <= step { runs[runs.count - 1].append(reading) }
+            else { runs.append([reading]) }
+        }
+        return runs.max { $0.count < $1.count }
     }
 
     struct Feet {
@@ -167,8 +260,10 @@ public enum StageFloors {
     /// document, without its pictures: every piece named by its layer's id.
     /// Cards stand on their own frames (the renderer's are cut to their
     /// drawn picture, a few points bigger), solids made from numbers on
-    /// their real shapes. Nil without a real light.
-    public static func litRoom(of shown: PhotonzDocument) -> (scene: LitScene, pieces: [LitStagePiece])? {
+    /// their real shapes. Nil without a real light. A 3D model stands as its
+    /// own shape where `sizes` has its size (`DocumentRenderer.modelSizes`),
+    /// as a card where it does not.
+    public static func litRoom(of shown: PhotonzDocument, sizes: [UUID: Vec3] = [:]) -> (scene: LitScene, pieces: [LitStagePiece])? {
         guard let light = shown.light, light.real != nil else { return nil }
         let canvas = shown.canvasSize
         let whole = CGRect(origin: .zero, size: canvas)
@@ -183,11 +278,19 @@ public enum StageFloors {
             setCount += 1
         }
         func solid(_ layer: Layer) -> LitStageSolid? {
-            guard let primitive = layer.model?.primitive else { return nil }
-            let e = primitive.mesh(detail: .coarse).extent
+            guard let model = layer.model else { return nil }
+            let extent: Vec3
+            if let primitive = model.primitive {
+                let e = primitive.mesh(detail: .coarse).extent
+                extent = Vec3(Double(e.x), Double(e.y), Double(e.z))
+            } else if let size = sizes[layer.id] {
+                extent = size
+            } else {
+                return nil
+            }
             let pose = layer.modelPose
-            return LitStageSolid(mesh: layer.id.uuidString, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
-                                 tip: pose.rotationX, swing: pose.rotationY, primitive: primitive)
+            return LitStageSolid(mesh: layer.id.uuidString, extent: extent, tip: pose.rotationX, swing: pose.rotationY,
+                                 primitive: model.primitive, turns: layer.turnsItPassesThrough)
         }
         var pieces: [LitStagePiece] = []
         for top in order.dropFirst(setCount) {
@@ -199,7 +302,8 @@ public enum StageFloors {
                 pieces.append(LitStagePiece(name: layer.id.uuidString, frame: layer.frame,
                                             lift: layer.turn3D?.depth ?? 0, solid: solid(layer),
                                             foot: layer.frame.maxY, top: layer.frame.minY, moves: moves,
-                                            carried: member.carried))
+                                            carried: member.carried,
+                                            hold: member.carried.isEmpty ? layer.floorHold : .asLaid))
             }
         }
         var floorPieces: [LitStagePiece]?

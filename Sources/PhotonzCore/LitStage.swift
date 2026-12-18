@@ -56,10 +56,12 @@ public struct LitStagePiece: Hashable, Sendable {
     public var carried: [LitStageCarry]
     /// The light a solid piece gives off from within (`LitGlow`).
     public var glow: LitGlow?
+    /// How a floor holds it (`LitFloorHold`).
+    public var hold: LitFloorHold
 
     public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil,
                 foot: CGFloat? = nil, top: CGFloat? = nil, moves: Bool = false, carried: [LitStageCarry] = [],
-                glow: LitGlow? = nil) {
+                glow: LitGlow? = nil, hold: LitFloorHold = .asLaid) {
         self.name = name
         self.frame = frame
         self.lift = lift
@@ -70,7 +72,20 @@ public struct LitStagePiece: Hashable, Sendable {
         self.moves = moves
         self.carried = carried
         self.glow = glow
+        self.hold = hold
     }
+}
+
+/// How a lit room's floor holds a piece.
+public enum LitFloorHold: Hashable, Sendable {
+    /// Where it was laid; a solid made from numbers still comes to rest on a
+    /// floor just under it (`LitRest`).
+    case asLaid
+    /// It comes to rest on a floor just under it, as a solid made from
+    /// numbers does, and stays there while its keys only turn it.
+    case rests
+    /// It stands on the floor from wherever it was laid, whatever its keys do.
+    case stands
 }
 
 /// A piece that is a real solid: its mesh by name in the render's set of
@@ -90,15 +105,23 @@ public struct LitStageSolid: Hashable, Sendable {
     /// What a solid made from numbers was made from: such a solid rests on
     /// what is under it (`LitStage.rest`). Nil for a model file or a block.
     public var primitive: SolidPrimitive?
+    /// Every way its keys turn it (`Layer.turnsItPassesThrough`), empty for
+    /// one they do not. On a floor it is stood once for all of them, one size
+    /// in one place, and only turns there, as a car on a turntable does:
+    /// fitted to its frame anew at each angle it grew, shrank and bobbed as
+    /// it turned, and the floor under it rose and fell (the sports car reel,
+    /// 2026-12-17: its size ran from 0.32 to 0.38 and back).
+    public var turns: [ModelPose]
 
     public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0, outlinePoints: [Vec3]? = nil,
-                primitive: SolidPrimitive? = nil) {
+                primitive: SolidPrimitive? = nil, turns: [ModelPose] = []) {
         self.mesh = mesh
         self.extent = extent
         self.tip = tip
         self.swing = swing
         self.outlinePoints = outlinePoints
         self.primitive = primitive
+        self.turns = turns
     }
 }
 
@@ -253,7 +276,8 @@ public enum LitStage {
         for piece in pieces {
             let frame = piece.frame.standardized
             guard frame.width > 0, frame.height > 0 else { continue }
-            if let solid = piece.solid {
+            if var solid = piece.solid {
+                if light.floor == nil { solid.turns = [] }
                 if let made = standSolid(solid, piece: piece, frame: frame, canvas: canvas, unit: unit,
                                        standing: standing, eye: eye) {
                     if piece.carried.isEmpty {
@@ -389,9 +413,21 @@ public enum LitStage {
                               material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5))
         placed.glow = piece.glow
         let lifted = max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift)
-        let (_, _, r2) = placed.rotationRows
         let cam = camera()
         let target = CGPoint(x: frame.midX, y: frame.midY)
+        // Turned by its keys, it is stood once for every way they turn it.
+        let passes = (solid.outlinePoints ?? []).isEmpty ? solid.turns : []
+        let placing = Placing(solid: solid, frame: frame, canvas: canvas, lifted: lifted, eye: eye)
+        if passes.count > 1, let kept = placings.value(for: placing) {
+            placed.position = kept.position
+            placed.shape = .mesh(solid.mesh, size: kept.size)
+            return placed
+        }
+        let poses: [LitSolid] = passes.count > 1 ? passes.map {
+            var turned = placed
+            turned.rotation = Vec3(-($0.rotationX.isFinite ? $0.rotationX : 0), $0.rotationY.isFinite ? $0.rotationY : 0, 0)
+            return turned
+        } : [placed]
         // Where it would land if it stood flat on the wall, as a start.
         var aim = Vec3((Double(frame.midX) - Double(canvas.width) / 2) * unit,
                        (Double(canvas.height) / 2 - Double(frame.midY)) * unit, 0)
@@ -403,7 +439,10 @@ public enum LitStage {
         func stand(_ scale: Double, _ aim: Vec3) -> (LitSolid, CGPoint, CGPoint)? {
             let size = base * scale
             // How far its turned box reaches toward the wall from its middle.
-            let back = abs(r2.x) * size.x / 2 + abs(r2.y) * size.y / 2 + abs(r2.z) * size.z / 2
+            let back = poses.map { pose in
+                let r2 = pose.rotationRows.2
+                return abs(r2.x) * size.x / 2 + abs(r2.y) * size.y / 2 + abs(r2.z) * size.z / 2
+            }.max() ?? 0
             let lift = min(lifted + back, eye * 0.8)
             let shrink = (eye - lift) / eye
             var placed = placed
@@ -412,13 +451,17 @@ public enum LitStage {
             var lo = CGPoint(x: CGFloat.infinity, y: .infinity), hi = CGPoint(x: -CGFloat.infinity, y: -.infinity)
             // Its box's corners, past the eye or not: a solid whose near
             // corner passes the eye is too big whatever its outline reads.
-            for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] {
-                guard let p = cam.project(placed.toWorld(Vec3(size.x / 2 * sx, size.y / 2 * sy, size.z / 2 * sz)),
-                                          in: canvas) else { return nil }
-                guard outline.isEmpty else { continue }
-                lo = CGPoint(x: min(lo.x, p.x), y: min(lo.y, p.y))
-                hi = CGPoint(x: max(hi.x, p.x), y: max(hi.y, p.y))
-            } } }
+            for pose in poses {
+                var turned = placed
+                turned.rotation = pose.rotation
+                for sx in [-1.0, 1] { for sy in [-1.0, 1] { for sz in [-1.0, 1] {
+                    guard let p = cam.project(turned.toWorld(Vec3(size.x / 2 * sx, size.y / 2 * sy, size.z / 2 * sz)),
+                                              in: canvas) else { return nil }
+                    guard outline.isEmpty else { continue }
+                    lo = CGPoint(x: min(lo.x, p.x), y: min(lo.y, p.y))
+                    hi = CGPoint(x: max(hi.x, p.x), y: max(hi.y, p.y))
+                } } }
+            }
             for point in outline {
                 guard let p = cam.project(placed.toWorld(point * (fit * scale)), in: canvas) else { return nil }
                 lo = CGPoint(x: min(lo.x, p.x), y: min(lo.y, p.y))
@@ -451,8 +494,55 @@ public enum LitStage {
             aim = aim - Vec3(Double(off.x) * unit, -Double(off.y) * unit, 0)
         }
         guard scale > 0, let (stood, _, _) = stand(scale, aim) else { return nil }
+        if passes.count > 1, case let .mesh(_, size) = stood.shape {
+            placings.keep(Placed(position: stood.position, size: size), for: placing)
+        }
         return stood
     }
+
+    /// What decides where a turning solid is stood: all but the way it is
+    /// turned now.
+    struct Placing: Hashable {
+        var extent: Vec3
+        var turns: [ModelPose]
+        var frame: CGRect
+        var canvas: CGSize
+        var lifted: Double
+        var eye: Double
+
+        init(solid: LitStageSolid, frame: CGRect, canvas: CGSize, lifted: Double, eye: Double) {
+            extent = solid.extent
+            turns = solid.turns
+            self.frame = frame
+            self.canvas = canvas
+            self.lifted = lifted
+            self.eye = eye
+        }
+    }
+
+    struct Placed: Sendable {
+        var position: Vec3
+        var size: Vec3
+    }
+
+    /// Where turning solids were stood, kept: it is the same on every frame
+    /// of the turn, and finding it tries every way they turn.
+    final class Placings: @unchecked Sendable {
+        private let lock = NSLock()
+        private var kept: [Placing: Placed] = [:]
+        private var order: [Placing] = []
+
+        func value(for key: Placing) -> Placed? { lock.withLock { kept[key] } }
+
+        func keep(_ placed: Placed, for key: Placing) {
+            lock.withLock {
+                if kept.updateValue(placed, forKey: key) == nil { order.append(key) }
+                while order.count > 64 { kept[order.removeFirst()] = nil }
+            }
+        }
+    }
+
+    static let placings = Placings()
 
     /// Which way the light is from the middle of the set: Angle round the
     /// picture (counter-clockwise from the right), Altitude up off it toward

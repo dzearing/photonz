@@ -27,7 +27,7 @@ public struct AgentFlightCall: Hashable, Sendable {
 
 extension PhotonzDocument {
     /// A fly_camera call made on this document, or why not in words.
-    public mutating func agentFlyCamera(_ call: AgentFlightCall) -> Result<Void, AgentToolError> {
+    public mutating func agentFlyCamera(_ call: AgentFlightCall, sizes: [UUID: Vec3] = [:]) -> Result<Void, AgentToolError> {
         if call.stop {
             guard camera?.flight != nil else { return .failure(AgentToolError("fly_camera: the camera is not flying.")) }
             stopFlying()
@@ -35,7 +35,8 @@ extension PhotonzDocument {
         }
         switch flyCamera(call.stops, bank: call.bank ?? CameraFlight.standardBank,
                          creep: call.creep ?? CameraFlight.standardCreep,
-                         ramp: call.ramp ?? CameraFlight.standardRamp, arc: call.arc ?? CameraFlight.standardArc) {
+                         ramp: call.ramp ?? CameraFlight.standardRamp, arc: call.arc ?? CameraFlight.standardArc,
+                         sizes: sizes) {
         case .failure(let error): return .failure(AgentToolError("fly_camera: \(error.message)"))
         case .success: return .success(())
         }

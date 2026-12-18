@@ -97,6 +97,10 @@ public struct ModelContent: Hashable, Codable, Sendable {
     /// A solid drawn and push-pulled (`ModeledSolid`): its exact body by ref,
     /// so it can be opened and edited again; nil for anything else.
     public var modeled: ModeledSolid?
+    /// It stands on the lit set's floor wherever its frame lays it, still or
+    /// keyed to move (set_model floor), as `SolidPrimitive.standsOnFloor`
+    /// says for a solid made from numbers. Nil stands it where it is laid.
+    public var standsOnFloor: Bool?
 
     public init(asset: ModelRef, materials: [String] = [], screens: [ModelScreen]? = nil,
                 worn: [ModelWorn]? = nil, primitive: SolidPrimitive? = nil) {
@@ -222,6 +226,46 @@ extension Layer {
     /// How the model is turned inside its picture: the layer's own turn.
     public var modelPose: ModelPose {
         ModelPose(rotationX: turn3D?.rotationX ?? 0, rotationY: turn3D?.rotationY ?? 0)
+    }
+
+    /// How a lit room's floor holds this layer (`LitFloorHold`): told to
+    /// stand on it, or modelled here and carried about by no keys but a turn,
+    /// in which case it rests on a floor just under it.
+    public var floorHold: LitFloorHold {
+        guard let model else { return .asLaid }
+        if model.standsOnFloor == true || model.primitive?.standsOnFloor == true { return .stands }
+        guard model.modeled != nil else { return .asLaid }
+        let carried = (motions ?? []).contains { motion in
+            guard motion.isOn, [.position, .scale, .rotation, .depth].contains(motion.property) else { return false }
+            let values = motion.keys.map(\.value)
+            return values.contains { $0 != values.first }
+        }
+        return carried ? .asLaid : .rests
+    }
+
+    /// Every way this layer's keys turn it in space, read evenly from its
+    /// first turn key to its last and at each key; empty when none turn it.
+    public var turnsItPassesThrough: [ModelPose] {
+        let turns = (motions ?? []).filter {
+            $0.isOn && ($0.property == .rotationX || $0.property == .rotationY)
+        }
+        let moments = turns.flatMap { $0.keys.map(\.atMS) }
+        guard let first = moments.min(), let last = moments.max(), last > first,
+              turns.contains(where: { motion in motion.keys.contains { $0.value != motion.keys.first?.value } })
+        else { return [] }
+        let steps = 24
+        let times = Set(moments + (0...steps).map { first + (last - first) * $0 / steps }).sorted()
+        let cycle = last + 1
+        func angle(_ property: MotionProperty, _ ms: Int, _ still: Double) -> Double {
+            guard let motion = turns.first(where: { $0.property == property }),
+                  case let .number(value) = motion.value(atMS: ms, cycleMS: cycle) else { return still }
+            return value
+        }
+        // An axis no key turns is held as it stands now.
+        return times.map { ms in
+            ModelPose(rotationX: angle(.rotationX, ms, turn3D?.rotationX ?? 0),
+                      rotationY: angle(.rotationY, ms, turn3D?.rotationY ?? 0))
+        }
     }
 
     /// The room round a model's box its picture is drawn with, in the layer's

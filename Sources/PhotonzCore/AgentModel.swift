@@ -37,6 +37,9 @@ public struct AgentModelScreenCall: Hashable, Sendable {
     public var pattern: MaterialPattern.Change?
     /// Takes the pattern off, leaving the material.
     public var takesPatternOff = false
+    /// Whether the model stands on the lit set's floor (`ModelContent.standsOnFloor`);
+    /// nil leaves it.
+    public var floor: Bool?
     /// Degrees the pattern's run is turned; nil leaves it.
     public var turn: Double?
     /// Metres the pattern is moved along its run and across it; nil leaves it.
@@ -234,6 +237,10 @@ extension PhotonzDocument {
                 $0.model?.setScreen(material: surface, source: source, area: area)
             }
             if let material = call.material { $0.model?.wear(material, on: call.surface) }
+            if let floor = call.floor {
+                if $0.model?.primitive != nil { $0.model?.primitive?.standsOnFloor = floor ? true : nil }
+                else { $0.model?.standsOnFloor = floor ? true : nil }
+            }
             if call.touchesPattern, var m = $0.model {
                 m.layPattern(call)
                 $0.model = m
@@ -410,6 +417,7 @@ extension AgentTools {
                 "pattern": patternProperty,
                 "turn": ["type": "number", "description": "Degrees the pattern's run is turned about the face (about up for the whole model). 0 runs level, along x."],
                 "shift": ["type": "array", "items": ["type": "number"], "description": "[along, across] metres the pattern is moved, so a board's edge or a tile's joint lands where you want it."],
+                "floor": ["type": "boolean", "description": "true: the model stands on the lit set's floor wherever its frame lays it, and stays planted while keys turn it. false: it stands where it is laid."],
             ], required: ["layer"])),
     ]
 
@@ -597,13 +605,15 @@ extension AgentTools {
             let (pattern, takesPatternOff, turn, shift) = (words.pattern, words.takesOff, words.turn, words.shift)
             let touchesPattern = words.touches
             // About the screen when show is said, or when nothing else is.
-            let touchesScreen = args["show"] != nil || (material == nil && !touchesPattern)
+            let floor = args["floor"]?.boolValue
+            let touchesScreen = args["show"] != nil || (material == nil && !touchesPattern && floor == nil)
             guard surface != nil || !touchesScreen else {
                 return fail("say surface: one of the model's surfaces from read_document (leave it out only with material, for the whole model).")
             }
             var call = AgentModelScreenCall(layer: layer, surface: surface, show: args["show"]?.stringValue,
                                             touchesScreen: touchesScreen, material: material)
             call.pattern = pattern
+            call.floor = floor
             call.takesPatternOff = takesPatternOff
             call.turn = turn
             call.shift = shift
@@ -630,6 +640,8 @@ extension AgentDocumentRead {
         /// True for a solid drawn with model_solid: give this layer to
         /// model_solid to keep working on it (its answer lists the faces).
         public var modeled: Bool?
+        /// True where it stands on the lit set's floor (set_model floor).
+        public var floor: Bool?
         /// set_layer's 3D tip, swing and depth.
         public var tip: Double?
         public var swing: Double?
@@ -781,6 +793,7 @@ extension AgentDocumentRead {
         return ModelRead(surfaces: model.materials, faces: model.faceNames.isEmpty ? nil : model.faceNames, screens: screens.isEmpty ? nil : screens,
                          materials: worn.isEmpty ? nil : worn, shape: shape(of: model),
                          modeled: model.modeled == nil ? nil : true,
+                         floor: layer.floorHold == .stands ? true : nil,
                          tip: said(layer.turn3D?.rotationX), swing: said(layer.turn3D?.rotationY),
                          depth: said(layer.turn3D?.depth))
     }

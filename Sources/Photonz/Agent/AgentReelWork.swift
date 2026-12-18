@@ -1,5 +1,6 @@
 import AppKit
 import PhotonzCore
+import PhotonzRender
 
 /// What set_sound, add_lens and set_effect do in the running app
 /// (`AgentReelReach.swift`): the panel's Volume, Gain and Fades rows and the
@@ -325,9 +326,10 @@ enum AgentReelWork {
     /// A one-take flight through stops (`CameraFlight`).
     private static func flyCamera(_ editor: EditorState, _ call: AgentFlightCall) throws -> Answer {
         var probe = try AgentWork.document(of: editor)
-        if case .failure(let error) = probe.agentFlyCamera(call) { throw Failure(error.message) }
+        let sizes = DocumentRenderer.modelSizes(in: probe, store: editor.store)
+        if case .failure(let error) = probe.agentFlyCamera(call, sizes: sizes) { throw Failure(error.message) }
         if probe != editor.document {
-            editor.perform { doc in _ = doc.agentFlyCamera(call) }
+            editor.perform { doc in _ = doc.agentFlyCamera(call, sizes: sizes) }
             editor.documentMomentChanged()
         }
         guard let document = editor.document else { throw Failure("fly_camera: the document went away.") }

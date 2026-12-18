@@ -103,7 +103,8 @@ Check sizes by these, not by a picture.
    `volume` above 0 for a closed solid.
 4. **Look** once from three-quarters after the main mass and once at the
    end: `set_layer` `tip` -30, `swing` -40, then `render_picture` its
-   `layer`. When an outline must match, add the straight views the same way
+   `layer`. That turns the solid in your hand to check it; on a set the
+   camera moves instead (`fly_camera`). When an outline must match, add the straight views the same way
    (front `tip` 0 `swing` 0, top `tip` -90, right `swing` -90). Set both back
    to 0 when done.
    The layer fits its front view, so a body deeper than it is wide or tall

@@ -1,0 +1,27 @@
+{
+  "feature": "A 3D model stands on its floor",
+  "epic": "modeler-3d",
+  "summary": "You were right about the car: it was real 3D, but the reel tilted the car itself to look from higher while the floor stayed level, so it leaned 8 degrees at 44 s and its far tyres hung 61 to 91 pixels over the floor. The car now stays level on one floor and the camera changes height instead: every tyre reads 0.0 pixels from the floor.",
+  "setup": "Photonz Dev, release Next, no flag changed. The film is on the Reels page as \"A sports car built in the modeler, wheels on the ground (draft 3)\", with the leaning last 15 s beside it. Its document is in Movies > Photonz Reels.",
+  "switched": {},
+  "try": [
+    { "do": "Compare draft 2 (left) with draft 3 (right) at 5, 22 and 44 s. At 0 s nothing of the car is on screen yet.", "shot": "2026-12-18-car-planted-before-after-5-22-44s.png" },
+    { "do": "On the Reels page, play draft 3 and watch the wheels from 29 s to the end.", "shot": "2026-12-18-car-planted-last-15s.png" },
+    { "do": "Pause at 44 s, the frame you stopped on.", "shot": "2026-12-18-car-planted-44s.png" },
+    { "do": "Look at every frame from 36 to 37 s: the front tyre meets its own reflection in each.", "shot": "2026-12-18-car-planted-every-frame-of-one-second.png" },
+    { "do": "In Photonz Dev, choose File > Open and pick \"Sports car, wheels on the ground\" from Movies > Photonz Reels, then drag the playhead." }
+  ],
+  "evaluate": [
+    "Does the car sit on the ground for the whole film?",
+    "Does the camera coming down feel as good as the old move did?",
+    "Is the car big enough in the frame through the middle of the build?"
+  ],
+  "rough": [
+    "Measured on draft 2: lean 25.4 degrees at 5 s, 12.0 at 22 s, 8.0 at 44 s. Far tyres 174 to 216, 95 to 101 and 61 to 91 pixels over the floor; near tyres 25 to 32, 15 to 16 and 8 to 12. Draft 3 reads 0.0 degrees and 0.0 pixels at eight moments from 5 to 44 s. The drawn frames were checked by eye at one a second, and every frame from 36 to 37 s.",
+    "The car still turns on the spot, as on a turntable, and the camera does the height. That keeps the light sliding over the paint as you saw it.",
+    "The car's size no longer breathes as it turns, so it reads a little smaller side on than in draft 2.",
+    "The pictures are frames of the exported film, not of the app's window. No mock covers this.",
+    "The headlamps still look speckled and the paint's highlights have rough edges up close; neither is part of this fix.",
+    "Standing a model on the floor from anywhere is an agent's setting so far. A solid modelled here rests by itself when it is close to the floor."
+  ]
+}
