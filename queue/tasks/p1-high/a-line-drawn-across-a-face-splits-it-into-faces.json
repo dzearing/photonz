@@ -1,0 +1,35 @@
+{
+  "id": "a-line-drawn-across-a-face-splits-it-into-faces",
+  "title": "A line drawn across a face splits it into faces you can pick, every time",
+  "goal": "A person draws diagonals across the side of a block, from a corner to its edges, and expects each piece to become its own face to pick and push-pull, as in SketchUp. Instead the lines lie on top and a click still picks the whole side. Every line that runs from edge to edge across a face, or closes an area on it, must split it, and each piece must pick and highlight on its own.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.0582,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T05:41:43.598Z",
+  "updated": "2026-12-18T05:41:43.744Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER, 2026-12-17 21:40: \"i drew some diagonals on a rect plan. I expected to create new selectable surfaces, but instead i keep selecting the rectangle\". Screenshot queue/audits/2026-12-17-user-diagonals-dont-split.png: a box's side with three lines fanned from the bottom-left corner to the top edge and the right edge; panel says 13 faces.\n\nNOT reproduced by the intake window. Since 0b2c24995 (20:17 today) the Line tool lands each click's segment as ModelerStep.lines([from, to], on: plane), with the header in Sources/PhotonzCore/ModelerCloseLoops.swift. Step 3 of that pass says a line across a face rebuilds it from its pieces; step 5 says a stroke that made or split no face is kept as LOOSE edges. So the user's lines most likely landed as loose edges. Suspects:\n1. The line's far end is not exactly on the edge (the snap bug the user hit a minute earlier, the-line-tool-snaps-to-every-corner-you-can-see, seq 0.058). Off the edge by more than imprintTolerance (1e-5 m), the stroke divides nothing and stays loose. Likely shared cause; fix them together if so.\n2. The plane the segment is landed on is not the face's plane. The first click starts on a corner shared by the ground, the side and the front, and the carried plane (lineCarriesOn) may be another face's or the ground's, so the pass never looks at the side face.\n3. The session's 'did it close' test, Set(trial.faces.keys) != Set(body.faces.keys) in ModelerSession's line click path, ends the line on a split, but a split that keeps ids could read as no change.\n\nRelated: delete-removes-what-you-picked-in-the-modelling (0.0585): the user also could not delete one of these lines.",
+  "acceptance": [
+    "Reproduce first in the probe by hand. On a box's side face, draw three lines with the Line tool from the bottom corner to points on the top edge and on the far vertical edge, as in queue/audits/2026-12-17-user-diagonals-dont-split.png. Then pick each piece with Select. Record the face count before and after, and what is picked.",
+    "Find which of the suspects (notes) is the cause and say so in the audit, with the measured distance from each line's end to the edge it was meant to land on.",
+    "After the fix, each of the user's lines splits the face: the face count rises by one per line, hover lights only the piece under the pointer, a click picks only that piece, and each piece push-pulls on its own.",
+    "A line whose end lands on an edge by the edge snap (On edge) or on a corner (Endpoint) splits the face exactly. A line ended by hand a hair short of an edge either snaps onto it or says it's loose; it never lies over the face looking like a split that isn't one.",
+    "Loose edges that lie on a face, dividing nothing, are drawn differently enough to tell apart from a split (SketchUp draws them the same, but its pick shows the difference; at least the hover must show the whole face).",
+    "Core tests: corner-to-edge diagonals split; a fan of three diagonals from one corner makes four pieces; a line from edge to edge splits; and each case after the Line tool's per-click landing and carry-on (0b2c24995).",
+    "Audit under queue/audits/ with before and after screenshots and the face counts. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T05:41:43.600Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-18T05:41:43.742Z",
+      "note": "seq 409.84375 -> 0.0582"
+    }
+  ]
+}
