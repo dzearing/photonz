@@ -106,6 +106,12 @@ public final class LightTransport {
     private let mergePipe: MTLComputePipelineState
     private let frostBlurPipe: MTLComputePipelineState
     private let mergeFrostPipe: MTLComputePipelineState
+    private let sharpPrepPipe: MTLComputePipelineState
+    private let sharpAtrousPipe: MTLComputePipelineState
+    private let sharpMergePipe: MTLComputePipelineState
+    /// How many passes the light kept sharp is smoothed by where its samples
+    /// disagree (`sharpAtrous`): taps 1, 2, 4, 8 and 16 pixels apart.
+    static let sharpSmoothingPasses = 5
     /// How wide the blur of what is seen through frosted glass is, as the
     /// Gaussian's sigma in pixels of a 720 line picture (it scales with the
     /// picture): an edge behind a pane rises over about 2.6 times this.
@@ -140,7 +146,8 @@ public final class LightTransport {
               let b = pipe("bright"), let c = pipe("compose"), let a = pipe("atrous"),
               let mg = pipe("mergeBounced"), let cs = pipe("shootCaustics"),
               let rs = pipe("resolveCaustics"), let fb = pipe("frostBlur"),
-              let mf = pipe("mergeFrost") else { return nil }
+              let mf = pipe("mergeFrost"), let sp = pipe("sharpPrep"), let sa = pipe("sharpAtrous"),
+              let sm = pipe("sharpMerge") else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
         desc.usage = .shaderRead
@@ -158,6 +165,9 @@ public final class LightTransport {
         self.mergePipe = mg
         self.frostBlurPipe = fb
         self.mergeFrostPipe = mf
+        self.sharpPrepPipe = sp
+        self.sharpAtrousPipe = sa
+        self.sharpMergePipe = sm
         self.causticsPipe = cs
         self.resolvePipe = rs
         self.blank = blank
@@ -1032,6 +1042,9 @@ public final class LightTransport {
     /// Tests only: false leaves the bounced light and the light all round
     /// as traced, grain and all, to measure what the smoothing takes away.
     var smoothsBouncedLight = true
+    /// Whether the light kept sharp is smoothed where its samples disagree
+    /// (`sharpPrep`, `sharpAtrous`). Off only to measure what it takes away.
+    var smoothsSharpLight = true
     /// Tests only: this many command buffers are treated as dropped by the
     /// graphics chip, the way a loaded machine's GPU times one out.
     var dropNextCommandBuffers = 0
@@ -1361,6 +1374,11 @@ public final class LightTransport {
               let shone = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let shonePass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let depth = texture(.r32Float, W, H, [.shaderRead, .shaderWrite]),
+              let moments = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let momentsPass = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let sharpB = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
+              let guide = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let guidePass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let frost = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
               let frostPass = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
               let frostOut = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
@@ -1402,6 +1420,8 @@ public final class LightTransport {
             enc.setTexture(p == 0 ? frost : frostPass, index: 17)
             enc.setTexture(frostIds, index: 18)
             enc.setTexture(photoAtlas?.texture ?? blank, index: 19)
+            enc.setTexture(p == 0 ? moments : momentsPass, index: 20)
+            enc.setTexture(p == 0 ? guide : guidePass, index: 21)
             bindMeshes(enc)
             enc.setTexture(depth, index: 1)
             enc.setTextures(picArray, range: 2..<6)
@@ -1422,6 +1442,8 @@ public final class LightTransport {
                 addInto(shone, from: shonePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(normals, from: normalsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
                 addInto(frost, from: frostPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                addInto(moments, from: momentsPass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
+                addInto(guide, from: guidePass, weight: 1.0 / Float(p + 1), cb: cb, width: W, height: H)
             }
             beforeEachPass?()
             cb.commit()
@@ -1443,7 +1465,40 @@ public final class LightTransport {
         }
         // The bounced light smoothed along surfaces (ping-ponging between
         // `bounced` and `bouncedPass`), then added back over its colours.
+        let samples = Float(passes * max(quality.samplesPerPass, 1))
         if let smooth = cb.makeComputeCommandEncoder() {
+            // First the light kept sharp, where its samples disagree: specks
+            // brought down, then smoothed along surfaces (`sharpPrep`,
+            // `sharpAtrous`), ping-ponging between `pass` and `sharpB`.
+            if smoothsSharpLight {
+                var how = SIMD2<Float>(samples, 0)
+                smooth.setComputePipelineState(sharpPrepPipe)
+                smooth.setTexture(accum, index: 0)
+                smooth.setTexture(pass, index: 1)
+                smooth.setTexture(moments, index: 2)
+                smooth.setBytes(&how, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
+                let (pg, pper) = groups(sharpPrepPipe, W, H)
+                smooth.dispatchThreadgroups(pg, threadsPerThreadgroup: pper)
+                var src = pass, dst = sharpB
+                for i in 0..<Self.sharpSmoothingPasses {
+                    var step = Int32(1 << i)
+                    smooth.setComputePipelineState(sharpAtrousPipe)
+                    smooth.setTexture(src, index: 0)
+                    smooth.setTexture(dst, index: 1)
+                    smooth.setTexture(normals, index: 2)
+                    smooth.setTexture(albedo, index: 3)
+                    smooth.setTexture(guide, index: 4)
+                    smooth.setBytes(&step, length: 4, index: 0)
+                    let (ag, aper) = groups(sharpAtrousPipe, W, H)
+                    smooth.dispatchThreadgroups(ag, threadsPerThreadgroup: aper)
+                    swap(&src, &dst)
+                }
+                smooth.setComputePipelineState(sharpMergePipe)
+                smooth.setTexture(accum, index: 0)
+                smooth.setTexture(src, index: 1)
+                let (sg, sper) = groups(sharpMergePipe, W, H)
+                smooth.dispatchThreadgroups(sg, threadsPerThreadgroup: sper)
+            }
             var src = bounced, dst = bouncedPass
             for i in 0..<(smoothsBouncedLight ? Self.smoothingPasses : 0) {
                 var step = Int32(1 << i)
@@ -1482,6 +1537,25 @@ public final class LightTransport {
             smooth.setTexture(frost, index: 2)
             let (fm, fmper) = groups(mergeFrostPipe, W, H)
             smooth.dispatchThreadgroups(fm, threadsPerThreadgroup: fmper)
+            // The last look for specks, over all the light: where a surface
+            // is too thin to smooth along (a chrome spoke mirroring the
+            // studio), the smoothed light keeps the specks its few samples
+            // made, and they are brought down to their neighbours here.
+            if smoothsSharpLight {
+                var how = SIMD2<Float>(samples, 1)
+                smooth.setComputePipelineState(sharpPrepPipe)
+                smooth.setTexture(accum, index: 0)
+                smooth.setTexture(pass, index: 1)
+                smooth.setTexture(moments, index: 2)
+                smooth.setBytes(&how, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
+                let (pg, pper) = groups(sharpPrepPipe, W, H)
+                smooth.dispatchThreadgroups(pg, threadsPerThreadgroup: pper)
+                smooth.setComputePipelineState(sharpMergePipe)
+                smooth.setTexture(accum, index: 0)
+                smooth.setTexture(pass, index: 1)
+                let (sg, sper) = groups(sharpMergePipe, W, H)
+                smooth.dispatchThreadgroups(sg, threadsPerThreadgroup: sper)
+            }
             smooth.endEncoding()
         }
         guard nextStage("smooth") else { return nil }

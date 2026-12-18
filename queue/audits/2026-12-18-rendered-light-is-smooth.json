@@ -1,0 +1,41 @@
+{
+  "feature": "Rendered light is smooth: no static on floors, walls, glass or paint",
+  "epic": "modeler-3d",
+  "task": "rendered-light-is-smooth-no-static-or-speckle-on",
+  "summary": "Modelled scenes under real light no longer come out covered in static. The glossy floor round the car, the light patch on the back wall and the windscreen are smooth in the canvas, in drafts and in finished exports, while words, chrome and a gritty floor keep their detail.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The pictures are offscreen renders by the same renderer an export uses, of the sports car draft 1 document (/tmp/car/d1/sports-car-build.photonz) at 44 s, measured with Tests/PhotonzRenderTests/SpeckProbeTests.swift (PHOTONZ_SPECK_DOC=<doc> Scripts/test.sh --filter SpeckProbeTests) and Scripts/reel-specks.mjs.",
+  "switched": {},
+  "try": [
+    { "do": "File > Open /tmp/car/d1/sports-car-build.photonz in Photonz Dev and move the playhead to 44 s.", "shot": "2026-12-18-smooth-light-draft-frame.png" },
+    { "do": "Let the playhead rest (the canvas draws what a draft export writes) and look at the floor round the car and under its nose.", "shot": "2026-12-18-smooth-light-floor.png" },
+    { "do": "Look at the light patch on the back wall above the car.", "shot": "2026-12-18-smooth-light-wall.png" },
+    { "do": "Look through the windscreen and at the headlight lenses.", "shot": "2026-12-18-smooth-light-glass.png" },
+    { "do": "Look along the bonnet's paint.", "shot": "2026-12-18-smooth-light-paint.png" },
+    { "do": "File > Export the video at 1080p and play its last 10 s." },
+    { "do": "On the Reels page, play 'Sports car, last 10 s, re-exported with smooth light' beside 'draft 1 as the user saw it'.", "shot": "2026-12-18-smooth-light-reel-sheet.jpg" }
+  ],
+  "evaluate": [
+    "Is the floor round the car as smooth as a polished studio floor should be, in the draft as well as the final?",
+    "Does the view through the windscreen read as glass now, or has it gone too cloudy?",
+    "Do the wheels, headlights and trim keep their sparkle where it is real?",
+    "Is a draft now clean enough to judge a film from?"
+  ],
+  "measured": [
+    "Specks (pixels brighter than their 9 by 9 median by 0.1 linear and than all eight neighbours), whole frame, bar 0.05%: the user's draft 1 frame 0.133%; the same frame traced again before the fix 0.487% draft, 0.074% finished 1080p; after 0.021% draft, 0.007% finished.",
+    "Floor beside the car (the bar's own measure, median test only): draft 5.17% specks and 35 levels of grain before, 0% and 2.4 after; finished 0% and 3.4 levels before, 0% and 0.43 after.",
+    "Back wall light patch, grain in levels of 255 (bar 1.5): draft 11.05 before, 0.56 after; finished 3.70 before, 0.26 after.",
+    "In-repo test set (the car's light, a glossy body, a glass dome; RealLightSmoothTests): draft floor 1.0 to 1.4% specks and 14 to 18 levels before, 0% and 0.45 to 0.60 after; finished floor grain 1.64 to 1.98 before, 0.35 to 0.37 after; wall 1.19 and 1.15; glass and paint 0% isolated specks.",
+    "Detail kept, against the same scene unsmoothed at 256 samples: words 3.51 against 3.47 (draft) and 3.43 against 3.40 (finished); rough concrete 16.49 against 16.65 and 16.21 against 16.69 (99% and 97%).",
+    "Cost: a finished 1080p frame of the car 1.008 s before, 1.043 s after (+3.5%, bar 1.5x); the canvas's clean look of the car 0.107 s, so the view settles within a second; no assets added, the app grows by a few kilobytes of shader text.",
+    "The re-exported last 10 s: every sampled second under the bar (worst 0.021%); draft 1's same 10 s 0.106 to 0.186% every second. A still floor changes by 0.12 levels from frame to frame, so the smoothing does not boil."
+  ],
+  "rough": [
+    "Where the static came from, measured on the user's frame by turning each source off: the floor's specks were all the glossy floor's sharp reflection of the studio's small bright boxes (gone with the studio off, or with the light after the first bounce left out); the wall's grain was the curved cyc's glossy reflection of the key light; the windscreen's glitter was the view bent through the thick canopy onto the bright wall. Glass caustic photons, haze and dust played no part (the scene has no haze or dust, and caustics off changed nothing). Too few samples made each worse in a draft, never alone the cause.",
+    "The fix is in the renderer, not the picture: the light it never smoothed is now smoothed where a pixel's own samples disagree, guided by each surface's facing, depth and colour (so edges, words and grit stay), and a pixel brighter than all its neighbours by no more than its samples' spread is brought down to them. A glint every sample found is kept.",
+    "The view through the thick canopy is now smooth soft light instead of glitter; it can read slightly cloudy, because what the bent rays see jumps about too much to keep its detail.",
+    "The small quarter window on the left still shows a faint sparkle in a finished frame at full size, and a glossy floor's reflection in a draft can look faintly smeared sideways where samples were fewest.",
+    "On glass and paint, which hold real highlights and corners, specks are counted only where a pixel also stands out from all eight neighbours; the median test alone flags the corners of real bright shapes (a bonnet crease, a shape seen through the dome).",
+    "A finished 1080p frame of this scene is framed tighter than its draft; not part of this fix, filed as a-lit-scene-exported-at-1080p-is-framed-the-same.",
+    "No mock covers this: it is how the renderer draws light, with no control or chrome."
+  ]
+}

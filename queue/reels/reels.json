@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-18-sports-car-last-10-s-draft-1-as-the-user-saw-it.mp4",
+    "title": "Sports car, last 10 s, draft 1 as the user saw it",
+    "added": "2026-12-18T06:03:10.752Z",
+    "task": "rendered-light-is-smooth-no-static-or-speckle-on",
+    "madeOn": "draft 1 of 2026-12-17, before the fix",
+    "kind": "before",
+    "notes": "The static on the floor, wall and windscreen the user flagged at 44 s"
+  },
+  {
+    "file": "2026-12-18-sports-car-last-10-s-re-exported-with-smooth-light.mp4",
+    "title": "Sports car, last 10 s, re-exported with smooth light",
+    "added": "2026-12-18T06:03:10.698Z",
+    "task": "rendered-light-is-smooth-no-static-or-speckle-on",
+    "madeOn": "main + uncommitted speckle fix, 0.31.0, offscreen finished 1080p render of draft 1's document",
+    "kind": "after",
+    "notes": "Look at the glossy floor round the car, the back wall's light patch and the windscreen: no static"
+  },
+  {
     "file": "2026-12-18-edges-close-a-face-a-pen-curve-between-the-l-s-corners-close.mp4",
     "title": "Edges close a face: a Pen curve between the L's corners closes a curved face that pulls up into a wall",
     "added": "2026-12-18T04:46:18.117Z",

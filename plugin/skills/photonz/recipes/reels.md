@@ -182,12 +182,13 @@ it on the frames named, not on the plan.
    `watch_video` (a jump is a hitch) and frames where pieces cross.
 4. **The light does not change by accident.** It holds from shot to shot
    (within about a fifth in brightness) unless the plan says it changes, and
-   something switching on adds light, never takes it away. Check: frames
-   either side of each cut and each switch-on.
+   something switching on adds light, never takes it away; no static.
+   Check: frames either side of each cut and switch-on;
+   `node Scripts/reel-specks.mjs --reel <mp4>`.
 5. **Glass reads as an object**: its face clearly brighter or different from
-   what is behind it, what is behind it diffused, the face smooth (no grain,
-   no sparkle at its foot). Check: `stageFloors` floor 5 (clear glass that
-   lets what is behind show through as it was), then `video_frame` close.
+   what is behind it, what is behind it diffused. Check: `stageFloors`
+   floor 5 (clear glass that lets what is behind show through as it was),
+   then `video_frame` close.
 6. **Dust stays a glint up close**, never a disc. Check: the closest frame.
 7. **A click lands on a control and the control answers.** Check: the frame
    of the press and half a second after.

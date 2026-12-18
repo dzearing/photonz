@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.065,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T14:30:39.019Z",
-  "updated": "2026-12-17T14:30:39.167Z",
+  "updated": "2026-12-18T06:23:04.788Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17, on the sports car reel draft 1 at 44 s: \"the ground appears to have serious static. I think this is a critical problem with the rendering and maybe lighting computation. There isn't a clear reason to me why i'm seeing speckling on the floor. This has come up in many of the renderings ... The rendering should have been extremely smooth and light only causes speckling when the texturing of the floor is gritty. Most of the time, light becomes diffused and distributed naturally so that speckling like this is soft and non visible.\" Pictures: queue/audits/2026-12-17-user-car-floor-speckle-screenshot.png and -44s.png (the draft frame, 852x480).\n\nWhat I saw, not yet proven: specks cluster on the floor around and under the car and on the windscreen, and the back-wall light patch is grainy. Suspects, each to be measured: (1) glass caustics, Sources/PhotonzRender/LightTransport.swift about line 1488: photons thrown at every glass solid from every light, perJob = samples x 65,536 capped at 4M; a car's windscreen and lights are glass solids, and a draft's low sample count makes the photons sparse, which lands as dots; (2) fireflies from glossy bounces, LightTransportShaders.swift about line 2250 already handles one such path ('a rare and far too bright speck on a dark glossy floor'), others may remain; (3) sample counts: Quality.export is 48 samples, .moving 4, .preview 4 (LightTransport.swift lines 43 to 68); which one a draft: true, 480p export uses is not checked. The earlier sparkle at a pane's foot (reel-lessons floor 5, fixed 2026-12-12) was caustics drawn on the wrong surface; this may be a cousin. No denoiser found in LightTransport.\n\nThe car reel task (a-reel-of-a-highly-detailed-sports-car-being-bui) needs this for its final; it should not hand-tune around it.",
@@ -30,6 +30,36 @@
     {
       "t": "2026-12-17T14:30:39.166Z",
       "note": "seq 405 -> 0.065"
+    },
+    {
+      "t": "2026-12-18T05:03:14.131Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T06:23:04.376Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-18T06:23:04.454Z",
+      "note": "Reproduced offscreen from the draft 1 document (/tmp/car/d1) at 44 s: draft floor beside the car 5.17% specks, 35 levels grain; windscreen 26%; wall patch 11 levels; finished 1080p floor clean of specks but 1.7-3.4 levels, windscreen 10%. Probe: Tests/PhotonzRenderTests/SpeckProbeTests.swift."
+    },
+    {
+      "t": "2026-12-18T06:23:04.534Z",
+      "note": "Attribution (each source off in turn, temporary shader switches, since removed): floor specks all from the sharp channel after the first bounce, and all gone with the studio environment off = the glossy floor's sharp reflection of the studio's small bright boxes. Wall grain = the curved cyc's glossy reflection of the key area light (in the unsmoothed channel). Windscreen = refracted view through the thick canopy onto the bright wall (not reflections, not hits inside glass, not direct light through glass). Caustics off: no change. Haze/dust: none in the scene. Sample count: makes all worse in drafts, not the cause alone."
+    },
+    {
+      "t": "2026-12-18T06:23:04.628Z",
+      "note": "Fix: LightTransport now smooths the light it kept sharp (L) where a pixel's samples disagree: trace writes per-pixel luminance moments of L and of L+Lb (texture 20) and a first-surface guide incl. glass (texture 21); sharpPrep brings a pixel brighter than all 8 neighbours by <= 3 sd of its mean down to them; sharpAtrous (5 passes, steps 1..16) is SVGF-like: normals, depth, relative albedo (off through glass), luminance against sqrt(variance); a last sharpPrep over all light after the soft merge takes specks on thin chrome. Chose a variance-guided a-trous over clamping or more samples because the noise lived in several unsmoothed paths at once and a clamp only darkened them; more samples cost 4x time for half the noise."
+    },
+    {
+      "t": "2026-12-18T06:23:04.708Z",
+      "note": "Results: car frame specks (isolated, whole frame) user's 0.133% -> draft 0.021%, finished 0.007% (bar 0.05%); floor grain 0.27-0.43 finished, 0.37-2.4 draft; wall 0.26/0.56. RealLightSmoothTests holds the bar on an in-repo set (the car's light, glossy body, glass dome), and detail vs 256-sample truth: words 101%, rough concrete 97-99%. Cost: finished 1080p frame 1.008 -> 1.043 s; canvas look 0.107 s. NaturalMaterialRenderTests' still-vs-video grain test restated (video frames now cleaner than stills were). Reel judge: Scripts/reel-specks.mjs, floor 13 of reel-floors.mjs; lesson ledger floor 13; skill reels.md floor 4. Re-export of the last 10 s on the Reels page (after + before entries)."
+    },
+    {
+      "t": "2026-12-18T06:23:04.787Z",
+      "note": "left rough: the thick canopy reads slightly cloudy; small left quarter window keeps a faint sparkle at full size; a draft's glossy reflection can smear sideways faintly where samples are fewest. None clears the follow-up bar on its own (no user has seen it; the static they reported is gone). Filed: a-lit-scene-exported-at-1080p-is-framed-the-same (p2, reproduced: finished 1920 frames tighter than 852 or the draft)."
     }
-  ]
+  ],
+  "started": "2026-12-18T05:03:14.130Z",
+  "walks": []
 }

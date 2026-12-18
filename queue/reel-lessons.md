@@ -110,10 +110,10 @@ backdrop and palette.
 
 ## Craft floors
 
-Each is a defect in any reel. Check in brackets. All ten are in the skill as
+Each is a defect in any reel. Check in brackets. Every one is in the skill as
 "Floors no reel goes under" (`recipes/reels.md`, 2026-12-13), each with the
 frame to look at. `node Scripts/reel-floors.mjs <reel.mp4> --frames <dir>`
-measures 3, 4, 8, 9, 10 and 12 off an export and writes the frames of each
+measures 3, 4, 8, 9, 10, 12 and 13 off an export and writes the frames of each
 finding. 1, 2 and 5 need the document (where each face, floor and pane is),
 so `watch_video` measures them and lists each in its `stageFloors`
 (`StageFloors`, 2026-12-13). 7 waits on the pointer task
@@ -230,6 +230,22 @@ mote measure; until then those two are checked by eye.
     `node Scripts/reel-sharpness.mjs --reel <mp4>`, also run by
     `Scripts/reel-floors.mjs` as `12 in focus`; in the skill, floor 9 of
     `recipes/reels.md` and the lens paragraph of `recipes/reel-sets.md`.
+13. **Light is smooth.** Floors, walls, glass and paint show no static: real
+    light on a smooth surface is soft and even, and speckle belongs only to a
+    surface that really is gritty (no more than 0.05 per cent of a frame's
+    pixels are points brighter than their neighbourhood). User, on the sports
+    car draft at 44 s: "the ground appears to have serious static ... light
+    only causes speckling when the texturing of the floor is gritty."
+    Landed 2026-12-18 (task rendered-light-is-smooth-no-static-or-speckle-on):
+    in the renderer, the light the tracer keeps sharp (a glossy floor's
+    reflection of a studio, a big light's gleam on a glossy wall, the view
+    through thick glass) is smoothed where its samples disagree, guided by
+    each surface's facing, depth and colour, and specks its few samples made
+    are brought down to their neighbours; drafts and finished frames alike,
+    nothing for a reel to tune. The check is
+    `node Scripts/reel-specks.mjs --reel <mp4>`, also run by
+    `Scripts/reel-floors.mjs` as `13 smooth`; in the skill, floor 4 of
+    `recipes/reels.md` (the light), whose pane-foot sparkle line it replaced.
 
 
 ## Building a made thing on film (the sports car, 2026-12-17)
@@ -262,8 +278,8 @@ rules; the craft floors above still apply.
   glass is pretty opaque. It's ok to be tinted but ideally we can see some
   amount of interior."
 - **Smooth light, smooth surfaces.** Speckle on the floor (task
-  rendered-light-is-smooth-no-static-or-speckle-on; draft 2 "the floor is far
-  far better") and bands across the bonnet (task
+  rendered-light-is-smooth-no-static-or-speckle-on, fixed in the renderer
+  2026-12-18, craft floor 13; draft 2 "the floor is far far better") and bands across the bonnet (task
   smooth-bodies-shade-smoothly-no-bands-or-ridges).
 - **Reread the task log before every draft, not only at the start.** Draft 2
   kept the rotationX tip and the one-piece shell although USER notes saying

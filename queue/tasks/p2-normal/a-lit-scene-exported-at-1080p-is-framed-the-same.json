@@ -1,0 +1,27 @@
+{
+  "id": "a-lit-scene-exported-at-1080p-is-framed-the-same",
+  "title": "A lit scene exported at 1080p is framed the same as its draft and its canvas",
+  "goal": "A modelled scene under real light comes out framed tighter in a finished 1080p export than in a draft, a smaller export or the canvas, so the car fills more of the picture in the final than in the draft the person approved. The same moment should be framed the same at every size and quality.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 108.75,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T06:20:45.347Z",
+  "updated": "2026-12-18T06:20:45.350Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found 2026-12-18 by the speckle task (rendered-light-is-smooth-no-static-or-speckle-on) while measuring the sports car draft 1 document (/tmp/car/d1/sports-car-build.photonz, saved by Scripts/sports-car-reel.mjs; rebuild it with that script if /tmp was cleared).\n\nReproduced offscreen with the env-gated probe Tests/PhotonzRenderTests/SpeckProbeTests.swift:\n  PHOTONZ_SPECK_DOC=/tmp/car/d1/sports-car-build.photonz PHOTONZ_SPECK_TAG=frame PHOTONZ_SPECK_MODES=export852,draft1920,export Scripts/test.sh --filter SpeckProbeTests/probe\nwrites /tmp/speck/frame-export852.png, frame-draft1920.png and frame-export.png (finished 1920). Finished at 852 and draft at 1920 (traced at 1280, stretched) frame the car the same; finished at 1920 frames it much tighter (picture: queue/audits/2026-12-18-real-light-framing-depends-on-export-size.png). So it is finished AND traced above DocumentRenderer.previewLongestSide (1280), not quality alone. The user's draft 1 (852x480) and the final (1080p) reels of 2026-12-17 show the same difference. Suspects: the camera or the pieces' frames scaled by contentScale when the trace size is not shrunk (DocumentRenderer+RealLight.swift realLightImage, the shrink transform and the camera's field of view or frame for size > previewLongestSide).",
+  "acceptance": [
+    "The sports car document's frame at 44 s, finished at 852 wide and at 1920 wide (shrunk to 852), differs by under 2 levels of 255 on average, where today the car is visibly larger at 1920",
+    "A draft and a finished export of the same moment frame it the same at 1080p",
+    "A render test holds it: a lit document with a model, finished at two sizes, puts the model's outline in the same place as a share of the frame"
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T06:20:45.349Z",
+      "note": "created (manual)"
+    }
+  ]
+}

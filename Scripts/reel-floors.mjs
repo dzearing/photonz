@@ -46,6 +46,11 @@
 //               bloom or smear softening words meant to be read fails here
 //               (Scripts/reel-sharpness.mjs, which also judges a frame against
 //               the same frame drawn flat). --no-words skips it too.
+//   13 smooth   a frame every second (60 at most): no more than 0.05 percent
+//               of its pixels are specks, points brighter than their 9 by 9
+//               neighbourhood's median by 0.1 (linear) and than all eight
+//               neighbours: static on a floor, a wall, glass or paint
+//               (Scripts/reel-specks.mjs).
 // Sameness (creative direction, never pass or fail): the form (cuts a minute,
 // longest shot, share moving), the backdrop (the colour of the frame's edge)
 // and the palette (hue and brightness) of each reel, against every --against
@@ -55,6 +60,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import { reelSharpness } from './reel-sharpness.mjs';
+import { reelSpecks, SPECK_BAR } from './reel-specks.mjs';
 
 const argv = process.argv.slice(2);
 const reels = [], against = [];
@@ -365,6 +371,7 @@ for (const { name, file } of reels) {
     yoyo: yoyo(g, 96, 54, fps, base.cuts), jumpBack: jumpBack(g, 96, 54, fps, base.cuts) };
   if (words) Object.assign(r, wordsAndLink(file, len));
   if (words) r.focus = reelSharpness(file);
+  r.smooth = reelSpecks(file, 1);
   const sig = signature(file);
   r.sameness = prior.map(p => {
     const palette = lookDistance(sig.palette, p.sig.palette), backdrop = lookDistance(sig.backdrop, p.sig.backdrop);
@@ -387,6 +394,7 @@ for (const r of report) {
   if (r.link) console.log(`  ${'8 link'.padEnd(12)}${r.link.length ? r.link.map(l => `"${l.text}" ${l.heldSeconds} s at ${l.contrast}:1 ${l.ok ? 'ok' : 'FAILS'}`).join('; ') : 'no address in the closing stretch: the film never says where to go next'}`);
   if (r.focus) line('12 in focus', r.focus.findings.slice(0, 6), x => `"${x.text}" ${x.edge} px (crisp ${x.allowed} at most) at ${x.at} s`);
   if (r.focus?.soft > 6) console.log(`  ${''.padEnd(12)}...and ${r.focus.soft - 6} more of ${r.focus.readings} readings`);
+  line('13 smooth', r.smooth.findings.slice(0, 6), x => `${(x.share * 100).toFixed(3)}% specks at ${x.at} s (bar ${SPECK_BAR * 100}%)`);
   if (r.words) line('9 words', r.words.findings, x => x.kind === 'too short' ? `"${x.text}" ${x.heldSeconds} s of ${x.needs} at ${x.at} s` : `"${x.text}" ${x.contrast}:1 at ${x.at} s`);
   if (r.sameness.length) console.log(`  ${'sameness'.padEnd(12)}${r.sameAs.length ? 'same form, backdrop and palette as ' + r.sameAs.join(', ') : 'unlike every reel compared'} (${r.sameness.length} compared)`);
 }
@@ -408,6 +416,7 @@ if (framesDir) {
     (r.words?.findings || []).forEach((x, i) => strip(r.file, [x.at], `${base}-words-${i + 1}.png`));
     (r.link || []).filter(l => !l.ok).forEach((x, i) => strip(r.file, [x.at], `${base}-link-${i + 1}.png`));
     [...new Set((r.focus?.findings || []).map(x => x.at))].forEach((at, i) => strip(r.file, [at], `${base}-focus-${i + 1}.png`));
+    r.smooth.findings.slice(0, 6).forEach((x, i) => strip(r.file, [x.at], `${base}-specks-${i + 1}.png`));
   }
 }
 if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(report, null, 1));

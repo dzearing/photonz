@@ -1739,6 +1739,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float, access::write> outFrost [[texture(17)]],
                   texture2d<float, access::write> outFrostId [[texture(18)]],
                   texture2d<float> photoAtlas [[texture(19)]],
+                  texture2d<float, access::write> outMoments [[texture(20)]],
+                  texture2d<float, access::write> outGuide [[texture(21)]],
                   device const float *envTables [[buffer(4)]]
                   MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
@@ -1746,6 +1748,19 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     if (gid.x >= W || gid.y >= H) return;
     float far = u.background.w;
     float3 total = float3(0);
+    // How bright the light kept sharp was, sample by sample, and its square:
+    // how far a pixel's samples disagree, which says how much of what it
+    // shows is noise (`sharpPrep`).
+    float lumSum = 0, lumSq = 0;
+    // And of all the light, kept sharp and smoothed together: what the
+    // last look for specks (`despeckle`) is judged by.
+    float allSum = 0, allSq = 0;
+    // The first surface the eye meets, glass included, its facing averaged
+    // over the samples, and the share of them that met glass first: what
+    // guides that smoothing, since what is seen through glass jumps about
+    // from one pixel to the next and could not.
+    float3 firstNormal = float3(0);
+    float firstGlass = 0;
     // The light that came by a diffuse or rough first bounce, divided by
     // the colour of the surface it landed on, kept apart so it can be
     // smoothed (`atrous`) without blurring a single edge or picture; and
@@ -1795,7 +1810,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         // ray meeting the same sheet again at the edge of float precision
         // can never go round for ever.
         uint sheetsLeft = 8;
-        bool inGlass = false, first = true;
+        bool inGlass = false, first = true, firstSurface = true;
         float lastPdf = -1;
         // Coloured glass the ray is inside: its colour, taken once over
         // `glassDist` metres (0: tinted where it went in).
@@ -2034,6 +2049,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 else if (soft) Lb += T * g;
                 else L += T * g;
             }
+            if (firstSurface) {
+                firstSurface = false;
+                firstNormal += n;
+                if (m.trans > 0) firstGlass += 1;
+            }
             if (m.trans > 0 && glassLeft > 0 && rnd(rng) < m.trans) {
                 // Glass: reflected, or bent in or out (tinted going in).
                 glassLeft--;
@@ -2269,9 +2289,17 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             albN++;
         }
         total += L;
+        float lum = dot(L, float3(0.2126, 0.7152, 0.0722));
+        lumSum += lum;
+        lumSq += lum * lum;
+        float all = lum + dot(Lb, float3(0.2126, 0.7152, 0.0722));
+        allSum += all;
+        allSq += all * all;
         bounced += Lb / alb;
     }
     outColor.write(float4(total / float(spp), 1), gid);
+    outMoments.write(float4(lumSum / float(spp), lumSq / float(spp), allSum / float(spp), allSq / float(spp)), gid);
+    outGuide.write(float4(firstNormal / float(spp), firstGlass / float(spp)), gid);
     outFrost.write(float4(frostSum / float(spp), float(frostN) / float(spp)), gid);
     // Which pane: written by the first pass everywhere, and by a later one
     // only where it saw through frosted glass.
@@ -2624,6 +2652,145 @@ kernel void mergeBounced(texture2d<float, access::read_write> hdr [[texture(0)]]
     if (gid.x >= hdr.get_width() || gid.y >= hdr.get_height()) return;
     float4 c = hdr.read(gid);
     hdr.write(float4(c.rgb + bounced.read(gid).rgb * albedo.read(gid).rgb, c.a), gid);
+}
+
+// MARK: Smoothing the light kept sharp
+
+/// The light kept sharp (what the eye's first surface is lit by, and what
+/// its mirror-like bounces and the glass it looks through show) is traced
+/// with a few samples a pixel and is grainy where they disagree: a glossy
+/// floor's reflection of a studio's small bright boxes found by one sample
+/// in twelve, a big light's gleam on a glossy wall, the view bent through
+/// thick glass. Each pixel's samples say how far they disagree (`moments`:
+/// the mean of their brightness and of its square), so the smoothing knows
+/// what is noise and leaves what is not.
+///
+/// First, a pixel brighter than every one of its eight neighbours, by no
+/// more than its own samples' spread, is brought down to the brightest of
+/// them: a speck its few lucky samples made, not a
+/// highlight (a highlight has neighbours, and a glint every sample found
+/// does not spread). Then the variance of the pixel's mean is put in alpha
+/// for `sharpAtrous`. Run again over all the light once the smoothed light
+/// is added (judged by all of it's spread), it takes the specks the
+/// smoothed light keeps where a surface is too thin to smooth along: a
+/// studio mirrored in a chrome spoke.
+kernel void sharpPrep(texture2d<float, access::read> src [[texture(0)]],
+                      texture2d<float, access::write> dst [[texture(1)]],
+                      texture2d<float, access::read> moments [[texture(2)]],
+                      constant float2 &how [[buffer(0)]],
+                      uint2 gid [[thread_position_in_grid]]) {
+    uint W = src.get_width(), H = src.get_height();
+    if (gid.x >= W || gid.y >= H) return;
+    float3 c = src.read(gid).rgb;
+    // how.x: the samples a pixel had; how.y: 1 to judge by all the light's
+    // spread (the last look, `despeckle`), 0 by the light kept sharp.
+    float samples = how.x;
+    float4 mm = moments.read(gid);
+    float2 m = how.y > 0.5 ? mm.zw : mm.xy;
+    float var = max(m.y - m.x * m.x, 0.0) / max(samples, 1.0);
+    // Every neighbour, whatever surface it is on: a speck on a chrome
+    // spoke, a small pane or a glass edge has none on its own surface.
+    const float3 Y = float3(0.2126, 0.7152, 0.0722);
+    float l0 = dot(c, Y);
+    float most = -1;
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            if (dx == 0 && dy == 0) continue;
+            int2 q = int2(gid) + int2(dx, dy);
+            if (q.x < 0 || q.y < 0 || q.x >= int(W) || q.y >= int(H)) continue;
+            most = max(most, dot(src.read(uint2(q)).rgb, Y));
+        }
+    }
+    if (most >= 0 && l0 > most && l0 - most <= 3.0 * sqrt(var)) {
+        // What was taken off is taken off its variance too: the speck was
+        // the disagreement.
+        float keep = max(most, 1e-6) / l0;
+        c *= keep;
+        var *= keep * keep;
+    }
+    dst.write(float4(c, var), gid);
+}
+
+/// One pass of an edge-aware a-trous filter over the light kept sharp: a 5
+/// by 5 B3 spline, taps `step` pixels apart, each weighed down where the
+/// surface under it faces another way, stands at another depth or has
+/// another colour (so words, a picture's detail and a texture's grain keep
+/// their edges), and where its brightness differs from the pixel's by more
+/// than the pixels' samples disagree (so an edge the samples agree on, a
+/// reflection's outline or a shadow's, stays as sharp as it was traced).
+/// Alpha carries the variance, which every pass narrows.
+kernel void sharpAtrous(texture2d<float, access::read> src [[texture(0)]],
+                        texture2d<float, access::write> dst [[texture(1)]],
+                        texture2d<float, access::read> normals [[texture(2)]],
+                        texture2d<float, access::read> albedo [[texture(3)]],
+                        texture2d<float, access::read> guide [[texture(4)]],
+                        constant int &step [[buffer(0)]],
+                        uint2 gid [[thread_position_in_grid]]) {
+    uint W = src.get_width(), H = src.get_height();
+    if (gid.x >= W || gid.y >= H) return;
+    float4 c0 = src.read(gid);
+    float4 f0 = guide.read(gid);
+    float4 g0 = float4(f0.xyz, normals.read(gid).w);
+    if (dot(g0.xyz, g0.xyz) < 0.01) { dst.write(c0, gid); return; }
+    float3 n0 = normalize(g0.xyz);
+    float z0 = g0.w;
+    float3 a0 = albedo.read(gid).rgb;
+    const float3 Y = float3(0.2126, 0.7152, 0.0722);
+    float l0 = dot(c0.rgb, Y);
+    // The pixel's spread, blurred over its 3 by 3, which steadies it.
+    float v = 0, vw = 0;
+    for (int dy = -1; dy <= 1; dy++) {
+        for (int dx = -1; dx <= 1; dx++) {
+            int2 q = int2(gid) + int2(dx, dy);
+            if (q.x < 0 || q.y < 0 || q.x >= int(W) || q.y >= int(H)) continue;
+            float k = (dx == 0 ? 0.5 : 0.25) * (dy == 0 ? 0.5 : 0.25);
+            v += src.read(uint2(q)).a * k;
+            vw += k;
+        }
+    }
+    float sigma = 4.0 * sqrt(max(v / max(vw, 1e-6), 0.0)) + 1e-5;
+    if (sigma <= 1e-5 + 1e-7) { dst.write(c0, gid); return; }
+    const float k[3] = { 0.375, 0.25, 0.0625 };
+    float3 sum = float3(0);
+    float wsum = 0, varSum = 0;
+    float zTol = 0.006 * z0 * float(step) + 1e-4;
+    for (int dy = -2; dy <= 2; dy++) {
+        for (int dx = -2; dx <= 2; dx++) {
+            int2 q = int2(gid) + int2(dx, dy) * step;
+            if (q.x < 0 || q.y < 0 || q.x >= int(W) || q.y >= int(H)) continue;
+            uint2 uq = uint2(q);
+            float4 fq = guide.read(uq);
+            float4 g = float4(fq.xyz, normals.read(uq).w);
+            if (dot(g.xyz, g.xyz) < 0.01) continue;
+            float4 cq = src.read(uq);
+            float wn = pow(max(dot(normalize(g.xyz), n0), 0.0), 64.0);
+            float wz = exp(-abs(g.w - z0) / zTol);
+            // Colours compared as a share of their brightness, as the eye
+            // compares them: grit on a dark floor is a small difference
+            // in linear light and a plain one to see.
+            float3 aq = albedo.read(uq).rgb;
+            float3 da = abs(aq - a0) / (aq + a0 + 0.02);
+            // Through glass the colour behind jumps about and guides
+            // nothing: the glass's own facing and depth do.
+            float wa = mix(exp(-max(da.r, max(da.g, da.b)) / 0.03), 1.0, min(f0.w, fq.w));
+            float wl = exp(-abs(dot(cq.rgb, Y) - l0) / sigma);
+            float w = k[abs(dx)] * k[abs(dy)] * wn * wz * wa * wl;
+            sum += cq.rgb * w;
+            varSum += cq.a * w * w;
+            wsum += w;
+        }
+    }
+    if (wsum <= 1e-6) { dst.write(c0, gid); return; }
+    dst.write(float4(sum / wsum, varSum / (wsum * wsum)), gid);
+}
+
+/// The smoothed sharp light put back where it was traced, its alpha as the
+/// trace left it.
+kernel void sharpMerge(texture2d<float, access::read_write> hdr [[texture(0)]],
+                       texture2d<float, access::read> smoothed [[texture(1)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= hdr.get_width() || gid.y >= hdr.get_height()) return;
+    hdr.write(float4(smoothed.read(gid).rgb, hdr.read(gid).a), gid);
 }
 
 // MARK: The view through frosted glass
