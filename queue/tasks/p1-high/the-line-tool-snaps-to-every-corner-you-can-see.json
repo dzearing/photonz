@@ -1,0 +1,34 @@
+{
+  "id": "the-line-tool-snaps-to-every-corner-you-can-see",
+  "title": "The Line tool snaps to every corner you can see again, as it did before tonight",
+  "goal": "While drawing a line in the modelling view, the person can't land on a corner of the model that is plainly visible, though this worked earlier today. Every visible corner, edge middle and edge must win over an axis hint when the pointer is on it, at any step of a line, as in SketchUp.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.058,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T05:38:42.446Z",
+  "updated": "2026-12-18T05:38:42.677Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER, 2026-12-17 21:36: \"i can't snap to the vertex here. Usually i can, so something is broken.\" Screenshot queue/audits/2026-12-17-user-vertex-snap-missed.png (Photonz Dev built 21:03 from 2a78fb17e). The Line tool is mid-draw from the tall block's bottom-left corner. It shows a red axis hint at 3.64 m and stops short of the inner corner where the lower block's top meets the tall block's vertical edge. Earlier lines fan out from the same start on the side wall.\n\nNOT reproduced by the intake window. Suspects, in order:\n1. 0b2c24995 (20:17 today, 'edges that close an area make a face'). The Line tool now lands each click's segment at once and carries on with lineCarriesOn = (face, plane, from), Sources/PhotonzCore/ModelerSession.swift (the line click path near 'Edges first, faces follow'). The carried segment stays on the FIRST click's plane. Snap candidates come from ModelerPicker.snapPoints(on: plane), Sources/PhotonzCore/ModelerInference.swift:139, which keeps only points with plane.distance < 1e-6. A corner off that plane is never offered. The same commit edited ModelerInferenceTests (points[1] -> points[0] after carry-on).\n2. 06caa84a1 (09:36 today) replaced body.vertices with seenCorners in snapPoints. On an unsoftened body seenCorners is every vertex (ModelerSession.swift around line 259), so this is unlikely unless the model has a round or bevel.\n3. The plane filter has always existed: if the target corner was never on the drawing plane, 'usually' may be cases where it was. Then the fix is still SketchUp's rule, that any visible endpoint wins and takes the line off the plane, but say so in the audit.\n\nTrap: don't undo the per-click landing that closes faces (the user asked for it in edges-that-close-an-area-make-a-face-sketchup-st, done). Fix snapping inside it.",
+  "acceptance": [
+    "Reproduce first in the probe from the user's screenshot (queue/audits/2026-12-17-user-vertex-snap-missed.png):\n- build an L-shaped or stepped block, a tall block with a lower block in front;\n- start the Line tool at the bottom corner of the tall block's side wall;\n- run the line along the red axis toward the inner corner where the lower block's top meets the tall block (about 915,757 in the screenshot);\n- record whether the corner is offered, and what is offered instead (the axis hint, 3.64 m).\nDo the same as the FIRST click of a line and as the second segment of a line that carries on. Say which case fails.",
+    "Bisect: run the same case on the build before 0b2c24995 (20:17 today) and on 06caa84a1 / 1ac0d05e1. Name the commit that broke it in the audit, or say it was never possible and why.",
+    "After the fix, with the pointer within the usual snap distance of any visible corner, the corner wins over an axis or parallel hint, on the first click and every carried-on segment. This holds when the corner lies off the plane the line started on: the segment goes to that corner in 3D, as in SketchUp.",
+    "A core test for each failing case: a corner off the carried plane; a corner on a T junction where one solid's edge meets another's face; a corner close to an axis line from the start point. Endpoint must win in each.",
+    "Run the existing Line tool walks you touch (Scripts/playtest-all.sh --no-build <fragment>) and the closed-loop cases from 0b2c24995 (L notch, curve against the L): they still close faces.",
+    "Audit under queue/audits/ with before and after screenshots of the user's case. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T05:38:42.448Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-18T05:38:42.676Z",
+      "note": "seq 409.84375 -> 0.058"
+    }
+  ]
+}
