@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T05:41:43.598Z",
-  "updated": "2026-12-18T05:41:43.744Z",
+  "updated": "2026-12-18T05:45:16.260Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-17 21:40: \"i drew some diagonals on a rect plan. I expected to create new selectable surfaces, but instead i keep selecting the rectangle\". Screenshot queue/audits/2026-12-17-user-diagonals-dont-split.png: a box's side with three lines fanned from the bottom-left corner to the top edge and the right edge; panel says 13 faces.\n\nNOT reproduced by the intake window. Since 0b2c24995 (20:17 today) the Line tool lands each click's segment as ModelerStep.lines([from, to], on: plane), with the header in Sources/PhotonzCore/ModelerCloseLoops.swift. Step 3 of that pass says a line across a face rebuilds it from its pieces; step 5 says a stroke that made or split no face is kept as LOOSE edges. So the user's lines most likely landed as loose edges. Suspects:\n1. The line's far end is not exactly on the edge (the snap bug the user hit a minute earlier, the-line-tool-snaps-to-every-corner-you-can-see, seq 0.058). Off the edge by more than imprintTolerance (1e-5 m), the stroke divides nothing and stays loose. Likely shared cause; fix them together if so.\n2. The plane the segment is landed on is not the face's plane. The first click starts on a corner shared by the ground, the side and the front, and the carried plane (lineCarriesOn) may be another face's or the ground's, so the pass never looks at the side face.\n3. The session's 'did it close' test, Set(trial.faces.keys) != Set(body.faces.keys) in ModelerSession's line click path, ends the line on a split, but a split that keeps ids could read as no change.\n\nRelated: delete-removes-what-you-picked-in-the-modelling (0.0585): the user also could not delete one of these lines.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-18T05:41:43.742Z",
       "note": "seq 409.84375 -> 0.0582"
+    },
+    {
+      "t": "2026-12-18T05:45:16.259Z",
+      "note": "Intake, more evidence (queue/audits/2026-12-17-user-wireframe-dashes.png, 21:44, same model in wireframe): picking the side face shows the WHOLE quad picked, 'Picked 7 edges, 8.5 m'. The diagonals' far ends made new corners on the top and right edges (visible pick dots at about 478,565 and 654,658), so the strokes DID split the face's outer edges, but the face was not rebuilt into pieces. That points away from suspect 1 (ends missing the edge) and toward step 3 of the pass (face not rebuilt from its pieces) or the wrong plane (suspect 2)."
     }
   ]
 }

@@ -1,0 +1,34 @@
+{
+  "id": "hidden-edges-read-as-fine-dots-not-long-dashes",
+  "title": "Hidden edges read as fine dots, not long dashes",
+  "goal": "In wireframe and x-ray views, edges hidden behind the model are drawn as long, uneven dashes that look like broken lines. They must read as a fine, even dotted line (dot, dot, dot), the same size on screen near and far, so hidden edges are clearly hidden and never mistaken for real broken geometry.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.0595,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T05:45:16.018Z",
+  "updated": "2026-12-18T05:45:16.164Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER, 2026-12-17 21:44: \"the wireframe occluded edges should be more dot dot dot than large dashes\". Screenshot queue/audits/2026-12-17-user-wireframe-dashes.png.\n\nFrom code (not run): Sources/PhotonzCore/ModelerDisplay.swift:204 dashes(_:length:limit:) cuts runs into equal dash and gap lengths in WORLD metres. The length is set from camera distance in Sources/Photonz/Modeler/ModelerSceneView.swift (around :483 and :576, max(distance * 0.012, 0.01)) and redrawn by drawHiddenEdges (:698) when the distance changes. In world space under perspective, edges running away from the camera get long dashes near and tiny ones far, which is the unevenness in the screenshot.\n\nOptions:\n- (a) Per-pane screen-space dots: a shader or line pattern using the projected length; best.\n- (b) Keep world-space dashes, make them much shorter with a longer gap, and recut per run from that run's own distance to the camera.\nLimit 600/4,000 dash caps exist; dots multiply the count, so watch the limit and the redraw cost on orbit. The 120 Hz orbit change made orbit move only the camera and 're-dash hidden edges only'. Redash cost is on the orbit path now; keep it off the per-frame path, or do dots in a shader.",
+  "acceptance": [
+    "Before: photograph the user's case (queue/audits/2026-12-17-user-wireframe-dashes.png: an L block with a rounded end, wireframe, three-quarter view) in the probe and MEASURE the dash and gap lengths on screen in points, near and far.",
+    "After: hidden edges are dots about 1.5 to 2 pt long with 3 to 4 pt gaps, measured on screen. The size varies by no more than 25 percent between the nearest and farthest hidden edge in the view and through an orbit or zoom (measured at three zooms).",
+    "Dots stay even round corners and curved edges (the rounded end), with no long dash where a run bends and no clumps where runs meet.",
+    "Visible edges stay solid. Hidden edges keep their current dimmer colour, unless the dots read too faint; then lift it and say so.",
+    "It stays cheap: orbiting a wireframe of the user's model and of a 200-part model keeps the frame time measured by the 120 Hz orbit task (ade21cc7f) within 10 percent. Measure both and put the numbers in the audit.",
+    "Audit under queue/audits/ with before and after crops at full size (2x), near and far. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T05:45:16.020Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-18T05:45:16.163Z",
+      "note": "seq 409.84375 -> 0.0595"
+    }
+  ]
+}
