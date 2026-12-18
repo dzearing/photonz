@@ -221,7 +221,7 @@ extension CanvasNSView {
     /// not grow over the body (`SpaceHandles.drawnReach`).
     private func pressIsOnBody(atView viewPoint: CGPoint, of layer: Layer) -> Bool {
         guard let viewport else { return false }
-        let box = selectedLayerFrame ?? layer.withoutSlack(layer.frame)
+        let box = selectedLayerFrame ?? seenBox(of: layer)
         return box.contains(handleSpacePoint(viewport.documentPoint(fromView: viewPoint), layer: layer))
     }
 
@@ -301,6 +301,9 @@ extension CanvasNSView {
     /// Letting go: one undo step, or none for a press that never moved.
     func spaceHandleMouseUp(event: NSEvent) -> Bool {
         guard let drag = spaceHandleDrag else { return false }
+        if drag.moved, let layer = document?.canvasLayer(id: drag.layerID), placesBySight(layer) {
+            selectedLayerFrame = liveSolidBox(of: layer)
+        }
         spaceHandleDrag = nil
         if drag.moved, drag.turn != drag.start {
             onSpaceTurnCommit(drag.layerID, drag.turn)

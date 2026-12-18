@@ -1,0 +1,62 @@
+{
+  "feature": "Placing a 3D model on the canvas has its own clear tools",
+  "epic": "modeler-3d",
+  "summary": "A 3D model's box now sits on exactly what you see, through any turn, size, light or camera, and nothing is ever cut off it. Its chip offers Size, 3D, Sit on Floor and Frame to Fit. Skew, distort, keystone and corner radius are gone from it.",
+  "setup": "Release Next, every flag at its default. Pictures are from the unmanned probe build, taken on 2026-12-18 with the screen unlocked. You were right on every count: before, the box was 512 x 256 round a block drawn about 590 x 294, and 290 of 312 turns cut the block.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > Model a Solid, draw a block, press Done and click it: the box hugs the block and the chip holds only tools for a 3D object.",
+      "shot": "2026-12-18-placing-a-3d-model-after-1-box-and-chip-sc.png"
+    },
+    {
+      "do": "Click the cube on the chip, then drag a pill on the edge of the box: the block turns, whole, and the box follows it.",
+      "shot": "2026-12-18-placing-a-3d-model-after-2-turned-sc.png"
+    },
+    {
+      "do": "Drag a corner outward: it grows in proportion, the opposite corner holds still, and nothing is cut. Hold Option to grow from the middle.",
+      "shot": "2026-12-18-placing-a-3d-model-after-3-scaled-sc.png"
+    },
+    {
+      "do": "Click empty canvas, turn on Light in the panel, then turn the Camera below it: the box is on the block where it stands on the floor.",
+      "shot": "2026-12-18-placing-a-3d-model-after-4-light-and-camera-sc.png"
+    },
+    {
+      "do": "Click Sit on Floor on the chip: the lowest point you see lands on the lit floor, or on the bottom of the picture.",
+      "shot": "2026-12-18-placing-a-3d-model-after-5-sit-sc.png"
+    },
+    {
+      "do": "Click Frame to Fit: the block fills the picture with a small margin, the turn kept.",
+      "shot": "2026-12-18-placing-a-3d-model-after-6-fit-sc.png"
+    },
+    {
+      "do": "Right-click the block: Sit on Floor and Frame to Fit are there, and nothing skews.",
+      "shot": "2026-12-18-placing-a-3d-model-after-7-right-click-sc.png"
+    },
+    {
+      "do": "Pick the block and a rectangle and choose Layer > Align > Bottom: they meet where you see them meet.",
+      "shot": "2026-12-18-placing-a-3d-model-after-8-aligned-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Does the box feel stuck to the object while you size, turn and move it?",
+    "Are Sit on Floor and Frame to Fit the two you reach for, and are their icons clear?",
+    "With no light on, is the bottom of the picture the floor you expect?",
+    "Should the side handles stretch a model, or is keeping its proportions right?"
+  ],
+  "rough": [
+    "Before, case 1, the box and the chip: box 512 x 256, block about 590 x 294, Skew & distort offered (2026-12-18-placing-a-3d-model-before-1-box-and-chip-sc.png).",
+    "Before, case 2, turning at full size: cutting starts at swing 45 (265 px) and tip 30 (233 px); worst 4,346 px at tip 90 (2026-12-18-placing-a-3d-model-before-2-turned-clipped-sc.png).",
+    "Before, case 3, scaling: at 150% swing 20 already cuts 94 px; at 200% tip 30 cuts 8,864 px (2026-12-18-placing-a-3d-model-before-3-scaled-clipped-sc.png).",
+    "Before, case 4, a light and a turned camera: the box hung on the wall while the block stood on the floor (2026-12-18-placing-a-3d-model-before-5-light-camera-block-sc.png).",
+    "Film of sizing, turning, rolling, sitting and fitting a block: queue/reels/2026-12-18-sizing-and-turning-a-3d-model-on-the-canvas.mp4.",
+    "After, pixels cut: 0 in all 312 turns at every 15 degrees of tip and swing, and 0 at every size from 25 to 400 percent.",
+    "After, widest gap between the box and the drawn block on any side: 0.62 pt over the turns, 0.82 over the sizes, 1.13 with the camera, a roll or depth, 0.55 under a light, 1.75 rolled near the edge, under 2 rolled under a light.",
+    "Which tool does what: the 3D grips, Tip and Swing turn the object. The camera looks from somewhere else and leaves the object alone.",
+    "The side handles keep a model's proportions, as its corners do. A solid is made to real sizes, so stretching one way belongs in the modelling view.",
+    "Extruded text and device frames keep the sizing they had. They are never cut and never offered skew.",
+    "For a few seconds after a light is first switched on, the box is already where the lit block will be while the picture is still the unlit one.",
+    "When the top of the box is above the window the chip is out of sight, as for any layer. The right click and the Layer menu still hold both buttons.",
+    "No mock draws a chip for a 3D object. It reuses the one selection chip and its icons (UX-PATTERNS §7)."
+  ]
+}

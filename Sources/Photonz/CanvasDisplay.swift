@@ -887,6 +887,13 @@ extension CanvasNSView {
                 outlines.addRect(viewRect(forDocRect: ring, in: viewport).insetBy(dx: 0.5, dy: 0.5))
                 continue
             }
+            if placesBySight(layer), let still = self.document?.drawnSolidBox(of: id) {
+                let box = shift == .zero ? still : settledSolidBox(of: id, at: still.offsetBy(dx: shift.x, dy: shift.y))
+                outlines.addPath(SelectionOutlineShape.path(
+                    box: box, cornerRadii: layer.pickedRingRadii(box: box, huggingBox: hugsBox, zoom: viewport.zoom),
+                    transform: viewport.documentToView))
+                continue
+            }
             let box = inkBox(of: layer)
             let radii = layer.pickedRingRadii(box: box, huggingBox: hugsBox, zoom: viewport.zoom)
             // Seen in space, each member is outlined where the camera puts it.
@@ -1003,7 +1010,7 @@ extension CanvasNSView {
         return own.concatenating(inheritedTurn(of: layer.id))
     }
 
-    private func refreshLayerSelectionDisplay() {
+    func refreshLayerSelectionDisplay() {
         applyPickedRingStyle()
         // Only the canvas-boundary drag below ever paints the space it is about
         // to add, so every other path through this method leaves it off.
@@ -1125,7 +1132,7 @@ extension CanvasNSView {
         } else {
             frame = selectedLayerFrame
         }
-        guard let viewport, let frame else {
+        guard let viewport, var frame else {
             layerOutlineLayer.isHidden = true
             snapGuideLayer.isHidden = true
             handlesLayer.isHidden = true
@@ -1170,6 +1177,10 @@ extension CanvasNSView {
             refreshSnapGuides(in: viewport)
             return
         }
+        // A 3D model wears the box it is drawn in, upright, with whatever is in
+        // the hand on it (`CanvasSolidPlacement`).
+        let solidBox = placesBySight(selectedLayer) ? liveSolidBox(of: selectedLayer) : nil
+        if let solidBox { frame = solidBox }
         let dragInFlight = moveDrag != nil || resizeDrag != nil || transformDrag != nil
             || endpointDrag != nil || endpointHoldLayerID != nil || measureHandleDrag != nil
             || captionDrag != nil || pathAnchorDrag != nil || pathCornerDrag != nil
@@ -1195,7 +1206,7 @@ extension CanvasNSView {
 
         // The outline (and frame-handle placement) follows the layer's
         // transform — the in-flight one during a rotate/skew drag.
-        let activeTransform = transformDrag?.transform ?? selectedLayer.transform
+        let activeTransform = solidBox != nil ? .identity : transformDrag?.transform ?? selectedLayer.transform
         // The chrome turns about the centre of the box the RENDERER turns the
         // layer about, which is the stored one: a text box's slack sits on its
         // far edges, so its centre is half of that past the middle of the
@@ -1214,7 +1225,7 @@ extension CanvasNSView {
         let seen = selectedLayer.withoutSlack(selectedLayer.frame)
         // ...and then whatever the containers above it have been turned by, so
         // a piece picked inside a card on a slant is outlined where it is.
-        let docToHandle = (activeTransform.isIdentity
+        let docToHandle = solidBox != nil ? .identity : (activeTransform.isIdentity
             ? CGAffineTransform.identity
             : activeTransform.affineTransform(around: center))
             .concatenating(inheritedTurn(of: selectedLayer.id))
@@ -1224,7 +1235,7 @@ extension CanvasNSView {
         // card the camera sees (`PhotonzDocument.drawnMap`). Carried along
         // with a move in flight, which the document has not had yet.
         let spaceMap: Homography? = {
-            guard var shown = document else { return nil }
+            guard solidBox == nil, var shown = document else { return nil }
             // A 3D handle in the hand: the chrome follows the turn under the
             // hand, which the document has not had yet.
             if let drag = spaceHandleDrag, drag.layerID == selectedLayer.id {
@@ -1261,9 +1272,9 @@ extension CanvasNSView {
         if resizing {
             layerOutlineLayer.isHidden = true
         } else {
-            var box = inkBox(of: selectedLayer)
+            var box = solidBox ?? inkBox(of: selectedLayer)
             // The frame above may be an in-flight move; carry the ink with it.
-            if frame.origin != seen.origin {
+            if solidBox == nil, frame.origin != seen.origin {
                 box = box.offsetBy(dx: frame.minX - seen.minX, dy: frame.minY - seen.minY)
             }
             // In Next the ring hugs the box with the mocks' 2 point softening,

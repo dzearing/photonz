@@ -497,7 +497,9 @@ public extension PhotonzDocument {
                 if !ancestors.contains(layer.id), !layer.hasNothingOnIt {
                     // The box a person can SEE: a label lines up by its last
                     // letter, not by the empty room past it.
-                    boxes.append(layer.contentBounds.offsetBy(dx: origin.x, dy: origin.y))
+                    // A 3D model by the object it draws.
+                    let solid = layer.model != nil && !onASlant ? drawnSolidBox(of: layer.id) : nil
+                    boxes.append(solid ?? layer.contentBounds.offsetBy(dx: origin.x, dy: origin.y))
                 }
                 // A card turned inside the card we are in is a second slant,
                 // and the pieces on it are written in numbers this drag cannot

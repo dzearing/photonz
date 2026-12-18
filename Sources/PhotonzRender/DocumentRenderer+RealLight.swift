@@ -57,6 +57,9 @@ extension DocumentRenderer {
         let canvas = document.canvasSize
         let extent = CGRect(origin: .zero, size: canvas)
         guard extent.width >= 1, extent.height >= 1 else { return nil }
+        // So the canvas can say where each model stands in this room
+        // (`PhotonzDocument.drawnSolidBox`).
+        ModelRenderer.readOutlines(in: document, store: store)
         let finished = finishesRealLight
         let quality = Self.realLightQuality(finished: finished, moving: moving, still: forStills)
         let key = RealLightKey(document: document, scale: contentScale, quality: quality)
@@ -145,6 +148,9 @@ extension DocumentRenderer {
         let whole = CGRect(origin: .zero, size: canvas)
         var setCount = 0
         for layer in order {
+            // A 3D model is never the set, however big it is made: painted on
+            // the wall it would be flat, and cut at the canvas's edge.
+            guard layer.model == nil else { break }
             let box = layer.frame.intersection(whole)
             guard !box.isNull, box.width * box.height >= whole.width * whole.height * Self.setShare else { break }
             setCount += 1
@@ -219,7 +225,7 @@ extension DocumentRenderer {
                 // Words on a solid's face stand where the solid does.
                 if !layer.isVisible, document.isOnAFace(layer.id) { return nil }
                 let box = layer.frame.intersection(whole)
-                guard !box.isNull, member.carried.isEmpty ? box.width * box.height < whole.width * whole.height * Self.setShare : true
+                guard !box.isNull, member.carried.isEmpty && layer.model == nil ? box.width * box.height < whole.width * whole.height * Self.setShare : true
                 else { return nil }
                 // A model stands on its own real foot, not its frame's: its
                 // mesh's shape (read once and kept) says where that is.
@@ -230,7 +236,8 @@ extension DocumentRenderer {
                    }) {
                     let e = mesh.extent, pose = layer.modelPose
                     solid = LitStageSolid(mesh: "", extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
-                                          tip: pose.rotationX, swing: pose.rotationY, primitive: model.primitive,
+                                          tip: pose.rotationX, swing: pose.rotationY, roll: layer.flatTurnDegrees,
+                                          primitive: model.primitive,
                                           turns: layer.turnsItPassesThrough)
                 }
                 // Where its keys hold it longest, so a piece rising out of
@@ -350,7 +357,8 @@ extension DocumentRenderer {
         return LitStagePiece(
             name: name, frame: outline ?? layer.frame, lift: layer.turn3D?.depth ?? 0,
             solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
-                                 tip: pose.rotationX, swing: pose.rotationY, outlinePoints: screen,
+                                 tip: pose.rotationX, swing: pose.rotationY, roll: layer.flatTurnDegrees,
+                                 outlinePoints: screen,
                                  primitive: layer.model?.primitive, turns: layer.turnsItPassesThrough),
             moves: moves, carried: carried,
             // A solid's Glow is light it gives off from within; a device's

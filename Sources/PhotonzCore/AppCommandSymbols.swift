@@ -194,6 +194,8 @@ extension AppCommandID {
         case .distort: "perspective"
         case .keystone: "trapezoid.and.line.vertical"
         case .turnIn3D: "rotate.3d"
+        case .sitOnFloor: "arrow.down.to.line"
+        case .frameToFit: "arrow.up.left.and.down.right.and.arrow.up.right.and.down.left"
         case .resetSize: "aspectratio"
         case .resetSkewAndDistort: "arrow.uturn.backward.square"
         case .reset3D: "cube.transparent"

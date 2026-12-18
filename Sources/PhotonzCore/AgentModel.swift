@@ -237,10 +237,7 @@ extension PhotonzDocument {
                 $0.model?.setScreen(material: surface, source: source, area: area)
             }
             if let material = call.material { $0.model?.wear(material, on: call.surface) }
-            if let floor = call.floor {
-                if $0.model?.primitive != nil { $0.model?.primitive?.standsOnFloor = floor ? true : nil }
-                else { $0.model?.standsOnFloor = floor ? true : nil }
-            }
+            if let floor = call.floor { $0.standOnFloor(floor) }
             if call.touchesPattern, var m = $0.model {
                 m.layPattern(call)
                 $0.model = m

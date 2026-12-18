@@ -212,6 +212,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case showInDevice = "show_in_device"
     case removeFromDevice = "remove_from_device"
     case putOnFace = "put_on_face"
+    case sitOnFloor = "sit_on_floor"
+    case frameToFit = "frame_to_fit"
     case newLayerViaCopy = "new_layer_via_copy"
     case newLayerViaCut = "new_layer_via_cut"
     case blurBehindSelection = "blur_behind_selection"
@@ -905,6 +907,10 @@ public enum AppCommandTable {
                                  "The face of the picked box the other picked layer goes on, where it lies over the box: front, back, left, right, top or bottom; none takes it off the box's faces.",
                                  required: true)],
                  also: ["No Face", "Put Text on Glass", "Decal", "Label on Solid"]),
+            make(.sitOnFloor, PlacementAction.sitOnFloor.title, layer, .layers, needs: "a 3D model picked",
+                 picks: .layers, also: ["Stand on Floor", "Ground"]),
+            make(.frameToFit, PlacementAction.frameToFit.title, layer, .layers, needs: "a 3D model picked",
+                 picks: .layers, also: ["Fit in Frame", "Center Model"]),
             make(.remove3DExtrusion, "Remove 3D Extrusion", layer, .layers,
                  needs: "an extruded layer picked", picks: .layers),
             make(.newLayerViaCopy, "New Layer via Copy", layer, .layers, needs: "a selection or layers picked",

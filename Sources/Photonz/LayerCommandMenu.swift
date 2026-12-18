@@ -310,6 +310,9 @@ enum LayerCommandList {
                     }))
                 }
             }
+            // A 3D model placed in one press, the two buttons on its
+            // selection chip (`EditorState+SolidPlacement`).
+            rows += editorState.placeSolidRows(for: id)
             // Words, a picture or a clip put on one of a solid box's faces,
             // part of it from then on (`SolidFace.swift`).
             rows += editorState.putOnFaceRows(for: id)

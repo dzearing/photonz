@@ -5713,7 +5713,7 @@ public enum PlaytestStep: Sendable, Equatable {
             let name = try f.string("grip")
             guard let grip = SelectionGrip(name: name) else {
                 throw f.invalid("grip", "names a grip of the picked layer: topLeft, topRight, bottomRight, "
-                    + "bottomLeft, top, right, bottom, left, knob, depth, chip-size, chip-reshape, chip-space or perspective")
+                    + "bottomLeft, top, right, bottom, left, knob, depth, chip-size, chip-reshape, chip-space, chip-sit, chip-fit or perspective")
             }
             var by: CGPoint?
             if let raw = fields["by"] {

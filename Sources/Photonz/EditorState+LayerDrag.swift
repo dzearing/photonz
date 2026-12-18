@@ -39,6 +39,12 @@ extension EditorState {
         // touching. The copy is the same size in the same parent, so the
         // original's own box is all that is needed to say where it is.
         previewMoves = origins.reduce(into: [:]) { frames, move in
+            if doc.layer(id: move.key)?.isModel == true {
+                var there = doc
+                there.moveLayer(id: move.key, toCanvasOrigin: move.value)
+                frames[move.key] = there.canvasBounds(of: move.key)
+                return
+            }
             guard let size = doc.canvasBounds(of: move.key)?.size else { return }
             frames[move.key] = CGRect(origin: move.value, size: size)
         }

@@ -46,7 +46,7 @@ extension CanvasNSView {
         }
         // A ⌥-drag leaves the original where it is and carries a copy that has
         // no id yet, so the frame this asks about is the one standing still.
-        if multiMove?.copying != true, let origin = multiMove?.liveOrigins?[id],
+        if let multiMove, !multiMove.copying, let origin = liveOrigins(multiMove)?[id],
            let box = document?.canvasBounds(of: id) {
             return CGRect(origin: origin, size: box.size)
         }

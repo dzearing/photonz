@@ -276,6 +276,9 @@ extension Layer {
         // suffering (`CornerRadiusRow`). The way to round a path is to pull its
         // points, which is what it turned into a path for (`ShapeToPath.swift`).
         if path != nil { return false }
+        // A 3D MODEL has no flat box to round: a radius only cut a piece out
+        // of the picture of it, wherever it was turned (2026-12-18).
+        if isModel { return false }
         // A MEASUREMENT is not a box either. It is two feet, a line between
         // them and a readout chip floating off to one side; its layer box is
         // only how far that drawing reaches, and there is no outline round it

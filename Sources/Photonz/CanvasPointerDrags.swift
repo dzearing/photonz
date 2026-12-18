@@ -15,6 +15,12 @@ extension CanvasNSView {
     /// calipers (`MeasureSizeGroup`).
     func storedOrigin(of id: UUID, seen origin: CGPoint) -> CGPoint {
         guard let layer = document?.canvasLayer(id: id) else { return origin }
+        // A 3D model lands by the box it is drawn in
+        // (`PhotonzDocument.moveLayer(id:toCanvasOrigin:)`).
+        if layer.isModel, let box = document?.drawnSolidBox(of: id) {
+            if placesBySight(layer) { return settledSolidBox(of: id, at: CGRect(origin: origin, size: box.size)).origin }
+            return CGPoint(x: box.minX + origin.x - layer.frame.minX, y: box.minY + origin.y - layer.frame.minY)
+        }
         return layer.withSlack(CGRect(origin: origin, size: .zero)).origin
     }
     // MARK: Pointer: layer move or marquee
@@ -380,7 +386,7 @@ extension CanvasNSView {
         // arrow's caption. That is what makes double clicking a group holding
         // a label select the label, and double clicking again start typing.
         if event.clickCount == 2, let step = groupAwareDescent(at: p, zoom: viewport.zoom) {
-            selectedLayerFrame = document?.canvasLayer(id: step.id).map { $0.withoutSlack($0.frame) }
+            selectedLayerFrame = document?.canvasLayer(id: step.id).map { seenBox(of: $0) }
             onSelectLayerInGroup(step.id, step.context)
             refreshOverlays()
             return
@@ -426,7 +432,7 @@ extension CanvasNSView {
             // Picked first, so the outline says which label is being read
             // while it is being read, and so a refusal leaves the thing it is
             // about in hand.
-            selectedLayerFrame = document?.canvasLayer(id: hit.id).map { $0.withoutSlack($0.frame) }
+            selectedLayerFrame = document?.canvasLayer(id: hit.id).map { seenBox(of: $0) }
             onSelectLayerInGroup(hit.id, document?.parentID(of: hit.id))
             onReadTheWordsThenType(hit.id)
             refreshOverlays()
@@ -623,7 +629,7 @@ extension CanvasNSView {
            let handle = Handles.hit(at: handleSpacePoint(p, layer: selectedLayer),
                                     frame: frame, zoom: viewport.zoom,
                                     edgeGrab: Experiments.shared.edgeGrabEnabled) {
-            if event.modifierFlags.contains(.option), handle.isCorner, let layer = selectedLayer {
+            if event.modifierFlags.contains(.option), handle.isCorner, let layer = selectedLayer, !placesBySight(layer) {
                 transformDrag = TransformDragSession(
                     layerID: id, kind: .skew(corner: handle, grabPoint: q),
                     startTransform: layer.transform,
@@ -751,7 +757,7 @@ extension CanvasNSView {
             // gets a sprite at all; mouseDragged checks that before it asks.
             // The box you see: a label lines up by its last letter, and what
             // this drag commits is read back as a visible box.
-            let seen = hit.withoutSlack(hit.frame)
+            let seen = seenBox(of: hit)
             let grab = uprightPoint(p, of: hit.id)
             selectedLayerFrame = seen
             moveDrag = MoveDrag(layerID: hit.id,
@@ -805,7 +811,7 @@ extension CanvasNSView {
     /// travels commits nothing, so a plain click on a name is still a click.
     private func beginNameLabelDrag(_ id: UUID, at p: CGPoint, event: NSEvent) {
         guard let layer = document?.canvasLayer(id: id), !layer.isLocked else {
-            selectedLayerFrame = document?.canvasLayer(id: id).map { $0.withoutSlack($0.frame) }
+            selectedLayerFrame = document?.canvasLayer(id: id).map { seenBox(of: $0) }
             onSelectLayerInGroup(id, document?.parentID(of: id))
             return
         }
@@ -824,7 +830,7 @@ extension CanvasNSView {
                 copying: copyDragModifier(event))
             return
         }
-        let seen = layer.withoutSlack(layer.frame)
+        let seen = seenBox(of: layer)
         selectedLayerFrame = seen
         onSelectLayerInGroup(id, document?.parentID(of: id))
         moveDrag = MoveDrag(layerID: id,
@@ -1147,10 +1153,13 @@ extension CanvasNSView {
             // screen, which is set to a device size (`frame-resize-live-walk`).
             let reworked = Experiments.shared.transformModesEnabled && layer?.resizeKeepsShapeByDefault != true
                 && layer?.isMeasurement != true && layer?.isFrame != true
-            let aspect = reworked ? SelectionDrag.keepsProportions(drag.handle, shift: shift)
+            // A 3D model keeps them always, and is sized by the upright box it
+            // is drawn in (`CanvasSolidPlacement`).
+            let solid = placesBySight(layer)
+            let aspect = reworked ? SelectionDrag.keepsProportions(drag.handle, shift: shift, solid: solid)
                 : layer?.resizeKeepsShapeByDefault == true ? !shift : shift
             let centred = reworked && event.modifierFlags.contains(.option)
-                && document?.isSeenInSpace != true
+                && (solid || document?.isSeenInSpace != true)
             let held = snapHold(freeing: event.modifierFlags.contains(.command))
             let snapping = !aspect && !held.isFree && !centred
             // Same rule as a move: a piece on a slant has nothing to say to the
@@ -1165,9 +1174,9 @@ extension CanvasNSView {
             // stays under the pointer and the opposite one stays put.
             let reshape = reworked ? layer?.shownReshape : nil
             let startBox = reshape.map { $0.outerBox(of: drag.startFrame) } ?? drag.startFrame
-            drag.flips = resizeFlips(for: layer, start: startBox, handle: drag.handle, pointer: p)
+            drag.flips = solid ? [] : resizeFlips(for: layer, start: startBox, handle: drag.handle, pointer: p)
             let pull = canvasGridPull(holding: [drag.layerID])
-            drag.snapped = resizedFrame(for: layer, start: startBox, handle: drag.handle,
+            drag.snapped = resizedFrame(for: solid ? nil : layer, start: startBox, handle: drag.handle,
                                         pointer: p, preserveAspect: aspect,
                                         peers: snapping ? drag.peers : [],
                                         columns: snapping ? drag.columns : [],
@@ -1235,7 +1244,10 @@ extension CanvasNSView {
                     // somewhere neither the piece nor the line agrees on.
                     let slant = isOnASlant(drag.layerID)
                     let pull = canvasGridPull(holding: [drag.layerID])
-                    drag.snapped = Snapping.snapFrameOrigin(proposed, size: drag.size,
+                    // What lines up is the box it has THERE: a 3D model's
+                    // changes size as it crosses the picture.
+                    let there = landedBox(of: drag.layerID, at: CGRect(origin: proposed, size: drag.size))
+                    drag.snapped = Snapping.snapFrameOrigin(there.origin, size: there.size,
                                                             canvas: slant ? .zero : viewport.documentSize,
                                                             peers: drag.peers,
                                                             columnBands: drag.columns,
@@ -1245,6 +1257,8 @@ extension CanvasNSView {
                                                             guides: slant ? [] : canvasSnapGuides,
                                                             zoom: viewport.zoom,
                                                             holding: held)
+                    drag.snapped.origin.x += proposed.x - there.minX
+                    drag.snapped.origin.y += proposed.y - there.minY
                 }
                 snapHold.caught(x: drag.snapped.guideX ?? drag.snapped.gridX,
                                 y: drag.snapped.guideY ?? drag.snapped.gridY)
@@ -1292,7 +1306,8 @@ extension CanvasNSView {
                     drag.snapped = Snapping.Result(origin: proposed)
                 } else {
                     let pull = canvasGridPull(holding: Array(pickedLayerIDs))
-                    drag.snapped = Snapping.snapFrameOrigin(proposed, size: drag.plan.bounds.size,
+                    let there = liveBounds(drag, at: proposed)
+                    drag.snapped = Snapping.snapFrameOrigin(there.origin, size: there.size,
                                                             canvas: viewport.documentSize,
                                                             peers: drag.peers,
                                                             columnBands: drag.columns,
@@ -1302,10 +1317,12 @@ extension CanvasNSView {
                                                             guides: canvasSnapGuides,
                                                             zoom: viewport.zoom,
                                                             holding: held)
+                    drag.snapped.origin.x += proposed.x - there.minX
+                    drag.snapped.origin.y += proposed.y - there.minY
                 }
                 snapHold.caught(x: drag.snapped.guideX ?? drag.snapped.gridX,
                                 y: drag.snapped.guideY ?? drag.snapped.gridY)
-                let origins = drag.plan.origins(movingBoundsTo: drag.snapped.origin)
+                let origins = liveOrigins(drag) ?? [:]
                 if drag.copying {
                     onCopyDragPreview(origins)
                 } else {
@@ -1317,10 +1334,7 @@ extension CanvasNSView {
             hoverSlot = nil
             applyGrabCursor(drag.copying ? .dragCopy : nil)
             adoptionHost = isOnASlant(drag.pick.id) ? nil
-                : adoptionHost(moving: drag.plan.members.reduce(into: [:]) { boxes, member in
-                    guard let origins = drag.liveOrigins, let origin = origins[member.id] else { return }
-                    boxes[member.id] = CGRect(origin: origin, size: member.bounds.size)
-                })
+                : adoptionHost(moving: drag.moved ? landedBoxes(drag.plan, at: drag.snapped.origin) : [:])
             multiMove = drag
             refreshOverlays()
         } else if let drag = slotDrag {
@@ -1648,7 +1662,7 @@ extension CanvasNSView {
                 selectedLayerFrame = drag.frame
                 onFlippedFrameCommit(drag.layerID, drag.frame, drag.flips)
             } else if drag.frame != drag.startFrame {
-                selectedLayerFrame = drag.frame
+                selectedLayerFrame = landedBox(of: drag.layerID, at: drag.frame)
                 holdSpriteUntilRender = true
                 onFrameCommit(drag.layerID, drag.frame)
             }
@@ -1663,7 +1677,7 @@ extension CanvasNSView {
                     let frame = CGRect(origin: drag.snapped.origin, size: drag.size)
                     // The copy is what ends up selected, and it is the same
                     // size in the same place, so the handles stay put.
-                    selectedLayerFrame = frame
+                    selectedLayerFrame = landedBox(of: drag.layerID, at: frame)
                     onCopyDragCommit([drag.layerID: storedOrigin(of: drag.layerID, seen: drag.snapped.origin)])
                 } else {
                     // ⌥ and a click that never travelled: a plain click, and
@@ -1681,7 +1695,7 @@ extension CanvasNSView {
                 onAbsorbLayerIntoCollage(drag.layerID, target.collageID, target.index)
             } else if drag.moved {
                 let frame = CGRect(origin: drag.snapped.origin, size: drag.size)
-                selectedLayerFrame = frame
+                selectedLayerFrame = landedBox(of: drag.layerID, at: frame)
                 holdSpriteUntilRender = true
                 // A piece tidied INSIDE a card on a slant stays in that card.
                 // Changing hands is a decision made by where a thing lands on
@@ -1699,9 +1713,9 @@ extension CanvasNSView {
             multiMove = nil
             applyGrabCursor(nil)
             if drag.copying {
-                if let origins = drag.liveOrigins { onCopyDragCommit(origins) }
+                if let origins = liveOrigins(drag) { onCopyDragCommit(origins) }
                 else { onCopyDragCancel() }
-            } else if let origins = drag.liveOrigins {
+            } else if let origins = liveOrigins(drag) {
                 onMoveSelectionCommit(origins, !isOnASlant(drag.pick.id))
             }
             // The press kept the whole selection so the group could travel.
@@ -1712,7 +1726,7 @@ extension CanvasNSView {
             if PickedMemberPress(moved: drag.moved).narrowsSelection {
                 // The frame goes in first so the handles land on the layer in
                 // the same beat as the click, rather than a refresh later.
-                selectedLayerFrame = document?.canvasLayer(id: drag.pick.id).map { $0.withoutSlack($0.frame) }
+                selectedLayerFrame = document?.canvasLayer(id: drag.pick.id).map { seenBox(of: $0) }
                 onSelectLayerInGroup(drag.pick.id, drag.pick.context)
             }
             adoptionHost = nil
@@ -1794,7 +1808,7 @@ extension CanvasNSView {
                     onExtendSelection(clickTarget)
                 } else {
                     selectedLayerFrame = document?.canvasLayer(id: clickTarget)
-                        .map { $0.withoutSlack($0.frame) }
+                        .map { seenBox(of: $0) }
                     onSelectLayerInGroup(clickTarget, document?.parentID(of: clickTarget))
                 }
                 refreshOverlays()

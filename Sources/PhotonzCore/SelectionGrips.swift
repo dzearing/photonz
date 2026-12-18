@@ -47,6 +47,24 @@ public enum TransformMode: String, Hashable, Sendable, CaseIterable, Codable {
     }
 }
 
+/// One press that places a picked 3D model, on the chip past its modes
+/// (`SolidPlacementActions.swift`).
+public enum PlacementAction: String, Hashable, Sendable, CaseIterable, Codable {
+    /// Stands it on the lit floor, or on the bottom of the picture with no
+    /// floor; pressed again on a lit floor, lets it go.
+    case sitOnFloor = "sit"
+    /// Centres it, as big as the picture (or the screen it is on) holds.
+    case frameToFit = "fit"
+
+    /// Its name, in the menus, the chip's tip and the tag.
+    public var title: String {
+        switch self {
+        case .sitOnFloor: "Sit on Floor"
+        case .frameToFit: "Frame to Fit"
+        }
+    }
+}
+
 /// One thing on a picked layer's selection a press can take.
 public enum SelectionGrip: Hashable, Sendable {
     case corner(ResizeHandle)
@@ -54,6 +72,8 @@ public enum SelectionGrip: Hashable, Sendable {
     case knob
     case depth
     case chip(TransformMode)
+    /// A placing button on a 3D model's chip, past its modes.
+    case action(PlacementAction)
     /// The perspective pill beside the chip, in 3D: the camera's, so it
     /// changes every 3D layer.
     case perspective
@@ -65,6 +85,7 @@ public enum SelectionGrip: Hashable, Sendable {
         case .knob: "knob"
         case .depth: "depth"
         case .chip(let mode): "chip-" + mode.rawValue
+        case .action(let action): "chip-" + action.rawValue
         case .perspective: "perspective"
         }
     }
@@ -76,6 +97,9 @@ public enum SelectionGrip: Hashable, Sendable {
         if name == "perspective" { self = .perspective; return }
         if name.hasPrefix("chip-"), let mode = TransformMode(rawValue: String(name.dropFirst(5))) {
             self = .chip(mode); return
+        }
+        if name.hasPrefix("chip-"), let action = PlacementAction(rawValue: String(name.dropFirst(5))) {
+            self = .action(action); return
         }
         guard let handle = ResizeHandle(rawValue: name) else { return nil }
         self = handle.isCorner ? .corner(handle) : .edge(handle)
@@ -115,6 +139,9 @@ public struct SelectionGrips: Hashable, Sendable {
     public static let chipButton = CGSize(width: 22, height: 20)
     public static let chipPadding: CGFloat = 2
     public static let chipGap: CGFloat = 1
+    /// Between a 3D model's modes and its placing buttons, a hairline down
+    /// the middle of it.
+    public static let chipDivide: CGFloat = 7
     /// From the knob's middle to the chip's left side.
     public static let chipOffset: CGFloat = 16
     /// How far above the card's highest point the chip row stays.
@@ -147,6 +174,11 @@ public struct SelectionGrips: Hashable, Sendable {
         public let frame: CGRect
     }
 
+    public struct ActionButton: Hashable, Sendable {
+        public let action: PlacementAction
+        public let frame: CGRect
+    }
+
     public struct Segment: Hashable, Sendable {
         public let from: CGPoint
         public let to: CGPoint
@@ -162,13 +194,17 @@ public struct SelectionGrips: Hashable, Sendable {
     public let depth: CGPoint?
     public let depthStem: Segment?
     public let chip: [ChipButton]
+    /// The placing buttons a 3D model's chip carries past its modes.
+    public let actions: [ActionButton]
+    /// The hairline between the two.
+    public let chipDivider: Segment?
     /// The perspective pill beside the chip, in 3D only.
     public let perspective: CGRect?
     /// Out from the card's middle through its top edge, unit length.
     public let up: CGPoint
 
     public init(quad: [CGPoint], mode: TransformMode, rotates: Bool, resizes: Bool,
-                modes: [TransformMode] = TransformMode.offered) {
+                modes: [TransformMode] = TransformMode.offered, actions offered: [PlacementAction] = []) {
         let q = quad.count == 4 ? quad : [CGPoint](repeating: quad.first ?? .zero, count: 4)
         self.quad = q
         self.mode = mode
@@ -240,21 +276,31 @@ public struct SelectionGrips: Hashable, Sendable {
             let highest = q.map(\.y).min() ?? k.y
             let rowY = min(k.y, highest - Self.chipRise)
             var x = k.x + Self.chipOffset + Self.chipPadding
-            // One mode is no choice, so no chip.
-            chip = modes.count < 2 ? [] : modes.map { mode in
+            func button() -> CGRect {
                 defer { x += Self.chipButton.width + Self.chipGap }
-                return ChipButton(mode: mode, frame: CGRect(x: x, y: rowY - Self.chipButton.height / 2,
-                                                            width: Self.chipButton.width,
-                                                            height: Self.chipButton.height))
+                return CGRect(x: x, y: rowY - Self.chipButton.height / 2,
+                              width: Self.chipButton.width, height: Self.chipButton.height)
             }
+            // One mode is no choice, so no chip.
+            chip = modes.count < 2 ? [] : modes.map { ChipButton(mode: $0, frame: button()) }
+            if !chip.isEmpty, !offered.isEmpty {
+                let line = x - Self.chipGap + Self.chipDivide / 2
+                chipDivider = Segment(from: CGPoint(x: line, y: rowY - Self.chipButton.height / 2 + 3),
+                                      to: CGPoint(x: line, y: rowY + Self.chipButton.height / 2 - 3))
+                x += Self.chipDivide - Self.chipGap
+            } else {
+                chipDivider = nil
+            }
+            actions = offered.map { ActionButton(action: $0, frame: button()) }
         } else {
             knob = nil
             stem = nil
             chip = []
+            actions = []
+            chipDivider = nil
         }
         // In 3D the camera's perspective rides beside the chip, on its row.
-        if mode == .space, let first = chip.first, let last = chip.last {
-            let plate = first.frame.union(last.frame).insetBy(dx: -Self.chipPadding, dy: -Self.chipPadding)
+        if mode == .space, let plate = Self.plate(chip.map(\.frame) + actions.map(\.frame)) {
             perspective = CGRect(x: plate.maxX + Self.perspectiveGap, y: plate.midY - Self.perspectiveSize.height / 2,
                                  width: Self.perspectiveSize.width, height: Self.perspectiveSize.height)
         } else {
@@ -274,9 +320,11 @@ public struct SelectionGrips: Hashable, Sendable {
     }
 
     /// The white plate the chip's buttons sit on.
-    public var chipPlate: CGRect? {
-        guard let first = chip.first, let last = chip.last else { return nil }
-        return first.frame.union(last.frame).insetBy(dx: -Self.chipPadding, dy: -Self.chipPadding)
+    public var chipPlate: CGRect? { Self.plate(chip.map(\.frame) + actions.map(\.frame)) }
+
+    private static func plate(_ buttons: [CGRect]) -> CGRect? {
+        guard let first = buttons.first, let last = buttons.last else { return nil }
+        return first.union(last).insetBy(dx: -chipPadding, dy: -chipPadding)
     }
 
     // MARK: What a press takes
@@ -290,7 +338,9 @@ public struct SelectionGrips: Hashable, Sendable {
     /// own target round its own drawing.
     public func hit(_ p: CGPoint) -> SelectionGrip? {
         if let plate = chipPlate, plate.contains(p) {
-            return chip.min { distance(p, toRect: $0.frame) < distance(p, toRect: $1.frame) }.map { .chip($0.mode) }
+            let buttons = chip.map { (grip: SelectionGrip.chip($0.mode), frame: $0.frame) }
+                + actions.map { (grip: SelectionGrip.action($0.action), frame: $0.frame) }
+            return buttons.min { distance(p, toRect: $0.frame) < distance(p, toRect: $1.frame) }?.grip
         }
         if let perspective, perspective.contains(p) { return .perspective }
         var best: (grip: SelectionGrip, drawn: CGFloat, middle: CGFloat)?
@@ -341,6 +391,8 @@ public struct SelectionGrips: Hashable, Sendable {
         case .depth: guard let depth else { return 0 }
             centre = depth
         case .chip(let mode): guard let b = chip.first(where: { $0.mode == mode }) else { return 0 }
+            centre = CGPoint(x: b.frame.midX, y: b.frame.midY)
+        case .action(let action): guard let b = actions.first(where: { $0.action == action }) else { return 0 }
             centre = CGPoint(x: b.frame.midX, y: b.frame.midY)
         case .perspective: guard let perspective else { return 0 }
             centre = CGPoint(x: perspective.midX, y: perspective.midY)
@@ -508,14 +560,17 @@ public enum SelectionTag {
         return "\(words) · \(whole(turned))°"
     }
 
-    /// What resting on `grip` says it does, in `mode`.
-    public static func does(_ grip: SelectionGrip, mode: TransformMode) -> String {
+    /// What resting on `grip` says it does, in `mode`. A 3D model (`solid`)
+    /// keeps its real proportions from every grip.
+    public static func does(_ grip: SelectionGrip, mode: TransformMode, solid: Bool = false) -> String {
         switch grip {
+        case .corner where solid, .edge where solid && mode != .space: "Resize · ⌥ from the middle"
         case .corner: mode == .reshape ? "Distort · ⇧ keystone" : "Resize · ⇧ stretch"
         case .edge: mode == .space ? "Tip and swing · ⌥ perspective" : mode == .reshape ? "Skew along this edge" : "Stretch"
         case .knob: mode == .space ? "Turn" : "Turn · double-click for 0°"
         case .depth: "Push back or pull forward"
         case .chip(let picked): picked.title
+        case .action(let action): action.title
         case .perspective: "Perspective · all 3D layers"
         }
     }
@@ -583,8 +638,11 @@ public enum SelectionDrag {
     /// to stretch something." A corner keeps them for every layer, picture or
     /// shape, and Shift stretches freely; an edge stretches one way, and
     /// Shift keeps them there as it always has.
-    public static func keepsProportions(_ handle: ResizeHandle, shift: Bool) -> Bool {
-        handle.isCorner ? !shift : shift
+    ///
+    /// A 3D model keeps them always, from every handle: it is a real object,
+    /// and pulling one side of it out only ever moved a box it does not fill.
+    public static func keepsProportions(_ handle: ResizeHandle, shift: Bool, solid: Bool = false) -> Bool {
+        solid || (handle.isCorner ? !shift : shift)
     }
 
     /// Option: the resize grows from the middle, so the side opposite the one

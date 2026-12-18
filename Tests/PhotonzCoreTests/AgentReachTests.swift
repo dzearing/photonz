@@ -605,6 +605,7 @@ struct AgentReachTests {
         "EditorState+MusicEffects.swift › addSoundEffectMenuRows": "The timeline ruler ▸ Add Sound Effect",
         "EditorState+Zoom.swift › zoomMenuRows": "A zoom on the Zoom lane",
         "LayerCommandMenu.swift › rows": "A layer, in the layers list and on the canvas",
+        "EditorState+SolidPlacement.swift › placeSolidRows": "A 3D model's right-click menu",
         "EditorState+SolidFaces.swift › putOnFaceRows": "A solid box's Put on Face, in its right-click menu",
         "LibraryCatalogTiles.swift › body (right-click)": "A Library background or transition tile",
         "LibraryClipTile.swift › body (right-click)": "A Library clip tile",
@@ -626,6 +627,8 @@ struct AgentReachTests {
     /// written, and how an agent reaches it. Same shape as the panel's table.
     static let rowTable = """
         AgentsSettingsSection.swift › row (right-click) :: "Copy Setup Command" | leftOut: ask
+        EditorState+SolidPlacement.swift › placeSolidRows :: sit | command: sit_on_floor
+        EditorState+SolidPlacement.swift › placeSolidRows :: PlacementAction.frameToFit.title | command: frame_to_fit
         EditorState+SolidFaces.swift › putOnFaceRows :: face.title | set_model.surface
         EditorState+SolidFaces.swift › putOnFaceRows :: "Nothing" | set_model.show
         EditorState+SolidFaces.swift › putOnFaceRows :: source.name | set_model.show

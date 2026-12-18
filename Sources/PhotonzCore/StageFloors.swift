@@ -273,6 +273,8 @@ public enum StageFloors {
         }
         var setCount = 0
         for layer in order {
+            // A 3D model is never the set, however big it is made.
+            guard layer.model == nil else { break }
             let box = layer.frame.intersection(whole)
             guard !box.isNull, box.width * box.height >= whole.width * whole.height * setShare else { break }
             setCount += 1
@@ -280,16 +282,17 @@ public enum StageFloors {
         func solid(_ layer: Layer) -> LitStageSolid? {
             guard let model = layer.model else { return nil }
             let extent: Vec3
-            if let primitive = model.primitive {
+            if let size = sizes[layer.id] {
+                extent = size
+            } else if let primitive = model.primitive {
                 let e = primitive.mesh(detail: .coarse).extent
                 extent = Vec3(Double(e.x), Double(e.y), Double(e.z))
-            } else if let size = sizes[layer.id] {
-                extent = size
             } else {
                 return nil
             }
             let pose = layer.modelPose
             return LitStageSolid(mesh: layer.id.uuidString, extent: extent, tip: pose.rotationX, swing: pose.rotationY,
+                                 roll: layer.flatTurnDegrees,
                                  primitive: model.primitive, turns: layer.turnsItPassesThrough)
         }
         var pieces: [LitStagePiece] = []
@@ -314,7 +317,7 @@ public enum StageFloors {
                     if case .sound = layer.content { return nil }
                     if !layer.isVisible, shown.isOnAFace(layer.id) { return nil }
                     let box = layer.frame.intersection(whole)
-                    guard !box.isNull, member.carried.isEmpty
+                    guard !box.isNull, member.carried.isEmpty && layer.model == nil
                             ? box.width * box.height < whole.width * whole.height * setShare : true
                     else { return nil }
                     let frame = member.carried.isEmpty ? layer.restingFrame : layer.frame

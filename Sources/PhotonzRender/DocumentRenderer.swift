@@ -663,9 +663,15 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// box in the units of this render.
     private func modelImage(_ model: ModelContent, layer: Layer, frame: CGRect, in document: PhotonzDocument,
                             store: ImageStore, projection: Projection3D?,
-                            space: SpacePlacement?) -> (image: CIImage, detail: CGFloat)? {
+                            space: SpacePlacement?) -> (image: CIImage, detail: CGFloat, room: CGFloat)? {
         guard let data = store.modelData(for: model.asset) else { return nil }
-        let room = layer.modelRoom
+        ModelRenderer.shared.readOutline(of: model, store: store)
+        var view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
+        // Just the room the model needs the way it is turned and as deep as
+        // it is, so none of it is ever cut off (`SolidPlacement.swift`).
+        let solid = PosedSolid(layer, box: frame)
+        let room = solid?.room(past: frame, view) ?? layer.modelRoom
+        if let solid { view = view.clear(of: solid.nearest) }
         let region = frame.insetBy(dx: -room, dy: -room)
         var screens: [String: CGImage] = [:]
         for screen in model.screens ?? [] where model.face(named: screen.material) == nil {
@@ -674,12 +680,13 @@ public final class DocumentRenderer: @unchecked Sendable {
                   let picture = store.image(for: ref) else { continue }
             screens[screen.material] = picture
         }
-        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
-        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize, shown: Self.shownPart)
+        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize, shown: Self.shownPart,
+                                 flat: Self.flatCarry(of: layer, frame: frame))
         var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: screens)
         shot.border = seen.border
+        shot.nearest = solid?.nearest
         shot.worn = model.worn
         // A model's keyed parts, where they stand now (`ModelerPartKeys.swift`).
         shot.partPoses = model.modeled?.shownPoses ?? [:]
@@ -695,7 +702,40 @@ public final class DocumentRenderer: @unchecked Sendable {
             self.facePicture(shown, in: document, store: store)
         }
         return ModelRenderer.shared.draw(model.asset, data: data, shot: shot)
-            .map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
+            .map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail, room) }
+    }
+
+    /// How far the 3D models inside the group `layer` are drawn, in the space
+    /// `origin` is in: what the buffer the group is drawn into has to hold so
+    /// none of them is cut at its edge. Nil for a group with no model in it.
+    private func modelReach(in layer: Layer, origin: CGPoint, projection: Projection3D,
+                            store: ImageStore) -> CGRect? {
+        guard let group = layer.group else { return nil }
+        let inner = CGPoint(x: origin.x + layer.frame.origin.x, y: origin.y + layer.frame.origin.y)
+        var reach: CGRect?
+        for child in group.children where child.isVisible {
+            var box: CGRect?
+            if let model = child.model {
+                ModelRenderer.shared.readOutline(of: model, store: store)
+                let frame = child.frame.offsetBy(dx: inner.x, dy: inner.y)
+                let view = ModelView(projection: projection, depth: child.turn3D?.depth ?? 0)
+                let room = PosedSolid(child, box: frame)?.room(past: frame, view) ?? child.modelRoom
+                box = frame.insetBy(dx: -room, dy: -room)
+            } else if child.isGroup {
+                box = modelReach(in: child, origin: inner, projection: projection, store: store)
+            }
+            guard var found = box else { continue }
+            if !child.transform.isIdentity {
+                let pivot = CGPoint(x: child.turnPivot.x + inner.x, y: child.turnPivot.y + inner.y)
+                found = found.applying(child.transform.affineTransform(around: pivot))
+            }
+            if let move = child.spaceAffine(offset: inner),
+               let quad = Space3D.quad(of: found, through: move, projection) {
+                found = Space3D.bounds(of: quad)
+            }
+            reach = reach.map { $0.union(found) } ?? found
+        }
+        return reach
     }
 
     /// One layer drawn alone, as it is now, for a solid's face: its picture
@@ -765,11 +805,18 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// this render.
     private func deviceImage(_ device: DeviceFrame, picture: CGImage?, layer: Layer, frame: CGRect,
                              in document: PhotonzDocument, projection: Projection3D?,
-                             space: SpacePlacement?) -> (image: CIImage, detail: CGFloat)? {
-        let room = layer.modelRoom
+                             space: SpacePlacement?) -> (image: CIImage, detail: CGFloat, room: CGFloat)? {
+        var view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
+        // The room it always had, and more where its box turned and seen
+        // from here needs it: it is never cut off.
+        let extent = device.kind.shape.extent
+        let solid = PosedSolid(.box(Vec3(Double(extent.x), Double(extent.y), Double(extent.z))), box: frame,
+                               pose: layer.modelPose)
+        let room = max(layer.modelRoom, solid?.room(past: frame, view) ?? 0)
+        if let solid { view = view.clear(of: solid.nearest) }
         let region = frame.insetBy(dx: -room, dy: -room)
-        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
-        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize, shown: Self.shownPart)
+        let seen = Self.seenPart(of: region, space: space, canvas: document.canvasSize, shown: Self.shownPart,
+                                 flat: Self.flatCarry(of: layer, frame: frame))
         var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: layer.modelPose, view: view, light: document.light ?? .standard,
                                       screens: [:])
@@ -777,7 +824,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         let drawn = Self.drawsDeviceScreenMasks
             ? ModelRenderer.shared.drawDeviceScreenMask(layer: layer.id, frame: device, shot: shot)
             : ModelRenderer.shared.drawDevice(layer: layer.id, frame: device, shot: shot, picture: picture)
-        return drawn.map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail) }
+        return drawn.map { (Self.placedInRegion($0, seen: seen, region: region), seen.detail, room) }
     }
 
     /// Set while the real light draws a device's screen mask: every device
@@ -828,8 +875,12 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// gone (task `a-modelled-solid-never-vanishes-when-zooming-it`: a
     /// 643 x 800 solid zoomed to 130 percent on a Retina screen asked for
     /// 3752 x 4160, and the renderer drew nothing).
+    ///
+    /// `flat` carries a point of the region by the layer's own flat turn and
+    /// reshape, which come before the camera: what lands on the canvas is the
+    /// part as turned, and worked out without it a rolled solid lost a corner.
     static func seenPart(of region: CGRect, space: SpacePlacement?, canvas: CGSize,
-                         shown: CGRect? = nil) -> SeenPart {
+                         shown: CGRect? = nil, flat: ((CGPoint) -> CGPoint?)? = nil) -> SeenPart {
         let whole = SeenPart(part: region, pixels: CGSize(width: region.width.rounded(),
                                                           height: region.height.rounded()), border: 0)
         guard region.width >= 1, region.height >= 1, canvas.width >= 1, canvas.height >= 1 else { return whole }
@@ -837,7 +888,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         // (a shadow cast from past the canvas edge included).
         if space == nil, Self.fits(.whole, whole: whole) { return whole }
         let canvasFrame = CGRect(origin: .zero, size: canvas)
-        let first = Self.landing(region, space: space, on: canvasFrame)
+        let first = Self.landing(region, space: space, flat: flat, on: canvasFrame)
         if Self.fits(first, whole: whole) { return Self.seen(first, whole: whole) }
         // Too big: only round what the render keeps, with as much room past
         // it as the renderer has (a shadow cast in from just outside).
@@ -850,7 +901,7 @@ public final class DocumentRenderer: @unchecked Sendable {
         let inAll = max(0, (-(w + h) + ((w + h) * (w + h) - 4 * (w * h - crispRasterCap)).squareRoot()) / 4)
         let near = shown.insetBy(dx: -max(0, min(inAll, (largest - w) / 2) - 2),
                                  dy: -max(0, min(inAll, (largest - h) / 2) - 2)).intersection(canvasFrame)
-        return Self.seen(Self.landing(region, space: space, on: near), whole: whole)
+        return Self.seen(Self.landing(region, space: space, flat: flat, on: near), whole: whole)
     }
 
     /// What of a region lands on `frame`: all of it at its own size, a part
@@ -861,8 +912,21 @@ public final class DocumentRenderer: @unchecked Sendable {
         case none
     }
 
-    private static func landing(_ region: CGRect, space: SpacePlacement?, on frame: CGRect) -> Landing {
-        guard let space else {
+    /// Where a layer's own flat turn and reshape put a point of its picture on
+    /// the canvas, `frame` being its box there; nil where it has neither.
+    static func flatCarry(of layer: Layer, frame: CGRect) -> ((CGPoint) -> CGPoint?)? {
+        guard layer.frame.width > 0, !layer.transform.isIdentity || layer.shownReshape != nil else { return nil }
+        let unit = frame.width / layer.frame.width
+        let pivot = CGPoint(x: frame.minX + (layer.turnPivot.x - layer.frame.minX) * unit,
+                            y: frame.minY + (layer.turnPivot.y - layer.frame.minY) * unit)
+        let turn = layer.transform.affineTransform(around: pivot)
+        let shape = layer.shownReshape.flatMap { Homography(box: frame, to: $0.corners(of: frame)) }
+        return { p in (shape.map { $0.apply(p) } ?? p)?.applying(turn) }
+    }
+
+    private static func landing(_ region: CGRect, space: SpacePlacement?, flat: ((CGPoint) -> CGPoint?)?,
+                                on frame: CGRect) -> Landing {
+        guard space != nil || flat != nil else {
             // Flat: the region lands on the canvas as it is.
             if frame.contains(region) { return .whole }
             let part = region.intersection(frame)
@@ -878,7 +942,8 @@ public final class DocumentRenderer: @unchecked Sendable {
             for i in 0...steps {
                 let p = CGPoint(x: region.minX + region.width * CGFloat(i) / CGFloat(steps),
                                 y: region.minY + region.height * CGFloat(j) / CGFloat(steps))
-                points[j][i] = space.projection.project(space.turn.apply(Point3D(p)))
+                guard let turned = flat.map({ $0(p) }) ?? p else { continue }
+                points[j][i] = space.map { $0.projection.project($0.turn.apply(Point3D(turned))) } ?? turned
             }
         }
         let cellW = region.width / CGFloat(steps), cellH = region.height / CGFloat(steps)
@@ -990,14 +1055,16 @@ public final class DocumentRenderer: @unchecked Sendable {
         let (flat, stamp) = Self.flatSolid(extrusion, layer: layer, boxInPoints: boxInPoints,
                                            contentScale: contentScale)
 
-        let view = ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0)
         let pose = layer.modelPose
         let unitsPerPoint = frame.width / boxInPoints.width
+        let view = Extrusion.view(ModelView(projection: projection ?? document.projection, depth: layer.turn3D?.depth ?? 0),
+                                  clearOf: frame, depth: extrusion.depth * Double(unitsPerPoint), pose: pose)
         let room = Extrusion.room(box: frame, depth: extrusion.depth * Double(unitsPerPoint), pose: pose, view: view)
         let region = frame.insetBy(dx: -room, dy: -room)
         // Its whole region, or where that is past what the renderer draws,
         // the part of it seen, flat as its picture is laid (`seenPart`).
-        let seen = Self.seenPart(of: region, space: nil, canvas: document.canvasSize, shown: Self.shownPart)
+        let seen = Self.seenPart(of: region, space: nil, canvas: document.canvasSize, shown: Self.shownPart,
+                                 flat: Self.flatCarry(of: layer, frame: frame))
         var shot = ModelRenderer.Shot(region: seen.part, box: frame, pixelSize: seen.pixels,
                                       pose: pose, view: view, light: document.light ?? .standard, screens: [:])
         shot.border = seen.border
@@ -2178,8 +2245,15 @@ public final class DocumentRenderer: @unchecked Sendable {
         // that reaches past the edge is simply not in the picture, which is the
         // whole of what clipping means here. `rounded` then cuts the buffer
         // with the corner, so a rounded card cuts round rather than square.
-        let reach = layer.clipsToBounds ? layer.localBounds
+        var reach = layer.clipsToBounds ? layer.localBounds
             : layer.renderBounds(contentScale: contentScale)
+        // A 3D model in it reaches as far as its near end is drawn, which
+        // only the camera can say.
+        if !layer.clipsToBounds,
+           let solids = modelReach(in: layer, origin: origin, projection: (projection ?? document.projection).unmoved,
+                                   store: store) {
+            reach = reach.union(solids.offsetBy(dx: -origin.x, dy: -origin.y))
+        }
         let buffer = flipped(reach.offsetBy(dx: origin.x, dy: origin.y), canvasHeight: height)
         guard buffer.width >= 1, buffer.height >= 1 else { return nil }
 
@@ -2555,7 +2629,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                                       projection: projection, space: space) {
                 image = drawn.image
                 seenDetail = drawn.detail
-                contentOutset = layer.modelRoom
+                contentOutset = drawn.room
                 break
             }
             // A picture or clip shown inside a device: the device drawn the
@@ -2566,7 +2640,7 @@ public final class DocumentRenderer: @unchecked Sendable {
                                        in: document, projection: projection, space: space) {
                 image = drawn.image
                 seenDetail = drawn.detail
-                contentOutset = layer.modelRoom
+                contentOutset = drawn.room
                 break
             }
             // A drawing (an SVG) is drawn afresh at the pixels its frame is
@@ -3082,6 +3156,9 @@ public final class DocumentRenderer: @unchecked Sendable {
             // A callout's circle is one number by construction, so it stays one.
             maskRadii = CornerRadii(callout.effectiveCornerRadius(
                 boxSize: image.extent.size, styleRadius: layer.style.cornerRadius))
+        } else if layer.isModel {
+            // An object, not a box: nothing is ever cut off it.
+            maskRadii = .none
         } else {
             maskRadii = layer.style.cornerRadii
         }

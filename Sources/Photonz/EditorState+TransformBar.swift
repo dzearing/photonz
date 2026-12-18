@@ -146,7 +146,7 @@ extension EditorState {
                 ?? LayerAngle.degrees(fromRadians: layer.transform.rotation)
             let holder = document.parentID(of: stored.id).flatMap { document.layer(id: $0) }
             return LayerGeometrySelection.Member(
-                id: stored.id, frame: layer.withoutSlack(frame),
+                id: stored.id, frame: seenSolidBoxInParent(of: stored.id) ?? layer.withoutSlack(frame),
                 editing: LayerGeometryEditing(layer: layer, in: holder,
                                               textTakesAHeight: Experiments.shared.placementEnabled),
                 slack: layer.boxSlack, angle: angle)
@@ -237,6 +237,7 @@ extension EditorState {
 
     private func commitTransformBarFrames(_ moves: [UUID: CGRect]) {
         guard !moves.isEmpty, let document else { return }
+        let moves = storingSolids(moves)
         previewMoves = [:]
         dragPreviewGeneration += 1
         clearPreviewAfterNextFrame = dragPreview != nil

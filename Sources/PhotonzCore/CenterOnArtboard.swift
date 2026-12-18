@@ -68,7 +68,9 @@ extension PhotonzDocument {
             let board = piece.board
             let step = CGPoint(x: board.midX - piece.bounds.midX, y: board.midY - piece.bounds.midY)
             // Already there, to well under a pixel at any zoom anybody uses.
-            guard abs(step.x) > 1e-6 || abs(step.y) > 1e-6 else { continue }
+            // A 3D model is placed by eye, to a twentieth of a point.
+            let near = piece.ids.contains { layer(id: $0)?.isModel == true } ? 0.05 : 1e-6
+            guard abs(step.x) > near || abs(step.y) > near else { continue }
             for id in piece.ids { moves[id] = step }
         }
         return moves
@@ -83,11 +85,18 @@ extension PhotonzDocument {
     /// so it is one undo step. False when nothing moved.
     @discardableResult
     public mutating func centerOnArtboard(ids: Set<UUID>) -> Bool {
-        let moves = centerOnArtboardMoves(ids: ids)
-        guard !moves.isEmpty else { return false }
-        for (id, step) in moves {
-            updateLayer(id: id) { $0.frame = $0.frame.offsetBy(dx: step.x, dy: step.y) }
+        var moved = false
+        // Once, or until it holds still for a 3D model, whose drawn box
+        // changes size as it crosses the picture.
+        for _ in 0..<30 {
+            let moves = centerOnArtboardMoves(ids: ids)
+            guard !moves.isEmpty else { break }
+            moved = true
+            for (id, step) in moves {
+                updateLayer(id: id) { $0.frame = $0.frame.offsetBy(dx: step.x, dy: step.y) }
+            }
+            guard moves.keys.contains(where: { layer(id: $0)?.isModel == true }) else { break }
         }
-        return true
+        return moved
     }
 }

@@ -525,11 +525,13 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
 
     /// The same box as a person SEES it: for a text layer the words, without
     /// the empty room a measured text box carries on its far edges
-    /// (`Layer.withoutSlack`). What anything lining layers up, drawing chrome
+    /// (`Layer.withoutSlack`), and for a 3D model the object as it is drawn
+    /// (`drawnSolidBox`). What anything lining layers up, drawing chrome
     /// or reporting a size works in, so a label centres on its letters and a
     /// selection's box stops where the last one does.
     public func canvasContentBounds(of id: UUID) -> CGRect? {
         guard let layer = layer(id: id), let box = canvasBounds(of: id) else { return nil }
+        if layer.model != nil, let drawn = drawnSolidBox(of: id) { return drawn }
         return layer.withoutSlack(box)
     }
 
@@ -635,12 +637,21 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         // its contents in space hands down. A document nothing is turned in
         // never reaches any of it.
         let space = isSeenInSpace ? projection : nil
+        let pressed = point
         func search(_ list: [Layer], _ point: CGPoint, _ prefix: [Int],
                     order: [Int]? = nil, offset: CGPoint = .zero,
                     projection: Projection3D? = nil, inherited: Affine3D? = nil) -> [Int]? {
             for index in (order ?? Array(list.indices)).reversed() {
                 let layer = list[index]
                 guard layer.isVisible, throughLocks || !layer.isLocked else { continue }
+                // A 3D model is clicked where it is drawn, which is not the
+                // box its front is fitted in (`SolidPlacement.swift`).
+                if layer.model != nil, let drawn = drawnSolidPoints(of: layer.id) {
+                    if SolidPlacement.contains(pressed, in: SolidPlacement.hull(drawn), slop: zoom > 0 ? 2 / zoom : 2) {
+                        return prefix + [index]
+                    }
+                    continue
+                }
                 var point = point
                 var move: Affine3D?
                 if let projection {
@@ -759,7 +770,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
         // component, which is one object whose insides belong to its original.
         guard let context, let group = layer(id: context), group.isOpenableGroup,
               let origin = parentOrigin(of: context) else {
-            return layers.filter { sweepCatches($0, in: rect) }.map(\.id)
+            return layers.filter { sweepCatches($0, in: rect, from: .zero) }.map(\.id)
         }
         // Children are stored against their group's corner, so the band moves
         // into their space rather than every child being moved out of it.
@@ -773,7 +784,7 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
             ? group.localBounds.offsetBy(dx: -group.frame.origin.x, dy: -group.frame.origin.y)
             : nil
         return group.children.filter { child in
-            guard sweepCatches(child, in: local) else { return false }
+            guard sweepCatches(child, in: local, from: corner) else { return false }
             guard let clip else { return true }
             return clip.intersects(child.isGroup ? child.localBounds : child.frame)
         }.map(\.id)
@@ -781,9 +792,12 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
 
     /// Whether a band covering `rect` takes `layer` in, with both measured in
     /// the SAME space — the canvas for a top-level layer, its group's corner
-    /// for a child.
-    private func sweepCatches(_ layer: Layer, in rect: CGRect) -> Bool {
+    /// for a child, which is `corner` on the canvas.
+    private func sweepCatches(_ layer: Layer, in rect: CGRect, from corner: CGPoint) -> Bool {
         guard layer.isVisible, !layer.isLocked else { return false }
+        if layer.model != nil, let drawn = drawnSolidBox(of: layer.id) {
+            return rect.offsetBy(dx: corner.x, dy: corner.y).contains(drawn)
+        }
         // A group is grabbed whole or not at all: sweeping across half a
         // button never pulls its label out of it.
         // The box you can see: a band swept round a label's words catches

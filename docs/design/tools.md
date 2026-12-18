@@ -99,6 +99,30 @@ magnifiers, lines, arrows and measurements are not offered the mode
 grips in the mode (Keystone makes a plain corner drag keystone until the mode
 changes). Walks: `skew-and-distort-walk`, `keystone-from-the-menu-walk`.
 
+### A 3D model is placed by what you see
+
+A 3D model (`Layer.isModel`) wears the upright box round what is DRAWN, worked
+out from its outermost points through its turn, its room, the camera and the
+lit floor (`SolidPlacement.swift`, outline read by `SolidOutlineReader.swift`).
+A drag hands over the box the person asked for and `solidFrame(of:drawnIn:)`
+finds the frame to store. Its drawn box changes size as it crosses the picture,
+so lining up, centring and Frame to Fit ask again until it holds still
+(`settleMoves`), and a drag snaps with the box it has there (`landedBox`).
+
+The chip says Size, 3D, then two buttons: **Sit on Floor** (the lit floor, or
+the bottom of the picture where there is none) and **Frame to Fit** (as big as
+goes, 8% clear). Both are in the right click and the Layer menu, and agents have
+`sit_on_floor` and `frame_to_fit`. Corners and edges keep real proportions; ⌥
+grows from the middle. Skew, Distort, Keystone and Corner Radius are not there:
+they bend or cut a flat picture.
+
+Which tool does what: the 3D grips, Tip and Swing turn the OBJECT. The camera
+(the panel's Camera section, `set_camera`) looks from somewhere else and leaves it alone.
+
+Nothing cuts a model. Its picture is drawn in a room worked out from the same
+outline, its lens is Metal's (depth 0 to 1), and a corner radius on its layer is
+not a mask.
+
 ### Reset each mode on its own
 
 Right-click a button on the chip, or Edit ▸ Transform, for Reset Size, Reset

@@ -27,6 +27,7 @@ public enum RenderDiff {
             // Through the group's own turn, so redrawing a card that has just
             // been put on a slant repaints where it landed as well as where it
             // was (`Layer.turnedReach`).
+            if layer.selfAndDescendants.contains(where: { $0.model != nil }) { return .infinite }
             var bounds = layer.turnedReach
             for inner in layer.selfAndDescendants {
                 if case .zoomCallout(let callout) = inner.content {
@@ -39,6 +40,9 @@ public enum RenderDiff {
         // A spotlight draws everywhere EXCEPT its box: its dim covers the
         // whole canvas, so whatever changes about it changes all of it.
         if let lens = layer.lens, lens.adjustment.actsOutside { return .infinite }
+        // A 3D model reaches as far as the camera draws its near end, which a
+        // layer alone cannot say.
+        if layer.model != nil { return .infinite }
         var bounds = layer.frame
         if !layer.transform.isIdentity {
             bounds = layer.frame.applying(layer.transform.affineTransform(around: layer.turnPivot))

@@ -58,6 +58,7 @@ struct EditorCanvasSurface: View {
                    transformModeRequest: editorState.transformModeRequest,
                    transformResetSaid: editorState.transformResetSaid,
                    onTransformReset: { editorState.resetTransform($0, ids: [$1]) },
+                   onPlaceSolid: { editorState.place($0, $1) },
                    annotationContent: editorState.activeAnnotationContent,
                    calloutShape: editorState.calloutToolShape,
                    calloutMagnification: editorState.calloutToolMagnification,

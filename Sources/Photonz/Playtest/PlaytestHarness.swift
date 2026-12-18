@@ -4100,7 +4100,9 @@ private final class Run {
             guard let at = Self.gripPoint(grip, in: shown.grips) else {
                 throw Failure(description: "the picked layer wears no \(grip.name) grip in \(shown.grips.mode.title)")
             }
-            // As a hand does it: rest on the grip first, so it lights.
+            // As a hand does it: rest on the grip first, so it lights. A take
+            // rolling shows the hand arrive, press, pull and let go.
+            await glideHand(to: canvas.convert(at, to: nil)) { _ in }
             _ = PlaytestPointer.rest(at: canvas.convert(at, to: nil), in: window)
             if let event = mouseEvent(.mouseMoved, at: at, on: canvas, flags: flags) { canvas.mouseMoved(with: event) }
             await sleep(0.05)
@@ -4109,6 +4111,8 @@ private final class Run {
                     + "it would take \(canvas.selectionGripHit(atView: at)?.name ?? "nothing")")
             }
             let lit = canvas.hoveredGrip
+            if handPaced { PlaytestWalkHand.shared.press(true, at: canvas.convert(at, to: nil)) }
+            defer { if handPaced { PlaytestWalkHand.shared.press(false) } }
             for click in 1...clicks {
                 if let event = mouseEvent(.leftMouseDown, at: at, on: canvas, flags: flags, clicks: click) {
                     canvas.mouseDown(with: event)
@@ -4126,6 +4130,10 @@ private final class Run {
                     let p = CGPoint(x: at.x + by.x * t, y: at.y + by.y * t)
                     if let event = mouseEvent(.leftMouseDragged, at: p, on: canvas, flags: flags) {
                         canvas.mouseDragged(with: event)
+                    }
+                    if handPaced {
+                        handAt = canvas.convert(p, to: nil)
+                        PlaytestWalkHand.shared.put(canvas.convert(p, to: nil))
                     }
                     await sleep(0.02)
                 }
@@ -4159,6 +4167,7 @@ private final class Run {
             if grips.knob != nil { every.append(.knob) }
             if grips.depth != nil { every.append(.depth) }
             every += grips.chip.map { .chip($0.mode) }
+            every += grips.actions.map { .action($0.action) }
             if grips.perspective != nil { every.append(.perspective) }
             var lines: [String] = []
             var shot = 0
@@ -4174,7 +4183,7 @@ private final class Run {
                 guard canvas.selectionGripHit(atView: at) == grip else {
                     throw Failure(description: "the \(grip.name) grip lit but a press there would not take it")
                 }
-                let words = SelectionTag.does(grip, mode: grips.mode)
+                let words = SelectionTag.does(grip, mode: grips.mode, solid: canvas.placesBySight(shown.layerID))
                 guard canvas.gripTagShown == words else {
                     throw Failure(description: "resting on the \(grip.name) grip, the tag says "
                         + "\"\(canvas.gripTagShown ?? "nothing")\", not \"\(words)\"")
@@ -15109,6 +15118,8 @@ private final class Run {
         case .knob: grips.knob
         case .depth: grips.depth
         case .chip(let mode): grips.chip.first { $0.mode == mode }.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) }
+        case .action(let action):
+            grips.actions.first { $0.action == action }.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) }
         case .perspective: grips.perspective.map { CGPoint(x: $0.midX, y: $0.midY) }
         }
     }

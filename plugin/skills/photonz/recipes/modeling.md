@@ -107,9 +107,9 @@ Check sizes by these, not by a picture.
    camera moves instead (`fly_camera`). When an outline must match, add the straight views the same way
    (front `tip` 0 `swing` 0, top `tip` -90, right `swing` -90). Set both back
    to 0 when done.
-   The layer fits its front view, so a body deeper than it is wide or tall
-   runs off the canvas seen from the top or side: first shrink the layer's
-   `width` and `height` by that ratio (`set_layer`).
+   A deep body runs off the canvas seen from the top or side: after each turn
+   `run_command` `frame_to_fit` centres it to fit. `sit_on_floor` stands
+   it on a lit floor, else on the picture's bottom edge.
 5. **Fix** with another step, or `undo` the call and send it again changed.
 
 ## What a wrong build looks like

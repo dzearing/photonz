@@ -240,16 +240,23 @@ public struct Extrusion: Hashable, Codable, Sendable {
 
     /// How much room past `box` on each side the picture of the block needs,
     /// seen from `view`: just enough for every corner of the turned block,
-    /// plus `roomMargin`. A block reaching past the eye gets a box's width.
+    /// plus `roomMargin`, however deep it is and whatever way it is turned.
     public static func room(box: CGRect, depth: Double, pose: ModelPose, view: ModelView) -> CGFloat {
         var minX = box.minX, maxX = box.maxX, minY = box.minY, maxY = box.maxY
+        let view = self.view(view, clearOf: box, depth: depth, pose: pose)
         for corner in corners(box: box, depth: depth, pose: pose) {
-            guard let seen = view.projectOntoPlane(corner) else { return max(box.width, box.height) }
+            guard let seen = view.projectOntoPlane(corner) else { continue }
             minX = min(minX, seen.x); maxX = max(maxX, seen.x)
             minY = min(minY, seen.y); maxY = max(maxY, seen.y)
         }
         let reach = max(box.minX - minX, maxX - box.maxX, box.minY - minY, maxY - box.maxY, 0)
-        return min(reach.rounded(.up) + roomMargin, max(box.width, box.height) * 2)
+        return reach.rounded(.up) + roomMargin
+    }
+
+    /// `view` with the eye in front of the whole turned block
+    /// (`ModelView.clear(of:)`): what it is drawn from.
+    public static func view(_ view: ModelView, clearOf box: CGRect, depth: Double, pose: ModelPose) -> ModelView {
+        view.clear(of: corners(box: box, depth: depth, pose: pose).map(\.z).max() ?? 0)
     }
 }
 

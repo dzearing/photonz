@@ -505,6 +505,8 @@ extension EditorState {
         case .remove3DExtrusion: removeExtrusionFromSelectedLayer()
         case .showInDevice: if let kind = call.word("device").flatMap(DeviceKind.init(rawValue:)) { showSelectedLayerInDevice(kind) }
         case .removeFromDevice: removeSelectedLayerFromDevice()
+        case .sitOnFloor: place(.sitOnFloor)
+        case .frameToFit: place(.frameToFit)
         case .putOnFace:
             if call.word("face") == "none" { takePickedOffFaces() }
             else if let face = call.word("face").flatMap(SolidFace.init(rawValue:)) { putPickedOnFace(face) }
@@ -830,6 +832,7 @@ extension EditorState {
         case .showInDevice: return Experiments.shared.droppingMedia && canShowSelectedLayerInDevice
         case .removeFromDevice: return Experiments.shared.droppingMedia && selectedLayerIsInDevice
         case .putOnFace: return canPutPickedOnFace
+        case .sitOnFloor, .frameToFit: return !placeableSolids().isEmpty
         case .swapFillColors: return true
         case .flipHorizontal, .flipVertical: return canFlipSelection
         case .skew, .distort, .keystone: return canReshapePicked

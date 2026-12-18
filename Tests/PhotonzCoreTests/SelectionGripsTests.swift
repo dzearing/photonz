@@ -106,6 +106,42 @@ struct SelectionGripsTests {
         #expect(g.chipPlate == nil)
     }
 
+    @Test("A 3D model's chip: its modes, a hairline, then the two placing buttons, each its own target")
+    func placingButtons() throws {
+        let g = SelectionGrips(quad: Self.card, mode: .space, rotates: true, resizes: true,
+                               modes: [.size, .space], actions: PlacementAction.allCases)
+        let plain = SelectionGrips(quad: Self.card, mode: .space, rotates: true, resizes: true, modes: [.size, .space])
+        #expect(g.chip == plain.chip)
+        #expect(g.actions.map(\.action) == [.sitOnFloor, .frameToFit])
+        let line = try #require(g.chipDivider)
+        let last = try #require(g.chip.last), first = try #require(g.actions.first)
+        #expect(line.from.x > last.frame.maxX && line.from.x < first.frame.minX)
+        #expect(plain.chipDivider == nil)
+        let plate = try #require(g.chipPlate)
+        for button in g.actions {
+            #expect(plate.contains(button.frame))
+            #expect(button.frame.size == SelectionGrips.chipButton)
+            #expect(g.hit(CGPoint(x: button.frame.midX, y: button.frame.midY)) == .action(button.action))
+            #expect(g.hitArea(of: .action(button.action)) >= SelectionGrips.chipButton.width * SelectionGrips.chipButton.height)
+            #expect(SelectionGrip(name: SelectionGrip.action(button.action).name) == .action(button.action))
+            #expect(SelectionTag.does(.action(button.action), mode: .size) == button.action.title)
+        }
+        // The perspective pill moves along to clear them.
+        #expect(try #require(g.perspective).minX == plate.maxX + SelectionGrips.perspectiveGap)
+    }
+
+    @Test("A 3D model keeps its proportions from every handle, Shift or not, and the tag says so")
+    func solidKeepsItsShape() {
+        for handle in ResizeHandle.allCases {
+            #expect(SelectionDrag.keepsProportions(handle, shift: false, solid: true))
+            #expect(SelectionDrag.keepsProportions(handle, shift: true, solid: true))
+        }
+        #expect(!SelectionTag.does(.edge(.top), mode: .size, solid: true).contains("Stretch"))
+        #expect(SelectionTag.does(.corner(.topLeft), mode: .space, solid: true).hasPrefix("Resize"))
+        #expect(SelectionTag.does(.edge(.top), mode: .space, solid: true).contains("Tip"))
+        #expect(SelectionTag.does(.corner(.topLeft), mode: .size, solid: true).count <= 30)
+    }
+
     @Test("The chip rises above a card whose corner comes up past the knob")
     func chipClearsATurnedCard() {
         // Tipped so the top right corner is high, above where the knob is.

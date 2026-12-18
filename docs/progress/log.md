@@ -24924,3 +24924,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Wireframe and X-ray draw the cage's far edges as the same dots a solid has.
 - Brief `paperweight` added to the model eval; it and `mouse` pass, sizes within 0.1 percent. Audit: `queue/audits/2026-12-18-cage-finished.json`.
 - Open: letting go of a point on a cage that big takes 0.2 s; one unexplained stall of about 0.13 s in a drag soon after another edit.
+
+## 2026-12-18: a 3D model is placed by what you see, and never cut (go loop)
+
+- A model's selection box, hits, snapping, lining up and centring all use the box it is DRAWN in (`SolidPlacement.swift`, outline read once per mesh by `SolidOutlineReader`). Widest gap over every turn, size, camera and light tried: under 2 pt. Pixels cut: 0, from 290 of 312 turns before.
+- Three things cut a model: the room its picture was drawn in, an OpenGL projection handed to Metal (everything nearer than twice the near plane was sliced off), and the flat roll left out of which part lands on the canvas. All fixed, plus a corner radius no longer masks one.
+- Under a real light the turn knob did nothing to a solid; `LitStageSolid.roll` carries it now.
+- Chip for a model: Size, 3D, Sit on Floor, Frame to Fit (`PlacementAction`, commands `sit_on_floor`, `frame_to_fit`). Skew, Distort, Keystone and Corner Radius are not offered.
+- A drawn box changes size as the model moves, so anything that computes a place from its size must go through `settleMoves` / `placing` (Core) or `landedBox` (canvas), never a plain offset.
+- A `grip` step now moves the drawn pointer while a take is rolling.
+- Tests: `SolidPlacementGeometryTests`, `SolidPlacementTests` (`PHOTONZ_PLACEMENT_SWEEP=1` for every 15 degrees). Audit: `queue/audits/2026-12-18-placing-a-3d-model-on-the-canvas-has-its-own-cle.json`.

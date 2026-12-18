@@ -93,25 +93,29 @@ extension CanvasNSView {
         if !barCarries, let drag = transformDrag, case .rotate = drag.kind,
            drag.transform.rotation != drag.startTransform.rotation,
            document?.isAnimating(layerID: drag.layerID) == true, let frame = selectedLayerFrame {
+            if let layer = document?.canvasLayer(id: drag.layerID), placesBySight(layer), let box = liveSolidBox(of: layer) {
+                return reading(.resize, canvasBox: box, of: drag.layerID)
+            }
             let c = drag.center
             let spin = CGAffineTransform(translationX: c.x, y: c.y)
                 .rotated(by: drag.transform.rotation).translatedBy(x: -c.x, y: -c.y)
             return (.resize, frame.applying(spin), reading(.resize, canvasBox: frame, of: drag.layerID).reading)
         }
         if !barCarries, let resizeDrag, resizeDrag.frame != resizeDrag.startFrame {
-            return reading(.resize, canvasBox: resizeDrag.frame, of: resizeDrag.layerID)
+            let box = landedBox(of: resizeDrag.layerID, at: resizeDrag.frame)
+            return reading(.resize, canvasBox: box, of: resizeDrag.layerID)
         }
         // An alignment guide's box is its line plus its readout chip, so its
         // corner is a number nobody can use; the chip says what it reads.
         if let moveDrag, moveDrag.moved, !barCarries || moveDrag.copying,
            document?.canvasLayer(id: moveDrag.layerID)?.alignmentGuideLine == nil {
-            let box = CGRect(origin: moveDrag.snapped.origin, size: moveDrag.size)
+            let box = landedBox(of: moveDrag.layerID, at: CGRect(origin: moveDrag.snapped.origin, size: moveDrag.size))
             return reading(.move, canvasBox: box, of: moveDrag.layerID)
         }
         if let multiMove, multiMove.moved, !barCarries || multiMove.copying {
             // A whole selection has no one layer and no one parent, so the box
             // the selection makes on the canvas IS the reading.
-            let box = CGRect(origin: multiMove.snapped.origin, size: multiMove.plan.bounds.size)
+            let box = liveBounds(multiMove, at: multiMove.snapped.origin)
             return reading(.move, canvasBox: box, of: nil)
         }
         // The two sweeps: the arrow tool's band round layers, and the region

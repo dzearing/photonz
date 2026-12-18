@@ -103,8 +103,10 @@ extension Layer {
     /// shape or piece of text. A group, a magnifier, a line, an arrow and a
     /// measurement are not: a group draws its contents its own way, a
     /// magnifier's leader lines meet its box, and the rest move by their ends.
+    /// Nor is anything drawn in 3D: skewing the flat picture of a solid bends
+    /// the object, and it is turned in depth instead.
     public var canBeReshaped: Bool {
-        !isGroup && zoomCallout == nil && !hasEndpointHandles && measure == nil
+        !isGroup && !isSolid && zoomCallout == nil && !hasEndpointHandles && measure == nil
     }
 
     /// The reshape this layer is drawn with, where it has one at all.

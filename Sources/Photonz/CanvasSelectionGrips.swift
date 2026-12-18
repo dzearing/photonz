@@ -74,7 +74,7 @@ extension CanvasNSView {
         selectionGripsLayer.addSublayer(vanishingLinesLayer)
         for shape in [gripStemsLayer, gripsShapeLayer, gripGlyphsLayer, litGripLayer, litGripGlyphLayer,
                       chipPlateLayer, chipPickedLayer, chipIconsLayer, chipPickedIconLayer,
-                      chipDotsLayer, chipPickedDotLayer,
+                      chipHeldIconLayer, chipDividerLayer, chipDotsLayer, chipPickedDotLayer,
                       perspectivePlateLayer, perspectiveIconLayer, gripTagLayer, iconPlaceTagLayer] {
             shape.lineWidth = SelectionGrips.lineWidth
             shape.lineCap = .round
@@ -102,6 +102,10 @@ extension CanvasNSView {
         chipPickedIconLayer.fillColor = nil
         chipPickedIconLayer.strokeColor = CGColor(gray: 1, alpha: 1)
         chipPickedIconLayer.lineWidth = 1.3
+        chipHeldIconLayer.fillColor = nil
+        chipHeldIconLayer.lineWidth = 1.3
+        chipDividerLayer.strokeColor = CGColor(gray: 0, alpha: 0.18)
+        chipDividerLayer.lineWidth = 1
         // A changed mode's dot: 5 points across with a 1.5 point ring, the
         // prototype's `.chg::after`. The ring is the stroke, half of it over
         // the fill, so the fill shows 5 points and the ring 1.5 outside it.
@@ -141,7 +145,7 @@ extension CanvasNSView {
         perspectiveTextLayer.actions = still
         for shape in [gripStemsLayer, gripsShapeLayer, gripGlyphsLayer, litGripLayer, litGripGlyphLayer,
                       chipPlateLayer, chipPickedLayer, chipIconsLayer, chipPickedIconLayer, gripTagLayer,
-                      chipDotsLayer, chipPickedDotLayer, reshapeGhostLayer, vanishingLinesLayer, perspectivePlateLayer, perspectiveIconLayer] {
+                      chipHeldIconLayer, chipDividerLayer, chipDotsLayer, chipPickedDotLayer, reshapeGhostLayer, vanishingLinesLayer, perspectivePlateLayer, perspectiveIconLayer] {
             shape.actions = still
         }
     }
@@ -198,7 +202,7 @@ extension CanvasNSView {
             if !layerOutlineLayer.isHidden { layerOutlineLayer.path = Self.polygon(quad) }
         }
         let grips = SelectionGrips(quad: quad, mode: transformMode, rotates: rotates, resizes: resizes,
-                                   modes: modes)
+                                   modes: modes, actions: offeredPlacements(for: layer))
         drawnSelectionGrips = (layer.id, grips)
         let accent = NSColor.controlAccentColor.cgColor
         reshapeGhostLayer.strokeColor = accent
@@ -277,14 +281,33 @@ extension CanvasNSView {
                 let dot = Self.chipDot(in: button.frame)
                 if button.mode == grips.mode { pickedDot.addPath(dot) } else { dots.addPath(dot) }
             }
+            // A 3D model's placing buttons, past a hairline. Sit on Floor
+            // reads in the accent while a lit floor is holding it.
+            let held = CGMutablePath(), rule = CGMutablePath()
+            for button in grips.actions {
+                let icon = Self.placementIcon(button.action, in: button.frame)
+                if button.action == .sitOnFloor, document?.sitsOnLitFloor(layer.id) == true {
+                    held.addPath(icon)
+                } else {
+                    icons.addPath(icon)
+                }
+            }
+            if let line = grips.chipDivider {
+                rule.move(to: line.from)
+                rule.addLine(to: line.to)
+            }
+            chipIconsLayer.path = icons
+            chipHeldIconLayer.path = held
+            chipHeldIconLayer.strokeColor = accent
+            chipDividerLayer.path = rule
             chipDotsLayer.path = dots
             chipPickedDotLayer.path = pickedDot
             chipDots = changed
-            for shape in [chipPlateLayer, chipPickedLayer, chipIconsLayer, chipPickedIconLayer,
-                          chipDotsLayer, chipPickedDotLayer] { shape.isHidden = false }
+            for shape in [chipPlateLayer, chipPickedLayer, chipIconsLayer, chipPickedIconLayer, chipHeldIconLayer,
+                          chipDividerLayer, chipDotsLayer, chipPickedDotLayer] { shape.isHidden = false }
         } else {
-            for shape in [chipPlateLayer, chipPickedLayer, chipIconsLayer, chipPickedIconLayer,
-                          chipDotsLayer, chipPickedDotLayer] {
+            for shape in [chipPlateLayer, chipPickedLayer, chipIconsLayer, chipPickedIconLayer, chipHeldIconLayer,
+                          chipDividerLayer, chipDotsLayer, chipPickedDotLayer] {
                 shape.isHidden = true
                 shape.path = nil
             }
@@ -398,7 +421,7 @@ extension CanvasNSView {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         switch grip {
-        case nil, .chip?, .perspective?:
+        case nil, .chip?, .action?, .perspective?:
             litGripLayer.path = nil
             litGripGlyphLayer.path = nil
         case let grip?:
@@ -426,7 +449,7 @@ extension CanvasNSView {
             // in the same place, the way the prototype's does.
             if let drag = reshapeDrag, drag.layerID == layer.id { return drag.words }
             if let scrub = perspectiveScrub, scrub.moved { return SelectionTag.perspective(scrub.value) }
-            if let grip = hoveredGrip { return SelectionTag.does(grip, mode: shown.grips.mode) }
+            if let grip = hoveredGrip { return SelectionTag.does(grip, mode: shown.grips.mode, solid: placesBySight(layer)) }
             if let said = gripTagSaid, said.until > Date() { return said.words }
             // The tag above is already saying the size, in the icon's units.
             if iconPlaceTagShown != nil { return "" }
@@ -535,6 +558,10 @@ extension CanvasNSView {
             guard let b = grips.chip.first(where: { $0.mode == mode })?.frame else { return CGMutablePath() }
             return CGPath(roundedRect: b, cornerWidth: GripLook.chipButtonRadius,
                           cornerHeight: GripLook.chipButtonRadius, transform: nil)
+        case .action(let action):
+            guard let b = grips.actions.first(where: { $0.action == action })?.frame else { return CGMutablePath() }
+            return CGPath(roundedRect: b, cornerWidth: GripLook.chipButtonRadius,
+                          cornerHeight: GripLook.chipButtonRadius, transform: nil)
         case .perspective:
             guard let pill = grips.perspective else { return CGMutablePath() }
             return CGPath(roundedRect: pill, cornerWidth: pill.height / 2, cornerHeight: pill.height / 2, transform: nil)
@@ -635,7 +662,7 @@ extension CanvasNSView {
             return shown.grips.mode == .space ? (.grab, .identity) : (.resize(handle), apparentTransform(of: layer))
         case .knob: return (.rotate, apparentTransform(of: layer))
         case .depth: return (.grab, .identity)
-        case .chip: return nil
+        case .chip, .action: return nil
         // Sideways scrubs it; a click opens its popover.
         case .perspective: return (.resize(.right), .identity)
         }
@@ -667,7 +694,7 @@ extension CanvasNSView {
             case .edge(let h): shown.grips.edges.first { $0.handle == h }?.center
             case .knob: shown.grips.knob
             case .depth: shown.grips.depth
-            case .chip, .perspective: nil
+            case .chip, .action, .perspective: nil
             }
         }()
         guard let centre else { return nil }
@@ -684,6 +711,10 @@ extension CanvasNSView {
         switch grip {
         case .chip(let mode):
             setTransformMode(mode)
+            return true
+        case .action(let action):
+            onPlaceSolid(action, id)
+            refreshOverlays()
             return true
         case .perspective:
             beginPerspectiveScrub(at: viewPoint, fromEdge: false)
@@ -803,7 +834,11 @@ extension CanvasNSView {
     /// else nil.
     func chipResetMenu(atView viewPoint: CGPoint) -> NSMenu? {
         guard transformModesOffered, let id = selectedLayerID,
-              case .chip? = selectionGripHit(atView: viewPoint) else { return nil }
+              let grip = selectionGripHit(atView: viewPoint) else { return nil }
+        switch grip {
+        case .chip, .action: break
+        default: return nil
+        }
         let rows = chipResetMenuRows(for: id)
         return rows.isEmpty ? nil : NSMenu.rows(rows)
     }

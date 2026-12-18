@@ -97,6 +97,9 @@ public struct LitStageSolid: Hashable, Sendable {
     public var extent: Vec3
     public var tip: Double
     public var swing: Double
+    /// Its layer's flat turn, in degrees clockwise on the screen, after the
+    /// other two: what the turn knob and Rotation set.
+    public var roll: Double
     /// The points of it whose outline on screen is stood over the piece's
     /// frame, in the mesh's own units about its middle (a device's screen
     /// corners, so its screen lands on the pixels it covers unlit); nil
@@ -113,12 +116,14 @@ public struct LitStageSolid: Hashable, Sendable {
     /// 2026-12-17: its size ran from 0.32 to 0.38 and back).
     public var turns: [ModelPose]
 
-    public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0, outlinePoints: [Vec3]? = nil,
+    public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0, roll: Double = 0,
+                outlinePoints: [Vec3]? = nil,
                 primitive: SolidPrimitive? = nil, turns: [ModelPose] = []) {
         self.mesh = mesh
         self.extent = extent
         self.tip = tip
         self.swing = swing
+        self.roll = roll
         self.outlinePoints = outlinePoints
         self.primitive = primitive
         self.turns = turns
@@ -408,8 +413,11 @@ public enum LitStage {
         guard fit.isFinite, fit > 0 else { return nil }
         let size = Vec3(e.x * fit, e.y * fit, max(e.z, 0) * fit)
         let tip = solid.tip.isFinite ? solid.tip : 0, swing = solid.swing.isFinite ? solid.swing : 0
+        // Clockwise on the screen is the other way about an axis pointing at
+        // the eye.
+        let roll = solid.roll.isFinite ? -solid.roll : 0
         var placed = LitSolid(name: piece.name, shape: .mesh(solid.mesh, size: size), position: .zero,
-                              rotation: Vec3(-tip, swing, 0),
+                              rotation: Vec3(-tip, swing, roll),
                               material: LitMaterial(colorHex: "#FFFFFF", roughness: 0.5))
         placed.glow = piece.glow
         let lifted = max(standing + (piece.lift.isFinite ? piece.lift : 0) * unit, nearestLift)
@@ -425,7 +433,7 @@ public enum LitStage {
         }
         let poses: [LitSolid] = passes.count > 1 ? passes.map {
             var turned = placed
-            turned.rotation = Vec3(-($0.rotationX.isFinite ? $0.rotationX : 0), $0.rotationY.isFinite ? $0.rotationY : 0, 0)
+            turned.rotation = Vec3(-($0.rotationX.isFinite ? $0.rotationX : 0), $0.rotationY.isFinite ? $0.rotationY : 0, roll)
             return turned
         } : [placed]
         // Where it would land if it stood flat on the wall, as a start.
@@ -505,6 +513,7 @@ public enum LitStage {
     struct Placing: Hashable {
         var extent: Vec3
         var turns: [ModelPose]
+        var roll: Double
         var frame: CGRect
         var canvas: CGSize
         var lifted: Double
@@ -513,6 +522,7 @@ public enum LitStage {
         init(solid: LitStageSolid, frame: CGRect, canvas: CGSize, lifted: Double, eye: Double) {
             extent = solid.extent
             turns = solid.turns
+            roll = solid.roll
             self.frame = frame
             self.canvas = canvas
             self.lifted = lifted

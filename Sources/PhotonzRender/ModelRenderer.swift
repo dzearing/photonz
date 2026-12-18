@@ -191,6 +191,10 @@ public final class ModelRenderer: @unchecked Sendable {
         /// material (`ModeledSolid.shownLooks`), by part id; a part not
         /// listed wears what it was given.
         public var partLooks: [UUID: ModelerPartLook] = [:]
+        /// How far the model's nearest point stands in front of its box's
+        /// plane, where it is known (`PosedSolid.nearest`): what the near
+        /// plane is set in front of.
+        public var nearest: Double?
         /// The model's own colour, which a keyed material that takes a
         /// colour wears where no colour is keyed.
         public var baseColorHex = ModeledSolid.defaultColor
@@ -344,6 +348,40 @@ public final class ModelRenderer: @unchecked Sendable {
         }
     }
 
+    // MARK: Its outline
+
+    /// Writes `model`'s outermost points down in `SolidOutlineBook` if they
+    /// are not there yet, reading its file the first time: what its box, its
+    /// handles, a click on it and the room its picture needs are worked out
+    /// from. A keyed shape at this moment is written down beside the model at
+    /// rest.
+    public func readOutline(of model: ModelContent, store: ImageStore) {
+        let book = SolidOutlineBook.shared
+        if book.outline(of: model.asset.id) == nil {
+            guard let data = store.modelData(for: model.asset), let device else { return }
+            lock.lock()
+            let read = loadedModel(model.asset, data: data, device: device)
+            lock.unlock()
+            guard read != nil else { return }
+        }
+        guard let modeled = model.modeled, let shifts = modeled.shownShifts, !shifts.isEmpty,
+              book.outline(of: model.asset.id, shifts: shifts) == nil,
+              let rest = book.outline(of: model.asset.id) else { return }
+        let meshes = ModelShapeMemo.shared.meshes(for: modeled, asset: model.asset.id, store: store)
+        guard !meshes.isEmpty else { return }
+        let pieces = rest.pieces.map { piece -> SolidOutline.Piece in
+            let name = piece.part.map(PrimitiveModel.partNodeName) ?? PrimitiveModel.looseNodeName
+            guard let mesh = meshes[name] else { return piece }
+            return SolidOutline.Piece(part: piece.part, points: SolidOutlineReader.outermost(mesh.positions), carrier: piece.carrier)
+        }
+        book.keep(rest.wearing(pieces), for: model.asset.id, shifts: shifts)
+    }
+
+    /// `readOutline(of:store:)` for every model in `document`.
+    public static func readOutlines(in document: PhotonzDocument, store: ImageStore) {
+        for layer in document.allLayers { if let model = layer.model { shared.readOutline(of: model, store: store) } }
+    }
+
     private func loadedModel(_ ref: ModelRef, data: Data, device: MTLDevice) -> Loaded? {
         if let hit = loaded[ref.id] { return hit }
         let file = FileManager.default.temporaryDirectory
@@ -370,6 +408,17 @@ public final class ModelRenderer: @unchecked Sendable {
             if let id = PrimitiveModel.part(ofNode: node.name) { entry.partNodes[id] = node }
         }
         loaded[ref.id] = entry
+        if SolidOutlineBook.shared.outline(of: ref.id) == nil {
+            // Read in the model's own space: the moves the renderer centres
+            // and fits it by are the box's, not the model's.
+            let pieces = SolidOutlineReader.pieces(of: model)
+            if !pieces.isEmpty {
+                SolidOutlineBook.shared.keep(
+                    SolidOutline(pieces: pieces, middle: Vec3(Double(middle.x), Double(middle.y), Double(middle.z)),
+                                 extent: Vec3(Double(extent.x), Double(extent.y), Double(extent.z))),
+                    for: ref.id)
+            }
+        }
         return entry
     }
 
@@ -443,7 +492,7 @@ public final class ModelRenderer: @unchecked Sendable {
             model.camera.simdPosition = SIMD3<Float>(Float(shot.view.eye.x), Float(-shot.view.eye.y),
                                                      Float(distance))
             model.camera.simdOrientation = simd_quatf(angle: 0, axis: SIMD3<Float>(0, 0, 1))
-            let near = max(1, distance - reach * 2)
+            let near = max(1, shot.nearest.map { (distance - $0) * 0.9 } ?? (distance - reach * 2))
             let far = distance + reach * 2 + 1
             if let f = shot.view.frustum(region: shot.region, near: near) {
                 camera.usesOrthographicProjection = false
@@ -679,9 +728,12 @@ public final class ModelRenderer: @unchecked Sendable {
         m.m22 = CGFloat(2 * near / (f.top - f.bottom))
         m.m31 = CGFloat((f.right + f.left) / (f.right - f.left))
         m.m32 = CGFloat((f.top + f.bottom) / (f.top - f.bottom))
-        m.m33 = CGFloat(-(far + near) / (far - near))
+        // Metal's depth runs 0 to 1, near to far, and SceneKit hands this
+        // matrix over as it is: with OpenGL's -1 to 1 everything nearer than
+        // twice the near plane was cut away.
+        m.m33 = CGFloat(-far / (far - near))
         m.m34 = -1
-        m.m43 = CGFloat(-2 * far * near / (far - near))
+        m.m43 = CGFloat(-far * near / (far - near))
         return m
     }
 
@@ -692,8 +744,10 @@ public final class ModelRenderer: @unchecked Sendable {
         var m = SCNMatrix4()
         m.m11 = CGFloat(1 / halfWidth)
         m.m22 = CGFloat(1 / halfHeight)
-        m.m33 = CGFloat(-2 / (far - near))
-        m.m43 = CGFloat(-(far + near) / (far - near))
+        // Metal's depth, 0 to 1, as above: with OpenGL's the front half of
+        // every model was missing.
+        m.m33 = CGFloat(-1 / (far - near))
+        m.m43 = CGFloat(-near / (far - near))
         m.m44 = 1
         return m
     }

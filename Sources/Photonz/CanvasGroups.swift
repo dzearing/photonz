@@ -111,7 +111,8 @@ extension CanvasNSView {
     /// a handle grab, a corner dot, the rotate knob, the travel of a move.
     /// Past it, nothing downstream has to know a turn happened at all.
     func uprightPoint(_ p: CGPoint, of id: UUID?) -> CGPoint {
-        guard let id, let document else { return p }
+        // A 3D model's box is upright on the canvas whatever card it is in.
+        guard let id, let document, !placesBySight(id) else { return p }
         return document.uprightPoint(p, in: id)
     }
 
@@ -134,7 +135,7 @@ extension CanvasNSView {
     /// A layer's own turn plus the swing of the cards above it: the turn a
     /// person actually sees it wearing, which is the one the pointer reads.
     func apparentTransform(of layer: Layer?) -> LayerTransform {
-        guard let layer else { return .identity }
+        guard let layer, !placesBySight(layer) else { return .identity }
         var transform = layer.transform
         let extra = inheritedAngle(of: layer.id)
         guard extra != 0 else { return transform }

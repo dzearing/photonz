@@ -112,6 +112,9 @@ struct EditorCommands: Commands {
         NSApp.keyWindow?.firstResponder as? NSTextView
     }
 
+    /// Whether what is picked is a 3D model.
+    private var pickedIsModel: Bool { !(editor?.placeableSolids().isEmpty ?? true) }
+
     /// The Edit menu's home for the foreground and background fills.
     ///
     /// The colour capsule appears only for the tools that paint
@@ -158,12 +161,16 @@ struct EditorCommands: Commands {
             // Photoshop's order: the reshapes first, then the flips. They put
             // the picked layer's grips in Skew & distort (`LayerReshape.swift`).
             if Experiments.shared.transformModesEnabled {
-                Button("Skew") { editor?.run(.skew) }
-                    .disabled(!(editor?.canRun(.skew) ?? false))
-                Button("Distort") { editor?.run(.distort) }
-                    .disabled(!(editor?.canRun(.distort) ?? false))
-                Button("Keystone") { editor?.run(.keystone) }
-                    .disabled(!(editor?.canRun(.keystone) ?? false))
+                // Not on a 3D model: they slant a flat picture, and a solid
+                // is turned and sized instead.
+                if !pickedIsModel {
+                    Button("Skew") { editor?.run(.skew) }
+                        .disabled(!(editor?.canRun(.skew) ?? false))
+                    Button("Distort") { editor?.run(.distort) }
+                        .disabled(!(editor?.canRun(.distort) ?? false))
+                    Button("Keystone") { editor?.run(.keystone) }
+                        .disabled(!(editor?.canRun(.keystone) ?? false))
+                }
                 if Experiments.shared.turnInDepthEnabled {
                     Button("Turn in 3D") { editor?.run(.turnIn3D) }
                         .disabled(!(editor?.canRun(.turnIn3D) ?? false))
@@ -173,8 +180,11 @@ struct EditorCommands: Commands {
                 // rows a right click on the chip offers (`TransformReset.swift`).
                 Button("Reset Size") { editor?.run(.resetSize) }
                     .disabled(!(editor?.canRun(.resetSize) ?? false))
-                Button("Reset Skew & Distort") { editor?.run(.resetSkewAndDistort) }
-                    .disabled(!(editor?.canRun(.resetSkewAndDistort) ?? false))
+                // A model skewed before this still has a way back.
+                if !pickedIsModel || editor?.canRun(.resetSkewAndDistort) == true {
+                    Button("Reset Skew & Distort") { editor?.run(.resetSkewAndDistort) }
+                        .disabled(!(editor?.canRun(.resetSkewAndDistort) ?? false))
+                }
                 if Experiments.shared.turnInDepthEnabled {
                     Button("Reset 3D") { editor?.run(.reset3D) }
                         .disabled(!(editor?.canRun(.reset3D) ?? false))
@@ -2309,6 +2319,14 @@ struct EditorCommands: Commands {
                 Divider()
                 Button("No Face") { editor?.run(.putOnFace, ["face": .string("none")]) }
                     .disabled(!(editor?.canRun(.putOnFace) ?? false))
+            }
+            // A picked 3D model placed in one press, the two buttons on its
+            // selection chip (`EditorState+SolidPlacement`).
+            if Experiments.shared.transformModesEnabled {
+                Button(PlacementAction.sitOnFloor.title) { editor?.run(.sitOnFloor) }
+                    .disabled(!(editor?.canRun(.sitOnFloor) ?? false))
+                Button(PlacementAction.frameToFit.title) { editor?.run(.frameToFit) }
+                    .disabled(!(editor?.canRun(.frameToFit) ?? false))
             }
             // The scene's camera and light, right under the rows that put
             // things in it, near the top of a menu long enough to scroll.

@@ -240,11 +240,11 @@ extension CanvasNSView {
            moveDrag == nil, resizeDrag == nil, transformDrag == nil,
            let id = selectedLayerID, let layer = document?.canvasLayer(id: id), !layer.isLocked,
            let delta = Nudge.delta(keyCode: event.keyCode, large: coarseNudge, grid: nudgeGrid,
-                                   from: layer.withoutSlack(layer.frame).origin) {
+                                   from: seenBox(of: layer).origin) {
             // The box you see, because that is what every commit out of this
             // view carries (`EditorState.storedCanvasFrame` puts the slack of
             // a text box back).
-            let frame = layer.withoutSlack(layer.frame).offsetBy(dx: delta.dx, dy: delta.dy)
+            let frame = seenBox(of: layer).offsetBy(dx: delta.dx, dy: delta.dy)
             selectedLayerFrame = frame
             onFrameCommit(id, frame)
             announceNudge()

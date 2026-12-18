@@ -350,7 +350,17 @@ extension PhotonzDocument {
     /// `canvasOrigin`. A group carries everything inside it, in one number
     /// changing rather than one per child — which is what makes dragging a
     /// whole grouped card across the canvas free.
+    ///
+    /// A 3D model goes by the box it is drawn in (`SolidPlacement.swift`),
+    /// which is the box everything that lines layers up reads.
     public mutating func moveLayer(id: UUID, toCanvasOrigin canvasOrigin: CGPoint) {
+        if let box = drawnSolidBox(of: id), let origin = parentOrigin(of: id) {
+            guard abs(box.minX - canvasOrigin.x) > 0.05 || abs(box.minY - canvasOrigin.y) > 0.05,
+                  let frame = placing(id, { $0.offsetBy(dx: canvasOrigin.x - $0.minX, dy: canvasOrigin.y - $0.minY) })
+            else { return }
+            updateLayer(id: id) { $0.frame = frame.offsetBy(dx: -origin.x, dy: -origin.y) }
+            return
+        }
         guard let current = canvasBounds(of: id) else { return }
         let delta = CGPoint(x: canvasOrigin.x - current.origin.x,
                             y: canvasOrigin.y - current.origin.y)

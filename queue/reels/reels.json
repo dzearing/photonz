@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-18-sizing-and-turning-a-3d-model-on-the-canvas.mp4",
+    "title": "Sizing and turning a 3D model on the canvas",
+    "added": "2026-12-18T22:52:08.331Z",
+    "task": "placing-a-3d-model-on-the-canvas-has-its-own-cle",
+    "madeOn": "0.31.0, probe build, Next defaults",
+    "kind": "after",
+    "notes": "One take in the app: size by a corner, turn in 3D, size again, roll, Sit on Floor, Frame to Fit. The box stays on the block and nothing is cut."
+  },
+  {
     "file": "2026-12-18-sports-car-last-15-s-car-leaning-off-the-floor-draft-2.mp4",
     "title": "Sports car, last 15 s, car leaning off the floor (draft 2)",
     "added": "2026-12-18T14:48:54.632Z",

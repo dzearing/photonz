@@ -81,6 +81,8 @@ struct CanvasView: NSViewRepresentable {
     /// A reset row of the chip's right-click menu, on the layer it was opened
     /// over (`EditorState+TransformReset`).
     var onTransformReset: (TransformReset, UUID) -> Void = { _, _ in }
+    /// Sit on Floor or Frame to Fit, off a 3D model's chip.
+    var onPlaceSolid: (PlacementAction, UUID) -> Void = { _, _ in }
     /// Styled content the active tool draws (color/width from the style
     /// popover), so the drag preview matches what commit will rasterize.
     let annotationContent: AnnotationContent?
@@ -542,6 +544,7 @@ struct CanvasView: NSViewRepresentable {
         view.onLeaveOriginalSpace = onLeaveOriginalSpace
         view.canvasMenu = canvasMenu
         view.onTransformResetRow = onTransformReset
+        view.onPlaceSolid = onPlaceSolid
         view.onDragBegin = onDragBegin
         view.onFramePreview = onFramePreview
         view.onFrameCommit = onFrameCommit
@@ -1989,10 +1992,6 @@ final class CanvasNSView: NSView {
             CGPoint(x: snapped.origin.x - plan.bounds.origin.x,
                     y: snapped.origin.y - plan.bounds.origin.y)
         }
-        /// Where each member sits right now, or nil before the drag moved.
-        var liveOrigins: [UUID: CGPoint]? {
-            moved ? plan.origins(movingBoundsTo: snapped.origin) : nil
-        }
     }
     var multiMove: MultiMoveDrag?
 
@@ -2030,6 +2029,8 @@ final class CanvasNSView: NSView {
         var grabOffset: CGPoint = .zero
     }
     var resizeDrag: ResizeDrag?
+    /// Where a 3D model last settled in a drag (`CanvasSolidPlacement`).
+    var settledSolid: [UUID: (target: CGRect, box: CGRect)] = [:]
 
     /// In-flight pull on one of the four dots inside a shape's corners
     /// (`next-corner-handles`).
@@ -2130,6 +2131,10 @@ final class CanvasNSView: NSView {
     let chipPickedLayer = CAShapeLayer()
     let chipIconsLayer = CAShapeLayer()
     let chipPickedIconLayer = CAShapeLayer()
+    /// Sit on Floor's icon while a lit floor holds the picked 3D model.
+    let chipHeldIconLayer = CAShapeLayer()
+    /// The hairline between a 3D model's modes and its placing buttons.
+    let chipDividerLayer = CAShapeLayer()
     /// The dot on a chip button whose mode has something to reset: accent
     /// ringed in white, and white ringed in the accent on the picked button.
     let chipDotsLayer = CAShapeLayer()
@@ -2141,6 +2146,8 @@ final class CanvasNSView: NSView {
     var transformResetSaidToken = 0
     var gripTagSaid: (words: String, until: Date)?
     var onTransformResetRow: (TransformReset, UUID) -> Void = { _, _ in }
+    /// A placing button on a 3D model's chip (`PlacementAction`).
+    var onPlaceSolid: (PlacementAction, UUID) -> Void = { _, _ in }
     let gripTagLayer = CAShapeLayer()
     let gripTagTextLayer = CATextLayer()
     /// The tag above a shape picked in an icon (`CanvasSelectionGrips`).
@@ -2213,7 +2220,7 @@ final class CanvasNSView: NSView {
     /// (`spaceHandlePoint`), and every square drawn there is a square a press
     /// takes.
     func handleSpacePoint(_ p: CGPoint, layer: Layer?) -> CGPoint {
-        guard let layer else { return p }
+        guard let layer, !placesBySight(layer) else { return p }
         if let back = spaceHandlePoint(p, layer: layer) { return back }
         return CanvasPointer.handleSpacePoint(uprightPoint(p, of: layer.id), layer: layer)
     }
@@ -2828,6 +2835,14 @@ final class CanvasNSView: NSView {
         if bounds.size != lastReportedSize {
             lastReportedSize = bounds.size
             onViewSizeChange(bounds.size)
+            // A canvas just put back (Done in the modelling view) drew its
+            // labels before it had a size, and one that comes back to the size
+            // it left never hears of a new view: the tag under the box stayed
+            // at the window's edge.
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            refreshLayerSelectionDisplay()
+            CATransaction.commit()
         }
     }
 

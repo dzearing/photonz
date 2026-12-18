@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.0598,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T18:31:06.069Z",
-  "updated": "2026-12-18T18:31:06.659Z",
+  "updated": "2026-12-18T22:52:08.957Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-18: \"when sizing 3d items in the frame, the positioning tools are confusing. the object goes out of the positioning boundaries, the object is treated like any other 2d object, we show 2d effects like skewing and such, when i want to say it might make more sense ot have better placement tools for 3d (sitll consistent, just more prescriptive.) sometimes i use the 3d or scaling tools, i rotate it, the edges of the object get clipped. That makes no sense and is utterly unpredictable.\"\n\nFolds in two loop-filed p2 tasks, dropped in favour of this one:\n- a-modelled-solid-back-on-the-picture-is-picked-b: the box doesn't match the drawn solid after Done.\n- a-modelled-solid-placed-on-the-canvas-under-the: under a scene light and turned camera, the model draws much larger than its box and off to one side.\nRead their notes and logs for causes already found.\n\nFrom code (not run): Sources/Photonz/CanvasSelectionGrips.swift:41-50 offeredTransformModes. .reshape (Skew & distort) is gated on layer.canBeReshaped, so check what canBeReshaped says for a solid layer; the user says skewing is offered. .space (3D turn) is offered whenever turnInDepth is on, for any layer. Clipping suspect: the solid is rendered into the layer's frame rect, and a turn in depth or a scale doesn't grow that rect to the projected bounds. Not confirmed.\n\nRelated: a-model-stands-on-the-floor-in-one-shared-3d-wor (0.065, the car reel lean) is the same family, a model layer turned in its own coordinates. Keep the two consistent: turning the model in its layer vs moving the scene camera. Name which tool does what in the audit.",
@@ -30,6 +30,64 @@
     {
       "t": "2026-12-18T18:31:06.658Z",
       "note": "seq 517.5 -> 0.0598"
+    },
+    {
+      "t": "2026-12-18T19:20:52.388Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T19:22:59.673Z",
+      "note": "Reproduced (1) and (2) with modeler-door-walk at 11:30 local: selection box 512 x 256 while the block is drawn about 590 x 294 round it, and the chip offers Skew & distort. Cause of (1): the box is the model's flat front (fitted width x height), but its near face stands toward the viewer, so perspective draws it bigger. Cause of (3), from code: the model's picture is its frame plus half its longer side, whatever its depth."
+    },
+    {
+      "t": "2026-12-18T19:27:06.259Z",
+      "note": "Reproduced case 4 (scene light, camera turned): the selection box hangs on the wall while the block stands on the floor, hundreds of points away (modeler-blend-edge-ends-walk, w-iso; the chip offers Skew & distort there too)."
+    },
+    {
+      "t": "2026-12-18T19:32:02.585Z",
+      "note": "Reproduced case 3, measured over a block 2:1 in front and 1.8 times as deep as wide: at 100 % swing 45 cuts 265 px of a 480 x 360 canvas and tip 30 cuts 233; at 150 % swing 20 already cuts 94; at 200 % swing 10 cuts 466 and tip 30 cuts 8,864. Over every 15 degrees of tip and swing 290 of 312 turns are cut, worst 4,346 px (tip -90, swing -30)."
+    },
+    {
+      "t": "2026-12-18T19:42:19.585Z",
+      "note": "Found the second way a model is cut: ModelRenderer's projection matrices were OpenGL's (depth -1 to 1) and SceneKit hands them to Metal (0 to 1) as they are, so everything nearer than about twice the near plane was sliced off as a model grew, and with perspective 0 the whole front half of every model was missing. Both matrices are Metal's now."
+    },
+    {
+      "t": "2026-12-18T20:37:02.373Z",
+      "note": "Found by hand in the probe and fixed: a model rolled with the knob and pulled forward near the canvas edge lost a corner (only the part landing on the canvas is drawn, and the flat roll was left out of working that out). Test reproduced 41 pt missing before, 1.7 pt worst after."
+    },
+    {
+      "t": "2026-12-18T20:41:44.682Z",
+      "note": "Also found and fixed: under a real light the turn knob (and Rotation) did nothing to a solid, since the lit room was never told the flat turn. A lit block now rolls by exactly the turn asked for and its box follows within 2 pt."
+    },
+    {
+      "t": "2026-12-18T22:52:08.418Z",
+      "note": "Found by hand and fixed: Align, Space Evenly, Center on the Artboard and group or copy drags put a turned model beside where it should land, because its drawn box changes size as it crosses the picture (about 47 pt narrower after one align). They now ask again until it holds still; tests failed first, then land within 0.1 pt."
+    },
+    {
+      "t": "2026-12-18T22:52:08.509Z",
+      "note": "Found and fixed: a corner radius on a model's layer cut its picture. It is no longer a mask for a model and the row is not offered on one."
+    },
+    {
+      "t": "2026-12-18T22:52:08.600Z",
+      "note": "Found and fixed: after Done the size tag sat at the window's left edge instead of under the box, because the canvas placed it before it had a size."
+    },
+    {
+      "t": "2026-12-18T22:52:08.687Z",
+      "note": "Chose hiding Skew, Distort and Keystone for a model over dimming them, because they never apply to one. Chose the bottom of the picture as the floor where no light gives one. Chose side handles that keep proportions, because a solid is made to real sizes. Extruded text and device frames keep their own sizing: never cut, never offered skew."
+    },
+    {
+      "t": "2026-12-18T22:52:08.777Z",
+      "note": "Which tool does what: 3D grips, Tip and Swing turn the object; the Camera looks from elsewhere and leaves it alone."
+    },
+    {
+      "t": "2026-12-18T22:52:08.868Z",
+      "note": "Looked at my own pictures: the box touches the drawn block on all four sides at rest, turned, 1519 wide, lit, lit with a turned camera, rolled, and held mid drag alone, in a group and as a copy. Noticed and left: a chip above the window is out of sight, as for any layer; the box moves to the lit place a few seconds before the first lit picture lands."
+    },
+    {
+      "t": "2026-12-18T22:52:08.956Z",
+      "note": "owns no walks; the ones it names are examples"
     }
-  ]
+  ],
+  "started": "2026-12-18T19:20:52.387Z",
+  "walks": []
 }

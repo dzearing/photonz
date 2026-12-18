@@ -5863,6 +5863,9 @@ final class EditorState {
     /// gains the slack again at `storedCanvasFrame`.
     func canvasFrame(of id: UUID) -> CGRect? {
         guard let layer = document?.layer(id: id) else { return nil }
+        // A 3D model's is the box it is drawn in, not the one it is stored in
+        // (`EditorState+SolidPlacement`).
+        if let seen = seenSolidBox(of: id) { return seen }
         if let frame = previewMoves[id] { return layer.withoutSlack(frame) }
         return canvasGeometryDocument?.canvasLayer(id: id).map { layer.withoutSlack($0.frame) }
     }
@@ -5873,6 +5876,7 @@ final class EditorState {
     /// room they are drawn in.
     func storedCanvasFrame(_ frame: CGRect, of id: UUID) -> CGRect? {
         guard let document, let layer = document.layer(id: id) else { return nil }
+        if let stored = storedSolidFrame(frame, of: id) { return stored }
         return document.parentSpaceFrame(layer.withSlack(frame), of: id)
     }
 
@@ -5936,7 +5940,8 @@ final class EditorState {
             // wide its words are, and typing one back puts the room the
             // renderer draws them in underneath it again.
             return LayerGeometrySelection.Member(id: layer.id,
-                                                 frame: layer.withoutSlack(frame),
+                                                 frame: seenSolidBoxInParent(of: layer.id)
+                                                    ?? layer.withoutSlack(frame),
                                                  editing: LayerGeometryEditing(
                                                     layer: layer, in: holder,
                                                     textTakesAHeight: Experiments.shared
@@ -6001,6 +6006,7 @@ final class EditorState {
     /// One undo step for a whole selection's worth of typed frames.
     private func commitGeometry(_ moves: [UUID: CGRect]) {
         guard !moves.isEmpty, let document else { return }
+        let moves = storingSolids(moves)
         previewMoves = [:]
         dragPreviewGeneration += 1 // cancels an in-flight preview session
         clearPreviewAfterNextFrame = dragPreview != nil
@@ -6159,6 +6165,10 @@ final class EditorState {
         // the wrong picture the moment it moves.
         guard layer.zoomCallout == nil, !layer.readsBackdrop else { return }
         if case .text = layer.content { return }
+        // Nor can a 3D model: its eye, its floor and its light all change what
+        // it looks like as it moves, so a picture of where it started is not
+        // it anywhere else.
+        if layer.isModel { return }
         // Nor can a piece inside a card that has been TURNED: the sprite is a
         // flat picture floated at the frame's own upright origin, so on a slant
         // it would sit beside the piece and upright over it, which is exactly

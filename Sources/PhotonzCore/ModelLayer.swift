@@ -228,6 +228,9 @@ extension Layer {
         ModelPose(rotationX: turn3D?.rotationX ?? 0, rotationY: turn3D?.rotationY ?? 0)
     }
 
+    /// The layer's flat turn in degrees, clockwise.
+    public var flatTurnDegrees: Double { Double(transform.rotation) * 180 / .pi }
+
     /// How a lit room's floor holds this layer (`LitFloorHold`): told to
     /// stand on it, or modelled here and carried about by no keys but a turn,
     /// in which case it rests on a floor just under it.
@@ -271,7 +274,18 @@ extension Layer {
     /// The room round a model's box its picture is drawn with, in the layer's
     /// own units: half its longer side each way, so a model swung round is not
     /// cut off at the edge of the box it stood in.
-    public var modelRoom: CGFloat { max(frame.width, frame.height) / 2 }
+    ///
+    /// The renderer works out exactly what a model needs from where its camera
+    /// stands (`PosedSolid.room`). This is what holds without one: a model
+    /// deeper than it is wide swings out by half its own diagonal.
+    public var modelRoom: CGFloat {
+        let half = max(frame.width, frame.height) / 2
+        guard let outline = model?.outline, outline.extent.x > 0 || outline.extent.y > 0 else { return half }
+        let e = outline.extent, widest = max(e.x, e.y, e.z)
+        let fit = min(Double(frame.width) / max(e.x, widest * 1e-6), Double(frame.height) / max(e.y, widest * 1e-6))
+        let reach = CGFloat(e.length * fit / 2) - min(frame.width, frame.height) / 2
+        return reach.isFinite ? max(half, reach) : half
+    }
 }
 
 extension SceneLight {

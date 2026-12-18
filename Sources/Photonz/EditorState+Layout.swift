@@ -197,25 +197,25 @@ extension EditorState {
     /// word on a button.
     func alignSelection(_ alignment: LayerAlignment) {
         guard canAlignSelection(alignment) else { return }
-        moveLayers(LayerArrangement.aligned(arrangeBoxes, to: alignment,
-                                            within: arrangeReference?.container.bounds))
+        let ids = arrangeBoxes.map(\.id), holder = arrangeReference?.container.bounds
+        moveLayers { $0.lineUp(ids, to: alignment, within: holder) }
     }
 
     /// Layer ▸ Space Evenly: the outermost two hold still and everything
     /// between them slides so the gaps match, in ONE undo step.
     func distributeSelection(_ axis: LayerDistribution) {
-        moveLayers(LayerArrangement.distributed(arrangeBoxes, along: axis))
+        let ids = arrangeBoxes.map(\.id)
+        moveLayers { $0.spaceOut(ids, along: axis) }
     }
 
-    /// One undo step for a whole set of moves. Each layer is placed at an
-    /// origin worked out from where everything was BEFORE the command, so the
-    /// order they are applied in cannot change the result.
-    private func moveLayers(_ moves: [UUID: CGPoint]) {
-        guard !moves.isEmpty else { return }
+    /// One undo step for a whole set of moves, and none for a command that
+    /// moves nothing.
+    private func moveLayers(_ arrange: (inout PhotonzDocument) -> Void) {
+        guard var arranged = document else { return }
+        arrange(&arranged)
+        guard arranged != document else { return }
         discardDragPreview()
-        perform { document in
-            for (id, origin) in moves { document.moveLayer(id: id, toCanvasOrigin: origin) }
-        }
+        perform { $0 = arranged }
     }
 
     // MARK: - Groups (Next flag `next-layer-groups`)
