@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T05:38:42.446Z",
-  "updated": "2026-12-18T05:38:42.677Z",
+  "updated": "2026-12-18T05:39:23.175Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-17 21:36: \"i can't snap to the vertex here. Usually i can, so something is broken.\" Screenshot queue/audits/2026-12-17-user-vertex-snap-missed.png (Photonz Dev built 21:03 from 2a78fb17e). The Line tool is mid-draw from the tall block's bottom-left corner. It shows a red axis hint at 3.64 m and stops short of the inner corner where the lower block's top meets the tall block's vertical edge. Earlier lines fan out from the same start on the side wall.\n\nNOT reproduced by the intake window. Suspects, in order:\n1. 0b2c24995 (20:17 today, 'edges that close an area make a face'). The Line tool now lands each click's segment at once and carries on with lineCarriesOn = (face, plane, from), Sources/PhotonzCore/ModelerSession.swift (the line click path near 'Edges first, faces follow'). The carried segment stays on the FIRST click's plane. Snap candidates come from ModelerPicker.snapPoints(on: plane), Sources/PhotonzCore/ModelerInference.swift:139, which keeps only points with plane.distance < 1e-6. A corner off that plane is never offered. The same commit edited ModelerInferenceTests (points[1] -> points[0] after carry-on).\n2. 06caa84a1 (09:36 today) replaced body.vertices with seenCorners in snapPoints. On an unsoftened body seenCorners is every vertex (ModelerSession.swift around line 259), so this is unlikely unless the model has a round or bevel.\n3. The plane filter has always existed: if the target corner was never on the drawing plane, 'usually' may be cases where it was. Then the fix is still SketchUp's rule, that any visible endpoint wins and takes the line off the plane, but say so in the audit.\n\nTrap: don't undo the per-click landing that closes faces (the user asked for it in edges-that-close-an-area-make-a-face-sketchup-st, done). Fix snapping inside it.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-18T05:38:42.676Z",
       "note": "seq 409.84375 -> 0.058"
+    },
+    {
+      "t": "2026-12-18T05:39:23.174Z",
+      "note": "Intake: the user's next screenshot (queue/audits/2026-12-17-user-delete-line-ignored.png, same model a minute later) shows the lower block has a ROUNDED end. The body is softened, so suspect 2 (06caa84a1: snapPoints reads seenCorners and hides corners a round replaced, and pieces of soft lines) is live on this model. Check that hiddenVertices doesn't hide corners far from the round."
     }
   ]
 }

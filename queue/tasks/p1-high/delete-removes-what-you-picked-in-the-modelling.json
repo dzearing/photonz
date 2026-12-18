@@ -1,0 +1,36 @@
+{
+  "id": "delete-removes-what-you-picked-in-the-modelling",
+  "title": "Delete removes what you picked in the modelling view: a line, an edge, a face, several at once",
+  "goal": "In the modelling view a person picks a line and presses Delete, and nothing happens. Delete must remove whatever is picked, as in SketchUp: a loose line goes away; an edge that splits a face goes and the two pieces become one face again; a face goes and leaves its edges; several picks go together in one undo step.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.0585,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T05:39:22.806Z",
+  "updated": "2026-12-18T05:39:23.033Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER, 2026-12-17 21:38: \"i select a line, hit delete, doesn't get deleted.\"\n\nCause, from code (key handling read, not run): Sources/Photonz/Modeler/ModelerController.swift:997-1003 handles keyCode 51/117 as 'Delete: what was typed, else the picked guide'. It calls deletePickedGuide() when a guide is picked and deleteTyped() otherwise. A picked edge or face is never deleted. Removing an edge exists only through the Eraser tool: ModelerBody.erase(edge:) in Sources/PhotonzCore/ModelerImprint.swift:115, which merges the two pieces of a face. So this is a missing route, not a regression; Delete has never removed model geometry.\n\nTraps:\n- Picks can be a piece of a rounded edge; the session keeps which piece was clicked while the pick stays the edge (06caa84a1). Delete on a round should remove the softening (Make Sharp), not the underlying edge, or say what it does.\n- Removing a bounding edge opens the solid; check() refuses an unsound body. Pick SketchUp's behaviour (faces go too) and keep the body valid as an open shell, or refuse with a clear sentence. Decide and log, no card.\n- Keep it one History step.",
+  "acceptance": [
+    "Reproduce first in the probe: draw a line across a face (the user's screenshot queue/audits/2026-12-17-user-delete-line-ignored.png shows a picked diagonal on a block's side), pick it with Select, press Delete and Forward Delete, and record that nothing changes.",
+    "After the fix, Delete and Forward Delete remove the pick with SketchUp's rules:\n- a loose line is removed;\n- an edge dividing two coplanar pieces of one face is removed, and the pieces merge (the Eraser tool's erase(edge:) already does this, so reuse it);\n- an edge that bounds a solid takes the faces that needed it, as SketchUp does;\n- a face goes and leaves its edges;\n- a vertex pick removes its loose edges.",
+    "A box or Shift pick of many edges and faces is removed in one step, and one Command Z brings all of it back.",
+    "Delete still deletes typed digits while a size is being typed, and still deletes a picked guide, as today. Delete with nothing picked does nothing, without beeping.",
+    "Edit > Delete in the menu bar and the right-click menu both offer Delete for a picked edge or face (Photoshop and SketchUp parity), enabled only when something is picked.",
+    "Core tests in PhotonzCore for each case (loose line, dividing edge, bounding edge, face, multi-pick, undo).",
+    "The agent can do the same through model_solid or a run_command; say which in the audit.",
+    "Audit under queue/audits/ with before and after screenshots. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T05:39:22.808Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-18T05:39:23.031Z",
+      "note": "seq 409.84375 -> 0.0585"
+    }
+  ]
+}
