@@ -10,30 +10,33 @@ import Foundation
 // own edges, or both (a line across an L's notch closes a triangle against the
 // L's two inside edges).
 //
-// One pass, on the plane drawn on:
+// In order, on the plane drawn on:
 //
 // 1. Every edge already lying in the plane is split where a new stroke meets
 //    it, and the strokes are cut at every corner and crossing.
-// 2. The plane's edges near the strokes (everything joined to them, and the
-//    faces of the plane they run inside) are traced as a planar arrangement,
-//    loose ends left out, the way `facesFromHalves` traces a face's pieces.
-// 3. Each area traced is: a piece of a face of the plane it lies inside (that
-//    face is rebuilt from its pieces, which is how a line across a face splits
-//    it), under a face looking the other way (left alone), or open plane. An
-//    open area a new stroke bounds becomes a face looking the plane's way.
-// 4. A new face shares the edges it closes against when they are free (loose,
-//    or the edge of one face looking the same way on the far side). An edge a
-//    solid already uses twice cannot take a third face, so such a face gets
-//    its own copy of every edge and corner, lying exactly on the solid's: a
-//    sheet that push-pulls on its own, and fills into the solid where its
-//    walls land on the solid's (`fuseOnto` in push-pull).
+// 2. The plane's edges near the strokes are gathered: everything joined to
+//    them, and the faces of the plane they run inside.
+// 3. Each face of the plane the strokes run inside is divided on its own
+//    (`divide`), from its own outline and the strokes in it and nothing else.
+//    Two solids standing against each other leave two edges lying on one
+//    another in the plane; tracing the whole plane at once met them, gave up,
+//    and left every line across the wall loose (the user's, 2026-12-17).
+// 4. Areas no face covers that a stroke bounds become faces looking the
+//    plane's way (`closeOpenAreas`), traced on a copy in which corners in one
+//    place are one corner and edges in one place one edge. A new face shares
+//    the edges it closes against when they are free (loose, or the edge of one
+//    face looking the same way on the far side). An edge a solid already uses
+//    twice cannot take a third face, so such a face gets its own copy of every
+//    edge and corner, lying exactly on the solid's: a sheet that push-pulls on
+//    its own, and fills into the solid where its walls land on the solid's
+//    (`fuseOnto` in push-pull).
 // 5. A stroke that made or split no face is kept whole as loose edges
 //    (`looseEdges`), drawn and snapped to, to be closed by a later stroke; a
 //    stroke that did make one drops its loose ends (the overshoot past a face
 //    a line was drawn across, as before).
 //
 // Everything is checked afterwards like any other step: a sound body or no
-// change at all. Tests: `ModelerCloseLoopTests`.
+// change at all. Tests: `ModelerCloseLoopTests`, `ModelerLineSplitTests`.
 
 extension ModelerBody {
 
@@ -203,145 +206,35 @@ extension ModelerBody {
         }
         guard !newEdges.isEmpty else { return ([], 0) }
 
-        // 3. The edges to trace: everything joined to the strokes in the
-        // plane, and every loop of a face of the plane they touch or run in.
-        let allPlane = Set(planeEdges + newEdges)
-        var byVertex: [Int: [Int]] = [:]
-        for eid in allPlane {
-            guard let e = edges[eid] else { continue }
-            byVertex[e.start, default: []].append(eid)
-            if e.end != e.start { byVertex[e.end, default: []].append(eid) }
-        }
+        // 3. Every face the strokes run inside is divided on its own outline.
+        // What stands beside it or lies against it (another solid's edges
+        // along the same seam, a wall run through it) has no say in it.
         let planeFaces = faces.keys.sorted().compactMap { fid in faceLies(fid, in: plane, tol: tol).map { (fid, $0) } }
-        func flatLoops(_ fid: Int) -> [[(Double, Double)]] {
-            (faces[fid]?.loops ?? []).map { polygon(of: $0, detail: .standard).map(plane.local) }
-        }
         func inside(_ q: (Double, Double), _ loops: [[(Double, Double)]]) -> Bool {
             guard let outer = loops.first, ModelerTriangulate.contains(outer, q, strictly: true) else { return false }
             return !loops.dropFirst().contains { ModelerTriangulate.contains($0, q, strictly: false) }
         }
-        let faceLoops = Dictionary(uniqueKeysWithValues: planeFaces.map { ($0.0, flatLoops($0.0)) })
-        var traced = Set(newEdges)
-        var stack: [Int] = newEdges.flatMap { eid -> [Int] in
-            guard let e = edges[eid] else { return [] }
-            return [e.start, e.end]
-        }
-        // Faces the strokes run inside, though no edge of theirs is touched.
-        for eid in newEdges {
-            let m = plane.local(middle(of: Coedge(edge: eid, forward: true)).point)
-            for (fid, _) in planeFaces where inside(m, faceLoops[fid] ?? []) {
-                for l in faces[fid]?.loops ?? [] { for c in l where traced.insert(c.edge).inserted { stack.append(start(of: c)) } }
-            }
-        }
-        var seenV = Set<Int>()
-        var facesTaken = Set<Int>()
-        while let v = stack.popLast() {
-            guard seenV.insert(v).inserted else { continue }
-            for eid in byVertex[v] ?? [] {
-                traced.insert(eid)
-                guard let e = edges[eid] else { continue }
-                stack.append(e.start)
-                stack.append(e.end)
-                // A face of the plane walking it brings all its loops.
-                for (fid, _) in planeFaces where !facesTaken.contains(fid) {
-                    guard faces[fid]?.loops.contains(where: { l in l.contains { $0.edge == eid } }) == true else { continue }
-                    facesTaken.insert(fid)
-                    for l in faces[fid]?.loops ?? [] { for c in l where traced.insert(c.edge).inserted { stack.append(start(of: c)) } }
-                }
-            }
-        }
-
-        // Loose ends close nothing: left out of the tracing (kept as edges).
-        var degree: [Int: Int] = [:]
-        for eid in traced {
-            guard let e = edges[eid] else { continue }
-            degree[e.start, default: 0] += 1
-            degree[e.end, default: 0] += 1
-        }
-        var pruned = true
-        while pruned {
-            pruned = false
-            for eid in traced.sorted() {
-                guard let e = edges[eid], degree[e.start] == 1 || degree[e.end] == 1 else { continue }
-                degree[e.start, default: 0] -= 1
-                degree[e.end, default: 0] -= 1
-                traced.remove(eid)
-                pruned = true
-            }
-        }
-
-        // 4. Trace the areas. An edge a loop walks both ways (a stroke
-        // joining two loops) divides nothing and is left out of the tracing.
-        var regions: [(loops: [[Coedge]], area: Double, interior: (Double, Double))] = []
-        var tracing = traced
-        for _ in 0..<(tracing.count + 1) {
-            let halves = tracing.sorted().flatMap { [Coedge(edge: $0, forward: true), Coedge(edge: $0, forward: false)] }
-            guard !halves.isEmpty else { break }
-            do {
-                regions = try facesFromHalves(halves, plane: plane, outerRims: true)
-                break
-            } catch let Bridge.edge(id) {
-                tracing.remove(id)
-            } catch {
-                // The plane's edges cross where they have no corner (drawn
-                // over before loose edges were kept): nothing is closed.
-                regions = []
-                break
-            }
-        }
-
+        let faceLoops = Dictionary(uniqueKeysWithValues: planeFaces.map { fid, _ in
+            (fid, (faces[fid]?.loops ?? []).map { polygon(of: $0, detail: .standard).map(plane.local) })
+        })
         let newSet = Set(newEdges)
-        let wasLoose = looseEdges ?? []
-        var hostPieces: [Int: [(loops: [[Coedge]], area: Double)]] = [:]
-        var open: [(loops: [[Coedge]], area: Double)] = []
-        for r in regions {
-            let host = planeFaces.first { inside(r.interior, faceLoops[$0.0] ?? []) }
-            if let host {
-                // Under a face looking the other way (a solid's floor): left alone.
-                guard host.1 else { continue }
-                hostPieces[host.0, default: []].append((r.loops, r.area))
-            } else if r.loops.contains(where: { l in l.contains { newSet.contains($0.edge) } }) {
-                open.append((r.loops, r.area))
-            }
-        }
-
-        // A face of the plane the strokes divided is rebuilt from its pieces.
+        let lines = newEdges + (looseEdges ?? []).sorted().filter { !newSet.contains($0) && edgeLies($0, in: plane, tol: tol) }
+        let mids = lines.map { plane.local(middle(of: Coedge(edge: $0, forward: true)).point) }
         var made: [Int] = []
-        for (fid, pieces) in hostPieces.sorted(by: { $0.key < $1.key }) {
-            let touched = pieces.contains { p in p.loops.contains { l in l.contains { newSet.contains($0.edge) || wasLoose.contains($0.edge) } } }
-            guard touched, let original = faces[fid] else { continue }
-            let whole = area(of: fid)
-            let sum = pieces.reduce(0) { $0 + $1.area }
-            guard abs(sum - whole) <= max(1e-9, 1e-6 * whole) else {
-                throw ModelerError.wouldBreak("the pieces of the face do not cover it")
-            }
-            for (i, p) in pieces.sorted(by: { $0.area > $1.area }).enumerated() {
-                if i == 0 {
-                    faces[fid] = Face(surface: original.surface, loops: p.loops)
-                    made.append(fid)
-                } else {
-                    made.append(addFace(original.surface, p.loops))
-                }
-            }
+        var taken = Set<Int>()
+        for (fid, sameWay) in planeFaces where sameWay {
+            let loops = faceLoops[fid] ?? []
+            let inner = lines.indices.filter { inside(mids[$0], loops) }.map { lines[$0] }
+            guard inner.contains(where: newSet.contains) else { continue }
+            made += divide(fid, by: inner, taken: &taken)
         }
 
-        // An open area a stroke closed becomes a face looking the plane's
-        // way, sharing the edges it closes against where they are free.
-        for r in open.sorted(by: { $0.area > $1.area }) {
-            let uses = edgeUses()
-            let free = r.loops.allSatisfy { l in
-                l.allSatisfy { c in
-                    let list = uses[c.edge] ?? []
-                    return list.isEmpty || (list.count == 1 && list[0].forward != c.forward)
-                }
-            }
-            if free {
-                made.append(addFace(.plane(plane), r.loops))
-            } else {
-                // Its own copy: the loose lines it closed are its edges now.
-                for l in r.loops { for c in l { looseEdges?.remove(c.edge) } }
-                made.append(addFace(.plane(plane), ownCopy(of: r.loops)))
-            }
+        // 4. An open area a stroke closed becomes a face looking the plane's
+        // way. An area under a face looking the other way (a solid's floor)
+        // is left alone.
+        let covered = { (q: (Double, Double)) in planeFaces.contains { inside(q, faceLoops[$0.0] ?? []) } }
+        if newEdges.indices.contains(where: { !covered(mids[$0]) }) {
+            made += closeOpenAreas(strokes: newSet, on: plane, covered: covered)
         }
 
         // 5. Loose ends: kept whole when nothing closed, else trimmed.
@@ -352,20 +245,268 @@ extension ModelerBody {
         return (made, newEdges.count)
     }
 
-    /// Loops given corners and edges of their own, lying where the given
-    /// ones lie.
-    mutating func ownCopy(of loops: [[Coedge]]) -> [[Coedge]] {
+    /// Divides flat face `fid` by `lines`, edges running inside it, whose
+    /// ends are taken to the face's own corners where they lie on them (a
+    /// corner of another solid can be in the same place). A line used by a
+    /// face before this one (`taken`) is copied. Returns the pieces, the
+    /// largest keeping the face's number, or none, changing nothing, when the
+    /// lines divide nothing.
+    private mutating func divide(_ fid: Int, by lines: [Int], taken: inout Set<Int>) -> [Int] {
+        guard let face = faces[fid], case .plane(let plane) = face.surface else { return [] }
+        let saved = self
+        let tol = Self.imprintTolerance
+        let own = face.loops.flatMap { $0 }
+        let corners = Set(own.map(start(of:))).sorted()
+        func home(_ v: Int) -> Int {
+            if corners.contains(v) { return v }
+            let p = position(v)
+            return corners.first { (position($0) - p).length <= tol } ?? v
+        }
+        var cuts: [Int] = []
+        for id in lines {
+            guard var e = edges[id] else { continue }
+            e.start = home(e.start)
+            e.end = home(e.end)
+            if taken.contains(id) {
+                cuts.append(addEdge(e.curve, e.start, e.end))
+            } else {
+                edges[id] = e
+                cuts.append(id)
+            }
+        }
+        // A loose end divides nothing, and neither does what it hangs from.
+        var degree: [Int: Int] = [:]
+        for v in corners { degree[v] = 2 }
+        for id in cuts { if let e = edges[id] { degree[e.start, default: 0] += 1; degree[e.end, default: 0] += 1 } }
+        var pruned = true
+        while pruned {
+            pruned = false
+            for (i, id) in cuts.enumerated().reversed() {
+                guard let e = edges[id], degree[e.start] == 1 || degree[e.end] == 1 else { continue }
+                degree[e.start, default: 0] -= 1
+                degree[e.end, default: 0] -= 1
+                cuts.remove(at: i)
+                pruned = true
+            }
+        }
+        // A line the tracing walks both ways (joining a hole to the outline)
+        // divides nothing either: it is left out and the pieces traced again.
+        var pieces: [(loops: [[Coedge]], area: Double, interior: (Double, Double))] = []
+        while !cuts.isEmpty {
+            do {
+                pieces = try facesFromHalves(own + cuts.flatMap { [Coedge(edge: $0, forward: true), Coedge(edge: $0, forward: false)] }, plane: plane)
+                break
+            } catch let Bridge.edge(id) {
+                guard let i = cuts.firstIndex(of: id) else { break }
+                cuts.remove(at: i)
+            } catch {
+                break
+            }
+        }
+        let flat = face.loops.map { ModelerTriangulate.signedArea(polygon(of: $0, detail: .standard).map(plane.local)) }
+        let whole = flat.reduce(0, +)
+        guard pieces.count >= 2, abs(pieces.reduce(0) { $0 + $1.area } - whole) <= max(1e-9, 1e-6 * whole) else {
+            self = saved
+            return []
+        }
+        taken.formUnion(cuts)
+        var made: [Int] = []
+        for (i, p) in pieces.enumerated() {
+            if i == 0 {
+                faces[fid] = Face(surface: face.surface, loops: p.loops)
+                made.append(fid)
+            } else {
+                made.append(addFace(face.surface, p.loops))
+            }
+        }
+        return made
+    }
+
+    /// Makes a face of every area of `plane` no face covers that the new
+    /// `strokes` bound, sharing the edges it closes against where they are
+    /// free. Traced on a copy where corners in one place are one corner,
+    /// edges lying on each other are one edge, and edges are cut where others
+    /// meet them: two solids touching or run into each other have edges that
+    /// share a line and not a corner.
+    private mutating func closeOpenAreas(strokes: Set<Int>, on plane: ModelerPlane,
+                                         covered: ((Double, Double)) -> Bool) -> [Int] {
+        let tol = Self.imprintTolerance
+        let uses = edgeUses()
+        // A free edge stands for those lying on it.
+        let ids = edges.keys.filter { edgeLies($0, in: plane, tol: tol) }.sorted {
+            let a = uses[$0]?.count ?? 0, b = uses[$1]?.count ?? 0
+            return a != b ? a < b : $0 < $1
+        }
+        struct Run {
+            var id: Int
+            var curve: Curve2
+            var lo: (Double, Double)
+            var hi: (Double, Double)
+        }
+        let runs = ids.map { id -> Run in
+            let c = curve2(id, plane: plane)
+            var lo: (Double, Double), hi: (Double, Double)
+            switch c {
+            case .line(let a, let b):
+                lo = (min(a.0, b.0), min(a.1, b.1))
+                hi = (max(a.0, b.0), max(a.1, b.1))
+            case .arc(let o, let r, _, _):
+                lo = (o.0 - r, o.1 - r)
+                hi = (o.0 + r, o.1 + r)
+            }
+            return Run(id: id, curve: c, lo: (lo.0 - tol, lo.1 - tol), hi: (hi.0 + tol, hi.1 + tol))
+        }
+
+        // Corners in one place are one, the lowest numbered.
+        var t = self
+        var spots: [(id: Int, at: (Double, Double))] = []
+        var spotOf: [Int: Int] = [:]
+        for v in Set(ids.flatMap { id in edges[id].map { [$0.start, $0.end] } ?? [] }).sorted() {
+            let p = plane.local(position(v))
+            if let hit = spots.first(where: { Curve2.gap($0.at, p) <= tol }) {
+                spotOf[v] = hit.id
+            } else {
+                spots.append((v, p))
+                spotOf[v] = v
+            }
+        }
+        // Where two edges cross there is a corner too.
+        let byLeft = runs.indices.sorted { runs[$0].lo.0 < runs[$1].lo.0 }
+        for (k, i) in byLeft.enumerated() {
+            for j in byLeft[(k + 1)...] {
+                if runs[j].lo.0 > runs[i].hi.0 { break }
+                guard runs[j].lo.1 <= runs[i].hi.1, runs[i].lo.1 <= runs[j].hi.1 else { continue }
+                for p in Curve2.meetings(runs[i].curve, runs[j].curve, tol: tol) where !spots.contains(where: { Curve2.gap($0.at, p) <= tol }) {
+                    spots.append((t.addVertex(plane.point(p.0, p.1)), p))
+                }
+            }
+        }
+
+        // Each edge between those corners, once. `real` says which edge of
+        // the body a traced one is, when it is a whole one.
+        var real: [Int: Int] = [:]
+        var stroke = Set<Int>()
+        var pieces: [Int] = []
+        var between: [[Int]: [(Double, Double)]] = [:]
+        for r in runs {
+            guard let e = edges[r.id] else { continue }
+            var ts: [(t: Double, spot: Int)] = []
+            for s in spots where s.at.0 >= r.lo.0 && s.at.0 <= r.hi.0 && s.at.1 >= r.lo.1 && s.at.1 <= r.hi.1 {
+                if let u = r.curve.parameter(of: s.at, tol: tol) { ts.append((u, s.id)) }
+            }
+            ts.sort { $0.t < $1.t }
+            var spans: [(Double, Double, Int, Int)] = zip(ts, ts.dropFirst()).map { ($0.t, $1.t, $0.spot, $1.spot) }
+            if r.curve.isClosed, let first = ts.first, let last = ts.last { spans.append((last.t, first.t + 1, last.spot, first.spot)) }
+            let whole = spans.count == 1
+            for (t0, t1, a, b) in spans where r.curve.length(from: t0, to: t1) > tol * 2 {
+                let mid = r.curve.point(at: (t0 + t1) / 2)
+                let key = [min(a, b), max(a, b)]
+                if between[key]?.contains(where: { Curve2.gap($0, mid) <= tol }) == true { continue }
+                between[key, default: []].append(mid)
+                let id: Int
+                if whole {
+                    id = r.id
+                    t.edges[id]?.start = spotOf[e.start] ?? e.start
+                    t.edges[id]?.end = spotOf[e.end] ?? e.end
+                    real[id] = id
+                } else if case .arc(let c, let axis, let radius) = e.curve {
+                    // A plane curve turns the way its axis says, as its
+                    // edge runs.
+                    id = t.addEdge(.arc(centre: c, axis: axis, radius: radius), a, b)
+                } else {
+                    id = t.addEdge(.line, a, b)
+                }
+                pieces.append(id)
+                if strokes.contains(r.id) { stroke.insert(id) }
+            }
+        }
+
+        // What is joined to the strokes, with all the loops of a face it
+        // walks, less the loose ends.
+        var at: [Int: [Int]] = [:]
+        for id in pieces {
+            guard let e = t.edges[id] else { continue }
+            at[e.start, default: []].append(id)
+            if e.end != e.start { at[e.end, default: []].append(id) }
+        }
+        var traced = stroke
+        var stack = stroke.flatMap { id in t.edges[id].map { [$0.start, $0.end] } ?? [] }
+        var seen = Set<Int>()
+        var walked = Set<Int>()
+        while let v = stack.popLast() {
+            guard seen.insert(v).inserted else { continue }
+            for id in at[v] ?? [] {
+                traced.insert(id)
+                guard let e = t.edges[id] else { continue }
+                stack += [e.start, e.end]
+                for use in real[id].flatMap({ uses[$0] }) ?? [] where walked.insert(use.face).inserted {
+                    guard faceLies(use.face, in: plane, tol: tol) != nil else { continue }
+                    for c in faces[use.face]?.loops.flatMap({ $0 }) ?? [] { stack.append(spotOf[start(of: c)] ?? start(of: c)) }
+                }
+            }
+        }
+        var degree: [Int: Int] = [:]
+        for id in traced { if let e = t.edges[id] { degree[e.start, default: 0] += 1; degree[e.end, default: 0] += 1 } }
+        var pruned = true
+        while pruned {
+            pruned = false
+            for id in traced.sorted() {
+                guard let e = t.edges[id], degree[e.start] == 1 || degree[e.end] == 1 else { continue }
+                degree[e.start, default: 0] -= 1
+                degree[e.end, default: 0] -= 1
+                traced.remove(id)
+                pruned = true
+            }
+        }
+
+        // An edge a loop walks both ways (a stroke joining two loops)
+        // divides nothing and is left out of the tracing.
+        var areas: [(loops: [[Coedge]], area: Double, interior: (Double, Double))] = []
+        while !traced.isEmpty {
+            let halves = traced.sorted().flatMap { [Coedge(edge: $0, forward: true), Coedge(edge: $0, forward: false)] }
+            do {
+                areas = try t.facesFromHalves(halves, plane: plane, outerRims: true)
+                break
+            } catch let Bridge.edge(id) {
+                guard traced.remove(id) != nil else { break }
+            } catch {
+                break
+            }
+        }
+
+        var made: [Int] = []
+        for r in areas where !covered(r.interior) && r.loops.contains(where: { l in l.contains { stroke.contains($0.edge) } }) {
+            let now = edgeUses()
+            // Its edges as they are in the body, when they are whole, meet
+            // at the body's own corners, and have room for this face.
+            let shared = r.loops.allSatisfy { l in
+                l.indices.allSatisfy { i in
+                    let c = l[i], n = l[(i + 1) % l.count]
+                    guard real[c.edge] != nil, real[n.edge] != nil, end(of: c) == start(of: n) else { return false }
+                    let list = now[c.edge] ?? []
+                    return list.isEmpty || (list.count == 1 && list[0].forward != c.forward)
+                }
+            }
+            if shared {
+                made.append(addFace(.plane(plane), r.loops))
+            } else {
+                // Its own copy: the loose lines it closed are its edges now.
+                for l in r.loops { for c in l { looseEdges?.remove(c.edge) } }
+                made.append(addFace(.plane(plane), ownCopy(of: r.loops, in: t)))
+            }
+        }
+        return made
+    }
+
+    /// Loops of `body` (this one, or one like it) given corners and edges of
+    /// their own here, lying where the given ones lie.
+    mutating func ownCopy(of loops: [[Coedge]], in body: ModelerBody) -> [[Coedge]] {
         var vmap: [Int: Int] = [:]
         var emap: [Int: Int] = [:]
         for l in loops {
-            for c in l {
-                guard let e = edges[c.edge] else { continue }
-                for v in [e.start, e.end] where vmap[v] == nil { vmap[v] = addVertex(position(v)) }
-            }
-        }
-        for l in loops {
             for c in l where emap[c.edge] == nil {
-                guard let e = edges[c.edge] else { continue }
+                guard let e = body.edges[c.edge] else { continue }
+                for v in [e.start, e.end] where vmap[v] == nil { vmap[v] = addVertex(body.position(v)) }
                 emap[c.edge] = addEdge(e.curve, vmap[e.start] ?? e.start, vmap[e.end] ?? e.end)
             }
         }

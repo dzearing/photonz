@@ -24881,3 +24881,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Not a regression: 06caa84a1, 1ac0d05e1, c3f91275e and 2a78fb17e all miss the user's corner when the first click falls on the ground side of the block's bottom corner.
 - Tests: `ModelerLineSnapTests`. Audit: `queue/audits/2026-12-17-the-line-tool-lands-on-what-you-can-see.json`.
 - Open: the same for Rectangle, Circle, Tape and Protractor; one line closing two areas makes one face (both filed p2). `modeler-house-walk` fails on a hard-coded `Face948`.
+
+## 2026-12-18: a line across a face splits it, every time (go loop)
+
+- Three diagonals from a wall's bottom corner left the wall whole (13 faces, 13 after). The line ends were 0.0 m from the edges. Cause: two solids standing against each other keep two edges lying on one another along the seam; `closeUnchecked` traced the whole plane at once, met them and gave up on every face of it.
+- `ModelerCloseLoops.swift` now divides each face on its own outline (`divide`) and traces open areas on a welded copy (`closeOpenAreas`). Same clicks: 13, 14, 15, 16 faces, each piece picks, hovers and pushes alone.
+- A line that divides nothing is drawn in amber (`ModelerViewport.Look.looseColour`, `ModelerBody.looseLines`). Seen from under the ground, a face wins over the ground plane in front of it.
+- Tests: `ModelerLineSplitTests`, a picture test in `ModelerViewportFaceTests`. Audit: `queue/audits/2026-12-18-a-line-across-a-face-splits-it.json`.
+- Open: a shape closed against a lower block cannot be pulled past its height (filed, a-shape-drawn-against-a-lower-block-pulls-up-pas). Two known flakes seen again and logged on their tasks: the modeler fuzz, and the four 4K blueprints speed test.

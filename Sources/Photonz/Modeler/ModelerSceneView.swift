@@ -669,6 +669,10 @@ final class ModelerStage {
             Self.castNoShadow(edges)
             holder.addChildNode(edges)
         }
+        if let loose = made.loose {
+            Self.castNoShadow(loose)
+            holder.addChildNode(loose)
+        }
         if let cage = made.cage {
             Self.castNoShadow(cage)
             holder.addChildNode(cage)
@@ -687,7 +691,7 @@ final class ModelerStage {
         let made = ModelerViewport.model(cut, look: roundLook)
         ModelerViewport.categorize(made, slot: slot)
         let node = SCNNode()
-        for part in [made.faces, made.depth, made.edges, made.cage].compactMap({ $0 }) {
+        for part in [made.faces, made.depth, made.edges, made.loose, made.cage].compactMap({ $0 }) {
             if part !== made.faces { Self.castNoShadow(part) }
             node.addChildNode(part)
         }
@@ -699,7 +703,7 @@ final class ModelerStage {
         hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
         dashedAt = distance
         dashedDark = look.dark
-        if let runs = shape?.shape.runs, let node = ModelerViewport.hiddenEdges(runs, look: look, distance: distance) {
+        if let cut = shape?.shape, case let runs = cut.runs + cut.looseRuns, let node = ModelerViewport.hiddenEdges(runs, look: look, distance: distance) {
             Self.castNoShadow(node)
             ModelerViewport.setCategory(node, ModelerViewport.Category.hiddenEdges)
             hiddenNode.addChildNode(node)

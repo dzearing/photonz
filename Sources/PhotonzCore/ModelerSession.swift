@@ -364,11 +364,13 @@ public struct ModelerPicker: Sendable {
     }
 
     /// The nearest face along `ray`, or the ground where the ray meets it
-    /// first; nil when it meets neither.
+    /// first; nil when it meets neither. Looking up from under the ground,
+    /// which draws nothing from there, the model is seen through it, so a
+    /// face wins.
     public func surface(along ray: ModelerRay) -> ModelerSurfaceHit? {
         let onFace = face(along: ray)
         let ground = ray.hit(.ground)
-        if let onFace, onFace.t <= (ground ?? .infinity) + 1e-6 {
+        if let onFace, ray.direction.y > 0 || onFace.t <= (ground ?? .infinity) + 1e-6 {
             let plane = planes[onFace.face]
             var point = ray.point(at: onFace.t)
             if let plane { point = plane.project(point) }
@@ -2355,16 +2357,17 @@ extension ModelerBody {
     /// Every edge as a run of points to draw as a line, leaving out the seam
     /// a round face is closed along (it is not an edge a person sees).
     /// `sweepDetail` as `mesh(detail:cageLevel:sweepDetail:)` takes it.
-    public func edgeLines(detail: ModelerDetail, sweepDetail: ModelerDetail? = nil) -> [[Vec3]] {
+    /// Without `loose`, the loose lines are left out (`looseLines`).
+    public func edgeLines(detail: ModelerDetail, sweepDetail: ModelerDetail? = nil, loose: Bool = true) -> [[Vec3]] {
         let uses = edgeUses()
         var out: [[Vec3]] = []
         let soft = softenings?.isEmpty == false ? softened(detail: detail).lines : nil
         if let soft {
             out = soft
             // Rounds draw the faces' lines; loose lines are drawn as they are.
-            for id in wires.sorted() { out.append(samples(of: id, detail: detail)) }
+            if loose { out += looseLines(detail: detail) }
         }
-        for id in edges.keys.sorted() where soft == nil {
+        for id in edges.keys.sorted() where soft == nil && (loose || !wires.contains(id)) {
             let faces = Set((uses[id] ?? []).map(\.face))
             if faces.count == 1, (uses[id]?.count ?? 0) > 1 { continue }
             out.append(samples(of: id, detail: detail))
@@ -2372,5 +2375,12 @@ extension ModelerBody {
         for (_, m) in sweepMeshes(detail: sweepDetail ?? detail) { out += m.edgeLines }
         for id in (paths ?? [:]).keys.sorted() { out.append(pathPoints(id, detail: detail)) }
         return out
+    }
+
+    /// The lines drawn that bound no face (`wires`), as runs of points: the
+    /// view draws them apart, so a line lying over a face it does not divide
+    /// never passes for a split.
+    public func looseLines(detail: ModelerDetail) -> [[Vec3]] {
+        wires.sorted().map { samples(of: $0, detail: detail) }
     }
 }

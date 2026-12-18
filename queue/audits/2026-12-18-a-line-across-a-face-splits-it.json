@@ -1,0 +1,26 @@
+{
+  "feature": "A line drawn across a face splits it, every time",
+  "epic": "modeler-3d",
+  "summary": "Your three diagonals now make four faces you can pick, hover and push on their own: 13 faces become 14, 15 and 16, where before they stayed at 13. Your lines were never short: each end sat 0.0 m from its edge. The low block standing against the tall one left two edges lying on each other along the seam, and those made the wall refuse every line.",
+  "setup": "Photonz Dev, release Next, nothing changed from its default. In the modelling view, make a tall block, close a lower one against its foot with Line, pull it up, then push or pull any face once more.",
+  "switched": {},
+  "try": [
+    { "do": "Compare the same clicks before the fix: 13 faces, and a click picks the whole wall.", "shot": "2026-12-18-line-split-before-sc.png" },
+    { "do": "Press L and draw three lines from the wall's bottom corner: to the top edge, the top corner and the far edge. The panel says 16 faces.", "shot": "2026-12-18-line-split-three-lines-sc.png" },
+    { "do": "Press Space, then 3 for faces, and move over the pieces: only the one under the pointer is outlined.", "shot": "2026-12-18-line-split-hover-sc.png" },
+    { "do": "Click each piece: only that piece is picked.", "shot": "2026-12-18-line-split-pick-sc.png" },
+    { "do": "Press P, click a piece, type .5 and press Return: only that piece moves.", "shot": "2026-12-18-line-split-push-sc.png" },
+    { "do": "Draw a short line in the middle of the low block's top: it is amber, because it divides nothing, and hovering outlines the whole face.", "shot": "2026-12-18-line-split-loose-line-sc.png" }
+  ],
+  "evaluate": [
+    "Does every line you draw across a face split it?",
+    "Is amber clear enough as a line that has not closed anything yet?",
+    "Is the amber too loud while you are still drawing a shape line by line?"
+  ],
+  "rough": [
+    "No mock shows a line that divides nothing; amber was chosen because dashes already mean hidden edges and red, green and blue are the axes.",
+    "Plain Select shows nothing under the pointer until you click; Faces mode (3) and Push/Pull do. That is how it already was.",
+    "A shape closed against a lower block cannot be pulled higher than that block; filed as its own task, a-shape-drawn-against-a-lower-block-pulls-up-pas.",
+    "The pictures are from the probe, not Photonz Dev."
+  ]
+}

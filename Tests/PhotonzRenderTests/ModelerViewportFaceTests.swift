@@ -67,7 +67,7 @@ struct ModelerViewportFaceTests {
         let look = ModelerViewport.Look(display: display, showsEdges: true, colourHex: ModeledSolid.defaultColor,
                                         dress: dress, dark: true, scale: CGFloat(Double(ProcessInfo.processInfo.environment["PHOTONZ_FACE_SCALE"] ?? "2") ?? 2))
         let made = ModelerViewport.model(shape, look: look)
-        for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
+        for node in [made.faces, made.depth, made.edges, made.loose].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
         let camera = SCNNode()
         camera.camera = SCNCamera()
         camera.camera?.zNear = 0.01
@@ -246,5 +246,37 @@ struct ModelerViewportFaceTests {
         #expect(!materials.isEmpty)
         let twoSided = materials.allSatisfy { $0.isDoubleSided }
         #expect(twoSided)
+    }
+
+    /// Amber pixels (a loose line) and near black ones (an edge) in `image`.
+    static func inks(_ image: CGImage) -> (amber: Int, dark: Int) {
+        let (bytes, w, h) = pixels(image)
+        var amber = 0, dark = 0
+        for k in 0..<(w * h) {
+            let r = Int(bytes[k * 4]), g = Int(bytes[k * 4 + 1]), b = Int(bytes[k * 4 + 2])
+            if r > 180, g > 70, g < 160, b < 60 { amber += 1 }
+            if r < 22, g < 22, b < 22 { dark += 1 }
+        }
+        return (amber, dark)
+    }
+
+    @Test("A line that divides nothing is drawn in amber, plainly not an edge; one that splits the face is drawn as an edge")
+    func aLooseLineLooksLoose() throws {
+        let eye = SIMD3<Float>(0.5, 5, 4)
+        var loose = try Self.rectangle()
+        try loose.drawEdges([Vec3(-2, 0, -0.5), Vec3(1.2, 0, 0.6)], on: .ground)
+        #expect(loose.wires.count == 1)
+        var split = try Self.rectangle()
+        try split.drawEdges([Vec3(-2, 0, -0.5), Vec3(2, 0, 0.6)], on: .ground)
+        #expect(split.faces.count == 2)
+        for display in [ModelerDisplay.shaded, .wireframe] {
+            guard let a = Self.picture(ModelerViewport.Shape(loose), eye: eye, display: display),
+                  let b = Self.picture(ModelerViewport.Shape(split), eye: eye, display: display) else { return }
+            Self.keep(a, "loose-\(display)")
+            Self.keep(b, "split-\(display)")
+            #expect(Self.inks(a).amber > 200, "\(display) \(Self.inks(a))")
+            #expect(Self.inks(b).amber == 0, "\(display)")
+            if display == .shaded { #expect(Self.inks(b).dark > Self.inks(a).dark + 100) }
+        }
     }
 }
