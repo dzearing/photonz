@@ -25639,3 +25639,13 @@
 {"t":"2026-12-18T13:59:37.420Z","ev":"task_resequenced","id":"claude-md-says-one-thing-about-when-the-walk-che","from":760,"to":790}
 {"t":"2026-12-18T13:59:37.578Z","ev":"triage","summary":"dropped 1 (framing report that does not reproduce), filed 1 (draft floor a third as bright as the final), moved 2 to p1 (shape against a lower block, snapping for the other tools), checked 5 loop-filed p1 bugs (all real), cleared 1 leftover, acceptance added to 4, retitled 1, merged 0, reset 0, resequenced all"}
 {"t":"2026-12-18T14:00:19.096Z","ev":"digest","file":"2026-12-18.md"}
+{"t":"2026-12-18T14:00:49.361Z","ev":"task_started","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor","title":"A model stands on the floor in one shared 3D world: wheels touch the ground in every frame while the view moves round it","priority":"p1-high"}
+{"t":"2026-12-18T14:01:16.799Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
+{"t":"2026-12-18T14:05:33.564Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
+{"t":"2026-12-18T14:27:56.546Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
+{"t":"2026-12-18T14:28:23.648Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
+{"t":"2026-12-18T14:30:58.490Z","ev":"task_note","id":"a-shape-drawn-across-a-face-edge-always-lands-th"}
+{"t":"2026-12-18T14:31:09.899Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
+{"t":"2026-12-18T14:59:38.026Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
+{"t":"2026-12-18T14:59:38.108Z","ev":"task_note","id":"car-materials-and-studio-light-clear-coat-metall"}
+{"t":"2026-12-18T14:59:38.543Z","ev":"task_done","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor","from":"in_progress","note":"You were right: the car was real 3D, but the reel tilted the car itself over a level floor (8 degrees at 44 s, far tyres 61 to 91 px up). Models now stay planted through turns and camera moves; draft 3 of the whole film is on the Reels page with every tyre measured at 0.0 px. watch_video names a leaning or floating model, and the skill says to move the camera. Audit 2026-12-18-car-planted.json."}

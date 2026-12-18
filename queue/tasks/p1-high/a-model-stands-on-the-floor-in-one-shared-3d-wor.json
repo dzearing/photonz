@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T14:30:39.271Z",
-  "updated": "2026-12-18T13:59:26.467Z",
+  "updated": "2026-12-18T14:59:38.542Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"i noticed at 44s at the end, the car almost seems to be angled off the ground, its wheels are not cemented on the ground. What is going on, is this true 3d or a layer on a layer separately animated in different coordinate systems?\" Frame: queue/audits/2026-12-17-user-car-floor-speckle-44s.png (front wheels' reflections fall well below and left of the tyres; the shadow under the nose looks detached).\n\nSuspect, NOT confirmed: Scripts/sports-car-reel.mjs lines 206 to 213 key the model layer's rotationY from 38 to -58 degrees and rotationX ('tip') from -15 to -7 over the film. The glossy floor and the light come from set_light on the canvas (the lit room, Sources/PhotonzCore/LitRest.swift, LitStage.standSolid), not from the model. If rotationX tips the model inside its layer while the room's floor stays level, the car pitches 7 to 15 degrees against the floor, changing as it goes: two coordinate systems, which is what the user guessed. Check whether LitRest lets a tipped model come to rest, and whether a model layer's tip turns the object or the view. Related: 3d-models-as-layers-a-real-object-in-the-scene-l (done or open, check), the floor-2 measure in StageFloors.swift, the car reel task a-reel-of-a-highly-detailed-sports-car-being-bui.",
@@ -32,6 +32,40 @@
     {
       "t": "2026-12-18T13:59:26.466Z",
       "note": "seq 0.065 -> 10"
+    },
+    {
+      "t": "2026-12-18T14:00:49.356Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T14:01:16.797Z",
+      "note": "Read so far (not yet measured): LitStage.standSolid turns the model by the layer's tip and swing (rotation -tip, swing) and refits its size to the frame, while the floor is a level slab placed by the lowest resting foot. sports-car-reel.mjs keys tip -26 to -8, so the car should pitch against the floor. LitRest skips any piece whose keys move it unless standsOnFloor. Next: measure it."
+    },
+    {
+      "t": "2026-12-18T14:05:33.562Z",
+      "note": "MEASURED on draft 2's own file (/tmp/car/final2): the user is right. The floor is level, the car is leaned against it: 25.4 deg at 5 s, 12.0 at 22 s, 8.0 at 43.9 s. Far-side tyres float 819 mm (174-216 px), 398 mm (95-101 px), 266 mm (61-91 px) over the floor; near tyres 99, 48, 32 mm (8-32 px). Second fault: standSolid refits the car to its frame at every angle, so its scale moves 0.319 to 0.375 and the floor's height -0.279 to -0.216 m through the film. The lean is about the car's own length, whatever the swing. Plan: one size and place through a keyed turn, models can be told to stand on the floor, flights aim at where a model really stands, watch_video names a leaning or floating model, car reel uses a camera move for height."
+    },
+    {
+      "t": "2026-12-18T14:27:56.544Z",
+      "note": "Fix works on the real car: turntable keeps one size and place, fly_camera looks at the car's own middle. Chose to keep the car turning (a turntable) and move only the height to the camera over orbiting the camera, because it keeps the highlights sliding over the paint as the user saw them. Now matching draft 2's framing, then exporting the last 15 s."
+    },
+    {
+      "t": "2026-12-18T14:28:23.646Z",
+      "note": "Exporting draft 3 (whole 44 s, 1080p, planted) from /tmp/floor/car-planted.photonz since 06:35 local; draft 2 took 22 min. Landing about 07:00, /tmp/floor/car-draft3.mp4"
+    },
+    {
+      "t": "2026-12-18T14:31:09.897Z",
+      "note": "AFTER, same measure on the planted file at 5, 11, 17, 22, 28, 33, 38, 43.9 s: every tyre 0.0 mm / 0.0 px from the floor, lean 0.00 deg, one size (0.3298) and one floor height (-0.1898) throughout. watch_video 29 to 44 s: no problems, no stageFloors. (Correction: the export started 06:28 local, expected about 06:52.) CI red on main is not from this: slice 3 is ModelerFuzzTests (a-shape-drawn-across-a-face-edge-always-lands-th, logged there), slice 1 ran out of its 30 minutes (main-s-ci-goes-green-again-a-glass-test-that-fai)."
+    },
+    {
+      "t": "2026-12-18T14:59:38.024Z",
+      "note": "Looked at: the 15 s sheet (one frame a second), all 30 frames from 36 to 37 s cropped on the front tyre, the 5/22/44 s pairs and 44 s at full size. The car is level in all, each visible tyre meets its reflection. Full Scripts/test.sh green. left rough: a person has no panel control to stand a model on the floor (agents have set_model floor; a solid modelled here rests by itself when close), not filed because nobody has hit it. Speckled headlamps and rough-edged paint highlights belong to car-materials-and-studio-light and smooth-bodies-shade-smoothly. No model-eval brief run: no model_solid step, modeler_ command or answer field changed."
+    },
+    {
+      "t": "2026-12-18T14:59:38.540Z",
+      "note": "You were right: the car was real 3D, but the reel tilted the car itself over a level floor (8 degrees at 44 s, far tyres 61 to 91 px up). Models now stay planted through turns and camera moves; draft 3 of the whole film is on the Reels page with every tyre measured at 0.0 px. watch_video names a leaning or floating model, and the skill says to move the camera. Audit 2026-12-18-car-planted.json."
     }
-  ]
+  ],
+  "started": "2026-12-18T14:00:49.355Z",
+  "completed": "2026-12-18T14:59:38.541Z"
 }
