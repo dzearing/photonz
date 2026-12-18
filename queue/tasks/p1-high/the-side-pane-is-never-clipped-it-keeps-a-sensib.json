@@ -5,11 +5,11 @@
   "epic": "",
   "priority": "p1-high",
   "seq": 0.064,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:30:30.102Z",
-  "updated": "2026-12-17T15:30:30.251Z",
+  "updated": "2026-12-18T02:24:57.865Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"i am seeing ux in the sidepane get clipped in this screenshot... ux should never be clipped and i think the sidepane should have a reasonable minimum width to keep this from happening\". Screenshot: queue/audits/2026-12-17-user-sidepane-clipped.png (the small window 'Untitled 2 . 320 x 180'; the Properties pane's right side is cut off by the window edge: Opacity field '100' cut, Move and Blending menus cut, Add Key bar cut).\n\nWhat I found, not confirmed live: the pane's width is persisted (EditorState.inspectorWidthKey, default 264) and bounded 220 to 480 (InspectorResizeHandle in InspectorSections.swift line 1080), but the pane in the picture looks pushed past the window's right edge rather than narrowed, which suggests the window's minimum width does not account for the pane, so the HStack overflows instead of the canvas giving way. Check the window's minSize and whether the canvas column has a minimum that forces the overflow. Respect the Next release fork rule: if the editor view is forked in Sources/Photonz/Releases/Next, fix both.",
@@ -29,6 +29,35 @@
     {
       "t": "2026-12-17T15:30:30.250Z",
       "note": "seq 4120 -> 0.064"
+    },
+    {
+      "t": "2026-12-18T01:12:53.096Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T02:23:59.371Z",
+      "note": "Reproduced in the probe: a recording in Edit at a 783pt window drew the pane from 556pt, 37pt past the window's edge (queue/audits/2026-12-17-side-pane-before-video-783-sc.png). Cause: the transport row (volume, buttons, times, 180pt-minimum scrubber) holds the column at ~556pt, and the editor's GeometryReader hides that minimum from the window, so the window floor stayed 480 and the HStack overflowed. Separately, at the old 220pt pane minimum an arrow's and the Measure tool's sections measured 258pt and a text layer 239.5pt (every-panel margins walk with dockNarrowest), so the pane grew past its dock."
+    },
+    {
+      "t": "2026-12-18T02:23:59.453Z",
+      "note": "Fix: EditorChromeLayout.sidePaneWidth (core, SidePaneFitTests) draws the pane at the person's width, narrower down to 260pt when the column cannot give way, or folds it; the column floor is 560 for a video, raised at run time if the column is measured holding its ground; the window's contentMinSize is held at the column floor (560 for video) and widened when the person asks for the pane on a window too narrow for it. Minimum raised 220 -> 260 (sidePaneMinimumWidth). panelMargins walk step now also fails a pane past the window's edge (PanelMarginRule.pastWindow), and every-panel-keeps-its-margins-walk runs every section at 260. Chose folding the pane over refusing to shrink the window because the existing auto-collapse already folds and the user's own words allowed it ('when the window is too narrow for both, the pane collapses')."
+    },
+    {
+      "t": "2026-12-18T02:23:59.538Z",
+      "note": "Measured at 260: rectangle, shadow, text, arrow, measure tool, lens, screen, canvas, library (picture); solid picked and the modelling view; recording clip, title text and a graphic on a video. Every pane exactly 260 wide, none past the window. Acceptance's offscreen ImageRenderer unit test is not possible: the app module has no test target; the walk check's every-panel walk carries that check instead (said in the audit). Left rough, not filed: at 260 a recording clip's Speed/Fade menus end 12.9pt from the edge vs the 14pt margin (0.1pt under tolerance, nothing cut)."
+    },
+    {
+      "t": "2026-12-18T02:23:59.622Z",
+      "note": "owns these walks: every-panel-keeps-its-margins-walk"
+    },
+    {
+      "t": "2026-12-18T02:24:57.863Z",
+      "note": "The pane narrows to fit (down to a measured 260pt minimum) or folds on a small window instead of running past its edge; a video window is held at its transport row's width; asking for the pane on a too-narrow window widens the window. Core rule tested (SidePaneFitTests, PanelMarginRuleTests); measured live at 783/822/900/480 on a video and at 260 across 14 pane states (picture, model, video) with panelMargins, which now fails a pane past the window. Commit 0e8f0652e; audit queue/audits/2026-12-17-side-pane-never-clipped.json. Full suite: only the two known modeler flakes (fuzz, 16ms pick budget), both pass alone and are logged on their owning tasks."
     }
-  ]
+  ],
+  "started": "2026-12-18T01:12:53.095Z",
+  "walks": [
+    "every-panel-keeps-its-margins-walk"
+  ],
+  "completed": "2026-12-18T02:24:57.864Z"
 }

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-06T02:42:07.052Z",
-  "updated": "2026-12-17T13:23:54.654Z",
+  "updated": "2026-12-18T02:23:59.285Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-05 by the 3d-words runner. Full Scripts/test.sh: TextDepthPerspectiveTests.swift:166 \"text flipping up by letter at 1080p regressed: 29.4ms on the calibration machine clock against a budget of 28.0ms ... Read 42.3ms here beside a 1080p frame yardstick reading 4.6ms\". Same code, alone: Scripts/test.sh --filter TextDepthPerspectiveTests -> 13.1ms against 28.0ms, passed. The test lives in suite \"Text turning in depth is drawn in perspective\", not a ...PerfTests suite, so CLAUDE.md says it runs in the parallel batch.",
@@ -124,6 +124,10 @@
     {
       "t": "2026-12-17T13:23:54.653Z",
       "note": "seq 370 -> 410"
+    },
+    {
+      "t": "2026-12-18T02:23:59.284Z",
+      "note": "Seen again 2026-12-17 in a full local Scripts/test.sh stopwatch pass: ModelerBoxPickTests 'A box over 10,000 faces picks inside a 60 fps frame' read 16.39 ms against the flat 16 ms (ModelerBoxPickTests.swift:244); passed alone right after."
     }
   ]
 }
