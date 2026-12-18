@@ -15,8 +15,10 @@ read `recipes/modeling.md` first.
   `"on": "air"` stands it where its points are, off every face (an end wall's
   peaked outline, an overhang). It faces the side from which its points turn
   anticlockwise: read the answer's `facing` before pulling it.
-- `{"line": face, "points": [...]}` splits a face along straight lines; they may
-  run past its edges (the overshoot is dropped). `{"split": face, "from", "to"}`
+- `{"line": face or "ground", "points": [...]}` draws edges on that plane, in
+  the face or past it: an area they close (the solid's edges count) becomes a
+  face, a face they cross splits, lone lines stay. A `drawPath` ending on
+  edges closes one too. `{"split": face, "from", "to"}`
   is one straight cut. `{"erase": [x, y, z]}` takes away the edge within 5 cm
   of the point, joining the two flat faces it divided. `{"divide": [x, y, z],
   "into": n}` cuts an edge into n equal pieces whose points shapes snap to.
@@ -44,8 +46,7 @@ steps. `{"soften": {"face": id}}` takes every edge of a face, `{"solid": id}`
 every edge of its solid, `"all"` the body's. Soften an edge again to change
 it; `"shape": "sharp"` takes it off. Corners where softened edges meet blend
 on their own. Faces stay sharp underneath (ids read as drawn). Split and
-pushPull keep rounds (new sides sharp, a round with no room dropped); a shape
-or offset crossing a round is refused. `softened` lists each
+pushPull keep rounds; a shape or offset crossing a round is refused. `softened` lists each
 edge with `size` and `largest` (a size past it was clamped): a full half
 circle (a pill) wants `largest` read first. Straight edges between flat faces only:
 a circle's rim and a sweep's edges are refused, in words.
@@ -69,7 +70,6 @@ had: a shell holds far less.
   a rectangle on the wall's bottom face (or top), crossing it at the
   opening's width, then `pushPull` it by minus the opening's height (in,
   up into the wall).
-- Shapes may cross a face's edge; what lies past it is dropped.
 
 ## Moving, turning, copying
 

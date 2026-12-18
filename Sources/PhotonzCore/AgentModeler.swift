@@ -92,6 +92,7 @@ extension ModelerBody {
         let shapes = (paths ?? [:]).keys.sorted().filter { isShape($0) }.flatMap { pathPoints($0, detail: detail) }
         let swept = sweepMeshes(detail: detail).flatMap { $0.1.positions }
             + cageMeshes(.render).flatMap { $0.1.positions } + shapes
+            + wires.sorted().flatMap { samples(of: $0, detail: detail) }
         for p in triangles(detail: detail).flatMap({ [$0.a, $0.b, $0.c] }) + swept {
             if let l = lo {
                 lo = Vec3(min(l.x, p.x), min(l.y, p.y), min(l.z, p.z))
@@ -152,9 +153,15 @@ public enum ModelerStep: Hashable, Sendable {
     /// A flat face pulled out (positive) or pushed in (negative); with
     /// `newFace` a copy moves and the old outline stays as a seam.
     case pushPull(ModelerFaceChoice, by: Double, newFace: Bool)
-    /// A run of straight lines on a flat face, cut into it where it lies on
-    /// it (it may run past the face's edges): it splits whatever it divides.
+    /// A run of straight lines on a flat face's plane, inside the face or
+    /// beyond it: edges from now on. Whatever area they close with the
+    /// plane's other edges becomes a face, whatever face they divide splits,
+    /// and lines that close nothing stay as loose edges
+    /// (`ModelerCloseLoops.swift`).
     case line(ModelerFaceChoice, points: [Vec3])
+    /// The same on a plane of its own (the ground, or the plane the line
+    /// tool is drawing on).
+    case lines([Vec3], on: ModelerPlane)
     /// The edge passing nearest the point (within 5 cm) erased: two pieces
     /// of one flat face join again; a lone face goes.
     case erase(near: Vec3)
@@ -412,8 +419,11 @@ extension ModelerBody {
         case .pushPull(let choice, let d, let newFace):
             return try pushPull(face(choice, last: last), by: d, newFace: newFace)
         case .line(let choice, let points):
-            let pieces = try drawLine(points, on: face(choice, last: last))
-            return pieces.first ?? -1
+            let id = try face(choice, last: last)
+            guard case .plane(let plane)? = faces[id]?.surface else { throw ModelerError.notAFlatFace }
+            return try drawEdges(points, on: plane).first ?? last ?? -1
+        case .lines(let points, let plane):
+            return try drawEdges(points, on: plane).first ?? last ?? -1
         case .erase(let p):
             guard let e = edge(nearest: p, within: 0.05) else { throw ModelerError.noSuchEdge }
             return try erase(edge: e) ?? last ?? -1
@@ -452,6 +462,10 @@ extension ModelerBody {
             }
             return try addSweep(sweep)
         case .drawPath(let path):
+            // An open path whose ends land on edges of its plane and close
+            // an area with them is edges, and the area a face (SketchUp's
+            // curve): anything else waits for a profile to follow it.
+            if let face = try closingFace(of: path) { return face }
             return try addPath(path)
         case .followFace(let choice, let along, let hold, let capped, let into, let ease, let curve):
             // A shape (a drawn closed flat path) is a profile as a face is, and
@@ -564,6 +578,7 @@ extension ModelerBody {
         case .draw(_, let on): subject = on.map(faceName) ?? "the ground"
         case .split(let c, _, _), .pushPull(let c, _, _), .line(let c, _), .offset(let c, _, _), .offsetHole(let c, _, _, _), .reverse(let c):
             subject = faceName(c)
+        case .lines: subject = "the ground"
         case .erase, .divide: subject = "the edge"
         case .resize: subject = "the model"
         case .transform: subject = "what was picked"
@@ -963,7 +978,7 @@ extension AgentTools {
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face, \"points\": [[x,y,z], ...]} (straight lines on the face; they may run past its edges, the overshoot is dropped, and whatever they divide becomes separate faces: a door drawn down to a wall's bottom edge, a line across a top), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: exactly as far as the solid is thick, a face drawn on it cuts a hole right through, a window through a wall), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess; add \"hole\": n to copy the face's nth hole outward instead, a frame round a window cut through).", "items": ["type": "object", "properties": [
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face or ground, \"points\": [[x,y,z], ...]} (straight lines on that plane, in the face or past it: whatever area they close with the plane's edges, the solid's own included, becomes a face (a line across an L's notch), whatever face they divide splits, and lines that close nothing stay as loose edges), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: exactly as far as the solid is thick, a face drawn on it cuts a hole right through, a window through a wall), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess; add \"hole\": n to copy the face's nth hole outward instead, a frame round a window cut through).", "items": ["type": "object", "properties": [
                 "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
                 "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
                 "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
@@ -1154,7 +1169,7 @@ extension AgentTools {
             return .success(.draw(shape, on: on))
         }
         if step["line"] != nil {
-            guard let chosen = face(step["line"]), let f = chosen else { return fail("line is a face's id or last.") }
+            guard let chosen = face(step["line"]) else { return fail("line is ground, a face's id or last.") }
             guard let rows = step["points"]?.arrayValue, rows.count >= 2 else {
                 return fail("a line needs points, at least two [x, y, z].")
             }
@@ -1165,6 +1180,7 @@ extension AgentTools {
                 }
                 pts.append(Vec3(xs[0], xs[1], xs[2]))
             }
+            guard let f = chosen else { return .success(.lines(pts, on: .ground)) }
             return .success(.line(f, points: pts))
         }
         if step["erase"] != nil {

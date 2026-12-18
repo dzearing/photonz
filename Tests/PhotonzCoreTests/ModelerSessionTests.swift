@@ -396,7 +396,7 @@ struct ModelerSessionTests {
 
     // MARK: Line and Eraser
 
-    @Test("A line from one edge of a face to another snaps onto both edges and lands as one line step that splits the face")
+    @Test("A line from one edge of a face to another snaps onto both edges and lands as one line step that splits the face, ending the line")
     func lineAcrossAFace() throws {
         var session = ModelerSession(body: try Self.block())
         session.setTool(.line)
@@ -411,10 +411,12 @@ struct ModelerSessionTests {
         #expect(session.readout != nil)
         let made = session.press(Self.ray(down: 0.3, 0.96), at: CGPoint(x: 160, y: 160))
         let steps = try #require(made)
-        guard case .line(.id(top), let pts)? = steps.first, pts.count == 2 else {
+        guard case .lines(let pts, let plane)? = steps.first, pts.count == 2 else {
             Issue.record("not a line on the top: \(steps)")
             return
         }
+        #expect(plane.normal.y > 0.999 && Self.near(plane.distance(to: Vec3(0, 1, 0)), 0))
+        #expect(top > 0)
         #expect(Self.near(pts[1], Vec3(0.3, 1, 1)))
         #expect(session.draft == nil)
         var body = session.body
@@ -422,31 +424,44 @@ struct ModelerSessionTests {
         #expect(body.faces.count == 7)
     }
 
-    @Test("A line that divides nothing yet keeps drawing from its last point, and closing it on its first point makes a face")
+    @Test("Each segment of a line lands as an edge and the line carries on from its end; the segment back to the first point closes a face")
     func lineClosesIntoAFace() throws {
         var session = ModelerSession(body: ModelerBody())
         session.setTool(.line)
         session.grid = 0.5
-        for (x, z) in [(0.0, 0.0), (2.0, 0.0), (2.0, 1.0)] {
+        func land(_ made: [ModelerStep]?) throws {
+            guard let made else { return }
+            var body = session.body
+            try body.run(made)
+            session.replaceBody(body)
+        }
+        for (i, (x, z)) in [(0.0, 0.0), (2.0, 0.0), (2.0, 1.0)].enumerated() {
             let r = Self.ray(down: x + 0.02, z - 0.03)
             session.move(r, at: CGPoint(x: 100, y: 100))
             let made = session.press(r, at: CGPoint(x: 100, y: 100))
-            #expect(made == nil)
+            #expect((made == nil) == (i == 0))
+            try land(made)
             _ = session.release(r, at: CGPoint(x: 100, y: 100))
         }
+        #expect(session.body.wires.count == 2)
         // Typed: the next side is 2 long, the way the pointer points.
         session.move(Self.ray(down: 1.3, 1.0), at: CGPoint(x: 100, y: 100))
         for ch in "2" { _ = session.type(ch) }
-        #expect(session.enter() == nil)
+        try land(session.enter())
         guard case .line(_, _, let points, _)? = session.draft else { Issue.record("the line ended"); return }
-        #expect(points.count == 4)
-        #expect(Self.near(points[3], Vec3(0, 0, 1)))
-        // Back on the first point: a closed loop, one face.
+        #expect(points.count == 1)
+        #expect(Self.near(points[0], Vec3(0, 0, 1)))
+        #expect(session.body.wires.count == 3)
+        // Back on the first point: a closed loop, one face, and the line ends.
         let close = Self.ray(down: 0.05, 0.04)
         session.move(close, at: CGPoint(x: 100, y: 100))
-        let made = session.press(close, at: CGPoint(x: 100, y: 100))
-        let steps = try #require(made)
-        #expect(steps == [.draw(.polygon([Vec3(0, 0, 0), Vec3(2, 0, 0), Vec3(2, 0, 1), Vec3(0, 0, 1)]), on: nil)])
+        let pressedSteps = session.press(close, at: CGPoint(x: 100, y: 100))
+        let steps = try #require(pressedSteps)
+        #expect(steps == [.lines([Vec3(0, 0, 1), Vec3(0, 0, 0)], on: .ground)])
+        try land(steps)
+        #expect(session.body.faces.count == 1)
+        #expect(session.body.wires.isEmpty)
+        #expect(session.draft == nil)
     }
 
     @Test("The eraser lights the edge under the pointer and erases it in one step; a corner of a solid says why it stays")

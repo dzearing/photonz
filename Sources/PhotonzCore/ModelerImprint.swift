@@ -146,12 +146,13 @@ extension ModelerBody {
 
     // MARK: Erasing
 
-    private mutating func eraseUnchecked(_ edgeID: Int) throws -> Int? {
+    mutating func eraseUnchecked(_ edgeID: Int) throws -> Int? {
         guard edges[edgeID] != nil else { throw ModelerError.noSuchEdge }
         let uses = edgeUses()[edgeID] ?? []
         switch uses.count {
         case 0:
             edges[edgeID] = nil
+            looseEdges?.remove(edgeID)
             removeUnused()
             return nil
         case 1:
@@ -389,7 +390,8 @@ extension ModelerBody {
     /// by turning as far clockwise from straight back as it can at every
     /// corner. Returns each face's loops (outline first), its area and a point
     /// inside it, largest first.
-    func facesFromHalves(_ halves: [Coedge], plane: ModelerPlane) throws -> [(loops: [[Coedge]], area: Double, interior: (Double, Double))] {
+    func facesFromHalves(_ halves: [Coedge], plane: ModelerPlane,
+                         outerRims: Bool = false) throws -> [(loops: [[Coedge]], area: Double, interior: (Double, Double))] {
         var leaving: [Int: [Int]] = [:]
         for (i, h) in halves.enumerated() { leaving[start(of: h), default: []].append(i) }
         func direction(_ h: Coedge, atStart: Bool) -> (Double, Double) {
@@ -490,7 +492,12 @@ extension ModelerBody {
             for (i, o) in outlines.enumerated() where o.area < (best?.1 ?? .infinity) {
                 if ModelerTriangulate.contains(o.flat, m, strictly: true) { best = (i, o.area) }
             }
-            guard let b = best else { throw ModelerError.wouldBreak("a hole outside every face") }
+            // Walking every edge both ways, the rim round each separate
+            // drawing is a loop round nothing: no face's hole.
+            guard let b = best else {
+                if outerRims { continue }
+                throw ModelerError.wouldBreak("a hole outside every face")
+            }
             result[b.0].loops.append(h.loop)
             result[b.0].area += ModelerTriangulate.signedArea(h.flat)
         }

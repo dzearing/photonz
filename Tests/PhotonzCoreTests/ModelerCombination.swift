@@ -16,7 +16,7 @@ import Foundation
 
 /// The basic tools, as the steps model_solid takes for them.
 enum ComboTool: String, CaseIterable, Sendable {
-    case line, rectangle, circle, pushPull, move, rotate, scale, offset, followPath, round, bevel, split, erase
+    case line, closeLoop, rectangle, circle, pushPull, move, rotate, scale, offset, followPath, round, bevel, split, erase
 }
 
 /// What a combination starts from.
@@ -208,6 +208,21 @@ enum Combo {
         case .line, .split:
             guard let (a, z) = f.chord(angle: pick([0, 0.4, .pi / 2, 1.1]), body: b) else { return nil }
             return tool == .line ? .line(.id(id), points: [a, z]) : .split(.id(id), from: a, to: z)
+        case .closeLoop:
+            // Two lines out from one stretch of the face's outline and back:
+            // a triangle closed against the face's edge, outside the face
+            // (the L's notch, SketchUp style).
+            guard let outer = f.loops.first, outer.count >= 3 else { return nil }
+            let i = pick(Array(outer.indices))
+            let a = outer[i], z = outer[(i + max(1, outer.count / 8)) % outer.count]
+            let m = ((a.0 + z.0) / 2, (a.1 + z.1) / 2)
+            var out = (m.0 - f.inside.0, m.1 - f.inside.1)
+            let len = hypot(out.0, out.1)
+            guard len > 1e-9 else { return nil }
+            out = (out.0 / len, out.1 / len)
+            let reach = hypot(z.0 - a.0, z.1 - a.1) * pick([0.3, 0.6, 1.0]) + 0.05
+            let apex = (m.0 + out.0 * reach, m.1 + out.1 * reach)
+            return .line(.id(id), points: [f.plane.point(a.0, a.1), f.plane.point(apex.0, apex.1), f.plane.point(z.0, z.1)])
         case .rectangle:
             let s = f.clearance * pick([0.6, 1.0, 1.2])
             return .draw(.rectangle(center: c, width: s, height: s * pick([0.7, 1, 1.3]) / 1.3), on: .id(id))
@@ -254,7 +269,26 @@ enum Combo {
         if empty, !before.faces.isEmpty || !(before.sweeps ?? [:]).isEmpty {
             if case .erase = step {} else { out.append("the model is gone") }
         }
-        for c in b.components() where !c.closed {
+        // A lone flat face is a sheet waiting to be pushed (a triangle
+        // closed against a solid's edge, as a shape drawn on the ground is):
+        // open by nature, and allowed to lie along the solid's edge.
+        // Each solid is judged on its own: two sound solids may touch along
+        // a line (a prism pulled up off a triangle closed against a box's
+        // edge), as SketchUp lets them.
+        var sheets = Set<Int>()
+        var pieceOf: [Int: Int] = [:]
+        for (k, c) in b.components().enumerated() {
+            for f in c.faces { pieceOf[f] = k }
+            guard !c.closed else { continue }
+            let planes = c.faces.compactMap { f -> ModelerPlane? in
+                if case .plane(let p)? = b.faces[f]?.surface { return p }
+                return nil
+            }
+            if planes.count == c.faces.count, let p0 = planes.first,
+               planes.allSatisfy({ abs($0.normal.dot(p0.normal)) > 1 - 1e-9 && abs(p0.distance(to: $0.origin)) < 1e-6 }) {
+                sheets.formUnion(c.faces)
+                continue
+            }
             out.append("the solid with face \(c.faces.first ?? -1) is open")
         }
         // A round that is set must be built: nothing silently dropped. With
@@ -271,22 +305,43 @@ enum Combo {
         }
         let detail: ModelerDetail = picking ? .standard : .coarse
         let tris: [(Vec3, Vec3, Vec3)]
+        var seen: [(Vec3, Vec3, Vec3)] = []
+        var pieces: [Int] = []
         let normals: [Vec3]
         let soft: ModelerSoftened? = b.softenings?.isEmpty == false ? (session?.picker.soft ?? b.softened(detail: detail)) : nil
         if let s = soft {
             if s.triangles.isEmpty, !b.faces.isEmpty { out.append("a softened model draws nothing") }
             if !s.isSound { out.append("its rounds are not sound") }
             if !s.dropped.isEmpty { out.append("rounds set but not drawn on edges \(s.dropped.sorted())") }
-            tris = s.triangles.map { $0.p }
-            normals = s.triangles.map { $0.n.0 + $0.n.1 + $0.n.2 }
+            seen = s.triangles.map { $0.p }
+            let solid = s.triangles.filter { !sheets.contains($0.owner.face) }
+            tris = solid.map { $0.p }
+            pieces = solid.map { pieceOf[$0.owner.face] ?? -1 }
+            normals = solid.map { $0.n.0 + $0.n.1 + $0.n.2 }
         } else {
             let t = session?.picker.triangles ?? b.triangles(detail: detail)
-            tris = t.map { ($0.a, $0.b, $0.c) }
-            normals = t.map { ($0.b - $0.a).cross($0.c - $0.a) }
+            seen = t.map { ($0.a, $0.b, $0.c) }
+            let solid = t.filter { !sheets.contains($0.face) }
+            tris = solid.map { ($0.a, $0.b, $0.c) }
+            pieces = solid.map { pieceOf[$0.face] ?? -1 }
+            normals = solid.map { ($0.b - $0.a).cross($0.c - $0.a) }
         }
-        let sound = ModelerMeshSoundness(triangles: tris, size: size)
-        if sound.openEdges > 0 { out.append("the drawn model has \(sound.openEdges) open edges (a gap)") }
-        if sound.tangledEdges > 0 { out.append("the drawn model has \(sound.tangledEdges) tangled edges") }
+        var openEdges = 0, tangledEdges = 0
+        if Set(pieces).count > 1 {
+            var groups: [Int: [(Vec3, Vec3, Vec3)]] = [:]
+            for (k, t) in tris.enumerated() { groups[pieces[k], default: []].append(t) }
+            for g in groups.values {
+                let s = ModelerMeshSoundness(triangles: g, size: size)
+                openEdges += s.openEdges
+                tangledEdges += s.tangledEdges
+            }
+        } else {
+            let sound = ModelerMeshSoundness(triangles: tris, size: size)
+            openEdges = sound.openEdges
+            tangledEdges = sound.tangledEdges
+        }
+        if openEdges > 0 { out.append("the drawn model has \(openEdges) open edges (a gap)") }
+        if tangledEdges > 0 { out.append("the drawn model has \(tangledEdges) tangled edges") }
         var specks = 0, insideOut = 0
         for (k, t) in tris.enumerated() {
             let g = (t.1 - t.0).cross(t.2 - t.0)
@@ -306,7 +361,7 @@ enum Combo {
         // Undo and redo keep the body as its stored bytes: the copy must be
         // the same body.
         if ModelerBody(stored: b.stored()) != b { out.append("the stored copy (what undo and redo keep) differs") }
-        if let session, out.isEmpty { out += pickProblems(session, tris: tris) }
+        if let session, out.isEmpty { out += pickProblems(session, tris: seen) }
         return out
     }
 
@@ -353,7 +408,13 @@ enum Combo {
                 return (b - a).cross(p - a).dot(n) >= 0 && (c - b).cross(p - b).dot(n) >= 0 && (a - c).cross(p - c).dot(n) >= 0
             }
         }
-        func onModel(_ p: Vec3) -> Bool { !touching(p).isEmpty }
+        // A loose line is a drawn line of its own (edges first, faces after):
+        // it and its ends count as the model.
+        let wireRuns = b.wires.sorted().map { b.samples(of: $0, detail: .standard) }
+        func onWire(_ p: Vec3) -> Bool {
+            wireRuns.contains { r in zip(r, r.dropFirst()).contains { segGap(p, $0, $1) <= near * 10 } }
+        }
+        func onModel(_ p: Vec3) -> Bool { !touching(p).isEmpty || onWire(p) }
         func spread<T>(_ all: [T]) -> [T] {
             guard all.count > clicks else { return all }
             return (0..<clicks).map { all[$0 * all.count / clicks] }

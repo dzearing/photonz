@@ -206,7 +206,8 @@ struct ModelerInferenceTests {
         _ = session.lockAxis(.green)
         _ = Self.click(&session, 0.4, 2)
         guard case .line(_, _, let points, _)? = session.draft else { Issue.record("no line"); return }
-        #expect(Self.near(points[1], Vec3(0, 0, 2)))
+        // The segment landed; the line carries on from its end.
+        #expect(points.count == 1 && Self.near(points[0], Vec3(0, 0, 2)))
         #expect(session.lock == nil)
 
         // Shift holds the way the line points now, whatever it is.

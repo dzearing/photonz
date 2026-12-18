@@ -166,13 +166,27 @@ struct ModelerCombinationTests {
             || f.mixedSoft && f.problems.allSatisfy { $0.contains("snap floats off the model") }
     }
 
+    /// A solid moved onto a lone flat sheet lying in one of its faces'
+    /// planes: the two faces overlap and a click finds only one. Owned by
+    /// a-solid-moved-onto-a-flat-sheet-lying-in-one-of. Only a failure that
+    /// is nothing but that, with a sheet in the model.
+    static func isKnownSheetOverlap(_ f: Failure) -> Bool {
+        guard f.problems.allSatisfy({ $0.contains("cannot be clicked") }), var b = try? f.start.body() else { return false }
+        for step in f.steps { _ = try? b.run([step]) }
+        return b.components().contains { c in
+            !c.closed && c.faces.allSatisfy { if case .plane? = b.faces[$0]?.surface { true } else { false } }
+        }
+    }
+
+    static func isKnown(_ f: Failure) -> Bool { isKnownCornerFold(f) || isKnownSheetOverlap(f) }
+
     /// 1,008 runs in sixteen slices of 63, run side by side.
     @Test("Random runs of two to six steps leave every body sound", arguments: 0..<16)
     func randomRunsAreSound(slice: Int) throws {
         let count = Int(ProcessInfo.processInfo.environment["PHOTONZ_MODELER_RUNS"] ?? "") ?? 63
         let r = try Self.randomRuns(count: count, seed: 20_261_217 &+ UInt64(slice) &* 1_000_003)
-        let known = r.failures.filter(Self.isKnownCornerFold)
-        let real = r.failures.filter { !Self.isKnownCornerFold($0) }
+        let known = r.failures.filter(Self.isKnown)
+        let real = r.failures.filter { !Self.isKnown($0) }
         print("[modeler-combos] slice \(slice): \(r.runs) runs, \(r.steps) steps, \(r.refused) refused, \(real.count) wrong, \(known.count) known corner folds")
         var lines: [String] = []
         for f in real.prefix(Int(ProcessInfo.processInfo.environment["PHOTONZ_MODELER_SHRINK"] ?? "") ?? 3) {
@@ -198,6 +212,20 @@ struct ModelerCombinationTests {
         try b.run([step])
         withKnownIssue("corner patches fold where a round meets a bevel of another size") {
             #expect(Combo.problems(b, before: before, step: step, picking: false).isEmpty)
+        }
+    }
+
+    @Test("Known: a box moved onto a sheet closed beside it overlaps it (a-solid-moved-onto-a-flat-sheet-lying-in-one-of)")
+    func aSolidMovedOntoASheetIsKnown() throws {
+        var b = try ComboStart.box.body()
+        try b.run([.split(.id(22), from: Vec3(0, 1, 2), to: Vec3(2, 1, 2)),
+                   .line(.id(22), points: [Vec3(2, 0, 2), Vec3(3.05, 0.5, 2), Vec3(2, 1, 2)]),
+                   .line(.last, points: [Vec3(2.35, 0.35 / 2.1, 2), Vec3(2.35, 1 - 0.35 / 2.1, 2)])])
+        let before = b
+        let step = ModelerStep.transformSolid(.id(22), .move(Vec3(0.3, 0, 0)))
+        try b.run([step])
+        withKnownIssue("a solid moved onto a sheet in its face's plane overlaps it") {
+            #expect(Combo.problems(b, before: before, step: step).isEmpty)
         }
     }
 

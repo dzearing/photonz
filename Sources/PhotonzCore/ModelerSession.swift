@@ -239,7 +239,7 @@ public struct ModelerPicker: Sendable {
         self.planes = planes
         self.body = body
         if let soft, !soft.pieces.isEmpty {
-            seenLines = soft.pieces
+            seenLines = soft.pieces + body.wires.sorted().map { ModelerSoftLine(.edge($0), body.samples(of: $0, detail: detail)) }
             var hidden = Set<Int>()
             for line in soft.pieces where line.part.isRoundLine {
                 if let id = line.part.edge, let e = body.edges[id] { hidden.formUnion([e.start, e.end]) }
@@ -1058,6 +1058,9 @@ public struct ModelerSession: Sendable {
     /// drawn upright, square to it, through wherever it starts. Kept from
     /// shape to shape until the arrow is pressed again or the tool changes.
     public internal(set) var penStandsAcross: ModelerAxis?
+    /// A line segment just landed without closing anything: the line goes on
+    /// from its end once the body comes back (`replaceBody`).
+    var lineCarriesOn: (face: Int?, plane: ModelerPlane, from: Vec3)?
     /// A shape picked as Follow Path's profile (a drawn closed flat path).
     public internal(set) var profileShape: Int?
     /// The view's height in points, for the pen's screen-sized reach.
@@ -1169,6 +1172,8 @@ public struct ModelerSession: Sendable {
             lastCopy = made.picks.isEmpty ? nil : made
         }
         moving = []
+        let carriesOn = lineCarriesOn
+        lineCarriesOn = nil
         self.body = body
         picker = ModelerPicker(body)
         cagePicker = ModelerCagePicker(body)
@@ -1186,6 +1191,10 @@ public struct ModelerSession: Sendable {
             case .edge(let id): body.edges[id] == nil
             case .vertex(let id): body.vertices[id] == nil
             }
+        }
+        if let c = carriesOn, tool == .line {
+            let face = c.face.flatMap { body.faces[$0] != nil ? $0 : nil }
+            draft = .line(face: face, plane: c.plane, points: [c.from], to: c.from)
         }
     }
 
@@ -1452,6 +1461,7 @@ public struct ModelerSession: Sendable {
     public mutating func cancel() {
         measured = nil
         draft = nil
+        lineCarriesOn = nil
         airPlane = nil
         preview = nil
         typed = ""
@@ -2105,15 +2115,28 @@ public struct ModelerSession: Sendable {
         points.append(to)
         typed = ""
         lock = nil
-        if let host = face ?? picker.flatFace(on: plane, containing: points) {
-            var trial = body
-            if (try? trial.drawLine(points, on: host)) != nil {
-                cancel()
-                return [.line(.id(host), points: points)]
-            }
+        if face == nil, let air = airPlane, air == plane {
+            // On another part's plane: the run lands as one face when it closes.
+            draft = .line(face: face, plane: plane, points: points, to: to)
+            return nil
         }
-        draft = .line(face: face, plane: plane, points: points, to: to)
-        return nil
+        // Edges first, faces follow (SketchUp): each segment lands as an edge
+        // at once. When it closes an area or divides a face the line ends
+        // there; otherwise it carries on from its end.
+        guard let from = points.dropLast().last else { return nil }
+        let step = ModelerStep.lines([from, to], on: plane)
+        var trial = body
+        guard (try? trial.run([step])) != nil else {
+            draft = .line(face: face, plane: plane, points: points, to: to)
+            return nil
+        }
+        if Set(trial.faces.keys) != Set(body.faces.keys) {
+            cancel()
+            return [step]
+        }
+        draft = .line(face: face, plane: plane, points: [to], to: to)
+        lineCarriesOn = (face, plane, to)
+        return [step]
     }
 
     private mutating func updatePreview() {
@@ -2329,7 +2352,11 @@ extension ModelerBody {
         let uses = edgeUses()
         var out: [[Vec3]] = []
         let soft = softenings?.isEmpty == false ? softened(detail: detail).lines : nil
-        if let soft { out = soft }
+        if let soft {
+            out = soft
+            // Rounds draw the faces' lines; loose lines are drawn as they are.
+            for id in wires.sorted() { out.append(samples(of: id, detail: detail)) }
+        }
         for id in edges.keys.sorted() where soft == nil {
             let faces = Set((uses[id] ?? []).map(\.face))
             if faces.count == 1, (uses[id]?.count ?? 0) > 1 { continue }

@@ -424,6 +424,26 @@ export const briefs = [
     },
   },
   {
+    id: 'l-block-notch-closed-diagonally',
+    nouns: ['corner block'],
+    ask: 'Model a corner block. Start with an L-shaped block on the floor, 600 by 600 mm overall and 200 mm tall, each arm 300 mm wide. Then close the inside of the L with one straight diagonal wall from the inner end of one arm to the inner end of the other, filled solid, so it ends as one five-sided block.',
+    measure(parts) {
+      const s = sizes(parts, [0.2, 0.6, 0.6], '600 x 600 x 200 mm');
+      const flat = faces(parts).filter(f => f.shape === 'flat').length;
+      const v = volume(parts);
+      const want = (0.6 * 0.6 - 0.3 * 0.3 / 2) * 0.2;
+      return {
+        error: Math.max(s.error, Math.abs(v - want) / want),
+        checks: [
+          s.check,
+          { name: 'one solid with seven flat faces (five walls, top, bottom)', pass: parts.length === 1 && flat === 7, detail: `${parts.length} parts, ${flat} flat faces` },
+          { name: 'volume of the five-sided block', pass: Math.abs(v - want) / want <= TOL, detail: `${(v * 1e6).toFixed(0)} cm3, want ${(want * 1e6).toFixed(0)} cm3` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'wedge-from-edge-to-square',
     nouns: ['doorstop'],
     ask: 'Model a big doorstop: a clean wedge whose sharp front edge is a straight 500 mm line on the floor, rising to a flat back that is a 500 mm square standing upright 1 m behind that edge. Flat faces only, no creases.',

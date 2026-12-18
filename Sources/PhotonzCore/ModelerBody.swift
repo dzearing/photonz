@@ -63,7 +63,15 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// round is built from the sharp edge each time it is drawn
     /// (`ModelerSoften.swift`); nil is none.
     public internal(set) var softenings: [Int: ModelerSoftening]?
+    /// Edges kept though no face walks them: lines drawn that closed nothing
+    /// yet (SketchUp's edges first, faces after), drawn, picked and snapped to
+    /// like any edge until a later stroke closes them into a face
+    /// (`ModelerCloseLoops.swift`); nil is none.
+    var looseEdges: Set<Int>?
     var nextID = 1
+
+    /// The edges no face walks that are kept all the same: loose lines.
+    public var wires: Set<Int> { looseEdges ?? [] }
 
     /// Two points closer than this are the same point (metres).
     public static let tolerance = 1e-7
@@ -504,6 +512,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         let second = addEdge(edge.curve, v, oldEnd)
         // Both halves keep the round the whole edge had.
         if let s = softenings?[edgeID] { softenings?[second] = s }
+        if looseEdges?.contains(edgeID) == true { looseEdges?.insert(second) }
         for (fid, var f) in faces {
             var changed = false
             for li in f.loops.indices {
@@ -595,8 +604,22 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             }
             guard let f = faces[faceID], case .plane(let plane) = f.surface else { throw ModelerError.noSuchFace }
             let free = freeTravel(faceID, along: plane.normal, within: d)
-            guard d < free - Self.tolerance * 10 else { throw ModelerError.blocked(at: free) }
             let original = f.loops
+            guard d < free - Self.tolerance * 10 else {
+                // Landing exactly where it meets a solid (a face closed
+                // across a notch, pushed down to the floor): the walls that
+                // land on the solid's go, and the two are one solid.
+                if abs(d - free) <= Self.tolerance * 100 {
+                    var trial = self
+                    _ = try trial.extrude(faceID, by: d)
+                    _ = trial.addFace(.plane(plane.flipped), original.map { $0.reversed().map(\.reversed) })
+                    if trial.fuseOnto(faceID) {
+                        self = trial
+                        return faces[faceID] != nil ? faceID : (faces.keys.max() ?? faceID)
+                    }
+                }
+                throw ModelerError.blocked(at: free)
+            }
             _ = try extrude(faceID, by: d)
             _ = addFace(.plane(plane.flipped), original.map { $0.reversed().map(\.reversed) })
             return faceID
@@ -915,6 +938,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         edges[edgeID] = edge
         let second = addEdge(edge.curve, v, oldEnd)
         if let s = softenings?[edgeID] { softenings?[second] = s }
+        if looseEdges?.contains(edgeID) == true { looseEdges?.insert(second) }
         for (fid, var f) in faces {
             var changed = false
             for li in f.loops.indices {
@@ -1018,6 +1042,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         // had (an edge a push lengthened stays round its whole length).
         if let s = softenings?[e1] ?? softenings?[e2] { softenings?[e1] = s }
         softenings?[e2] = nil
+        looseEdges?.remove(e2)
         // Later positions first, so earlier ones in the same loop stay put.
         for step in plan.sorted(by: { $0.index > $1.index }) {
             guard var f = faces[step.face] else { continue }
@@ -1042,6 +1067,12 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     mutating func removeUnused() {
         var used = Set<Int>()
         for f in faces.values { for l in f.loops { for c in l { used.insert(c.edge) } } }
+        // A loose edge a face has taken in is the face's edge from now on.
+        if var loose = looseEdges {
+            loose = loose.filter { edges[$0] != nil && !used.contains($0) }
+            looseEdges = loose.isEmpty ? nil : loose
+        }
+        used.formUnion(looseEdges ?? [])
         for id in Array(edges.keys) where !used.contains(id) { edges[id] = nil }
         var touched = Set<Int>()
         for e in edges.values {
