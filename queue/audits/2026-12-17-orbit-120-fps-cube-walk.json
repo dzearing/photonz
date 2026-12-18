@@ -1,0 +1,19 @@
+{
+  "out": "/tmp/orbit-meter/cube",
+  "seed": "Orbit meter: the user's 2 m cube with its front edges rounded 0.193 m, Shaded, at Next defaults. Five seconds each of trackpad orbit, mouse (middle drag) orbit, Shift pan and pinch zoom, one move per display refresh, with the frames drawn measured.",
+  "setup": { "forget": ["all"] },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1440, "canvasHeight": 1024, "width": 1800, "height": 1250 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "agentTool", "tool": "model_solid", "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 2, \"height\": 2}, {\"pushPull\": \"last\", \"distance\": 2}, {\"soften\": [[0, 0, 1], [0, 2, 1], [-1, 1, 1], [1, 1, 1]], \"size\": 0.193}]}" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"model_a_solid\"}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "snapshot", "name": "1-cube" },
+    { "do": "modelerGesture", "gesture": "scroll", "at": [700, 500], "by": [400, 60], "seconds": 5, "measureFrames": true },
+    { "do": "modelerGesture", "gesture": "middleDrag", "at": [700, 500], "by": [400, 60], "seconds": 5, "measureFrames": true },
+    { "do": "modelerGesture", "gesture": "scroll", "at": [700, 500], "by": [200, 80], "modifiers": ["shift"], "seconds": 5, "measureFrames": true },
+    { "do": "modelerGesture", "gesture": "pinch", "at": [700, 500], "by": [0.6], "seconds": 5, "measureFrames": true },
+    { "do": "snapshot", "name": "2-after" }
+  ]
+}

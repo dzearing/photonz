@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.063,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T15:12:55.317Z",
-  "updated": "2026-12-18T00:41:42.703Z",
+  "updated": "2026-12-18T01:12:08.293Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"when I rotate aroudn this basic shape, it feels laggy like not 120fps\". Screenshot: queue/audits/2026-12-17-user-bevel-then-push-vanishes.png (same shape: a 2 m cube with its front edges rounded, Shaded, the probe). Related, not the same: big-models-stay-workable-a-parts-list-to-browse owns million-face models; this task owns the basic orbit loop and the frame rate cap, which the big-model task builds on. The sports car reel's build diary should report orbit frame time at 50, 150 and all parts; use its numbers if it has them.",
@@ -61,8 +61,29 @@
     {
       "t": "2026-12-18T00:41:42.702Z",
       "note": "Camera-only orbit landed: moves reach the camera at 120 a second on the cube (was 65-85). Still open: one 40-120 ms system wait early in the first gesture, and the 254-part car not yet measured."
+    },
+    {
+      "t": "2026-12-18T00:42:42.676Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T01:12:08.013Z",
+      "note": "Big model measured (pass 2): the sports car's 254 parts are an imported scene the modelling view does not draw (its modelled body is empty; selectRow picks the layer fine), so a stand-in was built in the view: 256 rounded boxes, 1,536 faces. Orbit 118.1 fps, mouse 119.8, pan 119.6, pinch 119.2; input to glass p99 16.1 ms; worst frame 58.7 ms in the first gesture, 22.8-33.3 ms after. Walk saved as queue/audits/2026-12-17-orbit-120-fps-256-parts-walk.json."
+    },
+    {
+      "t": "2026-12-18T01:12:08.103Z",
+      "note": "First-gesture stall chased: follows time since the first move (~2.7 s), not the gesture; same with the probe in front; MTLCompilerService idle throughout; app idle in its run loop and the harness 20 ms fallback timer unanswered during it, so the process was not scheduled. A sample showed the view cube's backing store waits (CABackingStoreSynchronize 40-60 ms); painting the cube to a fresh CGImage per move was A/B'd 3 runs each and dropped MORE frames (2-6 vs 0-4 per later gesture), so it was reverted. Chose closing at good enough over a third pass because the user's complaint (65 moves a second, SwiftUI per move) is fixed and delivered rate is 118-120 fps on both models; the remainder is one p2 follow-up: find-out-what-stops-the-modelling-view-for-a-ten."
+    },
+    {
+      "t": "2026-12-18T01:12:08.193Z",
+      "note": "CI red on main (run 50179769307, slice 2 timed out at 30 min with every test 200-1200 s): folded into main-s-ci-goes-green-again-a-glass-test-that-fai, not this task's."
+    },
+    {
+      "t": "2026-12-18T01:12:08.291Z",
+      "note": "Orbit, pan and zoom move only the camera (landed in ade21cc7f): 118-120 fps delivered on the user's rounded cube and on a 256-part model (was 65-85 moves a second), input to glass p99 12-18 ms. Measured with probe walks saved under queue/audits/2026-12-17-orbit-120-fps-*-walk.json; audit queue/audits/2026-12-17-orbit-120-fps.json. Left: one 50-130 ms system-side stall ~2.7 s after the first move of a session and 0-4 dropped frames per 5 s after it, filed p2 as find-out-what-stops-the-modelling-view-for-a-ten."
     }
   ],
-  "started": "2026-12-17T23:06:51.594Z",
-  "walks": []
+  "started": "2026-12-18T00:42:42.675Z",
+  "walks": [],
+  "completed": "2026-12-18T01:12:08.292Z"
 }
