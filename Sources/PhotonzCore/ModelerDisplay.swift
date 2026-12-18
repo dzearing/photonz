@@ -3,7 +3,7 @@ import Foundation
 // MARK: - How the modelling view draws a model
 //
 // The display mode the viewport header and View ▸ Display pick
-// (`pages/modeler.html`): Wireframe draws every edge, hidden ones dashed and
+// (`pages/modeler.html`): Wireframe draws every edge, hidden ones dotted and
 // dimmer, and no faces; Shaded draws plain lit solid with its edges on or
 // off; Textured draws each face's colour, finish and picture as the
 // real-light picture does; X-ray draws the faces see-through, so an edge
@@ -61,7 +61,7 @@ public enum ModelerDisplay: String, CaseIterable, Codable, Sendable, Hashable {
     public var drawsFaces: Bool { self != .wireframe }
     /// Faces are drawn see-through, edges behind them showing.
     public var facesSeeThrough: Bool { self == .xray }
-    /// Edges hidden behind a face are drawn, dashed and dimmer.
+    /// Edges hidden behind a face are drawn, dotted and dimmer.
     public var showsHiddenEdges: Bool { self == .wireframe || self == .xray }
     /// Faces wear their materials and pictures.
     public var wearsMaterials: Bool { self == .textured }
@@ -194,7 +194,7 @@ public struct ModelerViewSettings: Hashable, Codable, Sendable {
     }
 }
 
-// MARK: Hidden edges, dashed
+// MARK: Dashed guides
 
 extension ModelerDisplay {
     /// `runs` cut into dashes `length` long with gaps as long, each run's

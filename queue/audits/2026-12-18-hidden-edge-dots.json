@@ -1,0 +1,32 @@
+{
+  "feature": "Hidden edges read as fine dots",
+  "epic": "modeler-3d",
+  "summary": "In Wireframe and X-ray, an edge behind the model is now a fine, even dotted line, the same size on screen near and far and at every zoom, instead of long uneven dashes.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured in the probe on this Mac's built-in display with throwaway walks: an L block 1.2 by 3 by 1.8 m with its low end rounded, and the 256 rounded boxes of 2026-12-17-orbit-120-fps-256-parts-walk.json, both in Wireframe.",
+  "switched": {},
+  "try": [
+    { "do": "Open a model with a step or a rounded end in the modelling view and press Control-1 for Wireframe.", "shot": "2026-12-18-hidden-edge-dots-1-wireframe-sc.png" },
+    { "do": "Look at a hidden edge close to you: dashes before on the left, dots now on the right.", "shot": "2026-12-18-hidden-edge-dots-before-after-near.png" },
+    { "do": "Look at the hidden corner at the back, where three edges meet.", "shot": "2026-12-18-hidden-edge-dots-before-after-far.png" },
+    { "do": "Pinch to zoom in, then out: the dots stay one size.", "shot": "2026-12-18-hidden-edge-dots-2-near-far-sc.png" },
+    { "do": "Press Control-4 for X-ray and orbit round the rounded end.", "shot": "2026-12-18-hidden-edge-dots-3-xray-sc.png" },
+    { "do": "Switch the Mac to the light appearance and look again.", "shot": "2026-12-18-hidden-edge-dots-4-light-sc.png" },
+    { "do": "Switch to four viewports.", "shot": "2026-12-18-hidden-edge-dots-5-four-views-sc.png" }
+  ],
+  "evaluate": [
+    "Do the hidden edges now read as hidden, and never as broken lines?",
+    "Are the dots the right strength, or should they be fainter or stronger?",
+    "Is the spacing right, or would you like them closer together?",
+    "Do the dots look steady while you orbit slowly?"
+  ],
+  "rough": [
+    "Measured on the drawn picture over 7 cameras (3 distances, orbits, parallel), in points. Before: dashes 3.1 to 9.9 long, up to 3.2 times longer on one edge than another in the same view. After: dots 1.75 to 1.88 long, gaps 3.1 to 3.6, at most 1.16 times apart in any view. Every edge's numbers are in 2026-12-18-hidden-edge-dots-measured.txt.",
+    "The dots are brighter than the dashes were. At the dashes' strength they were too faint to find, as a dot has a third of the ink of a line: 158 of 255 now against 105 before on the dark ground, with edges in front at 235. The light ground was lifted too.",
+    "The modeler mock draws hidden edges as dashes; dots are your call on 2026-12-17.",
+    "Orbit in Wireframe at 120 Hz, before then after. L block: trackpad 117.2 then 117.8 fps, mouse 120.0 then 119.3, pinch 119.8 then 119.7; middle frame 8.33 ms both. 256 parts: trackpad 118.5 then 118.7, mouse 120.0 both, pan 120.0 both, pinch 119.7 then 119.6; middle frame 8.32 ms both. The single long frame early in the first orbit was there before and is its own task, find-out-what-stops-the-modelling-view-for-a-ten.",
+    "A model of 20,000 faces in one viewport draws as fast as before (0.27 ms a frame). In four viewports its frame went from 1.35 ms to between 1.4 and 1.9 ms, far inside the 8.3 ms a 120 Hz refresh allows.",
+    "As an edge grows or shrinks on screen a dot is added or taken away and the rest shift to stay even, so dots move along an edge a little during a zoom. The size and gap stay the same.",
+    "Edges too short for two dots (under 4 pt on screen) share dots between them, so a curve made of hundreds of tiny edges is dotted but less evenly.",
+    "In a flat view (Front, Right), an edge that a rounded face half covers is drawn at half its width, as it was before, and its dots show along the covered half."
+  ]
+}

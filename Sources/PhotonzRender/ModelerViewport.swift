@@ -8,15 +8,15 @@ import SceneKit
 //
 // What the modelling view's SceneKit picture holds for the model itself
 // (`ModelerDisplay`): the faces as each mode draws them, the edges facing the
-// eye, and the hidden edges dashed. Built here, out of the app, so the cost of
+// eye, and the hidden edges dotted. Built here, out of the app, so the cost of
 // orbiting a big model in each mode is measured (`ModelerViewportPerfTests`)
 // on exactly what the view draws.
 //
 // How hidden edges are told from visible ones, with no work on the CPU per
-// frame: the dashed copy of every edge is drawn first over everything; the
+// frame: the dotted copy of every edge is drawn first over everything; the
 // faces then go into depth alone, unseen; the whole edges are drawn last with
 // the depth test, so only the ones nothing stands in front of come out whole
-// over their own dashes. Faces sit a hair behind their own edges so an edge is
+// over their own dots. Faces sit a hair behind their own edges so an edge is
 // never half hidden by the face it bounds.
 
 public enum ModelerViewport {
@@ -68,8 +68,12 @@ public enum ModelerViewport {
         /// over faces (Shaded and Textured).
         public var edgeWidth: CGFloat { display.showsHiddenEdges ? 1.25 : 1 }
 
-        /// A hidden edge's dashes, in points (the mock's 1).
-        public var hiddenWidth: CGFloat { 1 }
+        /// A hidden edge's dots, in points on the screen: how long each is,
+        /// how far from one's middle to the next's, and how wide. As wide as
+        /// the edge facing the eye, so an edge's own dots never show past it.
+        public static let dotLength: CGFloat = 1.75
+        public static let dotSpacing: CGFloat = 5.25
+        public var dotWidth: CGFloat { edgeWidth }
 
         /// Edges facing the eye: light on the dark ground, near black on the
         /// light one in Wireframe and X-ray; dark against the faces otherwise.
@@ -88,9 +92,11 @@ public enum ModelerViewport {
         public var looseColour: NSColor { NSColor(srgbRed: 0.88, green: 0.45, blue: 0.02, alpha: 1) }
         public var looseWidth: CGFloat { 1.5 }
 
-        /// Hidden edges: the visible ones' colour, dimmed (the mock's 38 per
-        /// cent).
-        public var hiddenColour: NSColor { edgeColour.withAlphaComponent(dark ? 0.4 : 0.36) }
+        /// Hidden edges: the visible ones' colour, dimmed. Stronger than the
+        /// dashes were until 2026-12-18 (which came out at 16 per cent on the
+        /// dark ground): a dot is a third of the ink of a line, and at the
+        /// dashes' strength the dots were lost, on the light ground most.
+        public var hiddenColour: NSColor { edgeColour.withAlphaComponent(dark ? 0.4 : 0.6) }
 
         /// A smooth object's cage: a light blue grey wireframe floating over
         /// its surface, seen against the light faces and the dark ground
@@ -289,16 +295,6 @@ public enum ModelerViewport {
         node.renderingOrder = Order.ground
         node.geometry?.firstMaterial?.writesToDepthBuffer = false
         node.geometry?.firstMaterial?.readsFromDepthBuffer = false
-    }
-
-    /// The hidden edges: every edge cut into dashes about a hundredth of the
-    /// camera's distance long, dimmed, drawn whatever stands in front of it.
-    public static func hiddenEdges(_ runs: [[Vec3]], look: Look, distance: Double) -> SCNNode? {
-        let dashes = ModelerDisplay.dashes(runs, length: max(distance * 0.009, 0.002))
-        guard let node = lines(dashes, colour: look.hiddenColour, onTop: true, width: look.hiddenWidth * look.scale)
-        else { return nil }
-        node.renderingOrder = Order.hidden
-        return node
     }
 
     // MARK: Parts
@@ -593,7 +589,7 @@ public enum ModelerViewport {
     }
 
     /// The faces drawn into depth alone: unseen, they hide the edges behind
-    /// them from the whole-edge pass, so those show only as dashes.
+    /// them from the whole-edge pass, so those show only as dots.
     static func depthFaces(_ shape: Shape) -> SCNNode {
         let m = SCNMaterial()
         m.lightingModel = .constant

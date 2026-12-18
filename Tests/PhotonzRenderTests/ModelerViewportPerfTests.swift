@@ -120,7 +120,7 @@ struct ModelerViewportPerfTests {
             let made = ModelerViewport.model(ModelerViewportPerfTests.shape, look: look)
             for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { model.addChildNode(node) }
             if look.display.showsHiddenEdges,
-               let hidden = ModelerViewport.hiddenEdges(made.runs, look: look, distance: distance) {
+               let hidden = ModelerViewport.hiddenEdges(made.runs, look: look) {
                 model.addChildNode(hidden)
             }
             scene.lightingEnvironment.contents = look.display.wearsMaterials ? ModelRenderer.studio : nil
@@ -262,7 +262,7 @@ struct ModelerViewportPerfTests {
             let look = ModelerViewport.Look(display: display, colourHex: ModeledSolid.defaultColor, dark: true)
             let began = ContinuousClock.now
             let made = ModelerViewport.model(shape, look: look)
-            if display.showsHiddenEdges { _ = ModelerViewport.hiddenEdges(made.runs, look: look, distance: 12) }
+            if display.showsHiddenEdges { _ = ModelerViewport.hiddenEdges(made.runs, look: look) }
             worst = max(worst, Self.ms(ContinuousClock.now - began))
         }
         print(String(format: "[perf] modelling view, a small house: the slowest mode switch built in %.2fms", worst))
@@ -338,7 +338,7 @@ struct ModelerViewportPerfTests {
                 ModelerViewport.categorize(made, slot: slot)
                 for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
                 if look.display.showsHiddenEdges, !hiddenAdded,
-                   let hidden = ModelerViewport.hiddenEdges(made.runs, look: look, distance: radius * 2.6) {
+                   let hidden = ModelerViewport.hiddenEdges(made.runs, look: look) {
                     ModelerViewport.setCategory(hidden, ModelerViewport.Category.hiddenEdges)
                     scene.rootNode.addChildNode(hidden)
                     hiddenAdded = true

@@ -1127,7 +1127,7 @@ public enum AppCommandTable {
             // (`ModelerDisplay.swift`, `pages/modeler.html`).
             make(.modelerDisplay, "Display", "View > Display", .view, needs: modelingView,
                  options: [.init("mode", .choice(ModelerDisplay.allCases.map(\.rawValue)),
-                                 "How the model is drawn: wireframe (every edge, hidden ones dashed, no faces), shaded (plain lit solid), textured (each face's colour, finish and picture) or xray (see-through faces; an edge behind a face can be picked).",
+                                 "How the model is drawn: wireframe (every edge, hidden ones dotted, no faces), shaded (plain lit solid), textured (each face's colour, finish and picture) or xray (see-through faces; an edge behind a face can be picked).",
                                  required: true)],
                  also: ["Wireframe", "Shaded", "Textured", "X-ray", "Display Mode", "Viewport Shading"]),
             make(.modelerShowGrid, "Grid", "View > Show", .view, needs: modelingView, also: ["Ground Grid"],

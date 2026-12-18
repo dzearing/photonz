@@ -79,9 +79,9 @@ final class ModelerStage {
     /// (`ModelerViewSettings.drawings`), and what each was drawn from.
     private let drawingNodes = (0..<ModelerViewSettings.paneCount).map { _ in SCNNode() }
     private var drawn: [Drawn?] = Array(repeating: nil, count: ModelerViewSettings.paneCount)
-    /// The camera distance the hidden edges' dashes were cut for.
-    private var dashedAt: Double?
-    private var dashedDark: Bool?
+    /// The look the hidden edges were last drawn in; nil when they are to be
+    /// drawn again.
+    private var dottedLook: ModelerViewport.Look?
     /// The body drawn now, cut into triangles and edges.
     private var shape: (body: ModelerBody, sweepDetail: ModelerDetail?, shape: ModelerViewport.Shape)?
     /// The studio light is up for a viewport drawn Textured.
@@ -242,15 +242,15 @@ final class ModelerStage {
         let dress = wearsMaterials ? controller.dress : ModelerViewport.Dress()
         // The body is cut into triangles and edges once, not again for a
         // mode switch, a second viewport or a face lit under the pointer; a
-        // new body or a new ground colour cuts the dashes again.
+        // new body draws the hidden edges again.
         // A sweep whose point is being dragged is drawn at the coarse cut
         // its check made (the full cut costs most of a frame on a long
         // path), and at full detail again where it lands.
         let sweepDetail: ModelerDetail? = session.reshapingASweep ? .coarse : nil
         let stale = shape?.body != shown || shape?.sweepDetail != sweepDetail
-        if stale || dashedDark != dark {
+        if stale {
             hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
-            dashedAt = nil
+            dottedLook = nil
         }
         if stale {
             shape = (shown, sweepDetail, ModelerViewport.Shape(shown, sweepDetail: sweepDetail))
@@ -287,16 +287,13 @@ final class ModelerStage {
             scene.lightingEnvironment.intensity = wearsMaterials ? 1.2 : 1
         }
 
-        // Hidden edges are dashed at a size that reads at the distance the
-        // camera stands (the active viewport's, else the first that shows
-        // them): drawn again only when a zoom has moved it far.
-        let dashing = view.visiblePanes.filter { view.panes[$0].display.showsHiddenEdges }
-        if let pane = dashing.contains(controller.activePane) ? controller.activePane : dashing.first,
-           let slot = drawings.slot[pane], let look = drawn[slot]?.look {
-            let distance = controller.camera(of: pane).distance
-            if dashedAt.map({ abs(log(distance / $0)) > 0.3 }) ?? true {
-                drawHiddenEdges(look, distance: distance)
-            }
+        // Hidden edges are dots one size on the screen wherever the camera
+        // stands (`ModelerViewport.hiddenEdges`): drawn again only for a new
+        // body, ground or screen, and one drawing serves every viewport.
+        if let pane = view.visiblePanes.first(where: { view.panes[$0].display.showsHiddenEdges }),
+           let slot = drawings.slot[pane], let look = drawn[slot]?.look,
+           dottedLook.map({ $0.hiddenColour != look.hiddenColour || $0.scale != look.scale }) ?? true {
+            drawHiddenEdges(look)
         }
 
         draftNode.childNodes.forEach { $0.removeFromParentNode() }
@@ -363,24 +360,14 @@ final class ModelerStage {
     /// and SceneKit draws it at the next refresh. The model, the ground and
     /// the surroundings stay as drawn. What is drawn at a size that reads
     /// from where the camera stands (the marks of a line being drawn, the
-    /// snap point, guides, blueprints) is drawn again whole, and the hidden
-    /// edges' dashes when a zoom has moved the camera far.
+    /// snap point, guides, blueprints) is drawn again whole.
     func cameraMoved() {
         let sized = [draftNode, pointNode, blueprintNode, blueprintMarks].contains { !$0.childNodes.isEmpty }
         if sized {
             redraw()
             return
         }
-        let view = controller.view
-        let drawings = view.drawings
-        let dashing = view.visiblePanes.filter { view.panes[$0].display.showsHiddenEdges }
-        if let pane = dashing.contains(controller.activePane) ? controller.activePane : dashing.first,
-           let slot = drawings.slot[pane], let look = drawn[slot]?.look {
-            let distance = controller.camera(of: pane).distance
-            if dashedAt.map({ abs(log(distance / $0)) > 0.3 }) ?? true {
-                drawHiddenEdges(look, distance: distance)
-            }
-        }
+        let drawings = controller.view.drawings
         for viewport in liveViews { viewport.place(drawings.slot[viewport.pane] ?? 0) }
     }
 
@@ -699,11 +686,10 @@ final class ModelerStage {
         holder.addChildNode(node)
     }
 
-    private func drawHiddenEdges(_ look: ModelerViewport.Look, distance: Double) {
+    private func drawHiddenEdges(_ look: ModelerViewport.Look) {
         hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
-        dashedAt = distance
-        dashedDark = look.dark
-        if let cut = shape?.shape, case let runs = cut.runs + cut.looseRuns, let node = ModelerViewport.hiddenEdges(runs, look: look, distance: distance) {
+        dottedLook = look
+        if let cut = shape?.shape, case let runs = cut.runs + cut.looseRuns, let node = ModelerViewport.hiddenEdges(runs, look: look) {
             Self.castNoShadow(node)
             ModelerViewport.setCategory(node, ModelerViewport.Category.hiddenEdges)
             hiddenNode.addChildNode(node)

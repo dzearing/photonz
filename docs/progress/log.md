@@ -24898,3 +24898,9 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Two faults the random runs kept finding are fixed, with tests in `ModelerThinPartTests`: a sound face called crossed because it was checked against a coarse circle, and a round face cut to too much area over a hair-thin tower on its rim (`ladder`). `edgeUses()` is ordered now, so the same steps keep the same faces.
 - `modeler-house-walk` renumbered (it named faces an earlier commit had moved).
 - Open: `PHOTONZ_MODELER_RUNS=250` still finds four failures with no Delete in them, logged on their tasks.
+
+## 2026-12-18: hidden edges are fine dots in the modelling view (go loop)
+
+- Wireframe and X-ray draw a hidden edge as even dots, 1.75 pt long and 5.25 pt apart on screen, near and far, at any zoom and in every viewport. The GPU lays them (`Sources/PhotonzRender/ModelerHiddenEdges.swift`), so an orbit or zoom redraws nothing; the old dashes were cut in metres and cut again on a zoom.
+- A SceneKit `.fragment` modifier that changes alpha needs `#pragma transparent`, or the gaps come out as a dark band.
+- Tests read the dots off the drawn picture: `ModelerHiddenEdgeDotsTests`. Audit: `queue/audits/2026-12-18-hidden-edge-dots.json`.
