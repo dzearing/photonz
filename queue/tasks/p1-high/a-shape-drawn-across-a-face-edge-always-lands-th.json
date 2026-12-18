@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T03:24:47.964Z",
-  "updated": "2026-12-18T09:47:06.178Z",
+  "updated": "2026-12-18T12:17:09.538Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced on unchanged main (c3f91275e) on 2026-12-17 by the runner of edges-that-close-an-area-make-a-face-sketchup-st: `for i in 1..8; Scripts/test.sh --filter ModelerFuzzTests` failed 3 of 8: slice 2 `shape across face 71 failed: wouldBreak(\"face 71 has a loop that crosses itself\")` (twice), slice 6 `shape across face 43 failed: wouldBreak(\"edge 46 is an arc whose corner is off its circle\")`. Other runs also showed slice 7 `shape across face 128 failed: wouldBreak(\"the lines cross over each other\")`. The fuzz seeds are fixed but Dictionary order is per process, so the same slice differs run to run (ModelerFuzzTests.swift says so at line ~341). Path: ModelerBody.draw(on: .face) -> outsideFace -> imprintOutline -> imprintUnchecked (ModelerImprint.swift). To reproduce one deterministically, iterate faces/edges sorted in the fuzz or log the op list (tally.replays only records wouldBreak/volume misses, not facesThatFailed: add those).",
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-18T09:47:06.177Z",
       "note": "Seen again 2026-12-18 in a full Scripts/test.sh: slice 6, shape across face 43 (edge 46 is an arc whose corner is off its circle), and a kind not listed here: slice 1 volumeMisses 1, push-pull of face 16 by -0.13514 (a sliver of 1.5e-5 m2 from a circle of radius 0.0013 drawn across an edge): volume moved -1.0e-07 against -2.04e-06, and 0.66 at the fine cut. Both green on the next two runs. The fuzz uses drawLine/draw/erase/pushPull only, none of which the line-split task changed."
+    },
+    {
+      "t": "2026-12-18T12:17:09.537Z",
+      "note": "Two repeatable ModelerFuzzTests faults fixed 2026-12-18 with the Delete task: a loop called crossed because it was tested against a coarse circle (now confirmed at .exact), and a round face measuring 2.77 for 2.03 because ladder() fanned rungs over a hair-thin tower on its rim (now falls back to strips). Regressions in ModelerThinPartTests; the fuzz suite then passed 5 of 5 runs and in two full runs."
     }
   ]
 }

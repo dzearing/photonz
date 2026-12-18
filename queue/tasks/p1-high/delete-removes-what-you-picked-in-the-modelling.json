@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.0585,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T05:39:22.806Z",
-  "updated": "2026-12-18T05:39:23.033Z",
+  "updated": "2026-12-18T12:17:44.445Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-17 21:38: \"i select a line, hit delete, doesn't get deleted.\"\n\nCause, from code (key handling read, not run): Sources/Photonz/Modeler/ModelerController.swift:997-1003 handles keyCode 51/117 as 'Delete: what was typed, else the picked guide'. It calls deletePickedGuide() when a guide is picked and deleteTyped() otherwise. A picked edge or face is never deleted. Removing an edge exists only through the Eraser tool: ModelerBody.erase(edge:) in Sources/PhotonzCore/ModelerImprint.swift:115, which merges the two pieces of a face. So this is a missing route, not a regression; Delete has never removed model geometry.\n\nTraps:\n- Picks can be a piece of a rounded edge; the session keeps which piece was clicked while the pick stays the edge (06caa84a1). Delete on a round should remove the softening (Make Sharp), not the underlying edge, or say what it does.\n- Removing a bounding edge opens the solid; check() refuses an unsound body. Pick SketchUp's behaviour (faces go too) and keep the body valid as an open shell, or refuse with a clear sentence. Decide and log, no card.\n- Keep it one History step.",
@@ -31,6 +31,37 @@
     {
       "t": "2026-12-18T05:39:23.031Z",
       "note": "seq 409.84375 -> 0.0585"
+    },
+    {
+      "t": "2026-12-18T10:01:17.343Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T10:04:08.755Z",
+      "note": "Reproduced in the probe (throwaway walk /tmp/delwalk/before.json, Next defaults): 4x3x2.5 block, line across the top, picked with Select, Delete then Forward Delete: line still there and still picked after both. Main's red check is the modeller fuzz test, owned by a-shape-drawn-across-a-face-edge-always-lands."
+    },
+    {
+      "t": "2026-12-18T12:17:09.376Z",
+      "note": "Decided: sides of a window not picked stay as loose lines (the Eraser still takes them). The Eraser still refuses a solid's bounding edge; Delete opens it. A picked round goes sharp first and stays picked. A round face's seam alone is refused. A corner takes only its loose lines. An emptied model keeps its layer. Right click picks what is under the pointer so its Delete is plain."
+    },
+    {
+      "t": "2026-12-18T12:17:09.456Z",
+      "note": "Verified in the probe at Next defaults, real captures: loose line, dividing edge (both keys), bounding edge, face, Shift pick of two faces and box pick with one undo, rounded edge, typed digits 25 to 2, guide, nothing picked, right click on line and face, Edit > Delete chosen from the menu and dimmed with nothing picked. Full Scripts/test.sh green. Model eval paper-shell-open-at-the-top passes, size error 0. Not walked: Delete on a part picked whole and its Layers row; they compile and use ModelerPartTree.remove. Rough, not filed: Select All in the modelling view does not pick the model."
+    },
+    {
+      "t": "2026-12-18T12:17:09.784Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-18T12:17:44.348Z",
+      "note": "Read in the code, not tried in the app: Select All while modelling marquees the canvas behind (EditorState.selectAll); it does not pick the model."
+    },
+    {
+      "t": "2026-12-18T12:17:44.443Z",
+      "note": "Delete and Forward Delete remove whatever is picked, one undo step; also Edit > Delete, right click, Layers and modeler_delete / model_solid delete. Lines on a new model are drawn and undoable. Commit 448a72250, tests green, audit 2026-12-18-delete-removes-what-you-picked.json."
     }
-  ]
+  ],
+  "started": "2026-12-18T10:01:17.342Z",
+  "walks": [],
+  "completed": "2026-12-18T12:17:44.444Z"
 }

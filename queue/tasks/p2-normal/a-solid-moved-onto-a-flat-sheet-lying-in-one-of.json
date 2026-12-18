@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T03:40:34.958Z",
-  "updated": "2026-12-18T03:40:34.961Z",
+  "updated": "2026-12-18T12:17:09.700Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the closeLoop tool added to Tests/PhotonzCoreTests/ModelerCombination.swift (task edges-that-close-an-area-make-a-face-sketchup-st, 2026-12-17). Shrunk run: box | 4 | [split(id(22), from: (0,1,2), to: (2,1,2)), line(id(22), points: [(2,0,2), (3.05,0.5,2), (2,1,2)]), line(id(42), points: [(2.35,0.17,2), (2.35,0.83,2)]), transformSolid(id(22), move((0.3,0,0)))] | face 42 cannot be clicked (a click on it picks face(22)). The sheet is its own copy of the box edge it closed against (ModelerCloseLoops.swift ownCopy), so it is a separate piece and transformSolid moves the box over it. Related: a second loop drawn against such a sheet falls back to loose lines because the copy lies exactly on the solid edge (the tracer sees two edges in one place).",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-18T03:40:34.960Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-18T12:17:09.699Z",
+      "note": "PHOTONZ_MODELER_RUNS=250 on ModelerCombinationTests (2026-12-18) finds two sheet overlap failures, neither using Delete. Not run against the base commit."
     }
   ]
 }

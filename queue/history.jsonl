@@ -25488,3 +25488,13 @@
 {"t":"2026-12-18T09:47:06.419Z","ev":"task_note","id":"a-line-drawn-across-a-face-splits-it-into-faces"}
 {"t":"2026-12-18T09:47:06.500Z","ev":"task_walks","id":"a-line-drawn-across-a-face-splits-it-into-faces","walks":[]}
 {"t":"2026-12-18T09:47:35.506Z","ev":"task_done","id":"a-line-drawn-across-a-face-splits-it-into-faces","from":"in_progress","note":"A line across a face splits it every time: the user's three diagonals go 13 -> 16 faces (13 -> 13 before), each piece picks, hovers (Faces mode) and push-pulls alone. Cause: coincident edges along the seam of two touching solids made closeUnchecked give up on the whole plane; line ends were 0.0 m off. Lines that divide nothing are amber. ModelerCloseLoops.swift, ModelerSession.swift, ModelerViewport.swift. Verified by hand-drawn clicks in the probe on old and new code, ModelerLineSplitTests (13 tests), Scripts/test.sh green. Audit 2026-12-18-a-line-across-a-face-splits-it.json."}
+{"t":"2026-12-18T10:01:17.349Z","ev":"task_started","id":"delete-removes-what-you-picked-in-the-modelling","title":"Delete removes what you picked in the modelling view: a line, an edge, a face, several at once","priority":"p1-high"}
+{"t":"2026-12-18T10:04:08.757Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
+{"t":"2026-12-18T12:17:09.378Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
+{"t":"2026-12-18T12:17:09.458Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
+{"t":"2026-12-18T12:17:09.539Z","ev":"task_note","id":"a-shape-drawn-across-a-face-edge-always-lands-th"}
+{"t":"2026-12-18T12:17:09.620Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
+{"t":"2026-12-18T12:17:09.701Z","ev":"task_note","id":"a-solid-moved-onto-a-flat-sheet-lying-in-one-of"}
+{"t":"2026-12-18T12:17:09.786Z","ev":"task_walks","id":"delete-removes-what-you-picked-in-the-modelling","walks":[]}
+{"t":"2026-12-18T12:17:44.350Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
+{"t":"2026-12-18T12:17:44.446Z","ev":"task_done","id":"delete-removes-what-you-picked-in-the-modelling","from":"in_progress","note":"Delete and Forward Delete remove whatever is picked, one undo step; also Edit > Delete, right click, Layers and modeler_delete / model_solid delete. Lines on a new model are drawn and undoable. Commit 448a72250, tests green, audit 2026-12-18-delete-removes-what-you-picked.json."}
