@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:34.687Z",
-  "updated": "2026-12-18T18:00:51.517Z",
+  "updated": "2026-12-18T19:20:24.752Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -133,11 +133,24 @@
     {
       "t": "2026-12-18T18:00:51.516Z",
       "note": "Found by working the tools by hand: Slide's ring jumped to the other side between frames (a loop was walked in a set's random order, so left and right swapped; 3 of 1,835 fuzz edits landed differently twice). Fixed and tested: the same edit always gives the same cage. Also fixed: delete with faces named took the whole object; now it leaves an opening, by hand and for agents. Point dots redrawn each frame cost half the main thread; drag now 480 moves in 4.1 s at 120 fps (was 7.2 s)."
+    },
+    {
+      "t": "2026-12-18T19:20:09.535Z",
+      "note": "Chose Option G for Slide over other keys because G is free here and Blender's slide is G twice. Chose that Extrude, Inset, Slide and Crease wait for a click or Return because Loop Cut does. Chose that Delete on cage faces leaves an opening over refusing, because Bridge needs rims and a solid's Delete opens it too. Chose a solid's dots for the cage's hidden edges over a faint line, one look for one thing."
+    },
+    {
+      "t": "2026-12-18T19:20:09.619Z",
+      "note": "Measured: 5,116 quad cage, level 3, 120 Hz screen, release build, point drag in all four modes: 118 to 120 fps, p99 frame 10.4 ms, moves at 61 a second at worst and 120 at best. Opened the audit pictures at full size: the slid ring sits under the pointer, the crease breaks the shading along the shoulder, the bridge is closed, the far cage shows as dots. Left: 0.2 s on letting go of a point on a cage that big; one unexplained stall of about 0.13 s in a drag soon after another edit. Commit cc0e0baad."
+    },
+    {
+      "t": "2026-12-18T19:20:24.750Z",
+      "note": "Smooth objects are shaped fully by hand: extrude, inset, slide and crease by pointer or number, ring picking, openings and bridging, each one undo and each an agent tool. A 5,116 quad cage holds 118 to 120 fps while a point is dragged. Audit 2026-12-18-cage-finished; commit cc0e0baad; full tests green; both briefs pass."
     }
   ],
   "started": "2026-12-18T16:23:13.723Z",
   "walks": [
     "modeler-cage-car-walk",
     "modeler-cage-by-hand-walk"
-  ]
+  ],
+  "completed": "2026-12-18T19:20:24.751Z"
 }

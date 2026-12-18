@@ -1,0 +1,27 @@
+{
+  "id": "an-agent-reads-every-point-of-a-big-cage-and-mak",
+  "title": "An agent reads every point of a big cage and makes one from a list of rings",
+  "goal": "An agent shaping a large smooth object, such as a whole car shell, can see every point it made and can lay the cage down ring by ring instead of cutting a box until it has enough points.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 135,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T19:20:24.535Z",
+  "updated": "2026-12-18T19:20:24.538Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Left from smooth-modelling-by-shaping-a-cage-subdivision-s. The sports car builder hit both on 2026-12-17 (see that task's log; Scripts/sports-car-reel.mjs buildCage made 51 rings of 22 points). model_solid's answer leaves out a cage's points and faces once there are more than 400 (AgentModeler.swift, cage answer). Mirror is covered by build-half-get-both-live-mirroring.",
+  "acceptance": [
+    "An agent can read the points and faces of a cage of 2,000 points, all of it or a part it names (a box in space, a range of numbers), and a test proves nothing is left out without saying so",
+    "One model_solid step makes a cage from a list of rings with the same number of points, open or closed at the ends; a test builds 51 rings of 22 and the cage is sound",
+    "The shipped skill teaches both in the smooth modelling recipe, inside its size limit"
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T19:20:24.537Z",
+      "note": "created (runner)"
+    }
+  ]
+}

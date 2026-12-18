@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T03:24:47.964Z",
-  "updated": "2026-12-18T14:30:58.489Z",
+  "updated": "2026-12-18T18:42:47.408Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced on unchanged main (c3f91275e) on 2026-12-17 by the runner of edges-that-close-an-area-make-a-face-sketchup-st: `for i in 1..8; Scripts/test.sh --filter ModelerFuzzTests` failed 3 of 8: slice 2 `shape across face 71 failed: wouldBreak(\"face 71 has a loop that crosses itself\")` (twice), slice 6 `shape across face 43 failed: wouldBreak(\"edge 46 is an arc whose corner is off its circle\")`. Other runs also showed slice 7 `shape across face 128 failed: wouldBreak(\"the lines cross over each other\")`. The fuzz seeds are fixed but Dictionary order is per process, so the same slice differs run to run (ModelerFuzzTests.swift says so at line ~341). Path: ModelerBody.draw(on: .face) -> outsideFace -> imprintOutline -> imprintUnchecked (ModelerImprint.swift). To reproduce one deterministically, iterate faces/edges sorted in the fuzz or log the op list (tally.replays only records wouldBreak/volume misses, not facesThatFailed: add those).",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-18T14:30:58.488Z",
       "note": "Still failing on main, seen 2026-12-18 in CI run 50269634760 (50620c878), slice 3: ModelerFuzzTests.swift:336 (tally.facesThatFailed -> 1) == 0, argument slice 5."
+    },
+    {
+      "t": "2026-12-18T18:42:47.407Z",
+      "note": "2026-12-18: seen again in a full run, slice 6, one volume miss (ModelerFuzzTests.swift:339), passed in three runs straight after. The cage tools had the same cause (a Set handed out in a new order each time): applying each fuzz edit twice and comparing found it at once, see ModelerCageEditTests.fuzz."
     }
   ]
 }
