@@ -1,0 +1,37 @@
+{
+  "id": "edges-that-close-an-area-make-a-face-sketchup-st",
+  "title": "Edges that close an area make a face, SketchUp style: draw a line or curve that closes a loop with existing edges and a fillable, pushable face appears",
+  "goal": "In SketchUp, any lines or curves that close a flat area turn it into a face you can push-pull. In Photonz, a line drawn across the notch of an extruded L, from one arm's corner to the other, leaves no triangle behind, so there is nothing to extrude. Make every closed, flat loop of edges, whether new lines, curves or the solid's own edges, become a face the moment it closes, then push-pull like any other face.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.059,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-18T01:27:41.565Z",
+  "updated": "2026-12-18T01:27:41.716Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER, 2026-12-17: \"i really don't like the modeling. it doesn't work like sketchup. For example I have an l shape extruded. I drat a line from one edge of the l to the other point of the l to form a triangle, but no tri appears. I expected that and then to extrude it. I expect that when i draw an edge and complete a contained area, that becomes a plane. This can happen with a line or with a bezier curve\" ... \"then i should be able to extrude that shape\".\n\nSuspect, read from code and NOT reproduced live (the runner must reproduce first). Sources/PhotonzCore/ModelerImprint.swift:1-60: drawLine(_:on:) imprints a line onto ONE flat face. The header says \"the part of it that runs past the face or over one of its edges is dropped, a loose end that divides nothing is dropped with it\", and the function throws outsideFace when the line divides nothing. A line across the L's notch lies entirely outside the top face (it only touches the face's corners), so it divides nothing and is dropped or refused. Nothing traces a new loop from new edges plus the body's existing boundary edges. The arrangement tracer in that file (clockwise-turn walk) already does the planar piece finding; the gap is that it only runs inside the host face's outline. ModelerBody.swift:241-244 and :334-336 are the other outsideFace refusals. ModelerSession+Pen.swift: a closed Pen path becomes a shape only when it closes on ITSELF, not when it closes against existing edges.\n\nTraps:\n- Keep loose edges as real, pickable edges, not a temporary overlay. SketchUp's model is that edges exist first and faces follow.\n- The new face must share the existing edges, not duplicate them, or push-pull tears the seam (see the push-pull rounds task 1ac0d05e1 for how tearing showed up).\n- The no-silent-drop rule interacts with today's overshoot trimming (\"a line drawn past both sides of a face splits it in two with no overshoot left behind\"). Keep the trimming where the overshoot closes nothing.\n\nRelated, not the same: draw-a-standing-shape-off-any-face-in-the-modell (seq 330; drawing on a plane standing up off a face). precise-modelling-the-sketchup-way-a-tape-measur. The user's bar is the modeler-ux-bar memory: SketchUp's power, Shapr3D polish.",
+  "acceptance": [
+    "Reproduce first, in the probe, by hand: extrude an L, then use the line tool to draw from the outer corner of one arm to the outer corner of the other, across the notch. Record what happens today (screenshot in the audit). Expected today: the line is dropped or lies loose, and no face appears.",
+    "After the fix, that same line makes a triangle face in the notch, flush with the L's top. It is selectable and highlights on hover, and push-pull raises it into a prism that joins the L as one sound solid. Pulling it down cuts into the L if the triangle lies on the L, and refuses with a clear sentence if it doesn't.",
+    "The same works when the closing edge is a Pen or Bezier curve: a curve from one arm to the other closes a curved face that push-pulls into a curved wall.",
+    "Every closed loop works the same way, whether made of new edges alone, new edges plus the solid's existing edges, or several new strokes drawn one after another (the face appears when the last stroke closes the loop). This holds on the ground, on a face, and on the plane of a face but outside it, as in the L notch.",
+    "A line drawn inside a face still splits it as it does today, and a loose line that closes nothing stays as a loose edge you can see, pick and build on later, never silently dropped. Today's line tool drops the part that runs past a face; that rule changes only where the dropped part would have closed a loop.",
+    "An open edge lying on a face's plane, touching the face only at its edges, is kept and drawn. A later line that closes a loop with it makes the face.",
+    "Unit tests in PhotonzCore cover: the L notch triangle; a curve closing a loop; a loop closed over three separate strokes; a line splitting a face (no regression); and a loose line kept. Each checks the face count, the loop and a sound body after push-pull.",
+    "The agent's model_solid gets the same behaviour, and the skill's hard-surface recipe gains one line on it. Keep the skill within its byte budget (AgentSkillCoverageTests).",
+    "An audit under queue/audits/ with before and after screenshots of the L notch, a short clip of draw, close and push-pull, and the curve case. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-18T01:27:41.567Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-18T01:27:41.715Z",
+      "note": "seq 409.6875 -> 0.059"
+    }
+  ]
+}
