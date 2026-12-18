@@ -25419,3 +25419,10 @@
 {"t":"2026-12-18T00:41:42.533Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
 {"t":"2026-12-18T00:41:42.620Z","ev":"task_walks","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","walks":[]}
 {"t":"2026-12-18T00:41:42.704Z","ev":"task_pending","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","from":"in_progress","note":"Camera-only orbit landed: moves reach the camera at 120 a second on the cube (was 65-85). Still open: one 40-120 ms system wait early in the first gesture, and the 254-part car not yet measured."}
+{"t":"2026-12-18T00:42:42.678Z","ev":"task_started","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","title":"Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube","priority":"p1-high"}
+{"t":"2026-12-18T00:43:08.959Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-18T01:11:55.727Z","ev":"task_created","id":"find-out-what-stops-the-modelling-view-for-a-ten","priority":"p2-normal","title":"Find out what stops the modelling view for a tenth of a second early in the first orbit"}
+{"t":"2026-12-18T01:12:08.015Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-18T01:12:08.105Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-18T01:12:08.195Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
+{"t":"2026-12-18T01:12:08.294Z","ev":"task_done","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","from":"in_progress","note":"Orbit, pan and zoom move only the camera (landed in ade21cc7f): 118-120 fps delivered on the user's rounded cube and on a 256-part model (was 65-85 moves a second), input to glass p99 12-18 ms. Measured with probe walks saved under queue/audits/2026-12-17-orbit-120-fps-*-walk.json; audit queue/audits/2026-12-17-orbit-120-fps.json. Left: one 50-130 ms system-side stall ~2.7 s after the first move of a session and 0-4 dropped frames per 5 s after it, filed p2 as find-out-what-stops-the-modelling-view-for-a-ten."}
