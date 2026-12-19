@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.0705,
-  "status": "pending",
+  "status": "blocked",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T01:57:02.901Z",
-  "updated": "2026-12-19T01:57:03.154Z",
+  "updated": "2026-12-19T06:18:08.118Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-18: \"I'd like to revisit sizzle reels but use the new 3d tools to make something really compelling. Again, looking at what tools are missing, but also looking for extra sizzle. Maybe try a copilot ad that feels like fluenty, magical, whimsical, like energy, natural materials that click into something that equals copilot. Maybe build the app like building blocks, texture, motion, all the pieces together\"\n\nThe brand is Microsoft Copilot. Earlier private ads for it are in queue/reels/private/ (2026-11-29-reel-lab-2-1-microsoft-365-copilot-one-prompt.mp4, 2026-11-30-ad-2-1-copilot-under-today-s-epic-music.mp4, copilot-type/); read them and their task logs first, and beat them. Standing rules:\n- brand reels never go to YouTube, never committed;\n- no exact copies of the real app UI: a stylised, built version of it reads as the assistant without tracing a screenshot;\n- judge at the agency bar.\n\nThe tools are fresh. Land the order:\n- from today: grounding (a56e54a15);\n- speckle-free light (b9c153beb);\n- smooth cage modelling (cc0e0baad);\n- blends (f018b958b);\n- dotted hidden edges;\n- car materials task, if not yet landed: car-materials-and-studio-light-clear-coat-metall (clear coat, glass, emissive is listed there).\nThe sports car reel (a-reel-of-a-highly-detailed-sports-car-being-bui) is the sister task: read its build diary in queue/audits/2026-12-17-sports-car-build-reel.json first. It already found no boolean subtract, no emissive part, dark matte rendering light, per-call cost growing with model size, and about 1 s a frame to export. Don't re-file those; add to them.\n\nKnown traps:\n- key the camera, never the model layer's rotation (it lifts pieces off the floor);\n- materials repeat visibly at default scale (materials-never-visibly-repeat-and-come-at-true);\n- a part keyed to fade in fades wrong under real light (a-model-part-keyed-to-fade-in-fades-under-a-real).\nIf one of these blocks a beat, release the task back behind the one that fixes it rather than faking it, as the car runner did.",
@@ -33,6 +33,35 @@
     {
       "t": "2026-12-19T01:57:03.153Z",
       "note": "seq 517.5 -> 0.0705"
+    },
+    {
+      "t": "2026-12-19T02:59:53.933Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-19T03:06:00.156Z",
+      "note": "Working folder queue/reels/private/2026-12-18-it-all-clicks (gitignored, checked). 35 pieces built in 35 s by model_solid with no refusals; first lit frame reads as the app. Film: loose natural pieces at dusk, a bead of light wakes each, they click into the app, the answer's blocks restack as the mark. Chose dusk to morning light over a bright table (glow does not read) and a dark hall (Lamplighter's look)."
+    },
+    {
+      "t": "2026-12-19T04:52:18.467Z",
+      "note": "Draft 1 is on the Reels page (private): queue/reels/private/2026-12-18-it-all-clicks/drafts/it-all-clicks-draft-1.mp4, 480p. Next: hotter light in the beads (an app fix), solid letters, then your notes."
+    },
+    {
+      "t": "2026-12-19T05:24:31.930Z",
+      "note": "Draft 2 is on the Reels page (private): queue/reels/private/2026-12-18-it-all-clicks/drafts/it-all-clicks-draft-2.mp4. Lamps bloom and light what they pass, a ripple builds to the send, the closing words no longer cross the mark. Gaps filed: sparks and trails, key speed, the wall's end, solid words; springs folded into the motion task."
+    },
+    {
+      "t": "2026-12-19T06:16:54.220Z",
+      "note": "Draft 3, 1080p, is on the Reels page (private): queue/reels/private/2026-12-18-it-all-clicks/drafts/it-all-clicks-draft-3.mp4. 74 pairs of blocks passed through each other before, none now. Felt fuzz is still missing: modelled parts cannot grow fibres yet."
+    },
+    {
+      "t": "2026-12-19T06:18:08.113Z",
+      "note": "Draft 3 is on the Reels page (private), waiting for your notes. Everything asked for is in it except fuzz on the felt, which waits on the materials task (materials-go-on-any-part-of-a-model-and-lie-on-i). Tools fixed: glow as hot as a lamp, solid words on a floor, films with many keys. Filed: sparks and trails, key speed, the wall's end, solid words; springs folded into motion-that-feels-like-apple-springs-speed-ramps. Audit: queue/audits/2026-12-18-a-3d-sizzle-ad-for-an-ai-assistant-natural-piece.json"
+    },
+    {
+      "t": "2026-12-19T06:18:08.117Z",
+      "note": "waiting, but no decision card was opened against this task. Nothing returns a task to the queue except an answer, so this will sit here until someone opens one."
     }
-  ]
+  ],
+  "started": "2026-12-19T02:59:53.932Z"
 }

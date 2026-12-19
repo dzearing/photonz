@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:39.640Z",
-  "updated": "2026-12-18T14:59:38.107Z",
+  "updated": "2026-12-19T05:18:09.492Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-18T14:59:38.106Z",
       "note": "Seen in car reel draft 3 (2026-12-18, queue/audits/2026-12-18-car-planted-44s.png): the headlamp bars read speckled and the soft box's highlight on the nose and hood has rough, torn edges at 1080p."
+    },
+    {
+      "t": "2026-12-19T05:18:09.491Z",
+      "note": "From the 3D ad (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece): a solid's Glow now has Brightness, 1 to 60 lit panels (set_effect brightness, add_solid glowStrength past 100, the panel under a real light), so a lamp blooms and lights what it passes. Still missing for \"emissive lights\": it is per layer, so one part of a model cannot glow by itself, and add_solid glow refuses a modelled solid (run_command add_effect glow works)."
     }
   ]
 }

@@ -216,3 +216,17 @@ sits in a device with `set_device`, and a beat from a screenshot is
 6. **Check the beats before the whole.** `video_frame` each scene's key beats
    and a `contact_sheet` across them before you `watch_video` the whole reel.
    Only the beats you highlight move: of a dozen shortcuts, play three.
+
+## Pieces that fly, with lamps that lead them
+
+- **A travelling lamp:** a small flattened frosted glass ball on its own layer,
+  glow `brightness` about 24, `size` 40: it blooms, lights what it passes and
+  melts behind frosted glass. Start dark (key strength 0.07 to 0.2, environment
+  0.1). `add_solid` takes `glowStrength` 2400; a modelled solid takes
+  `run_command add_effect` glow, then `set_effect`.
+- **Depth lanes:** before a piece goes sideways it steps toward the lens (0.3 s)
+  to its own depth, and back only over its place. Check every pair of moving
+  boxes by arithmetic, 15 times a second, before rendering.
+- **A landing, on one beat:** a breath off its place, pulled home, a rebound gone
+  in 0.4 s, sparks at the contact.
+- `set_playhead` 0 before `model_solid`: a new solid starts there.

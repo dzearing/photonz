@@ -1,0 +1,31 @@
+{
+  "id": "solid-words-stand-in-a-lit-room-as-neatly-as-fla",
+  "title": "Solid words stand in a lit room as neatly as flat ones: one size, on their baseline, in focus",
+  "goal": "Three solid words set side by side on the floor of a 3D set look like one line of type.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 108,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T05:18:09.241Z",
+  "updated": "2026-12-19T05:18:09.244Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Extruded words laid in a row on the floor come out different sizes with uneven gaps the further they stand from the middle of the frame, hang over the floor by the space under their baseline, and go soft because the lens only holds flat words sharp (read: true did not help). Words also cannot be turned into outlines (turn_into_path refuses text). Already fixed from this task: solid words no longer sink the floor (LitStageFloorStandTests). The ad fell back to flat words.",
+  "acceptance": [
+    "Reproduce first: It, all and clicks. as three solid words on a lit floor seen through a 50 mm lens, with a full-size crop",
+    "The three words stand the same height within 1 percent and their gaps match flat text's within 3 percent, anywhere on the canvas",
+    "Letters with no descender touch the floor: the gap is under 1 mm in the room",
+    "Solid words are kept in focus as flat ones are, measured with Scripts/reel-sharpness.mjs",
+    "Turn Into Path works on text, keeping the look and the place, one undo",
+    "Agent tools say so in the photonz skill (AgentSkillCoverageTests green)",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T05:18:09.243Z",
+      "note": "created (user)"
+    }
+  ]
+}

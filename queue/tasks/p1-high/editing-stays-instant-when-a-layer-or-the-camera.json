@@ -1,0 +1,30 @@
+{
+  "id": "editing-stays-instant-when-a-layer-or-the-camera",
+  "title": "Editing stays instant when a layer or the camera has hundreds of keys",
+  "goal": "Setting a key takes the same moment whether the film has ten keys or ten thousand.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 106,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T05:18:08.940Z",
+  "updated": "2026-12-19T05:18:08.943Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Measured 2026-12-18 in the Probe, a 30 s film with about 16,000 part keys: one set_camera call took about 2.4 s (61 calls, 146 s); laying three trails took 67, then 127, then 181 s as keys piled up; re-keying the pieces took 4 min 41 s with the whole film open against 2.4 s before the lights existed. A sample of the app shows the time in the timeline redrawing every key diamond (KeyLaneView, ClipPiecesBar.keyDiamond, EditorState.keyLanes). One cubic cost underneath (StretchCurve) is already fixed and held by ManyKeysPerfTests.",
+  "acceptance": [
+    "Reproduce first: a script that makes a 30 s video with one model of 35 parts and 16,000 keys, and times one set_camera, one key_part and one set_keys call",
+    "Each of those calls answers in under 100 ms on that film, measured the same way before and after, with the timeline open",
+    "Scrubbing and scrolling the timeline on that film stay under 16 ms a frame",
+    "Key lanes draw only the keys on screen, and keys closer than a point apart draw as one; picking and dragging keys works as before",
+    "A speed budget test beside ManyKeysPerfTests holds it",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T05:18:08.942Z",
+      "note": "created (user)"
+    }
+  ]
+}

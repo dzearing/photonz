@@ -1,0 +1,31 @@
+{
+  "id": "sparks-bursts-and-glowing-trails-belong-to-a-pie",
+  "title": "Sparks, bursts and glowing trails belong to a piece in the lit 3D room, made in one step",
+  "goal": "Energy that follows a piece and bursts when it lands is one effect you add, not dozens of hand-keyed balls.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 105,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T05:18:08.800Z",
+  "updated": "2026-12-19T05:18:08.803Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Today there is no emitter. Three lights with a trail and sparks took 75 modelled balls keyed one at a time, 67 to 181 seconds of calls per light, and cannot be changed afterwards. The earlier particles-that-belong-to-a-shot task was dropped; this is the real need behind it.",
+  "acceptance": [
+    "Reproduce first: in the audit, what it takes today to give one moving solid a trail and one burst (calls, seconds, keys)",
+    "UI first in the mock, held to the modeler UX bar: a trail and a burst are entries in the effects a layer or a model part already has, with few settings (colour, amount, life, spread, gravity, brightness)",
+    "A trail follows any keyed solid or part; a burst fires at a key or a music beat; both are seen by the real light, light what is near them, and go behind and in front of other pieces correctly",
+    "The same file renders the same sparks every time, and scrubbing back shows the same frame",
+    "Measured: a light with a trail of 10 and 12 bursts of 14 sparks is made by one agent call in under 2 seconds, and a frame with 300 live sparks draws in at most 1.5 times the frame without them",
+    "Agent tool named in the photonz skill (AgentSkillCoverageTests green)",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T05:18:08.802Z",
+      "note": "created (user)"
+    }
+  ]
+}

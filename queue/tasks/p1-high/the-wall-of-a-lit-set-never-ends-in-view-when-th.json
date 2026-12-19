@@ -1,0 +1,30 @@
+{
+  "id": "the-wall-of-a-lit-set-never-ends-in-view-when-th",
+  "title": "The wall of a lit set never ends in view when the camera swings round",
+  "goal": "However the camera moves, a lit set's wall reads as an endless backdrop.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 107,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T05:18:09.094Z",
+  "updated": "2026-12-19T05:18:09.097Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). The wall is exactly as wide as the canvas (LitStage.scene: the Set box is width by wall height) while the floor is twice as wide. A 50 mm camera swung about 20 degrees shows a grey rectangle past the wall's end in the top corner. Seen at 4.0 s of the ad's first frames, and still there with the model hidden. Worked round by swinging less.",
+  "acceptance": [
+    "Reproduce first: a lit set with a floor sweep, a camera swung 25 degrees, and a picture of the rectangle",
+    "From any camera within 45 degrees of swing and 30 of tip, no pixel shows past the wall or over its top: the wall and the sweep carry on in the set's own colour",
+    "A picture or gradient on the wall keeps its place and size, its edges carried on with no seam",
+    "The straight-on frame is unchanged within 1 level a channel, with a test",
+    "Composite cost within 5 percent of today's, measured",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T05:18:09.096Z",
+      "note": "created (user)"
+    }
+  ]
+}
