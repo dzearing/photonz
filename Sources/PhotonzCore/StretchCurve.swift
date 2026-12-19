@@ -59,8 +59,11 @@ extension LayerMotion {
     /// The curve stretch `index` runs on, as the Curve dropdown names it. A
     /// pair of Bezier keys whose handles sit where one of the four puts them
     /// reads as that one, so turning a key Bezier renames nothing.
-    public func stretchCurve(_ index: Int) -> EasingCurve? {
-        let list = keyframes
+    public func stretchCurve(_ index: Int) -> EasingCurve? { stretchCurve(index, of: keyframes) }
+
+    /// The same, read off `list`, this motion's own `keyframes`, so a walk
+    /// along every stretch sorts them once rather than once a stretch.
+    private func stretchCurve(_ index: Int, of list: [MotionStop]) -> EasingCurve? {
         guard index >= 0, index + 1 < list.count else { return nil }
         let curve = segmentCurve(leaving: list[index], arriving: list[index + 1])
         guard case let .custom(x1, y1, x2, y2) = curve else { return curve }
@@ -80,7 +83,8 @@ extension LayerMotion {
     public func curvingStretch(_ index: Int, _ curve: EasingCurve) -> LayerMotion {
         var list = keyframes
         guard index >= 0, index + 1 < list.count else { return self }
-        let before = list.indices.dropLast().map { stretchCurve($0) }
+        let read = list
+        let before = read.indices.dropLast().map { stretchCurve($0, of: read) }
         var made: LayerMotion
         if case let .custom(x1, y1, x2, y2) = curve {
             // One drawn by hand is the two keys' own handles, so the graph
@@ -104,11 +108,12 @@ extension LayerMotion {
         // time), and any neighbour that was only following
         // the motion's curve because neither of its keys had been eased, are
         // pinned where they were meant to be.
-        var pinned = made.keyframes
+        let now = made.keyframes
+        var pinned = now
         var changed = false
         for stretch in pinned.indices.dropLast() {
             let wanted = stretch == index ? curve : before[stretch]
-            if let wanted, made.stretchCurve(stretch) != wanted {
+            if let wanted, made.stretchCurve(stretch, of: now) != wanted {
                 pinned[stretch].curve = wanted
                 changed = true
             }

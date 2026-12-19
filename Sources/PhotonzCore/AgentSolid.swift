@@ -134,7 +134,11 @@ extension PhotonzDocument {
         var made = had.flatMap { layer.style.effects[$0].glow } ?? GlowEffect(
             colorHex: glow.colorHex ?? glow.cycle?.first ?? GlowEffect.startingColorHex, opacity: 1, kind: .inner)
         if let hex = glow.colorHex { made.colorHex = hex }
-        if let strength = glow.strength { made.opacity = min(max(strength, 0), 1) }
+        if let strength = glow.strength {
+            // Past a lit panel's own full strength it is a brighter light.
+            made.opacity = min(max(strength, 0), 1)
+            made.brightness = strength > 1 ? min(strength, GlowEffect.brightnessRange.upperBound) : nil
+        }
         if let reach = glow.reach {
             made.size = min(max(CGFloat(reach), GlowEffect.sizeRange.lowerBound), GlowEffect.sizeRange.upperBound)
         }
@@ -195,7 +199,7 @@ extension AgentTools {
             "floor": ["type": "boolean", "description": "true: it stands on the floor of the lit set (or on the solid under it) wherever frame lays it, at any depth and turn, and keeps standing there while keys turn it or others come and go, so you never work out where the floor is. Its frame then says where across and how big. false: it stands where it is laid."],
             "name": ["type": "string", "description": "The layer's name in the Layers list."],
             "glow": ["type": "string", "description": "It glows from within in this colour, #RRGGBB, under a real light: its face shines (frosted glass evenly, its rim brighter) and its light colours the floor, its neighbours and the haze, adding to the room's light. none takes it off. Its Glow in the panel; key it with set_keys glowColor and glowOpacity."],
-            "glowStrength": ["type": "number", "minimum": 0, "maximum": 100, "description": "How bright the glow is, in percent: 100 is a lit panel that keeps white words on it legible. 100 when left out on a new glow."],
+            "glowStrength": ["type": "number", "minimum": 0, "maximum": 6000, "description": "How bright the glow is, in percent: 100 is a lit panel that keeps white words on it legible; 1000 to 4000 is a lamp, a spark or a filament, hot enough to bloom and to light what it passes. 100 when left out on a new glow."],
             "glowReach": ["type": "number", "minimum": 0, "maximum": 40, "description": "How far the glow's light reaches into the room (the Glow's Size): 0 lights only what is right beside it, 6 the standard, 20 a pool on the floor, 40 lights the room."],
             "glowCycle": ["type": "array", "items": ["type": "string"], "minItems": 2, "description": "Colours, #RRGGBB, the glow shifts through in turn and back to the first, from when the solid comes on to when it goes: written as keys on its glow colour."],
             "glowCycleSeconds": ["type": "number", "minimum": .number(0.1), "description": "How long the glow takes from one colour of glowCycle to the next. 2 when left out."],
@@ -293,9 +297,9 @@ extension AgentTools {
             }
         }
         if let percent = args["glowStrength"]?.doubleValue {
-            guard percent.isFinite, percent >= 0 else { return fail("glowStrength is a percent, 0 to 100.") }
+            guard percent.isFinite, percent >= 0 else { return fail("glowStrength is a percent, 0 to 6000.") }
             said = true
-            glow.strength = min(percent, 100) / 100
+            glow.strength = min(percent, GlowEffect.brightnessRange.upperBound * 100) / 100
         }
         if let reach = args["glowReach"]?.doubleValue {
             guard reach.isFinite, reach >= 0 else { return fail("glowReach is 0 to 40.") }

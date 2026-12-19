@@ -52,8 +52,8 @@ public struct LitGlow: Hashable, Codable, Sendable {
     /// The furthest a glow's light reaches (`reach`).
     public static let furthest = 21.0
 
-    /// The brightest a glow is drawn.
-    public static let brightest = 4.0
+    /// The brightest a glow is drawn: a lamp's filament beside a lit panel.
+    public static let brightest = 60.0
 
     /// How much light a glow of strength 1 gives off from each square metre
     /// of its surface, in the renderer's units (the light it sees per unit
@@ -161,12 +161,12 @@ extension LitScene {
 extension Layer {
     /// The light this layer gives off from within when it stands as a solid
     /// under a real light: its first Glow that is switched on, with its
-    /// colour and its strength (opacity), its Size saying how far its light
+    /// colour and its strength (opacity times its Brightness), its Size saying how far its light
     /// reaches (`LitGlow.reachPerPoint`), an Inner glow brightening the rim
     /// twice as much. Nil when it has none on.
     public var solidGlow: LitGlow? {
         guard let glow = style.glowEffects.first(where: { $0.isOn && $0.opacity > 0 }) else { return nil }
-        return LitGlow(colorHex: glow.colorHex, strength: glow.opacity, rim: glow.kind == .inner ? 1 : 0.5,
+        return LitGlow(colorHex: glow.colorHex, strength: glow.opacity * glow.shownBrightness, rim: glow.kind == .inner ? 1 : 0.5,
                        reach: 1 + max(Double(glow.size), 0) * LitGlow.reachPerPoint)
     }
 }

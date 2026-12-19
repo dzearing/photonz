@@ -487,6 +487,12 @@ public struct GlowEffect: Hashable, Codable, Sendable {
     /// Whether it paints at all. Off keeps every number on it, exactly as a
     /// shadow's tick does.
     public var isOn: Bool
+    /// On a solid under a real light: how many times brighter than a lit
+    /// panel it shines at full strength. A panel (1, and nil) keeps words on
+    /// it legible; a lamp, a spark or a filament is ten times that and more,
+    /// hot enough for the lens to bloom round it and to light what it
+    /// passes. The painted halo of a flat layer does not read it.
+    public var brightness: Double?
 
     /// What a glow looks like the moment it is added.
     ///
@@ -510,13 +516,23 @@ public struct GlowEffect: Hashable, Codable, Sendable {
     public static let softnessRange: ClosedRange<CGFloat> = 0...40
     /// How far the Size slider goes.
     public static let sizeRange: ClosedRange<CGFloat> = 0...40
+    /// How far a solid's Brightness slider goes, in lit panels.
+    public static let brightnessRange: ClosedRange<Double> = 1...60
+
+    /// `brightness` as it is drawn: held to its range, 1 where none is said.
+    public var shownBrightness: Double {
+        guard let brightness, brightness.isFinite else { return 1 }
+        return min(max(brightness, Self.brightnessRange.lowerBound), Self.brightnessRange.upperBound)
+    }
 
     public init(colorHex: String = GlowEffect.startingColorHex,
                 radius: CGFloat = GlowEffect.startingRadius,
                 size: CGFloat = GlowEffect.startingSize,
                 opacity: Double = GlowEffect.startingOpacity,
                 kind: GlowKind = .outer,
-                isOn: Bool = true) {
+                isOn: Bool = true,
+                brightness: Double? = nil) {
+        self.brightness = brightness
         self.colorHex = colorHex
         self.radius = radius
         self.size = size

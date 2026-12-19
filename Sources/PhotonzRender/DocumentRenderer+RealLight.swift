@@ -239,6 +239,8 @@ extension DocumentRenderer {
                                           tip: pose.rotationX, swing: pose.rotationY, roll: layer.flatTurnDegrees,
                                           primitive: model.primitive,
                                           turns: layer.turnsItPassesThrough)
+                } else if layer.model == nil {
+                    solid = layer.extrudedStageSolid(pointsPerDepth: contentScale > 0 && contentScale.isFinite ? Double(contentScale) : 1)
                 }
                 // Where its keys hold it longest, so a piece rising out of
                 // the floor or sinking into it leaves the floor still.

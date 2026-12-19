@@ -478,6 +478,7 @@ extension AgentTools {
                 "size": ["type": "number", "minimum": 0, "maximum": 40, "description": "Glow: how far it spreads, in points."],
                 "color": ["type": "string", "description": "Glow: its colour, #RRGGBB."],
                 "opacity": ["type": "number", "minimum": 0, "maximum": 100, "description": "Glow: how strong, in percent."],
+                "brightness": ["type": "number", "minimum": 1, "maximum": 60, "description": "Glow of a solid under a real light: how many times brighter than a lit panel it shines at 100 percent. 1 keeps words on it legible; 10 to 40 is a lamp, a spark or a filament, hot enough to bloom and to light what it passes."],
                 "behind": ["type": "boolean", "description": "Blur: true blurs what is behind the layer (frosted glass), false the layer itself."],
                 "zoom": ["type": "number", "minimum": 100, "maximum": 150, "description": "Blur behind: how much bigger what is behind is drawn, in percent."],
                 "halation": ["type": "number", "minimum": 0, "maximum": 100, "description": "Bloom: film's warm red fringe round bright edges, in percent."],
@@ -589,7 +590,7 @@ extension AgentTools {
                 layer: layer ?? "", index: args["effect"]?.intValue ?? 0, on: args["on"]?.boolValue,
                 amount: args["amount"]?.doubleValue, shutter: args["shutter"]?.doubleValue,
                 radius: args["radius"]?.doubleValue, size: args["size"]?.doubleValue, colorHex: color,
-                opacity: args["opacity"]?.doubleValue.map { $0 / 100 }, behind: args["behind"]?.boolValue,
+                opacity: args["opacity"]?.doubleValue.map { $0 / 100 }, brightness: args["brightness"]?.doubleValue, behind: args["behind"]?.boolValue,
                 zoom: args["zoom"]?.doubleValue)
             if let word = args["finish"]?.stringValue {
                 guard let finish = MaterialFinish(rawValue: word) else {
@@ -601,7 +602,7 @@ extension AgentTools {
             change.thickness = args["thickness"]?.doubleValue
             change.halation = args["halation"]?.doubleValue
             change.fringe = args["fringe"]?.doubleValue
-            guard !change.changesNothing else { return fail("say what changes: on, amount, shutter, radius, size, color, opacity, behind, zoom, finish, roundness, thickness, halation or fringe.") }
+            guard !change.changesNothing else { return fail("say what changes: on, amount, shutter, radius, size, color, opacity, brightness, behind, zoom, finish, roundness, thickness, halation or fringe.") }
             return .success(.setEffect(document: document, change: change))
         default:
             return .failure(AgentToolError("There is no tool called \(name).", isUnknownTool: true))
@@ -678,6 +679,7 @@ public struct AgentEffectChange: Hashable, Sendable {
     public var size: Double?
     public var colorHex: String?
     public var opacity: Double?
+    public var brightness: Double?
     public var behind: Bool?
     public var zoom: Double?
     /// Material: what it is made of.
@@ -693,7 +695,7 @@ public struct AgentEffectChange: Hashable, Sendable {
     public var fringe: Double?
 
     public init(layer: String, index: Int, on: Bool? = nil, amount: Double? = nil, shutter: Double? = nil,
-                radius: Double? = nil, size: Double? = nil, colorHex: String? = nil, opacity: Double? = nil,
+                radius: Double? = nil, size: Double? = nil, colorHex: String? = nil, opacity: Double? = nil, brightness: Double? = nil,
                 behind: Bool? = nil, zoom: Double? = nil) {
         self.layer = layer
         self.index = index
@@ -704,13 +706,14 @@ public struct AgentEffectChange: Hashable, Sendable {
         self.size = size
         self.colorHex = colorHex
         self.opacity = opacity
+        self.brightness = brightness
         self.behind = behind
         self.zoom = zoom
     }
 
     var changesNothing: Bool {
         on == nil && amount == nil && shutter == nil && radius == nil && size == nil && colorHex == nil
-            && opacity == nil && behind == nil && zoom == nil && finish == nil && roundness == nil
+            && opacity == nil && brightness == nil && behind == nil && zoom == nil && finish == nil && roundness == nil
             && thickness == nil && halation == nil && fringe == nil
     }
 }
@@ -739,7 +742,7 @@ extension LayerStyle {
         switch effect {
         case .bloom(var bloom):
             if let words = refuse([("shutter", change.shutter != nil), ("radius", change.radius != nil),
-                                   ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil), ("brightness", change.brightness != nil),
                                    ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
             if let amount = change.amount { bloom.amount = BloomEffect.held(amount) }
             if let halation = change.halation { bloom.halation = BloomEffect.held(halation) }
@@ -748,7 +751,7 @@ extension LayerStyle {
             style.effects[change.index] = .bloom(bloom)
         case .material(var material):
             if let words = refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("radius", change.radius != nil),
-                                   ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil), ("brightness", change.brightness != nil),
                                    ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
             if let finish = change.finish { material.finish = finish }
             if let roundness = change.roundness {
@@ -763,14 +766,14 @@ extension LayerStyle {
             style.effects[change.index] = .material(material)
         case .grain(var grain):
             if let words = refuse([("shutter", change.shutter != nil), ("radius", change.radius != nil), ("size", change.size != nil),
-                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil), ("brightness", change.brightness != nil),
                                    ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
             if let amount = change.amount { grain.amount = min(max(amount, 0), 100) }
             if let on = change.on { grain.isOn = on }
             style.effects[change.index] = .grain(grain)
         case .motionBlur(var blur):
             if let words = refuse([("amount", change.amount != nil), ("radius", change.radius != nil), ("size", change.size != nil),
-                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil), ("brightness", change.brightness != nil),
                                    ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) { return fail(words) }
             if let shutter = change.shutter { blur = MotionBlurEffect(shutterAngle: shutter, isOn: blur.isOn) }
             if let on = change.on { blur.isOn = on }
@@ -786,11 +789,14 @@ extension LayerStyle {
             }
             if let color = change.colorHex { glow.colorHex = color }
             if let opacity = change.opacity { glow.opacity = min(max(opacity, 0), 1) }
+            if let brightness = change.brightness {
+                glow.brightness = brightness > 1 ? min(brightness, GlowEffect.brightnessRange.upperBound) : nil
+            }
             if let on = change.on { glow.isOn = on }
             style.effects[change.index] = .glow(glow)
         case .blur(var blur):
             if let words = refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("size", change.size != nil),
-                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil)]) { return fail(words) }
+                                   ("color", change.colorHex != nil), ("opacity", change.opacity != nil), ("brightness", change.brightness != nil)]) { return fail(words) }
             if let radius = change.radius { blur.radius = CGFloat(max(0, radius)) }
             if let behind = change.behind { blur.kind = behind ? .background : .layer }
             if let zoom = change.zoom { blur = BlurEffect(radius: blur.radius, isOn: blur.isOn, kind: blur.kind, zoom: zoom) }
@@ -799,7 +805,7 @@ extension LayerStyle {
         case .shadow, .border, .colorGrade:
             guard let on = change.on,
                   refuse([("amount", change.amount != nil), ("shutter", change.shutter != nil), ("radius", change.radius != nil),
-                          ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil),
+                          ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil), ("brightness", change.brightness != nil),
                           ("behind", change.behind != nil), ("zoom", change.zoom != nil)]) == nil else {
                 let how = effect.kind == .colorGrade ? "set_keys with \(MotionProperty.gradeProperties.map(\.rawValue).joined(separator: ", "))"
                     : "set_layer's shadow and border fields"
@@ -870,6 +876,7 @@ extension AgentDocumentRead {
         public var size: Double?
         public var color: String?
         public var opacity: Double?
+        public var brightness: Double?
         public var behind: Bool?
         public var zoom: Double?
         /// A colour grade's values, in set_keys' property names and units:
@@ -941,7 +948,8 @@ extension AgentDocumentRead {
                 return EffectSettings(effect: index, kind: "motionBlur", on: blur.isOn ? nil : false, shutter: tidy(blur.shutterAngle))
             case .glow(let glow):
                 return EffectSettings(effect: index, kind: "glow", on: glow.isOn ? nil : false, radius: tidy(glow.radius),
-                                      size: tidy(glow.size), color: glow.colorHex, opacity: tidy(glow.opacity * 100))
+                                      size: tidy(glow.size), color: glow.colorHex, opacity: tidy(glow.opacity * 100),
+                                      brightness: glow.shownBrightness == 1 ? nil : tidy(glow.shownBrightness))
             case .blur(let blur):
                 return EffectSettings(effect: index, kind: "blur", on: blur.isOn ? nil : false, radius: tidy(blur.radius),
                                       behind: blur.kind == .background ? true : nil, zoom: blur.zoom == 100 ? nil : tidy(blur.zoom))

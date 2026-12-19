@@ -89,4 +89,35 @@ struct LitStageFloorStandTests {
         again.floor = false
         #expect(again.solid(over: made)?.standsOnFloor == nil, "false lets it stand where it is laid")
     }
+
+    /// Solid words laid in front of a set stood the floor at the foot a FLAT
+    /// card in their frame would have, under their own: the floor sank and
+    /// every other piece was left hanging over it.
+    @Test func solidWordsStandTheFloorAtTheirOwnFoot() throws {
+        var words = Layer(name: "Words", content: .text(TextContent(string: "It all clicks.")),
+                          frame: CGRect(x: 800, y: 940, width: 300, height: 68))
+        words.extrusion = Extrusion(depth: 12, bevel: 1, finish: .satin)
+        words.turn3D = LayerTurn3D(depth: 500)
+        let solid = try #require(words.extrudedStageSolid(named: "words"))
+        let stood = LitStagePiece(name: "words", frame: words.frame, lift: 500, solid: solid)
+        var listed = stood
+        listed.name = ""
+        // Through a longer lens than the stage's own, where a flat card and a
+        // solid are laid out by different rules.
+        var view = SceneCamera()
+        view.lens = CameraLens()
+        view.perspective = 2 * atan(12.0 / 50) * 180 / .pi
+        func scene(_ listed: LitStagePiece) -> LitScene {
+            var light = SceneLight(haze: 0)
+            light.real = .area
+            light.floor = SceneFloor()
+            return LitStage.scene(canvas: Self.canvas, light: light, setPicture: "set", pieces: [stood], seconds: 0,
+                                  view: view, floorPieces: [listed])
+        }
+        let stands = scene(listed)
+        #expect(abs(try Self.gap("words", in: stands)) < 0.003)
+        // The weak version: the list says it is a card, and the floor sinks.
+        let sunk = scene(LitStagePiece(name: "", frame: words.frame, lift: 500))
+        #expect(try Self.gap("words", in: sunk) > 0.03)
+    }
 }

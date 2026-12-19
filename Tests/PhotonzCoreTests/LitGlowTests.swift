@@ -70,7 +70,7 @@ struct LitGlowTests {
     }
 
     @Test func strengthIsHeldToTheBrightest() {
-        #expect(LitGlow(colorHex: "#FFFFFF", strength: 50).bounded.strength == LitGlow.brightest)
+        #expect(LitGlow(colorHex: "#FFFFFF", strength: 500).bounded.strength == LitGlow.brightest)
         #expect(LitGlow(colorHex: "#FFFFFF", strength: -1).bounded.strength == 0)
     }
 
@@ -103,6 +103,22 @@ struct LitGlowTests {
         #expect(abs((glow?.reach ?? 0) - (1 + Double(GlowEffect.startingSize) * LitGlow.reachPerPoint)) < 1e-9)
         layer.style.effects = [.glow(GlowEffect(colorHex: "#FF8800", opacity: 0))]
         #expect(layer.solidGlow == nil)
+    }
+
+    @Test func aBrighterGlowShinesThatManyTimesALitPanel() throws {
+        var layer = Layer(name: "spark", content: .image(ImageRef(id: UUID(), pixelSize: CGSize(width: 4, height: 4))),
+                          frame: CGRect(x: 0, y: 0, width: 20, height: 20))
+        layer.style.effects = [.glow(GlowEffect(colorHex: "#FFB648", opacity: 0.5, brightness: 20))]
+        #expect(layer.solidGlow?.strength == 10)
+        // A saved file from before has none, and reads as the panel it was.
+        let old = try JSONDecoder().decode(GlowEffect.self, from: JSONEncoder().encode(GlowEffect(colorHex: "#FFB648")))
+        #expect(old.brightness == nil && old.shownBrightness == 1)
+        #expect(GlowEffect(brightness: 500).shownBrightness == GlowEffect.brightnessRange.upperBound)
+        // Through an agent's set_effect, and read back.
+        let hot = try layer.style.agentChangingEffect(AgentEffectChange(layer: "L", index: 0, brightness: 30)).get()
+        #expect(hot.glowEffect(at: 0)?.brightness == 30)
+        layer.style = hot
+        #expect(AgentDocumentRead.effectSettings(of: layer)?.first?.brightness == 30)
     }
 
     @Test func aGlowingPieceStandsAsAGlowingSolid() throws {

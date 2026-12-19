@@ -634,6 +634,16 @@ private struct GlowSlidersRow: View {
                          range: 0...1, typing: .percent) { style, v in
             style.updateGlowEffect(at: index) { $0.opacity = v }
         }
+        // Under a real light a solid's glow is light it gives off, and this
+        // says how hot: a lit panel, or a lamp the lens blooms round.
+        if let document = editorState.document, document.light?.real != nil, !ids.isEmpty,
+           ids.allSatisfy({ document.layer(id: $0)?.isSolid == true }) {
+            LayerStyleSlider(layerIDs: ids, label: "Brightness",
+                             reading: glows.number { CGFloat($0.glowEffect(at: index)?.shownBrightness ?? 1) },
+                             range: GlowEffect.brightnessRange) { style, v in
+                style.updateGlowEffect(at: index) { $0.brightness = v > 1 ? v : nil }
+            }
+        }
     }
 }
 

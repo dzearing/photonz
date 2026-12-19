@@ -718,6 +718,23 @@ public enum LitStage {
     }
 }
 
+extension Layer {
+    /// Words, a shape or a path pushed back into a block, as the lit room
+    /// stands it: its own box, as deep as it is pushed, `pointsPerDepth` how
+    /// many of its frame's points one of its depth's is. Nil for a layer
+    /// that is not extruded. The room stands it as a solid, so a floor must
+    /// find its foot as a solid's: read as a flat card its foot came out
+    /// lower, and the floor sank away under the whole set.
+    public func extrudedStageSolid(named mesh: String = "", pointsPerDepth: Double = 1) -> LitStageSolid? {
+        guard let extrusion = drawnExtrusion, frame.width > 0, frame.height > 0 else { return nil }
+        let pose = modelPose
+        return LitStageSolid(mesh: mesh, extent: Vec3(Double(frame.width), Double(frame.height),
+                                                      max(extrusion.depth, 0) * pointsPerDepth),
+                             tip: pose.rotationX, swing: pose.rotationY, roll: flatTurnDegrees,
+                             turns: turnsItPassesThrough)
+    }
+}
+
 extension LitStage {
     /// The depth, in the document's points off its standing place, that a
     /// camera focus at `depth` reads in the lit room. A piece stands where

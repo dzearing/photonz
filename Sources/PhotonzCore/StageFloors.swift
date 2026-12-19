@@ -280,7 +280,7 @@ public enum StageFloors {
             setCount += 1
         }
         func solid(_ layer: Layer) -> LitStageSolid? {
-            guard let model = layer.model else { return nil }
+            guard let model = layer.model else { return layer.extrudedStageSolid() }
             let extent: Vec3
             if let size = sizes[layer.id] {
                 extent = size

@@ -230,6 +230,7 @@ struct AgentReachTests {
         CompositingInspector.swift › Masked by | set_mask.maskedBy
         CompositingInspector.swift › slider: LayerStyleSlider(layerIDs: selection.layerIDs) | set_mask.key
         EffectsListInspector.swift › Amount | set_effect.amount
+        EffectsListInspector.swift › Brightness | set_effect.brightness
         EffectsListInspector.swift › Bloom \\(value.label) | set_effect.halation
         EffectsListInspector.swift › Roundness | set_effect.roundness
         EffectsListInspector.swift › Thickness | set_effect.thickness
