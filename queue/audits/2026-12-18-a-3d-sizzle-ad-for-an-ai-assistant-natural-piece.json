@@ -1,12 +1,12 @@
 {
   "feature": "A 3D ad where loose natural blocks click together, and what it took to build",
   "epic": "modeler-3d",
-  "summary": "A 30 second film, private, made of 35 modelled blocks of wood, glass, ceramic and felt. Three lamps wake them at dusk, they click into an app on the music's beats, then fly apart and restack by morning. Building it added glow as hot as a lamp, fixed solid words sinking the floor, and made films with many keys faster.",
+  "summary": "A 30 second film, private, made of 35 modelled blocks of wood, glass, ceramic and felt. Three lamps wake them at dusk, they click into an app on the music's beats, then fly apart and restack by morning. Draft 4 has new music, wooden marimba and hand percussion, under the same picture.",
   "setup": "Release Next, flags at their defaults, made in the unmanned probe build from main on 2026-12-18. The film and every picture that shows its subject are private, on the Reels page. The pictures here are moments without it.",
   "switched": {},
   "try": [
     {
-      "do": "On the dashboard's Reels page, watch It all clicks, newest draft, with the sound on."
+      "do": "On the dashboard's Reels page, watch It all clicks (draft 4) with the sound on."
     },
     {
       "do": "Pause at 4 seconds: three lamps lead the sidebar and the glass into the frame.",
@@ -25,10 +25,11 @@
     }
   ],
   "evaluate": [
+    "Does the marimba suit the film, or does it sound like a toy advert?",
+    "Does the lift at 20 seconds, when the question is sent, feel big enough?",
     "Does it feel magical and whimsical, or only neat?",
     "Do the lamps read as the energy that puts the pieces together?",
-    "Is the opening, before the first block moves, too slow?",
-    "Is the closing line right, and big enough?"
+    "Is the opening, before the first block moves, too slow?"
   ],
   "measured": {
     "beats": "44 landings, all on a beat by construction (0.0 frames off); each rebounds 5.4 mm or more and settles",
@@ -38,7 +39,7 @@
     "intersections": "74 pairs of pieces passed through each other in drafts 1 and 2, the worst 41 mm; none in draft 3 (boxes checked 15 times a second)",
     "camera": "moves through the whole build: 2.6 mm a frame on average, 0.9 mm in its slowest half second, and 0.9 mm in the final hold",
     "lamps": "16 to 18 mm a frame on average",
-    "filmChecks": "draft 3 at 1080p: light, yo-yo, focus, smoothness, words and specks pass. The checker lists five moments where parts reverse (0, 3.2, 4, 11 and 18.2 s): the lamps bouncing and circling. It also notes no web address at the end, which this film does not want"
+    "filmChecks": "draft 4 at 1080p: light, yo-yo, focus, smoothness, words and specks pass. The checker lists four moments where parts reverse (0, 3.2, 10.8 and 18.2 s): the lamps bouncing and circling. It also notes no web address at the end, which this film does not want"
   },
   "diary": {
     "tools": [
@@ -49,14 +50,18 @@
       "Model parts have no springs, paths, beat landing or motion blur: worked out in a script, 18,307 keys. Folded into motion-that-feels-like-apple-springs-speed-ramps",
       "One part of a model cannot glow by itself. Folded into car-materials-and-studio-light-clear-coat-metall",
       "Felt on a modelled part has no fibres, and a pattern goes on one face at a time. Folded into materials-go-on-any-part-of-a-model-and-lie-on-i",
-      "The fill light and floor colour cannot be keyed. Folded into sun-and-sky-by-place-date-and-time-realistic-day"
+      "The fill light and floor colour cannot be keyed. Folded into sun-and-sky-by-place-date-and-time-realistic-day",
+      "Exported sound plays 44 ms late in players built on ffmpeg, so landings read over a frame late. Corrected by hand in draft 4. Already filed: an-exported-video-s-sound-lines-up-with-the-pict",
+      "No way to hear several cues under one cut side by side; done by hand in a script"
     ],
     "performance": [
       "Build: 35 blocks in 62 s, median 1.4 s, slowest 5.0 s, none refused",
       "Patterns on 951 faces: 12 to 17 s",
       "Keys for the blocks: 360 s at first, 2.4 s after the curve fix on a bare film, but 289 s again once the film also held lamps and camera. Filed: editing-stays-instant-when-a-layer-or-the-camera",
       "Camera: 61 keys took 146 s",
-      "One lit frame: 0.6 to 1.2 s at 960 wide, about 2.5 s at 1920. A 30 s draft: 7 to 13 minutes at 480p, 8 minutes at 1080p"
+      "One lit frame: 0.6 to 1.2 s at 960 wide, about 2.5 s at 1920. A 30 s draft: 7 to 13 minutes at 480p, 8 minutes at 1080p",
+      "Draft 4 at 1080p full quality: 41.6 minutes. Drafts 1 to 3 were draft quality, which is why they took 7 to 13. Frosted glass is visibly cleaner",
+      "That export held about 20 GB and kept a core busy for minutes after it ended. Filed: a-long-export-of-a-lit-3d-film-stays-light-on-me"
     ],
     "sizzle": [
       "Lamps hot enough to bloom changed the film more than anything else",
@@ -66,8 +71,43 @@
     ]
   },
   "rough": [
+    "The music was chosen by measurement, not by ear. Yours is the first listen",
     "Felt reads as smooth painted plastic up close: no fibres on modelled parts yet",
     "The closing words are flat cut-outs with a small gap under them, not solid letters",
     "Blocks flying past the lens have no motion streaks"
-  ]
+  ],
+  "music": {
+    "asked": "The user on drafts 1 to 3, 2026-12-19: never that music again. Nothing about the picture changed.",
+    "heardHow": "No person has listened yet. The agent cannot hear, so cues were judged by a trained listening model that matches sound to words, a learned quality rating, measurements and drawings of the sound, beside 37 real brand ads' soundtracks.",
+    "tried": "29 takes in six new styles, and four cues from the shelf",
+    "cues": [
+      {
+        "cue": "Wooden marimba, kalimba, hand percussion (chosen)",
+        "why": "The film is blocks of wood and it sounds like wood: its style is the strongest match of the ten for marimba and kalimba. Highest rating of the new takes for enjoyment (7.69; two real ads for the same brand read 7.64 and 7.35). Likeness to the banned cue 0.55. Lifts 2.4 dB at the send."
+      },
+      {
+        "cue": "Kalimba and harp over a warm pulse",
+        "why": "Second choice. A weaker match for wood, and closer to the banned cue (0.62)."
+      },
+      {
+        "cue": "Minimal percussion and deep bass",
+        "why": "Lively, but the listening model hears it as buzzy and harsh, and it stays loud after the send."
+      },
+      {
+        "cue": "Low marimba, cello and bass",
+        "why": "A weaker match for wood and for a premium product film, and rated lower (7.22 to 7.40)."
+      },
+      {
+        "cue": "Pizzicato strings; felt piano",
+        "why": "Pizzicato matched the words cheesy stock music most of all. Piano rated 7.01 to 7.37 and matched neither wood nor wonder as well."
+      },
+      {
+        "cue": "Epic, from the shelf",
+        "why": "Clean and strong, but a trailer, with no wood in it. Electronic and Dance sound almost the same as the banned cue (0.91 and 0.90), so they were ruled out."
+      }
+    ],
+    "beats": "The new cue runs at the same 118 beats a minute, so it was slid 20 ms and no landing moved: 44 landings at 30 moments. Measured on the exported file, 29 of the 30 have an attack in the music within one frame. At 3.73 s the nearest strong attack comes 3.6 frames early.",
+    "level": "-14.1 LUFS, peak -0.9 dB, gently compressed so the lift stays",
+    "runnersUp": "Four of them are under the same cut in the film's private folder, in auditions"
+  }
 }

@@ -87,6 +87,14 @@ backdrop and palette.
 - Is the colour quiet enough that the material reads first? (The same note:
   "The panes are too colorful".) Landed in the skill: `recipes/reels.md`,
   the glowStrength line (about 40, a muted tint).
+- Does the music belong to what is on screen, or is it the default upbeat cue?
+  (The user on the block film's first three drafts, 2026-12-19: "i never want
+  to hear that again, it's the worst music".) One catchy synth hook repeated
+  over upbeat pop reads cheesy under anything. Ask for instruments the picture
+  is made of, make several different scores at one tempo, and compare them
+  under the same cut. Keeping the tempo means new music moves no landing.
+  Check: the attack heard nearest each landing is within a frame, measured on
+  the exported file. Landed: `recipes/reel-edit.md`, Music and sound.
 - If the user said it reads as a slideshow, did the structure change, or only
   a number inside the same structure? (The user: "it's slide by slide still,
   no change in behavior".)

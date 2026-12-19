@@ -1,0 +1,29 @@
+{
+  "id": "a-long-export-of-a-lit-3d-film-stays-light-on-me",
+  "title": "A long export of a lit 3D film stays light on memory, and the app goes quiet the moment it ends",
+  "goal": "Exporting a 30 second film with a real light and a many-part 3D model makes Photonz hold about 20 GB of memory and keep a processor core busy for several minutes after the file is written. Anyone exporting a film like this should keep a responsive Mac, and the app should be idle as soon as the export is done.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 515,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T19:48:47.872Z",
+  "updated": "2026-12-19T19:48:47.875Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen 2026-12-19 finishing draft 4 of the private 3D ad (35 modelled parts plus lamps and 75 small balls, 900 frames, 1080p, full quality, 41.6 min). After the export tool answered, `ps -p <probe> -o pcpu,rss` read 99 to 100 percent and 20,851,344 KB resident; footprint 11 GB, still 6.5 GB two minutes later when the CPU finally dropped to 0.3 percent. `sample` showed one cooperative thread wholly in objc_autoreleasePoolPop > -[SCNNode dealloc] > -[SCNGeometry dealloc] > -[SCNMaterial dealloc] > -[SCNMaterialProperty dealloc] > _CFXNotificationRemoveObservers. Likely cause, not proved by a fix: every frame's SceneKit nodes are autoreleased on the export's own job and the pool only drains when the whole export returns; each material's release then searches every remaining observer, so the cost grows with the square of the frames. An autoreleasepool round each frame's draw (EditorState+VideoExport.swift, DocumentFrames.fetched and writeVideoUnswapped) is the first thing to try. queue/bin/memory-guard.sh kills at 24 GB, so a longer film would be killed. May also be part of why the export is slow.",
+  "acceptance": [
+    "Exporting a 30 s lit film with a model of 35 or more parts holds no more than 2 GB over what the app used before the export, measured with footprint every minute; today's app fails at about 20 GB resident",
+    "Within 5 seconds of the export answering, the app uses under 5 percent of a core; today's app held one at 100 percent for about 6 minutes",
+    "A test or a measured script counts the 3D scenes alive during an export of 100 frames and fails if they grow with the frame count",
+    "The exported frames are the same as before the change",
+    "The time a 1080p full quality export takes is noted before and after"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T19:48:47.874Z",
+      "note": "created (user)"
+    }
+  ]
+}

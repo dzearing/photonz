@@ -85,19 +85,19 @@ off; glow on the end card's words; motion blur on anything that moves fast.
 ## Music and sound
 
 Music sets the energy and the big moments follow it. `make_music` writes the
-score to the reel's length: describe the mood, instruments and energy in
-words ("bright, confident synths and claps that build"; for a product,
-cinematic words such as strings, piano, brass swells and a quiet opening read
-better than dance or trance words), and give `peakSeconds` where the reveal
-or the end card starts, so its biggest moment lands there and it ends on the
-reel's last frame. It opens held back, builds with a riser, hits on the bar
-line nearest `peakSeconds`, and when there is room drops back to let a
-feature breathe; put the quiet shots in its open and the reveal on the hit. A
-calm reel with no big moment passes `steady: true`. Takes do not always hit
-where asked: `list_music_takes` and `place_music` another take, or move the
-moment to the take's hit. Never fake a hit by dipping the level and turning
-it back up; bring a stem in on the beat. Any music on the timeline is heard:
-`read_document` gives its `bars`, `beats` and `sections` on the video's clock,
+score to the reel's length from words for mood, energy and instruments the
+picture is made of (wood, strings, metal, breath). For a product, cinematic
+words and a quiet opening beat dance words; a catchy synth hook over upbeat
+pop reads cheesy. Compare two or three scores at one `bpm` under the same cut
+(`place: false`). Give `peakSeconds` where the reveal or the end card starts,
+so its biggest moment lands there. It opens held back, builds with a riser,
+hits on the bar line nearest `peakSeconds`, and when there is room drops back
+to let a feature breathe; put the quiet shots in its open and the reveal on
+the hit. A calm reel with no big moment passes `steady: true`. If a take
+misses it, `list_music_takes` and `place_music` another, or move the moment to
+its hit. Never fake a hit by dipping the level and turning it back up; bring a
+stem in on the beat. Any music on the timeline is heard: `read_document` gives
+its `bars`, `beats` and `sections` on the video's clock,
 every tool that takes seconds also takes `"bar 9 beat 1"`, and `run_command`
 `cut_on_every_bar` (or `cut_on_every_beat`) cuts the picked clips, else every
 clip but the music, on the music, inside the In and Out when both are set;

@@ -24987,3 +24987,9 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - The user never wants to hear it again. Its preset, audio file, genre and line in the skill are gone. `RetiredMusic` (`MusicGenre.swift`) names what stands in for a retired cue: `place_music_preset`, `make_music` and `make_reel` asked for `fun` use Dance and answer "The Fun cue is retired, so Dance plays instead."
 - An edit made with it keeps its clip and its sound. Searching "fun" or "playful" finds other music, in the Genre menu and on the Library shelf.
 - To retire another cue: add it to `RetiredMusic.standIns`, take its preset, m4a, genre, `styles.json` and `prompts.json` entries out, and cut it from `recipes/reel-from-screenshots.md`. The tests name whatever is left behind.
+
+## 2026-12-19: new music for the private 3D block film (go loop)
+
+- Draft 4 is the same picture under a wooden marimba score at the same tempo, so no landing moved. It waits on the user's notes; nobody has heard it yet.
+- An exported video's sound plays 44 ms late in players built on ffmpeg (known task), and a long lit export holds every frame's 3D scene until it ends, about 20 GB here (filed).
+- `recipes/reel-edit.md` now says to name instruments the picture is made of and compare several scores under one cut.
