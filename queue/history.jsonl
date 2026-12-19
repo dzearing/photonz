@@ -25879,3 +25879,14 @@
 {"t":"2026-12-19T18:50:32.686Z","ev":"task_note","id":"retire-the-fun-music-cue-no-reel-draft-or-agent"}
 {"t":"2026-12-19T18:50:32.771Z","ev":"task_note","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece"}
 {"t":"2026-12-19T18:50:33.183Z","ev":"task_done","id":"retire-the-fun-music-cue-no-reel-draft-or-agent","from":"in_progress","note":"Fun is gone from the shelf, Genre menu, agent tools, skill and app bundle. Asked for by name, it plays Dance and says so; old edits keep their sound. Full tests green, checked in the probe at defaults; audit queue/audits/2026-12-19-retire-the-fun-music-cue-no-reel-draft-or-agent.json. The 3D ad's task picks its own new music."}
+{"t":"2026-12-19T18:51:10.613Z","ev":"task_started","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","title":"A 3D sizzle ad for an AI assistant: natural pieces click together and build the app, fluent, magical and whimsical (private reel)","priority":"p1-high"}
+{"t":"2026-12-19T18:51:43.854Z","ev":"task_note","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece"}
+{"t":"2026-12-19T19:02:24.032Z","ev":"task_note","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece"}
+{"t":"2026-12-19T19:26:16.867Z","ev":"task_note","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece"}
+{"t":"2026-12-19T19:26:50.317Z","ev":"task_note","id":"an-exported-video-s-sound-lines-up-with-the-pict"}
+{"t":"2026-12-19T19:37:55.205Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-19T19:37:55.295Z","ev":"task_resequenced","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","from":60,"to":0.056}
+{"t":"2026-12-19T19:37:55.382Z","ev":"task_note","id":"a-hyper-detailed-sports-car-built-only-with-the"}
+{"t":"2026-12-19T19:48:47.876Z","ev":"task_created","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","priority":"p1-high","title":"A long export of a lit 3D film stays light on memory, and the app goes quiet the moment it ends"}
+{"t":"2026-12-19T20:09:04.101Z","ev":"task_note","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece"}
+{"t":"2026-12-19T20:09:04.198Z","ev":"task_blocked","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","from":"in_progress","note":"Draft 4, with new music, is on the Reels page (private) and waits for your notes. Nobody has listened to it yet: the cue was chosen by measurement. Felt fuzz still waits on materials-go-on-any-part-of-a-model-and-lie-on-i.","noQuestion":true}
