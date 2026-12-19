@@ -147,6 +147,8 @@ struct AgentSkillCoverageTests {
         let named = AgentSkillCoverage.namesInCode(recipe)
         let missing = ids.filter { !named.contains($0) }
         #expect(missing.isEmpty, "Presets recipes/reel-from-screenshots.md never names in code type: \(missing)")
+        // Nor any music taken off the shelf.
+        for id in RetiredMusic.standIns.keys { #expect(!named.contains(id), "the recipe still offers \(id)") }
     }
 
     @Test("The skill stays short enough to read")

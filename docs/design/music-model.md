@@ -372,7 +372,7 @@ Asked for on 2026-11-30 ("a processing chain ... so that it sounds
 professionally tailored rather than just pure ai output"). Before the master's
 loudness stages, every take is finished the way a mix and mastering engineer
 would finish it, with settings for the kind of music its words ask for
-(`produce.style_of`: the Genre menu's thirteen genres, anything else as music
+(`produce.style_of`: the Genre menu's twelve sizzle genres, anything else as music
 in general). `master.master(..., words=prompt)` runs it; `chain=False` is the
 master as it was.
 
@@ -621,7 +621,9 @@ got +8 dB of presence and air from the EQ). Now:
   tempo or none, an energy, what it goes under, and a kind: `music`, `bed`
   (held music with no beat to keep: abstract piano, drones, pads) or
   `soundscape` (no music at all: wind, waves, rain, forest, stream, night,
-  city, cafe, room tone). The sizzle thirteen are kept word for word.
+  city, cafe, room tone). The sizzle set is kept word for word, less Fun,
+  retired on 2026-12-19 (the user: "it's the worst music"): what still asks
+  for it by name gets Dance and is told so (`RetiredMusic`).
 * **Picker** (`MusicGenrePicker`): the Genre control opens a browser, families
   left and the family's entries right (each with what it goes under and its
   tempo, "No beat" or "Loops"), and a search field over both

@@ -94,6 +94,9 @@ public struct AgentMusicCall: Hashable, Sendable {
     /// Put it on a sound track of its own beside the music already under
     /// the edit (a piano over a beach), not in that music's place.
     public var layer = false
+    /// Said back with the answer: the genre asked for is retired, and what
+    /// was made instead.
+    public var note: String?
 
     public init(prompt: String, seconds: Double? = nil, bpm: Double? = nil, peakSeconds: Double? = nil,
                 takes: Int = MusicRequest.defaultTakes, place: Bool = true) {
@@ -138,6 +141,16 @@ extension MusicPresetLibrary {
         }
         let asked = plain(words)
         return presets.first { plain($0.id) == asked || plain($0.name) == asked }
+    }
+
+    /// The preset to play for `words`: the one it names, or for a retired
+    /// one its stand-in (the first preset when this build has no stand-in),
+    /// with the sentence that says so. Nil when nothing was ever called that.
+    public func pick(named words: String) -> (preset: MusicPreset, note: String?)? {
+        if let preset = preset(named: words) { return (preset, nil) }
+        guard let standIn = RetiredMusic.standIn(for: words),
+              let preset = preset(named: standIn.id) ?? presets.first else { return nil }
+        return (preset, RetiredMusic.note(for: words, plays: preset.name))
     }
 }
 
@@ -214,8 +227,11 @@ extension AgentTools {
         case "make_music":
             var prompt = args["prompt"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             var genre: MusicGenre?
+            var note: String?
             if let asked = args["genre"]?.stringValue, !asked.trimmingCharacters(in: .whitespaces).isEmpty {
-                guard let found = MusicGenre.named(asked) else {
+                let standIn = RetiredMusic.standIn(for: asked)
+                note = standIn?.note
+                guard let found = MusicGenre.named(standIn?.id ?? asked) else {
                     return fail("there is no genre called \(asked). list_music_genres lists them.")
                 }
                 genre = found
@@ -243,6 +259,7 @@ extension AgentTools {
                                       peakSeconds: args["peakSeconds"]?.doubleValue, takes: takes,
                                       place: args["place"]?.boolValue ?? true)
             call.noPeak = steady
+            call.note = note
             call.layer = args["layer"]?.boolValue ?? false
             if call.layer, !call.place { return fail("layer puts the take under the edit; leave out place: false.") }
             return .success(.makeMusic(document: document, call: call))

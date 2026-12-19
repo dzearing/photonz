@@ -261,10 +261,13 @@ public struct VideoCatalog: Hashable, Sendable {
 
     /// The items a search and the filter keep, across every category. Search
     /// reads the name, the detail line and the kind's own names, so "name
-    /// card" finds every name card and "transition" every transition.
+    /// card" finds every name card and "transition" every transition. A
+    /// mood's word ("fun") finds the music presets with that mood.
     private func kept(query: String, builtForVideoOnly: Bool) -> [VideoCatalogItem] {
-        items.filter { item in
+        let moody = MusicGenre.ofMood(query)
+        return items.filter { item in
             guard !builtForVideoOnly || item.builtForVideo else { return false }
+            if let preset = Self.musicPreset(id: item.id), moody.contains(preset) { return true }
             return LibrarySearch.matches(
                 name: "\(item.entry.name) \(item.entry.detail) \(item.category.title) \(item.category.singular)",
                 query: query)

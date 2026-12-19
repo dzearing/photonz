@@ -33,10 +33,10 @@ import master  # noqa: E402
 REFS = os.path.expanduser("~/Library/Caches/photonz-music-quality/refs-sizzle")
 ADS = os.path.expanduser("~/Movies/Photonz Sizzle Masters/reel-lab-2")
 # Ad, its length, its reveal, the preset of its mood (reel lab 2 README).
-AD_FITS = [("1", "epic", 45, 34.0, "Copilot, 45 s, epic"), ("2", "fun", 30, 16.28, "Teams, 30 s, fun"),
+AD_FITS = [("1", "epic", 45, 34.0, "Copilot, 45 s, epic"), ("2", "dance", 30, 16.28, "Teams, 30 s, dance"),
            ("4", "drum-and-bass", 15, 9.14, "Office, 15 s, drum and bass"),
            ("5", "electronic", 30, 19.19, "Outlook, 30 s, electronic")]
-NAMES = {"energetic": "Energetic", "epic": "Epic", "dance": "Dance", "fun": "Fun", "tense-epic": "Tense epic",
+NAMES = {"energetic": "Energetic", "epic": "Epic", "dance": "Dance", "tense-epic": "Tense epic",
          "dubstep": "Dubstep", "trance": "Trance", "drum-and-bass": "Drum and bass", "electronic": "Electronic", "ambient": "Ambient"}
 
 

@@ -46,7 +46,7 @@ next idea", "in one click", "Your turn."
   calm is the point); Liquid Gradient, Light Rays, Particles or Energy
   Streams read busy behind a page; `none` is a black void, which needs light
   of its own. `textColor` dark on a light one.
-- `music` by mood: `energetic`, `epic`, `tense-epic`, `dance`, `fun`,
+- `music` by mood: `energetic`, `epic`, `tense-epic`, `dance`,
   `electronic`, `trance`, `dubstep`, `drum-and-bass`, `ambient`
   or `"none"` for a muted film.
 - **Every turn of the story moves in space, never slide to slide.** Inside

@@ -1,4 +1,4 @@
-"""Makes the fixed set of 13 requests (prompts.json, one per sizzle genre,
+"""Makes the fixed set of 12 requests (prompts.json, one per sizzle genre,
 word for word the app's Genre menu: MusicGenre.sizzle) the way the app does,
 so the score can judge a change to the generator on the same requests.
 

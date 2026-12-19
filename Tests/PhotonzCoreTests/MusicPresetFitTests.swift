@@ -264,7 +264,7 @@ struct MusicPresetFitTests {
 
     @Test(arguments: [15.0, 45.0])
     func aRingHasABreathOfQuietBeforeTheEditEnds(seconds: Double) throws {
-        // Shaped like the shipped Fun source (2026-12-01): a 3.8 s ring, and
+        // Shaped like a 30 s source once shipped at 118 bpm (2026-12-01): a 3.8 s ring, and
         // at 15 and 45 s a slot 3.81 s long for it. Played to the last
         // hundredth the ring never reaches quiet inside the edit (the fit
         // measured -37 dB in its last tenth, a cut to the ear on a hard
@@ -272,7 +272,7 @@ struct MusicPresetFitTests {
         // than a beat early, so the fit fades the ring's tail, already far
         // down, over at most a beat: quiet before the picture ends.
         let bar = 4 * 60.0 / 117.99
-        let p = MusicPreset(id: "fun", genre: "fun", name: "Fun", file: "fun.m4a", seconds: 30, soundEnds: 29.9,
+        let p = MusicPreset(id: "pop", genre: "dance", name: "Pop", file: "pop.m4a", seconds: 30, soundEnds: 29.9,
                             bpm: 117.99, beatsPerBar: 4, bars: (0..<14).map { 1.695 + Double($0) * bar },
                             sections: [.init(kind: "open", startBar: 0, endBar: 5), .init(kind: "build", startBar: 5, endBar: 9),
                                        .init(kind: "lift", startBar: 9, endBar: 12), .init(kind: "end", startBar: 12, endBar: 14)],

@@ -7,12 +7,54 @@ import Testing
 /// list, so the eval judges exactly what a person picks.
 @Suite("Music: the sizzle genres")
 struct MusicGenreTests {
-    @Test func theThirteenGenresTheUserNamedInTheirOrder() {
+    @Test func theGenresTheUserNamedInTheirOrder() {
         #expect(MusicGenre.sizzle.map(\.id) == [
-            "energetic", "epic", "dance", "fun", "tense-epic", "dark-epic", "emotional-epic", "heroic-epic",
+            "energetic", "epic", "dance", "tense-epic", "dark-epic", "emotional-epic", "heroic-epic",
             "dubstep", "trance", "ambient", "drum-and-bass", "electronic",
         ])
-        #expect(Set(MusicGenre.sizzle.map(\.name)).count == 13)
+        #expect(Set(MusicGenre.sizzle.map(\.name)).count == 12)
+    }
+
+    /// The user, 2026-12-19, on three ad drafts scored with Fun: "i never
+    /// want to hear that again, it's the worst music".
+    @Test func funIsGoneAndWhatAsksForItGetsDance() throws {
+        #expect(!MusicGenre.catalog.contains { $0.id == "fun" || $0.name == "Fun" })
+        #expect(MusicGenre.named("fun") == nil)
+        for asked in ["fun", "Fun", " FUN "] {
+            let standIn = try #require(RetiredMusic.standIn(for: asked), "\(asked)")
+            #expect(standIn.id == "dance")
+            #expect(standIn.note == "The Fun cue is retired, so Dance plays instead.")
+        }
+        #expect(RetiredMusic.standIn(for: "epic") == nil)
+        #expect(RetiredMusic.standIn(for: "") == nil)
+        // A stand-in is music that is really there, never another retired one.
+        for id in RetiredMusic.standIns.values { #expect(MusicGenre.named(id)?.builds == true, "\(id)") }
+        for id in RetiredMusic.standIns.keys { #expect(MusicGenre.named(id) == nil, "\(id)") }
+    }
+
+    @Test func searchingForFunOrPlayfulFindsOtherMusic() {
+        for asked in ["fun", "Fun", "playful"] {
+            let found = MusicGenre.search(asked).map(\.id)
+            #expect(!found.isEmpty, "\(asked) finds nothing")
+            #expect(!found.contains("fun"))
+        }
+        #expect(MusicGenre.search("fun").map(\.id).contains("dance"))
+    }
+
+    /// The shelf's files: no entry and no audio left behind.
+    @Test func noRetiredCueShipsInTheApp() throws {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Resources/MusicPresets")
+        let library = try JSONDecoder().decode(
+            MusicPresetLibrary.self, from: Data(contentsOf: folder.appendingPathComponent("presets.json")))
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        for (id, standIn) in RetiredMusic.standIns {
+            #expect(!library.presets.contains { $0.id == id || $0.genre == id }, "\(id)")
+            #expect(!files.contains("\(id).m4a"), "\(id)")
+            #expect(library.presets.contains { $0.id == standIn }, "\(standIn)")
+            #expect(library.pick(named: id)?.preset.id == standIn)
+        }
+        #expect(Set(files.filter { $0.hasSuffix(".m4a") }) == Set(library.presets.map(\.file)))
     }
 
     @Test func namesFitTheChromeBudget() {

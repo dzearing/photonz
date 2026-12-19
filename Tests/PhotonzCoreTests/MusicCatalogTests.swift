@@ -13,7 +13,7 @@ struct MusicCatalogTests {
         #expect(all.count >= 40)
         #expect(Set(all.map(\.id)).count == all.count, "ids are unique")
         #expect(Set(all.map(\.name)).count == all.count, "names are unique")
-        // Today's thirteen are all still there, word for word.
+        // The sizzle set is all still there, word for word.
         for g in MusicGenre.sizzle {
             #expect(all.contains(g), "\(g.id)")
         }

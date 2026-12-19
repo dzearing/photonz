@@ -1,0 +1,23 @@
+{
+  "feature": "The Fun music cue is gone",
+  "epic": "modeler-3d",
+  "task": "retire-the-fun-music-cue-no-reel-draft-or-agent",
+  "summary": "Fun is off the music shelf, out of the Genre menu and out of what agents are told. Anything that still asks for it by name gets Dance, and says so.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default.",
+  "switched": {},
+  "try": [
+    { "do": "Open any video, then Library > Catalog > Music. Fun is not among the presets.", "shot": "2026-12-19-music-shelf-without-fun.png" },
+    { "do": "Type fun in Search catalog. Energetic and Dance come up." },
+    { "do": "Choose Sequence > Make Music, click Genre and type fun. Ukulele, Energetic and Dance come up." },
+    { "do": "Ask an agent to put the Fun music preset under the video. Dance plays, and it is told that Fun is retired." },
+    { "do": "Open an edit you made with Fun. It opens as it was, with its music still in it." }
+  ],
+  "evaluate": [
+    "Is Dance the right cue to play when something old asks for Fun?",
+    "Should an old edit keep its Fun clip, as it does now, or should opening it offer other music?"
+  ],
+  "rough": [
+    "The released app in Applications still has Fun until the next release.",
+    "The shelf has no light, playful cue left. Dance and Energetic are the upbeat ones. No reel needs one today, so nothing was filed."
+  ]
+}

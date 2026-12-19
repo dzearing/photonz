@@ -276,7 +276,7 @@ extension MusicPreset {
 
         // A ring still sounding in the edit's last tenth (it fills its room to
         // the hundredth) never reaches quiet before the picture ends: its tail
-        // is faded too, by then far down (Fun at 15 s, 2026-12-01: -37 dB).
+        // is faded too, by then far down (-37 dB on a 15 s cut, 2026-12-01).
         let fadeOut = fades ? MusicPresetFit.fadeSeconds(bar: bar, seconds: seconds, cueAt: cueAt)
             : roomToEnd < ring + Self.quietAfterRing ? max(0, min(beat, roomToEnd - beat)) : 0
 

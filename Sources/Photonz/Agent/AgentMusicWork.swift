@@ -15,7 +15,8 @@ enum AgentMusicWork {
         case .makeMusic(let id, let call):
             let editor = try video(id)
             let made = try await editor.makeMusic(call)
-            return .json(Made(seconds: made.seconds, takes: takes(of: editor), placed: placed(in: editor)))
+            return .json(Made(seconds: made.seconds, takes: takes(of: editor), placed: placed(in: editor),
+                              note: call.note))
         case .listMusicTakes(let id):
             let editor = try video(id)
             return .json(Listed(takes: takes(of: editor), placed: placed(in: editor)))
@@ -38,7 +39,7 @@ enum AgentMusicWork {
         case .placeMusicPreset(let id, let call):
             let editor = try video(id)
             let library = MusicPresets.library
-            guard let preset = library.preset(named: call.preset) else {
+            guard let (preset, note) = library.pick(named: call.preset) else {
                 throw Failure("place_music_preset: there is no preset called \(call.preset). list_music_presets lists "
                               + (library.presets.isEmpty ? "none on this build." : "them: "
                                  + library.presets.map(\.id).joined(separator: ", ") + "."))
@@ -56,7 +57,7 @@ enum AgentMusicWork {
                 fadeOutSeconds: fit.fadesDown ? Self.round(fit.fadeOut) : nil,
                 sections: fit.sections.map { PresetSection(kind: $0.kind, atSeconds: Self.round($0.at)) },
                 bars: fit.bars.map(Self.round), beats: fit.beats.map(Self.round),
-                joins: fit.joins.map(Self.round)))
+                joins: fit.joins.map(Self.round), note: note))
         case .addSoundEffect(let id, let kind, let seconds):
             let editor = try video(id)
             guard editor.musicForEffects != nil else {
@@ -116,6 +117,8 @@ enum AgentMusicWork {
         let seconds: Double
         let takes: [Take]
         let placed: Placed?
+        /// The genre asked for is retired, and what was made instead.
+        let note: String?
     }
 
     struct Listed: Encodable {
@@ -210,6 +213,8 @@ enum AgentMusicWork {
         let bars: [Double]
         let beats: [Double]
         let joins: [Double]
+        /// The preset asked for is retired, and what plays instead.
+        let note: String?
     }
 
     nonisolated static func round(_ t: Double) -> Double { (t * 1000).rounded() / 1000 }

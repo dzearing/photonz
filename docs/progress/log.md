@@ -24981,3 +24981,9 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - They rendered tan under a studio because a rough skin spreads its 4 percent mirror over every soft box in front of it. Their skin now mirrors less as their colour darkens (`NaturalMaterial.mattedIndex`, `F_Skin` in the trace, the same in Textured); from #666666 up nothing changes.
 - A material worn on a coloured layer takes its sheen from that colour, not from the material's standard one (`LitMesh.wearing`).
 - `DarkMatteRenderTests` measures keyed parts of one model against gloss in the same place. The sports car's tyres are rubber again. Audit: `queue/audits/2026-12-19-dark-matte-materials.json`.
+
+## 2026-12-19: the Fun music cue is retired (go loop)
+
+- The user never wants to hear it again. Its preset, audio file, genre and line in the skill are gone. `RetiredMusic` (`MusicGenre.swift`) names what stands in for a retired cue: `place_music_preset`, `make_music` and `make_reel` asked for `fun` use Dance and answer "The Fun cue is retired, so Dance plays instead."
+- An edit made with it keeps its clip and its sound. Searching "fun" or "playful" finds other music, in the Genre menu and on the Library shelf.
+- To retire another cue: add it to `RetiredMusic.standIns`, take its preset, m4a, genre, `styles.json` and `prompts.json` entries out, and cut it from `recipes/reel-from-screenshots.md`. The tests name whatever is left behind.

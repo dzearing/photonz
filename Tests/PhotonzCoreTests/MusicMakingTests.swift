@@ -221,6 +221,40 @@ struct MusicMakingTests {
         #expect(library.preset(named: "horror") == nil)
     }
 
+    @Test("a retired preset's name plays its stand-in and says so in one sentence, never silence")
+    func retiredPresetPlaysItsStandIn() throws {
+        func preset(_ id: String, _ name: String) -> MusicPreset {
+            MusicPreset(id: id, genre: id, name: name, file: "\(id).m4a", seconds: 60, soundEnds: 59.9, bpm: 120,
+                        beatsPerBar: 4, bars: [0, 2], sections: [], cueBar: 1, endBar: 1, joinFade: 0.012)
+        }
+        let library = MusicPresetLibrary(presets: [preset("epic", "Epic"), preset("dance", "Dance")])
+        let asked = try #require(library.pick(named: "Fun"))
+        #expect(asked.preset.id == "dance")
+        #expect(asked.note == "The Fun cue is retired, so Dance plays instead.")
+        let plain = try #require(library.pick(named: "epic"))
+        #expect(plain.preset.id == "epic")
+        #expect(plain.note == nil)
+        #expect(library.pick(named: "horror") == nil)
+        // The stand-in missing from this build: the first cue, and it says which.
+        let short = MusicPresetLibrary(presets: [preset("epic", "Epic")])
+        #expect(short.pick(named: "fun")?.preset.id == "epic")
+        #expect(short.pick(named: "fun")?.note == "The Fun cue is retired, so Epic plays instead.")
+        #expect(MusicPresetLibrary(presets: []).pick(named: "fun") == nil)
+    }
+
+    @Test("make_music asked for a retired genre makes its stand-in and says so")
+    func retiredGenreMakesItsStandIn() throws {
+        guard case .makeMusic(_, let call) = try Self.request("make_music", #"{"genre": "fun"}"#).get()
+        else { Issue.record("not make_music"); return }
+        let dance = try #require(MusicGenre.named("dance"))
+        #expect(call.prompt == dance.words)
+        #expect(call.bpm == dance.bpm)
+        #expect(call.note == "The Fun cue is retired, so Dance plays instead.")
+        guard case .makeMusic(_, let plain) = try Self.request("make_music", #"{"genre": "dance"}"#).get()
+        else { Issue.record("not make_music"); return }
+        #expect(plain.note == nil)
+    }
+
     @Test("A call is tidied into what the model is sent, length from the edit when not said")
     func callBecomesARequest() throws {
         let call = AgentMusicCall(prompt: "playful", bpm: 128, peakSeconds: 12, takes: 2)

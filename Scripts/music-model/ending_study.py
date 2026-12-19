@@ -2,7 +2,7 @@
 generations (the model's output is cached on disk by request and seed, so
 only the arrangement and the master differ between the two).
 
-    <music tools python> Scripts/music-model/ending_study.py <out> [--only epic,fun] \
+    <music tools python> Scripts/music-model/ending_study.py <out> [--only epic,dance] \
         [--before <an older shape.py>] [--seeds 1]
 
 Per take and variant, the mastered take is read where its plan put the final
@@ -30,7 +30,7 @@ import compose  # noqa: E402
 import shape  # noqa: E402
 import split  # noqa: E402
 
-FIVE = "epic,fun,electronic,energetic,tense-epic"
+FIVE = "epic,dance,electronic,energetic,tense-epic"
 
 
 def main() -> None:

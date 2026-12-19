@@ -91,10 +91,6 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
                        + "piano chords, four on the floor kick, sidechained, bouncy bass, claps, catchy bright lead, "
                        + "polished production, instrumental",
                    bpm: 124, usedUnder: "Event, fashion, party"),
-        MusicGenre(id: "fun", name: "Fun",
-                   words: "fun modern upbeat electronic pop, one catchy synth hook repeated throughout, punchy beat, "
-                       + "bouncy synth bass, claps, confident and stylish, major key, polished production, instrumental",
-                   bpm: 118, energy: .medium, usedUnder: "App promo, social"),
         MusicGenre(id: "tense-epic", name: "Tense epic",
                    words: "epic modern anticipation, driving synth bass ostinato, ticking pulse, "
                        + "rising synths and a few low strings, hybrid drums with steady momentum from the first bar, "
@@ -324,12 +320,15 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
     /// The entries `query` finds, best first: every word of it in the
     /// entry's name, its family's name, its words or what it goes under.
     /// An exact name first, then names, then families, then the rest, each
-    /// in the menu's order. Hyphens are ignored, so lo-fi finds lofi.
+    /// in the menu's order. Hyphens are ignored, so lo-fi finds lofi. A
+    /// mood's word finds what says it another way (`moods`).
     public static func search(_ query: String) -> [MusicGenre] {
         let tokens = squashed(query).split(separator: " ").map(String.init)
         guard !tokens.isEmpty else { return [] }
         let families = Dictionary(uniqueKeysWithValues: MusicFamily.all.map { ($0.id, squashed($0.name)) })
-        func has(_ text: String) -> Bool { tokens.allSatisfy { text.contains($0) } }
+        func has(_ text: String) -> Bool {
+            tokens.allSatisfy { text.contains($0) || (moods[$0] ?? []).contains { text.contains($0) } }
+        }
         var ranked: [(rank: Int, order: Int, genre: MusicGenre)] = []
         for (order, g) in catalog.enumerated() {
             let name = squashed(g.name)
@@ -345,6 +344,16 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
         return ranked.sorted { ($0.rank, $0.order) < ($1.rank, $1.order) }.map(\.genre)
     }
 
+    /// Words a person searches by that few entries say outright, each with
+    /// the words of the entries it means.
+    static let moods = ["fun": ["playful", "party", "happy"], "playful": ["party", "happy"]]
+
+    /// The ids of the entries with the mood `query` names; none when it is
+    /// not a mood's word.
+    static func ofMood(_ query: String) -> Set<String> {
+        moods[squashed(query)] == nil ? [] : Set(search(query).map(\.id))
+    }
+
     static func plain(_ s: String) -> String {
         s.lowercased().replacingOccurrences(of: "-", with: " ").split(separator: " ").joined(separator: " ")
     }
@@ -355,6 +364,31 @@ public struct MusicGenre: Sendable, Codable, Equatable, Identifiable {
             .lowercased().replacingOccurrences(of: "-", with: "")
         let spaced = String(folded.map { $0.isLetter || $0.isNumber ? $0 : " " })
         return spaced.split(separator: " ").joined(separator: " ")
+    }
+}
+
+/// Music taken off the shelf for good, each with what plays in its place when
+/// an older plan, script or agent still asks for it by name. An edit made
+/// with it keeps the sound it already has.
+///
+/// Fun (the user, 2026-12-19, on three ad drafts scored with it: "i never
+/// want to hear that again, it's the worst music") gives way to Dance: the
+/// upbeat cue nearest its tempo bar Electronic, which is built on the same
+/// one repeated hook, and not Energetic, the cue measured closest to it in
+/// sound (Scripts/music-score/variety.py).
+public enum RetiredMusic {
+    /// A retired id and the id that stands in for it.
+    public static let standIns = ["fun": "dance"]
+
+    /// What stands in for the retired music `words` names, any case or
+    /// spacing, and the sentence that says so; nil for anything else.
+    public static func standIn(for words: String) -> (id: String, note: String)? {
+        guard let id = standIns[MusicGenre.plain(words)] else { return nil }
+        return (id, note(for: words, plays: MusicGenre.named(id)?.name ?? id))
+    }
+
+    static func note(for words: String, plays name: String) -> String {
+        "The \(MusicGenre.plain(words).capitalized) cue is retired, so \(name) plays instead."
     }
 }
 
@@ -379,7 +413,7 @@ public struct MusicFamily: Sendable, Equatable, Identifiable {
             MusicFamily(id: "epic", name: "Epic",
                         genres: pick(["epic", "tense-epic", "dark-epic", "emotional-epic", "heroic-epic"])),
             MusicFamily(id: "electronic", name: "Electronic and dance",
-                        genres: pick(["energetic", "dance", "fun", "electronic", "trance", "dubstep", "drum-and-bass"])),
+                        genres: pick(["energetic", "dance", "electronic", "trance", "dubstep", "drum-and-bass"])),
         ]
     }()
 }

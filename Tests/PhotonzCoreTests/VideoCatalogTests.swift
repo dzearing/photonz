@@ -290,6 +290,14 @@ struct VideoCatalogMusicTests {
         // A search for the genre finds its preset.
         #expect(made.groups(category: nil, query: "ambient", builtForVideoOnly: true).flatMap(\.items).map(\.id)
                 == [VideoCatalog.musicPresetID("ambient")])
+        // A mood's word finds the cues with that mood, never the retired Fun.
+        let moody = VideoCatalog.assemble(
+            titles: [], backgrounds: [], transitions: [], pictures: [], components: [],
+            music: [], musicPresets: presets + [VideoCatalogMusicPreset(id: "dance", name: "Dance", bpm: 124)])
+        for mood in ["fun", "Playful"] {
+            #expect(moody.groups(category: nil, query: mood, builtForVideoOnly: true).flatMap(\.items).map(\.id)
+                    == [VideoCatalog.musicPresetID("dance")], "\(mood)")
+        }
         for item in music { #expect(item.entry.detail.count <= 30) }
     }
 

@@ -4,7 +4,7 @@ generations (the model's output is cached on disk by request and seed, so
 only the arrangement and the master differ between the two).
 
     <music tools python> Scripts/music-model/fade_study.py <out> --before <an older shape.py> \
-        [--cues energetic:17,dance:23,fun:16.9:11] [--batch 0/2]
+        [--cues energetic:17,dance:23,electronic:16.9:11] [--batch 0/2]
 
 Each cue is a genre from Scripts/music-score/prompts.json at a length of its
 own (its peak at 0.65 of it), chosen so no bar line after the hit lands
@@ -38,7 +38,7 @@ import shape  # noqa: E402
 import split  # noqa: E402
 
 SR = shape.SR
-CUES = ("energetic:17,dance:23,fun:19,tense-epic:37,dubstep:26,trance:31,drum-and-bass:23,"
+CUES = ("energetic:17,dance:23,tense-epic:37,dubstep:26,trance:31,drum-and-bass:23,"
         "emotional-epic:37,dark-epic:29,electronic:17")
 
 

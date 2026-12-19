@@ -84,7 +84,7 @@ def main():
     # word) is finished as its own kind; other words as music in general.
     prompts = json.load(open(os.path.join(HERE, "..", "music-score", "prompts.json")))
     wrong = [(p["id"], P.style_of(p["prompt"])) for p in prompts if P.style_of(p["prompt"]) != p["id"]]
-    results.append(check("each genre's words pick its own settings", not wrong, str(wrong) or "13 of 13"))
+    results.append(check("each genre's words pick its own settings", not wrong, str(wrong) or f"{len(prompts)} of {len(prompts)}"))
     # Every entry of the catalog (styles.json, the app's MusicGenre.catalog)
     # is finished as its own kind from its own words.
     wrong = [(sid, P.style_of(s["words"])) for sid, s in P.STYLES.items() if P.style_of(s["words"]) != sid]

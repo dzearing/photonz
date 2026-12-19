@@ -609,17 +609,6 @@
     "ownLufs": -23.2
    }
   },
-  "fun": {
-   "name": "Fun",
-   "family": "electronic",
-   "kind": "music",
-   "energy": "medium",
-   "bpm": 118,
-   "builds": true,
-   "words": "fun modern upbeat electronic pop, one catchy synth hook repeated throughout, punchy beat, bouncy synth bass, claps, confident and stylish, major key, polished production, instrumental",
-   "usedUnder": "App promo, social",
-   "refs": []
-  },
   "heroic-epic": {
    "name": "Heroic epic",
    "family": "epic",

@@ -25,6 +25,8 @@ enum AgentMakeReelWork {
         let beats: [Beat]
         let handovers: [String]
         let music: String?
+        /// The music asked for is retired, and what plays instead.
+        let musicNote: String?
         let backdrop: String?
         let endCard: String?
         let endCardFromSeconds: Double?
@@ -41,7 +43,7 @@ enum AgentMakeReelWork {
     static func answer(_ id: String?, _ call: AgentMakeReel) async throws -> AgentWork.Answer {
         var plan = call.plan()
         // What can be refused is refused before a window opens for it.
-        if let preset = call.music, MusicPresets.library.preset(named: preset) == nil {
+        if let preset = call.music, MusicPresets.library.pick(named: preset) == nil {
             throw AgentWork.Failure("make_reel: there is no music preset called \(preset). list_music_presets lists them: "
                                     + MusicPresets.library.presets.map(\.id).joined(separator: ", ") + ".")
         }
@@ -73,12 +75,14 @@ enum AgentMakeReelWork {
             }
             // Music first, so the cuts land on its beats.
             var music: String?
+            var musicNote: String?
             if let preset = call.music {
                 var args: [String: AgentJSON] = ["document": .string(pinned), "preset": .string(preset),
                                                  "seconds": .number(Double(plan.totalMS) / 1000)]
                 if call.end != nil { args["peakSeconds"] = .number(Double(plan.endAtMS) / 1000) }
                 let placed = try await run("place_music_preset", args)
                 music = placed?["clip"]?.stringValue
+                musicNote = placed?["note"]?.stringValue
                 let offset = placed?["startSeconds"]?.doubleValue ?? 0
                 let beats = (placed?["beats"]?.arrayValue ?? []).compactMap(\.doubleValue).map { $0 + offset }
                 plan = plan.snapped(toBeats: beats)
@@ -214,7 +218,7 @@ enum AgentMakeReelWork {
             }
             editor.moveDocumentPlayhead(toMS: 0)
             result = Made(document: pinned, seconds: Double(plan.totalMS) / 1000, beats: beats, handovers: handovers,
-                          music: music, backdrop: backdrop, endCard: endCard,
+                          music: music, musicNote: musicNote, backdrop: backdrop, endCard: endCard,
                           endCardFromSeconds: call.end == nil ? nil : Double(plan.endAtMS) / 1000,
                           dives: dives, next: "watch_video, fix what it names, then export.")
             // It watches what it made, as the agent's next call would have, and its
