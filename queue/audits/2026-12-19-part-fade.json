@@ -1,0 +1,27 @@
+{
+  "feature": "Parts and panes fade under a real light",
+  "epic": "modeler-3d",
+  "summary": "A part, solid, pane or card keyed to fade now goes see-through smoothly under a real light, and its shadow and reflection fade with it. A model no longer flashes at the wrong size just before its first part comes in.",
+  "setup": "Photonz Dev, release Next, no flag changed. The film's document is in Movies > Photonz Reels, named \"Sports car, parts fade in\". Window pictures are from the probe build on 2026-12-19, screen unlocked.",
+  "switched": {},
+  "try": [
+    { "do": "Compare before (top) and after (bottom) at 1.33, 1.40, 24.33 and 24.40 s.", "shot": "2026-12-19-part-fade-1-before-and-after.png" },
+    { "do": "Open \"Sports car, parts fade in\" from Movies > Photonz Reels and put the playhead at 0:24.4. The body shell is see-through over the chassis.", "shot": "2026-12-19-part-fade-2-shell-sc.png" },
+    { "do": "Put the playhead at 0:01.3. The floor pan is faint, at its right size and place.", "shot": "2026-12-19-part-fade-3-floor-pan-sc.png" },
+    { "do": "On the Reels page, play \"A sports car built in the modeler: parts fade in, no jump (draft 3)\".", "shot": "2026-12-19-part-fade-4-film-frames.png" },
+    { "do": "Look at one film frame at full size, 24.3 s.", "shot": "2026-12-19-part-fade-5-film-full-size.png" },
+    { "do": "Key any solid's or card's Opacity from 0 to 100 with Light set to Window. Here are a part, a solid and a card at 0, 25, 50, 75 and 100.", "shot": "2026-12-19-part-fade-6-part-solid-card.png" }
+  ],
+  "evaluate": [
+    "Does the body shell coming in over the chassis read as a fade to you?",
+    "Is the floor pan's arrival at 1.3 s calm now?",
+    "When one pane fades out as another fades in, does it read as one becoming the other?"
+  ],
+  "rough": [
+    "In the film, the biggest change between two frames fell from 10.6 to 0.9 grey levels near 1.3 s, and from 21.4 to 1.2 near 24.4 s. watch_video finds no hitch in either stretch.",
+    "A frame with something part way through a fade takes longer to draw: about 1.5 times on the car with several parts fading at once.",
+    "The car plays at about 3 pictures a second on the canvas while its body comes in. It was not timed before this change, so how much of that is the fade is not known.",
+    "With more than eight different fades at the same moment in an export (five on the canvas, three while it plays) the nearest ones are merged, so a fade can move in small steps.",
+    "Something fading inside a flat group, and a clip's own dissolve, still go by the picture's clear parts under a real light and were not changed."
+  ]
+}

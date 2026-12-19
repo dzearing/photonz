@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p2-normal",
   "seq": 60,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T01:42:24.361Z",
-  "updated": "2026-12-19T14:57:24.606Z",
+  "updated": "2026-12-19T17:44:05.810Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on Lamplighter pass 8 draft 1 (lamplighter-pass-8-exactly-the-film-the-user-dir), the moment the six panes were to cross into the Ghoztty window at 21.6 s. Repro: Scripts/lamplighter-pass8.mjs at the draft 1 revision built doc d13 on the probe with the hero solid keyed set_keys {property: opacity, keys: [{21.6, 0}, {22.6, 100, Ease in out}]} and each pane keyed 100 -> 0 over the same second. video_frame at 21.5, 21.7, 22.0, 22.3, 22.7 (queue/audits/2026-12-12-solid-opacity-keys-ignored.png): 21.5 shows the panes, 21.7 onward the window at full strength with no panes, no in-between. On the export the frame-to-frame change at 21.60 s was 38.8 grey levels (the film mean 2.4). read_document lists the keys under keyed. Worked round in pass 8 by rising the window out of the floor instead.",
@@ -70,6 +70,11 @@
     {
       "t": "2026-12-19T14:57:24.605Z",
       "note": "seq 80 -> 60"
+    },
+    {
+      "t": "2026-12-19T17:44:05.808Z",
+      "note": "Closed by the same fix as a-model-part-keyed-to-fade-in-fades-under-a-real: a solid at 25/50/75 reads 0.25/0.50/0.75, a pane showing a picture 0.50 at half, and one pane fading out as another fades in holds its brightness (RealLightFadeTests). set_keys opacity now does what it says, so no refusal was needed. Audit 2026-12-19-part-fade."
     }
-  ]
+  ],
+  "completed": "2026-12-19T17:44:05.809Z"
 }

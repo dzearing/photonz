@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T16:05:19.284Z",
-  "updated": "2026-12-19T16:43:38.854Z",
+  "updated": "2026-12-19T17:44:05.722Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui). video_frame shows it as export does: the shell absent at 23.9 and 24.1 s, present and framed larger at 24.4 s, framed as before at 24.5 s.",
@@ -45,7 +45,16 @@
     {
       "t": "2026-12-19T16:43:38.853Z",
       "note": "Both faults explained and fixed in the working tree. Fade: LitMesh.make(posed:) hid a part below half opacity and drew it solid above, and a solid layer's own opacity was never read at all. Jump (1.33 s): with no part in yet the mesh was nil, so the model was stood up as a flat card of its picture at another size and place; 24.4 s was the shell popping in. Fix: the room is traced with and without what fades and the pictures blended (LitFade). Render tests: 25/50/75 percent read 0.25/0.50/0.75 under spot, omni, sun and area. Final sports car export (44 s, 1080p) started 08:43, about 15 to 25 minutes."
+    },
+    {
+      "t": "2026-12-19T17:44:05.537Z",
+      "note": "Looked at all six audit pictures at full size: the shell is see-through over the chassis at 24.4 s, the floor pan faint and in place at 1.33 s, part, solid and card step evenly at 25, 50, 75. Chose blending two traced rooms over dithering rays because it adds no grain. watch_video was run on 0.5 to 3 s and 23 to 25.5 s (no problems); the whole 44 s at once ran past 10 minutes. Left rough: a child fading inside a flat group, and a clip's own dissolve, still go by cutAlpha >= 0.5 for the eye; parts all fade as if coming in, so two parts of one model crossing do not cross-dissolve; the car plays at about 3 pictures a second while its body comes in, with no before figure to compare."
+    },
+    {
+      "t": "2026-12-19T17:44:05.720Z",
+      "note": "Parts, solids, panes and cards fade in proportion under every real light (25/50/75 read 0.25/0.50/0.75 under spot, omni, sun and area), and a model with no part in yet no longer flashes as a flat card. Sports car re-exported and on the Reels page: biggest frame step 10.6 to 0.9 grey levels near 1.3 s and 21.4 to 1.2 near 24.4 s, watch_video clean on both stretches. Full test suite green. Audit 2026-12-19-part-fade."
     }
   ],
-  "started": "2026-12-19T16:06:18.627Z"
+  "started": "2026-12-19T16:06:18.627Z",
+  "completed": "2026-12-19T17:44:05.721Z"
 }
