@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 50,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:37.877Z",
-  "updated": "2026-12-18T13:59:26.809Z",
+  "updated": "2026-12-19T10:30:05.581Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -64,6 +64,44 @@
     {
       "t": "2026-12-18T13:59:26.808Z",
       "note": "seq 0.068 -> 50"
+    },
+    {
+      "t": "2026-12-19T06:19:17.106Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-19T06:25:59.619Z",
+      "note": "Design: a cut is kept as a recipe on its target (a drawn surface or a join, a smooth object, a swept body): curve, gap, roll, depth; worked out again whenever the curve or the body moves. One engine on the drawn triangles: cast the curve, refine near it, clip where the distance to it is half the gap plus the roll, roll each edge, then thicken. Chose a 3D distance clip over a cut in each surface's own flat domain because it works the same on every kind of body and lets two cuts cross. Shell of a flat-faced solid is made as real faces so the other tools go on working."
+    },
+    {
+      "t": "2026-12-19T07:51:39.850Z",
+      "note": "Core done and tested: cuts on smooth bodies, surfaces, joins and sweeps (gap 3.97 to 4.03 mm for 4 asked), thickness, shell of flat and round faced solids, soft edges between surfaces (tangent and curvature), radii along solid edges, and model_solid steps. Next: by hand in the view, combinations, walk, skill."
+    },
+    {
+      "t": "2026-12-19T10:18:24.065Z",
+      "note": "owns these walks: modeler-panel-cut-by-hand-walk, modeler-bevel-walk"
+    },
+    {
+      "t": "2026-12-19T10:18:24.154Z",
+      "note": "Chose one recipe kept per body (finishes) over real cut faces on smooth bodies because the curve and the body stay editable and the gap stays the typed width. Chose to refuse a changing radius that folds over against a round of another size rather than draw it, and to leave a gap crossing a hard crease at a slant as it measures."
+    },
+    {
+      "t": "2026-12-19T10:18:24.241Z",
+      "note": "Verified: reproduced first (Trim threw the rest of the flank away, no gap). Door cut by hand in the probe measures 3.98 to 4.03 mm all round; tests 3.96 to 4.04 over 2.1 m. Two fresh agents passed the flap (gap 0.99 to 1.01 mm) and sheet metal adaptor (wall 2.01 mm) briefs from the skill alone. Combination runs found and fixed: cut down a crease, changing round split in two, outline not clickable from the front. Filed: cutting-a-panel-and-letting-go-of-a-drag-on-a-cu, a-cylinder-notched-at-its-rim-and-pushed-keeps-a."
+    },
+    {
+      "t": "2026-12-19T10:18:24.329Z",
+      "note": "Rough, small: modeler_frame_all sent straight after modeler_view leaves the view where it was (wait a second between them)."
+    },
+    {
+      "t": "2026-12-19T10:30:05.579Z",
+      "note": "Shipped in Next, commit 7a749607f. Cut Panel (Shift-P) splits a smooth body or surface along a drawn curve with a typed gap, roll and depth; Shell (Shift-H) gives walls; rounds can tighten and widen along an edge, on solids and between surfaces. Each is one undo step, with agent commands and skill recipes. Verified: full Scripts/test.sh green locally (18,144 tests); 4 mm gaps read 3.96 to 4.04 mm over 2.1 m; walk modeler-panel-cut-by-hand-walk passes with pictures judged at full size; two fresh agents pass the new model briefs. Naming a smooth object in an agent step came after the walk and the briefs, so it is unit tested only. Not CI verified: main was already red on GitHub (parked or timed out test slices, own task). Known: letting go of a drag on a cut body takes about half a second (filed p2); a gap reads a little narrow where a cut crosses a hard crease at a slant."
     }
-  ]
+  ],
+  "started": "2026-12-19T06:19:17.105Z",
+  "walks": [
+    "modeler-panel-cut-by-hand-walk",
+    "modeler-bevel-walk"
+  ],
+  "completed": "2026-12-19T10:30:05.580Z"
 }
