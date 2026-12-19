@@ -132,7 +132,10 @@ async function measureOne(id, dir, seconds, exit) {
     // material and its pattern.
     const dressed = results.filter(r => !r.error && r.use?.name === 'mcp__photonz__set_model' && !/^error/i.test(r.text || ''))
       .map(r => ({ input: r.use.input, answer: r.text }));
-    measured = brief.measure(pieces, { keyed, shaped, dressed });
+    // ...and every call that went through, by its tool's own name.
+    const calls = results.filter(r => !r.error && r.use?.name?.startsWith('mcp__photonz__') && !/^error/i.test(r.text || ''))
+      .map(r => ({ tool: r.use.name.slice('mcp__photonz__'.length), input: r.use.input }));
+    measured = brief.measure(pieces, { keyed, shaped, dressed, calls });
     measured.checks.unshift({ name: 'built a modelled solid', pass: true, detail: `${pieces.length} part(s): ${pieces.map(p => p.name).join(', ')}` });
   }
   const score = {

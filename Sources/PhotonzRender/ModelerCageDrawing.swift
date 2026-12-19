@@ -74,6 +74,11 @@ public final class ModelerCageDrawing {
     /// The geometries each drawing of the model shows now, told their size
     /// as it changes.
     private var drawn: [Int: [SCNGeometry]] = [:]
+    /// The faces each Textured drawing shows, and the look they are dressed
+    /// in: what they wear holds the shade the surface throws on the floor.
+    private var textured: [Int: (look: ModelerViewport.Look, faces: SCNGeometry)] = [:]
+    /// Whether the surface has moved since that shade was worked out.
+    private var shadeIsOld = false
 
     /// How many corners the last `update` wrote: the whole surface for a new
     /// shape, what a dragged point reaches for a drag.
@@ -90,11 +95,18 @@ public final class ModelerCageDrawing {
     /// Draws `cage` from now on. False when its buffers had to be made anew,
     /// so its nodes must be (`nodes(look:)`).
     public func update(_ new: ModelerCage) -> Bool {
-        if new == cage { written = 0; return true }
+        if new == cage {
+            // Drawn again with nothing moved, as when a drag ends: the shade
+            // on the floor, left where it was while points moved, catches up.
+            if shadeIsOld { wearAgain() }
+            written = 0
+            return true
+        }
         guard new.viewLevel == cage.viewLevel, new.faces == cage.faces, new.points.count == cage.points.count,
               new.creases == cage.creases, new.cornerCreases == cage.cornerCreases,
               let mesh = try? plans.mesh(new, level: new.viewLevel), mesh.plan == plan, mesh.plan >= 0, let surface else {
             drawn = [:]
+            textured = [:]
             _ = make(new)
             return false
         }
@@ -124,6 +136,7 @@ public final class ModelerCageDrawing {
             }
         }
         size()
+        shadeIsOld = !textured.isEmpty
         return true
     }
 
@@ -202,28 +215,65 @@ public final class ModelerCageDrawing {
         for g in drawn.values.joined() { g.boundingBox = box }
     }
 
-    /// Nodes to draw it as `look` does in drawing `slot` of the model, over
-    /// its own buffers: they follow every `update` that says true.
-    public func nodes(look: ModelerViewport.Look, slot: Int = 0) -> ModelerViewport.Model {
-        var shown: [SCNGeometry] = []
-        // One stand-in triangle, named as this surface is, dressed as the
-        // view dresses any face.
+    /// One stand-in triangle, named as this surface is, dressed as the view
+    /// dresses any face, in the shade the whole surface throws.
+    private func standIn(for look: ModelerViewport.Look) -> ModelerViewport.Shape {
         var mesh = PrimitiveMesh()
         mesh.positions = [.zero, SIMD3(1, 0, 0), SIMD3(0, 1, 0)]
         mesh.normals = Array(repeating: SIMD3(0, 0, 1), count: 3)
         mesh.uvs = Array(repeating: .zero, count: 3)
         mesh.surfaces = [.init(name: "Cage\(id)", indices: [0, 1, 2])]
-        let standIn = ModelerViewport.Shape(mesh: mesh, runs: [], cageRuns: [[.zero, Vec3(1, 0, 0)]], nudge: nudge)
-        var made = ModelerViewport.model(standIn, look: look)
+        return ModelerViewport.Shape(mesh: mesh, runs: [], cageRuns: [[.zero, Vec3(1, 0, 0)]], nudge: nudge,
+                                     shade: FloorShadeMemo(standing: look.display == .textured ? whole() : nil))
+    }
+
+    /// The smooth surface as it is now, for the shade it throws.
+    private func whole() -> PrimitiveMesh? {
+        guard let mesh = try? plans.mesh(cage, level: cage.viewLevel) else { return nil }
+        var made = PrimitiveMesh()
+        made.positions = mesh.positions.map { SIMD3(Float($0.x), Float($0.y), Float($0.z)) }
+        made.surfaces = [.init(name: "Cage\(id)", indices: mesh.triangles.flatMap { [UInt32($0.0), UInt32($0.1), UInt32($0.2)] })]
+        return made
+    }
+
+    /// The materials of `node`'s faces; glass is drawn on a node of its own
+    /// under it, over what stands behind.
+    private static func worn(by node: SCNNode) -> (materials: [SCNMaterial], order: Int) {
+        if let own = node.geometry?.materials { return (own, node.renderingOrder) }
+        let pane = node.childNodes.first
+        return (pane?.geometry?.materials ?? [], pane?.renderingOrder ?? node.renderingOrder)
+    }
+
+    private func wearAgain() {
+        shadeIsOld = false
+        for (look, faces) in textured.values {
+            guard let node = ModelerViewport.model(standIn(for: look), look: look).faces else { continue }
+            faces.materials = Self.worn(by: node).materials
+        }
+    }
+
+    /// Nodes to draw it as `look` does in drawing `slot` of the model, over
+    /// its own buffers: they follow every `update` that says true.
+    public func nodes(look: ModelerViewport.Look, slot: Int = 0) -> ModelerViewport.Model {
+        var shown: [SCNGeometry] = []
+        var made = ModelerViewport.model(standIn(for: look), look: look)
+        textured[slot] = nil
         made.edges = nil
         made.triangles = triangles?.primitiveCount ?? 0
         if let surface, let triangles {
             let sources = surface.sources
             for node in [made.faces, made.depth].compactMap({ $0 }) {
                 let geometry = SCNGeometry(sources: sources, elements: [triangles])
-                geometry.materials = node.geometry?.materials ?? []
+                let worn = Self.worn(by: node)
+                geometry.materials = worn.materials
+                node.renderingOrder = worn.order
+                node.childNodes.forEach { $0.removeFromParentNode() }
                 node.geometry = geometry
                 shown.append(geometry)
+                if look.display == .textured, node === made.faces {
+                    textured[slot] = (look, geometry)
+                    shadeIsOld = false
+                }
             }
         }
         if let cage = made.cage, let wires, let wireBands, let wireLines {

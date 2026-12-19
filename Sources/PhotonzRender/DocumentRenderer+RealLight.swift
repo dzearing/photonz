@@ -157,7 +157,10 @@ extension DocumentRenderer {
         }
         var pictures: [String: CGImage] = [:]
         var setName: String?
-        if setCount > 0, let (set, _) = picture(of: Array(order.prefix(setCount))) {
+        // The blank page a new picture starts as is no set behind a sweep.
+        let pageIsSweep = setCount == 1 && (light.floor?.bounded.sweep ?? 0) > 0
+            && BlankPage.isOne(order[0], canvas: canvas, store: store)
+        if setCount > 0, !pageIsSweep, let (set, _) = picture(of: Array(order.prefix(setCount))) {
             setName = "set"
             pictures["set"] = set
         }
@@ -448,6 +451,7 @@ extension DocumentRenderer {
         var key = Hasher()
         key.combine(size.x); key.combine(size.y); key.combine(size.z)
         key.combine(floor)
+        key.combine(solid.material)
         return RealLightMemo.shared.mesh(for: .sweep(key.finalize())) {
             guard let triangles = LitStage.sweepMesh(for: solid),
                   var mesh = PrimitiveModel.litMesh(triangles, colorHex: floor.colorHex) else { return nil }
@@ -456,6 +460,7 @@ extension DocumentRenderer {
             for i in mesh.surfaces.indices {
                 mesh.surfaces[i].roughness = Float(made.roughness)
                 mesh.surfaces[i].clearcoat = Float(made.clearcoat)
+                mesh.surfaces[i].layers = made.surface
             }
             return mesh
         }
@@ -495,14 +500,15 @@ extension DocumentRenderer {
                 screens[screen.material] = picture
             }
             var dressed = mesh?.dressed(screens: screens)
+            dressed?.inMetres = model.modeled != nil
             // A real material worn on a surface, or the whole model.
             if model.worn != nil {
-                dressed = dressed?.wearing { model.material(for: $0) }
+                dressed = dressed?.wearing(finish: { model.finish(for: $0) }) { model.material(for: $0) }
                     .laying { name in model.pattern(for: name).map { ($0, model.placement(for: name)) } }
             }
             // ...and a keyed part's colour and material now (`ModelerPartLooks.swift`).
             if let modeled = model.modeled, let looks = modeled.shownLooks, !looks.isEmpty {
-                dressed = dressed?.looking(looks, base: modeled.colorHex) { model.material(for: $0) }
+                dressed = dressed?.looking(looks, base: modeled.colorHex, finish: { model.finish(for: $0) }) { model.material(for: $0) }
             }
             return dressed
         }
@@ -552,7 +558,7 @@ extension DocumentRenderer {
             // own depth, deeper where it is thicker: the colour a person
             // picks is the colour they see face on, at any size.
             let depth = LitStage.metresPerPoint(document.canvasSize) * extrusion.depth
-            return made?.wearing(material, colorDepth: material.family == .glass ? depth : nil,
+            return made?.wearing(material, colorDepth: material.family == .glass && material != .tintedGlass ? depth : nil,
                                  fibres: extrusion.fibres)
         }
         // A Glass block is real glass under a real light: it bends what is

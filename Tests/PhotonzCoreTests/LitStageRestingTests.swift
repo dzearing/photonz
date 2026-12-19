@@ -235,9 +235,10 @@ struct LitStageRestingTests {
         let floor = try #require(lit.solids.first { $0.name == LitStage.floorName })
         guard case let .mesh(name, size) = floor.shape else { Issue.record("a swept floor is a mesh"); return }
         #expect(name == LitStage.sweepMeshName)
-        // As tall as its curve, and its back touches the wall.
+        // As tall as its curve, and its back a hair off the wall, never in
+        // the wall's own plane, where the two fought and part drew black.
         #expect(abs(size.y - (0.3 * LitStage.wallHeight + LitStage.sweepThickness)) < 1e-6)
-        #expect(abs(floor.position.z - size.z / 2 + LitStage.sweepThickness) < 1e-6)
+        #expect(abs(floor.position.z - size.z / 2 + LitStage.sweepThickness - LitStage.sweepClearance) < 1e-6)
         let made = try #require(LitStage.sweepMesh(for: floor))
         #expect(abs(Double(made.extent.x) - size.x) < 1e-3)
         #expect(abs(Double(made.extent.z) - size.z) < 1e-3)

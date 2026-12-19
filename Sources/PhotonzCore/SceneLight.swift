@@ -153,6 +153,28 @@ public struct SceneLight: Hashable, Codable, Sendable {
     }
 
     public static let standard = SceneLight()
+
+    /// A photographer's studio in one go: one big soft box high on the left,
+    /// soft boxes all round, clear air, and a floor that curves up into the
+    /// wall, catches reflections and takes a soft shadow. What a finished
+    /// model is shown under, and what the modelling view's Textured mode is
+    /// lit by while the document has no real light of its own.
+    public static let studio: SceneLight = {
+        var light = SceneLight(angle: 112, altitude: 38, softness: 1, strength: 0.3, shaftColorHex: "#FFFFFF")
+        light.real = .area
+        light.dust = 0
+        light.floor = SceneFloor(gloss: 0.6, colorHex: "#4A4B4E", sweep: 0.3)
+        light.environment = LitEnvironment(.studio)
+        return light
+    }()
+
+    /// Whether it is the studio as `studio` sets it, whatever its keys.
+    public var isStudio: Bool {
+        var plain = self
+        plain.motions = nil
+        plain.clockMS = 0
+        return plain == .studio
+    }
     /// The haze a real light turned on in clear air starts with.
     public static let realHaze: Double = 0.45
     public static let lowestAltitude: Double = 10

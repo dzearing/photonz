@@ -24966,3 +24966,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - A smooth object or sweep can be named where it is made (`as`), so one `model_solid` call can make a body and cut it.
 - Briefs `flap-cut-from-a-smooth-handset` and `sheet-metal-adaptor`. Walk `modeler-panel-cut-by-hand-walk`, in place of the retired `modeler-wedge-turned-square-walk`. Audit: `queue/audits/2026-12-19-panels-and-soft-edges-split-a-surface-along-a-cu.json`.
 - Open: letting go of a drag on a cut body stalls for about half a second (filed).
+
+## 2026-12-19: car paint, glass, carbon, lamps and a studio in one step (go loop)
+
+- Finish gains Car Paint, Chrome, Tinted Glass, Carbon Fiber and Glowing Light, each with its few settings under the menu and in `set_model`'s `finish`. Light > Kind gains Studio (`set_light` `setup` `studio`). Design: `docs/design/modeler.md`, "Car materials and the studio".
+- Textured is within 5 percent of the traced picture over the bodies for every one of them (0.52 to 4.65).
+- Looking at pictures full size found what the tests had passed: speckled soft boxes in glass (two choices off one sample sequence), blotchy brushed metal (smudges seven pixels wide), hard white shapes in the studio's backdrop (now satin), and a new picture's white page standing behind the dark floor.
+- Perf: orbiting 20,184 faces in Textured at 2030x1736 is 0.33 ms a frame; the lit canvas and export budgets hold.
+- Brief `painted-caddy-with-a-mirror-front`: a fresh agent met all seven points. Audit: `queue/audits/2026-12-19-car-materials.json`.
+- Open: a plain coloured backdrop still meets a dark studio floor in a line (filed).

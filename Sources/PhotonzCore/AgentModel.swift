@@ -37,6 +37,9 @@ public struct AgentModelScreenCall: Hashable, Sendable {
     public var pattern: MaterialPattern.Change?
     /// Takes the pattern off, leaving the material.
     public var takesPatternOff = false
+    /// What is tuned on the finish (`MaterialTuning`): what it says changes,
+    /// the rest stays. Nil leaves it.
+    public var finish: MaterialTuning?
     /// Whether the model stands on the lit set's floor (`ModelContent.standsOnFloor`);
     /// nil leaves it.
     public var floor: Bool?
@@ -194,7 +197,7 @@ extension PhotonzDocument {
             return .failure(AgentToolError("set_model: say surface, the one to show a picture on; read_document lists them."))
         }
         let face = call.surface.flatMap { model.face(named: $0) }
-        if face != nil, call.material != nil || call.touchesPattern {
+        if face != nil, call.material != nil || call.touchesPattern || call.finish != nil {
             return .failure(AgentToolError("set_model: a face takes words or a picture, not a material; dress the solid without a surface."))
         }
         if call.touchesPattern {
@@ -208,6 +211,21 @@ extension PhotonzDocument {
             if under == nil, !call.takesPatternOff {
                 let what = call.surface.map { "on \($0)" } ?? "on the model"
                 return .failure(AgentToolError("set_model: a pattern lies on a material, and there is none \(what); say material too."))
+            }
+        }
+        if let finish = call.finish, !finish.isEmpty {
+            let under: NaturalMaterial? = switch call.material {
+            case .some(let said): said
+            case .none: model.material(for: call.surface)
+            }
+            guard let under else {
+                let what = call.surface.map { "on \($0)" } ?? "on the model"
+                return .failure(AgentToolError("set_model: finish tunes a material, and there is none \(what); say material too."))
+            }
+            if let lacking = finish.says.first(where: { !under.tunes.contains($0) }) {
+                let has = under.tunes.map(\.rawValue).joined(separator: ", ")
+                let instead = has.isEmpty ? "it wears its own" : "it has \(has)"
+                return .failure(AgentToolError("set_model: \(under.rawValue) has no \(lacking.rawValue) to tune; \(instead)."))
             }
         }
         var source: UUID?
@@ -237,6 +255,7 @@ extension PhotonzDocument {
                 $0.model?.setScreen(material: surface, source: source, area: area)
             }
             if let material = call.material { $0.model?.wear(material, on: call.surface) }
+            if let finish = call.finish { $0.model?.tune(finish, on: call.surface) }
             if let floor = call.floor { $0.standOnFloor(floor) }
             if call.touchesPattern, var m = $0.model {
                 m.layPattern(call)
@@ -334,6 +353,32 @@ extension AgentTools {
         return .success(change)
     }
 
+    /// set_model's finish object read into what it tunes.
+    static func finishTuning(_ json: AgentJSON) -> Result<MaterialTuning, AgentToolError> {
+        let names = MaterialTuning.Tune.allCases.map(\.rawValue).joined(separator: ", ")
+        guard let o = json.objectValue else {
+            return .failure(AgentToolError("finish is an object of named settings (\(names))."))
+        }
+        var tuning = MaterialTuning()
+        for (key, value) in o {
+            guard let tune = MaterialTuning.Tune(rawValue: key) else {
+                return .failure(AgentToolError("finish has no \(key); its settings are \(names)."))
+            }
+            if tune == .color {
+                guard let said = value.stringValue, let hex = hexColour(said) else {
+                    return .failure(AgentToolError("finish color is #RRGGBB, not \(value.stringValue ?? value.typeName)."))
+                }
+                tuning.colorHex = hex
+                continue
+            }
+            guard let number = value.doubleValue, number.isFinite else {
+                return .failure(AgentToolError("finish \(key) is a number."))
+            }
+            tuning[tune] = number
+        }
+        return .success(tuning.bounded)
+    }
+
     /// What a call's pattern, turn and shift say (set_model's and
     /// model_solid's alike).
     struct PatternWords {
@@ -392,6 +437,17 @@ extension AgentTools {
         ]),
     ]
 
+    static let finishProperty: AgentJSON = [
+        "type": "object",
+        "description": "Settings of the material worn there; what you leave out stays. color #RRGGBB: the surface's own colour (any material that takes one). car-paint: flake 0 (solid) to 1 (full metallic), flakeSize metres across (0.0004), gloss 0 satin to 1 a mirror. carbon-fiber: weave metres a tow is wide (0.002), gloss. tinted-glass: tint 0 clear to 1 nearly black. light: brightness 0 to 60 in lit panels (4; a lamp seen on is 10 and up).",
+        "properties": .object([
+            "color": .object(["type": "string"]), "flake": .object(["type": "number"]),
+            "flakeSize": .object(["type": "number"]), "weave": .object(["type": "number"]),
+            "gloss": .object(["type": "number"]), "tint": .object(["type": "number"]),
+            "brightness": .object(["type": "number"]),
+        ]),
+    ]
+
     static let modelTools: [AgentTool] = [
         AgentTool(
             name: "add_model",
@@ -411,6 +467,7 @@ extension AgentTools {
                 "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces, or a solid box's face under model.faces (Front, Back, Left, Right, Top, Bottom): words, a picture or a clip shown on a face become part of the box, kept where they lay over it and drawn only there. Leave it out with material to dress the whole model."],
                 "show": ["type": ["string", "null"], "description": "The id of the picture or clip layer to show there (on a face, words or a drawing too); null takes it off."],
                 "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material for the surface, or the whole model with no surface, drawn in full under a real light (set_light): the same list as extrude's. Plastic, cloth, ceramic, rubber, paper, anodized metal and glass keep the file's own colour; bare metals and wood wear their own. none takes it off (a surface then wears the whole model's). Leaves a screen as it is."],
+                "finish": finishProperty,
                 "pattern": patternProperty,
                 "turn": ["type": "number", "description": "Degrees the pattern's run is turned about the face (about up for the whole model). 0 runs level, along x."],
                 "shift": ["type": "array", "items": ["type": "number"], "description": "[along, across] metres the pattern is moved, so a board's edge or a tile's joint lands where you want it."],
@@ -601,9 +658,16 @@ extension AgentTools {
             }
             let (pattern, takesPatternOff, turn, shift) = (words.pattern, words.takesOff, words.turn, words.shift)
             let touchesPattern = words.touches
+            var finish: MaterialTuning?
+            if let said = args["finish"] {
+                switch Self.finishTuning(said) {
+                case .success(let read): finish = read
+                case .failure(let error): return fail(error.message)
+                }
+            }
             // About the screen when show is said, or when nothing else is.
             let floor = args["floor"]?.boolValue
-            let touchesScreen = args["show"] != nil || (material == nil && !touchesPattern && floor == nil)
+            let touchesScreen = args["show"] != nil || (material == nil && finish == nil && !touchesPattern && floor == nil)
             guard surface != nil || !touchesScreen else {
                 return fail("say surface: one of the model's surfaces from read_document (leave it out only with material, for the whole model).")
             }
@@ -611,6 +675,7 @@ extension AgentTools {
                                             touchesScreen: touchesScreen, material: material)
             call.pattern = pattern
             call.floor = floor
+            call.finish = finish
             call.takesPatternOff = takesPatternOff
             call.turn = turn
             call.shift = shift
@@ -649,6 +714,8 @@ extension AgentDocumentRead {
         /// The surface; nil is the whole model.
         public var surface: String?
         public var material: String
+        /// What is tuned on it, by set_model finish's names; nil for its own.
+        public var finish: FinishRead?
         /// The pattern laid on it, in set_model's words; nil for none.
         public var pattern: PatternRead?
         /// Degrees its run is turned, and metres it is moved along and
@@ -656,13 +723,35 @@ extension AgentDocumentRead {
         public var turn: Double?
         public var shift: [Double]?
 
-        public init(surface: String?, material: String, pattern: PatternRead? = nil, turn: Double? = nil,
+        public init(surface: String?, material: String, finish: FinishRead? = nil, pattern: PatternRead? = nil, turn: Double? = nil,
                     shift: [Double]? = nil) {
             self.surface = surface
             self.material = material
+            self.finish = finish
             self.pattern = pattern
             self.turn = turn
             self.shift = shift
+        }
+    }
+
+    /// What is tuned on a finish, by the names set_model's finish takes.
+    public struct FinishRead: Codable, Hashable, Sendable {
+        public var color: String?
+        public var flake: Double?
+        public var flakeSize: Double?
+        public var weave: Double?
+        public var gloss: Double?
+        public var tint: Double?
+        public var brightness: Double?
+
+        init(_ tuning: MaterialTuning) {
+            color = tuning.colorHex
+            flake = tuning.flake
+            flakeSize = tuning.flakeSize
+            weave = tuning.weave
+            gloss = tuning.gloss
+            tint = tuning.tint
+            brightness = tuning.brightness
         }
     }
 
@@ -784,7 +873,7 @@ extension AgentDocumentRead {
         let worn = (model.worn ?? []).map { w -> ModelMaterialRead in
             let place = w.placement?.bounded
             let shift = place.map { [tidy($0.shiftAlong), tidy($0.shiftAcross)] }
-            return ModelMaterialRead(surface: w.surface, material: w.material.rawValue, pattern: w.pattern.map(PatternRead.init),
+            return ModelMaterialRead(surface: w.surface, material: w.material.rawValue, finish: w.finish.map(FinishRead.init), pattern: w.pattern.map(PatternRead.init),
                                      turn: said(place?.turn), shift: shift == [0, 0] ? nil : shift)
         }
         return ModelRead(surfaces: model.materials, faces: model.faceNames.isEmpty ? nil : model.faceNames, screens: screens.isEmpty ? nil : screens,

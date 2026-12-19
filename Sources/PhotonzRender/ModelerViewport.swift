@@ -25,14 +25,18 @@ public enum ModelerViewport {
     public struct Dress: Equatable {
         public var worn: [ModelWorn]
         public var pictures: [String: CGImage]
+        /// The scene's real light, which Textured is lit by; the studio
+        /// where the document has none (`ModelerRoom.light(of:)`).
+        public var light: SceneLight?
 
-        public init(worn: [ModelWorn] = [], pictures: [String: CGImage] = [:]) {
+        public init(worn: [ModelWorn] = [], pictures: [String: CGImage] = [:], light: SceneLight? = nil) {
             self.worn = worn
             self.pictures = pictures
+            self.light = light
         }
 
         public static func == (a: Dress, b: Dress) -> Bool {
-            a.worn == b.worn && a.pictures.count == b.pictures.count
+            a.worn == b.worn && a.light == b.light && a.pictures.count == b.pictures.count
                 && a.pictures.allSatisfy { key, image in b.pictures[key] === image }
         }
     }
@@ -154,6 +158,8 @@ public enum ModelerViewport {
         public let nudge: Float
         let normals: [SCNVector3]
         let uvs: [CGPoint]
+        /// The shade it throws on the floor, worked out when Textured asks.
+        let floorShade: FloorShadeMemo
         /// Every face's triangles in one list, for the modes that draw all
         /// faces alike.
         let all: [UInt32]
@@ -176,6 +182,12 @@ public enum ModelerViewport {
 
         public init(mesh: PrimitiveMesh, runs: [[Vec3]], looseRuns: [[Vec3]] = [], cageRuns: [[Vec3]] = [],
                     nudge said: Float? = nil) {
+            self.init(mesh: mesh, runs: runs, looseRuns: looseRuns, cageRuns: cageRuns, nudge: said, shade: FloorShadeMemo())
+        }
+
+        init(mesh: PrimitiveMesh, runs: [[Vec3]], looseRuns: [[Vec3]] = [], cageRuns: [[Vec3]] = [],
+             nudge said: Float? = nil, shade: FloorShadeMemo) {
+            floorShade = shade
             self.mesh = mesh
             self.runs = runs
             self.looseRuns = looseRuns
@@ -367,7 +379,8 @@ public enum ModelerViewport {
     /// its front; without, only lit right (Textured and the pictures, where
     /// a face wears its material on both sides).
     public static func seenFromEitherSide(_ material: SCNMaterial, backTint tinted: Bool, nudge: Float,
-                                          pattern: (MaterialPattern, MaterialPlacement)? = nil) {
+                                          pattern: (MaterialPattern, MaterialPlacement)? = nil,
+                                          carriesModel: Bool = false) {
         let t = backTint
         let tint = tinted
             ? "_surface.diffuse.rgb = mix(_surface.diffuse.rgb, float3(\(t.x), \(t.y), \(t.z)), 0.85);" : ""
@@ -384,7 +397,7 @@ public enum ModelerViewport {
                 + MaterialPatternShader.argumentLines(names) + "\n"
             laying = MaterialPatternShader.surfaceBody(names)
         }
-        let carried = pattern == nil ? "" : """
+        let carried = pattern == nil && !carriesModel ? "" : """
             out.photonzModelPosition = _geometry.position.xyz;
             out.photonzModelNormal = _geometry.normal;
             """
@@ -392,7 +405,7 @@ public enum ModelerViewport {
             .geometry: """
             #pragma varyings
             float3 photonzFaceNormal;
-            \(pattern == nil ? "" : "float3 photonzModelPosition;\nfloat3 photonzModelNormal;")
+            \(pattern == nil && !carriesModel ? "" : "float3 photonzModelPosition;\nfloat3 photonzModelNormal;")
             #pragma body
             out.photonzFaceNormal = (scn_node.normalTransform * float4(_geometry.normal, 0.0)).xyz;
             \(carried)
@@ -520,10 +533,10 @@ public enum ModelerViewport {
         return SCNNode(geometry: geometry)
     }
 
-    /// Each face in what it wears, the way the real-light picture dresses it
-    /// (`ModelRenderer.wear`): the model's colour, a real material's colour,
-    /// polish, metal and coat, or a picture shining on it, under the studio
-    /// room the canvas's model is lit by.
+    /// Each face in what it wears, as the real-light picture dresses it
+    /// (`LitMesh.wearing`) and in the same light (`TexturedShader`,
+    /// `ModelerRoom`): the model's colour, a real material's colour, polish,
+    /// metal, flake and coat, glass seen through, or a picture shining on it.
     static func texturedFaces(_ shape: Shape, colourHex: String, lit: Set<Int>, dress: Dress) -> SCNNode {
         // Faces that wear the same thing are one draw: by their picture's
         // face (each picture is its own), else by their material, and the
@@ -533,45 +546,94 @@ public enum ModelerViewport {
             var material: NaturalMaterial?
             var pattern: MaterialPattern?
             var placement: MaterialPlacement?
+            var finish: MaterialTuning?
             var lit: Bool
+            var seeThrough: Bool { picture == nil && (material == .tintedGlass || material == .clearGlass) }
         }
         let whole = dress.worn.first { $0.surface == nil }
         let parts = shape.grouped { name in
             let worn = dress.worn.first(where: { $0.surface == name }) ?? whole
             return Wearing(picture: dress.pictures[name] == nil ? nil : name, material: worn?.material,
-                           pattern: worn?.pattern, placement: worn?.placement, lit: isLit(name, lit))
+                           pattern: worn?.pattern, placement: worn?.placement, finish: worn?.finish,
+                           lit: isLit(name, lit))
         }
-        let geometry = SCNGeometry(sources: shape.sources(uvs: true), elements: parts.map(\.1))
-        geometry.materials = parts.map { wearing, _ in
+        let room = ModelerRoom.made(for: ModelerRoom.light(of: dress.light))
+        let sheer = Set(dress.worn.filter { $0.material == .tintedGlass || $0.material == .clearGlass }.map(\.surface))
+        let (shade, floor) = shape.floorShade.shade(shape.mesh, in: room, sheer: sheer) { name in
+            guard !sheer.isEmpty else { return false }
+            return sheer.contains(dress.worn.contains { $0.surface == name } ? name : nil)
+        }
+        func made(_ wearing: Wearing) -> SCNMaterial {
             let material = SCNMaterial()
             material.lightingModel = .physicallyBased
-            material.diffuse.contents = colour(colourHex)
-            material.roughness.contents = 0.55
-            material.metalness.contents = 0
             material.isDoubleSided = true
             let laid = wearing.picture == nil && wearing.material != nil
                 ? wearing.pattern.map { ($0, wearing.placement ?? MaterialPlacement()) } : nil
-            seenFromEitherSide(material, backTint: false, nudge: shape.nudge, pattern: laid)
-            if let name = wearing.picture, let picture = dress.pictures[name] {
-                material.name = name
-                material.diffuse.contents = CGColor(gray: 0, alpha: 1)
+            seenFromEitherSide(material, backTint: false, nudge: shape.nudge, pattern: laid, carriesModel: true)
+            var worn = wearing.material?.material(tintHex: colourHex, finish: wearing.finish)
+                ?? LitMaterial(colorHex: colourHex, roughness: 0.55)
+            let picture = wearing.picture.flatMap { dress.pictures[$0] }
+            if picture != nil { worn = LitMaterial(colorHex: "#000000", roughness: 0.2) }
+            worn = worn.bounded
+            let rgb = worn.rgb
+            material.diffuse.contents = CGColor(srgbRed: CGFloat(rgb.x), green: CGFloat(rgb.y), blue: CGFloat(rgb.z),
+                                                alpha: 1)
+            material.roughness.contents = NSNumber(value: worn.roughness)
+            material.metalness.contents = NSNumber(value: worn.metalness)
+            if let picture {
+                material.name = wearing.picture
                 material.emission.contents = picture
                 ModelRenderer.filtersAsAScreen(material.emission)
-                material.roughness.contents = 0.2
-            } else if let wears = wearing.material {
-                ModelRenderer.wear(wears, on: material)
             }
-            if wearing.lit, wearing.picture != nil {
+            if wearing.lit, picture != nil {
                 material.multiply.contents = NSColor.white.blended(withFraction: 0.45, of: .controlAccentColor)
             } else if wearing.lit {
-                // The face under the push-pull glows with the accent over
-                // whatever it wears, as Shaded tints it.
+                // The face picked or under the push-pull glows with the accent
+                // over whatever it wears: enough to find it, faint enough to
+                // choose its finish by eye, and fainter the darker it is, or
+                // a carbon weave was a blue one.
                 material.emission.contents = NSColor.controlAccentColor.withAlphaComponent(1)
-                material.emission.intensity = 0.45
+                material.emission.intensity = Self.pickedGlow(over: worn.rgbLinear)
+            }
+            if let room {
+                TexturedShader.lay(.init(material: worn, keepsPicture: picture != nil || wearing.lit,
+                                         hasPattern: laid != nil), room: room,
+                                   shade: shade, floor: floor, on: material)
             }
             return material
         }
-        return SCNNode(geometry: geometry)
+        let node = SCNNode()
+        let solid = parts.filter { !$0.0.seeThrough }, glass = parts.filter(\.0.seeThrough)
+        if !solid.isEmpty {
+            let geometry = SCNGeometry(sources: shape.sources(uvs: true), elements: solid.map(\.1))
+            geometry.materials = solid.map { made($0.0) }
+            node.geometry = geometry
+        }
+        // Glass last, over what stands behind and inside it, its far side
+        // before its near one.
+        if !glass.isEmpty {
+            let geometry = SCNGeometry(sources: shape.sources(uvs: true), elements: glass.map(\.1))
+            geometry.materials = glass.map {
+                let m = made($0.0)
+                m.blendMode = .alpha
+                m.transparencyMode = .dualLayer
+                // Anything short of 1 and SceneKit blends it; how clear it
+                // is is the shader's to say.
+                m.transparency = 0.999
+                m.writesToDepthBuffer = false
+                return m
+            }
+            let pane = SCNNode(geometry: geometry)
+            pane.renderingOrder = Order.seeThrough
+            node.addChildNode(pane)
+        }
+        return node
+    }
+
+    /// How much of the accent lies over a picked face of this linear colour.
+    static func pickedGlow(over colour: Vec3) -> CGFloat {
+        let light = 0.2126 * colour.x + 0.7152 * colour.y + 0.0722 * colour.z
+        return CGFloat(min(0.035 + 0.2 * max(light, 0), 0.18))
     }
 
     /// X-ray: every face, front and back, a faint veil of the model's colour

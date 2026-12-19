@@ -92,6 +92,9 @@ public struct AgentLightCall: Hashable, Sendable {
     public var environment: AgentEnvironmentChoice?
     public var environmentStrength: Double?
     public var environmentTurn: Double?
+    /// The whole photographer's studio in one go (`SceneLight.studio`), in
+    /// place of the light there was; what else is said then changes it.
+    public var studio = false
 
     public init(on: Bool? = nil, atMS: Int? = nil, angle: Double? = nil, altitude: Double? = nil,
                 softness: Double? = nil, strength: Double? = nil, shadowColorHex: String? = nil,
@@ -118,7 +121,7 @@ public struct AgentLightCall: Hashable, Sendable {
     }
 
     var changesAValue: Bool {
-        angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
+        studio || angle != nil || altitude != nil || softness != nil || strength != nil || shadowColorHex != nil
             || window != nil || shimmer != nil || bounce != nil || haze != nil
             || shafts != nil || shaftLength != nil || shaftColorHex != nil || kind != nil || dust != nil
             || dressesTheSet || rim == false || floor == false || environment == .off
@@ -157,6 +160,7 @@ extension PhotonzDocument {
             self = doc
             return .success(())
         }
+        if call.studio { doc.setStudioLight() }
         if call.on == true { doc.turnLight(on: true) }
         // The kind first, so a haze given in the same call is the one kept.
         if let kind = call.kind { doc.setLightKind(kind.real) }
@@ -259,6 +263,7 @@ extension AgentTools {
                 "ease": ["type": "string", "enum": .array(KeyEase.allCases.filter { $0 != .bezier }.map { .string($0.rawValue) }),
                          "description": "How the keys at seconds ease, as a key's right-click menu offers."],
                 "on": ["type": "boolean", "description": "true switches the standard light on (the top left, 60 degrees high); false takes the light away."],
+                "setup": ["type": "string", "enum": ["studio"], "description": "A whole light in one step, in place of the one there: studio is a photographer's, one big soft box high on the left, soft boxes all round and a dark glossy floor sweeping up behind that catches reflections and a soft shadow. The setting for paint, chrome and glass. Anything said beside it changes it."],
                 "kind": ["type": "string", "enum": .array(AgentLightKind.allCases.map { .string($0.rawValue) }),
                          "description": "global (standard) is the painted Global Light. spot, bulb, sun and window render the scene by a real light instead: the set (layers filling the frame) becomes a wall, every other layer stands in front of it by its depth, and the light, placed by angle and altitude, shines through dusty air, so a beam shows in the haze, each layer casts a real shadow shaped like it, and a layer leaves a gap in the beam behind it. softness is the light's size, strength its brightness, haze how thick the air is, shaftColor its colour. Turning one on in clear air gives it some haze."],
                 "dust": ["type": "number", "minimum": 0, "maximum": 1, "description": "A real light's dust, 0 to 1: motes drifting in the air, lit only where the light reaches them. 0.25 as standard."],
@@ -313,6 +318,10 @@ extension AgentTools {
                                   bounce: args["bounce"]?.doubleValue, haze: args["haze"]?.doubleValue,
                                   shafts: args["shafts"]?.doubleValue, shaftLength: args["shaftLength"]?.doubleValue,
                                   kind: kind, dust: args["dust"]?.doubleValue)
+        if let word = args["setup"]?.stringValue {
+            guard word.lowercased() == "studio" else { return fail("setup is studio.") }
+            call.studio = true
+        }
         if let word = args["ease"]?.stringValue {
             guard let ease = KeyEase(rawValue: word), ease != .bezier else {
                 return fail("ease is linear, easeIn, easeOut, easeInAndOut or hold.")
@@ -382,7 +391,7 @@ extension AgentTools {
             call.shaftColorHex = hex.uppercased()
         }
         guard call.on != nil || call.changesAValue || call.ease != nil else {
-            return fail("say on, kind, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, dust, shafts, shaftLength, shaftColor, cone, rim, floor or environment.")
+            return fail("say setup, on, kind, angle, altitude, softness, strength, shadowColor, window, shimmer, bounce, haze, dust, shafts, shaftLength, shaftColor, cone, rim, floor or environment.")
         }
         return .success(.setLight(document: document, call: call))
     }

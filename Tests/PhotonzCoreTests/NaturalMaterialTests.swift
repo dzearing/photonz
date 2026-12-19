@@ -183,7 +183,7 @@ struct NaturalMaterialTests {
         #expect(NaturalMaterial(named: "wood") == .varnishedWood)
         #expect(NaturalMaterial(named: "plastic") == .glossyPlastic)
         #expect(NaturalMaterial(named: "metal") == .polishedSteel)
-        #expect(NaturalMaterial(named: "chrome") == .polishedSteel)
+        #expect(NaturalMaterial(named: "chrome") == .chrome)
         #expect(NaturalMaterial(named: "cloth") == .fabric)
         #expect(NaturalMaterial(named: "unobtainium") == nil)
         for m in NaturalMaterial.allCases {

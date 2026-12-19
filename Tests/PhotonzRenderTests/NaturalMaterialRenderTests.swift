@@ -130,10 +130,11 @@ struct NaturalMaterialRenderTests {
 
     @Test func brushedMetalStretchesItsHighlightAcrossItsGrooves() throws {
         let (c, r) = try Self.ball()
-        // How tall the highlight is against how wide: the second moments of
-        // the brightest part of the ball.
+        // How tall the soft box's highlight is against how wide: the second
+        // moments of the brightest part of the ball's left half, where it
+        // lies. The window's own on the right would be counted as width.
         func aspect(_ shot: Shot) -> Double {
-            let px = shot.disc(c, r * 0.95)
+            let px = shot.disc(c, r * 0.95).filter { $0.x < c.x + r * 0.2 }
             let top = px.map { Shot.luma($0.c) }.max() ?? 0
             let bright = px.filter { Shot.luma($0.c) > top * 0.6 }
             let n = Double(bright.count)
@@ -147,7 +148,7 @@ struct NaturalMaterialRenderTests {
         round.surface?.detail = .none
         let brushed = aspect(try Self.shot(.brushedAluminum))
         let even = aspect(try Self.shot(round))
-        #expect(brushed > even * 1.3, "brushed \(brushed), round \(even)")
+        #expect(brushed > even * 1.5, "brushed \(brushed), round \(even)")
     }
 
     // MARK: Cloth glows at its edges

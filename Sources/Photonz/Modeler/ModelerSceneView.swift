@@ -92,8 +92,6 @@ final class ModelerStage {
     private var dottedLook: ModelerViewport.Look?
     /// The body drawn now, cut into triangles and edges.
     private var shape: (body: ModelerBody, sweepDetail: ModelerDetail?, shape: ModelerViewport.Shape)?
-    /// The studio light is up for a viewport drawn Textured.
-    private var lightsForMaterials: Bool?
     /// The viewports drawing the scene.
     private var views: [ObjectIdentifier: Weak] = [:]
 
@@ -113,6 +111,7 @@ final class ModelerStage {
         addLights(to: scene.rootNode)
         addShadowFloor()
         layGround(controller.view.units.unit.groundLine)
+        ModelerRoom.prepare(for: controller.dress.light)
     }
 
     /// The ground grid's line spacing now drawn: a metre, or a yard in
@@ -309,12 +308,6 @@ final class ModelerStage {
                 drawCages(look, slot: slot)
             }
         }
-        if lightsForMaterials != wearsMaterials {
-            lightsForMaterials = wearsMaterials
-            scene.lightingEnvironment.contents = wearsMaterials ? ModelRenderer.studio : nil
-            scene.lightingEnvironment.intensity = wearsMaterials ? 1.2 : 1
-        }
-
         // Hidden edges are dots one size on the screen wherever the camera
         // stands (`ModelerViewport.hiddenEdges`): drawn again only for a new
         // body, ground or screen, and one drawing serves every viewport.

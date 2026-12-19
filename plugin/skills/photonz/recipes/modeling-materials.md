@@ -4,6 +4,13 @@
 (`Face<id>`) in a `material`, then lays a `pattern` made by code on it, in
 metres.
 
+**Tuned:** `finish` sets what a material is picked for: `car-paint`
+{`color`, `flake` 0-1, `flakeSize` metres, `gloss` 0-1}, `carbon-fiber`
+{`weave` metres}, `tinted-glass` {`tint` 0-1: past 0.5 hides what is
+inside}, `light` {`color`, `brightness`: 10 is a lamp on}. Dress the whole
+model, then each `Face<id>` that differs (`chrome`, `rubber`). Judge it under
+`set_light` `setup` `studio`.
+
 - **Kinds:** `noise` (plaster, stone), `cells` (tiles, flagstones), `stripes`
   (boards about `stretch` widths long), `rings` (grain).
 - **Real size:** a bare `kind` is true size (boards 14 cm, tiles 30 cm).
@@ -20,8 +27,7 @@ plain (arches), quarter (oak flecks), rift, end; `figure` curly or burl;
 `knots` 0-1.
 
 Patterns wrap corners and curves seamlessly. A call changes only what it
-says; `"none"` takes it off. Relief is cut in by `render_picture`
-(low sun); the canvas only shades.
+says; `"none"` takes it off.
 
 **A photo of a real surface** looks realest:
 `"pattern": {"photo": "/full/path/oak.jpg", "size": 1}` (metres a copy

@@ -135,6 +135,32 @@ struct ModelerCageDrawingTests {
         #expect(Self.difference(after, before).mean > 0.01, "the drag shows")
     }
 
+    @Test("Textured, it wears glass, chrome and paint as the whole model does, over the same floor, and again once a drag ends",
+          arguments: [NaturalMaterial.tintedGlass, .chrome, .carPaint])
+    func wearsWhatTheModelWears(_ material: NaturalMaterial) throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let plans = ModelerCagePlanCache()
+        var cage = try Self.cage()
+        let drawing = try #require(ModelerCageDrawing(id: 7, cage: cage, device: device, plans: plans))
+        var look = Self.look(.textured)
+        look.dress.worn = [ModelWorn(surface: nil, material: material)]
+        let made = drawing.nodes(look: look)
+        func whole() throws -> CGImage {
+            var body = ModelerBody()
+            body.cages = [7: cage]
+            return try #require(Self.picture([ModelerViewport.model(ModelerViewport.Shape(body), look: look)]))
+        }
+        let rest = Self.difference(try #require(Self.picture([made])), try whole())
+        #expect(rest.mean < 0.004, "\(material) at rest: \(rest.mean)")
+        for p in cage.points.indices { cage.points[p].y += 1.5 }
+        #expect(drawing.update(cage))
+        // The view draws again as the button comes up: the floor's shade
+        // catches up with where the surface now is.
+        #expect(drawing.update(cage))
+        let moved = Self.difference(try #require(Self.picture([made])), try whole())
+        #expect(moved.mean < 0.004, "\(material) moved: \(moved.mean)")
+    }
+
     @Test("A new shape asks for new nodes; a dragged point writes only what it reaches")
     func writesLittle() throws {
         let device = try #require(MTLCreateSystemDefaultDevice())

@@ -659,7 +659,7 @@ public final class ModelRenderer: @unchecked Sendable {
                 ? entry?.pattern.map { ($0, entry?.placement ?? MaterialPlacement()) } : nil
             for material in materials {
                 if screens[name] == nil {
-                    if let wears { Self.wear(wears, on: material) } else { Self.takeOffWorn(material) }
+                    if let wears { Self.wear(wears, finish: entry?.finish, on: material) } else { Self.takeOffWorn(material) }
                 }
                 MaterialPatternShader.lay(laid, on: material)
                 if let picture = screens[name] {
@@ -684,14 +684,14 @@ public final class ModelRenderer: @unchecked Sendable {
     /// shading comes (the path tracer draws it in full under a real light):
     /// its colour where it keeps its own, its polish, metal and coat. What
     /// the file gave it is kept on the side, to give back.
-    public static func wear(_ worn: NaturalMaterial, on material: SCNMaterial) {
+    public static func wear(_ worn: NaturalMaterial, finish: MaterialTuning? = nil, on material: SCNMaterial) {
         if material.value(forKey: wornFromKey) == nil, let original = material.copy() as? SCNMaterial {
             material.setValue(original, forKey: wornFromKey)
         }
         let original = material.value(forKey: wornFromKey) as? SCNMaterial
-        let made = worn.material(tintHex: nil).bounded
+        let made = worn.material(tintHex: nil, finish: finish).bounded
         material.lightingModel = .physicallyBased
-        if worn.takesColor {
+        if worn.takesColor, finish?.colorHex == nil {
             material.diffuse.contents = original?.diffuse.contents
         } else {
             let rgb = made.rgb
@@ -701,7 +701,11 @@ public final class ModelRenderer: @unchecked Sendable {
         material.roughness.contents = NSNumber(value: made.roughness)
         material.metalness.contents = NSNumber(value: made.metalness)
         material.clearCoat.contents = NSNumber(value: made.clearcoat)
-        material.clearCoatRoughness.contents = NSNumber(value: 0.05)
+        material.clearCoatRoughness.contents = NSNumber(value: made.surface?.coatRoughness ?? 0.05)
+        // A light shows its own colour, whatever lights it.
+        let lit = made.surface?.emission ?? 0
+        material.emission.contents = lit > 0 ? material.diffuse.contents : original?.emission.contents
+        material.emission.intensity = lit > 0 ? min(lit, 1) : original?.emission.intensity ?? 1
     }
 
     /// Gives `material` back what the file gave it, if a real material was
@@ -714,6 +718,8 @@ public final class ModelRenderer: @unchecked Sendable {
         material.metalness.contents = original.metalness.contents
         material.clearCoat.contents = original.clearCoat.contents
         material.clearCoatRoughness.contents = original.clearCoatRoughness.contents
+        material.emission.contents = original.emission.contents
+        material.emission.intensity = original.emission.intensity
         material.setValue(nil, forKey: wornFromKey)
     }
 

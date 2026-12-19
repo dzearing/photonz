@@ -412,6 +412,39 @@ body's own. `ModelerFinish*.swift`, `ModelerSheet.swift`,
 * **Agents.** Steps `cutPanel`, `thicken`, `panel`, `shell`, `soften` with
   `curve`, `radii`, `meet`; answers `panels`, `gaps`, `softSeams`, `problems`.
 
+## Car materials and the studio (built 2026-12-19)
+
+`MaterialTuning.swift` (what each finish lets you set), `CarMaterialShader.swift`
+(flake, carbon twill and window glass, one Metal source both renderers share),
+`TexturedShader.swift`, `ModelerRoom.swift`, `FloorShade.swift` (Textured).
+
+* **A finish has at most four settings**, kept per surface beside its material
+  (`MaterialTuning`): `NaturalMaterial.tunes` says which. The panel's rows
+  (`ModelerFinishRows`) and `set_model`'s `finish` are both read off it, so a
+  new setting shows up in both. Flake, weave and glass thickness are in the
+  model's metres.
+* **Tinted Glass is a window**, not a lump: each face is a thin pane, so a
+  canopy modelled as one solid shows what is inside it (62 percent of the
+  contrast, against 4 for Clear Glass, which bends light through its whole
+  depth).
+* **Glowing Light** is per surface, so one face of a body is a lamp. The
+  layer's Glow stays what lights a whole solid from within.
+* **Carbon, tinted glass and lights come in their own colour** on a model that
+  has another; picking a different finish afterwards gives the model's back.
+* **The studio** is `SceneLight.studio`, a setup and not a kind of light: a
+  soft window, the built-in soft box environment and a dark satin sweep. A
+  bare wall and the sweep are one sheet (`LitStage.scene`, `sheetPolish`), and
+  a new picture's untouched white page counts as bare (`BlankPage`).
+* **Textured** lights the model from the same environment and floor, measured
+  against the traced picture over the bodies (`TexturedStudioTests`, under 5
+  percent for every car material). It draws no mirror image in the floor.
+* **Gotcha, tracer.** Two choices made by one sample sequence are not
+  independent: glass picked reflect or bend, then the floor picked coat or
+  paint, off the same golden ratio run, so soft boxes mirrored twice were salt
+  however many samples were traced. Each choice past glass has its own run.
+* **Gotcha, wear.** Smudges fade by how many pixels they cover; a 14 mm smudge
+  seven pixels wide tears every highlight on a thing as big as a car.
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the

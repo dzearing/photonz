@@ -633,6 +633,39 @@ export const briefs = [
     },
   },
   {
+    id: 'painted-caddy-with-a-mirror-front',
+    nouns: ['caddy', 'cocoa'],
+    ask: 'Model a plain rectangular cocoa caddy 100 mm wide, 60 mm deep and 160 mm tall in dark green metallic car paint with plenty of fine sparkle in it, its front face in mirror chrome instead, lit like a studio product photo.',
+    measure(parts, { dressed = [], calls = [] } = {}) {
+      const s = sizes(parts, [0.06, 0.1, 0.16], '60 x 100 x 160 mm');
+      // Each call changes only what it says, so later calls win.
+      // Tallied a layer at a time: a lamp stood beside it is not its paint.
+      const layers = {};
+      for (const { input: i = {} } of dressed) {
+        const worn = (layers[i.layer ?? ''] ??= {});
+        const on = i.surface || 'all';
+        worn[on] = { ...(worn[on] ?? {}), ...(i.material ? { material: i.material } : {}), ...(i.finish || {}) };
+      }
+      const worn = Object.values(layers).find(w => Object.values(w).some(v => v.material === 'car-paint')) ?? {};
+      const paint = Object.values(worn).find(w => w.material === 'car-paint') ?? {};
+      const hex = String(paint.color || '').replace('#', '');
+      const [r, g, b] = [0, 2, 4].map(k => parseInt(hex.slice(k, k + 2), 16));
+      const lights = calls.filter(c => c.tool === 'set_light').map(c => c.input ?? {});
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'wears car paint', pass: paint.material === 'car-paint', detail: Object.entries(worn).map(([k, w]) => `${k}: ${w.material}`).join(', ') || 'nothing worn' },
+          { name: 'the paint is dark green', pass: g > r && g > b && g < 160, detail: `color ${paint.color ?? 'not set'}` },
+          { name: 'plenty of flake', pass: Number(paint.flake) >= 0.6, detail: `flake ${paint.flake ?? 'not set'}` },
+          { name: 'one face in chrome', pass: Object.entries(worn).some(([k, w]) => k !== 'all' && w.material === 'chrome'), detail: Object.keys(worn).join(', ') },
+          { name: 'lit as a studio', pass: lights.some(l => l.setup === 'studio' || l.environment === 'studio'), detail: lights.length ? JSON.stringify(lights.at(-1)) : 'no set_light' },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'quarter-sawn-oak-top',
     nouns: ['tabletop', 'dining'],
     ask: 'Model a dining table top 2 m long, 900 mm wide and 40 mm thick in quarter sawn white oak, the boards running along its length, so the oak shows its ray flecks.',

@@ -558,10 +558,10 @@ final class ModelerController {
     }
 
     /// The layer's materials and pictures, for Textured: what it wears and
-    /// shows on each face, as the document has it now.
+    /// shows on each face, and the scene's light, as the document has it now.
     var dress: ModelerViewport.Dress {
         guard let editor, let layerID, let document = editor.document, let layer = document.layer(id: layerID),
-              let model = layer.model else { return ModelerViewport.Dress() }
+              let model = layer.model else { return ModelerViewport.Dress(light: editor?.document?.light) }
         // The pictures the canvas puts on its faces, found as it finds them
         // (`DocumentRenderer.modelImage`): a still picture's pixels on the
         // face it names.
@@ -571,7 +571,7 @@ final class ModelerController {
                   source.model == nil, let picture = editor.store.image(for: ref) else { continue }
             pictures[screen.material] = picture
         }
-        return ModelerViewport.Dress(worn: model.worn ?? [], pictures: pictures)
+        return ModelerViewport.Dress(worn: model.worn ?? [], pictures: pictures, light: document.light)
     }
 
     /// Bumped on every move of a camera, and read only by what is drawn

@@ -35,7 +35,7 @@ struct ModelerPickInspector: View {
 
     @MainActor static func isEmpty(_ modeler: ModelerController) -> Bool {
         if modeler.skinFacts != nil { return false }
-        if case .model(let m) = modeler.pickFacts { return m.faces == 0 && m.surfaces == 0 }
+        if case .model(let m) = modeler.pickFacts { return m.isEmpty }
         return false
     }
 
@@ -69,7 +69,8 @@ struct ModelerPickInspector: View {
         case .vertex: nil
         case .several(let s): ModelerPickFacts.countText(s)
         case .model(let m):
-            m.faces == 0 && m.surfaces > 0 ? (m.surfaces == 1 ? "1 surface" : "\(m.surfaces) surfaces")
+            m.faces == 0 && m.surfaces == 0 && m.smooth > 0 ? "Smooth"
+                : m.faces == 0 && m.surfaces > 0 ? (m.surfaces == 1 ? "1 surface" : "\(m.surfaces) surfaces")
                 : m.faces == 1 ? "1 face" : "\(m.faces) faces"
         }
     }
@@ -126,9 +127,12 @@ struct ModelerPickInspector: View {
                 }
                 if s.vertices > 0 { readOnly("Points", "\(s.vertices)") }
             case .model(let m):
-                size("Width", m.width, .width, typeable: true, modeler)
-                size("Depth", m.depth, .depth, typeable: true, modeler)
-                size("Height", m.height, .height, typeable: true, modeler)
+                // A size is typed by pushing flat faces, which a smooth
+                // object has none of: it reads its size.
+                let typeable = m.faces > 0 || m.smooth == 0
+                size("Width", m.width, .width, typeable: typeable, modeler)
+                size("Depth", m.depth, .depth, typeable: typeable, modeler)
+                size("Height", m.height, .height, typeable: typeable, modeler)
             }
             }
             if let finish = modeler.finishFacts { finishRows(finish, modeler) }
@@ -459,16 +463,19 @@ struct ModelerFinishInspector: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let surface = modeler.skinFacts.flatMap({ f in f.panel.map { "Panel\($0)" } ?? f.surface.map { "Surface\($0)" } }) {
                     ModelMaterialRow(layer: id, model: model, surface: surface)
+                    ModelerFinishRows(layer: id, model: model, surface: surface, units: modeler.view.units)
                     ModelerPatternRows(layer: id, model: model, surface: surface, units: modeler.view.units)
                 } else {
                 switch modeler.pickFacts {
                 case .face(let f):
                     let surface = "Face\(f.id)"
                     ModelMaterialRow(layer: id, model: model, surface: surface)
+                    ModelerFinishRows(layer: id, model: model, surface: surface, units: modeler.view.units)
                     ModelerPatternRows(layer: id, model: model, surface: surface, units: modeler.view.units)
                     shows(layer: id, model: model, surface: surface)
                 default:
                     ModelMaterialRow(layer: id, model: model, surface: nil, saysSeveral: true)
+                    ModelerFinishRows(layer: id, model: model, surface: nil, units: modeler.view.units)
                     ModelerPatternRows(layer: id, model: model, surface: nil, units: modeler.view.units)
                 }
                 }

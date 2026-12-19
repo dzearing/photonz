@@ -256,14 +256,22 @@ struct ModelerViewportPerfTests {
         var body = ModelerBody()
         try body.run([.draw(.rectangle(center: Vec3(0, 0, 0), width: 4, height: 3), on: nil),
                       .pushPull(.last, by: 2.5, newFace: false)])
-        let shape = ModelerViewport.Shape(body)
+        // The view makes Textured's room ready as it opens.
+        _ = ModelerRoom.made(for: .studio)
         var worst = 0.0
         for display in ModelerDisplay.allCases {
             let look = ModelerViewport.Look(display: display, colourHex: ModeledSolid.defaultColor, dark: true)
-            let began = ContinuousClock.now
-            let made = ModelerViewport.model(shape, look: look)
-            if display.showsHiddenEdges { _ = ModelerViewport.hiddenEdges(made.runs, look: look) }
-            worst = max(worst, Self.ms(ContinuousClock.now - began))
+            var times: [Double] = []
+            for _ in 0..<5 {
+                // A new cut each time: what it throws on the floor is kept
+                // with it, and a first switch has to work that out.
+                let shape = ModelerViewport.Shape(body)
+                let began = ContinuousClock.now
+                let made = ModelerViewport.model(shape, look: look)
+                if display.showsHiddenEdges { _ = ModelerViewport.hiddenEdges(made.runs, look: look) }
+                times.append(Self.ms(ContinuousClock.now - began))
+            }
+            worst = max(worst, times.sorted()[2])
         }
         print(String(format: "[perf] modelling view, a small house: the slowest mode switch built in %.2fms", worst))
         // This Mac, 2026-12-13: 0.30ms, debug build.

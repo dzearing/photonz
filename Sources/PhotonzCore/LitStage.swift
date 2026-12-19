@@ -255,7 +255,7 @@ public enum LitStage {
     /// document, so a floor stays put while pieces come and go; nil is the
     /// pieces drawn now.
     public static func scene(canvas: CGSize, light: SceneLight, setPicture: String?,
-                             setColorHex: String = "#2A2724", pieces: [LitStagePiece],
+                             setColorHex: String? = nil, pieces: [LitStagePiece],
                              seconds: Double, view: SceneCamera? = nil,
                              floorPieces: [LitStagePiece]? = nil) -> LitScene {
         let light = light.bounded
@@ -264,9 +264,19 @@ public enum LitStage {
         let height = wallHeight
         let eye = eyeDistance(for: view)
 
+        // A bare wall over a swept floor is one sheet with it, as a paper
+        // roll is: the same colour and gloss, so no seam shows where the
+        // curve ends.
+        var wall = LitMaterial(colorHex: setColorHex ?? bareWallHex, roughness: 0.82, clearcoat: 0.05)
+        let isSheet = setColorHex == nil && setPicture == nil && (light.floor?.bounded.sweep ?? 0) > 0
+        if isSheet, let floor = light.floor?.bounded {
+            wall = floorMaterial(floor)
+            // Paper, not plaster: the sweep carries no mottling either.
+            if wall.surface == nil { wall.surface = LitSurface(coatRoughness: sheetPolish) }
+        }
         var solids: [LitSolid] = []
         solids.append(.box(size: Vec3(width, height, 0.1), at: Vec3(0, 0, -0.05),
-                           material: LitMaterial(colorHex: setColorHex, roughness: 0.82, clearcoat: 0.05),
+                           material: wall,
                            name: "Set", pictureName: setPicture))
 
         // On a swept floor every piece stands in front of its curve, as a
@@ -357,7 +367,8 @@ public enum LitStage {
 
         var floorTop: Double?
         if let floor = light.floor {
-            let made = self.floor(floor, top: lowestFoot, width: width, height: height, eye: eye)
+            var made = self.floor(floor, top: lowestFoot, width: width, height: height, eye: eye)
+            if isSheet { made.material = wall }
             floorTop = Self.floorTop(made)
             solids.append(made)
         }
@@ -578,6 +589,23 @@ public enum LitStage {
         return foot.isFinite ? (Double(canvas.height) / 2 - foot) * unit * shrink : .infinity
     }
 
+    /// A wall with no set layer in front of it: warm and near black.
+    static let bareWallHex = "#2A2724"
+
+    /// How rough a swept sheet's gloss is: satin, so what stands on it is
+    /// mirrored crisply where it touches and the lights far off melt into a
+    /// glow. As smooth as a plain floor's, every soft box stood behind the
+    /// piece as a hard white shape.
+    static let sheetPolish = 0.15
+
+    /// What a floor is made of: glossy is smooth and coated, matte rough,
+    /// unless it wears a real material.
+    static func floorMaterial(_ floor: SceneFloor) -> LitMaterial {
+        if let natural = floor.material { return natural.material(tintHex: floor.colorHex) }
+        return LitMaterial(colorHex: floor.colorHex, roughness: 0.9 - (0.9 - LitMaterial.smoothest) * floor.gloss,
+                           clearcoat: floor.gloss)
+    }
+
     /// The floor solid's name in a lit scene.
     public static let floorName = "Floor"
     /// How far up the wall a floor with nothing on it stands, as a share of
@@ -595,10 +623,7 @@ public enum LitStage {
         top = min(max(top, -height / 2), height / 2)
         let thickness = 0.05
         let back = -0.1, front = eye * 1.2
-        let gloss = floor.gloss
-        var material = LitMaterial(colorHex: floor.colorHex, roughness: 0.9 - (0.9 - LitMaterial.smoothest) * gloss,
-                                   clearcoat: gloss)
-        if let natural = floor.material { material = natural.material(tintHex: floor.colorHex) }
+        let material = floorMaterial(floor)
         // A sweep: the floor curving up into the wall by its radius, its
         // back at the wall's face, as a mesh built to the room's size
         // (`sweepMesh(for:)`): nothing of a corner for the eye to find.
@@ -607,7 +632,9 @@ public enum LitStage {
             let depth = front
             let size = Vec3(width * 2, radius + sweepThickness, depth + sweepThickness)
             // The mesh's middle: its floor's top at `top`, its curve's back at z 0.
-            let middle = Vec3(0, top - sweepThickness + size.y / 2, -sweepThickness + size.z / 2)
+            // The lip above the curve stands a hair in front of the wall: in
+            // the wall's own plane the two fought, and part of it drew black.
+            let middle = Vec3(0, top - sweepThickness + size.y / 2, sweepClearance - sweepThickness + size.z / 2)
             return LitSolid(name: floorName, shape: .mesh(sweepMeshName, size: size), position: middle,
                             material: material)
         }
@@ -620,6 +647,8 @@ public enum LitStage {
     public static let sweepMeshName = "floor.sweep"
     /// How thick a swept floor is behind its curve and under its floor.
     public static let sweepThickness = 0.04
+    /// How far in front of the wall its lip stands, in metres.
+    static let sweepClearance = 0.001
 
     /// A swept floor's triangles, exactly the size the scene stands it at,
     /// or nil for any other solid.
@@ -689,7 +718,7 @@ public enum LitStage {
     }
 
     /// The scene light as a real light of its kind, placed in the room.
-    static func light(_ light: SceneLight, width: Double, height: Double) -> LitLight {
+    public static func light(_ light: SceneLight, width: Double, height: Double) -> LitLight {
         let toward = direction(of: light)
         let soft = light.softness
         // Strength is how bright the light is against the room.

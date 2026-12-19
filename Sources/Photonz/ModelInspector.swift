@@ -63,6 +63,8 @@ struct ModelInspector: View {
                 }
                 if Experiments.shared.naturalMaterialsEnabled, surface.map({ model.face(named: $0) == nil }) ?? true {
                     ModelMaterialRow(layer: layer.id, model: model, surface: surface)
+                    ModelerFinishRows(layer: layer.id, model: model, surface: surface,
+                                      units: ModelerUnits(.millimetres))
                 }
             }
             .padding(.horizontal, EditorChromeLayout.panelEdgeInset)

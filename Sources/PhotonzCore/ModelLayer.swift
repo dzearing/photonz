@@ -70,13 +70,16 @@ public struct ModelWorn: Hashable, Codable, Sendable {
     /// Where the pattern lies (`MaterialPlacement`); nil is level, from the
     /// model's own origin.
     public var placement: MaterialPlacement?
+    /// What is tuned about the finish (`MaterialTuning`): nil is as it comes.
+    public var finish: MaterialTuning?
 
     public init(surface: String?, material: NaturalMaterial, pattern: MaterialPattern? = nil,
-                placement: MaterialPlacement? = nil) {
+                placement: MaterialPlacement? = nil, finish: MaterialTuning? = nil) {
         self.surface = surface
         self.material = material
         self.pattern = pattern
         self.placement = placement
+        self.finish = finish
     }
 }
 
@@ -138,12 +141,12 @@ public struct ModelContent: Hashable, Codable, Sendable {
             list.removeAll { $0.surface == surface }
             if let material {
                 list.append(ModelWorn(surface: surface, material: material, pattern: was?.pattern,
-                                      placement: was?.placement))
+                                      placement: was?.placement, finish: carried(was, to: material)))
             }
         } else {
             let was = list.first { $0.surface == nil }
             list = material.map { [ModelWorn(surface: nil, material: $0, pattern: was?.pattern,
-                                             placement: was?.placement)] } ?? []
+                                             placement: was?.placement, finish: carried(was, to: $0))] } ?? []
         }
         // The whole model's first, then the surfaces' in the file's order.
         list.sort { a, b in
@@ -152,6 +155,21 @@ public struct ModelContent: Hashable, Codable, Sendable {
             return (materials.firstIndex(of: sa) ?? 0) < (materials.firstIndex(of: sb) ?? 0)
         }
         worn = list.isEmpty ? nil : list
+    }
+
+    /// The look a new material takes from the one it replaces: all of it on
+    /// the same material, on another only the surface's colour. Carbon, window
+    /// glass and a lamp come in their own colour instead, whatever the body
+    /// they are on is painted: a red car's windows are smoked, not red.
+    private func carried(_ was: ModelWorn?, to material: NaturalMaterial) -> MaterialTuning? {
+        if let was, was.material == material { return was.finish }
+        if material.comesInItsOwnColor, primitive == nil {
+            return MaterialTuning(colorHex: material.defaultColorHex)
+        }
+        guard let hex = was?.finish?.colorHex, material.takesColor else { return nil }
+        // A colour the last material only came in is not one a person chose.
+        if let was, was.material.comesInItsOwnColor, hex == was.material.defaultColorHex { return nil }
+        return MaterialTuning(colorHex: hex)
     }
 
     /// The layer shown on `material`, if one is.

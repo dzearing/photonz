@@ -115,6 +115,10 @@ public struct LitMesh: @unchecked Sendable {
     /// a position here plus this is the point in the model, which is where
     /// a pattern laid in the model's metres is measured from.
     public var middle: SIMD3<Float> = .zero
+    /// Its units are real metres (a solid modelled here), so what a material
+    /// says in metres (a flake, a tow of carbon, a window's thickness) is
+    /// that big on the model however small the set draws it.
+    public var inMetres = false
     /// How far each corner was sunk into the surface by its material's
     /// relief (`MaterialDisplacement`), in the mesh's own units; empty when
     /// none was. A pattern is read where the corner was, so its colour
@@ -219,33 +223,45 @@ public struct LitMesh: @unchecked Sendable {
     /// `colorDepth`, for glass: how far through it light goes before it has
     /// taken the colour once, in metres (the material's own when nil).
     public func wearing(_ material: NaturalMaterial, colorDepth: Double? = nil, fibres: FibreLook? = nil) -> LitMesh {
-        wearing(colorDepth: colorDepth, fibres: fibres) { _ in material }
+        wearing(colorDepth: colorDepth, fibres: fibres, finish: { _ in nil }) { _ in material }
     }
 
     /// The mesh with each surface made of the material `material(for:)`
     /// gives its name (nil for a surface with none, which stays as the
     /// file made it). A screen showing a picture is never dressed.
+    /// `finish(for:)` is what is tuned on that surface's material.
     public func wearing(colorDepth: Double? = nil, fibres: FibreLook? = nil,
+                        finish: (String?) -> MaterialTuning? = { _ in nil },
                         _ material: (String?) -> NaturalMaterial?) -> LitMesh {
         var copy = self
         for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay {
-            guard let worn = material(i < surfaceNames.count ? surfaceNames[i] : nil) else { continue }
-            let made = worn.material(tintHex: nil, fibres: fibres).bounded
+            let name = i < surfaceNames.count ? surfaceNames[i] : nil
+            guard let worn = material(name) else { continue }
+            let look = finish(name)
+            let made = worn.material(tintHex: nil, fibres: fibres, finish: look).bounded
             var s = copy.surfaces[i]
-            if !worn.takesColor {
+            if !worn.takesColor || look?.colorHex != nil {
                 s.color = LightTransport.linear(made.rgb)
                 s.picture = nil
             }
+            s.color = Self.windowColor(made.surface, s.color)
             s.roughness = Float(made.roughness)
             s.metalness = Float(made.metalness)
             s.clearcoat = Float(made.clearcoat)
             s.transmission = Float(made.transmission)
             s.emission = 0
             s.layers = made.surface
-            if let colorDepth, colorDepth > 0 { s.layers?.absorptionDistance = colorDepth }
+            if let colorDepth, colorDepth > 0, made.surface?.isWindow != true { s.layers?.absorptionDistance = colorDepth }
             copy.surfaces[i] = s
         }
         return copy
+    }
+
+    /// A window's colour as the trace takes it: what its pane lets through.
+    static func windowColor(_ layers: LitSurface?, _ color: SIMD3<Float>) -> SIMD3<Float> {
+        guard let layers, layers.isWindow else { return color }
+        let pane = layers.windowPane(color: Vec3(Double(color.x), Double(color.y), Double(color.z)))
+        return SIMD3(Float(pane.x), Float(pane.y), Float(pane.z))
     }
 
     /// The mesh with the pattern `pattern(for:)` gives a surface's name
@@ -268,6 +284,7 @@ public struct LitMesh: @unchecked Sendable {
     /// (`worn` gives a surface's material by name) unless that keeps its own
     /// colour. `base` is the model's own colour.
     public func looking(_ looks: [UUID: ModelerPartLook], base: String,
+                        finish: (String?) -> MaterialTuning? = { _ in nil },
                         worn: (String?) -> NaturalMaterial?) -> LitMesh {
         guard !looks.isEmpty else { return self }
         var copy = self
@@ -275,8 +292,8 @@ public struct LitMesh: @unchecked Sendable {
             guard i < surfaceParts.count, let part = surfaceParts[i], let look = looks[part] else { continue }
             let name = i < surfaceNames.count ? surfaceNames[i] : nil
             var s = copy.surfaces[i]
-            if let made = look.litMaterial(baseHex: base) {
-                s.color = LightTransport.linear(made.rgb)
+            if let made = look.litMaterial(baseHex: base, finish: finish(name)) {
+                s.color = Self.windowColor(made.surface, LightTransport.linear(made.rgb))
                 if look.keepsItsOwnColor { s.picture = nil }
                 s.roughness = Float(made.roughness)
                 s.metalness = Float(made.metalness)
@@ -286,7 +303,7 @@ public struct LitMesh: @unchecked Sendable {
                 s.layers = made.surface
             } else if let hex = look.colorHex {
                 if worn(name)?.takesColor == false { continue }
-                s.color = LightTransport.linear(LitMaterial(colorHex: hex).rgb)
+                s.color = Self.windowColor(s.layers, LightTransport.linear(LitMaterial(colorHex: hex).rgb))
             }
             copy.surfaces[i] = s
         }

@@ -219,4 +219,17 @@ struct ModelerPickFactsTests {
         try body.run(try #require(ModelerPickFacts.steps(setting: .width, to: 6, of: .face(front), in: body)))
         #expect(ModelerPickFacts.following(.face(front), from: start, to: body) == .face(front))
     }
+
+    @Test("A model made only of a smooth object is not empty: it has a size and something to dress")
+    func aSmoothObjectAloneReadsAsAModel() throws {
+        var body = ModelerBody()
+        try body.run([.draw(.rectangle(center: .zero, width: 4, height: 2), on: nil), .pushPull(.last, by: 1, newFace: false),
+                      .smooth(.last)])
+        guard case .model(let facts) = ModelerPickFacts.facts(of: ModelerPick?.none, in: body) else {
+            Issue.record("not the model"); return
+        }
+        #expect(facts.faces == 0 && facts.smooth == 1 && !facts.isEmpty)
+        #expect(facts.width > 1 && facts.height > 0.5)
+        #expect(ModelerPickFacts.ModelFacts(faces: 0, width: 0, depth: 0, height: 0).isEmpty)
+    }
 }

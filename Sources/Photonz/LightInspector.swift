@@ -29,6 +29,12 @@ struct LightInspector: View {
         kinds.first { $0.kind == kind }?.title ?? "Global"
     }
 
+    /// What the Kind dropdown reads: Studio while the light is the studio
+    /// preset untouched, else the kind it is.
+    static func title(_ light: SceneLight) -> String {
+        light.isStudio ? "Studio" : title(light.real)
+    }
+
     static let ambience: [(title: String, property: MotionProperty)] = [
         ("Window", .lightWindow), ("Shimmer", .lightShimmer), ("Bounce", .lightBounce), ("Haze", .lightHaze),
     ]
@@ -55,14 +61,16 @@ struct LightInspector: View {
                     PanelRowLabel(text: "Kind")
                     Spacer(minLength: 0)
                     VideoKit.Dropdown(
-                        label: "Light Kind", value: Self.title(light.real),
+                        label: "Light Kind", value: Self.title(light),
                         choices: Self.kinds.map { row in
-                            .item(row.title, isOn: row.kind == light.real) { editorState.setSceneLightKind(row.kind) }
-                        })
+                            .item(row.title, isOn: row.kind == light.real && !light.isStudio) {
+                                editorState.setSceneLightKind(row.kind)
+                            }
+                        } + [.divider, .item("Studio", isOn: light.isStudio) { editorState.setSceneStudioLight() }])
                         .frame(width: 112)
                 }
                 .frame(minHeight: 24)
-                .panelReadout(Self.title(light.real))
+                .panelReadout(Self.title(light))
                 .playtestField("Light Kind")
                 LightValueRow(title: "Angle", property: .lightAngle, suffix: "°",
                               floor: nil, ceiling: nil, step: 5)
@@ -438,8 +446,24 @@ extension EditorState {
     /// The scene light rendered as a real light of `kind`, or as the painted
     /// Global Light for nil. One undo step.
     func setSceneLightKind(_ kind: LitLight.Kind?) {
+        // The studio is a window light with a whole room round it: picking
+        // Window then means a plain one.
+        if kind == .area, document?.light?.isStudio == true {
+            perform { doc in
+                doc.light = .standard
+                doc.setLightKind(kind)
+            }
+            return
+        }
         guard document?.light?.real != kind || document?.light == nil else { return }
         perform { $0.setLightKind(kind) }
+    }
+
+    /// The whole photographer's studio in one step: soft boxes over a dark
+    /// floor that catches reflections and a soft shadow.
+    func setSceneStudioLight() {
+        guard document?.light?.isStudio != true else { return }
+        perform { $0.setStudioLight() }
     }
 
     /// How much dust floats in a real light's air, 0 to 1. One undo step.

@@ -46,12 +46,14 @@ public struct ModelerPartLook: Hashable, Codable, Sendable {
     /// `colorHex`, else `baseHex` (the model's), by whichever material takes
     /// a colour; nil when no material is keyed (the part keeps what it
     /// wears, in its keyed colour).
-    public func litMaterial(baseHex: String) -> LitMaterial? {
+    public func litMaterial(baseHex: String, finish: MaterialTuning? = nil) -> LitMaterial? {
         guard let material else { return nil }
+        var tuned = finish
+        if colorHex != nil { tuned?.colorHex = nil }
         let tint = colorHex ?? baseHex
-        let from = material.material(tintHex: tint, fibres: nil).bounded
+        let from = material.material(tintHex: tint, finish: tuned).bounded
         guard let to = dissolvingTo, mix > 0 else { return from }
-        return from.dissolved(into: to.material(tintHex: tint, fibres: nil).bounded, by: mix).bounded
+        return from.dissolved(into: to.material(tintHex: tint, finish: tuned).bounded, by: mix).bounded
     }
 
     /// Whether what it is made of at this moment keeps its own colour and
@@ -124,6 +126,14 @@ extension LitSurface {
         // A pattern cannot be mixed with another: each holds its half.
         s.pattern = t < 0.5 ? pattern : other.pattern
         s.placement = t < 0.5 ? placement : other.placement
+        // Flake thins out or comes in, a light dims or comes up; window glass
+        // turns into glass that bends half way.
+        if flake != nil || other.flake != nil {
+            s.flake = mix(flake ?? 0, other.flake ?? 0)
+            s.flakeSize = mix(flakeSize ?? other.flakeSize ?? 0, other.flakeSize ?? flakeSize ?? 0)
+        }
+        if emission != nil || other.emission != nil { s.emission = mix(emission ?? 0, other.emission ?? 0) }
+        s.window = t < 0.5 ? window : other.window
         // Fibres shrink to nothing on the way out and grow on the way in.
         let shortest = LitFibre.shortest
         if t < 0.5, var f = fibre {

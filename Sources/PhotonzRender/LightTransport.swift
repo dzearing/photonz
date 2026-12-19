@@ -213,7 +213,7 @@ public final class LightTransport {
     // MARK: Real materials
 
     /// `float4`s an entry of a real material takes (`natureAt` in the shader).
-    static let natureStride = 13 + MaterialPatternShader.stride
+    static let natureStride = 14 + MaterialPatternShader.stride
 
     /// A real material's layers as the shader reads them, with the frame of
     /// the solid wearing it (`rows`, `position`), so its detail is fixed to
@@ -224,7 +224,7 @@ public final class LightTransport {
     /// (`photos`); one not there is drawn without it.
     static func nature(_ layers: LitSurface, rows: (Vec3, Vec3, Vec3), at position: Vec3,
                        glow: SIMD4<Float> = .zero, glowLight: Int = -1,
-                       half: Vec3 = .zero, modelScale: Double = 1, modelMiddle: Vec3 = .zero,
+                       half: Vec3 = .zero, modelScale: Double = 1, modelMiddle: Vec3 = .zero, carScale: Double = 1,
                        photos: [String: MaterialPatternShader.PhotoPlace] = [:]) -> [SIMD4<Float>] {
         let s = layers.bounded
         let n = s.conductor?.n ?? .zero, k = s.conductor?.k ?? .zero
@@ -236,19 +236,33 @@ public final class LightTransport {
         case .brushed: 2
         case .weave: 3
         case .grain: 4
+        case .twill: 5
         }
+        // Flake, a window's thickness and carbon's tows are said in the
+        // model's metres where it has them (`LitMesh.inMetres`).
+        let window = s.isWindow ? LitSurface.windowThickness * carScale : 0
+        let weave = s.detail == .twill ? carScale : 1
         return [
             v4(n, s.conductor == nil ? 0 : 1),
             v4(k, s.anisotropy),
             SIMD4(Float(s.ior), Float(s.coatRoughness), Float(s.absorptionDistance), kind),
             SIMD4(sheen.x, sheen.y, sheen.z, Float(s.sheenRoughness)),
             SIMD4(sss.x, sss.y, sss.z, Float(s.subsurface)),
-            SIMD4(Float(s.detailScale), Float(s.detailStrength), Float(s.wear ?? 0), Float(glowLight + 1)),
+            SIMD4(Float(s.detailScale * weave), Float(s.detailStrength), Float(s.wear ?? 0), Float(glowLight + 1)),
             v4(rows.0, position.x), v4(rows.1, position.y), v4(rows.2, position.z),
             Self.fibreShape(s.fibre), Self.fibreLook(s.fibre, steps: 0, shellOnly: false),
             glow, v4(half),
         ] + MaterialPatternShader.entries(s.pattern, placement: s.placement, scale: modelScale, middle: modelMiddle,
                                           photo: s.pattern?.photo.flatMap { photos[$0] })
+            + [SIMD4(Float(s.flake ?? 0), Float((s.flakeSize ?? 0) * carScale), Float(window), 0)]
+    }
+
+    /// The light a surface gives off by itself (`LitSurface.emission`), in
+    /// its own linear `color`, as a material entry carries it.
+    static func emissionEntry(_ layers: LitSurface?, color: SIMD3<Float>) -> SIMD4<Float> {
+        guard let lit = layers?.bounded.emission, lit > 0 else { return .zero }
+        let c = color * Float(lit * LitGlow.radianceAtFull)
+        return SIMD4(c.x, c.y, c.z, 0)
     }
 
     /// A glowing solid's light from within as a material entry carries it:
@@ -319,9 +333,11 @@ public final class LightTransport {
                 let glows = glow != .zero && !surface.isDisplay
                 guard let layers = surface.layers ?? (glows ? LitSurface() : nil) else { return 0 }
                 let slot = Float(entries.count / natureStride + 1)
-                entries += nature(layers, rows: rows, at: solid.position, glow: glows ? glow : .zero,
+                entries += nature(layers, rows: rows, at: solid.position,
+                                  glow: glows ? glow : emissionEntry(layers, color: surface.color),
                                   glowLight: glows ? glowLight : -1, half: (solid.standingSize ?? .zero) * 0.5,
-                                  modelScale: drawnAt > 0 ? drawnAt : 1, modelMiddle: middle, photos: photos)
+                                  modelScale: drawnAt > 0 ? drawnAt : 1, modelMiddle: middle,
+                                  carScale: mesh.inMetres && drawnAt > 0 ? drawnAt : 1, photos: photos)
                 return slot
             })
         }
@@ -1197,12 +1213,17 @@ public final class LightTransport {
                     pics.append(tex)
                 }
             }
-            let base = Self.linear(m.rgb)
+            var base = Self.linear(m.rgb)
+            if let s = m.surface, s.isWindow {
+                let pane = s.windowPane(color: m.rgbLinear)
+                base = SIMD3(Float(pane.x), Float(pane.y), Float(pane.z))
+            }
             var natureSlot: Float = 0
             let glow = Self.glowEntry(solid.glow)
             if let layers = m.surface ?? (glow != .zero ? LitSurface() : nil) {
                 natureSlot = Float(natures.count / Self.natureStride + 1)
-                natures += Self.nature(layers, rows: (r0, r1, r2), at: solid.position, glow: glow,
+                natures += Self.nature(layers, rows: (r0, r1, r2), at: solid.position,
+                                       glow: glow != .zero ? glow : Self.emissionEntry(layers, color: base),
                                        glowLight: glow != .zero ? glowSlots[solid.name] ?? -1 : -1,
                                        half: (solid.standingSize ?? .zero) * 0.5, photos: photos)
                 // Fibres stand off a box or words (a card is paper thin).
