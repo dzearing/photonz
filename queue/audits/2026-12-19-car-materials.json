@@ -1,0 +1,60 @@
+{
+  "feature": "Car paint, chrome, tinted glass, carbon fibre, black rubber, glowing light, and a studio in one step",
+  "epic": "modeler-3d",
+  "summary": "A finished model can now look real. The Finish menu gains Car Paint, Chrome, Tinted Glass, Carbon Fiber and Glowing Light, and each shows its own few settings right under the menu: colour, flake, flake size, gloss, tint, weave, brightness. Light has a new Kind called Studio: soft boxes over a dark floor that mirrors the model and takes a soft shadow. The modelling view's Textured mode now shows all of it close to the finished picture.",
+  "setup": "Release Next, every flag at its default. Window pictures are from the unmanned probe build on 2026-12-19, screen unlocked. The full size renders are the app's own real light at its picture quality, on one ball and one car-like body.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Before: there was no car paint, chrome, tinted glass or carbon. These were the nearest stand-ins: plastic for paint and carbon, steel for chrome, and glass you could not see into. Rubber came out grey, and brushed metal was blotchy.",
+      "shot": "2026-12-19-car-materials-before.png"
+    },
+    {
+      "do": "In the modelling view set Finish to Car Paint. Colour, Flake, Flake Size and Gloss appear under it, and the body wears it at once.",
+      "shot": "2026-12-19-car-materials-1-paint-sc.png"
+    },
+    {
+      "do": "Type 90 in Flake. The metallic sparkle gets stronger; Command Z takes it back in one step.",
+      "shot": "2026-12-19-car-materials-2-flake-sc.png"
+    },
+    {
+      "do": "Set Finish to Tinted Glass. You see through to the far side; Tint sets how dark it is.",
+      "shot": "2026-12-19-car-materials-3-glass-sc.png"
+    },
+    {
+      "do": "On another model, pick one face and set Finish to Carbon Fiber. Only that face is woven; here Weave is typed as 40 mm so it shows from this far.",
+      "shot": "2026-12-19-car-materials-4-face-sc.png"
+    },
+    {
+      "do": "Press Done, pick Canvas, turn Light on and set Kind to Studio. The white page behind becomes the studio's own backdrop, with no line where wall meets floor.",
+      "shot": "2026-12-19-car-materials-5-studio-sc.png"
+    },
+    {
+      "do": "Look at the car paint at full size under the studio light. The soft boxes sit crisp in the clear coat over a glow from the flakes.",
+      "shot": "2026-12-19-car-materials-render-car-paint.png"
+    },
+    {
+      "do": "Look at the tinted glass at full size: both sides of it, and the light it throws on the floor.",
+      "shot": "2026-12-19-car-materials-render-tinted-glass.png"
+    }
+  ],
+  "evaluate": [
+    "Does the car paint read as real metallic paint, and are 50 percent flake and 0.4 mm the right starting point?",
+    "Is the tinted glass clear enough now to see an interior through it?",
+    "Is the studio's dark grey sweep the look you want, or should it start lighter?",
+    "Are the settings under Finish the right few, and is Studio where you would look for it?"
+  ],
+  "rough": [
+    "Every material at full size: 2026-12-19-car-materials-render-car-paint.png, 2026-12-19-car-materials-render-chrome.png, 2026-12-19-car-materials-render-brushed-aluminum.png, 2026-12-19-car-materials-render-tinted-glass.png, 2026-12-19-car-materials-render-rubber.png, 2026-12-19-car-materials-render-carbon-fiber.png, 2026-12-19-car-materials-render-light.png. Close up on a 14 cm ball, with flake, gloss and the view through the glass: 2026-12-19-car-materials-close.png.",
+    "Already there before this: light from a picture (HDR or EXR) with Strength and Turn, a floor, brushed aluminum, polished steel, clear and frosted glass, rubber. Missing: everything named above, and a one step studio.",
+    "Textured against the finished render, over the bodies themselves: car paint 3.71 percent apart, chrome 3.39, brushed 4.65, tinted glass 3.17, rubber 2.67, carbon 3.26, light 0.52 (bar: 5). Side by side: 2026-12-19-car-materials-textured.png. Textured does not draw the model's mirror image in the floor.",
+    "Detail seen through tinted glass keeps 62 percent of the contrast it has with the glass gone (bar: 30); clear glass modelled as one solid lump keeps 4, because it bends light like a lens.",
+    "At a whole car's size the carbon weave is finer than a pixel, as it is in life, so it reads as dark grey gloss. Type a bigger Weave or go closer.",
+    "A plain backdrop you drew yourself (not the untouched white page) still meets the dark studio floor in a line until you match the floor's colour to it. Filed: a-plain-coloured-backdrop-you-drew-runs-into-the.",
+    "A flat mirror facing the camera shows the dark, empty side of the studio. A fresh agent using only the shipped skill added its own strip light to fix that: 2026-12-19-car-materials-agent-built.png. It met every point of its brief; the checker first failed it by counting the strip light's material as the paint, and was corrected and run again on the same session.",
+    "A smooth body's highlights look angular in the modelling view; pictures draw them smooth. A picked face keeps a light blue tint, fainter than before so a dark finish can be judged.",
+    "The studio takes a few seconds to settle on the canvas after a change.",
+    "Matches the mock: pages/modeler.html, Car Paint on a face, and pages/scene-controls.html, Studio at the end of Kind, both extended with this work.",
+    "This adds settings to tools that exist, so there is no new key to learn."
+  ]
+}

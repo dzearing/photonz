@@ -1,0 +1,28 @@
+{
+  "id": "a-plain-coloured-backdrop-you-drew-runs-into-the",
+  "title": "A plain coloured backdrop you drew runs into the studio floor without a line",
+  "goal": "With Light set to Studio, a backdrop that is one plain colour across the whole canvas meets the dark floor in a hard line across the picture. The floor should run up into that colour as studio paper does, the way it already does for the untouched white page of a new picture.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 138.75,
+  "status": "pending",
+  "release": "next",
+  "area": "light",
+  "created": "2026-12-19T14:49:42.337Z",
+  "updated": "2026-12-19T14:49:42.340Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Reproduced 2026-12-19 by a fresh agent in .model-eval/car-materials/painted-caddy-with-a-mirror-front (first render_picture): light grey wall, dark floor, hard line; it fixed it by setting floorColor to the backdrop by hand. Places: BlankPage.isOne and pageIsSweep in DocumentRenderer+RealLight.swift, isSheet in LitStage.scene. Left out of the car materials task because picking whose colour wins changes films already made.",
+  "acceptance": [
+    "Reproduce first with the picture: a rectangle in #8F9498 over the canvas, a solid on it, set_light setup studio",
+    "With one plain colour as the set, floor and backdrop read as one sheet with no line, and the colour is the one the person drew",
+    "A picture, gradient or drawing as the set stays exactly as it is now",
+    "Films already made with a plain set and a swept floor of another colour do not change without it being asked for"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T14:49:42.339Z",
+      "note": "created (runner)"
+    }
+  ]
+}

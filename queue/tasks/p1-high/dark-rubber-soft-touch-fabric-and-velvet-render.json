@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T16:05:03.899Z",
-  "updated": "2026-12-18T13:59:26.982Z",
+  "updated": "2026-12-19T14:49:55.689Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui); the car frame with a rubber tyre tan beside black gloss ones was in /tmp only, the reproduction script above stands in for it.",
@@ -32,6 +32,10 @@
     {
       "t": "2026-12-18T13:59:26.981Z",
       "note": "seq 405 -> 70"
+    },
+    {
+      "t": "2026-12-19T14:49:55.688Z",
+      "note": "2026-12-19, from the car materials task: rubber and soft-touch were light because of a fixed grey sheen, not subsurface. Both are black now (0.0158 and 0.0151 linear on a #050505 ball, glossy plastic 0.0026; CarMaterialRenderTests holds it). Fabric (0.0539) and velvet (0.0226) are what is left."
     }
   ]
 }

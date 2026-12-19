@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 60,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:39.640Z",
-  "updated": "2026-12-19T05:18:09.492Z",
+  "updated": "2026-12-19T14:50:05.527Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -71,6 +71,41 @@
     {
       "t": "2026-12-19T05:18:09.491Z",
       "note": "From the 3D ad (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece): a solid's Glow now has Brightness, 1 to 60 lit panels (set_effect brightness, add_solid glowStrength past 100, the panel under a real light), so a lamp blooms and lights what it passes. Still missing for \"emissive lights\": it is per layer, so one part of a model cannot glow by itself, and add_solid glow refuses a modelled solid (run_command add_effect glow works)."
+    },
+    {
+      "t": "2026-12-19T10:42:02.924Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-19T14:49:55.162Z",
+      "note": "owns these walks: modeler-units-walk, light-environment-walk, modeler-panel-shows-the-pick-walk"
+    },
+    {
+      "t": "2026-12-19T14:49:55.249Z",
+      "note": "Pictures opened at full size on 2026-12-19 and what they showed: the seven renders first showed speckled soft boxes in the glass, blotches on the brushed body and a seam at the horizon (the test scene stood on a bare slab); after the fixes all seven read clean on the app's own sweep. Window pictures: Car Paint, Flake 90, Tinted Glass, Carbon on a face, Studio with the white page left visible; a picked carbon face read blue, so the accent over a picked face is now fainter the darker its finish."
+    },
+    {
+      "t": "2026-12-19T14:49:55.337Z",
+      "note": "Chose a finish object on set_model over new tools because it tunes what the material parameter already picks, and read_document answers the same shape. Chose Studio at the end of Light > Kind over a new button because that is where a setup is picked. Chose four settings at most for a finish over the whole channel list because the channel model belongs to materials-go-on-any-part-of-a-model-and-lie-on-i. Chose carbon, tinted glass and lights bringing their own colour over keeping the body's red because red carbon is never what picking it meant. Chose treating an untouched white page as bare under a sweep over hiding the layer because turning the light off gives the page back. Chose a satin sweep (coat roughness 0.15) over a mirror one because soft boxes stood behind the model as hard white shapes."
+    },
+    {
+      "t": "2026-12-19T14:49:55.425Z",
+      "note": "Tests: full Scripts/test.sh run had one miss, the 12 megapixel guide redrag stopwatch at 65.2 ms against 62.9 with the Mac loaded (load 24 to 28); it passed alone twice and the whole stopwatch stage (68 tests) then passed. The full run before the last fixes was green. Main's CI was already red before this and is owned by main-s-ci-goes-green-again-a-glass-test-that-fai."
+    },
+    {
+      "t": "2026-12-19T14:49:55.511Z",
+      "note": "Brief painted-caddy-with-a-mirror-front: scored 4 of 7 checks on the first reading because the checker added a strip light's material to the caddy's; fixed to count per layer and the same session rescored 7 of 7 (not a second run). measure.mjs --nouns prints one line, 'lid' once in the tool list, for a brief from before this task."
+    },
+    {
+      "t": "2026-12-19T14:50:05.525Z",
+      "note": "Car Paint, Chrome, Tinted Glass, Carbon Fiber and Glowing Light with their settings in Finish and set_model; Studio in Light > Kind and set_light; Textured within 5 percent of the render over the bodies; interior reads at 62 percent through tinted glass. Audit 2026-12-19-car-materials.json. One follow-up filed for plain coloured backdrops."
     }
-  ]
+  ],
+  "started": "2026-12-19T10:42:02.923Z",
+  "walks": [
+    "modeler-units-walk",
+    "light-environment-walk",
+    "modeler-panel-shows-the-pick-walk"
+  ],
+  "completed": "2026-12-19T14:50:05.526Z"
 }

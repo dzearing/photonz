@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T16:12:59.381Z",
-  "updated": "2026-12-18T16:12:59.384Z",
+  "updated": "2026-12-19T14:49:55.600Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found 2026-12-18 while fixing bands on blended bodies; on the old blend code as well as the new. Command: node queue/audits/2026-12-18-smooth-blend-shapes.mjs final hull (probe running; writes /tmp/bands/hull-final.png and hull-export.mp4, so make /tmp/bands first). Output: 720p high quality mp4; frame at 1 s is queue/audits/2026-12-18-highlight-edges-blotchy-in-export.png, see the white highlight near the right end. The canvas picture of the fender shows it worst (2026-12-18-smooth-blend-fender-before-after.png, right half of the side). Not covered by rendered-light-is-smooth-no-static-or-speckle-on (done), whose bar counts lone bright specks and flat regions, not highlight edges.",
@@ -23,6 +23,10 @@
     {
       "t": "2026-12-18T16:12:59.383Z",
       "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-19T14:49:55.599Z",
+      "note": "2026-12-19, from the car materials task: the ragged edges came from wear smudges (wearAt, 14 mm across) only a few pixels wide on anything as big as a car; they now fade out under about 9 pixels. Speckled soft boxes seen through glass came from two choices sharing one sample sequence, also fixed. Render the reel's car again before doing anything here: this may already be done."
     }
   ]
 }
