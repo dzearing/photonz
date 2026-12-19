@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.0705,
-  "status": "blocked",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T01:57:02.901Z",
-  "updated": "2026-12-19T17:07:04.337Z",
+  "updated": "2026-12-19T17:07:13.970Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-18: \"I'd like to revisit sizzle reels but use the new 3d tools to make something really compelling. Again, looking at what tools are missing, but also looking for extra sizzle. Maybe try a copilot ad that feels like fluenty, magical, whimsical, like energy, natural materials that click into something that equals copilot. Maybe build the app like building blocks, texture, motion, all the pieces together\"\n\nThe brand is Microsoft Copilot. Earlier private ads for it are in queue/reels/private/ (2026-11-29-reel-lab-2-1-microsoft-365-copilot-one-prompt.mp4, 2026-11-30-ad-2-1-copilot-under-today-s-epic-music.mp4, copilot-type/); read them and their task logs first, and beat them. Standing rules:\n- brand reels never go to YouTube, never committed;\n- no exact copies of the real app UI: a stylised, built version of it reads as the assistant without tracing a screenshot;\n- judge at the agency bar.\n\nThe tools are fresh. Land the order:\n- from today: grounding (a56e54a15);\n- speckle-free light (b9c153beb);\n- smooth cage modelling (cc0e0baad);\n- blends (f018b958b);\n- dotted hidden edges;\n- car materials task, if not yet landed: car-materials-and-studio-light-clear-coat-metall (clear coat, glass, emissive is listed there).\nThe sports car reel (a-reel-of-a-highly-detailed-sports-car-being-bui) is the sister task: read its build diary in queue/audits/2026-12-17-sports-car-build-reel.json first. It already found no boolean subtract, no emissive part, dark matte rendering light, per-call cost growing with model size, and about 1 s a frame to export. Don't re-file those; add to them.\n\nKnown traps:\n- key the camera, never the model layer's rotation (it lifts pieces off the floor);\n- materials repeat visibly at default scale (materials-never-visibly-repeat-and-come-at-true);\n- a part keyed to fade in fades wrong under real light (a-model-part-keyed-to-fade-in-fades-under-a-real).\nIf one of these blocks a beat, release the task back behind the one that fixes it rather than faking it, as the car runner did.",
@@ -73,6 +73,10 @@
     {
       "t": "2026-12-19T17:07:04.336Z",
       "note": "seq 10 -> 0.0705"
+    },
+    {
+      "t": "2026-12-19T17:07:13.969Z",
+      "note": "the user's note on draft 3: new music, Fun banned"
     }
   ],
   "started": "2026-12-19T02:59:53.932Z"

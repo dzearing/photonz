@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-18T13:59:30.595Z",
+  "updated": "2026-12-19T17:07:14.100Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -414,6 +414,10 @@
     {
       "t": "2026-12-18T13:59:30.594Z",
       "note": "seq 370 -> 480"
+    },
+    {
+      "t": "2026-12-19T17:07:14.099Z",
+      "note": "USER, 2026-12-19, on the Fun cue under the it-all-clicks drafts: \"i never want to hear that again, it's the worst music\". Fun is being retired (retire-the-fun-music-cue-no-reel-draft-or-agent). Treat it as the floor that failed: no new cue in this library that sounds like it (one catchy synth hook repeated throughout, upbeat electronic pop)."
     }
   ],
   "started": "2026-12-02T10:11:14.594Z",
