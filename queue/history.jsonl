@@ -25684,3 +25684,13 @@
 {"t":"2026-12-18T22:52:08.958Z","ev":"task_walks","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle","walks":[]}
 {"t":"2026-12-18T23:04:46.409Z","ev":"task_note","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle"}
 {"t":"2026-12-18T23:04:46.559Z","ev":"task_done","id":"placing-a-3d-model-on-the-canvas-has-its-own-cle","from":"in_progress","note":"A 3D model's box sits on what you see within 2 pt in every case, nothing is cut at any turn or size, and its chip is Size, 3D, Sit on Floor, Frame to Fit. Align, group drags, copies and the tag after Done fixed with it."}
+{"t":"2026-12-18T23:05:17.288Z","ev":"task_started","id":"surfaces-from-curves-blend-through-cross-section","title":"Surfaces from curves: blend through cross-sections, sweep along two rails, fill a grid of curves, patch a hole, and join surfaces with no visible seam","priority":"p1-high"}
+{"t":"2026-12-18T23:12:09.380Z","ev":"task_note","id":"surfaces-from-curves-blend-through-cross-section"}
+{"t":"2026-12-19T01:37:09.583Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-19T01:37:16.428Z","ev":"task_note","id":"surfaces-from-curves-blend-through-cross-section"}
+{"t":"2026-12-19T01:37:16.515Z","ev":"task_note","id":"surfaces-from-curves-blend-through-cross-section"}
+{"t":"2026-12-19T01:37:35.090Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-19T01:57:02.905Z","ev":"task_created","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","priority":"p1-high","title":"A 3D sizzle ad for an AI assistant: natural pieces click together and build the app, fluent, magical and whimsical (private reel)"}
+{"t":"2026-12-19T01:57:03.155Z","ev":"task_resequenced","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","from":517.5,"to":0.0705}
+{"t":"2026-12-19T02:58:40.945Z","ev":"task_note","id":"surfaces-from-curves-blend-through-cross-section"}
+{"t":"2026-12-19T02:59:24.724Z","ev":"task_done","id":"surfaces-from-curves-blend-through-cross-section","from":"in_progress","note":"Draw a body's lines and stretch smooth surfaces through them (Shift S: fill, loft, rails, crossing curves), each shared edge touching, tangent or curvature and measured; trim, join, Make Smooth; same steps for agents. On main in b7fe7f0bf. Verified: 19,830 tests green locally, tangent seams 0.000 degrees, curvature seams 0.0 percent, by-hand walk passed on the final build at Next defaults, a fresh agent passed the new brief first time. Not CI-verified: main's CI was already red on a 30 minute timeout. Not timed: app frames while dragging. Make Smooth by hand and a join to a closed solid are checked by unit tests, not in the app walk."}
