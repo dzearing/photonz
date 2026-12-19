@@ -169,6 +169,11 @@
       "why": "A body from its lines: curves picked, a surface through them, how it meets its neighbour, a point dragged and undone, a trim and a join."
     },
     {
+      "walk": "modeler-panel-cut-by-hand-walk",
+      "surface": "Modeler",
+      "why": "A door cut from a smooth body: the outline picked, an even gap cut, measured and retyped, the sheet given a thickness, the door taken out and put back."
+    },
+    {
       "walk": "room-means-one-thing-walk",
       "surface": "3D and lenses",
       "why": "A picture set in a 3D room."

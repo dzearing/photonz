@@ -41,6 +41,11 @@ Steps go in `model_solid` `steps`; read `recipes/modeling.md` first.
 - `levels` `view` and `render` 0 to 4: how finely it is drawn in the view and
   in pictures.
 
+A cover, a door or a seam in it: `cutPanel` with a curve in front of it (name the body as you make it,
+`{"smooth": "last", "as": "body"}`), and
+`thicken` for a moulded wall (`recipes/modeling-surfaces.md`, panels). Shape
+the body first: cuts follow the cage, but are worked out again each time.
+
 **Numbers change after every edit.** Read the answer's `cages` before naming
 points or faces in the next call; steps in one call each see the cage as the
 step before left it.

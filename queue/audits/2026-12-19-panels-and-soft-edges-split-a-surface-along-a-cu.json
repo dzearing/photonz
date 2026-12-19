@@ -1,0 +1,57 @@
+{
+  "feature": "Panels with even gaps, rolled edges and soft edges whose radius changes",
+  "epic": "modeler-3d",
+  "summary": "You can now draw the outline of a door in front of a smooth body and cut it out as its own panel, with an even gap and edges that roll inward. Gap, roll, depth and the sheet's thickness are numbers in the panel, and Measures shows what the gap really came out as. Corners can also be rounded with a radius that swells and tightens along the edge, on a solid or between two surfaces.",
+  "setup": "Release Next, every flag at its default. Window pictures are from the unmanned probe build, taken on 2026-12-19 with the screen unlocked. The stripe pictures are drawn by the tests from the same triangles the app draws.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Before: the only tool was Trim. It kept the side you pointed at and threw the rest away, with no gap and no second panel.",
+      "shot": "2026-12-19-panels-before-sc.png"
+    },
+    {
+      "do": "In the modelling view draw a door outline in front of a smooth body, then click the outline. It is picked even with the body behind it.",
+      "shot": "2026-12-19-panels-1-line-sc.png"
+    },
+    {
+      "do": "Press Shift P. The door becomes its own panel, already picked, with a 4 mm gap. Measures reads 3.98 to 4.03 mm all the way round.",
+      "shot": "2026-12-19-panels-2-cut-sc.png"
+    },
+    {
+      "do": "Type 20 in Gap and press Return. The gap widens and Measures follows; Command Z takes it back in one step.",
+      "shot": "2026-12-19-panels-3-wider-sc.png"
+    },
+    {
+      "do": "Type 12 in Thickness. The sheet gets a 12 mm wall, inward.",
+      "shot": "2026-12-19-panels-4-thick-sc.png"
+    },
+    {
+      "do": "Press Delete with the door picked. It comes out and leaves an opening with a rolled edge. Put Panels Back, or Command Z, returns it.",
+      "shot": "2026-12-19-panels-5-open-sc.png"
+    },
+    {
+      "do": "On a solid, pick a rounded edge and set Radius to Changing. Start, Middle and End each take a number; Joins set to Curvature softens how it leaves each face.",
+      "shot": "2026-12-19-panels-6-changing-sc.png"
+    },
+    {
+      "do": "Look at the door under strip lights. The stripes run from body to door and back as if it had never been cut.",
+      "shot": "2026-12-19-panels-stripes-door.png"
+    }
+  ],
+  "evaluate": [
+    "Is the door outline easy to draw and place in front of the body, or would you rather draw straight on the surface?",
+    "Are 4 mm gap, 2 mm roll and 12 mm depth the right starting numbers?",
+    "Is it clear that Delete takes a panel out and Put Panels Back returns it?",
+    "Do Changing, Start, Middle and End read clearly for a radius that swells along an edge?"
+  ],
+  "rough": [
+    "Measured: the gap is 3.96 to 4.04 mm for 4 asked over 2.1 m in the tests, and 30.000 mm for 30 asked down a sharp crease. A soft edge between two surfaces leaves them at 0.0000 degrees; its bend jumps by 113 percent set to Tangent and 2 percent set to Curvature. Stripe pictures: 2026-12-19-panels-stripes-sheet.png.",
+    "Two fresh agents, given only the shipped skill, built a smooth handset with a battery flap (2026-12-19-panels-agent-built.png: 1 mm asked, 0.99 to 1.01 measured) and a hollow square to round adaptor (2 mm asked, 2.01 measured).",
+    "Letting go of a drag on a cut body holds the view for about half a second while the cut is worked out again. Filed: cutting-a-panel-and-letting-go-of-a-drag-on-a-cu.",
+    "Where a cut crosses a hard crease at a slant, its two edges come nearer straight across the fold (as little as a fifth of the gap on a sharp pyramid). Measures shows it; nothing warns about it.",
+    "A radius that changes is refused where it would fold over against a round of another size, and says to match them at that corner.",
+    "A smooth body looks faceted at its outline in the modelling view, cut or not; pictures and exports draw it finer.",
+    "A cylinder notched at its rim and pushed in has a hairline crack. It is older than this work; the combination runs found it. Filed: a-cylinder-notched-at-its-rim-and-pushed-keeps-a.",
+    "No mock covers panels (pages/modeler.html has none). Placement follows UX-PATTERNS section 7: commands on what is picked, in Edit > Tools and the right-click menu, none in the tool bar."
+  ]
+}

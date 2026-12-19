@@ -285,7 +285,18 @@ final class ModelerController {
     private(set) var skinFacts: ModelerSkinFacts?
     @ObservationIgnored private var skinFactsOf: (body: ModelerBody, pick: ModelerSkinPick?)?
 
+    /// The gap, roll, depth and thickness of what is in hand; nil with
+    /// nothing in hand that can have them.
+    private(set) var finishFacts: ModelerFinishFacts?
+    @ObservationIgnored private var finishFactsOf: (body: ModelerBody, pick: ModelerSkinPick?, cage: Int?, picks: Bool)?
+
     private func refreshPickFacts() {
+        let hand = (session.body, session.skinPick, session.cagePick?.cage, session.picks.isEmpty)
+        if finishFactsOf.map({ $0.pick != hand.1 || $0.cage != hand.2 || $0.picks != hand.3 || $0.body != hand.0 }) ?? true {
+            finishFactsOf = (hand.0, hand.1, hand.2, hand.3)
+            let facts = session.finishFacts
+            if facts != finishFacts { finishFacts = facts }
+        }
         if skinFactsOf.map({ $0.pick != session.skinPick || (session.skinPick != nil && $0.body != session.body) }) ?? true {
             skinFactsOf = (session.body, session.skinPick)
             let facts = session.skinFacts
@@ -782,7 +793,14 @@ final class ModelerController {
         case .trim:
             change { $0.pickSkins(pick?.surfaces ?? []) }
             say(command.title)
-        case .separate, .meetTouching, .meetTangent, .meetCurvature:
+        case .cutPanel:
+            // The panels it left, ready for their gap and material.
+            let had = Set((was.finishes ?? [:]).values.flatMap { ($0.panels ?? [:]).keys })
+            var made = ModelerSkinPick()
+            made.panels = (session.body.finishes ?? [:]).values.flatMap { ($0.panels ?? [:]).keys }.filter { !had.contains($0) }.sorted()
+            if !made.isEmpty { change { $0.setSkinPick(made) } }
+            say(command.title)
+        case .separate, .meetTouching, .meetTangent, .meetCurvature, .soften, .putBack:
             change { $0.setSkinPick(pick) }
             say(command.title)
         }
@@ -1086,6 +1104,15 @@ final class ModelerController {
            let command: ModelerSkinCommand = event.keyCode == 1 && flags == .shift ? .surface
             : event.keyCode == 17 && flags == .shift ? .trim : event.keyCode == 38 && flags.isEmpty ? .join : nil {
             runSkin(command)
+            return true
+        }
+        // ⇧P Cut Panel along a picked curve, ⇧H Shell on picked faces.
+        if session.draft == nil, session.typed.isEmpty, flags == .shift, event.keyCode == 35, session.skinPick != nil {
+            runSkin(.cutPanel)
+            return true
+        }
+        if session.typed.isEmpty, flags == .shift, event.keyCode == 4, session.shellFaces != nil {
+            shell(nil)
             return true
         }
         // Set Size's distance, and Delete on a picked blueprint.

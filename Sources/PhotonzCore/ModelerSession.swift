@@ -760,6 +760,10 @@ public enum ModelerDraft: Hashable, Sendable {
     case divide(edge: Int, count: Int, to: Vec3)
     /// Bevel: edges being softened (`ModelerSession+Bevel.swift`).
     case bevel(ModelerBevelDraft)
+    /// Shell: the faces it leaves open, the plane of the one the pointer is
+    /// read on, the wall's thickness (in, or out below 0) and where the
+    /// pointer is (`ModelerSession+Finish.swift`).
+    case shell(open: [Int], plane: ModelerPlane, thickness: Double, to: Vec3)
 
     /// A rectangle's two sides along its plane's across and up, signed the
     /// way it was pulled.
@@ -823,6 +827,9 @@ public enum ModelerDraft: Hashable, Sendable {
         case .bevel(let d):
             // The preview body is the picture; the handle runs in from the edge.
             return [d.anchor, d.to]
+        case .shell:
+            // The preview body is the picture.
+            return []
         }
     }
 
@@ -883,6 +890,8 @@ public enum ModelerDraft: Hashable, Sendable {
         case .bevel(let d):
             if let most = d.largest { return units.words(most) + " max" }
             return units.words(d.softening.size)
+        case .shell(_, _, let t, _):
+            return units.words(abs(t)) + (t < 0 ? " out" : " in")
         }
     }
 
@@ -920,6 +929,8 @@ public enum ModelerDraft: Hashable, Sendable {
             d.softening.size = abs(first)
             d.to = d.anchor + d.inward * d.depth(of: abs(first))
             return .bevel(d)
+        case .shell(let open, let plane, let t, let to):
+            return .shell(open: open, plane: plane, thickness: signed(first, like: t), to: to)
         case .protractor, .rotate, .scale, .divide:
             // An angle, a factor or a count, not a length:
             // `ModelerSession.enter` reads it.
@@ -986,6 +997,9 @@ public enum ModelerDraft: Hashable, Sendable {
             if let most = d.largest { s.size = min(s.size, most) }
             guard s.size > tiny else { return nil }
             return [.soften(.ids(d.edges), s)]
+        case .shell(let open, _, let t, _):
+            guard abs(t) > tiny else { return nil }
+            return [.finish(.shell(open: open.map { .id($0) }, thickness: t))]
         case .line, .tape, .protractor, .move, .rotate, .scale, .path, .helix, .pen, .reshape, .divide:
             // A line lands as it is clicked (`ModelerSession.click`); the
             // tape and the protractor lay a guide, which is no step of the
@@ -1610,6 +1624,7 @@ public struct ModelerSession: Sendable {
         case .pen(let d)?: return d.to
         case .divide(_, _, let to)?: return to
         case .bevel(let d)?: return d.to
+        case .shell(_, _, _, let to)?: return to
         case nil: return cagePull?.anchor ?? measured?.to ?? lastCopy?.at
         }
     }
@@ -1951,6 +1966,10 @@ public struct ModelerSession: Sendable {
             followBevel(ray)
             return
         }
+        if case .shell = draft {
+            followShell(ray)
+            return
+        }
         if movesSomething {
             followMove(ray)
             return
@@ -2056,6 +2075,8 @@ public struct ModelerSession: Sendable {
             followReshape(ray)
         case .divide:
             followDivide(ray)
+        case .shell:
+            followShell(ray)
         case .bevel:
             followBevel(ray)
         }
@@ -2426,6 +2447,7 @@ public struct ModelerSession: Sendable {
     /// The same for a step: one on curves and surfaces says what of them.
     public static func label(for error: ModelerError, of step: ModelerStep?) -> String {
         if case .skin? = step, case .wouldBreak(let words) = error { return skinLabel(words) }
+        if case .finish? = step, case .wouldBreak(let words) = error { return finishLabel(words) }
         return label(for: error)
     }
 
@@ -2490,10 +2512,13 @@ extension ModelerBody {
             if faces.count == 1, (uses[id]?.count ?? 0) > 1 { continue }
             out.append(samples(of: id, detail: detail))
         }
-        for (_, m) in sweepMeshes(detail: sweepDetail ?? detail) { out += m.edgeLines }
+        let done = finishedPieces(detail: sweepDetail ?? detail, cageLevel: .view)
+        let finished = Set(done.map(\.target)), apart = finishedMembers(finished)
+        for p in done { out += p.mesh.edgeLines }
+        for (id, m) in sweepMeshes(detail: sweepDetail ?? detail) where !finished.contains(id) { out += m.edgeLines }
         let bare = loose ? [] : loosePaths
         for id in (paths ?? [:]).keys.sorted() where !bare.contains(id) { out.append(pathPoints(id, detail: detail)) }
-        for (_, m) in skinMeshes(detail: sweepDetail ?? detail) { out += m.edgeLines }
+        for (id, m) in skinMeshes(detail: sweepDetail ?? detail) where !apart.contains(id) { out += m.edgeLines }
         return out
     }
 

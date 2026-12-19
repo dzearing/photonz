@@ -42,6 +42,9 @@ extension EditorState {
         case .modelerTrim: .trim
         case .modelerJoin: .join
         case .modelerSeparate: .separate
+        case .modelerCutPanel: .cutPanel
+        case .modelerPutPanelsBack: .putBack
+        case .modelerSoftenEdge: .soften
         case .modelerMeet:
             switch call.word("how").flatMap(ModelerSkin.Meeting.init(word:)) {
             case .touch?: .meetTouching
@@ -454,7 +457,9 @@ extension EditorState {
             }
         case .modelerMakeSharp: modeler?.softenPicked(nil)
         case .modelerPositionPattern: modeler.map { $0.setPositioningPattern(!$0.positioningPattern) }
-        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet:
+        case .modelerShell: modeler?.shell(call.amount("thickness"))
+        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerCutPanel, .modelerPutPanelsBack,
+             .modelerSoftenEdge:
             if let command = Self.skinCommand(call) { modeler?.runSkin(command) }
         case .modelerMakeSmooth where modeler?.session.suits(.makeSmooth) == true:
             modeler?.runSkin(.makeSmooth)
@@ -818,7 +823,9 @@ extension EditorState {
         case .modelerDivide: return modeler?.session.pickedEdge != nil
         case .modelerMakeSharp: return modeler?.pickedSoftening != nil
         case .modelerPositionPattern: return modeler?.canPositionPattern ?? false
-        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet:
+        case .modelerShell: return modeler?.session.shellFaces != nil
+        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerCutPanel, .modelerPutPanelsBack,
+             .modelerSoftenEdge:
             guard let command = Self.skinCommand(call) ?? (call.id == .modelerMeet ? .meetTangent : nil) else { return false }
             return modeler?.session.suits(command) ?? false
         case .modelerMakeSmooth where modeler?.session.suits(.makeSmooth) == true: return true

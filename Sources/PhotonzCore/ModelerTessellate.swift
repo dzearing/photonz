@@ -302,9 +302,23 @@ extension ModelerBody {
                 mesh.triangle(name, ids[0], ids[1], ids[2])
             }
         }
+        // What is cut into panels or given a thickness, each panel a named
+        // surface of its own ("Panel<id>") and the rest under the name it has
+        // whole.
+        let done = finishedPieces(detail: sweepDetail ?? detail, cageLevel: cageLevel)
+        let finished = Set(done.map(\.target)), apart = finishedMembers(finished)
+        for piece in done {
+            let m = piece.mesh
+            let ids = m.positions.indices.map { i -> UInt32 in
+                let p = m.positions[i], n = m.normals[i], uv = m.uvs[i]
+                return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
+                                   SIMD2(Float(uv.0), Float(uv.1)))
+            }
+            for (t, o) in zip(m.triangles, piece.owner) { mesh.triangle(surfaceName(piece, o), ids[t.0], ids[t.1], ids[t.2]) }
+        }
         // Sweeps, one named surface each ("Sweep<id>"), smooth where the
         // profile and path are smooth.
-        for (id, m) in sweepMeshes(detail: sweepDetail ?? detail) {
+        for (id, m) in sweepMeshes(detail: sweepDetail ?? detail) where !finished.contains(id) {
             let ids = m.positions.indices.map { i -> UInt32 in
                 let p = m.positions[i], n = m.normals[i], uv = m.uvs[i]
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
@@ -315,7 +329,7 @@ extension ModelerBody {
         // Smooth objects, one named surface each ("Cage<id>"), at the
         // level asked for: the view's while modelling, the render's for the
         // canvas, the real-light render and export.
-        for (id, m) in cageMeshes(cageLevel) {
+        for (id, m) in cageMeshes(cageLevel) where !finished.contains(id) {
             let ids = m.positions.indices.map { i -> UInt32 in
                 let p = m.positions[i], n = m.normals[i]
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
@@ -325,7 +339,7 @@ extension ModelerBody {
         }
         // Surfaces made from curves, one named surface each ("Surface<id>"),
         // lit by the surface's own facing.
-        for (id, m) in skinMeshes(detail: sweepDetail ?? detail) {
+        for (id, m) in skinMeshes(detail: sweepDetail ?? detail) where !apart.contains(id) {
             let ids = m.positions.indices.map { i -> UInt32 in
                 let p = m.positions[i], n = m.normals[i], uv = m.uvs[i]
                 return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),

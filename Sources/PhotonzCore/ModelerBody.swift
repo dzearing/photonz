@@ -62,6 +62,10 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Surfaces sewn together along the curves they share, by the join's id;
     /// nil is none.
     public internal(set) var skinJoins: [Int: [Int]]?
+    /// Cuts into panels, soft edges and thickness, by the surface, join,
+    /// smooth object or sweep they are on (`ModelerFinish.swift`); nil is
+    /// none.
+    public internal(set) var finishes: [Int: ModelerFinish]?
     /// What drawn curves and surfaces were named, to call them by; nil is
     /// none.
     public internal(set) var names: [Int: String]?
@@ -156,6 +160,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         guard needs.isEmpty else {
             throw ModelerError.wouldBreak("surface \(needs.map(String.init).joined(separator: ", ")) is made from it")
         }
+        guard !finishPaths.contains(id) else { throw ModelerError.wouldBreak("a panel is cut along it; take the cut off first") }
         paths?[id] = nil
         names?[id] = nil
         if paths?.isEmpty == true { paths = nil }
@@ -531,17 +536,27 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         }
     }
 
+    /// How far along a straight edge `p` is, 0 its start and 1 its end.
+    private func share(of edge: Edge, to p: Vec3) -> Double {
+        let (x, y) = ((p - position(edge.start)).length, (position(edge.end) - p).length)
+        return x + y > 0 ? x / (x + y) : 0.5
+    }
+
     /// Splits an edge at a point on it into two edges meeting at a new corner,
     /// and every face walking it walks both.
     mutating func splitEdge(_ edgeID: Int, at p: Vec3) -> Int {
         guard var edge = edges[edgeID] else { return -1 }
         let v = addVertex(p)
         let oldEnd = edge.end
+        let part = share(of: edge, to: p)
         edge.end = v
         edges[edgeID] = edge
         let second = addEdge(edge.curve, v, oldEnd)
         // Both halves keep the round the whole edge had.
-        if let s = softenings?[edgeID] { softenings?[second] = s }
+        if let s = softenings?[edgeID] {
+            softenings?[edgeID] = s.part(0, part)
+            softenings?[second] = s.part(part, 1)
+        }
         if looseEdges?.contains(edgeID) == true { looseEdges?.insert(second) }
         for (fid, var f) in faces {
             var changed = false
@@ -954,7 +969,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
                 }
                 if changed { faces[fid] = f }
             }
-            if softenings?[keep] == nil, let s = softenings?[eid] { softenings?[keep] = s }
+            if softenings?[keep] == nil, let s = softenings?[eid] { softenings?[keep] = same ? s : s.turned }
             softenings?[eid] = nil
             edges[eid] = nil
         }
@@ -963,11 +978,14 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// `splitEdge` at a corner the body already has.
     mutating func splitEdge(_ edgeID: Int, atVertex v: Int) {
         guard var edge = edges[edgeID] else { return }
-        let oldEnd = edge.end
+        let oldEnd = edge.end, part = share(of: edge, to: position(v))
         edge.end = v
         edges[edgeID] = edge
         let second = addEdge(edge.curve, v, oldEnd)
-        if let s = softenings?[edgeID] { softenings?[second] = s }
+        if let s = softenings?[edgeID] {
+            softenings?[edgeID] = s.part(0, part)
+            softenings?[second] = s.part(part, 1)
+        }
         if looseEdges?.contains(edgeID) == true { looseEdges?.insert(second) }
         for (fid, var f) in faces {
             var changed = false
@@ -1070,7 +1088,11 @@ public struct ModelerBody: Hashable, Codable, Sendable {
         edges[e2] = nil
         // One edge now runs the length of both: it keeps the round either
         // had (an edge a push lengthened stays round its whole length).
-        if let s = softenings?[e1] ?? softenings?[e2] { softenings?[e1] = s }
+        let first = softenings?[e1].map { a.start == v ? $0.turned : $0 }, then = softenings?[e2].map { b.start == v ? $0 : $0.turned }
+        if let s = first ?? then {
+            let (l1, l2) = (d1.length, d2.length)
+            softenings?[e1] = first.flatMap { f in then.map { f.joined(to: $0, at: l1 / (l1 + l2)) } } ?? s
+        }
         softenings?[e2] = nil
         looseEdges?.remove(e2)
         // Later positions first, so earlier ones in the same loop stay put.
@@ -1376,11 +1398,13 @@ public struct ModelerBody: Hashable, Codable, Sendable {
 
     /// The volume of every closed solid together.
     public func volume(detail: ModelerDetail = .standard) -> Double {
-        softenedVolume(detail: detail) + sweepMeshes(detail: detail).reduce(0) { sum, entry in
+        let done = finishedPieces(detail: detail), finished = Set(done.map(\.target))
+        return softenedVolume(detail: detail) + done.reduce(0) { $0 + $1.volume } + sweepMeshes(detail: detail).reduce(0) { sum, entry in
             let m = entry.1
+            guard !finished.contains(entry.0) else { return sum }
             guard m.closed || (sweeps?[entry.0]?.capped ?? true) else { return sum }
             return sum + m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }
-        } + cageVolume() + skinVolume(detail: detail)
+        } + cageVolume(leavingOut: finished) + skinVolume(detail: detail, leavingOut: finished)
     }
 
     /// A face's area.

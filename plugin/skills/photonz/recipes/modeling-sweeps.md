@@ -56,7 +56,10 @@ says where the change happens. The named eases start changing at once; to
 hold a shape, draw it: `[0.9, 0, 1, 0]` changes only in about the last sixth,
 `[0, 0, 0.1, 1]` in the first. A later
 `{"blend": sweep id, "ease": ..., "turn": 0.0625}` re-eases it, or turns an
-end shape's seam round when the match twists. A blend has no wall thickness yet, and `open` leaves a bare skin with `volume` 0. A path within 5 degrees of lying in one face
+end shape's seam round when the match twists. A hollow one, open at both ends: say `open` true, then
+`{"thicken": "last", "thickness": t}`, inward, or below 0 outward, so decide
+whether your shapes are the outside or the inside; `open` alone is a bare
+skin with `volume` 0. A path within 5 degrees of lying in one face
 but not the other is refused, naming that end; two flat shapes and a path all
 in one plane join into one flat shape (the answer gives its path id).
 

@@ -277,6 +277,90 @@
     },
     {
       "do": "panelMenu",
+      "menu": "Modeler Radius",
+      "at": [
+        "centre",
+        "start",
+        "end"
+      ],
+      "choose": "Changing"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Radius",
+      "reads": "Changing"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Start",
+      "reads": "100 mm"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Middle",
+      "reads": "150 mm"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Joins",
+      "at": [
+        "centre",
+        "start",
+        "end"
+      ],
+      "choose": "Curvature"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Joins",
+      "reads": "Curvature"
+    },
+    {
+      "do": "describe",
+      "stage": "6b-changing",
+      "note": "Radius clicked open and Changing chosen: 100 mm at the ends and 150 mm in the middle, then Joins set to Curvature"
+    },
+    {
+      "do": "snapshot",
+      "name": "6b-changing"
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.5
+    },
+    {
+      "do": "shortcut",
+      "key": "z",
+      "modifiers": [
+        "command"
+      ]
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Size",
+      "reads": "0.1 m"
+    },
+    {
+      "do": "panelMenu",
       "menu": "Modeler Soften",
       "at": [
         "centre"

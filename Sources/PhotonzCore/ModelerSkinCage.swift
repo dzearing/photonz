@@ -246,6 +246,10 @@ extension ModelerBody {
         for e in sharp { cage.setCrease(e, 1) }
         let saved = self
         do {
+            // What they were cut along and how thick they were stay with it.
+            let held = ((skinJoins ?? [:]).filter { !members.isDisjoint(with: $0.value) }.map(\.key) + list).sorted()
+            if held.contains(where: { finishes?[$0]?.blends != nil }) { throw skinRefusal("an edge of these is softened between two surfaces, which a smooth object has no place for; take it off first") }
+            moveFinish(from: held, to: -1)
             // Anything left made from them keeps them.
             var left = list
             while !left.isEmpty {
@@ -254,7 +258,9 @@ extension ModelerBody {
                 }
                 try removeSkin(left.remove(at: k))
             }
-            return try addCage(cage)
+            let made = try addCage(cage)
+            moveFinish(from: [-1], to: made)
+            return made
         } catch {
             self = saved
             throw error

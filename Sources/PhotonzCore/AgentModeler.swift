@@ -91,9 +91,12 @@ extension ModelerBody {
         var hi = Vec3.zero
         let madeInto = skinPaths
         let shapes = (paths ?? [:]).keys.sorted().filter { !madeInto.contains($0) && isShape($0) }.flatMap { pathPoints($0, detail: detail) }
-        let swept = sweepMeshes(detail: detail).flatMap { $0.1.positions }
-            + cageMeshes(.render).flatMap { $0.1.positions } + shapes
-            + skinMeshes(detail: detail).flatMap { $0.1.positions }
+        // What is cut or thickened is as big as it came out.
+        let done = finishedPieces(detail: detail), finished = Set(done.map(\.target)), apart = finishedMembers(finished)
+        let swept = sweepMeshes(detail: detail).filter { !finished.contains($0.0) }.flatMap { $0.1.positions }
+            + cageMeshes(.render).filter { !finished.contains($0.0) }.flatMap { $0.1.positions } + shapes
+            + skinMeshes(detail: detail).filter { !apart.contains($0.0) }.flatMap { $0.1.positions }
+            + done.flatMap(\.mesh.positions)
             + wires.sorted().flatMap { samples(of: $0, detail: detail) }
         for p in triangles(detail: detail).flatMap({ [$0.a, $0.b, $0.c] }) + swept {
             if let l = lo {
@@ -229,6 +232,8 @@ public enum ModelerStep: Hashable, Sendable {
     case soften(ModelerEdgeChoice, ModelerSoftening?)
     /// Curves and the surfaces made from them (`ModelerSkinSteps.swift`).
     case skin(ModelerSkinStep)
+    /// Panels, thickness and soft edges (`ModelerFinishStep`).
+    case finish(ModelerFinishStep)
 }
 
 /// Which edges a step works on.
@@ -347,10 +352,12 @@ extension ModelerBody {
     public mutating func run(_ steps: [ModelerStep]) throws -> [Int] {
         let saved = self
         var made: [Int] = []
-        for (i, step) in steps.enumerated() {
+        for (i, given) in steps.enumerated() {
+            // What a named step is refused for is the step's own.
+            let step = if case .finish(.made(let inner, _)) = given { inner } else { given }
             do {
                 let before = self
-                made.append(try runOne(step, last: made.last))
+                made.append(try runOne(given, last: made.last))
                 try keepRoundsWhole(since: before, after: step)
             } catch let error as ModelerError {
                 self = saved
@@ -363,6 +370,10 @@ extension ModelerBody {
         }
         // A round on an edge an edit took away goes with it.
         pruneSoftenings()
+        do { try settleFinishes(since: saved) } catch let error as ModelerError {
+            self = saved
+            throw ModelerStepFailure(step: steps.count, words: Self.words(for: error, in: .finish(.uncut(0)), last: nil), reason: error)
+        }
         return made
     }
 
@@ -374,13 +385,18 @@ extension ModelerBody {
     mutating func keepRoundsWhole(since before: ModelerBody, after step: ModelerStep) throws {
         guard let map = softenings, !map.isEmpty else { return }
         switch step {
-        case .soften, .pushPull, .delete, .skin: return
+        case .soften, .pushPull, .delete, .skin, .finish: return
         default: break
         }
-        let built = softened(detail: .coarse)
-        let was = before.softenings?.isEmpty == false ? before.softened(detail: .coarse) : nil
+        // A radius that changes along an edge touches or clears what is beside
+        // it by how finely it is drawn, so it is read as fine as it is seen
+        // as well.
+        let changes = map.values.contains { $0.along != nil }
+        let detail: ModelerDetail = changes ? .standard : .coarse
+        let built = softened(detail: detail)
+        let was = before.softenings?.isEmpty == false ? before.softened(detail: detail) : nil
         let newlyDropped = built.dropped.filter { map[$0] != nil && !(was?.dropped.contains($0) ?? false) }
-        if newlyDropped.isEmpty, isWhole(built) || was.map({ !before.isWhole($0) }) == true { return }
+        if newlyDropped.isEmpty, isWhole(built) && (!changes || isWhole(softened(detail: .coarse))) || was.map({ !before.isWhole($0) }) == true { return }
         throw ModelerError.wouldBreak("it runs onto a rounded edge; draw it clear of the round, or take the round off first")
     }
 
@@ -399,7 +415,7 @@ extension ModelerBody {
         }
     }
 
-    private mutating func runOne(_ step: ModelerStep, last: Int?) throws -> Int {
+    mutating func runOne(_ step: ModelerStep, last: Int?) throws -> Int {
         switch step {
         case .draw(.polygon(let points), .air?):
             // Its own plane, from its corners: nothing to stand on.
@@ -519,6 +535,8 @@ extension ModelerBody {
             return id
         case .reverse(let choice):
             return try reverseFaces(of: face(choice, last: last))
+        case .finish(let step):
+            return try run(step, last: last)
         case .skin(let step):
             return try run(step, last: last)
         case .smooth(let choice):
@@ -583,7 +601,12 @@ extension ModelerBody {
                 if change == .delete {
                     try removeCage(id)
                 } else {
+                    let was = cages?[id]
                     try editCage(id) { try $0.apply(change) }
+                    if case .transform(let pts, let fs, let es, let motion) = change, let was {
+                        let all = pts.union(fs.flatMap { was.faces.indices.contains($0) ? was.faces[$0] : [] }).union(es.flatMap { [$0.a, $0.b] })
+                        if all.count == was.points.count { try carryFinish(id, motion) }
+                    }
                 }
             } catch let e as ModelerCageError {
                 throw ModelerStepFailure(step: 0, words: "smooth object \(id): " + e.description + ".")
@@ -620,7 +643,7 @@ extension ModelerBody {
         case .smooth(let c): subject = "the solid with " + faceName(c)
         case .cage(let id, _): subject = id.map { "smooth object \($0)" } ?? "the smooth object"
         case .soften: subject = "the edges"
-        case .skin: subject = "the surface"
+        case .skin, .finish: subject = "the surface"
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
         switch error {
@@ -648,6 +671,7 @@ extension ModelerBody {
             if case .followPath = step { return "\(subject) was not made: \(why). Nothing was done." }
             if case .followFace = step { return "\(subject) was not made: \(why). Nothing was done." }
             if case .reverse = step { return "\(subject) was not turned over: \(why). Only an open surface (a face on the ground) turns over." }
+            if case .finish = step { return "\(why.prefix(1).uppercased() + why.dropFirst()). Nothing was done." }
             if case .skin = step { return "\(why.prefix(1).uppercased() + why.dropFirst()). Nothing was done." }
             if case .soften = step { return "the edges were not softened: \(why). Nothing was done." }
             return "that would leave the solid broken (\(why)), so nothing was done."
@@ -779,6 +803,9 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         public var largest: Double?
         public var segments: Int?
         public var profile: Double?
+        /// A round whose radius changes: [how far along, radius], as built.
+        public var radii: [[Double]]?
+        public var meets: String?
     }
 
     public var faces: [Face]
@@ -795,6 +822,13 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
     public var surfaces: [Surface]?
     public var seams: [Seam]?
     public var joins: [Join]?
+    /// Every piece of what is cut into panels or given a thickness, the gaps
+    /// between them measured, the soft edges between surfaces, and any of it
+    /// that cannot be worked out now; nil when there are none.
+    public var panels: [Panel]?
+    public var gaps: [Gap]?
+    public var softSeams: [SoftSeam]?
+    public var problems: [String]?
     /// The volume of every closed solid in it; 0 while it is only faces.
     public var volume: Double
     public var bounds: Bounds
@@ -846,7 +880,8 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
             return Soft(edge: id, from: Self.triple(body.position(e.start)), to: Self.triple(body.position(e.end)),
                         shape: s.shape.rawValue, size: Self.rounded(s.size),
                         largest: body.largestSoftSize(id, shape: s.shape).map(Self.rounded),
-                        segments: s.segments, profile: s.profile == ModelerSoftening.defaultProfile ? nil : Self.rounded(s.profile))
+                        segments: s.segments, profile: s.profile == ModelerSoftening.defaultProfile ? nil : Self.rounded(s.profile),
+                        radii: s.radiiBuilt?.map { [Self.rounded($0.at), Self.fine($0.radius)] }, meets: s.matchesBend == true ? "curvature" : nil)
         }
         softened = soft.isEmpty ? nil : soft
         let swept = body.sweepMeshes(detail: .standard)
@@ -896,6 +931,7 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
                             ? body.paths?[id]?.anchors.map(Self.triple) : nil)
         }
         (surfaces, seams, joins) = Self.surfaces(body)
+        (panels, gaps, softSeams, problems) = Self.finishes(body)
         volume = Self.rounded(body.volume())
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
         bounds = Bounds(min: Self.triple(lo), max: Self.triple(hi))
@@ -1020,7 +1056,7 @@ extension ModelContent {
 extension AgentTools {
 
     /// What a step of model_solid may say, the ones on curves and surfaces
-    /// beside (`skinStepSchema`).
+    /// beside (`skinStepSchema`, `finishStepSchema`).
     private static let stepProperties: [String: AgentJSON] = [
         "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
         "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
@@ -1070,13 +1106,13 @@ extension AgentTools {
         "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, which may also run {\"through\": [[x,y,z], ...]} (one smooth curve through those points), or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
         "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
         "reverse": ["type": ["string", "integer"], "description": "A face's id or last: turns over the open surface it is part of (a flat face on the ground), its back made its front. A closed solid's faces already face out and refuse."],
-        "soften": ["type": ["array", "object", "string"], "description": "Round or bevel edges: points on the edges [[x,y,z], ...] (each the edge within 5 cm), {\"face\": id} (its edges), {\"solid\": id} (every edge of the solid with that face) or \"all\"; with shape round (the default), bevel or sharp (takes it off), size (a round's radius, a bevel's cut back along each face, metres), segments (a bevel's flat steps; a round's facets, unsaid a true curve) and profile (0.5 a true round, toward 0 flatter, toward 1 fuller). Straight edges between flat faces; a later soften of an edge changes it. The answer's softened lists each softened edge and says when a size was clamped to fit."],
+        "soften": ["type": ["array", "object", "string"], "description": "Round or bevel edges: points on the edges [[x,y,z], ...] (each the edge within 5 cm), {\"face\": id} (its edges), {\"solid\": id} (every edge of the solid with that face), \"all\", or {\"curve\": the curve two surfaces share, \"between\": [both, only when more lie on it]}, which joins the two; with shape round (the default), bevel or sharp (takes it off), size (a round's radius, a bevel's cut back along each face, metres), segments (a bevel's flat steps; a round's facets, unsaid a true curve) and profile (0.5 a true round, toward 0 flatter, toward 1 fuller); \"radii\" changes a round along its edge, \"meet\": \"curvature\" has it leave each side with no kink in a reflection. A solid's straight edges between flat faces; a later soften of an edge changes it. The answer's softened lists each softened edge and says when a size was clamped to fit."],
         "shape": ["type": "string", "enum": ["round", "bevel", "sharp"]],
         "size": ["type": "number"],
         "segments": ["type": "integer", "minimum": 1, "maximum": 64],
         "profile": ["type": "number", "minimum": 0, "maximum": 1],
         "smooth": ["type": ["string", "integer", "array"], "description": "Surfaces (a list of ids or names, or a join's id; \"density\" 4 to 32 faces along each edge, 8 unsaid) become one smooth object lying on them, uncut ones only. Or a face's id or last: the solid joined to it (flat faces, straight edges, no holes) becomes a smooth object, a cage of points, edges and faces drawn as the rounded surface it describes (Catmull-Clark subdivision; a box becomes a pebble). Shape it with cage steps; the answer's cages list its points and faces by number."],
-        "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides, or the edges of two loops: a tube or band joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete (faces: they go, leaving an opening; none named: the whole object). Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
+        "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, its name, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides, or the edges of two loops: a tube or band joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete (faces: they go, leaving an opening; none named: the whole object). Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
         "do": ["type": "string", "enum": ["move", "rotate", "scale", "extrude", "inset", "loopCut", "slide", "bridge", "merge", "dissolve", "crease", "levels", "delete"]],
         "faces": ["type": "array"],
         "edge": ["type": "array"],
@@ -1088,11 +1124,11 @@ extension AgentTools {
 
     static let modelerTool = AgentTool(
         name: "model_solid",
-        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, delete, divide, split, pushPull, offset, soften, move/rotate/scale (copies), followPath, drawPath, surface, trim, join, reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures faces, sweeps, seams, cages, volume, size. To size: the Photonz skill, recipes/modeling.md.",
+        description: "Model a solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, delete, split, pushPull, offset, soften, move/rotate/scale (copies), followPath, drawPath, surface, trim, join, cutPanel, thicken, shell, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures faces, seams, gaps, cages, volume, size. To size: the Photonz skill, recipes/modeling.md.",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face or ground, \"points\": [[x,y,z], ...]} (straight lines on that plane, in the face or past it: whatever area they close with the plane's edges, the solid's own included, becomes a face (a line across an L's notch), whatever face they divide splits, and lines that close nothing stay as loose edges), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: exactly as far as the solid is thick, a face drawn on it cuts a hole right through, a window through a wall), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess; add \"hole\": n to copy the face's nth hole outward instead, a frame round a window cut through).", "items": ["type": "object", "properties": .object(stepProperties.merging(skinStepSchema) { $1 })]],
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face or ground, \"points\": [[x,y,z], ...]} (straight lines on that plane, in the face or past it: whatever area they close with the plane's edges, the solid's own included, becomes a face (a line across an L's notch), whatever face they divide splits, and lines that close nothing stay as loose edges), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: exactly as far as the solid is thick, a face drawn on it cuts a hole right through, a window through a wall), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess; add \"hole\": n to copy the face's nth hole outward instead, a frame round a window cut through).", "items": ["type": "object", "properties": .object(stepProperties.merging(skinStepSchema) { $1 }.merging(finishStepSchema) { a, _ in a })]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
             "material": ["type": "string", "enum": materialWords, "description": "A real material for the whole solid, drawn under a real light: the same list as extrude's. One face or sweep: set_model surface Face<id> or Sweep<id>."],
@@ -1124,7 +1160,17 @@ extension AgentTools {
         }
         for (i, item) in list.enumerated() {
             switch modelerStep(item) {
-            case .success(let step): call.steps.append(step)
+            case .success(let step):
+                // A smooth object or a sweep takes a name as a surface does.
+                if let name = item.objectValue?["as"]?.stringValue, !name.isEmpty {
+                    switch step {
+                    case .smooth, .followPath, .followFace:
+                        call.steps.append(.finish(.made(step, as: name)))
+                        continue
+                    default: break
+                    }
+                }
+                call.steps.append(step)
             case .failure(let words): return fail("step \(i + 1): \(words.message)")
             }
         }
@@ -1298,6 +1344,7 @@ extension AgentTools {
             }
             return .success(.offset(f, by: d, round: round))
         }
+        if let made = finishStep(step) { return made }
         if let raw = step["soften"] {
             let choice: ModelerEdgeChoice
             if raw.stringValue?.lowercased() == "all" {
@@ -1333,8 +1380,18 @@ extension AgentTools {
             guard let shape = ModelerSoftening.Shape(rawValue: shapeWord) else {
                 return fail("shape is round, bevel or sharp, not \(shapeWord).")
             }
-            guard let size = number("size") else { return fail("soften needs a size above 0: a round's radius, a bevel's cut back along each face, in metres.") }
-            var softening = ModelerSoftening(shape, size: size)
+            let along: [ModelerRadius]?
+            switch radii(step) {
+            case .success(let r): along = r
+            case .failure(let e): return .failure(e)
+            }
+            guard along == nil || shape == .round else { return fail("radii are for a round; a bevel has one size.") }
+            guard let size = number("size") ?? along?.map(\.radius).max() else { return fail("soften needs a size above 0: a round's radius, a bevel's cut back along each face, in metres; or radii at places along the edge.") }
+            var softening = ModelerSoftening(shape, size: along?.map(\.radius).max() ?? size, radii: along)
+            if let word = step["meet"]?.stringValue {
+                guard shape == .round, let m = ModelerSkin.Meeting(word: word), m != .touch else { return fail("a round meets its faces tangent or curvature.") }
+                softening.matchesBend = m == .curvature ? true : nil
+            }
             if let n = step["segments"]?.intValue {
                 guard n >= 1, n <= 64 else { return fail("segments is 1 to 64.") }
                 softening.segments = n
@@ -1381,7 +1438,7 @@ extension AgentTools {
             guard let chosen = face(step["reverse"]), let f = chosen else { return fail("reverse is a face's id or last.") }
             return .success(.reverse(f))
         }
-        return fail("a step is a draw, a line, an erase, a delete, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a surface, a trim, a join, a movePoint, a reverse, a smooth or a cage.")
+        return fail("a step is a draw, a line, an erase, a delete, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a surface, a trim, a join, a movePoint, a cutPanel, a panel, a thicken, a shell, a reverse, a smooth or a cage.")
     }
 
     /// {"cage": id or "last", "do": what, ...}: one change to a smooth
@@ -1389,15 +1446,17 @@ extension AgentTools {
     /// answer's cages give them.
     static func cageStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError> {
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError("cage: \(words)")) }
-        var id: Int?
+        var id: Int?, named: String?
         if let n = step["cage"]?.intValue {
             id = n
         } else if let w = step["cage"]?.stringValue?.lowercased(), w == "last" {
             id = nil
         } else if let w = step["cage"]?.stringValue, let n = Int(w) {
             id = n
+        } else if let w = step["cage"]?.stringValue, !w.isEmpty {
+            named = w
         } else {
-            return fail("cage is a smooth object's id from the answer's cages, or last.")
+            return fail("cage is a smooth object's id from the answer's cages, its name, or last.")
         }
         guard let what = step["do"]?.stringValue?.lowercased() else {
             return fail("say what to do: \"do\" is move, rotate, scale, extrude, inset, loopCut, slide, bridge, merge, dissolve, crease, levels or delete.")
@@ -1510,7 +1569,7 @@ extension AgentTools {
         default:
             return fail("do is move, rotate, scale, extrude, inset, loopCut, slide, bridge, merge, dissolve, crease, levels or delete, not \(what).")
         }
-        return .success(.cage(id, change))
+        return .success(named.map { .finish(.cage($0, change)) } ?? .cage(id, change))
     }
 
     /// {"followPath": {"profile", "holes", "path", "closed", "hold", "open",

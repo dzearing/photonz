@@ -1535,6 +1535,18 @@ struct EditorCommands: Commands {
             }
         }
         .disabled(!(editor?.canRun(.modelerMeet) ?? false))
+        // Panels, soft edges and hollow solids. P is Push Pull's and H Pan's,
+        // so Cut Panel and Shell take Shift.
+        Button("Cut Panel") { editor?.run(.modelerCutPanel) }
+            .keyboardShortcut("p", modifiers: .shift)
+            .disabled(!(editor?.canRun(.modelerCutPanel) ?? false))
+        Button("Put Panels Back") { editor?.run(.modelerPutPanelsBack) }
+            .disabled(!(editor?.canRun(.modelerPutPanelsBack) ?? false))
+        Button("Soften Edge") { editor?.run(.modelerSoftenEdge) }
+            .disabled(!(editor?.canRun(.modelerSoftenEdge) ?? false))
+        Button("Shell") { editor?.run(.modelerShell) }
+            .keyboardShortcut("h", modifiers: .shift)
+            .disabled(!(editor?.canRun(.modelerShell) ?? false))
         // Smooth objects: a solid made smooth, then its cage shaped by its
         // picked points, edges and faces (the cage's right-click menu has
         // these too). Blender's keys where the view leaves them free; E and

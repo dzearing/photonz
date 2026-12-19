@@ -445,6 +445,11 @@ extension ModelerBody {
             for (id, members) in s { list[id + shift] = members.map { $0 + shift } }
             out.skinJoins = list
         }
+        if let f = other.finishes, !f.isEmpty {
+            var list = out.finishes ?? [:]
+            for (id, finish) in f { list[id + shift] = finish.shifted(by: shift) }
+            out.finishes = list
+        }
         for (id, name) in other.names ?? [:] where !(out.names ?? [:]).values.contains(name) { out.name(id + shift, name) }
         if let d = other.divisions, !d.isEmpty { out.divisions = (out.divisions ?? []) + d }
         out.nextID = shift + other.nextID
@@ -487,6 +492,7 @@ extension ModelerBody {
         taken.cages = nil
         taken.skins = nil
         taken.skinJoins = nil
+        taken.finishes = nil
         taken.names = nil
         taken.divisions = nil
         left.vertices = vertices.filter { !vs.contains($0.key) }
@@ -510,6 +516,7 @@ extension ModelerBody {
         out.paths = curves.paths
         out.cages = curves.cages
         out.skins = skins?.mapValues { $0.moved(motion) }
+        out.finishes = finishes?.mapValues { $0.moved(motion) }
         self = out
     }
 }

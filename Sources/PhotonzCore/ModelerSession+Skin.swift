@@ -19,12 +19,14 @@ import Foundation
 public struct ModelerSkinPick: Hashable, Sendable {
     public var curves: [ModelerSkin.Curve] = []
     public var surfaces: [Int] = []
+    /// Panels cut from a surface, smooth object or sweep (`ModelerFinish`).
+    public var panels: [Int] = []
     /// One point of a drawn curve, as its `anchors` count.
     public var point: ModelerCurvePoint?
     /// Where each picked surface was clicked: the part Trim keeps.
     public var at: [Int: Vec3] = [:]
     public init() {}
-    public var isEmpty: Bool { curves.isEmpty && surfaces.isEmpty && point == nil }
+    public var isEmpty: Bool { curves.isEmpty && surfaces.isEmpty && panels.isEmpty && point == nil }
 
     /// How many, in words, for the panel and a walk.
     public var countText: String {
@@ -32,6 +34,7 @@ public struct ModelerSkinPick: Hashable, Sendable {
         if point != nil { parts.append("1 point") }
         if !curves.isEmpty { parts.append("\(curves.count) \(curves.count == 1 ? "curve" : "curves")") }
         if !surfaces.isEmpty { parts.append("\(surfaces.count) \(surfaces.count == 1 ? "surface" : "surfaces")") }
+        if !panels.isEmpty { parts.append("\(panels.count) \(panels.count == 1 ? "panel" : "panels")") }
         return parts.joined(separator: ", ")
     }
 }
@@ -51,6 +54,7 @@ public struct ModelerSkinHit: Hashable, Sendable {
         case point(ModelerCurvePoint)
         case curve(ModelerSkin.Curve)
         case surface(Int)
+        case panel(Int)
     }
     public var part: Part
     public var at: Vec3
@@ -62,8 +66,19 @@ public struct ModelerSkinPicker: Sendable {
     let curves: [(curve: ModelerSkin.Curve, run: [Vec3])]
     let points: [(point: ModelerCurvePoint, at: Vec3)]
     let surfaces: [(id: Int, corners: [(Vec3, Vec3, Vec3)], middle: Vec3, reach: Double)]
+    /// What is cut into panels, softened or thickened, as it came out.
+    let pieces: [Piece]
 
-    public var isEmpty: Bool { curves.isEmpty && surfaces.isEmpty }
+    struct Piece: Sendable {
+        let mesh: ModelerPanelMesh
+        let corners: [(Vec3, Vec3, Vec3)]
+        /// What a click on each triangle picks: the panel, else the surface
+        /// it is of, or the edge a soft edge stands for.
+        let parts: [ModelerSkinHit.Part?]
+        let tree: ModelerBoxTree
+    }
+
+    public var isEmpty: Bool { curves.isEmpty && surfaces.isEmpty && pieces.isEmpty }
 
     public init(_ body: ModelerBody) {
         let paths = (body.paths ?? [:]).keys.sorted()
@@ -84,10 +99,38 @@ public struct ModelerSkinPicker: Sendable {
             }
         }
         curves = runs
-        surfaces = body.skinMeshes(detail: .coarse).map { id, m in
+        let done = body.finishedPieces(cageLevel: .view)
+        pieces = done.map { p in
+            let corners = p.mesh.corners, finish = body.finishes?[p.target]
+            let parts = p.owner.map { o -> ModelerSkinHit.Part? in
+                if p.isPanel { return .panel(p.id) }
+                if let b = finish?.blends?[o] { return .curve(b.curve) }
+                return body.skins?[o] != nil ? .surface(o) : nil
+            }
+            let boxes = corners.map { a, b, c in
+                (Vec3(min(a.x, b.x, c.x), min(a.y, b.y, c.y), min(a.z, b.z, c.z)), Vec3(max(a.x, b.x, c.x), max(a.y, b.y, c.y), max(a.z, b.z, c.z)))
+            }
+            return Piece(mesh: p, corners: corners, parts: parts, tree: ModelerBoxTree(boxes))
+        }
+        let apart = body.finishedMembers(Set(done.map(\.target)))
+        surfaces = body.skinMeshes(detail: .coarse).filter { !apart.contains($0.0) }.map { id, m in
             let mid = m.positions.reduce(Vec3.zero, +) * (1 / Double(max(1, m.positions.count)))
             return (id, m.corners, mid, m.positions.reduce(0) { max($0, ($1 - mid).length) })
         }
+    }
+
+    /// What of the cut and thickened pieces the ray meets first, and how far
+    /// along it.
+    func piece(along ray: ModelerRay) -> (part: ModelerSkinHit.Part?, t: Double)? {
+        var best: (ModelerSkinHit.Part?, Double)?
+        for p in pieces {
+            p.tree.visit(ray) { i in
+                let (a, b, c) = p.corners[i]
+                if let t = ModelerPicker.hit(ray, a, b, c), t < (best?.1 ?? .infinity) { best = (p.parts[i], t) }
+                return true
+            }
+        }
+        return best
     }
 
     /// The surface the ray meets first, and how far along it.
@@ -135,14 +178,18 @@ public struct ModelerSkinPicker: Sendable {
     /// Whether a surface stands between the eye and `p`.
     public func isHidden(_ p: Vec3, from eye: Vec3) -> Bool {
         let ray = ModelerRay(origin: eye, direction: p - eye)
-        guard let hit = surface(along: ray) else { return false }
-        return hit.t < (1 - 1e-3) * (p - eye).length / max(ray.direction.length, 1e-12)
+        let far = (p - eye).length
+        // Cut edges sit a hair under what they were cut from, so what hides
+        // one has to be a little clear of it.
+        return min(surface(along: ray)?.t ?? .infinity, (piece(along: ray)?.t).map { $0 * 1.004 } ?? .infinity)
+            < (1 - 1e-3) * far / max(ray.direction.length, 1e-12)
     }
 }
 
 /// The commands a person runs on picked curves and surfaces.
 public enum ModelerSkinCommand: String, CaseIterable, Hashable, Sendable {
     case surface, trim, join, separate, makeSmooth, meetTouching, meetTangent, meetCurvature
+    case cutPanel, soften, putBack
 
     public var title: String {
         switch self {
@@ -154,6 +201,9 @@ public enum ModelerSkinCommand: String, CaseIterable, Hashable, Sendable {
         case .meetTouching: "Touching"
         case .meetTangent: "Tangent"
         case .meetCurvature: "Curvature"
+        case .cutPanel: "Cut Panel"
+        case .soften: "Soften Edge"
+        case .putBack: "Put Panels Back"
         }
     }
 
@@ -175,6 +225,9 @@ public enum ModelerSkinCommand: String, CaseIterable, Hashable, Sendable {
         case .separate: "Pick a joined surface first"
         case .makeSmooth: "Pick a surface first"
         case .meetTouching, .meetTangent, .meetCurvature: "Pick a surface beside another"
+        case .cutPanel: "Pick a curve over a surface"
+        case .soften: "Pick an edge two surfaces share"
+        case .putBack: "No panel is taken out"
         }
     }
 }
@@ -187,6 +240,8 @@ public struct ModelerSkinFacts: Hashable, Sendable {
     public var note: String
     /// The one surface picked, for its finish.
     public var surface: Int?
+    /// The one panel picked, for its finish.
+    public var panel: Int?
     public var area: Double?
     public var length: Double?
     public var position: Vec3?
@@ -196,6 +251,10 @@ public struct ModelerSkinFacts: Hashable, Sendable {
     /// The worst of those edges, measured; nil when there are none.
     public var angle: Double?
     public var bend: Double?
+    /// The one picked edge, when two surfaces share it, as it is softened.
+    public var softened: ModelerSoftSeamFacts?
+    /// One edge two surfaces share is picked: it can be softened.
+    public var softens = false
 }
 
 extension ModelerSession {
@@ -203,7 +262,7 @@ extension ModelerSession {
     /// What the panel says of the pick; nil with no curve or surface picked.
     public var skinFacts: ModelerSkinFacts? {
         guard let pick = skinPick else { return nil }
-        let one = pick.surfaces.count == 1 && pick.curves.isEmpty ? pick.surfaces.first : nil
+        let one = pick.surfaces.count == 1 && pick.curves.isEmpty && pick.panels.isEmpty ? pick.surfaces.first : nil
         var out = ModelerSkinFacts(title: "Picked", note: pick.countText, surface: one)
         func run(_ c: ModelerSkin.Curve) -> Double {
             (skinPicker.curves.first { $0.curve == c }?.run).map { r in zip(r, r.dropFirst()).reduce(0) { $0 + ($1.1 - $1.0).length } } ?? 0
@@ -212,6 +271,16 @@ extension ModelerSession {
             out.title = "Point"
             out.note = ""
             out.position = skinPoints(pick).first
+            return out
+        }
+        if !pick.panels.isEmpty {
+            if pick.curves.isEmpty, pick.surfaces.isEmpty { out.title = pick.panels.count == 1 ? "Panel" : "Panels" }
+            let mine = skinPicker.pieces.filter { $0.mesh.isPanel && pick.panels.contains($0.mesh.id) }
+            out.area = mine.reduce(0) { $0 + $1.mesh.area }
+            if out.title == "Panel", let id = pick.panels.first {
+                out.panel = id
+                out.note = body.names?[id] ?? ""
+            }
             return out
         }
         if pick.surfaces.isEmpty {
@@ -225,6 +294,8 @@ extension ModelerSession {
             if let one { out.note = body.names?[one] ?? body.skins?[one]?.kind.word.capitalized ?? "" }
             out.area = body.skinMeshes().filter { pick.surfaces.contains($0.0) }.reduce(0) { $0 + $1.1.area }
         }
+        out.softened = softSeam
+        out.softens = out.softened != nil || seamInHand != nil
         let seams = meets(pick)
         if !seams.isEmpty {
             out.meeting = pickedMeeting
@@ -242,10 +313,17 @@ extension ModelerSession {
     /// behind a face, unless the view sees through.
     public func skinUnder(_ ray: ModelerRay) -> ModelerSkinHit? {
         guard !skinPicker.isEmpty else { return nil }
-        let surface = skinPicker.surface(along: ray)
-        let solid = min(picker.face(along: ray)?.t ?? .infinity, cagePicker.surface(along: ray)?.t ?? .infinity)
-        let wall = seesThrough ? .infinity : min(surface?.t ?? .infinity, solid)
-        let skin = surface.flatMap { $0.t <= solid * 1.0001 ? ModelerSkinHit(part: .surface($0.id), at: ray.point(at: $0.t)) : nil }
+        var surface = skinPicker.surface(along: ray).map { (part: ModelerSkinHit.Part?.some(.surface($0.id)), t: $0.t) }
+        if let p = skinPicker.piece(along: ray), p.t < (surface?.t ?? .infinity) { surface = p }
+        let cage = cagePicker.surface(along: ray)
+        // A smooth object under its own panels is not what hides them.
+        let cut = cage.flatMap { body.finishes?[$0.cage] } != nil ? 1.01 : 1
+        let solid = min(picker.face(along: ray)?.t ?? .infinity, (cage?.t ?? .infinity) * cut)
+        let wall = seesThrough ? .infinity : min(surface?.t ?? .infinity, solid) * (surface?.part == nil ? 1 : 1.004)
+        let skin = surface.flatMap { s -> ModelerSkinHit? in
+            guard let part = s.part, s.t <= solid * 1.0001 else { return nil }
+            return ModelerSkinHit(part: part, at: ray.point(at: s.t))
+        }
         switch pickMode {
         case .vertex?: return skinPicker.point(along: ray, wall: wall, of: nil)
         case .edge?: return skinPicker.curve(along: ray, wall: wall)
@@ -288,6 +366,9 @@ extension ModelerSession {
             out.point = nil
             settle(&out.surfaces, id)
             out.at[id] = out.surfaces.contains(id) ? hit.at : nil
+        case .panel(let id):
+            out.point = nil
+            settle(&out.panels, id)
         }
         return out.isEmpty ? nil : out
     }
@@ -309,6 +390,7 @@ extension ModelerSession {
         case .point(let p): skinPick?.point == p
         case .curve(let c): skinPick?.curves.contains(c) == true
         case .surface(let id): skinPick?.surfaces.contains(id) == true
+        case .panel(let id): skinPick?.panels.contains(id) == true
         }
         if !held { setSkinPick(applying(hit, .replace)) }
     }
@@ -324,6 +406,7 @@ extension ModelerSession {
     func fitting(_ pick: ModelerSkinPick, _ body: ModelerBody) -> ModelerSkinPick? {
         var out = pick
         out.surfaces = pick.surfaces.filter { body.skins?[$0] != nil }
+        out.panels = pick.panels.filter { id in (body.finishes ?? [:]).values.contains { $0.panels?[id].map { $0.gone != true } ?? false } }
         out.curves = pick.curves.filter { c in
             switch c {
             case .path(let id): body.paths?[id] != nil
@@ -349,6 +432,7 @@ extension ModelerSession {
     public var skinMarks: SkinMarks {
         var out = SkinMarks()
         let shown = preview ?? body
+        func panel(_ id: Int) -> [[Vec3]] { skinPicker.pieces.first { $0.mesh.isPanel && $0.mesh.id == id }?.mesh.mesh.edgeLines ?? [] }
         func outline(_ id: Int, _ body: ModelerBody) -> [[Vec3]] {
             // Coarse only while it is dragged, as the surface is drawn then.
             body.skinMeshes(detail: preview == nil ? .standard : .coarse).first { $0.0 == id }?.1.edgeLines ?? []
@@ -361,7 +445,7 @@ extension ModelerSession {
             (body.paths?[p.path]?.anchors).flatMap { $0.indices.contains(p.index) ? $0[p.index] : nil }
         }
         if let pick = skinPick {
-            out.picked = pick.curves.map { run($0, shown) } + pick.surfaces.flatMap { outline($0, shown) }
+            out.picked = pick.curves.map { run($0, shown) } + pick.surfaces.flatMap { outline($0, shown) } + pick.panels.flatMap(panel)
             for case .path(let id) in pick.curves { out.points += shown.paths?[id]?.anchors ?? [] }
             if let p = pick.point {
                 out.hot = at(p, shown)
@@ -376,6 +460,8 @@ extension ModelerSession {
             if skinPick?.curves.contains(c) != true { out.hover = [run(c, body)] }
         case .surface(let id):
             if skinPick?.surfaces.contains(id) != true { out.hover = outline(id, body) }
+        case .panel(let id):
+            if skinPick?.panels.contains(id) != true { out.hover = panel(id) }
         }
         return out
     }
@@ -387,7 +473,7 @@ extension ModelerSession {
     public func skinGrab(_ ray: ModelerRay) -> ModelerSkinHit? {
         guard tool == .select, draft == nil, let hit = skinUnder(ray) else { return nil }
         switch hit.part {
-        case .surface, .curve(.side): return nil
+        case .surface, .panel, .curve(.side): return nil
         case .point, .curve(.path): return hit
         }
     }
@@ -397,7 +483,7 @@ extension ModelerSession {
         let held: Bool = switch hit.part {
         case .point(let p): skinPick?.point == p
         case .curve(let c): skinPick?.curves.contains(c) == true && skinPick?.point == nil
-        case .surface: false
+        case .surface, .panel: false
         }
         if !held { setSkinPick(applying(hit, shiftHeld ? .add : .replace)) }
         guard let pick = skinPick else { return }
@@ -457,6 +543,8 @@ extension ModelerSession {
         if pick.point != nil { return skinPoints(pick) }
         return skinPicker.curves.filter { pick.curves.contains($0.curve) }.flatMap(\.run)
             + skinPicker.surfaces.filter { pick.surfaces.contains($0.id) }.flatMap { $0.corners.flatMap { [$0.0, $0.1, $0.2] } }
+            + skinPicker.pieces.filter { p in p.mesh.isPanel ? pick.panels.contains(p.mesh.id) : !Set(p.mesh.owner).isDisjoint(with: pick.surfaces) }
+                .flatMap(\.mesh.mesh.positions)
     }
 
     /// The step `pick` moved by `motion` is.
@@ -481,8 +569,15 @@ extension ModelerSession {
     /// The steps `command` makes of the pick; nil when the pick does not suit
     /// it.
     public func skinCommand(_ command: ModelerSkinCommand) -> [ModelerStep]? {
+        switch command {
+        case .cutPanel: return cutPanelSteps()
+        case .soften: return softenSeamStep()
+        case .putBack: return putBackSteps()
+        default: break
+        }
         guard let pick = skinPick else { return nil }
         switch command {
+        case .cutPanel, .soften, .putBack: return nil
         case .surface:
             guard suits(.surface) else { return nil }
             return [.skin(.make(body.skinDraft(through: pick.curves), name: nil, reshape: nil))]
@@ -515,8 +610,12 @@ extension ModelerSession {
     /// Whether the pick is the kind of thing `command` works on: quick, for a
     /// menu (`skinCommand` works the steps out).
     public func suits(_ command: ModelerSkinCommand) -> Bool {
+        if command == .putBack { return !panelsTakenOut.isEmpty }
         guard let pick = skinPick else { return false }
         switch command {
+        case .cutPanel: return !newCuts(pick).isEmpty && (body.skins != nil || body.sweeps?.isEmpty == false || body.cages?.isEmpty == false)
+        case .soften: return seamInHand != nil && softSeam == nil
+        case .putBack: return false
         case .surface:
             if pick.curves.count == 1, case .path(let id) = pick.curves[0] { return body.paths?[id]?.closed == true }
             return pick.curves.count >= 1
@@ -587,7 +686,7 @@ extension ModelerSession {
     /// is made from.
     var skinDeletion: [ModelerStep]? {
         guard let pick = skinPick else { return nil }
-        var steps: [ModelerStep] = []
+        var steps: [ModelerStep] = pick.panels.map { .finish(.panel(.id($0), open: true, name: nil)) }
         // One made from or matched to another goes before it.
         var left = Set(pick.surfaces)
         while !left.isEmpty {
@@ -595,7 +694,13 @@ extension ModelerSession {
             steps.append(.skin(.erase(.id(id))))
             left.remove(id)
         }
-        if pick.point == nil { for case .path(let id) in pick.curves { steps.append(.erasePath(id)) } }
+        if pick.point == nil {
+            for case .path(let id) in pick.curves {
+                // What was cut along it is whole again.
+                for f in (body.finishes ?? [:]).values { for (k, c) in f.cuts ?? [:] where c.path == id { steps.append(.finish(.uncut(k))) } }
+                steps.append(.erasePath(id))
+            }
+        }
         guard !steps.isEmpty else { return nil }
         var trial = body
         return (try? trial.run(steps)) == nil ? nil : steps

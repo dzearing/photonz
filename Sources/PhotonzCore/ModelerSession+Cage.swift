@@ -64,13 +64,20 @@ extension ModelerSession {
         let wall = seesThrough ? .infinity : min(surface?.t ?? .infinity, solid)
         var face: ModelerCageHit? {
             guard let surface, surface.t <= solid * 1.0001 else { return nil }
+            // A panel cut from it comes first, unless faces are what is
+            // being picked.
+            if pickMode == nil, let p = skinPicker.piece(along: ray), case .panel? = p.part, p.t <= surface.t * 1.01 { return nil }
             return surface
         }
         switch pickMode {
         case .vertex?: return cagePicker.point(along: ray, wall: wall)
         case .edge?: return cagePicker.edge(along: ray, wall: wall)
         case .face?: return face
-        case nil: return cagePicker.edge(along: ray, wall: wall) ?? face
+        case nil:
+            // A curve drawn in front of it (the outline to cut a panel by)
+            // is what is clicked, not the body behind.
+            if skinPicker.curve(along: ray, wall: wall) != nil { return nil }
+            return cagePicker.edge(along: ray, wall: wall) ?? face
         }
     }
 

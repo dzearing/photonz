@@ -51,15 +51,65 @@ public struct ModelerSoftening: Hashable, Codable, Sendable {
     /// 0.5 is a true circular round; toward 0 flatter (0 a straight cut),
     /// toward 1 fuller (toward the sharp edge).
     public var profile: Double
+    /// Round: radii typed at places along the edge, 0 its start and 1 its
+    /// end, changing smoothly between them; `size` is the largest. Nil is one
+    /// radius all along.
+    public var radii: [ModelerRadius]?
+    /// Round: it leaves each face already as flat as the face is, so a
+    /// reflection runs across with no kink, rather than as a plain arc.
+    public var matchesBend: Bool?
 
-    public init(_ shape: Shape = .round, size: Double, segments: Int? = nil, profile: Double = 0.5) {
+    public init(_ shape: Shape = .round, size: Double, segments: Int? = nil, profile: Double = 0.5,
+                radii: [ModelerRadius]? = nil, matchesBend: Bool? = nil) {
         self.shape = shape
         self.size = size
         self.segments = segments
         self.profile = profile
+        self.radii = radii
+        self.matchesBend = matchesBend
     }
 
+    /// The radii, each as a part of `size`, so one clamped is clamped along
+    /// its whole length.
+    var along: [ModelerRadius]? {
+        guard shape == .round, let r = radii, let most = r.map(\.radius).max(), most > 0, r.contains(where: { abs($0.radius - most) > 1e-12 }) else { return nil }
+        return r.map { ModelerRadius(at: $0.at, radius: $0.radius / most) }
+    }
+    /// The radius at each place it was typed at, as built.
+    public var radiiBuilt: [ModelerRadius]? { along.map { $0.map { ModelerRadius(at: $0.at, radius: $0.radius * size) } } }
+
     public static let defaultProfile = 0.5
+
+    /// The round on one part of its edge, from `lo` to `hi` along it, when
+    /// the edge is cut in two: its radii there, read off the whole.
+    func part(_ lo: Double, _ hi: Double) -> ModelerSoftening {
+        guard let built = radiiBuilt, hi - lo > 1e-9 else { return self }
+        var ts = built.map(\.at).filter { $0 > lo + 1e-9 && $0 < hi - 1e-9 }
+        for k in 0...8 { let t = lo + (hi - lo) * Double(k) / 8; if !ts.contains(where: { abs($0 - t) < 1e-6 }) { ts.append(t) } }
+        return with(ts.sorted().map { ModelerRadius(at: min(max(($0 - lo) / (hi - lo), 0), 1), radius: ModelerRadius.read(built, at: $0)) })
+    }
+
+    /// The same round on its edge walked the other way.
+    var turned: ModelerSoftening {
+        radiiBuilt.map { with($0.reversed().map { ModelerRadius(at: 1 - $0.at, radius: $0.radius) }) } ?? self
+    }
+
+    /// The round on an edge and the one straight after it, as one round on
+    /// both, the first as far as `t`.
+    func joined(to next: ModelerSoftening, at t: Double) -> ModelerSoftening {
+        guard radiiBuilt != nil || next.radiiBuilt != nil else { return self }
+        let a = radiiBuilt ?? [ModelerRadius(at: 0, radius: size), ModelerRadius(at: 1, radius: size)]
+        let b = next.radiiBuilt ?? [ModelerRadius(at: 0, radius: next.size), ModelerRadius(at: 1, radius: next.size)]
+        return with(a.map { ModelerRadius(at: $0.at * t, radius: $0.radius) }
+            + b.filter { $0.at > 1e-6 }.map { ModelerRadius(at: t + $0.at * (1 - t), radius: $0.radius) })
+    }
+
+    private func with(_ r: [ModelerRadius]) -> ModelerSoftening {
+        var out = self
+        out.radii = r
+        out.size = r.map(\.radius).max() ?? size
+        return out
+    }
 }
 
 /// A round an edit took off because it could no longer be built: the edge it
@@ -173,6 +223,9 @@ extension ModelerBody {
     @discardableResult
     public mutating func soften(_ edgeIDs: [Int], _ softening: ModelerSoftening) throws -> ModelerSoftenResult {
         guard softening.size.isFinite, softening.size > 0 else { throw ModelerError.zeroDistance }
+        if let r = softening.radii, r.isEmpty || !r.allSatisfy({ $0.radius.isFinite && $0.radius > 0 && $0.at >= 0 && $0.at <= 1 }) {
+            throw ModelerError.wouldBreak("radii along an edge are each above 0, at places from 0 (its start) to 1 (its end)")
+        }
         let ids = Array(Set(edgeIDs)).sorted()
         guard !ids.isEmpty else { throw ModelerError.nothingPicked }
         var problems: [String] = []
@@ -196,11 +249,18 @@ extension ModelerBody {
         }
         softenings = map
         pruneSoftenings()
+        // A radius that changes along an edge can meet a neighbour of another
+        // radius and fold over itself at the corner: it is drawn and read.
+        let changes = softenings?.values.contains { $0.along != nil } == true
+        let detail: ModelerDetail = changes ? .standard : .coarse
+        let foldsBefore = changes ? Self.folds(saved.softened(detail: detail)) : 0
         // Shrink what does not fit where softened edges meet.
         for _ in 0..<8 {
-            let built = softened(detail: .coarse)
+            let built = softened(detail: detail)
             let bad = built.dropped.intersection(good)
-            if built.isSound && bad.isEmpty { return ModelerSoftenResult(edges: good, clamped: clamped) }
+            if built.isSound && bad.isEmpty, !changes || (isWhole(built) && Self.folds(built) <= foldsBefore && isWhole(softened(detail: .coarse))) {
+                return ModelerSoftenResult(edges: good, clamped: clamped)
+            }
             let shrink = bad.isEmpty ? Set(good) : bad
             for id in shrink {
                 guard var s = softenings?[id] else { continue }
@@ -210,7 +270,16 @@ extension ModelerBody {
             }
         }
         self = saved
-        throw ModelerError.wouldBreak("the edges meet in a way the round cannot follow yet")
+        throw ModelerError.wouldBreak(changes ? "a radius that changes along an edge folds over where it meets a round of another radius: give the edges that meet there the same radius at that corner"
+                                      : "the edges meet in a way the round cannot follow yet")
+    }
+
+    /// How many triangles of a softened body as drawn face the wrong way.
+    static func folds(_ built: ModelerSoftened) -> Int {
+        built.triangles.count { t in
+            let (a, b, c) = t.p
+            return (b - a).cross(c - a).dot(t.n.0 + t.n.1 + t.n.2) < 0
+        }
     }
 
     /// Makes `edgeIDs` sharp again.
@@ -338,13 +407,49 @@ extension ModelerBody {
         var weight: Double
         var segments: Int
         var shape: ModelerSoftening.Shape
+        /// The radius along it as a part of `radius`; nil is one radius.
+        var along: [ModelerRadius]? = nil
+        var matchesBend = false
+
+        /// How far back it meets each face `t` along it.
+        func setback(_ t: Double) -> Double { along.map { setback * ModelerRadius.read($0, at: t) } ?? setback }
+        /// How far back it is at one of its two ends.
+        func setback(at v: Int) -> Double { setback(v == start ? 0 : 1) }
 
         /// The section's point at `u` (0 on the left face, 1 on the right)
         /// with the edge's corner at `m`.
-        func point(_ u: Double, at m: Vec3) -> Vec3 {
-            let p0 = m + wL * setback, p2 = m + wR * setback
+        func point(_ u: Double, at m: Vec3, back given: Double? = nil) -> Vec3 {
+            let back = given ?? setback
+            let p0 = m + wL * back, p2 = m + wR * back
+            if matchesBend {
+                // Flat to the second order where it leaves each face.
+                var w = [p0, p0 + (m - p0) * 0.36, p0 + (m - p0) * 0.76, p2 + (m - p2) * 0.76, p2 + (m - p2) * 0.36, p2]
+                for r in stride(from: 5, to: 0, by: -1) { for k in 0..<r { w[k] = w[k] * (1 - u) + w[k + 1] * u } }
+                return w[0]
+            }
             let a = (1 - u) * (1 - u), b = 2 * u * (1 - u) * weight, c = u * u
             return (p0 * a + m * b + p2 * c) / (a + b + c)
+        }
+
+        /// A place on it, `u` across and `t` along, and the way it faces there.
+        func place(_ u: Double, along t: Double) -> (p: Vec3, n: Vec3) { place(u, row(t)) }
+
+        /// What every place at `t` along it shares.
+        struct Row { var t: Double, back: Double, before: Double, after: Double, run: Double }
+        func row(_ t: Double) -> Row {
+            let (x, y) = (max(0, t - 1e-4), min(1, t + 1e-4))
+            return Row(t: t, back: setback(t), before: setback(x), after: setback(y), run: (b - a).length * (y - x))
+        }
+
+        func place(_ u: Double, _ row: Row) -> (p: Vec3, n: Vec3) {
+            let back = row.back, p = point(u, at: a + (b - a) * row.t, back: back)
+            if u <= 0 { return (p, nL) }
+            if u >= 1 { return (p, nR) }
+            let h = 1e-4
+            let way = point(u + h, at: .zero, back: back) - point(u - h, at: .zero, back: back)
+            let on = d * row.run + point(u, at: .zero, back: row.after) - point(u, at: .zero, back: row.before)
+            let n = way.cross(on).normalized
+            return (p, n.dot(nL.mixed(with: nR, by: u)) < 0 ? n * -1 : n)
         }
 
         /// The section's sample parameters, 0 to 1.
@@ -401,7 +506,8 @@ extension ModelerBody {
         }
         return SoftEdge(id: id, start: e.start, end: e.end, a: a, b: b, d: d, left: lu.face, right: ru.face,
                         nL: pl.normal, nR: pr.normal, wL: wL, wR: wR, theta: theta, setback: setback,
-                        radius: radius, weight: weight, segments: n, shape: s.shape)
+                        radius: radius, weight: weight, segments: n, shape: s.shape, along: s.along,
+                        matchesBend: s.shape == .round && s.matchesBend == true)
     }
 }
 
@@ -762,7 +868,7 @@ extension ModelerBody {
             for i in list.indices {
                 let c = list[i]
                 guard case .plane(let pl)? = faces[c.face]?.surface else { out.dropped.formUnion(softAt(v, soft)); continue }
-                let tIn = soft[c.edgeIn]?.setback ?? 0, tOut = soft[c.edgeOut]?.setback ?? 0
+                let tIn = soft[c.edgeIn]?.setback(at: v) ?? 0, tOut = soft[c.edgeOut]?.setback(at: v) ?? 0
                 // An arc meeting a softened edge is not followed yet.
                 if case .arc? = edges[c.edgeIn]?.curve { out.dropped.formUnion(softAt(v, soft)) }
                 if case .arc? = edges[c.edgeOut]?.curve { out.dropped.formUnion(softAt(v, soft)) }
@@ -837,7 +943,7 @@ extension ModelerBody {
                     planeN = planeN.normalized
                 }
                 func onEnd(_ u: Double) -> Vec3 {
-                    let q = g.point(u, at: pv)
+                    let q = g.point(u, at: pv, back: g.setback(at: v))
                     let s = planeN.dot(planeP - q) / planeN.dot(dv)
                     return q + dv * s
                 }
@@ -856,6 +962,9 @@ extension ModelerBody {
         if !out.dropped.isEmpty { return out }
 
         // 3. The strips.
+        // Where one whose radius changes meets its left and right face,
+        // between its ends.
+        var between: [Int: (left: [Vec3], right: [Vec3])] = [:]
         for g in soft.values.sorted(by: { $0.id < $1.id }) {
             guard let e0 = ends[g.id]?[g.start], let e1 = ends[g.id]?[g.end] else { continue }
             for (k, u) in g.params.enumerated() where (e1[k] - e0[k]).dot(g.d) < -tol * 100 {
@@ -863,6 +972,24 @@ extension ModelerBody {
                 out.sound = false
             }
             let us = g.params
+            if let places = stations(g, from: e0, to: e1, detail), g.shape == .round {
+                // The radius changes along it: a section at each place.
+                let l = (g.b - g.a).length
+                var rows: [[(Vec3, Vec3)]] = []
+                func end(_ e: [Vec3]) -> [(Vec3, Vec3)] {
+                    us.indices.map { (e[$0], g.place(us[$0], along: min(max((e[$0] - g.a).dot(g.d) / l, 0), 1)).n) }
+                }
+                rows = [end(e0)] + places.map { t in let row = g.row(t); return us.map { g.place($0, row) } } + [end(e1)]
+                let owner = ModelerSoftened.Owner.round(edge: g.id, face: g.left)
+                for (x, y) in zip(rows, rows.dropFirst()) { for k in 0..<(us.count - 1) {
+                    Self.addOriented(&out.triangles, owner, x[k], y[k], y[k + 1])
+                    Self.addOriented(&out.triangles, owner, x[k], y[k + 1], x[k + 1])
+                } }
+                between[g.id] = (rows.dropFirst().dropLast().map { $0[0].0 }, rows.dropFirst().dropLast().map { $0[us.count - 1].0 })
+                out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.left), rows.map { $0[0].0 }))
+                out.pieces.append(ModelerSoftLine(.side(edge: g.id, face: g.right), rows.map { $0[us.count - 1].0 }))
+                continue
+            }
             for k in 0..<(us.count - 1) {
                 let a0 = e0[k], a1 = e0[k + 1], b0 = e1[k], b1 = e1[k + 1]
                 let n0: Vec3, n1: Vec3
@@ -979,6 +1106,7 @@ extension ModelerBody {
                     }
                     let s = samples(of: c, detail: detail)
                     if s.count > 2 { pts += s.dropFirst().dropLast() }
+                    if let b = between[c.edge] { pts += c.forward ? b.left : b.right.reversed() }
                 }
                 // Drop repeats.
                 var clean: [Vec3] = []
@@ -1030,6 +1158,18 @@ extension ModelerBody {
             }
         }
         return out
+    }
+
+    /// Where a round whose radius changes is cut across, between its ends;
+    /// nil for one radius.
+    private func stations(_ g: SoftEdge, from e0: [Vec3], to e1: [Vec3], _ detail: ModelerDetail) -> [Double]? {
+        guard let along = g.along else { return nil }
+        let l = (g.b - g.a).length
+        let lo = (e0.map { ($0 - g.a).dot(g.d) / l }.max() ?? 0) + 0.004, hi = (e1.map { ($0 - g.a).dot(g.d) / l }.min() ?? 1) - 0.004
+        let n = detail.maxAngle > 0.1 ? 12 : 40
+        var ts = along.map(\.at).filter { $0 > lo && $0 < hi }
+        for k in 1..<n { let t = Double(k) / Double(n); if t > lo, t < hi, !ts.contains(where: { abs($0 - t) < 0.004 }) { ts.append(t) } }
+        return ts.sorted()
     }
 
     /// The softened edges meeting at `v`.

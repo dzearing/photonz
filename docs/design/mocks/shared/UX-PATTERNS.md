@@ -2000,6 +2000,9 @@ while one is picked, each also in Edit ▸ Tools and the right-click menu:
 | Surface | ⇧S | S is Scale; Shift makes it the surface through the picked curves |
 | Trim | ⇧T | T is the tape measure; Rhino's Trim is a word, not a key |
 | Join | J | Rhino's ⌘J, bare because ⌘J duplicates in Photonz |
+| Cut Panel | ⇧P | P is Push/Pull; Shift makes it the panel cut along the picked curve (2026-12-19) |
+| Shell | ⇧H | H is the Hand; Shift hollows the solid, the picked flat faces left open (2026-12-19) |
+| Soften Edge, Put Panels Back | none | Both stand in the panel and the right-click menu of what they work on |
 | Separate, Meet ▸ Touching, Tangent, Curvature | none | Meet is also the panel's Meets menu, where what the edge measures is shown |
 
 ---

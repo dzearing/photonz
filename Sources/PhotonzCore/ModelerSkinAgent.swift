@@ -131,7 +131,7 @@ extension AgentTools {
 
     /// Schema for the steps on curves and surfaces, merged into model_solid's.
     static let skinStepSchema: [String: AgentJSON] = [
-        "as": ["type": "string", "description": "With drawPath or surface: a name to call it by from now on (\"shoulder\"), in later steps of the same call and in later calls. A named path is a curve to make surfaces from."],
+        "as": ["type": "string", "description": "With drawPath, surface, smooth or followPath: a name to call it by from now on (\"shoulder\"), in later steps of the same call and in later calls. A named path is a curve to make surfaces from."],
         "surface": ["type": ["string", "integer"], "description": "Make a smooth surface from curves, tied to them: loft (curves: two or more cross-sections in order, all open or all closed, starts matched by themselves; \"ends\": true fills a closed loft's two ends and joins all three into a solid; \"turn\": fractions, one per section, to twist the match), rails (rails: two curves; curves: one or more sections running from rail to rail; \"keepHeight\": true so a section does not grow taller where the rails open out), network (curves: two crossing sets in any order, every one crossing all the others' set, the surface passes through all), or fill (curves: one closed curve, or two to 24 that close a loop end to end: four edges, three). Add \"meet\" for how it joins its neighbours, \"as\" to name it, \"reshape\": a surface's id or name to make that one again from new curves. Or give a surface's id or name with meet alone to change how it meets. In curves, a curve is a drawn one's id or name, {\"surface\": id or name, \"side\": \"start\"} for a surface's own edge, or drawn right there as a path's list ({\"path\": [...], \"closed\": true} for a closed one). Surfaces share an edge only when both are made from the same curve. The answer's surfaces list sides and area, seams how each shared edge measures, joins whether a join is closed."],
         "curves": ["type": "array", "minItems": 1],
         "rails": ["type": "array", "minItems": 2, "maxItems": 2],
@@ -153,6 +153,33 @@ extension AgentTools {
         "to": ["type": "array", "items": ["type": "number"]],
     ]
 
+    /// A surface (or a panel, join, smooth object or sweep) as a step names it,
+    /// and a curve.
+    static func surfaceChoice(_ raw: AgentJSON?) -> ModelerSkinChoice? {
+        if let id = raw?.intValue { return .id(id) }
+        guard let word = raw?.stringValue, !word.isEmpty else { return nil }
+        return word.lowercased() == "last" ? .last : Int(word).map { .id($0) } ?? .named(word)
+    }
+
+    static func curveChoice(_ raw: AgentJSON?) -> Result<ModelerCurveChoice, AgentToolError> {
+        guard let raw else { return .failure(AgentToolError("say which curve: " + curveWords + ".")) }
+        if let id = raw.intValue { return .success(.id(id)) }
+        if let name = raw.stringValue { return .success(Int(name).map { .id($0) } ?? .named(name)) }
+        if let o = raw.objectValue, let s = o["surface"] {
+            guard let chosen = surfaceChoice(s), let word = o["side"]?.stringValue ?? o["side"]?.intValue.map(String.init), let side = ModelerSkin.side(word) else {
+                return .failure(AgentToolError("a surface's edge is {\"surface\": its id or name, \"side\": start, right, end, left, 5, or trim 1}, as the answer's surfaces list them."))
+            }
+            return .success(.side(chosen, side))
+        }
+        let o = raw.objectValue
+        let closed = o?["closed"]?.boolValue ?? false
+        return pathValue(o?["path"] ?? raw, closed: closed).map {
+            var p = $0
+            p.closed = closed
+            return .drawn(p)
+        }.mapError { AgentToolError(curveWords + ": " + $0.message) }
+    }
+
     /// A step on curves or surfaces; nil when `step` is some other step.
     static func skinStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError>? {
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
@@ -161,29 +188,8 @@ extension AgentTools {
             guard let xs = raw?.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else { return nil }
             return Vec3(xs[0], xs[1], xs[2])
         }
-        func surface(_ raw: AgentJSON?) -> ModelerSkinChoice? {
-            if let id = raw?.intValue { return .id(id) }
-            guard let word = raw?.stringValue, !word.isEmpty else { return nil }
-            return word.lowercased() == "last" ? .last : Int(word).map { .id($0) } ?? .named(word)
-        }
-        func curve(_ raw: AgentJSON?) -> Result<ModelerCurveChoice, AgentToolError> {
-            guard let raw else { return .failure(AgentToolError("say which curve: " + curveWords + ".")) }
-            if let id = raw.intValue { return .success(.id(id)) }
-            if let name = raw.stringValue { return .success(Int(name).map { .id($0) } ?? .named(name)) }
-            if let o = raw.objectValue, let s = o["surface"] {
-                guard let chosen = surface(s), let word = o["side"]?.stringValue ?? o["side"]?.intValue.map(String.init), let side = ModelerSkin.side(word) else {
-                    return .failure(AgentToolError("a surface's edge is {\"surface\": its id or name, \"side\": start, right, end, left, 5, or trim 1}, as the answer's surfaces list them."))
-                }
-                return .success(.side(chosen, side))
-            }
-            let o = raw.objectValue
-            let closed = o?["closed"]?.boolValue ?? false
-            return pathValue(o?["path"] ?? raw, closed: closed).map {
-                var p = $0
-                p.closed = closed
-                return .drawn(p)
-            }.mapError { AgentToolError(curveWords + ": " + $0.message) }
-        }
+        func surface(_ raw: AgentJSON?) -> ModelerSkinChoice? { surfaceChoice(raw) }
+        func curve(_ raw: AgentJSON?) -> Result<ModelerCurveChoice, AgentToolError> { curveChoice(raw) }
         func curves(_ key: String) -> Result<[ModelerCurveChoice], AgentToolError> {
             var out: [ModelerCurveChoice] = []
             for (i, raw) in (step[key]?.arrayValue ?? []).enumerated() {

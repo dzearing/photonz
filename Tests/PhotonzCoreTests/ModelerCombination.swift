@@ -17,6 +17,7 @@ import Foundation
 /// The basic tools, as the steps model_solid takes for them.
 enum ComboTool: String, CaseIterable, Sendable {
     case line, closeLoop, rectangle, circle, pushPull, move, rotate, scale, offset, followPath, round, bevel, split, erase, delete, surface
+    case shell, changingRound, cutPanel, thicken
 }
 
 /// What a combination starts from.
@@ -205,6 +206,19 @@ enum Combo {
             let e = pick(ModelerPickFacts.edges(of: id, in: b).sorted())
             return .delete(pick([[.edge(e)], [.face(id)], [.face(id), .edge(e)]]))
         }
+        if tool == .cutPanel || tool == .thicken {
+            // The blended sweep, or the solid the surface tool joined; what
+            // is all flat faces says why it takes neither.
+            guard let on = (b.skinJoins ?? [:]).keys.min() ?? (b.sweeps ?? [:]).keys.min() ?? id, let (lo, hi) = b.bounds(detail: .coarse) else { return nil }
+            if tool == .thicken { return .finish(.thicken(.id(on), by: pick([0.01, 0.02, -0.02]))) }
+            // Sawn across, one way or another.
+            let m = (lo + hi) * 0.5, e = hi - lo
+            let (a, z, along) = pick([(Vec3(lo.x - 1, m.y, m.z), Vec3(hi.x + 1, m.y, m.z), Vec3(0, 0, 1)),
+                                      (Vec3(m.x, m.y, lo.z - 1), Vec3(m.x, m.y, hi.z + 1), Vec3(0, 1, 0)),
+                                      (Vec3(lo.x - 1, m.y + e.y * 0.1, m.z), Vec3(hi.x + 1, m.y + e.y * 0.2, m.z), Vec3(0, 0, 1))])
+            return .finish(.cut(of: .id(on), with: .drawn(ModelerSweepPath(start: a, segments: [.line(to: z)])),
+                                .init(gap: pick([0.02, 0.03, 0.04]), roll: pick([0, 0.005, 0.01])), along: along, through: true, name: nil))
+        }
         guard let id, let f = ComboFace(b, id) else {
             // Steps on the whole model need no face.
             return nil
@@ -259,6 +273,12 @@ enum Combo {
         case .round, .bevel:
             let s = ModelerSoftening(tool == .round ? .round : .bevel, size: pick([0.05, 0.1, 0.2, 0.35]))
             return .soften(pick([.face(.id(id)), .face(.id(id)), .solid(.id(id))]), s)
+        case .changingRound:
+            let k = pick([0.05, 0.1, 0.15])
+            return .soften(pick([.face(.id(id)), .solid(.id(id))]),
+                           ModelerSoftening(.round, size: 2 * k, radii: [.init(at: 0, radius: k), .init(at: 0.5, radius: 2 * k), .init(at: 1, radius: k)]))
+        case .shell:
+            return .finish(.shell(open: [.id(id)], thickness: pick([0.03, 0.08, -0.05])))
         case .surface:
             // A loft standing on the face, through three four-sided curves
             // drawn in the step itself, its ends filled and joined into a
@@ -276,7 +296,7 @@ enum Combo {
             var draft = ModelerSkinStep.Draft(kind: .loft, curves: [ring(r, 0), ring(r * pick([0.7, 1.1]), h / 2), ring(r * 0.5, h)])
             draft.capped = true
             return .skin(.make(draft, name: nil, reshape: nil))
-        case .erase, .delete:
+        case .erase, .delete, .cutPanel, .thicken:
             return nil
         }
     }
@@ -397,6 +417,19 @@ enum Combo {
             if b.skins?.count != b.skinMeshes(detail: .coarse).filter({ $0.1.area > 0 }).count { out.append("a surface draws nothing") }
         }
         if (before.skins?.count ?? 0) > (b.skins?.count ?? 0) { out.append("a surface is gone") }
+        // What was cut or thickened still works out: an even gap, and every
+        // piece of a thick one closed.
+        for (t, f) in b.finishes ?? [:] {
+            if let why = b.finishProblem(t) {
+                out.append("\(t) is drawn whole: \(why)")
+                continue
+            }
+            for p in b.finishedPieces().filter({ $0.target == t }) where f.thickness != nil && !p.closed { out.append("thick piece \(p.id) of \(t) is open") }
+        }
+        // (Where a cut crosses a hard crease at a slant its two edges come
+        // nearer straight across the fold, and `gaps` says by how much; on a
+        // smooth surface ModelerPanelTests hold it to a tenth of a millimetre.)
+        for g in b.gaps() where g.narrowest < 0.15 * g.asked { out.append("a gap of \(g.asked) pinches to \(g.narrowest)") }
         // Undo and redo keep the body as its stored bytes: the copy must be
         // the same body.
         if ModelerBody(stored: b.stored()) != b { out.append("the stored copy (what undo and redo keep) differs") }

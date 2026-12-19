@@ -59,7 +59,9 @@ for a picture.
 
 ## Machines
 
-A part per piece, grouped as built; 3 to 5 mm gaps; lamps, vents
+A part per piece, grouped as built. Skin panels (doors, hatches, covers) are cut
+from one smooth body with `cutPanel`, 3 to 5 mm gaps and rolled edges
+(`recipes/modeling-surfaces.md`), never drawn apart and butted up. Lamps, vents
 pushed in, not laid on.
 
 ## Animating parts on a video
@@ -92,7 +94,9 @@ was made at, where it rests with no keys. It never passes its own base.
 open faces), `faces`, and when present `sweeps` (`length`, `volume`,
 `blendsInto`, `flatFaces`, any `trimmedAt`), `paths` (drawn paths waiting to be followed)
 and `cages` (smooth objects: points, faces, `closed`, their own `bounds`), and for surfaces made from
-curves `surfaces`, `seams` (how neighbours really meet) and `joins`.
+curves `surfaces`, `seams` (how neighbours really meet) and `joins`; for what is
+cut or thickened `panels`, `gaps` (as measured), `softSeams` and `problems`
+(a cut that no longer lands, drawn whole).
 Check sizes by these, not by a picture.
 
 ## Do, measure, look, fix
@@ -151,4 +155,6 @@ toggle); `modeler_delete`;
 number), `modeler_merge`, `modeler_dissolve`,
 `modeler_bridge`, `modeler_smoothness` `view`, `render`; and on picked curves
 and surfaces `modeler_surface`, `modeler_trim`, `modeler_join`,
-`modeler_separate`, `modeler_meet` `how` touching, tangent or curvature.
+`modeler_separate`, `modeler_meet` `how` touching, tangent or curvature,
+`modeler_cut_panel`, `modeler_soften_edge`, `modeler_put_panels_back`; on
+picked flat faces `modeler_shell` `thickness`.

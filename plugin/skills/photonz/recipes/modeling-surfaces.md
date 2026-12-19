@@ -57,9 +57,37 @@ hard there. Start those curves the way the neighbour's run in.
   `trim 1`, which `fill` can close. `"with": "none"` takes cuts off.
 - `{"join": ["side", "top", "base"]}` sews surfaces along shared edges; with
   none left open it is a solid. `{"unjoin": id}`, `{"eraseSurface": "top"}`.
+- `trim` throws a side away; to keep both as panels, `cutPanel` (below).
 - `{"smooth": ["side", "top"], "density": 8}` turns them into one smooth object
   to pull about by points (`recipes/modeling-smooth.md`); the curves let go.
 - A finish on one surface: `set_model` `surface` `Surface<id>`.
+
+## Doors, hatches and covers: panels with even gaps
+
+Model the whole smooth body first, then cut it: the panels keep its exact
+shape, so a reflection runs on from one to the next. These work on a surface,
+a join, a smooth object and a sweep alike.
+
+- `{"cutPanel": "side", "with": "door line", "gap": 0.004, "roll": 0.002,
+  "as": "door"}`: `with` is a curve drawn flat in front of the body, standing
+  clear of it, and cast straight on. Both edges roll in by `roll` and turn in
+  `depth`. Close the curve, or run it right across; a straight line through
+  both sides of a body takes `"through": true` and `along`. Round its corners,
+  by more than the gap. Lines may cross or meet.
+- `{"thicken": "side", "thickness": 0.01}` gives the sheet a wall, inward
+  (below 0 outward): every panel becomes a solid with edges as deep as it.
+- `{"panel": "door", "open": true}` takes a panel out and leaves the opening
+  (glass or a wheel arch goes there as its own part); false puts it back.
+- `{"cutPanel": cut id, "gap": 0.006}` changes a cut (its id is in `gaps`),
+  `"with": "none"` takes it off. The curve still moves, and the cut follows.
+- A material per panel: `set_model` `surface` `Panel<id>`.
+- Two surfaces meeting in a crease: `{"soften": {"curve": "edge"}, "size":
+  0.03}` joins them with a round, or `"radii": [[0, 0.02], [0.5, 0.06], [1,
+  0.02]]` for one that swells along it; `"meet": "curvature"` so no line shows
+  in a reflection.
+
+Check `gaps` (`narrowest` and `widest` as measured, against `asked`), `panels`
+(one per piece; `volume` when it is closed), `softSeams` and `problems`.
 
 ## Check it
 

@@ -374,6 +374,44 @@ A car body's way: draw its lines, then stretch surfaces through them.
 * **Not yet:** a curve lying exactly on two surfaces' shared trim; a check
   with stripes inside the app (`PHOTONZ_STRIPES` is for tests).
 
+## Panels, gaps, walls and soft edges (built 2026-12-19)
+
+A door is not drawn beside a body, it is cut from it, so its surface stays the
+body's own. `ModelerFinish*.swift`, `ModelerSheet.swift`,
+`ModelerCutField.swift`, `ModelerEdgeBlend.swift`, `ModelerShell.swift`.
+
+* **Kept as a recipe, like a surface.** `body.finishes[target]` holds the cuts
+  (which curve, gap, roll, depth), the panels, a thickness and the soft edges.
+  The target is a surface, a join, a smooth object or a sweep. Moving the curve
+  or the body works it all out again (`finished(_:detail:)`, cached).
+* **How a cut is made.** The curve is cast onto the mesh, the mesh is made
+  finer near it, and everything nearer than gap/2 + roll goes. Each edge then
+  rolls in to a wall gap/2 from the curve, so the gap is the typed width
+  whatever the body does under it. `gaps()` measures the drawn result across
+  its whole length: 3.96 to 4.04 mm for 4 asked over 2.1 m. A cut down a sharp
+  crease stands on the line half way between its two sides
+  (`alongCreases`); one that crosses a hard crease at a slant is nearer
+  straight across the fold there, and the measure says so.
+* **Pieces.** The biggest keeps the target's id and surface name, the others
+  are `Panel<id>`: their own material, `open` to take one out. A panel is known
+  by a place inside it, so it keeps its id as things move.
+* **Thickness** gives every piece a back and walls, and makes it a closed
+  solid; refused, naming the place, where the body bends tighter than the wall.
+  A flat or round solid shells exactly instead (`shell`, real faces).
+* **Soft edge between two surfaces** (`Blend<id>`): a round rolled along the
+  shared curve, radii typed at places along it (`ModelerRadius`, never past the
+  typed ones), tangent (0.0000 degrees) or curvature (bend jump 2 percent,
+  against 113 percent for tangent). A solid's round takes `radii` too; where
+  one meets a round of another radius and would fold, it is refused. An edge
+  cut in two keeps its radii where they were.
+* **By hand.** A picked curve in front of a body: ⇧P cuts. The panel then has
+  Gap, Roll, Depth, Thickness, and Measures as it came out, in millimetres
+  whatever the model's unit. Delete takes a panel out, Put Panels Back undoes
+  that. ⇧H shells with the picked flat faces open. Soften on an edge two
+  surfaces share; Radius Even or Changing.
+* **Agents.** Steps `cutPanel`, `thicken`, `panel`, `shell`, `soften` with
+  `curve`, `radii`, `meet`; answers `panels`, `gaps`, `softSeams`, `problems`.
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the

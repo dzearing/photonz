@@ -52,16 +52,19 @@ it; `"shape": "sharp"` takes it off. Corners where softened edges meet blend
 on their own. Faces stay sharp underneath (ids read as drawn). Split and
 pushPull keep rounds; a shape or offset crossing a round is refused. `softened` lists each
 edge with `size` and `largest` (a size past it was clamped): a full half
-circle (a pill) wants `largest` read first. Straight edges between flat faces only:
+circle (a pill) wants `largest` read first. A radius that
+changes along the edge: `"radii": [[0, r], [0.5, r2], [1, r]]` in place of
+`size`, 0 and 1 its ends; `"meet": "curvature"` leaves each face with no kink
+in a reflection. Straight edges between flat faces only:
 a circle's rim and a sweep's edges are refused, in words.
 
 ## Hollow shells
 
-A thin-walled box or tube: draw the footprint, `offset` it by minus the wall
-thickness, then pull the outer ring (the face with `holes` 1, not `"last"`)
-up to the wall height. A closed-bottom vessel: pull the whole footprint up,
-`offset` its top face inward by the wall, and push that inner face down to
-leave the floor thickness.
+Build the outside solid, then `{"shell": [top face id], "thickness": t}`:
+one even wall all over, open where the named flat faces were (two opposite
+ends make a tube). Below 0 it grows outward and the outside you drew becomes
+the inside. Shell before drawing openings and rounding. Walls of different
+thickness: `offset` a face inward and `pushPull` what is inside it.
 
 ## Openings
 

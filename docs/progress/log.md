@@ -24956,3 +24956,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - A drawn box changes size as the model moves, so anything that computes a place from its size must go through `settleMoves` / `placing` (Core) or `landedBox` (canvas), never a plain offset.
 - A `grip` step now moves the drawn pointer while a take is rolling.
 - Tests: `SolidPlacementGeometryTests`, `SolidPlacementTests` (`PHOTONZ_PLACEMENT_SWEEP=1` for every 15 degrees). Audit: `queue/audits/2026-12-18-placing-a-3d-model-on-the-canvas-has-its-own-cle.json`.
+
+## 2026-12-19: doors cut from one body, walls, and rounds that change along an edge (go loop)
+
+- Cut Panel (Shift P) splits a surface, join, smooth object or sweep along a drawn curve: even gap, rolled edges, each piece its own panel (`Panel<id>`). 3.96 to 4.04 mm for 4 asked over 2.1 m. Thickness gives the pieces walls; Shell (Shift H) hollows a solid exactly.
+- Soft edges between two surfaces, tangent or curvature, with radii typed along them; a solid's rounds take changing radii too.
+- All of it is a recipe worked out again when the curve or body moves: `docs/design/modeler.md`, "Panels, gaps, walls and soft edges".
+- Found by combining tools: a cut down a sharp crease pinched (its walls now stand on the line half way between the two sides); a changing round split by a line started its pattern over in each half; seen from the front, a click on an outline picked the body behind it.
+- A smooth object or sweep can be named where it is made (`as`), so one `model_solid` call can make a body and cut it.
+- Briefs `flap-cut-from-a-smooth-handset` and `sheet-metal-adaptor`. Walk `modeler-panel-cut-by-hand-walk`, in place of the retired `modeler-wedge-turned-square-walk`. Audit: `queue/audits/2026-12-19-panels-and-soft-edges-split-a-surface-along-a-cu.json`.
+- Open: letting go of a drag on a cut body stalls for about half a second (filed).

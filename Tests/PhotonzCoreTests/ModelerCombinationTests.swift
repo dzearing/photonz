@@ -135,6 +135,9 @@ struct ModelerCombinationTests {
                 if target == nil || (g?.next() ?? 0) % 3 == 0, !flats.isEmpty {
                     target = flats[Int((g?.next() ?? 0) % UInt64(flats.count))]
                 }
+                // Cutting and thickening a whole body is many times the work of
+                // any other step: one run in four tries them, the matrix all.
+                if tool == .cutPanel || tool == .thicken, k % 16 >= 4 { continue }
                 guard let step = Combo.step(tool, on: target, in: b, rng: &g) else { continue }
                 steps.append(step)
                 stepCount += 1
@@ -178,7 +181,16 @@ struct ModelerCombinationTests {
         }
     }
 
-    static func isKnown(_ f: Failure) -> Bool { isKnownCornerFold(f) || isKnownSheetOverlap(f) }
+    /// A push into a cylinder's end beside a notch drawn at its rim: the
+    /// side is cut into strips whose corners the faces beside it do not have,
+    /// a hairline crack. Owned by a-cylinder-notched-at-its-rim-and-pushed.
+    /// Only a failure that is nothing but that, ending in a push.
+    static func isKnownRimNotch(_ f: Failure) -> Bool {
+        guard f.start == .cylinder, case .pushPull? = f.steps.last, f.steps.count > 2 else { return false }
+        return f.problems.allSatisfy { $0.hasSuffix("open edges (a gap)") }
+    }
+
+    static func isKnown(_ f: Failure) -> Bool { isKnownCornerFold(f) || isKnownSheetOverlap(f) || isKnownRimNotch(f) }
 
     /// 1,008 runs in sixteen slices of 63, run side by side.
     @Test("Random runs of two to six steps leave every body sound", arguments: 0..<16)
@@ -226,6 +238,19 @@ struct ModelerCombinationTests {
         try b.run([step])
         withKnownIssue("a solid moved onto a sheet in its face's plane overlaps it") {
             #expect(Combo.problems(b, before: before, step: step).isEmpty)
+        }
+    }
+
+    @Test("Known: a push beside a notch at a cylinder's rim leaves a hairline crack (a-cylinder-notched-at-its-rim-and-pushed)")
+    func aNotchedRimIsKnown() throws {
+        var b = try ComboStart.cylinder.body()
+        try b.run([.line(.id(8), points: [Vec3(1.7727406610312544, 0, 1.2070552360820173), Vec3(1.9174970496975092, 0, 1.7040202476239728), Vec3(1.4000000000000001, 0, 1.692820323027551)]),
+                   .line(.id(22), points: [Vec3(1.665175689842036, 0, 1.4444561864156826), Vec3(1.6475427194752894, 0, 1.3471401111811734), Vec3(1.6928203230275507, 0, 1.4000000000000008)])])
+        let before = b
+        let step = ModelerStep.pushPull(.id(8), by: -0.3, newFace: true)
+        try b.run([step])
+        withKnownIssue("the cylinder's side is drawn with corners its neighbours do not have") {
+            #expect(Combo.problems(b, before: before, step: step, picking: false).isEmpty)
         }
     }
 

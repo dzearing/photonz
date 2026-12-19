@@ -1,0 +1,259 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-panel-cut-by-hand-walk",
+ "seed": "panel cut by hand",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"center\": [0, 0, 0], \"width\": 2, \"height\": 1}, {\"pushPull\": \"last\", \"distance\": 1}, {\"smooth\": \"last\"}, {\"drawPath\": [[-0.35, 0.72, 1.0], {\"arc\": [[-0.392, 0.702, 1.0], [-0.41, 0.66, 1.0]]}, [-0.41, 0.34, 1.0], {\"arc\": [[-0.392, 0.298, 1.0], [-0.35, 0.28, 1.0]]}, [0.24, 0.28, 1.0], {\"arc\": [[0.282, 0.298, 1.0], [0.3, 0.34, 1.0]]}, [0.3, 0.66, 1.0], {\"arc\": [[0.282, 0.702, 1.0], [0.24, 0.72, 1.0]]}, [-0.35, 0.72, 1.0]], \"as\": \"door line\"}], \"name\": \"Body\", \"color\": \"#B3261E\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "describe",
+   "stage": "1-line",
+   "note": "a smooth body with a door outline drawn in front of it"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-line"
+  },
+  {
+   "do": "move",
+   "at": [
+    0.3,
+    0.5,
+    1.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.3,
+    0.5,
+    1.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 curve"
+  },
+  {
+   "do": "key",
+   "key": "p",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 panel"
+  },
+  {
+   "do": "describe",
+   "stage": "2-cut",
+   "note": "Shift P: the door is a piece of its own, picked, a 4 mm gap round it"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-cut"
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Gap",
+   "reads": "4 mm"
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Measures",
+   "present": true
+  },
+  {
+   "do": "focus",
+   "field": "Gap"
+  },
+  {
+   "do": "type",
+   "text": "20"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Gap",
+   "reads": "20 mm"
+  },
+  {
+   "do": "describe",
+   "stage": "3-wider",
+   "note": "20 typed in Gap"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-wider"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Gap",
+   "reads": "4 mm"
+  },
+  {
+   "do": "focus",
+   "field": "Thickness"
+  },
+  {
+   "do": "type",
+   "text": "12"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 2
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Thickness",
+   "reads": "12 mm"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "describe",
+   "stage": "4-thick",
+   "note": "the sheet 12 mm thick"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-thick"
+  },
+  {
+   "do": "key",
+   "key": "delete"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "5-open",
+   "note": "Delete takes the door out: an opening with a 12 mm edge"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-open"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "6-back",
+   "note": "one undo puts it back"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-back"
+  }
+ ]
+}

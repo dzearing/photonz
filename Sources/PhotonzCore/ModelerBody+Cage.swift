@@ -37,18 +37,20 @@ extension ModelerBody {
     }
 
     /// The body with its smooth objects left out: what the modelling view cuts
-    /// into triangles, the smooth objects being drawn on their own.
+    /// into triangles, the smooth objects being drawn on their own. One cut
+    /// into panels stays: it is drawn as its pieces.
     public var withoutCages: ModelerBody {
         guard cages != nil else { return self }
         var out = self
-        out.cages = nil
+        out.cages = cages?.filter { finishes?[$0.key] != nil }
+        if out.cages?.isEmpty == true { out.cages = nil }
         return out
     }
 
     /// The volume inside every closed cage's surface, at its render level.
-    func cageVolume() -> Double {
+    func cageVolume(leavingOut finished: Set<Int> = []) -> Double {
         cageMeshes(.render).reduce(0) { sum, entry in
-            guard cages?[entry.0]?.isClosed == true else { return sum }
+            guard !finished.contains(entry.0), cages?[entry.0]?.isClosed == true else { return sum }
             let m = entry.1
             return sum + m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }
         }
@@ -89,6 +91,7 @@ extension ModelerBody {
         guard cages?[id] != nil else { throw ModelerCageError.refused("there is no smooth object \(id)") }
         cages?[id] = nil
         if cages?.isEmpty == true { cages = nil }
+        dropFinish(id)
     }
 
     /// The solid (or open surface) joined to `faceID` turned into a smooth

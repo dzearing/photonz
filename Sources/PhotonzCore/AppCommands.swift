@@ -333,6 +333,10 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerJoin = "modeler_join"
     case modelerSeparate = "modeler_separate"
     case modelerMeet = "modeler_meet"
+    case modelerCutPanel = "modeler_cut_panel"
+    case modelerPutPanelsBack = "modeler_put_panels_back"
+    case modelerSoftenEdge = "modeler_soften_edge"
+    case modelerShell = "modeler_shell"
     case modelerSmoothness = "modeler_smoothness"
     case modelerPickMode = "modeler_pick_mode"
     case modelerUnits = "modeler_units"
@@ -1249,6 +1253,22 @@ public enum AppCommandTable {
                                  "Along the picked edges, or every edge of the picked surface: touching shares the edge and may crease, tangent has no crease, curvature bends alike on both sides so a reflection runs over it unbroken.",
                                  required: true)],
                  also: ["Continuity", "G0", "G1", "G2", "Match Surface", "Tangent", "Curvature", "Smooth Seam"]),
+            // Panels, thickness and soft edges (`ModelerSession+Finish.swift`);
+            // their numbers are in the panel afterwards.
+            make(.modelerCutPanel, "Cut Panel", "Edit > Tools", .edit,
+                 needs: "a drawn curve picked, lying over a surface, a smooth object or a sweep",
+                 also: ["Split Surface", "Shut Line", "Panel Gap", "Door", "Hatch", "Seam", "Split Along Curve"]),
+            make(.modelerPutPanelsBack, "Put Panels Back", "Edit > Tools", .edit,
+                 needs: "something picked that a panel was taken out of",
+                 also: ["Restore Panel", "Close Opening"]),
+            make(.modelerSoftenEdge, "Soften Edge", "Edit > Tools", .edit,
+                 needs: "an edge two surfaces share picked",
+                 also: ["Blend Surfaces", "Fillet Surfaces", "Round Seam", "Variable Radius"]),
+            make(.modelerShell, "Shell", "Edit > Tools", .edit,
+                 needs: "flat faces of a solid picked: the ones to leave open",
+                 options: [.init("thickness", .amount(minimum: -1000, maximum: 1000),
+                                 "Metres, inward, or outward when below 0. Left out, the wall follows the pointer until a click, a number or Return.")],
+                 also: ["Hollow", "Wall Thickness", "Thicken", "Make Hollow"]),
             make(.modelerExtrude, "Extrude", "Edit > Tools", .edit,
                  needs: "faces or open edges of a smooth object's cage picked",
                  options: [.init("distance", .amount(minimum: -1000, maximum: 1000),

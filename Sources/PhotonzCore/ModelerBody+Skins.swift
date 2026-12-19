@@ -269,13 +269,13 @@ extension ModelerBody {
                                volume: uses.isEmpty ? volume : 0)
     }
 
-    func skinVolume(detail: ModelerDetail) -> Double {
-        skinJoins == nil ? 0 : joins(detail: detail).reduce(0) { $0 + $1.volume }
+    func skinVolume(detail: ModelerDetail, leavingOut finished: Set<Int> = []) -> Double {
+        skinJoins == nil ? 0 : joins(detail: detail).filter { !finished.contains($0.id) }.reduce(0) { $0 + $1.volume }
     }
 
-    /// Paths a surface is made from or cut by: drawn as lines, never filled
+    /// Paths a surface is made from or cut by, or a panel is cut along: drawn as lines, never filled
     /// as shapes of their own.
-    public var skinPaths: Set<Int> { (skins ?? [:]).values.reduce(into: Set()) { $0.formUnion($1.paths) } }
+    public var skinPaths: Set<Int> { (skins ?? [:]).values.reduce(into: finishPaths) { $0.formUnion($1.paths) } }
 
     // MARK: Seams, measured
 
@@ -406,7 +406,10 @@ extension ModelerBody {
         for (j, members) in skinJoins ?? [:] where members.contains(id) {
             let left = members.filter { $0 != id }
             skinJoins?[j] = left.count > 1 ? left : nil
+            for (k, b) in finishes?[j]?.blends ?? [:] where b.a == id || b.b == id { finishes?[j]?.blends?[k] = nil }
+            if left.count < 2 { moveFinish(from: [j], to: left.first) }
         }
+        dropFinish(id)
         if skinJoins?.isEmpty == true { skinJoins = nil }
     }
 
@@ -425,18 +428,26 @@ extension ModelerBody {
         var members = Set(ids)
         for id in ids where skins?[id] == nil { throw skinRefusal("there is no surface \(id)") }
         guard members.count >= 2 else { throw skinRefusal("a join takes two or more surfaces") }
+        var were: [Int] = []
         for (j, m) in skinJoins ?? [:] where !members.isDisjoint(with: m) {
             members.formUnion(m)
             skinJoins?[j] = nil
+            were.append(j)
         }
         let id = newID()
         skinJoins = (skinJoins ?? [:]).merging([id: members.sorted()]) { $1 }
+        // What was cut or thickened before goes on being, as part of it.
+        moveFinish(from: (were + members).sorted(), to: id)
         return id
     }
 
     /// Takes a join apart again; its surfaces stay.
     public mutating func unjoinSkins(_ id: Int) throws {
         guard skinJoins?[id] != nil else { throw skinRefusal("there is no join \(id)") }
+        if let f = finishes?[id], !(f.cuts ?? [:]).isEmpty || !(f.blends ?? [:]).isEmpty {
+            throw skinRefusal("join \(id) is cut into panels or softened along an edge; take that off first")
+        }
+        dropFinish(id)
         skinJoins?[id] = nil
         if skinJoins?.isEmpty == true { skinJoins = nil }
     }
@@ -468,7 +479,13 @@ extension ModelerBody {
     /// of theirs going with it.
     public mutating func movePaths(_ ids: [Int], _ motion: ModelerMotion) throws {
         var out = paths ?? [:]
-        let whole = Set(ids)
+        var whole = Set(ids)
+        // Everything a surface is made from moving is the surface moving, and
+        // what it is cut along goes with it.
+        for (t, f) in finishes ?? [:] {
+            let mine = Set((skinJoins?[t] ?? [t]).flatMap { skins?[$0]?.paths ?? [] })
+            if !mine.isEmpty, mine.isSubset(of: whole) { whole.formUnion(f.paths) }
+        }
         var at: [Vec3] = []
         for id in whole.sorted() {
             guard let p = out[id] else { throw ModelerError.noSuchEdge }
@@ -483,7 +500,15 @@ extension ModelerBody {
             }
             out[other] = q
         }
-        try takePaths(out)
+        let saved = finishes
+        for (t, f) in finishes ?? [:] {
+            let mine = Set((skinJoins?[t] ?? [t]).flatMap { skins?[$0]?.paths ?? [] })
+            if !mine.isEmpty, mine.isSubset(of: whole) { finishes?[t] = f.moved(motion) }
+        }
+        do { try takePaths(out) } catch {
+            finishes = saved
+            throw error
+        }
     }
 
     /// Redraws path `id`; every surface made from it follows.

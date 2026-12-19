@@ -114,7 +114,7 @@ extension ModelerBody {
         }
     }
 
-    private mutating func curve(_ choice: ModelerCurveChoice, last: Int?) throws -> ModelerSkin.Curve {
+    mutating func curve(_ choice: ModelerCurveChoice, last: Int?) throws -> ModelerSkin.Curve {
         switch choice {
         case .id(let id):
             guard paths?[id] != nil else {
@@ -127,7 +127,7 @@ extension ModelerBody {
         }
     }
 
-    private mutating func path(_ choice: ModelerCurveChoice, last: Int?) throws -> Int {
+    mutating func path(_ choice: ModelerCurveChoice, last: Int?) throws -> Int {
         guard case .path(let id) = try curve(choice, last: last) else { throw skinRefusal("that takes a drawn curve, not a surface's edge") }
         return id
     }

@@ -149,7 +149,7 @@ struct ModelerSkinStripesTests {
     /// curve. The panel above is flatter in its middle than at its ends, so
     /// left to itself the one below leaves a crease there.
     /// `lift` draws the lower panel's side curves steeper where they leave.
-    private func pair(_ meeting: ModelerSkin.Meeting, lift: Double = 0) throws -> ModelerBody {
+    func pair(_ meeting: ModelerSkin.Meeting, lift: Double = 0) throws -> ModelerBody {
         let C = SkinKit.curve
         let paths = [
             C(Vec3(0, 0.7, 0), Vec3(0.4, 0.78, 0.02), Vec3(0.8, 0.8, 0.02), Vec3(1.2, 0.74, 0)),

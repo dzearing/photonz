@@ -324,6 +324,48 @@ export const briefs = [
     },
   },
   {
+    id: 'flap-cut-from-a-smooth-handset',
+    nouns: ['handset', 'flap'],
+    ask: 'Model a smooth, rounded handset 180 mm long, 60 mm wide and 30 mm thick, like a worn pebble, with a battery flap in its top side: a separate piece about 60 by 35 mm with rounded corners that follows the body exactly, an even 1 mm gap all the way round it, and edges that roll softly into the gap.',
+    measure(parts) {
+      const s = sizes(parts, [0.03, 0.06, 0.18], '30 x 60 x 180 mm');
+      const cut = parts.flatMap(p => p.body.gaps || []), pieces = parts.flatMap(p => p.body.panels || []);
+      const even = cut.filter(g => Math.abs(g.narrowest - 0.001) <= 0.0001 && Math.abs(g.widest - 0.001) <= 0.0001);
+      // 60 by 35 mm, less its rounded corners, half the gap and the roll.
+      const flap = pieces.filter(q => q.of !== undefined && q.area > 0.0014 && q.area < 0.0026);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'a piece of its own, cut from the one body', pass: pieces.length >= 2 && flap.length >= 1, detail: pieces.map(q => `${q.name || q.id}: ${(q.area * 1e6).toFixed(0)} mm2`).join(', ') || 'no pieces' },
+          { name: 'an even 1 mm gap, as measured', pass: even.length >= 1 && even.length === cut.length, detail: cut.map(g => `${(g.narrowest * 1000).toFixed(2)} to ${(g.widest * 1000).toFixed(2)} mm over ${(g.length * 1000).toFixed(0)} mm`).join(', ') || 'no gap' },
+          { name: 'edges rolled into it', pass: cut.length >= 1 && cut.every(g => g.roll > 0), detail: cut.map(g => `${(g.roll * 1000).toFixed(2)} mm`).join(', ') || 'none' },
+        ],
+      };
+    },
+  },
+  {
+    id: 'sheet-metal-adaptor',
+    nouns: ['adaptor'],
+    ask: 'Model a sheet metal adaptor 400 mm long that joins a 300 mm square opening to a 200 mm round one. It is hollow, open at both ends, and its wall is 2 mm thick everywhere.',
+    measure(parts) {
+      const s = sizes(parts, [0.3, 0.3, 0.4], '300 x 300 x 400 mm');
+      const pieces = parts.flatMap(p => p.body.panels || []);
+      const wall = pieces.filter(q => q.volume > 0 && q.area > 0);
+      const thick = wall.map(q => q.volume / q.area);
+      const open = sweeps(parts).filter(w => (w.blendsInto || 0) >= 1 && !w.capped);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'turns from square to round in one piece, its ends open', pass: open.length === 1, detail: `${open.length} open blended sweeps of ${sweeps(parts).length}` },
+          { name: 'a closed wall', pass: wall.length >= 1 && wall.length === pieces.length, detail: pieces.map(q => `volume ${q.volume}`).join(', ') || 'no thickness' },
+          { name: 'the wall 2 mm', pass: thick.length >= 1 && thick.every(t => Math.abs(t - 0.002) <= 0.0001), detail: thick.map(t => `${(t * 1000).toFixed(2)} mm`).join(', ') || 'none' },
+        ],
+      };
+    },
+  },
+  {
     id: 'canopy-sheet',
     nouns: ['canopy'],
     ask: 'Model a thin canopy: one smooth curved sheet whose front edge is a straight 1.2 m line on the floor and whose back edge is an arch 1.2 m across and 500 mm tall at its middle, standing 800 mm behind the front edge.',

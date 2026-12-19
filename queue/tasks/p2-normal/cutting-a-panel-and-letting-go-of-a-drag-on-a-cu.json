@@ -1,0 +1,27 @@
+{
+  "id": "cutting-a-panel-and-letting-go-of-a-drag-on-a-cu",
+  "title": "Cutting a panel, and letting go of a drag on a cut body, never stalls the view",
+  "goal": "",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 137.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T09:53:07.422Z",
+  "updated": "2026-12-19T09:53:07.465Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found while building panels and soft edges, 2026-12-19. A 2 m smooth body with one 4 mm door cut: while its top face is dragged a pass reaches 145 ms, and letting go holds the main thread for 0.46 s while the cut is worked out again at full detail (release probe). The time is ModelerFinisher.run on the main thread: thin, clip and refine in ModelerSheet, then measure. Ideas: keep the coarse pieces on screen and work the fine ones out off the main thread, swapping them in when ready; only redo the cuts whose stretch of surface moved. A several-door car body will be several times worse.",
+  "acceptance": [
+    "On the same body no main-thread pass over 16 ms from a cut while dragging, and none over 50 ms on letting go or on Shift P, measured in the release probe before and after",
+    "The gap still measures within 0.1 mm once settled",
+    "Undo, picking and the Measures row never read a half-finished cut"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T09:53:07.464Z",
+      "note": "created (runner)"
+    }
+  ]
+}

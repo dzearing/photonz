@@ -11,7 +11,7 @@ import Foundation
 extension ModelerSkinSolved {
 
     /// The jet at (a, b), run on straight past the surface's edge.
-    private func reaching(_ a: Double, _ b: Double) -> SkinJet {
+    func reaching(_ a: Double, _ b: Double) -> SkinJet {
         var (x, y) = (a, b)
         switch domain {
         case .square, .tube: (x, y) = (min(max(a, 0), 1), min(max(b, 0), 1))
@@ -25,7 +25,7 @@ extension ModelerSkinSolved {
     }
 
     /// Places to start a search from.
-    private var scouts: [(Double, Double, Vec3)] {
+    var scouts: [(Double, Double, Vec3)] {
         var out: [(Double, Double, Vec3)] = []
         for i in 0...24 {
             for k in 0...24 {
@@ -41,7 +41,7 @@ extension ModelerSkinSolved {
     }
 
     /// Where `p` lies on the surface: along `d` when given, else the nearest.
-    private func cast(_ p: Vec3, along d: Vec3?, from scouts: [(Double, Double, Vec3)], near last: (Double, Double)?) -> (Double, Double)? {
+    func cast(_ p: Vec3, along d: Vec3?, from scouts: [(Double, Double, Vec3)], near last: (Double, Double)?) -> (Double, Double)? {
         let axes = d.map { v -> (Vec3, Vec3) in
             let e = v.anyPerpendicular
             return (e, v.normalized.cross(e))

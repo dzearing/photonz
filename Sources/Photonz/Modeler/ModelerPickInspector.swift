@@ -42,7 +42,7 @@ struct ModelerPickInspector: View {
     /// A face or the whole model has a Finish once there is a layer to dress;
     /// an edge has none.
     @MainActor static func hasFinish(_ modeler: ModelerController) -> Bool {
-        if let skin = modeler.skinFacts { return skin.surface != nil && modeler.layerID != nil }
+        if let skin = modeler.skinFacts { return (skin.surface ?? skin.panel) != nil && modeler.layerID != nil }
         switch modeler.pickFacts {
         case .edge, .vertex, .several: return false
         case .face, .model: return modeler.layerID != nil
@@ -131,6 +131,7 @@ struct ModelerPickInspector: View {
                 size("Height", m.height, .height, typeable: true, modeler)
             }
             }
+            if let finish = modeler.finishFacts { finishRows(finish, modeler) }
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
@@ -144,7 +145,9 @@ struct ModelerPickInspector: View {
         if let p = skin.position { readOnly("Position", ModelerPickFacts.pointText(p, units)) }
         if let l = skin.length { readOnly("Length", units.words(l)) }
         if let a = skin.area { readOnly("Area", ModelerPickFacts.areaText(a, units)) }
-        if let angle = skin.angle {
+        if skin.softens { softSeamRows(skin.softened, modeler) }
+        // Once it is softened the round is what meets them.
+        if let angle = skin.angle, skin.softened == nil {
             VideoKit.DropdownRow(
                 label: "Meets", value: skin.meeting?.word.capitalized ?? "Several",
                 choices: ModelerSkin.Meeting.allCases.map { way in
@@ -175,7 +178,15 @@ struct ModelerPickInspector: View {
                 ])
             .panelReadout(soft?.shape.title ?? "Sharp")
             .playtestField("Modeler Soften")
-            if let soft {
+            if let soft, soft.shape == .round, let edge = soft.radii {
+                radiusRows(edge, matches: soft.matchesBend == true, modeler) { radii, matches in
+                    modeler.changePickedSoftening { s in
+                        s.size = radii.map(\.radius).max() ?? s.size
+                        s.radii = radii.count > 1 ? radii : nil
+                        s.matchesBend = matches ? true : nil
+                    }
+                }
+            } else if let soft {
                 softNumber("Size", Double(soft.size) / modeler.view.units.unit.metres, suffix: modeler.view.units.fieldMark,
                            step: modeler.view.units.unit == .metres ? 0.01 : 1,
                            floor: 0.0001 / modeler.view.units.unit.metres, ceiling: nil, whole: false,
@@ -189,12 +200,125 @@ struct ModelerPickInspector: View {
                         modeler.changePickedSoftening { $0.segments = Int(v.rounded()) }
                     }
                 }
+                if soft.shape == .round {
+                    radiusKind(changing: false) {
+                        let r = soft.size
+                        modeler.changePickedSoftening { $0.radii = Self.changing(r) }
+                    }
+                }
                 softNumber("Profile", soft.profile * 100, suffix: "%", step: 5, floor: 0, ceiling: 100, whole: true,
                            shown: "\(Int((soft.profile * 100).rounded()))", read: nil) { v in
                     modeler.changePickedSoftening { $0.profile = v / 100 }
                 }
             }
         }
+    }
+
+    /// A picked edge two surfaces share: sharp, or round with one radius or
+    /// one that changes along it, and how the round meets them.
+    @ViewBuilder
+    private func softSeamRows(_ soft: ModelerSoftSeamFacts?, _ modeler: ModelerController) -> some View {
+        VideoKit.DropdownRow(
+            label: "Soften", value: soft == nil ? "Sharp" : "Round",
+            choices: [
+                .item("Sharp", isOn: soft == nil) { if soft != nil { modeler.softenSeam(nil, .tangent) } },
+                .item("Round", isOn: soft != nil) { if soft == nil { modeler.runSkin(.soften) } },
+            ])
+        .panelReadout(soft == nil ? "Sharp" : "Round")
+        .playtestField("Modeler Soften")
+        if let soft {
+            radiusRows(soft.radii, matches: soft.meets == .curvature, modeler) { radii, matches in
+                modeler.softenSeam(radii, matches ? .curvature : .tangent)
+            }
+            readOnly("Crease", String(format: "%.1f\u{00B0}", soft.angle))
+            readOnly("Bend Change", "\(Int((soft.bend * 100).rounded()))%")
+        }
+    }
+
+    /// One radius made three, the middle half as big again.
+    private static func changing(_ r: Double) -> [ModelerRadius] {
+        [.init(at: 0, radius: r), .init(at: 0.5, radius: r * 1.5), .init(at: 1, radius: r)]
+    }
+
+    private func radiusKind(changing: Bool, turn: @escaping () -> Void) -> some View {
+        VideoKit.DropdownRow(
+            label: "Radius", value: changing ? "Changing" : "Even",
+            choices: [.item("Even", isOn: !changing) { if changing { turn() } },
+                      .item("Changing", isOn: changing) { if !changing { turn() } }])
+        .panelReadout(changing ? "Changing" : "Even")
+        .playtestField("Modeler Radius")
+    }
+
+    /// The radius of a round along its edge: one, or one at its start, its
+    /// middle and its end (as many rows as places were typed).
+    @ViewBuilder
+    private func radiusRows(_ radii: [ModelerRadius], matches: Bool, _ modeler: ModelerController,
+                            land: @escaping ([ModelerRadius], Bool) -> Void) -> some View {
+        let units = modeler.view.units
+        let changes = radii.count > 1
+        radiusKind(changing: changes) {
+            land(changes ? [.init(at: 0, radius: radii.map(\.radius).max() ?? 0.01)] : Self.changing(radii.first?.radius ?? 0.01), matches)
+        }
+        ForEach(Array(radii.enumerated()), id: \.offset) { k, r in
+            let name = !changes ? "Size" : r.at <= 0 ? "Start" : r.at >= 1 ? "End" : abs(r.at - 0.5) < 1e-6 ? "Middle" : "At \(Int((r.at * 100).rounded()))%"
+            fineNumber(name, r.radius, units, floor: 0.0001) { v in
+                var next = radii
+                next[k].radius = v
+                land(next, matches)
+            }
+        }
+        VideoKit.DropdownRow(
+            label: "Joins", value: matches ? "Curvature" : "Tangent",
+            choices: [.item("Tangent", isOn: !matches) { land(radii, false) }, .item("Curvature", isOn: matches) { land(radii, true) }])
+        .panelReadout(matches ? "Curvature" : "Tangent")
+        .playtestField("Modeler Joins")
+    }
+
+    /// What is cut into panels or given a thickness: the gap between them,
+    /// how each edge rolls in, the gap as it measures, and how thick the
+    /// sheet is.
+    @ViewBuilder
+    private func finishRows(_ finish: ModelerFinishFacts, _ modeler: ModelerController) -> some View {
+        let units = modeler.view.units
+        if !finish.cuts.isEmpty {
+            fineNumber("Gap", finish.gap, units, floor: 0) { modeler.setCuts(.init(gap: $0)) }
+            fineNumber("Roll", finish.roll, units, floor: 0) { modeler.setCuts(.init(roll: $0)) }
+            if finish.thickness == nil { fineNumber("Depth", finish.depth, units, floor: 0) { modeler.setCuts(.init(depth: $0)) } }
+            if let lo = finish.narrowest, let hi = finish.widest { readOnly("Measures", units.fineSpan(lo, hi)) }
+        }
+        fineNumber("Thickness", finish.thickness ?? 0, units, floor: nil) { modeler.setThickness($0) }
+    }
+
+    /// A few millimetres on a body metres long: in millimetres, or inches in
+    /// an imperial model, whatever the model's own unit is.
+    private func fineNumber(_ label: String, _ metres: Double?, _ units: ModelerUnits, floor: Double?, land: @escaping (Double) -> Void) -> some View {
+        let per = units.fineMetres, step = units.unit.isImperial ? 0.0625 : 0.5
+        let shown = metres.map(units.fine)
+        return VideoKit.FieldRow(label: label) {
+            PanelNumberField(
+                showing: shown.map(NumberBox.Showing.number) ?? .standIn(MixedValue.text),
+                label: label,
+                leading: "",
+                suffix: units.fineMark,
+                width: .flexible(least: 60),
+                floor: floor.map { CGFloat($0 / per) },
+                playtest: (label, "Modeler"),
+                stepEach: { direction, coarse in
+                    let next = (metres ?? 0) / per + Double(direction) * step * (coarse ? 10 : 1)
+                    land(max(floor.map { $0 / per } ?? -.infinity, next) * per)
+                },
+                spell: { units.fine(Double($0) * per) },
+                look: .well,
+                read: { text in units.fineLength(text).map { CGFloat($0 / per) } },
+                land: { typed in
+                    let v = Double(typed) * per
+                    if v.isFinite, metres.map({ abs(v - $0) > 1e-9 }) ?? true { land(v) }
+                    return nil
+                })
+            .frame(maxWidth: .infinity)
+        }
+        .panelReadout(shown.map { "\($0) \(units.fineMark)" } ?? "Mixed")
+        .playtestField("Modeler \(label)")
     }
 
     private func softNumber(_ label: String, _ value: Double, suffix: String?, step: Double, floor: Double, ceiling: Double?, whole: Bool,
@@ -333,8 +457,7 @@ struct ModelerFinishInspector: View {
         if let modeler = editorState.modeler, let id = modeler.layerID,
            let layer = editorState.document?.layer(id: id), let model = layer.model {
             VStack(alignment: .leading, spacing: 2) {
-                if let picked = modeler.skinFacts?.surface {
-                    let surface = "Surface\(picked)"
+                if let surface = modeler.skinFacts.flatMap({ f in f.panel.map { "Panel\($0)" } ?? f.surface.map { "Surface\($0)" } }) {
                     ModelMaterialRow(layer: id, model: model, surface: surface)
                     ModelerPatternRows(layer: id, model: model, surface: surface, units: modeler.view.units)
                 } else {
