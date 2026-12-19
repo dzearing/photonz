@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:42.450Z",
-  "updated": "2026-12-18T13:59:29.559Z",
+  "updated": "2026-12-19T19:37:55.381Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -51,6 +51,10 @@
     {
       "t": "2026-12-18T13:59:29.558Z",
       "note": "seq 250 -> 360"
+    },
+    {
+      "t": "2026-12-19T19:37:55.380Z",
+      "note": "USER 2026-12-19: the body must be separate fitted panels (doors, bonnet, fenders, bumpers...), never one blob. Same hard bar as the two USER acceptance items on a-reel-of-a-highly-detailed-sports-car-being-bui, which goes first and is the baseline."
     }
   ]
 }
