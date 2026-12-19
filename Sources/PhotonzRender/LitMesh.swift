@@ -238,8 +238,11 @@ public struct LitMesh: @unchecked Sendable {
             let name = i < surfaceNames.count ? surfaceNames[i] : nil
             guard let worn = material(name) else { continue }
             let look = finish(name)
-            let made = worn.material(tintHex: nil, fibres: fibres, finish: look).bounded
             var s = copy.surfaces[i]
+            // Its sheen, its skin and the light under it go by the colour it
+            // really is (a picture on it has no one colour to go by).
+            let tint = worn.takesColor && s.picture == nil ? LightTransport.hex(linear: s.color) : nil
+            let made = worn.material(tintHex: tint, fibres: fibres, finish: look).bounded
             if !worn.takesColor || look?.colorHex != nil {
                 s.color = LightTransport.linear(made.rgb)
                 s.picture = nil

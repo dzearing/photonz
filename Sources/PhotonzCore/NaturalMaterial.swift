@@ -532,11 +532,18 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             m.surface = worn
             return m
         }
-        let lighter = LitColor.hex(LitColor.rgb(colour).mixed(with: Vec3(1, 1, 1), by: 0.45))
+        let rgb = LitColor.rgb(colour)
+        let lighter = LitColor.hex(rgb.mixed(with: Vec3(1, 1, 1), by: 0.45))
+        // What a matte thing sends back besides its colour goes as the colour
+        // darkens: the light under its skin and off its fibres is paler than
+        // it is only where there is colour to pale, and its broken-up skin
+        // mirrors next to nothing (`mattedIndex`).
+        let lit01 = Self.lightness(ofMatte: rgb)
+        let under = LitColor.hex(rgb.mixed(with: Vec3(1, 1, 1), by: 0.45 * lit01))
         // Fibres catch the light as a brighter, purer version of their own
         // colour, not a paler one (the square root of the colour in light).
-        let rgb = LitColor.rgb(colour)
-        let fibre = LitColor.hex(Vec3(rgb.x.squareRoot(), rgb.y.squareRoot(), rgb.z.squareRoot()))
+        let pure = Vec3(rgb.x.squareRoot(), rgb.y.squareRoot(), rgb.z.squareRoot())
+        let fibre = LitColor.hex(rgb.mixed(with: pure, by: lit01))
         // The faint bloom on rubber and soft-touch paint is dust-fine and
         // lit by what is under it: grey on a pale one, nearly none on black.
         // A fixed grey lifted black tyres to mid grey.
@@ -544,6 +551,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             let y = min(max(rgb.x, rgb.y, rgb.z) / 0.5, 1)
             return LitColor.hex(Vec3(grey, grey, grey) * y)
         }
+        func matted(_ index: Double) -> Double { Self.mattedIndex(index, lightness: lit01) }
         switch self {
         case .clearGlass:
             return lit(LitMaterial.smoothest, transmission: 1, LitSurface(ior: 1.52, absorptionDistance: 0.08))
@@ -569,8 +577,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .glossyPlastic:
             return lit(0.1, LitSurface(ior: 1.49, subsurface: 0.3, subsurfaceHex: lighter))
         case .softTouchPlastic:
-            return lit(0.62, LitSurface(ior: 1.49, sheen: 0.18, sheenHex: bloom(0.784), sheenRoughness: 0.5,
-                                        subsurface: 0.12, subsurfaceHex: lighter, detail: .grain,
+            return lit(0.62, LitSurface(ior: matted(1.49), sheen: 0.18, sheenHex: bloom(0.784), sheenRoughness: 0.5,
+                                        subsurface: 0.12, subsurfaceHex: under, detail: .grain,
                                         detailScale: 0.000_08, detailStrength: 0.25))
         case .varnishedWood:
             return lit(0.5, coat: 1, LitSurface(ior: 1.5, coatRoughness: 0.05, subsurface: 0.1,
@@ -580,19 +588,19 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             return lit(0.78, LitSurface(ior: 1.5, subsurface: 0.12, subsurfaceHex: "#E2B98A", detail: .wood,
                                         detailScale: 0.0035, detailStrength: 0.85))
         case .velvet:
-            return lit(0.95, LitSurface(sheen: 1, sheenHex: fibre, sheenRoughness: 0.35, subsurface: 0.1,
-                                        subsurfaceHex: lighter, detail: .grain, detailScale: 0.000_15,
+            return lit(0.95, LitSurface(ior: matted(1.5), sheen: 1, sheenHex: fibre, sheenRoughness: 0.35, subsurface: 0.1,
+                                        subsurfaceHex: under, detail: .grain, detailScale: 0.000_15,
                                         detailStrength: 0.3))
         case .fabric:
-            return lit(0.9, LitSurface(sheen: 0.4, sheenHex: fibre, sheenRoughness: 0.5, subsurface: 0.1,
-                                       subsurfaceHex: lighter, detail: .weave, detailScale: 0.0008,
+            return lit(0.9, LitSurface(ior: matted(1.5), sheen: 0.4, sheenHex: fibre, sheenRoughness: 0.5, subsurface: 0.1,
+                                       subsurfaceHex: under, detail: .weave, detailScale: 0.0008,
                                        detailStrength: 0.8))
         case .ceramic:
             return lit(0.45, coat: 1, LitSurface(ior: 1.5, coatRoughness: 0.04, subsurface: 0.35,
                                                  subsurfaceHex: "#FFF2E0"))
         case .rubber:
-            return lit(0.72, LitSurface(ior: 1.52, sheen: 0.12, sheenHex: bloom(0.604), sheenRoughness: 0.6,
-                                        subsurface: 0.15, subsurfaceHex: lighter, detail: .grain,
+            return lit(0.72, LitSurface(ior: matted(1.52), sheen: 0.12, sheenHex: bloom(0.604), sheenRoughness: 0.6,
+                                        subsurface: 0.15, subsurfaceHex: under, detail: .grain,
                                         detailScale: 0.000_15, detailStrength: 0.4))
         case .paper:
             return lit(0.93, LitSurface(ior: 1.5, subsurface: 0.35, subsurfaceHex: "#FFFFFF", detail: .grain,
@@ -630,6 +638,31 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             surface.fibre = (fibres ?? fibreLook).map { LitFibre(look: $0, lie: fibreLie) }
             return lit(1, surface)
         }
+    }
+
+    /// How light a matte thing of colour `rgb` is for its skin: 0 at black
+    /// and near-black, 1 from a mid-dark colour up, where rubber, soft-touch
+    /// paint and cloth are drawn exactly as measured.
+    static func lightness(ofMatte rgb: Vec3) -> Double {
+        let t = min(max((max(rgb.x, rgb.y, rgb.z) - 0.1) / 0.3, 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
+    /// How much of its mirror a black matte skin keeps: enough to show its
+    /// shape, too little to grey it.
+    static let blackMirror = 0.05
+
+    /// The index of refraction of a matte skin over a colour `lightness`
+    /// light. A rough skin spreads the four percent it mirrors over
+    /// everything in front of it, so under a studio's soft boxes it always
+    /// finds one and black reads mid grey, where a glossy black mirrors a
+    /// dark part of the room. Real black rubber and cloth are broken up finely
+    /// enough to swallow most of it, so the mirror thins out with the colour.
+    static func mattedIndex(_ index: Double, lightness: Double) -> Double {
+        guard lightness < 1 else { return index }
+        let mirrored = LitSurface.reflectance(ior: index) * (blackMirror + (1 - blackMirror) * lightness)
+        let r = mirrored.squareRoot()
+        return (1 + r) / (1 - r)
     }
 
     /// The material a person or an agent means, said loosely: its name or

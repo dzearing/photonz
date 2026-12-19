@@ -16,9 +16,7 @@ export const LOOKS = {
   chrome: { material: "polished-steel" },
   alloy: { material: "brushed-aluminum" },
   wheel: { material: "anodized-aluminum", color: "#2B2D31" },
-  // rubber renders grey when dark (its subsurface is mixed toward white), so
-  // the tyres wear black gloss until that is fixed: see the audit's gaps
-  rubber: { material: "glossy-plastic", color: "#0A0A0B" },
+  rubber: { material: "rubber", color: "#0A0A0B" },
   glass: { material: "clear-glass", color: "#1A1F24" },
   lens: { material: "clear-glass", color: "#EEF2F6" },
   caliper: { material: "glossy-plastic", color: "#B08A10" },

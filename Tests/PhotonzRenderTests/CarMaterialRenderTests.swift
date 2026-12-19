@@ -16,20 +16,22 @@ struct CarMaterialRenderTests {
     /// The ball close up, wearing `material` in `hex` tuned as `tuning`.
     static func ball(_ material: NaturalMaterial, _ hex: String, tuning: MaterialTuning? = nil,
                      radius: Double = 0.07, size: CGSize = CGSize(width: 480, height: 480),
-                     inside: LitMesh? = nil, quality: LightTransport.Quality = quality) throws -> Shot {
-        Shot(try ballPicture(material, hex, tuning: tuning, radius: radius, size: size, inside: inside, quality: quality))
+                     inside: LitMesh? = nil, light: SceneLight = .studio,
+                     quality: LightTransport.Quality = quality) throws -> Shot {
+        Shot(try ballPicture(material, hex, tuning: tuning, radius: radius, size: size, inside: inside, light: light,
+                             quality: quality))
     }
 
     static func ballPicture(_ material: NaturalMaterial, _ hex: String, tuning: MaterialTuning? = nil,
                             radius: Double = 0.07, size: CGSize = CGSize(width: 480, height: 480),
-                            inside: LitMesh? = nil, shell: Bool = true,
+                            inside: LitMesh? = nil, shell: Bool = true, light: SceneLight = .studio,
                             quality: LightTransport.Quality = quality) throws -> CGImage {
         let lt = try #require(renderer)
         let mesh = CarStudio.ballMesh()
         var lit = CarStudio.lit(mesh, color: LightTransport.linear(LitMaterial(colorHex: hex).rgb))
         lit = lit.wearing(finish: { _ in tuning }) { _ in material }
         lit.inMetres = false
-        var scene = CarStudio.scene()
+        var scene = CarStudio.scene(light: light)
         scene.solids = [scene.solids[0],
                         LitSolid(name: "Ball", shape: .mesh("Ball", size: Vec3(radius * 2, radius * 2, radius * 2)),
                                  position: Vec3(0, radius, 0))]

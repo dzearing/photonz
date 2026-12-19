@@ -201,6 +201,9 @@ enum TexturedShader {
         if (dot(r, n) < 0) r = normalize(r - 1.02 * n * dot(r, n));
         float3 f0 = conductor ? photonzMetal(1.0, photonzWears1.xyz, photonzWears2.xyz)
                               : mix(float3(pow((ior - 1) / (ior + 1), 2.0)), base, metal);
+        // What it mirrors edge on: all of it, but for a black matte skin
+        // (`F_Skin` in the trace).
+        float edgeOn = conductor ? 1.0 : mix(saturate(50.0 * pow((ior - 1) / (ior + 1), 2.0)), 1.0, metal);
         float3 c = float3(0);
         bool sheer = photonzWears6.w > 0.5;
         float alpha = 1;
@@ -250,7 +253,7 @@ enum TexturedShader {
                     float G = photonzShadow(v, n, t, b, at, ab) * photonzShadow(l, n, t, b, at, ab);
                     float w = held * G * vh / (max(dot(under, h), 1e-3) * nv);
                     float3 F = conductor ? photonzMetal(vh, photonzWears1.xyz, photonzWears2.xyz)
-                                         : f0 + (1 - f0) * pow(1 - vh, 5.0);
+                                         : f0 + (edgeOn - f0) * pow(1 - vh, 5.0);
                     // As long a streak of the room as lies between this lean
                     // and the next, as wide as the grooves let through, which
                     // is wider the further a slope leans.
@@ -275,7 +278,7 @@ enum TexturedShader {
                     * photonzFloorSeen(photonzFloorLight, photonzP, r, max(rough * rough, 0.03), foot, photonzFoot.xyz);
             }
             float3 back = conductor ? photonzMetal(nv, photonzWears1.xyz, photonzWears2.xyz) * (share2.x + share2.y)
-                                    : f0 * share2.x + share2.y;
+                                    : f0 * share2.x + edgeOn * share2.y;
             c = aniso > 0 ? spec : spec * back;
             float2 way = photonzWay(n);
             float3 taken = photonzRow(photonzRoomSoft, way, 8.0) * photonzFloorSeen(photonzFloorLight, photonzP, n, 0.9, foot, photonzFoot.xyz);

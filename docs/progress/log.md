@@ -24975,3 +24975,9 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Perf: orbiting 20,184 faces in Textured at 2030x1736 is 0.33 ms a frame; the lit canvas and export budgets hold.
 - Brief `painted-caddy-with-a-mirror-front`: a fresh agent met all seven points. Audit: `queue/audits/2026-12-19-car-materials.json`.
 - Open: a plain coloured backdrop still meets a dark studio floor in a line (filed).
+
+## 2026-12-19: black rubber, soft-touch, fabric and velvet are black (go loop)
+
+- They rendered tan under a studio because a rough skin spreads its 4 percent mirror over every soft box in front of it. Their skin now mirrors less as their colour darkens (`NaturalMaterial.mattedIndex`, `F_Skin` in the trace, the same in Textured); from #666666 up nothing changes.
+- A material worn on a coloured layer takes its sheen from that colour, not from the material's standard one (`LitMesh.wearing`).
+- `DarkMatteRenderTests` measures keyed parts of one model against gloss in the same place. The sports car's tyres are rubber again. Audit: `queue/audits/2026-12-19-dark-matte-materials.json`.

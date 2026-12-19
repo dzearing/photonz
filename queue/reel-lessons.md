@@ -100,9 +100,9 @@ backdrop and palette.
   smooth subdivision body instead of many panels, creases where a real body
   has a line, a signature colour in deep gloss, black for everything below
   the line, a black sweep with the light overhead and the studio's soft
-  boxes behind the camera so the paint carries highlights. Under this light
-  soft-touch plastic and rubber read near white whatever their colour (filed
-  on the car materials task); build in a glossy grey primer instead.
+  boxes behind the camera so the paint carries highlights. Matte black
+  (rubber tyres, soft-touch, cloth) is black under this light since
+  2026-12-19; before that it read tan and the car wore gloss tyres.
 - Does anything that wraps other parts fly in through them? A body, a canopy
   or a cover closing over parts already there closes in place from a little
   larger (a size key, 106 to 100 percent, with the fade), never dropped from

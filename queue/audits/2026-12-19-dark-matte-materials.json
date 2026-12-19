@@ -1,0 +1,46 @@
+{
+  "feature": "Black rubber, soft-touch, fabric and velvet are black",
+  "epic": "modeler-3d",
+  "summary": "A black thing in rubber, soft-touch plastic, fabric or velvet now renders black under studio and window light, as it does in glossy plastic. Colours from mid grey up look as they did.",
+  "setup": "Photonz Dev, release Next, no flag changed. Window pictures are from the probe build on 2026-12-19, screen unlocked.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Before, the same morning: black rubber, black soft-touch and black gloss. The first two came out tan.",
+      "shot": "2026-12-19-triage-black-rubber-still-tan.png"
+    },
+    {
+      "do": "After, the same three boxes and light: all three are black.",
+      "shot": "2026-12-19-dark-matte-1-script-after.png"
+    },
+    {
+      "do": "Pick a black model with Light on and Kind set to Studio, then in Model set Surface to All Surfaces and Finish to Rubber.",
+      "shot": "2026-12-19-dark-matte-4-rubber-sc.png"
+    },
+    {
+      "do": "Do the same on a model coloured #262729, rubber's own colour. It is dark, and its edges still show.",
+      "shot": "2026-12-19-dark-matte-5-rubber-own-colour-sc.png"
+    },
+    {
+      "do": "Look at the sports car with rubber tyres again.",
+      "shot": "2026-12-19-dark-matte-2-car-rubber-tyres.png"
+    },
+    {
+      "do": "Compare one tyre up close: rubber on the left, the old gloss stand-in on the right.",
+      "shot": "2026-12-19-dark-matte-3-tyre-rubber-left-gloss-right.png"
+    }
+  ],
+  "evaluate": [
+    "Do the car's tyres read as black rubber to you?",
+    "Is rubber in its own colour dark enough?",
+    "Does near-black rubber need more of a gleam on its edges?"
+  ],
+  "rough": [
+    "The front of the script's black rubber box went from 82, 75, 62 of 255 to 3, 3, 2; soft-touch from 84, 77, 65 to 3, 3, 2. Gloss is 0.",
+    "The tyres are still a little lighter than gloss ones at the same spots (39 against 30 of 255), and slightly warm, because the light is warm.",
+    "Near-black rubber (#0A0A0B) under the plain studio is almost a silhouette: its faces read 1 to 12 of 255.",
+    "Dark colours between black and mid grey are darker in these four materials than before, on purpose. #808080 and white measure the same as before.",
+    "Extruded words and shapes in these materials now take their sheen from their own colour. Until now the sheen kept the material's standard colour whatever you picked, so a coloured velvet or fabric layer may look slightly different.",
+    "No mock covers how a material renders."
+  ]
+}

@@ -241,4 +241,20 @@ struct NaturalMaterialTests {
         let text = String(decoding: try JSONEncoder().encode(LitSurface()), as: UTF8.self)
         #expect(!text.contains("wear"))
     }
+
+    /// Black rubber, soft-touch paint and cloth are black under a studio's
+    /// lights: their skin mirrors next to nothing and nothing pale is under
+    /// it. A light one is drawn exactly as measured.
+    @Test(arguments: [NaturalMaterial.rubber, .softTouchPlastic, .fabric, .velvet])
+    func aMatteSkinThinsOutAsItsColourDarkens(_ material: NaturalMaterial) throws {
+        func skin(_ hex: String) throws -> LitSurface { try #require(material.material(tintHex: hex).surface) }
+        let black = try skin("#000000"), dark = try skin("#262729"), mid = try skin("#6B6B6B"), white = try skin("#FFFFFF")
+        #expect(black.subsurfaceHex == "#000000")
+        #expect(black.sheenHex == "#000000")
+        #expect(LitSurface.reflectance(ior: black.ior) < 0.005)
+        #expect(LitSurface.reflectance(ior: white.ior) > 0.035)
+        #expect(mid.ior == white.ior)
+        #expect(black.ior < dark.ior && dark.ior < mid.ior)
+        #expect(mid.subsurfaceHex == LitColor.hex(LitColor.rgb("#6B6B6B").mixed(with: Vec3(1, 1, 1), by: 0.45)))
+    }
 }

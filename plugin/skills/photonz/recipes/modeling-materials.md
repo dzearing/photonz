@@ -9,7 +9,8 @@ metres.
 {`weave` metres}, `tinted-glass` {`tint` 0-1: past 0.5 hides what is
 inside}, `light` {`color`, `brightness`: 10 is a lamp on}. Dress the whole
 model, then each `Face<id>` that differs (`chrome`, `rubber`). Judge it under
-`set_light` `setup` `studio`.
+`set_light` `setup` `studio`. Black rubber: `#262729`; darker
+hides its edges.
 
 - **Kinds:** `noise` (plaster, stone), `cells` (tiles, flagstones), `stripes`
   (boards about `stretch` widths long), `rings` (grain).

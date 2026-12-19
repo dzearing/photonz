@@ -350,6 +350,14 @@ public final class LightTransport {
         }
         return SIMD3(f(c.x), f(c.y), f(c.z))
     }
+    /// `linear` undone, as `#RRGGBB`.
+    static func hex(linear c: SIMD3<Float>) -> String {
+        func byte(_ v: Float) -> Int {
+            let x = Double(min(max(v.isFinite ? v : 0, 0), 1))
+            return Int(((x <= 0.003_130_8 ? x * 12.92 : 1.055 * pow(x, 1 / 2.4) - 0.055) * 255).rounded())
+        }
+        return String(format: "#%02X%02X%02X", byte(c.x), byte(c.y), byte(c.z))
+    }
     static func v4(_ v: Vec3, _ w: Double = 0) -> SIMD4<Float> {
         SIMD4(Float(v.x), Float(v.y), Float(v.z), Float(w))
     }

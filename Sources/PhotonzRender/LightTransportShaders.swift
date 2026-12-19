@@ -863,6 +863,13 @@ inline float G_Smith(float nv, float nl, float a) {
     return (nv / (nv * (1 - k) + k)) * (nl / (nl * (1 - k) + k));
 }
 inline float3 F_Schlick(float3 f0, float vh) { return f0 + (1 - f0) * pow(1 - vh, 5.0); }
+/// The same for a surface whose skin mirrors less square on than any clear
+/// solid does (two percent: below it, black rubber and cloth, whose broken
+/// skin swallows it, `NaturalMaterial.mattedIndex`): it mirrors as much less
+/// at the edge. From two percent up it is `F_Schlick`.
+inline float3 F_Skin(float3 f0, float vh) {
+    return f0 + (max(saturate(50.0 * f0), f0) - f0) * pow(1 - vh, 5.0);
+}
 constant float COAT_ROUGH = 0.075;
 /// How much a display's glass mirrors, as a clear coat over black: about
 /// what anti-glare-treated glass does, a gleam rather than a mirror.
@@ -982,7 +989,7 @@ inline float3 shade(float3 n, float3 v, float3 l, Surface m) {
     float3 nb = underCoat(n, m);
     float nhb = max(dot(nb, h), 0.0);
     float3 F = m.conductor ? fresnelConductor(vh, m.cn, m.ck)
-                           : F_Schlick(mix(float3(dielectricF0(m.ior)), m.base, m.metal), vh);
+                           : mix(F_Skin(float3(dielectricF0(m.ior)), vh), F_Schlick(m.base, vh), m.metal);
     float3 spec = float3(0);
     if (nl > 0) {
         if (m.aniso > 0) {

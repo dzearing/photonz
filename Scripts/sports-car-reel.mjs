@@ -25,9 +25,8 @@ const only = valueOf("--only")?.split(",");
 const S = Number(valueOf("--scale") ?? 1);
 const W = Math.round(1920 * S), H = Math.round(1080 * S);
 const LENGTH = Number(valueOf("--length") ?? 44);
-// the car is built in grey primer before the finish washes on (soft-touch
-// plastic, the usual clay, renders near white under this light: its
-// subsurface is mixed toward white; anodized metal shows noisy reflections)
+// the car is built in glossy grey primer before the finish washes on
+// (anodized metal shows noisy reflections)
 const CLAY = "#3C3F44", CLAY_MATERIAL = "glossy-plastic";
 // the car turns on the floor as on a turntable, from its rear three-quarter
 // past its side to its front three-quarter; the camera starts high, looking
