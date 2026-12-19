@@ -69,7 +69,7 @@ pushed in, not laid on.
 A model on a video plays its parts on the timeline with `key_part` (`layer`,
 `part` by name, a group carries every part in it): `property` `move` (`value`
 [x, y, z] metres from where it was built), `turn` (degrees about its pivot),
-`size` or `opacity` (percents); `keys` with `seconds`, `value` and `curve`;
+`size` or `opacity` (percents; see-through, shadow too); `keys` with `seconds`, `value` and `curve`;
 `replace` starts that value over. A hinged piece turns on its hinge: give
 `hinge` `from` and `to`, two points on that edge, once; it is kept. A positive
 turn is anticlockwise seen from the `to` end (hinge running up: +x swings

@@ -109,6 +109,10 @@ public struct LitMesh: @unchecked Sendable {
     /// (`PrimitiveModel.partNodeName`), index for index; nil, or past the
     /// end, for a surface of no part.
     public var surfaceParts: [UUID?] = []
+    /// How opaque each part its keys have faded is, 0 to 1; a part not
+    /// listed is solid. The tracer draws a surface or none, so a fade is
+    /// rooms with the part and without it, blended (`showing(at:of:)`).
+    public var partOpacities: [UUID: Double] = [:]
     /// Width, height and depth of its bounds.
     public var extent: SIMD3<Float>
     /// Where its middle was in the file's own frame before it was centred:
@@ -212,6 +216,43 @@ public struct LitMesh: @unchecked Sendable {
                 }
                 copy.surfaceOfTriangle.append(slot)
             }
+        }
+        return copy
+    }
+
+    /// The fades its surfaces are in, the whole mesh faded by `whole`.
+    public func fades(of whole: LitFade) -> [LitFade] {
+        [whole] + Set(partOpacities.values).map { LitFade(opacity: $0).inside(whole) }
+    }
+
+    /// The mesh as it stands in the room `at` of the way along the ones a
+    /// frame is blended from (`LitFade.rooms`): only the triangles whose part
+    /// is there, its size and middle its own whatever is missing.
+    public func showing(at: Double, of whole: LitFade) -> LitMesh {
+        let there = surfaces.indices.map { i -> Bool in
+            guard i < surfaceParts.count, let part = surfaceParts[i], let opacity = partOpacities[part] else {
+                return whole.shows(at: at)
+            }
+            return LitFade(opacity: opacity).inside(whole).shows(at: at)
+        }
+        if there.allSatisfy({ $0 }) { return self }
+        var copy = self
+        copy.positions = []; copy.normals = []; copy.uvs = []; copy.surfaceOfTriangle = []; copy.sinks = []
+        let sunk = sinks.count == positions.count
+        // Run by run: a part's triangles lie together.
+        var t = 0
+        while t < triangleCount {
+            let shown = there[Int(surfaceOfTriangle[t])]
+            var end = t + 1
+            while end < triangleCount, there[Int(surfaceOfTriangle[end])] == shown { end += 1 }
+            if shown {
+                copy.positions += positions[t * 3..<end * 3]
+                copy.normals += normals[t * 3..<end * 3]
+                copy.uvs += uvs[t * 3..<end * 3]
+                copy.surfaceOfTriangle += surfaceOfTriangle[t..<end]
+                if sunk { copy.sinks += sinks[t * 3..<end * 3] }
+            }
+            t = end
         }
         return copy
     }
@@ -334,7 +375,9 @@ public struct LitMesh: @unchecked Sendable {
         var surfaces: [Surface] = []
         var names: [String?] = []
         var parts: [UUID?] = []
-        var surfaceIndex: [ObjectIdentifier: UInt16] = [:]
+        // By the part too: two parts sharing a material fade on their own.
+        struct SurfaceKey: Hashable { let material: ObjectIdentifier, part: UUID? }
+        var surfaceIndex: [SurfaceKey: UInt16] = [:]
 
         root.enumerateHierarchy { node, _ in
             guard let geometry = node.geometry, !node.isHidden else { return }
@@ -363,7 +406,7 @@ public struct LitMesh: @unchecked Sendable {
                 var slot: UInt16 = 0
                 if !materials.isEmpty {
                     let material = materials[elementIndex % materials.count]
-                    let key = ObjectIdentifier(material)
+                    let key = SurfaceKey(material: ObjectIdentifier(material), part: part)
                     if let hit = surfaceIndex[key] {
                         slot = hit
                     } else if surfaces.count < Int(UInt16.max) {
@@ -431,8 +474,9 @@ public struct LitMesh: @unchecked Sendable {
     /// A model file's meshes with each part node of a file made per part
     /// (`PrimitiveModel.partNodeName`) moved where `posed` has it, about the
     /// middle the whole has at rest and at its rest size: the model holds
-    /// still while its parts move. A part faded below half is left out (the
-    /// tracer draws a surface or none). `reshaped` is the nodes a keyed
+    /// still while its parts move and fade. A part faded right out is left
+    /// out, and with every part out the mesh is empty, still the model's
+    /// size; one part way is whole, its fade in `partOpacities`. `reshaped` is the nodes a keyed
     /// shape makes again, by name (`ModelShapeMemo`).
     public static func make(modelData data: Data, fileExtension: String,
                             posed: [UUID: ModelerPartPose], reshaped: [String: PrimitiveMesh] = [:]) -> LitMesh? {
@@ -455,9 +499,17 @@ public struct LitMesh: @unchecked Sendable {
         inner.enumerateHierarchy { node, _ in
             guard let id = PrimitiveModel.part(ofNode: node.name), let pose = posed[id] else { return }
             node.simdTransform = ModelRenderer.matrix(pose)
-            node.isHidden = pose.opacity < 0.5
+            node.isHidden = LitFade(opacity: pose.opacity).isGone
         }
-        return make(from: holder, box: rest.extent)
+        // Nothing showing is a model with nothing to show, not one that
+        // cannot be read: that is stood up as a flat card of its picture, at
+        // the card's size and place, for the frames before its first part
+        // came in.
+        var mesh = make(from: holder, box: rest.extent)
+            ?? LitMesh(positions: [], normals: [], uvs: [], surfaceOfTriangle: [], surfaces: [], surfaceNames: [],
+                       extent: rest.extent)
+        mesh.partOpacities = posed.mapValues(\.opacity).filter { !LitFade(opacity: $0.value).isSolid }
+        return mesh
     }
 
     private mutating func centre() {

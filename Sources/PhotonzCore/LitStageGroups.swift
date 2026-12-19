@@ -70,18 +70,24 @@ public struct LitMember: Sendable {
     /// without a painted shadow (the light throws its own): the groups round
     /// it, each holding only it and none of them turned or
     /// stood off in depth (their moves are `carried`), so a clip inside a
-    /// group still plays its own moment and words keep their group's fade.
+    /// group still plays its own moment. Drawn whole, however faded it or a
+    /// group round it is: the room fades it (`fade`).
     public var drawn: Layer
     /// The moves of the groups round it, innermost first. Empty for a piece
     /// that stands on its own.
     public var carried: [LitStageCarry]
+    /// How far it has faded, its groups' fades and its own together.
+    public var fade = LitFade.solid
 }
 
 extension Layer {
+    /// How far this layer itself has faded.
+    var litFade: LitFade { LitFade(opacity: style.opacity, leaves: fadesAway ?? false) }
+
     /// Whether this group stands apart into its members under a real light
     /// rather than standing as one flat card: a plain group (its shadows
     /// aside, which the light throws itself, and its fade, which each
-    /// member's picture keeps) holding a solid, or turned or stood off in
+    /// member takes) holding a solid, or turned or stood off in
     /// depth, or holding a member that is. A group that cuts what it holds
     /// to its box, turns flat on the canvas, is a screen or a component's
     /// frame, keys or masks the whole of itself, or masks one member by
@@ -120,13 +126,13 @@ extension PhotonzDocument {
     /// group is put, so keying its position moves them as one.
     public static func litMembers(of layer: Layer, offset: CGPoint = .zero, canvas: CGSize? = nil) -> [LitMember] {
         guard let canvas, case .group = layer.content, layer.standsApartInLight else {
-            return litMembers(of: layer, offset: offset, carried: [], wrap: { $0 })
+            return litMembers(of: layer, offset: offset, carried: [], fade: .solid, wrap: { $0 })
         }
         let pivot = LitStageCarry(group: layer, offset: offset).pivot
         let shift = CGPoint(x: canvas.width / 2 - pivot.x, y: canvas.height / 2 - pivot.y)
         var centred = layer
         centred.frame = layer.frame.offsetBy(dx: shift.x, dy: shift.y)
-        var members = litMembers(of: centred, offset: offset, carried: [], wrap: { $0 })
+        var members = litMembers(of: centred, offset: offset, carried: [], fade: .solid, wrap: { $0 })
         for i in members.indices {
             guard var outer = members[i].carried.popLast() else { continue }
             outer.slide = CGPoint(x: -shift.x, y: -shift.y)
@@ -135,7 +141,7 @@ extension PhotonzDocument {
         return members
     }
 
-    private static func litMembers(of layer: Layer, offset: CGPoint, carried: [LitStageCarry],
+    private static func litMembers(of layer: Layer, offset: CGPoint, carried: [LitStageCarry], fade: LitFade,
                                    wrap: (Layer) -> Layer) -> [LitMember] {
         guard case .group(let group) = layer.content, layer.standsApartInLight else {
             var placed = layer
@@ -143,19 +149,22 @@ extension PhotonzDocument {
             // Without a painted shadow: the light throws its own.
             var bare = layer
             bare.style.shadows = []
-            return [LitMember(layer: placed, drawn: wrap(bare), carried: carried)]
+            bare.style.opacity = 1
+            return [LitMember(layer: placed, drawn: wrap(bare), carried: carried, fade: layer.litFade.inside(fade))]
         }
         let step = LitStageCarry(group: layer, offset: offset)
         let inner = CGPoint(x: offset.x + layer.frame.origin.x, y: offset.y + layer.frame.origin.y)
         var out: [LitMember] = []
         for child in group.children {
-            out += litMembers(of: child, offset: inner, carried: [step] + carried) { member in
+            out += litMembers(of: child, offset: inner, carried: [step] + carried,
+                              fade: layer.litFade.inside(fade)) { member in
                 var holder = layer
                 var only = group
                 only.children = [member]
                 holder.content = .group(only)
                 holder.turn3D = nil
                 holder.style.shadows = []
+                holder.style.opacity = 1
                 return wrap(holder)
             }
         }

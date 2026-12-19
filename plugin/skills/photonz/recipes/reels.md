@@ -201,17 +201,18 @@ it on the frames named, not on the plan.
    line problems and its `softWords` (edges against the frame drawn flat);
    off an export `node Scripts/reel-sharpness.mjs --reel <mp4>`. A 256 px
    contact sheet hides blur: judge words from full size crops.
-10. **The camera does not yo-yo.** Pushing in, pulling out and centring are
-    good for flow and emphasis; the defect is in, out, in, out by habit with
-    no time to read (no more than one reversal of distance in any 6 s).
+10. **The camera does not yo-yo.** Pushing in and pulling out give emphasis;
+    the defect is in, out, in, out by habit (no more than one reversal of
+    distance in any 6 s).
 11. **Every change tweens; nothing is hidden by hoping it is covered.** A
     piece leaving fades or moves out on its own, a clip or crop grows or
     shrinks, blur eases down, opacity never goes back and forth inside one
-    handover. The built-in transitions do this for both shots and for any
-    layer that ends or starts on their cut; what breaks it is your own keys:
-    two opacity keys a frame apart, a crop or size keyed to jump, a layer
-    switched off instead of faded. Check: `watch_video`'s `weirdFrames` (each
-    piece of each transition drawn alone, frame by frame) is empty.
+    handover. A 3D pane keyed out as another keys in cross-dissolves.
+    The built-in transitions do this for both shots and any layer that ends or
+    starts on their cut; your own keys break it: two opacity keys a frame
+    apart, a crop keyed to jump, a layer switched off instead of faded.
+    Check: `watch_video`'s `weirdFrames` (each piece of each transition drawn
+    alone) is empty.
 
 ## Watch, judge, rework, then export
 

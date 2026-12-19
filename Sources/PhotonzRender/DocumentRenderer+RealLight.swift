@@ -173,6 +173,9 @@ extension DocumentRenderer {
         // (`PhotonzDocument.litMembers`, `LitStage.carry`).
         var pieces: [LitStagePiece] = []
         var meshes: [String: LitMesh] = [:]
+        // How far each has faded, by its name: the room is traced with it and
+        // without it (`LitFade`).
+        var fades: [String: LitFade] = [:]
         for (index, top) in order.dropFirst(setCount).enumerated() {
             let members = PhotonzDocument.litMembers(of: top, canvas: canvas)
             let apart = members.count > 1 || members.contains { !$0.carried.isEmpty }
@@ -182,6 +185,7 @@ extension DocumentRenderer {
                 if case .sound = layer.content { continue }
                 let name = apart ? "piece\(index).\(k)" : "piece\(index)"
                 let moves = top.keysCarryItAbout || layer.keysCarryItAbout
+                fades[name] = member.fade
                 if let piece = solidPiece(layer, named: name, carried: member.carried, moves: moves,
                                           meshes: &meshes, in: document, store: store,
                                           contentScale: contentScale, size: size,
@@ -276,29 +280,75 @@ extension DocumentRenderer {
         let traceKey = RealLightKey(document: unfocused, scale: contentScale, quality: quality)
         Self.watchesStage?.saw(scene, pieces: pieces)
         let kept = keeps ? RealLightMemo.shared.traced(for: traceKey) : nil
-        guard let frame = kept.flatMap({ focus == nil || $0.depth != nil ? $0 : nil })
-                ?? RealLightMemo.shared.trace(scene, size: size, quality: quality, pictures: pictures,
-                                              meshes: meshes, depths: focus != nil)
+        guard let frames = kept.flatMap({ focus == nil || $0.allSatisfy { $0.frame.depth != nil } ? $0 : nil })
+                ?? Self.traced(scene, fades: fades, size: size, quality: quality, finished: finished,
+                               moving: moving, pictures: pictures, meshes: meshes, depths: focus != nil)
         else { return nil }
-        if keeps { RealLightMemo.shared.keep(traced: frame, for: traceKey) }
-        var traced = CIImage(cgImage: frame.image)
-        // The camera's depth of field, by how far each pixel's point stands
-        // from the focus (`RealLightFocus`).
-        if var focus, let depth = frame.depth {
-            // A focus on a piece's depth reads where that piece stands in
-            // the room, which for a solid deeper than its depth off the wall
-            // is further out than the document draws it.
-            focus.depth = LitStage.focusDepth(focus.depth, pieces: pieces, scene: scene, canvas: canvas)
-            let w = frame.image.width, h = frame.image.height
-            let slices = RealLightFocus.slices(depth: depth, width: w, height: h, camera: scene.camera,
-                                               canvas: canvas, focus: focus,
-                                               pixelsPerPoint: Double(w) / Double(extent.width))
-            traced = RealLightFocus.focused(traced, slices: slices, width: w, height: h)
+        if keeps { RealLightMemo.shared.keep(traced: frames, for: traceKey) }
+        var picture: CIImage?
+        var share = 0.0
+        for (frame, weight) in frames {
+            var traced = CIImage(cgImage: frame.image)
+            // The camera's depth of field, by how far each pixel's point
+            // stands from the focus (`RealLightFocus`).
+            if var focus, let depth = frame.depth {
+                // A focus on a piece's depth reads where that piece stands in
+                // the room, which for a solid deeper than its depth off the
+                // wall is further out than the document draws it.
+                focus.depth = LitStage.focusDepth(focus.depth, pieces: pieces, scene: scene, canvas: canvas)
+                let w = frame.image.width, h = frame.image.height
+                let slices = RealLightFocus.slices(depth: depth, width: w, height: h, camera: scene.camera,
+                                                   canvas: canvas, focus: focus,
+                                                   pixelsPerPoint: Double(w) / Double(extent.width))
+                traced = RealLightFocus.focused(traced, slices: slices, width: w, height: h)
+            }
+            share += weight
+            picture = picture.map { before in
+                before.applyingFilter("CIDissolveTransition", parameters: [
+                    kCIInputTargetImageKey: traced, kCIInputTimeKey: weight / share]).cropped(to: before.extent)
+            } ?? traced
         }
-        let fitted = traced.transformed(by: CGAffineTransform(scaleX: extent.width / traced.extent.width,
-                                                              y: extent.height / traced.extent.height))
+        guard let picture else { return nil }
+        let fitted = picture.transformed(by: CGAffineTransform(scaleX: extent.width / picture.extent.width,
+                                                               y: extent.height / picture.extent.height))
         if keeps { RealLightMemo.shared.keep(fitted, for: key) }
         return fitted
+    }
+}
+
+extension DocumentRenderer {
+    /// The most rooms a frame is blended from: while the playhead moves the
+    /// canvas has a sixtieth of a second or so, not an export's while.
+    static func mostRooms(finished: Bool, moving: Bool) -> Int { finished ? 8 : moving ? 3 : 5 }
+
+    /// `scene` traced, once where nothing in it is part way through a fade,
+    /// or else once for each room the frame is blended from, with its share:
+    /// what is fading there or not (`LitFade`). The room itself, its camera
+    /// and where everything stands are the same in each.
+    ///
+    /// A room with a small share is traced with fewer samples, by the square
+    /// root of its share: two even rooms come to 1.4 frames' work, and the
+    /// blend is no grainier than one room traced in full.
+    static func traced(_ scene: LitScene, fades: [String: LitFade], size: CGSize, quality: LightTransport.Quality,
+                       finished: Bool, moving: Bool, pictures: [String: CGImage], meshes: [String: LitMesh],
+                       depths: Bool) -> [(frame: LightTransport.Frame, share: Double)]? {
+        let partly = fades.flatMap { name, fade in meshes[name]?.fades(of: fade) ?? [fade] }
+        var frames: [(frame: LightTransport.Frame, share: Double)] = []
+        for room in LitFade.rooms(for: partly, most: mostRooms(finished: finished, moving: moving)) {
+            var there = scene
+            there.solids.removeAll { fades[$0.name]?.shows(at: room.at) == false }
+            var shown = meshes
+            for (name, fade) in fades { shown[name] = meshes[name]?.showing(at: room.at, of: fade) }
+            var effort = quality
+            let pass = Double(max(quality.samplesPerPass, 1))
+            let passes = (Double(quality.samples) * room.share.squareRoot() / pass).rounded(.up)
+            effort.samples = min(quality.samples, max(Int(passes * pass), quality.samples / 4))
+            guard let frame = RealLightMemo.shared.trace(there, size: size, quality: effort, finished: finished,
+                                                         pictures: pictures, meshes: shown, depths: depths)
+            else { return nil }
+            frames.append((frame, room.share))
+        }
+        return frames
     }
 }
 
@@ -482,8 +532,15 @@ extension DocumentRenderer {
             // (`ModelerShapeKeys.swift`).
             let poses = model.modeled?.shownPoses ?? [:]
             let shapes = model.modeled.map { ModelShapeMemo.shared.meshes(for: $0, asset: model.asset.id, store: store) } ?? [:]
+            // How far a part has faded is not in its mesh, only whether it is
+            // there at all, so a part fading in place is read once.
+            let placed = poses.mapValues { pose in
+                var whole = pose
+                whole.opacity = LitFade(opacity: pose.opacity).isGone ? 0 : 1
+                return whole
+            }
             var shown = Hasher()
-            shown.combine(poses)
+            shown.combine(placed)
             shown.combine(model.modeled?.shownShifts?.mapValues { Int(($0 * 10_000).rounded()) })
             let mesh = poses.isEmpty && shapes.isEmpty
                 ? RealLightMemo.shared.mesh(for: .model(model.asset.id)) {
@@ -500,6 +557,7 @@ extension DocumentRenderer {
                 screens[screen.material] = picture
             }
             var dressed = mesh?.dressed(screens: screens)
+            dressed?.partOpacities = poses.mapValues(\.opacity).filter { !LitFade(opacity: $0.value).isSolid }
             dressed?.inMetres = model.modeled != nil
             // A real material worn on a surface, or the whole model.
             if model.worn != nil {
@@ -657,18 +715,18 @@ final class RealLightMemo: @unchecked Sendable {
     private var last: (key: RealLightKey, image: CIImage)?
     /// The last frame as traced, before the lens: what a focus pull on a
     /// still softens again.
-    private var lastTraced: (key: RealLightKey, frame: LightTransport.Frame)?
+    private var lastTraced: (key: RealLightKey, frames: [(frame: LightTransport.Frame, share: Double)])?
 
-    func traced(for key: RealLightKey) -> LightTransport.Frame? {
+    func traced(for key: RealLightKey) -> [(frame: LightTransport.Frame, share: Double)]? {
         lock.lock()
         defer { lock.unlock() }
-        return lastTraced?.key == key ? lastTraced?.frame : nil
+        return lastTraced?.key == key ? lastTraced?.frames : nil
     }
 
-    func keep(traced frame: LightTransport.Frame, for key: RealLightKey) {
+    func keep(traced frames: [(frame: LightTransport.Frame, share: Double)], for key: RealLightKey) {
         lock.lock()
         defer { lock.unlock() }
-        lastTraced = (key, frame)
+        lastTraced = (key, frames)
     }
 
     /// A piece's picture as the stage draws it: what it is, on what canvas,
@@ -714,9 +772,9 @@ final class RealLightMemo: @unchecked Sendable {
         last = (key, image)
     }
 
-    func trace(_ scene: LitScene, size: CGSize, quality: LightTransport.Quality, pictures: [String: CGImage],
-               meshes: [String: LitMesh] = [:], depths: Bool = false) -> LightTransport.Frame? {
-        let finished = quality == .export || quality == .still
+    func trace(_ scene: LitScene, size: CGSize, quality: LightTransport.Quality, finished: Bool,
+               pictures: [String: CGImage], meshes: [String: LitMesh] = [:],
+               depths: Bool = false) -> LightTransport.Frame? {
         let lane = finished ? finishedLane : canvasLane
         if !finished { canvasTracing(true) }
         lane.lock.lock()

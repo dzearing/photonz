@@ -1998,6 +1998,12 @@ public struct Layer: Identifiable, Hashable, Codable, Sendable {
     /// only where something about it moves, so nothing else pays for it.
     public var drawnAtMS: Int?
 
+    /// Whether its opacity keys are taking it away at the moment being drawn,
+    /// so a lit room can cross-dissolve it with what comes in (`LitFade`).
+    /// Like `drawnAtMS`, stamped only on the copy the renderer is handed, and
+    /// nil everywhere else: a document saved before it opens as it was.
+    public var fadesAway: Bool?
+
     /// Where this layer was while the shutter was open, relative to where it
     /// is drawn, for a layer under a motion blur that moved far enough
     /// (`MotionSmear.swift`). Like `drawnAtMS`, stamped only on the copy the

@@ -94,7 +94,7 @@ struct RealLightPlaysMovingTests {
         // While a finished frame holds the tracer it traces on...
         memo.holdingFinishedTracer {
             DispatchQueue.global(qos: .userInitiated).async {
-                let frame = memo.trace(scene, size: CGSize(width: 96, height: 54), quality: .canvas,
+                let frame = memo.trace(scene, size: CGSize(width: 96, height: 54), quality: .canvas, finished: false,
                                        pictures: [:])
                 traced.set(frame != nil)
                 done.signal()

@@ -1922,6 +1922,11 @@ extension Layer {
                                             to: moved, authored: self,
                                             magnification: magnification, effect: motion.effectOrdinal, passing: true,
                                             home: home)
+            if motion.property == .opacity,
+               case let .number(now) = motion.value(atMS: ms, cycleMS: cycleMS),
+               case let .number(next) = motion.value(atMS: ms + 17, cycleMS: cycleMS) {
+                moved.fadesAway = next < now ? true : nil
+            }
         }
         // ...and text whose words come in a piece at a time says how far in
         // it is, on the same clock (`TextReveal.swift`).
