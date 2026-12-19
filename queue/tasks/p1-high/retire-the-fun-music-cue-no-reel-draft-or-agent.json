@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.057,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T17:07:03.869Z",
-  "updated": "2026-12-19T17:07:04.035Z",
+  "updated": "2026-12-19T18:50:33.182Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER, 2026-12-19: \"the music that was used for the drafts 'it all clicks' i never want to hear that again, it's the worst music\". The drafts are queue/reels/private/2026-12-18-it-all-clicks/drafts/it-all-clicks-draft-{1,2,3}.mp4. Their music.json says preset \"fun\", 118 bpm. The Fun preset joined the shelf in e5f668768 ('Music presets: Fun and Trance join the shelf').\n\nThe intake window tried removing `fun` from the skill line alone. AgentSkillCoverageTests fails because the app still ships the preset, so the skill and app changes must land together. Reverted; nothing changed yet.\n\nDon't 'improve' Fun by regenerating a new cue under the same name; the user wants it gone. If the shelf now lacks a light, playful upbeat cue, say so in the task log, and file a follow-up only if a reel actually needs one.",
@@ -28,6 +28,35 @@
     {
       "t": "2026-12-19T17:07:04.034Z",
       "note": "seq 515 -> 0.057"
+    },
+    {
+      "t": "2026-12-19T17:51:48.638Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-19T18:50:32.423Z",
+      "note": "owns these walks: music-presets-on-the-shelf-walk"
+    },
+    {
+      "t": "2026-12-19T18:50:32.508Z",
+      "note": "Chose Dance over Electronic and Energetic as the stand-in: Electronic is built on the same one repeated hook, and Energetic is the cue measured closest to Fun in sound (variety.py). Dance is upbeat and 6 BPM away."
+    },
+    {
+      "t": "2026-12-19T18:50:32.596Z",
+      "note": "The shelf now has no light, playful upbeat cue; no reel needs one today, so none filed. The mastering targets for a person's own words like 'playful' (produce.py) stay: they are loudness numbers, not the cue. test_produce.py was not run (no numpy python found here); its edit only changes a count in a message. The released app keeps Fun until the next release."
+    },
+    {
+      "t": "2026-12-19T18:50:32.684Z",
+      "note": "Verified: Scripts/test.sh exit 0. Probe at Next defaults: no Fun tile; place_music_preset fun and make_reel music Fun both placed Dance with the note. A copy of it-all-clicks draft 1 opened with its Fun clip 0 to 30 s, and with the 3D layers stripped its sound read -12.7 LUFS, no silences. CI's red runs are slices running out of their 30 minutes, owned by main-s-ci-goes-green-again-a-glass-test-that-fai."
+    },
+    {
+      "t": "2026-12-19T18:50:33.180Z",
+      "note": "Fun is gone from the shelf, Genre menu, agent tools, skill and app bundle. Asked for by name, it plays Dance and says so; old edits keep their sound. Full tests green, checked in the probe at defaults; audit queue/audits/2026-12-19-retire-the-fun-music-cue-no-reel-draft-or-agent.json. The 3D ad's task picks its own new music."
     }
-  ]
+  ],
+  "started": "2026-12-19T17:51:48.637Z",
+  "walks": [
+    "music-presets-on-the-shelf-walk"
+  ],
+  "completed": "2026-12-19T18:50:33.181Z"
 }
