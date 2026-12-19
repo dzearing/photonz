@@ -1,0 +1,38 @@
+{
+  "id": "a-3d-sizzle-ad-for-an-ai-assistant-natural-piece",
+  "title": "A 3D sizzle ad for an AI assistant: natural pieces click together and build the app, fluent, magical and whimsical (private reel)",
+  "goal": "Make a short ad, built entirely with the new 3D modeller and the real light renderer, that feels fluent, magical and whimsical. Natural materials (wood, stone, felt, glass, paper, moss) carried by visible energy click together, piece by piece like building blocks, into the assistant's app and finally its mark. While making it, find what Photonz is missing to make 3D sizzle like this, and file it.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.0705,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T01:57:02.901Z",
+  "updated": "2026-12-19T01:57:03.154Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER, 2026-12-18: \"I'd like to revisit sizzle reels but use the new 3d tools to make something really compelling. Again, looking at what tools are missing, but also looking for extra sizzle. Maybe try a copilot ad that feels like fluenty, magical, whimsical, like energy, natural materials that click into something that equals copilot. Maybe build the app like building blocks, texture, motion, all the pieces together\"\n\nThe brand is Microsoft Copilot. Earlier private ads for it are in queue/reels/private/ (2026-11-29-reel-lab-2-1-microsoft-365-copilot-one-prompt.mp4, 2026-11-30-ad-2-1-copilot-under-today-s-epic-music.mp4, copilot-type/); read them and their task logs first, and beat them. Standing rules:\n- brand reels never go to YouTube, never committed;\n- no exact copies of the real app UI: a stylised, built version of it reads as the assistant without tracing a screenshot;\n- judge at the agency bar.\n\nThe tools are fresh. Land the order:\n- from today: grounding (a56e54a15);\n- speckle-free light (b9c153beb);\n- smooth cage modelling (cc0e0baad);\n- blends (f018b958b);\n- dotted hidden edges;\n- car materials task, if not yet landed: car-materials-and-studio-light-clear-coat-metall (clear coat, glass, emissive is listed there).\nThe sports car reel (a-reel-of-a-highly-detailed-sports-car-being-bui) is the sister task: read its build diary in queue/audits/2026-12-17-sports-car-build-reel.json first. It already found no boolean subtract, no emissive part, dark matte rendering light, per-call cost growing with model size, and about 1 s a frame to export. Don't re-file those; add to them.\n\nKnown traps:\n- key the camera, never the model layer's rotation (it lifts pieces off the floor);\n- materials repeat visibly at default scale (materials-never-visibly-repeat-and-come-at-true);\n- a part keyed to fade in fades wrong under real light (a-model-part-keyed-to-fade-in-fades-under-a-real).\nIf one of these blocks a beat, release the task back behind the one that fixes it rather than faking it, as the car runner did.",
+  "acceptance": [
+    "PRIVATE: the brief, references, drafts, frames and audit pictures that show the brand live ONLY in queue/reels/private/ (gitignored; confirm with git check-ignore before writing). Nothing showing the brand is committed, posted to the reel board's public paths, or uploaded anywhere. The committed audit holds only words, numbers and brand-free frames. The scripts may be committed only if they hold no brand assets.",
+    "Plan on paper first, in the private audit:\n- the one message the ad says;\n- a beat sheet of 20 to 40 s on the music, every beat with its shot, camera move and the pieces that arrive;\n- three looks considered and one chosen, with why. Follow queue/reel-lessons.md and the reels-must-communicate rule: no canned cursor or aurora, and vary the format.",
+    "Built in the modeller, not faked:\n- every piece is a real modelled part (rounded blocks, a felt pad, a glass pane, paper folds, wooden pegs);\n- parts are grouped as the app is assembled (window frame, sidebar, chat panel, input, send button, the mark);\n- pieces arrive and SEAT with real gaps and contact on a floor, in one shared 3D world: the camera moves, never the model layer (reel-lessons, the car reel).",
+    "Fluent and whimsical motion, measured:\n- each arrival overshoots and settles on a spring;\n- no linear tweens;\n- arrivals overlap in a cascade, never one at a time;\n- the camera keeps moving through the whole build.\nMeasure the mean frame-to-frame motion of the hero piece and the camera, and show no hold longer than 0.75 s except the final mark. The weak version (pieces that fade in, then sit still) must fail this bar.",
+    "Energy you can see: light that travels (a glow, a ribbon, sparks or a ripple through the pieces) leads each piece to its place and pulses when it seats. If Photonz can't make glowing, emissive or particle effects, that is the first gap to file. Build the closest honest version and say what is missing; never paint it on flat.",
+    "Natural materials read as real at full size: wood grain on the right scale and never visibly repeating, felt fuzz, frosted glass that is see-through. Judge at the agency bar: full-size crops and frame by frame, beside one real reference ad (private).",
+    "Ends on the assembled app resolving into the brand's mark, built from the same pieces and in the brand's own colours, held for at least 1.5 s, with a short line of type. Copy follows the user-facing copy rules: no em dashes.",
+    "Music: one cue from the shelf that matches the feel, cut on its beats; every seat lands within one frame of a beat. List the beat times against the seat times.",
+    "Build diary, kept as you go: (1) TOOLS missing or awkward, (2) PERFORMANCE measured (build, key, render times per stage), (3) SIZZLE: what would have made it more magical (emissive and glow, particles, motion blur, depth of field, spring keys, physics snap, caustics). Each gap that clears the follow-up bar (queue/bin/follow-up-bar.md) becomes its own p1 task, source user, filed before you finish. Check the motion-that-feels-like-apple-springs-speed-ramps task (seq 460) and fold into it where it fits, saying so.",
+    "Post a draft for the user as soon as one exists, under queue/reels/private/, named in the task log, then iterate on their notes. Not done until the user has seen a draft."
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T01:57:02.903Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-19T01:57:03.153Z",
+      "note": "seq 517.5 -> 0.0705"
+    }
+  ]
+}
