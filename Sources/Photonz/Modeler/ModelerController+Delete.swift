@@ -10,7 +10,7 @@ extension ModelerController {
 
     /// Whether something is picked that Delete could act on.
     var canDelete: Bool {
-        session.picked != nil || session.cagePick != nil || session.pickedGuide != nil
+        session.picked != nil || session.cagePick != nil || session.skinPick != nil || session.pickedGuide != nil
             || !pickedParts.isEmpty || pickedBlueprint != nil
     }
 
@@ -37,7 +37,7 @@ extension ModelerController {
             // What the last Delete said is over with this one.
             clearNotice()
             apply(steps)
-        } else if session.picked != nil || session.cagePick != nil {
+        } else if session.picked != nil || session.cagePick != nil || session.skinPick != nil {
             say(session.deleteRefusal)
         }
     }

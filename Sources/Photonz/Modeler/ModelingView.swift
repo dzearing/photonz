@@ -470,7 +470,7 @@ struct ModelerPickMarks: View {
         // sharp corner it replaced (`ModelerPickMarks`).
         let marks = session.pickMarks()
         let hover = session.hoverMarks()
-        let pickedText = session.cagePick?.countText ?? ModelerPickFacts.countText(session.picks)
+        let pickedText = session.cagePick?.countText ?? session.skinPick?.countText ?? ModelerPickFacts.countText(session.picks)
         // A smooth object's cage: its pick (riding along while it is
         // dragged), the part a press would take, its creases, the points in
         // point mode, and a loop cut's new ring.
@@ -481,8 +481,11 @@ struct ModelerPickMarks: View {
             else { return nil }
             return ModelerCagePick.applying([hit.part], cage: hit.cage, to: nil, .replace)?.marks(in: session.body)
         }
+        // Picked curves and surfaces, and what a press would take of them.
+        let skinMarks = session.skinMarks
         let creases = shown.cageCreases()
         let cagePicker = session.cagePicker
+        let skinPicker = session.skinPicker
         let cagePoints = session.pickMode == .vertex && session.tool == .select ? controller.cagePoints(pane: pane) : []
         let loopCut = session.cageLoopCutPreview
         // Behind a face (unless the view sees through) a pick is drawn
@@ -492,7 +495,7 @@ struct ModelerPickMarks: View {
         let eye = camera.eye
         let picker = session.picker
         let hidden: (Vec3) -> Bool = {
-            through ? false : picker.isHidden($0, from: eye) || cagePicker.isHidden($0, from: eye)
+            through ? false : picker.isHidden($0, from: eye) || cagePicker.isHidden($0, from: eye) || skinPicker.isHidden($0, from: eye)
         }
         let box = controller.pickBox.flatMap { $0.pane == pane ? $0 : nil }
         // Divide's points: the ones it left, and the ones it would leave.
@@ -609,6 +612,23 @@ struct ModelerPickMarks: View {
                     if let b = run.last { dot(b, radius: 3.5) }
                 }
                 for v in cageMarks.points { dot(v, radius: 4.5) }
+            }
+            for run in skinMarks.hover {
+                if let p = path(run) { ctx.stroke(p, with: .color(.accentColor.opacity(0.55)), style: StrokeStyle(lineWidth: 3, lineCap: .round)) }
+            }
+            for run in skinMarks.picked {
+                for (piece, behind) in controller.pieces(of: run, pane: pane, hidden: hidden) {
+                    guard let p = path(piece) else { continue }
+                    var layer = ctx
+                    if behind { layer.opacity = 0.3 }
+                    layer.stroke(p, with: accent, style: StrokeStyle(lineWidth: 3, lineCap: behind ? .butt : .round, lineJoin: .round))
+                }
+            }
+            for v in skinMarks.points { dot(v, radius: 3.5) }
+            if let v = skinMarks.hot, let c = camera.project(v, in: size) {
+                let r = CGRect(x: c.x - 5.5, y: c.y - 5.5, width: 11, height: 11)
+                ctx.fill(Path(ellipseIn: r), with: skinMarks.hotPicked ? accent : .color(.white))
+                ctx.stroke(Path(ellipseIn: r), with: skinMarks.hotPicked ? .color(.white) : accent, lineWidth: 2)
             }
             for run in loopCut {
                 if let p = path(run) {

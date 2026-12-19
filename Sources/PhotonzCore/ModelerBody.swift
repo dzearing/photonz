@@ -56,6 +56,15 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Smooth objects: cages of points, edges and faces and the subdivision
     /// surface each describes (`ModelerCage`); nil is none.
     public internal(set) var cages: [Int: ModelerCage]?
+    /// Surfaces made from drawn curves (`ModelerSkin`), kept as the curves
+    /// they were made from; nil is none.
+    public internal(set) var skins: [Int: ModelerSkin]?
+    /// Surfaces sewn together along the curves they share, by the join's id;
+    /// nil is none.
+    public internal(set) var skinJoins: [Int: [Int]]?
+    /// What drawn curves and surfaces were named, to call them by; nil is
+    /// none.
+    public internal(set) var names: [Int: String]?
     /// Points Divide left on edges (`ModelerDivide.swift`), snapped to as
     /// divisions while they still lie on an edge; nil is none.
     public internal(set) var divisions: [Vec3]?
@@ -77,12 +86,12 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// model the view holds until its first face, since there is nothing to
     /// draw on the picture yet.
     public var holdsOnlyLines: Bool {
-        faces.isEmpty && (sweeps ?? [:]).isEmpty && (paths != nil || !wires.isEmpty)
+        faces.isEmpty && (sweeps ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty && (paths != nil || !wires.isEmpty)
     }
 
     /// Nothing at all in it, every line deleted included.
     public var isBlank: Bool {
-        faces.isEmpty && edges.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty
+        faces.isEmpty && edges.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty
     }
 
     /// Two points closer than this are the same point (metres).
@@ -143,7 +152,12 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Takes a path away.
     public mutating func removePath(_ id: Int) throws {
         guard paths?[id] != nil else { throw ModelerError.noSuchEdge }
+        let needs = (skins ?? [:]).filter { $0.value.paths.contains(id) }.keys.sorted()
+        guard needs.isEmpty else {
+            throw ModelerError.wouldBreak("surface \(needs.map(String.init).joined(separator: ", ")) is made from it")
+        }
         paths?[id] = nil
+        names?[id] = nil
         if paths?.isEmpty == true { paths = nil }
     }
 
@@ -1366,7 +1380,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             let m = entry.1
             guard m.closed || (sweeps?[entry.0]?.capped ?? true) else { return sum }
             return sum + m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }
-        } + cageVolume()
+        } + cageVolume() + skinVolume(detail: detail)
     }
 
     /// A face's area.

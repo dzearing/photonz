@@ -323,9 +323,20 @@ extension ModelerBody {
             }
             for t in m.triangles { mesh.triangle("Cage\(id)", ids[t.0], ids[t.1], ids[t.2]) }
         }
+        // Surfaces made from curves, one named surface each ("Surface<id>"),
+        // lit by the surface's own facing.
+        for (id, m) in skinMeshes(detail: sweepDetail ?? detail) {
+            let ids = m.positions.indices.map { i -> UInt32 in
+                let p = m.positions[i], n = m.normals[i], uv = m.uvs[i]
+                return mesh.vertex(SIMD3(Float(p.x), Float(p.y), Float(p.z)), SIMD3(Float(n.x), Float(n.y), Float(n.z)),
+                                   SIMD2(Float(uv.0), Float(uv.1)))
+            }
+            for t in m.triangles { mesh.triangle("Surface\(id)", ids[t.0], ids[t.1], ids[t.2]) }
+        }
         // Shapes (closed flat paths drawn with the Pen), filled as a face is
         // ("Shape<id>").
-        for id in (paths ?? [:]).keys.sorted() {
+        let madeInto = skinPaths
+        for id in (paths ?? [:]).keys.sorted() where !madeInto.contains(id) {
             guard let (n, tris) = shapeTriangles(id, detail: detail) else { continue }
             let plane = ModelerPlane(origin: paths?[id]?.start ?? .zero, normal: n)
             for t in tris {

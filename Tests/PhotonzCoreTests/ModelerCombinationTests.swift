@@ -60,8 +60,8 @@ struct ModelerCombinationTests {
         }
     }
 
-    /// One row per case, run side by side: the 52 rows of 4 starts by 13
-    /// tools, each cell checked in full (picking and snapping too).
+    /// One row per case, run side by side: a row for each of 4 starts by each
+    /// tool, each cell checked in full (picking and snapping too).
     @Test("The matrix: each tool then each other tool, on each kind of solid", arguments: rows.indices)
     func everyPair(_ k: Int) throws {
         let (start, tool) = Self.rows[k]

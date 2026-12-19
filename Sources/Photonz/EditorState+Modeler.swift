@@ -139,7 +139,9 @@ extension EditorState {
         guard let made = (split ? PrimitiveModel.make(assembly, colorHex: modeled.colorHex)
                 : PrimitiveModel.make(whole, colorHex: modeled.colorHex))
                 ?? (existing == nil ? nil : PrimitiveModel.empty()) else {
-            throw ModelerFailure(words: "the steps left no faces to draw.")
+            let curves = whole.paths?.isEmpty == false && whole.skins == nil
+            throw ModelerFailure(words: curves ? "curves alone have nothing to draw: add a surface through them in the same call."
+                                              : "the steps left no faces to draw.")
         }
         let asset = ModelRef(fileExtension: made.fileExtension)
         store.register(model: made.data, as: asset)

@@ -164,6 +164,11 @@
       "why": "Follow Path and blends, the sweep tools."
     },
     {
+      "walk": "modeler-surfaces-by-hand-walk",
+      "surface": "Modeler",
+      "why": "A body from its lines: curves picked, a surface through them, how it meets its neighbour, a point dragged and undone, a trim and a join."
+    },
+    {
       "walk": "room-means-one-thing-walk",
       "surface": "3D and lenses",
       "why": "A picture set in a 3D room."

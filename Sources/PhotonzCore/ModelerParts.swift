@@ -435,6 +435,17 @@ extension ModelerBody {
             for (id, cage) in s { list[id + shift] = cage }
             out.cages = list
         }
+        if let s = other.skins, !s.isEmpty {
+            var list = out.skins ?? [:]
+            for (id, skin) in s { list[id + shift] = skin.shifted(by: shift) }
+            out.skins = list
+        }
+        if let s = other.skinJoins, !s.isEmpty {
+            var list = out.skinJoins ?? [:]
+            for (id, members) in s { list[id + shift] = members.map { $0 + shift } }
+            out.skinJoins = list
+        }
+        for (id, name) in other.names ?? [:] where !(out.names ?? [:]).values.contains(name) { out.name(id + shift, name) }
         if let d = other.divisions, !d.isEmpty { out.divisions = (out.divisions ?? []) + d }
         out.nextID = shift + other.nextID
         return out
@@ -451,7 +462,7 @@ extension ModelerBody {
     /// Whether the body holds anything at all: a face, a sweep, a path or a
     /// smooth object.
     public var isEmpty: Bool {
-        faces.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty && edges.isEmpty
+        faces.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty && edges.isEmpty
     }
 
     /// The pieces `picks` belong to, taken out: what is left, and what was
@@ -474,6 +485,9 @@ extension ModelerBody {
         taken.sweeps = nil
         taken.paths = nil
         taken.cages = nil
+        taken.skins = nil
+        taken.skinJoins = nil
+        taken.names = nil
         taken.divisions = nil
         left.vertices = vertices.filter { !vs.contains($0.key) }
         left.edges = edges.filter { !es.contains($0.key) }
@@ -495,6 +509,7 @@ extension ModelerBody {
         out.sweeps = curves.sweeps
         out.paths = curves.paths
         out.cages = curves.cages
+        out.skins = skins?.mapValues { $0.moved(motion) }
         self = out
     }
 }

@@ -1,0 +1,53 @@
+{
+  "feature": "Surfaces from curves: draw a body's lines, then stretch smooth panels through them",
+  "epic": "modeler-3d",
+  "summary": "You can now draw the lines of a body and stretch smooth surfaces through them: fill a loop, loft through sections, carry a section along two rails, or pass through crossing curves. Each surface follows its curves when you move them, and where two meet you choose touching, tangent or curvature and see what it really measures.",
+  "setup": "Release Next, every flag at its default. Pictures are from the unmanned probe build, taken on 2026-12-18 with the screen unlocked. The stripe pictures are drawn by the tests from the same triangles the app draws; a check with stripes inside the app is its own task.",
+  "switched": {},
+  "try": [
+    {
+      "do": "In the modelling view pick four drawn curves that close a loop (click the first, Shift click the rest). Curves with no surface yet are amber.",
+      "shot": "2026-12-18-surfaces-1-curves-sc.png"
+    },
+    {
+      "do": "Press Shift S. The panel between them fills, and the properties say how it meets its neighbour: here it only touches, with a crease of 10 degrees.",
+      "shot": "2026-12-18-surfaces-2-fill-sc.png"
+    },
+    {
+      "do": "Choose Curvature from Meets. The crease reads 0.0 degrees and the bend change 0%.",
+      "shot": "2026-12-18-surfaces-3-curvature-sc.png"
+    },
+    {
+      "do": "Click the curve between the two panels and drag one of its points. Both panels follow; Command Z takes it back in one step.",
+      "shot": "2026-12-18-surfaces-4-dragged-sc.png"
+    },
+    {
+      "do": "Pick a panel, Shift click a circle drawn in front of it, and press Shift T: the part you clicked is kept, with a clean opening in it.",
+      "shot": "2026-12-18-surfaces-5-trim-sc.png"
+    },
+    {
+      "do": "Pick both panels and press J. They join, and a note says whether the join is a closed solid or still open.",
+      "shot": "2026-12-18-surfaces-6-join-sc.png"
+    },
+    {
+      "do": "Compare one seam under strip lights, meeting three ways: touching breaks the stripes, tangent bends them sharply, curvature carries them across.",
+      "shot": "2026-12-18-surfaces-stripes-three-ways.png"
+    }
+  ],
+  "evaluate": [
+    "Does a panel follow its curve closely enough while you drag?",
+    "Are Touching, Tangent and Curvature words you would reach for, or would you expect others?",
+    "Is it clear which panel bends when two meet? The one made later does.",
+    "Do the stripes on the fender, bonnet and roof look like good bodywork to you?"
+  ],
+  "rough": [
+    "Before this, five sections drawn for a bonnet gave a straight panel from the first to the last and ignored the three between; a fender from four edges was refused. The picture 2026-12-18-surfaces-before.png shows the same five curves through the old tool (Follow Path, which still works as it did) and the new one, both on today's build.",
+    "Test set under stripes: 2026-12-18-surfaces-stripes-set.png. Measured on the one seam met three ways: touching 8.3 degrees, tangent 0.000 degrees, curvature 0.000 degrees and 0.0 percent bend change.",
+    "Dragging a curve point works the surfaces out again in 4 to 14 ms in the tests; frames in the app itself were not timed.",
+    "A smooth seam cannot hide side curves that leave its corner at an angle: the panel ripples there. An agent is told the angle (corner); the panel does not show it to a person yet.",
+    "A six-sided smooth patch over a dome sags by up to 2 percent of the opening (0.016 m on 0.8 m).",
+    "Where two curves of a network cross at no point of their own, dragging one off the other is refused: the curves have to keep meeting.",
+    "Stripes are drawn by the tests, not in the app: check-a-surface-like-a-car-studio-reflection-str. Splitting a panel along a curve with soft edges is panels-and-soft-edges-split-a-surface-along-a-cu.",
+    "No mock covers surfaces (pages/modeler.html has none). Placement follows UX-PATTERNS §7: commands on what is picked, in Edit > Tools and the right-click menu, none in the tool bar."
+  ]
+}

@@ -1,0 +1,527 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-surfaces-by-hand-walk",
+ "seed": "surfaces by hand",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"drawPath\": [[0, 0.6, 0], {\"through\": [[0.4, 0.78, 0.02], [0.8, 0.8, 0.02], [1.2, 0.75, 0]]}], \"as\": \"shoulder\"}, {\"surface\": \"fill\", \"as\": \"bonnet\", \"curves\": [\"shoulder\", [[0, 0.6, 0], {\"curve\": [[0, 0.66, -0.15], [0, 0.72, -0.4], [0, 0.72, -0.6]]}], [[1.2, 0.75, 0], {\"curve\": [[1.2, 0.82, -0.15], [1.2, 0.9, -0.4], [1.2, 0.9, -0.6]]}], [[0, 0.72, -0.6], {\"curve\": [[0.4, 0.9, -0.6], [0.8, 0.95, -0.6], [1.2, 0.9, -0.6]]}]]}, {\"drawPath\": [[1.2, 0.75, 0], {\"curve\": [[1.2, 0.7, 0.2], [1.2, 0.5, 0.35], [1.2, 0.3, 0.35]]}], \"as\": \"door edge\"}, {\"drawPath\": [[0, 0.2, 0.3], {\"curve\": [[0.4, 0.25, 0.45], [0.8, 0.3, 0.45], [1.2, 0.3, 0.35]]}], \"as\": \"sill\"}, {\"drawPath\": [[0, 0.6, 0], {\"curve\": [[0, 0.55, 0.15], [0, 0.4, 0.3], [0, 0.2, 0.3]]}], \"as\": \"nose\"}], \"name\": \"Front corner\", \"color\": \"#B3261E\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_frame_all\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "move",
+   "at": [
+    0.4,
+    0.78,
+    0.02
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.4,
+    0.78,
+    0.02
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 curve"
+  },
+  {
+   "do": "move",
+   "at": [
+    1.1999999999999997,
+    0.5812499999999999,
+    0.25
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    1.1999999999999997,
+    0.5812499999999999,
+    0.25
+   ],
+   "space": "model",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "move",
+   "at": [
+    0.48000000000000004,
+    0.2568,
+    0.4112
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.48000000000000004,
+    0.2568,
+    0.4112
+   ],
+   "space": "model",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "move",
+   "at": [
+    0.0,
+    0.43506874999999995,
+    0.22254374999999998
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.0,
+    0.43506874999999995,
+    0.22254374999999998
+   ],
+   "space": "model",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "4 curves"
+  },
+  {
+   "do": "key",
+   "key": "s",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 surface"
+  },
+  {
+   "do": "describe",
+   "stage": "3-surface",
+   "note": "fender"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-surface"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Meets",
+   "choose": "Curvature",
+   "at": [
+    "start",
+    "end",
+    "centre"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "4-meets",
+   "note": "4-meets"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-meets"
+  },
+  {
+   "do": "rightClick",
+   "at": [
+    0.6,
+    0.55,
+    0.3
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "move",
+   "at": [
+    0.4,
+    0.78,
+    0.02
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.4,
+    0.78,
+    0.02
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 curve"
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.4,
+    0.78,
+    0.02
+   ],
+   "to": [
+    0.4,
+    0.86,
+    0.02
+   ],
+   "space": "model",
+   "steps": 12
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "describe",
+   "stage": "7-dragged",
+   "note": "7-dragged"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-dragged"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command",
+    "shift"
+   ],
+   "menuItem": "Redo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"layer\": \"$layer(Front corner)\", \"steps\": [{\"drawPath\": [[0.71, 0.5, 0.8], {\"curve\": [[0.71, 0.560751317, 0.8], [0.660751317, 0.61, 0.8], [0.6, 0.61, 0.8]]}, {\"curve\": [[0.539248683, 0.61, 0.8], [0.49, 0.560751317, 0.8], [0.49, 0.5, 0.8]]}, {\"curve\": [[0.49, 0.439248683, 0.8], [0.539248683, 0.39, 0.8], [0.6, 0.39, 0.8]]}, {\"curve\": [[0.660751317, 0.39, 0.8], [0.71, 0.439248683, 0.8], [0.71, 0.5, 0.8]]}], \"closed\": true, \"as\": \"lamp\"}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "move",
+   "at": [
+    0.95,
+    0.5,
+    0.35
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.95,
+    0.5,
+    0.35
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "move",
+   "at": [
+    0.71,
+    0.5,
+    0.8
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.71,
+    0.5,
+    0.8
+   ],
+   "space": "model",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "key",
+   "key": "t",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "12-trimmed",
+   "note": "12-trimmed"
+  },
+  {
+   "do": "snapshot",
+   "name": "12-trimmed"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "move",
+   "at": [
+    0.95,
+    0.5,
+    0.35
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.95,
+    0.5,
+    0.35
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "move",
+   "at": [
+    0.6,
+    0.88,
+    -0.4
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "click",
+   "at": [
+    0.6,
+    0.88,
+    -0.4
+   ],
+   "space": "model",
+   "modifiers": [
+    "shift"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "2 surfaces"
+  },
+  {
+   "do": "key",
+   "key": "j"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "describe",
+   "stage": "13-joined",
+   "note": "13-joined"
+  },
+  {
+   "do": "snapshot",
+   "name": "13-joined"
+  }
+ ]
+}

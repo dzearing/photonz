@@ -121,7 +121,7 @@ final class ModelerController {
         revision &+= 1
         refreshTitles()
         refreshPickFacts()
-        let picks = session.picked != nil
+        let picks = session.picked != nil || session.skinPick != nil
         if picks != hasPick { hasPick = picks }
         if session.pickMode != pickMode { pickMode = session.pickMode }
         redraw?()
@@ -281,7 +281,16 @@ final class ModelerController {
     private(set) var pickFacts: ModelerPickFacts.Facts = .model(.init(faces: 0, width: 0, depth: 0, height: 0))
     @ObservationIgnored private var factsOf: (body: ModelerBody, picks: [ModelerPick], parts: [ModelerPick: ModelerSoftPart])?
 
+    /// The same for picked curves and surfaces; nil with none picked.
+    private(set) var skinFacts: ModelerSkinFacts?
+    @ObservationIgnored private var skinFactsOf: (body: ModelerBody, pick: ModelerSkinPick?)?
+
     private func refreshPickFacts() {
+        if skinFactsOf.map({ $0.pick != session.skinPick || (session.skinPick != nil && $0.body != session.body) }) ?? true {
+            skinFactsOf = (session.body, session.skinPick)
+            let facts = session.skinFacts
+            if facts != skinFacts { skinFacts = facts }
+        }
         if let factsOf, factsOf.picks == session.picks, factsOf.parts == session.pickedParts, factsOf.body == session.body { return }
         factsOf = (session.body, session.picks, session.pickedParts)
         let facts = session.pickFacts
@@ -741,6 +750,44 @@ final class ModelerController {
         say("Faces reversed")
     }
 
+    // MARK: Curves and surfaces
+
+    /// A command on picked curves and surfaces (Edit ▸ Tools, their
+    /// right-click menu, its key): one step, and what it leaves picked.
+    func runSkin(_ command: ModelerSkinCommand) {
+        guard let steps = session.skinCommand(command) else {
+            say(command.need)
+            return
+        }
+        let was = session.body
+        let pick = session.skinPick
+        let surfaces = Set((was.skins ?? [:]).keys), cages = Set((was.cages ?? [:]).keys)
+        apply(steps)
+        guard session.body != was else { return }
+        switch command {
+        case .surface:
+            // The new surface, its edges ready to be told how to meet.
+            let made = (session.body.skins ?? [:]).keys.filter { !surfaces.contains($0) }.sorted()
+            change { $0.pickSkins(made) }
+            say(made.first.flatMap { session.body.skins?[$0]?.kind.word.capitalized } ?? command.title)
+        case .makeSmooth:
+            if let id = (session.body.cages ?? [:]).keys.first(where: { !cages.contains($0) }) {
+                change { $0.setCagePick(ModelerCagePick(cage: id)) }
+            }
+            say("Smooth")
+        case .join:
+            change { $0.setSkinPick(pick) }
+            let join = session.body.joins(detail: .coarse).last
+            say(join?.closed == true ? "Solid" : "Joined, still open")
+        case .trim:
+            change { $0.pickSkins(pick?.surfaces ?? []) }
+            say(command.title)
+        case .separate, .meetTouching, .meetTangent, .meetCurvature:
+            change { $0.setSkinPick(pick) }
+            say(command.title)
+        }
+    }
+
     // MARK: Smooth objects
 
     /// A cage command on the pick (Edit ▸ Tools, the cage's right-click
@@ -850,7 +897,10 @@ final class ModelerController {
                     return
                 }
             } catch let failure as ModelerStepFailure {
-                if let reason = failure.reason { label = ModelerSession.label(for: reason) }
+                if let reason = failure.reason {
+                    let all = held + steps
+                    label = ModelerSession.label(for: reason, of: all.indices.contains(failure.step - 1) ? all[failure.step - 1] : steps.last)
+                }
             } catch {}
             say(label)
         }
@@ -1029,6 +1079,13 @@ final class ModelerController {
         if session.draft == nil, !session.cageCommandUnderWay, session.cagePick != nil, let command = Self.cageKey(event, flags),
            session.cageCommand(command) != nil {
             runCage(command)
+            return true
+        }
+        // Picked curves and surfaces: ⇧S Surface, ⇧T Trim, J Join.
+        if session.draft == nil, session.typed.isEmpty, session.skinPick != nil,
+           let command: ModelerSkinCommand = event.keyCode == 1 && flags == .shift ? .surface
+            : event.keyCode == 17 && flags == .shift ? .trim : event.keyCode == 38 && flags.isEmpty ? .join : nil {
+            runSkin(command)
             return true
         }
         // Set Size's distance, and Delete on a picked blueprint.

@@ -328,6 +328,11 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerMerge = "modeler_merge"
     case modelerDissolve = "modeler_dissolve"
     case modelerBridge = "modeler_bridge"
+    case modelerSurface = "modeler_surface"
+    case modelerTrim = "modeler_trim"
+    case modelerJoin = "modeler_join"
+    case modelerSeparate = "modeler_separate"
+    case modelerMeet = "modeler_meet"
     case modelerSmoothness = "modeler_smoothness"
     case modelerPickMode = "modeler_pick_mode"
     case modelerUnits = "modeler_units"
@@ -1221,8 +1226,29 @@ public enum AppCommandTable {
             // faces worked on, each one step. Also on the cage's right-click
             // menu. model_solid's cage steps do the same by number.
             make(.modelerMakeSmooth, "Make Smooth", "Edit > Tools", .edit,
-                 needs: "a face of a solid picked in the modelling view",
+                 needs: "a face of a solid, or a surface, picked in the modelling view",
                  also: ["Subdivision Surface", "Subdivide", "Smooth Object", "SubD", "Catmull-Clark", "Round Off"]),
+            // Surfaces made from drawn curves (`ModelerSession+Skin.swift`),
+            // also on a curve's and a surface's right-click menu.
+            // model_solid's surface, trim and join steps do the same by name.
+            make(.modelerSurface, "Surface", "Edit > Tools", .edit,
+                 needs: "drawn curves picked: a closed loop, a crossing set, rails, or sections in order",
+                 also: ["Loft", "Fill", "Patch", "Boundary Surface", "Network Surface", "Sweep Two Rails", "Blend Curves", "Skin"]),
+            make(.modelerTrim, "Trim", "Edit > Tools", .edit,
+                 needs: "a surface and a curve across it picked; the side you clicked is kept",
+                 also: ["Trim Surface", "Split Surface", "Cut Surface"]),
+            make(.modelerJoin, "Join", "Edit > Tools", .edit,
+                 needs: "surfaces that share edges picked, or one of them",
+                 also: ["Join Surfaces", "Sew", "Stitch", "Make Solid", "Knit"]),
+            make(.modelerSeparate, "Separate", "Edit > Tools", .edit,
+                 needs: "a joined surface picked",
+                 also: ["Unjoin", "Explode", "Unstitch"]),
+            make(.modelerMeet, "Meet", "Edit > Tools", .edit,
+                 needs: "a surface that shares an edge with another, or that edge, picked",
+                 options: [.init("how", .choice(["touching", "tangent", "curvature"]),
+                                 "Along the picked edges, or every edge of the picked surface: touching shares the edge and may crease, tangent has no crease, curvature bends alike on both sides so a reflection runs over it unbroken.",
+                                 required: true)],
+                 also: ["Continuity", "G0", "G1", "G2", "Match Surface", "Tangent", "Curvature", "Smooth Seam"]),
             make(.modelerExtrude, "Extrude", "Edit > Tools", .edit,
                  needs: "faces or open edges of a smooth object's cage picked",
                  options: [.init("distance", .amount(minimum: -1000, maximum: 1000),

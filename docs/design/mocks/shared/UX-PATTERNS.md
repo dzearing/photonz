@@ -1992,6 +1992,16 @@ viewport** (2026-12-13, `pages/modeler.html`). Two things narrow that:
 | Frame Selection | ⇧⌘0 | Free in Photonz and Photoshop |
 | Show ▸ Grid | ⌘' | The picture's Show Grid, Photoshop's key |
 
+Drawn curves and surfaces (2026-12-18, `docs/design/modeler.md`), live only
+while one is picked, each also in Edit ▸ Tools and the right-click menu:
+
+| Row | Key | Where it comes from |
+| --- | --- | --- |
+| Surface | ⇧S | S is Scale; Shift makes it the surface through the picked curves |
+| Trim | ⇧T | T is the tape measure; Rhino's Trim is a word, not a key |
+| Join | J | Rhino's ⌘J, bare because ⌘J duplicates in Photonz |
+| Separate, Meet ▸ Touching, Tangent, Curvature | none | Meet is also the panel's Meets menu, where what the edge measures is shown |
+
 ---
 
 ## 8. Iconography: ONE library, one style (no exceptions)

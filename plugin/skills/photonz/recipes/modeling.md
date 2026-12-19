@@ -6,7 +6,8 @@ Read this page first, then only the one deeper file the object needs.
 | The object is mostly | Read |
 | --- | --- |
 | Flat faces and straight edges: boxes, walls, openings cut through, rows of copies, roofs, rounded or bevelled edges | `recipes/modeling-hard-surface.md` |
-| One soft rounded body you shape by pulling points: a handheld device, a pebble, a bottle, a car body | `recipes/modeling-smooth.md` |
+| One soft rounded body you shape by pulling points: a handheld device, a pebble, a bottle | `recipes/modeling-smooth.md` |
+| Panels that follow lines you draw: a vehicle's body, a fairing, a moulded shell, a patch between curves | `recipes/modeling-surfaces.md` |
 | A profile carried along a line: trims round an opening, rails, pipes, coils, a lathe-turned body, one shape turning into another | `recipes/modeling-sweeps.md` |
 | A real object you have drawings or photos of | `recipes/modeling-reference.md` |
 | Boards, tiles, stone or wood grain on it, in real sizes | `recipes/modeling-materials.md` |
@@ -90,7 +91,8 @@ was made at, where it rests with no keys. It never passes its own base.
 `body.bounds` (`min`, `max` corners, metres), `body.volume` (0 while it is only
 open faces), `faces`, and when present `sweeps` (`length`, `volume`,
 `blendsInto`, `flatFaces`, any `trimmedAt`), `paths` (drawn paths waiting to be followed)
-and `cages` (smooth objects: points, faces, `closed`, their own `bounds`).
+and `cages` (smooth objects: points, faces, `closed`, their own `bounds`), and for surfaces made from
+curves `surfaces`, `seams` (how neighbours really meet) and `joins`.
 Check sizes by these, not by a picture.
 
 ## Do, measure, look, fix
@@ -147,4 +149,6 @@ toggle); `modeler_delete`;
 `modeler_extrude` `distance`, `modeler_inset` `distance`, `modeler_loop_cut`
 `count`, `modeler_slide` `factor`, `modeler_crease` `weight` (always say the
 number), `modeler_merge`, `modeler_dissolve`,
-`modeler_bridge`, `modeler_smoothness` `view`, `render`.
+`modeler_bridge`, `modeler_smoothness` `view`, `render`; and on picked curves
+and surfaces `modeler_surface`, `modeler_trim`, `modeler_join`,
+`modeler_separate`, `modeler_meet` `how` touching, tangent or curvature.

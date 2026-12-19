@@ -98,7 +98,7 @@ extension ModelerSession {
     /// away from the grab (its middle where the grab is in the middle, or
     /// with `aboutMiddle`), kept on the face when one flat face is picked.
     func scaleAnchor(grab: Vec3, aboutMiddle: Bool) -> Vec3? {
-        let points = movingCage.map(cagePoints) ?? ModelerPicking.points(of: moving, in: body)
+        let points = movingCage.map(cagePoints) ?? movingSkin.map(skinPoints) ?? ModelerPicking.points(of: moving, in: body)
         guard let first = points.first else { return nil }
         var lo = first, hi = first
         for p in points {
@@ -213,6 +213,10 @@ extension ModelerSession {
             preview = draftMotion.flatMap { movedCage(pick, $0) }
             return
         }
+        if let pick = movingSkin {
+            preview = draftMotion.flatMap { movedSkin(pick, $0) }
+            return
+        }
         guard let motion = draftMotion, !moving.isEmpty else {
             preview = nil
             return
@@ -257,6 +261,12 @@ extension ModelerSession {
             copyFace = false
             guard let motion, !motion.isNothing, let cage = body.cages?[pick.cage] else { return nil }
             return [.cage(pick.cage, .transform(points: pick.movedPoints(in: cage), faces: [], edges: [], motion))]
+        }
+        if let pick = movingSkin {
+            let step = draftMotion.flatMap { skinMoveStep(pick, $0) }
+            cancel()
+            copyFace = false
+            return step.map { [$0] }
         }
         guard let motion = draftMotion, !moving.isEmpty else {
             cancel()

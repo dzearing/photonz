@@ -35,6 +35,24 @@ extension EditorState {
         }
     }
 
+    /// The curve or surface command a modelling view row runs.
+    static func skinCommand(_ call: AppCommandCall) -> ModelerSkinCommand? {
+        switch call.id {
+        case .modelerSurface: .surface
+        case .modelerTrim: .trim
+        case .modelerJoin: .join
+        case .modelerSeparate: .separate
+        case .modelerMeet:
+            switch call.word("how").flatMap(ModelerSkin.Meeting.init(word:)) {
+            case .touch?: .meetTouching
+            case .tangent?: .meetTangent
+            case .curvature?: .meetCurvature
+            case nil: nil
+            }
+        default: nil
+        }
+    }
+
     static func modelerPane(_ call: AppCommandCall) -> Int? {
         if let word = call.word("viewport") { return ModelerViewSettings.pane(named: word) }
         return call.integer("viewport").flatMap { ModelerViewSettings.pane(named: String($0)) }
@@ -436,6 +454,10 @@ extension EditorState {
             }
         case .modelerMakeSharp: modeler?.softenPicked(nil)
         case .modelerPositionPattern: modeler.map { $0.setPositioningPattern(!$0.positioningPattern) }
+        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet:
+            if let command = Self.skinCommand(call) { modeler?.runSkin(command) }
+        case .modelerMakeSmooth where modeler?.session.suits(.makeSmooth) == true:
+            modeler?.runSkin(.makeSmooth)
         case .modelerMakeSmooth, .modelerMerge, .modelerDissolve, .modelerBridge:
             if let command = Self.cageCommand(call.id) { modeler?.runCage(command) }
         case .modelerExtrude: modeler?.runCage(.extrude, amount: call.amount("distance"))
@@ -796,6 +818,10 @@ extension EditorState {
         case .modelerDivide: return modeler?.session.pickedEdge != nil
         case .modelerMakeSharp: return modeler?.pickedSoftening != nil
         case .modelerPositionPattern: return modeler?.canPositionPattern ?? false
+        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet:
+            guard let command = Self.skinCommand(call) ?? (call.id == .modelerMeet ? .meetTangent : nil) else { return false }
+            return modeler?.session.suits(command) ?? false
+        case .modelerMakeSmooth where modeler?.session.suits(.makeSmooth) == true: return true
         case .modelerMakeSmooth, .modelerExtrude, .modelerInset, .modelerMerge, .modelerDissolve, .modelerBridge,
              .modelerCrease, .modelerLoopCut, .modelerSlide:
             guard let command = Self.cageCommand(call.id) else { return false }

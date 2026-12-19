@@ -1512,6 +1512,29 @@ struct EditorCommands: Commands {
         // it too); Bevel (B) above rounds or cuts them.
         Button("Make Sharp") { editor?.run(.modelerMakeSharp) }
             .disabled(!(editor?.canRun(.modelerMakeSharp) ?? false))
+        // Curves and the surfaces made from them (their right-click menus
+        // have these too). S is Scale's and T the Tape Measure's, so Surface
+        // and Trim take Shift.
+        Divider()
+        Button("Surface") { editor?.run(.modelerSurface) }
+            .keyboardShortcut("s", modifiers: .shift)
+            .disabled(!(editor?.canRun(.modelerSurface) ?? false))
+        Button("Trim") { editor?.run(.modelerTrim) }
+            .keyboardShortcut("t", modifiers: .shift)
+            .disabled(!(editor?.canRun(.modelerTrim) ?? false))
+        Button("Join") { editor?.run(.modelerJoin) }
+            .keyboardShortcut("j", modifiers: [])
+            .disabled(!(editor?.canRun(.modelerJoin) ?? false))
+        Button("Separate") { editor?.run(.modelerSeparate) }
+            .disabled(!(editor?.canRun(.modelerSeparate) ?? false))
+        Menu("Meet") {
+            ForEach(ModelerSkin.Meeting.allCases, id: \.self) { meeting in
+                Toggle(meeting.word.capitalized, isOn: Binding(
+                    get: { modeler.skinFacts?.angle != nil && modeler.skinFacts?.meeting == meeting },
+                    set: { _ in editor?.run(.modelerMeet, ["how": .string(meeting.word)]) }))
+            }
+        }
+        .disabled(!(editor?.canRun(.modelerMeet) ?? false))
         // Smooth objects: a solid made smooth, then its cage shaped by its
         // picked points, edges and faces (the cage's right-click menu has
         // these too). Blender's keys where the view leaves them free; E and

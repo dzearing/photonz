@@ -69,13 +69,16 @@ public enum ModelerPickFacts {
 
     public struct ModelFacts: Hashable, Sendable {
         public var faces: Int
+        /// Surfaces made from curves.
+        public var surfaces = 0
         /// Along x, z and up.
         public var width: Double
         public var depth: Double
         public var height: Double
 
-        public init(faces: Int, width: Double, depth: Double, height: Double) {
+        public init(faces: Int, surfaces: Int = 0, width: Double, depth: Double, height: Double) {
             self.faces = faces
+            self.surfaces = surfaces
             self.width = width
             self.depth = depth
             self.height = height
@@ -185,7 +188,7 @@ public enum ModelerPickFacts {
             break
         }
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
-        return .model(ModelFacts(faces: body.faces.count, width: hi.x - lo.x, depth: hi.z - lo.z, height: hi.y - lo.y))
+        return .model(ModelFacts(faces: body.faces.count, surfaces: body.skins?.count ?? 0, width: hi.x - lo.x, depth: hi.z - lo.z, height: hi.y - lo.y))
     }
 
     /// What several picks are: one alone reads as itself, more as how many

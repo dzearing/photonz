@@ -2,6 +2,28 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-18: surfaces stretched through drawn curves
+
+The modeler makes a body the precise way: draw its lines, then stretch
+surfaces through them. Fill, loft, two rails and a network of crossing curves;
+each edge touching, tangent or curvature; trims, joins into a solid, and Make
+Smooth into a cage. A surface is stored as the curves it is made from, so
+moving a curve's point moves every surface on it (`docs/design/modeler.md`,
+Surfaces stretched through drawn curves). By hand: pick curves and press
+Shift S, Shift T trims, J joins, Meets is in the panel. Agents: the `surface`,
+`trim`, `join` and `movePoint` steps, taught in
+`recipes/modeling-surfaces.md`.
+
+Measured on the test set: tangent seams 0.000 degrees, curvature seams 0.0
+percent. A dragged point solves and draws again in 4 to 14 ms. The picture's
+composite path is not touched. The tool matrix runs clean with surfaces in it
+(1,008 random runs). Curves waiting for a surface are now drawn amber, like
+other loose lines; they were black on near black.
+
+Next: stripes inside the app (`check-a-surface-like-a-car-studio-reflection-str`)
+and splitting a surface along a curve with soft edges
+(`panels-and-soft-edges-split-a-surface-along-a-cu`), both already filed.
+
 ## 2026-11-12: walk pictures show the window's in-front look
 
 Walk pictures now show switches, blue buttons, picked segments and traffic

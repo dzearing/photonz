@@ -196,7 +196,7 @@ extension ModelerBody {
     /// sweep, a drawn path or a smooth object, which it cannot reach.
     public mutating func resize(by k: Double) throws {
         guard k.isFinite, k > 1e-9 else { throw ModelerError.zeroDistance }
-        guard (sweeps ?? [:]).isEmpty, (paths ?? [:]).isEmpty, (cages ?? [:]).isEmpty else {
+        guard (sweeps ?? [:]).isEmpty, (paths ?? [:]).isEmpty, (cages ?? [:]).isEmpty, (skins ?? [:]).isEmpty else {
             throw ModelerError.cannotResize
         }
         guard abs(k - 1) > 1e-12, !vertices.isEmpty else { return }

@@ -330,6 +330,50 @@ modelling, written here (no OpenSubdiv dependency).
   updating SceneKit's vertices in place rather than rebuilding the geometry
   each drag frame.
 
+## Surfaces stretched through drawn curves (built 2026-12-18)
+
+A car body's way: draw its lines, then stretch surfaces through them.
+`ModelerSkin.swift` and the files beside it (`ModelerSkin*.swift`,
+`ModelerBody+Skins.swift`); the word a person and an agent see is "surface".
+
+* **A surface is stored as its recipe**, never as points: the curves it is
+  made from (drawn paths by id, or a side of another surface), how, how it
+  meets its neighbours, and what trims it. It is solved when asked for and
+  kept by recipe, so moving a curve's point moves every surface on it, one
+  undo. `body.skins`, joins in `body.skinJoins`, names in `body.names`.
+* **Four kinds.** Fill (2 to 24 curves closing a loop, or one closed curve),
+  loft (two or more sections, starts and directions matched), rails (sections
+  carried along two curves), network (two crossing sets).
+* **Meetings.** Touching, tangent, curvature, for each shared edge. The later
+  surface bends to the earlier; a ring of them is refused. `skinSeams()`
+  measures what came out at 97 places along each shared curve: the angle, the
+  difference in bend, and `corner`, how steeply an edge beside the seam leaves
+  the neighbour. A smooth meeting cannot hide a corner drawn at an angle, it
+  ripples there, so the answer says so.
+* **Trim, join, smooth.** A curve cast onto a surface cuts it, and the cut is
+  a side like any other (`trim 1`). Joined surfaces share their edge points;
+  with no edge open they are a solid with a volume. Make Smooth turns a
+  surface or a join into a cage, and the curves let go.
+* **Triangles** (`ModelerSkinMesh.swift`). Both sides of a curve are cut at the
+  same places, so no seam opens. Inside, a surface is cut by how far its
+  FACING turns, doubled, because that is how fast a highlight runs; cut by its
+  shape alone, a loft's stripes came out in steps.
+* **Measured** (`ModelerSkinTests`, `ModelerSkinStripes.swift`): tangent seams
+  0.000 degrees, curvature seams 0.0 percent on the test set. Set
+  `PHOTONZ_STRIPES=<folder>` on `--filter ModelerSkinStripes` to write the
+  reflection stripe pictures. A dragged point solves, checks and draws again
+  in 4 to 14 ms (`ModelerSkinPerfTests`).
+* **Agents.** `model_solid` steps `surface`, `trim`, `join`, `unjoin`,
+  `eraseSurface`, `movePoint`, and `smooth` on surfaces; answers `surfaces`,
+  `seams`, `joins` (`ModelerSkinSteps.swift`, `ModelerSkinAgent.swift`).
+* **By hand** (`ModelerSession+Skin.swift`). Select picks curves, their points
+  and surfaces, Shift adds. With curves picked ⇧S makes the surface they
+  describe, worked out from the curves; ⇧T trims the surface where it was
+  clicked to keep; J joins; Meets in the panel sets a shared edge. All in
+  Edit > Tools and the right-click menu.
+* **Not yet:** a curve lying exactly on two surfaces' shared trim; a check
+  with stripes inside the app (`PHOTONZ_STRIPES` is for tests).
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the

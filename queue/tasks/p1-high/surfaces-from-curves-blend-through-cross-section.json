@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:36.513Z",
-  "updated": "2026-12-18T13:59:26.725Z",
+  "updated": "2026-12-19T02:58:40.943Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -64,6 +64,27 @@
     {
       "t": "2026-12-18T13:59:26.724Z",
       "note": "seq 0.0675 -> 40"
+    },
+    {
+      "t": "2026-12-18T23:05:17.283Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-18T23:12:09.378Z",
+      "note": "Reproduced today's limits on the probe (/tmp/skins/repro.mjs): fender as a closed curved loop 'left no faces to draw'; fender top swept to bottom refused; a bonnet through five open sections uses only the first and last (blendsInto 1, paths 2,3,4 left unused); a roof from crossing curves ignores every crossing curve. Plan: surfaces kept in the body beside sweeps and cages, tied to drawn path ids, solved exactly (Gordon/Coons, N-sided, disk), with G1/G2 matched exactly on the shared edge."
+    },
+    {
+      "t": "2026-12-19T01:37:16.426Z",
+      "note": "Decisions. Chose touching by default over tangent because a crease a person drew on purpose must not be smoothed away. Chose the later surface bending to the earlier over both sharing the bend because an order with no rings always solves, and moving a blend never disturbs a main panel. Chose Shift S, Shift T and J over tool bar buttons because surfaces are commands on what is picked, not tools. Chose one new recipe (modeling-surfaces) over growing modeling-sweeps because an agent starts this work from different words; raised the skill's whole-size ceiling from 110,000 to 116,000 bytes for it, the per-read budgets unchanged."
+    },
+    {
+      "t": "2026-12-19T01:37:16.513Z",
+      "note": "Adversarial review of my own build, found and fixed: the loft's stripes came out in steps because triangles were cut by shape, not by how fast a highlight turns; notches at the grid's corners from sliver triangles; the picked outline drawn from the coarse mesh; curves with no surface yet were black on near black, now the amber of loose lines; a smooth seam whose side curves leave the corner at an angle ripples and said nothing, now the answer carries corner in degrees; a curves-only call was refused without saying what to add."
+    },
+    {
+      "t": "2026-12-19T02:58:40.942Z",
+      "note": "Verified: full suite 19,830 tests green; the tool matrix and 1,008 random runs clean with surfaces in them; walk modeler-surfaces-by-hand-walk (new, in the set; modeler-flat-model-renders-walk retired, its check is in ModelerFlatJoinTests) 1 of 1 on the final build at Next defaults; fresh agent passed the new brief bonnet-and-fender first time, 74 s, size error 0.0%, seam 0 degrees and 0% bend. The matrix suite went from 14 to 50 s with a round loft in it: cached the sewn joins, rewrote the triangle fill's edge turning, and used a four-sided loft there, now 20 s. Not timed: app frames while dragging."
     }
-  ]
+  ],
+  "started": "2026-12-18T23:05:17.282Z"
 }

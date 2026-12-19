@@ -28,18 +28,21 @@ struct ModelerPickInspector: View {
     /// Nothing picked: the model's Units section shows under its size, and
     /// on an empty model alone, so the unit can be set before drawing.
     @MainActor static func hasUnits(_ modeler: ModelerController) -> Bool {
+        if modeler.skinFacts != nil { return false }
         if case .model = modeler.pickFacts { return true }
         return false
     }
 
     @MainActor static func isEmpty(_ modeler: ModelerController) -> Bool {
-        if case .model(let m) = modeler.pickFacts { return m.faces == 0 }
+        if modeler.skinFacts != nil { return false }
+        if case .model(let m) = modeler.pickFacts { return m.faces == 0 && m.surfaces == 0 }
         return false
     }
 
     /// A face or the whole model has a Finish once there is a layer to dress;
     /// an edge has none.
     @MainActor static func hasFinish(_ modeler: ModelerController) -> Bool {
+        if let skin = modeler.skinFacts { return skin.surface != nil && modeler.layerID != nil }
         switch modeler.pickFacts {
         case .edge, .vertex, .several: return false
         case .face, .model: return modeler.layerID != nil
@@ -47,7 +50,8 @@ struct ModelerPickInspector: View {
     }
 
     @MainActor static func title(_ modeler: ModelerController) -> String {
-        switch modeler.pickFacts {
+        if let skin = modeler.skinFacts { return skin.title }
+        return switch modeler.pickFacts {
         case .face: "Face"
         case .edge: "Edge"
         case .vertex: "Point"
@@ -58,12 +62,15 @@ struct ModelerPickInspector: View {
 
     /// The muted name at the right of the header.
     @MainActor static func headerName(_ modeler: ModelerController) -> String? {
-        switch modeler.pickFacts {
+        if let skin = modeler.skinFacts { return skin.note }
+        return switch modeler.pickFacts {
         case .face(let f): f.name
         case .edge(let e): e.name
         case .vertex: nil
         case .several(let s): ModelerPickFacts.countText(s)
-        case .model(let m): m.faces == 1 ? "1 face" : "\(m.faces) faces"
+        case .model(let m):
+            m.faces == 0 && m.surfaces > 0 ? (m.surfaces == 1 ? "1 surface" : "\(m.surfaces) surfaces")
+                : m.faces == 1 ? "1 face" : "\(m.faces) faces"
         }
     }
 
@@ -95,6 +102,9 @@ struct ModelerPickInspector: View {
     private func rows(_ modeler: ModelerController) -> some View {
         let units = modeler.view.units
         return VStack(alignment: .leading, spacing: 2) {
+            if let skin = modeler.skinFacts {
+                skinRows(skin, modeler)
+            } else {
             switch modeler.pickFacts {
             case .face(let f):
                 size("Width", f.width, .width, typeable: f.isFlat, modeler)
@@ -120,9 +130,33 @@ struct ModelerPickInspector: View {
                 size("Depth", m.depth, .depth, typeable: true, modeler)
                 size("Height", m.height, .height, typeable: true, modeler)
             }
+            }
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
+    }
+
+    /// Picked curves and surfaces: how big, and how the surfaces meet along
+    /// the edges they share, with what that measures as.
+    @ViewBuilder
+    private func skinRows(_ skin: ModelerSkinFacts, _ modeler: ModelerController) -> some View {
+        let units = modeler.view.units
+        if let p = skin.position { readOnly("Position", ModelerPickFacts.pointText(p, units)) }
+        if let l = skin.length { readOnly("Length", units.words(l)) }
+        if let a = skin.area { readOnly("Area", ModelerPickFacts.areaText(a, units)) }
+        if let angle = skin.angle {
+            VideoKit.DropdownRow(
+                label: "Meets", value: skin.meeting?.word.capitalized ?? "Several",
+                choices: ModelerSkin.Meeting.allCases.map { way in
+                    .item(way.word.capitalized, isOn: skin.meeting == way) {
+                        editorState.run(.modelerMeet, ["how": .string(way.word)])
+                    }
+                })
+            .panelReadout(skin.meeting?.word.capitalized ?? "Several")
+            .playtestField("Modeler Meets")
+            readOnly("Crease", String(format: "%.1f\u{00B0}", angle))
+            readOnly("Bend Change", "\(Int(((skin.bend ?? 0) * 100).rounded()))%")
+        }
     }
 
     /// The picked edges' softening (Bevel, `ModelerController+Bevel`):
@@ -299,6 +333,11 @@ struct ModelerFinishInspector: View {
         if let modeler = editorState.modeler, let id = modeler.layerID,
            let layer = editorState.document?.layer(id: id), let model = layer.model {
             VStack(alignment: .leading, spacing: 2) {
+                if let picked = modeler.skinFacts?.surface {
+                    let surface = "Surface\(picked)"
+                    ModelMaterialRow(layer: id, model: model, surface: surface)
+                    ModelerPatternRows(layer: id, model: model, surface: surface, units: modeler.view.units)
+                } else {
                 switch modeler.pickFacts {
                 case .face(let f):
                     let surface = "Face\(f.id)"
@@ -308,6 +347,7 @@ struct ModelerFinishInspector: View {
                 default:
                     ModelMaterialRow(layer: id, model: model, surface: nil, saysSeveral: true)
                     ModelerPatternRows(layer: id, model: model, surface: nil, units: modeler.view.units)
+                }
                 }
             }
             .padding(.horizontal, EditorChromeLayout.panelEdgeInset)

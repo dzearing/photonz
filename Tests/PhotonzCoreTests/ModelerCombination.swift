@@ -16,7 +16,7 @@ import Foundation
 
 /// The basic tools, as the steps model_solid takes for them.
 enum ComboTool: String, CaseIterable, Sendable {
-    case line, closeLoop, rectangle, circle, pushPull, move, rotate, scale, offset, followPath, round, bevel, split, erase, delete
+    case line, closeLoop, rectangle, circle, pushPull, move, rotate, scale, offset, followPath, round, bevel, split, erase, delete, surface
 }
 
 /// What a combination starts from.
@@ -259,6 +259,23 @@ enum Combo {
         case .round, .bevel:
             let s = ModelerSoftening(tool == .round ? .round : .bevel, size: pick([0.05, 0.1, 0.2, 0.35]))
             return .soften(pick([.face(.id(id)), .face(.id(id)), .solid(.id(id))]), s)
+        case .surface:
+            // A loft standing on the face, through three four-sided curves
+            // drawn in the step itself, its ends filled and joined into a
+            // solid. Round ones (ModelerSkinTests) cost four times as much to
+            // draw, and what is asked here is how the tools get on.
+            let (u, v) = (f.plane.u.normalized, n.cross(f.plane.u.normalized))
+            func ring(_ r: Double, _ h: Double) -> ModelerCurveChoice {
+                let p = (0..<4).map { k -> Vec3 in
+                    let a = 2 * Double.pi * Double(k) / 4
+                    return c + u * (cos(a) * r) + v * (sin(a) * r) + n * h
+                }
+                return .drawn(ModelerSweepPath(start: p[0], segments: p.dropFirst().map { .line(to: $0) }, closed: true))
+            }
+            let r = f.clearance * pick([0.3, 0.5, 0.8]), h = pick([0.2, 0.4])
+            var draft = ModelerSkinStep.Draft(kind: .loft, curves: [ring(r, 0), ring(r * pick([0.7, 1.1]), h / 2), ring(r * 0.5, h)])
+            draft.capped = true
+            return .skin(.make(draft, name: nil, reshape: nil))
         case .erase, .delete:
             return nil
         }
@@ -372,6 +389,14 @@ enum Combo {
             let s = ModelerMeshSoundness(mesh: m, size: ModelerSweep.extent(m.positions))
             if !s.watertight { out.append("sweep \(id) is not watertight") }
         }
+        // Surfaces still come out of their curves, what was joined into a
+        // solid is closed, and each is picked where it is seen.
+        if b.skins != nil {
+            if (try? b.solvedSkins()) == nil { out.append("a surface no longer comes out of its curves") }
+            for j in b.joins(detail: .coarse) where !j.closed { out.append("joined surfaces came open for \(j.openLength) m") }
+            if b.skins?.count != b.skinMeshes(detail: .coarse).filter({ $0.1.area > 0 }).count { out.append("a surface draws nothing") }
+        }
+        if (before.skins?.count ?? 0) > (b.skins?.count ?? 0) { out.append("a surface is gone") }
         // Undo and redo keep the body as its stored bytes: the copy must be
         // the same body.
         if ModelerBody(stored: b.stored()) != b { out.append("the stored copy (what undo and redo keep) differs") }
@@ -532,7 +557,9 @@ enum Combo {
         }
         for p in planes {
             for sp in picker.snapPoints(on: p) where sp.kind != .center {
-                let fine = sp.edge.map { onLine(sp.point, of: $0) } ?? onModel(sp.point)
+                // A drawn curve's own points are points to snap to as well,
+                // wherever the faces beside it have since gone.
+                let fine = sp.edge.map { onLine(sp.point, of: $0) } ?? (onModel(sp.point) || b.pathAnchors.contains { ($0 - sp.point).length < 1e-9 })
                 if !fine {
                     out.append("a \(sp.kind) snap floats off the model at \(fmt(sp.point))")
                     return out

@@ -1048,11 +1048,27 @@ public struct ModelerSession: Sendable {
     public internal(set) var cagePicker: ModelerCagePicker
     /// What Select has picked of a smooth object's cage; kept apart from
     /// `picks`, and never both at once (`ModelerSession+Cage.swift`).
-    public internal(set) var cagePick: ModelerCagePick?
+    public internal(set) var cagePick: ModelerCagePick? {
+        didSet { if cagePick != nil { skinPick = nil } }
+    }
     /// With Select, the part of a cage a press would pick and drag.
     public internal(set) var hoverCage: ModelerCageHit?
     /// The cage pick Move, Rotate, Scale or Select's drag is moving.
     public internal(set) var movingCage: ModelerCagePick?
+    /// Curves and surfaces kept for picking, and what Select has picked of
+    /// them; never both at once with `picks` or `cagePick`
+    /// (`ModelerSession+Skin.swift`).
+    public internal(set) var skinPicker: ModelerSkinPicker
+    public internal(set) var skinPick: ModelerSkinPick?
+    public internal(set) var hoverSkin: ModelerSkinHit?
+    /// The curves Move, Rotate, Scale or Select's drag is moving.
+    public internal(set) var movingSkin: ModelerSkinPick?
+    var grabsSkin: Bool {
+        switch hoverSkin?.part {
+        case .point?, .curve(.path)?: true
+        default: false
+        }
+    }
     /// A loop cut under way: the edge it cuts across and how many rings.
     public internal(set) var cageLoopCut: ModelerCageLoopCut?
     /// An Extrude, Inset, Slide or Crease following the pointer
@@ -1113,7 +1129,10 @@ public struct ModelerSession: Sendable {
     /// Everything Select has picked, in the order it was picked: what Frame
     /// Selection frames (`ModelerPicking`).
     public internal(set) var picks: [ModelerPick] = [] {
-        didSet { if !pickedParts.isEmpty { pickedParts = pickedParts.filter { picks.contains($0.key) } } }
+        didSet {
+            if !picks.isEmpty { skinPick = nil }
+            if !pickedParts.isEmpty { pickedParts = pickedParts.filter { picks.contains($0.key) } }
+        }
     }
     /// On a softened body, which piece of it each picked edge was picked
     /// by: a line of its round, its strip, or a corner patch. The pick is
@@ -1157,8 +1176,9 @@ public struct ModelerSession: Sendable {
         self.guides = guides.map(\.normalized)
         picker = ModelerPicker(body)
         cagePicker = ModelerCagePicker(body)
+        skinPicker = ModelerSkinPicker(body)
         // An empty model starts with a shape to draw; a made one with Select.
-        tool = body.faces.isEmpty ? .rectangle : .select
+        tool = body.faces.isEmpty && body.skins == nil ? .rectangle : .select
         if let (lo, hi) = body.bounds() {
             camera = .framing(lo, hi)
         } else {
@@ -1190,6 +1210,10 @@ public struct ModelerSession: Sendable {
         self.body = body
         picker = ModelerPicker(body)
         cagePicker = ModelerCagePicker(body)
+        skinPicker = ModelerSkinPicker(body)
+        skinPick = skinPick.flatMap { fitting($0, body) }
+        hoverSkin = nil
+        movingSkin = nil
         cagePick = (cagePickAfter ?? cagePick).flatMap { pick in body.cages?[pick.cage].flatMap(pick.fitting) }
         if deletingCagePick { cagePick = nil }
         deletingCagePick = false
@@ -1224,6 +1248,7 @@ public struct ModelerSession: Sendable {
     public mutating func pick(_ ray: ModelerRay, _ change: ModelerPickChange = .replace) {
         guard tool == .select else { return }
         if pickCage(ray, change) { return }
+        if pickSkin(ray, change) { return }
         if pickMode == nil, change == .replace, picker.edge(along: ray, throughFaces: seesThrough) == nil,
            showsGuides, let guide = ModelerPicker.guide(along: ray, in: guides),
            seesThrough || guide.t <= (picker.face(along: ray)?.t ?? .infinity) * 1.01 + 1e-6 {
@@ -1404,6 +1429,7 @@ public struct ModelerSession: Sendable {
     public mutating func pickExactly(_ picks: [ModelerPick]) {
         self.picks = picks
         cagePick = nil
+        skinPick = nil
         pickedGuide = nil
     }
 
@@ -1411,6 +1437,7 @@ public struct ModelerSession: Sendable {
     public mutating func clearPick() {
         picks = []
         cagePick = nil
+        skinPick = nil
         pickedGuide = nil
     }
 
@@ -1420,6 +1447,7 @@ public struct ModelerSession: Sendable {
     /// picked, and no shape or size is under way (the key is theirs then).
     public var canDeletePick: Bool {
         guard draft == nil, !cageCommandUnderWay, typed.isEmpty else { return false }
+        if skinPick != nil { return skinDeletion != nil }
         return cagePick != nil ? cageDeletion != nil : body.canDelete(picks)
     }
 
@@ -1427,6 +1455,7 @@ public struct ModelerSession: Sendable {
     /// nil when nothing would go.
     public mutating func deletePick() -> [ModelerStep]? {
         guard canDeletePick else { return nil }
+        if skinPick != nil { return skinDeletion }
         // A cage's parts are numbered afresh once some go, so what is left of
         // the pick would light others in their place.
         deletingCagePick = cagePick != nil
@@ -1435,7 +1464,7 @@ public struct ModelerSession: Sendable {
 
     /// Why Delete takes nothing of the pick, in a toast's few words.
     public var deleteRefusal: String {
-        cagePick != nil ? "That would tear the surface" : "Faces need that corner"
+        skinPick != nil ? "A surface is made from it" : cagePick != nil ? "That would tear the surface" : "Faces need that corner"
     }
 
     /// The pick a right-click's Delete acts on: the pick as it is when
@@ -1502,7 +1531,7 @@ public struct ModelerSession: Sendable {
 
     /// The box round what is picked; nil with nothing picked.
     public func pickedBounds() -> (Vec3, Vec3)? {
-        let points = cagePick.map(cagePoints) ?? ModelerPicking.points(of: picks, in: body)
+        let points = cagePick.map(cagePoints) ?? skinPick.map(skinBox) ?? ModelerPicking.points(of: picks, in: body)
         guard let first = points.first else { return nil }
         var lo = first, hi = first
         for p in points.dropFirst() {
@@ -1520,6 +1549,7 @@ public struct ModelerSession: Sendable {
         hoverSweep = nil
         hoverJoint = nil
         hoverCage = nil
+        hoverSkin = nil
         penStandsAcross = nil
     }
 
@@ -1534,6 +1564,7 @@ public struct ModelerSession: Sendable {
         typed = ""
         moving = []
         movingCage = nil
+        movingSkin = nil
         cageLoopCut = nil
         cagePull = nil
         cagePickAfter = nil
@@ -1605,6 +1636,7 @@ public struct ModelerSession: Sendable {
             hoverJoint = picker.sweepJoint(along: ray)
             hoverSweep = hoverJoint?.sweep ?? picker.sweep(along: ray)
             hoverCage = hoverJoint == nil ? cageUnder(ray) : nil
+            hoverSkin = hoverJoint == nil && hoverCage == nil ? skinUnder(ray) : nil
         }
         if draft == nil {
             inference = nil
@@ -1675,6 +1707,12 @@ public struct ModelerSession: Sendable {
             pressCage(hit, ray: ray)
             return nil
         }
+        if let hit = skinGrab(ray) {
+            pressedAt = point
+            dragged = false
+            pressSkin(hit, ray: ray)
+            return nil
+        }
         if case .protractor(_, _, nil, _)? = draft {
             // The second click sets the base.
             follow(ray)
@@ -1711,6 +1749,7 @@ public struct ModelerSession: Sendable {
             return nil
         }
         if draft == nil, pressToMoveCage(ray) { return nil }
+        if draft == nil, pressToMoveSkin(ray) { return nil }
         if tool == .line {
             startLine(ray)
             return nil
@@ -1850,7 +1889,7 @@ public struct ModelerSession: Sendable {
             // until the next click.
             return dragged ? commitReshape() : nil
         }
-        if tool == .select, movingCage != nil, !dragged {
+        if tool == .select, movingCage != nil || movingSkin != nil, !dragged {
             // A click on the cage only picks.
             cancel()
             return nil
@@ -2384,6 +2423,12 @@ public struct ModelerSession: Sendable {
 
     // MARK: Words
 
+    /// The same for a step: one on curves and surfaces says what of them.
+    public static func label(for error: ModelerError, of step: ModelerStep?) -> String {
+        if case .skin? = step, case .wouldBreak(let words) = error { return skinLabel(words) }
+        return label(for: error)
+    }
+
     /// What the kernel refused, as a short label for the view.
     public static func label(for error: ModelerError) -> String {
         switch error {
@@ -2446,7 +2491,9 @@ extension ModelerBody {
             out.append(samples(of: id, detail: detail))
         }
         for (_, m) in sweepMeshes(detail: sweepDetail ?? detail) { out += m.edgeLines }
-        for id in (paths ?? [:]).keys.sorted() { out.append(pathPoints(id, detail: detail)) }
+        let bare = loose ? [] : loosePaths
+        for id in (paths ?? [:]).keys.sorted() where !bare.contains(id) { out.append(pathPoints(id, detail: detail)) }
+        for (_, m) in skinMeshes(detail: sweepDetail ?? detail) { out += m.edgeLines }
         return out
     }
 
@@ -2454,6 +2501,18 @@ extension ModelerBody {
     /// view draws them apart, so a line lying over a face it does not divide
     /// never passes for a split.
     public func looseLines(detail: ModelerDetail) -> [[Vec3]] {
-        wires.sorted().map { samples(of: $0, detail: detail) }
+        wires.sorted().map { samples(of: $0, detail: detail) } + loosePaths.sorted().map { pathPoints($0, detail: detail) }
+    }
+
+    /// The drawn curves no surface is made from and no shape fills: ones
+    /// waiting for a surface or a sweep, and ones that only cut a surface.
+    /// Drawn as loose lines are, for a dark line is lost on the dark ground.
+    var loosePaths: Set<Int> {
+        guard let paths, !paths.isEmpty else { return [] }
+        let cuts = skinPaths
+        let edges = Set((skins ?? [:]).values.flatMap(\.madeFrom).compactMap { if case .path(let id) = $0 { id } else { nil } })
+        return Set(paths.keys.filter { id in
+            !edges.contains(id) && (cuts.contains(id) || shapeTriangles(id, detail: .coarse) == nil)
+        })
     }
 }

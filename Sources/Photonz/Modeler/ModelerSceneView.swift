@@ -258,7 +258,7 @@ final class ModelerStage {
         // A sweep whose point is being dragged is drawn at the coarse cut
         // its check made (the full cut costs most of a frame on a long
         // path), and at full detail again where it lands.
-        let sweepDetail: ModelerDetail? = session.reshapingASweep ? .coarse : nil
+        let sweepDetail: ModelerDetail? = session.reshapingASweep || session.movingSkin != nil ? .coarse : nil
         let cageNudge = updateCages(whole.cages ?? [:])
         let stale = shape?.body != shown || shape?.sweepDetail != sweepDetail
         if stale {
@@ -1022,6 +1022,9 @@ final class ModelerSceneNSView: SCNView {
         let changing = event.modifierFlags.contains(.shift) || event.modifierFlags.contains(.command)
         let onCage = controller.session.tool == .select && controller.session.draft == nil
             && !controller.session.cageCommandUnderWay && controller.session.cageUnder(ray(p)) != nil
+        // A press on a drawn curve or a point of one drags it; with Shift or
+        // Command it changes the pick.
+        let onCurve = !onCage && controller.session.tool == .select && controller.session.skinGrab(ray(p)) != nil
         // A double click on a cage's edge picks its loop (with Shift or
         // Command the release below does, as a click on a solid's does).
         if onCage, !changing, event.clickCount == 2 {
@@ -1030,8 +1033,8 @@ final class ModelerSceneNSView: SCNView {
             return
         }
         if controller.session.tool == .select,
-           onCage ? changing : !controller.session.pressesSomething {
-            selecting = (p, !onCage && controller.session.under(ray(p)) == nil)
+           onCage || onCurve ? changing : !controller.session.pressesSomething {
+            selecting = (p, !onCage && controller.session.skinUnder(ray(p)) == nil && controller.session.under(ray(p)) == nil)
             boxing = false
             return
         }
@@ -1190,6 +1193,19 @@ final class ModelerSceneNSView: SCNView {
             controller.activate(pane)
             return menu
         }
+        // On a drawn curve or a surface: it is picked (unless it already
+        // is), and the surface commands act on the pick.
+        if onEdge == nil, let hit = session.skinUnder(r) {
+            controller.change { $0.pickSkinUnderMenu(hit) }
+            menu.autoenablesItems = false
+            for item in skinItems() { menu.addItem(item) }
+            menu.addItem(.separator())
+            let delete = deleteItem()
+            delete.isEnabled = controller.session.canDeletePick
+            menu.addItem(delete)
+            controller.activate(pane)
+            return menu
+        }
         // On a sweep: how it holds its profile, switched in place.
         if let sweep = session.picker.sweep(along: r), let hold = session.body.sweeps?[sweep]?.hold {
             let item = NSMenuItem(title: "Keep Level", action: #selector(switchSweepHold(_:)), keyEquivalent: "")
@@ -1317,6 +1333,38 @@ final class ModelerSceneNSView: SCNView {
         return [row(.extrude, "e", .option), row(.inset, "i"), row(.loopCut, "r", .control), row(.slide, "g", .option), .separator(),
                 row(.crease, "E", .shift), row(.merge, "m", .option), row(.dissolve, "x", .control), row(.bridge),
                 .separator(), smoothness]
+    }
+
+    /// The right-click rows on picked curves and surfaces, live when the
+    /// pick suits them, with their keys.
+    private func skinItems() -> [NSMenuItem] {
+        let session = controller.session
+        func row(_ command: ModelerSkinCommand, _ key: String = "", _ mask: NSEvent.ModifierFlags = []) -> NSMenuItem {
+            let item = NSMenuItem(title: command.title, action: #selector(skinCommandFromMenu(_:)), keyEquivalent: key)
+            item.keyEquivalentModifierMask = mask
+            item.target = self
+            item.representedObject = command.rawValue
+            item.isEnabled = session.suits(command)
+            return item
+        }
+        let ways = NSMenu(title: "Meet")
+        ways.autoenablesItems = false
+        let facts = controller.skinFacts
+        for command in [ModelerSkinCommand.meetTouching, .meetTangent, .meetCurvature] {
+            let item = row(command)
+            item.isEnabled = facts?.angle != nil
+            item.state = facts?.angle != nil && facts?.meeting == command.meeting ? .on : .off
+            ways.addItem(item)
+        }
+        let meet = NSMenuItem(title: "Meet", action: nil, keyEquivalent: "")
+        meet.submenu = ways
+        meet.isEnabled = facts?.angle != nil
+        return [row(.surface, "S", .shift), row(.trim, "T", .shift), row(.join, "j"), row(.separate), .separator(), meet, row(.makeSmooth)]
+    }
+
+    @objc private func skinCommandFromMenu(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let command = ModelerSkinCommand(rawValue: raw) else { return }
+        controller.runSkin(command)
     }
 
     @objc private func cageCommandFromMenu(_ sender: NSMenuItem) {

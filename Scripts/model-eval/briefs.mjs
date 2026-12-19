@@ -23,6 +23,8 @@ export function overall(parts) {
 const rel = (got, want) => Math.abs(got - want) / want;
 const faces = parts => parts.flatMap(p => p.body.faces || []);
 const sweeps = parts => parts.flatMap(p => p.body.sweeps || []);
+const surfaces = parts => parts.flatMap(p => p.body.surfaces || []);
+const seams = parts => parts.flatMap(p => p.body.seams || []);
 const cages = parts => parts.flatMap(p => p.body.cages || []);
 const volume = parts => parts.reduce((s, p) => s + (p.body.volume || 0), 0);
 const boxesTouch = (a, b, gap = 0.002) =>
@@ -298,6 +300,25 @@ export const briefs = [
           { name: 'one piece blended through five or more sections', pass: blended.length === 1 && blended[0].blendsInto >= 4, detail: blended.map(w => `${w.blendsInto + 1} sections`).join('; ') || 'no blend' },
           { name: 'curved, not flat strips', pass: blended.length === 1 && !blended[0].flatFaces, detail: `flat faces ${blended[0]?.flatFaces ?? 'none'}` },
           closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
+    id: 'bonnet-and-fender',
+    nouns: ['bonnet', 'fender', 'hood'],
+    ask: "Model the left half of a car's front as two body panels, the bonnet and the front fender beside it, drawn from their lines: together 1.2 m long, 800 mm wide and 500 mm tall. The bonnet is gently crowned; the fender starts along the bonnet's outer edge and rolls over and down to the sill line. Where they meet a reflection must run from one panel to the other unbroken, with no crease.",
+    measure(parts) {
+      const s = sizes(parts, [0.5, 0.8, 1.2], '500 x 800 x 1200 mm');
+      const made = surfaces(parts), met = seams(parts);
+      const best = met.filter(m => m.meets === 'curvature' && m.angle <= 0.5 && m.bend <= 5);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'two panels or more, each through drawn lines', pass: made.length >= 2, detail: made.map(m => `${m.name || m.id} ${m.kind}`).join(', ') || 'no surfaces' },
+          { name: 'one shared line, met without a break in a reflection', pass: best.length >= 1, detail: met.map(m => `${m.curve}: ${m.angle} degrees, bend ${m.bend}%, ${m.meets}`).join('; ') || 'no shared line' },
+          { name: 'no ripple at the ends of that line', pass: best.length >= 1 && best.every(m => !(m.corner > 10)), detail: best.map(m => `${m.corner ?? 'under 3'} degrees`).join(', ') || 'none' },
         ],
       };
     },

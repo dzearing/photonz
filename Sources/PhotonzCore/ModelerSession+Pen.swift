@@ -423,8 +423,8 @@ extension ModelerSession {
         if case .divide? = draft { return true }
         // A cage command lands on the next click; Select on a cage picks and drags.
         if cageCommandUnderWay { return true }
-        if tool == .select, movingCage != nil { return true }
-        return tool == .select && draft == nil && (hoverJoint != nil || hoverCage != nil)
+        if tool == .select, movingCage != nil || movingSkin != nil { return true }
+        return tool == .select && draft == nil && (hoverJoint != nil || hoverCage != nil || grabsSkin)
     }
 
     /// The sweep whose path points the view shows: the one being reshaped,

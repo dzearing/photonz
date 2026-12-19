@@ -89,9 +89,11 @@ extension ModelerBody {
     public func bounds(detail: ModelerDetail = .standard) -> (Vec3, Vec3)? {
         var lo: Vec3?
         var hi = Vec3.zero
-        let shapes = (paths ?? [:]).keys.sorted().filter { isShape($0) }.flatMap { pathPoints($0, detail: detail) }
+        let madeInto = skinPaths
+        let shapes = (paths ?? [:]).keys.sorted().filter { !madeInto.contains($0) && isShape($0) }.flatMap { pathPoints($0, detail: detail) }
         let swept = sweepMeshes(detail: detail).flatMap { $0.1.positions }
             + cageMeshes(.render).flatMap { $0.1.positions } + shapes
+            + skinMeshes(detail: detail).flatMap { $0.1.positions }
             + wires.sorted().flatMap { samples(of: $0, detail: detail) }
         for p in triangles(detail: detail).flatMap({ [$0.a, $0.b, $0.c] }) + swept {
             if let l = lo {
@@ -225,6 +227,8 @@ public enum ModelerStep: Hashable, Sendable {
     /// again when the softening is nil. Every edge keeps its setting, so a
     /// later soften of the same edge changes it.
     case soften(ModelerEdgeChoice, ModelerSoftening?)
+    /// Curves and the surfaces made from them (`ModelerSkinSteps.swift`).
+    case skin(ModelerSkinStep)
 }
 
 /// Which edges a step works on.
@@ -370,7 +374,7 @@ extension ModelerBody {
     mutating func keepRoundsWhole(since before: ModelerBody, after step: ModelerStep) throws {
         guard let map = softenings, !map.isEmpty else { return }
         switch step {
-        case .soften, .pushPull, .delete: return
+        case .soften, .pushPull, .delete, .skin: return
         default: break
         }
         let built = softened(detail: .coarse)
@@ -515,7 +519,12 @@ extension ModelerBody {
             return id
         case .reverse(let choice):
             return try reverseFaces(of: face(choice, last: last))
+        case .skin(let step):
+            return try run(step, last: last)
         case .smooth(let choice):
+            // A surface made smooth, or a join of them.
+            if case .id(let id) = choice, skins?[id] != nil || skinJoins?[id] != nil { return try run(.smooth([.id(id)], density: 8), last: last) }
+            if choice == .last, let last, skins?[last] != nil || skinJoins?[last] != nil { return try run(.smooth([.id(last)], density: 8), last: last) }
             do {
                 // "last" with no step before it: the body's one solid, if it
                 // has only one.
@@ -611,6 +620,7 @@ extension ModelerBody {
         case .smooth(let c): subject = "the solid with " + faceName(c)
         case .cage(let id, _): subject = id.map { "smooth object \($0)" } ?? "the smooth object"
         case .soften: subject = "the edges"
+        case .skin: subject = "the surface"
         }
         func amount(_ d: Double) -> String { String(format: "%g", (d * 10_000).rounded() / 10_000) }
         switch error {
@@ -638,6 +648,7 @@ extension ModelerBody {
             if case .followPath = step { return "\(subject) was not made: \(why). Nothing was done." }
             if case .followFace = step { return "\(subject) was not made: \(why). Nothing was done." }
             if case .reverse = step { return "\(subject) was not turned over: \(why). Only an open surface (a face on the ground) turns over." }
+            if case .skin = step { return "\(why.prefix(1).uppercased() + why.dropFirst()). Nothing was done." }
             if case .soften = step { return "the edges were not softened: \(why). Nothing was done." }
             return "that would leave the solid broken (\(why)), so nothing was done."
         case .noSuchEdge:
@@ -725,6 +736,10 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
         /// True when it is closed and lies flat: a shape, a profile Follow
         /// Path carries as a face; nil otherwise.
         public var shape: Bool?
+        public var name: String?
+        /// The points it was drawn by, in order (what movePoint counts):
+        /// only for a curve with a name or a surface on it, up to 60.
+        public var points: [[Double]]?
     }
 
     /// A smooth object: its cage (points by index, faces as their points)
@@ -775,6 +790,11 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
     public var sweeps: [Sweep]?
     /// Every drawn path, by id; nil when there are none.
     public var paths: [Path]?
+    /// Every surface made from curves, how each edge two share measures, and
+    /// every join; nil when there are none.
+    public var surfaces: [Surface]?
+    public var seams: [Seam]?
+    public var joins: [Join]?
     /// The volume of every closed solid in it; 0 while it is only faces.
     public var volume: Double
     public var bounds: Bounds
@@ -864,14 +884,18 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
                         volume: Self.rounded(vol), bounds: Bounds(min: Self.triple(lo), max: Self.triple(hi)))
         }
         let drawn = (body.paths ?? [:]).keys.sorted()
+        let madeInto = body.skinPaths
         paths = drawn.isEmpty ? nil : drawn.map { id in
             let pts = body.pathPoints(id)
             var length = 0.0
             for i in 0..<max(0, pts.count - 1) { length += (pts[i + 1] - pts[i]).length }
             return Path(id: id, start: Self.triple(pts.first ?? .zero), end: Self.triple(pts.last ?? .zero),
                         closed: body.paths?[id]?.closed ?? false, length: Self.rounded(length),
-                        shape: body.isShape(id) ? true : nil)
+                        shape: body.isShape(id) ? true : nil, name: body.names?[id],
+                        points: (body.names?[id] != nil || madeInto.contains(id)) && (body.paths?[id]?.anchors.count ?? 99) <= 60
+                            ? body.paths?[id]?.anchors.map(Self.triple) : nil)
         }
+        (surfaces, seams, joins) = Self.surfaces(body)
         volume = Self.rounded(body.volume())
         let (lo, hi) = body.bounds() ?? (.zero, .zero)
         bounds = Bounds(min: Self.triple(lo), max: Self.triple(hi))
@@ -995,76 +1019,80 @@ extension ModelContent {
 
 extension AgentTools {
 
+    /// What a step of model_solid may say, the ones on curves and surfaces
+    /// beside (`skinStepSchema`).
+    private static let stepProperties: [String: AgentJSON] = [
+        "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
+        "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
+        "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+        "width": ["type": "number"], "height": ["type": "number"], "radius": ["type": "number"],
+        "points": ["type": "array", "description": "A polygon's or line's corners, [[x,y,z], ...]; in a cage step, point numbers."],
+        "line": ["type": ["string", "integer"]],
+        "erase": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+        "delete": ["type": ["integer", "array"], "description": "A face's id or a list ([] for none): it goes and leaves its edges as lines. \"edges\": [[x,y,z], ...] (a point on each) go too: a line across a flat face joins its pieces, an edge where faces meet takes those faces and opens the solid, a rounded edge goes sharp. All in one step."],
+        "divide": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+        "into": ["type": "integer", "minimum": 2, "maximum": 1000],
+        "split": ["type": ["string", "integer"]],
+        "from": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+        "to": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+        "pushPull": ["type": ["string", "integer"]],
+        "distance": ["type": "number"],
+        "newFace": ["type": "boolean"],
+        "offset": ["type": ["string", "integer"]],
+        "hole": ["type": "integer", "minimum": 1],
+        "round": ["type": "boolean"],
+        "move": ["type": ["string", "integer", "array"]],
+        "rotate": ["type": ["string", "integer", "array"]],
+        "scale": ["type": ["string", "integer", "array"]],
+        "by": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+        "axis": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
+        "angle": ["type": "number"],
+        "factor": ["type": ["number", "array"]],
+        "edges": ["type": "array", "description": "Edge ids to move with a face; for delete, a point on each; in a cage step, edges as [a, b] point pairs."],
+        "corners": ["type": "array", "items": ["type": "integer"]],
+        "whole": ["type": "boolean"],
+        "copies": ["type": "integer", "minimum": 1],
+        "between": ["type": "integer", "minimum": 1],
+        "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a trim round an opening, a rail along a coil, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, for what a hand slides along on a slope); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one face but not the other it is refused; two flat shapes and a path all in one plane join into one flat shape, its id the answer's); a line or curve (an open drawPath) is an end too, met anywhere along it: line to shape makes a wedge, line to line an open panel; \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut, easeInOut or a drawn curve [x1, y1, x2, y2] (cubic-bezier) says where along the path the change happens.", "properties": [
+            "profile": ["type": ["array", "object", "integer", "string"]],
+            "holes": ["type": "array"],
+            "path": ["type": ["array", "object", "integer"]],
+            "closed": ["type": "boolean"],
+            "hold": ["type": "string", "enum": ["follow", "level"]],
+            "open": ["type": "boolean"],
+            "reshape": ["type": "integer"],
+            "into": ["type": ["string", "integer", "array"]],
+            "ease": ["type": ["string", "array"], "description": "even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier."],
+        ]],
+        "blend": ["type": "integer", "description": "A blended sweep's id: with \"ease\" (even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier) moves where along its path the change of shape happens; with \"turn\" (a fraction of the way round, or a list, one per shape after the start) turns that shape's seam round its outline when the automatic match is not the one you want."],
+        "ease": ["type": ["string", "array"], "description": "A blend's: even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier."],
+        "turn": ["type": ["number", "array"]],
+        "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, which may also run {\"through\": [[x,y,z], ...]} (one smooth curve through those points), or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
+        "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
+        "reverse": ["type": ["string", "integer"], "description": "A face's id or last: turns over the open surface it is part of (a flat face on the ground), its back made its front. A closed solid's faces already face out and refuse."],
+        "soften": ["type": ["array", "object", "string"], "description": "Round or bevel edges: points on the edges [[x,y,z], ...] (each the edge within 5 cm), {\"face\": id} (its edges), {\"solid\": id} (every edge of the solid with that face) or \"all\"; with shape round (the default), bevel or sharp (takes it off), size (a round's radius, a bevel's cut back along each face, metres), segments (a bevel's flat steps; a round's facets, unsaid a true curve) and profile (0.5 a true round, toward 0 flatter, toward 1 fuller). Straight edges between flat faces; a later soften of an edge changes it. The answer's softened lists each softened edge and says when a size was clamped to fit."],
+        "shape": ["type": "string", "enum": ["round", "bevel", "sharp"]],
+        "size": ["type": "number"],
+        "segments": ["type": "integer", "minimum": 1, "maximum": 64],
+        "profile": ["type": "number", "minimum": 0, "maximum": 1],
+        "smooth": ["type": ["string", "integer", "array"], "description": "Surfaces (a list of ids or names, or a join's id; \"density\" 4 to 32 faces along each edge, 8 unsaid) become one smooth object lying on them, uncut ones only. Or a face's id or last: the solid joined to it (flat faces, straight edges, no holes) becomes a smooth object, a cage of points, edges and faces drawn as the rounded surface it describes (Catmull-Clark subdivision; a box becomes a pebble). Shape it with cage steps; the answer's cages list its points and faces by number."],
+        "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides, or the edges of two loops: a tube or band joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete (faces: they go, leaving an opening; none named: the whole object). Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
+        "do": ["type": "string", "enum": ["move", "rotate", "scale", "extrude", "inset", "loopCut", "slide", "bridge", "merge", "dissolve", "crease", "levels", "delete"]],
+        "faces": ["type": "array"],
+        "edge": ["type": "array"],
+        "weight": ["type": "number"],
+        "count": ["type": "integer", "minimum": 1],
+        "view": ["type": "integer", "minimum": 0, "maximum": 4],
+        "render": ["type": "integer", "minimum": 0, "maximum": 4],
+    ]
+
     static let modelerTool = AgentTool(
         name: "model_solid",
-        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, delete, divide, split, pushPull, offset, soften (round or bevel), move/rotate/scale (copies), followPath, drawPath, reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures faces, sweeps, paths, cages, volume, size. To size: the Photonz skill, recipes/modeling.md.",
+        description: "Model your own solid in metres (y up, ground y 0), all steps one undo or none: draw, line, erase, delete, divide, split, pushPull, offset, soften, move/rotate/scale (copies), followPath, drawPath, surface, trim, join, reverse, smooth, cage; arrange moves, copies, shares, hides parts. The answer measures faces, sweeps, seams, cages, volume, size. To size: the Photonz skill, recipes/modeling.md.",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "A modelled solid's id from read_document or an earlier answer, to keep working on it; a face is then named by the id the last answer gave it, or \"last\" for the face the step before made or moved. Leave it out to start a new one."],
-            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face or ground, \"points\": [[x,y,z], ...]} (straight lines on that plane, in the face or past it: whatever area they close with the plane's edges, the solid's own included, becomes a face (a line across an L's notch), whatever face they divide splits, and lines that close nothing stay as loose edges), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: exactly as far as the solid is thick, a face drawn on it cuts a hole right through, a window through a wall), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess; add \"hole\": n to copy the face's nth hole outward instead, a frame round a window cut through).", "items": ["type": "object", "properties": [
-                "draw": ["type": "string", "enum": ["rectangle", "circle", "polygon"]],
-                "on": ["type": ["string", "integer"], "description": "ground (the standard), a face's id, last, or air for a polygon standing in its own plane off any face (a roof's end, a gable), facing the way its corners turn anticlockwise; pulled out, it is a solid of its own that may sit on the rest."],
-                "center": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
-                "width": ["type": "number"], "height": ["type": "number"], "radius": ["type": "number"],
-                "points": ["type": "array", "description": "A polygon's or line's corners, [[x,y,z], ...]; in a cage step, point numbers."],
-                "line": ["type": ["string", "integer"]],
-                "erase": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
-                "delete": ["type": ["integer", "array"], "description": "A face's id or a list ([] for none): it goes and leaves its edges as lines. \"edges\": [[x,y,z], ...] (a point on each) go too: a line across a flat face joins its pieces, an edge where faces meet takes those faces and opens the solid, a rounded edge goes sharp. All in one step."],
-                "divide": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
-                "into": ["type": "integer", "minimum": 2, "maximum": 1000],
-                "split": ["type": ["string", "integer"]],
-                "from": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
-                "to": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
-                "pushPull": ["type": ["string", "integer"]],
-                "distance": ["type": "number"],
-                "newFace": ["type": "boolean"],
-                "offset": ["type": ["string", "integer"]],
-                "hole": ["type": "integer", "minimum": 1],
-                "round": ["type": "boolean"],
-                "move": ["type": ["string", "integer", "array"]],
-                "rotate": ["type": ["string", "integer", "array"]],
-                "scale": ["type": ["string", "integer", "array"]],
-                "by": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
-                "axis": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
-                "angle": ["type": "number"],
-                "factor": ["type": ["number", "array"]],
-                "edges": ["type": "array", "description": "Edge ids to move with a face; for delete, a point on each; in a cage step, edges as [a, b] point pairs."],
-                "corners": ["type": "array", "items": ["type": "integer"]],
-                "whole": ["type": "boolean"],
-                "copies": ["type": "integer", "minimum": 1],
-                "between": ["type": "integer", "minimum": 1],
-                "followPath": ["type": "object", "description": "Sweep a flat profile along a path into a solid (a trim round an opening, a rail along a coil, a pipe): {\"profile\": [[0,0], [0,-0.15], {\"curve\": [[0.03,-0.08], [0.05,-0.03], [0.09,-0.03]]}, {\"arc\": [through, end]}, ...] in metres across and up, its (0,0) riding the path, or {\"circle\": {\"radius\": r}}; \"holes\": [profiles]; \"path\": [[x,y,z], [x,y,z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]}, ...] or {\"helix\": {\"center\", \"radius\", \"rise\", \"turns\", \"left\"}}; \"closed\": true joins the ends; \"hold\": follow (turns with the path, never twists) or level (stays upright, for what a hand slides along on a slope); \"open\": true leaves the ends uncapped; \"reshape\": a sweep's id to change it. Or sweep a flat face already in the body, or a shape (a closed flat drawPath, its curves kept): \"profile\": its id, \"path\": a drawn path's id or {\"loop\": a face's id} (round its outline, from where the face touches it); a face not square to the path is stood square at its start, and a lone face and a drawn path are taken in. Corners mitre, bends tighter than the profile are trimmed; the answer lists sweeps with any trims. A drawn path that ends on another lone face or shape (a square, a path, a circle) blends into it: the solid turns smoothly from the profile into each shape the path ends on or passes through, matched round their outlines with no twist, every shape kept exactly where and how it was drawn (not stood square), and those are taken in; the path must leave each face (within 5 degrees of lying in one face but not the other it is refused; two flat shapes and a path all in one plane join into one flat shape, its id the answer's); a line or curve (an open drawPath) is an end too, met anywhere along it: line to shape makes a wedge, line to line an open panel; \"into\": none carries the profile unchanged, or face and shape ids to blend into; \"ease\": even, easeIn, easeOut, easeInOut or a drawn curve [x1, y1, x2, y2] (cubic-bezier) says where along the path the change happens.", "properties": [
-                    "profile": ["type": ["array", "object", "integer", "string"]],
-                    "holes": ["type": "array"],
-                    "path": ["type": ["array", "object", "integer"]],
-                    "closed": ["type": "boolean"],
-                    "hold": ["type": "string", "enum": ["follow", "level"]],
-                    "open": ["type": "boolean"],
-                    "reshape": ["type": "integer"],
-                    "into": ["type": ["string", "integer", "array"]],
-                    "ease": ["type": ["string", "array"], "description": "even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier."],
-                ]],
-                "blend": ["type": "integer", "description": "A blended sweep's id: with \"ease\" (even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier) moves where along its path the change of shape happens; with \"turn\" (a fraction of the way round, or a list, one per shape after the start) turns that shape's seam round its outline when the automatic match is not the one you want."],
-                "ease": ["type": ["string", "array"], "description": "A blend's: even, easeIn, easeOut, easeInOut, or a drawn curve [x1, y1, x2, y2] as in cubic-bezier."],
-                "turn": ["type": ["number", "array"]],
-                "drawPath": ["type": ["array", "object"], "description": "A path drawn on its own for a face to follow later (followPath with the face's id as profile and this path's id): the same list as followPath's path, or {\"helix\": {...}}; \"closed\": true joins its ends; a closed one lying flat is a shape, a profile followPath carries by its id. The answer lists paths."],
-                "erasePath": ["type": "integer", "description": "A drawn path's id: takes it away."],
-                "reverse": ["type": ["string", "integer"], "description": "A face's id or last: turns over the open surface it is part of (a flat face on the ground), its back made its front. A closed solid's faces already face out and refuse."],
-                "soften": ["type": ["array", "object", "string"], "description": "Round or bevel edges: points on the edges [[x,y,z], ...] (each the edge within 5 cm), {\"face\": id} (its edges), {\"solid\": id} (every edge of the solid with that face) or \"all\"; with shape round (the default), bevel or sharp (takes it off), size (a round's radius, a bevel's cut back along each face, metres), segments (a bevel's flat steps; a round's facets, unsaid a true curve) and profile (0.5 a true round, toward 0 flatter, toward 1 fuller). Straight edges between flat faces; a later soften of an edge changes it. The answer's softened lists each softened edge and says when a size was clamped to fit."],
-                "shape": ["type": "string", "enum": ["round", "bevel", "sharp"]],
-                "size": ["type": "number"],
-                "segments": ["type": "integer", "minimum": 1, "maximum": 64],
-                "profile": ["type": "number", "minimum": 0, "maximum": 1],
-                "smooth": ["type": ["string", "integer"], "description": "A face's id or last: the solid joined to it (flat faces, straight edges, no holes) becomes a smooth object, a cage of points, edges and faces drawn as the rounded surface it describes (Catmull-Clark subdivision; a box becomes a pebble). Shape it with cage steps; the answer's cages list its points and faces by number."],
-                "cage": ["type": ["string", "integer"], "description": "A smooth object's id from the answer's cages, or last; with \"do\": move, rotate or scale (points, faces or edges; by, or center with angle/axis or factor), extrude (faces and distance out along their facing, moved as one piece; or open edges and by [x,y,z]), inset (faces, distance in from their sides), loopCut (edge [a,b], count: rings of edges round the body across it), slide (edges of one loop, factor -1 to 1 along the edges either side), bridge (two faces with as many sides, or the edges of two loops: a tube or band joins them), merge (points), dissolve (edges or points: their faces join), crease (edges or points, weight 0 smooth to 1 fully sharp: a hard shoulder line), levels (view, render: 0 to 4) or delete (faces: they go, leaving an opening; none named: the whole object). Faces are numbered by index, edges named [a, b] by their points; numbers change after an edit, so read the answer before the next."],
-                "do": ["type": "string", "enum": ["move", "rotate", "scale", "extrude", "inset", "loopCut", "slide", "bridge", "merge", "dissolve", "crease", "levels", "delete"]],
-                "faces": ["type": "array"],
-                "edge": ["type": "array"],
-                "weight": ["type": "number"],
-                "count": ["type": "integer", "minimum": 1],
-                "view": ["type": "integer", "minimum": 0, "maximum": 4],
-                "render": ["type": "integer", "minimum": 0, "maximum": 4],
-            ]]],
+            "steps": ["type": "array", "minItems": 1, "description": "What to do, in order. Move, turn or resize faces (what they join stretches to follow, the solid stays closed; a face that would bend refuses): {\"move\": face or [faces], \"by\": [x,y,z]}, {\"rotate\": ..., \"center\", \"axis\" ([0,1,0] unsaid), \"angle\": degrees}, {\"scale\": ..., \"center\", \"factor\": n or [x,y,z]}; add \"edges\" and \"corners\" (ids) to move those too, \"whole\": true for the whole solid joined to the face, \"copies\": n to leave it and make n copies spaced by the motion (a row of windows on a wall, a fence), or \"between\": n for n copies dividing it, the last at its end. Or one of: {\"draw\": \"rectangle\", \"on\": \"ground\" or a face, \"center\": [x,y,z], \"width\", \"height\"} (on a standing face width runs level across it and height straight up it; on the ground or a level face width runs along x and height along z), {\"draw\": \"circle\", \"on\", \"center\", \"radius\"}, {\"draw\": \"polygon\", \"on\", \"points\": [[x,y,z], ...]} (on air it stands where its points are), {\"line\": face or ground, \"points\": [[x,y,z], ...]} (straight lines on that plane, in the face or past it: whatever area they close with the plane's edges, the solid's own included, becomes a face (a line across an L's notch), whatever face they divide splits, and lines that close nothing stay as loose edges), {\"erase\": [x,y,z]} (the edge passing within 5 cm of the point: two faces of one flat face join again; an edge where faces meet at an angle stays), {\"divide\": [x,y,z], \"into\": n} (the edge passing within 5 cm of the point cut into n equal pieces: points that lines and shapes then snap to, Division in the view), {\"split\": face, \"from\": [x,y,z], \"to\": [x,y,z]}, {\"pushPull\": face, \"distance\": metres, \"newFace\": true to leave the old outline as a seam} (positive pulls a face out the way it faces, negative pushes it in: exactly as far as the solid is thick, a face drawn on it cuts a hole right through, a window through a wall), or {\"offset\": face, \"distance\": metres, \"round\": true for rounded corners} (the face's outline copied that far outside it, positive, or inside it, negative: inside makes an inset face to push in or through, a frame or a window recess; add \"hole\": n to copy the face's nth hole outward instead, a frame round a window cut through).", "items": ["type": "object", "properties": .object(stepProperties.merging(skinStepSchema) { $1 })]],
             "frame": boxProperty("A new solid's box in canvas points: how big it is drawn and where. Centred, half the canvas's shorter side, when left out. As the solid grows it keeps its scale and place."),
             "color": ["type": "string", "description": "Its colour, #RRGGBB: what plastic, glass, ceramic and anodized metal wear."],
             "material": ["type": "string", "enum": materialWords, "description": "A real material for the whole solid, drawn under a real light: the same list as extrude's. One face or sweep: set_model surface Face<id> or Sweep<id>."],
@@ -1317,6 +1345,7 @@ extension AgentTools {
             }
             return .success(.soften(choice, softening))
         }
+        if let made = skinStep(step) { return made }
         if step["smooth"] != nil {
             guard let chosen = face(step["smooth"]), let f = chosen else { return fail("smooth is a face's id or last: the solid joined to it becomes a smooth object.") }
             return .success(.smooth(f))
@@ -1337,7 +1366,7 @@ extension AgentTools {
             return followPathStep(raw).map { .followPath($0.0, reshape: $0.1) }
         }
         if let raw = step["drawPath"] {
-            switch pathValue(raw) {
+            switch pathValue(raw, closed: step["closed"]?.boolValue ?? false) {
             case .success(var path):
                 path.closed = step["closed"]?.boolValue ?? false
                 return .success(.drawPath(path))
@@ -1352,7 +1381,7 @@ extension AgentTools {
             guard let chosen = face(step["reverse"]), let f = chosen else { return fail("reverse is a face's id or last.") }
             return .success(.reverse(f))
         }
-        return fail("a step is a draw, a line, an erase, a delete, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a reverse, a smooth or a cage.")
+        return fail("a step is a draw, a line, an erase, a delete, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a surface, a trim, a join, a movePoint, a reverse, a smooth or a cage.")
     }
 
     /// {"cage": id or "last", "do": what, ...}: one change to a smooth
@@ -1543,7 +1572,7 @@ extension AgentTools {
 
     /// A path: a list (a start, then straight runs, curves, arcs and
     /// helices) or a whole spiral {"helix": {...}}.
-    static func pathValue(_ raw: AgentJSON?) -> Result<ModelerSweepPath, AgentToolError> {
+    static func pathValue(_ raw: AgentJSON?, closed: Bool = false) -> Result<ModelerSweepPath, AgentToolError> {
         func fail(_ words: String) -> Result<ModelerSweepPath, AgentToolError> { .failure(AgentToolError(words)) }
         func numbers(_ raw: AgentJSON?, _ n: Int) -> [Double]? {
             guard let xs = raw?.arrayValue?.compactMap(\.doubleValue), xs.count == n, xs.allSatisfy(\.isFinite) else { return nil }
@@ -1580,10 +1609,16 @@ extension AgentTools {
                     segs.append(.curve(a, b, to: to))
                 } else if let c = item.objectValue?["arc"]?.arrayValue, c.count == 2, let through = xyz(c[0]), let to = xyz(c[1]) {
                     segs.append(.arc(through: through, to: to))
+                } else if let c = item.objectValue?["through"]?.arrayValue {
+                    let through = c.compactMap(xyz)
+                    guard through.count == c.count, !through.isEmpty else { return fail("{\"through\": [[x, y, z], ...]} is the points one smooth curve runs through.") }
+                    let from = ModelerSweepPath.end(of: start, segs) ?? start
+                    // The whole of a closed curve runs smoothly past its start.
+                    segs += ModelerSweepPath.smooth(from: from, through: through, closed: closed && items.count == 2)
                 } else if let h = item.objectValue?["helix"]?.objectValue, let spec = helix(h) {
                     segs.append(.helix(centre: spec.centre, axis: spec.axis, turns: spec.turns, rise: spec.rise, leftHanded: spec.left))
                 } else {
-                    return fail("each later point of the path is [x, y, z], {\"curve\": [handle, handle, end]}, {\"arc\": [through, end]} or {\"helix\": {...}}.")
+                    return fail("each later point of the path is [x, y, z], {\"curve\": [handle, handle, end]}, {\"through\": [points]} (one smooth curve), {\"arc\": [through, end]} or {\"helix\": {...}}.")
                 }
             }
             path = ModelerSweepPath(start: start, segments: segs)
