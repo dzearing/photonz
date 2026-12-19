@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 40,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:36.513Z",
-  "updated": "2026-12-19T02:58:40.943Z",
+  "updated": "2026-12-19T02:59:24.723Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -84,7 +84,12 @@
     {
       "t": "2026-12-19T02:58:40.942Z",
       "note": "Verified: full suite 19,830 tests green; the tool matrix and 1,008 random runs clean with surfaces in them; walk modeler-surfaces-by-hand-walk (new, in the set; modeler-flat-model-renders-walk retired, its check is in ModelerFlatJoinTests) 1 of 1 on the final build at Next defaults; fresh agent passed the new brief bonnet-and-fender first time, 74 s, size error 0.0%, seam 0 degrees and 0% bend. The matrix suite went from 14 to 50 s with a round loft in it: cached the sewn joins, rewrote the triangle fill's edge turning, and used a four-sided loft there, now 20 s. Not timed: app frames while dragging."
+    },
+    {
+      "t": "2026-12-19T02:59:24.721Z",
+      "note": "Draw a body's lines and stretch smooth surfaces through them (Shift S: fill, loft, rails, crossing curves), each shared edge touching, tangent or curvature and measured; trim, join, Make Smooth; same steps for agents. On main in b7fe7f0bf. Verified: 19,830 tests green locally, tangent seams 0.000 degrees, curvature seams 0.0 percent, by-hand walk passed on the final build at Next defaults, a fresh agent passed the new brief first time. Not CI-verified: main's CI was already red on a 30 minute timeout. Not timed: app frames while dragging. Make Smooth by hand and a join to a closed solid are checked by unit tests, not in the app walk."
     }
   ],
-  "started": "2026-12-18T23:05:17.282Z"
+  "started": "2026-12-18T23:05:17.282Z",
+  "completed": "2026-12-19T02:59:24.722Z"
 }
