@@ -90,7 +90,15 @@
     "Photonz Probe-2026-12-08-171933.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
     "Photonz Probe-2026-12-08-172040.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
     "Photonz Probe-2026-12-08-172630.ips": "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)",
-    "PhotonzMCP-2026-12-08-182450.ips": "not-photonz"
+    "PhotonzMCP-2026-12-08-182450.ips": "not-photonz",
+    "PhotonzMCP-2026-12-09-093330.ips": "not-photonz",
+    "Photonz Probe-2026-12-09-152452.ips": "probe|deliberate reproduction for the-app-crashed-in-specialized-collection-map-a",
+    "Photonz Probe-2026-12-09-160409.ips": "probe|deliberate reproduction for the-app-crashed-in-specialized-collection-map-a",
+    "PhotonzMCP-2026-12-12-182025.ips": "not-photonz",
+    "Photonz Probe-2026-12-13-005727.ips": "probe|ModelerController.session.getter < ModelerSceneNSView.ray(_:) < closure #1 in ModelerSceneNSView.mouseMoved(with:)",
+    "Photonz Probe-2026-12-16-085905.ips": "probe|closure #1 in PlaytestWalkCamera.start(_:windowSize:)",
+    "PhotonzMCP-2026-12-18-194332.ips": "not-photonz",
+    "PhotonzMCP-2026-12-18-201316.ips": "not-photonz"
   },
   "signatures": {
     "probe|closure #1 in MainThreadMeter.install() < static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-closure-1-in-mainthreadmeter",
@@ -105,7 +113,9 @@
     "probe|static PhotonzApp.$main() < Photonz_main": "the-app-crashed-in-static-photonzapp-main-2",
     "probe|specialized static ScreenStructureReader.words(of:role:) < specialized walk #1 (_:depth:clip:) in static ScreenStructureReader.ownWindow(_:) < static ScreenStructureReader.ownWindow(_:)": "the-app-crashed-in-specialized-static-screenstru",
     "probe|closure #3 in static ScreenStructureReader.words(of:_:role:) < specialized static ScreenStructureReader.ask<A>(_:_:_:) < specialized static ScreenStructureReader.words(of:_:role:)": "the-app-crashed-in-closure-3-in-static-screenstr",
-    "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)": "the-app-crashed-in-specialized-collection-map-a"
+    "probe|specialized Collection.map<A, B>(_:) < closure #1 in Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:) < Layer.smearedChildren(reads:origins:clock:inherited:projection:projections:)": "the-app-crashed-in-specialized-collection-map-a",
+    "probe|ModelerController.session.getter < ModelerSceneNSView.ray(_:) < closure #1 in ModelerSceneNSView.mouseMoved(with:)": "the-app-crashed-in-modelercontroller-session-get",
+    "probe|closure #1 in PlaytestWalkCamera.start(_:windowSize:)": "the-app-crashed-in-closure-1-in-playtestwalkcame"
   },
   "faults": {
     "probe|macos-ax-notify": {

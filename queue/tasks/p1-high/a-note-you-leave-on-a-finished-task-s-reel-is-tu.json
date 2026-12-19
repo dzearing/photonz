@@ -1,0 +1,93 @@
+{
+  "id": "a-note-you-leave-on-a-finished-task-s-reel-is-tu",
+  "title": "A note you leave on a reel is turned into work the same hour, whether its task is finished or waiting on you",
+  "goal": "When the person leaves a note on a reel or picture, the loop should act on it. Today a note on a finished task is read only when someone happens across it, and a note on a task that is waiting for that very note is written to its log while the task goes on waiting. Either one should become work straight away.",
+  "epic": "unmanned-loop",
+  "priority": "p1-high",
+  "seq": 560,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-03T13:37:35.032Z",
+  "updated": "2026-12-19T14:57:24.432Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen twice: 2026-12-02, the 'REALLY blurry' note on the slow zoom reel landed 38 minutes after its task closed and was found by the digest 7 hours later; 2026-12-03, the 'huge glitch around 4s' note on 'Floating 3D at full size' (task screen-recordings-sit-on-a-designed-backdrop-no, closed) at 02:03Z was found by the digest at 13:35Z and filed as a-transition-between-framed-recordings-never-fla. Notes come in through queue/listening/notes.jsonl with taskOpen false; the dashboard writes a USER NOTE line on the task's log. The intake skill says closed tasks' notes are read at the start of a session, and there may be no session. Options: the go loop, between tasks, files each new taskOpen:false note as a p1 task from the user with the note and its attachment in the notes (the intake contract), or the manager pass does it; either way the note is marked handled so it is filed once.\n\nWidened by triage 2026-12-19. The 3D ad (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece) is blocked waiting for the person's notes on draft 3, and its own log says nothing returns it but a decision card. Read in the code, not run: serveFeedback in docs/design/mocks/dev-server.mjs counts a blocked task as open, logs the note and tells the person 'Sent to the task working on this', but sets a task back to pending only for a Listen note on a finished task.",
+  "acceptance": [
+    "A note added on a reel or picture whose task is done or dropped becomes, within one loop cycle and without any session open, an open p1 task marked as from the user, carrying the note's words, the reel and any attached picture, or a log line on an open task that already covers it",
+    "Each note is handled exactly once: running the step twice files nothing new",
+    "A note on a task that is waiting on the person puts it back to pending with the note in its log; a note on a pending or running task is left to that task as today",
+    "A drill replays the two real notes of 2026-12-02 and 2026-12-03 against a copy of the queue and shows each one filed",
+    "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-03T13:37:35.034Z",
+      "note": "created (manual)"
+    },
+    {
+      "t": "2026-12-04T13:16:44.054Z",
+      "note": "seq 4100 -> 790"
+    },
+    {
+      "t": "2026-12-04T13:18:21.664Z",
+      "note": "seq 790 -> 800"
+    },
+    {
+      "t": "2026-12-05T14:20:43.980Z",
+      "note": "seq 800 -> 840"
+    },
+    {
+      "t": "2026-12-06T13:07:36.207Z",
+      "note": "seq 840 -> 880"
+    },
+    {
+      "t": "2026-12-07T14:21:19.214Z",
+      "note": "seq 880 -> 930"
+    },
+    {
+      "t": "2026-12-08T14:41:05.745Z",
+      "note": "seq 930 -> 1020"
+    },
+    {
+      "t": "2026-12-09T13:36:19.792Z",
+      "note": "seq 1020 -> 1080"
+    },
+    {
+      "t": "2026-12-10T13:32:05.008Z",
+      "note": "seq 1080 -> 1160"
+    },
+    {
+      "t": "2026-12-12T14:25:21.691Z",
+      "note": "seq 1160 -> 1210"
+    },
+    {
+      "t": "2026-12-13T14:32:07.740Z",
+      "note": "seq 1210 -> 1260"
+    },
+    {
+      "t": "2026-12-14T13:16:19.635Z",
+      "note": "seq 1260 -> 700"
+    },
+    {
+      "t": "2026-12-16T13:20:52.836Z",
+      "note": "seq 700 -> 750"
+    },
+    {
+      "t": "2026-12-17T13:24:00.406Z",
+      "note": "seq 750 -> 740"
+    },
+    {
+      "t": "2026-12-18T13:59:37.241Z",
+      "note": "seq 740 -> 770"
+    },
+    {
+      "t": "2026-12-19T14:57:13.143Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-19T14:57:24.431Z",
+      "note": "seq 770 -> 560"
+    }
+  ]
+}

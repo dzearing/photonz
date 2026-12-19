@@ -1,7 +1,7 @@
 {
   "id": "the-modelling-mock-plans-the-car-toolset-before",
-  "title": "The modelling mock plans the car toolset before it is built: a tool bar that holds every modelling tool, cage editing, curves, the parts list and the surface checks",
-  "goal": "The modelling view's mock draws 10 tools; the app already has 16 in one flat row, and the car toolset you asked for will add mirroring, soft moves, cage editing, curve and surface tools, patterns, a parts list and surface checks. Each runner is placing its own controls with nothing to follow, so draw them in the mock first: how the tool bar groups many tools the way SketchUp and Shapr3D do, where cage editing and curves live, and what the parts list and surface checks look like.",
+  "title": "The modelling mock draws every modelling tool, the car tools already built and the ones still to come, in a calm layout",
+  "goal": "The modelling view's mock draws 10 tools, while the app already has 17 in one flat row plus a dozen more reached only by key or menu: shaping a smooth cage, surfaces from curves, cutting panels and walls. Mirroring, soft moves, patterns, a parts list and surface checks are still to come. Each runner has placed its own controls with nothing to follow, so draw the whole set: how many tools are grouped the way SketchUp and Shapr3D do, where each family lives, and how a person finds the ones that have no button.",
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 210,
@@ -22,7 +22,9 @@
     "The open car-toolset tasks each get a log line naming the mock state they now build to",
     "The mock counts the four-up layout's on-screen controls (today about 36 header controls plus four cubes and four home buttons) and draws a calmer arrangement that keeps every option one step away; the count before and after is written in the audit",
     "The mock and UX-PATTERNS say what each line in the modelling view means, as the app draws it now: hidden edges are fine even dots (the user, 2026-12-17; the mock still draws dashes), a line that divides nothing yet is amber, the picked edge and the three axes have their own colours, and no two meanings share a look",
-    "The right-click menu on a face and on an edge is drawn with the things people do most to it (Push Pull, Offset, Round and Bevel where they apply), not only the rarer ones it has today (Follow Path, Reverse Faces, Make Smooth, Delete)"
+    "The right-click menu on a face and on an edge is drawn with the things people do most to it (Push Pull, Offset, Round and Bevel where they apply), not only the rarer ones it has today (Follow Path, Reverse Faces, Make Smooth, Delete)",
+    "The tools built since 2026-12-18 without a mock (cage editing, surfaces from curves with how they meet, Cut Panel, Shell and changing rounds, the 3D object's chip on the canvas) are drawn as they work today, judged against the UX bar, and what should change is logged on the tool bar task or filed",
+    "For each command with no button (Shift S, Shift T, J, Shift P, Shift H, Option E, I, Control R, Option G, Shift E, Option M, Control X and Bridge) the mock shows how someone who has never read the keys finds it when the right thing is picked"
   ],
   "log": [
     {

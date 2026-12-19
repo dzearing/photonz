@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.833Z",
-  "updated": "2026-12-18T13:59:29.732Z",
+  "updated": "2026-12-19T14:57:12.909Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -19,6 +19,7 @@
     "Measured on three models (a plain box, the house, a 20k face model) from one camera: the modelling view in Textured against the real-light picture of the same layer, under 2 per cent mean pixel difference, numbers in the audit",
     "Glass in Textured is see-through and wood and metal show their grain or sheen, so the house's windows and glass balustrade read as glass, not white panels (queue/audits/2026-12-14-house-1-front-right-textured-sc.png is the before)",
     "Measured on the 20k face model: orbit and a push-pull drag hold 60 fps in Shaded and Textured (frame times in the audit, longest frame named)",
+    "A smooth object looks smooth while you model it: at any zoom its outline strays from the finished picture's by under 1 point and its highlights show no corners. Today's default fails: queue/audits/2026-12-19-panels-2-cut-sc.png shows a smooth body as a shape with straight sides (the view draws Smoothness 2, Render draws finer), and queue/audits/2026-12-19-car-materials-1-paint-sc.png shows angular highlights",
     "Leaving the modelling view shows the solid on the canvas from the angle it was modelled at, not a different one",
     "Audit written under queue/audits/ with the side-by-side pictures",
     "Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
@@ -63,6 +64,10 @@
     {
       "t": "2026-12-18T13:59:29.731Z",
       "note": "seq 270 -> 380"
+    },
+    {
+      "t": "2026-12-19T14:57:12.908Z",
+      "note": "triage 2026-12-19: smooth bodies look faceted in the modelling view; two runners left it as rough in their audits on the same day (panels, car materials), so it is now in this checklist."
     }
   ]
 }

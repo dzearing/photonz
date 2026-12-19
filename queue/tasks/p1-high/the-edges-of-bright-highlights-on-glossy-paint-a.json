@@ -4,15 +4,15 @@
   "goal": "On a shiny model under the studio light, the edge of a bright highlight breaks up into ragged blotches, even in a high quality export. A highlight on glossy paint should have a clean, soft edge.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 515,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T16:12:59.381Z",
-  "updated": "2026-12-19T14:49:55.600Z",
+  "updated": "2026-12-19T14:57:23.906Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "Found 2026-12-18 while fixing bands on blended bodies; on the old blend code as well as the new. Command: node queue/audits/2026-12-18-smooth-blend-shapes.mjs final hull (probe running; writes /tmp/bands/hull-final.png and hull-export.mp4, so make /tmp/bands first). Output: 720p high quality mp4; frame at 1 s is queue/audits/2026-12-18-highlight-edges-blotchy-in-export.png, see the white highlight near the right end. The canvas picture of the fender shows it worst (2026-12-18-smooth-blend-fender-before-after.png, right half of the side). Not covered by rendered-light-is-smooth-no-static-or-speckle-on (done), whose bar counts lone bright specks and flat regions, not highlight edges.",
+  "notes": "Found 2026-12-18 while fixing bands on blended bodies; on the old blend code as well as the new. Command: node queue/audits/2026-12-18-smooth-blend-shapes.mjs final hull (probe running; writes /tmp/bands/hull-final.png and hull-export.mp4, so make /tmp/bands first). Output: 720p high quality mp4; frame at 1 s is queue/audits/2026-12-18-highlight-edges-blotchy-in-export.png, see the white highlight near the right end. The canvas picture of the fender shows it worst (2026-12-18-smooth-blend-fender-before-after.png, right half of the side). Not covered by rendered-light-is-smooth-no-static-or-speckle-on (done), whose bar counts lone bright specks and flat regions, not highlight edges.\n\nTriage 2026-12-19, on a build that has the car materials change (f0f5aa004): still there. node queue/audits/2026-12-18-smooth-blend-shapes.mjs final hull gives the same ragged white highlight in the canvas picture and in the high quality export: queue/audits/2026-12-19-triage-highlight-still-ragged.png. So the smudge fix of that task was not the cause here.",
   "acceptance": [
     "Reproduce first with queue/audits/2026-12-18-smooth-blend-shapes.mjs (the hull) and say in the audit whether the blotches come from too few light samples or from the noise clean-up, by turning each off in turn",
     "Measured bar that today fails: along the edge of the hull highlight, the edge strays from a smooth curve by under 1.5 pixels at 1280 wide, in the canvas picture and in a high quality export",
@@ -27,6 +27,10 @@
     {
       "t": "2026-12-19T14:49:55.599Z",
       "note": "2026-12-19, from the car materials task: the ragged edges came from wear smudges (wearAt, 14 mm across) only a few pixels wide on anything as big as a car; they now fade out under about 9 pixels. Speckled soft boxes seen through glass came from two choices sharing one sample sequence, also fixed. Render the reel's car again before doing anything here: this may already be done."
+    },
+    {
+      "t": "2026-12-19T14:57:23.905Z",
+      "note": "seq 515 -> 50"
     }
   ]
 }

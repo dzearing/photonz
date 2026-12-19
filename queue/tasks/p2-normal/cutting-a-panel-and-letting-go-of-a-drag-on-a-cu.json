@@ -1,15 +1,15 @@
 {
   "id": "cutting-a-panel-and-letting-go-of-a-drag-on-a-cu",
   "title": "Cutting a panel, and letting go of a drag on a cut body, never stalls the view",
-  "goal": "",
+  "goal": "After a door is cut from a smooth body, dragging the body stutters and letting go freezes the view for about half a second. Shaping a cut body should feel as quick as shaping one with no cuts.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 137.5,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T09:53:07.422Z",
-  "updated": "2026-12-19T09:53:07.465Z",
+  "updated": "2026-12-19T14:57:25.249Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while building panels and soft edges, 2026-12-19. A 2 m smooth body with one 4 mm door cut: while its top face is dragged a pass reaches 145 ms, and letting go holds the main thread for 0.46 s while the cut is worked out again at full detail (release probe). The time is ModelerFinisher.run on the main thread: thin, clip and refine in ModelerSheet, then measure. Ideas: keep the coarse pieces on screen and work the fine ones out off the main thread, swapping them in when ready; only redo the cuts whose stretch of surface moved. A several-door car body will be several times worse.",
@@ -22,6 +22,10 @@
     {
       "t": "2026-12-19T09:53:07.464Z",
       "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-19T14:57:25.248Z",
+      "note": "seq 137.5 -> 130"
     }
   ]
 }

@@ -4,15 +4,15 @@
   "goal": "Setting a key takes the same moment whether the film has ten keys or ten thousand.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 106,
+  "seq": 80,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:08.940Z",
-  "updated": "2026-12-19T05:18:08.943Z",
+  "updated": "2026-12-19T14:57:24.170Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Measured 2026-12-18 in the Probe, a 30 s film with about 16,000 part keys: one set_camera call took about 2.4 s (61 calls, 146 s); laying three trails took 67, then 127, then 181 s as keys piled up; re-keying the pieces took 4 min 41 s with the whole film open against 2.4 s before the lights existed. A sample of the app shows the time in the timeline redrawing every key diamond (KeyLaneView, ClipPiecesBar.keyDiamond, EditorState.keyLanes). One cubic cost underneath (StretchCurve) is already fixed and held by ManyKeysPerfTests.",
+  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Measured 2026-12-18 in the Probe, a 30 s film with about 16,000 part keys: one set_camera call took about 2.4 s (61 calls, 146 s); laying three trails took 67, then 127, then 181 s as keys piled up; re-keying the pieces took 4 min 41 s with the whole film open against 2.4 s before the lights existed. A sample of the app shows the time in the timeline redrawing every key diamond (KeyLaneView, ClipPiecesBar.keyDiamond, EditorState.keyLanes). One cubic cost underneath (StretchCurve) is already fixed and held by ManyKeysPerfTests.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs keys <a copy of the ad's draft 3 document>. One set_camera key took 43 ms the first time, then 6,378 and 2,539 ms; one set_light key 2,211 to 2,773 ms; read_document 2,398 ms.",
   "acceptance": [
     "Reproduce first: a script that makes a 30 s video with one model of 35 parts and 16,000 keys, and times one set_camera, one key_part and one set_keys call",
     "Each of those calls answers in under 100 ms on that film, measured the same way before and after, with the timeline open",
@@ -25,6 +25,10 @@
     {
       "t": "2026-12-19T05:18:08.942Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-19T14:57:24.169Z",
+      "note": "seq 106 -> 80"
     }
   ]
 }

@@ -1,0 +1,31 @@
+{
+  "id": "the-canvas-size-row-shows-its-whole-labels-in-a",
+  "title": "The canvas size row shows its whole labels in a narrow side panel",
+  "goal": "With the canvas picked and the side panel at its normal width, the W and H labels are cut in half and the button reads \"Canvas S...\". Every label in the row should be readable.",
+  "epic": "image-editing",
+  "priority": "p2-normal",
+  "seq": 800,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T14:57:13.418Z",
+  "updated": "2026-12-19T14:57:32.876Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Seen by triage 2026-12-19 in queue/audits/2026-12-19-car-materials-5-studio-sc.png (a probe window 1600 points wide, Next defaults, the Canvas row picked); cropped in queue/audits/2026-12-19-triage-canvas-row-clipped-sc.png. Not run again by hand. The row is in Sources/Photonz/CanvasInspector.swift. The panel may now be as narrow as 260 points (2026-12-17, side pane never clipped).",
+  "acceptance": [
+    "Reproduce first: pick Canvas in a new picture at Next defaults and photograph the panel at its default width and at 260 points",
+    "W, H and Canvas Size... are whole at 260 points and wider, with the number fields still showing four digits",
+    "The other panel sections are looked at once at 260 points in the same pass; any other cut label is fixed or named in the audit"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T14:57:13.420Z",
+      "note": "created (digest)"
+    },
+    {
+      "t": "2026-12-19T14:57:32.874Z",
+      "note": "seq 4100 -> 800"
+    }
+  ]
+}

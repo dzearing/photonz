@@ -4,12 +4,12 @@
   "goal": "Energy that follows a piece and bursts when it lands is one effect you add, not dozens of hand-keyed balls.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 105,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:08.800Z",
-  "updated": "2026-12-19T05:18:08.803Z",
+  "updated": "2026-12-19T14:57:24.081Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Today there is no emitter. Three lights with a trail and sparks took 75 modelled balls keyed one at a time, 67 to 181 seconds of calls per light, and cannot be changed afterwards. The earlier particles-that-belong-to-a-shot task was dropped; this is the real need behind it.",
@@ -20,12 +20,18 @@
     "The same file renders the same sparks every time, and scrubbing back shows the same frame",
     "Measured: a light with a trail of 10 and 12 bursts of 14 sparks is made by one agent call in under 2 seconds, and a frame with 300 live sparks draws in at most 1.5 times the frame without them",
     "Agent tool named in the photonz skill (AgentSkillCoverageTests green)",
-    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not",
+    "Looks like energy, measured so the ad's keyed balls fail it: along a trail of a fast piece brightness never dips to under half between one spark and the next (no string of beads), and every spark shrinks and dims over its life instead of switching off in one frame",
+    "A reel of the same shot with the ad's keyed balls and with the new effect is on the Reels page, with a card for the user, and its frames were judged at full size before closing"
   ],
   "log": [
     {
       "t": "2026-12-19T05:18:08.802Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-19T14:57:24.080Z",
+      "note": "seq 105 -> 70"
     }
   ]
 }

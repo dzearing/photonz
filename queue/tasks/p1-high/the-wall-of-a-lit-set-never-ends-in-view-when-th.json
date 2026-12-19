@@ -4,15 +4,15 @@
   "goal": "However the camera moves, a lit set's wall reads as an endless backdrop.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 107,
+  "seq": 90,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:09.094Z",
-  "updated": "2026-12-19T05:18:09.097Z",
+  "updated": "2026-12-19T14:57:24.257Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). The wall is exactly as wide as the canvas (LitStage.scene: the Set box is width by wall height) while the floor is twice as wide. A 50 mm camera swung about 20 degrees shows a grey rectangle past the wall's end in the top corner. Seen at 4.0 s of the ad's first frames, and still there with the model hidden. Worked round by swinging less.",
+  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). The wall is exactly as wide as the canvas (LitStage.scene: the Set box is width by wall height) while the floor is twice as wide. A 50 mm camera swung about 20 degrees shows a grey rectangle past the wall's end in the top corner. Seen at 4.0 s of the ad's first frames, and still there with the model hidden. Worked round by swinging less.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs wall (probe running). At a swing of 25 with a 50 mm lens a grey block fills the top left corner past the wall's end: queue/audits/2026-12-19-triage-wall-ends-swing-25.png.",
   "acceptance": [
     "Reproduce first: a lit set with a floor sweep, a camera swung 25 degrees, and a picture of the rectangle",
     "From any camera within 45 degrees of swing and 30 of tip, no pixel shows past the wall or over its top: the wall and the sweep carry on in the set's own colour",
@@ -25,6 +25,10 @@
     {
       "t": "2026-12-19T05:18:09.096Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-19T14:57:24.256Z",
+      "note": "seq 107 -> 90"
     }
   ]
 }

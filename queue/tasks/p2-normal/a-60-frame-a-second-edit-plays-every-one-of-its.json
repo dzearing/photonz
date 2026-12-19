@@ -4,12 +4,12 @@
   "goal": "Once an edit made from 60 frame recordings is a 60 frame edit, playing it should show all 60 frames a second, through every cut and transition, without the sound, scrubbing or editing getting any slower. Today playback steps at 30 a second, so a recording that was smooth when it was made looks half as smooth in the editor.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 320,
+  "seq": 330,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-24T14:24:09.055Z",
-  "updated": "2026-12-18T13:59:33.246Z",
+  "updated": "2026-12-19T14:57:27.147Z",
   "deps": [
     "a-60-frame-a-second-recording-edits-and-exports"
   ],
@@ -139,6 +139,10 @@
     {
       "t": "2026-12-18T13:59:33.245Z",
       "note": "seq 290 -> 320"
+    },
+    {
+      "t": "2026-12-19T14:57:27.146Z",
+      "note": "seq 320 -> 330"
     }
   ]
 }

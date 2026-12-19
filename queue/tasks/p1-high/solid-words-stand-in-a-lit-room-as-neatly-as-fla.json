@@ -4,15 +4,15 @@
   "goal": "Three solid words set side by side on the floor of a 3D set look like one line of type.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 108,
+  "seq": 100,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:09.241Z",
-  "updated": "2026-12-19T05:18:09.244Z",
+  "updated": "2026-12-19T14:57:24.344Z",
   "deps": [],
   "blockedBy": [],
-  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Extruded words laid in a row on the floor come out different sizes with uneven gaps the further they stand from the middle of the frame, hang over the floor by the space under their baseline, and go soft because the lens only holds flat words sharp (read: true did not help). Words also cannot be turned into outlines (turn_into_path refuses text). Already fixed from this task: solid words no longer sink the floor (LitStageFloorStandTests). The ad fell back to flat words.",
+  "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Extruded words laid in a row on the floor come out different sizes with uneven gaps the further they stand from the middle of the frame, hang over the floor by the space under their baseline, and go soft because the lens only holds flat words sharp (read: true did not help). Words also cannot be turned into outlines (turn_into_path refuses text). Already fixed from this task: solid words no longer sink the floor (LitStageFloorStandTests). The ad fell back to flat words.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs words. Three words laid out flat on one line with even 40 point gaps stand at three heights with uneven gaps, hang over their shadows, and lean: queue/audits/2026-12-19-triage-solid-words-uneven.png.",
   "acceptance": [
     "Reproduce first: It, all and clicks. as three solid words on a lit floor seen through a 50 mm lens, with a full-size crop",
     "The three words stand the same height within 1 percent and their gaps match flat text's within 3 percent, anywhere on the canvas",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-19T05:18:09.243Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-19T14:57:24.343Z",
+      "note": "seq 108 -> 100"
     }
   ]
 }
