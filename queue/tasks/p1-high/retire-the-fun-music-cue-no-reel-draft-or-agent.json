@@ -1,0 +1,33 @@
+{
+  "id": "retire-the-fun-music-cue-no-reel-draft-or-agent",
+  "title": "Retire the Fun music cue: no reel, draft or agent ever plays it again",
+  "goal": "The user heard the Fun cue under the latest ad drafts and never wants to hear it again (\"it's the worst music\"). Take it off the music shelf everywhere: people can't pick it, agents and reel plans never choose it, and nothing already made reaches for it on a remake.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.057,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T17:07:03.869Z",
+  "updated": "2026-12-19T17:07:04.035Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER, 2026-12-19: \"the music that was used for the drafts 'it all clicks' i never want to hear that again, it's the worst music\". The drafts are queue/reels/private/2026-12-18-it-all-clicks/drafts/it-all-clicks-draft-{1,2,3}.mp4. Their music.json says preset \"fun\", 118 bpm. The Fun preset joined the shelf in e5f668768 ('Music presets: Fun and Trance join the shelf').\n\nThe intake window tried removing `fun` from the skill line alone. AgentSkillCoverageTests fails because the app still ships the preset, so the skill and app changes must land together. Reverted; nothing changed yet.\n\nDon't 'improve' Fun by regenerating a new cue under the same name; the user wants it gone. If the shelf now lacks a light, playful upbeat cue, say so in the task log, and file a follow-up only if a reel actually needs one.",
+  "acceptance": [
+    "Fun is gone from every list a person or an agent picks music from: the music shelf, the reel music menus, Ask, MCP tool descriptions, and the skill's recipe (plugin/skills/photonz/recipes/reel-from-screenshots.md:49). The bundled audio file and its preset entry are removed.",
+    "A document or reel plan that names 'fun' opens without error: its music is kept as already rendered in the clip, and a remake or re-render that asks for 'fun' picks the nearest other upbeat cue and says so in one short sentence. Never silence, never a crash.",
+    "MusicGenre's sizzle mood lists (Sources/PhotonzCore/MusicGenre.swift around :94 and :382) no longer offer fun. Searching music for 'fun' or 'playful' finds other cues, not this one.",
+    "Tests updated in the same commit: MusicGenreTests (the id list at :12), MusicPresetFitTests (:275 uses fun as a fixture; switch to another preset), and AgentSkillCoverageTests' 'recipe names every music preset the app ships' passes with the skill line minus fun.",
+    "No reel draft in progress uses it: the 3D sizzle ad (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece) gets new music on its next draft; that task owns choosing it."
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T17:07:03.871Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-19T17:07:04.034Z",
+      "note": "seq 515 -> 0.057"
+    }
+  ]
+}

@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T16:05:19.284Z",
-  "updated": "2026-12-19T14:57:23.731Z",
+  "updated": "2026-12-19T16:43:38.854Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui). video_frame shows it as export does: the shell absent at 23.9 and 24.1 s, present and framed larger at 24.4 s, framed as before at 24.5 s.",
@@ -37,6 +37,15 @@
     {
       "t": "2026-12-19T14:57:23.730Z",
       "note": "seq 80 -> 30"
+    },
+    {
+      "t": "2026-12-19T16:06:18.628Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-19T16:43:38.853Z",
+      "note": "Both faults explained and fixed in the working tree. Fade: LitMesh.make(posed:) hid a part below half opacity and drew it solid above, and a solid layer's own opacity was never read at all. Jump (1.33 s): with no part in yet the mesh was nil, so the model was stood up as a flat card of its picture at another size and place; 24.4 s was the shell popping in. Fix: the room is traced with and without what fades and the pictures blended (LitFade). Render tests: 25/50/75 percent read 0.25/0.50/0.75 under spot, omni, sun and area. Final sports car export (44 s, 1080p) started 08:43, about 15 to 25 minutes."
     }
-  ]
+  ],
+  "started": "2026-12-19T16:06:18.627Z"
 }
