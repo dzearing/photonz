@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T16:05:03.899Z",
-  "updated": "2026-12-19T14:57:23.640Z",
+  "updated": "2026-12-19T16:05:39.823Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by the sports car reel runner on 2026-12-17 (task a-reel-of-a-highly-detailed-sports-car-being-bui); the car frame with a rubber tyre tan beside black gloss ones was in /tmp only, the reproduction script above stands in for it.\n\nWhere to look: each matte material's subsurface colour is its own colour mixed 45 percent toward white (Sources/PhotonzCore/NaturalMaterial.swift, `lighter`). Triage 2026-12-19, on a build that has the car materials change (f0f5aa004): the checklist's script still draws black rubber and soft-touch tan, queue/audits/2026-12-19-triage-black-rubber-still-tan.png. Mean colour of the rubber box's front 86, 79, 65 of 255 today, 102, 94, 78 on 2026-12-17, glossy plastic 0. CarMaterialRenderTests passes because it measures one ball with the material set directly; the script keys colour and material on parts of one model. Not checked which of those differences matters.",
@@ -41,6 +41,36 @@
     {
       "t": "2026-12-19T14:57:23.639Z",
       "note": "seq 70 -> 20"
+    },
+    {
+      "t": "2026-12-19T14:58:39.477Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-19T15:02:04.724Z",
+      "note": "Cause found, not what the notes guessed: the subsurface tint is multiplied by the base colour, so it is nothing on black. What lifts black is the rough skin's own 4 percent mirror (its index of refraction): spread wide, it always catches the studio's soft boxes, where a glossy skin mirrors a dark part of the room. Three or more keyed parts of one model, #000000, reel stage, linear front: rubber 0.121, soft-touch 0.235, fabric 0.065, velvet 0.044, gloss 0.0006. The single ball in CarMaterialRenderTests is measured where no soft box reaches."
+    },
+    {
+      "t": "2026-12-19T16:04:49.098Z",
+      "note": "owns these walks: model-material-walk, natural-materials-walk"
+    },
+    {
+      "t": "2026-12-19T16:05:39.353Z",
+      "note": "Chose thinning the rough skin's mirror as the colour darkens over keeping it exactly physical, because a 4 percent mirror under an overexposed studio reads mid grey and the task asks for black as gloss is. Kept 5 percent of it at black: the car's tyres read 46 of 255 with 10 percent, 39 with 5, gloss 30."
+    },
+    {
+      "t": "2026-12-19T16:05:39.442Z",
+      "note": "Pictures opened at full size: the script's boxes (rubber and soft-touch fronts 82 and 84 of 255 before, 3 after, gloss 0), the car frame and a tyre crop beside gloss (black matte, no brown rim), and window captures in rubber at #0A0A0B and #262729. Left rough: #0A0A0B rubber is nearly a silhouette under the plain studio; the skill now says to use #262729. Not a task: it is the colour asked for."
+    },
+    {
+      "t": "2026-12-19T16:05:39.821Z",
+      "note": "Black and near-black rubber, soft-touch, fabric and velvet render black. Keyed parts of one model measure within 0.011 (linear, 0 to 1) of gloss in the same place under the reel's studio and a window light; #808080 and white are unchanged. Sports car tyres are rubber again. Full Scripts/test.sh green, both material walks pass at Next defaults, audit 2026-12-19-dark-matte-materials. CI on main was already red (a parked slice) and has not verified this."
     }
-  ]
+  ],
+  "started": "2026-12-19T14:58:39.476Z",
+  "walks": [
+    "model-material-walk",
+    "natural-materials-walk"
+  ],
+  "completed": "2026-12-19T16:05:39.822Z"
 }
