@@ -100,4 +100,34 @@ struct ModeledSolidRenderTests {
         let back = try #require(fresh.modelData(for: ref).flatMap { ModelerBody(stored: $0) })
         #expect(back == body)
     }
+
+    @Test("Every part's own body is saved and opened with the document, inside groups too")
+    func itsPartsAreSaved() throws {
+        let store = ImageStore()
+        let body = try Self.block()
+        var block = try Self.layer(body, colour: "#C23A2B", frame: CGRect(x: 10, y: 10, width: 400, height: 250), store: store)
+        let door = ModelRef(fileExtension: ModeledSolid.fileExtension), roof = ModelRef(fileExtension: ModeledSolid.fileExtension)
+        // One whose shape is already gone (a file saved before parts were
+        // kept) never stops the rest being saved or opened.
+        let gone = ModelRef(fileExtension: ModeledSolid.fileExtension)
+        for ref in [door, roof] { store.register(model: body.stored(), as: ref) }
+        block.model?.modeled?.partTree = ModelerPartTree([
+            ModelerPart(group: "Body", children: [ModelerPart(name: "Door", body: door), ModelerPart(name: "Lost", body: gone)]),
+            ModelerPart(name: "Roof", body: roof),
+        ])
+        var document = PhotonzDocument(canvasSize: CGSize(width: 800, height: 600))
+        document.addLayer(block)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("photonz-tests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("Parts.photonz")
+        try PackageIO.write(document, store: store, to: url)
+        let fresh = ImageStore()
+        let tree = try #require(try PackageIO.read(from: url, into: fresh).layers.last?.model?.modeled?.partTree)
+        for name in ["Door", "Roof"] {
+            let ref = try #require(tree.node(named: name)?.body)
+            let back = fresh.modelData(for: ref).flatMap { ModelerBody(stored: $0) }
+            #expect((back == body) as Bool, "\(name) came back without its shape")
+        }
+    }
 }

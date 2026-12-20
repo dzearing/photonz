@@ -114,24 +114,37 @@ struct ModelerSheet: Sendable {
     /// the curve the surface's facing describes between the two they halve,
     /// so a finer sheet is a truer one, never a different one.
     mutating func refine(near field: ModelerCutField, step: Double) {
-        var far: [Double] = []
-        func reach(_ i: Int) -> Double { { let h = field.nearest(at[i], facing: nil, within: .infinity); return (field.oneSided ? h?.d : h?.f) ?? .infinity }() }
         // Distances are only wanted near it: a triangle further off than it is
-        // long is left as it is.
-        far = at.indices.map(reach)
+        // long is left as it is, so no place looks further than that. Places
+        // already made fine beside other cuts are then asked next to nothing.
+        var far: [Double] = [], long = [Double](repeating: 0, count: at.count)
+        for t in triangles {
+            let (a, b, c) = (place[t.0], place[t.1], place[t.2])
+            let l = max((at[a] - at[b]).length, (at[b] - at[c]).length, (at[c] - at[a]).length)
+            for p in [a, b, c] where l > long[p] { long[p] = l }
+        }
+        func reach(_ i: Int, _ l: Double) -> Double {
+            guard field.oneSided || l > step else { return .infinity }
+            let h = field.nearest(at[i], facing: nil, within: field.oneSided ? .infinity : l / 0.6)
+            return (field.oneSided ? h?.d : h?.f) ?? .infinity
+        }
+        far = at.indices.map { reach($0, long[$0]) }
         for _ in 0..<28 {
             var middle: [UInt64: (Int, Int)] = [:]   // the edge, by places, and its corners
+            var longest = 0.0
             for t in triangles {
                 let (a, b, c) = (place[t.0], place[t.1], place[t.2])
-                let sides = [(t.0, t.1, (at[a] - at[b]).length), (t.1, t.2, (at[b] - at[c]).length), (t.2, t.0, (at[c] - at[a]).length)]
-                guard let longest = sides.max(by: { $0.2 < $1.2 }) else { continue }
-                let near = min(far[a], far[b], far[c])
-                guard longest.2 > max(step, 0.6 * near) * 1.0001 else { continue }
-                middle[Self.key(place[longest.0], place[longest.1])] = (longest.0, longest.1)
+                let (x, y, z) = ((at[a] - at[b]).length, (at[b] - at[c]).length, (at[c] - at[a]).length)
+                let side = x >= y && x >= z ? (t.0, t.1, x) : y >= z ? (t.1, t.2, y) : (t.2, t.0, z)
+                guard side.2 > step * 1.0001, side.2 > 0.6 * min(far[a], far[b], far[c]) * 1.0001 else { continue }
+                middle[Self.key(place[side.0], place[side.1])] = (side.0, side.1)
+                longest = max(longest, side.2)
             }
             if middle.isEmpty { return }
             halve(middle.mapValues { _ in 0 })
-            for i in far.count..<at.count { far.append(reach(i)) }
+            // No side beside a new place is longer than the longest halved
+            // triangle's.
+            for i in far.count..<at.count { far.append(reach(i, longest)) }
         }
     }
 
@@ -371,8 +384,10 @@ struct ModelerSheet: Sendable {
     /// Corners a cut added that say nothing the ones round them do not are
     /// taken out again, so a straight gap costs a few long triangles rather
     /// than thousands of small ones. Those numbered below `first` are the
-    /// surface's own and stay.
-    mutating func thin(keeping first: Int, offBy far: Double, turning: Double) {
+    /// surface's own and stay. `edges`: points on a cut's edge go however few
+    /// triangles meet there (a round's two edges are matched to each other
+    /// point by point, and keep theirs).
+    mutating func thin(keeping first: Int, offBy far: Double, turning: Double, edges: Bool = true) {
         var corners = [[Int]](repeating: [], count: at.count)
         for i in positions.indices { corners[place[i]].append(i) }
         var round = [[Int]](repeating: [], count: at.count)
@@ -390,7 +405,8 @@ struct ModelerSheet: Sendable {
                 guard pass > 3 || (p ^ pass) & 1 == 0 else { continue }
                 let mine = round[p].filter { alive[$0] }
                 let used = Set(mine.flatMap { v(triangles[$0]) }.filter { place[$0] == p })
-                guard used.count == 1, let c = used.first, mine.count > 2 else { continue }
+                // One on an edge often has only a triangle or two to its name.
+                guard used.count == 1, let c = used.first, mine.count > (edges && rim[p] != nil ? 0 : 2) else { continue }
                 // Its neighbours, and whether it is on an open edge.
                 var seen: [Int: Int] = [:]
                 for i in mine { for q in v(triangles[i]) where q != c { seen[q, default: 0] += 1 } }
@@ -438,7 +454,7 @@ struct ModelerSheet: Sendable {
                     }
                     // Two triangles already sharing more than the one edge
                     // would be folded onto each other.
-                    guard good, covers || onRim, !new.isEmpty else { continue }
+                    guard good, covers || onRim, !new.isEmpty || mine.count == 1 else { continue }
                     let ring = Set(seen.keys.map { place[$0] })
                     let shared = Set(round[place[q]].filter { alive[$0] }.flatMap { v(triangles[$0]) }.map { place[$0] }).intersection(ring).subtracting([place[q], p])
                     guard shared.count == (onRim ? 1 : 2) else { continue }

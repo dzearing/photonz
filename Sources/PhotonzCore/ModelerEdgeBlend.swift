@@ -222,7 +222,7 @@ extension ModelerSheet {
                 let step = max(0.4 * least, 0.002 * s.extent)
                 s.refine(near: field, step: step)
                 s.clip(by: field, step: step)
-                s.thin(keeping: own, offBy: min(0.01 * least, detail.chord), turning: max(detail.maxAngle * 0.5, 0.02))
+                s.thin(keeping: own, offBy: min(0.01 * least, detail.chord), turning: max(detail.maxAngle * 0.5, 0.02), edges: false)
             }
             let wide = cut.stations.map { max($0.wideA, $0.wideB) }.max() ?? 0
             back(&one, \.a, \.outA, wide)

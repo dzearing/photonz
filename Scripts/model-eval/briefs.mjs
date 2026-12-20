@@ -345,6 +345,27 @@ export const briefs = [
     },
   },
   {
+    id: 'covers-that-lift-off-a-smooth-hull',
+    nouns: ['submarine', 'nose cap'],
+    ask: 'Model a toy submarine: one smooth rounded hull 400 mm long, 120 mm wide and 120 mm tall, its wall 3 mm thick. The nose cap (the front 80 mm) and an oval cover on top, about 100 by 50 mm, are separate pieces I can take off on their own: each follows the hull exactly, with an even 1 mm gap round it and softly rolled edges.',
+    measure(parts) {
+      const s = sizes(parts, [0.12, 0.12, 0.4], '120 x 120 x 400 mm');
+      const shown = parts.filter(p => !p.hidden);
+      const solid = shown.filter(p => (p.body.panels || []).some(q => !q.open && q.volume > 0));
+      const apart = solid.filter(p => (p.body.panels || []).filter(q => !q.open).length === 1);
+      const cut = shown.flatMap(p => p.body.gaps || []);
+      const even = cut.filter(g => Math.abs(g.narrowest - 0.001) <= 0.0001 && Math.abs(g.widest - 0.001) <= 0.0001);
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'three parts, each one closed piece of the hull', pass: apart.length >= 3, detail: shown.map(p => `${p.name}: ${(p.body.panels || []).filter(q => !q.open).map(q => `volume ${q.volume}`).join(' + ') || 'no piece'}`).join(', ') },
+          { name: 'an even 1 mm gap, as measured', pass: even.length >= 2 && even.length === cut.length, detail: cut.map(g => `${(g.narrowest * 1000).toFixed(2)} to ${(g.widest * 1000).toFixed(2)} mm`).join(', ') || 'no gap' },
+        ],
+      };
+    },
+  },
+  {
     id: 'sheet-metal-adaptor',
     nouns: ['adaptor'],
     ask: 'Model a sheet metal adaptor 400 mm long that joins a 300 mm square opening to a 200 mm round one. It is hollow, open at both ends, and its wall is 2 mm thick everywhere.',

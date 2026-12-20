@@ -9,7 +9,7 @@
 export const CAR = {
   length: 4.40, halfWidth: 0.98, height: 1.13,
   frontAxle: 1.30, rearAxle: -1.36, // wheelbase 2.66
-  frontTrack: 0.84, rearTrack: 0.83, // wheel centre z, each side
+  frontTrack: 0.815, rearTrack: 0.83, // wheel centre z, each side
   wheelR: 0.345, rimR: 0.254, archR: 0.39,
   sill: 0.12, nose: 2.24, tail: -2.16,
 };

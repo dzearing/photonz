@@ -27,6 +27,8 @@ public enum ModelerFinishStep: Hashable, Sendable {
     case uncut(Int)
     /// A panel taken out (an opening) or put back, or named.
     case panel(ModelerSkinChoice, open: Bool?, name: String?)
+    /// Everything but one panel taken out, what is left of the body too.
+    case only(ModelerSkinChoice)
     case thicken(ModelerSkinChoice, by: Double)
     case shell(open: [ModelerFaceChoice], thickness: Double)
     /// The edge two surfaces share, rounded; radii are places along it and
@@ -56,7 +58,8 @@ extension ModelerBody {
     }
 
     private func panel(_ choice: ModelerSkinChoice, last: Int?) throws -> Int {
-        let all = (finishes ?? [:]).values.flatMap { ($0.panels ?? [:]).keys }.sorted()
+        // What is left of a body is named by the body's own id.
+        let all = (finishes ?? [:]).flatMap { t, f in (f.panels ?? [:]).keys + (f.cuts == nil ? [] : [t]) }.sorted()
         let id: Int? = switch choice {
         case .id(let id): id
         case .named(let n): all.first { names?[$0] == n }
@@ -91,8 +94,15 @@ extension ModelerBody {
             return t ?? id
         case .panel(let choice, let open, let name):
             let id = try panel(choice, last: last)
-            if open == true { try removeFinish(id) } else if open == false { try restorePanel(id) }
+            if open == true {
+                guard finishes?[id] == nil else { throw skinRefusal("\(id) is what is left of the body: \"panel\" with \"only\": true keeps one panel and takes the rest out") }
+                try removeFinish(id)
+            } else if open == false { try restorePanel(id) }
             self.name(id, name)
+            return id
+        case .only(let choice):
+            let id = try panel(choice, last: last)
+            try keepPanel(id)
             return id
         case .thicken(let choice, let t):
             return try thicken(finishChoice(choice, last: last), by: t)
@@ -202,6 +212,7 @@ extension ModelerRead {
             for (id, p) in (f.panels ?? [:]).sorted(by: { $0.key < $1.key }) where p.gone == true {
                 panels.append(Panel(id: id, name: body.names?[id], of: t, open: true))
             }
+            if f.rest != nil { panels.append(Panel(id: t, name: body.names?[t], of: t, open: true)) }
             for g in made.gaps {
                 guard let c = f.cuts?[g.cut] else { continue }
                 gaps.append(Gap(cut: g.cut, of: t, curve: c.path, asked: fine(g.asked), narrowest: fine(g.narrowest), widest: fine(g.widest),
@@ -226,13 +237,14 @@ extension ModelerRead {
 extension AgentTools {
 
     static let finishStepSchema: [String: AgentJSON] = [
-        "cutPanel": ["type": ["string", "integer"], "description": "Cuts a surface, join, smooth object or sweep (its id, a name, or last) along \"with\", a curve, into panels with an even gap: a door, a lid, a hatch. The curve is cast square to the plane it lies in onto the side it meets first (\"along\" [x,y,z] casts it another way, \"through\": true cuts every side it passes, as a straight line right over a body needs). \"gap\" is the space between the edges (0.004), \"roll\" the radius each edge turns in with (0.002; 0 sharp), \"depth\" how far it turns in (0.012), \"as\" names the panel. The answer's gaps measure each along its length, its panels list the pieces. A cut's id from gaps with new gap, roll or depth changes it; with \"with\": \"none\" takes it off. Round the curve's corners, or the gap is wider across a sharp one."],
+        "cutPanel": ["type": ["string", "integer"], "description": "Cuts a surface, join, smooth object or sweep (its id, a name, or last) along \"with\", a curve, into panels with an even gap: a door, a cover, a hatch. The curve is cast square to the plane it lies in onto the side it meets first (\"along\" [x,y,z] casts it another way, \"through\": true cuts every side it passes, as a straight line right over a body needs). \"gap\" is the space between the edges (0.004), \"roll\" the radius each edge turns in with (0.002; 0 sharp), \"depth\" how far it turns in (0.012), \"as\" names the panel. The answer's gaps measure each along its length, its panels list the pieces. A cut's id from gaps with new gap, roll or depth changes it; with \"with\": \"none\" takes it off. Round the curve's corners, or the gap is wider across a sharp one."],
         "gap": ["type": "number", "minimum": 0],
         "roll": ["type": "number", "minimum": 0],
         "depth": ["type": "number", "minimum": 0],
         "through": ["type": "boolean"],
-        "panel": ["type": ["string", "integer"], "description": "A panel's id or name: \"open\": true takes it out and leaves the opening (a window, a wheel arch), false puts it back; \"as\" names it. set_model's surface Panel<id> gives one its own material."],
+        "panel": ["type": ["string", "integer"], "description": "A panel's id or name: \"open\": true takes it out and leaves the opening (a window, a wheel arch), false puts it back; \"only\": true keeps it and takes out all the rest (of a copy of the body: a door as its own part); \"as\" names it. set_model's surface Panel<id> gives one its own material."],
         "open": ["type": "boolean"],
+        "only": ["type": "boolean"],
         "thicken": ["type": ["string", "integer"], "description": "Gives a surface, join, smooth object or sweep (id, name or last) a \"thickness\" in metres, inward, or outward when below 0; 0 takes it off. Its panels become solids, their gaps as deep as the sheet; an open end or a panel taken out is an opening."],
         "thickness": ["type": "number"],
         "shell": ["type": ["array", "integer", "string"], "description": "Hollows a solid of flat and round faces: the ids of the flat faces to leave open, with \"thickness\", inward or (below 0) outward."],
@@ -283,9 +295,10 @@ extension AgentTools {
             }.mapError { AgentToolError("with: \($0.message)") }
         }
         if let raw = step["panel"] {
-            guard let p = surfaceChoice(raw), step["open"]?.boolValue != nil || name != nil else {
-                return fail("panel is a panel's id or name, with \"open\": true to take it out, false to put it back, or \"as\" to name it.")
+            guard let p = surfaceChoice(raw), step["open"]?.boolValue != nil || step["only"]?.boolValue == true || name != nil else {
+                return fail("panel is a panel's id or name, with \"open\": true to take it out, false to put it back, \"only\": true to take out all the rest, or \"as\" to name it.")
             }
+            if step["only"]?.boolValue == true { return done(.only(p)) }
             return done(.panel(p, open: step["open"]?.boolValue, name: name))
         }
         if step["thicken"] != nil || step["shell"] != nil {

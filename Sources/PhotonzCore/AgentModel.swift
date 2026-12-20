@@ -439,12 +439,12 @@ extension AgentTools {
 
     static let finishProperty: AgentJSON = [
         "type": "object",
-        "description": "Settings of the material worn there; what you leave out stays. color #RRGGBB: the surface's own colour (any material that takes one). car-paint: flake 0 (solid) to 1 (full metallic), flakeSize metres across (0.0004), gloss 0 satin to 1 a mirror. carbon-fiber: weave metres a tow is wide (0.002), gloss. tinted-glass: tint 0 clear to 1 nearly black. light: brightness 0 to 60 in lit panels (4; a lamp seen on is 10 and up).",
+        "description": "Settings of the material worn there; what you leave out stays. color #RRGGBB: the surface's own colour (any material that takes one). car-paint: flake 0 (solid) to 1 (full metallic), flakeSize metres across (0.0004), gloss 0 satin to 1 a mirror. carbon-fiber: weave metres a tow is wide (0.002), gloss. tinted-glass: tint 0 clear to 1 nearly black. light: brightness 0 to 60 in lit panels (4; a lamp seen on is 10 and up), beam 0 (none) to 1: a headlamp's, so the camera's lens flares as it looks down it.",
         "properties": .object([
             "color": .object(["type": "string"]), "flake": .object(["type": "number"]),
             "flakeSize": .object(["type": "number"]), "weave": .object(["type": "number"]),
             "gloss": .object(["type": "number"]), "tint": .object(["type": "number"]),
-            "brightness": .object(["type": "number"]),
+            "brightness": .object(["type": "number"]), "beam": .object(["type": "number"]),
         ]),
     ]
 
@@ -743,6 +743,7 @@ extension AgentDocumentRead {
         public var gloss: Double?
         public var tint: Double?
         public var brightness: Double?
+        public var beam: Double?
 
         init(_ tuning: MaterialTuning) {
             color = tuning.colorHex
@@ -752,6 +753,7 @@ extension AgentDocumentRead {
             gloss = tuning.gloss
             tint = tuning.tint
             brightness = tuning.brightness
+            beam = tuning.beam
         }
     }
 

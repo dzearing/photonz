@@ -1,8 +1,8 @@
 # Smooth panels from their curves
 
-Draw an object's lines, then stretch surfaces through them. Each surface
-stays tied to its curves, and neighbours meet as smoothly as you ask. Steps
-go in `model_solid` `steps`; read `recipes/modeling.md` first.
+Draw an object's lines, then stretch surfaces through them; each stays tied
+to its curves. Steps go in `model_solid` `steps`; read `recipes/modeling.md`
+first.
 
 ## Curves first
 
@@ -42,9 +42,8 @@ bends to the earlier, so make the main panels first and the blends between
 last. `{"surface": "side", "meet": "tangent"}` changes it afterwards. Where a
 crease belongs (a shoulder, an opening's edge), leave it `touching`.
 
-A `tangent` meeting starts along the neighbour's slope: if the new panel's
-own side curves leave the shared corner at another angle, it has to bend back
-hard there. Start those curves the way the neighbour's run in.
+Start a new panel's side curves the way the neighbour's run in: at another
+angle a `tangent` meeting bends back hard there.
 
 ## Change, cut, join
 
@@ -78,6 +77,11 @@ a join, a smooth object and a sweep alike.
   (below 0 outward): every panel becomes a solid with edges as deep as it.
 - `{"panel": "door", "open": true}` takes a panel out and leaves the opening
   (glass or a wheel arch goes there as its own part); false puts it back.
+- `{"panel": "door", "only": true}` keeps that piece alone, so a panel can be
+  a part that lifts or hinges: `arrange` `copy` the whole smooth part, `rename`
+  it, cut along its outline, keep `only` its panel, `thicken`; once per panel
+  (glass and lamp covers too), then `hide` the whole. The first line must part
+  the body by itself.
 - `{"cutPanel": cut id, "gap": 0.006}` changes a cut (its id is in `gaps`),
   `"with": "none"` takes it off. The curve still moves, and the cut follows.
 - A material per panel: `set_model` `surface` `Panel<id>`.
@@ -99,10 +103,9 @@ Check `gaps` (`narrowest` and `widest` as measured, against `asked`), `panels`
   there: move the curve's next point onto the neighbour's slope.
 - `joins`: `closed` true and a `volume`, or how many metres are `open` and the
   box they lie in (`openFrom`, `openTo`): an edge two surfaces do not share.
-- `bounds` against the sizes asked for: a surface can bulge past its curves.
-- Two views (`recipes/modeling.md`), in a glossy `material`: a highlight
-  that runs clean across a panel is right; one that wobbles means a curve has
-  too many points or a kink.
+- `bounds`: a surface can bulge past its curves.
+- Two views (`recipes/modeling.md`), in a glossy `material`: a highlight that
+  wobbles means a curve has too many points or a kink.
 
 A refusal names the curve and the gap ("ends 2 cm from curve 4"): move that end
 onto its neighbour's.

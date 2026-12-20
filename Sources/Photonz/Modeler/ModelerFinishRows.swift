@@ -62,6 +62,9 @@ struct ModelerFinishRows: View {
             number("Brightness", tuned.brightness ?? MaterialTuning.standardBrightness, suffix: "×", step: 1,
                    ceiling: LitGlow.brightest) { set(MaterialTuning(brightness: $0)) }
                 .panelHelp("How bright the light is. 10 and up reads as a lamp switched on.")
+        case .beam:
+            share("Beam", tuned.beam ?? 0) { set(MaterialTuning(beam: $0)) }
+                .panelHelp("How much it shines ahead like a headlamp. The camera's lens flares as it looks into the beam.")
         }
     }
 

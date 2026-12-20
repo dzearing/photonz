@@ -214,4 +214,21 @@ struct LitMeshTests {
         let b = data.assumingMemoryBound(to: UInt8.self)
         return (Double(b[0]) / 255, Double(b[1]) / 255, Double(b[2]) / 255)
     }
+
+    @Test("A mesh past the most it brings leaves out its smallest triangles, never a piece of a wide face")
+    func thinningKeepsTheWideFaces() {
+        // Every other triangle is a metre wide, the rest a millimetre.
+        var positions: [SIMD3<Float>] = []
+        for i in 0..<100 {
+            let l: Float = i % 2 == 0 ? 1 : 0.001
+            positions += [SIMD3(0, 0, Float(i)), SIMD3(l, 0, Float(i)), SIMD3(0, l, Float(i))]
+        }
+        var mesh = LitMesh(positions: positions, normals: Array(repeating: SIMD3(0, 0, 1), count: 300),
+                           uvs: Array(repeating: .zero, count: 300), surfaceOfTriangle: Array(repeating: 0, count: 100),
+                           surfaces: [], surfaceNames: [], extent: .zero)
+        mesh.thin(to: 60)
+        #expect(mesh.triangleCount == 60)
+        let wide = (0..<60).filter { mesh.positions[$0 * 3 + 1].x == 1 }
+        #expect(wide.count == 50)
+    }
 }

@@ -546,9 +546,8 @@ extension DocumentRenderer {
                 ? RealLightMemo.shared.mesh(for: .model(model.asset.id)) {
                     LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension)
                 }
-                : RealLightMemo.shared.mesh(for: .posedModel(model.asset.id, shown.finalize())) {
-                    LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension, posed: poses, reshaped: shapes)
-                }
+                : RealLightMemo.shared.posedMesh(of: model.asset.id, data: data, fileExtension: model.asset.fileExtension,
+                                                 poses: poses, reshaped: shapes, key: shown.finalize())
             var screens: [String: CGImage] = [:]
             for screen in model.screens ?? [] where model.face(named: screen.material) == nil {
                 guard let source = document.layer(id: screen.source),
@@ -782,8 +781,13 @@ final class RealLightMemo: @unchecked Sendable {
             lane.lock.unlock()
             if !finished { canvasTracing(false) }
         }
-        let frame = lane.tracer()?.render(scene, size: size, quality: quality,
-                                          pictures: pictures, meshes: meshes, depths: depths)
+        // What the graphics chip was handed for this frame goes with it: an
+        // export is one long job, and a moving car's triangles, 100 MB a
+        // frame, were all still held at its end (119 GB, 2026-12-19).
+        let frame = autoreleasepool {
+            lane.tracer()?.render(scene, size: size, quality: quality,
+                                  pictures: pictures, meshes: meshes, depths: depths)
+        }
         // Under a lock of its own: `lock` is held by `letGo` while it waits
         // for this tracer, so taking it here, with the lane held, stopped both.
         if finished, let frame {
@@ -827,6 +831,36 @@ final class RealLightMemo: @unchecked Sendable {
     private var meshOrder: [MeshKey] = []
     /// The most meshes kept (a few megabytes each).
     static let mostMeshes = 32
+    /// And the most triangles they come to, about 120 bytes each: every
+    /// frame of a moving model is a mesh of its own, and 32 of a car of 277
+    /// parts were 3 GB. The newest is kept however big it is.
+    static let mostTriangles = 4_000_000
+    var trianglesKept: Int { lock.withLock { meshes.values.reduce(0) { $0 + $1.triangleCount } } }
+    /// Model files read to be posed, the last few (`LitMesh.Posable`); nil
+    /// for one that cannot be.
+    private var posables: [(model: UUID, posable: LitMesh.Posable?)] = []
+
+    /// A model with its keyed parts posed. Its file is read once, unless a
+    /// key reshapes it (`reshaped`), which reads it again.
+    func posedMesh(of model: UUID, data: Data, fileExtension: String, poses: [UUID: ModelerPartPose],
+                   reshaped: [String: PrimitiveMesh], key: Int) -> LitMesh? {
+        mesh(for: .posedModel(model, key)) {
+            guard reshaped.isEmpty, let posable = posable(of: model, data: data, fileExtension: fileExtension) else {
+                return LitMesh.make(modelData: data, fileExtension: fileExtension, posed: poses, reshaped: reshaped)
+            }
+            return posable.posed(poses)
+        }
+    }
+
+    private func posable(of model: UUID, data: Data, fileExtension: String) -> LitMesh.Posable? {
+        if let hit = lock.withLock({ posables.first { $0.model == model } }) { return hit.posable }
+        let made = LitMesh.Posable(modelData: data, fileExtension: fileExtension)
+        lock.withLock {
+            posables.append((model, made))
+            if posables.count > 3 { posables.removeFirst() }
+        }
+        return made
+    }
 
     func mesh(for key: MeshKey, make: () -> LitMesh?) -> LitMesh? {
         lock.lock()
@@ -838,13 +872,16 @@ final class RealLightMemo: @unchecked Sendable {
         }
         lock.unlock()
         // Read outside the lock: a big file takes a moment.
-        guard let made = make() else { return nil }
+        guard let made = autoreleasepool(invoking: make) else { return nil }
         lock.lock()
         defer { lock.unlock() }
         meshes[key] = made
         meshOrder.removeAll { $0 == key }
         meshOrder.append(key)
-        while meshOrder.count > Self.mostMeshes { meshes[meshOrder.removeFirst()] = nil }
+        var triangles = meshes.values.reduce(0) { $0 + $1.triangleCount }
+        while meshOrder.count > Self.mostMeshes || (triangles > Self.mostTriangles && meshOrder.count > 1) {
+            triangles -= meshes.removeValue(forKey: meshOrder.removeFirst())?.triangleCount ?? 0
+        }
         return made
     }
 
@@ -858,6 +895,7 @@ final class RealLightMemo: @unchecked Sendable {
         pieces.removeAll()
         meshes.removeAll()
         meshOrder.removeAll()
+        posables.removeAll()
         canvasLane.letGo()
         finishedLane.letGo()
     }

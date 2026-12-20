@@ -1,0 +1,30 @@
+{
+  "id": "a-glossy-model-seen-side-on-does-not-wash-out-in",
+  "title": "A glossy model seen side on does not wash out in its own glare: the lit set lets the lens glow be turned down",
+  "goal": "Paint, chrome and wheels keep their colour and shape from every side under real light. The glow a lit set adds is a control a person can see and turn down to nothing.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 148.75,
+  "status": "pending",
+  "release": "next",
+  "area": "render",
+  "created": "2026-12-20T02:15:12.574Z",
+  "updated": "2026-12-20T02:15:12.577Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found on the sports car reel 2026-12-19. The film works round it: the car passes side on only while it is in primer, and the doors open 42 degrees, not 55, because an open door mirrored the soft box and glowed.",
+  "acceptance": [
+    "Reproduce first: the finished sports car side on (queue/audits/2026-12-19-sports-car-side.png): brake discs, tyres and the door go pale pink and white",
+    "The glow a lit set carries by itself (LitStage.swift, LitLens bloom 0.3) shows in the Camera or Light section and to agents, reads its real value, and 0 turns it off; a saved document looks the same until it is touched",
+    "With the glow at 0 the side view keeps the door paint within 15 percent of its hue and saturation beside the three-quarter view, or the audit says what else washes it out and fixes that",
+    "A soft box mirrored in gloss paint never clips more than 1 percent of the car to white, measured on the same view",
+    "Composite cost unchanged, measured",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T02:15:12.576Z",
+      "note": "created (manual)"
+    }
+  ]
+}

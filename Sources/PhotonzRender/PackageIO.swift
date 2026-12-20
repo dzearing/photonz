@@ -82,14 +82,18 @@ public enum PackageIO {
 
         // A model's file rides in the package whole, as the bytes it was
         // brought in as: `models/<ref-uuid>.<kind>`.
-        let models = modelRefs(in: document)
-        if !models.isEmpty {
+        let models = modelRefs(in: document), parts = partRefs(in: document)
+        if !models.isEmpty || !parts.isEmpty {
             let folder = staging.appendingPathComponent(modelsDirectory)
             try fm.createDirectory(at: folder, withIntermediateDirectories: true)
-            for ref in models {
-                guard let data = store.modelData(for: ref) else { throw PackageError.missingModel(ref.id) }
+            func keep(_ ref: ModelRef, _ data: Data) throws {
                 try data.write(to: folder.appendingPathComponent("\(ref.id.uuidString).\(ref.fileExtension)"))
             }
+            for ref in models {
+                guard let data = store.modelData(for: ref) else { throw PackageError.missingModel(ref.id) }
+                try keep(ref, data)
+            }
+            for ref in parts { if let data = store.modelData(for: ref) { try keep(ref, data) } }
         }
 
         if fm.fileExists(atPath: url.path) {
@@ -126,12 +130,15 @@ public enum PackageIO {
                 .appendingPathComponent("\(ref.id.uuidString).\(vectorExtension)")
             if let art = VectorArt.read(contentsOf: drawingURL) { store.attach(art, to: ref) }
         }
+        func kept(_ ref: ModelRef) -> Data? {
+            try? Data(contentsOf: url.appendingPathComponent(modelsDirectory)
+                .appendingPathComponent("\(ref.id.uuidString).\(ref.fileExtension)"))
+        }
         for ref in modelRefs(in: document) {
-            let modelURL = url.appendingPathComponent(modelsDirectory)
-                .appendingPathComponent("\(ref.id.uuidString).\(ref.fileExtension)")
-            guard let data = try? Data(contentsOf: modelURL) else { throw PackageError.missingModel(ref.id) }
+            guard let data = kept(ref) else { throw PackageError.missingModel(ref.id) }
             store.register(model: data, as: ref)
         }
+        for ref in partRefs(in: document) { if let data = kept(ref) { store.register(model: data, as: ref) } }
         return document
     }
 
@@ -178,6 +185,15 @@ public enum PackageIO {
                 return ref
             }
         }
+    }
+
+    /// The bodies of every modelled solid's parts, each once. A file saved
+    /// before these were kept (until 2026-12-19) has none: it still opens and
+    /// draws, so one that is missing is passed over rather than refused.
+    private static func partRefs(in document: PhotonzDocument) -> [ModelRef] {
+        var seen = Set<UUID>()
+        return document.flattenedLayers.flatMap { $0.model?.modeled?.partTree.all ?? [] }
+            .compactMap(\.body).filter { seen.insert($0.id).inserted }
     }
 
     /// Unique image refs across all layers (blur-behind layers share one),

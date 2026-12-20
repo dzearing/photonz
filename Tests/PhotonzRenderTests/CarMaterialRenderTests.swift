@@ -24,12 +24,18 @@ struct CarMaterialRenderTests {
 
     static func ballPicture(_ material: NaturalMaterial, _ hex: String, tuning: MaterialTuning? = nil,
                             radius: Double = 0.07, size: CGSize = CGSize(width: 480, height: 480),
-                            inside: LitMesh? = nil, shell: Bool = true, light: SceneLight = .studio,
-                            quality: LightTransport.Quality = quality) throws -> CGImage {
+                            inside: LitMesh? = nil, shell: Bool = true, matteFloor: Bool = false,
+                            look: ModelerPartLook? = nil,
+                            light: SceneLight = .studio, quality: LightTransport.Quality = quality) throws -> CGImage {
         let lt = try #require(renderer)
         let mesh = CarStudio.ballMesh()
         var lit = CarStudio.lit(mesh, color: LightTransport.linear(LitMaterial(colorHex: hex).rgb))
         lit = lit.wearing(finish: { _ in tuning }) { _ in material }
+        if let look {
+            let part = UUID()
+            lit.surfaceParts = lit.surfaces.map { _ in part }
+            lit = lit.looking([part: look], base: hex, finish: { _ in tuning }) { _ in material }
+        }
         lit.inMetres = false
         var scene = CarStudio.scene(light: light)
         scene.solids = [scene.solids[0],
@@ -44,6 +50,7 @@ struct CarMaterialRenderTests {
                                          position: Vec3(0, radius, 0)))
         }
         if !shell { scene.solids.removeAll { $0.name == "Ball" } }
+        if matteFloor { scene.solids[0].material = LitMaterial(colorHex: "#808080", roughness: 1, metalness: 0) }
         let frame = try #require(lt.render(scene, size: size, quality: quality, meshes: meshes))
         return frame.image
     }
@@ -175,6 +182,49 @@ struct CarMaterialRenderTests {
         print("[car] interior contrast: bare \(bare), tinted \(through) (\(Int(through / bare * 100)) percent), clear glass \(clear)")
         #expect(bare > 0.05)
         #expect(through > bare * 0.3)
+    }
+
+    /// Window glass only ever takes light away: a windscreen let the light
+    /// straight through and also threw it as a bent glass ball does, so a
+    /// white blob sat on the dashboard of the car reel (2026-12-19).
+    @Test func windowGlassThrowsNoBrightPatch() throws {
+        func brightest(_ picture: CGImage) -> Double {
+            let shot = Shot(picture)
+            var most = 0.0
+            // The floor under the ball and round it, a small patch at a time.
+            for j in stride(from: 395, to: 470, by: 6) { for i in stride(from: 20, to: 460, by: 6) {
+                most = max(most, Self.mean(shot, x: i...(i + 5), y: j...(j + 5)))
+            } }
+            return most
+        }
+        // A matte floor mirrors nothing, so what is brighter there is light.
+        func floor(_ material: NaturalMaterial, _ tuning: MaterialTuning? = nil, shell: Bool = true) throws -> Double {
+            brightest(try Self.ballPicture(material, "#FFFFFF", tuning: tuning, shell: shell, matteFloor: true))
+        }
+        let bare = try floor(.tintedGlass, shell: false), window = try floor(.tintedGlass, MaterialTuning(tint: 0.05))
+        let ball = try floor(.clearGlass)
+        print("[car] brightest floor: bare \(bare), under a window \(window), under a glass ball \(ball)")
+        #expect(window < bare * 1.05)
+        #expect(ball > bare * 1.03, "a glass ball still gathers light")
+    }
+
+    /// A car's windscreen keyed from grey primer to tinted glass went white
+    /// in one frame, half way, and stayed so for most of a second (the car
+    /// reel, 2026-12-19): its solid half wore the pane's own pale tint. It
+    /// darkens into glass now, never brighter than it was at either end.
+    @Test(arguments: [NaturalMaterial.glossyPlastic, .softTouchPlastic])
+    func aPanelTurnsIntoWindowGlassWithoutAFlash(_ primer: NaturalMaterial) throws {
+        let steps = [0.0, 0.2, 0.4, 0.48, 0.52, 0.6, 0.7, 0.8, 0.9, 1.0]
+        let seen = try steps.map { t in
+            Self.mean(Shot(try Self.ballPicture(primer, "#4A4D52", inside: Self.stripes(),
+                                                look: ModelerPartLook(colorHex: "#4A4D52", material: primer,
+                                                                      dissolvingTo: t > 0 ? .tintedGlass : nil, mix: t))),
+                      x: 180...300, y: 225...275)
+        }
+        print("[car] \(primer.rawValue) to window: \(seen.map { String(format: "%.3f", $0) })")
+        let brightest = max(seen[0], seen[seen.count - 1])
+        for v in seen { #expect(v < brightest + 0.04) }
+        #expect(abs(seen[4] - seen[3]) < 0.02, "it jumped half way")
     }
 
     /// A new picture's untouched white page is not a backdrop anybody chose:

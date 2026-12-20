@@ -127,6 +127,9 @@ public struct ModelerPartKeys: Hashable, Codable, Sendable, Identifiable {
     /// For a material's keys, the materials their numbers name, by index
     /// (`ModelerPartLooks.swift`); nil for anything else.
     public var materials: [NaturalMaterial]?
+    /// What is tuned on those materials for this part (how dark its glass is,
+    /// how bright its lamp), over the model's own; nil for nothing.
+    public var finish: MaterialTuning?
 
     public init(part: UUID, property: ModelerPartProperty, motion: LayerMotion) {
         self.part = part

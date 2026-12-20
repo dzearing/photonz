@@ -33,6 +33,11 @@ final class ModelerSkinCache: @unchecked Sendable {
         var skin: ModelerSkin
         var paths: [Int: ModelerSweepPath]
         var from: [Recipe]
+
+        func shifted(by s: Int) -> Recipe {
+            Recipe(id: id + s, skin: skin.shifted(by: s), paths: Dictionary(paths.map { ($0.key + s, $0.value) }) { a, _ in a },
+                   from: from.map { $0.shifted(by: s) })
+        }
     }
 
     private let lock = NSLock()

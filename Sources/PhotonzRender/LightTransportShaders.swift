@@ -98,12 +98,13 @@ struct SoftInst { float4 r0, r1, r2, pos; uint4 info; };
 #endif
 struct MoteIn { float4 pos; float4 info; };      // xyz + radius · sheen
 struct MoteOut { float4 screen; float4 color; };  // x, y, radius px, depth · rgb
-struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · rgb
+struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · rgb, a lamp's beam (1)
 
 constant float PI = 3.14159265358979;
 /// `float4`s a real material's entry takes (`LightTransport.natureStride`).
 constant int NATURE_STRIDE = 22;
 constant float EPS = 1e-3;
+constant float LAMP_LOBE = \#(LightTransport.lampLobe);
 constant float IOR = 1.5;
 
 // MARK: Random
@@ -2466,14 +2467,61 @@ kernel void lightMotes(constant MoteIn *motes [[buffer(0)]],
 
 // MARK: 3. Lights the camera sees, for the flare
 
+/// A lamp on a model with a beam (`LightTransport.lamps`): its points' first
+/// and count, and its colour with how strong its flare is; and one point,
+/// where it is with its share, and which way it shines.
+struct Lamp { uint4 span; float4 color; };
+struct LampPoint { float4 at; float4 facing; };
+
+/// What the lens has of one lamp: where its seen light is on screen, and how
+/// much of the beam comes down the lens.
+inline LensLight lampFlare(constant Lamp &lamp, constant LampPoint *points, constant Uniforms &u,
+                           constant Solid *solids, Fields fields, constant float4 *natures MESH_PARAMS) {
+    LensLight r; r.screen = float4(0); r.color = float4(0);
+    float3 cam = u.camPos.xyz;
+    float got = 0; float3 at = float3(0);
+    for (uint i = 0; i < lamp.span.y; i++) {
+        constant LampPoint &p = points[lamp.span.x + i];
+        float3 rel = p.at.xyz - cam;
+        float dist = length(rel);
+        if (dist < 0.02) continue;
+        float3 d = rel / dist;
+        float beam = pow(max(-dot(d, p.facing.xyz), 0.0), LAMP_LOBE) * p.at.w;
+        if (beam < 1e-4) continue;
+        float3 vis = passes(cam, d, dist - 2 * EPS, solids, u.counts.x, fields, true, natures MESH_ARGS);
+        beam *= (vis.r + vis.g + vis.b) / 3.0;
+        got += beam;
+        at += p.at.xyz * beam;
+    }
+    if (got < 1e-4) return r;
+    float3 rel = at / got - cam;
+    float depth = dot(rel, u.camF.xyz);
+    if (depth <= 0.02) return r;
+    float th = u.camPos.w, aspect = u.camF.w;
+    float nx = dot(rel, u.camR.xyz) / (depth * th * aspect), ny = dot(rel, u.camU.xyz) / (depth * th);
+    // A lamp leaving the frame takes its flare out with it, not at a cut.
+    float onFrame = smoothstep(1.25, 1.0, abs(nx)) * smoothstep(1.25, 1.0, abs(ny));
+    r.screen = float4((nx + 1) * 0.5 * float(u.counts.z), (1 - ny) * 0.5 * float(u.counts.w), min(got, 1.0) * onFrame, lamp.color.w);
+    r.color = float4(lamp.color.rgb / max(max(lamp.color.r, max(lamp.color.g, lamp.color.b)), 1e-3), 1);
+    return r;
+}
+
 kernel void lensLights(device LensLight *out [[buffer(0)]],
                        constant Uniforms &u [[buffer(1)]],
                        constant Solid *solids [[buffer(2)]],
                        constant Light *lights [[buffer(3)]],
+                       constant Lamp *lamps [[buffer(4)]],
+                       constant LampPoint *lampPoints [[buffer(5)]],
+                       constant uint &lampCount [[buffer(6)]],
+                       constant float4 *natures [[buffer(7)]],
                        Fields fields [[texture(6)]]
                        MESH_KERNEL,
                        uint id [[thread_position_in_grid]]) {
-    if (id >= u.counts.y) return;
+    if (id >= u.counts.y + lampCount) return;
+    if (id >= u.counts.y) {
+        out[id] = lampFlare(lamps[id - u.counts.y], lampPoints, u, solids, fields, natures MESH_ARGS);
+        return;
+    }
     constant Light &l = lights[id];
     LensLight r; r.screen = float4(0); r.color = float4(0);
     // A glowing pane makes no flare of its own.
@@ -2532,6 +2580,7 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
                           constant Light *lights [[buffer(3)]],
                           constant CausticJob *jobs [[buffer(4)]],
                           constant uint &jobCount [[buffer(5)]],
+                          constant float4 *natures [[buffer(6)]],
                           texture2d<float, access::read> depthTex [[texture(1)]],
                           texture2d<float, access::read> normalTex [[texture(2)]],
                           Fields fields [[texture(6)]]
@@ -2604,12 +2653,14 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
         // are parallel (`passes`): a pane mesh, or a plain box of glass,
         // never words or a heavily rounded block.
         bool paneable = true;
+        int nature = -1;
         if (h.id >= 0) {
             constant Solid &s = solids[h.id];
             float3 pL = toLocal(s, p);
             nOut = normalize(dirToWorld(s, solidNormalLocal(s, pL, fields)));
             base = s.color.rgb; rough = s.color.w; metal = s.mat.x;
             trans = int(s.pos.w) == 2 ? 0.0 : s.mat.z;
+            nature = int(s.extra.y + 0.5) - 1;
             paneable = int(s.pos.w) == 0
                 && !(s.half_.w > 0.02 && s.half_.w > 0.25 * min(s.half_.x, min(s.half_.y, s.half_.z)));
         } else {
@@ -2620,9 +2671,18 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
             float3 n = normalize(tri.n0.xyz * w0 + tri.n1.xyz * h.bary.x + tri.n2.xyz * h.bary.y);
             nOut = dot(n, face) >= 0 ? n : face;
             base = tri.color.rgb; rough = tri.color.w; metal = tri.mat.x; trans = tri.mat.w;
+            nature = int(tri.uv2.z + 0.5) - 1;
 #else
             return;
 #endif
+        }
+        // Window glass never bends light (`LitSurface.isWindow`): it goes
+        // straight on, and is the trace's own to draw.
+        if (trans > 0 && nature >= 0 && natures[nature * NATURE_STRIDE + 21].z > 0) {
+            flux *= trans;
+            paned = true;
+            o = p + d * EPS;
+            continue;
         }
         if (trans > 0 && rnd(rng) < trans) {
             GlassStep g = glassStep(p, d, nOut, rough, rng, -1.0);
@@ -2665,7 +2725,7 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
             float dist = kind == 2 ? far : length(toL);
             toL = kind == 2 ? toL : toL / max(dist, 1e-6);
             float3 by = passes(p + nf * (2 * EPS), toL, dist - 2 * EPS, solids, u.counts.x, fields, true,
-                               (constant float4 *)nullptr MESH_ARGS);
+                               natures MESH_ARGS);
             if (max(by.r, max(by.g, by.b)) > 0) return;
         }
         uint2 pix = uint2(px, py);
@@ -2976,6 +3036,7 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
                     constant MoteOut *motes [[buffer(1)]],
                     constant uint *moteCount [[buffer(2)]],
                     constant LensLight *lens [[buffer(3)]],
+                    constant uint &lampCount [[buffer(4)]],
                     uint2 gid [[thread_position_in_grid]]) {
     uint W = u.counts.z, H = u.counts.w;
     if (gid.x >= W || gid.y >= H) return;
@@ -3008,11 +3069,16 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
     c += bloom * u.lens.x * 1.6;
     if (u.lens.y > 0) {
         float2 centre = float2(W, H) * 0.5;
-        for (uint i = 0; i < u.counts.y; i++) {
+        for (uint i = 0; i < u.counts.y + lampCount; i++) {
             float4 s = lens[i].screen;
             if (s.z <= 0.001) continue;
             float k = s.z * s.w * u.lens.y;
             float3 tint = lens[i].color.rgb;
+            // A headlamp's beam straight down the lens is a small light seen
+            // at full strength: a broad glare and a soft streak, where a
+            // bulb in the set is a point with a hairline.
+            bool beam = lens[i].color.w > 0.5;
+            float ghosts = beam ? 5.5 : 1.0;
             float2 lp = s.xy;
             float2 v = centre - lp;
             const float at[5] = { 0.42, 0.78, 1.22, 1.55, 2.05 };
@@ -3024,13 +3090,15 @@ kernel void compose(texture2d<float, access::read> hdr [[texture(0)]],
                 float r = sz[g] * float(H);
                 float dist = length(px - gp);
                 float ring = smoothstep(r, r * 0.82, dist) * (0.35 + 0.65 * smoothstep(r * 0.3, r, dist));
-                c += tint * hue[g] * ring * 0.045 * k;
+                c += tint * hue[g] * ring * 0.045 * ghosts * k;
             }
             float dl = length(px - lp);
             c += tint * exp(-dl / (0.012 * float(H))) * 0.9 * k;
             c += tint * exp(-dl / (0.08 * float(H))) * 0.12 * k;
-            float streak = exp(-abs(px.y - lp.y) / 1.6) * exp(-abs(px.x - lp.x) / (0.28 * float(W)));
-            c += float3(0.65, 0.8, 1.0) * streak * 0.22 * k;
+            if (beam) c += tint * exp(-dl / (0.16 * float(H))) * 0.22 * k;
+            float thin = beam ? max(0.0042 * float(H), 1.6) : 1.6;
+            float streak = exp(-abs(px.y - lp.y) / thin) * exp(-abs(px.x - lp.x) / (0.28 * float(W)));
+            c += float3(0.65, 0.8, 1.0) * streak * (beam ? 0.75 : 0.22) * k;
         }
     }
     // A lens's corners fall off (cos^4 of the angle off its axis, eased in

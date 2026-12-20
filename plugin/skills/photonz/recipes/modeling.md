@@ -60,7 +60,8 @@ for a picture.
 ## Machines
 
 A part per piece, grouped as built. Skin panels (doors, hatches, covers) are cut
-from one smooth body with `cutPanel`, 3 to 5 mm gaps and rolled edges
+from one smooth body with `cutPanel`, 3 to 5 mm gaps and rolled edges, each
+kept `only` in its own part so it can come off or open
 (`recipes/modeling-surfaces.md`), never drawn apart and butted up. Lamps, vents
 pushed in, not laid on.
 
@@ -80,7 +81,8 @@ with `video_frame` at the keys' moments: a hinge edge stays put.
 `property` `color` (`value` #RRGGBB) crossfades a part's colour from key to
 key; `material` (`value` a material's name, as `model_solid` takes) dissolves
 one material into the next over the run, never a cut, so key the old material
-where the change starts and the new one where it ends.
+where the change starts and the new one where it ends; `finish` with it tunes
+that part's own (`tint`, `brightness`, `beam`).
 
 A model builds itself with `key_shape`: `property` `pushPull` keys how far a
 flat `face` (its id in model_solid's answer; with `part`, that part's answer)

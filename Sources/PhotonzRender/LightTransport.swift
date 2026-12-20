@@ -1263,13 +1263,14 @@ public final class LightTransport {
         }
 
         // What glass there is for the photons to be thrown at: a sphere
-        // round each glass solid and each mesh with a glass surface.
+        // round each glass solid and each mesh with a glass surface. Window
+        // glass bends nothing, so none are thrown at it.
         var glassSpheres: [SIMD4<Float>] = solids.compactMap { s in
             guard s.mat.z > 0, s.pos.w != 2 else { return nil }
             return SIMD4(s.pos.x, s.pos.y, s.pos.z, simd_length(SIMD3(s.half.x, s.half.y, s.half.z)))
         }
         if world != nil {
-            for (solid, mesh) in meshSolids where mesh.surfaces.contains(where: { $0.transmission > 0 }) {
+            for (solid, mesh) in meshSolids where mesh.surfaces.contains(where: { $0.transmission > 0 && $0.layers?.isWindow != true }) {
                 guard case let .mesh(_, size) = solid.shape else { continue }
                 let scale = Self.meshScale(extent: mesh.extent, size: size)
                 let reach = Double(simd_length(mesh.extent)) / 2 * scale
@@ -1373,6 +1374,10 @@ public final class LightTransport {
                 raw.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: length, options: .storageModeShared) }
             }
         }
+        // The lamps on models that flare the lens, where it flares at all.
+        let lamps = world != nil && lens.flare > 0 ? Self.lamps(meshSolids) : ([], [])
+        var lampCount = UInt32(lamps.0.count)
+        guard let lampBuf = buffer(lamps.0), let lampPointBuf = buffer(lamps.1) else { return nil }
         guard let solidBuf = buffer(solids), let lightBuf = buffer(lights),
               let natureBuf = buffer(natures, minimumCount: Self.natureStride),
               let moteIn = buffer(motes.map { GPUMote(pos: Self.v4($0.position, $0.radius),
@@ -1380,7 +1385,7 @@ public final class LightTransport {
               let moteOut = device.makeBuffer(length: max(motes.count, 1) * MemoryLayout<GPUMoteOut>.stride,
                                               options: .storageModePrivate),
               let moteCount = device.makeBuffer(length: 4, options: .storageModeShared),
-              let lensBuf = device.makeBuffer(length: max(lights.count, 1) * MemoryLayout<GPULensLight>.stride,
+              let lensBuf = device.makeBuffer(length: max(lights.count + lamps.0.count, 1) * MemoryLayout<GPULensLight>.stride,
                                               options: .storageModePrivate)
         else { return nil }
         memset(moteCount.contents(), 0, 4)
@@ -1618,6 +1623,7 @@ public final class LightTransport {
                 shoot.setBuffer(lightBuf, offset: 0, index: 3)
                 shoot.setBuffer(jobBuf, offset: 0, index: 4)
                 shoot.setBytes(&jobCount, length: 4, index: 5)
+                shoot.setBuffer(natureBuf, offset: 0, index: 6)
                 shoot.setTexture(depth, index: 1)
                 shoot.setTexture(normals, index: 2)
                 shoot.setTextures(fieldArray, range: 6..<11)
@@ -1667,16 +1673,20 @@ public final class LightTransport {
             enc.dispatchThreadgroups(MTLSize(width: (motes.count + per.width - 1) / per.width, height: 1, depth: 1),
                                      threadsPerThreadgroup: per)
         }
-        if !lights.isEmpty {
+        if !lights.isEmpty || lampCount > 0 {
             enc.setComputePipelineState(lensP)
             bindMeshes(enc)
             enc.setBuffer(lensBuf, offset: 0, index: 0)
             enc.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
             enc.setBuffer(solidBuf, offset: 0, index: 2)
             enc.setBuffer(lightBuf, offset: 0, index: 3)
+            enc.setBuffer(lampBuf, offset: 0, index: 4)
+            enc.setBuffer(lampPointBuf, offset: 0, index: 5)
+            enc.setBytes(&lampCount, length: MemoryLayout<UInt32>.stride, index: 6)
+            enc.setBuffer(natureBuf, offset: 0, index: 7)
             enc.setTextures(fieldArray, range: 6..<11)
             enc.dispatchThreadgroups(MTLSize(width: 1, height: 1, depth: 1),
-                                     threadsPerThreadgroup: MTLSize(width: max(lights.count, 1), height: 1, depth: 1))
+                                     threadsPerThreadgroup: MTLSize(width: lights.count + Int(lampCount), height: 1, depth: 1))
         }
         enc.setComputePipelineState(brightPipe)
         enc.setTexture(accum, index: 0)
@@ -1703,6 +1713,7 @@ public final class LightTransport {
         enc2.setBuffer(moteOut, offset: 0, index: 1)
         enc2.setBuffer(moteCount, offset: 0, index: 2)
         enc2.setBuffer(lensBuf, offset: 0, index: 3)
+        enc2.setBytes(&lampCount, length: MemoryLayout<UInt32>.stride, index: 4)
         let (cg, cper) = groups(composePipe, W, H)
         enc2.dispatchThreadgroups(cg, threadsPerThreadgroup: cper)
         enc2.endEncoding()

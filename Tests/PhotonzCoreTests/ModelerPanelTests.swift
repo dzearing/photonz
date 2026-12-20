@@ -181,6 +181,83 @@ struct ModelerPanelTests {
         #expect(g.narrowest > 0.0285 && g.widest < 0.0345 && g.length > 1.9)
     }
 
+    @Test("One panel kept alone is a closed part of its own, and the rest comes back")
+    func alone() throws {
+        var (body, cage) = try Self.pebble()
+        body.cages?[cage]?.renderLevel = 2
+        let line = try body.addPath(Self.door(-0.35, 0.28, 0.3, 0.72, corner: 0.06, z: 1))
+        try body.cutPanel(cage, .init(path: line))
+        let door = try #require(body.finishedPieces().first { $0.isPanel })
+        let whole = body.gaps()
+        try body.thicken(cage, by: 0.01)
+        // Kept alone: the rest of the body goes, though it was never a panel.
+        try body.keepPanel(door.id)
+        var left = body.finishedPieces()
+        #expect(left.map(\.id) == [door.id])
+        #expect(left[0].closed && left[0].volume > 0.002 && abs(left[0].area - door.area) < 1e-9)
+        // Its gap is still measured against the edge it was cut from.
+        #expect(abs(body.gaps()[0].narrowest - whole[0].narrowest) < 1e-6)
+        #expect(throws: ModelerError.self) { try body.removeFinish(door.id) }
+        #expect(body.finishedPieces().count == 1)
+        // Cut again, right over the body: the door's halves are panels, and
+        // both halves of the rest stay away.
+        let across = try body.addPath(ModelerSweepPath(start: Vec3(0, 0, 1), segments: [.line(to: Vec3(0, 1, 1))]))
+        try body.cutPanel(cage, .init(path: across))
+        left = body.finishedPieces()
+        #expect(left.count == 2 && left.allSatisfy { $0.isPanel })
+        #expect(left.contains { $0.id == door.id })
+        // It is stored, and the rest comes back.
+        let again = try JSONDecoder().decode(ModelerBody.self, from: JSONEncoder().encode(body))
+        #expect(again.finishedPieces().map(\.id) == left.map(\.id))
+        try body.restorePanel(cage)
+        #expect(body.finishedPieces().count == 3)
+        // The rest alone: every panel goes.
+        try body.keepPanel(cage)
+        #expect(body.finishedPieces().map(\.isPanel) == [false])
+    }
+
+    @Test("A piece taken out never stops the rest having a wall")
+    func wallPastOpenings() throws {
+        // A box with one hard corner too tight for the wall, cut away.
+        var (body, cage) = try Self.pebble()
+        body.cages?[cage]?.renderLevel = 2
+        let cageNow = try #require(body.cages?[cage])
+        let hard = cageNow.faces.flatMap { f in f.indices.map { ModelerCage.EdgeKey(f[$0], f[($0 + 1) % f.count]) } }
+            .filter { cageNow.points[$0.a].x > 0.9 && cageNow.points[$0.b].x > 0.9 }
+        for e in hard { body.cages?[cage]?.setCrease(e, 0.9) }
+        let line = try body.addPath(Self.door(-0.35, 0.28, 0.3, 0.72, corner: 0.06, z: 1))
+        try body.cutPanel(cage, .init(path: line, gap: 0.03, roll: 0.01))
+        let door = try #require(body.finishedPieces().first { $0.isPanel }).id
+        #expect(throws: ModelerError.self) { var b = body; try b.thicken(cage, by: 0.15) }
+        try body.keepPanel(door)
+        try body.thicken(cage, by: 0.15)
+        #expect(body.finishedPieces().allSatisfy { $0.closed && $0.volume > 0 })
+    }
+
+    @Test("A model of many cut parts keeps every part worked out")
+    func manyPartsStayWorkedOut() throws {
+        var (body, cage) = try Self.pebble()
+        body.cages?[cage]?.renderLevel = 1
+        let line = try body.addPath(Self.door(-0.35, 0.28, 0.3, 0.72, corner: 0.06, z: 1))
+        // Twenty-six panels, each a little different, as parts are.
+        let parts = try (0..<26).map { i in
+            var b = body
+            try b.cutPanel(cage, .init(path: line, gap: 0.05 + 0.0005 * Double(i), roll: 0.02))
+            return b
+        }
+        func ask() -> Double {
+            let start = Date()
+            for p in parts { _ = p.finishedPieces() }
+            return Date().timeIntervalSince(start)
+        }
+        _ = ask()
+        // Asked again, none is cut again.
+        let again = ask(), cut = Date()
+        var fresh = body
+        try fresh.cutPanel(cage, .init(path: line, gap: 0.0655, roll: 0.02))
+        #expect(again < Date().timeIntervalSince(cut) * 4)
+    }
+
     @Test("What cannot be done is refused in a sentence")
     func refusals() throws {
         var (body, cage) = try Self.pebble()
@@ -349,5 +426,52 @@ struct ModelerEdgeBlendTests {
             for k in [t.0, t.1, t.2] { worst = max(worst, ModelerCurveSampler.angle(n, m.normals[k]) * 180 / .pi) }
         }
         return worst
+    }
+
+    @Test("A panel the size of a car's door costs thousands of triangles, not tens of thousands")
+    func aBigPanelIsLight() throws {
+        var (body, cage) = try ModelerPanelTests.pebble(4.5, 1.2, 2)
+        let line = try body.addPath(ModelerPanelTests.door(-1.2, 0.3, 1.0, 0.9, corner: 0.1, z: 2))
+        _ = try body.cutPanel(cage, .init(path: line, gap: 0.004, roll: 0.002))
+        try body.thicken(cage, by: 0.009)
+        let pieces = body.finishedPieces()
+        #expect(pieces.count == 2)
+        for p in pieces {
+            // 48,600 and 43,200 before 2026-12-19: every point on an edge with
+            // only two triangles was kept, two millimetres from the next.
+            #expect(p.mesh.triangles.count < 20_000)
+            #expect(p.closed)
+            // No triangle is folded over its neighbours.
+            #expect(Self.lit(p.mesh) < 60)
+        }
+        let gap = try #require(body.gaps().first)
+        #expect(gap.narrowest > 0.0038 && gap.widest < 0.0042)
+    }
+
+    @Test("Cut panels are kept worked out when another part goes in above them, and come back under their new numbers")
+    func insertingAPartKeepsTheRest() throws {
+        var (body, cage) = try ModelerPanelTests.pebble()
+        let line = try body.addPath(ModelerPanelTests.door(-0.35, 0.28, 0.3, 0.72, corner: 0.06, z: 1))
+        _ = try body.cutPanel(cage, .init(path: line, gap: 0.0233))
+        let finish = try #require(body.finishes?[cage]), path = try #require(body.paths?[line]), c = try #require(body.cages?[cage])
+        let cache = ModelerFinishCache()
+        var made = 0
+        func read(_ shift: Int) throws -> ModelerFinished {
+            let whole = ModelerBody().placing(body, shift: shift)
+            return try cache.read(.init(target: cage + shift, source: .cage(c, 1), finish: finish.shifted(by: shift), paths: [line + shift: path], detail: .standard)) {
+                made += 1
+                return try whole.finished(cage + shift, detail: .standard)
+            }
+        }
+        let block = ModelerAssembly.block
+        let own = try read(0), fourth = try read(4 * block), fifth = try read(5 * block)
+        #expect(made == 1, "the same cut was worked out \(made) times")
+        #expect(fourth.pieces.map(\.id) == own.pieces.map { $0.id + 4 * block })
+        #expect(fifth.pieces.map(\.target) == own.pieces.map { $0.target + 5 * block })
+        #expect(Set(fifth.pieces.flatMap(\.owner)) == Set(own.pieces.flatMap(\.owner).map { $0 + 5 * block }))
+        #expect(fifth.gaps.map(\.cut) == own.gaps.map { $0.cut + 5 * block } && fifth.claimed == Set(own.claimed.map { $0 + 5 * block }))
+        // Read straight, it says the same.
+        let straight = try ModelerBody().placing(body, shift: 5 * block).finished(cage + 5 * block, detail: .standard)
+        #expect(straight.pieces.map(\.id) == fifth.pieces.map(\.id) && straight.pieces.map(\.owner) == fifth.pieces.map(\.owner))
     }
 }

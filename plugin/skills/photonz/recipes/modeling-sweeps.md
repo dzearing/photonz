@@ -1,8 +1,7 @@
 # A profile carried along a path
 
 `followPath` sweeps a flat cross-section (the profile) along a path into a
-solid. Every step goes in `model_solid` `steps`; read `recipes/modeling.md`
-first.
+solid. Steps go in `model_solid` `steps`; read `recipes/modeling.md` first.
 
 ## The one call
 
@@ -61,7 +60,7 @@ end shape's seam round when the match twists. A hollow one, open at both ends: s
 whether your shapes are the outside or the inside; `open` alone is a bare
 skin with `volume` 0. A path within 5 degrees of lying in one face
 but not the other is refused, naming that end; two flat shapes and a path all
-in one plane join into one flat shape (the answer gives its path id).
+in one plane join into one flat shape.
 
 A long curved body: 5 to 12 sections, each with the same number of points in
 the same order. Three or more points in a row each turning under 30 degrees
@@ -75,23 +74,18 @@ end. A line to a shape is a closed wedge, the line its sharp edge: the
 shape's corners on each side of its middle (along the line) run to that end
 of the line, the edges between them shrink to it, and the rest runs along the
 line (a smooth shape from its two points furthest along it, spread evenly).
-So a square standing over a line parallel to it is 5 flat faces; check the
-`sweeps` entry's `flatFaces` (nil when a side curves or twists, as it does
-for a square turned on the path). A line or
+So a square standing over a line parallel to it is 5 flat faces (the
+`sweeps` entry's `flatFaces`; nil when a side curves or twists). A line or
 curve to another is an open panel (`capped` false, `volume` 0): a curved
 sheet, a twisted quad, a straight edge flowing into an arch. Both lines and
 the path in one plane make one flat shape instead (four sided between two
-lines). Refused when the path runs within 5 degrees along the line. Check:
-the line's ends are corners in the four views, and a panel's `sweeps` entry
-shows `capped` false. In a new model, draw the ends, the path and the
+lines). Refused when the path runs within 5 degrees along the line. In a new model, draw the ends, the path and the
 `followPath` in one call: lines alone have nothing to draw and are refused.
 
 ## Check it
 
-- `sweeps`: one per sweep, with `length` (the path's), `volume`, and
-  `blendsInto` on a blend. The volume against profile area times length.
-- `bounds`: a ring's outside size is its path plus the profile's width on
-  the side it grows; came out smaller than planned means the profile grew
-  inward (walk the path the other way).
-- Four views (`recipes/modeling.md`): no twist along the run, corners mitred
-  clean, ends capped.
+- `sweeps`: each one's `length`, `volume` (profile area times length) and
+  `blendsInto`.
+- `bounds`: smaller than planned means the profile grew inward (walk the path
+  the other way).
+- Four views: no twist, ends shut.

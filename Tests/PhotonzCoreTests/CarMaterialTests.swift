@@ -70,6 +70,20 @@ struct CarMaterialTests {
         #expect(MaterialTuning(brightness: 500).bounded.brightness == LitGlow.brightest)
     }
 
+    @Test func aLampHasABeamOnlyWhereItIsGivenOne() throws {
+        // A light is a glow all round until it is given a beam.
+        #expect(NaturalMaterial.light.material(tintHex: nil).surface?.beam == nil)
+        let lamp = NaturalMaterial.light.material(tintHex: nil, finish: MaterialTuning(brightness: 12, beam: 0.8))
+        #expect(lamp.surface?.beam == 0.8)
+        #expect(MaterialTuning(beam: 4).bounded.beam == 1)
+        // Nothing else has one.
+        #expect(NaturalMaterial.carPaint.material(tintHex: nil, finish: MaterialTuning(beam: 1)).surface?.beam == nil)
+        // It comes up with the light as a part turns into a lamp.
+        let off = NaturalMaterial.glossyPlastic.material(tintHex: "#303030")
+        let half = off.bounded.dissolved(into: lamp.bounded, by: 0.5)
+        #expect(abs((half.surface?.beam ?? 0) - 0.4) < 1e-9)
+    }
+
     @Test func carbonFibreIsATwillUnderAClearCoat() throws {
         let m = NaturalMaterial.carbonFiber.material(tintHex: nil)
         #expect(m.clearcoat == 1)
@@ -80,7 +94,7 @@ struct CarMaterialTests {
     @Test func eachMaterialOffersOnlyWhatItHas() {
         #expect(NaturalMaterial.carPaint.tunes == [.color, .flake, .flakeSize, .gloss])
         #expect(NaturalMaterial.tintedGlass.tunes == [.color, .tint])
-        #expect(NaturalMaterial.light.tunes == [.color, .brightness])
+        #expect(NaturalMaterial.light.tunes == [.color, .brightness, .beam])
         #expect(NaturalMaterial.carbonFiber.tunes == [.color, .weave, .gloss])
         #expect(NaturalMaterial.chrome.tunes.isEmpty)
         #expect(NaturalMaterial.rubber.tunes == [.color])
@@ -109,9 +123,10 @@ struct CarMaterialTests {
         var model = Self.model()
         model.wear(.carPaint, on: nil)
         model.wear(.light, on: "Lamp")
-        model.tune(MaterialTuning(colorHex: "#FFFFFF", brightness: 20), on: "Lamp")
+        model.tune(MaterialTuning(colorHex: "#FFFFFF", brightness: 20, beam: 0.6), on: "Lamp")
         model.tune(MaterialTuning(colorHex: "#003366"), on: nil)
         #expect(model.finish(for: "Lamp")?.brightness == 20)
+        #expect(model.finish(for: "Lamp")?.beam == 0.6)
         #expect(model.finish(for: "Body")?.colorHex == "#003366")
         let back = try JSONDecoder().decode(ModelContent.self, from: JSONEncoder().encode(model))
         #expect(back == model)

@@ -94,7 +94,9 @@ extension ModelerFinisher {
             func column(_ p: Int, _ c: Int) throws -> [[Int]] {
                 if let k = columns[p] { return k }
                 guard let r = sheet.rim[p], let cut = cuts[r.cut] else { return [] }
-                let made = try section(front(p), facing(p), r, cut, back: thick > 0 ? back(p) : nil, thick)
+                let made = try section(front(p), facing(p), r, cut, back: thick > 0 ? back(p) : nil, thick,
+                                       // A roll far finer than the body is seen at needs few steps.
+                                       steps: detail.maxAngle > 0.1 || cut.roll < 1e-3 * size ? 4 : 8)
                 walls[p] = made.top
                 let uv = sheet.uvs[c]
                 let k = made.spans.map { span in span.map { add($0.p, $0.n, uv) } }
@@ -169,7 +171,7 @@ extension ModelerFinisher {
 
         /// The edge at one place on a cut: the roll, the wall, and (with a
         /// thickness) the way back behind it.
-        private func section(_ q: Vec3, _ m: Vec3, _ r: ModelerSheet.Rim, _ cut: ModelerFinish.Cut, back: Vec3?, _ thick: Double) throws
+        private func section(_ q: Vec3, _ m: Vec3, _ r: ModelerSheet.Rim, _ cut: ModelerFinish.Cut, back: Vec3?, _ thick: Double, steps: Int) throws
             -> (spans: [[Corner]], top: Vec3) {
             let n = r.facing, long = max(r.toward.length, 1e-9), b = r.toward * (1 / long)
             let w = q - r.curve
@@ -178,7 +180,6 @@ extension ModelerFinisher {
             let half = cut.gap / 2 * long
             let depth = back == nil ? cut.depth : thick
             var arc: [Corner] = []
-            let steps = detail.maxAngle > 0.1 ? 4 : 8
             var apex = q, end = q
             let bx = -b.dot(u), s = bx > 1e-6 ? (w.dot(u) - half) / bx : 0
             if cut.roll > 0, s > 1e-9 {

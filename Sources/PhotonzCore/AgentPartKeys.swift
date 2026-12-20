@@ -64,15 +64,18 @@ public struct AgentKeyPart: Hashable, Sendable {
     public var replace: Bool
     /// What it turns and grows about, when said; kept on the part.
     public var pivot: ModelerPartPivot?
+    /// What is tuned on the materials its keys name, when said.
+    public var finish: MaterialTuning?
 
     public init(layer: String, part: String, keyed: AgentPartKeyed, keys: [AgentPartKey],
-                replace: Bool = false, pivot: ModelerPartPivot? = nil) {
+                replace: Bool = false, pivot: ModelerPartPivot? = nil, finish: MaterialTuning? = nil) {
         self.layer = layer
         self.part = part
         self.keyed = keyed
         self.keys = keys
         self.replace = replace
         self.pivot = pivot
+        self.finish = finish
     }
 }
 
@@ -136,6 +139,7 @@ extension AgentTools {
                     "required": ["seconds", "value"], "additionalProperties": false,
                 ]],
                 "replace": ["type": "boolean", "description": "Make these the only keys this value of the part has."],
+                "finish": ["type": "object", "description": "With property material: settings of the materials keyed, for this part alone, named as set_model's finish (tint, brightness, beam, flake, gloss, weave, color)."],
                 "hinge": ["type": "object", "description": "The edge it turns about, kept on the part: two points on it. A turn is anticlockwise seen from the to end.",
                           "properties": ["from": pointWords, "to": pointWords], "required": ["from", "to"], "additionalProperties": false],
                 "pivot": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3,
@@ -206,9 +210,21 @@ extension AgentTools {
             guard let point = xyz(json) else { return fail("pivot is [x, y, z] in metres.") }
             pivot = ModelerPartPivot(point: point)
         }
+        var finish: MaterialTuning?
+        if let said = args["finish"] {
+            guard keyed == .material else { return fail("finish goes with property material.") }
+            switch finishTuning(said) {
+            case .success(let read): finish = read
+            case .failure(let error): return fail(error.message)
+            }
+            let has = Set(keys.compactMap { $0.word.flatMap(NaturalMaterial.init(rawValue:)) }.flatMap(\.tunes))
+            if let lacks = finish?.says.first(where: { !has.contains($0) }) {
+                return fail("none of these materials has \(lacks.rawValue).")
+            }
+        }
         return .success(.keyPart(document: document, call: AgentKeyPart(
             layer: args["layer"]?.stringValue ?? "", part: part, keyed: keyed, keys: keys,
-            replace: args["replace"]?.boolValue ?? false, pivot: pivot)))
+            replace: args["replace"]?.boolValue ?? false, pivot: pivot, finish: finish)))
     }
 }
 
@@ -254,6 +270,7 @@ extension PhotonzDocument {
                 key.word.flatMap(NaturalMaterial.init(rawValue:)).map { (clock, $0, key.curve) }
             }
             modeled.settingPartMaterialKeys(node.id, keys, replace: call.replace)
+            if let finish = call.finish { modeled.tuningPartMaterial(node.id, finish) }
         }
         for (i, property) in call.keyed.properties.enumerated() where !call.keyed.isLook {
             let values = call.keys.map { $0.values.indices.contains(i) ? $0.values[i] : property.rest }

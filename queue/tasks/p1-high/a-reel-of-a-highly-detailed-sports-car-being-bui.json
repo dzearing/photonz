@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T13:24:16.536Z",
-  "updated": "2026-12-20T03:25:26.196Z",
+  "updated": "2026-12-20T05:32:12.987Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"make a new reel using everything so far to model and texture a highly detailed sports car. consider the body, the mechanical parts, don't just draw a stick figure. and show it being built in an animation.\"\n\nNot the same as a-hyper-detailed-sports-car-built-only-with-the (seq 210), which is the later proof of the full car toolset (subdivision cages, panels, studio light) and waits on those tasks. This one is NOW, with what has landed: true wedges and Follow Path (96aac0d98), smooth objects, bevel, parts/groups/components, 3D on the timeline, glowing solids and frosted glass, material placement and photo materials (11b7217fb, 06a8b49ae; materials-go-on-any-part-of-a-model-and-lie-on-i is still in progress), the one-take camera flight. Its gaps list should feed the toolset tasks; the 210 task can reuse its brief and parts.\n\nNo real car brands (repo is public; also no copying a real model). Reels: read queue/reel-lessons.md and plugin/skills/photonz/recipes/reels.md first; judge at full size, never from 256 px sheets. The MCP may drive a stale /Applications/Photonz.app: use the probe or check the version. Big models: watch orbit and render time; if the part count makes the app crawl, that is a finding for big-models-stay-workable-a-parts-list-to-browse (seq 190).",
@@ -127,6 +127,14 @@
     {
       "t": "2026-12-20T03:25:26.195Z",
       "note": "USER 2026-12-19 on the posted 1080p final (2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler.mp4): \"are we going to fix all the complaints i had? I also see the mudflaps around the front wheels are just flat panels, which is weird!. Maybe make the side windows tinted slightly? you can still see but it will look cooler. and i absolutely want the glass showing some kind of glassy reflections\". Intake checked the final against the draft 4 notes: NOT addressed yet. Engine still boxes, no 360 orbit with everything open, no lens flare, no glass reflections. THIS TASK IS NOT DONE until every USER acceptance item (body panels, draft 4 notes a to d, the open-car orbit ending, the flare, grain, and this one) is met and shown in the audit item by item with full-size crops. Next draft addresses them all, then post it."
+    },
+    {
+      "t": "2026-12-20T03:29:10.106Z",
+      "note": "The 1080p film was exported three minutes after the draft 4 notes landed, without rereading this log: my miss. Working now, in this order: glass that reflects, the bonnet bay, engine shapes, splash guards, side tint, the side-on glare, the lens flare from lit lamps, then the new ending (open, 360, close, head on). Already fixed since draft 4: each door window now rides on a seal on its door, and the windscreen no longer flashes white as it turns to glass."
+    },
+    {
+      "t": "2026-12-20T05:32:12.986Z",
+      "note": "Draft 5 posted: 310 parts, 69 s, all draft 4 notes worked (glass, bay, engine, door windows, splash guards, side tint, flare, open orbit ending). Exporting the 1080p final next; full suite, audit with crops and commit after it."
     }
   ],
   "started": "2026-12-19T20:09:40.935Z"

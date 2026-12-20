@@ -49,6 +49,9 @@ public struct ModelerFinish: Hashable, Codable, Sendable {
     public var blends: [Int: ModelerEdgeBlend]?
     public var cuts: [Int: Cut]?
     public var panels: [Int: Panel]?
+    /// What is left of the body past its panels, when it was taken away and
+    /// only panels are kept; nil while it is there.
+    public var rest: Panel?
     /// Thickness, metres: in from the surface, or out when below 0.
     public var thickness: Double?
 
@@ -76,6 +79,7 @@ public struct ModelerFinish: Hashable, Codable, Sendable {
             return c
         }
         out.panels = panels?.mapValues { Panel(near: m.apply($0.near), gone: $0.gone) }
+        out.rest = rest.map { Panel(near: m.apply($0.near), gone: $0.gone) }
         return out
     }
 }
@@ -118,6 +122,21 @@ struct ModelerFinished: Sendable {
     var blends: [ModelerBlendMeasure] = []
     /// The panels a piece was found for, the ones taken away as well.
     var claimed = Set<Int>()
+
+    /// The same with every id moved by `s`.
+    func shifted(by s: Int) -> ModelerFinished {
+        guard s != 0 else { return self }
+        var out = self
+        for i in out.pieces.indices {
+            out.pieces[i].id += s
+            out.pieces[i].target += s
+            for k in out.pieces[i].owner.indices { out.pieces[i].owner[k] += s }
+        }
+        for i in out.gaps.indices { out.gaps[i].cut += s; out.gaps[i].target += s }
+        for i in out.blends.indices { out.blends[i].blend += s }
+        out.claimed = Set(claimed.map { $0 + s })
+        return out
+    }
 }
 
 // MARK: - Working one out
@@ -127,18 +146,28 @@ struct ModelerFinisher {
     let finish: ModelerFinish
     let paths: [Int: ModelerSweepPath]
     let detail: ModelerDetail
+    /// What the sheet is made of, to know a sheet already cut by.
+    let source: ModelerFinishCache.Source
 
     /// `sheet` cut, rolled and thickened. `lines` are the body's own edges
     /// as it draws them, cut where the gaps are.
-    func run(_ given: ModelerSheet, lines: [[Vec3]], blends: [ModelerEdgeBlend.Cut] = []) throws -> ModelerFinished {
-        var sheet = given
+    func run(_ given: () throws -> ModelerSheet, lines: [[Vec3]], blends: [ModelerEdgeBlend.Cut] = []) throws -> ModelerFinished {
+        var sheet = ModelerSheet()
         var out = ModelerFinished()
+        // Taking a panel out, a wall, or one more line leaves the cuts already
+        // worked out as they were: only what is new is worked out.
+        let known = blends.isEmpty ? ModelerCutCache.shared.known(cutKey) : nil
+        if known == nil { sheet = try given() }
         if !blends.isEmpty { out.blends = try sheet.blend(blends, detail: detail) }
         var kept = lines
         let cuts = (finish.cuts ?? [:]).sorted { $0.key < $1.key }
         var field: ModelerCutField?
         if !cuts.isEmpty {
-            let made = try cut(&sheet, cuts)
+            let made: ModelerCutField
+            if let known { (sheet, made) = known } else {
+                made = try cut(&sheet, cuts, whole: blends.isEmpty)
+                if blends.isEmpty { ModelerCutCache.shared.keep(cutKey, sheet, made) }
+            }
             field = made
             kept = lines.flatMap { Self.clip($0, by: made) }
         }
@@ -149,21 +178,31 @@ struct ModelerFinisher {
         if let field { pieces = pieces.filter { $0.reduce(0.0) { $0 + sheet.area($1) } > max(1e-6 * whole, field.widest * field.widest * 0.5) } }
         let claimed = claim(pieces, sheet)
         out.claimed = Set(claimed.values)
-        let builder = Builder(sheet: sheet, cuts: Dictionary(cuts.map { ($0.key, $0.value) }) { a, _ in a }, thickness: finish.thickness, detail: detail)
+        func builder(_ thickness: Double?) -> Builder {
+            Builder(sheet: sheet, cuts: Dictionary(cuts.map { ($0.key, $0.value) }) { a, _ in a }, thickness: thickness, detail: detail)
+        }
         var walls: [Builder.Wall] = []
         for (k, piece) in pieces.enumerated() {
             let id = claimed[k]
-            var made = try builder.build(piece)
+            // A piece taken out is only wanted for its edge, to measure the
+            // gap by: however it bends, it needs no room for a wall.
+            let gone = id.map { $0 == target || finish.panels?[$0]?.gone == true } ?? false
+            var made = try builder(gone ? nil : finish.thickness).build(piece)
             walls += made.walls.map { var w = $0; w.piece = k; return w }
-            if let id, finish.panels?[id]?.gone == true { continue }
+            if gone { continue }
             made.mesh.edgeLines += k == 0 && pieces.count == 1 ? kept : kept.filter { on($0, piece, sheet) }
             out.pieces.append(describe(piece, made, id: id, sheet: sheet, field: field))
         }
+        guard !out.pieces.isEmpty else { throw skinRefusal("that takes out the last of it: put a panel back, or delete the whole object") }
         out.gaps = cuts.compactMap { measure($0.key, $0.value, walls) }
         return out
     }
 
-    private func cut(_ sheet: inout ModelerSheet, _ cuts: [(key: Int, value: ModelerFinish.Cut)]) throws -> ModelerCutField {
+    private var cutKey: ModelerCutCache.Key {
+        .init(source: source, cuts: finish.cuts ?? [:], paths: paths, detail: detail)
+    }
+
+    private func cut(_ sheet: inout ModelerSheet, _ cuts: [(key: Int, value: ModelerFinish.Cut)], whole: Bool) throws -> ModelerCutField {
         let size = sheet.extent
         func lay(_ c: ModelerFinish.Cut, _ id: Int, on sheet: ModelerSheet) throws -> [ModelerCutField.Run] {
             guard let path = paths[c.path], let curve = ModelerSkinCurve(path) else {
@@ -177,20 +216,29 @@ struct ModelerFinisher {
             return stretches.flatMap { s in s.runs.map { var r = $0; r.cut = id; r.wa = c.back; r.wb = c.back; return r } }
         }
         let own = sheet.at.count
+        // The lines already made fine for, when this only adds to them.
+        var done = 0
+        if whole, let was = ModelerCutCache.shared.refined(cutKey, order: cuts.map(\.key)) { (sheet, done) = (was.0, was.1) }
         // Made finer near each curve, then cast again, so each curve lies on
         // the surface and not on the flats it was first drawn in.
         for (id, c) in cuts {
             guard c.back > 1e-5 * size else { throw skinRefusal("a gap of 0 with no roll leaves nothing between the panels: give it a gap or a roll") }
             guard c.back < 0.2 * size else { throw skinRefusal("the gap is wider than the body can be cut by") }
+            if done > 0 { done -= 1; continue }
             sheet.refine(near: ModelerCutField(try lay(c, id, on: sheet)), step: step(c))
         }
+        if whole { ModelerCutCache.shared.keepRefined(cutKey, sheet) }
         var runs: [ModelerCutField.Run] = []
         for (id, c) in cuts { runs += try lay(c, id, on: sheet) }
         let halves = Dictionary(cuts.map { ($0.key, $0.value.gap / 2) }) { a, _ in a }
         let field = ModelerCutField(runs).alongCreases(of: sheet, halves: halves)
         sheet.clip(by: field, step: cuts.map { step($0.value) }.min() ?? 0.001)
         let least = cuts.map(\.value.back).min() ?? 0.001
-        sheet.thin(keeping: own, offBy: min(0.005 * least, detail.chord), turning: max(detail.maxAngle * 0.5, 0.02))
+        // An edge strays at most a fortieth of the gap's half from the line,
+        // and no less than a screen full of the body can show: a whole car's
+        // shut lines at a hundredth of a millimetre are a million triangles.
+        let stray = min(max(0.01 * least, 2e-5 * size), 0.025 * least, detail.chord)
+        sheet.thin(keeping: own, offBy: stray, turning: max(detail.maxAngle * 0.5, 0.02))
         return field
     }
 
@@ -198,10 +246,13 @@ struct ModelerFinisher {
 
     // MARK: Which piece is which
 
-    /// Each piece's panel, nil for what is left of the body.
+    /// Each piece's panel, nil for what is left of the body; the body's own id
+    /// for what is left of it once that is taken away.
     private func claim(_ pieces: [[Int]], _ sheet: ModelerSheet) -> [Int: Int] {
         var out: [Int: Int] = [:]
-        for (id, panel) in (finish.panels ?? [:]).sorted(by: { $0.key < $1.key }) {
+        var known = (finish.panels ?? [:]).sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
+        if let rest = finish.rest { known.append((target, rest)) }
+        for (id, panel) in known {
             var best = (Double.infinity, -1)
             for (k, piece) in pieces.enumerated() where out[k] == nil {
                 for i in piece {

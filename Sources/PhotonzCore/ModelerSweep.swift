@@ -1492,14 +1492,25 @@ extension ModelerMeshSoundness {
     }
 }
 
-/// The last few sweeps' triangles (`ModelerSweep.cachedMesh`), behind a
+/// The last sweeps' triangles (`ModelerSweep.cachedMesh`), behind a
 /// lock: the app asks from the main thread and agents from theirs, and the
 /// sweep and mesh stored are themselves Sendable values.
 final class ModelerSweepMeshCache: @unchecked Sendable {
     static let shared = ModelerSweepMeshCache()
     private let lock = NSLock()
     private var kept: [(sweep: ModelerSweep, detail: ModelerDetail, mesh: ModelerSweepMesh)] = []
-    private let size = 8
+    /// Bounded by what it holds, not by how many: a machine of two hundred
+    /// pipes and rings asks for every one of them again at each change, and
+    /// fewer kept than it has means all of them worked out each time. About
+    /// 50 MB at the most.
+    private static let most = 800_000
+    private var held = 0
+
+    func letGo() {
+        lock.lock()
+        defer { lock.unlock() }
+        (kept, held) = ([], 0)
+    }
 
     func mesh(_ sweep: ModelerSweep, _ detail: ModelerDetail) -> ModelerSweepMesh? {
         lock.lock()
@@ -1513,8 +1524,11 @@ final class ModelerSweepMeshCache: @unchecked Sendable {
     func keep(_ sweep: ModelerSweep, _ detail: ModelerDetail, _ mesh: ModelerSweepMesh) {
         lock.lock()
         defer { lock.unlock() }
-        kept.removeAll { $0.detail == detail && $0.sweep == sweep }
+        for k in kept.indices.reversed() where kept[k].detail == detail && kept[k].sweep == sweep {
+            held -= kept.remove(at: k).mesh.triangles.count
+        }
         kept.append((sweep, detail, mesh))
-        if kept.count > size { kept.removeFirst(kept.count - size) }
+        held += mesh.triangles.count
+        while kept.count > 8, held > Self.most { held -= kept.removeFirst().mesh.triangles.count }
     }
 }

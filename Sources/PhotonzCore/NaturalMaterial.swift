@@ -264,6 +264,10 @@ public struct LitSurface: Hashable, Codable, Sendable {
     /// The light it gives off in its own colour, in lit panels
     /// (`LitGlow.strength`). Nil is none.
     public var emission: Double?
+    /// How much of that light is a beam ahead of each face
+    /// (`MaterialTuning.beam`), which flares a lens looking into it. Nil is
+    /// none.
+    public var beam: Double?
 
     public init(conductor: LitConductor? = nil, ior: Double = 1.5, absorptionDistance: Double = 0,
                 anisotropy: Double = 0, coatRoughness: Double = 0.075, sheen: Double = 0,
@@ -305,6 +309,7 @@ public struct LitSurface: Hashable, Codable, Sendable {
         s.flakeSize = flakeSize.map { $0.isFinite ? min(max($0, 0.000_01), 0.05) : MaterialTuning.standardFlakeSize }
         s.window = window.map(unit)
         s.emission = emission.map { $0.isFinite ? min(max($0, 0), LitGlow.brightest) : 0 }
+        s.beam = beam.map(unit)
         return s
     }
 
@@ -630,6 +635,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             // A lit lens: its own light, behind clear glossy plastic.
             var s = LitSurface(ior: 1.49, coatRoughness: 0.05)
             s.emission = look.brightness ?? MaterialTuning.standardBrightness
+            s.beam = look.beam
             return lit(0.4, coat: 1, s)
         case .fur, .plush, .felt:
             // The skin or backing under the fibres is matte; the fibres

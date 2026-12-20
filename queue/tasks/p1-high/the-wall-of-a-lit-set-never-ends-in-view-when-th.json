@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:09.094Z",
-  "updated": "2026-12-19T14:57:24.257Z",
+  "updated": "2026-12-20T02:15:12.975Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). The wall is exactly as wide as the canvas (LitStage.scene: the Set box is width by wall height) while the floor is twice as wide. A 50 mm camera swung about 20 degrees shows a grey rectangle past the wall's end in the top corner. Seen at 4.0 s of the ad's first frames, and still there with the model hidden. Worked round by swinging less.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs wall (probe running). At a swing of 25 with a 50 mm lens a grey block fills the top left corner past the wall's end: queue/audits/2026-12-19-triage-wall-ends-swing-25.png.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-19T14:57:24.256Z",
       "note": "seq 107 -> 90"
+    },
+    {
+      "t": "2026-12-20T02:15:12.974Z",
+      "note": "The sports car reel hit this too (2026-12-19): a low camera saw over the top of the wall, because the room is only as tall as the canvas. Worked round by standing the car at 36 percent of the frame and flying the camera in."
     }
   ]
 }

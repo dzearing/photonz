@@ -1,7 +1,7 @@
 # Flat faces and straight edges
 
 Push-pull modelling: draw a flat shape, pull it into a solid, draw on its
-faces, push and pull those. Every step below goes in `model_solid` `steps`;
+faces, push and pull those. Steps go in `model_solid` `steps`;
 read `recipes/modeling.md` first.
 
 ## Shapes
@@ -101,8 +101,6 @@ walls. Keep it in the same `layer`.
   `size`.
 - Every opening meant to go through: a `holes` count on the face behind it,
   or new faces facing sideways inside the opening.
-- Roof or slope faces: `facing` with a y part between 0 and 1.
-- `volume` above 0; a shell's far below the full block's (rounded edges take
-  a little off it too).
-- Four views (`recipes/modeling.md`): openings dark through to the other side
-  from the front, nothing floating, the roof meeting the walls.
+- `volume` above 0; a shell's far below the full block's.
+- Four views: openings dark through to the other side, nothing floating, the
+  roof meeting the walls.

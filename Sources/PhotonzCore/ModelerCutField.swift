@@ -265,10 +265,14 @@ extension ModelerSheet {
         let lo = (walls.map(\.lo.0).min() ?? 0, walls.map(\.lo.1).min() ?? 0), hi = (walls.map(\.hi.0).max() ?? 0, walls.map(\.hi.1).max() ?? 0)
         let cell = max(hi.0 - lo.0, hi.1 - lo.1, 1e-9) / 48
         func col(_ x: Double, _ l: Double) -> Int { Int(((x - l) / cell).rounded(.down)) }
-        var over: [Int: [Int]] = [:]
+        let across = 50
+        var over = [[Int]](repeating: [], count: across * across)
         for (i, w) in walls.enumerated() {
-            for x in col(w.lo.0, lo.0)...col(w.hi.0, lo.0) { for y in col(w.lo.1, lo.1)...col(w.hi.1, lo.1) { over[x * 1000 + y, default: []].append(i) } }
+            for x in col(w.lo.0, lo.0)...min(across - 1, col(w.hi.0, lo.0)) { for y in col(w.lo.1, lo.1)...min(across - 1, col(w.hi.1, lo.1)) { over[x * across + y].append(i) } }
         }
+        // Most triangles of a body made fine beside other cuts stand under no
+        // wall: they cost a look at the patch they lie in and nothing more.
+        var under: [Int] = []
         var made: [(run: ModelerCutField.Run, wall: Int, depth: Double)] = []
         let seen = at.map(flat)
         for tri in triangles {
@@ -276,11 +280,13 @@ extension ModelerSheet {
             let x0 = min(seen[i].0, seen[j].0, seen[k].0), x1 = max(seen[i].0, seen[j].0, seen[k].0)
             let y0 = min(seen[i].1, seen[j].1, seen[k].1), y1 = max(seen[i].1, seen[j].1, seen[k].1)
             guard x1 >= lo.0, x0 <= hi.0, y1 >= lo.1, y0 <= hi.1 else { continue }
-            var near = Set<Int>()
-            for x in max(0, col(x0, lo.0))...min(49, max(0, col(x1, lo.0))) { for y in max(0, col(y0, lo.1))...min(49, max(0, col(y1, lo.1))) {
-                for w in over[x * 1000 + y] ?? [] { near.insert(w) }
+            under.removeAll(keepingCapacity: true)
+            for x in max(0, col(x0, lo.0))...min(across - 1, max(0, col(x1, lo.0))) { for y in max(0, col(y0, lo.1))...min(across - 1, max(0, col(y1, lo.1))) {
+                for w in over[x * across + y] where !under.contains(w) { under.append(w) }
             } }
-            for w in near.sorted() {
+            if under.isEmpty { continue }
+            under.sort()
+            for w in under {
                 let wall = walls[w]
                 func side(_ p: Int) -> Double { (at[p] - wall.a).dot(wall.n) }
                 let s = [side(i), side(j), side(k)]

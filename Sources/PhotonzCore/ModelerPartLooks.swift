@@ -31,6 +31,8 @@ public struct ModelerPartLook: Hashable, Codable, Sendable {
     public var dissolvingTo: NaturalMaterial?
     /// How far `material` has dissolved into `dissolvingTo`, 0 to 1.
     public var mix: Double
+    /// What is tuned on its materials for this part alone.
+    public var finish: MaterialTuning?
 
     public init(colorHex: String? = nil, material: NaturalMaterial? = nil,
                 dissolvingTo: NaturalMaterial? = nil, mix: Double = 0) {
@@ -48,7 +50,7 @@ public struct ModelerPartLook: Hashable, Codable, Sendable {
     /// wears, in its keyed colour).
     public func litMaterial(baseHex: String, finish: MaterialTuning? = nil) -> LitMaterial? {
         guard let material else { return nil }
-        var tuned = finish
+        var tuned = self.finish.map { (finish ?? MaterialTuning()).changed(by: $0) } ?? finish
         if colorHex != nil { tuned?.colorHex = nil }
         let tint = colorHex ?? baseHex
         let from = material.material(tintHex: tint, finish: tuned).bounded
@@ -83,6 +85,18 @@ extension LitMaterial {
                             clearcoat: mix(clearcoat, other.clearcoat), transmission: mix(transmission, other.transmission))
         if surface != nil || other.surface != nil {
             m.surface = (surface ?? LitSurface()).dissolved(into: other.surface ?? LitSurface(), by: t)
+            // A solid and a window: a window all the way, the solid share of
+            // it thinning as the glass comes in. Only glass that bends has
+            // to change over (half way): both are see-through. Smooth as the
+            // window early in the run, while little of it is glass yet, or
+            // its glass would be frosted until near the end.
+            if let pane = surface?.window, other.surface?.isWindow != true, other.transmission < 0.5 {
+                m.surface?.window = pane
+                m.roughness = roughness + (other.roughness - roughness) * max(0, (t - 0.8) / 0.2)
+            } else if let pane = other.surface?.window, surface?.isWindow != true, transmission < 0.5 {
+                m.surface?.window = pane
+                m.roughness = roughness + (other.roughness - roughness) * min(1, t / 0.2)
+            }
         }
         return m
     }
@@ -133,6 +147,7 @@ extension LitSurface {
             s.flakeSize = mix(flakeSize ?? other.flakeSize ?? 0, other.flakeSize ?? flakeSize ?? 0)
         }
         if emission != nil || other.emission != nil { s.emission = mix(emission ?? 0, other.emission ?? 0) }
+        if beam != nil || other.beam != nil { s.beam = mix(beam ?? 0, other.beam ?? 0) }
         s.window = t < 0.5 ? window : other.window
         // Fibres shrink to nothing on the way out and grow on the way in.
         let shortest = LitFibre.shortest
@@ -166,6 +181,7 @@ extension ModeledSolid {
     public mutating func settingPartMaterialKeys(_ part: UUID,
                                                  _ keys: [(atMS: Int, material: NaturalMaterial, curve: EasingCurve?)],
                                                  replace: Bool = false) {
+        let was = (partKeys ?? []).first { $0.part == part && $0.property == .material }?.finish
         if replace { removingPartKeys(part, .material) }
         // Each key's number names its material in the keys' own list: a
         // material already there keeps its number.
@@ -180,7 +196,16 @@ extension ModeledSolid {
         settingLookKeys(part, .material, values, replace: false)
         if let at = partKeys?.firstIndex(where: { $0.part == part && $0.property == .material }) {
             partKeys?[at].materials = palette
+            partKeys?[at].finish = was
         }
+    }
+
+    /// Tunes the materials `part`'s keys name, for that part: what `change`
+    /// leaves out stays as it was. Nothing where its material is not keyed.
+    public mutating func tuningPartMaterial(_ part: UUID, _ change: MaterialTuning) {
+        guard let at = partKeys?.firstIndex(where: { $0.part == part && $0.property == .material }) else { return }
+        let made = (partKeys?[at].finish ?? MaterialTuning()).changed(by: change)
+        partKeys?[at].finish = made.isEmpty ? nil : made
     }
 
     private mutating func settingLookKeys(_ part: UUID, _ property: ModelerPartProperty,
@@ -253,6 +278,7 @@ extension ModeledSolid {
                     look.material = m.material
                     look.dissolvingTo = m.into
                     look.mix = m.mix
+                    look.finish = (partKeys ?? []).first { $0.part == node && $0.property == .material }?.finish
                 }
             }
             if !look.isEmpty { out[part.id] = look }

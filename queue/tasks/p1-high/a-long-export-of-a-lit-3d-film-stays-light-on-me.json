@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-19T19:48:47.872Z",
-  "updated": "2026-12-19T19:48:47.875Z",
+  "updated": "2026-12-20T00:37:54.493Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-19 finishing draft 4 of the private 3D ad (35 modelled parts plus lamps and 75 small balls, 900 frames, 1080p, full quality, 41.6 min). After the export tool answered, `ps -p <probe> -o pcpu,rss` read 99 to 100 percent and 20,851,344 KB resident; footprint 11 GB, still 6.5 GB two minutes later when the CPU finally dropped to 0.3 percent. `sample` showed one cooperative thread wholly in objc_autoreleasePoolPop > -[SCNNode dealloc] > -[SCNGeometry dealloc] > -[SCNMaterial dealloc] > -[SCNMaterialProperty dealloc] > _CFXNotificationRemoveObservers. Likely cause, not proved by a fix: every frame's SceneKit nodes are autoreleased on the export's own job and the pool only drains when the whole export returns; each material's release then searches every remaining observer, so the cost grows with the square of the frames. An autoreleasepool round each frame's draw (EditorState+VideoExport.swift, DocumentFrames.fetched and writeVideoUnswapped) is the first thing to try. queue/bin/memory-guard.sh kills at 24 GB, so a longer film would be killed. May also be part of why the export is slow.",
@@ -24,6 +24,10 @@
     {
       "t": "2026-12-19T19:48:47.874Z",
       "note": "created (user)"
+    },
+    {
+      "t": "2026-12-20T00:37:54.492Z",
+      "note": "Reproduced and worked on from the sports car reel 2026-12-19: a 58 s film of a 277 part, 904k triangle car took 240 MB more a second and passed 36 GB, then the Mac stopped the probe. Two causes: every frame read the whole model file again into 3D nodes the export's one long job never let go, and 32 posed copies of the mesh were kept at about 100 MB each. Fix in the working tree, landing with that task: the file is read once and posed from memory (LitMeshPosable.swift), reads sit in their own pool, and kept meshes are bounded at 4M triangles. Left for this task: measure with footprint over a whole 1080p export, and the core kept busy after it ends."
     }
   ]
 }

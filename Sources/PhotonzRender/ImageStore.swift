@@ -95,11 +95,39 @@ public final class ImageStore: @unchecked Sendable {
         return vectors[ref.id]
     }
 
-    /// Keeps a model file's bytes under its ref.
+    /// Keeps a model file's bytes under its ref. A big one is kept on disk
+    /// and read from there: undo holds one for every step of modelling.
     public func register(model data: Data, as ref: ModelRef) {
+        let data = data.count > Self.modelBytesInMemory ? Self.onDisk(data) ?? data : data
         lock.lock()
         models[ref.id] = data
         lock.unlock()
+    }
+
+    private static let modelBytesInMemory = 1 << 20
+
+    /// The same bytes read from a file with no name: the disk space comes back
+    /// by itself when the last to hold them lets go, or Photonz quits. Nil when
+    /// the disk will not take them.
+    private static func onDisk(_ data: Data) -> Data? {
+        var name = Array((NSTemporaryDirectory() + "photonz-model-XXXXXX").utf8CString)
+        let file = mkstemp(&name)
+        guard file >= 0 else { return nil }
+        defer { close(file) }
+        unlink(name)
+        let size = data.count
+        let written = data.withUnsafeBytes { raw -> Bool in
+            guard let base = raw.baseAddress else { return false }
+            var done = 0
+            while done < size {
+                let n = write(file, base + done, size - done)
+                guard n > 0 else { return false }
+                done += n
+            }
+            return true
+        }
+        guard written, let at = mmap(nil, size, PROT_READ, MAP_PRIVATE, file, 0), at != MAP_FAILED else { return nil }
+        return Data(bytesNoCopy: at, count: size, deallocator: .unmap)
     }
 
     /// The bytes of a model file, or nil where the store does not hold it.

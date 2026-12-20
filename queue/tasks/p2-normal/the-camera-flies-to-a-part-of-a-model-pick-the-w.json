@@ -1,0 +1,30 @@
+{
+  "id": "the-camera-flies-to-a-part-of-a-model-pick-the-w",
+  "title": "The camera flies to a part of a model: pick the wheel and the stop frames the wheel, wherever it is in its turn",
+  "goal": "A camera stop can aim at one part or group of a 3D model and frame it, and what the stop says about where it is matches what was typed.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 147.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T02:15:12.420Z",
+  "updated": "2026-12-20T02:15:12.423Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found filming the sports car (2026-12-19): push-ins on the engine and lamp needed the car's scale read off a rendered frame by eye (62 canvas points a metre) and the turn worked out by hand in Scripts/sports-car-reel.mjs stopAt, because a stop aims only at whole layers or bare points.",
+  "acceptance": [
+    "Reproduce first: on a lit set, set a camera stop to a point with a depth and read it back; on 2026-12-19 the depth read was not the depth typed (the wall stand-off is added on one side only)",
+    "A point stop reads back the numbers it was given, lit or not, with a test",
+    "fly_camera takes a part or group of a model layer at a stop and frames it where the turning, moving model has it at that second, with a test on a model mid turn",
+    "A person can do the same from the camera stop they have open: aim at a part picked in the list or the picture",
+    "On the sports car the engine, a wheel and a headlamp each fill the share of the frame asked for, within 3 percent, pictures in the audit",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T02:15:12.422Z",
+      "note": "created (manual)"
+    }
+  ]
+}

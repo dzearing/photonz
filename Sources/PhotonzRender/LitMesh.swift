@@ -132,6 +132,10 @@ public struct LitMesh: @unchecked Sendable {
     /// material with fibres (fur, plush, felt) roots its strands.
     public var fibreOutline: FibreOutline?
 
+    /// Which pose of a moving model this is (`Posable`), part of its
+    /// `shapeKey`: 0 for a mesh that holds still.
+    public var pose = 0
+
     /// An extruded block's outline, in the mesh's own units with the origin
     /// top left over a box `size` big (the block is centred on that box's
     /// middle, front face toward +z), `depth` deep with edges rounded by
@@ -162,6 +166,7 @@ public struct LitMesh: @unchecked Sendable {
         var hasher = Hasher()
         let n = positions.count
         hasher.combine(n)
+        hasher.combine(pose)
         guard n > 0 else { return hasher.finalize() }
         let reads = min(n, 97)
         for k in 0..<reads {
@@ -173,8 +178,11 @@ public struct LitMesh: @unchecked Sendable {
         return hasher.finalize()
     }
 
-    /// The most triangles one mesh brings; a bigger one is thinned evenly.
-    public static let mostTriangles = 400_000
+    /// The most triangles one mesh brings; a bigger one leaves out its
+    /// smallest. A car of 200 modelled parts with rolled panel edges is about
+    /// a million: at 400,000 (until 2026-12-19) it came out full of holes.
+    /// About 120 bytes each while the mesh is kept.
+    public static let mostTriangles = 1_600_000
 
     /// The mesh with the named surfaces wearing `screens` and glowing as a
     /// screen does.
@@ -288,7 +296,7 @@ public struct LitMesh: @unchecked Sendable {
                 s.color = LightTransport.linear(made.rgb)
                 s.picture = nil
             }
-            s.color = Self.windowColor(made.surface, s.color)
+            s.color = Self.windowColor(made.surface, s.color, glass: made.transmission)
             s.roughness = Float(made.roughness)
             s.metalness = Float(made.metalness)
             s.clearcoat = Float(made.clearcoat)
@@ -302,10 +310,15 @@ public struct LitMesh: @unchecked Sendable {
     }
 
     /// A window's colour as the trace takes it: what its pane lets through.
-    static func windowColor(_ layers: LitSurface?, _ color: SIMD3<Float>) -> SIMD3<Float> {
+    /// One part way out of a solid (`glass`, the share of it that is glass
+    /// yet) has one colour for its paint and its pane, and a pane's is pale:
+    /// it comes over as the cube of the share, so the paint that is left
+    /// never brightens on the way (it went white half way, 2026-12-19).
+    static func windowColor(_ layers: LitSurface?, _ color: SIMD3<Float>, glass: Double) -> SIMD3<Float> {
         guard let layers, layers.isWindow else { return color }
         let pane = layers.windowPane(color: Vec3(Double(color.x), Double(color.y), Double(color.z)))
-        return SIMD3(Float(pane.x), Float(pane.y), Float(pane.z))
+        let share = Float(min(max(glass, 0), 1))
+        return color + (SIMD3(Float(pane.x), Float(pane.y), Float(pane.z)) - color) * (share * share * share)
     }
 
     /// The mesh with the pattern `pattern(for:)` gives a surface's name
@@ -337,7 +350,7 @@ public struct LitMesh: @unchecked Sendable {
             let name = i < surfaceNames.count ? surfaceNames[i] : nil
             var s = copy.surfaces[i]
             if let made = look.litMaterial(baseHex: base, finish: finish(name)) {
-                s.color = Self.windowColor(made.surface, LightTransport.linear(made.rgb))
+                s.color = Self.windowColor(made.surface, LightTransport.linear(made.rgb), glass: made.transmission)
                 if look.keepsItsOwnColor { s.picture = nil }
                 s.roughness = Float(made.roughness)
                 s.metalness = Float(made.metalness)
@@ -347,7 +360,7 @@ public struct LitMesh: @unchecked Sendable {
                 s.layers = made.surface
             } else if let hex = look.colorHex {
                 if worn(name)?.takesColor == false { continue }
-                s.color = Self.windowColor(s.layers, LightTransport.linear(LitMaterial(colorHex: hex).rgb))
+                s.color = Self.windowColor(s.layers, LightTransport.linear(LitMaterial(colorHex: hex).rgb), glass: Double(s.transmission))
             }
             copy.surfaces[i] = s
         }
@@ -461,14 +474,21 @@ public struct LitMesh: @unchecked Sendable {
     }
 
     /// A model file's meshes, its own lights and cameras left out.
+    /// What the file was read into is let go here and not when the caller's
+    /// job ends, which for an export is the whole film.
     public static func make(modelData data: Data, fileExtension: String) -> LitMesh? {
+        autoreleasepool {
+            scene(of: data, fileExtension: fileExtension).flatMap { make(from: $0.rootNode) }
+        }
+    }
+
+    /// A model file's scene, read through a file of its own.
+    static func scene(of data: Data, fileExtension: String) -> SCNScene? {
         let file = FileManager.default.temporaryDirectory
             .appendingPathComponent("photonz-litmesh-\(UUID().uuidString).\(fileExtension)")
         defer { try? FileManager.default.removeItem(at: file) }
-        guard (try? data.write(to: file)) != nil, let scene = try? SCNScene(url: file, options: nil) else {
-            return nil
-        }
-        return make(from: scene.rootNode)
+        guard (try? data.write(to: file)) != nil else { return nil }
+        return try? SCNScene(url: file, options: nil)
     }
 
     /// A model file's meshes with each part node of a file made per part
@@ -480,12 +500,12 @@ public struct LitMesh: @unchecked Sendable {
     /// shape makes again, by name (`ModelShapeMemo`).
     public static func make(modelData data: Data, fileExtension: String,
                             posed: [UUID: ModelerPartPose], reshaped: [String: PrimitiveMesh] = [:]) -> LitMesh? {
-        let file = FileManager.default.temporaryDirectory
-            .appendingPathComponent("photonz-litmesh-\(UUID().uuidString).\(fileExtension)")
-        defer { try? FileManager.default.removeItem(at: file) }
-        guard (try? data.write(to: file)) != nil, let scene = try? SCNScene(url: file, options: nil) else {
-            return nil
-        }
+        autoreleasepool { read(data, fileExtension: fileExtension, posed: posed, reshaped: reshaped) }
+    }
+
+    private static func read(_ data: Data, fileExtension: String, posed: [UUID: ModelerPartPose],
+                             reshaped: [String: PrimitiveMesh]) -> LitMesh? {
+        guard let scene = scene(of: data, fileExtension: fileExtension) else { return nil }
         guard let rest = make(from: scene.rootNode) else { return nil }
         let (lo, hi) = scene.rootNode.boundingBox
         let middle = SIMD3<Float>(Float(lo.x + hi.x) / 2, Float(lo.y + hi.y) / 2, Float(lo.z + hi.z) / 2)
@@ -509,7 +529,14 @@ public struct LitMesh: @unchecked Sendable {
             ?? LitMesh(positions: [], normals: [], uvs: [], surfaceOfTriangle: [], surfaces: [], surfaceNames: [],
                        extent: rest.extent)
         mesh.partOpacities = posed.mapValues(\.opacity).filter { !LitFade(opacity: $0.value).isSolid }
+        mesh.pose = poseKey(posed)
         return mesh
+    }
+
+    static func poseKey(_ poses: [UUID: ModelerPartPose]) -> Int {
+        var hasher = Hasher()
+        hasher.combine(poses)
+        return hasher.finalize()
     }
 
     private mutating func centre() {
@@ -521,17 +548,26 @@ public struct LitMesh: @unchecked Sendable {
         extent = hi - lo
     }
 
-    private mutating func thin(to most: Int) {
+    /// Leaves out the smallest triangles past `most`: dropping every third
+    /// one alike puts a hole in the widest, flattest face.
+    mutating func thin(to most: Int) {
         let n = triangleCount
-        let step = Double(n) / Double(most)
+        guard n > most, most > 0 else { return }
+        var areas = [Float](repeating: 0, count: n)
+        for t in 0..<n {
+            let a = positions[t * 3], b = positions[t * 3 + 1], c = positions[t * 3 + 2]
+            areas[t] = simd_length(simd_cross(b - a, c - a))
+        }
+        var keep = [Bool](repeating: false, count: n)
+        let widest = Array(0..<n).sorted { (x: Int, y: Int) -> Bool in
+            areas[x] == areas[y] ? x < y : areas[x] > areas[y]
+        }
+        for t in widest.prefix(most) { keep[t] = true }
         var p: [SIMD3<Float>] = [], nn: [SIMD3<Float>] = [], u: [SIMD2<Float>] = [], s: [UInt16] = []
         p.reserveCapacity(most * 3)
-        var x = 0.0
-        while Int(x) < n, s.count < most {
-            let t = Int(x)
+        for t in 0..<n where keep[t] {
             for k in 0..<3 { p.append(positions[t * 3 + k]); nn.append(normals[t * 3 + k]); u.append(uvs[t * 3 + k]) }
             s.append(surfaceOfTriangle[t])
-            x += step
         }
         positions = p; normals = nn; uvs = u; surfaceOfTriangle = s
     }

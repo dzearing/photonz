@@ -3,7 +3,9 @@ import Foundation
 // MARK: - Panels, soft edges and thickness in a body
 
 /// What was last worked out, so drawing, picking and measuring one change cut
-/// it once.
+/// it once. Bounded by what it holds and not by how many: a body of thirty
+/// panels, each its own part, asks for all thirty at every change. About
+/// 100 MB at the most.
 final class ModelerFinishCache: @unchecked Sendable {
     static let shared = ModelerFinishCache()
 
@@ -18,36 +20,128 @@ final class ModelerFinishCache: @unchecked Sendable {
         var finish: ModelerFinish
         var paths: [Int: ModelerSweepPath]
         var detail: ModelerDetail
+
+        /// How far its ids are moved up by standing among other parts
+        /// (`ModelerAssembly`). What is kept is kept without it: a part added
+        /// above this one, or this one drawn alone and then with the rest,
+        /// is the same cut.
+        var shift: Int { target / ModelerAssembly.block * ModelerAssembly.block }
+
+        func moved(by s: Int) -> Key {
+            guard s != 0 else { return self }
+            var out = self
+            out.target += s
+            out.finish = finish.shifted(by: s)
+            out.paths = Dictionary(paths.map { ($0.key + s, $0.value) }) { a, _ in a }
+            if case .skins(let recipes) = source { out.source = .skins(recipes.map { $0.shifted(by: s) }) }
+            return out
+        }
     }
     private let lock = NSLock()
     private var kept: [(Key, Result<ModelerFinished, ModelerError>)] = []
+    private static let most = 3_000_000
+    private var held = 0
+    private static func size(_ made: Result<ModelerFinished, ModelerError>) -> Int {
+        (try? made.get())?.pieces.reduce(0) { $0 + $1.mesh.triangles.count } ?? 0
+    }
 
     func read(_ key: Key, _ make: () throws -> ModelerFinished) throws -> ModelerFinished {
+        let shift = key.shift, key = key.moved(by: -shift)
         lock.lock()
         if let k = kept.lastIndex(where: { $0.0 == key }) {
             let hit = kept.remove(at: k)
             kept.append(hit)
             lock.unlock()
-            return try hit.1.get()
+            return try hit.1.get().shifted(by: shift)
         }
         lock.unlock()
         let made: Result<ModelerFinished, ModelerError>
         do { made = .success(try make()) } catch let e as ModelerError { made = .failure(e) }
-        keep(key, made)
+        keep(key, made.map { $0.shifted(by: -shift) })
         return try made.get()
     }
 
-    func keep(_ key: Key, _ made: ModelerFinished) { keep(key, .success(made)) }
+    func letGo() {
+        lock.lock()
+        defer { lock.unlock() }
+        (kept, held) = ([], 0)
+    }
+
+    func keep(_ key: Key, _ made: ModelerFinished) {
+        let shift = key.shift
+        keep(key.moved(by: -shift), .success(made.shifted(by: -shift)))
+    }
     private func keep(_ key: Key, _ made: Result<ModelerFinished, ModelerError>) {
         lock.lock()
         defer { lock.unlock() }
-        kept.removeAll { $0.0 == key }
+        for k in kept.indices.reversed() where kept[k].0 == key { held -= Self.size(kept.remove(at: k).1) }
         kept.append((key, made))
-        if kept.count > 24 { kept.removeFirst(kept.count - 24) }
+        held += Self.size(made)
+        while kept.count > 400 || (kept.count > 24 && held > Self.most) { held -= Self.size(kept.removeFirst().1) }
+    }
+}
+
+/// The last few sheets as they were cut. Cutting is the slow part, and taking
+/// a panel out, giving it a wall or cutting one more line all start from the
+/// cuts already there.
+final class ModelerCutCache: @unchecked Sendable {
+    static let shared = ModelerCutCache()
+
+    struct Key: Hashable, Sendable {
+        var source: ModelerFinishCache.Source
+        var cuts: [Int: ModelerFinish.Cut]
+        var paths: [Int: ModelerSweepPath]
+        var detail: ModelerDetail
+    }
+    /// A handful of megabytes each, so only the one being worked on and the
+    /// one before are kept.
+    private static let most = 2
+    private let lock = NSLock()
+    private var cut: [(Key, ModelerSheet, ModelerCutField)] = []
+    private var fine: [(Key, ModelerSheet)] = []
+
+    func known(_ key: Key) -> (ModelerSheet, ModelerCutField)? {
+        lock.lock(); defer { lock.unlock() }
+        return cut.last { $0.0 == key }.map { ($0.1, $0.2) }
+    }
+
+    func keep(_ key: Key, _ sheet: ModelerSheet, _ field: ModelerCutField) {
+        lock.lock(); defer { lock.unlock() }
+        cut.removeAll { $0.0 == key }
+        cut = Array((cut + [(key, sheet, field)]).suffix(Self.most))
+    }
+
+    /// A sheet made fine beside the first of these cuts, and how many: what a
+    /// body with fewer lines left, when the rest only come after them.
+    func refined(_ key: Key, order: [Int]) -> (ModelerSheet, Int)? {
+        lock.lock(); defer { lock.unlock() }
+        return fine.filter { k, _ in
+            k.source == key.source && k.detail == key.detail && Set(order.prefix(k.cuts.count)) == Set(k.cuts.keys)
+                && k.cuts.allSatisfy { key.cuts[$0.key] == $0.value } && k.paths.allSatisfy { key.paths[$0.key] == $0.value }
+        }.max { $0.0.cuts.count < $1.0.cuts.count }.map { ($0.1, $0.0.cuts.count) }
+    }
+
+    func letGo() {
+        lock.lock(); defer { lock.unlock() }
+        (cut, fine) = ([], [])
+    }
+
+    func keepRefined(_ key: Key, _ sheet: ModelerSheet) {
+        lock.lock(); defer { lock.unlock() }
+        fine.removeAll { $0.0 == key }
+        fine = Array((fine + [(key, sheet)]).suffix(Self.most))
     }
 }
 
 extension ModelerBody {
+
+    /// Everything worked out and kept for speed, let go when the Mac is short
+    /// of memory; it is worked out again when next asked for.
+    public static func letGoOfCaches() {
+        ModelerFinishCache.shared.letGo()
+        ModelerCutCache.shared.letGo()
+        ModelerSweepMeshCache.shared.letGo()
+    }
 
     /// The drawn curves panels are cut along.
     var finishPaths: Set<Int> { (finishes ?? [:]).values.reduce(into: Set()) { $0.formUnion($1.paths) } }
@@ -91,13 +185,12 @@ extension ModelerBody {
         let (source, whole, lines) = try sheet(of: target, detail: detail, cageLevel: cageLevel)
         let mine = (paths ?? [:]).filter { finish.paths.contains($0.key) }
         return try ModelerFinishCache.shared.read(.init(target: target, source: source, finish: finish, paths: mine, detail: detail)) {
-            let s = try whole()
             let rolled = try (finish.blends ?? [:]).sorted { $0.key < $1.key }.map { id, b -> ModelerEdgeBlend.Cut in
                 let solved = try solvedSkins()
                 guard let one = solved[b.a], let two = solved[b.b] else { throw skinRefusal("soft edge \(id) has lost a surface it was between") }
                 return try b.rolled(id, one, two, edge: edgeCurve(b.curve, solved), detail: detail)
             }
-            return try ModelerFinisher(target: target, finish: finish, paths: mine, detail: detail).run(s, lines: lines(), blends: rolled)
+            return try ModelerFinisher(target: target, finish: finish, paths: mine, detail: detail, source: source).run(whole, lines: lines(), blends: rolled)
         }
     }
 
@@ -196,7 +289,7 @@ extension ModelerBody {
             try edit(&f)
             if f.cuts?.isEmpty == true { f.cuts = nil }
             if f.blends?.isEmpty == true { f.blends = nil }
-            if (f.cuts ?? [:]).isEmpty { f.panels = nil }
+            if (f.cuts ?? [:]).isEmpty { (f.panels, f.rest) = (nil, nil) }
             finishes = (finishes ?? [:]).merging([target: f]) { $1 }
             if f.isNothing { dropFinish(target) } else { try settlePanels(target) }
         } catch {
@@ -214,7 +307,8 @@ extension ModelerBody {
             names?[id] = nil
         }
         var all = finishes?[target]?.panels ?? [:]
-        var rest = false
+        // With the rest of the body taken away, every piece left is a panel.
+        var rest = finishes?[target]?.rest != nil
         for (k, p) in made.pieces.enumerated() {
             if !p.isPanel {
                 guard rest else { rest = true; continue }
@@ -226,6 +320,7 @@ extension ModelerBody {
         finishes?[target]?.panels = all.isEmpty ? nil : all
         // Only what its pieces are called changed: not worked out again.
         made.claimed.formUnion(all.keys)
+        made.claimed.remove(target)
         if let finish = finishes?[target], let source = try? sheet(of: target, detail: .standard, cageLevel: .render).0 {
             ModelerFinishCache.shared.keep(.init(target: target, source: source, finish: finish, paths: (paths ?? [:]).filter { finish.paths.contains($0.key) },
                                                  detail: .standard), made)
@@ -263,6 +358,7 @@ extension ModelerBody {
             out.blends = (out.blends ?? [:]).merging(f.blends ?? [:]) { a, _ in a }
             out.panels = (out.panels ?? [:]).merging(f.panels ?? [:]) { a, _ in a }
             out.thickness = out.thickness ?? f.thickness
+            out.rest = out.rest ?? f.rest
             all = out
             finishes?[id] = nil
         }
@@ -285,11 +381,34 @@ extension ModelerBody {
         guard paths?[cut.path] != nil else { throw skinRefusal("there is no drawn curve \(cut.path)") }
         let saved = self
         let new = newID()
-        do { try change(target) { $0.cuts = ($0.cuts ?? [:]).merging([new: cut]) { $1 } } } catch {
+        do {
+            try change(target) { $0.cuts = ($0.cuts ?? [:]).merging([new: cut]) { $1 } }
+            try keepOpenings(target, as: saved)
+        } catch {
             self = saved
             throw error
         }
         return new
+    }
+
+    /// A cut across something taken out leaves both its halves out.
+    private mutating func keepOpenings(_ target: Int, as before: ModelerBody) throws {
+        guard let was = before.finishes?[target], was.rest != nil || (was.panels ?? [:]).values.contains(where: { $0.gone == true }) else { return }
+        var whole = before
+        whole.finishes?[target]?.rest = nil
+        for id in (was.panels ?? [:]).keys { whole.finishes?[target]?.panels?[id]?.gone = nil }
+        let pieces = try whole.finished(target, detail: .standard).pieces
+        func far(_ p: ModelerPanelMesh, _ q: Vec3) -> Double {
+            p.mesh.triangles.reduce(.infinity) { best, t in
+                min(best, (ModelerSheet.closest(q, p.mesh.positions[t.0], p.mesh.positions[t.1], p.mesh.positions[t.2]).0 - q).length)
+            }
+        }
+        let halves = (finishes?[target]?.panels ?? [:]).filter { was.panels?[$0.key] == nil }.filter { half in
+            guard let from = pieces.min(by: { far($0, half.value.near) < far($1, half.value.near) }) else { return false }
+            return from.isPanel ? was.panels?[from.id]?.gone == true : was.rest != nil
+        }
+        guard !halves.isEmpty else { return }
+        try change(target) { f in for id in halves.keys { f.panels?[id]?.gone = true } }
     }
 
     /// The target a cut, soft edge or panel is on.
@@ -315,8 +434,26 @@ extension ModelerBody {
         }
     }
 
-    /// Puts a panel taken away back.
+    /// Takes away everything but one piece: the panel `id`, or with the
+    /// body's own id what is left of it. So a panel can be a part of its own.
+    public mutating func keepPanel(_ id: Int) throws {
+        let t = finishHolding(id) ?? id
+        guard let f = finishes?[t], !(f.panels ?? [:]).isEmpty else { throw skinRefusal("there is no panel \(id)") }
+        guard id == t ? f.rest == nil : f.panels?[id]?.gone != true else { throw skinRefusal("\(id) is taken out: put it back first") }
+        let body = try finished(t, detail: .standard).pieces.first { !$0.isPanel }
+        try change(t) { f in
+            for k in (f.panels ?? [:]).keys where k != id { f.panels?[k]?.gone = true }
+            if id != t, let body { f.rest = .init(near: body.near, gone: true) }
+        }
+    }
+
+    /// Puts a panel taken away back; with the body's own id, what was left of
+    /// the body.
     public mutating func restorePanel(_ id: Int) throws {
+        if finishes?[id]?.rest != nil {
+            finishes?[id]?.rest = nil
+            return
+        }
         guard let t = finishHolding(id), finishes?[t]?.panels?[id] != nil else { throw skinRefusal("there is no panel \(id)") }
         finishes?[t]?.panels?[id]?.gone = nil
     }

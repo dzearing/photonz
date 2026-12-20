@@ -28,9 +28,14 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
     public var tint: Double?
     /// A light: how bright it is, in lit panels (`LitGlow.strength`).
     public var brightness: Double?
+    /// A light: how much of a beam it shines ahead of itself, as a headlamp
+    /// does, 0 (a glow all round) to 1. The camera's lens flares as it looks
+    /// down the beam.
+    public var beam: Double?
 
     public init(colorHex: String? = nil, flake: Double? = nil, flakeSize: Double? = nil, weave: Double? = nil,
-                gloss: Double? = nil, tint: Double? = nil, brightness: Double? = nil) {
+                gloss: Double? = nil, tint: Double? = nil, brightness: Double? = nil,
+                beam: Double? = nil) {
         self.colorHex = colorHex
         self.flake = flake
         self.flakeSize = flakeSize
@@ -38,6 +43,7 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
         self.gloss = gloss
         self.tint = tint
         self.brightness = brightness
+        self.beam = beam
     }
 
     public static let standardFlake = 0.5
@@ -61,19 +67,20 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
                           flake: held(flake, 0...1), flakeSize: held(flakeSize, Self.flakeSizes),
                           weave: held(weave, Self.weaves),
                           gloss: held(gloss, 0...1), tint: held(tint, 0...1),
-                          brightness: held(brightness, 0...LitGlow.brightest))
+                          brightness: held(brightness, 0...LitGlow.brightest), beam: held(beam, 0...1))
     }
 
     /// This look with what `change` says laid over it.
     public func changed(by change: MaterialTuning) -> MaterialTuning {
         MaterialTuning(colorHex: change.colorHex ?? colorHex, flake: change.flake ?? flake,
                    flakeSize: change.flakeSize ?? flakeSize, weave: change.weave ?? weave, gloss: change.gloss ?? gloss,
-                   tint: change.tint ?? tint, brightness: change.brightness ?? brightness).bounded
+                   tint: change.tint ?? tint, brightness: change.brightness ?? brightness,
+                   beam: change.beam ?? beam).bounded
     }
 
     /// One thing about a finish a person can tune.
     public enum Tune: String, CaseIterable, Hashable, Sendable {
-        case color, flake, flakeSize, weave, gloss, tint, brightness
+        case color, flake, flakeSize, weave, gloss, tint, brightness, beam
     }
 
     /// The number it sets for `tune`; a colour has none.
@@ -87,6 +94,7 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
             case .gloss: gloss
             case .tint: tint
             case .brightness: brightness
+            case .beam: beam
             }
         }
         set {
@@ -98,6 +106,7 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
             case .gloss: gloss = newValue
             case .tint: tint = newValue
             case .brightness: brightness = newValue
+            case .beam: beam = newValue
             }
         }
     }
@@ -107,13 +116,15 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
         MaterialTuning(colorHex: tunes.contains(.color) ? colorHex : nil, flake: tunes.contains(.flake) ? flake : nil,
                    flakeSize: tunes.contains(.flakeSize) ? flakeSize : nil,
                    weave: tunes.contains(.weave) ? weave : nil, gloss: tunes.contains(.gloss) ? gloss : nil,
-                   tint: tunes.contains(.tint) ? tint : nil, brightness: tunes.contains(.brightness) ? brightness : nil)
+                   tint: tunes.contains(.tint) ? tint : nil, brightness: tunes.contains(.brightness) ? brightness : nil,
+                   beam: tunes.contains(.beam) ? beam : nil)
     }
 
     /// What it says, as the tunes it sets.
     public var says: [Tune] {
         [colorHex == nil ? nil : .color, flake == nil ? nil : .flake, flakeSize == nil ? nil : .flakeSize, weave == nil ? nil : .weave,
-         gloss == nil ? nil : .gloss, tint == nil ? nil : .tint, brightness == nil ? nil : .brightness]
+         gloss == nil ? nil : .gloss, tint == nil ? nil : .tint, brightness == nil ? nil : .brightness,
+         beam == nil ? nil : .beam]
             .compactMap { $0 }
     }
 
@@ -129,7 +140,7 @@ extension NaturalMaterial {
         case .carPaint: [.color, .flake, .flakeSize, .gloss]
         case .carbonFiber: [.color, .weave, .gloss]
         case .tintedGlass: [.color, .tint]
-        case .light: [.color, .brightness]
+        case .light: [.color, .brightness, .beam]
         default: takesColor ? [.color] : []
         }
     }

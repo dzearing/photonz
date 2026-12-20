@@ -41,6 +41,28 @@ struct ModelerPartLooksTests {
         }
     }
 
+    @Test("A keyed material is tuned for its own part, and what is not said stays")
+    func keyedMaterialIsTuned() throws {
+        var h = ModelerPartKeysTests.house()
+        h.modeled.settingPartMaterialKeys(h.door, [(0, .glossyPlastic, .linear), (1000, .light, nil)])
+        h.modeled.settingPartMaterialKeys(h.roofSlab, [(0, .tintedGlass, nil)])
+        h.modeled.tuningPartMaterial(h.door, MaterialTuning(brightness: 12, beam: 1))
+        h.modeled.tuningPartMaterial(h.door, MaterialTuning(beam: 0.5))
+        h.modeled.tuningPartMaterial(h.roofSlab, MaterialTuning(tint: 0.6))
+        let looks = h.modeled.partLooks(atMS: 1000, cycleMS: 10_000)
+        // Over the model's own settings, which still reach what it leaves out.
+        let lamp = try #require(looks[h.door]?.litMaterial(baseHex: "#FFFFFF", finish: MaterialTuning(brightness: 2))?.surface)
+        #expect(lamp.emission == 12 && lamp.beam == 0.5)
+        #expect(looks[h.roofSlab]?.litMaterial(baseHex: "#FFFFFF")?.surface?.window == 0.6)
+        // It survives its keys being set again, and saving.
+        h.modeled.settingPartMaterialKeys(h.roofSlab, [(0, .tintedGlass, nil)], replace: true)
+        let back = try JSONDecoder().decode([ModelerPartKeys].self, from: JSONEncoder().encode(h.modeled.partKeys ?? []))
+        #expect(back.first { $0.part == h.roofSlab }?.finish?.tint == 0.6)
+        // Nothing to tune where no material is keyed.
+        h.modeled.tuningPartMaterial(h.floor, MaterialTuning(tint: 0.6))
+        #expect(h.modeled.partLooks(atMS: 0, cycleMS: 10_000)[h.floor] == nil)
+    }
+
     @Test("A group's colour reaches every part in it, and a part's own colour wins over its group's")
     func groupColourCarries() {
         var h = ModelerPartKeysTests.house()
@@ -106,6 +128,21 @@ struct ModelerPartLooksTests {
             }
             last = m
         }
+    }
+
+    @Test("A solid panel turning into window glass is a window all the way, so nothing about it switches half way")
+    func solidToWindow() throws {
+        let plastic = NaturalMaterial.glossyPlastic.material(tintHex: "#4A4D52", fibres: nil).bounded
+        let window = NaturalMaterial.tintedGlass.material(tintHex: nil, fibres: nil).bounded
+        for (a, b) in [(plastic, window), (window, plastic)] {
+            for t in [0.01, 0.3, 0.49, 0.51, 0.7, 0.99] {
+                #expect(a.dissolved(into: b, by: t).surface?.window == window.surface?.window, "at \(t)")
+            }
+        }
+        // Glass that bends is see-through on both sides: it changes over half way.
+        let clear = NaturalMaterial.clearGlass.material(tintHex: nil, fibres: nil).bounded
+        #expect(clear.dissolved(into: window, by: 0.4).surface?.window == nil)
+        #expect(clear.dissolved(into: window, by: 0.6).surface?.window != nil)
     }
 
     @Test("Dissolving metal to plastic never pops either: the metal's measured shine is let go of smoothly")
@@ -187,5 +224,21 @@ struct ModelerPartLooksTests {
         guard case .failure = Self.request(#"""
             {"layer": "x", "part": "Roof", "property": "color", "keys": [{"seconds": 0, "value": 3}]}
             """#) else { Issue.record("a number taken as a colour"); return }
+    }
+
+    @Test("key_part tunes a keyed material with finish, only what one of its materials has")
+    func agentTunesAKeyedMaterial() throws {
+        guard case .success(.keyPart(_, let lamp)) = Self.request(#"""
+            {"layer": "x", "part": "Lamp", "property": "material", "finish": {"brightness": 12, "beam": 1},
+             "keys": [{"seconds": 0, "value": "glossy-plastic"}, {"seconds": 1, "value": "light"}]}
+            """#) else { Issue.record("finish refused"); return }
+        #expect(lamp.finish == MaterialTuning(brightness: 12, beam: 1))
+        guard case .failure(let lacks) = Self.request(#"""
+            {"layer": "x", "part": "Lamp", "property": "material", "finish": {"tint": 1}, "keys": [{"seconds": 1, "value": "light"}]}
+            """#) else { Issue.record("a lamp has no tint"); return }
+        #expect(lacks.message.contains("tint"))
+        guard case .failure = Self.request(#"""
+            {"layer": "x", "part": "Lamp", "property": "turn", "finish": {"tint": 1}, "keys": [{"seconds": 1, "value": 3}]}
+            """#) else { Issue.record("a turn has no finish"); return }
     }
 }

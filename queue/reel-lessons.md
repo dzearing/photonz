@@ -306,3 +306,44 @@ rules; the craft floors above still apply.
   being judged. Before each export, list every USER line in the log and tick
   it off against the film; a note that needs a tool not yet built means
   releasing the task behind that tool, not shipping around it.
+
+### Draft 3 to the final (2026-12-19)
+
+- **A shape is not one blob.** USER: "Things needs to fit into place and be
+  modeled independently, not one big car body blob". Every panel is cut from
+  one smooth surface and kept as its own closed part, so the gaps are even and
+  the neighbours flush; the film then proves it by opening a door, the bonnet
+  and the engine cover. Landed in the skill: `recipes/modeling-surfaces.md`
+  (`only`), `recipes/modeling.md`, Machines.
+- **What opens must carry all of itself.** The first open door left its window
+  floating a hand above it. Look at every opened piece at full size from the
+  open side, not only shut.
+- **One wide shot for a minute is a screensaver.** Draft 3 held one distance
+  for 58 s; going in close on the engine, the first panels and the headlamp
+  gave it somewhere to look. Landed in the skill: `recipes/product-shots.md`, 5.
+- **Keep the lamps for the end.** Lit from the moment they seated, they told
+  the ending early; dark until the doors shut, they close the film.
+- **Read the log again the minute before an export.** The "final" went out
+  three minutes after a set of notes on the draft landed, with none of them in
+  it. USER: "are we going to fix all the complaints i had?"
+- **Glass needs something to mirror.** USER: "i absolutely want the glass
+  showing some kind of glassy reflections". The windscreen was real glass in a
+  dark room, so it mirrored nothing. A long lit panel hung over the car gives
+  it a sweep. The glass must also bow one way from foot to roof: with a flat
+  spot in the middle the same panel came back as a closed ring. Landed in the
+  skill: `recipes/product-shots.md`, 5.
+- **The key light does not stand at the lens.** Every side-on shot glared
+  because the light's height put it where the camera was. Same place.
+- **No part is a placeholder.** USER: "parts of the engine are just cubes",
+  "the mudflaps around the front wheels are just flat panels". A casting has
+  ribs, rounds and bolts; a wheel arch curves with its tyre. Anything a lid
+  opens onto is looked into: line the bay so no running gear shows.
+- **A lamp is a light.** USER: "we should also have a sort of lens flare when
+  crossing the beams that are shining". Lamps on a model now take a `beam`;
+  it comes up and goes by itself as the camera crosses, never painted on.
+- **Show it all open, then close it and stop.** USER: "when everything is open
+  at the end, id love a 360 degree orbit around it before closing everything
+  up and landing on it centered front".
+- **Rubber is darker than it sounds.** A colour that reads black on a swatch
+  reads mid grey on a big matte tyre under a studio light. Judge it in the
+  shot.

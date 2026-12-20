@@ -762,8 +762,12 @@ final class DocumentFrames: @unchecked Sendable {
         // frame that could not be made. A document whose music runs past its
         // last clip ends in darkness, which is what the window shows, rather
         // than in the last frame held for six seconds nobody asked for.
-        let picture = (scale == 1 ? renderer.render(shown, store: store)
-                                  : renderer.render(shown, store: store, scale: scale)) ?? blank()
+        // In a pool of its own: the whole write is one job, whose pool is not
+        // emptied until it ends.
+        let picture = autoreleasepool {
+            (scale == 1 ? renderer.render(shown, store: store)
+                        : renderer.render(shown, store: store, scale: scale)) ?? blank()
+        }
         dropOldFrames()
         return picture
     }
@@ -778,7 +782,7 @@ final class DocumentFrames: @unchecked Sendable {
     /// `frame(atMS:)` makes, laid on black.
     func draw(atMS ms: Int, into buffer: CVPixelBuffer) async -> Bool {
         let shown = await fetched(atMS: ms)
-        let drawn = renderer.render(shown, store: store, scale: scale, into: buffer)
+        let drawn = autoreleasepool { renderer.render(shown, store: store, scale: scale, into: buffer) }
         dropOldFrames()
         return drawn
     }

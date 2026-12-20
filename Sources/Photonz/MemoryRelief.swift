@@ -1,6 +1,7 @@
 import Darwin
 import Dispatch
 import Foundation
+import PhotonzCore
 import PhotonzRender
 
 /// Giving memory back to the Mac, for real, when Photonz no longer needs it.
@@ -54,6 +55,7 @@ enum MemoryRelief {
         source.setEventHandler {
             MainActor.assumeIsolated {
                 DocumentRenderer.clearSharedCaches()
+                ModelerBody.letGoOfCaches()
                 for editor in openEditors() { editor.letGoOfCaches() }
                 giveBackNow()
             }

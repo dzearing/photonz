@@ -2,7 +2,7 @@
 
 For a film whose form (`recipes/reels.md`) wants a set: screens taken apart
 into pieces, a camera moving through depth, real light, glass and solids.
-Use as much of it as the message needs and no more.
+Use only as much as the message needs.
 
 ## Pieces, shots and clicks
 
@@ -27,7 +27,7 @@ the playhead; leave 2 s between clicks on one set, and click only what a
 person could click. The camera sees words and backdrop too: place words where
 it will show them, and scale a moving backdrop to 130 to 150 percent.
 
-**What bites on a built set.** Each of these cost a reel a take:
+**What bites on a built set.** 
 - `rebuild_as_pieces` gives small parts (buttons, labels, rows) and a tool bar
   as one picture, never a whole panel. For a panel or a single tool that must
   move on its own, `duplicate_layer` the capture and key its `cropLeft`,
@@ -45,8 +45,7 @@ it will show them, and scale a moving backdrop to 130 to 150 percent.
   settled, or the rays jump.
 - Solids at one depth pass through each other: to gather a row into a grid,
   lift the ones changing rows up, then slide all on one curve, every piece
-  moving one way (a piece that runs back toward where it began reads as a
-  jump).
+  moving one way (one that runs back reads as a jump).
 - Key a travelling `set_light` after the camera: a `set_camera` `curve` also
   lands on the light's stretch it falls in.
 - A spotlight `add_lens` over the hero of a dense capture (ellipse, `dim`
@@ -172,8 +171,8 @@ tunes them).
 
 ## A demo of an app's features, taken apart
 
-The app's REAL interface taken apart and moved in 3D: the part in question
-lifts off the screen and reacts as a real thing would. Pieces come from
+The app's REAL interface moved in 3D: the part in question lifts off the
+screen and reacts as a real thing would. Pieces come from
 `rebuild_as_pieces` (above), lit by `set_light` under `set_camera`; each moves
 by `move_piece`, a part of a recording floats out with `lift_out`, the app
 sits in a device with `set_device`, and a beat from a screenshot is
@@ -183,14 +182,12 @@ sits in a device with `set_device`, and a beat from a screenshot is
    **Remaking someone's video?** Take its frames apart first
    (`contact_sheet`, then key frames close up), list every element and what
    it says, and rebuild each as a real piece; keep their words and order,
-   change only how it moves. A video in a series keeps the series' opening
+   change only how it moves. A series keeps its opening
    and closing lines word for word, each on its own slide, and each logo gets
    a slide of its own after them.
-2. **A motion per feature, never the same twice**, from how things move in
-   the world and fit to what the feature does: cards dealt from a deck, a
-   drawer sliding out, a door swinging on its hinge, tiles flipping down, a
-   key pressed, bars rising out of a chart, a menu springing up from its
-   button. Each is one `move_piece` call on the piece (`layer`, one piece a
+2. **A motion per feature, never the same twice**, as the real thing
+   would move: cards dealt, a drawer sliding out, a door on its hinge, tiles
+   flipping, a menu springing up from its button. Each is one `move_piece` call on the piece (`layer`, one piece a
    call): `move` `deal`, `drawer`, `hinge`, `flip`, `press`, `extrude`,
    `fly-to` (with `toDepth`), `spring-open` or `lift` (with `hold`, the
    seconds it stays up). Where a person's press is what the feature is about,
@@ -207,11 +204,10 @@ sits in a device with `set_device`, and a beat from a screenshot is
    left edge toward the camera, tiles flip down toward it, a dialog tips on
    its top edge), keep every plate a hair behind its pieces, and never
    animate the depth of words that have landed (they re-rasterise and hop).
-5. **Brand marks and typed lines.** Draw a logo from the brand's own artwork
-   in its current colours (never redraw it, never a one-colour version of a
-   colour mark) and bring it in the way the brand's own films do. A line that
-   types in has every letter laid out unseen from the start, so a centred
-   line never shifts as it grows; its I-beam cursor stays solid while typing,
+5. **Brand marks and typed lines.** Use the brand's own artwork in its
+   current colours, never redrawn, and bring it in as the brand's films do. A
+   line that types in has every letter laid out unseen from the start, so it
+   never shifts as it grows; its I-beam cursor stays solid while typing,
    blinks when idle, and waits a beat or two before a second line.
 6. **Check the beats before the whole.** `video_frame` each scene's key beats
    and a `contact_sheet` across them before you `watch_video` the whole reel.

@@ -157,7 +157,7 @@ extension ModelerSession {
     /// Panels taken out of what is in hand.
     var panelsTakenOut: [Int] {
         guard let t = finishInHand else { return [] }
-        return (body.finishes?[t]?.panels ?? [:]).filter { $0.value.gone == true }.keys.sorted()
+        return (body.finishes?[t]?.panels ?? [:]).filter { $0.value.gone == true }.keys.sorted() + (body.finishes?[t]?.rest == nil ? [] : [t])
     }
 
     func putBackSteps() -> [ModelerStep]? {

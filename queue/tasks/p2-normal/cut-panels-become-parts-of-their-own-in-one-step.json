@@ -1,0 +1,31 @@
+{
+  "id": "cut-panels-become-parts-of-their-own-in-one-step",
+  "title": "Cut panels become parts of their own in one step: cut a body once, then every panel is a named part that moves by itself",
+  "goal": "A person cuts shut lines into a smooth body and asks for parts. Each panel between the lines becomes its own closed part with a wall and rolled edges, named and grouped, ready to lift, swing or colour, while the gaps stay exactly as cut.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 145,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T02:15:12.266Z",
+  "updated": "2026-12-20T02:15:12.269Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found building the sports car (a-reel-of-a-highly-detailed-sports-car-being-bui, 2026-12-19). The only way today is a copy of the whole body per panel, each cut along its own lines, then {panel: id, only: true} and thicken (Scripts/sports-car/fit.mjs). Keeping one panel with `only` is there for agents, not in any menu.",
+  "acceptance": [
+    "Reproduce first: cut a door and a lid from one smooth body in the modelling view and try to move the door alone; the audit says what happens today",
+    "One command in the modelling view (menu, and the place the mock gives it) and one model_solid call turn all panels of a cut body, or the picked ones, into parts: one undo",
+    "Each part is closed with volume above 0, keeps its rolled edges, and every gap stays within 0.1 mm of what was cut, with tests",
+    "Names can be given in the same call; unnamed parts are numbered plainly, and they land in a group named after the body",
+    "A set of lines that parts the body only together is accepted in any order, or refused saying which line is missing",
+    "A body of 16 panels parts in under 10 s; today 38 copies of the body, each cut again, took 256 s on the sports car",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears queue/bin/follow-up-bar.md, and logged here if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T02:15:12.268Z",
+      "note": "created (manual)"
+    }
+  ]
+}
