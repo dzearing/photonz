@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T13:35:29.808Z",
-  "updated": "2026-12-20T20:54:10.269Z",
+  "updated": "2026-12-20T22:00:04.508Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20: \"I'd like to see other interesting reels exercising these things, rather than the same video over and over.\" Context: the sports car reel ran five drafts (closed at draft 5, queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4; audit queue/audits/2026-12-19-sports-car-build-draft-5.json lists what landed for glass, flare, hinges, the open-car orbit). Reuse those abilities, not that car. Read the memories in the skill on reels: plan each reel around a message, vary the format, no canned cursor or aurora (reels-must-communicate), agency bar. Sister tasks with their own subjects: three-showcase-objects-and-a-workflow-video-buil (house, furniture, speaker turntables) and the private block ad; do not duplicate those subjects. The hyper detailed sports car task (a-hyper-detailed-sports-car-built-only-with-the) is a modelling proof, not a reel; it does not need another car film.",
@@ -62,7 +62,12 @@
     {
       "t": "2026-12-20T20:54:10.268Z",
       "note": "Film 2 final posted: Keeper (34 s, 1080p), with the keeper's arm rebuilt from his shoulder after the user's note (before/after crops in the audit). reel-steady no pulses; floors ok but link (none by choice); -16.7 LUFS. Night shift's final is rendering."
+    },
+    {
+      "t": "2026-12-20T22:00:04.506Z",
+      "note": "Four new films, all final at 1080p on the Reels page, each its own subject, story and form, modelled and filmed only through the app's tools (Scripts/new-3d-reels/): The last note (music box, one take), Keeper (lighthouse at night, lamp flares the lens through its glass, the keeper waves from a rebuilt arm), Two hundred metres (diver's watch, six hard cuts, then a lantern fish answers the tick), Night shift (tin robot, one locked shot, a cupcake and a wink). Every film: reel-steady no move pulses, reel-floors ok except link (none by choice), -14 to -17 LUFS; full-size frames and stepped transitions in queue/audits/2026-12-20-new-3d-reels.json. App fixes with tests: rounded edges kept, keyed colour shows at once (two causes), flare through clear glass. Rail sparkle in a finished export logged on rendered-light-holds-still-from-frame-to-frame-n. Commits 8a30dfe2f, 555d991fc, 6b3d2b630; full test.sh green before the last."
     }
   ],
-  "started": "2026-12-20T16:46:29.776Z"
+  "started": "2026-12-20T16:46:29.776Z",
+  "completed": "2026-12-20T22:00:04.507Z"
 }
