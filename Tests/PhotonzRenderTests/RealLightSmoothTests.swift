@@ -102,6 +102,31 @@ struct RealLightSmoothTests {
         }
     }
 
+    // MARK: A draft has the finished frame's light
+
+    /// Where the dark floor mirrors the dark wall, which mirrors the
+    /// studio's boxes, and the wall itself, which always matched.
+    static let mirrored: [SpeckMeasure.Region] = [
+        .init(name: "floor left", x: 0.02, y: 0.80, w: 0.2, h: 0.18),
+        .init(name: "floor right", x: 0.78, y: 0.80, w: 0.2, h: 0.18),
+        .init(name: "floor middle", x: 0.25, y: 0.86, w: 0.5, h: 0.12),
+        .init(name: "floor far left", x: 0.02, y: 0.55, w: 0.18, h: 0.15),
+        .init(name: "floor far right", x: 0.80, y: 0.55, w: 0.18, h: 0.15),
+        .init(name: "wall", x: 0.05, y: 0.05, w: 0.9, h: 0.15),
+    ]
+
+    @Test func aDraftsFloorIsAsBrightAsTheFinishedFrames() throws {
+        let store = ImageStore()
+        let document = try Self.set(store: store)
+        let draft = SpeckMeasure(try Self.render(document, store: store, finished: false))
+        let finished = SpeckMeasure(try Self.render(document, store: store, finished: true))
+        for region in Self.mirrored {
+            let d = draft.mean(region), f = finished.mean(region)
+            print("[smooth] \(region.name): draft \(String(format: "%.1f", d)) finished \(String(format: "%.1f", f)), \(String(format: "%+.1f", (d / f - 1) * 100))%")
+            #expect(abs(d - f) <= f * 0.1, "\(region.name) is \(d) in a draft and \(f) finished")
+        }
+    }
+
     // MARK: What is not noise keeps its edge
 
     nonisolated(unsafe) static let tracer = LightTransport()

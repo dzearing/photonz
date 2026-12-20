@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T13:59:15.463Z",
-  "updated": "2026-12-19T14:57:23.816Z",
+  "updated": "2026-12-20T10:07:58.127Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found by triage 2026-12-18 at 75adaab3f while checking a framing report that turned out wrong.\n\nCommand: PHOTONZ_SPECK_DOC=/tmp/car/d1/sports-car-build.photonz PHOTONZ_SPECK_TAG=tri PHOTONZ_SPECK_MODES=export852,draft1920,export Scripts/test.sh --filter SpeckProbeTests/probe (writes /tmp/speck/tri-*.png; rebuild the document with Scripts/sports-car-reel.mjs if /tmp was cleared).\n\nOutput, mean brightness 0 to 255 (crop as a share of the frame x, y, w, h): floor in front right (.55 .68 .20 .08) draft 15.7, finished 852 53.0, finished 1920 52.9; floor right of the car (.78 .68 .20 .10) draft 23.3, finished 50.5 and 50.3; floor left (.02 .55 .15 .10) draft 14.4, finished 22.9 and 22.8; wall 88.4 against 89.2 and paint 65.7 against 66.5 match. Picture, draft left and finished right: queue/audits/2026-12-18-draft-floor-loses-studio-reflections.png.\n\nPartly old, partly new: the speckle task's own frames in /tmp/speck read the front-right floor at 24.9 in a draft before its change (base-draft.png) and 17.1 after it (fix5-draft.png), while the finished frame stayed at 53. So b9c153beb took about 30 per cent more light off a draft floor that was already under half as bright. Suspect, not run: a glossy reflection of the studio's small bright boxes is found by few of a draft's samples, and sharpPrep (LightTransport) then brings the pixels that did find one down to their neighbours.",
@@ -33,6 +33,28 @@
     {
       "t": "2026-12-19T14:57:23.815Z",
       "note": "seq 90 -> 40"
+    },
+    {
+      "t": "2026-12-20T08:29:02.891Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-20T08:42:41.537Z",
+      "note": "Reproduced on the sports car frame (44 s, 852 wide): front right floor 17.3 in a draft against 40.1 finished, right 24.9 / 51.8, left 14.4 / 23.4; wall 89.1 / 90.1 and paint 70.0 / 71.1 match. The suspect in the notes (speck removal) is NOT the main cause: with it off the draft still reads 22.5 / 31.1 / 15.1, and at 192 samples 27.7 / 37.7 / 15.3. Giving the draft the finished frame's 3 bounces instead of 1 closes it (39.4 / 51.5 / 23.1): the floor's light is the glossy floor mirroring the glossy wall mirroring the studio's boxes. But 3 bounces everywhere takes the frame from 0.127 s to 0.178 s (+40%), so the work is getting those bounces only where they matter."
+    },
+    {
+      "t": "2026-12-20T09:57:19.017Z",
+      "note": "Fixed in the tracer's shader: a draft's path now goes on to the finished frame's 3 bounces while every bounce so far was mirror-like; soft paths still stop at 1. Paid for by looking for very faint lights only as often as they are worth, and sending half the paths past the second mirror, both counted up to match. Draft now 39.3 / 51.4 / 22.9 against 40.1 / 51.8 / 23.4 finished; specks 0.000% on the floor; 0.133 s to 0.145 s a frame (+9%, four alternating runs of 40). Chose this over 3 bounces everywhere because that cost +40%."
+    },
+    {
+      "t": "2026-12-20T10:07:58.031Z",
+      "note": "Pictures looked at: the whole frame and the front right floor at full size, draft before, draft now and finished. Before: the long soft reflections are missing and the floor is nearly black. Now: they are there, in the same place and as bright as finished, with slightly rougher edges. Also matched at 12 s and 30 s and on the newer car film at 20 s and 60 s (floor left there was 1.5, now 32.7, finished 33.2). Scripts/test.sh passes. No skill change: nothing an agent calls changed. Left rough: a draft still follows soft light one bounce; no scene was found where a person would see it, so not filed."
+    },
+    {
+      "t": "2026-12-20T10:07:58.125Z",
+      "note": "A draft and the canvas now show a glossy floor's reflections as bright as the finished export. Sports car at 44 s, floor front right / right / left: 39.3 / 51.4 / 22.9 in a draft (was 17.3 / 24.9 / 14.4) against 40.1 / 51.8 / 23.4 finished. No specks on the floor, 9% longer a draft frame, finished frames unchanged. Held by RealLightSmoothTests, which fails on the old shader; full test suite passes. Audit: queue/audits/2026-12-20-draft-light.json"
     }
-  ]
+  ],
+  "started": "2026-12-20T08:29:02.890Z",
+  "completed": "2026-12-20T10:07:58.126Z"
 }

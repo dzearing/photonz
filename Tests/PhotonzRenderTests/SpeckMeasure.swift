@@ -76,6 +76,14 @@ struct SpeckMeasure {
         return out
     }
 
+    /// How bright a region is on average, in levels of 255 (sRGB).
+    func mean(_ region: Region) -> Double {
+        let (x0, y0, x1, y1) = bounds(region)
+        var sum = 0
+        for y in y0..<y1 { for x in x0..<x1 { sum += Int(code[y * width + x]) } }
+        return Double(sum) / Double(max((x1 - x0) * (y1 - y0), 1))
+    }
+
     private func bounds(_ region: Region?) -> (Int, Int, Int, Int) {
         guard let region else { return (4, 4, width - 4, height - 4) }
         let x0 = max(Int(region.x * Double(width)), 4), y0 = max(Int(region.y * Double(height)), 4)

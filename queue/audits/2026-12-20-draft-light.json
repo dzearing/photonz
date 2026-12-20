@@ -1,0 +1,25 @@
+{
+  "feature": "A draft shows the finished frame's light on its floor",
+  "epic": "modeler-3d",
+  "summary": "On a glossy studio floor, the canvas and a draft now show the broad soft reflections the finished export has. Beside the sports car the floor was under half as bright in a draft; it now reads within 3 per cent.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured offscreen, with no app window, on the sports car document of the report at 44 s: Scripts/test.sh --filter SpeckProbeTests/probe with PHOTONZ_SPECK_DOC set.",
+  "switched": {},
+  "try": [
+    { "do": "Open queue/reels/Sports car, parts fade in.photonz with File > Open.", "shot": "2026-12-20-draft-light-whole-frame-before-after-finished.png", "shotNote": "From the top: draft before, draft now, finished frame. Rendered from the older car document of the report, not a window capture." },
+    { "do": "Put the playhead at 1 minute and look at the floor left of the car." },
+    { "do": "Press Space and watch the floor while it plays.", "shot": "2026-12-20-draft-light-floor-right-before-after-finished.png", "shotNote": "The floor in front of the car at full size. From the top: draft before, draft now, finished frame." },
+    { "do": "Export a draft and a finished MP4 and compare the floor at the same moment.", "shot": "2026-12-20-draft-light-draft-and-finished-full-size.png", "shotNote": "Draft left, finished right, both 1920 wide." }
+  ],
+  "evaluate": [
+    "Does the draft's floor look like the finished film's floor?",
+    "Is the floor still free of static in the draft?",
+    "Does the canvas feel as quick as before on a lit scene?"
+  ],
+  "rough": [
+    "A draft frame of the car takes 9 per cent longer: 0.145 s against 0.133 s, four alternating runs of 40 frames each.",
+    "Mean brightness out of 255, draft before, draft now, finished: floor front right 17.3, 39.3, 40.1; floor right 24.9, 51.4, 51.8; floor left 14.4, 22.9, 23.4; wall 89.1, 89.1, 90.1; paint 70.0, 70.3, 71.1.",
+    "Specks on the floor and wall stay at 0.000 per cent. Grain on the floor rose by up to 0.3 levels of 255, and the edges of the long reflections are a little less smooth than in the finished frame.",
+    "While playing, the canvas uses a third of the samples: front right reads 38.6, and the wall is 4 per cent darker than finished, as it was before.",
+    "A light mirrored after a soft or rough bounce still goes one bounce in a draft, so a room lit mostly by light off matte walls can still read a little darker than finished."
+  ]
+}

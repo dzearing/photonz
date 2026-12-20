@@ -588,6 +588,25 @@ inline Hit intersectScene(float3 o, float3 d, float tMax, constant Solid *solids
 constant float PANE_ROUGH = 0.1;
 /// How many times one look may meet glass.
 constant uint GLASS_MEETINGS = 12;
+// How far a path from the eye goes on while every bounce so far was
+// mirror-like, in a draft as in a finished frame: a glossy floor mirrors the
+// glossy wall, which mirrors the studio's soft boxes, and a draft stopped at
+// the wall showed that floor less than half as bright as the export
+// (2026-12-18). A path that has gone soft stops at the quality's own count.
+constant uint MIRROR_BOUNCES = 3;
+// A draft pays for that with the work that shows least. A light that would
+// add less than this to a pixel (linear, as exposed) is looked for only as
+// often as it is worth, and counted up to match; and only this share of a
+// pixel's paths, spread evenly over its samples, go on past the second
+// mirror, counted up to match too. Neither makes a picture darker or
+// brighter, and a finished frame does neither.
+constant float FAINT_LIGHT = 0.02;
+constant float LAST_MIRROR_SHARE = 0.5;
+// What to count a light at once it is found, 0 not to look for it.
+inline float worthLooking(float3 c, float exposure, float pick) {
+    float p = max(c.r, max(c.g, c.b)) * exposure / FAINT_LIGHT;
+    return p >= 1 ? 1.0 : (pick < p ? 1.0 / p : 0.0);
+}
 /// Frosted glass the eye looks through (`frostEye`): glossy on its face, a
 /// mirror as smooth as clear glass's, and what is behind it seen dimmed to
 /// this share and blurred evenly across the pane afterwards (`frostBlur`),
@@ -1870,6 +1889,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     float frostId = -1;
     uint spp = max(u.quality.x, 1u);
     float clampMax = u.lens.w;
+    bool draft = u.quality.z < MIRROR_BOUNCES;
+    uint mirrorReach = max(u.quality.z, MIRROR_BOUNCES);
     // How wide a pixel is a metre away: a material's detail finer than a
     // pixel where it lands fades into its average.
     float pixelAngle = 2 * u.camPos.w / float(H);
@@ -1929,7 +1950,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         // gathered before it (`L0`, `Lb0`) stays where it is.
         bool frostEye = false;
         float3 L0 = float3(0), Lb0 = float3(0);
-        for (uint bounce = 0; bounce <= u.quality.z; ) {
+        for (uint bounce = 0; bounce <= mirrorReach; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
             float tEnd = h.t;
             if (first) {
@@ -1999,7 +2020,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     landed = true;
                 }
                 float off = 2 * fa.rad + 1e-4;
-                bool bouncesF = bounce < u.quality.z;
+                bool bouncesF = bounce < (soft ? u.quality.z : mirrorReach);
                 const float pdfF = 1.0 / (4 * PI);
                 float3 direct = float3(0);
                 for (uint li = 0; li < u.counts.y; li++) {
@@ -2030,7 +2051,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 direct += u.airColor.w * col * mix(0.35, 1.0, fa.h);
                 if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
                 if (soft) Lb += T * direct; else L += T * direct;
-                if (bounce == u.quality.z) break;
+                if (!bouncesF) break;
                 // On every way at once: a strand scatters light all round.
                 float2 r2 = rnd2(rng);
                 float z = 1 - 2 * r2.x, rr = sqrt(max(0.0, 1 - z * z)), phi = 2 * PI * r2.y;
@@ -2251,7 +2272,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float ac = m.coatRough * m.coatRough;
             float wSum = wDiff + wSpec + wCoat;
             wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
-            bool bounces = bounce < u.quality.z;
+            bool bounces = bounce < (soft ? u.quality.z : mirrorReach);
             // Light from each light, from a sample on it, through the scene.
             float3 direct = float3(0);
             for (uint li = 0; li < u.counts.y; li++) {
@@ -2274,6 +2295,9 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // Light under the surface reaches a little past where it
                 // turns from the light.
                 if (nl <= 0 && (m.subsurface <= 0 || nl <= -0.5 * m.subsurface)) continue;
+                float3 lit = ls.li * shade(n, v, ls.wi, m);
+                float keep = draft ? worthLooking(T * lit, u.lens.z, rnd(rng)) : 1.0;
+                if (keep <= 0) continue;
                 float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
@@ -2284,7 +2308,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                         + wCoat * pdfGGX(n, v, ls.wi, ac);
                     wl = misWeight(lightPdf(l, ls.wi, ls.dist), pb);
                 }
-                direct += ls.li * vis * shade(n, v, ls.wi, m) * exp(-u.air.x * toLight) * wl;
+                direct += lit * vis * exp(-u.air.x * toLight) * wl * keep;
             }
             direct += u.airColor.w * m.base * (1 - m.metal);
             if (bounce > 0) { float mx = max(direct.r, max(direct.g, direct.b)); if (mx > clampMax) direct *= clampMax / mx; }
@@ -2303,7 +2327,9 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 EnvSample es = sampleEnv(er, envTables, u);
                 float nl = dot(n, es.wi);
                 if (es.pdf > 0 && (nl > 0 || (m.subsurface > 0 && nl > -0.5 * m.subsurface))) {
-                    float3 vis = passes(p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                    float3 lit = envLook(envMap, es.wi, u) * shade(n, v, es.wi, m) / es.pdf;
+                    float keep = draft ? worthLooking(T * lit, u.lens.z, rnd(rng)) : 1.0;
+                    float3 vis = keep <= 0 ? float3(0) : passes(p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     if (max(vis.r, max(vis.g, vis.b)) > 0) {
                         float wl = 1.0;
                         if (bounces && nl > 0) {
@@ -2311,7 +2337,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                                 + wCoat * pdfGGX(n, v, es.wi, ac);
                             wl = misWeight(es.pdf, pb);
                         }
-                        envDirect = envLook(envMap, es.wi, u) * vis * shade(n, v, es.wi, m) * (wl / es.pdf);
+                        envDirect = lit * vis * (wl * keep);
                         if (bounce > 0) {
                             float mx = max(envDirect.r, max(envDirect.g, envDirect.b));
                             if (mx > clampMax) envDirect *= clampMax / mx;
@@ -2327,7 +2353,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // screen's own picture is kept apart (`shone`) and stays sharp.
             bool gleam = m.display && bounce == 0;
             if (soft || gleam) Lb += T * direct; else L += T * direct;
-            if (bounce == u.quality.z) break;
+            if (!bounces) break;
             // The next direction: a diffuse bounce, a glossy one, or the coat.
             // Where the eye first lands, the choice is shared evenly between a
             // pixel's samples (as the glass's is), so a lobe's share of them
@@ -2383,6 +2409,12 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             inGlass = inGlass && glassWindow > 0;
             meetings = 0;
             if (max(T.r, max(T.g, T.b)) < 1e-3) break;
+            if (draft && !soft && bounce >= 2) {
+                float turn = fract(float(pcg(gid.x * 104729u + gid.y * 7919u + 139u)) * (1.0 / 4294967296.0)
+                                   + float(sIdx + u.extra.y) * 0.7320508);
+                if (turn >= LAST_MIRROR_SHARE) break;
+                T /= LAST_MIRROR_SHARE;
+            }
             bounce++;
         }
         if (frostEye) {

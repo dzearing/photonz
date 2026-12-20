@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-20: a draft's floor has the finished film's light
+
+A draft and the canvas now show a glossy floor's reflections as bright as the
+export: light that has only met mirror-like surfaces is followed for three
+bounces in every quality (`MIRROR_BOUNCES` in `LightTransportShaders.swift`),
+paid for by looking for very faint lights only as often as they are worth. A
+draft frame of the sports car takes 9 per cent longer. Audit:
+`queue/audits/2026-12-20-draft-light.json`. Next: main's CI is still red on
+its own task; this run's failures are logged there.
+
 ## 2026-12-20: a sports car built panel by panel, and the app faults it found
 
 The car reel is done (draft 5, 69 s at 1080p, on the Reels page): 310 parts

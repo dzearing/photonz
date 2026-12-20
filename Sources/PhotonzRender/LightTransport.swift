@@ -22,6 +22,9 @@ public final class LightTransport {
     public struct Quality: Hashable, Sendable {
         public var samples: Int
         public var airSteps: Int
+        /// How many times light is followed on from where the eye lands. A
+        /// path that has only met mirror-like surfaces goes on to three
+        /// whatever this says (`MIRROR_BOUNCES` in the shader).
         public var bounces: Int
         /// Samples are run in passes of this many, so a long render never
         /// holds the graphics chip in one go.

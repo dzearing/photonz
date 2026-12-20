@@ -53,6 +53,17 @@ struct SpeckProbeTests {
         .init(name: "paintFlat", x: 0.5625, y: 0.407, w: 0.115, h: 0.056),
     ]
 
+    /// Where a draft's floor was darker than the finished frame's
+    /// (a-draft-of-a-lit-scene-shows-the-same-light-on-i), and the wall and
+    /// paint that matched: read as mean brightness, 0 to 255.
+    static let lit: [SpeckMeasure.Region] = [
+        .init(name: "floor front right", x: 0.55, y: 0.68, w: 0.20, h: 0.08),
+        .init(name: "floor right", x: 0.78, y: 0.68, w: 0.20, h: 0.10),
+        .init(name: "floor left", x: 0.02, y: 0.55, w: 0.15, h: 0.10),
+        .init(name: "wall", x: 0.34, y: 0.0, w: 0.18, h: 0.22),
+        .init(name: "paint", x: 0.56, y: 0.35, w: 0.18, h: 0.12),
+    ]
+
     static func report(_ tag: String, _ image: CGImage, secs: Double, tight: Bool = false) {
         let shot = SpeckMeasure(image)
         var line = "[speck] \(tag) \(image.width)x\(image.height) \(String(format: "%.2f", secs))s"
@@ -61,6 +72,7 @@ struct SpeckProbeTests {
             line += " | \(r?.name ?? "all") \(String(format: "%.3f", m.specks * 100))% g\(String(format: "%.2f", m.grain))"
         }
         print(line)
+        print("[speck] \(tag) brightness" + lit.map { " | \($0.name) \(String(format: "%.1f", shot.mean($0)))" }.joined())
     }
 
     @Test func measureFiles() throws {
