@@ -26097,3 +26097,18 @@
 {"t":"2026-12-20T16:35:12.481Z","ev":"task_note","id":"keyed-motion-through-several-keys-flows-at-an-ev"}
 {"t":"2026-12-20T16:35:12.561Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-20T16:35:43.783Z","ev":"task_done","id":"keyed-motion-through-several-keys-flows-at-an-ev","from":"in_progress","note":"Long moves glide: Auto Bezier works through set_keys, key_part and key_shape, and fly_camera flies through a stop with no hold. Cause of the car's stutter: the script's curve name was refused and swallowed, so every key eased. Full suite green on the fourth run; audit 2026-12-20-glide-through-keys.json, two clips on the Reels page."}
+{"t":"2026-12-20T16:46:29.779Z","ev":"task_started","id":"new-reels-that-show-off-the-new-3d-tools-each-a","title":"New reels that show off the new 3D tools, each a different subject and format, never the same film again","priority":"p1-high"}
+{"t":"2026-12-20T16:49:07.655Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
+{"t":"2026-12-20T17:10:16.313Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-20T17:46:03.352Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
+{"t":"2026-12-20T18:09:12.352Z","ev":"task_note","id":"the-full-test-run-never-fails-on-a-speed-budget"}
+{"t":"2026-12-20T18:49:13.156Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-20T19:14:49.663Z","ev":"task_created","id":"rendered-light-holds-still-from-frame-to-frame-n","priority":"p1-high","title":"Rendered light holds still from frame to frame: no sparkling pixels on thin rails, glints and edges in a moving film"}
+{"t":"2026-12-20T19:14:49.804Z","ev":"task_resequenced","id":"rendered-light-holds-still-from-frame-to-frame-n","from":475,"to":0.053}
+{"t":"2026-12-20T19:14:49.902Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
+{"t":"2026-12-20T19:16:24.119Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
+{"t":"2026-12-20T19:19:18.442Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
+{"t":"2026-12-20T19:44:22.404Z","ev":"task_note","id":"rendered-light-holds-still-from-frame-to-frame-n"}
+{"t":"2026-12-20T20:27:47.206Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
+{"t":"2026-12-20T20:54:10.270Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
+{"t":"2026-12-20T22:00:04.509Z","ev":"task_done","id":"new-reels-that-show-off-the-new-3d-tools-each-a","from":"in_progress","note":"Four new films, all final at 1080p on the Reels page, each its own subject, story and form, modelled and filmed only through the app's tools (Scripts/new-3d-reels/): The last note (music box, one take), Keeper (lighthouse at night, lamp flares the lens through its glass, the keeper waves from a rebuilt arm), Two hundred metres (diver's watch, six hard cuts, then a lantern fish answers the tick), Night shift (tin robot, one locked shot, a cupcake and a wink). Every film: reel-steady no move pulses, reel-floors ok except link (none by choice), -14 to -17 LUFS; full-size frames and stepped transitions in queue/audits/2026-12-20-new-3d-reels.json. App fixes with tests: rounded edges kept, keyed colour shows at once (two causes), flare through clear glass. Rail sparkle in a finished export logged on rendered-light-holds-still-from-frame-to-frame-n. Commits 8a30dfe2f, 555d991fc, 6b3d2b630; full test.sh green before the last."}
