@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T13:24:16.536Z",
-  "updated": "2026-12-20T02:10:41.289Z",
+  "updated": "2026-12-20T02:11:05.173Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"make a new reel using everything so far to model and texture a highly detailed sports car. consider the body, the mechanical parts, don't just draw a stick figure. and show it being built in an animation.\"\n\nNot the same as a-hyper-detailed-sports-car-built-only-with-the (seq 210), which is the later proof of the full car toolset (subdivision cages, panels, studio light) and waits on those tasks. This one is NOW, with what has landed: true wedges and Follow Path (96aac0d98), smooth objects, bevel, parts/groups/components, 3D on the timeline, glowing solids and frosted glass, material placement and photo materials (11b7217fb, 06a8b49ae; materials-go-on-any-part-of-a-model-and-lie-on-i is still in progress), the one-take camera flight. Its gaps list should feed the toolset tasks; the 210 task can reuse its brief and parts.\n\nNo real car brands (repo is public; also no copying a real model). Reels: read queue/reel-lessons.md and plugin/skills/photonz/recipes/reels.md first; judge at full size, never from 256 px sheets. The MCP may drive a stale /Applications/Photonz.app: use the probe or check the version. Big models: watch orbit and render time; if the part count makes the app crawl, that is a finding for big-models-stay-workable-a-parts-list-to-browse (seq 190).",
@@ -109,6 +109,10 @@
     {
       "t": "2026-12-20T02:10:41.288Z",
       "note": "USER 2026-12-19 18:10 on draft 4: \"the video has improved DRASTICALLY, but the glass in the windshield is non existant and doesnt have any reflection so it doesnt look glossy, the hood opening does not have any sort of interior cover so you see the wheel within, which is weird, parts of the engine are just cubes which feels super weird, the door window seems just floating there, when everything is open at the end, id love a 360 degree orbit around it before closing everything up and landing on it centered front\". Pictures: queue/audits/2026-12-19-user-car-engine-cubes.png (engine at 0:16: plain boxes), queue/audits/2026-12-19-user-car-door-window-floating.png (left door open, its window a pale slab left standing outside the body; front-right bonnet open showing the tub, the wheel and yellow suspension beside it). Two new acceptance items carry these. Suspects, not confirmed: the window is a separate part not keyed with the door hinge (or not in the door group); the windscreen glass may be too clear and missing the studio reflection (check Tinted Glass under the studio light vs the a-30-second-reel glass work)."
+    },
+    {
+      "t": "2026-12-20T02:11:05.172Z",
+      "note": "USER 2026-12-19 on draft 4: \"it also has a bit of graininess and im not sure why\". Found: draft 4 is 852x480 at 1.46 Mb/s, watched full screen on a 3456 px display (about 4x upscale plus compression). Suspect, not confirmed: most of the grain is the draft size; some may be render noise from the light (see rendered-light-is-smooth-no-static-or-speckle-on). Bar for the final: 1920x1080 or more at a bitrate with no visible blocking, and frame-to-frame noise on a still panel and the floor measured (mean pixel difference of two consecutive frames over a static region, crops at full size in the audit) so grain is gone, not just smaller."
     }
   ],
   "started": "2026-12-19T20:09:40.935Z"
