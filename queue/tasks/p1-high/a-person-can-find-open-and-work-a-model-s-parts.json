@@ -1,0 +1,35 @@
+{
+  "id": "a-person-can-find-open-and-work-a-model-s-parts",
+  "title": "A person can find, open and work a model's parts from the window: the car's 277 pieces read as a browsable list, and a door can be hinged and swung without an agent",
+  "goal": "When an agent builds a model from many parts (a car with doors, a bonnet, wheels), a person opening it should see those parts clearly, find any one by clicking it or its row, rename, hide and group them, and do the things the agent did by script: give a door its hinge and swing it,. Today the parts list exists but sits folded under the model's row in Layers, and the hinge and part keys exist only as agent tools.",
+  "epic": "modeling",
+  "priority": "p1-high",
+  "seq": 0.056,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T23:02:34.967Z",
+  "updated": "2026-12-20T23:02:45.758Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From the user, answering my review of the modelling experience. Item 3 there was: what the agent builds becomes something a person can browse, rename, hide and hinge. They said \"3 is interesting\". Correction to my answer: a parts list DOES exist. Sources/Photonz/Modeler/ModelPartRows.swift nests the parts under the model's row in Layers (LayersListView.swift:795), with click to pick, double click to enter, double click on the name to rename, eye and Option eye. Its context menu (ModelPartRows.swift:229) has only Make Component, Make Unique, Ungroup and Delete. My suspicion, NOT confirmed: in the user's screenshot (/private/tmp/photonz-playtest/car-finish/1b-modeler-sc.png) the right pane showed one row \"Car body\", so the list may be folded or hard to see at 277 parts. Reproduce before changing. Hinges: the agent's key_part takes hinge from/to (plugin/skills/photonz/recipes/modeling.md, Animating parts on a video). There is no hinge in the modeller UI (grep finds only PieceMoveRows.swift, which is the flat-piece Hinge move under Add Key, a different feature; reuse its wording if it fits). Part pick and carry: ModelerController+Parts.swift. Memory modeler-ux-bar: SketchUp's power, far fewer buttons, Shapr3D polish, UI in mock first. Keying parts on the timeline is owned by animate-inside-a-3d-model-on-the-timeline-parts, not this task; the hinge set here is the pivot that task asks for (\"a door hinge edge, picked with one click on an edge\"), so build it once and share it.",
+  "acceptance": [
+    "Reproduce first: open the finished sports car document (or rebuild it with Scripts/sports-car-reel.mjs into a probe document), open the modelling view, and record in the audit how a first-time person finds the parts list, how many clicks it takes to reach the left door's row, and what its right-click menu offers. Screenshot under queue/audits/.",
+    "The parts list is visible and readable on a 277-part model: groups shown by name (Body, Doors, Wheels, Engine), a filter or search field finds a part by name, and picking a part in the viewport scrolls its row into view. Measured: clicks from opening the modelling view to picking the left door by name, before and after, in the audit.",
+    "A picked part offers Set Hinge in the window (right-click menu and the Properties pane): the person clicks two points on an edge, and a turn handle or a degrees field swings the part about that hinge, one undo step. Same rule as the agent's key_part hinge (positive is anticlockwise from the to end), kept on the part afterwards.",
+    "The part row's right-click menu gains Rename, Hide, Show Only This, Group, and Set Hinge, matching the Layer menu's wording.",
+    "Built in the modelling mock first (docs/design/mocks, the modelling view page), coordinated with task the-modelling-mock-plans-the-car-toolset-before, then in the Next release.",
+    "A walk in the set covers the journey: open a parts model, find a door by name, hinge it and swing it, undo. It replaces a retired walk under the ceiling of 60.",
+    "Audit under queue/audits/ with before and after screenshots and the measured click counts. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T23:02:34.969Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-20T23:02:45.757Z",
+      "note": "seq 4120 -> 0.056"
+    }
+  ]
+}

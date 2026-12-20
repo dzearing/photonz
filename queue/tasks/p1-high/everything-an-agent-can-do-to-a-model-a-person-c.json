@@ -1,0 +1,35 @@
+{
+  "id": "everything-an-agent-can-do-to-a-model-a-person-c",
+  "title": "Everything an agent can do to a model, a person can do from the modelling window",
+  "goal": "Agents build models with many modelling steps (cut a panel with an even gap, hinge a door, follow a path, shell, crease, bridge, join surfaces). A person in the modelling view should be able to reach every one of them from a tool, a right-click menu or the menu bar, with a name they can find. Today several exist only as agent steps or as commands with no button or menu.",
+  "epic": "modeling",
+  "priority": "p1-high",
+  "seq": 0.058,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T23:02:35.245Z",
+  "updated": "2026-12-20T23:02:45.932Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From the user, answering my review of the modelling experience. Item 5 there was: every agent modelling tool gets a reachable place in the window, starting with cut panel, hinge and follow path. They said \"5 yes please\". The person-facing command list is in plugin/skills/photonz/recipes/modeling.md under The modelling view a person sees (modeler_cut_panel, modeler_soften_edge, modeler_put_panels_back, modeler_shell, modeler_bridge, modeler_crease, modeler_meet and more exist as run_command commands); not confirmed which of these have a menu row or button today, that is the inventory's job. The right-click menu seen on 2026-12-18 offered Divide, Follow Path U, Reverse Faces, Make Smooth, Delete (queue/audits/2026-12-18-modeler-delete-line-menu-sc.png). Hinge on a part overlaps the parts task filed alongside this one: that task owns Set Hinge; this one only checks it is reachable. Trap: memory modeler-ux-bar asks for far fewer buttons than SketchUp, so reach most of these through menus and the pick's right-click, not new tool bar icons.",
+  "acceptance": [
+    "Inventory first, measured: list every model_solid step and every modeler_* command an agent can call (plugin/skills/photonz/recipes/modeling*.md and the MCP tool schema) against where a person reaches each one in the window (tool bar, right-click menu, menu bar, key, Properties pane, or nowhere). Write the table into the audit with a count of how many have no place a person can find.",
+    "Every one marked nowhere gets a reachable place: a right-click menu row on the pick it acts on, a menu bar row under a Model menu, and its key when it has one, each named in plain words. Start with cut panel, soften edge, put panels back, follow path, hinge, shell, bridge, crease and meet.",
+    "Each command a person reaches asks for what it needs in place (a distance, a count, a gap) with a sensible default, never a hidden value, and lands as one undo step that matches what the agent step produces on the same pick. A unit test per command compares the two.",
+    "A Model menu in the menu bar lists every modelling command by family (Draw, Shape, Smooth, Surfaces, Parts), each greyed out with a reason when the pick does not fit it, so a person can browse what exists.",
+    "The inventory table is kept as a unit test that fails when a new agent modelling step lands with no place in the window, so this does not drift again.",
+    "Placement follows the modelling mock (the-modelling-mock-plans-the-car-toolset-before decides where each family lives); built in Next.",
+    "Audit under queue/audits/ with the before and after inventory table and screenshots of the new menus. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T23:02:35.247Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-20T23:02:45.931Z",
+      "note": "seq 4140 -> 0.058"
+    }
+  ]
+}

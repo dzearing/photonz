@@ -1,0 +1,35 @@
+{
+  "id": "the-modelling-properties-pane-speaks-plainly-wha",
+  "title": "The modelling Properties pane speaks plainly: what is picked and what you can do with it, not raw coordinates",
+  "goal": "When a person picks an edge, face, part or smooth body in the modelling view, the Properties pane should say what it is in plain words and show the few values that matter for it (a length, a size, how round its corners are), each one editable, plus the actions that fit. Today it shows things like \"Ends -2, 0, 2.5 to 2, 0, 2.5 m\" and \"Thickness 0 mm, Finish: As Made\", which read like debug output.",
+  "epic": "modeling",
+  "priority": "p1-high",
+  "seq": 0.057,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T23:02:35.100Z",
+  "updated": "2026-12-20T23:02:45.839Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "From the user, answering my review of the modelling experience. Item 4 there was plain-language properties; they said \"4 sounds good\". Evidence: queue/audits/2026-12-18-modeler-delete-line-menu-sc.png shows an edge picked with \"Edge Length 4 m\" and its Ends as raw coordinates; /private/tmp/photonz-playtest/car-finish/1b-modeler-sc.png shows Model Smooth with size, Thickness, Finish and Units. The pick inspector lives in Sources/Photonz/Modeler/ModelerPickInspector.swift; finish rows in ModelerFinishRows.swift. Not confirmed: which fields are editable today. Coordinate with the-modelling-mock-plans-the-car-toolset-before (mock first) and with the parts task filed alongside this one (Set Hinge on a part).",
+  "acceptance": [
+    "Reproduce first: pick each of an edge, a flat face, a whole part, a smooth body and nothing, on a box and on the sports car, and screenshot the Properties pane for each into queue/audits/. List every field shown and mark which ones a first-time person could not explain.",
+    "Each pick kind shows a plain heading (Edge, Face, Part: Left Door, Smooth body) and only the values that matter, typed in the document's units: an edge its length; a face its width, height and area; a part its size and position; a smooth body its smoothness. Raw end coordinates move behind a disclosure (Details) rather than leading.",
+    "Every shown value is editable in place and lands as one undo step (typing a new edge length moves its far end; typing a face's size resizes it) where the model supports it; a value it cannot change reads as plain text, never a dead field.",
+    "Fields with no meaning for the pick are hidden, not shown at zero (no Thickness 0 mm on a solid that has no shell; Finish only when a finish is set or the person opens it).",
+    "Each pick kind lists the two or three actions that fit it as buttons under its values (an edge: Divide, Round; a face: Push Pull, Offset; a part: Set Hinge, Make Component), the same commands as its right-click menu.",
+    "Built in the modelling mock first, then in Next. Every label obeys the copy rules: no em dashes, short plain words.",
+    "Audit under queue/audits/ with before and after screenshots for every pick kind. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T23:02:35.102Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-20T23:02:45.838Z",
+      "note": "seq 4130 -> 0.057"
+    }
+  ]
+}

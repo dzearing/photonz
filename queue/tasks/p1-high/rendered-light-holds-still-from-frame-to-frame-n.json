@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.053,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T19:14:49.659Z",
-  "updated": "2026-12-20T19:44:22.403Z",
+  "updated": "2026-12-20T22:11:57.772Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20 on the lighthouse reel, marked screenshot queue/audits/2026-12-20-user-lighthouse-rail-flicker.png (\"Grain flickers with no anti aliasing to smooth it out\"): \"there are serious lighting issues where small reflections flicker pixels off and on causing noise rather than smooth, consistent lighting. It is quite irritating and distracting.\" REPRODUCED by intake: four consecutive frames from 22 s, gallery crop scaled up, queue/audits/2026-12-20-lighthouse-rail-4-frames.png: the rail's glints appear, vanish and reappear in different places frame to frame. The film is 1280x720. A SHIPPED TASK MISSED THIS: rendered-light-is-smooth-no-static-or-speckle-on (b9c153beb, 2026-12-17) measured specks within single stills (share of pixels above the 9x9 median), never across frames, and its denoise (LightTransport sharpPrep/sharpAtrous) may itself make the sparkle pop on and off as a pixel's samples change each frame: a SUSPECT, check it. Also check whether each frame reseeds its random samples (noise that differs per frame shimmers; the fix is not identical noise either, which crawls on moving parts). The user's crop also shows stair-stepped edges on the lamp room glass and the gallery deck: check the samples per pixel and the pixel filter on edges.",
@@ -34,6 +34,11 @@
     {
       "t": "2026-12-20T19:44:22.402Z",
       "note": "Also in a finished export, not only a draft: Keeper at 1080p, quality high (the lighthouse film, 1618 s to render). Four neighbouring frames from 30.0 s of the gallery rail in front of the keeper, queue/audits/2026-12-20-keeper-final-rail-4-frames.png: white, orange and red specks along the thin rails and the coat's edge land on different pixels each frame. To reproduce: node Scripts/new-3d-reels/lighthouse.mjs build <folder>, then film <folder> --export final (night-sky.py makes the sky first, see lighthouse-film.mjs)."
+    },
+    {
+      "t": "2026-12-20T22:11:57.771Z",
+      "note": "claimed by go loop"
     }
-  ]
+  ],
+  "started": "2026-12-20T22:11:57.770Z"
 }
