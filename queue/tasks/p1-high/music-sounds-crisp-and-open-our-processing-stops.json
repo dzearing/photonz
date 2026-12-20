@@ -4,16 +4,17 @@
   "goal": "The music Photonz makes and exports keeps the clarity the model gives it and gets brighter, not darker: no step after the model takes the top end away or squeezes the life out of it, the top end is restored where the model is dull, and a finished video carries the sound at a high bit rate.",
   "epic": "video-audio",
   "priority": "p1-high",
-  "seq": 500,
+  "seq": 0.0542,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.426Z",
-  "updated": "2026-12-18T13:59:30.784Z",
+  "updated": "2026-12-20T13:36:35.690Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-10: \"i'm feeling like the music is consistently disappointing to me. There are numerous redundant tracks, the sound is often fuzzy, low bit rate, overcompressed, muffled and not crisp and high quality. I'm wondering whhere the gap is - is it the model, is it the processesing, are there better solutions...\" Measurements: queue/audits/2026-12-10-music-fidelity-intake.md. Master: Scripts/music-model/master.py master() (chain 'four', per genre references). Export: Sources/PhotonzMedia/VideoExporter.swift writeSound uses AVAssetExportPresetAppleM4A (default bit rate). Preset fits: Sources/PhotonzCore/MusicPresetFit.swift and the fit renderer; research flagged presets/listen-2026-12-02/fits ambient-15/-30/-45 vs source-ambient. Do not re-add a loudness war: the references are the bar, not louder.",
   "acceptance": [
+    "USER 2026-12-20, first: find and fix the distortion on loud passages (\"clipping and staticy noise\") in the sports car reel draft 5 score, take 1 of ~/Library/Application Support/Photonz/Music/music-20261219-211640 (and its stems). Reproduce first by ear and by measurement, name the stage that adds it (model output, stems split and remix, master, fit, export) with a before and after per stage at the loud spots, fix it, and prove it on that cue and two other loud cues: no audible crackle on the loud parts, judged by ear with the crops of the loud seconds in the audit",
     "Stage by stage on the same seeds (electronic, epic, piano, ambient, dance at 30 s and fitted to 15 and 45 s): the intake metrics script run after every stage (model, arrange and shape, stems split and remix, fit to length, each master stage, file write, video export). The audit tables what each stage changed; any stage taking more than 1 dB from the share above 8 kHz or more than 30 percent of the loudness range is fixed or justified.",
     "The fit to length path no longer loses the top end: fitted ambient 15, 30 and 45 s cues within 1.5 dB of their source above 9 kHz (research found 10 to 25 dB lost).",
     "The master is matched to each genre's references without crushing it: loudness range at least 70 percent of the raw take's, integrated loudness within 1 LU of the genre's reference median (never louder than its loudest reference), and the share above 8 kHz within 6 dB of the genre's reference median where the model gives anything up there.",
@@ -143,6 +144,14 @@
     {
       "t": "2026-12-18T13:59:30.783Z",
       "note": "seq 390 -> 500"
+    },
+    {
+      "t": "2026-12-20T13:36:35.603Z",
+      "note": "USER 2026-12-20 on the sports car reel draft 5 (queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4): \"the audio of the last car reel also had some really obvious sound compression issues on the loud parts - clipping and staticy noise\". Intake measured, NOT the cause yet: the exported MP4 audio (AAC 48 kHz, 160 kb/s, below the 256 this task demands) peaks at -1.9 dBFS with flat factor 0 and 2 peak samples, so no hard digital clipping at export; the placed take music-20261219-211640-1.wav (16 bit 44.1 kHz) peaks -1.24 dBFS, flat factor 0. Its stems (bass, chords, drums) each peak between -1.0 and -1.5 dBFS and sum to the same -1.24 peak. So the crackle is not flat-topped clipping in the file: suspects are the model output itself, soft clipping or limiting in the master chain (Scripts/music-model/master.py) that leaves no flat tops, or the remix of stems that are each normalised near full scale before mixing. The reel set its volume to -1.6 dB (Scripts/sports-car-reel.mjs level()). Generated with make_music, 3 takes, prompt about struck metal, brass swell. Moved to the front."
+    },
+    {
+      "t": "2026-12-20T13:36:35.689Z",
+      "note": "seq 500 -> 0.0542"
     }
   ],
   "started": "2026-12-10T16:00:40.184Z",
