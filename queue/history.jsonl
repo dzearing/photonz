@@ -26081,3 +26081,13 @@
 {"t":"2026-12-20T14:20:04.236Z","ev":"task_resequenced","id":"the-canvas-size-row-shows-its-whole-labels-in-a","from":800,"to":840}
 {"t":"2026-12-20T14:20:29.852Z","ev":"triage","summary":"0 merged, 0 dropped, 0 reset, 1 moved p1 to p2 (long lit export, did not reproduce on a draft), 2 rewritten, 5 logged, 131 renumbered; 177 open before and after"}
 {"t":"2026-12-20T14:20:29.880Z","ev":"digest","file":"2026-12-20.md"}
+{"t":"2026-12-20T14:20:58.802Z","ev":"task_started","id":"music-sounds-crisp-and-open-our-processing-stops","title":"Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it","priority":"p1-high"}
+{"t":"2026-12-20T14:26:55.909Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-20T15:10:44.686Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-20T15:10:44.785Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-20T15:10:44.871Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-20T15:10:44.952Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-20T15:10:45.037Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-20T15:10:53.338Z","ev":"task_pending","id":"music-sounds-crisp-and-open-our-processing-stops","from":"in_progress","note":"Crackle on loud parts fixed and measured clean; waiting on your ear (Reels page: the car film with a clean score; Listen page: Clean loud parts)"}
+{"t":"2026-12-20T15:10:59.006Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":10,"to":500}
+{"t":"2026-12-20T15:10:59.086Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
