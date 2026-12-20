@@ -574,7 +574,7 @@ public enum ModelerViewport {
                 ?? LitMaterial(colorHex: colourHex, roughness: 0.55)
             let picture = wearing.picture.flatMap { dress.pictures[$0] }
             if picture != nil { worn = LitMaterial(colorHex: "#000000", roughness: 0.2) }
-            worn = worn.bounded
+            worn = worn.bounded.dulledByWear
             let rgb = worn.rgb
             material.diffuse.contents = CGColor(srgbRed: CGFloat(rgb.x), green: CGFloat(rgb.y), blue: CGFloat(rgb.z),
                                                 alpha: 1)

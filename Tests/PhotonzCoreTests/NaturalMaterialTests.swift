@@ -257,4 +257,23 @@ struct NaturalMaterialTests {
         #expect(black.ior < dark.ior && dark.ior < mid.ior)
         #expect(mid.subsurfaceHex == LitColor.hex(LitColor.rgb("#6B6B6B").mixed(with: Vec3(1, 1, 1), by: 0.45)))
     }
+
+    /// Seen from too far off to read as smudges, wear is a polish a little
+    /// duller all over, and a mirror stays a mirror.
+    @Test func wearFromAfarDullsThePolishALittle() {
+        let plain = LitMaterial(colorHex: "#FFFFFF", roughness: 0.3)
+        #expect(plain.dulledByWear == plain)
+        var worn = NaturalMaterial.brushedAluminum.material(tintHex: nil).bounded
+        let by = (worn.surface?.wear ?? 0) * LitSurface.smudgeShare * LitSurface.smudgeDulls
+        #expect(by > 0.02)
+        #expect(abs(worn.dulledByWear.roughness - worn.roughness - by) < 1e-9)
+        worn.surface?.wear = 0
+        #expect(worn.dulledByWear == worn)
+        var layers = LitSurface()
+        layers.wear = 1
+        let mirror = LitMaterial(colorHex: "#FFFFFF", roughness: 0.18, surface: layers)
+        #expect(mirror.dulledByWear.roughness == 0.19)
+        let glass = LitMaterial(colorHex: "#FFFFFF", roughness: 0.03, transmission: 1, surface: layers)
+        #expect(abs(glass.dulledByWear.roughness - 0.084) < 1e-9)
+    }
 }

@@ -438,6 +438,12 @@ body's own. `ModelerFinish*.swift`, `ModelerSheet.swift`,
 * **Textured** lights the model from the same environment and floor, measured
   against the traced picture over the bodies (`TexturedStudioTests`, under 5
   percent for every car material). It draws no mirror image in the floor.
+* **Wear is drawn only where it is seen big enough** (`wearAt`,
+  `spansEnough`). A smudge (14 mm) shows from 30 pixels across and is whole
+  at 110; smaller, the surface is its average, a little duller all over
+  (`LitMaterial.dulledByWear`, which Textured uses too). Drawn a dozen pixels
+  across it tore every highlight's edge, and no number of samples or amount
+  of clean-up could mend it. Held by `HighlightEdgeTests`.
 * **Gotcha, tracer.** Two choices made by one sample sequence are not
   independent: glass picked reflect or bend, then the floor picked coat or
   paint, off the same golden ratio run, so soft boxes mirrored twice were salt

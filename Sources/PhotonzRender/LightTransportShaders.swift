@@ -1,3 +1,5 @@
+import PhotonzCore
+
 // The graphics-chip side of the real-light renderer (`LightTransport`),
 // compiled from source when the renderer is first made, so the package needs
 // no Metal compiler at build time.
@@ -1338,6 +1340,14 @@ inline Detail detailAt(int kind, float3 q, float3 nq, float scale) {
 /// greys it where dust sits (`dust`, 0 to 1).
 struct Wear { float rough; float dust; };
 
+/// How much of a mark `size` metres across is drawn where a pixel is
+/// `footprint` metres wide: none under 30 pixels, whole from 110.
+inline float spansEnough(float size, float footprint) {
+    return smoothstep(30.0, 110.0, size / max(footprint, 1e-7));
+}
+/// What `wearAt`'s smudges come to on average, over the whole surface.
+constant float SMUDGE_DULLS = \#(LitSurface.smudgeDulls);
+constant float SMUDGE_MEAN = \#(LitSurface.smudgeShare);
 /// A worn surface at `q` (metres, the solid's own frame, `nq` its facing
 /// there): smudges in its polish a centimetre or so across, fine scratches
 /// a few millimetres long that catch the light, and the odd speck of dust
@@ -1347,26 +1357,33 @@ struct Wear { float rough; float dust; };
 inline Wear wearAt(float3 q, float3 nq, float footprint, float wear, float up) {
     Wear w; w.rough = 0; w.dust = 0;
     // Smudges: finger-sized blotches where the polish is dulled, and a
-    // broad unevenness under them. The fine part goes where a pixel is
-    // wider than it.
-    float fineFade = saturate((0.004 / max(footprint, 1e-7) - 1) * 0.5);
-    float smudge = vnoise(q * 70.0) * mix(1.0, 0.65, fineFade) + vnoise(q * 190.0 + 4.0) * 0.35 * fineFade;
-    float broad = vnoise(q * 18.0 + 9.0);
-    // A smudge only a few pixels across is no smudge: it tore the edge of
-    // every highlight on a thing as big as a car into blotches.
-    float smudgeFade = saturate((0.014 / max(footprint, 1e-7) - 9) / 4);
-    float broadFade = saturate((0.055 / max(footprint, 1e-7) - 10) / 20);
-    w.rough += wear * (0.2 * smoothstep(0.45, 0.8, smudge) * smudgeFade + 0.08 * (broad - 0.5) * broadFade);
+    // broad unevenness under them. Each is drawn only where it spans enough
+    // pixels to read as a smudge (`spansEnough`). Smaller, it is its average:
+    // a polish a little duller all over. Drawn a dozen pixels across, smudges
+    // tore the edge of every bright highlight into blotches, whatever the
+    // samples (a 2 m hull, 2026-12-20).
+    float smudged = SMUDGE_MEAN;
+    float seen = spansEnough(0.014, footprint);
+    if (seen > 0) {
+        float fine = spansEnough(0.0053, footprint);
+        float smudge = vnoise(q * 70.0) * mix(1.0, 0.65, fine) + (fine > 0 ? vnoise(q * 190.0 + 4.0) * 0.35 * fine : 0.0);
+        smudged = mix(SMUDGE_MEAN, smoothstep(0.45, 0.8, smudge), seen);
+    }
+    float broadSeen = spansEnough(0.055, footprint);
+    float broad = broadSeen > 0 ? (vnoise(q * 18.0 + 9.0) - 0.5) * broadSeen : 0.0;
+    w.rough += wear * (SMUDGE_DULLS * smudged + 0.08 * broad);
     // Scratches: cells 4 mm across on the face the solid turns to most, a
     // line through some of them each in its own direction, a part of its
-    // length, 60 microns wide: a pixel shows the share of it it covers.
+    // length, 60 microns wide: a pixel shows the share of it it covers, and
+    // none of a scratch only three or four pixels long, which is grain.
     float3 an = abs(nq);
     float2 uv = an.x > an.y && an.x > an.z ? q.yz : (an.y > an.z ? q.xz : q.xy);
     const float cellSize = 0.004, width = 0.00006;
     float px = max(footprint, width);
+    float scratched = saturate((cellSize / px - 4) / 8);
     float2 cell = floor(uv / cellSize);
     float cover = 0;
-    for (int j = -1; j <= 1; j++) {
+    for (int j = -1; j <= 1 && scratched > 0; j++) {
         for (int i = -1; i <= 1; i++) {
             float2 c = cell + float2(i, j);
             float h1 = hash3(float3(c, 1.7)), h2 = hash3(float3(c, 5.3)), h3 = hash3(float3(c, 9.1));
@@ -1383,10 +1400,12 @@ inline Wear wearAt(float3 q, float3 nq, float footprint, float wear, float up) {
             cover = max(cover, line * (width / px) * (0.35 + 0.65 * h3) * (1 - smoothstep(0.3, 0.5, along)));
         }
     }
-    w.rough += wear * 0.7 * cover;
+    w.rough += wear * 0.7 * cover * scratched;
     // Dust: a speck a fifth of a millimetre across in a few 2 mm cells, on
-    // what faces up.
-    if (up > 0.2) {
+    // what faces up; none where a speck is a small part of a pixel, where it
+    // is static.
+    float dusty = 1 - smoothstep(0.0003, 0.0008, px);
+    if (up > 0.2 && dusty > 0) {
         float3 dc = floor(q / 0.002);
         float hd = hash3(dc + 3.3);
         if (hd < 0.06 * wear) {
@@ -1394,7 +1413,7 @@ inline Wear wearAt(float3 q, float3 nq, float footprint, float wear, float up) {
             float r = 0.00006 + 0.00012 * hd / max(0.06 * wear, 1e-4);
             float dist = length(q - at);
             float share = min(1.0, (r * r) / (px * px));
-            w.dust = (1 - smoothstep(max(r, px * 0.5), max(r, px * 0.5) * 1.6, dist)) * share * smoothstep(0.2, 0.7, up);
+            w.dust = (1 - smoothstep(max(r, px * 0.5), max(r, px * 0.5) * 1.6, dist)) * share * dusty * smoothstep(0.2, 0.7, up);
         }
     }
     return w;

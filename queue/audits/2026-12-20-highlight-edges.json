@@ -1,0 +1,43 @@
+{
+  "feature": "Clean edges on bright highlights",
+  "epic": "modeler-3d",
+  "summary": "A bright highlight on glossy paint now has a clean, soft edge, on the canvas and in an export. The ragged blotches were smudges drawn into the paint itself, too small on screen to read as smudges.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Measured on the same boat hull, fender and hood the problem was found on, at 1280 wide. Export time per 720p frame: 0.5 to 1 percent shorter than before.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Make a model with a curved side, give it Glossy Plastic, and turn Light on with Kind set to Window.",
+      "shot": "2026-12-20-highlight-edges-hull.png"
+    },
+    {
+      "do": "Look at the edge of the white highlight on the canvas at 100 percent.",
+      "shot": "2026-12-20-highlight-edges-fender.png"
+    },
+    {
+      "do": "Export it as a high quality MP4 and pause on the same highlight.",
+      "shot": "2026-12-20-highlight-edges-hull-export.png"
+    },
+    {
+      "do": "Look at a broad highlight on a flatter panel, such as a car's hood: it was clean before and has not changed.",
+      "shot": "2026-12-20-highlight-edges-hood.png"
+    },
+    {
+      "do": "Push the camera in until the model's surface fills the frame: smudges and fine scratches appear as you get close."
+    },
+    {
+      "do": "See what caused it: 4,096 light samples with the noise clean-up off is still torn, and taking the smudges out fixes it.",
+      "shot": "2026-12-20-highlight-edges-cause.png"
+    }
+  ],
+  "evaluate": [
+    "Does the highlight on the hull now read as polished paint?",
+    "Is the soft edge about right, or would you like glossy plastic to look sharper?",
+    "When you push in close, do the smudges still read as a handled object, or would you rather new paint had none?"
+  ],
+  "rough": [
+    "Cause: neither too few light samples nor the noise clean-up. The edge strayed 6.5 pixels from a smooth curve with 48 samples, 7.5 with 4,096 and the clean-up off, and 0.9 with the smudges off.",
+    "Now: 0.7 pixels in an export and 0.6 in a still. The canvas's quick look is 1.4, close to the 1.5 bar, because it has only 12 samples a pixel; up close you can see slight fuzz along the edge.",
+    "Worn metal and plastic seen from a normal distance now look evenly a little duller instead of blotchy. Smudges only show in close-ups, where a real one bends a highlight's edge by about 2 pixels.",
+    "The pictures are the app's own renders of the canvas and the export, not photographs of the window."
+  ]
+}

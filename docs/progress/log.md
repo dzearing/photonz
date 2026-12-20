@@ -25025,3 +25025,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Draft 4 is the same picture under a wooden marimba score at the same tempo, so no landing moved. It waits on the user's notes; nobody has heard it yet.
 - An exported video's sound plays 44 ms late in players built on ffmpeg (known task), and a long lit export holds every frame's 3D scene until it ends, about 20 GB here (filed).
 - `recipes/reel-edit.md` now says to name instruments the picture is made of and compare several scores under one cut.
+
+## 2026-12-20: bright highlights on glossy paint have clean edges (go loop)
+
+- The ragged blotches were neither too few light samples nor the noise clean-up: at 4,096 samples with the clean-up off they were still there. They were the paint's own smudges (14 mm patches of duller polish) drawn about 14 pixels across on a 2 m hull.
+- A smudge is now drawn only where it spans 30 pixels or more (whole at 110); anywhere else the surface wears its average. Scratches three or four pixels long and dust far smaller than a pixel go too. Textured wears the same average.
+- The hull's highlight strays 0.71 px from a smooth curve in an export (6.55 before) and 1.36 in the canvas's quick look (6.45). `HighlightEdgeTests` on the hull itself (`Fixtures/glossy-hull.photonz`).
+- Perf: a 720p export frame is 0.5 to 1 percent faster on the chip (hull 352.3 to 350.7 ms, fender 340.8 to 337.3, hood 296.9 to 294.2).
+- Gotcha: to tell sampling noise from something drawn in the surface, trace at thousands of samples with `smoothsSharpLight` and `smoothsBouncedLight` off. What is left is real. Audit: `queue/audits/2026-12-20-highlight-edges.json`.

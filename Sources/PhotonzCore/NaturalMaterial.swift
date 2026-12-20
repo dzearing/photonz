@@ -211,6 +211,31 @@ public struct LitFibre: Hashable, Codable, Sendable {
     }
 }
 
+extension LitSurface {
+    /// How much duller a smudge leaves the polish of a wholly worn surface,
+    /// as roughness, and how much of a surface smudges cover on average. A
+    /// smudge is drawn only where it is seen big enough to read as one
+    /// (`spansEnough` in the trace); anywhere else a worn surface is this
+    /// much duller all over.
+    public static let smudgeDulls = 0.2
+    public static let smudgeShare = 0.27
+}
+
+extension LitMaterial {
+    /// The material as its wear leaves it seen from too far off to tell one
+    /// smudge from another. A mirror stays a mirror, as in the trace.
+    public var dulledByWear: LitMaterial {
+        guard var layers = surface, let wear = layers.wear, wear > 0 else { return self }
+        let by = wear * LitSurface.smudgeDulls * LitSurface.smudgeShare
+        let edge = transmission > 0 ? 0.1 : 0.2
+        var m = self
+        m.roughness = min(roughness + by, roughness < edge ? max(edge - 0.01, roughness) : 1)
+        layers.coatRoughness = min(layers.coatRoughness + by, 1)
+        m.surface = layers
+        return m
+    }
+}
+
 /// The layers of a real surface beyond the base colour, roughness, metal,
 /// coat and transmission of its `LitMaterial`.
 public struct LitSurface: Hashable, Codable, Sendable {
