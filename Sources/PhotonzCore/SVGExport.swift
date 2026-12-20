@@ -553,6 +553,9 @@ public enum SVGExport {
             case .bloom(let bloom):
                 guard bloom.paints else { continue }
                 return .beyondSVG("it wears a bloom")
+            // Drawn only in a lit room, which no SVG has.
+            case .sparks:
+                continue
             case .colorGrade(let grade):
                 guard grade.paints else { continue }
                 return .beyondSVG("it wears a color grade")

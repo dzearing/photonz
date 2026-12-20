@@ -437,6 +437,8 @@ public enum EffectStyleNaming {
             return "Color grade • \(warmth > 0 ? "+" : "")\(warmth) • \(Int(grade.saturation.rounded()))%"
         case .bloom(let bloom):
             return "Bloom • \(Int(bloom.amount.rounded()))%"
+        case .sparks(let sparks):
+            return "\(sparks.kind.title) • \(Int(sparks.amount.rounded()))"
         case .material(let material):
             return material.roundness.map { "\(material.finish.title) • \(points(CGFloat($0)))" } ?? material.finish.title
         }

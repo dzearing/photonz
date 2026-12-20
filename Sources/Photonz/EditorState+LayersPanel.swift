@@ -472,7 +472,8 @@ extension EditorState {
     /// edge switched off stays a row that is off, holding its numbers; an edge
     /// taken off with the cross is gone for good.
     private func captureStyleDefault(layerID: UUID) {
-        guard let layer = document?.layer(id: layerID) else { return }
+        guard var layer = document?.layer(id: layerID) else { return }
+        layer.style = layer.style.withoutSparks
         // A Size measurement's box is remembered for the next measurement,
         // never for the next rectangle somebody draws: its faintness is the
         // box's, and a box tool that started drawing at 10% would be a bug.

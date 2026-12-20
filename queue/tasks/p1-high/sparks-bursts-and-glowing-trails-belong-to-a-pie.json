@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:08.800Z",
-  "updated": "2026-12-20T11:15:35.692Z",
+  "updated": "2026-12-20T13:57:11.395Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Today there is no emitter. Three lights with a trail and sparks took 75 modelled balls keyed one at a time, 67 to 181 seconds of calls per light, and cannot be changed afterwards. The earlier particles-that-belong-to-a-shot task was dropped; this is the real need behind it.",
@@ -40,7 +40,38 @@
     {
       "t": "2026-12-20T11:15:35.691Z",
       "note": "Design: one Sparks effect with two kinds, Trail and Burst, in the layer's Effects list (a model part is picked in the same row). Positions come from the piece's own keys at past moments, seeded, so the same file draws the same sparks. Drawn as depth-tested streaks in the traced frame before bloom; a few lights per emitter light what is near. Main's red CI is runner time-outs, owned by main-s-ci-goes-green-again-a-glass-test-that-fai."
+    },
+    {
+      "t": "2026-12-20T13:57:10.865Z",
+      "note": "Chose two entries in the Effects list, Trail and Burst, over a separate particle layer because the energy belongs to the piece: it moves, copies and is removed with it."
+    },
+    {
+      "t": "2026-12-20T13:57:10.950Z",
+      "note": "Chose sparks worked out from the time and a fixed seed over a simulation stepped frame by frame because scrubbing back then shows the same frame, tested."
+    },
+    {
+      "t": "2026-12-20T13:57:11.036Z",
+      "note": "Chose at most three stand-in lights per piece over a light per spark because 377 sparks then cost 1.19 times on the canvas and 1.13 times finished."
+    },
+    {
+      "t": "2026-12-20T13:57:11.122Z",
+      "note": "Chose to write the beats down when On Every Beat is picked over following the music live; moving the music means picking it again. Left rough, in the audit."
+    },
+    {
+      "t": "2026-12-20T13:57:11.216Z",
+      "note": "An independent review of the diff found 8 faults (a group landing flat lost its trail, a child in a flat group burst off to one side, the clock on sped up clips and slid parts, several picked layers crossing settings, removing one effect re-ordering others, set times erased when picked again, a long trail cut short, a bar at a loop's lap). All fixed, each with a test."
+    },
+    {
+      "t": "2026-12-20T13:57:11.306Z",
+      "note": "Audit pictures looked at: the panel shows the Burst row with sparks coming off the door; the menu shows Trail and Burst greyed out with no real light; the side by side shows dotted balls against a lit ribbon; the burst frames cool and shrink with none switching off."
+    },
+    {
+      "t": "2026-12-20T13:57:11.394Z",
+      "note": "owns these walks: model-part-keys-door-roof-walk"
     }
   ],
-  "started": "2026-12-20T11:14:01.457Z"
+  "started": "2026-12-20T11:14:01.457Z",
+  "walks": [
+    "model-part-keys-door-roof-walk"
+  ]
 }

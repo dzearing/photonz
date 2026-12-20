@@ -131,6 +131,8 @@ public enum AgentRequest: Hashable, Sendable {
     case setSound(document: String?, change: AgentSoundChange)
     case addLens(document: String?, lens: AgentLensCall)
     case setEffect(document: String?, change: AgentEffectChange)
+    /// A trail and a burst on a layer or a part of a model (`AgentSparks.swift`).
+    case setSparks(document: String?, call: AgentSparks)
     // A placed title's knobs (`AgentTitleRestyle.swift`)
     case restyleTitle(document: String?, call: AgentTitleRestyle)
     // Captions' look (`AgentCaptionsLook.swift`)
@@ -392,7 +394,7 @@ public enum AgentTools {
                 "command": ["type": "string", "description": "The command's name from list_commands, such as split_at_playhead."],
                 "arguments": ["type": "object", "description": "The command's arguments, as list_commands gives them."],
             ], required: ["command"])),
-    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + partKeyTools + reelTools + titleRestyleTools + captionsTools + clipReachTools + flightTools + lightTools + modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool] + maskTools
+    ] + drawingTools + videoTools + designTools + componentTools + paintTools + partTools + iconTools + keyTools + partKeyTools + reelTools + sparksTools + titleRestyleTools + captionsTools + clipReachTools + flightTools + lightTools + modelTools + [extrudeTool, deviceTool, solidTool, modelerTool, blueprintTool] + maskTools
         + musicTools + musicPresetTools + pointerTools + pieceMoveTools + framingTools + watchTools + shotTools + makeReelTools
 
     /// Slice 3: build a picture out of real layers and export it.
@@ -749,6 +751,8 @@ public enum AgentTools {
         case _ where partKeyToolNames.contains(name):
             return name == shapeKeyTool.name ? shapeKeyRequest(name, args, document: document)
                 : partKeyRequest(name, args, document: document)
+        case sparksTool.name:
+            return sparksRequest(args, document: document)
         case _ where reelToolNames.contains(name):
             return reelRequest(name, args, document: document)
         case _ where titleRestyleToolNames.contains(name):

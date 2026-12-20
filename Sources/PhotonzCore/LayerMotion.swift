@@ -2326,7 +2326,8 @@ extension PhotonzDocument {
         moved.layers = lappingKeys.layers.map { $0.movedTree(toMotionTimeMS: ms, cycleMS: cycle) }
         moved.camera = camera?.shown(atMS: ms, cycleMS: cycle)
         moved.light = light?.shown(atMS: ms, cycleMS: cycle)
-        return moved
+        let lapping = lappingKeys.layers
+        return withSparksShown(moved, atMS: ms, lapMS: cycle) { lapping[$0].movedTree(toMotionTimeMS: $1, cycleMS: cycle) }
     }
 
     /// The same, for ONE layer and everything inside it.

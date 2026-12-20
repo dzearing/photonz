@@ -1,0 +1,60 @@
+{
+  "feature": "Trails and bursts in the lit room",
+  "task": "sparks-bursts-and-glowing-trails-belong-to-a-pie",
+  "epic": "modeler-3d",
+  "summary": "A piece that moves can now leave a trail of light and throw sparks when it lands. Both are entries in its Effects list, light what is near them, and pass behind and in front of other pieces.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Trail and Burst need a real light: they are greyed out in the Effects menu until Light > Kind is set. The two reels are on the Reels page: the same shot keyed ball by ball, then with the effects.",
+  "switched": {},
+  "try": [
+    {
+      "do": "On a video, pick a solid or shape with position keys and set Light > Kind to Spot."
+    },
+    {
+      "do": "In Effects, press plus and choose Trail, then play.",
+      "shot": "2026-12-20-trails-and-bursts-menu-sc.png"
+    },
+    {
+      "do": "Press plus again and choose Burst. It fires where the piece comes to rest."
+    },
+    {
+      "do": "Open Fires and choose On Every Beat, with music on the timeline."
+    },
+    {
+      "do": "Put the playhead anywhere and choose Layer > Burst at Playhead."
+    },
+    {
+      "do": "On a model with parts, set From to one of them.",
+      "shot": "2026-12-20-trails-and-bursts-panel-sc.png"
+    },
+    {
+      "do": "Watch the two Skipping light reels, the keyed one first.",
+      "shot": "2026-12-20-trails-and-bursts-before-after.png"
+    },
+    {
+      "do": "Look at one burst from its first frame to its last.",
+      "shot": "2026-12-20-trails-and-bursts-burst-frames.png"
+    }
+  ],
+  "evaluate": [
+    "Does the trail read as energy, or is it too clean a ribbon?",
+    "Are the sparks the right size and number for a landing, or would you want more and finer ones to start with?",
+    "Do the bursts light the pieces round them by the right amount?",
+    "Is When It Lands the right thing for a new burst to do?",
+    "Would this have done for the light film?"
+  ],
+  "reel_plan": "One idea: a light hops across twelve plinths and each landing throws sparks, so trail, burst, depth and light on neighbours are all in one shot. No words, no pointer, a nearly black set so the light is the subject. Music at 120 beats a minute, every landing on a beat, the last and biggest on top of the column at 10 s. Made twice from one script; only the trail and the sparks differ.",
+  "measured": {
+    "keyed by hand": "70 calls, 4,291 keys, 13.2 s for one light",
+    "set_sparks": "1 call, no keys, 0.16 to 0.33 s (trail of 10, 12 bursts of 14)",
+    "dip along a fast trail": "0.97 of the brightness either side; ten keyed balls 0.0003",
+    "frame with 377 live sparks": "1.19 times on the canvas, 1.13 times finished"
+  },
+  "rough": [
+    "A piece whose path is keyed on every frame only lands at the end of it, so When It Lands fires once there. Set the moments, or use the beats.",
+    "On Every Beat writes the beats down when you choose it. Move or change the music and you choose it again.",
+    "Sparks stop when the clip that throws them ends, even in mid air. Leave the clip a second longer than its last burst.",
+    "Sparks fall through a solid they land on and bounce only off the floor.",
+    "Over a white, brightly lit surface sparks hardly show, as light on white does. Keep the key light low.",
+    "Gaps in the reels: the wall behind is plain and soft patches drift in it, and the keyed version's balls sit a few pixels off the bead's path."
+  ]
+}

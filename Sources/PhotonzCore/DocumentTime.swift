@@ -281,6 +281,11 @@ extension PhotonzDocument {
         shown.camera = camera?.shown(atMS: moment, cycleMS: cycle)
         // ...and the light (`SceneLight.shown`).
         shown.light = light?.shown(atMS: moment, cycleMS: cycle)
+        // ...and whatever wears a trail or a burst is told where it has been
+        // (`SparksEffect.swift`).
+        shown = withSparksShown(shown, atMS: moment) {
+            layers[$0].movedTree(atDocumentTimeMS: $1, documentCycleMS: cycle)
+        }
         // ...and anything under a motion blur that moved while the shutter was
         // open is told where it went (`MotionSmear.swift`). Straight after the
         // motions, which is what it measures.

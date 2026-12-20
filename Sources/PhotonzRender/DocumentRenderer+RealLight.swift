@@ -176,6 +176,8 @@ extension DocumentRenderer {
         // How far each has faded, by its name: the room is traced with it and
         // without it (`LitFade`).
         var fades: [String: LitFade] = [:]
+        // What each piece is of the document, where anything sheds sparks.
+        var stoodMembers: [(name: String, member: LitMember)] = []
         for (index, top) in order.dropFirst(setCount).enumerated() {
             let members = PhotonzDocument.litMembers(of: top, canvas: canvas)
             let apart = members.count > 1 || members.contains { !$0.carried.isEmpty }
@@ -186,6 +188,7 @@ extension DocumentRenderer {
                 let name = apart ? "piece\(index).\(k)" : "piece\(index)"
                 let moves = top.keysCarryItAbout || layer.keysCarryItAbout
                 fades[name] = member.fade
+                if document.shownSparks != nil { stoodMembers.append((name, member)) }
                 if let piece = solidPiece(layer, named: name, carried: member.carried, moves: moves,
                                           meshes: &meshes, in: document, store: store,
                                           contentScale: contentScale, size: size,
@@ -259,6 +262,7 @@ extension DocumentRenderer {
         var scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
                                    seconds: Double(light.clockMS) / 1000, view: document.camera,
                                    floorPieces: floorPieces)
+        scene.sparks = sparks(of: document, light: light, in: scene, pieces: pieces, stood: stoodMembers, store: store)
         // A swept floor is built to the room's size, in its colour and
         // finish or its real material.
         if let swept = scene.solids.first(where: { $0.name == LitStage.floorName }),
@@ -317,6 +321,30 @@ extension DocumentRenderer {
 }
 
 extension DocumentRenderer {
+    /// The trails and bursts alive in `scene` (`SparksEffect.swift`): where
+    /// each piece wearing one has been, worked out from where it stands.
+    func sparks(of document: PhotonzDocument, light: SceneLight, in scene: LitScene, pieces: [LitStagePiece],
+                stood members: [(name: String, member: LitMember)], store: ImageStore) -> LitSparks? {
+        guard document.shownSparks?.isEmpty == false else { return nil }
+        var stood: [UUID: SparkStage.Stood] = [:]
+        for (name, member) in members {
+            guard let piece = pieces.first(where: { $0.name == name }),
+                  let solid = scene.solids.first(where: { $0.name == name }) else { continue }
+            stood[member.layer.id] = SparkStage.Stood(member: member, piece: piece, solid: solid)
+        }
+        let stage = SparkStage(canvas: document.canvasSize, light: light, view: document.camera, stood: stood) { layer, part in
+            guard let model = layer.model, let data = store.modelData(for: model.asset) else { return nil }
+            let inside = Set(model.modeled?.partTree.parts(in: part).map(\.id) ?? [])
+            return RealLightMemo.shared.partBox(of: model.asset.id, parts: inside) {
+                RealLightMemo.shared.mesh(for: .model(model.asset.id)) {
+                    LitMesh.make(modelData: data, fileExtension: model.asset.fileExtension)
+                }
+            }
+        }
+        let floor = scene.solids.first { $0.name == LitStage.floorName }.map(LitStage.floorTop)
+        return document.litSparks(in: stage, floor: floor)
+    }
+
     /// The most rooms a frame is blended from: while the playhead moves the
     /// canvas has a sixtieth of a second or so, not an export's while.
     static func mostRooms(finished: Bool, moving: Bool) -> Int { finished ? 8 : moving ? 3 : 5 }
@@ -675,6 +703,25 @@ final class RealLightMemo: @unchecked Sendable {
             tried = false
         }
     }
+    /// The box of each part of a model as it was built, by the model and the
+    /// parts asked for: read once from its mesh (`SparkStage`).
+    struct PartBoxKey: Hashable {
+        let model: UUID
+        let parts: Set<UUID>
+    }
+    private var partBoxes: [PartBoxKey: (middle: Vec3, half: Vec3, modelMiddle: Vec3)] = [:]
+
+    func partBox(of model: UUID, parts: Set<UUID>, mesh: () -> LitMesh?) -> (middle: Vec3, half: Vec3, modelMiddle: Vec3)? {
+        let key = PartBoxKey(model: model, parts: parts)
+        if let kept = lock.withLock({ partBoxes[key] }) { return kept }
+        guard let made = mesh()?.box(ofParts: parts) else { return nil }
+        lock.withLock {
+            if partBoxes.count > 256 { partBoxes = [:] }
+            partBoxes[key] = made
+        }
+        return made
+    }
+
     private let canvasLane = Lane()
     private let finishedLane = Lane()
     /// How many canvas frames are being traced right now, under its own

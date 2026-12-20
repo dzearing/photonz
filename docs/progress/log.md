@@ -25033,3 +25033,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - The hull's highlight strays 0.71 px from a smooth curve in an export (6.55 before) and 1.36 in the canvas's quick look (6.45). `HighlightEdgeTests` on the hull itself (`Fixtures/glossy-hull.photonz`).
 - Perf: a 720p export frame is 0.5 to 1 percent faster on the chip (hull 352.3 to 350.7 ms, fender 340.8 to 337.3, hood 296.9 to 294.2).
 - Gotcha: to tell sampling noise from something drawn in the surface, trace at thousands of samples with `smoothsSharpLight` and `smoothsBouncedLight` off. What is left is real. Audit: `queue/audits/2026-12-20-highlight-edges.json`.
+
+## 2026-12-20: trails and bursts belong to a piece (go loop)
+
+- Effects gains Trail and Burst under a real light: colour, Amount, Life, Spread, Gravity, Brightness, From (a part of a model) and, for a burst, Fires (when it lands, on every beat or bar, at set times). Layer > Burst at Playhead, and `set_sparks` for an agent. Design: `docs/design/rendering.md`, "Sparks".
+- The same shot made both ways (`Scripts/sparks-reel.mjs balls` and `sparks`): 70 calls, about 4,300 keys and 12 to 13 s for one light before, one call and about 0.3 s now.
+- Along a fast trail brightness never drops under 0.97 of its neighbours; ten keyed balls drop to 0.0003 (`SparksRenderTests.aTrailIsNotAStringOfBeads`).
+- Perf: 377 live sparks draw in 1.19 times a canvas frame and 1.13 times a finished one at 1280 x 720 (`SparksPerfTests`, under 1.5).
+- A review of the finished code found what the first tests had not: a sped-up clip's burst aged at double speed, a group's trail vanished on the frame it landed flat, a long trail on a busy piece was cut short. Each has a test now.
+- Gotcha: a group stands as its pieces while turned and as one card once flat. Anything that compares two moments of it has to tell both the same way (`litMembers(apart:)`).

@@ -20,6 +20,8 @@ enum AgentReelWork {
             return try addLens(AgentDocuments.editor(id).get(), call)
         case .setEffect(let id, let change):
             return try setEffect(AgentDocuments.editor(id).get(), change)
+        case .setSparks(let id, let call):
+            return try await setSparks(AgentDocuments.editor(id).get(), call)
         case .restyleTitle(let id, let call):
             return try await restyleTitle(AgentDocuments.editor(id).get(), call)
         case .setCaptions(let id, let call):
@@ -147,7 +149,32 @@ enum AgentReelWork {
         editor.perform { doc in doc.updateLayer(id: id) { $0.style = style } }
         guard let layer = editor.document?.layer(id: id) else { throw Failure("set_effect: the layer went away.") }
         return .json(Effected(layer: id.uuidString, effects: layer.style.effects.map(\.kind.rawValue),
-                              effectSettings: AgentDocumentRead.effectSettings(of: layer)))
+                              effectSettings: AgentDocumentRead.effectSettings(of: layer, in: document)))
+    }
+
+    /// A trail and a burst (`AgentSparks.swift`); the music is heard first
+    /// where a burst is to fire on it.
+    private static func setSparks(_ editor: EditorState, _ call: AgentSparks) async throws -> Answer {
+        var grid: MusicGrid?
+        if case .set(let values)? = call.burst, values.fires == .beat || values.fires == .bar {
+            let document = try AgentWork.document(of: editor)
+            grid = document.musicGrid(await MusicHearing.shared.analyses(for: document))
+        }
+        var probe = try AgentWork.document(of: editor)
+        let id: UUID
+        switch probe.agentSetSparks(call, grid: grid) {
+        case .failure(let error): throw Failure(error.message)
+        case .success(let done): id = done
+        }
+        if probe != editor.document {
+            editor.perform { doc in _ = doc.agentSetSparks(call, grid: grid) }
+            editor.documentMomentChanged()
+        }
+        guard let document = editor.document, let layer = document.layer(id: id) else {
+            throw Failure("set_sparks: the layer went away.")
+        }
+        return .json(Effected(layer: id.uuidString, effects: layer.style.effects.map(\.kind.rawValue),
+                              effectSettings: AgentDocumentRead.effectSettings(of: layer, in: document)))
     }
 
     struct Restyled: Encodable {

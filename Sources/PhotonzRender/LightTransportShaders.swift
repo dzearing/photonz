@@ -67,7 +67,7 @@ struct Uniforms {
     uint4 extra;       // motes, step sample offset, 0, 0
     float4 airLo;      // the box the air fills
     float4 airHi;
-    float4 env;        // the light all round: map width, height, on (1), 0
+    float4 env;        // the light all round: map width, height, on (1); sparks' lights
     float4 aperture;   // radius m (0: a pinhole), focus distance m, blades, cat's eye
     float4 optics;     // distortion, focus plane tilt, its direction (radians), 0
 };
@@ -1841,6 +1841,34 @@ inline void lensRay(constant Uniforms &u, float2 ndc, uint n, uint2 gid, thread 
     d = normalize(sharp - o);
 }
 
+/// One of the lights standing in for the sparks (`sparkLights`: place and
+/// radius, then colour), picked by how much it could give a place, so a
+/// burst costs one more look through the scene however many are alive. `n`
+/// nought is a strand, lit from every side. Nothing where none matters.
+inline LightSample sampleSparks(constant float4 *lights, uint count, float3 p, float3 n, float pick, float3 r) {
+    LightSample s; s.wi = float3(0, 1, 0); s.dist = 0; s.li = float3(0);
+    float w[24], sum = 0;
+    count = min(count, 24u);
+    for (uint i = 0; i < count; i++) {
+        float3 to = lights[i * 2].xyz - p;
+        float rr = lights[i * 2].w, d2 = max(dot(to, to), rr * rr), d = sqrt(d2);
+        float nl = dot(n, n) < 0.5 ? 1.0 : clamp(dot(n, to) / d + rr / d, 0.0, 1.0);
+        w[i] = dot(lights[i * 2 + 1].rgb, float3(0.2126, 0.7152, 0.0722)) / d2 * nl;
+        sum += w[i];
+    }
+    if (sum < 4e-4) return s;
+    float left = pick * sum;
+    uint k = 0;
+    while (k + 1 < count && left >= w[k]) { left -= w[k]; k++; }
+    if (w[k] <= 0) return s;
+    float z = 1 - 2 * r.x, q = sqrt(max(0.0, 1 - z * z)), phi = 2 * PI * r.y, rr = lights[k * 2].w;
+    float3 to = lights[k * 2].xyz + float3(q * cos(phi), q * sin(phi), z) * (rr * r.z) - p;
+    float d2 = dot(to, to);
+    s.dist = sqrt(max(d2, 1e-8)); s.wi = to / s.dist;
+    s.li = lights[k * 2 + 1].rgb / max(d2, rr * rr) * (sum / w[k]);
+    return s;
+}
+
 // MARK: 1. Trace
 
 kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
@@ -1862,7 +1890,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                   texture2d<float> photoAtlas [[texture(19)]],
                   texture2d<float, access::write> outMoments [[texture(20)]],
                   texture2d<float, access::write> outGuide [[texture(21)]],
-                  device const float *envTables [[buffer(4)]]
+                  device const float *envTables [[buffer(4)]],
+                  constant float4 *sparkLights [[buffer(5)]]
                   MESH_KERNEL,
                   uint2 gid [[thread_position_in_grid]]) {
     uint W = u.counts.z, H = u.counts.w;
@@ -2064,6 +2093,14 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     if (max(vis.r, max(vis.g, vis.b)) > 0 && es.pdf > 0) {
                         float wl = bouncesF ? misWeight(es.pdf, pdfF) : 1.0;
                         direct += envLook(envMap, es.wi, u) * vis * fibreShade(Tw, v, es.wi, col) * (wl / es.pdf);
+                    }
+                }
+                if (u.env.w > 0 && bounce <= 1) {
+                    float3 sr = float3(rnd2(rng), rnd(rng));
+                    LightSample ls = sampleSparks(sparkLights, uint(u.env.w), p, float3(0), rnd(rng), sr);
+                    if (ls.dist > off) {
+                        float3 vis = passes(p + ls.wi * off, ls.wi, ls.dist - off - 2e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                        direct += ls.li * vis * fibreShade(Tw, v, ls.wi, col) * exp(-u.air.x * ls.dist);
                     }
                 }
                 // The room's even light, less of it deep among the strands.
@@ -2365,6 +2402,29 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 }
             }
             if (bounce == 0 || soft) Lb += T * envDirect; else L += T * envDirect;
+            // And the sparks near it: soft light, smoothed with the rest.
+            // Their reflections are drawn (`placeSparks`), so a varnish takes
+            // none from them here and the rest only a broad gleam.
+            if (u.env.w > 0 && bounce <= 1) {
+                float sp = bounce == 0
+                    ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 211u)) * (1.0 / 4294967296.0)
+                            + float(sIdx + u.extra.y) * 0.61803398875)
+                    : rnd(rng);
+                float3 sr = float3(rnd2(rng), rnd(rng));
+                LightSample ls = sampleSparks(sparkLights, uint(u.env.w), p, n, sp, sr);
+                float nl = dot(n, ls.wi);
+                if (ls.dist > 4e-3 && nl > 0) {
+                    Surface broad = m;
+                    broad.rough = max(broad.rough, 0.85);
+                    broad.coat = 0;
+                    float3 lit = ls.li * shade(n, v, ls.wi, broad);
+                    float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                    lit *= vis * exp(-u.air.x * ls.dist);
+                    float mx = max(lit.r, max(lit.g, lit.b));
+                    if (mx > clampMax) lit *= clampMax / mx;
+                    Lb += T * lit;
+                }
+            }
             // A screen's glass gleams with the lights, and that gleam is
             // smoothed along the glass: a big soft light's
             // reflection on so smooth a coat is found by few of a pixel's

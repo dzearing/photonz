@@ -1,7 +1,7 @@
 {
   "out": "/tmp/photonz-playtest/model-part-keys-door-roof-walk",
   "clock": 180,
-  "seed": "Parts of a model keyed on a video, at Next defaults with no flag changed (task animate-inside-a-3d-model-on-the-timeline-parts). model_solid builds a house of parts on a new video: Floor and four walls and a Door in Ground Floor, a Roof Slab in Roof. key_part turns the Door from 0 to -90 degrees over the first second about its hinge edge (its left edge, given once as two points), and moves the Roof group up 1 m over the same second. Frames at 0, 0.5 and 1 s show the door swinging on its left edge and the roof lifting while the walls and floor hold still; playing from 0:00 keeps at least 24 new pictures a second.",
+  "seed": "Parts of a model keyed on a video, at Next defaults with no flag changed (task animate-inside-a-3d-model-on-the-timeline-parts). model_solid builds a house of parts on a new video: Floor and four walls and a Door in Ground Floor, a Roof Slab in Roof. key_part turns the Door from 0 to -90 degrees over the first second about its hinge edge (its left edge, given once as two points), and moves the Roof group up 1 m over the same second. Frames at 0, 0.5 and 1 s show the door swinging on its left edge and the roof lifting while the walls and floor hold still; playing from 0:00 keeps at least 24 new pictures a second. Then, under a real light, a Trail and a Burst are added from the Effects menu, and their From and Fires dropdowns are opened with the pointer (task sparks-bursts-and-glowing-trails-belong-to-a-pie).",
   "setup": {
     "timelineOpen": true,
     "forget": [
@@ -131,6 +131,98 @@
       "seconds": 2,
       "atLeastPerSecond": 24,
       "worstGapMS": 120
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 1.1}"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Add Effect",
+      "shot": "4-no-light-menu"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_light",
+      "arguments": "{\"on\": true, \"kind\": \"spot\", \"strength\": 0.03, \"floor\": \"glossy\"}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Add Effect",
+      "choose": "Trail"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Add Effect",
+      "choose": "Burst"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "reveal",
+      "control": "Fires"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "From",
+      "in": "Burst",
+      "at": [
+        "centre",
+        "start",
+        "end"
+      ],
+      "choose": "Door"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.8
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Fires",
+      "at": [
+        "centre",
+        "start",
+        "end"
+      ],
+      "choose": "Add Burst at Playhead"
+    },
+    {
+      "do": "agentTool",
+      "tool": "set_playhead",
+      "arguments": "{\"seconds\": 1.3}"
+    },
+    {
+      "do": "wait",
+      "seconds": 1.5
+    },
+    {
+      "do": "reveal",
+      "control": "Fires"
+    },
+    {
+      "do": "panel",
+      "stage": "5-trail-and-burst"
+    },
+    {
+      "do": "describe",
+      "stage": "5-trail-and-burst",
+      "note": "A Trail and a Burst in Effects under a real light, the Burst from the Door at set times; a tenth of a second on, sparks fly from the door"
+    },
+    {
+      "do": "snapshot",
+      "name": "5-trail-and-burst"
     }
   ]
 }

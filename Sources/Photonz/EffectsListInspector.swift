@@ -153,7 +153,7 @@ private struct EffectRowView: View {
     @State private var incoming: ColorDrop.Answer?
 
     var body: some View {
-        let kindWord = row.kind.title.lowercased()
+        let kindWord = (row.sparks?.title ?? row.kind.title).lowercased()
         EffectsListRow(
             title: row.title,
             kindWord: kindWord,
@@ -263,6 +263,8 @@ private struct EffectRowView: View {
             ColorGradeEffectRows(row: row)
         case .bloom:
             BloomEffectRows(row: row)
+        case .sparks:
+            SparksEffectRows(row: row)
         case .material:
             // What it is made of, then how round: the finish is what a person
             // reaches for, the curve is the fine tuning.
@@ -997,7 +999,9 @@ struct AddEffectButton: View {
     private var lookBody: some View {
         let state = editorState
         var choices: [VideoKit.Choice] = state.addableEffects.map { kind in
-            .item(kind.title, isEnabled: state.canAddEffect(kind), help: kind.summary) { state.addEffect(kind) }
+            .item(kind.title, isEnabled: state.canAddEffect(kind),
+                  help: kind.needsRealLight && state.document?.light?.real == nil
+                      ? "Needs a real light: pick one in the Light section" : kind.summary) { state.addEffect(kind) }
         }
         // ...and the effects somebody has already tuned and named. This is
         // the route by which a saved effect reaches a layer that has

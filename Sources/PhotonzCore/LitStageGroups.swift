@@ -78,6 +78,8 @@ public struct LitMember: Sendable {
     public var carried: [LitStageCarry]
     /// How far it has faded, its groups' fades and its own together.
     public var fade = LitFade.solid
+    /// The groups it stands apart from, outermost first.
+    public var drawnInside: [UUID] = []
 }
 
 extension Layer {
@@ -96,7 +98,8 @@ extension Layer {
     public var standsApartInLight: Bool {
         guard let group, !group.isFrame, !clipsToBounds, group.captionLook == nil,
               transform.isIdentity else { return false }
-        var style = self.style
+        // Its trail and bursts are light in the room, not part of its picture.
+        var style = self.style.withoutSparks
         style.shadows = []
         style.opacity = 1
         guard style.isPlain else { return false }
@@ -124,15 +127,20 @@ extension PhotonzDocument {
     /// group's pivot in the canvas's middle, and its move slides them to
     /// where it is (`LitStageCarry.slide`): the same members, wherever the
     /// group is put, so keying its position moves them as one.
-    public static func litMembers(of layer: Layer, offset: CGPoint = .zero, canvas: CGSize? = nil) -> [LitMember] {
-        guard let canvas, case .group = layer.content, layer.standsApartInLight else {
-            return litMembers(of: layer, offset: offset, carried: [], fade: .solid, wrap: { $0 })
+    ///
+    /// `apart` says which groups stand apart, for a group told of as it was
+    /// at another moment (`SparkStage`): turned it stands apart, flat it is
+    /// one card, and the two have to be told of alike to be compared.
+    public static func litMembers(of layer: Layer, offset: CGPoint = .zero, canvas: CGSize? = nil,
+                                  apart: (Layer) -> Bool = \.standsApartInLight) -> [LitMember] {
+        guard let canvas, case .group = layer.content, apart(layer) else {
+            return litMembers(of: layer, offset: offset, carried: [], fade: .solid, apart: apart, wrap: { $0 })
         }
         let pivot = LitStageCarry(group: layer, offset: offset).pivot
         let shift = CGPoint(x: canvas.width / 2 - pivot.x, y: canvas.height / 2 - pivot.y)
         var centred = layer
         centred.frame = layer.frame.offsetBy(dx: shift.x, dy: shift.y)
-        var members = litMembers(of: centred, offset: offset, carried: [], fade: .solid, wrap: { $0 })
+        var members = litMembers(of: centred, offset: offset, carried: [], fade: .solid, apart: apart, wrap: { $0 })
         for i in members.indices {
             guard var outer = members[i].carried.popLast() else { continue }
             outer.slide = CGPoint(x: -shift.x, y: -shift.y)
@@ -142,8 +150,8 @@ extension PhotonzDocument {
     }
 
     private static func litMembers(of layer: Layer, offset: CGPoint, carried: [LitStageCarry], fade: LitFade,
-                                   wrap: (Layer) -> Layer) -> [LitMember] {
-        guard case .group(let group) = layer.content, layer.standsApartInLight else {
+                                   apart: (Layer) -> Bool, wrap: (Layer) -> Layer) -> [LitMember] {
+        guard case .group(let group) = layer.content, apart(layer) else {
             var placed = layer
             placed.frame = layer.frame.offsetBy(dx: offset.x, dy: offset.y)
             // Without a painted shadow: the light throws its own.
@@ -156,8 +164,8 @@ extension PhotonzDocument {
         let inner = CGPoint(x: offset.x + layer.frame.origin.x, y: offset.y + layer.frame.origin.y)
         var out: [LitMember] = []
         for child in group.children {
-            out += litMembers(of: child, offset: inner, carried: [step] + carried,
-                              fade: layer.litFade.inside(fade)) { member in
+            var members = litMembers(of: child, offset: inner, carried: [step] + carried,
+                                     fade: layer.litFade.inside(fade), apart: apart) { member in
                 var holder = layer
                 var only = group
                 only.children = [member]
@@ -167,6 +175,8 @@ extension PhotonzDocument {
                 holder.style.opacity = 1
                 return wrap(holder)
             }
+            for i in members.indices { members[i].drawnInside.insert(layer.id, at: 0) }
+            out += members
         }
         return out
     }

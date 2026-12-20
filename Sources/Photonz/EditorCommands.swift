@@ -1669,6 +1669,10 @@ struct EditorCommands: Commands {
             }
         }
         .disabled(effects.isEmpty)
+        if editor?.document?.hasTime == true {
+            Button("Burst at Playhead") { editor?.run(.burstAtPlayhead) }
+                .disabled(!(editor?.canRun(.burstAtPlayhead) ?? false))
+        }
     }
 
     // Clip: the clip's own right-click verbs that were nowhere else.

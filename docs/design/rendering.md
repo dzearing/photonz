@@ -95,3 +95,31 @@ the same zoom, sharpness against the same frame drawn still) and
 `ZoomSharpExportTests` (an MP4 written for real: 0.915 of a still's edge
 strength); 5 to 8 ms a frame for a 6 MP picture shrunk to 1080p, under the
 softened way's 8 to 14.
+
+## Sparks: trails and bursts in a lit room
+
+A Trail and a Burst are entries in a layer's Effects list (`SparksEffect`),
+drawn only where the document has a real light. Nothing is simulated step by
+step: where every spark is at a moment is worked out from that moment alone, so
+scrubbing back, the canvas and an export all agree.
+
+1. `PhotonzDocument.withSparksShown` runs while the document is posed for a
+   time. It walks the layer's keys back over the trail's life (and to each
+   burst's moment) and leaves the piece's past poses on the drawn copy
+   (`shownSparks`). That copy is never saved.
+2. `SparkStage` turns those poses into places in the room, from where the piece
+   stands now, and `SparksEffect` throws the sparks: random numbers seeded by
+   the layer's id and the effect's place in its list, slowed by the air, pulled
+   by Gravity, bounced once off the floor, cooling and shrinking to nothing.
+3. `LightTransport+Sparks` draws them as soft streaks over the traced frame,
+   added together before bloom. They are tested against each pixel's depth, dimmed
+   by the glass they are seen through, blurred by the lens, and mirrored in a
+   glossy floor.
+4. Up to three stand-in lights a trail or burst light what is near. The trace
+   samples one of them a hit, so a hundred sparks cost what one does.
+
+A burst's beats are written down when they are picked, as its own times. Moving
+the music afterwards does not move them.
+
+Cost at 1280 x 720 with 376 live sparks: 1.18 times a canvas frame, 1.11 times a
+finished one (`SparksPerfTests` holds both under 1.5).

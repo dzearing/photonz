@@ -399,6 +399,13 @@ struct EffectSample: View {
                     .fill(RadialGradient(colors: [.white, .white.opacity(0.35), .clear],
                                          center: .center, startRadius: 1, endRadius: side * 0.3))
                     .padding(6))
+        case .sparks(let sparks):
+            base.overlay(
+                Image(systemName: sparks.kind == .trail ? "moonphase.waxing.crescent" : "sparkles")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(8)
+                    .foregroundStyle(Color(hex: sparks.colorHex)))
         case .motionBlur:
             base.overlay(
                 Image(systemName: "wind")
@@ -576,6 +583,16 @@ struct LibraryEffectStyleInspector: View {
                     var changed = $0.bloom ?? bloom
                     row.write(&changed, BloomEffect.held(Double($1) * 100))
                     $0 = .bloom(changed)
+                }
+            }
+        case .sparks(let sparks):
+            colorRow(style, hex: sparks.colorHex) { $0.sparks?.colorHex = $1 }
+            ForEach(SparksRows.allCases, id: \.label) { row in
+                slider(style, row.label, CGFloat(row.read(sparks)),
+                       CGFloat(row.range.lowerBound)...CGFloat(row.range.upperBound), row.typing) {
+                    guard var changed = $0.sparks else { return }
+                    row.write(&changed, Double($1))
+                    $0 = .sparks(changed)
                 }
             }
         case .motionBlur(let blur):

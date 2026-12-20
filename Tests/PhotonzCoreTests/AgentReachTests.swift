@@ -247,6 +247,7 @@ struct AgentReachTests {
         EffectsListRow.swift › Move Up | notYet: the order of a layer's effects
         EffectsListRow.swift › Remove | command: remove_effect
         EffectsListRow.swift › Switch | set_effect.on
+        SparksInspector.swift › \\(row.sparks?.title ?? \"Sparks\") \\(value.label) | set_sparks.trail
         EffectsListRow.swift › Twist | leftOut: look
         EffectStylePanel.swift › body: Button() | leftOut: shelf
         EffectStylePanel.swift › colorRow: Button() | notYet: changing a saved style itself (its colour, what it is for, its name, removing it)

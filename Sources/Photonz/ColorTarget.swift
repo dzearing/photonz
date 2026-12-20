@@ -114,7 +114,8 @@ struct ColorTarget: Hashable {
         // skips the ones with nothing at that place in their list, and passing
         // the whole selection is what lets the row say "applies to 1 of the 2
         // selected layers" honestly.
-        parts = [Part(slot: slot, layerIDs: nil, effectIndex: row.index)]
+        // A trail's row is only for trails, and a burst's for bursts.
+        parts = [Part(slot: slot, layerIDs: row.sparks == nil ? nil : row.switchIDs, effectIndex: row.index)]
     }
 
     /// What the row IS, with the layers it happened to be born over left out.

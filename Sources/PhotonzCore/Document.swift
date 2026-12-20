@@ -159,6 +159,11 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
     /// or saved.
     var derived = DocumentDerived()
 
+    /// Where everything wearing a trail or a burst has been, at the moment
+    /// being drawn (`SparksEffect.swift`): set only on the copy handed to the
+    /// renderer, never kept in the file.
+    public var shownSparks: [SparkSource]?
+
     public init(canvasSize: CGSize, layers: [Layer] = [], pixelScale: CGFloat = 1,
                 colorStyles: [ColorStyle] = [], textStyles: [TextStyle] = [],
                 effectStyles: [EffectStyle] = [],

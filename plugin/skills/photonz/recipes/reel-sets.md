@@ -51,24 +51,23 @@ it will show them, and scale a moving backdrop to 130 to 150 percent.
 - A spotlight `add_lens` over the hero of a dense capture (ellipse, `dim`
   about 30, soft and feathered) reads as a pool of light and quietens the
   rest; put it on a track under the words or it softens them too.
-- A shot held over about three seconds needs something new in it (a press, a
-  change, a reveal), not only a slow push.
+- A shot held over about three seconds needs something new in it, not only a
+  slow push.
 
 ## Camera, moves and light
 
 `set_keys` scale, position, opacity, blur or `rotationY` with curves that
 settle: `Ease out expo` for a quick arrival, `Ease out back` for a small
 overshoot, `cubic-bezier(...)` for your own. Never leave a frame dead still:
-a 100 to 104 percent push keeps a held shot alive. A named move is one call: `set_camera` `seconds` 2 `move` `pushIn` (or
+push 100 to 104 percent. A named move is one call: `set_camera` `seconds` 2 `move` `pushIn` (or
 `pullOut`, `drift` for a slow creep under a held shot, `orbit` round the set,
 `shake` for a hit, and `whipLeft`, `whipRight`, `whipUp`, `whipDown` centred
 on a cut so it hides the join), with `duration` to stretch or shorten it;
 fast moves smear by themselves (`shutter`). Keys are a path of your own:
 `set_camera` `seconds` with `depth`, `roll`, `tip`, `swing`, `curve`; `reset`
 clears. A key's `curve` is the move into it: a cut is the next shot's first
-key with `curve` `Hold`, to a framing that looks different. Pushing in and
-pulling out are emphasis: spend them where the story leans in; in, out, in,
-out by habit is the yo-yo the floors forbid.
+key with `curve` `Hold`, to a framing that looks different. Push in
+and pull out only where the story leans in, never by habit.
 
 **One take**, when the film is a journey. Lay the set out along a route, build
 the stage first, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s,
@@ -173,24 +172,19 @@ tunes them).
 
 The app's REAL interface moved in 3D: the part in question lifts off the
 screen and reacts as a real thing would. Pieces come from
-`rebuild_as_pieces` (above), lit by `set_light` under `set_camera`; each moves
-by `move_piece`, a part of a recording floats out with `lift_out`, the app
-sits in a device with `set_device`, and a beat from a screenshot is
-`add_shot`.
+`rebuild_as_pieces` (a part of a recording: `lift_out`), lit by `set_light`
+under `set_camera`.
 1. **Screens first.** One screenshot per feature, in its most telling state
    (the menu open, the picker showing, the dialog up), all at one size.
    **Remaking someone's video?** Take its frames apart first
    (`contact_sheet`, then key frames close up), list every element and what
    it says, and rebuild each as a real piece; keep their words and order,
    change only how it moves. A series keeps its opening
-   and closing lines word for word, each on its own slide, and each logo gets
-   a slide of its own after them.
+   and closing lines word for word, each on its own slide, then each logo on its own.
 2. **A motion per feature, never the same twice**, as the real thing
    would move: cards dealt, a drawer sliding out, a door on its hinge, tiles
-   flipping, a menu springing up from its button. Each is one `move_piece` call on the piece (`layer`, one piece a
-   call): `move` `deal`, `drawer`, `hinge`, `flip`, `press`, `extrude`,
-   `fly-to` (with `toDepth`), `spring-open` or `lift` (with `hold`, the
-   seconds it stays up). Where a person's press is what the feature is about,
+   flipping, a menu springing up from its button. Each is one `move_piece` call (`layer`,
+   `move`; `fly-to` takes `toDepth`, `lift` `hold`, the seconds it stays up). Where a person's press is what the feature is about,
    `click: true` has the `pointer` press it at its start, and the piece
    answers; elsewhere the piece moves on its own.
 3. **A lifted piece never leaves a copy of itself behind**: the spot it leaves
@@ -216,13 +210,17 @@ sits in a device with `set_device`, and a beat from a screenshot is
 ## Pieces that fly, with lamps that lead them
 
 - **A travelling lamp:** a small flattened frosted glass ball on its own layer,
-  glow `brightness` about 24, `size` 40: it blooms, lights what it passes and
-  melts behind frosted glass. Start dark (key strength 0.07 to 0.2, environment
+  glow `brightness` about 24, `size` 40. Start dark (key strength 0.07 to 0.2, environment
   0.1). `add_solid` takes `glowStrength` 2400; a modelled solid takes
   `run_command add_effect` glow, then `set_effect`.
 - **Depth lanes:** before a piece goes sideways it steps toward the lens (0.3 s)
   to its own depth, and back only over its place. Check every pair of moving
   boxes by arithmetic, 15 times a second, before rendering.
 - **A landing, on one beat:** a breath off its place, pulled home, a rebound gone
-  in 0.4 s, sparks at the contact.
+  in 0.4 s, a burst at the contact.
+- **Energy:** `set_sparks` (`layer`, or one `part` of a model), never balls keyed
+  as dots. `trail` true is a ribbon of light behind every move; `burst` true
+  throws sparks where it lands, or `fires` on `beats` or `bars`, or at
+  moments (`at`). Both take `amount`, `life`, `spread`, `gravity` (under 0
+  rises), `brightness`.
 - `set_playhead` 0 before `model_solid`: a new solid starts there.

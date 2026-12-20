@@ -296,6 +296,8 @@
         <div class="menuitem"><i class="ic ic-shadow"></i> Drop shadow</div>
         <div class="menuitem"><i class="ic ic-border"></i> Stroke</div>
         <div class="menuitem"><i class="ic ic-blur"></i> Background blur</div>
+        <div class="menuitem"><i class="ic ic-glow"></i> Trail</div>
+        <div class="menuitem"><i class="ic ic-glow"></i> Burst</div>
       </div>
       <div class="popover menu pop" id="fxMenu" style="position:absolute;right:var(--s4);top:196px;width:200px;z-index:11">
         <div class="menuitem"><i class="ic ic-swatch"></i> Save stack as style</div>
@@ -372,6 +374,42 @@
           <div class="cell2"><span class="stage2 canvas mini"><span class="fxtile ord-b"></span></span><span class="cn">Glow over stroke</span><span class="cd">the glow washes over the edge and softens it</span></div>
         </div>
         <p class="note">Two identical effects, two results, one drag apart. This is why the stack is a list you reorder rather than a set of checkboxes.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SPARKS · a Trail and a Burst, two entries in the same Add effect
+       menu, on a piece standing in the lit 3D room. Added 2026-12-20 for
+       task sparks-bursts-and-glowing-trails-belong-to-a-pie, before the
+       app had either. One row each, the same six values, nothing else.
+       ============================================================ -->
+  <div class="specs" id="sparks">
+    <div class="spec">
+      <div class="spec-h"><i class="ic sm ic-glow"></i> Trail <span class="sub">(light that follows a moving piece)</span></div>
+      <div class="spec-b">
+        <div class="efx"><span class="drag"><i class="ic sm ic-more"></i></span><button class="en" type="button" aria-pressed="true" title="Toggle trail"></button><span class="nm">Trail</span><span class="emeta">24 · 0.6 s</span></div>
+        <div class="irow"><span class="rl">From</span><span class="select"><span class="lead">Whole Model</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span></div>
+        <div class="irow"><span class="rl">Color</span><button class="cpick-btn wide" type="button"><span class="sw" style="background:#FFB648"></span><span class="cph">#FFB648</span></button></div>
+        <div class="irow"><span class="rl">Amount</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:24%"></i></span><span class="val">24</span></span></div>
+        <div class="irow"><span class="rl">Life</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:20%"></i></span><span class="val">0.6 s</span></span></div>
+        <div class="irow"><span class="rl">Spread</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:20%"></i></span><span class="val">20%</span></span></div>
+        <div class="irow"><span class="rl">Gravity</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:55%"></i></span><span class="val">10%</span></span></div>
+        <div class="irow"><span class="rl">Brightness</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:40%"></i></span><span class="val">24</span></span></div>
+      </div>
+    </div>
+    <div class="spec">
+      <div class="spec-h"><i class="ic sm ic-glow"></i> Burst <span class="sub">(sparks thrown when it lands)</span></div>
+      <div class="spec-b">
+        <div class="efx"><span class="drag"><i class="ic sm ic-more"></i></span><button class="en" type="button" aria-pressed="true" title="Toggle burst"></button><span class="nm">Burst</span><span class="emeta">40 · when it lands</span></div>
+        <div class="irow"><span class="rl">Fires</span><span class="select"><span class="lead">When It Lands</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span></div>
+        <div class="irow"><span class="rl">From</span><span class="select"><span class="lead">Whole Model</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span></div>
+        <div class="irow"><span class="rl">Color</span><button class="cpick-btn wide" type="button"><span class="sw" style="background:#FFB648"></span><span class="cph">#FFB648</span></button></div>
+        <div class="irow"><span class="rl">Amount</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:40%"></i></span><span class="val">40</span></span></div>
+        <div class="irow"><span class="rl">Life</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:26%"></i></span><span class="val">0.8 s</span></span></div>
+        <div class="irow"><span class="rl">Spread</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:50%"></i></span><span class="val">50%</span></span></div>
+        <div class="irow"><span class="rl">Gravity</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:75%"></i></span><span class="val">50%</span></span></div>
+        <div class="irow"><span class="rl">Brightness</span><span style="display:flex;align-items:center;gap:var(--gap-sm)"><span class="bar"><i style="width:40%"></i></span><span class="val">24</span></span></div>
       </div>
     </div>
   </div>

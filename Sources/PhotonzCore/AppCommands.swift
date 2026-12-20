@@ -260,6 +260,7 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case addEffect = "add_effect"
     case addSavedEffect = "add_saved_effect"
     case removeEffect = "remove_effect"
+    case burstAtPlayhead = "burst_at_playhead"
     case setArrowStyle = "set_arrow_style"
     case reshuffleArrows = "reshuffle_arrows"
     case straightenArrows = "straighten_arrows"
@@ -993,6 +994,8 @@ public enum AppCommandTable {
                  picks: .layers,
                  options: [.init("index", .integer(minimum: 0, maximum: 99),
                                  "Which effect, counting from 0 in the order read_document lists them.", required: true)]),
+            make(.burstAtPlayhead, "Burst at Playhead", layer, .layers,
+                 needs: "one layer picked in a video lit by a real light", picks: .layers),
             make(.setArrowStyle, ArrowStyle.menuTitle, "Layer > Arrow Style", .layers, needs: "an arrow picked",
                  picks: .layers,
                  options: [.init("style", .choice(ArrowStyle.allCases.map(\.rawValue)), "How the arrow is drawn.",

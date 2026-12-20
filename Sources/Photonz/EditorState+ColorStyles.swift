@@ -521,6 +521,8 @@ extension EditorState {
         guard let document else { return false }
         let ids = layerStyleSelection.layerIDs
         guard !ids.isEmpty else { return false }
+        // A trail and a burst are light in a lit room.
+        if kind.needsRealLight { return document.light?.real != nil }
         if kind.kind.isCountable { return true }
         return ids.contains { id in
             document.layer(id: id)?.style.effects.contains { $0.kind == kind.kind } == false

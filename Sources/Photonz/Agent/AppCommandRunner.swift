@@ -596,6 +596,7 @@ extension EditorState {
         case .addEffect: if let kind = call.word("kind").flatMap(AddableEffect.init(rawValue:)) { addEffect(kind) }
         case .addSavedEffect: if let style = savedEffect(named: call.word("style")) { addEffectStyle(styleID: style.id) }
         case .removeEffect: if let row = effectRow(call.integer("index")) { removeEffect(row: row) }
+        case .burstAtPlayhead: toggleBurstAtPlayhead()
         case .setArrowStyle:
             if let style = call.word("style").flatMap(ArrowStyle.init(rawValue:)) { setArrowStyle(ids: pickedArrowIDs, style) }
         case .reshuffleArrows: reshuffleArrows(ids: pickedArrowIDs)
@@ -928,6 +929,7 @@ extension EditorState {
         case .removeEffect:
             guard hasRestylableSelection, !layerEffectRows.isEmpty else { return false }
             return call.integer("index").map { effectRow($0) != nil } ?? true
+        case .burstAtPlayhead: return canBurstAtPlayhead
         case .setArrowStyle: return !pickedArrowIDs.isEmpty
         case .reshuffleArrows: return !reshufflableArrows(pickedArrowIDs).isEmpty
         case .straightenArrows: return !straightenableArrows(pickedArrowIDs).isEmpty

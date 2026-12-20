@@ -53,6 +53,9 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
     /// (`MaterialEffect`): how a shape becomes a pill, a sphere or a ring on
     /// the set.
     case material
+    /// Light the piece sheds in the lit room: a trail as it moves, or a burst
+    /// when it lands (`SparksEffect`).
+    case sparks
 
     /// What the row is called on screen.
     public var title: String {
@@ -66,6 +69,7 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
         case .colorGrade: return "Color Grade"
         case .bloom: return "Bloom"
         case .material: return "Material"
+        case .sparks: return "Sparks"
         }
     }
 
@@ -92,7 +96,8 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
         // A card wants a dark hairline tight to its edge AND a pale halo
         // outside it, so a border is countable too. A glow likewise: a tight
         // bright core and a wide soft bloom are two of them.
-        case .shadow, .border, .glow: return true
+        // ...and sparks: a trail and a burst, or a burst a part.
+        case .shadow, .border, .glow, .sparks: return true
         }
     }
 
@@ -116,7 +121,7 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
         // wherever it is listed, so it holds its place at the top too.
         // A bloom glows from the graded picture, wherever it is listed.
         case .blur, .grain, .motionBlur, .colorGrade, .material, .bloom: return true
-        case .shadow, .border, .glow: return false
+        case .shadow, .border, .glow, .sparks: return false
         }
     }
 
@@ -133,6 +138,8 @@ public enum EffectKind: String, CaseIterable, Hashable, Sendable {
         case .shadow: return .shadow
         case .border: return .border
         case .glow: return .glow
+        // Light in the room rather than a paint: its colour is a glow's.
+        case .sparks: return .glow
         }
     }
 }
@@ -581,6 +588,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
     case colorGrade(ColorGradeEffect)
     case material(MaterialEffect)
     case bloom(BloomEffect)
+    case sparks(SparksEffect)
 
     public var kind: EffectKind {
         switch self {
@@ -593,6 +601,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         case .colorGrade: return .colorGrade
         case .material: return .material
         case .bloom: return .bloom
+        case .sparks: return .sparks
         }
     }
 
@@ -610,6 +619,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
             case .colorGrade(let grade): return grade.isOn
             case .material(let material): return material.isOn
             case .bloom(let bloom): return bloom.isOn
+            case .sparks(let sparks): return sparks.isOn
             }
         }
         set {
@@ -623,6 +633,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
             case .colorGrade(var grade): grade.isOn = newValue; self = .colorGrade(grade)
             case .material(var material): material.isOn = newValue; self = .material(material)
             case .bloom(var bloom): bloom.isOn = newValue; self = .bloom(bloom)
+            case .sparks(var sparks): sparks.isOn = newValue; self = .sparks(sparks)
             }
         }
     }
@@ -642,6 +653,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
             case .shadow(let shadow): return shadow.colorHex
             case .border(let border): return border.colorHex
             case .glow(let glow): return glow.colorHex
+            case .sparks(let sparks): return sparks.colorHex
             }
         }
         set {
@@ -651,6 +663,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
             case .shadow(var shadow): shadow.colorHex = newValue; self = .shadow(shadow)
             case .border(var border): border.colorHex = newValue; self = .border(border)
             case .glow(var glow): glow.colorHex = newValue; self = .glow(glow)
+            case .sparks(var sparks): sparks.colorHex = newValue; self = .sparks(sparks)
             }
         }
     }
@@ -709,10 +722,16 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         set { if let newValue, case .bloom = self { self = .bloom(newValue) } }
     }
 
+    /// The trail or burst this entry is, or nil when it is something else.
+    public var sparks: SparksEffect? {
+        get { if case .sparks(let sparks) = self { return sparks } else { return nil } }
+        set { if let newValue, case .sparks = self { self = .sparks(newValue) } }
+    }
+
     // Written by hand rather than synthesized, so the saved file reads
     // `{"kind":"shadow","shadow":{…}}` instead of Swift's `{"shadow":{"_0":…}}`.
     // A file is a thing people open, and a new kind should be legible in it.
-    private enum CodingKeys: String, CodingKey { case kind, blur, shadow, border, glow, grain, motionBlur, colorGrade, material, bloom }
+    private enum CodingKeys: String, CodingKey { case kind, blur, shadow, border, glow, grain, motionBlur, colorGrade, material, bloom, sparks }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -727,6 +746,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         case .colorGrade: self = .colorGrade(try c.decode(ColorGradeEffect.self, forKey: .colorGrade))
         case .material: self = .material(try c.decode(MaterialEffect.self, forKey: .material))
         case .bloom: self = .bloom(try c.decode(BloomEffect.self, forKey: .bloom))
+        case .sparks: self = .sparks(try c.decode(SparksEffect.self, forKey: .sparks))
         }
     }
 
@@ -743,6 +763,7 @@ public enum LayerEffect: Hashable, Codable, Sendable {
         case .colorGrade(let grade): try c.encode(grade, forKey: .colorGrade)
         case .material(let material): try c.encode(material, forKey: .material)
         case .bloom(let bloom): try c.encode(bloom, forKey: .bloom)
+        case .sparks(let sparks): try c.encode(sparks, forKey: .sparks)
         }
     }
 }
@@ -784,8 +805,15 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
     /// own entry because "make this window glass" is what a person setting
     /// up a product shot reaches for, and Material, then Glass, is two.
     case glass
+    /// Light that follows the piece through the lit room.
+    case trail
+    /// Sparks thrown from it when it lands.
+    case burst
 
     public var id: String { rawValue }
+
+    /// Whether it draws only where the scene is lit by a real light.
+    public var needsRealLight: Bool { self == .trail || self == .burst }
 
     /// What the plus menu calls it: the same word the row will wear, so what
     /// you asked for and what arrives are named the same thing. Glass arrives
@@ -793,6 +821,8 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
     public var title: String {
         switch self {
         case .glass: return MaterialFinish.glass.title
+        case .trail: return SparksKind.trail.title
+        case .burst: return SparksKind.burst.title
         default: return kind.title
         }
     }
@@ -820,6 +850,7 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         case .colorGrade: return .colorGrade
         case .bloom: return .bloom
         case .material, .glass: return .material
+        case .trail, .burst: return .sparks
         }
     }
 
@@ -836,6 +867,8 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         case .bloom: return "A soft glow round the brightest parts"
         case .material: return "Lights the layer as a rounded solid"
         case .glass: return "A thick pane of glass, lit, once turned in space"
+        case .trail: return "Light that follows it as it moves"
+        case .burst: return "Sparks thrown when it lands"
         }
     }
 
@@ -864,6 +897,8 @@ public enum AddableEffect: String, CaseIterable, Hashable, Sendable, Identifiabl
         // Clear glass, its thickness the finish's own, so a window turned in
         // space shows its edge the moment it arrives.
         case .glass: return .material(MaterialEffect(finish: .glass))
+        case .trail: return .sparks(SparksEffect(kind: .trail))
+        case .burst: return .sparks(SparksEffect(kind: .burst))
         }
     }
 }
@@ -1058,9 +1093,14 @@ public struct LayerEffectRow: Hashable, Sendable, Identifiable {
     /// How many layers are picked altogether, so a row can say what it leaves
     /// out.
     public let selectionCount: Int
+    /// Which of the two a sparks row is: a trail and a burst are told apart
+    /// and counted apart, as the two entries the plus offers.
+    public let sparks: SparksKind?
 
     public init(kind: EffectKind, index: Int, shadowIndex: Int?, ordinal: Int,
-                countOfKind: Int, switchIDs: [UUID], onCount: Int, selectionCount: Int) {
+                countOfKind: Int, switchIDs: [UUID], onCount: Int, selectionCount: Int,
+                sparks: SparksKind? = nil) {
+        self.sparks = sparks
         self.kind = kind
         self.index = index
         self.shadowIndex = shadowIndex
@@ -1071,7 +1111,7 @@ public struct LayerEffectRow: Hashable, Sendable, Identifiable {
         self.selectionCount = selectionCount
     }
 
-    public var id: String { "\(kind.rawValue).\(index)" }
+    public var id: String { "\(sparks?.rawValue ?? kind.rawValue).\(index)" }
 
     /// What a scripted walk calls this row when it wants a name that outlives
     /// the word on it: `border`, or `shadow.2` for the second shadow
@@ -1081,13 +1121,14 @@ public struct LayerEffectRow: Hashable, Sendable, Identifiable {
     /// anything is dropped above this. A walk that said `@border` meant the
     /// border, wherever it has since been dragged to.
     public var steadyNames: [String] {
-        PlaytestSteadyName.entry(kind: kind.rawValue, ordinal: ordinal)
+        PlaytestSteadyName.entry(kind: sparks?.rawValue ?? kind.rawValue, ordinal: ordinal)
     }
 
     /// What the row is called on screen, told from its own twin when it has
     /// one.
     public var title: String {
-        countOfKind > 1 ? "\(kind.title) \(ordinal)" : kind.title
+        let word = sparks?.title ?? kind.title
+        return countOfKind > 1 ? "\(word) \(ordinal)" : word
     }
 
     /// On only when every layer this row reaches has it switched on, so two
@@ -1174,34 +1215,38 @@ extension PhotonzDocument {
         // (found on the probe, 2026-09-08). A row may speak for some of the
         // picked layers and say so; it may never leave one of them out in
         // silence.
-        var places: [(index: Int, kind: EffectKind)] = []
-        var totals: [EffectKind: Int] = [:]
+        struct Row: Hashable { var kind: EffectKind; var sparks: SparksKind? }
+        func row(_ layer: Layer, _ index: Int) -> Row? {
+            layer.style.effect(at: index).map { Row(kind: $0.kind, sparks: $0.sparks?.kind) }
+        }
+        var places: [(index: Int, row: Row)] = []
+        var totals: [Row: Int] = [:]
         for index in 0..<depth {
-            var here: [EffectKind] = []
+            var here: [Row] = []
             for layer in picked {
-                guard let kind = layer.style.effect(at: index)?.kind,
-                      !here.contains(kind) else { continue }
-                here.append(kind)
+                guard let found = row(layer, index), !here.contains(found) else { continue }
+                here.append(found)
             }
-            for kind in here {
-                places.append((index, kind))
-                totals[kind, default: 0] += 1
+            for found in here {
+                places.append((index, found))
+                totals[found, default: 0] += 1
             }
         }
         var rows: [LayerEffectRow] = []
-        var seen: [EffectKind: Int] = [:]
-        for (index, kind) in places {
-            let holders = picked.filter { $0.style.effect(at: index)?.kind == kind }
-            seen[kind, default: 0] += 1
+        var seen: [Row: Int] = [:]
+        for (index, found) in places {
+            let holders = picked.filter { row($0, index) == found }
+            seen[found, default: 0] += 1
             rows.append(LayerEffectRow(
-                kind: kind,
+                kind: found.kind,
                 index: index,
                 shadowIndex: holders.first?.style.shadowIndex(ofEffect: index),
-                ordinal: seen[kind] ?? 1,
-                countOfKind: totals[kind] ?? 1,
+                ordinal: seen[found] ?? 1,
+                countOfKind: totals[found] ?? 1,
                 switchIDs: holders.map(\.id),
                 onCount: holders.filter { $0.style.effect(at: index)?.isOn == true }.count,
-                selectionCount: layerIDs.count))
+                selectionCount: layerIDs.count,
+                sparks: found.sparks))
         }
         return rows
     }

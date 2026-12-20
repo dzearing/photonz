@@ -124,3 +124,24 @@ extension LitMesh {
         }
     }
 }
+
+extension LitMesh {
+    /// The middle and half size of `parts` in the model's own units, and the
+    /// middle of the whole model this mesh is about. Nil where it has none
+    /// of them.
+    func box(ofParts parts: Set<UUID>) -> (middle: Vec3, half: Vec3, modelMiddle: Vec3)? {
+        let wanted = surfaceParts.map { $0.map(parts.contains) ?? false }
+        var lo = SIMD3<Float>(repeating: .infinity), hi = SIMD3<Float>(repeating: -.infinity)
+        for t in 0..<triangleCount {
+            let s = Int(surfaceOfTriangle[t])
+            guard s < wanted.count, wanted[s] else { continue }
+            for i in (t * 3)..<(t * 3 + 3) {
+                lo = simd_min(lo, positions[i])
+                hi = simd_max(hi, positions[i])
+            }
+        }
+        guard lo.x <= hi.x else { return nil }
+        func v(_ p: SIMD3<Float>) -> Vec3 { Vec3(Double(p.x), Double(p.y), Double(p.z)) }
+        return (v((lo + hi) / 2 + middle), v((hi - lo) / 2), v(middle))
+    }
+}

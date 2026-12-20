@@ -24,6 +24,9 @@ struct EveryDropdownIsClickedByAWalkTests {
     /// name has to be written in here AND clicked by a walk; the count below
     /// is what notices one was added.
     static let builtNames = [
+        // A Burst's Fires, and a Trail's or Burst's From on a model with parts
+        // (`SparksChoiceRow`).
+        "Fires", "From",
         "Caption said", "Caption coming",
         "Hold on black",
         "Fade In", "Fade Out",
@@ -65,7 +68,7 @@ struct EveryDropdownIsClickedByAWalkTests {
         "Move", "Edge",
     ]
     /// How many dropdown call sites build their row name from a variable.
-    static let builtSites = 13
+    static let builtSites = 14
 
     /// The name a walk finds each dropdown by: the first `playtestField` or
     /// `playtestControl` after the call, nil when that name is built at run

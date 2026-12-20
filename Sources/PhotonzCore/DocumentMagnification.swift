@@ -30,6 +30,7 @@ extension PhotonzDocument {
         // The camera's move is stated in points like everything else; its
         // angle of view has no size.
         doc.camera = camera?.magnified(by: Double(scale))
+        doc.shownSparks = shownSparks?.map { $0.magnified(by: scale) }
         return doc
     }
 }
@@ -184,6 +185,9 @@ extension LayerEffect {
             return self
         // ...and a bloom spreads by a share of the picture's own height.
         case .bloom:
+            return self
+        // Sparks are sized in the lit room, not in points.
+        case .sparks:
             return self
         // A material's curve and thickness are lengths; its finish is not.
         case .material(var material):

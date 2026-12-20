@@ -98,8 +98,13 @@ public final class LightTransport {
     /// The same three passes built to meet meshes too, through the graphics
     /// chip's own ray tracing: made the first time a scene holds a mesh.
     private var meshPipes: (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
-                            lens: MTLComputePipelineState, caustics: MTLComputePipelineState)?
+                            lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
+                            sparks: MTLComputePipelineState)?
     private var triedMeshPipes = false
+    /// The trace's shaders and the sparks', one library.
+    private static let source = LightTransportShaders.source + SparksShaders.source
+    private let placeSparksPipe: MTLComputePipelineState
+    private let sparkPipes: SparkPipes
     /// Meshes are found by walking `LitMeshBVH` in the shader, not by the
     /// graphics chip's ray tracing.
     public let softMeshes: Bool
@@ -138,7 +143,7 @@ public final class LightTransport {
             ?? (!device.supportsRaytracing || ProcessInfo.processInfo.environment["PHOTONZ_LIGHT_SOFT_MESH"] == "1")
         let options = MTLCompileOptions()
         options.mathMode = .fast
-        guard let library = try? device.makeLibrary(source: LightTransportShaders.source, options: options) else {
+        guard let library = try? device.makeLibrary(source: Self.source, options: options) else {
             return nil
         }
         func pipe(_ name: String) -> MTLComputePipelineState? {
@@ -150,7 +155,8 @@ public final class LightTransport {
               let mg = pipe("mergeBounced"), let cs = pipe("shootCaustics"),
               let rs = pipe("resolveCaustics"), let fb = pipe("frostBlur"),
               let mf = pipe("mergeFrost"), let sp = pipe("sharpPrep"), let sa = pipe("sharpAtrous"),
-              let sm = pipe("sharpMerge") else { return nil }
+              let sm = pipe("sharpMerge"), let ps = pipe("placeSparks"),
+              let drawn = Self.sparkPipes(device, library) else { return nil }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r32Float, width: 1, height: 1,
                                                             mipmapped: false)
         desc.usage = .shaderRead
@@ -172,6 +178,8 @@ public final class LightTransport {
         self.sharpAtrousPipe = sa
         self.sharpMergePipe = sm
         self.causticsPipe = cs
+        self.placeSparksPipe = ps
+        self.sparkPipes = drawn
         self.resolvePipe = rs
         self.blank = blank
     }
@@ -410,22 +418,23 @@ public final class LightTransport {
     /// The trace, dust and flare passes that meet meshes, or nil where the
     /// graphics chip has no ray tracing.
     private func meshPipelines() -> (trace: MTLComputePipelineState, motes: MTLComputePipelineState,
-                                     lens: MTLComputePipelineState, caustics: MTLComputePipelineState)? {
+                                     lens: MTLComputePipelineState, caustics: MTLComputePipelineState,
+                                     sparks: MTLComputePipelineState)? {
         if triedMeshPipes { return meshPipes }
         triedMeshPipes = true
         if !softMeshes && !device.supportsRaytracing { return nil }
         let options = MTLCompileOptions()
         options.mathMode = .fast
         let defines = softMeshes ? "#define HAS_MESH 1\n#define SOFT_MESH 1\n" : "#define HAS_MESH 1\n"
-        guard let library = try? device.makeLibrary(source: defines + LightTransportShaders.source,
+        guard let library = try? device.makeLibrary(source: defines + Self.source,
                                                     options: options) else { return nil }
         func pipe(_ name: String) -> MTLComputePipelineState? {
             guard let fn = library.makeFunction(name: name) else { return nil }
             return try? device.makeComputePipelineState(function: fn)
         }
         guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
-              let c = pipe("shootCaustics") else { return nil }
-        meshPipes = (t, m, l, c)
+              let c = pipe("shootCaustics"), let s = pipe("placeSparks") else { return nil }
+        meshPipes = (t, m, l, c, s)
         return meshPipes
     }
 
@@ -1336,6 +1345,7 @@ public final class LightTransport {
         let airBox = Self.dustBounds(of: scene)
         let motes = air.motes(in: airBox, atSeconds: scene.seconds)
         let envMap = scene.environment.flatMap { environment($0) }
+        let (sparks, sparkLights) = scene.sparks.map(Self.packed) ?? ([], [])
         var uniforms = GPUUniforms(
             camPos: Self.v4(cam.position, tanHalf),
             camF: Self.v4(f, Double(W) / Double(H)),
@@ -1358,7 +1368,11 @@ public final class LightTransport {
             extra: SIMD4(UInt32(motes.count), 0, Float(lens.bounded.vignette).bitPattern,
                          Float(lens.bounded.grain).bitPattern),
             airLo: Self.v4(airBox.min), airHi: Self.v4(airBox.max),
-            env: envMap.map { SIMD4(Float($0.size.width), Float($0.size.height), 1, 0) } ?? .zero,
+            env: {
+                var env = envMap.map { SIMD4<Float>(Float($0.size.width), Float($0.size.height), 1, 0) } ?? .zero
+                env.w = Float(sparkLights.count / 2)
+                return env
+            }(),
             aperture: cam.optics.map {
                 SIMD4(Float(max($0.radius, 0)), Float(max($0.focusDistance, 0.01)), Float(max($0.blades, 0)),
                       Float(min(max($0.catsEye, 0), 1)))
@@ -1380,6 +1394,7 @@ public final class LightTransport {
         // The lamps on models that flare the lens, where it flares at all.
         let lamps = world != nil && lens.flare > 0 ? Self.lamps(meshSolids) : ([], [])
         var lampCount = UInt32(lamps.0.count)
+        guard let sparkLightBuf = buffer(sparkLights, minimumCount: 2) else { return nil }
         guard let lampBuf = buffer(lamps.0), let lampPointBuf = buffer(lamps.1) else { return nil }
         guard let solidBuf = buffer(solids), let lightBuf = buffer(lights),
               let natureBuf = buffer(natures, minimumCount: Self.natureStride),
@@ -1469,6 +1484,7 @@ public final class LightTransport {
             enc.setBuffer(natureBuf, offset: 0, index: 3)
             enc.setTexture(envMap?.chip.texture ?? blank, index: 16)
             enc.setBuffer(envMap?.chip.tables ?? natureBuf, offset: 0, index: 4)
+            enc.setBuffer(sparkLightBuf, offset: 0, index: 5)
             let (g, per) = groups(trace, W, H)
             enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
             enc.endEncoding()
@@ -1499,6 +1515,60 @@ public final class LightTransport {
             guard let next = queue.makeCommandBuffer() else { return false }
             cb = next
             return true
+        }
+        // The sparks drawn, each against how far its pixel's surface stands;
+        // what is seen of them through frosted glass goes with the rest of
+        // that view, and the rest waits for the smoothing to be done.
+        var sparkLayers: (straight: MTLTexture, frosted: MTLTexture)?
+        if !sparks.isEmpty {
+            func layer() -> MTLTexture? { texture(.rgba16Float, W, H, [.shaderRead, .renderTarget]) }
+            let floor = Self.sparkFloor(of: scene)
+            var how = GPUSparkHow(count: SIMD4(UInt32(sparks.count), floor == nil ? 0 : 1, 0, 0),
+                                  floor: floor?.floor ?? .zero, metal: floor?.metal ?? .zero)
+            let count = sparks.count * (floor == nil ? 1 : 2)
+            guard let straight = layer(), let frosted = layer(), let sparkBuf = buffer(sparks),
+                  let placed = device.makeBuffer(length: count * Self.sparkOutStride, options: .storageModePrivate),
+                  let place = cb.makeComputeCommandEncoder() else { return nil }
+            let placeP = world == nil ? placeSparksPipe : (meshPipes?.sparks ?? placeSparksPipe)
+            place.setComputePipelineState(placeP)
+            bindMeshes(place)
+            place.setBuffer(sparkBuf, offset: 0, index: 0)
+            place.setBuffer(placed, offset: 0, index: 1)
+            place.setBytes(&how, length: MemoryLayout<GPUSparkHow>.stride, index: 2)
+            place.setBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 3)
+            place.setBuffer(solidBuf, offset: 0, index: 4)
+            place.setBuffer(natureBuf, offset: 0, index: 5)
+            place.setTextures(fieldArray, range: 6..<11)
+            let wide = placeP.threadExecutionWidth
+            place.dispatchThreadgroups(MTLSize(width: (count + wide - 1) / wide, height: 1, depth: 1),
+                                       threadsPerThreadgroup: MTLSize(width: wide, height: 1, depth: 1))
+            place.endEncoding()
+            let onto = MTLRenderPassDescriptor()
+            for (i, target) in [straight, frosted].enumerated() {
+                onto.colorAttachments[i].texture = target
+                onto.colorAttachments[i].loadAction = .clear
+                onto.colorAttachments[i].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+                onto.colorAttachments[i].storeAction = .store
+            }
+            guard let draw = cb.makeRenderCommandEncoder(descriptor: onto) else { return nil }
+            draw.setRenderPipelineState(sparkPipes.draw)
+            draw.setVertexBuffer(placed, offset: 0, index: 0)
+            draw.setVertexBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
+            draw.setFragmentBuffer(placed, offset: 0, index: 0)
+            draw.setFragmentBytes(&uniforms, length: MemoryLayout<GPUUniforms>.stride, index: 1)
+            draw.setFragmentBytes(&how, length: MemoryLayout<GPUSparkHow>.stride, index: 2)
+            for (i, texture) in [depth, guide, frost, normals].enumerated() { draw.setFragmentTexture(texture, index: i) }
+            draw.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: count)
+            draw.endEncoding()
+            if let mix = cb.makeComputeCommandEncoder() {
+                mix.setComputePipelineState(sparkPipes.frost)
+                mix.setTexture(frost, index: 0)
+                mix.setTexture(frosted, index: 1)
+                let (g, per) = groups(sparkPipes.frost, W, H)
+                mix.dispatchThreadgroups(g, threadsPerThreadgroup: per)
+                mix.endEncoding()
+            }
+            sparkLayers = (straight, frosted)
         }
         // The bounced light smoothed along surfaces (ping-ponging between
         // `bounced` and `bouncedPass`), then added back over its colours.
@@ -1690,6 +1760,12 @@ public final class LightTransport {
             enc.setTextures(fieldArray, range: 6..<11)
             enc.dispatchThreadgroups(MTLSize(width: 1, height: 1, depth: 1),
                                      threadsPerThreadgroup: MTLSize(width: lights.count + Int(lampCount), height: 1, depth: 1))
+        }
+        if let sparkLayers {
+            enc.setComputePipelineState(sparkPipes.add)
+            for (i, texture) in [accum, depth, sparkLayers.straight, sparkLayers.frosted].enumerated() { enc.setTexture(texture, index: i) }
+            let (g, per) = groups(sparkPipes.add, W, H)
+            enc.dispatchThreadgroups(g, threadsPerThreadgroup: per)
         }
         enc.setComputePipelineState(brightPipe)
         enc.setTexture(accum, index: 0)

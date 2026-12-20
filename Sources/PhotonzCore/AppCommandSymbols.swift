@@ -257,6 +257,7 @@ extension AppCommandID {
         case .addEffect: "sparkles"
         case .addSavedEffect: "sparkles.rectangle.stack"
         case .removeEffect: "minus.square"
+        case .burstAtPlayhead: "burst"
         case .setArrowStyle: "arrow.up.right"
         case .reshuffleArrows: "shuffle"
         case .straightenArrows: "arrow.right"

@@ -727,6 +727,8 @@ public struct LitScene: Hashable, Codable, Sendable {
     /// `ambient` and of the background. Nil is neither, every scene written
     /// before there were any.
     public var environment: LitEnvironment?
+    /// The sparks in the room at this moment (`SparksEffect.swift`).
+    public var sparks: LitSparks?
 
     public init(camera: LitCamera, lights: [LitLight], solids: [LitSolid], air: LitAir = LitAir(),
                 lens: LitLens = LitLens(), backgroundHex: String = "#000000", backgroundIntensity: Double = 0,

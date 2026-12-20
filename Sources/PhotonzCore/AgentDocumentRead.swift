@@ -856,7 +856,7 @@ public struct AgentDocumentRead: Codable, Hashable, Sendable {
         let flips = FlipAxis.allCases.filter { layer.transform.isFlipped($0) }.map(\.rawValue)
         if !flips.isEmpty { node.flipped = flips }
         node.keyed = keyed(layer, in: document)
-        node.effectSettings = effectSettings(of: layer)
+        node.effectSettings = effectSettings(of: layer, in: document)
         node.maskedBy = layer.style.matte?.rawValue
         node.key = key(of: layer)
         node.lens = lens(of: layer)

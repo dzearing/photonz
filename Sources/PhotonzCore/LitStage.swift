@@ -660,7 +660,7 @@ public enum LitStage {
     }
 
     /// The height of a floor's top, plain or swept.
-    static func floorTop(_ floor: LitSolid) -> Double {
+    public static func floorTop(_ floor: LitSolid) -> Double {
         switch floor.shape {
         case let .box(size, _): return floor.position.y + size.y / 2
         case let .mesh(_, size): return floor.position.y - size.y / 2 + sweepThickness

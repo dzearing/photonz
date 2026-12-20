@@ -246,6 +246,7 @@ public enum AgentMusicTime {
         "move_piece": ["seconds", "untilSeconds"],
         "add_pointer": ["clicks[].seconds"],
         "add_sound_effect": ["seconds"],
+        "set_sparks": ["burst.at[]"],
     ]
 
     /// What a moment field says to an agent, after its own words.
@@ -276,10 +277,17 @@ public enum AgentMusicTime {
     }
 
     private static func values(at path: String, in arguments: AgentJSON) -> [AgentJSON] {
+        if let (inside, list) = innerPath(path) { return arguments[inside]?[list]?.arrayValue ?? [] }
         if let (list, key) = listPath(path) {
             return (arguments[list]?.arrayValue ?? []).compactMap { $0[key] }
         }
         return arguments[path].map { [$0] } ?? []
+    }
+
+    /// "burst.at[]" as the argument and the list of moments inside it.
+    private static func innerPath(_ path: String) -> (inside: String, list: String)? {
+        guard path.hasSuffix("[]"), let dot = path.firstIndex(of: ".") else { return nil }
+        return (String(path[..<dot]), String(path[path.index(after: dot)...].dropLast(2)))
     }
 
     /// "keys[].seconds" as the list and the field of each item in it.
@@ -321,7 +329,18 @@ public enum AgentMusicTime {
             }
         }
         for path in paths {
-            if let (list, key) = listPath(path) {
+            if let (inside, list) = innerPath(path) {
+                guard var fields = object[inside]?.objectValue, let items = fields[list]?.arrayValue else { continue }
+                var out: [AgentJSON] = []
+                for item in items {
+                    switch seconds(item, field: "\(inside).\(list)") {
+                    case .failure(let error): return .failure(error)
+                    case .success(let number): out.append(number)
+                    }
+                }
+                fields[list] = .array(out)
+                object[inside] = .object(fields)
+            } else if let (list, key) = listPath(path) {
                 guard let items = object[list]?.arrayValue else { continue }
                 var out: [AgentJSON] = []
                 for item in items {

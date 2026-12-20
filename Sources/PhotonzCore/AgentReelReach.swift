@@ -740,6 +740,15 @@ extension LayerStyle {
         if effect.kind != .bloom,
            let words = refuse([("halation", change.halation != nil), ("fringe", change.fringe != nil)]) { return fail(words) }
         switch effect {
+        case .sparks(var sparks):
+            if [change.shutter, change.radius, change.size, change.opacity, change.zoom].contains(where: { $0 != nil }) || change.behind != nil {
+                return fail("a \(sparks.kind.title.lowercased()) has no such setting; set_sparks changes the rest of it.")
+            }
+            if let amount = change.amount { sparks.amount = SparksEffect.held(amount, SparksEffect.amountRange) }
+            if let color = change.colorHex { sparks.colorHex = color }
+            if let brightness = change.brightness { sparks.brightness = SparksEffect.held(brightness, SparksEffect.brightnessRange) }
+            if let on = change.on { sparks.isOn = on }
+            style.effects[change.index] = .sparks(sparks)
         case .bloom(var bloom):
             if let words = refuse([("shutter", change.shutter != nil), ("radius", change.radius != nil),
                                    ("size", change.size != nil), ("color", change.colorHex != nil), ("opacity", change.opacity != nil), ("brightness", change.brightness != nil),
@@ -906,6 +915,15 @@ extension AgentDocumentRead {
         public var finish: String?
         public var roundness: Double?
         public var thickness: Double?
+        /// A trail's or a burst's life in seconds, spread and gravity in
+        /// percent, and the part it comes from; when a burst fires, and the
+        /// moments it does on the video's clock (the first 64).
+        public var life: Double?
+        public var spread: Double?
+        public var gravity: Double?
+        public var part: String?
+        public var fires: String?
+        public var firesAt: [Double]?
     }
 
     public static func sound(of layer: PhotonzCore.Layer) -> Sound? {
@@ -933,9 +951,25 @@ extension AgentDocumentRead {
                     curve: fade.curve.map(AgentKeyCurve.word))
     }
 
-    public static func effectSettings(of layer: PhotonzCore.Layer) -> [EffectSettings]? {
+    public static func effectSettings(of layer: PhotonzCore.Layer, in document: PhotonzDocument? = nil) -> [EffectSettings]? {
         let list: [EffectSettings] = layer.style.effects.enumerated().compactMap { index, effect in
             switch effect {
+            case .sparks(let sparks):
+                var read = EffectSettings(effect: index, kind: sparks.kind.rawValue, on: sparks.isOn ? nil : false,
+                                          amount: tidy(sparks.amount), color: sparks.colorHex,
+                                          brightness: tidy(sparks.brightness))
+                read.life = tidy(sparks.life)
+                read.spread = tidy(sparks.spread)
+                read.gravity = tidy(sparks.gravity)
+                read.part = sparks.part.flatMap { id in layer.model?.modeled?.partTree.node(id)?.name }
+                if sparks.kind == .burst {
+                    read.fires = sparks.fires.agentWord
+                    // They are on the clock of the clip it is in.
+                    read.firesAt = layer.burstMomentsMS(sparks).compactMap { ms in
+                        document.map { $0.documentMS(layer.id, atKeyClockMS: ms) } ?? ms
+                    }.prefix(64).map { seconds($0) }
+                }
+                return read
             case .material(let material):
                 var read = EffectSettings(effect: index, kind: "material", on: material.isOn ? nil : false)
                 read.finish = material.finish.rawValue
