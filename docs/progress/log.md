@@ -2,6 +2,28 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-20: a sports car built panel by panel, and the app faults it found
+
+The car reel is done (draft 5, 69 s at 1080p, on the Reels page): 310 parts
+made by the app's own tools, every body panel its own closed part, opened up,
+seen once all the way round and closed to rest head on. Audit:
+`queue/audits/2026-12-19-sports-car-build-draft-5.json`.
+
+Fixed in the app on the way: a package saved one shape for a model of many
+parts and lost the rest; a long export of a big lit model held every frame's
+triangles and ran the Mac out of memory (now 2.5 GB for 2,070 frames); a part
+keyed to window glass flashed white half way. New: `light` takes a `beam`, so
+a lamp on a model flares the lens as the camera crosses it and dims as it is
+dimmed (`LightTransport+Lamps.swift`); `key_part` takes `finish`;
+`model_solid` panel takes `only`.
+
+Gotcha: a test that reads the process's memory shares it with every suite
+beside it. `ImageStoreModelTests.growth(under:)` tries a few rounds, and only
+what the work itself holds grows in each.
+
+Next: cut panels become parts in one step, the camera flies to a part, and a
+panel control for a keyed part's finish (all filed or logged).
+
 ## 2026-12-18: surfaces stretched through drawn curves
 
 The modeler makes a body the precise way: draw its lines, then stretch

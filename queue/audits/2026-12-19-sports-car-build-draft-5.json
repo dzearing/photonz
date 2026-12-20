@@ -1,0 +1,1793 @@
+{
+  "feature": "A reel of an original sports car built panel by panel in the modeler, start to finish",
+  "epic": "modeler-3d",
+  "task": "a-reel-of-a-highly-detailed-sports-car-being-bui",
+  "summary": "An original mid-engined two seater of 309 named parts, every one made by the app's own modelling tool. The body is not one shell: 27 panels cut from one smooth surface, each its own closed part with a 9 mm wall and rolled edges, 4 mm shut lines between them. The film is one 69 second take. The frame, corners, engine, wheels and cabin land first, the panels arrive one at a time and seat, the colour washes over; then doors, bonnet and engine cover open, the car is seen once all the way round, the lens flares as the camera crosses the headlamp beams, and it all closes to rest head on. Every note on draft 4 and on the first final is answered below, each with its picture.",
+  "setup": "Photonz Probe built from this commit (0.31.0), release Next, no flag changed. Every shape, key, light, camera stop and the music went through the tools an agent uses; the script only says what to make. The film is on the Reels page as draft 5, 1080p.",
+  "switched": {},
+  "plan": {
+    "who": "The person who asked for it, and anyone deciding whether the modeler can make a real product",
+    "oneThing": "A whole car, frame to lamps, where every piece is its own and fits",
+    "messages": [
+      "It is made of parts, not one blob: each panel arrives alone and seats against its neighbours",
+      "What is inside is really there: the same engine, springs and seats show when it opens",
+      "It ends as a car you would photograph: paint, glass, lamps"
+    ],
+    "form": "One continuous take in a dark studio. No cuts, no titles: the build is the story, and words would compete with the thing to look at. The car turns one way all through; the camera goes in close on the engine, the first panels and the headlamp and stands off between.",
+    "storyboard": [
+      "0 to 6 s: empty stage, then the tub and the frame rails land",
+      "6 to 11 s: springs, arms, discs and calipers at each corner",
+      "11 to 17 s: engine, intake, headers and exhaust, the camera close",
+      "17 to 20 s: four wheels spin on to their hubs",
+      "20 to 25 s: seats, console, dash, wheel",
+      "25 to 39 s: linings and ducts, lamps, fenders, bumpers, skirts, rear quarters, tail, rear deck, roof, screen, doors, engine cover, bonnet last",
+      "39.4 to 43.4 s: the colour washes nose to tail on the music's peak",
+      "43.4 to 46.4 s: both doors, the bonnet and the engine cover open, the lamps come on",
+      "46.4 to 60.7 s: once all the way round with everything open; the camera crosses the beams at 48 s",
+      "60.7 to 63.7 s: it all closes",
+      "64 to 69 s: the car comes to rest straight on and the camera sinks out of the beams"
+    ],
+    "music": "Made for the film from what the picture is made of: struck metal, machine ticks, deep analog bass, a brass swell that peaks on the colour. 92 beats a minute.",
+    "decisions": [
+      "Chose one smooth skin cut into panels over a surface per panel, because neighbours cut along one line can only meet flush",
+      "Chose no closing words over a tag line, because the last ten seconds are the car's",
+      "Chose to turn the car on the floor for the 360 over flying the camera round it, because the studio has one wall and the light stays put on the glass",
+      "Chose a low key light, 28 degrees up, over a high one, because the high one stood beside the lens and burnt every side-on view white",
+      "Chose a long lit panel over the car, out of shot, so the glass and paint have something to mirror",
+      "Chose to sink the camera at the end, so the flare fades as it leaves the beams instead of hanging over the last shot"
+    ]
+  },
+  "designBrief": {
+    "class": "Original mid-engined two seat supercar; no real maker, badge, name or copied shape",
+    "proportions": "4.41 m long, 1.99 m over the body and 2.18 m over the mirrors, 1.15 m tall, 2.66 m wheelbase (front axle 1.30 m ahead of the middle, rear 1.36 m behind), 0.69 m tyres",
+    "stance": "Cab forward over a long engine deck, widest at the rear haunches, 13 cm of air under the splitter",
+    "lines": "One long line runs from the bonnet's corner past the window's foot and down the engine cover to the tail, and the shut lines follow it; fenders stand above a lower bonnet; a cut tail with one wide lamp",
+    "mechanicals": "Tub, roll hoop and frame rails; double arms, springs and dampers; discs and calipers; V engine with eight trumpets, headers into two collectors, muffler and four tips; gearbox and drive shafts",
+    "cabin": "Bucket seats with bolsters, a shaped dash and console, a wheel with a small screen, pedals, leather coloured door cards",
+    "finish": "Deep red flake paint, carbon skirts and diffuser, tinted glass, matte black tyres, brushed and anodized metal, yellow calipers and springs, chrome tips"
+  },
+  "counts": {
+    "parts": 309,
+    "triangles": 1454216,
+    "calls": 404,
+    "failedCalls": 0,
+    "partsByMaterial": {
+      "carbon": 32,
+      "alloy": 50,
+      "satinBlack": 10,
+      "chrome": 23,
+      "spring": 14,
+      "disc": 4,
+      "caliper": 8,
+      "engine": 3,
+      "camCover": 2,
+      "dash": 14,
+      "exhaust": 13,
+      "tip": 4,
+      "heat": 1,
+      "rubber": 6,
+      "barrel": 8,
+      "wheel": 44,
+      "leather": 4,
+      "insert": 2,
+      "screen": 2,
+      "black": 30,
+      "drl": 2,
+      "lamp": 4,
+      "paint": 15,
+      "glass": 1,
+      "sideGlass": 3,
+      "lens": 2,
+      "tail": 1,
+      "bay": 4,
+      "carpet": 2,
+      "screenWash": 1
+    }
+  },
+  "bodyPanels": [
+    {
+      "part": "Front bumper",
+      "group": "Front end",
+      "size": "625 x 444 x 1882 mm",
+      "bounds": {
+        "max": [
+          2.2499,
+          0.5742,
+          0.9409
+        ],
+        "min": [
+          1.6253,
+          0.1304,
+          -0.9409
+        ]
+      },
+      "volumeM3": 0.015269,
+      "closed": true
+    },
+    {
+      "part": "Bonnet",
+      "group": "Front end",
+      "size": "1290 x 267 x 1466 mm",
+      "bounds": {
+        "max": [
+          2.0925,
+          0.784,
+          0.7331
+        ],
+        "min": [
+          0.8026,
+          0.5167,
+          -0.7331
+        ]
+      },
+      "volumeM3": 0.013274,
+      "closed": true
+    },
+    {
+      "part": "Front fender R",
+      "group": "Front end",
+      "size": "1198 x 558 x 436 mm",
+      "bounds": {
+        "max": [
+          1.8977,
+          0.8026,
+          0.9814
+        ],
+        "min": [
+          0.6999,
+          0.2442,
+          0.5458
+        ]
+      },
+      "volumeM3": 0.004429,
+      "closed": true
+    },
+    {
+      "part": "Door skin R",
+      "group": "Door R",
+      "size": "1296 x 593 x 200 mm",
+      "bounds": {
+        "max": [
+          0.7621,
+          0.8419,
+          0.9585
+        ],
+        "min": [
+          -0.5343,
+          0.2494,
+          0.7587
+        ]
+      },
+      "volumeM3": 0.006302,
+      "closed": true
+    },
+    {
+      "part": "Side skirt R",
+      "group": "Sides",
+      "size": "1942 x 158 x 202 mm",
+      "bounds": {
+        "max": [
+          0.9724,
+          0.2902,
+          0.9746
+        ],
+        "min": [
+          -0.9698,
+          0.1318,
+          0.7726
+        ]
+      },
+      "volumeM3": 0.004292,
+      "closed": true
+    },
+    {
+      "part": "Rear quarter R",
+      "group": "Rear end",
+      "size": "1718 x 662 x 361 mm",
+      "bounds": {
+        "max": [
+          -0.2928,
+          0.9342,
+          0.9932
+        ],
+        "min": [
+          -2.0106,
+          0.2726,
+          0.6318
+        ]
+      },
+      "volumeM3": 0.007257,
+      "closed": true
+    },
+    {
+      "part": "Front fender L",
+      "group": "Front end",
+      "size": "1198 x 558 x 436 mm",
+      "bounds": {
+        "max": [
+          1.8977,
+          0.8026,
+          -0.5458
+        ],
+        "min": [
+          0.6999,
+          0.2442,
+          -0.9814
+        ]
+      },
+      "volumeM3": 0.004429,
+      "closed": true
+    },
+    {
+      "part": "Door skin L",
+      "group": "Door L",
+      "size": "1296 x 593 x 200 mm",
+      "bounds": {
+        "max": [
+          0.7621,
+          0.8419,
+          -0.7587
+        ],
+        "min": [
+          -0.5343,
+          0.2494,
+          -0.9585
+        ]
+      },
+      "volumeM3": 0.006301,
+      "closed": true
+    },
+    {
+      "part": "Side skirt L",
+      "group": "Sides",
+      "size": "1942 x 158 x 202 mm",
+      "bounds": {
+        "max": [
+          0.9724,
+          0.2902,
+          -0.7726
+        ],
+        "min": [
+          -0.9698,
+          0.1318,
+          -0.9746
+        ]
+      },
+      "volumeM3": 0.004292,
+      "closed": true
+    },
+    {
+      "part": "Rear quarter L",
+      "group": "Rear end",
+      "size": "1718 x 662 x 361 mm",
+      "bounds": {
+        "max": [
+          -0.2928,
+          0.9342,
+          -0.6318
+        ],
+        "min": [
+          -2.0106,
+          0.2726,
+          -0.9932
+        ]
+      },
+      "volumeM3": 0.007257,
+      "closed": true
+    },
+    {
+      "part": "Roof and pillars",
+      "group": "Cabin",
+      "size": "1655 x 415 x 1631 mm",
+      "bounds": {
+        "max": [
+          0.8975,
+          1.1498,
+          0.8157
+        ],
+        "min": [
+          -0.7576,
+          0.7352,
+          -0.8157
+        ]
+      },
+      "volumeM3": 0.015477,
+      "closed": true
+    },
+    {
+      "part": "Engine cover",
+      "group": "Rear end",
+      "size": "915 x 170 x 1558 mm",
+      "bounds": {
+        "max": [
+          -0.7125,
+          1.0548,
+          0.7792
+        ],
+        "min": [
+          -1.6278,
+          0.8845,
+          -0.7792
+        ]
+      },
+      "volumeM3": 0.008813,
+      "closed": true
+    },
+    {
+      "part": "Rear deck",
+      "group": "Rear end",
+      "size": "397 x 29 x 1301 mm",
+      "bounds": {
+        "max": [
+          -1.6141,
+          0.9185,
+          0.6503
+        ],
+        "min": [
+          -2.0109,
+          0.8892,
+          -0.6503
+        ]
+      },
+      "volumeM3": 0.004417,
+      "closed": true
+    },
+    {
+      "part": "Tail panel",
+      "group": "Rear end",
+      "size": "395 x 359 x 1938 mm",
+      "bounds": {
+        "max": [
+          -1.7635,
+          0.9254,
+          0.9691
+        ],
+        "min": [
+          -2.1586,
+          0.5662,
+          -0.9691
+        ]
+      },
+      "volumeM3": 0.005117,
+      "closed": true
+    },
+    {
+      "part": "Rear bumper",
+      "group": "Rear end",
+      "size": "428 x 162 x 1956 mm",
+      "bounds": {
+        "max": [
+          -1.7019,
+          0.5636,
+          0.9778
+        ],
+        "min": [
+          -2.1298,
+          0.4011,
+          -0.9778
+        ]
+      },
+      "volumeM3": 0.002995,
+      "closed": true
+    },
+    {
+      "part": "Diffuser",
+      "group": "Rear end",
+      "size": "406 x 203 x 1925 mm",
+      "bounds": {
+        "max": [
+          -1.7234,
+          0.4008,
+          0.9624
+        ],
+        "min": [
+          -2.1297,
+          0.1975,
+          -0.9624
+        ]
+      },
+      "volumeM3": 0.008378,
+      "closed": true
+    },
+    {
+      "part": "Windscreen",
+      "group": "Cabin",
+      "size": "647 x 302 x 1280 mm",
+      "bounds": {
+        "max": [
+          0.8499,
+          1.0661,
+          0.6401
+        ],
+        "min": [
+          0.2025,
+          0.7646,
+          -0.6398
+        ]
+      },
+      "volumeM3": 0.006961,
+      "closed": true
+    },
+    {
+      "part": "Side window R",
+      "group": "Door R",
+      "size": "1061 x 207 x 140 mm",
+      "bounds": {
+        "max": [
+          0.5652,
+          1.012,
+          0.7431
+        ],
+        "min": [
+          -0.4954,
+          0.8048,
+          0.6032
+        ]
+      },
+      "volumeM3": 0.001594,
+      "closed": true
+    },
+    {
+      "part": "Side window L",
+      "group": "Door L",
+      "size": "1061 x 207 x 140 mm",
+      "bounds": {
+        "max": [
+          0.5652,
+          1.012,
+          -0.6031
+        ],
+        "min": [
+          -0.4954,
+          0.8048,
+          -0.7431
+        ]
+      },
+      "volumeM3": 0.001594,
+      "closed": true
+    },
+    {
+      "part": "Headlight cover R",
+      "group": "Headlight R",
+      "size": "328 x 178 x 191 mm",
+      "bounds": {
+        "max": [
+          2.0235,
+          0.6685,
+          0.8074
+        ],
+        "min": [
+          1.6956,
+          0.4903,
+          0.6162
+        ]
+      },
+      "volumeM3": 0.000362,
+      "closed": true
+    },
+    {
+      "part": "Headlight cover L",
+      "group": "Headlight L",
+      "size": "328 x 178 x 191 mm",
+      "bounds": {
+        "max": [
+          2.0235,
+          0.6685,
+          -0.6162
+        ],
+        "min": [
+          1.6955,
+          0.4903,
+          -0.8073
+        ]
+      },
+      "volumeM3": 0.000362,
+      "closed": true
+    },
+    {
+      "part": "Tail light",
+      "group": "Rear end",
+      "size": "74 x 86 x 1508 mm",
+      "bounds": {
+        "max": [
+          -2.0797,
+          0.8693,
+          0.7542
+        ],
+        "min": [
+          -2.1534,
+          0.7831,
+          -0.7534
+        ]
+      },
+      "volumeM3": 0.000954,
+      "closed": true
+    },
+    {
+      "part": "Door handle R",
+      "group": "Door R",
+      "size": "192 x 27 x 17 mm",
+      "bounds": {
+        "max": [
+          -0.207,
+          0.7195,
+          0.9319
+        ],
+        "min": [
+          -0.3985,
+          0.6921,
+          0.9153
+        ]
+      },
+      "volumeM3": 3.5e-05,
+      "closed": true
+    },
+    {
+      "part": "Door handle L",
+      "group": "Door L",
+      "size": "192 x 27 x 17 mm",
+      "bounds": {
+        "max": [
+          -0.207,
+          0.7195,
+          -0.9153
+        ],
+        "min": [
+          -0.3985,
+          0.6921,
+          -0.9319
+        ]
+      },
+      "volumeM3": 3.5e-05,
+      "closed": true
+    },
+    {
+      "part": "Front bay trim",
+      "group": "Front end",
+      "size": "1290 x 262 x 1465 mm",
+      "bounds": {
+        "max": [
+          2.0925,
+          0.732,
+          0.7324
+        ],
+        "min": [
+          0.8028,
+          0.4703,
+          -0.7324
+        ]
+      },
+      "volumeM3": 0.003271,
+      "closed": true
+    },
+    {
+      "part": "Engine bay trim",
+      "group": "Rear end",
+      "size": "915 x 165 x 1558 mm",
+      "bounds": {
+        "max": [
+          -0.7125,
+          0.9988,
+          0.7792
+        ],
+        "min": [
+          -1.6279,
+          0.8341,
+          -0.7792
+        ]
+      },
+      "volumeM3": 0.001583,
+      "closed": true
+    },
+    {
+      "part": "Engine glass",
+      "group": "Rear end",
+      "size": "669 x 116 x 859 mm",
+      "bounds": {
+        "max": [
+          -0.8734,
+          1.01,
+          0.4295
+        ],
+        "min": [
+          -1.5424,
+          0.8937,
+          -0.4295
+        ]
+      },
+      "volumeM3": 0.001608,
+      "closed": true
+    }
+  ],
+  "behindPanels": [
+    {
+      "part": "Door card R",
+      "group": "Door R",
+      "size": "1184 x 418 x 69 mm",
+      "bounds": {
+        "max": [
+          0.7028,
+          0.7593,
+          0.899
+        ],
+        "min": [
+          -0.4809,
+          0.3414,
+          0.83
+        ]
+      },
+      "volumeM3": 0.001377,
+      "closed": true
+    },
+    {
+      "part": "Window seal R",
+      "group": "Door R",
+      "size": "1069 x 183 x 284 mm",
+      "bounds": {
+        "max": [
+          0.5993,
+          0.8761,
+          0.9155
+        ],
+        "min": [
+          -0.4701,
+          0.6936,
+          0.6311
+        ]
+      },
+      "volumeM3": 0.000889,
+      "closed": true
+    },
+    {
+      "part": "Headlight floor R",
+      "group": "Headlight R",
+      "size": "325 x 175 x 190 mm",
+      "bounds": {
+        "max": [
+          2.0135,
+          0.6035,
+          0.8074
+        ],
+        "min": [
+          1.6884,
+          0.4285,
+          0.6171
+        ]
+      },
+      "volumeM3": 0.000122,
+      "closed": true
+    },
+    {
+      "part": "Intake floor R",
+      "group": "Rear end",
+      "size": "314 x 270 x 45 mm",
+      "bounds": {
+        "max": [
+          -0.6369,
+          0.6952,
+          0.8656
+        ],
+        "min": [
+          -0.9513,
+          0.425,
+          0.8205
+        ]
+      },
+      "volumeM3": 0.000183,
+      "closed": true
+    },
+    {
+      "part": "Side duct floor R",
+      "group": "Front end",
+      "size": "134 x 184 x 417 mm",
+      "bounds": {
+        "max": [
+          2.1299,
+          0.3803,
+          0.7261
+        ],
+        "min": [
+          1.9959,
+          0.1965,
+          0.3091
+        ]
+      },
+      "volumeM3": 0.000195,
+      "closed": true
+    },
+    {
+      "part": "Door card L",
+      "group": "Door L",
+      "size": "1184 x 418 x 69 mm",
+      "bounds": {
+        "max": [
+          0.7028,
+          0.7593,
+          -0.83
+        ],
+        "min": [
+          -0.4809,
+          0.3413,
+          -0.899
+        ]
+      },
+      "volumeM3": 0.001377,
+      "closed": true
+    },
+    {
+      "part": "Window seal L",
+      "group": "Door L",
+      "size": "1069 x 183 x 284 mm",
+      "bounds": {
+        "max": [
+          0.5993,
+          0.8761,
+          -0.6311
+        ],
+        "min": [
+          -0.4701,
+          0.6936,
+          -0.9155
+        ]
+      },
+      "volumeM3": 0.000889,
+      "closed": true
+    },
+    {
+      "part": "Headlight floor L",
+      "group": "Headlight L",
+      "size": "325 x 175 x 190 mm",
+      "bounds": {
+        "max": [
+          2.0135,
+          0.6035,
+          -0.6171
+        ],
+        "min": [
+          1.6884,
+          0.4285,
+          -0.8073
+        ]
+      },
+      "volumeM3": 0.000122,
+      "closed": true
+    },
+    {
+      "part": "Intake floor L",
+      "group": "Rear end",
+      "size": "314 x 270 x 45 mm",
+      "bounds": {
+        "max": [
+          -0.6369,
+          0.6952,
+          -0.8205
+        ],
+        "min": [
+          -0.9513,
+          0.425,
+          -0.8656
+        ]
+      },
+      "volumeM3": 0.000183,
+      "closed": true
+    },
+    {
+      "part": "Side duct floor L",
+      "group": "Front end",
+      "size": "134 x 184 x 417 mm",
+      "bounds": {
+        "max": [
+          2.1299,
+          0.3804,
+          -0.3091
+        ],
+        "min": [
+          1.9959,
+          0.1965,
+          -0.7261
+        ]
+      },
+      "volumeM3": 0.000195,
+      "closed": true
+    },
+    {
+      "part": "Mouth floor",
+      "group": "Front end",
+      "size": "25 x 153 x 479 mm",
+      "bounds": {
+        "max": [
+          2.1488,
+          0.3504,
+          0.2396
+        ],
+        "min": [
+          2.1235,
+          0.1976,
+          -0.2396
+        ]
+      },
+      "volumeM3": 0.000205,
+      "closed": true
+    },
+    {
+      "part": "Tail light housing",
+      "group": "Rear end",
+      "size": "68 x 86 x 1508 mm",
+      "bounds": {
+        "max": [
+          -2.0656,
+          0.8689,
+          0.7542
+        ],
+        "min": [
+          -2.1334,
+          0.7831,
+          -0.7534
+        ]
+      },
+      "volumeM3": 0.000317,
+      "closed": true
+    },
+    {
+      "part": "Exhaust surround",
+      "group": "Rear end",
+      "size": "9 x 101 x 564 mm",
+      "bounds": {
+        "max": [
+          -2.0711,
+          0.5274,
+          0.2818
+        ],
+        "min": [
+          -2.0798,
+          0.4265,
+          -0.2817
+        ]
+      },
+      "volumeM3": 0.000154,
+      "closed": true
+    },
+    {
+      "part": "Rear grille floor",
+      "group": "Rear end",
+      "size": "47 x 159 x 1195 mm",
+      "bounds": {
+        "max": [
+          -2.0384,
+          0.7748,
+          0.5973
+        ],
+        "min": [
+          -2.0851,
+          0.616,
+          -0.5974
+        ]
+      },
+      "volumeM3": 0.000513,
+      "closed": true
+    },
+    {
+      "part": "Luggage floor",
+      "group": "Front end",
+      "size": "581 x 88 x 675 mm",
+      "bounds": {
+        "max": [
+          1.7045,
+          0.514,
+          0.3373
+        ],
+        "min": [
+          1.1232,
+          0.4263,
+          -0.3372
+        ]
+      },
+      "volumeM3": 0.001112,
+      "closed": true
+    }
+  ],
+  "seams": {
+    "how": "Read off the saved model: from every place along one panel's edge to the nearest place on the next, and how far one surface stands above the other there",
+    "asked": "3 to 5 mm all along, step under 1 mm",
+    "short": "45 seams, every median between 3.75 and 4.01 mm, least 3.11 mm. What misses: the door to skirt seam opens to 10.9 mm (right) and 9.1 mm (left), and the rear deck to tail seam to 9.2 mm, at one corner each where three panels meet and the nearest edge is a corner's round; and the left skirt to rear quarter seam, along the body's lower crease, steps 1.18 mm at the 90th percentile. Every other step is under 1 mm, most under 0.3.",
+    "each": [
+      {
+        "between": "Front bumper and Bonnet",
+        "places": 106,
+        "gapMM": {
+          "least": 3.91,
+          "median": 3.97,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0,
+          "p90": 0.04,
+          "places": 91
+        }
+      },
+      {
+        "between": "Front bumper and Front fender R",
+        "places": 43,
+        "gapMM": {
+          "least": 3.96,
+          "median": 3.97,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.05,
+          "p90": 0.14,
+          "places": 42
+        }
+      },
+      {
+        "between": "Front bumper and Front fender L",
+        "places": 45,
+        "gapMM": {
+          "least": 3.97,
+          "median": 3.98,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.05,
+          "p90": 0.14,
+          "places": 44
+        }
+      },
+      {
+        "between": "Front bumper and Headlight cover R",
+        "places": 68,
+        "gapMM": {
+          "least": 3.94,
+          "median": 3.96,
+          "p95": 3.99,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.07,
+          "p90": 0.38,
+          "places": 61
+        }
+      },
+      {
+        "between": "Front bumper and Headlight cover L",
+        "places": 67,
+        "gapMM": {
+          "least": 3.95,
+          "median": 3.96,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.39,
+          "places": 59
+        }
+      },
+      {
+        "between": "Bonnet and Front fender R",
+        "places": 138,
+        "gapMM": {
+          "least": 3.79,
+          "median": 3.94,
+          "p95": 4.03,
+          "most": 4.04
+        },
+        "stepMM": {
+          "median": 0.11,
+          "p90": 0.21,
+          "places": 97
+        }
+      },
+      {
+        "between": "Bonnet and Front fender L",
+        "places": 124,
+        "gapMM": {
+          "least": 3.76,
+          "median": 3.95,
+          "p95": 4.03,
+          "most": 4.06
+        },
+        "stepMM": {
+          "median": 0.09,
+          "p90": 0.22,
+          "places": 88
+        }
+      },
+      {
+        "between": "Bonnet and Roof and pillars",
+        "places": 157,
+        "gapMM": {
+          "least": 3.26,
+          "median": 3.75,
+          "p95": 4.2,
+          "most": 4.72
+        },
+        "stepMM": {
+          "median": 0.04,
+          "p90": 0.08,
+          "places": 106
+        }
+      },
+      {
+        "between": "Front fender R and Door skin R",
+        "places": 92,
+        "gapMM": {
+          "least": 3.85,
+          "median": 3.95,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.03,
+          "p90": 0.09,
+          "places": 89
+        }
+      },
+      {
+        "between": "Front fender R and Side skirt R",
+        "places": 14,
+        "gapMM": {
+          "least": 3.94,
+          "median": 3.98,
+          "p95": 4.01,
+          "most": 4.01
+        },
+        "stepMM": {
+          "median": 0.07,
+          "p90": 0.07,
+          "places": 4
+        }
+      },
+      {
+        "between": "Front fender R and Roof and pillars",
+        "places": 12,
+        "gapMM": {
+          "least": 3.96,
+          "median": 3.96,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.07,
+          "p90": 0.09,
+          "places": 8
+        }
+      },
+      {
+        "between": "Front fender R and Headlight cover R",
+        "places": 69,
+        "gapMM": {
+          "least": 3.93,
+          "median": 3.95,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.18,
+          "p90": 0.6,
+          "places": 49
+        }
+      },
+      {
+        "between": "Front fender L and Door skin L",
+        "places": 96,
+        "gapMM": {
+          "least": 3.85,
+          "median": 3.97,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.2,
+          "places": 91
+        }
+      },
+      {
+        "between": "Front fender L and Side skirt L",
+        "places": 14,
+        "gapMM": {
+          "least": 4,
+          "median": 4.01,
+          "p95": 4.01,
+          "most": 4.02
+        },
+        "stepMM": {
+          "median": 0.07,
+          "p90": 0.95,
+          "places": 6
+        }
+      },
+      {
+        "between": "Front fender L and Roof and pillars",
+        "places": 11,
+        "gapMM": {
+          "least": 3.9,
+          "median": 3.9,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.07,
+          "p90": 0.07,
+          "places": 4
+        }
+      },
+      {
+        "between": "Front fender L and Headlight cover L",
+        "places": 67,
+        "gapMM": {
+          "least": 3.94,
+          "median": 3.94,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.22,
+          "p90": 0.53,
+          "places": 47
+        }
+      },
+      {
+        "between": "Door skin R and Side skirt R",
+        "places": 67,
+        "gapMM": {
+          "least": 3.35,
+          "median": 3.94,
+          "p95": 3.99,
+          "most": 10.93
+        },
+        "stepMM": {
+          "median": 0.97,
+          "p90": 0.97,
+          "places": 1
+        }
+      },
+      {
+        "between": "Door skin R and Rear quarter R",
+        "places": 86,
+        "gapMM": {
+          "least": 3.92,
+          "median": 3.96,
+          "p95": 3.99,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.05,
+          "p90": 0.23,
+          "places": 80
+        }
+      },
+      {
+        "between": "Door skin R and Roof and pillars",
+        "places": 114,
+        "gapMM": {
+          "least": 3.92,
+          "median": 3.98,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.07,
+          "places": 67
+        }
+      },
+      {
+        "between": "Door skin R and Door handle R",
+        "places": 53,
+        "gapMM": {
+          "least": 3.93,
+          "median": 3.94,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.06,
+          "p90": 0.25,
+          "places": 46
+        }
+      },
+      {
+        "between": "Door skin L and Side skirt L",
+        "places": 67,
+        "gapMM": {
+          "least": 3.3,
+          "median": 4,
+          "p95": 4.03,
+          "most": 9.11
+        },
+        "stepMM": {
+          "median": -1,
+          "p90": -1,
+          "places": 0
+        }
+      },
+      {
+        "between": "Door skin L and Rear quarter L",
+        "places": 85,
+        "gapMM": {
+          "least": 3.92,
+          "median": 3.96,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.06,
+          "p90": 0.13,
+          "places": 82
+        }
+      },
+      {
+        "between": "Door skin L and Roof and pillars",
+        "places": 100,
+        "gapMM": {
+          "least": 3.91,
+          "median": 3.98,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.04,
+          "places": 72
+        }
+      },
+      {
+        "between": "Door skin L and Door handle L",
+        "places": 55,
+        "gapMM": {
+          "least": 3.93,
+          "median": 3.94,
+          "p95": 3.98,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.06,
+          "p90": 0.27,
+          "places": 47
+        }
+      },
+      {
+        "between": "Side skirt R and Rear quarter R",
+        "places": 78,
+        "gapMM": {
+          "least": 3.11,
+          "median": 3.81,
+          "p95": 4.01,
+          "most": 4.01
+        },
+        "stepMM": {
+          "median": 0.4,
+          "p90": 0.76,
+          "places": 15
+        }
+      },
+      {
+        "between": "Side skirt L and Rear quarter L",
+        "places": 76,
+        "gapMM": {
+          "least": 3.25,
+          "median": 3.77,
+          "p95": 3.98,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.56,
+          "p90": 1.18,
+          "places": 17
+        }
+      },
+      {
+        "between": "Rear quarter R and Roof and pillars",
+        "places": 34,
+        "gapMM": {
+          "least": 3.92,
+          "median": 3.94,
+          "p95": 3.98,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.06,
+          "p90": 0.09,
+          "places": 23
+        }
+      },
+      {
+        "between": "Rear quarter R and Engine cover",
+        "places": 80,
+        "gapMM": {
+          "least": 3.94,
+          "median": 3.99,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.03,
+          "p90": 0.08,
+          "places": 55
+        }
+      },
+      {
+        "between": "Rear quarter R and Rear deck",
+        "places": 31,
+        "gapMM": {
+          "least": 3.97,
+          "median": 4,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0,
+          "p90": 0.01,
+          "places": 22
+        }
+      },
+      {
+        "between": "Rear quarter R and Tail panel",
+        "places": 78,
+        "gapMM": {
+          "least": 3.94,
+          "median": 3.97,
+          "p95": 3.99,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.05,
+          "p90": 0.08,
+          "places": 68
+        }
+      },
+      {
+        "between": "Rear quarter R and Rear bumper",
+        "places": 8,
+        "gapMM": {
+          "least": 3.98,
+          "median": 3.98,
+          "p95": 3.99,
+          "most": 3.99
+        },
+        "stepMM": {
+          "median": 0.01,
+          "p90": 0.01,
+          "places": 7
+        }
+      },
+      {
+        "between": "Rear quarter L and Roof and pillars",
+        "places": 31,
+        "gapMM": {
+          "least": 3.92,
+          "median": 3.95,
+          "p95": 4,
+          "most": 4.02
+        },
+        "stepMM": {
+          "median": 0.07,
+          "p90": 0.08,
+          "places": 20
+        }
+      },
+      {
+        "between": "Rear quarter L and Engine cover",
+        "places": 79,
+        "gapMM": {
+          "least": 3.96,
+          "median": 3.99,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.06,
+          "places": 54
+        }
+      },
+      {
+        "between": "Rear quarter L and Rear deck",
+        "places": 32,
+        "gapMM": {
+          "least": 3.96,
+          "median": 4,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.01,
+          "p90": 0.01,
+          "places": 17
+        }
+      },
+      {
+        "between": "Rear quarter L and Tail panel",
+        "places": 80,
+        "gapMM": {
+          "least": 3.91,
+          "median": 3.98,
+          "p95": 3.99,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.05,
+          "p90": 0.09,
+          "places": 73
+        }
+      },
+      {
+        "between": "Rear quarter L and Rear bumper",
+        "places": 7,
+        "gapMM": {
+          "least": 3.98,
+          "median": 3.98,
+          "p95": 3.98,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.01,
+          "p90": 0.01,
+          "places": 7
+        }
+      },
+      {
+        "between": "Roof and pillars and Engine cover",
+        "places": 151,
+        "gapMM": {
+          "least": 3.94,
+          "median": 3.99,
+          "p95": 4,
+          "most": 4.02
+        },
+        "stepMM": {
+          "median": 0.04,
+          "p90": 0.09,
+          "places": 127
+        }
+      },
+      {
+        "between": "Roof and pillars and Windscreen",
+        "places": 370,
+        "gapMM": {
+          "least": 3.88,
+          "median": 3.96,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.03,
+          "p90": 0.17,
+          "places": 274
+        }
+      },
+      {
+        "between": "Roof and pillars and Side window R",
+        "places": 227,
+        "gapMM": {
+          "least": 3.85,
+          "median": 3.94,
+          "p95": 4,
+          "most": 4.04
+        },
+        "stepMM": {
+          "median": 0.14,
+          "p90": 0.35,
+          "places": 172
+        }
+      },
+      {
+        "between": "Roof and pillars and Side window L",
+        "places": 231,
+        "gapMM": {
+          "least": 3.85,
+          "median": 3.95,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.21,
+          "p90": 0.34,
+          "places": 173
+        }
+      },
+      {
+        "between": "Engine cover and Rear deck",
+        "places": 101,
+        "gapMM": {
+          "least": 3.96,
+          "median": 3.99,
+          "p95": 4,
+          "most": 4.01
+        },
+        "stepMM": {
+          "median": 0.01,
+          "p90": 0.04,
+          "places": 52
+        }
+      },
+      {
+        "between": "Rear deck and Tail panel",
+        "places": 60,
+        "gapMM": {
+          "least": 3.98,
+          "median": 4,
+          "p95": 4.01,
+          "most": 9.23
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.03,
+          "places": 30
+        }
+      },
+      {
+        "between": "Tail panel and Rear bumper",
+        "places": 219,
+        "gapMM": {
+          "least": 3.92,
+          "median": 4,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.15,
+          "places": 142
+        }
+      },
+      {
+        "between": "Tail panel and Tail light",
+        "places": 232,
+        "gapMM": {
+          "least": 3.94,
+          "median": 3.99,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.02,
+          "p90": 0.06,
+          "places": 162
+        }
+      },
+      {
+        "between": "Rear bumper and Diffuser",
+        "places": 290,
+        "gapMM": {
+          "least": 3.36,
+          "median": 3.99,
+          "p95": 4,
+          "most": 4
+        },
+        "stepMM": {
+          "median": 0.31,
+          "p90": 0.78,
+          "places": 242
+        }
+      }
+    ]
+  },
+  "floor": "The tyres' lowest points are at 0.000 m, all four, read off the model's triangles. The car only ever turns on the floor: it has no tip, lift or slide key once its wheels are on, so they touch in every frame. The app's own film check names no piece through the stage.",
+  "glass": "Cabin contrast through the windscreen beside the same view with the glass taken out, where no light is mirrored: 53 percent from head on at 68.9 s (asked: 30 at least). From the front quarter at 42.8 s the glass adds reflections of its own and reads higher than without (159 percent). The long light over the car sweeps every screen; the side windows carry a 0.5 tint.",
+  "filmChecks": {
+    "loudness": "-14.1 LUFS, peak -2.8 dB",
+    "flareFirstCrossing": "Streak over the wall, of 255: 0.6 at 46.0 s, 1.5 at 46.4, 2.2 at 47.1, 4.0 at 47.6, 5.7 at 48.0, 4.3 at 48.3, 2.7 at 48.5, 2.1 at 48.9, 1.1 at 49.6, 0.5 at 50.0",
+    "flareSecondCrossing": "2.5 at 61.7 s, 5.0 at 62.7, 8.6 at 63.7, 10.0 at 64.3, 7.4 at 65.0, 2.3 at 65.7, then level at 1.5 to 1.8, which is the wall's own shading",
+    "grain": "Two frames running over a still area, mean difference of 255. Full quality file: empty floor 0.013, wall in the last hold 0.154, wall behind the turning car 0.088. Copy on the Reels page: 0.012, 0.041, 0.079. Fine grain within a frame 0.14 to 0.18. Draft 4 was 852 by 480 at 1.46 Mb/s; the full file is 1920 by 1080 at 7.1 Mb/s, the copy 2.7 Mb/s.",
+    "light": "Largest change of mean brightness in a tenth of a second: 1.75 of 255, as the car turns side on",
+    "floors": "Light, yo-yo, jump back, smooth: all clean. Link: the film names no address, by choice. In focus and words: the two texts it names are misread from the engine and the exhaust tips; the film has no words.",
+    "appCheck": "No hitches, no blank frames, nothing through the stage. It notes the sound ends at 67.7 s, 1.3 s before the picture: the score's own ending, over the still last shot."
+  },
+  "materials": {
+    "used": "car-paint, carbon-fiber, anodized-aluminum, brushed-aluminum, polished-steel, chrome, gold, rubber, tinted-glass, clear-glass, soft-touch-plastic, glossy-plastic, fabric, light",
+    "missing": "Leather: the seats are soft touch plastic with fabric inserts. Tread is three grooves round the tyre, modelled, with no cross pattern."
+  },
+  "buildDiary": {
+    "tools": [
+      "Panels: no one step turns a cut body into parts. Each of 38 panels is a copy of the whole body, cut again along its own lines (filed: cut-panels-become-parts-of-their-own-in-one-step)",
+      "A panel could not be kept alone at all until this task added it (model_solid panel, only)",
+      "Lines that part the body only together are refused until one of them parts it alone (in the same task)",
+      "Camera: a stop aims at whole layers or bare points, never a part; the car's scale had to be read off a frame (filed: the-camera-flies-to-a-part-of-a-model-pick-the-w)",
+      "Glare: nothing on the light says that its height put it beside the lens; every side-on view burnt until it was lowered (noted on a-glossy-model-seen-side-on-does-not-wash-out-in)",
+      "Materials: a part keyed to glass or light could not carry its own tint or brightness; key_part now takes finish. The panel has no control for it yet (logged on materials-go-on-any-part-of-a-model-and-lie-on-i)",
+      "An agent cannot remove a layer by its id; logged only"
+    ],
+    "performance": {
+      "stagesMS": {
+        "chassis": 2326,
+        "suspension": 7456,
+        "engine": 33123,
+        "wheels": 34750,
+        "interior": 25583,
+        "lights": 22396,
+        "body": 291754
+      },
+      "redraws": [
+        {
+          "at": 50,
+          "parts": 50,
+          "ms": 64,
+          "memoryMB": 2137
+        },
+        {
+          "at": 150,
+          "parts": 150,
+          "ms": 93,
+          "memoryMB": 5464
+        },
+        {
+          "at": "all",
+          "parts": 310,
+          "ms": 116,
+          "memoryMB": 15802
+        }
+      ],
+      "medianCallMS": 936,
+      "slowest": [
+        "Front bumper, cage delete + cutPanel: 13.0 s",
+        "Engine cover, cage delete + cutPanel: 9.9 s",
+        "Roof and pillars, cage delete + cutPanel: 8.6 s",
+        "Rear quarter R, cage delete + cutPanel: 7.0 s",
+        "Rear quarter L, cage delete + cutPanel: 7.0 s",
+        "Tail panel, cage delete + cutPanel: 5.3 s",
+        "Rear bumper, cage delete + cutPanel: 5.1 s",
+        "Front fender L, cage delete + cutPanel: 4.1 s"
+      ],
+      "exportDraft": "348 s, 480p",
+      "exportFinal": "3,169 s for 2,070 frames at 1080p: 1.5 s a frame, 2.5 GB at most",
+      "framePreviewMS": 1224,
+      "keyCallMS": 34,
+      "notes": [
+        "Memory while building grows to 15.8 GB and is 0.7 GB when the same file is opened fresh (folded into big-models-stay-workable-a-parts-list-to-browse)",
+        "The first shape change after reopening takes about 38 s (same task)",
+        "Cut times folded into cutting-a-panel-and-letting-go-of-a-drag-on-a-cu"
+      ]
+    },
+    "quality": [
+      "Glass goes faintly grainy for the half second it turns from primer to clear: the app fades a material by chance, path by path",
+      "Low and head on, the bonnet mirrors a cloudy patch of wall; the film ends at 11.5 degrees where it is clean",
+      "Brake discs show small broken streaks side on",
+      "Tyres have no cross tread and no lettering",
+      "Nothing warns that a light's height puts it beside the lens"
+    ],
+    "fluidity": "Turning the finished car answers in about a tenth of a second a redraw, which is followable but not smooth. A person cutting these panels by hand would wait 1 to 13 s a cut and repeat it for every panel; nobody would do that 38 times, which is why that gap is filed first."
+  },
+  "gaps": [
+    "cut-panels-become-parts-of-their-own-in-one-step (new)",
+    "the-camera-flies-to-a-part-of-a-model-pick-the-w (new)",
+    "a-glossy-model-seen-side-on-does-not-wash-out-in (new)",
+    "folded: materials-go-on-any-part-of-a-model-and-lie-on-i, big-models-stay-workable-a-parts-list-to-browse, cutting-a-panel-and-letting-go-of-a-drag-on-a-cu, the-wall-of-a-lit-set-never-ends-in-view-when-th, a-lit-scene-reads-the-focal-length-it-is-drawn-w, a-long-export-of-a-lit-3d-film-stays-light-on-me"
+  ],
+  "fixedOnTheWay": [
+    "A saved package kept only one shape for a model of many parts; every part's own shape is now saved",
+    "A long export of a big lit model grew until the Mac stopped the app; it now stays level",
+    "A windscreen turning from primer to glass flashed white half way",
+    "A lamp on a model made no lens flare; light now has a beam, and the lens answers it",
+    "Window glass threw a bright patch of light on what lies under it",
+    "A small part that moved in a big model could stay drawn where it was",
+    "Models up to 1.6 million triangles are drawn whole"
+  ],
+  "userNotes": [
+    {
+      "asked": "The windscreen has no reflection and does not read as glass",
+      "now": "Tinted, see-through and glossy: a long light over the car and the studio's soft boxes sweep it from every side. The glass itself was reshaped, because a flat spot in the middle closed the reflection into a ring",
+      "shots": [
+        "2026-12-19-sports-car-glass.png",
+        "2026-12-19-sports-car-front.png"
+      ]
+    },
+    {
+      "asked": "The bonnet opening shows the wheel and suspension",
+      "now": "A lined bay with a luggage well, arch liners and filler caps. An anti-roll bar that came up through the well's floor was found and fixed on this pass",
+      "shots": [
+        "2026-12-19-sports-car-engine.png",
+        "2026-12-19-sports-car-doors-opening.png"
+      ]
+    },
+    {
+      "asked": "Parts of the engine are just cubes",
+      "now": "Ribbed covers with bolts, rounded heads and block, eight flared trumpets on a shaped plenum, bent headers",
+      "shots": [
+        "2026-12-19-sports-car-engine.png"
+      ]
+    },
+    {
+      "asked": "The door windows do not move with the doors",
+      "now": "Each window is in its door's group, on a seal along the door, and swings with it; stepped through the opening",
+      "shots": [
+        "2026-12-19-sports-car-doors-opening.png"
+      ]
+    },
+    {
+      "asked": "Each body panel its own piece, not one blob",
+      "now": "Every panel its own closed part with a 9 mm wall, listed with size and volume below; each arrives alone and seats",
+      "shots": [
+        "2026-12-19-sports-car-panels-landing.png"
+      ]
+    },
+    {
+      "asked": "When everything is open, a 360 orbit, then close up and land centred from the front",
+      "now": "46.4 to 60.7 s, once round at a steady speed; closes by 63.7 s; rests straight on and centred",
+      "shots": [
+        "2026-12-19-sports-car-round.png"
+      ]
+    },
+    {
+      "asked": "A lens flare when crossing the beams",
+      "now": "The lamps are real lights with a beam; the lens answers them. It rises and falls by itself at 48 s and 64 s, then goes as the beams dip",
+      "shots": [
+        "2026-12-19-sports-car-flare.png",
+        "2026-12-19-sports-car-flare-end.png"
+      ]
+    },
+    {
+      "asked": "Graininess",
+      "now": "Was the small draft scaled up and squeezed. At full size still areas differ by about a tenth of one level in 255 from frame to frame",
+      "shots": [
+        "2026-12-19-sports-car-grain.png"
+      ]
+    },
+    {
+      "asked": "The mudflaps round the front wheels are flat panels",
+      "now": "Curved liners that follow the tyre, inside the fender's own arch",
+      "shots": [
+        "2026-12-19-sports-car-arch.png"
+      ]
+    },
+    {
+      "asked": "Tint the side windows slightly",
+      "now": "Tinted half way; the seats and wheel still read through them",
+      "shots": [
+        "2026-12-19-sports-car-glass.png"
+      ]
+    }
+  ],
+  "try": [
+    {
+      "do": "Open the Reels page and play the final film of the sports car. Watch the body close from 25 s: each panel comes in alone and seats",
+      "shot": "2026-12-19-sports-car-contact-sheet.png"
+    },
+    {
+      "do": "From 43 s everything opens: each window rides on its own door, and the opened bonnet shows a lined luggage bay",
+      "shot": "2026-12-19-sports-car-doors-opening.png"
+    },
+    {
+      "do": "Once all the way round, open: start, half way, end, and the last held frame head on",
+      "shot": "2026-12-19-sports-car-round.png"
+    },
+    {
+      "do": "At 48 s the camera crosses the headlamp beams: the flare rises and falls by itself",
+      "shot": "2026-12-19-sports-car-flare.png"
+    },
+    {
+      "do": "The glass at full size from the front quarter and the side: it mirrors the studio, and the cabin reads through it",
+      "shot": "2026-12-19-sports-car-glass.png"
+    },
+    {
+      "do": "The engine and the front bay, looked into",
+      "shot": "2026-12-19-sports-car-engine.png"
+    },
+    {
+      "do": "The front wheel arch: its liner follows the tyre",
+      "shot": "2026-12-19-sports-car-arch.png"
+    },
+    {
+      "do": "The finished car from four sides at full size",
+      "shot": "2026-12-19-sports-car-front34.png"
+    }
+  ],
+  "evaluate": [
+    "Does the body now read as separate fitted panels, shut and open?",
+    "Beside photographs of real cars of this kind, does it read as the same class?",
+    "Does the film hold for a minute, or is there a stretch to cut?",
+    "Is the flare the right strength as you cross the beams?"
+  ],
+  "rough": [
+    "Two corner gaps and one step miss the seam numbers, named under seams; not visible in the film",
+    "A part's keyed finish (tint, brightness) is an agent's setting only so far; no control in the panel",
+    "Wall and seam highlights break up a little in the louvres at full size",
+    "The score ends 1.3 s before the picture"
+  ],
+  "agentCheck": "A fresh agent with only the skill built the new test piece, a hull with two lift-off covers: passed first time, sizes exact, gaps 0.98 to 1.02 mm, 19 calls, 59 s."
+}

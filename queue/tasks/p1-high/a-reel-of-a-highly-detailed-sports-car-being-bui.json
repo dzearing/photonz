@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.056,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T13:24:16.536Z",
-  "updated": "2026-12-20T05:32:12.987Z",
+  "updated": "2026-12-20T08:27:09.979Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"make a new reel using everything so far to model and texture a highly detailed sports car. consider the body, the mechanical parts, don't just draw a stick figure. and show it being built in an animation.\"\n\nNot the same as a-hyper-detailed-sports-car-built-only-with-the (seq 210), which is the later proof of the full car toolset (subdivision cages, panels, studio light) and waits on those tasks. This one is NOW, with what has landed: true wedges and Follow Path (96aac0d98), smooth objects, bevel, parts/groups/components, 3D on the timeline, glowing solids and frosted glass, material placement and photo materials (11b7217fb, 06a8b49ae; materials-go-on-any-part-of-a-model-and-lie-on-i is still in progress), the one-take camera flight. Its gaps list should feed the toolset tasks; the 210 task can reuse its brief and parts.\n\nNo real car brands (repo is public; also no copying a real model). Reels: read queue/reel-lessons.md and plugin/skills/photonz/recipes/reels.md first; judge at full size, never from 256 px sheets. The MCP may drive a stale /Applications/Photonz.app: use the probe or check the version. Big models: watch orbit and render time; if the part count makes the app crawl, that is a finding for big-models-stay-workable-a-parts-list-to-browse (seq 190).",
@@ -135,7 +135,16 @@
     {
       "t": "2026-12-20T05:32:12.986Z",
       "note": "Draft 5 posted: 310 parts, 69 s, all draft 4 notes worked (glass, bay, engine, door windows, splash guards, side tint, flare, open orbit ending). Exporting the 1080p final next; full suite, audit with crops and commit after it."
+    },
+    {
+      "t": "2026-12-20T08:27:09.891Z",
+      "note": "Every USER item checked against draft 5 at 1080p, item by item in queue/audits/2026-12-19-sports-car-build-draft-5.json under userNotes, each with its picture. Chose to turn the car on the floor for the 360 over flying the camera round it because the studio has one wall and the glass keeps its reflections. Chose to dip the beams as the car comes to rest over leaving them full because the flare then goes with the beam instead of sitting on the last shot. Chose no closing words over a tag line because the last shot is the car's. Rough, not filed: the score ends 1.3 s before the picture; two corner gaps open to 9 to 11 mm and one seam steps 1.18 mm, none visible in the film. Suite green (five slices), new model test brief passed by a fresh agent."
+    },
+    {
+      "t": "2026-12-20T08:27:09.977Z",
+      "note": "Draft 5 at 1080p posted: queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4. Audit: queue/audits/2026-12-19-sports-car-build-draft-5.json"
     }
   ],
-  "started": "2026-12-19T20:09:40.935Z"
+  "started": "2026-12-19T20:09:40.935Z",
+  "completed": "2026-12-20T08:27:09.978Z"
 }
