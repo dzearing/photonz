@@ -373,3 +373,10 @@ rules; the craft floors above still apply.
 - **Rubber is darker than it sounds.** A colour that reads black on a swatch
   reads mid grey on a big matte tyre under a studio light. Judge it in the
   shot.
+- **No glaring mistakes in the example itself (2026-12-20).** A test reel
+  exists to find rendering bugs and feature gaps, so keep the subject simple,
+  but never so wrong that it distracts: a figure's arms join at the shoulders
+  and bend only where elbows do (the lighthouse keeper waved from an arm
+  growing out of his chin, queue/audits/2026-12-20-user-keeper-arm-from-chin.png).
+  The user: "maybe try not to create examples with glaring problems like
+  this". Look at every figure and made thing at full size once before posting.
