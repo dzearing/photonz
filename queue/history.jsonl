@@ -25890,3 +25890,28 @@
 {"t":"2026-12-19T19:48:47.876Z","ev":"task_created","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","priority":"p1-high","title":"A long export of a lit 3D film stays light on memory, and the app goes quiet the moment it ends"}
 {"t":"2026-12-19T20:09:04.101Z","ev":"task_note","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece"}
 {"t":"2026-12-19T20:09:04.198Z","ev":"task_blocked","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","from":"in_progress","note":"Draft 4, with new music, is on the Reels page (private) and waits for your notes. Nobody has listened to it yet: the cue was chosen by measurement. Felt fuzz still waits on materials-go-on-any-part-of-a-model-and-lie-on-i.","noQuestion":true}
+{"t":"2026-12-19T20:09:40.942Z","ev":"task_started","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","title":"A reel of a highly detailed sports car being built and textured in the modeler, start to finish, with today's tools","priority":"p1-high"}
+{"t":"2026-12-19T20:22:40.894Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-19T22:35:36.578Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-20T00:37:54.494Z","ev":"task_note","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me"}
+{"t":"2026-12-20T01:24:13.696Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T02:10:41.290Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T02:11:05.174Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T02:13:06.316Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T02:15:12.270Z","ev":"task_created","id":"cut-panels-become-parts-of-their-own-in-one-step","priority":"p2-normal","title":"Cut panels become parts of their own in one step: cut a body once, then every panel is a named part that moves by itself"}
+{"t":"2026-12-20T02:15:12.424Z","ev":"task_created","id":"the-camera-flies-to-a-part-of-a-model-pick-the-w","priority":"p2-normal","title":"The camera flies to a part of a model: pick the wheel and the stop frames the wheel, wherever it is in its turn"}
+{"t":"2026-12-20T02:15:12.578Z","ev":"task_created","id":"a-glossy-model-seen-side-on-does-not-wash-out-in","priority":"p2-normal","title":"A glossy model seen side on does not wash out in its own glare: the lit set lets the lens glow be turned down"}
+{"t":"2026-12-20T02:15:12.722Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-20T02:15:12.808Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
+{"t":"2026-12-20T02:15:12.891Z","ev":"task_note","id":"cutting-a-panel-and-letting-go-of-a-drag-on-a-cu"}
+{"t":"2026-12-20T02:15:12.976Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
+{"t":"2026-12-20T02:15:13.060Z","ev":"task_note","id":"a-lit-scene-reads-the-focal-length-it-is-drawn-w"}
+{"t":"2026-12-20T03:22:34.287Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T03:25:26.197Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T03:29:10.108Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T05:32:12.988Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T08:26:13.354Z","ev":"task_note","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me"}
+{"t":"2026-12-20T08:26:13.428Z","ev":"task_note","id":"a-glossy-model-seen-side-on-does-not-wash-out-in"}
+{"t":"2026-12-20T08:26:13.501Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-20T08:27:09.893Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
+{"t":"2026-12-20T08:27:09.980Z","ev":"task_done","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","from":"in_progress","note":"Draft 5 at 1080p posted: queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4. Audit: queue/audits/2026-12-19-sports-car-build-draft-5.json"}
