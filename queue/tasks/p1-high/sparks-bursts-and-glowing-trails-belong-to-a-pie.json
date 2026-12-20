@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 70,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:08.800Z",
-  "updated": "2026-12-20T13:57:11.395Z",
+  "updated": "2026-12-20T14:07:07.574Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Today there is no emitter. Three lights with a trail and sparks took 75 modelled balls keyed one at a time, 67 to 181 seconds of calls per light, and cannot be changed afterwards. The earlier particles-that-belong-to-a-shot task was dropped; this is the real need behind it.",
@@ -68,10 +68,15 @@
     {
       "t": "2026-12-20T13:57:11.394Z",
       "note": "owns these walks: model-part-keys-door-roof-walk"
+    },
+    {
+      "t": "2026-12-20T14:07:07.572Z",
+      "note": "Trail and Burst in the Effects list of any piece in a really lit room, and one agent tool, set_sparks (SparksEffect.swift, SparksInspector.swift, LightTransport+Sparks.swift). One call lays a trail of 10 and 12 bursts of 14 in 0.16 to 0.42 s; by hand it was 70 calls and 4,291 keys in 13 s. 377 sparks cost 1.19 times on the canvas, 1.13 times finished. Verified: full test run green on this Mac, the model-part-keys-door-roof walk, window pictures, and two reels of the same shot on the Reels page judged at full size. GitHub's checks were already red before this and were not used."
     }
   ],
   "started": "2026-12-20T11:14:01.457Z",
   "walks": [
     "model-part-keys-door-roof-walk"
-  ]
+  ],
+  "completed": "2026-12-20T14:07:07.573Z"
 }
