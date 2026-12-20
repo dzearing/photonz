@@ -450,6 +450,12 @@ extension ModelerBody {
             for (id, finish) in f { list[id + shift] = finish.shifted(by: shift) }
             out.finishes = list
         }
+        if let s = other.softenings, !s.isEmpty {
+            var list = out.softenings ?? [:]
+            for (id, softening) in s { list[id + shift] = softening }
+            out.softenings = list
+        }
+        if let loose = other.looseEdges, !loose.isEmpty { out.looseEdges = (out.looseEdges ?? []).union(loose.map { $0 + shift }) }
         for (id, name) in other.names ?? [:] where !(out.names ?? [:]).values.contains(name) { out.name(id + shift, name) }
         if let d = other.divisions, !d.isEmpty { out.divisions = (out.divisions ?? []) + d }
         out.nextID = shift + other.nextID
@@ -498,6 +504,8 @@ extension ModelerBody {
         left.vertices = vertices.filter { !vs.contains($0.key) }
         left.edges = edges.filter { !es.contains($0.key) }
         left.faces = faces.filter { !fs.contains($0.key) }
+        taken.softenings = softenings?.filter { es.contains($0.key) }
+        left.softenings = softenings?.filter { !es.contains($0.key) }
         return (left, taken)
     }
 

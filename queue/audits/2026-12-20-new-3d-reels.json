@@ -1,0 +1,58 @@
+{
+  "feature": "Four new films that show off the new 3D tools, each its own subject and form",
+  "epic": "modeler-3d",
+  "task": "new-reels-that-show-off-the-new-3d-tools-each-a",
+  "summary": "In progress: plan written before any film was built.",
+  "setup": "Photonz Probe built from main (0.31.0), release Next, no flag changed. Everything is made by the tools an agent uses; the scripts only say what to make (Scripts/new-3d-reels/).",
+  "switched": {},
+  "plan": {
+    "turnedDown": ["a camera (its lens is glass, but its front is a car's lamp again)", "a chess set (furniture on a board, nothing opens)", "a perfume bottle turning on black glass (the look every product film has)"],
+    "films": [
+      {
+        "title": "The last note",
+        "subject": "A walnut music box",
+        "who": "Anyone; it should be liked without knowing what made it",
+        "oneThing": "The machine is the music: every note you hear is a pin you can see lift a tooth",
+        "imagined": "A music box is wound, opened, and plays a small waltz. The spring runs down and it stops one note short of the end. The lid closes. Then, from inside the shut box, the last note.",
+        "form": "One quiet take on a table by a window, no words, no score laid over it. The only sound is the box's own, written for this film, and the cylinder's pins are placed from that tune, so picture and sound cannot drift apart.",
+        "beats": ["0 to 3 s: the shut box, its key winding", "3 to 6 s: the lid swings up on its hinges, blue velvet and brass stars inside, the comb starts", "6 to 17 s: close along the comb, teeth lifting and letting go", "17 to 22 s: it slows, and stops one note short", "22 to 26 s: the lid comes down", "27 s: the last note, through the wood"],
+        "exercises": ["parts on hinges (lid, eighteen teeth)", "wood, brass, steel and velvet in one light", "a glossy table", "a smooth turn (the cylinder)"],
+        "whyThisSubject": "Its moving parts are its sound, so a hinge or a turn out of time would be heard"
+      },
+      {
+        "title": "Keeper",
+        "subject": "A lighthouse on a rock at night",
+        "who": "Someone who thinks of the modeler as a thing for products on a white sweep",
+        "oneThing": "Someone is keeping the light on for you",
+        "imagined": "Black water, a weak moon. Far off a light turns. Each time it comes round it blinds the lens for a moment, and each time we are nearer, until we are at the glass and see the lamp itself.",
+        "form": "A slow approach over water at night, paced by the lamp's own turn: the flare is the beat. A low score with room in it.",
+        "beats": ["the lamp far off, one sweep", "the tower comes out of the dark, its windows lit", "up the tower to the gallery", "at the lantern glass: the lens turning inside, the beam crossing the camera"],
+        "exercises": ["a lens flare each time the lamp crosses", "glass that mirrors and stays clear (the lantern room)", "stone, painted iron, rock", "a mirror floor as the sea"],
+        "whyThisSubject": "A lamp that turns crosses the lens again and again, the hardest test of the flare, and it is the point of the thing"
+      },
+      {
+        "title": "Two hundred metres",
+        "subject": "An original diver's watch, no name on it",
+        "who": "Someone who buys on materials",
+        "oneThing": "Five materials, each doing one job",
+        "imagined": "You never see the watch. A blade of light slides over steel knurling, over rubber, over carbon, through the crystal; one word each. Then the whole thing, in full light, for the first time.",
+        "form": "Hard cuts on the music between macro shots in near darkness, one short word a shot, and one slow turn of the whole watch at the end.",
+        "exercises": ["chrome, brushed steel, carbon, rubber, glass", "a crystal that mirrors the studio over a dial you can read", "a smooth turn", "a glossy floor"],
+        "whyThisSubject": "A watch is the densest set of materials a hand can hold, and its glass has to be seen and seen through at once"
+      },
+      {
+        "title": "Night shift",
+        "subject": "A tin toy robot on a shelf",
+        "who": "Anyone who smiles at toys",
+        "oneThing": "It comes to life when you are not looking",
+        "imagined": "A shelf at night. The robot's eyes come on. It looks left, looks right, opens the little door in its chest, and what it keeps in there lights its whole face. A noise: the door shuts, the eyes go out, it was never awake.",
+        "form": "A small comedy from one locked-off camera, the timing of the acting does the work.",
+        "exercises": ["hinges (chest door, arms, head)", "lamps that flare as it looks past the lens", "enamel paint, chrome, glass over a gauge", "a glossy shelf"],
+        "whyThisSubject": "Acting needs parts that move together on their own hinges, and eyes are lamps with a reason to cross the camera"
+      }
+    ]
+  },
+  "try": [],
+  "evaluate": [],
+  "rough": []
+}

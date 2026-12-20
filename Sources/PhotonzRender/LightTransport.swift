@@ -474,6 +474,13 @@ public final class LightTransport {
         /// Whether it glows: a glowing surface with no real material of
         /// its own takes an entry too.
         let glows: Bool
+        /// Each surface's plain paint: its colour and roughness, its metal,
+        /// coat and glow. A part's keyed colour can be all that changes from
+        /// one frame to the next (a window lighting up in a still model), and
+        /// left out of here it was drawn in the last frame's colours.
+        let paint: [SIMD4<Float>]
+        /// Where each surface's real material sits in this frame's table.
+        let slots: [Float]
     }
     struct GPUMeshTri {
         var n0, n1, n2, uv01, uv2, rect, color, mat: SIMD4<Float>
@@ -592,7 +599,8 @@ public final class LightTransport {
     }()
 
     private func meshWorld(for solids: [(LitSolid, LitMesh)], natures: [[Float]], cb: MTLCommandBuffer) -> MeshWorld? {
-        let key = solids.map { solid, mesh -> MeshKey in
+        let key = solids.enumerated().map { i, pair -> MeshKey in
+            let (solid, mesh) = pair
             var size = Vec3.zero
             if case let .mesh(_, s) = solid.shape { size = s }
             return MeshKey(name: solid.name, triangles: mesh.triangleCount, extent: mesh.extent, size: size,
@@ -600,7 +608,11 @@ public final class LightTransport {
                            pictures: mesh.surfaces.map { $0.picture.map { ObjectIdentifier($0) } },
                            last: mesh.positions.last ?? .zero, shape: mesh.shapeKey,
                            glass: mesh.surfaces.map(\.transmission), natures: mesh.surfaces.map(\.layers),
-                           glows: solid.glow?.shines ?? false)
+                           glows: solid.glow?.shines ?? false,
+                           paint: mesh.surfaces.flatMap {
+                               [SIMD4($0.color, $0.roughness), SIMD4($0.metalness, $0.clearcoat, $0.emission, 0)]
+                           },
+                           slots: i < natures.count ? natures[i] : [])
         }
         if let last = lastMeshWorld, last.key == key { return last }
         guard let placePipe else { return nil }

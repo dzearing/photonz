@@ -249,4 +249,27 @@ struct ModelerPartsNestedGroupTests {
         #expect(tree.node(g!)?.children?.map(\.name) == ["Wall East", "Wall North"])
         #expect(tree.node(named: "Ground Floor")?.children?.map(\.name) == ["Group", "Floor"])
     }
+
+    /// A part's rounded edges are drawn round in the model's picture and file,
+    /// and a piece taken out keeps its own (the first frame of a wooden box
+    /// with every edge rounded came out sharp, 2026-12-20).
+    @Test func aPartKeepsItsRoundedEdgesWhenTheModelIsDrawn() throws {
+        var box = try ModelerPartsTests.box(at: .zero)
+        try box.run([.soften(.all, ModelerSoftening(.round, size: 0.1))])
+        let plain = try ModelerPartsTests.box(at: Vec3(5, 0, 0))
+        let together = ModelerBody.placed([plain, box])
+        #expect(together.softenings?.count == box.softenings?.count)
+        #expect(abs(together.volume(detail: .coarse) - box.volume(detail: .coarse) - plain.volume(detail: .coarse)) < 1e-6)
+    }
+
+    @Test func aPieceTakenOutKeepsItsRoundedEdgesAndLeavesNone() throws {
+        var box = try ModelerPartsTests.box(at: .zero)
+        try box.run([.soften(.all, ModelerSoftening(.round, size: 0.1))])
+        let both = ModelerBody.placed([box, try ModelerPartsTests.box(at: Vec3(5, 0, 0))])
+        let face = box.faces.keys.min() ?? 0
+        let split = try #require(both.takingPieces(of: [ModelerPick.face(face)]))
+        let (left, taken) = split
+        #expect(taken.softenings?.count == box.softenings?.count)
+        #expect(left.softenings?.isEmpty != false)
+    }
 }
