@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-20T13:29:34.301Z",
-  "updated": "2026-12-20T13:29:34.443Z",
+  "updated": "2026-12-20T13:35:29.711Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20 on the sports car reel draft 5: \"when we 3d orbit, it's not smooth, it's stuttery like we move to a new place and then slow and then move to a new place and then slow. it's somewhat subtle but very obvious to the eye. it should be smooth with no lag.\" REPRODUCED by intake: queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4, 49 to 55 s, mean frame difference (480 px gray) rises from about 0.35 to about 2 and back every 15 frames. CAUSE CONFIRMED: Scripts/sports-car-reel.mjs:211 keys rotationY with curve \"Auto\", which does not exist (EasingCurve in Sources/PhotonzCore/LayerMotion.swift:753 has no such case), so its catch at :212 re-sends every key as \"Ease in out sine\"; with keys every 0.5 s (Scripts/sports-car/film.mjs LATE) the car stops at each one. Each EasingCurve shapes one segment only, so nothing today keeps speed through a key; linear keeps speed but kinks it. The car reel itself is fixed separately (task a-reel-of-a-highly-detailed-sports-car-being-bui reopened) and can use Linear keys meanwhile. Related: motion-that-feels-like-apple-springs-speed-ramps (speed ramps); fly_camera stops may have the same per-stop ease, check them too.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-20T13:29:34.442Z",
       "note": "seq 517.5 -> 0.0545"
+    },
+    {
+      "t": "2026-12-20T13:35:29.710Z",
+      "note": "USER 2026-12-20: the car reel is NOT being re-cut; finding why the orbit stuttered is what they care about. So this task owns the diagnosis end to end: confirm the cause with a test (the per-key ease, curve \"Auto\" refused and the script falling back), check fly_camera stops, key_part and every other keyed path for the same stop-at-each-key behaviour, and also rule out real dropped or doubled frames in export (count identical consecutive frames in the draft 5 orbit; intake saw none near zero, smallest difference about 0.24). Prove the fix on a fresh short test clip, not on the car reel."
     }
   ]
 }

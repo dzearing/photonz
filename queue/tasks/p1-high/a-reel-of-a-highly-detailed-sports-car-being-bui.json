@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.054,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T13:24:16.536Z",
-  "updated": "2026-12-20T13:29:34.627Z",
+  "updated": "2026-12-20T13:35:29.623Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"make a new reel using everything so far to model and texture a highly detailed sports car. consider the body, the mechanical parts, don't just draw a stick figure. and show it being built in an animation.\"\n\nNot the same as a-hyper-detailed-sports-car-built-only-with-the (seq 210), which is the later proof of the full car toolset (subdivision cages, panels, studio light) and waits on those tasks. This one is NOW, with what has landed: true wedges and Follow Path (96aac0d98), smooth objects, bevel, parts/groups/components, 3D on the timeline, glowing solids and frosted glass, material placement and photo materials (11b7217fb, 06a8b49ae; materials-go-on-any-part-of-a-model-and-lie-on-i is still in progress), the one-take camera flight. Its gaps list should feed the toolset tasks; the 210 task can reuse its brief and parts.\n\nNo real car brands (repo is public; also no copying a real model). Reels: read queue/reel-lessons.md and plugin/skills/photonz/recipes/reels.md first; judge at full size, never from 256 px sheets. The MCP may drive a stale /Applications/Photonz.app: use the probe or check the version. Big models: watch orbit and render time; if the part count makes the app crawl, that is a finding for big-models-stay-workable-a-parts-list-to-browse (seq 190).",
@@ -151,8 +151,12 @@
     {
       "t": "2026-12-20T13:29:34.626Z",
       "note": "seq 0.056 -> 0.054"
+    },
+    {
+      "t": "2026-12-20T13:35:29.621Z",
+      "note": "USER 2026-12-20: \"I dont think we need to update the car reel anymore. but identifying why the orbit dropped frames is what i care about.\" Closed at draft 5 (1080p). The pulsing turn is diagnosed and owned by keyed-motion-through-several-keys-flows-at-an-ev; no more drafts of this reel."
     }
   ],
   "started": "2026-12-19T20:09:40.935Z",
-  "completed": "2026-12-20T08:27:09.978Z"
+  "completed": "2026-12-20T13:35:29.622Z"
 }

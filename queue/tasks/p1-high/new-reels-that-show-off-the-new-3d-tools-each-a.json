@@ -1,0 +1,35 @@
+{
+  "id": "new-reels-that-show-off-the-new-3d-tools-each-a",
+  "title": "New reels that show off the new 3D tools, each a different subject and format, never the same film again",
+  "goal": "Make a run of short, varied films that each put the newest 3D abilities to work (real glass with reflections, parts that open on hinges, lens flare from lamps, car paint and other studio materials, a smooth orbit, a reflective floor) on fresh, original subjects, so the user sees something new each time instead of another cut of the same car.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.0548,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T13:35:29.808Z",
+  "updated": "2026-12-20T13:35:29.969Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER 2026-12-20: \"I'd like to see other interesting reels exercising these things, rather than the same video over and over.\" Context: the sports car reel ran five drafts (closed at draft 5, queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4; audit queue/audits/2026-12-19-sports-car-build-draft-5.json lists what landed for glass, flare, hinges, the open-car orbit). Reuse those abilities, not that car. Read the memories in the skill on reels: plan each reel around a message, vary the format, no canned cursor or aurora (reels-must-communicate), agency bar. Sister tasks with their own subjects: three-showcase-objects-and-a-workflow-video-buil (house, furniture, speaker turntables) and the private block ad; do not duplicate those subjects. The hyper detailed sports car task (a-hyper-detailed-sports-car-built-only-with-the) is a modelling proof, not a reel; it does not need another car film.",
+  "acceptance": [
+    "Plan first in the audit: at least four reels, each with its own subject, message and format (for example a product reveal, a macro study of a material, a mechanism that opens and closes, a lit scene at night with lamps and flare), none of them a car and none a re-cut of an earlier reel; for each, the new abilities it exercises and why that subject shows them best",
+    "Each subject is original (no real brand, product or exact copy), modelled with the app's own tools by driving them (agent tools and walks), never geometry written into a file",
+    "Each reel exercises at least two of: glass that reflects the studio lights and stays see-through, parts that open on hinges, a lens flare as the camera crosses a lamp, studio materials (paint, chrome, glass, carbon, rubber, wood, stone), a smooth orbit or turn, a reflective floor; and any of these that fails on a new subject is filed against its own task with the frame that shows it",
+    "Motion is smooth: no move slows at each key (measured frame difference through every continuous move, no regular dips; uses the fix from keyed-motion-through-several-keys-flows-at-an-ev when it has landed, Linear keys until then)",
+    "Each clears the craft floors in queue/reel-lessons.md and is judged at the agency bar at 1920x1080 or more (full-size frames, transitions stepped frame by frame, crops in the audit); music chosen by ear, never the banned Fun cue or anything like it",
+    "Post each reel as soon as it is judged (queue/reels/, never private/), one at a time, and tell the intake window; the next reel starts while the user watches the last",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T13:35:29.810Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-20T13:35:29.968Z",
+      "note": "seq 517.5 -> 0.0548"
+    }
+  ]
+}
