@@ -26091,3 +26091,9 @@
 {"t":"2026-12-20T15:10:53.338Z","ev":"task_pending","id":"music-sounds-crisp-and-open-our-processing-stops","from":"in_progress","note":"Crackle on loud parts fixed and measured clean; waiting on your ear (Reels page: the car film with a clean score; Listen page: Clean loud parts)"}
 {"t":"2026-12-20T15:10:59.006Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":10,"to":500}
 {"t":"2026-12-20T15:10:59.086Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
+{"t":"2026-12-20T15:15:55.170Z","ev":"task_started","id":"keyed-motion-through-several-keys-flows-at-an-ev","title":"Keyed motion through several keys flows at an even speed, never slowing at each key","priority":"p1-high"}
+{"t":"2026-12-20T16:35:12.329Z","ev":"task_walks","id":"keyed-motion-through-several-keys-flows-at-an-ev","walks":["camera-move-menu-walk"]}
+{"t":"2026-12-20T16:35:12.407Z","ev":"task_note","id":"keyed-motion-through-several-keys-flows-at-an-ev"}
+{"t":"2026-12-20T16:35:12.481Z","ev":"task_note","id":"keyed-motion-through-several-keys-flows-at-an-ev"}
+{"t":"2026-12-20T16:35:12.561Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-20T16:35:43.783Z","ev":"task_done","id":"keyed-motion-through-several-keys-flows-at-an-ev","from":"in_progress","note":"Long moves glide: Auto Bezier works through set_keys, key_part and key_shape, and fly_camera flies through a stop with no hold. Cause of the car's stutter: the script's curve name was refused and swallowed, so every key eased. Full suite green on the fourth run; audit 2026-12-20-glide-through-keys.json, two clips on the Reels page."}
