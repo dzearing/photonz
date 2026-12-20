@@ -164,6 +164,58 @@ struct CameraFlightTests {
         #expect(worst < 1e-4)
     }
 
+    // MARK: Passing through a stop
+
+    /// A flight past five stops it does not hold at, even time apart.
+    static func past(holds: [Int] = [0, 0, 0, 0, 0], ramp: Double = CameraFlight.standardRamp, bank: Double = 0) -> CameraFlight {
+        let xs: [Double] = [200, 700, 1200, 1500, 1700], ys: [Double] = [300, 500, 420, 700, 600]
+        let swings: [Double] = [-30, -10, 10, 25, 40], fills: [Double] = [0.5, 0.6, 0.5, 0.6, 0.5]
+        return CameraFlight(stops: (0..<5).map {
+            CameraStop(atMS: $0 * 2000, holdMS: holds[$0], x: xs[$0], y: ys[$0], width: 400, height: 300,
+                       fill: fills[$0], swing: swings[$0], tip: 10)
+        }, bank: bank, ramp: ramp, canvas: canvas)
+    }
+
+    static func eyeSteps(_ flight: CameraFlight) -> [Double] {
+        let eyes = flight.eyes()
+        return zip(eyes.dropFirst(), eyes).map { ($0 - $1).length }
+    }
+
+    @Test("A stop with no hold is flown straight through: the camera never slows to a stop at it")
+    func passesThrough() {
+        for ramp in [0.15, 0.4, 0.5] {
+            let steps = Self.eyeSteps(Self.past(ramp: ramp))
+            let mean = steps.reduce(0, +) / Double(steps.count)
+            for stop in 1...3 {
+                let near = steps[(stop * 60 - 6)...(stop * 60 + 5)].min() ?? 0
+                #expect(near > mean * 0.5, "ramp \(ramp): at stop \(stop + 1) it moves \(near) a frame against \(mean) on average")
+            }
+            // Away from the ends no frame drops a tenth on the one before it.
+            let middle = Array(steps[45..<(steps.count - 45)])
+            let worst = zip(middle, middle.dropFirst()).map { ($0 - $1) / $0 }.max() ?? 0
+            #expect(worst <= 0.1, "ramp \(ramp): drops \(worst) between two frames")
+        }
+    }
+
+    @Test("It passes each stop exactly, turning no corner there, and still rests at the ends and at a hold")
+    func passesWithoutACorner() {
+        let flight = Self.past(bank: 6)
+        for stop in flight.stops {
+            let pose = flight.pose(atMS: stop.atMS, camera: .default)
+            #expect((pose.target - stop.target).length < 1e-6)
+        }
+        #expect(flight.roughness() < 0.15, "velocity changes \(flight.roughness()) of the fastest in one frame")
+        let rolls = stride(from: 0, through: 8000, by: 33).map { flight.pose(atMS: $0, camera: .default).roll }
+        #expect((zip(rolls.dropFirst(), rolls).map { abs($0 - $1) }.max() ?? 0) < 1)
+        let steps = Self.eyeSteps(flight)
+        let fastest = steps.max() ?? 0
+        #expect(steps[0] < fastest * 0.1 && steps[steps.count - 1] < fastest * 0.1)
+        // Held at the third stop, it comes to rest there and passes the second.
+        let held = Self.eyeSteps(Self.past(holds: [0, 0, 600, 0, 0]))
+        #expect((held[115...121].min() ?? 1) < fastest * 0.1)
+        #expect((held[54...65].min() ?? 0) > fastest * 0.25)
+    }
+
     @Test("A hold creeps in on its target, keeping it in the middle")
     func holdsCreep() throws {
         var (doc, cards) = Self.set()

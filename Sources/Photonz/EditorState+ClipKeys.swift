@@ -59,7 +59,7 @@ extension EditorState {
         }
         let current = document.clipKeyEase(layerID: layerID, atMS: ms)
         var rows: [MenuRow] = animate + KeyEase.allCases.map { ease in
-            .toggle(ease.title, isOn: current == ease) {
+            .toggle(ease.menuTitle, isOn: current == ease) {
                 self.selectLayer(layerID)
                 self.perform { $0.easeClipKeys(layerID: layerID, atMS: ms, ease) }
             }

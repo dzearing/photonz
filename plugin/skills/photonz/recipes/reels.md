@@ -203,7 +203,9 @@ it on the frames named, not on the plan.
    contact sheet hides blur: judge words from full size crops.
 10. **The camera does not yo-yo.** Pushing in and pulling out give emphasis;
     the defect is in, out, in, out by habit (no more than one reversal of
-    distance in any 6 s).
+    distance in any 6 s). Nor does a long move pulse at its keys:
+    `Auto Bezier` on all its keys. Check: `node Scripts/reel-steady.mjs --reel
+    <mp4>`.
 11. **Every change tweens; nothing is hidden by hoping it is covered.** A
     piece leaving fades or moves out on its own, a clip or crop grows or
     shrinks, blur eases down, opacity never goes back and forth inside one

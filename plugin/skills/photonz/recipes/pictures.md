@@ -57,19 +57,17 @@ gives it a lap, and the lap is what an animated SVG plays.
    `rotation` is degrees clockwise, `color` is `#RRGGBB`. Inside a group, a layer's place
    is measured from the group.
 3. For a loop that does not jump, make the last key match the first, or end a turn on a
-   whole 360. A key can sit exactly on the end of the lap.
-4. `curve` shapes the run LEAVING its key: `Linear` for a steady spin, `Ease out back`
-   for an overshoot, `Hold` to stay put and then jump. `pivot` sets what a rotation turns
+   whole 360.
+4. `curve` shapes the run LEAVING its key: `Linear` for a steady spin, `Auto Bezier` on
+   every key of one long move to glide through them, `Ease out back` for an overshoot, `Hold` to stay put and then jump. `pivot` sets what a rotation turns
    about: `{"x": 0.5, "y": 0}` is the middle of the layer's top edge, `artboard` the
    middle of the icon.
 5. Look at it: `contact_sheet` shows frames across the lap, `video_frame` one moment,
    and `render_picture` draws the playhead (`set_playhead`). `read_document` lists every
    key under the layer's `keyed`, in the words `set_keys` takes.
-6. To change it, call `set_keys` again: a key at the same moment is rewritten, the rest
-   stay, and `replace: true` starts that value over. `remove_keys` takes one key, one
-   value's keys or all of a layer's. Faster, slower, further or the other way is one
-   `change_keys`: `speed: 2` is twice as fast, `amount: 1.5` half as far again from where
-   each value starts, `amount: -1` the other way, and `layers` keeps it to some of them.
+6. To change it, call `set_keys` again: a key at the same moment is rewritten. `remove_keys` takes one key, one value's keys or all of a layer's. Faster or
+   further is one `change_keys`: `speed: 2` is twice as fast, `amount: 1.5` half as far
+   again, `amount: -1` the other way.
    A pause when it loops is `set_timing` with more `seconds` than the lap.
 7. `export` `format: svg` writes the motion: its answer gives `lapSeconds`, and
    `notMoving` names anything the file could not carry. `run_command copy_svg` copies

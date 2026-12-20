@@ -1,0 +1,57 @@
+{
+  "feature": "Long moves glide through their keys",
+  "task": "keyed-motion-through-several-keys-flows-at-an-ev",
+  "epic": "modeler-3d",
+  "summary": "The sports car orbit stuttered because the film's script eased the turn to a near stop at every key, twice a second. A long move can now pass through all its keys at speed, from the key menu or through an agent, and a flying camera passes a stop with no hold instead of resting there.",
+  "setup": "Photonz Dev, release Next, no switch changed from its default. Two short clips on the Reels page show before and after side by side. The car reel was not cut again, as you asked.",
+  "switched": {},
+  "try": [
+    {
+      "do": "On the Reels page play One turn keyed at 20 moments. Left eases at every key, as the car did. Right glides.",
+      "shot": "2026-12-20-glide-turn-sheet.png"
+    },
+    {
+      "do": "Compare how much each half moves from frame to frame. The grey lines are the keys.",
+      "shot": "2026-12-20-glide-turn-chart.png"
+    },
+    {
+      "do": "Play A camera flown past five stops. Top rests at each stop, bottom flies through.",
+      "shot": "2026-12-20-glide-flight-chart.png"
+    },
+    {
+      "do": "On a video, key a layer's rotation at five or more moments. Select the diamonds, right click one and choose Auto Bezier (Glide Through).",
+      "shot": "2026-12-20-glide-key-menu-sc.png"
+    },
+    {
+      "do": "Play it. Then give one key in the middle Ease In and Out: the move settles there and nowhere else."
+    },
+    {
+      "do": "Ask for a long turn through many moments that never slows, and check the diamonds say Auto Bezier."
+    }
+  ],
+  "evaluate": [
+    "Does the right half of the turn read as one smooth move, with no lag anywhere?",
+    "Does the camera feel right passing a stop, or would you like it to linger a little?",
+    "Does Auto Bezier (Glide Through) say what it does?"
+  ],
+  "measured": {
+    "car reel draft 5, 49 to 55 s": "180 frames, none doubled or dropped (smallest change 0.243). The change falls to 0.24 to 0.50 at every 15th frame, against about 1.3 to 3.1 between: exactly on the keys",
+    "cause": "Scripts/sports-car-reel.mjs asked for a curve called Auto, which does not exist. The refusal was caught and every key was sent again with Ease in out sine",
+    "20 keys half a second apart, Ease in out sine": "slowest frame 0.103 of the fastest, worst drop between two frames 66.5%",
+    "the same, Ease in out or no curve named": "slowest frame 0.013 of the fastest, worst drop 69.4%",
+    "the same, Auto Bezier": "even from the second key to the last but one, worst drop 0.0%",
+    "a turn of changing speed, keys 0.3 to 0.8 s apart, Auto Bezier": "worst drop 2.2%",
+    "camera past stops with no hold, test clip": "picture change fell to 0.00 to 0.03 at each middle stop before, stays at about 1.6 or more now",
+    "reel check on the test clip": "eased half: 18 dips, one every 0.5 s. Auto Bezier half: steady",
+    "a fresh agent with only the skill": "chose Auto Bezier on all ten keys both times it was run. The first run was marked failed by a fault in the scoring, which read only the last call; that was fixed and the second run passed every check"
+  },
+  "rough": [
+    "The chart's blue line still wobbles. That is the picture, not the timing: the turn itself is even to the frame, and the wobble is most likely the flat preview's edge smoothing.",
+    "The resting camera in the top half was made on the new build with a hold of a thirtieth of a second, to stand in for the old behaviour.",
+    "Films that already have a camera stop with no hold will now fly through it. Give the stop a hold to rest there.",
+    "Between stops at different distances the camera's speed still rises and falls a little, and the first stretch runs a little faster than the rest.",
+    "Two neighbouring Auto Bezier keys with the same value drift slightly past it between them. Use Hold or Ease In and Out to keep still.",
+    "The path drawn on the canvas for a glide in position is still straight lines between keys, though the layer curves.",
+    "The new reel check also names moves made to pulse on purpose, on the beat. Read what it lists before changing a film."
+  ]
+}

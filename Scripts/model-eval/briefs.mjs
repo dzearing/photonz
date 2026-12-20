@@ -461,6 +461,37 @@ export const briefs = [
     },
   },
   {
+    id: 'sign-turns-past-ten-moments',
+    nouns: ['signpost', 'shop sign'],
+    ask: 'On a new 6 second video, model a shop sign: a square post 0.1 m wide and 2 m tall with a separate board on top of it, 1 m wide, 0.4 m tall and 0.06 m thick, so 2.4 m in all. The board turns on the post, always the same way, and has to face 0, 20, 50, 95, 140, 190, 235, 280, 325 and 360 degrees at 0, 0.6, 1.2, 1.8, 2.4, 3, 3.6, 4.2, 4.8 and 5.4 seconds. It must be one smooth turn that never slows or jerks on the way.',
+    measure(parts, { keyed = [] } = {}) {
+      const s = sizes(parts, [0.1, 1, 2.4], '100 x 1000 x 2400 mm');
+      const turns = keyed.filter(k => k.input?.property === 'turn');
+      const turn = turns[turns.length - 1];
+      // A later call adds to the keys already there unless it replaces them.
+      const at = new Map();
+      for (const call of turns) {
+        if (call.input.replace) at.clear();
+        for (const k of call.input.keys || []) at.set(Number(k.seconds), { t: Number(k.seconds), v: Math.abs(Number(k.value)), curve: String(k.curve || '') });
+      }
+      const keys = [...at.values()].sort((a, b) => a.t - b.t);
+      const want = [[0, 0], [0.6, 20], [1.2, 50], [1.8, 95], [2.4, 140], [3, 190], [3.6, 235], [4.2, 280], [4.8, 325], [5.4, 360]];
+      const met = want.filter(([t, v]) => keys.some(k => Math.abs(k.t - t) < 0.02 && Math.abs(k.v - v) < 0.5)).length;
+      // Every key between the first and the last is passed at speed.
+      const through = keys.slice(1, -1).filter(k => /^auto\s*bezier$/i.test(k.curve)).length;
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          { name: 'the board is keyed to turn', pass: !!turn, detail: turn ? `turn keyed on ${turn.answer.part}` : 'no key_part turn' },
+          { name: 'it faces each way at its moment', pass: met === want.length, detail: `${met} of ${want.length}` },
+          { name: 'it glides through every key on the way', pass: keys.length > 2 && through === keys.length - 2, detail: `${through} of ${Math.max(0, keys.length - 2)} on Auto Bezier (${[...new Set(keys.map(k => k.curve || 'none said'))].join(', ')})` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'bollard-rises-from-the-ground',
     nouns: ['bollard'],
     ask: 'On a new 3 second video, model a concrete bollard 0.6 m square and 1.2 m tall standing on the ground. Over the first 2 seconds it grows up out of the ground, from flat on the ground to its full height, its footprint staying where it is, and then holds.',

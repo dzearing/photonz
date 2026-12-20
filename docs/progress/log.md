@@ -25050,3 +25050,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Cost: loud genres land under their references (epic 5.3 LU, dark epic 1.2, electronic 1.1). Clean was chosen over loud.
 - Waiting on the user's ear: the film with a clean score on the Reels page, and the Listen round "Clean loud parts".
 - Gotcha: `crackle.pile` reads a WAV only. An AAC copy scatters the piled crests and reads clean.
+
+## 2026-12-20: long moves glide through their keys (go loop)
+
+- The sports car orbit stuttered because its script asked for a curve called "Auto", swallowed the refusal and eased every key instead. Draft 5 has no doubled or dropped frames; its motion falls to a fraction at every 15th frame, on the keys.
+- `set_keys`, `key_part` and `key_shape` take Auto Bezier, for numbers and colours, and a refused curve names the real ones. The key menu says Auto Bezier (Glide Through). 20 keys half a second apart: worst drop between two frames 66.5% eased, 0.0% gliding; 2.2% on a turn of changing speed.
+- `fly_camera` flies through a stop with no hold; it used to rest there. Films with such stops change.
+- `Scripts/reel-steady.mjs --reel <mp4>` finds a move that pulses (five dips or more at even intervals), also `14 steady` in `reel-floors.mjs`.
+- Gotcha: `EasingCurve.autoBezier` only describes a run. It is stored as both keys' ease, never in `MotionStop.curve`; `LayerMotion.sayingRuns` is the one way an agent's curves land.
+- Perf: no change to the renderer. A flight keeps its legs per flight and lens instead of working them out each frame (`LegBook`).
+- Open: two of four full test runs drew one real light test's picture wrong, a different one each time, and both pass alone. Logged on the CI task. Audit: `queue/audits/2026-12-20-glide-through-keys.json`.

@@ -244,12 +244,9 @@ extension ModeledSolid {
         if replace { removingPartKeys(part, property) }
         for key in keys { settingPartKey(part, property, atMS: key.atMS, value: key.value) }
         guard let at = (partKeys ?? []).firstIndex(where: { $0.part == part && $0.property == property }) else { return }
-        var motion = partKeys?[at].motion
-        for key in keys {
-            guard let curve = key.curve, let m = motion, let index = m.keyIndex(near: key.atMS) else { continue }
-            motion = m.curvingStretch(index, curve)
+        if let motion = partKeys?[at].motion {
+            partKeys?[at].motion = motion.sayingRuns(keys.map { ($0.atMS, $0.curve) })
         }
-        if let motion { partKeys?[at].motion = motion }
     }
 
     /// Takes keys off: the one near `atMS` of `property`, all of

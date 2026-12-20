@@ -71,7 +71,7 @@ extension AgentTools {
                 "properties": [
                     "seconds": ["type": "number", "minimum": 0, "description": "The moment, from the start of the video."],
                     "value": ["type": "number", "description": "Metres out from the face behind it; 0 is flat on it, the footprint."],
-                    "curve": ["type": "string", "description": .string("The run from this key to the next: \(AgentKeyCurve.words). Ease in out when left out.")],
+                    "curve": ["type": "string", "description": .string("The run from this key to the next: \(AgentKeyCurve.keyWords). \(AgentKeyCurve.keyAdvice). Ease in out when left out.")],
                 ],
                 "required": ["seconds", "value"], "additionalProperties": false,
             ]],
@@ -97,8 +97,8 @@ extension AgentTools {
             if let problem = property.problem(with: value) { return fail(problem) }
             var curve: EasingCurve?
             if let said = key["curve"]?.stringValue {
-                guard let named = AgentKeyCurve.curve(named: said) else {
-                    return fail("there is no curve called \(said). The curves are \(AgentKeyCurve.words).")
+                guard let named = AgentKeyCurve.keyCurve(named: said) else {
+                    return fail("there is no curve called \(said). The curves are \(AgentKeyCurve.keyWords).")
                 }
                 curve = named
             }

@@ -29,7 +29,7 @@
     { "do": "wait", "seconds": 0.5 },
     { "comment": "A right click on a diamond: the eases, Auto Bezier among them, and the same Add Camera Move list.",
       "do": "rightClick", "on": "Camera key 1", "shot": "2-diamond-menu",
-      "ticked": ["Ease In and Out"], "unticked": ["Linear", "Auto Bezier", "Hold"] },
+      "ticked": ["Ease In and Out"], "unticked": ["Linear", "Auto Bezier (Glide Through)", "Hold"] },
     { "do": "rightClick", "on": "Camera key 1", "choose": "Add Camera Move > Shake" },
     { "do": "wait", "seconds": 0.8 },
     { "do": "expect", "control": "Camera key 4", "present": true },

@@ -652,11 +652,11 @@ struct AgentReachTests {
         EditorState+Annotations.swift › chipStyleMenuRows :: marker.title | set_layer.marker
         EditorState+Annotations.swift › chipStyleMenuRows :: MarkSize.menuTitle | notYet: the size of an arrow's label
         EditorState+Annotations.swift › chipStyleMenuRows :: size.name | notYet: the size of an arrow's label
-        EditorState+CameraRow.swift › cameraKeyMenuRows :: ease.title | set_camera.ease
+        EditorState+CameraRow.swift › cameraKeyMenuRows :: ease.menuTitle | set_camera.ease
         EditorState+CameraRow.swift › cameraKeyMenuRows :: "Show Camera Settings" | leftOut: look
         EditorState+CameraRow.swift › cameraMoveMenu :: move.title | set_camera.move
         EditorState+CameraRow.swift › cameraMoveMenu :: "Add Camera Move" | set_camera.move
-        EditorState+ClipKeys.swift › clipKeyMenuRows :: ease.title | command: set_easing
+        EditorState+ClipKeys.swift › clipKeyMenuRows :: ease.menuTitle | command: set_easing
         EditorState+ClipKeys.swift › clipKeyMenuRows :: refs.count > 1 ? "Copy \\(refs.count) Keys" : "Copy Key" | command: copy
         EditorState+ClipKeys.swift › titleAnimationMenuRows :: kind.title | command: animate_in, animate_out
         EditorState+KeyGraph.swift › segmentCurveRows :: "Draw a Curve\\u{2026}" | leftOut: a pad a person draws a curve on by hand; set_keys gives a key any named curve or cubic-bezier
@@ -664,7 +664,7 @@ struct AgentReachTests {
         EditorState+KeyGraph.swift › segmentCurveRows :: "Paste Ease" | leftOut: carries the curve of a stretch picked on a key graph to others picked there; set_easing names each stretch's curve
         EditorState+KeyGraph.swift › segmentMenuRows :: points.count > 1 ? "Delete \\(points.count) Points" : "Delete Point" | command: delete
         EditorState+KeyLanes.swift › graphRows :: "Show Graph" | leftOut: look
-        EditorState+KeyLanes.swift › keyMenuRows :: ease.title | command: set_easing
+        EditorState+KeyLanes.swift › keyMenuRows :: ease.menuTitle | command: set_easing
         EditorState+KeyLanes.swift › keyMenuRows :: refs.count == 1 ? "Copy Key" : "Copy \\(refs.count) Keys" | command: copy
         EditorState+KeyLanes.swift › keyMenuRows :: refs.count == 1 ? "Delete Key" : "Delete \\(refs.count) Keys" | command: delete
         EditorState+KeyLanes.swift › pasteKeysRow :: count > 1 ? "Paste \\(count) Keys" : "Paste Keys" | command: paste

@@ -74,6 +74,8 @@ struct CurveRow: View {
         rows += EasingCurve.named.prefix(EasingCurve.standardCount).map { item($0) }
         rows.append(.heading("Shaped"))
         rows += EasingCurve.named.dropFirst(EasingCurve.standardCount).map { item($0) }
+        // A run that glides through its keys (a key's menu sets it) says so.
+        if current == .autoBezier { rows.append(item(.autoBezier, KeyEase.autoBezier.menuTitle)) }
         if let ownDefault, !EasingCurve.named.contains(ownDefault) { rows.append(item(ownDefault)) }
         if offersHold { rows.append(item(.steps(1), "Hold")) }
         if !saved.items.isEmpty {

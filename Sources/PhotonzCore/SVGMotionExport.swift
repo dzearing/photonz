@@ -572,7 +572,9 @@ enum MotionSVG {
         for (left, right) in zip(keys, keys.dropFirst()) {
             let from = Double(left.atMS)
             let span = Double(right.atMS) - from
-            let curve = motion.segmentCurve(leaving: left, arriving: right)
+            // A run that glides through a key is shaped by the keys round it.
+            let glides = left.curve == nil && left.ease != .hold && (left.ease == .autoBezier || right.ease == .autoBezier)
+            let curve = glides ? .autoBezier : motion.segmentCurve(leaving: left, arriving: right)
             if let exact = spline(for: curve) {
                 add(from, left.value, exact)
             } else if case let .steps(count) = curve {
@@ -635,7 +637,7 @@ enum MotionSVG {
         case let .custom(x1, y1, x2, y2):
             let inside = [x1, y1, x2, y2].allSatisfy { $0 >= 0 && $0 <= 1 }
             return inside ? (x1, y1, x2, y2) : nil
-        case .easeInOutSine, .easeOutBack, .easeOutElastic, .smooth, .steps:
+        case .easeInOutSine, .easeOutBack, .easeOutElastic, .smooth, .steps, .autoBezier:
             return nil
         }
     }
@@ -649,7 +651,7 @@ enum MotionSVG {
         case .easeOutBack: return 14
         case .easeOutElastic: return 28
         case let .steps(count): return max(1, count)
-        case .linear, .easeIn, .easeOut, .easeInOut, .easeOutQuint, .easeOutExpo, .custom: return 12
+        case .linear, .easeIn, .easeOut, .easeInOut, .easeOutQuint, .easeOutExpo, .custom, .autoBezier: return 12
         }
     }
 

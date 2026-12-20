@@ -164,6 +164,7 @@ extension EditorState {
         var rows = EasingCurve.named.prefix(EasingCurve.standardCount).map { row($0) }
         rows.append(.separator)
         rows += EasingCurve.named.dropFirst(EasingCurve.standardCount).map { row($0) }
+        if current == .autoBezier { rows.append(row(.autoBezier, KeyEase.autoBezier.menuTitle)) }
         rows.append(.separator)
         rows.append(row(.steps(1), "Hold"))
         if let current, current.isDrawn, !EasingCurve.named.contains(current) {

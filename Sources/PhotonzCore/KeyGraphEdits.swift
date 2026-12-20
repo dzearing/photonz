@@ -41,7 +41,10 @@ extension PhotonzDocument {
             }
         }
         var made = motion.settingKey(atMS: clock, value: value)
-        if let cut {
+        if let cut, cut.curve == .autoBezier {
+            // It glides through the new key as it did past that moment.
+            if let index = made.keyIndex(near: clock) { made = made.easing(key: index, .autoBezier) }
+        } else if let cut {
             let (left, right) = cut.curve.split(at: cut.at)
             made = made.curvingStretch(cut.index, left).curvingStretch(cut.index + 1, right)
         }

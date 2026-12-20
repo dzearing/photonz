@@ -93,10 +93,7 @@ extension ModeledSolid {
         }
         guard var made = motion else { return }
         made.pivot = nil
-        for key in keys {
-            guard let curve = key.curve, let index = made.keyIndex(near: key.atMS) else { continue }
-            made = made.curvingStretch(index, curve)
-        }
+        made = made.sayingRuns(keys.map { ($0.atMS, $0.curve) })
         if let at {
             list[at].motion = made
         } else {

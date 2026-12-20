@@ -70,8 +70,9 @@ pushed in, not laid on.
 A model on a video plays its parts on the timeline with `key_part` (`layer`,
 `part` by name, a group carries every part in it): `property` `move` (`value`
 [x, y, z] metres from where it was built), `turn` (degrees about its pivot),
-`size` or `opacity` (percents; see-through, shadow too); `keys` with `seconds`, `value` and `curve`;
-`replace` starts that value over. A hinged piece turns on its hinge: give
+`size` or `opacity` (percents; see-through, shadow too); `keys` with `seconds`, `value` and `curve`
+(`Auto Bezier` on every key of one long turn or move glides through them; an
+ease stops at each). A hinged piece turns on its hinge: give
 `hinge` `from` and `to`, two points on that edge, once; it is kept. A positive
 turn is anticlockwise seen from the `to` end (hinge running up: +x swings
 toward -z seen from above). `pivot` [x, y, z]
@@ -80,8 +81,8 @@ bounds. The answer gives the `pivot` kept and `keyedParts`. Check the motion
 with `video_frame` at the keys' moments: a hinge edge stays put.
 `property` `color` (`value` #RRGGBB) crossfades a part's colour from key to
 key; `material` (`value` a material's name, as `model_solid` takes) dissolves
-one material into the next over the run, never a cut, so key the old material
-where the change starts and the new one where it ends; `finish` with it tunes
+one into the next over the run: key the old where the change starts, the new
+where it ends; `finish` with it tunes
 that part's own (`tint`, `brightness`, `beam`).
 
 A model builds itself with `key_shape`: `property` `pushPull` keys how far a

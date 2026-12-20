@@ -121,7 +121,7 @@ backdrop and palette.
 Each is a defect in any reel. Check in brackets. Every one is in the skill as
 "Floors no reel goes under" (`recipes/reels.md`, 2026-12-13), each with the
 frame to look at. `node Scripts/reel-floors.mjs <reel.mp4> --frames <dir>`
-measures 3, 4, 8, 9, 10, 12 and 13 off an export and writes the frames of each
+measures 3, 4, 8, 9, 10, 12, 13 and 14 off an export and writes the frames of each
 finding. 1, 2 and 5 need the document (where each face, floor and pane is),
 so `watch_video` measures them and lists each in its `stageFloors`
 (`StageFloors`, 2026-12-13). 7 waits on the pointer task
@@ -265,6 +265,23 @@ mote measure; until then those two are checked by eye.
     `node Scripts/reel-specks.mjs --reel <mp4>`, also run by
     `Scripts/reel-floors.mjs` as `13 smooth`; in the skill, floor 4 of
     `recipes/reels.md` (the light), whose pane-foot sparkle line it replaced.
+14. **A long move never pulses.** An orbit, a drift or a flight keyed at many
+    moments keeps its speed through them; it eases only where it starts, where
+    it ends, and where the story stops it. User, on the sports car orbit:
+    "it's not smooth, it's stuttery like we move to a new place and then slow
+    and then move to a new place and then slow. it's somewhat subtle but very
+    obvious to the eye. it should be smooth with no lag." The car was keyed
+    every half second, and a refused curve name had been swallowed and
+    replaced by an ease on every key. So: the fewest keys that say the move,
+    Auto Bezier on every one of a long move's, and never catch a tool's
+    refusal and carry on with something else.
+    Landed 2026-12-20 (task keyed-motion-through-several-keys-flows-at-an-ev):
+    in the app, `set_keys`, `key_part` and `key_shape` take Auto Bezier and
+    `fly_camera` flies through a stop with no hold; the check is
+    `node Scripts/reel-steady.mjs --reel <mp4>` (five dips or more in a row at
+    even intervals), also run by `Scripts/reel-floors.mjs` as `14 steady`; in
+    the skill, floor 10 of `recipes/reels.md`, `reel-sets.md` (a built set) and
+    `pictures.md`.
 - **The loud parts are clean.** No crackle, fizz or flattened hits where the
   score is biggest. (The user on the sports car film, 2026-12-20: "really
   obvious sound compression issues on the loud parts - clipping and staticy

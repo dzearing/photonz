@@ -321,7 +321,7 @@ struct TimelineDock: View, Equatable {
         let shown = editorState.pickedKeysEase?.title ?? "Mixed"
         return VideoKit.Dropdown(
             label: "Easing", value: shown,
-            choices: .picking(KeyEase.allCases, current: editorState.pickedKeysEase, title: \.title) {
+            choices: .picking(KeyEase.allCases, current: editorState.pickedKeysEase, title: \.menuTitle) {
                 editorState.easePickedKeys($0)
             })
             .frame(width: Self.easingWidth)

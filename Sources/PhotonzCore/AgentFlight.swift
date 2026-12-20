@@ -103,7 +103,7 @@ extension AgentTools {
 
     private static let stopProperties: [String: AgentJSON] = [
                         "seconds": ["type": "number", "minimum": 0, "description": "When the camera arrives, on the video's clock."],
-                        "hold": ["type": "number", "minimum": 0, "description": "How long it stays, in seconds, creeping slowly in: 0 passes straight through. 1 to 2 for something to read."],
+                        "hold": ["type": "number", "minimum": 0, "description": "How long it stays, in seconds, creeping slowly in: 0 flies straight through without slowing. 1 to 2 for something to read."],
                         "layer": ["type": "string", "description": "A layer id from read_document: the stop looks at its middle where it stands at seconds, framed to its size."],
                         "layers": ["type": "array", "items": ["type": "string"], "description": "Several layer ids framed together, such as a row of panes."],
                         "x": ["type": "number", "description": "A point instead of a layer: across, in canvas points."],
@@ -125,14 +125,14 @@ extension AgentTools {
     static let flightTools: [AgentTool] = [
         AgentTool(
             name: "fly_camera",
-            description: "One take: the camera flies one smooth curved path through stops instead of cutting between set-ups. Each stop looks at a layer or a point from a side and a height, filling a share of the frame, and holds there creeping in. Between stops it arcs round, rises and comes down, eases at the stops, banks and clears pieces in the way. The lens stays set_camera's. stop: true takes it off. One undo step.",
+            description: "One take: the camera flies one smooth path through stops instead of cutting. Each stop looks at a layer or a point from a side and a height, filling a share of the frame, and holds there creeping in. Between stops it arcs, rises, comes down, banks and clears pieces in the way; it eases at stops it holds and flies through others. The lens stays set_camera's. stop: true takes it off. One undo step.",
             inputSchema: schema([
                 "document": ["type": "string", "description": "The video's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "stops": ["type": "array", "minItems": 2, "description": "Where it goes, two or more, each with its own moment; the camera arrives at seconds and leaves hold later. Leave time between one stop leaving and the next arriving: that is the flight.",
                           "items": stopItem],
                 "bank": ["type": "number", "minimum": 0, "maximum": 30, "description": "The most the camera banks into a turn, in degrees: 6 as standard, 0 stays level."],
                 "creep": ["type": "number", "minimum": 0, "maximum": .number(0.3), "description": "How much nearer it creeps over a hold, as a share of the way: 0.05 as standard, 0 holds dead still."],
-                "ease": ["type": "number", "minimum": .number(0.1), "maximum": .number(0.5), "description": "How much of each leg is spent speeding up and slowing down, each end: 0.4 as standard, 0.5 eases all the way, 0.15 a fast cruise that brakes late."],
+                "ease": ["type": "number", "minimum": .number(0.1), "maximum": .number(0.5), "description": "How much of each leg is spent speeding up and slowing down, each end it rests at: 0.4 as standard, 0.5 eases all the way, 0.15 a fast cruise that brakes late."],
                 "arc": ["type": "number", "minimum": 0, "maximum": 1, "description": "How far it rises away through the middle of a leg, as a share of the distance between the stops: 0.15 as standard, 0 a low skim, 0.4 a big climb that shows the whole set on the way."],
                 "stop": ["type": "boolean", "description": "true takes the flight off, leaving the camera's keys as they were."],
             ])),

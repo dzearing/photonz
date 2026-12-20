@@ -65,6 +65,7 @@ extension LayerMotion {
     /// along every stretch sorts them once rather than once a stretch.
     private func stretchCurve(_ index: Int, of list: [MotionStop]) -> EasingCurve? {
         guard index >= 0, index + 1 < list.count else { return nil }
+        if list[index].curve == nil, list[index].ease == .autoBezier { return .autoBezier }
         let curve = segmentCurve(leaving: list[index], arriving: list[index + 1])
         guard case let .custom(x1, y1, x2, y2) = curve else { return curve }
         let named: [EasingCurve] = [.linear, .easeIn, .easeOut, .easeInOut]
@@ -85,8 +86,20 @@ extension LayerMotion {
         guard index >= 0, index + 1 < list.count else { return self }
         let read = list
         let before = read.indices.dropLast().map { stretchCurve($0, of: read) }
+        // Beside a key the move glides through, a curve rides the run itself:
+        // the key is then met at the speed the curve has there.
+        let glides = list[index].ease == .autoBezier || list[index + 1].ease == .autoBezier
         var made: LayerMotion
-        if case let .custom(x1, y1, x2, y2) = curve {
+        if curve == .autoBezier {
+            list[index].curve = nil
+            list[index].handles = nil
+            list[index].ease = .autoBezier
+            if index + 1 == list.count - 1 || list[index + 1].ease != .hold {
+                list[index + 1].handles = nil
+                list[index + 1].ease = .autoBezier
+            }
+            made = rebuilt(from: list)
+        } else if case let .custom(x1, y1, x2, y2) = curve, !glides {
             // One drawn by hand is the two keys' own handles, so the graph
             // shows it and a key's right-click reads Bezier.
             made = settingHandle(key: index, .leaving, to: CGPoint(x: x1, y: y1))
@@ -113,6 +126,10 @@ extension LayerMotion {
         var changed = false
         for stretch in pinned.indices.dropLast() {
             let wanted = stretch == index ? curve : before[stretch]
+            // A run whose key now glides, or no longer does, is meant to
+            // change with it; only a shape no keys can say is kept.
+            if stretch != index, let wanted, curve == .autoBezier || wanted == .autoBezier,
+               wanted == .autoBezier || wanted.isDrawn || StretchCurve.halves(wanted) != nil { continue }
             if let wanted, made.stretchCurve(stretch, of: now) != wanted {
                 pinned[stretch].curve = wanted
                 changed = true
@@ -135,6 +152,11 @@ extension LayerMotion {
             return key
         }
         key.handles = nil
+        // A key it glides through stops both ways or not at all.
+        if now == .autoBezier {
+            key.ease = eases ? .easeInAndOut : .autoBezier
+            return key
+        }
         key.ease = KeyEase(easesIn: isFirst ? eases : now.easesIn, easesOut: eases)
         return key
     }
@@ -152,6 +174,10 @@ extension LayerMotion {
         }
         if now == .hold, !isLast { return key }
         key.handles = nil
+        if now == .autoBezier {
+            key.ease = eases ? .easeInAndOut : .autoBezier
+            return key
+        }
         key.ease = KeyEase(easesIn: eases, easesOut: isLast ? eases : now.easesOut)
         return key
     }

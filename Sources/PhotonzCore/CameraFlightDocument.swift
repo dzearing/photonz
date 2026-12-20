@@ -309,8 +309,9 @@ extension CameraFlight {
         if !(lens.perspective > 1e-3) { lens.perspective = SceneCamera.defaultPerspective }
         let geometry = Geometry(camera: lens, flight: self)
         let from = stops[leg].leaveMS, to = stops[leg + 1].atMS
+        let legs = LegBook(self, geometry)
         return (0...samples).map {
-            pose(atMS: from + Int((Double(to - from) * Double($0) / Double(samples)).rounded()), geometry: geometry).eye
+            pose(atMS: from + Int((Double(to - from) * Double($0) / Double(samples)).rounded()), legs: legs).eye
         }
     }
 }

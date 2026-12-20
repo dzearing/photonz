@@ -341,7 +341,7 @@ extension EditorState {
         let refs = keysInHand(layerID: layerID, ref)
         let current = document.keysEase(layerID: layerID, refs)
         var rows: [MenuRow] = KeyEase.allCases.map { ease in
-            .toggle(ease.title, isOn: current == ease) {
+            .toggle(ease.menuTitle, isOn: current == ease) {
                 self.easeKeys(layerID: layerID, refs, ease)
             }
         }

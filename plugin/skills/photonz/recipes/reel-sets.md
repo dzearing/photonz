@@ -37,7 +37,8 @@ it will show them, and scale a moving backdrop to 130 to 150 percent.
 - Draw order is track order, not depth: a piece behind a window goes on a
   track under it. Perspective pushes a piece brought forward out from the
   middle: place it by where it lands on screen.
-- Camera keys on `Ease in out` stop at every key: `ease` `autoBezier` glides.
+- Any ease stops at every key: `Auto Bezier` on all a long move's keys
+  (`set_camera` `ease` `autoBezier`) glides.
 - `click_it` wants about a second of the set on screen before it, and
   `compose_shot` straight before a `click_it` on another piece leaves the
   pressed one out of focus: one or the other per moment.
@@ -70,7 +71,7 @@ key with `curve` `Hold`, to a framing that looks different. Push in
 and pull out only where the story leans in, never by habit.
 
 **One take**, when the film is a journey. Lay the set out along a route, build
-the stage first, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s,
+the stage first, then `fly_camera` `stops` (`seconds`, `hold` 1 to 2 s, 0 to fly by,
 `layer`, `layers` or `x` `y` `z`, `fill` 0.9 close to 0.3 roomy, `swing` and
 `tip` varied so it arcs, `roll`). It eases, banks (`bank`), rises (`arc`),
 dodges pieces; `ease`, `creep` tune it; `stop` ends it. Keep it flowing past

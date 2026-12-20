@@ -773,6 +773,12 @@ public enum EasingCurve: Hashable, Codable, Sendable {
     case steps(Int)
     /// One you drew: the two control points of `cubic-bezier(x1,y1,x2,y2)`.
     case custom(x1: Double, y1: Double, x2: Double, y2: Double)
+    /// A run between two keys the move glides through (`KeyEase.autoBezier`).
+    /// Its shape comes from the keys round it (`AutoBezier.swift`), so it is
+    /// said of a run of keys only: choosing it eases both the run's keys
+    /// (`LayerMotion.curvingStretch`) and no key ever stores it. With nothing
+    /// round it, it starts from rest and settles.
+    case autoBezier
 
     /// The menu, in order. `custom` is not in here: it arrives from the curve
     /// editor at the bottom of the same menu, under "Draw a Curve".
@@ -802,6 +808,7 @@ public enum EasingCurve: Hashable, Codable, Sendable {
         case let .custom(x1, y1, x2, y2):
             "cubic-bezier(\(MotionNumber.text(x1)), \(MotionNumber.text(y1)), "
                 + "\(MotionNumber.text(x2)), \(MotionNumber.text(y2)))"
+        case .autoBezier: "Auto Bezier"
         }
     }
 
@@ -851,6 +858,8 @@ public enum EasingCurve: Hashable, Codable, Sendable {
             return (Double(steps) * t).rounded(.down) / Double(steps)
         case let .custom(x1, y1, x2, y2):
             return EasingCurve.bezier(t, x1, y1, x2, y2)
+        case .autoBezier:
+            return t * t * (3 - 2 * t)
         }
     }
 
@@ -1243,6 +1252,10 @@ public enum KeyEase: String, Hashable, Codable, Sendable, CaseIterable {
         case .autoBezier: "Auto Bezier"
         }
     }
+
+    /// Its row in a key's menu: Premiere's name, and for Auto Bezier, whose
+    /// name says nothing to anyone else, what it does.
+    public var menuTitle: String { self == .autoBezier ? "\(title) (Glide Through)" : title }
 
     /// Slows as it arrives at the key.
     public var easesIn: Bool { self == .easeIn || self == .easeInAndOut }

@@ -397,7 +397,8 @@ extension PhotonzDocument {
                     for step in 1...Self.graphSamples {
                         let u = Double(step) / Double(Self.graphSamples)
                         let x = Double(at[index]) + u * Double(at[index + 1] - at[index])
-                        let y = heights[index] + curve.value(at: u) * (heights[index + 1] - heights[index])
+                        var y = heights[index] + curve.value(at: u) * (heights[index + 1] - heights[index])
+                        if case let .number(glided)? = motion.autoBezierValue(keys: keys, segment: index, local: u) { y = glided }
                         points.append(CGPoint(x: x, y: y))
                     }
                 } else {

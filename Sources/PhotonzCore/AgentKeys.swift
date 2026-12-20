@@ -148,6 +148,14 @@ public enum AgentKeyCurve {
         return bezier(said)
     }
 
+    /// What a key's run can be on: any curve, or Auto Bezier, which passes
+    /// through the key and so means nothing anywhere but on keys. set_camera
+    /// writes it autoBezier; both are taken.
+    public static func keyCurve(named word: String) -> EasingCurve? {
+        let said = word.filter { !$0.isWhitespace }
+        return said.caseInsensitiveCompare("autoBezier") == .orderedSame ? .autoBezier : curve(named: word)
+    }
+
     /// `cubic-bezier(x1, y1, x2, y2)`, what a drawn curve is called.
     private static func bezier(_ word: String) -> EasingCurve? {
         let prefix = "cubic-bezier("
@@ -162,6 +170,12 @@ public enum AgentKeyCurve {
     static var words: String {
         (EasingCurve.named.map(word) + [hold]).joined(separator: ", ")
     }
+
+    /// What a key's run can be on, for the tools that key.
+    static var keyWords: String { "\(words), \(word(.autoBezier))" }
+
+    /// When to reach for the last of them.
+    static let keyAdvice = "Auto Bezier glides through the key without slowing: give it to every key of one long move"
 }
 
 extension AgentTools {
@@ -200,7 +214,7 @@ extension AgentTools {
                                                                         "y": ["type": "number", "description": "Down."]],
                                        "required": ["x", "y"], "additionalProperties": false],
                                   ]],
-                        "curve": ["type": "string", "description": .string("The run from this key to the next: \(AgentKeyCurve.words), or cubic-bezier(x1, y1, x2, y2). Ease in out when left out on a new key.")],
+                        "curve": ["type": "string", "description": .string("The run from this key to the next: \(AgentKeyCurve.keyWords), or cubic-bezier(x1, y1, x2, y2). \(AgentKeyCurve.keyAdvice). Ease in out when left out on a new key.")],
                     ],
                     "required": ["seconds", "value"], "additionalProperties": false,
                 ]],
@@ -296,8 +310,8 @@ extension AgentTools {
             }
             var curve: EasingCurve?
             if let word = key["curve"]?.stringValue {
-                guard let named = AgentKeyCurve.curve(named: word) else {
-                    return fail("there is no curve called \(word). The curves are \(AgentKeyCurve.words), or cubic-bezier(x1, y1, x2, y2).")
+                guard let named = AgentKeyCurve.keyCurve(named: word) else {
+                    return fail("there is no curve called \(word). The curves are \(AgentKeyCurve.keyWords), or cubic-bezier(x1, y1, x2, y2).")
                 }
                 curve = named
             }
@@ -406,9 +420,7 @@ extension PhotonzDocument {
                 ?? .keyed(call.property, effect: call.effect, atMS: clock, value: key.value)
         }
         guard var made = motion else { return fail("give at least one key.") }
-        for (key, clock) in zip(call.keys, clocks) {
-            if let curve = key.curve, let index = made.keyIndex(near: clock) { made = made.curvingStretch(index, curve) }
-        }
+        made = made.sayingRuns(zip(clocks, call.keys).map { ($0, $1.curve) })
         // A fold's pivot is the hinge it turns about in space; a flat turn's
         // is the motion's own.
         let hinge = call.property.isSpace ? pivot?.unit : nil

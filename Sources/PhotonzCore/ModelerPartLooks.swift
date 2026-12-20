@@ -222,10 +222,7 @@ extension ModeledSolid {
             }
         }
         if let at = list.firstIndex(where: { $0.part == part && $0.property == property }) {
-            for (atMS, _, curve) in keys {
-                guard let curve, let index = list[at].motion.keyIndex(near: atMS) else { continue }
-                list[at].motion = list[at].motion.curvingStretch(index, curve)
-            }
+            list[at].motion = list[at].motion.sayingRuns(keys.map { ($0.0, $0.2) })
         }
         partKeys = list.isEmpty ? nil : list
     }

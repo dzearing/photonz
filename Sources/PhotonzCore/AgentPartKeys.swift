@@ -134,7 +134,7 @@ extension AgentTools {
                         "seconds": ["type": "number", "minimum": 0, "description": "The moment, from the start of the video."],
                         "value": ["description": .string("A number; for move, [x, y, z] in metres from where it was built (0, 0, 0 is where it stands); for color, #RRGGBB; for material, one of \(materialNames). The run to the next key crossfades the colour or dissolves the material."),
                                   "anyOf": [["type": "number"], ["type": "string"], ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3]]],
-                        "curve": ["type": "string", "description": .string("The run from this key to the next: \(AgentKeyCurve.words). Ease in out when left out.")],
+                        "curve": ["type": "string", "description": .string("The run from this key to the next: \(AgentKeyCurve.keyWords). \(AgentKeyCurve.keyAdvice). Ease in out when left out.")],
                     ],
                     "required": ["seconds", "value"], "additionalProperties": false,
                 ]],
@@ -188,8 +188,8 @@ extension AgentTools {
             }
             var curve: EasingCurve?
             if let said = key["curve"]?.stringValue {
-                guard let named = AgentKeyCurve.curve(named: said) else {
-                    return fail("there is no curve called \(said). The curves are \(AgentKeyCurve.words).")
+                guard let named = AgentKeyCurve.keyCurve(named: said) else {
+                    return fail("there is no curve called \(said). The curves are \(AgentKeyCurve.keyWords).")
                 }
                 curve = named
             }

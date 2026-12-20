@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-20-a-camera-flown-past-five-stops-resting-at-each-top-flying-th.mp4",
+    "title": "A camera flown past five stops: resting at each (top), flying through (bottom)",
+    "added": "2026-12-20T15:46:41.839Z",
+    "task": "keyed-motion-through-several-keys-flows-at-an-ev",
+    "madeOn": "main of 2026-12-20, probe",
+    "kind": "after",
+    "notes": "Top is how fly_camera behaved at a stop with no hold. Bottom is now."
+  },
+  {
+    "file": "2026-12-20-one-turn-keyed-at-20-moments-eased-at-every-key-left-gliding.mp4",
+    "title": "One turn keyed at 20 moments: eased at every key (left), gliding through them (right)",
+    "added": "2026-12-20T15:46:41.394Z",
+    "task": "keyed-motion-through-several-keys-flows-at-an-ev",
+    "madeOn": "main of 2026-12-20, probe",
+    "kind": "after",
+    "notes": "Left stops at every key, as the car's orbit did. Right never slows."
+  },
+  {
     "file": "2026-12-20-sports-car-the-same-film-with-a-clean-score.mp4",
     "title": "Sports car, the same film with a clean score",
     "added": "2026-12-20T14:39:08.378Z",

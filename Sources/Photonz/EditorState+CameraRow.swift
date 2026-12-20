@@ -132,7 +132,7 @@ extension EditorState {
     func cameraKeyMenuRows(atMS ms: Int) -> [MenuRow] {
         let current = document?.cameraKeysEase(atMS: ms)
         var rows: [MenuRow] = KeyEase.allCases.map { ease in
-            .toggle(ease.title, isOn: current == ease) { self.easeCameraKeys(atMS: ms, ease) }
+            .toggle(ease.menuTitle, isOn: current == ease) { self.easeCameraKeys(atMS: ms, ease) }
         }
         rows += [
             .separator,

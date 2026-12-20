@@ -208,8 +208,7 @@ async function film() {
   // the car turns on the floor as on a turntable and never tips; how high it
   // is seen from is the camera's
   await call("set_layer", { document, layer, tip: 0, swing: SWING[0][1] });
-  await call("set_keys", { document, layer, property: "rotationY", replace: true, keys: SWING.map(([seconds, value]) => ({ seconds, value, curve: "Auto" })) })
-    .catch(async () => call("set_keys", { document, layer, property: "rotationY", replace: true, keys: SWING.map(([seconds, value]) => ({ seconds, value, curve: "Ease in out sine" })) }));
+  await call("set_keys", { document, layer, property: "rotationY", replace: true, keys: SWING.map(([seconds, value]) => ({ seconds, value, curve: "Auto Bezier" })) });
   // where the car's middle stands in the room, as the app has it
   // (a point's depth is said from the wall's stand-off, and read with it on)
   await call("fly_camera", { document, stops: [{ seconds: 0, layer, fill: 0.05 }, { seconds: LENGTH, x: W / 2, y: H / 2, z: 0, width: 100, height: 100 }] });

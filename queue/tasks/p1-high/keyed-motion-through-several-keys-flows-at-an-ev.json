@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T13:29:34.301Z",
-  "updated": "2026-12-20T14:19:58.117Z",
+  "updated": "2026-12-20T16:35:12.480Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20 on the sports car reel draft 5: \"when we 3d orbit, it's not smooth, it's stuttery like we move to a new place and then slow and then move to a new place and then slow. it's somewhat subtle but very obvious to the eye. it should be smooth with no lag.\" REPRODUCED by intake: queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4, 49 to 55 s, mean frame difference (480 px gray) rises from about 0.35 to about 2 and back every 15 frames. CAUSE CONFIRMED: Scripts/sports-car-reel.mjs:211 keys rotationY with curve \"Auto\", which does not exist (EasingCurve in Sources/PhotonzCore/LayerMotion.swift:753 has no such case), so its catch at :212 re-sends every key as \"Ease in out sine\"; with keys every 0.5 s (Scripts/sports-car/film.mjs LATE) the car stops at each one. Each EasingCurve shapes one segment only, so nothing today keeps speed through a key; linear keeps speed but kinks it. The car reel itself is fixed separately (task a-reel-of-a-highly-detailed-sports-car-being-bui reopened) and can use Linear keys meanwhile. Related: motion-that-feels-like-apple-springs-speed-ramps (speed ramps); fly_camera stops may have the same per-stop ease, check them too.",
@@ -41,6 +41,26 @@
     {
       "t": "2026-12-20T14:19:58.116Z",
       "note": "seq 0.0545 -> 20"
+    },
+    {
+      "t": "2026-12-20T15:15:55.168Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-20T16:35:12.327Z",
+      "note": "owns these walks: camera-move-menu-walk"
+    },
+    {
+      "t": "2026-12-20T16:35:12.405Z",
+      "note": "Choices: kept Auto Bezier rather than adding a second curve; the key menu names it 'Auto Bezier (Glide Through)'; fly_camera with hold 0 now flies through a stop, as its help already said, which also changes films that have such stops; beside an Auto Bezier key a run with its own curve keeps that curve."
+    },
+    {
+      "t": "2026-12-20T16:35:12.479Z",
+      "note": "Rough, not filed: the canvas path of a gliding position key is drawn as straight chords; two equal neighbouring Auto Bezier keys drift slightly past the value; the first leg of a flight runs a little faster; reel-steady also names moves made to pulse on the beat (it flagged 11 reels besides the three car films, not looked at one by one)."
     }
+  ],
+  "started": "2026-12-20T15:15:55.167Z",
+  "walks": [
+    "camera-move-menu-walk"
   ]
 }
