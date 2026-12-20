@@ -284,12 +284,20 @@ def _sample(model, text: str, told: float, steps: int, seed: int, known=None, kn
     return x
 
 
+def under_full(y: np.ndarray) -> np.ndarray:
+    """`y` turned down as a whole when it peaks over full scale. The model
+    writes 0.2 to 3.7 dB over it on loud takes, and until 2026-12-20 those
+    peaks were cut off square, the first damage in the chain."""
+    top = float(np.abs(y).max()) if y.size else 0.0
+    return y / top if top > 1.0 else y
+
+
 def _decode(model, latents, seconds: float) -> np.ndarray:
     import mlx.core as mx
     audio = model.decoder.decode(latents.astype(mx.float32))
-    audio = mx.clip(audio[0, : round(seconds * SAMPLE_RATE)], -1.0, 1.0)
+    audio = audio[0, : round(seconds * SAMPLE_RATE)]
     mx.eval(audio)
-    y = np.asarray(audio, dtype=np.float32)
+    y = under_full(np.array(audio, dtype=np.float32))
     # A 20 ms fade on the very last samples only, so the file never ends on a click.
     n = min(len(y), int(0.02 * SAMPLE_RATE))
     y[-n:] *= np.linspace(1, 0, n)[:, None] if y.ndim == 2 else np.linspace(1, 0, n)
@@ -889,26 +897,22 @@ def compose(model, prompt: str, seconds: float, bpm: float | None = None, peak: 
         if i + 1 == total and total < takes + MORE_FOR_MODE and not (moded and clear and soft and deep):
             total += 1
     if master:
-        found = [mastered(t, seconds, t.get("askedBpm", bpm), steady=peak is None, words=prompt, split=split)
+        found = [mastered(t, seconds, t.get("askedBpm", bpm), steady=peak is None, words=prompt)
                  for t in found]
     return sorted(found, key=lambda t: -score(t, seconds, asked))
 
 
-def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, words: str = "",
-             split=None) -> dict:
+def mastered(t: dict, seconds: float, bpm: float | None, steady: bool = False, words: str = "") -> dict:
     """A take through the production chain for the kind of music its `words`
     ask for (produce.py) and the mix and master stage (master.py), measured again:
     its ending, peak and shape as the person will hear them. A planned take
     is mastered without the stages that would flatten its plan; a `steady`
     one (asked for no peak: Ambient, Peak None) is held even, and measured
-    for it. With `split` (split.Splitter), a take the master leaves short of
-    its genre's loudness is split and its stems' peaks shaped before the
-    sum (master.SHAPE_RUNGS); one already there is never split."""
+    for it."""
     plan = t.get("plan") or []
     arranged = bool(plan) and t.get("arranged", True)
     y, done = mastering.master(t["audio"], None if arranged else t["peak"], plan=plan if arranged else None,
-                               steady=steady and not plan, words=words,
-                               parts=(lambda take: parts_of(take, split)) if split is not None else None)
+                               steady=steady and not plan, words=words)
     m = measure(y, seconds, bpm, t["peak"], t["seed"], t["told"], t.get("stretch", 1.0))
     m["master"] = done
     m["plan"] = plan

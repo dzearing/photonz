@@ -34,6 +34,13 @@ for ((k = 1; k <= ${#ORDER[@]}; k++)); do
   # finds 10 of them, while Pixel 11's 30 s film goes from 10 cuts to 12.
   cuts=$(ffmpeg -hide_banner -i "$f" -vf "select='gt(scene,0.15)',showinfo" -f null - 2>&1 | grep -o 'pts_time:[0-9.]*' | cut -d: -f2 | awk '$1 - last >= 0.3 || NR == 1 {printf "%.1f ", $1; last = $1}')
   loud=$(ffmpeg -hide_banner -i "$f" -af ebur128 -f null - 2>&1 | grep -E '^\s+I:' | tail -1 | awk '{print $2}')
+  # A finished film's sound is AAC at 250 kbps or more, encoded once: a second
+  # pass at 160 put noise over the loud parts (queue/reel-lessons.md). Said,
+  # not scored: a reference film off the web is under it too.
+  abr=$(ffprobe -v error -select_streams a:0 -show_entries stream=bit_rate -of csv=p=0 "$f" | tr -dc 0-9)
+  if [[ -n "$abr" && "$abr" -lt 250000 ]]; then
+    print -u2 "SOUND: ${NAMES[$idx]} carries its sound at $((abr / 1000)) kbps; a finished film has 250 or more, encoded once."
+  fi
   DESC+="$label: $(printf %.1f $len) s long; hard cuts at: ${cuts:-none}; integrated loudness ${loud:-silent} LUFS. Sheet: $WORK/$label-sheet.png (20 frames left to right, top to bottom, evenly spaced through the film).
 "
   MAP+="\"$label\":\"${NAMES[$idx]}\","

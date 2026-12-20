@@ -128,7 +128,7 @@ function referenceAssets(ref, assetDir, rel) {
     try { codec = sh('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name', '-of', 'csv=p=0', ref.file]); } catch {}
     if (codec === 'h264' && !/\.webm$/i.test(ref.file)) copyFileSync(ref.file, video);
     else sh('ffmpeg', ['-v', 'error', '-y', '-i', ref.file, '-vf', 'scale=-2:min(ih\\,720)', '-c:v', 'libx264', '-crf', '24', '-preset', 'veryfast',
-      '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', video]);
+      '-pix_fmt', 'yuv420p', '-c:a', 'aac_at', '-b:a', '192k', '-movflags', '+faststart', video]);
   }
   return { poster: `${rel}/${basename(poster)}`, video: `${rel}/${basename(video)}`, seconds: round(len, 1) };
 }

@@ -57,8 +57,18 @@ try {
 } catch {}
 const big = statSync(src).size > 25 * 1024 * 1024 || height > 1080;
 if (big) {
+  // Only the picture is made smaller. The sound goes over as the film has it:
+  // until 2026-12-20 it was encoded a second time by ffmpeg's own AAC at 160
+  // kbps, which put noise over the music on its loud parts ("clipping and
+  // staticy noise"). Sound that is not AAC is encoded once, by Apple's encoder.
+  let codec = '';
+  try {
+    codec = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=codec_name',
+      '-of', 'csv=p=0', src]).toString().trim();
+  } catch {}
+  const sound = codec === 'aac' ? ['-c:a', 'copy'] : ['-c:a', 'aac_at', '-b:a', '256k'];
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-vf', 'scale=-2:min(ih\\,1080)', '-c:v', 'libx264',
-    '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out]);
+    '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', ...sound, '-movflags', '+faststart', out]);
 } else {
   copyFileSync(src, out);
 }

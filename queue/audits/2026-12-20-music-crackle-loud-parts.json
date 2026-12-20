@@ -1,0 +1,26 @@
+{
+  "feature": "Music plays clean on its loud parts",
+  "epic": "video-audio",
+  "summary": "The crackle you heard on the sports car film came from two places, and both are gone. Photonz was clipping loud takes to make them louder, and the copy on the Reels page had its sound encoded a second time at 160 kbps.",
+  "setup": "Photonz Dev, release Next, no switch changed. New music is clean once the loop has refreshed Photonz Dev. Takes made before 2026-12-20 keep their damage, so make them again. Measured with Scripts/music-model/test_crackle.py and stage_study.py.",
+  "switched": {},
+  "try": [
+    { "do": "On the Reels page, play 'Sports car, the same film with a clean score' and listen from 0:38 to 0:56." },
+    { "do": "Play draft 5 of the same film over the same seconds, to hear what changed." },
+    { "do": "On the Listen page, vote the three pairs in the round 'Clean loud parts'. Each is one take finished both ways, at the same loudness." },
+    { "do": "Look at 0:40 in the picture: the old sound wave is cut flat on top, the new one is round.", "shot": "2026-12-20-music-crackle-loud-parts.png" },
+    { "do": "In Photonz Dev, open a 30 second video and make an Epic take with Sequence > Make Music." },
+    { "do": "Play its biggest moment on good headphones." }
+  ],
+  "evaluate": [
+    "Are the loud parts of the new car film free of crackle and static?",
+    "In the round, is the clean side better on all three?",
+    "Epic now lands about 3.6 dB quieter than it did. Does it still feel big enough under a film?"
+  ],
+  "rough": [
+    "Nobody has listened yet. The proof is measured: added noise went from audible in 29 to 99 percent of each cue to none, on the same three takes. Your ear decides.",
+    "The car film's old score cannot be remade, because the app never kept the number it was made from. The clean film has a new take of the same request. Takes now report that number.",
+    "Loud genres are quieter than their references: dark epic 1.2 dB under, electronic 1.1, epic 5.3. Getting closer takes clipping you can hear.",
+    "No picture of the app: nothing on screen changed. The picture is a chart of the sound."
+  ]
+}

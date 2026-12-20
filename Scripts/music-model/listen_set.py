@@ -75,8 +75,7 @@ if __name__ == "__main__":
         takes = compose.compose(model, words, seconds, bpm, peak, seed=11, takes=1, master=False, split=splitter)
         t = takes[0]
         plan = t.get("plan") or []
-        kw = dict(plan=plan or None, steady=peak is None and not plan, words=words,
-                  parts=(lambda y: compose.parts_of(y, splitter)) if splitter is not None else None)
+        kw = dict(plan=plan or None, steady=peak is None and not plan, words=words)
         at = None if plan else t["peak"]
         row = {"words": words, "bpm": bpm, "builds": builds}
         for name, mod, rate, top in (("before", head, 128_000, None), ("after", mastering, 256_000, None),

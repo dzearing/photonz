@@ -265,7 +265,16 @@ mote measure; until then those two are checked by eye.
     `node Scripts/reel-specks.mjs --reel <mp4>`, also run by
     `Scripts/reel-floors.mjs` as `13 smooth`; in the skill, floor 4 of
     `recipes/reels.md` (the light), whose pane-foot sparkle line it replaced.
-
+- **The loud parts are clean.** No crackle, fizz or flattened hits where the
+  score is biggest. (The user on the sports car film, 2026-12-20: "really
+  obvious sound compression issues on the loud parts - clipping and staticy
+  noise".) The score had been clipped to make it louder, and the copy on the
+  Reels page had its sound encoded a second time at 160 kbps. Loudness is never
+  bought with distortion, and a film's sound is encoded once. Check: the judge
+  names a film whose sound is under 250 kbps AAC; a take's `master.crackle`
+  reads `heard: false` (`Scripts/music-model/crackle.py`). Landed:
+  `Scripts/music-model/master.py`, `queue/bin/reel-add.mjs`,
+  `Scripts/sizzle-judge.sh`, `recipes/reel-edit.md` (Music and sound).
 
 ## Building a made thing on film (the sports car, 2026-12-17)
 

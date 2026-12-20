@@ -119,7 +119,7 @@ function make() {
     const enc = (src, tag) => {
       // Named by a hash-free counter, never by old or new, so the file name gives nothing away.
       const out = `${id}-${tag}.m4a`;
-      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-c:a', 'aac', '-b:a', '256k', join(DIR, 'audio', out)]);
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, '-c:a', 'aac_at', '-b:a', '256k', join(DIR, 'audio', out)]);
       return out;
     };
     const newOnA = sideFor(`${round}:${n}`);
@@ -173,11 +173,11 @@ function round() {
       if (p.picture) {
         const out = `${id}-${tag}.mp4`;
         execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', p.picture, '-i', p.sides[v], '-map', '0:v:0', '-map', '1:a:0',
-          '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', join(DIR, 'audio', out)]);
+          '-c:v', 'copy', '-c:a', 'aac_at', '-b:a', '256k', '-shortest', '-movflags', '+faststart', join(DIR, 'audio', out)]);
         return { video: out, version: v, from: resolve(p.sides[v]), picture: resolve(p.picture) };
       }
       const out = `${id}-${tag}.m4a`;
-      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', p.sides[v], '-c:a', 'aac', '-b:a', '256k', join(DIR, 'audio', out)]);
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', p.sides[v], '-c:a', 'aac_at', '-b:a', '256k', join(DIR, 'audio', out)]);
       return { audio: out, version: v, from: resolve(p.sides[v]) };
     };
     pairs.push({ id, round: spec.round, kind: p.kind || 'compare', label: p.label, says: p.says || null,

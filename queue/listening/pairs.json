@@ -1,5 +1,5 @@
 {
- "round": "take-variety-2026-12-10",
+ "round": "Clean loud parts",
  "rounds": {
   "Reel lab 2, never muffled": "Each spec ad plays twice: with the song from 29 November, and with one from today's generator, which builds by letting parts in rather than muffling the open and riding the volume. Same genres as this morning, same loudness. One pair hides a real production cue.",
   "Reel lab 2, on the phrase": "Each pair is one request twice: with this morning's generator and with one that moves on the music's own 4 bar phrases and ends on a final hit that rings out. Same seeds, same loudness.",
@@ -45,10 +45,11 @@
   "Crisp and open": "The same takes as a finished video carries them, made two ways: the newer keeps more of the music's dynamics and top end. Listen for punch, air and fizz.",
   "Crisp and open: dynamics": "The same takes as a finished video carries them, made two ways. Listen for punch and the swell between quiet and loud.",
   "Music lab: played or sequenced": "One riff written as MIDI, twice: played plainly by a basic synth, and re-performed by an AI model that kept every note. Which sounds like a person playing a real instrument?",
-  "take-variety-2026-12-10": "Each pair is two takes from one Make Music request. Pick Same when they sound like the same track; grade how good each is."
+  "take-variety-2026-12-10": "Each pair is two takes from one Make Music request. Pick Same when they sound like the same track; grade how good each is.",
+  "Clean loud parts": "The same take finished two ways, at the same loudness. Listen for crackle, fizz or squashed hits on the loud parts."
  },
- "task": "the-takes-one-request-returns-are-really-differe",
- "made": "2026-12-10T17:00:22.188Z",
+ "task": "music-sounds-crisp-and-open-our-processing-stops",
+ "made": "2026-12-20T14:40:20.778Z",
  "pairs": [
   {
    "round": "Reel lab 2, never muffled",
@@ -6433,12 +6434,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-3",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-3",
    "kind": "apart",
    "label": "Dance: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 2.1,
     "bandGap": 0.3
@@ -6456,12 +6457,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-5",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-5",
    "kind": "apart",
    "label": "Epic: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 6.8,
     "bandGap": 1
@@ -6479,12 +6480,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-1",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-1",
    "kind": "apart",
    "label": "Corporate: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 3,
     "bandGap": 0.3
@@ -6502,12 +6503,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-7",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-7",
    "kind": "apart",
    "label": "Electronic: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 3.1,
     "bandGap": 0.6
@@ -6525,12 +6526,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-4",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-4",
    "kind": "apart",
    "label": "Dance: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 21.4,
     "bandGap": 0.3
@@ -6548,12 +6549,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-8",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-8",
    "kind": "apart",
    "label": "Minimal piano: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 19.8,
     "bandGap": 7.9
@@ -6571,12 +6572,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-2",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-2",
    "kind": "apart",
    "label": "Electronic: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 0.9,
     "bandGap": 0.3
@@ -6594,12 +6595,12 @@
    }
   },
   {
-   "id": "take-variety-2026-12-10-variety-6",
    "round": "take-variety-2026-12-10",
+   "task": "the-takes-one-request-returns-are-really-differe",
+   "id": "take-variety-2026-12-10-variety-6",
    "kind": "apart",
    "label": "Corporate: two takes of one request",
    "says": null,
-   "task": "the-takes-one-request-returns-are-really-differe",
    "apart": {
     "curveGap": 6.8,
     "bandGap": 0.1
@@ -6614,6 +6615,75 @@
     "audio": "take-variety-2026-12-10-variety-6-b.m4a",
     "version": "take4",
     "from": "/tmp/variety/study/apart/corporate/take-4.wav"
+   }
+  },
+  {
+   "id": "clean-loud-parts-car-11",
+   "round": "Clean loud parts",
+   "kind": "compare",
+   "label": "Dark cinematic score",
+   "says": null,
+   "task": "music-sounds-crisp-and-open-our-processing-stops",
+   "apart": {
+    "curveGap": 0.3,
+    "bandGap": 0.5
+   },
+   "file": "car-11-before.wav",
+   "a": {
+    "audio": "clean-loud-parts-car-11-a.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/listen-2026-12-20/car-11-before.wav"
+   },
+   "b": {
+    "audio": "clean-loud-parts-car-11-b.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/listen-2026-12-20/car-11-after.wav"
+   }
+  },
+  {
+   "id": "clean-loud-parts-electronic-11",
+   "round": "Clean loud parts",
+   "kind": "compare",
+   "label": "Electronic",
+   "says": null,
+   "task": "music-sounds-crisp-and-open-our-processing-stops",
+   "apart": {
+    "curveGap": 1.4,
+    "bandGap": 0.7
+   },
+   "file": "electronic-11-before.wav",
+   "a": {
+    "audio": "clean-loud-parts-electronic-11-a.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/listen-2026-12-20/electronic-11-before.wav"
+   },
+   "b": {
+    "audio": "clean-loud-parts-electronic-11-b.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/listen-2026-12-20/electronic-11-after.wav"
+   }
+  },
+  {
+   "id": "clean-loud-parts-epic-11",
+   "round": "Clean loud parts",
+   "kind": "compare",
+   "label": "Epic",
+   "says": null,
+   "task": "music-sounds-crisp-and-open-our-processing-stops",
+   "apart": {
+    "curveGap": 0.2,
+    "bandGap": 0.1
+   },
+   "file": "epic-11-before.wav",
+   "a": {
+    "audio": "clean-loud-parts-epic-11-a.m4a",
+    "version": "after",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/listen-2026-12-20/epic-11-after.wav"
+   },
+   "b": {
+    "audio": "clean-loud-parts-epic-11-b.m4a",
+    "version": "before",
+    "from": "/Users/dzearing/Library/Caches/photonz-music-quality/listen-2026-12-20/epic-11-before.wav"
    }
   }
  ]

@@ -25042,3 +25042,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Perf: 377 live sparks draw in 1.19 times a canvas frame and 1.13 times a finished one at 1280 x 720 (`SparksPerfTests`, under 1.5).
 - A review of the finished code found what the first tests had not: a sped-up clip's burst aged at double speed, a group's trail vanished on the frame it landed flat, a long trail on a busy piece was cut short. Each has a test now.
 - Gotcha: a group stands as its pieces while turned and as one card once flat. Anything that compares two moments of it has to tell both the same way (`litMembers(apart:)`).
+
+## 2026-12-20: loud music plays clean (go loop)
+
+- The crackle on the sports car film had two causes. The master bent stems and clipped the mix to reach a genre's loudness, and the Reels page encoded each film's sound a second time at 160 kbps. Both are gone.
+- `Scripts/music-model/crackle.py` says whether a stage adds noise a person can hear; the master goes down a dB at a time until it adds none. Three takes mastered both ways: audible in 29, 43 and 99 percent of frames before, none after.
+- Cost: loud genres land under their references (epic 5.3 LU, dark epic 1.2, electronic 1.1). Clean was chosen over loud.
+- Waiting on the user's ear: the film with a clean score on the Reels page, and the Listen round "Clean loud parts".
+- Gotcha: `crackle.pile` reads a WAV only. An AAC copy scatters the piled crests and reads clean.

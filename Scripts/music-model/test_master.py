@@ -51,7 +51,7 @@ def check(name, ok, detail):
     return ok
 
 
-def planned_hit(seconds=30.0, cue=16.0, bpm=120.0, seed=5, parts=False):
+def planned_hit(seconds=30.0, cue=16.0, bpm=120.0, seed=5):
     """A build and a hit on a plan's line: noise and a kick, the hit 5 dB
     over the 4 bars before it, its kicks peaky (generated music's hits)."""
     rng = np.random.default_rng(seed)
@@ -69,13 +69,7 @@ def planned_hit(seconds=30.0, cue=16.0, bpm=120.0, seed=5, parts=False):
             {"kind": "hit", "start": cue, "end": seconds - 3.0},
             {"kind": "end", "start": seconds - 3.0, "end": seconds}]
     scale = 0.9 / np.abs(y).max()
-    out = (y * scale).T.astype(np.float32)
-    if not parts:
-        return out, plan
-    # Its parts as the separation answers them (samples, channels), adding
-    # back to the take: the kick on the drums, the rest on the chords.
-    drums = np.stack([0.5 * kick * level * scale] * 2).T
-    return out, plan, {"drums": drums, "chords": out.astype(np.float64) - drums}
+    return (y * scale).T.astype(np.float32), plan
 
 
 def main():
@@ -181,105 +175,28 @@ def main():
     # A planned hit is never flattened: the limiter stops short instead.
     hy, plan = planned_hit()
     o, d = M.master(hy, plan=plan, words="energetic upbeat")
-    print("planned:", d.get("rises"), d.get("short"), d.get("shortUnshaped"))
+    print("planned:", d.get("rises"), d.get("short"), d.get("release"))
     before, into, after = d["rises"]["hit"]
     results.append(check("a planned hit keeps its rise within 1 LU over the limiter", after >= into - M.RISE_KEEP - 0.1,
                          f"{d['rises']}, {d['short']} LU short"))
-    # The four stages and the limiter alone, as the rungs below start from.
-    _, d = M.master_four(hy.T.astype(np.float64), M._freqs(M._nfft(hy.shape[0])), M._nfft(hy.shape[0]),
-                         "energetic", None, plan)
-    # Short of the genre's loudness, the limiter's clipper is tried first,
-    # then the stems' peaks are shaped before the sum (stems are asked for
-    # only then), as far as its punch allows: nearer the genre's level, the
-    # planned rise still kept within 1 LU.
-    hy, plan, parts = planned_hit(parts=True)
-    asked = []
-
-    def split_once(take):
-        asked.append(take.shape)
-        return parts
-
-    o2, d2 = M.master(hy, plan=plan, words="energetic upbeat", parts=split_once)
-    print("shaped:", d2.get("rises"), d2.get("short"), d2.get("peaksShaped"), d2.get("shapeTried"))
-    tried = d2.get("shapeTried") or []
-    results.append(check("a short take comes nearer its genre's loudness, the stems asked for at most once",
-                         d["short"] > M.SHAPE_SHORT and d2["short"] <= d["short"] - 0.5 and d2.get("peaksShaped")
-                         and len(asked) <= 1 and all(a == hy.shape for a in asked),
-                         f"{d['short']} -> {d2['short']} LU short, {d2.get('peaksShaped')}"))
-    # The gentlest rung first: the clipper alone, on the master, before any
-    # stem is shaped; the stems are asked for only once the clipper alone
-    # has fallen short.
-    first_stems = next((i for i, r in enumerate(tried) if r["caps"]), len(tried))
-    results.append(check("the clipper alone is tried before any stem is shaped, the stems split only after",
-                         all(not r["caps"] for r in tried[:first_stems]) and first_stems >= 1
-                         and (bool(asked) == (first_stems < len(tried))),
-                         str([(r["caps"], r["clip"], r["short"]) for r in tried])))
-    # The stem rungs on their own still bring it nearer, the stems split once.
-    ladder = M.SHAPE_RUNGS
-    M.SHAPE_RUNGS = tuple(r for r in ladder if r[0])
-    asked.clear()
-    try:
-        _, d5 = M.master(hy, plan=plan, words="energetic upbeat", parts=split_once)
-    finally:
-        M.SHAPE_RUNGS = ladder
-    results.append(check("stems shaped before the sum bring it nearer too, split once",
-                         d5["short"] <= d["short"] - 0.5 and (d5.get("peaksShaped") or {}).get("caps")
-                         and len(asked) == 1 and asked[0] == hy.shape
-                         and d5["rises"]["hit"][2] >= d["rises"]["hit"][1] - M.RISE_KEEP - 0.1,
-                         f"{d['short']} -> {d5['short']} LU short, {d5.get('peaksShaped')}"))
-    # A rung never brings a lurch the take's own master did not have.
-    kept = [r for r in tried if r["kept"]]
-    results.append(check("the kept rung lurches no more than the take's own master",
-                         len(kept) == 1 and "lurches" in kept[0]
-                         and kept[0]["lurches"] <= d2.get("lurchesUnshaped", -1),
-                         str([(r["clip"], r.get("lurches")) for r in tried]) + f" own {d2.get('lurchesUnshaped')}"))
-    # A rung never takes a hit that met the shape's bar under it.
+    # Short of the genre's loudness, only a quicker release is tried: nearer
+    # the genre's level, the planned rise still kept, and never the wave bent
+    # to get there (the user, 2026-12-20: "clipping and staticy noise").
     import shape as S
-    results.append(check("the rungs keep a hit at the shape's bar (the same number)", M.HIT_KEEP == S.HIT_DB,
+    full = M.SHORT
+    M.SHORT = 99.0
+    try:
+        _, slow = M.master(hy, plan=plan, words="energetic upbeat")
+    finally:
+        M.SHORT = full
+    results.append(check("a short take comes no further from its genre's loudness with the quicker release",
+                         slow["short"] > M.SHORT and d["short"] <= slow["short"], f"{slow['short']} -> {d['short']} LU short"))
+    results.append(check("what it adds cannot be heard", not d["crackle"]["heard"], str(d["crackle"])))
+    results.append(check("a hit keeps the shape's bar (the same number)", M.HIT_KEEP == S.HIT_DB,
                          f"{M.HIT_KEEP} / {S.HIT_DB}"))
-    # Without stems at all (a mono take, a preview asked for none), the
-    # clipper still brings a short take nearer.
-    o4, d4 = M.master(hy, plan=plan, words="energetic upbeat", parts=None)
-    results.append(check("a short take with no stems is still brought nearer by the clipper",
-                         d4["short"] < d["short"] - 0.3 and d4.get("peaksShaped", {}).get("caps") == {}
-                         and d4["rises"]["hit"][2] >= d["rises"]["hit"][1] - M.RISE_KEEP - 0.1,
-                         f"{d['short']} -> {d4['short']} LU short, {d4.get('peaksShaped')}"))
-    results.append(check("and the planned hit keeps its rise within 1 LU of the take's",
-                         d2["rises"]["hit"][2] >= d["rises"]["hit"][1] - M.RISE_KEEP - 0.1, str(d2["rises"])))
     results.append(check("and its punch stays inside its references' bar",
-                         d2["punch"] >= min(d["punch"], M.target_of("energetic")["micro"] - M.PUNCH_KEEP) - 0.05,
-                         f"{d['punch']} -> {d2['punch']} dB"))
-    # A take already at its loudness is never split.
-    asked.clear()
-    _, d3 = M.master(flat, peak=None, words="dance house", parts=split_once)
-    results.append(check("a take at its genre's loudness is mastered without asking for its stems",
-                         not asked and not d3.get("peaksShaped"), str(d3.get("short"))))
-    # The shaping itself: a held note under its knee is left as it was, a
-    # drum hit's spike over it comes down.
-    tt = np.arange(4 * SR) / SR
-    held_note = np.stack([np.sin(2 * np.pi * 220 * tt)] * 2) * 0.3
-    clicks = held_note * 0.1
-    for b in np.arange(0.25, 4.0, 0.5):
-        i = int(b * SR)
-        clicks[:, i:i + 40] += 0.9
-    # The clipper: the peaks come down by what is asked, 4x oversampled,
-    # and what sits under its knee does not move at all.
-    clipped = M.clip_peaks(clicks, 4.5)
-    tp_in, tp_out = M.true_peak(clicks), M.true_peak(clipped)
-    between = np.ones(clicks.shape[1], dtype=bool)
-    for b in np.arange(0.25, 4.0, 0.5):
-        i = int(b * SR)
-        between[max(0, i - 2048):i + 2048] = False
-    results.append(check("the clipper takes the true peak down by what is asked and leaves the rest alone",
-                         4.5 - 1.2 <= tp_in - tp_out <= 4.5 + 0.1 and np.abs(clipped - clicks)[:, between].max() < 1e-3
-                         and clipped.shape == clicks.shape,
-                         f"{tp_in:.1f} -> {tp_out:.1f} dBTP, between moved {np.abs(clipped - clicks)[:, between].max():.5f}"))
-    kept_note = M.shape_peaks(held_note, 6.5)
-    tamed = M.shape_peaks(clicks, 6.5)
-    results.append(check("shaping leaves a held note alone and takes a drum spike down",
-                         np.abs(kept_note - held_note).max() < 1e-3
-                         and np.abs(tamed).max() < 0.5 * np.abs(clicks).max() and tamed.shape == clicks.shape,
-                         f"note moved {np.abs(kept_note - held_note).max():.5f}, spike {np.abs(clicks).max():.2f} -> {np.abs(tamed).max():.2f}"))
+                         d["punch"] >= min(slow["punch"], M.target_of("energetic")["micro"] - M.PUNCH_KEEP) - 0.05,
+                         f"{slow['punch']} -> {d['punch']} dB"))
     # A steady request (no build, the Ambient genre) with a swell of the
     # model's own: levelled toward its references' range.
     calm = made_up(20.0, 30.0, later_louder=False, seed=4).astype(np.float64)

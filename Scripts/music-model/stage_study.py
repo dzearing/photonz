@@ -175,11 +175,10 @@ def study(model, genre: str, folder: str, seed: int, seconds: float = 30.0) -> l
     comp = e if cg is None else mastering._apply_block_gain(e, cg, c["block"])
     stage("master: compressor", comp, f"ratio {c['ratio']}, threshold {c.get('threshold')}")
     stage("master: width", staged, f"side {done['side']}")
-    out, info = mastering.master(y, None if plan else peak, plan=plan or None, steady=steady, words=words,
-                                 parts=split_with)
+    out, info = mastering.master(y, None if plan else peak, plan=plan or None, steady=steady, words=words)
     o = stage("master: limiter (whole master)", two(out),
-              f"target {info.get('target')} LUFS, short {info.get('short')}, clip {info.get('clip')}, "
-              f"rung {info.get('rung', '')}")
+              f"target {info.get('target')} LUFS, short {info.get('short')}, "
+              f"noise added {info.get('crackle')}")
     path = os.path.join(folder, f"{genre}-file.wav")
     write(path, o)
     stage("16 bit file", read(path))

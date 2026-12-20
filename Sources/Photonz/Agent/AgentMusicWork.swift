@@ -94,6 +94,9 @@ enum AgentMusicWork {
     struct Take: Encodable {
         let take: Int
         let file: String
+        /// What the model was started from: the same words, length, tempo and
+        /// seed make the same take again.
+        let seed: Int
         let bpm: Double?
         let beats: [Double]
         let endsSeconds: Double
@@ -222,7 +225,7 @@ enum AgentMusicWork {
     private static func takes(of editor: EditorState) -> [Take] {
         let inUse = editor.placedMusicTake
         return editor.music.takes.enumerated().map { index, take in
-            Take(take: index + 1, file: take.path, bpm: take.bpm, beats: take.beats, endsSeconds: take.ends,
+            Take(take: index + 1, file: take.path, seed: take.seed, bpm: take.bpm, beats: take.beats, endsSeconds: take.ends,
                  realEnding: take.realEnding, endsWithinBeat: take.endsWithinBeat, peakSeconds: take.peak,
                  jumpDB: take.jump, inUse: inUse == index)
         }

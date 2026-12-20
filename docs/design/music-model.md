@@ -362,9 +362,8 @@ references by `refs4`): every band within 2 dB 13/13, width per band within
 take's length) 10/13, loudness within 0.5 LU 7/13, all four 7/13; the chain
 before it 0/13. Where loudness falls short (energetic 4 LU, epic 3.3, fun,
 electronic, dark and emotional epic) the generated hit's peaks stand too far
-over its body to be pushed further without flattening the hit. Since
-2026-12-04 the stems' peaks are shaped first where that happens (see Stems,
-below): 10/13 all four.
+over its body to be pushed further without flattening the hit. It stays short
+(see "Never bent to be loud", under Stems).
 
 ## The production chain (`Scripts/music-model/produce.py`)
 
@@ -579,32 +578,22 @@ stream"); task `music-comes-as-stems-drums-bass-chords-lead-and`, study in
   the take to the edit as it stands (its In to Out, its Drop marker or end
   card). Measured on the walk `one-take-cut-to-every-length-walk` with
   `Scripts/music-model/recut_measure.py`.
-* **Peaks shaped on the stems before the master (2026-12-04).** When the
-  four stage master stops more than 0.4 LU under its genre's loudness (it
-  will not take more than 1 LU off a planned hit), `master.master(parts=)`
-  asks for the take's stems (the request's `split.Splitter`, so a take
-  already at its loudness is never split) and masters it again with each
-  stem's peaks rounded off over its own 0.4 s level (`shape_peaks`: a tanh
-  knee 3 dB under the cap, 4x oversampled, 10 s at a time). Four rungs
-  (`SHAPE_RUNGS`): drums at 4 dB; drums at 2 dB with a 30 ms limiter
-  release; drums 3, bass and chords 4; drums 2, bass and chords 3 with the
-  30 ms release. Drum heavy hits need only the drums; dense ones (epic,
-  electronic, dark epic) carry their loudest peaks in the bass and chords
-  too. The shallowest rung that lands within 0.4 LU is kept, else the
-  nearest, and a rung counts only when it keeps the punch (the loudest
-  10 ms of each second over the second, within 1.5 dB of the genre's
-  references or no lower than the take had) and every planned rise within
-  1 LU of the take's own unshaped one (the limiter is held to the unshaped
-  rises, `rises_from`). Rungs run two at a time (about 0.9 GB each while
-  they run on a 60 s take). Measured on the 13 genre set (sets/prod-raw,
-  `Scripts/music-score/production.py match`): loudness within 0.5 LU
-  10/13 (7 before), dynamics 13/13 (10), all four 10/13 (7); still short
-  energetic 1.0 LU (4.0 before), epic 1.1 (3.3), fun 1.6 (1.6: every rung
-  that reaches its level costs its punch). Shaping after the compressor
-  instead (only the limiter run again) was tried and cost more punch:
-  energetic stayed 4.0 short. A 30 s take masters in 1.4 s (2.4 s before:
-  the oversampled peak reading now pads to a fast FFT length), and with
-  stems shaped in about 3 s more.
+* **Never bent to be loud (2026-12-20).** From 2026-12-04 a take short of its
+  genre's loudness had its stems' peaks rounded off by a tanh and its mix
+  clipped, by up to 6 dB, to reach it. The user heard it on a film's score:
+  "really obvious sound compression issues on the loud parts - clipping and
+  staticy noise". Measured per stage (`crackle.added`: noise over what the
+  music masks, per 46 ms), the bent stems were heard in 25 to 97 per cent of
+  frames, the clipper in 3 to 9, the limiter alone in none, so both are gone.
+  A short take is limited once more with a 30 ms release (0.5 to 0.6 LU) and
+  otherwise stays under its references: on the same seeds dark epic lands
+  -13.3 LUFS (-12.4 before), electronic -11.4 (-10.3), epic -13.2 (-9.6). Where
+  even the limiter can be heard, the master goes down a dB at a time until it
+  cannot (`_unheard`); each take answers what was added as `master.crackle`.
+  `crackle.pile` reads a finished WAV on its own: wave crests piled at the
+  ceiling over 1.3 mean it was clipped (it says nothing about an AAC file,
+  which scatters them). The model's own peaks over full scale are turned down
+  rather than cut off (`compose.under_full`). Checks: `test_crackle.py`.
 
 ## The Genre menu in depth (2026-12-03)
 
