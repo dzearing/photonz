@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-20T13:35:29.808Z",
-  "updated": "2026-12-20T19:16:24.118Z",
+  "updated": "2026-12-20T19:19:18.441Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20: \"I'd like to see other interesting reels exercising these things, rather than the same video over and over.\" Context: the sports car reel ran five drafts (closed at draft 5, queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4; audit queue/audits/2026-12-19-sports-car-build-draft-5.json lists what landed for glass, flare, hinges, the open-car orbit). Reuse those abilities, not that car. Read the memories in the skill on reels: plan each reel around a message, vary the format, no canned cursor or aurora (reels-must-communicate), agency bar. Sister tasks with their own subjects: three-showcase-objects-and-a-workflow-video-buil (house, furniture, speaker turntables) and the private block ad; do not duplicate those subjects. The hyper detailed sports car task (a-hyper-detailed-sports-car-built-only-with-the) is a modelling proof, not a reel; it does not need another car film.",
@@ -50,6 +50,10 @@
     {
       "t": "2026-12-20T19:16:24.117Z",
       "note": "USER 2026-12-20 on the lighthouse reel (not a correction, no re-cut): the keeper waves with an arm coming out of his chin (queue/audits/2026-12-20-user-keeper-arm-from-chin.png). \"This is a test render and the point is to find rendering bugs and feature gaps, so we should focus on that, but maybe try not to create examples with glaring problems like this.\" Keep subjects simple; check figures and made things at full size for anatomy and construction before posting. Added to queue/reel-lessons.md."
+    },
+    {
+      "t": "2026-12-20T19:19:18.440Z",
+      "note": "USER 2026-12-20: \"the music box reel was gorgeous. ... creative, emotional, technically interesting, and rendered beautifully. the audio was lovely ... I would love all reel examples to have these whimsical, inspiring elements\". It is now the bar in queue/reel-lessons.md (last lesson). Remaining films keep that spirit: a small story with a twist, sound born from the subject."
     }
   ],
   "started": "2026-12-20T16:46:29.776Z"

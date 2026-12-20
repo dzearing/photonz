@@ -380,3 +380,18 @@ rules; the craft floors above still apply.
   growing out of his chin, queue/audits/2026-12-20-user-keeper-arm-from-chin.png).
   The user: "maybe try not to create examples with glaring problems like
   this". Look at every figure and made thing at full size once before posting.
+- **Every reel has a small story with heart (2026-12-20).** The bar is "The
+  last note" (queue/reels/2026-12-20-the-last-note-a-music-box-that-stops-one-short.mp4,
+  plan in queue/audits/2026-12-20-new-3d-reels.json, build in
+  Scripts/new-3d-reels/music-box*.mjs and music-box-tune.py). The user: "the
+  music box reel was gorgeous ... creative, emotional, technically interesting,
+  and rendered beautifully. the audio was lovely ... I would love all reel
+  examples to have these whimsical, inspiring elements". What made it work:
+  one object with a tiny story and a twist (it runs down one note short, then
+  the last note sounds from inside the shut box); the machine IS the music
+  (one note list places the pins and makes the sound, so picture and sound
+  cannot drift); the sound made from scratch for that object (steel teeth's
+  real overtones, two teeth a hair apart for shimmer, the wooden box, a small
+  room, the workings, muffled through the shut lid), not a generic score laid
+  over it; no words. Every reel, test reels included: find the whimsical,
+  inspiring idea first, then let the technique serve it.
