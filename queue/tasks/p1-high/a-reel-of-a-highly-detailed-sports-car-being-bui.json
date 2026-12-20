@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.056,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T13:24:16.536Z",
-  "updated": "2026-12-19T19:37:55.294Z",
+  "updated": "2026-12-20T02:10:41.289Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17: \"make a new reel using everything so far to model and texture a highly detailed sports car. consider the body, the mechanical parts, don't just draw a stick figure. and show it being built in an animation.\"\n\nNot the same as a-hyper-detailed-sports-car-built-only-with-the (seq 210), which is the later proof of the full car toolset (subdivision cages, panels, studio light) and waits on those tasks. This one is NOW, with what has landed: true wedges and Follow Path (96aac0d98), smooth objects, bevel, parts/groups/components, 3D on the timeline, glowing solids and frosted glass, material placement and photo materials (11b7217fb, 06a8b49ae; materials-go-on-any-part-of-a-model-and-lie-on-i is still in progress), the one-take camera flight. Its gaps list should feed the toolset tasks; the 210 task can reuse its brief and parts.\n\nNo real car brands (repo is public; also no copying a real model). Reels: read queue/reel-lessons.md and plugin/skills/photonz/recipes/reels.md first; judge at full size, never from 256 px sheets. The MCP may drive a stale /Applications/Photonz.app: use the probe or check the version. Big models: watch orbit and render time; if the part count makes the app crawl, that is a finding for big-models-stay-workable-a-parts-list-to-browse (seq 190).",
@@ -18,6 +18,8 @@
     "Detail is real, not a stick figure: the body is shaped surfaces (smooth objects, Follow Path, blends, bevels, mirrored halves), not stacked boxes; wheels have rims with spokes, tyres with sidewall and tread, discs and calipers; the mechanical layer has at least an engine block with intake and exhaust, suspension arms and springs, and a chassis; plus seats, wheel and dash seen through the glass, lights behind glass, mirrors, grille and vents. Part count and face count in the audit; at least 150 parts.",
     "USER 2026-12-19, a hard bar: the body is NOT one shell. Bonnet, front bumper, front fenders L/R, doors L/R, side skirts L/R, rear quarters L/R, roof and pillars, engine cover, rear deck or boot lid, rear bumper and diffuser are each their own named part (in the parts list under Body), each modelled independently as its own closed panel with thickness and rolled edges, never one blob with lines drawn on it. The audit lists every body panel part with its bounds and volume (each above 0), and fewer than 12 separate body panels fails",
     "Panels fit into place like a real car: shut lines between neighbouring panels measured at 3 to 5 mm all along (gaps numbers per seam in the audit), flush across each seam (step under 1 mm), and the film proves they are separate: each panel arrives on its own and seats into its place, and at least one door swings open on its hinge and the bonnet lifts, with full-size frames of both in the audit",
+    "USER 2026-12-19 on draft 4 (\"improved DRASTICALLY\"), each a hard bar: (a) the windscreen and windows read as real glass: tinted, see-through AND glossy, with the studio soft boxes visibly reflected as highlights on the windscreen from the hero angles (full-size crops in the audit; a windscreen that reads as no glass at all fails); (b) the opened bonnet shows a finished bay: a trunk tub plus inner wheel-arch liners and a closing panel, so no wheel, suspension or chassis is visible through the opening (crop of the open bay in the audit); (c) no engine part reads as a bare cube: block, heads, intake, plenum and covers have shaped, rounded, detailed forms (crop of the engine at full size); (d) each door window is part of its door, moves with it on the hinge and seats in its frame, never floating beside the body (frames stepped through the door opening)",
+    "USER 2026-12-19, the ending: once every panel is open, the camera makes one smooth 360 degree orbit around the car, then everything closes up and the film lands on the car centred, seen straight from the front (frames of the orbit start, midpoint and end, and the final hold, in the audit)",
     "Built only by driving the app's own tools (agent tools and walks), every step one undo in History; never geometry written into a file.",
     "Textured with everything that exists: paint, chrome, rubber, glass, carbon, metal, leather or fabric, using the material placement, patterns and relief that have landed. Anything that would need a material that does not exist yet is noted in the gaps list, not faked with a flat colour.",
     "The film shows the build: it opens on the empty stage, then the car assembles in an order a viewer can follow (chassis and mechanicals first, then the body closes over them, then glass, lights and finish, then materials wash on), keyed on the timeline with the existing 3D-on-the-timeline tools, and ends on the finished car lit, with a slow move around it. The form is chosen for this film (queue/reel-lessons.md, creative direction), not the last reel's template.",
@@ -91,7 +93,23 @@
     {
       "t": "2026-12-19T19:37:55.293Z",
       "note": "seq 60 -> 0.056"
+    },
+    {
+      "t": "2026-12-19T20:09:40.936Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-19T20:22:40.892Z",
+      "note": "Draft 3 started: the body is redrawn as one smooth skin (Scripts/sports-car/skin.mjs) and every panel is its own copy of it cut along its own shut lines (panels.mjs). cutPanel could not keep a panel and drop the rest, so model_solid panel gains \"only\": true (tests first). Chose one shared skin over 14 hand-fitted cages because neighbours can then only meet flush."
+    },
+    {
+      "t": "2026-12-20T01:24:13.692Z",
+      "note": "Draft 3 posted: queue/reels/2026-12-19-sports-car-build-draft-3.mp4 (480p, 58 s, 277 parts, 904k triangles, every body panel its own named part). Next: step every arrival, measure gaps, floor contact and glass, add music, final 1080p."
+    },
+    {
+      "t": "2026-12-20T02:10:41.288Z",
+      "note": "USER 2026-12-19 18:10 on draft 4: \"the video has improved DRASTICALLY, but the glass in the windshield is non existant and doesnt have any reflection so it doesnt look glossy, the hood opening does not have any sort of interior cover so you see the wheel within, which is weird, parts of the engine are just cubes which feels super weird, the door window seems just floating there, when everything is open at the end, id love a 360 degree orbit around it before closing everything up and landing on it centered front\". Pictures: queue/audits/2026-12-19-user-car-engine-cubes.png (engine at 0:16: plain boxes), queue/audits/2026-12-19-user-car-door-window-floating.png (left door open, its window a pale slab left standing outside the body; front-right bonnet open showing the tub, the wheel and yellow suspension beside it). Two new acceptance items carry these. Suspects, not confirmed: the window is a separate part not keyed with the door hinge (or not in the door group); the windscreen glass may be too clear and missing the studio reflection (check Tinted Glass under the studio light vs the a-30-second-reel glass work)."
     }
   ],
-  "started": "2026-12-17T13:26:34.178Z"
+  "started": "2026-12-19T20:09:40.935Z"
 }
