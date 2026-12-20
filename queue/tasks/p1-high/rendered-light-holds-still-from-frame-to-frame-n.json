@@ -1,0 +1,35 @@
+{
+  "id": "rendered-light-holds-still-from-frame-to-frame-n",
+  "title": "Rendered light holds still from frame to frame: no sparkling pixels on thin rails, glints and edges in a moving film",
+  "goal": "In a lit 3D film, small reflections on thin things (railings, lamp frames, edges of glass and metal) blink pixels on and off from one frame to the next, and edges are jagged, so the picture shimmers with noise instead of reading as steady, smooth light. Each frame on its own can look fine; the problem is between frames.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.053,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T19:14:49.659Z",
+  "updated": "2026-12-20T19:14:49.803Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER 2026-12-20 on the lighthouse reel, marked screenshot queue/audits/2026-12-20-user-lighthouse-rail-flicker.png (\"Grain flickers with no anti aliasing to smooth it out\"): \"there are serious lighting issues where small reflections flicker pixels off and on causing noise rather than smooth, consistent lighting. It is quite irritating and distracting.\" REPRODUCED by intake: four consecutive frames from 22 s, gallery crop scaled up, queue/audits/2026-12-20-lighthouse-rail-4-frames.png: the rail's glints appear, vanish and reappear in different places frame to frame. The film is 1280x720. A SHIPPED TASK MISSED THIS: rendered-light-is-smooth-no-static-or-speckle-on (b9c153beb, 2026-12-17) measured specks within single stills (share of pixels above the 9x9 median), never across frames, and its denoise (LightTransport sharpPrep/sharpAtrous) may itself make the sparkle pop on and off as a pixel's samples change each frame: a SUSPECT, check it. Also check whether each frame reseeds its random samples (noise that differs per frame shimmers; the fix is not identical noise either, which crawls on moving parts). The user's crop also shows stair-stepped edges on the lamp room glass and the gallery deck: check the samples per pixel and the pixel filter on edges.",
+  "acceptance": [
+    "Reproduce first on the lighthouse reel (queue/reels/2026-12-20-keeper-someone-is-keeping-the-light-on-draft-1.mp4, the gallery rail and lamp room) as draft and as final export: consecutive-frame crops at full size in the audit, plus the measured flicker below",
+    "Measured bar that today's film FAILS: on the gallery rail, lamp room frame and tower edges during a slow camera move, the share of pixels whose brightness jumps by more than 0.1 (linear) between consecutive frames after compensating for the camera's motion (or on a locked-off shot of the same scene) stays under a level set from a clean reference and stated in the audit, measured before and after",
+    "Edges are anti-aliased: thin rails and silhouettes show no stair steps or crawling at 1080p (full-size crops); thin bright highlights smaller than a pixel are filtered over the pixel, not hit or missed",
+    "Fixed at the source in the renderer (for example stable sample patterns across frames, filtering sub-pixel highlights, more samples where the picture changes, or temporal accumulation that never ghosts or smears a moving part), not by blurring the whole picture: fine detail (text, wood grain, rough concrete) keeps at least 95 percent of its detail, measured",
+    "Drafts are steady too: a draft may be smaller, never shimmering. Cost: final export time per 1080p frame within 1.5x today's, measured",
+    "A craft floor in queue/reel-lessons.md and Scripts/reel-floors.mjs that measures frame-to-frame sparkle, so a shimmering reel fails before the user sees it",
+    "Audit under queue/audits/ with before and after crops and a short before/after clip of the rail; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T19:14:49.661Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-20T19:14:49.802Z",
+      "note": "seq 475 -> 0.053"
+    }
+  ]
+}

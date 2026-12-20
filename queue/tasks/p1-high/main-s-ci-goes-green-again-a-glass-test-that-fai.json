@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-20T16:35:12.560Z",
+  "updated": "2026-12-20T18:49:13.155Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -396,6 +396,10 @@
     {
       "t": "2026-12-20T16:35:12.559Z",
       "note": "Seen locally 2026-12-20, four full Scripts/test.sh runs on this Mac: a real light picture came out wrong in two of them, a different test each time, and both suites pass alone. Run 1: SolidGlowRenderTests.aGlowIsEvenOverTheFaceAndBrighterAtTheRim (rim 0.48x and 1.74x of the middle, where words begin 0.12x; a good run reads 2.52x, 3.15x and 1.08x). Run 3: RealLightFadeTests spot at 75% read 1.68 of the way (a good run 0.75). Run 2 also missed the SparksPerfTests budget (155.7 against 136.6 ms). Run 4 was green. No render code was changed by the task that saw it. Same family as the glass test: a lit frame that is wrong only while the GPU is busy, so it may reach an export too. Cause not looked for; both suites share RealLightMemo.shared."
+    },
+    {
+      "t": "2026-12-20T18:49:13.154Z",
+      "note": "2026-12-20: StageFloorsRenderTests aClearPaneDoesNotRead... also fails now and then on this Mac in a full parallel run (clear glass read detail 5.72x, through 0.14, change 56.5 levels), and passes alone in 11 s with the usual numbers (0.93x, 0.98, 22.4). It calls RealLightMemo.shared.letGo() between two renders while other suites trace through the same shared memo: worth making it serial or giving it its own."
     }
   ]
 }

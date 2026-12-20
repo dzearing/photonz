@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-10-30T04:21:02.064Z",
-  "updated": "2026-10-30T06:53:36.705Z",
+  "updated": "2026-12-20T18:09:12.351Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User asked for this 2026-10-29 after the v0.21.0 release. History: release v0.20.0 (2026-10-27) first run missed the brush grid (3.3 s) and the animated chart (37.4 vs 36.8 ms), rerun green; the timeline-room worktree's commits noted the same kind of misses (AnimatedChartRender + CaptionCost, then WebPEncodeSpeed, then the brush grid at 3.5 s); release v0.21.0 first run missed the brush grid (3.7 s) and the chart (64.0 vs 54.8 ms), rerun green. Each passed alone in a fraction of its limit (brush suite 2.6 s, chart suite 1.4 s). Tests live in Tests/PhotonzRenderTests (BrushPreviewTests.swift around line 149, AnimatedChartRenderTests.swift line 153, CaptionCostTests.swift, WebPEncodeSpeedTests.swift). Scripts/test.sh splits the suite into four parallel runs using Scripts/test-weights.tsv and a .serialized group; read CLAUDE.md's test section before changing how it splits. Do not lift SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH.",
@@ -65,6 +65,10 @@
     {
       "t": "2026-10-30T06:53:36.703Z",
       "note": "Speed tests now run last in Scripts/test.sh (serialized ...PerfTests suites, three at a time, after the four parallel runs) and are judged beside a ruler read in the same rounds; the export sizer counts renders. Measured first (5 runs, 3 with a speed miss), every budget fails twice the work in a full run (scratch branch), ten runs in a row with no speed-budget failure (green 123-128 s), CI green on all three slices. Commits 29b8a1b5, 22635732; audit queue/audits/2026-10-30-the-full-test-run-never-fails-on-a-speed-budget.json; perf note in docs/progress/perf.md. Two non-speed video flakes filed as the-full-test-run-never-fails-on-a-video-check-t."
+    },
+    {
+      "t": "2026-12-20T18:09:12.350Z",
+      "note": "2026-12-20: seen again. ReframePerfTests 'a 12 megapixel frame punched in to 200%' read 5.3 ms against 5.1 in a full run (yardstick 2.8 against its own 3.3), 2.9 ms alone, and the next full run was green."
     }
   ],
   "started": "2026-10-30T04:34:10.736Z",

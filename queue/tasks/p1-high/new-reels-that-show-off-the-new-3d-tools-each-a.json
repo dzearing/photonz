@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T13:35:29.808Z",
-  "updated": "2026-12-20T14:19:58.163Z",
+  "updated": "2026-12-20T17:46:03.351Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20: \"I'd like to see other interesting reels exercising these things, rather than the same video over and over.\" Context: the sports car reel ran five drafts (closed at draft 5, queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4; audit queue/audits/2026-12-19-sports-car-build-draft-5.json lists what landed for glass, flare, hinges, the open-car orbit). Reuse those abilities, not that car. Read the memories in the skill on reels: plan each reel around a message, vary the format, no canned cursor or aurora (reels-must-communicate), agency bar. Sister tasks with their own subjects: three-showcase-objects-and-a-workflow-video-buil (house, furniture, speaker turntables) and the private block ad; do not duplicate those subjects. The hyper detailed sports car task (a-hyper-detailed-sports-car-built-only-with-the) is a modelling proof, not a reel; it does not need another car film.",
@@ -34,6 +34,19 @@
     {
       "t": "2026-12-20T14:19:58.162Z",
       "note": "seq 0.0548 -> 30"
+    },
+    {
+      "t": "2026-12-20T16:46:29.777Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-20T16:49:07.653Z",
+      "note": "Plan for four films written first, in queue/audits/2026-12-20-new-3d-reels.json: a music box whose pins are its tune, a lighthouse whose lamp crosses the lens, a diver's watch in macro with hard cuts, a tin robot's small comedy. None a car, house, furniture or speaker."
+    },
+    {
+      "t": "2026-12-20T17:46:03.350Z",
+      "note": "All four subjects modelled in the probe with the app's own tools: music box (film 1, final export running), lighthouse (Keeper: windows light one by one, the lamp strikes on the bar, the keeper waves), diver's watch (Two hundred metres), tin robot with a cupcake in its chest (Night shift). Two app bugs found by them and fixed with tests: a part's rounded edges were lost when the model is drawn, and a part whose keyed colour is the only thing changing was drawn in the last frame's colour. Scores for 2, 3 and 4 made."
     }
-  ]
+  ],
+  "started": "2026-12-20T16:46:29.776Z"
 }

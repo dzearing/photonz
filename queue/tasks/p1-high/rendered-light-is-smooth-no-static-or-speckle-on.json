@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-17T14:30:39.019Z",
-  "updated": "2026-12-18T06:32:06.239Z",
+  "updated": "2026-12-20T19:14:49.901Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-17, on the sports car reel draft 1 at 44 s: \"the ground appears to have serious static. I think this is a critical problem with the rendering and maybe lighting computation. There isn't a clear reason to me why i'm seeing speckling on the floor. This has come up in many of the renderings ... The rendering should have been extremely smooth and light only causes speckling when the texturing of the floor is gritty. Most of the time, light becomes diffused and distributed naturally so that speckling like this is soft and non visible.\" Pictures: queue/audits/2026-12-17-user-car-floor-speckle-screenshot.png and -44s.png (the draft frame, 852x480).\n\nWhat I saw, not yet proven: specks cluster on the floor around and under the car and on the windscreen, and the back-wall light patch is grainy. Suspects, each to be measured: (1) glass caustics, Sources/PhotonzRender/LightTransport.swift about line 1488: photons thrown at every glass solid from every light, perJob = samples x 65,536 capped at 4M; a car's windscreen and lights are glass solids, and a draft's low sample count makes the photons sparse, which lands as dots; (2) fireflies from glossy bounces, LightTransportShaders.swift about line 2250 already handles one such path ('a rare and far too bright speck on a dark glossy floor'), others may remain; (3) sample counts: Quality.export is 48 samples, .moving 4, .preview 4 (LightTransport.swift lines 43 to 68); which one a draft: true, 480p export uses is not checked. The earlier sparkle at a pane's foot (reel-lessons floor 5, fixed 2026-12-12) was caustics drawn on the wrong surface; this may be a cousin. No denoiser found in LightTransport.\n\nThe car reel task (a-reel-of-a-highly-detailed-sports-car-being-bui) needs this for its final; it should not hand-tune around it.",
@@ -62,6 +62,10 @@
     {
       "t": "2026-12-18T06:32:06.237Z",
       "note": "Static gone from real-light renders: the tracer now smooths the light it kept sharp where a pixel's samples disagree (guided by facing, depth, colour and variance) and brings down specks its few samples made (LightTransport sharpPrep/sharpAtrous). Sports car frame at 44 s: specks 0.133% (user's draft) -> 0.021% draft, 0.007% finished 1080p (bar 0.05%); floor grain 0.27-0.43 levels finished; wall 11 -> 0.56 draft. Words and rough concrete keep 97-101% of detail. Finished 1080p frame 1.008 -> 1.043 s. Verified by RealLightSmoothTests, full Scripts/test.sh green, re-export of the last 10 s on the Reels page; audit 2026-12-18-rendered-light-is-smooth.json. Commit b9c153beb."
+    },
+    {
+      "t": "2026-12-20T19:14:49.900Z",
+      "note": "USER 2026-12-20: shimmering glints and jagged edges between frames on the lighthouse reel; this task's bar was per still only. Follow-up filed: rendered-light-holds-still-from-frame-to-frame-n."
     }
   ],
   "started": "2026-12-18T05:03:14.130Z",
