@@ -21,13 +21,18 @@ export async function film({ s, pieces, look, L, OY, FLOOR, KX, KZ, KB, BAR, LEN
   for (const i of [1, 2]) await key(`Lamp face ${i}`, "color", on(STRIKE - .35, "#FFE7B4", .35));
   // ---- the camera, so the lamp can look down it on every bar line
   const STOPS = [
-    { t: 0, near: [2.1, 1.75, 0], width: 12, tip: 2.6, swing: -8 }, { t: 8, near: [1.7, 1.85, 0], width: 9.8, tip: 3, swing: -6 },
-    { t: 16, near: [.8, 2.2, 0], width: 6, tip: 4.5, swing: 0 }, { t: 23, near: [.28, 2.74, .05], width: 2.5, tip: 7, swing: 7 },
-    { t: 28.5, near: [.13, 2.81, .12], width: 1.25, tip: 8, swing: 11 }, { t: LENGTH, near: [.12, 2.815, .12], width: 1.05, tip: 7.5, swing: 12 },
+    { t: 0, near: [2.1, 1.75, 0], width: 12, tip: 1.6, swing: -8 }, { t: 8, near: [1.7, 1.85, 0], width: 9.8, tip: 1, swing: -6 },
+    { t: 16, near: [.8, 2.2, 0], width: 6, tip: .8, swing: 0 }, { t: 23, near: [.28, 2.74, .05], width: 2.5, tip: 2.6, swing: 7 },
+    { t: 28.5, near: [.13, 2.81, .12], width: 1.25, tip: 5, swing: 11 }, { t: LENGTH, near: [.12, 2.815, .12], width: 1.05, tip: 4, swing: 12 },
   ];
-  const swingAt = (t) => { const i = Math.max(0, Math.min(STOPS.length - 2, STOPS.findIndex((q) => q.t >= t) - 1)), a = STOPS[i], b = STOPS[i + 1], u = (t - a.t) / (b.t - a.t); return a.swing + (b.swing - a.swing) * u; };
+  // the whole way across at the lamp's own height, so it looks straight at us
+  const FOCAL = 50, away = (q) => q.width * FOCAL / 36;
+  for (const q of STOPS) q.tip = r3(Math.asin((OY - q.near[1]) / away(q)) * 180 / Math.PI);
+  // where the camera is round the lamp, in degrees: not its swing, since it looks past the tower
+  const round = (q) => Math.atan2(q.near[0] + away(q) * Math.sin(q.swing * Math.PI / 180), q.near[2] + away(q) * Math.cos(q.swing * Math.PI / 180)) * 180 / Math.PI;
+  const roundAt = (t) => { const i = Math.max(0, Math.min(STOPS.length - 2, STOPS.findIndex((q) => q.t >= t) - 1)), a = STOPS[i], b = STOPS[i + 1], u = (t - a.t) / (b.t - a.t); return round(a) + (round(b) - round(a)) * u; };
   // from rest in the dark at 8 s to half a turn a bar, facing us at the strike
-  const RATE = 180 / BAR, face = (t) => Number(s.valueOf("--sign") ?? 1) * swingAt(t), turn = [[0, 0, "Hold"]], start = STRIKE - 4;
+  const RATE = 180 / BAR, face = (t) => Number(s.valueOf("--sign") ?? 1) * roundAt(t), turn = [[0, 0, "Hold"]], start = STRIKE - 4;
   const speed = (t) => t <= start ? 0 : t >= STRIKE ? 1 : (1 - Math.cos(Math.PI * (t - start) / 4)) / 2;
   const at = (t) => { let a = 0; for (let q = STRIKE; q > t; q -= .02) a -= RATE * speed(q - .01) * .02; return t >= STRIKE ? RATE * (t - STRIKE) : a; };
   turn[0][1] = r3(at(start) + face(STRIKE));
@@ -35,7 +40,7 @@ export async function film({ s, pieces, look, L, OY, FLOOR, KX, KZ, KB, BAR, LEN
   await key("Optic", "turn", turn, { hinge: { from: [0, OY - 1, 0], to: [0, OY, 0] } });
   // a beam in the air shows from the side; looked down, it is only the lamp
   for (const [i, v] of [13, 6].entries()) {
-    const k = [[0, 0, "Hold"]]; for (let t = STRIKE - .35; t <= LENGTH; t += .25) k.push([r3(t), r3(v * Math.min(1, (t - STRIKE + .35) / .6) * Math.abs(Math.sin((RATE * (t - STRIKE)) * Math.PI / 180)) ** 2.5), "Linear"]);
+    const k = [[0, 0, "Hold"]]; for (let t = STRIKE - .35; t <= LENGTH; t += .25) k.push([r3(t), r3(v * Math.min(1, (t - STRIKE + .35) / .6) * Math.max(0, (Math.abs(Math.sin((RATE * (t - STRIKE)) * Math.PI / 180)) - .5) / .5) ** 1.4), "Linear"]);
     await key(`Air ${i + 1}`, "opacity", k);
   }
   // ---- the keeper comes out behind the second pass, and lifts a hand to us
@@ -50,7 +55,7 @@ export async function film({ s, pieces, look, L, OY, FLOOR, KX, KZ, KB, BAR, LEN
   const sky = (await call("read_document", { document })).json.layers.find((l) => /sky/i.test(l.name));
   await call("set_layer", { document, layer: sky.id, x: -W * 4, y: -H * 5.2, width: W * 9, height: H * 9, depth: -5000 }).catch((e) => log(e.message));
   await call("set_light", { document, on: true, kind: "sun", angle: 160, altitude: 30, softness: .5, strength: .2, haze: 0, dust: 0, shaftColor: "#2C3B58", environment: path.join(s.out, "night.hdr"), environmentStrength: 1.2, environmentTurn: Number(s.valueOf("--turn") ?? -50), rim: true, rimAngle: 150, rimAltitude: 28, rimStrength: .45, rimSoftness: .6, rimColor: "#9DBBFF", floor: "mirror", floorGloss: .93, floorColor: "#060B12", floorSweep: 0 });
-  await call("set_camera", { document, focalLength: 50, bloom: 12 });
+  await call("set_camera", { document, focalLength: FOCAL, bloom: 12 });
   await call("fly_camera", { document, stops: [{ seconds: 0, layer, fill: .5 }, { seconds: LENGTH, x: W / 2, y: H / 2, z: 0, width: 100, height: 100 }] });
   log(JSON.stringify((await call("read_document", { document })).json.layers.find((l) => l.id === layer)).slice(0, 500));
   const [middle, zero] = (await call("read_document", { document })).json.camera.flight.stops; middle.z -= zero.z;

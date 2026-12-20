@@ -671,9 +671,14 @@ inline float windowMirrors(float c, float ior) {
 /// lit only through the gaps between them, by the few samples a pixel had
 /// on that sliver of the light: a white speckle over every pane (the
 /// Lamplighter reel, 2026-12-10). The haze, the dust and the flare still see
-/// a light straight through glass.
+/// a light straight through glass. A lamp's own beam (`lampFlare`) asks with
+/// GLASS_BENDS: a lens in front of a lamp, a lighthouse's or a headlamp's,
+/// turns its light but sends it on, so clear glass of any shape lets it by,
+/// less what its faces mirror and what its colour takes; frosted glass
+/// scatters the beam, and stops it.
+constant int GLASS_BENDS = 2;
 inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uint count,
-                     Fields fields, bool glassStops, constant float4 *natures MESH_PARAMS) {
+                     Fields fields, int glassStops, constant float4 *natures MESH_PARAMS) {
     float3 vis = float3(1);
 #if HAS_MESH
     if (tMax > EPS && !glassStops) {
@@ -730,13 +735,13 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
                 continue;
             }
             if (c < 0) {
-                if (inside) return float3(0);
+                if (inside && glassStops != GLASS_BENDS) return float3(0);
                 inside = true; inN = nOut; inAt = at;
                 vis *= tri.mat.w * fresnelGlassIn(-c, ior);
                 if (absorbDist > 0) { tint = tri.color.rgb; absorb = absorbDist; }
                 else { vis *= tri.color.rgb; absorb = 0; }
             } else {
-                if (!inside || dot(inN, nOut) > PANE_PARALLEL) return float3(0);
+                if (glassStops != GLASS_BENDS && (!inside || dot(inN, nOut) > PANE_PARALLEL)) return float3(0);
                 inside = false;
                 vis *= tri.mat.w;
                 if (absorb > 0) vis *= pow(max(tint, float3(1e-4)), float3((at - inAt) / absorb));
@@ -744,7 +749,7 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
             if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
             if (from >= tMax - EPS) { done = true; break; }
         }
-        if (!done || inside) return float3(0);
+        if (!done || (inside && glassStops != GLASS_BENDS)) return float3(0);
         if (winAt >= 0) vis *= pow(max(winTint, float3(1e-4)), float3(windowDepth(tMax - winAt, winRef)));
     }
 #endif
@@ -790,7 +795,7 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
         }
         float tr = s.mat.z;
         if (tr <= 0) return float3(0);
-        if (glassStops) {
+        if (glassStops && glassStops != GLASS_BENDS) {
             int wi = natures ? int(s.extra.y + 0.5) - 1 : -1;
             float win = wi >= 0 ? natures[wi * NATURE_STRIDE + 21].z : 0.0;
             if (win > 0) {
@@ -2599,7 +2604,7 @@ inline LensLight lampFlare(constant Lamp &lamp, constant LampPoint *points, cons
         float3 d = rel / dist;
         float beam = pow(max(-dot(d, p.facing.xyz), 0.0), LAMP_LOBE) * p.at.w;
         if (beam < 1e-4) continue;
-        float3 vis = passes(cam, d, dist - 2 * EPS, solids, u.counts.x, fields, true, natures MESH_ARGS);
+        float3 vis = passes(cam, d, dist - 2 * EPS, solids, u.counts.x, fields, GLASS_BENDS, natures MESH_ARGS);
         beam *= (vis.r + vis.g + vis.b) / 3.0;
         got += beam;
         at += p.at.xyz * beam;

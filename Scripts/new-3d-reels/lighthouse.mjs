@@ -15,7 +15,7 @@ const L = {
   white: { material: "glossy-plastic", color: "#E6E1D6" }, red: { material: "glossy-plastic", color: "#A81E18" },
   iron: { material: "car-paint", color: "#1C2226", finish: { color: "#1C2226", flake: 0, gloss: .7 } }, brass: { material: "gold" },
   glass: { material: "clear-glass", color: "#F2F7FA" }, prism: { material: "clear-glass", color: "#FFF6DF" },
-  lamp: { material: "light", color: "#FFE7B4", finish: { color: "#FFE7B4", brightness: 26, beam: 1 } },
+  lamp: { material: "light", color: "#FFE7B4", finish: { color: "#FFE7B4", brightness: 48, beam: 1 } },
   core: { material: "light", color: "#FFD89A", finish: { color: "#FFD89A", brightness: 8 } },
   warm: { material: "light", color: "#FFB65C", finish: { color: "#FFB65C", brightness: 3.2 } },
   stone: { material: "ceramic", color: "#6E6A63" }, wood: { material: "soft-touch-plastic", color: "#5B3A22" },

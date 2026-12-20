@@ -504,7 +504,13 @@ public final class LightTransport {
         guard mesh.surfaces.contains(where: { MaterialDisplacement.relief(of: $0) != nil }) else { return mesh }
         let key = DisplacedKey(shape: mesh.shapeKey, triangles: mesh.triangleCount, extent: mesh.extent,
                                natures: mesh.surfaces.map(\.layers))
-        if let hit = displaced[key] { return hit }
+        if var hit = displaced[key] {
+            // Its shape is the one kept; its paint is this frame's (a part
+            // whose keyed colour is all that changed).
+            hit.surfaces = mesh.surfaces
+            hit.partOpacities = mesh.partOpacities
+            return hit
+        }
         let made = MaterialDisplacement.displaced(mesh)
         if displaced.count >= Self.mostDisplaced { displaced.removeAll() }
         displaced[key] = made

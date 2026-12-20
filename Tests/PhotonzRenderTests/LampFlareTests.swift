@@ -37,18 +37,35 @@ struct LampFlareTests {
         return lit.wearing(finish: { _ in MaterialTuning(brightness: 10, beam: beam) }) { _ in material }
     }
 
+    /// A thick round lens, bulging on both sides: no two of its faces are
+    /// parallel off its middle.
+    static func lens(_ material: NaturalMaterial) -> LitMesh {
+        var mesh = PrimitiveMesh()
+        CarStudio.add("Lens", to: &mesh, rows: 16, across: 48) { j, i in
+            let a = Double(i) / 48 * 2 * .pi, up = Double(j) / 16 * .pi
+            return SIMD3(Float(0.15 * sin(up) * cos(a)), Float(0.15 * sin(up) * sin(a)), Float(0.06 * cos(up)))
+        }
+        return CarStudio.lit(mesh).wearing(material)
+    }
+
     /// The mean light a flare adds to the picture, seen from `degrees` round
     /// the lamp.
-    static func flare(_ mesh: LitMesh, from degrees: Double, behindAWall: Bool = false) throws -> Double {
+    static func flare(_ mesh: LitMesh, from degrees: Double, behindAWall: Bool = false,
+                      behindALens: NaturalMaterial? = nil) throws -> Double {
         let lt = try #require(renderer)
         let a = degrees * .pi / 180
         func picture(_ flare: Double) throws -> Double {
             var solids = [LitSolid(name: "Lamp", shape: .mesh("Lamp", size: Vec3(0.12, 0.12, 0.06)), position: Vec3(0, 1, 0))]
             if behindAWall { solids.append(.box(size: Vec3(1, 1, 0.05), at: Vec3(0, 1, 0.5), name: "Wall")) }
+            var meshes = ["Lamp": mesh]
+            if let behindALens {
+                meshes["Lens"] = lens(behindALens)
+                solids.append(LitSolid(name: "Lens", shape: .mesh("Lens", size: Vec3(0.3, 0.3, 0.12)), position: Vec3(0, 1, 0.2)))
+            }
             let scene = LitScene(camera: LitCamera(position: Vec3(3 * sin(a), 1, 3 * cos(a)), target: Vec3(0.2 * cos(a), 1.1, -0.2 * sin(a)), fieldOfView: 30),
                                  lights: [], solids: solids, air: LitAir(density: 0, dust: 0),
                                  lens: LitLens(bloom: 0, flare: flare, exposure: 0), ambient: 0.02)
-            let frame = try #require(lt.render(scene, size: size, quality: quality, meshes: ["Lamp": mesh]))
+            let frame = try #require(lt.render(scene, size: size, quality: quality, meshes: meshes))
             let shot = Shot(frame.image)
             var sum = 0.0, n = 0.0
             for y in stride(from: 0, to: Int(size.height), by: 2) {
@@ -88,5 +105,17 @@ struct LampFlareTests {
         let full = try Self.flare(Self.lamp(beam: 1), from: 0)
         let dipped = try Self.flare(Self.lamp(beam: 1, color: 0.25), from: 0)
         #expect(dipped < full * 0.5 && dipped > full * 0.05)
+    }
+
+    /// A lens in front of a lamp is what a lighthouse and a headlamp are: it
+    /// bends the beam and lets it by, so the flare still comes. Frosted
+    /// glass scatters it, and there is none. Until 2026-12-20 only a pane
+    /// with parallel faces let it through.
+    @Test func aLensInFrontOfALampLetsItsFlareThrough() throws {
+        let bare = try Self.flare(Self.lamp(beam: 1), from: 0)
+        let through = try Self.flare(Self.lamp(beam: 1), from: 0, behindALens: .clearGlass)
+        let frosted = try Self.flare(Self.lamp(beam: 1), from: 0, behindALens: .frostedGlass)
+        #expect(through > bare * 0.5, "through a lens \(through), bare \(bare)")
+        #expect(frosted < bare * 0.1, "through frosted glass \(frosted), bare \(bare)")
     }
 }
