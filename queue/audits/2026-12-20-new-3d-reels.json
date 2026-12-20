@@ -1,58 +1,196 @@
 {
-  "feature": "Four new films that show off the new 3D tools, each its own subject and form",
-  "epic": "modeler-3d",
-  "task": "new-reels-that-show-off-the-new-3d-tools-each-a",
-  "summary": "In progress: plan written before any film was built.",
-  "setup": "Photonz Probe built from main (0.31.0), release Next, no flag changed. Everything is made by the tools an agent uses; the scripts only say what to make (Scripts/new-3d-reels/).",
-  "switched": {},
-  "plan": {
-    "turnedDown": ["a camera (its lens is glass, but its front is a car's lamp again)", "a chess set (furniture on a board, nothing opens)", "a perfume bottle turning on black glass (the look every product film has)"],
-    "films": [
-      {
-        "title": "The last note",
-        "subject": "A walnut music box",
-        "who": "Anyone; it should be liked without knowing what made it",
-        "oneThing": "The machine is the music: every note you hear is a pin you can see lift a tooth",
-        "imagined": "A music box is wound, opened, and plays a small waltz. The spring runs down and it stops one note short of the end. The lid closes. Then, from inside the shut box, the last note.",
-        "form": "One quiet take on a table by a window, no words, no score laid over it. The only sound is the box's own, written for this film, and the cylinder's pins are placed from that tune, so picture and sound cannot drift apart.",
-        "beats": ["0 to 3 s: the shut box, its key winding", "3 to 6 s: the lid swings up on its hinges, blue velvet and brass stars inside, the comb starts", "6 to 17 s: close along the comb, teeth lifting and letting go", "17 to 22 s: it slows, and stops one note short", "22 to 26 s: the lid comes down", "27 s: the last note, through the wood"],
-        "exercises": ["parts on hinges (lid, eighteen teeth)", "wood, brass, steel and velvet in one light", "a glossy table", "a smooth turn (the cylinder)"],
-        "whyThisSubject": "Its moving parts are its sound, so a hinge or a turn out of time would be heard"
-      },
-      {
-        "title": "Keeper",
-        "subject": "A lighthouse on a rock at night",
-        "who": "Someone who thinks of the modeler as a thing for products on a white sweep",
-        "oneThing": "Someone is keeping the light on for you",
-        "imagined": "Black water, a weak moon. Far off a light turns. Each time it comes round it blinds the lens for a moment, and each time we are nearer, until we are at the glass and see the lamp itself.",
-        "form": "A slow approach over water at night, paced by the lamp's own turn: the flare is the beat. A low score with room in it.",
-        "beats": ["the lamp far off, one sweep", "the tower comes out of the dark, its windows lit", "up the tower to the gallery", "at the lantern glass: the lens turning inside, the beam crossing the camera"],
-        "exercises": ["a lens flare each time the lamp crosses", "glass that mirrors and stays clear (the lantern room)", "stone, painted iron, rock", "a mirror floor as the sea"],
-        "whyThisSubject": "A lamp that turns crosses the lens again and again, the hardest test of the flare, and it is the point of the thing"
-      },
-      {
-        "title": "Two hundred metres",
-        "subject": "An original diver's watch, no name on it",
-        "who": "Someone who buys on materials",
-        "oneThing": "Five materials, each doing one job",
-        "imagined": "You never see the watch. A blade of light slides over steel knurling, over rubber, over carbon, through the crystal; one word each. Then the whole thing, in full light, for the first time.",
-        "form": "Hard cuts on the music between macro shots in near darkness, one short word a shot, and one slow turn of the whole watch at the end.",
-        "exercises": ["chrome, brushed steel, carbon, rubber, glass", "a crystal that mirrors the studio over a dial you can read", "a smooth turn", "a glossy floor"],
-        "whyThisSubject": "A watch is the densest set of materials a hand can hold, and its glass has to be seen and seen through at once"
-      },
-      {
-        "title": "Night shift",
-        "subject": "A tin toy robot on a shelf",
-        "who": "Anyone who smiles at toys",
-        "oneThing": "It comes to life when you are not looking",
-        "imagined": "A shelf at night. The robot's eyes come on. It looks left, looks right, opens the little door in its chest, and what it keeps in there lights its whole face. A noise: the door shuts, the eyes go out, it was never awake.",
-        "form": "A small comedy from one locked-off camera, the timing of the acting does the work.",
-        "exercises": ["hinges (chest door, arms, head)", "lamps that flare as it looks past the lens", "enamel paint, chrome, glass over a gauge", "a glossy shelf"],
-        "whyThisSubject": "Acting needs parts that move together on their own hinges, and eyes are lamps with a reason to cross the camera"
-      }
-    ]
+ "feature": "Four new films that show off the new 3D tools, each its own subject and form",
+ "epic": "modeler-3d",
+ "task": "new-reels-that-show-off-the-new-3d-tools-each-a",
+ "summary": "Four new films, all four final and posted, each with its own subject, story and form, all modelled and filmed through the app's own tools (Scripts/new-3d-reels/): The last note (music box, one take, 29.5 s), Keeper (lighthouse at night, one approach, 34 s), Two hundred metres (diver's watch, six hard cuts and a lantern fish, 37 s), Night shift (tin robot, one locked shot, 34 s). Between them they use hinges, glass that reflects and stays clear, a lamp flaring the lens, studio materials, smooth turns and flights, and a glossy or mirror floor. Three app faults found by them and fixed with tests: rounded edges lost when a model of parts is drawn; a part whose keyed colour is the only change drawn in the last frame's colour (two causes); a lamp's flare blocked by clear curved glass in front of it.",
+ "setup": "Photonz Probe built from main (0.31.0 and the fixes in this task), release Next, no flag changed. Every part is made by model_solid steps and every move by key_part, fly_camera and set_light, the tools an agent uses; the scripts only say what to make. Sounds are made from nothing for each film (music-box-tune.py, lighthouse-tune.py, watch-tune.py, robot-tune.py).",
+ "switched": {},
+ "plan": {
+  "turnedDown": [
+   "a camera (its lens is glass, but its front is a car's lamp again)",
+   "a chess set (furniture on a board, nothing opens)",
+   "a perfume bottle turning on black glass (the look every product film has)"
+  ],
+  "films": [
+   {
+    "title": "The last note",
+    "subject": "A walnut music box",
+    "who": "Anyone; it should be liked without knowing what made it",
+    "oneThing": "The machine is the music: every note you hear is a pin you can see lift a tooth",
+    "imagined": "A music box is wound, opened, and plays a small waltz. The spring runs down and it stops one note short of the end. The lid closes. Then, from inside the shut box, the last note.",
+    "form": "One quiet take on a table by a window, no words, no score laid over it. The only sound is the box's own, written for this film, and the cylinder's pins are placed from that tune, so picture and sound cannot drift apart.",
+    "beats": [
+     "0 to 3 s: the shut box, its key winding",
+     "3 to 6 s: the lid swings up on its hinges, blue velvet and brass stars inside, the comb starts",
+     "6 to 17 s: close along the comb, teeth lifting and letting go",
+     "17 to 22 s: it slows, and stops one note short",
+     "22 to 26 s: the lid comes down",
+     "27 s: the last note, through the wood"
+    ],
+    "exercises": [
+     "parts on hinges (lid, eighteen teeth)",
+     "wood, brass, steel and velvet in one light",
+     "a glossy table",
+     "a smooth turn (the cylinder)"
+    ],
+    "whyThisSubject": "Its moving parts are its sound, so a hinge or a turn out of time would be heard"
+   },
+   {
+    "title": "Keeper",
+    "subject": "A lighthouse on a rock at night",
+    "who": "Someone who thinks of the modeler as a thing for products on a white sweep",
+    "oneThing": "Someone is keeping the light on for you",
+    "imagined": "Black water, a weak moon. Far off a light turns. Each time it comes round it blinds the lens for a moment, and each time we are nearer, until we are at the glass and see the lamp itself.",
+    "form": "A slow approach over water at night, paced by the lamp's own turn: the flare is the beat. A low score with room in it.",
+    "beats": [
+     "the lamp far off, one sweep",
+     "the tower comes out of the dark, its windows lit",
+     "up the tower to the gallery",
+     "at the lantern glass: the lens turning inside, the beam crossing the camera"
+    ],
+    "exercises": [
+     "a lens flare each time the lamp crosses",
+     "glass that mirrors and stays clear (the lantern room)",
+     "stone, painted iron, rock",
+     "a mirror floor as the sea"
+    ],
+    "whyThisSubject": "A lamp that turns crosses the lens again and again, the hardest test of the flare, and it is the point of the thing"
+   },
+   {
+    "title": "Two hundred metres",
+    "subject": "An original diver's watch, no name on it",
+    "who": "Someone who buys on materials",
+    "oneThing": "Five materials, each doing one job",
+    "imagined": "You never see the watch. A blade of light slides over steel knurling, over rubber, over carbon, through the crystal; one word each. Then the whole thing, in full light, for the first time.",
+    "form": "Hard cuts on the music between macro shots in near darkness, one short word a shot, and one slow turn of the whole watch at the end.",
+    "exercises": [
+     "chrome, brushed steel, carbon, rubber, glass",
+     "a crystal that mirrors the studio over a dial you can read",
+     "a smooth turn",
+     "a glossy floor"
+    ],
+    "whyThisSubject": "A watch is the densest set of materials a hand can hold, and its glass has to be seen and seen through at once"
+   },
+   {
+    "title": "Night shift",
+    "subject": "A tin toy robot on a shelf",
+    "who": "Anyone who smiles at toys",
+    "oneThing": "It comes to life when you are not looking",
+    "imagined": "A shelf at night. The robot's eyes come on. It looks left, looks right, opens the little door in its chest, and what it keeps in there lights its whole face. A noise: the door shuts, the eyes go out, it was never awake.",
+    "form": "A small comedy from one locked-off camera, the timing of the acting does the work.",
+    "exercises": [
+     "hinges (chest door, arms, head)",
+     "lamps that flare as it looks past the lens",
+     "enamel paint, chrome, glass over a gauge",
+     "a glossy shelf"
+    ],
+    "whyThisSubject": "Acting needs parts that move together on their own hinges, and eyes are lamps with a reason to cross the camera"
+   }
+  ]
+ },
+ "try": [
+  {
+   "step": "Open the dashboard's Reels page and play \"The last note\". At 14 s the camera is along the comb: each tooth lifts as a pin reaches it, and each note you hear is that pin.",
+   "shot": "queue/audits/2026-12-20-new-3d-reels-music-box-14s.png"
   },
-  "try": [],
-  "evaluate": [],
-  "rough": []
+  {
+   "step": "Play \"Keeper\" and pause at 12 s, the first time the lamp comes round: it flares the lens through the lantern's curved glass, with a streak and a row of ghosts.",
+   "shot": "queue/audits/2026-12-20-new-3d-reels-keeper-strike-12s.png"
+  },
+  {
+   "step": "Step frame by frame (arrow keys in the player) from 11.7 s: the flare grows as the lamp turns to face you, with no jump from one frame to the next.",
+   "shot": "queue/audits/2026-12-20-new-3d-reels-keeper-strike-stepped.png"
+  },
+  {
+   "step": "Play \"Two hundred metres\" and step across each cut at 4, 8, 12, 15 and 20 s: a hard cut, deeper and darker each time, the gauge on the left dropping with it.",
+   "shot": "queue/audits/2026-12-20-new-3d-reels-watch-cuts-stepped.png"
+  },
+  {
+   "step": "Keep playing to 31 s: a lantern fish has come to look at the glowing dial, and blinks its lure half a second after each tick; at 29.5, 32, 34 and 35.5 s the dial blinks back.",
+   "shot": "queue/audits/2026-12-20-new-3d-reels-watch-fish-31s.png"
+  },
+  {
+   "step": "Play \"Night shift\" and pause at 14 s: the robot's chest door is open on its hinge, and the candle lights the inside orange.",
+   "shot": "queue/audits/2026-12-20-new-3d-reels-robot-candle-14s.png"
+  },
+  {
+   "step": "Play it to the end: a noise at 22.6 s slams the door and puts its eyes out, one eye opens at 26.7, the other winks at 30.6.",
+   "shot": "queue/audits/2026-12-20-new-3d-reels-robot-story-sheet.png"
+  }
+ ],
+ "evaluate": [
+  "Each film is a small story with a twist, made for its subject: the box stops one note short and plays it shut; the keeper waves; the lost watch makes a friend; the robot thinks it is alone. None is a car, a house, furniture or a speaker, and none is a re-cut.",
+  "Motion is smooth: Scripts/reel-steady.mjs reads \"no move pulses\" on every film; no flight slows at a key.",
+  "Every craft floor in Scripts/reel-floors.mjs reads ok on every film except the link, which these films leave out on purpose (none sends anyone anywhere). Keeper's \"in focus\" reads lantern glass as letters; there are no words in it.",
+  "Sound made for each film, loudness -14 to -17 LUFS, peaks below -2.7 dB. The runner cannot hear: judged by its numbers and by how it is built, not by ear.",
+  "Full-size frames and stepped transitions for each are in this audit; every picture here was opened before closing."
+ ],
+ "rough": [
+  "Thin bright edges sparkle from frame to frame in a finished export too (Keeper's gallery rail, the watch bezel's edge): logged with four frames on rendered-light-holds-still-from-frame-to-frame-n.",
+  "No visible beam of light in night air except a see-through cone, which is hard edged and makes frames about three times slower. Logged here.",
+  "A video made 30 s long stays 30 s when its only clip is cut to 5 s, so an export draws an empty set after the shot. new_video's seconds now says so; start a video at 1 s to let it follow its clips.",
+  "open_document on a path that is already open answers with the old window, even after the file on disk was rewritten. The scripts copy to a fresh path. Logged here.",
+  "A camera flight has no cut inside it, so a film of several shots is exported shot by shot and cut in an edit document; large swings show the set's edge. Logged here.",
+  "Wood colour steps every 300 rings in one log: folded into realistic-wood-species-grain-cuts-and-finishes-p earlier in this task.",
+  "The probe grew to 9.5 GB with many films open; relaunching it between films keeps it near 5 GB. Logged here."
+ ],
+ "gaps": [
+  "Thin bright edges sparkle from frame to frame in a finished export too (Keeper's gallery rail, the watch bezel's edge): logged with four frames on rendered-light-holds-still-from-frame-to-frame-n.",
+  "No visible beam of light in night air except a see-through cone, which is hard edged and makes frames about three times slower. Logged here.",
+  "A video made 30 s long stays 30 s when its only clip is cut to 5 s, so an export draws an empty set after the shot. new_video's seconds now says so; start a video at 1 s to let it follow its clips.",
+  "open_document on a path that is already open answers with the old window, even after the file on disk was rewritten. The scripts copy to a fresh path. Logged here.",
+  "A camera flight has no cut inside it, so a film of several shots is exported shot by shot and cut in an edit document; large swings show the set's edge. Logged here.",
+  "Wood colour steps every 300 rings in one log: folded into realistic-wood-species-grain-cuts-and-finishes-p earlier in this task.",
+  "The probe grew to 9.5 GB with many films open; relaunching it between films keeps it near 5 GB. Logged here."
+ ],
+ "films": {
+  "The last note": {
+   "reel": "queue/reels/2026-12-20-the-last-note-a-music-box-that-stops-one-short.mp4",
+   "seconds": 29.5,
+   "steady": "no move pulses",
+   "floors": "all ok but link (none by choice)",
+   "loudness": "-14.9 LUFS, peak -3.0 dB",
+   "fullSize": [
+    "queue/audits/2026-12-20-new-3d-reels-music-box-14s.png"
+   ]
+  },
+  "Two hundred metres": {
+   "reel": "queue/reels/2026-12-20-two-hundred-metres-a-lost-watch-makes-a-friend.mp4",
+   "seconds": 37,
+   "steady": "no move pulses",
+   "floors": "all ok but link (none by choice); brightness changes at the cuts are the look",
+   "loudness": "-14.2 LUFS, peak -3.3 dB",
+   "fullSize": [
+    "queue/audits/2026-12-20-new-3d-reels-watch-fish-31s.png",
+    "queue/audits/2026-12-20-new-3d-reels-watch-macro-shots.png",
+    "queue/audits/2026-12-20-new-3d-reels-watch-cuts-stepped.png"
+   ]
+  },
+  "Keeper": {
+   "reel": "queue/reels/2026-12-20-keeper-someone-is-keeping-the-light-on.mp4",
+   "seconds": 34,
+   "steady": "no move pulses",
+   "floors": "all ok but link (none by choice); light falls at 12 s is the beam passing; in focus misreads lantern glass as letters",
+   "loudness": "-16.7 LUFS, peak -3.7 dB",
+   "fullSize": [
+    "queue/audits/2026-12-20-new-3d-reels-keeper-strike-12s.png",
+    "queue/audits/2026-12-20-new-3d-reels-keeper-wave-30s.png",
+    "queue/audits/2026-12-20-new-3d-reels-keeper-arm-before.png",
+    "queue/audits/2026-12-20-new-3d-reels-keeper-arm-after.png"
+   ]
+  },
+  "Night shift": {
+   "reel": "queue/reels/2026-12-20-night-shift-a-tin-robot-thinks-the-shop-is-empty.mp4",
+   "seconds": 34,
+   "steady": "no move pulses",
+   "floors": "all ok but link (none by choice)",
+   "loudness": "-16.0 LUFS, peak -2.8 dB",
+   "fullSize": [
+    "queue/audits/2026-12-20-new-3d-reels-robot-candle-14s.png",
+    "queue/audits/2026-12-20-new-3d-reels-robot-8.png",
+    "queue/audits/2026-12-20-new-3d-reels-robot-30.8.png",
+    "queue/audits/2026-12-20-new-3d-reels-robot-slam-stepped.png"
+   ]
+  }
+ }
 }

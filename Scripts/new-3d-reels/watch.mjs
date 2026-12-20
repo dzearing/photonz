@@ -16,7 +16,10 @@ const L = {
   well: { material: "car-paint", finish: { color: "#0A0D10", flake: 0, gloss: .25 } },
   paint: { material: "ceramic", color: "#E9EEF0" }, orange: { material: "car-paint", finish: { color: "#FF5A1F", flake: 0, gloss: .7 } },
   lume: { material: "light", color: "#DDEBE2", finish: { color: "#DDEBE2", brightness: 1 } },
-  glass: { material: "clear-glass" }, strap: { material: "rubber", color: "#15181B" },
+  glass: { material: "clear-glass" },
+  coral: { material: "car-paint", finish: { color: "#FF6E3C", flake: .35, flakeSize: .01, gloss: .7 } }, fin: { material: "car-paint", finish: { color: "#FFB98A", flake: 0, gloss: .6 } },
+  white: { material: "ceramic", color: "#F4F1EA" }, ink: { material: "car-paint", finish: { color: "#07090B", flake: 0, gloss: .95 } }, lure: { material: "light", color: "#12302A", finish: { color: "#3DF0C0", brightness: 2.6 } },
+  strap: { material: "rubber", color: "#15181B" },
 };
 const pieces = [], look = {};
 const add = (name, group, l, steps) => { pieces.push({ name, group, steps }); look[name] = l; };
@@ -83,13 +86,41 @@ const END = [[-.12, 2.10], [-.10, 2.36], [-.30, 2.50], [-1.00, 2.53], [-1.62, 2.
 add("Strap ends", "Strap", "strap", [...slabX(END, -1.05, 1.05), ...slabX(END.map(([z, y]) => [z, -y]).reverse(), -1.05, 1.05)]);
 add("Pins", "Strap", "polish", [1, -1].flatMap((y) => disc(.06, -1.5, 1.5, [0, 2.36 * y, -.34], "x")));
 
+// ---- the lantern fish, who comes to see what is glowing. Modelled inside the
+// loop of the strap, so the model is no bigger for it; its keys swim it out.
+export const FISH = [0, 0, -2.5];
+const friend = [], own = (name, group, l, steps) => { friend.push({ name, group, steps }); look[name] = l; };
+{
+  const [, , Z] = FISH, G = "Fish";
+  const ball = (r, c) => lathe([[0, -r], { curve: [[.552 * r, -r], [r, -.552 * r], [r, 0]] }, { curve: [[r, .552 * r], [.552 * r, r], [0, r]] }], c);
+  /** A closed outline rounded through its points, or an open line through them. */
+  const flow = (pts, closed = true, n = 5) => { const N = pts.length, g = (i) => closed ? pts[(i + N) % N] : pts[Math.max(0, Math.min(N - 1, i))], out = []; for (let i = 0; i < (closed ? N : N - 1); i++) for (let j = 0; j < n; j++) { const t = j / n, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; out.push(b.map((_, k) => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3))); } if (!closed) out.push(pts[N - 1]); return out; };
+  // the body's front half as [along, radius], so the smile lies on the skin
+  const front = (t) => [[.06, .52, .86, .88], [.80, .80, .50, 0]].map(([a, b, c, d]) => a * (1 - t) ** 3 + 3 * b * t * (1 - t) ** 2 + 3 * c * t * t * (1 - t) + d * t ** 3);
+  const grin = [.40, .48, .56, .64, .71, .76].map((t, i) => { const [x, r] = front(t), y = [-.13, -.205, -.25, -.27, -.275, -.278][i]; return [x, y, Math.sqrt(Math.max(0, r * r - y * y))]; });
+  own("Body", G, "coral", lathe([[0, -1.02], [.15, -1.0], { curve: [[.34, -.80], [.80, -.50], [.80, .06]] }, { curve: [[.80, .52], [.50, .86], [.0, .88]] }], [0, 0, Z], "x"));
+  own("Eyes", G, "white", [1, -1].flatMap((k) => ball(.23, [.36, .24, Z + k * .60])));
+  own("Pupils", G, "ink", [1, -1].flatMap((k) => ball(.145, [.42, .25, Z + k * .715])));
+  own("Glints", G, "white", [1, -1].flatMap((k) => ball(.038, [.45, .315, Z + k * .842])));
+  own("Smile", G, "ink", tube([...grin.map(([x, y, z]) => [x, y, Z + z]), ...grin.map(([x, y, z]) => [x, y, Z - z]).reverse()], .024));
+  own("Back fin", G, "fin", slab(flow([[.10, .70], [-.06, .98], [-.34, 1.12], [-.66, 1.04], [-.60, .84], [-.56, .52]]), Z - .035, Z + .035));
+  own("Lure stalk", G, "coral", tube(flow([[.30, .70, Z], [.36, 1.02, Z], [.62, 1.30, Z], [.96, 1.30, Z], [1.16, 1.08, Z]], false), .030));
+  own("Lure", G, "lure", ball(.125, [1.18, .98, Z]));
+  own("Tail", "Fish tail", "fin", slab(flow([[-.90, .11], [-1.18, .34], [-1.56, .60], [-1.66, .50], [-1.50, .22], [-1.44, 0], [-1.50, -.22], [-1.66, -.50], [-1.56, -.60], [-1.18, -.34], [-.90, -.11]]), Z - .035, Z + .035));
+  for (const [n, k] of [["Near fin", 1], ["Far fin", -1]]) own(n, "Fish " + n.toLowerCase(), "fin", slab(flow([[-.16, .03], [-.40, .05], [-.70, -.03], [-.80, -.16], [-.66, -.26], [-.38, -.24], [-.17, -.14]]), Z + k * .80 - .02, Z + k * .80 + .02));
+}
+
 if (s.mode === "build") {
-  const document = (await call("new_video", { width: W, height: H, seconds: LENGTH })).json.video.id;
+  // a video started short is as long as its clips, so a shot cut to 5 s exports 5 s
+  const document = (await call("new_video", { width: W, height: H, seconds: 1 })).json.video.id;
   const made = await build({ photonz: s.photonz, document, name: "Watch", frame: { x: 560, y: 190, width: 800, height: 700 }, pieces, seconds: LENGTH, log });
   writeFileSync(path.join(s.out, "parts.json"), JSON.stringify(made, null, 1));
   await s.save(document, "watch.photonz");
+  const more = await build({ photonz: s.photonz, document, layer: made.layer, pieces: friend, seconds: LENGTH, log });
+  writeFileSync(path.join(s.out, "friend.json"), JSON.stringify(more, null, 1));
+  await s.save(document, "watch-friend.photonz");
 }
-if (s.mode !== "look") { if (s.mode === "film") await (await import("./watch-film.mjs")).film({ s, pieces, look, L, LENGTH, parts: JSON.parse(readFileSync(path.join(s.out, "parts.json"))).parts }); }
+if (s.mode !== "look") { if (s.mode === "film") await (await import("./watch-film.mjs")).film({ s, pieces, friend, FISH, look, L, LENGTH, parts: JSON.parse(readFileSync(path.join(s.out, "parts.json"))).parts }); }
 else {
   const { document, info } = await s.open("watch.photonz"), layer = info.layers.find((l) => l.name === "Watch").id, key = s.key(document, layer), dress = s.dress(key);
   await call("set_model", { document, layer, material: "brushed-aluminum" });

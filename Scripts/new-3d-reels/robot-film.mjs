@@ -32,7 +32,7 @@ export async function film({ s, pieces, look, L, LENGTH, GA, BD, DOOR, KY, HB, C
   const lamps = { 1: ["#FF4B32", "#1E0805"], 2: ["#FFB02E", "#1E1405"], 3: ["#49E07B", "#071A0D"] };
   const blink = (n) => { const [on, off] = lamps[n], k = [[0, off, "Hold"]]; const p = (t, d) => k.push([r3(t), on, "Hold"], [r3(t + d * .55), on, "Ease out"], [r3(t + d * .86), off, "Hold"]); p(9.8 + .25 * n, .22); for (const [t, m, d] of HUM) if (m === n) p(t, d); if (n === 2) { p(29.6, .3); } if (n === 3) p(29.95, .5); return k; };
   for (const n of [1, 2, 3]) await key(`Button ${n}`, "color", blink(n));
-  await key("Antenna lamp", "color", [[0, lamps[1][1], "Hold"], ...[...HUM.map(([t, , d]) => [t, d]), [29.6, .3], [29.95, .6]].flatMap(([t, d]) => [[r3(t), "#FF4B32", "Ease in"], [r3(t + d * .85), lamps[1][1], "Hold"]])]);
+  await key("Antenna lamp", "color", [[0, lamps[1][1], "Hold"], ...[...HUM.map(([t, , d]) => [t, d]), [29.6, .3], [29.95, .6]].flatMap(([t, d]) => [[r3(t), "#FF4B32", "Ease in"], [r3(t + Math.min(d * .85, d - .05)), lamps[1][1], "Hold"]])]);
   // ---- the gauge, the key in its side, the arms
   const needle = [[0, 118, "Hold"], [3.3, 118, "Ease out"], [3.8, -20, "Ease in out"], [4.1, 8, "Ease in out"], [4.4, 0, "Linear"]]; for (let t = 5; t < 22.4; t += .5) needle.push([t, r3(7 * Math.sin(t * 2.3)), "Ease in out"]); needle.push([22.6, 0, "Ease out"], [22.8, -78, "Ease in"], [23.6, 118, "Hold"], [26.3, 118, "Ease out"], [26.8, 0, "Hold"], [32.2, 0, "Ease in"], [33, 118]);
   await key("Needle", "turn", needle, { hinge: { from: [...GA, 0], to: [...GA, 1] } });
@@ -42,14 +42,14 @@ export async function film({ s, pieces, look, L, LENGTH, GA, BD, DOOR, KY, HB, C
   log("keyed");
   // ---- a shop after hours: the moon through a window on the left
   await call("set_layer", { document, layer, x: 360, y: 240, width: 1200, height: 700, tip: 0, swing: 0 });
-  await call("set_light", { document, on: true, kind: "window", angle: 140, altitude: 48, softness: .45, strength: .5, haze: 0, dust: 0, shaftColor: "#2F4668", environment: "window room", environmentStrength: .36, rim: true, rimAngle: 30, rimAltitude: 40, rimStrength: .4, rimSoftness: .7, rimColor: "#8FB4FF" });
+  await call("set_light", { document, on: true, kind: "window", angle: 140, altitude: 48, softness: .45, strength: .5, haze: 0, dust: 0, shaftColor: "#2F4668", environment: "window room", environmentStrength: .36, rim: true, rimAngle: 30, rimAltitude: 40, rimStrength: .12, rimSoftness: .7, rimColor: "#8FB4FF" });
   await call("set_camera", { document, focalLength: 60, bloom: 10 });
   await call("fly_camera", { document, stops: [{ seconds: 0, layer, fill: .5 }, { seconds: LENGTH, x: W / 2, y: H / 2, z: 0, width: 100, height: 100 }] });
   const [middle, zero] = (await call("read_document", { document })).json.camera.flight.stops; middle.z -= zero.z;
   const box = { min: [9, 9, 9], max: [-9, -9, -9] };
   for (const p of Object.values(parts)) for (let i = 0; i < 3; i++) { box.min[i] = Math.min(box.min[i], p.bounds.min[i]); box.max[i] = Math.max(box.max[i], p.bounds.max[i]); }
-  const scale = Number(s.valueOf("--scale") ?? 92), place = placer({ box, middle, scale }), width = args.includes("--calibrate") ? 6 : 6.0;
-  const stop = (seconds) => ({ seconds, hold: 0, ...place(args.includes("--calibrate") ? [0, 1.8, .46] : [.02, 1.66, .2]), width: width * scale, height: width * scale * .4, fill: 1, tip: args.includes("--calibrate") ? 0 : 4, swing: 0 });
+  const scale = Number(s.valueOf("--scale") ?? 92), place = placer({ box, middle, scale }), width = args.includes("--calibrate") ? 6 : 6.8;
+  const stop = (seconds) => ({ seconds, hold: 0, ...place(args.includes("--calibrate") ? [0, 1.8, .46] : [.02, 1.74, .2]), width: width * scale, height: width * scale * .4, fill: 1, tip: args.includes("--calibrate") ? 0 : 4, swing: 0 });
   await call("fly_camera", { document, bank: 0, arc: 0, creep: 0, ease: .5, stops: [stop(0), stop(LENGTH)] });
   if (args.includes("--sound")) await call("add_clip", { document, path: path.join(s.out, "tune.wav"), seconds: 0 });
   await s.save(document, "film.photonz");

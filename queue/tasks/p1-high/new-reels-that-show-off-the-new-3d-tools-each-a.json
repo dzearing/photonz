@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-20T13:35:29.808Z",
-  "updated": "2026-12-20T19:19:18.441Z",
+  "updated": "2026-12-20T20:54:10.269Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20: \"I'd like to see other interesting reels exercising these things, rather than the same video over and over.\" Context: the sports car reel ran five drafts (closed at draft 5, queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4; audit queue/audits/2026-12-19-sports-car-build-draft-5.json lists what landed for glass, flare, hinges, the open-car orbit). Reuse those abilities, not that car. Read the memories in the skill on reels: plan each reel around a message, vary the format, no canned cursor or aurora (reels-must-communicate), agency bar. Sister tasks with their own subjects: three-showcase-objects-and-a-workflow-video-buil (house, furniture, speaker turntables) and the private block ad; do not duplicate those subjects. The hyper detailed sports car task (a-hyper-detailed-sports-car-built-only-with-the) is a modelling proof, not a reel; it does not need another car film.",
@@ -54,6 +54,14 @@
     {
       "t": "2026-12-20T19:19:18.440Z",
       "note": "USER 2026-12-20: \"the music box reel was gorgeous. ... creative, emotional, technically interesting, and rendered beautifully. the audio was lovely ... I would love all reel examples to have these whimsical, inspiring elements\". It is now the bar in queue/reel-lessons.md (last lesson). Remaining films keep that spirit: a small story with a twist, sound born from the subject."
+    },
+    {
+      "t": "2026-12-20T20:27:47.203Z",
+      "note": "Film 3 posted: Two hundred metres (37 s, 1080p), now with a small story to meet the music-box bar: on the seabed the watch's glow draws a lantern fish, who blinks back in time with the tick and the dial answers. reel-steady no pulses; floors all ok except link (none by choice); -14.2 LUFS, peak -3.3 dB. Keeper's final is rendering again with the keeper's arm from his shoulder (the posted draft has the old arm); Night shift draft 1 posted, its final follows."
+    },
+    {
+      "t": "2026-12-20T20:54:10.268Z",
+      "note": "Film 2 final posted: Keeper (34 s, 1080p), with the keeper's arm rebuilt from his shoulder after the user's note (before/after crops in the audit). reel-steady no pulses; floors ok but link (none by choice); -16.7 LUFS. Night shift's final is rendering."
     }
   ],
   "started": "2026-12-20T16:46:29.776Z"

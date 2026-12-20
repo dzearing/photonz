@@ -107,7 +107,7 @@ extension AgentTools {
             inputSchema: videoSchema([
                 "width": ["type": "integer", "minimum": 16, "maximum": 8000, "description": "Frame width in pixels. 1920, or the first clip's, when left out."],
                 "height": ["type": "integer", "minimum": 16, "maximum": 8000, "description": "Frame height in pixels. 1080, or the first clip's, when left out."],
-                "seconds": secondsProperty("How long an empty video runs. 10 when left out with no clips; with clips it is as long as they are."),
+                "seconds": secondsProperty("How long an empty video runs, and the least it ever runs: 1 lets it follow its clips. 10 when left out with no clips; with clips it is as long as they are."),
                 "clips": ["type": "array", "description": "Recordings to lay end to end on V1, in order.",
                           "items": ["type": "object", "properties": .object(clipSourceProperties),
                                     "additionalProperties": false]],

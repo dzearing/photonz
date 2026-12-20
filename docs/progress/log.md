@@ -2,6 +2,25 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-20: four new 3D films, each a small story
+
+Four short films on fresh subjects, made with the app's own modelling tools
+and posted on the Reels page: The last note (a music box that stops one note
+short), Keeper (a lighthouse whose lamp flares the lens each time it comes
+round), Two hundred metres (a lost diver's watch that makes a friend), and
+Night shift (a tin robot that thinks the shop is empty). Scripts:
+`Scripts/new-3d-reels/`. Audit: `queue/audits/2026-12-20-new-3d-reels.json`.
+
+Fixed in the app on the way, each with tests: rounded edges kept when a model
+of parts is drawn (`ModelerParts.swift`); a part whose keyed colour is the only
+change shows it at once, with or without relief (`LightTransport.swift`); a
+lamp behind clear glass of any shape still flares the lens, frosted glass stops
+it (`LightTransportShaders.swift`, `GLASS_BENDS`).
+
+Gotchas: a video started at 30 s stays 30 s when its clip is cut shorter;
+start it at 1 s. `open_document` on a path already open answers with the old
+window. Next: main's CI is still red on its own task.
+
 ## 2026-12-20: a draft's floor has the finished film's light
 
 A draft and the canvas now show a glossy floor's reflections as bright as the

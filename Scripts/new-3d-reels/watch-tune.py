@@ -2,11 +2,11 @@
 # each cut, the weight of the water rising under it, and a chord when the dark
 # comes and the dial lights. 120 beats a minute; cuts as in watch-film.mjs.
 #   uv run -q --with numpy --with scipy python watch-tune.py out.wav
-import sys
+import json, os, sys
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
-SR, LENGTH = 48000, 31.0
+SR, LENGTH = 48000, 37.0
 CUTS = [0, 4, 8, 12, 15, 20]
 N = int(SR * LENGTH); t = np.arange(N) / SR; rng = np.random.default_rng(5)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -25,7 +25,7 @@ def tick(hi):
     return click * 1.1 + np.pad(ring([(3150 * hi, .5, .010), (4870 * hi, .34, .007), (1420 * hi, .4, .014)], .09), (0, 0))
 for i in range(int(LENGTH * 2)):
     at = i * .5; near = .15 if at < 12 else .20 if at < 15 else .34 if at < 20 else .17
-    if at > 30.2: break
+    if at > 36.2: break
     x = tick(1.0 if i % 2 == 0 else .86); put(dry, at, x, near, -.12 if i % 2 else .12); put(wet, at, x, near * .22)
 # ---- a ping at each cut, lower and longer as it goes down
 for i, at in enumerate(CUTS):
@@ -47,9 +47,9 @@ put(dry, 3.1, ring([(210, .8, .05), (640, .4, .03), (1900, .25, .012)], .4), .20
 for k in range(8):
     at = 4 + k * .5; x = ring([(930, .6, .012), (2250, .5, .008), (3600, .35, .005), (310, .5, .02)], .12); put(dry, at + .035, x, .20, -.25); put(wet, at + .035, x, .06, -.25)
 # ---- the water: a drone that sinks, and low pulses on the eighths that gather
-q = t; f = np.interp(t, [0, 15, 20, 31], [hz(38), hz(34.5), hz(33), hz(33)]); ph = np.cumsum(f) / SR
+q = t; f = np.interp(t, [0, 15, 20, 37], [hz(38), hz(34.5), hz(33), hz(33)]); ph = np.cumsum(f) / SR
 drone = sum(np.sin(2 * np.pi * k * ph * (1 + .0012 * (k % 3))) / k ** 1.25 for k in range(1, 12)); drone = filt(drone, 420)
-put(dry, 0, drone * np.interp(t, [0, 2, 12, 14.9, 15.25, 20, 21, 29, 31], [0, .35, .8, 1, .12, .18, .5, .4, 0]), .10)
+put(dry, 0, drone * np.interp(t, [0, 2, 12, 14.9, 15.25, 20, 21, 34, 37], [0, .35, .8, 1, .12, .18, .42, .3, 0]), .10)
 for i in range(62):
     at = i * .25
     if at >= 15: break
@@ -68,11 +68,24 @@ def pad(notes, long, rise, fall, bright):
 def put2(at, x, gain): i = int(at * SR); x = x[:, :N - i]; wet[:, i:i + x.shape[1]] += x * gain
 put2(15.3, pad([57, 64, 69, 76], 5.2, 1.5, 1.0, 1500), .085)
 put2(19.9, pad([45, 57, 61, 64, 69, 73], 5.8, .35, 1.6, 2100), .115)
-put2(25.0, pad([42, 54, 61, 64, 69, 73], 6.0, 1.0, 2.6, 1900), .105)
-for at, m in ((20, 81), (21.5, 76), (22.5, 73), (24, 76), (25, 81), (26.5, 85), (28, 81)):
+put2(25.0, pad([42, 54, 61, 64, 69, 73], 6.2, 1.0, 1.4, 1700), .090)
+put2(30.3, pad([38, 50, 57, 62, 66, 69], 4.6, .9, 1.2, 1900), .095)
+put2(34.0, pad([45, 57, 61, 64, 69, 76], 3.0, .6, 2.0, 2100), .105)
+for at, m in ((20, 81), (21.5, 76), (22.5, 73), (24, 76)):
     x = ring([(hz(m), 1, .9), (hz(m) * 2.001, .3, .5), (hz(m) * 3.01, .12, .25)], 2.6); put(dry, at, x, .03, .15); put(wet, at, x, .065, -.15)
-for i in range(18): # a slow pulse under the last shot
-    at = 20 + i * .5; e = np.arange(int(.5 * SR)) / SR; m = 33 if at < 25 else 30
+# ---- the lantern fish: a bubble that rises into its note, half a second behind the tick
+friend = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "watch-friend.json")))
+def blip(m, long=.9):
+    q = np.arange(int(long * SR)) / SR; f = hz(m) * (1 - .42 * np.exp(-q / .016)); p = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(p) * np.exp(-q / .16) + .30 * np.sin(2 * p) * np.exp(-q / .07) + .16 * np.sin(p * 1.004) * np.exp(-q / .4)) * (1 - np.exp(-q / .0025))
+for at, m in friend["notes"]:
+    put(dry, 20 + at, blip(m), .17, -.45); put(wet, 20 + at, blip(m), .10, -.2)
+for at in friend["answers"]: # the dial, glass and steel, saying it back
+    x = ring([(hz(88), 1, .5), (hz(88) * 2.756, .3, .16), (hz(76), .5, .7)], 1.8); put(dry, 20 + at, x, .05, .3); put(wet, 20 + at, x, .06, .2)
+q = np.arange(int(3.4 * SR)) / SR; swish = filt(rng.standard_normal(len(q)), [180, 900], "bandpass") * (.55 + .45 * np.sin(2 * np.pi * np.cumsum(3.4 - 1.9 * np.clip((q - 2) / 1.4, 0, 1)) / SR)) * np.interp(q, [0, 1.2, 2.2, 3.4], [0, .8, 1, 0])
+put(dry, 23, swish, .10, -.5); put(wet, 23, swish, .06, -.5)
+for i in range(30): # a slow pulse under the last shot
+    at = 20 + i * .5; e = np.arange(int(.5 * SR)) / SR; m = 33 if at < 25 else 30 if at < 30.5 else 26 if at < 34 else 33
     put(dry, at, filt(sum(np.sin(2 * np.pi * hz(m) * k * e) / k for k in range(1, 8)), 520) * np.exp(-e / .16) * (1 - np.exp(-e / .004)), .15)
 # ---- a deep room
 n = int(3.4 * SR); e = np.arange(n) / SR

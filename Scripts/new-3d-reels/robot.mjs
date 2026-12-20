@@ -12,7 +12,7 @@ const car = (color, gloss = .8, flake = 0) => ({ material: "car-paint", finish: 
 const lamp = (color, brightness, beam = 0) => ({ material: "light", color, finish: { color, brightness, beam } });
 const L = {
   wood: null, tin: car("#2F8F8A", .78, .12), cream: car("#EFE3C8", .7), red: car("#C8321F", .82), dark: car("#15191B", .45), chrome: { material: "chrome" }, brass: { material: "anodized-aluminum", color: "#C9922E" },
-  inside: car("#8E2A1C", .35), glass: { material: "clear-glass" }, eye: lamp("#FFE9B8", 9, .55), red1: lamp("#FF4B32", 5), amber: lamp("#FFB02E", 5), green: lamp("#49E07B", 5), flame: lamp("#FFC25A", 16, 0),
+  inside: car("#8E2A1C", .35), glass: { material: "clear-glass" }, eye: lamp("#FFE9B8", 9, .55), red1: lamp("#FF4B32", 5), amber: lamp("#FFB02E", 5), green: lamp("#49E07B", 5), flame: lamp("#FFB04A", 50, 0),
   cake: { material: "soft-touch-plastic", color: "#8A5230" }, paper: { material: "paper", color: "#F3C9D3" }, icing: { material: "glossy-plastic", color: "#FFF3EC" }, candle: { material: "glossy-plastic", color: "#7CC7E8" },
   cloth1: { material: "fabric", color: "#3C4250" }, cloth2: { material: "fabric", color: "#7A3A34" }, cloth3: { material: "fabric", color: "#8F7B4A" }, cloth4: { material: "fabric", color: "#4A5A44" }, page: { material: "paper", color: "#EADFC8" },
   m1: car("#2E7BD6", .95), m2: car("#E0682E", .95), m3: car("#E8C53A", .95), rubber: { material: "rubber", color: "#1B1D1F" },

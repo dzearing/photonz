@@ -49,7 +49,7 @@ export const slabY = (xz, y0, y1) => [{ draw: "polygon", on: "air", points: woun
  *  starts as world up, so an upright axis carries radius across and a level one
  *  carries it up (toward the middle, from the ring's foot). */
 export const lathe = (profile, c = [0, 0, 0], axis = "y") => {
-  const r0 = Math.max(...profile.filter(Array.isArray).map((p) => p[0])), s = Math.SQRT1_2;
+  const r0 = Math.max(...profile.flatMap((p) => Array.isArray(p) ? [p[0]] : (p.arc ?? p.curve).map((q) => q[0]))), s = Math.SQRT1_2;
   const at = axis === "y" ? (a) => [c[0] + r0 * Math.sin(a), c[1], c[2] + r0 * Math.cos(a)]
     : axis === "z" ? (a) => [c[0] + r0 * Math.sin(a), c[1] - r0 * Math.cos(a), c[2]] : (a) => [c[0], c[1] - r0 * Math.cos(a), c[2] - r0 * Math.sin(a)];
   const path = [at(0), ...[1, 2, 3, 4].map((i) => ({ arc: [at((i - 0.5) * Math.PI / 2), at(i * Math.PI / 2)] }))];
@@ -71,9 +71,9 @@ export const gear = (teeth, root, tip, fat = 0.5) => Array.from({ length: teeth 
 // ---- a model --------------------------------------------------------------
 
 /** Builds `pieces` ({ name, group, steps | rings, arrange }) into one layer. */
-export async function build({ photonz, document, name, frame, pieces, seconds, log }) {
+export async function build({ photonz, document, layer, name, frame, pieces, seconds, log }) {
   const { call } = photonz;
-  let layer, failed = 0, calls = 0; const parts = {};
+  let failed = 0, calls = 0; const parts = {};
   const spare = (await call("new_video", { width: 320, height: 180, seconds: 2 })).json.video.id;
   const scratch = async (a) => (await call("model_solid", { document: spare, ...a })).json;
   await call("set_playhead", { document, seconds: 0 });

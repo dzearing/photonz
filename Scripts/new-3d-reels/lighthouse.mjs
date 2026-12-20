@@ -100,8 +100,8 @@ add("Beard", G, "beard", lathe([[0, .138], { curve: [[.016, .139], [.0255, .150]
 add("Hat", G, "coat", lathe([[0, .190], [.038, .1845], [.039, .1875], [.0262, .194], { curve: [[.025, .210], [.013, .217], [.001, .217]] }], c));
 add("Arm left", "Keeper left arm", "coat", tube([[KX - .022, KB + .137, KZ], [KX - .042, KB + .112, KZ + .010], [KX - .036, KB + .098, KZ + .062]], .0088));
 add("Hand left", "Keeper left arm", "skin", disc(.009, -.008, .008, [KX - .035, KB + .099, KZ + .070], "y", .004));
-add("Arm right", "Keeper right arm", "coat", tube([[KX + .022, KB + .137, KZ], [KX + .046, KB + .116, KZ + .004], [KX + .050, KB + .078, KZ + .012]], .0088));
-add("Hand right", "Keeper right arm", "skin", disc(.009, -.008, .008, [KX + .050, KB + .069, KZ + .014], "y", .004));
+add("Arm right", "Keeper right arm", "coat", tube([[KX + .018, KB + .130, KZ], [KX + .036, KB + .064, KZ + .004]], .0092)); // straight from the shoulder, so it waves without a wrong elbow
+add("Hand right", "Keeper right arm", "skin", disc(.009, -.008, .008, [KX + .038, KB + .056, KZ + .0045], "y", .004));
 
 if (s.mode === "build") {
   const document = (await call("new_video", { width: W, height: H, seconds: LENGTH })).json.video.id;

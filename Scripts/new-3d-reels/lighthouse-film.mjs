@@ -45,8 +45,8 @@ export async function film({ s, pieces, look, L, OY, FLOOR, KX, KZ, KB, BAR, LEN
   }
   // ---- the keeper comes out behind the second pass, and lifts a hand to us
   for (const p of ["Keeper", "Keeper left arm", "Keeper right arm"]) await key(p, "opacity", [[0, 0, "Hold"], [OUT, 100, "Hold"], [LENGTH, 100]]);
-  const shoulder = [KX + .022, KB + .137, KZ];
-  await key("Keeper right arm", "turn", [[0, 0, "Hold"], [27.6, 0, "cubic-bezier(0.4, 0, 0.2, 1)"], [28.7, 138, "Ease in out"], [29.1, 122, "Ease in out"], [29.5, 142, "Ease in out"], [29.9, 122, "Ease in out"], [30.3, 138, "Ease in out"], [31.4, 130]], { hinge: { from: shoulder, to: [shoulder[0] + .3, shoulder[1], shoulder[2] + 1] } });
+  const shoulder = [KX + .020, KB + .127, KZ];
+  await key("Keeper right arm", "turn", [[0, 0, "Hold"], [27.6, 0, "cubic-bezier(0.4, 0, 0.2, 1)"], [28.7, 128, "Ease in out"], [29.1, 108, "Ease in out"], [29.5, 132, "Ease in out"], [29.9, 108, "Ease in out"], [30.3, 130, "Ease in out"], [31.4, 118]], { hinge: { from: shoulder, to: [shoulder[0] + .3, shoulder[1], shoulder[2] + 1] } });
   log("keyed");
   // ---- the night
   const FRAME = { x: 0, y: -100, width: 1920, height: 1480 };

@@ -1,0 +1,5 @@
+{
+  "about": "What the lantern fish says: one list that keys its lure (watch-film.mjs) and plays its voice (watch-tune.py). Seconds into the last shot, a half second after the tick it answers, and a MIDI note.",
+  "notes": [[7, 76], [8.5, 76], [9, 81], [10.5, 73], [11, 76], [11.5, 81], [12.5, 85], [13, 83], [13.5, 81], [14.5, 76], [15, 81]],
+  "answers": [9.5, 12, 14, 15.5]
+}
