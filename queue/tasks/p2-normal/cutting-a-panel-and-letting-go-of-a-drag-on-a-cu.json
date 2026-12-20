@@ -4,12 +4,12 @@
   "goal": "After a door is cut from a smooth body, dragging the body stutters and letting go freezes the view for about half a second. Shaping a cut body should feel as quick as shaping one with no cuts.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 130,
+  "seq": 120,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T09:53:07.422Z",
-  "updated": "2026-12-20T02:15:12.890Z",
+  "updated": "2026-12-20T14:20:00.873Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while building panels and soft edges, 2026-12-19. A 2 m smooth body with one 4 mm door cut: while its top face is dragged a pass reaches 145 ms, and letting go holds the main thread for 0.46 s while the cut is worked out again at full detail (release probe). The time is ModelerFinisher.run on the main thread: thin, clip and refine in ModelerSheet, then measure. Ideas: keep the coarse pieces on screen and work the fine ones out off the main thread, swapping them in when ready; only redo the cuts whose stretch of surface moved. A several-door car body will be several times worse.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-20T02:15:12.889Z",
       "note": "Measured on the sports car body (2026-12-19): 38 cut calls, median 1.2 s, 114 s in all; the front bumper (9 lines round lamps and grilles) took 13.0 s, the engine cover with five slots 10.4 s, the roof with three window openings 9.0 s. Copying the body was another 0.9 s each time."
+    },
+    {
+      "t": "2026-12-20T14:20:00.872Z",
+      "note": "seq 130 -> 120"
     }
   ]
 }

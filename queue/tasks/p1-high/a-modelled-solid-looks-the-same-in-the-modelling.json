@@ -4,12 +4,12 @@
   "goal": "What a person sees while modelling is what they get in the finished picture or video, and modelling a big object stays smooth.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 380,
+  "seq": 350,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-13T22:53:36.833Z",
-  "updated": "2026-12-19T14:57:12.909Z",
+  "updated": "2026-12-20T14:19:59.706Z",
   "deps": [
     "the-modelling-view-shows-a-model-as-wireframe-sh"
   ],
@@ -68,6 +68,10 @@
     {
       "t": "2026-12-19T14:57:12.908Z",
       "note": "triage 2026-12-19: smooth bodies look faceted in the modelling view; two runners left it as rough in their audits on the same day (panels, car materials), so it is now in this checklist."
+    },
+    {
+      "t": "2026-12-20T14:19:59.705Z",
+      "note": "seq 380 -> 350"
     }
   ]
 }

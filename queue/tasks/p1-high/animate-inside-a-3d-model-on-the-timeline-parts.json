@@ -4,12 +4,12 @@
   "goal": "On a video, a person can key the parts of a model separately (a door swings open on its hinge, a roof lifts off, a drawer slides out) and key the numbers that made its shape (how far a face is pulled, how far a blend has grown, how round an edge is), so a model can build itself or come apart on screen. Materials and colours of a part can be keyed too.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 160,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-18T13:59:27.778Z",
+  "updated": "2026-12-20T14:19:58.637Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -116,6 +116,10 @@
     {
       "t": "2026-12-18T13:59:27.777Z",
       "note": "seq 60 -> 160"
+    },
+    {
+      "t": "2026-12-20T14:19:58.636Z",
+      "note": "seq 160 -> 130"
     }
   ],
   "started": "2026-12-16T12:18:24.638Z",

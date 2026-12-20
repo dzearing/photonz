@@ -4,12 +4,12 @@
   "goal": "The full suite runs before every commit and CLAUDE.md promises about 2 minutes, but on 2026-12-16 a warm run took 622 s (89 s of build, then about 8.9 minutes of tests: 17,141 in the main run, 1,687, 419, 113 and 54 in the others). Dozens of suites each report about 455 s because they wait on the same contended pool the whole run. Find where the time went since 2026-10-30 (123 to 128 s for 14,756 tests) and bring a warm run back to about 2 minutes without dropping coverage.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 550,
+  "seq": 510,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T23:46:58.997Z",
-  "updated": "2026-12-18T13:59:31.261Z",
+  "updated": "2026-12-20T14:20:00.440Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while timing the lean walk set (walk-testing-takes-minutes-not-hours-a-lean-set). The walk work added four quick tests; it did not cause this. Log of the run: suite phases print 'Test run with N tests ... passed after S seconds'.",
@@ -43,6 +43,10 @@
     {
       "t": "2026-12-18T13:59:31.260Z",
       "note": "seq 440 -> 550"
+    },
+    {
+      "t": "2026-12-20T14:20:00.439Z",
+      "note": "seq 550 -> 510"
     }
   ]
 }

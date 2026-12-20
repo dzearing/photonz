@@ -4,12 +4,12 @@
   "goal": "When the person leaves a note on a reel or picture, the loop should act on it. Today a note on a finished task is read only when someone happens across it, and a note on a task that is waiting for that very note is written to its log while the task goes on waiting. Either one should become work straight away.",
   "epic": "unmanned-loop",
   "priority": "p1-high",
-  "seq": 560,
+  "seq": 520,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-03T13:37:35.032Z",
-  "updated": "2026-12-19T14:57:24.432Z",
+  "updated": "2026-12-20T14:20:00.492Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen twice: 2026-12-02, the 'REALLY blurry' note on the slow zoom reel landed 38 minutes after its task closed and was found by the digest 7 hours later; 2026-12-03, the 'huge glitch around 4s' note on 'Floating 3D at full size' (task screen-recordings-sit-on-a-designed-backdrop-no, closed) at 02:03Z was found by the digest at 13:35Z and filed as a-transition-between-framed-recordings-never-fla. Notes come in through queue/listening/notes.jsonl with taskOpen false; the dashboard writes a USER NOTE line on the task's log. The intake skill says closed tasks' notes are read at the start of a session, and there may be no session. Options: the go loop, between tasks, files each new taskOpen:false note as a p1 task from the user with the note and its attachment in the notes (the intake contract), or the manager pass does it; either way the note is marked handled so it is filed once.\n\nWidened by triage 2026-12-19. The 3D ad (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece) is blocked waiting for the person's notes on draft 3, and its own log says nothing returns it but a decision card. Read in the code, not run: serveFeedback in docs/design/mocks/dev-server.mjs counts a blocked task as open, logs the note and tells the person 'Sent to the task working on this', but sets a task back to pending only for a Listen note on a finished task.",
@@ -88,6 +88,14 @@
     {
       "t": "2026-12-19T14:57:24.431Z",
       "note": "seq 770 -> 560"
+    },
+    {
+      "t": "2026-12-20T14:12:15.811Z",
+      "note": "triage 2026-12-20: a live case. Draft 4 of the 3D ad (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece) is blocked on the user's notes with no card, and its own log says nothing but an answer returns it."
+    },
+    {
+      "t": "2026-12-20T14:20:00.491Z",
+      "note": "seq 560 -> 520"
     }
   ]
 }

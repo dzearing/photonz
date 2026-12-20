@@ -25016,7 +25016,7 @@
 {"t":"2026-12-16T13:25:40.561Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
 {"t":"2026-12-16T13:25:54.660Z","ev":"task_note","id":"big-models-stay-workable-a-parts-list-to-browse"}
 {"t":"2026-12-16T13:26:42.654Z","ev":"digest","file":"2026-12-16.md"}
-{"t":"2026-12-16T13:27:01.129Z","ev":"task_started","id":"follow-path-blends-from-one-shape-into-another-a","title":"Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one","priority":"p1-high","repeats":1,"until":"2026-12-16T13:27:01.129Z","rolledUp":true}
+{"t":"2026-12-16T13:27:01.129Z","ev":"task_started","id":"follow-path-blends-from-one-shape-into-another-a","title":"Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one","priority":"p1-high","repeats":2,"until":"2026-12-16T15:12:40.276Z","rolledUp":true}
 {"t":"2026-12-16T14:55:04.551Z","ev":"task_created","id":"a-modelled-solid-placed-on-the-canvas-under-the","priority":"p2-normal","title":"A modelled solid placed on the canvas under the real light sits inside its own layer box"}
 {"t":"2026-12-16T14:55:39.814Z","ev":"task_walks","id":"follow-path-blends-from-one-shape-into-another-a","walks":["modeler-follow-path-blend-walk","modeler-blend-test-set-walk","modeler-follow-path-wedge-walk","modeler-blend-edge-ends-walk"]}
 {"t":"2026-12-16T14:55:39.905Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
@@ -25024,7 +25024,6 @@
 {"t":"2026-12-16T14:56:22.348Z","ev":"task_pending","id":"follow-path-blends-from-one-shape-into-another-a","from":"in_progress","note":"Slice 4 landed in 6484361c6: lines and curves as ends (wedge, flat quad, twisted panel, line-to-arch and curve-to-curve sheets), by hand and for agents, walks green, brief canopy-sheet passes, full suite green, audit updated. Still open: reshaping end shapes after the blend at 60 fps with a seam marker, a custom ease curve with a picture per ease, holes."}
 {"t":"2026-12-16T15:10:20.571Z","ev":"task_note","id":"a-60-frame-a-second-recording-edits-and-exports"}
 {"t":"2026-12-16T15:12:40.063Z","ev":"slice_pass","walks":11,"passed":10,"failed":1,"seconds":491,"of":1333,"couldNotRun":0,"timedOut":false,"rotating":true,"from":235,"to":237,"moved":2}
-{"t":"2026-12-16T15:12:40.276Z","ev":"task_started","id":"follow-path-blends-from-one-shape-into-another-a","title":"Follow Path blends from one shape into another: a square at one end becomes a circle at the other, and a panel's flat edge flows smoothly into a curved one","priority":"p1-high"}
 {"t":"2026-12-16T15:13:10.004Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-16T16:08:43.710Z","ev":"task_walks","id":"follow-path-blends-from-one-shape-into-another-a","walks":["modeler-follow-path-blend-walk","modeler-blend-test-set-walk","modeler-follow-path-wedge-walk","modeler-blend-edge-ends-walk","modeler-blend-ease-walk"]}
 {"t":"2026-12-16T16:09:37.558Z","ev":"task_created","id":"walks-film-real-usage-a-walk-can-record-the-prob","priority":"p1-high","title":"Walks film real usage: a walk can record the probe's window as a video across any stretch of steps, with human-paced drags and a visible pointer, and the last day's modeler work is cut into a reel from that footage"}
@@ -25032,7 +25031,7 @@
 {"t":"2026-12-16T16:16:59.140Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
 {"t":"2026-12-16T16:16:59.241Z","ev":"task_note","id":"follow-path-blends-from-one-shape-into-another-a"}
 {"t":"2026-12-16T16:17:35.485Z","ev":"task_done","id":"follow-path-blends-from-one-shape-into-another-a","from":"in_progress","note":"Five slices landed (5d672e5f8, 97528eca6, 96262fb73, 6484361c6, fe22a0b28). This last one: a blend's end shapes drag after the blend (Select shows every shape's points where drawn; the tube follows live; one undo; 1.24 ms a move built -O), and the blend curve can be drawn (right-click Blend > Draw a Curve, agents ease [x1,y1,x2,y2]) with a real-light picture of the same blend under each curve. Fixed the real light renderer drawing a stale mesh for blends differing only in their curve. Verified: ModelerBlendReshapeTests, ModelerBlendCurveTests, LitMeshShapeKeyTests, perf test, walks modeler-follow-path-blend-walk and modeler-blend-ease-walk green at Next defaults, model-eval brief square-holds-then-flares-round passes from the skill alone, full Scripts/test.sh green. Audit: queue/audits/2026-12-16-follow-path-blends-reshape-ends-and-draw-a-curve.json."}
-{"t":"2026-12-16T16:29:02.489Z","ev":"task_started","id":"walks-film-real-usage-a-walk-can-record-the-prob","title":"Walks film real usage: a walk can record the probe's window as a video across any stretch of steps, with human-paced drags and a visible pointer, and the last day's modeler work is cut into a reel from that footage","priority":"p1-high"}
+{"t":"2026-12-16T16:29:02.489Z","ev":"task_started","id":"walks-film-real-usage-a-walk-can-record-the-prob","title":"Walks film real usage: a walk can record the probe's window as a video across any stretch of steps, with human-paced drags and a visible pointer, and the last day's modeler work is cut into a reel from that footage","priority":"p1-high","repeats":1,"until":"2026-12-16T16:29:02.489Z","rolledUp":true}
 {"t":"2026-12-16T17:50:58.001Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-16T17:50:58.091Z","ev":"task_note","id":"animate-inside-a-3d-model-on-the-timeline-parts"}
 {"t":"2026-12-16T17:50:58.180Z","ev":"task_walks","id":"walks-film-real-usage-a-walk-can-record-the-prob","walks":["modeler-day-footage-walk"]}
@@ -25045,7 +25044,7 @@
 {"t":"2026-12-16T18:08:56.124Z","ev":"task_note","id":"walks-film-real-usage-a-walk-can-record-the-prob"}
 {"t":"2026-12-16T18:09:05.879Z","ev":"task_done","id":"walks-film-real-usage-a-walk-can-record-the-prob","from":"in_progress","note":"Walk steps filmStart/filmStop film the probe's window to MP4 at full Retina size with a drawn pointer and press ring; seconds on pointer steps (and every pointer step while a take rolls) glide at a hand's pace; filmStop fails a take on a stall over 100 ms, a blank or half drawn frame or a pointer jump over 40 px. Proven by modeler-day-footage-walk (clean in focus-drill) and seven shot walks in Scripts/playtest/reels; the 53.8 s reel 'One day in the modeler, filmed (draft 3)' is on the Reels page, floors in the audit. WalkFootageTests + full Scripts/test.sh green."}
 {"t":"2026-12-16T18:09:52.490Z","ev":"task_created","id":"the-app-crashed-in-closure-1-in-playtestwalkcame","priority":"p1-high","title":"The app crashed in closure #1 in PlaytestWalkCamera.start"}
-{"t":"2026-12-16T18:10:07.073Z","ev":"task_started","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","title":"Soften any edge in one step: bevel or round one edge or many, and add more later","priority":"p1-high"}
+{"t":"2026-12-16T18:10:07.073Z","ev":"task_started","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","title":"Soften any edge in one step: bevel or round one edge or many, and add more later","priority":"p1-high","repeats":1,"until":"2026-12-16T18:10:07.073Z","rolledUp":true}
 {"t":"2026-12-16T18:10:32.490Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-16T18:49:40.407Z","ev":"task_created","id":"follow-path-from-a-line-to-a-square-makes-a-true","priority":"p1-high","title":"Follow Path from a line to a square makes a true wedge: each corner of the square runs to an end of the line"}
 {"t":"2026-12-16T18:49:40.551Z","ev":"task_resequenced","id":"follow-path-from-a-line-to-a-square-makes-a-true","from":365,"to":0.05}
@@ -25070,7 +25069,7 @@
 {"t":"2026-12-16T20:16:01.245Z","ev":"task_note","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab"}
 {"t":"2026-12-16T20:16:45.647Z","ev":"task_pending","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":"in_progress","note":"Straight-edge Bevel landed (101f0c3b7). Left pending: curved and swept edges, curved-panel seams, a size that changes along an edge, test (i), the roof-ridge handle picture, and 60 fps on 200 faces (282 ms debug today). See log."}
 {"t":"2026-12-16T20:30:08.864Z","ev":"slice_pass","walks":11,"passed":10,"failed":1,"seconds":491,"of":1333,"couldNotRun":0,"timedOut":false,"rotating":true,"from":235,"to":237,"moved":2}
-{"t":"2026-12-16T20:30:09.079Z","ev":"task_started","id":"follow-path-from-a-line-to-a-square-makes-a-true","title":"Follow Path from a line to a square makes a true wedge: each corner of the square runs to an end of the line","priority":"p1-high"}
+{"t":"2026-12-16T20:30:09.079Z","ev":"task_started","id":"follow-path-from-a-line-to-a-square-makes-a-true","title":"Follow Path from a line to a square makes a true wedge: each corner of the square runs to an end of the line","priority":"p1-high","repeats":1,"until":"2026-12-16T20:30:09.079Z","rolledUp":true}
 {"t":"2026-12-16T20:30:38.230Z","ev":"task_created","id":"walk-testing-takes-minutes-not-hours-a-lean-set","priority":"p1-high","title":"Walk testing takes minutes, not hours: a lean set that runs in under 15 minutes and still catches what breaks"}
 {"t":"2026-12-16T20:30:38.392Z","ev":"task_resequenced","id":"walk-testing-takes-minutes-not-hours-a-lean-set","from":4120,"to":0.01}
 {"t":"2026-12-16T20:36:25.994Z","ev":"task_note","id":"follow-path-from-a-line-to-a-square-makes-a-true"}
@@ -25087,7 +25086,7 @@
 {"t":"2026-12-16T22:07:32.756Z","ev":"loop_reloaded","from":"0e9d87d7865c","to":"7259601e3364"}
 {"t":"2026-12-16T22:07:32.917Z","ev":"loop_started","pid":8405}
 {"t":"2026-12-16T22:07:32.970Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
-{"t":"2026-12-16T22:07:33.257Z","ev":"task_started","id":"walk-testing-takes-minutes-not-hours-a-lean-set","title":"Walk testing takes minutes, not hours: a lean set that runs in under 15 minutes and still catches what breaks","priority":"p1-high"}
+{"t":"2026-12-16T22:07:33.257Z","ev":"task_started","id":"walk-testing-takes-minutes-not-hours-a-lean-set","title":"Walk testing takes minutes, not hours: a lean set that runs in under 15 minutes and still catches what breaks","priority":"p1-high","repeats":1,"until":"2026-12-16T22:07:33.257Z","rolledUp":true}
 {"t":"2026-12-16T22:38:12.572Z","ev":"task_note","id":"walks-that-fail-in-the-full-sweep-28"}
 {"t":"2026-12-16T22:41:11.231Z","ev":"task_note","id":"walk-testing-takes-minutes-not-hours-a-lean-set"}
 {"t":"2026-12-16T22:41:11.321Z","ev":"task_note","id":"walk-testing-takes-minutes-not-hours-a-lean-set"}
@@ -25110,7 +25109,7 @@
 {"t":"2026-12-17T00:12:01.890Z","ev":"task_note","id":"folding-a-section-that-lets-the-panel-fit-again"}
 {"t":"2026-12-17T00:12:01.937Z","ev":"task_note","id":"a-picked-transition-shows-its-own-settings-in-th"}
 {"t":"2026-12-17T00:12:02.004Z","ev":"walk_check","walks":46,"of":46,"passed":43,"failed":3,"crashed":0,"deferred":0,"couldNotRun":0,"seconds":767,"walkSeconds":760,"timedOut":false,"head":"282289c33c9d61f6b7acbe44501d2f5afebf7709"}
-{"t":"2026-12-17T00:12:02.210Z","ev":"task_started","id":"an-inner-glow-on-a-shape-with-no-fill-glows-insi","title":"An inner glow on a shape with no fill glows inside the shape's outline, the way it does with a fill","priority":"p1-high"}
+{"t":"2026-12-17T00:12:02.210Z","ev":"task_started","id":"an-inner-glow-on-a-shape-with-no-fill-glows-insi","title":"An inner glow on a shape with no fill glows inside the shape's outline, the way it does with a fill","priority":"p1-high","repeats":1,"until":"2026-12-17T00:12:02.210Z","rolledUp":true}
 {"t":"2026-12-17T00:16:17.113Z","ev":"task_note","id":"an-inner-glow-on-a-shape-with-no-fill-glows-insi"}
 {"t":"2026-12-17T00:47:15.324Z","ev":"task_walks","id":"an-inner-glow-on-a-shape-with-no-fill-glows-insi","walks":[]}
 {"t":"2026-12-17T00:47:15.405Z","ev":"task_note","id":"an-inner-glow-on-a-shape-with-no-fill-glows-insi"}
@@ -25119,7 +25118,7 @@
 {"t":"2026-12-17T01:00:32.165Z","ev":"task_note","id":"folding-a-section-that-lets-the-panel-fit-again"}
 {"t":"2026-12-17T01:00:32.215Z","ev":"task_note","id":"a-picked-transition-shows-its-own-settings-in-th"}
 {"t":"2026-12-17T01:00:32.277Z","ev":"walk_check","walks":46,"of":46,"passed":43,"failed":3,"crashed":0,"deferred":0,"couldNotRun":0,"seconds":770,"walkSeconds":757,"timedOut":false,"head":"bf2669d24979a16d57a513cdc5f08c1dd2682e10"}
-{"t":"2026-12-17T01:00:32.476Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
+{"t":"2026-12-17T01:00:32.476Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high","repeats":6,"until":"2026-12-17T11:10:05.864Z","rolledUp":true}
 {"t":"2026-12-17T01:23:42.521Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-17T01:58:08.371Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T02:18:17.566Z","ev":"task_walks","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","walks":["modeler-units-walk"]}
@@ -25131,13 +25130,11 @@
 {"t":"2026-12-17T03:03:13.417Z","ev":"task_note","id":"folding-a-section-that-lets-the-panel-fit-again"}
 {"t":"2026-12-17T03:03:13.466Z","ev":"task_note","id":"a-picked-transition-shows-its-own-settings-in-th"}
 {"t":"2026-12-17T03:03:13.531Z","ev":"walk_check","walks":46,"of":46,"passed":43,"failed":3,"crashed":0,"deferred":0,"couldNotRun":0,"seconds":765,"walkSeconds":756,"timedOut":false,"head":"d83af977150ffa787eb9f81fee179c5a86d12626"}
-{"t":"2026-12-17T03:03:13.732Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
 {"t":"2026-12-17T03:03:34.412Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T03:05:30.618Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-17T04:07:32.142Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-17T04:07:32.227Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 2 (photo materials) shipped in 11b7217fb; displacement, realism score, speed and size measures, drag-in, eval brief and reel remain"}
 {"t":"2026-12-17T04:17:30.465Z","ev":"walk_check","walks":46,"of":46,"passed":43,"failed":3,"crashed":0,"deferred":0,"couldNotRun":0,"seconds":765,"walkSeconds":756,"timedOut":false,"head":"d83af977150ffa787eb9f81fee179c5a86d12626"}
-{"t":"2026-12-17T04:17:30.682Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
 {"t":"2026-12-17T04:17:52.676Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T04:19:58.498Z","ev":"task_created","id":"materials-never-visibly-repeat-and-come-at-true","priority":"p1-high","title":"Materials never visibly repeat and come at true size: every board, stone and photo surface varies like the real thing, wood first"}
 {"t":"2026-12-17T04:19:58.641Z","ev":"task_resequenced","id":"materials-never-visibly-repeat-and-come-at-true","from":365,"to":0.205}
@@ -25150,7 +25147,7 @@
 {"t":"2026-12-17T05:38:17.706Z","ev":"loop_reloaded","from":"edd27727a8e3","to":"246ce256e514"}
 {"t":"2026-12-17T05:38:17.849Z","ev":"loop_started","pid":8405}
 {"t":"2026-12-17T05:38:17.901Z","ev":"loop_awake","held":true,"pid":8415,"screenLocked":false}
-{"t":"2026-12-17T05:38:18.190Z","ev":"task_started","id":"materials-never-visibly-repeat-and-come-at-true","title":"Materials never visibly repeat and come at true size: every board, stone and photo surface varies like the real thing, wood first","priority":"p1-high"}
+{"t":"2026-12-17T05:38:18.190Z","ev":"task_started","id":"materials-never-visibly-repeat-and-come-at-true","title":"Materials never visibly repeat and come at true size: every board, stone and photo surface varies like the real thing, wood first","priority":"p1-high","repeats":1,"until":"2026-12-17T05:38:18.190Z","rolledUp":true}
 {"t":"2026-12-17T05:38:38.807Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T05:42:48.705Z","ev":"task_note","id":"materials-never-visibly-repeat-and-come-at-true"}
 {"t":"2026-12-17T05:57:15.014Z","ev":"task_note","id":"materials-never-visibly-repeat-and-come-at-true"}
@@ -25158,7 +25155,7 @@
 {"t":"2026-12-17T07:28:32.276Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
 {"t":"2026-12-17T07:49:11.361Z","ev":"task_done_refused","id":"materials-never-visibly-repeat-and-come-at-true","mockDifferences":[{"audit":"2026-12-16-materials-never-visibly-repeat-and-come-at-true.json","line":8}]}
 {"t":"2026-12-17T07:49:39.883Z","ev":"task_done","id":"materials-never-visibly-repeat-and-come-at-true","from":"in_progress","note":"Landed e770fe199. Boards made by code: solid 3D lattice, each board its own length (stagger 15 cm) and cut of grain, every face. Photos laid in random patches (whole-pixel offsets, rows/tiles kept on their grid). True size per material; Pattern > Vary saved as seed; new grain argument in the skill. Repeat before/after: wood photo 1.003 -> 0.105, stone 1.005 -> 0.040, boards 0.459 -> 0.269, laminate 1.003 -> 0.565 that is only its row joints (0.03 above its row; standout measure added and tested). Sharpness within 2.3%, render +4 to +6%, app growth ~35 KB source. Audit queue/audits/2026-12-16-materials-never-visibly-repeat-and-come-at-true.json, reel 2026-12-17-floors-that-never-repeat.mp4. Wood realism (pine-like vs oak) logged on realistic-wood-species-grain-cuts-and-finishes-p; frame members can show a board joint across them (logged here). CI not claimed: main is red on another task."}
-{"t":"2026-12-17T07:50:05.484Z","ev":"task_started","id":"realistic-wood-species-grain-cuts-and-finishes-p","title":"Realistic wood: species, grain, cuts and finishes, plank and parquet floors in every common pattern, beams and frames","priority":"p1-high"}
+{"t":"2026-12-17T07:50:05.484Z","ev":"task_started","id":"realistic-wood-species-grain-cuts-and-finishes-p","title":"Realistic wood: species, grain, cuts and finishes, plank and parquet floors in every common pattern, beams and frames","priority":"p1-high","repeats":1,"until":"2026-12-17T07:50:05.484Z","rolledUp":true}
 {"t":"2026-12-17T07:50:34.123Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T09:02:06.390Z","ev":"task_walks","id":"realistic-wood-species-grain-cuts-and-finishes-p","walks":[]}
 {"t":"2026-12-17T09:02:39.314Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
@@ -25166,15 +25163,12 @@
 {"t":"2026-12-17T09:02:39.479Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
 {"t":"2026-12-17T09:02:39.561Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
 {"t":"2026-12-17T09:02:57.592Z","ev":"task_pending","id":"realistic-wood-species-grain-cuts-and-finishes-p","from":"in_progress","note":"Slice 1 shipped in aeab4912c: 15 species, four cuts, knots and figure in the shader, set_model, read_document, the Pattern menu and the skill; audit queue/audits/2026-12-17-realistic-wood-species-and-cuts.json. Open: finishes, floor layouts, beam grain and mitres, app size before and after, blind-pick realism, room renders, reel."}
-{"t":"2026-12-17T09:03:27.332Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
 {"t":"2026-12-17T09:03:54.293Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T09:54:53.948Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-17T09:55:18.860Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 4 shipped in a92967db1: a photo dropped on a model becomes its material (picked face or whole model; empty space still makes a blueprint), and model_solid lays pattern/turn/shift. Not reached yet: the blind realism score (6 of 10 pairs at chance), dragging on a face to move a pattern, and the short reel."}
-{"t":"2026-12-17T10:09:26.160Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
 {"t":"2026-12-17T11:04:13.916Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-17T11:04:14.002Z","ev":"task_walks","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","walks":["modeler-units-walk"]}
 {"t":"2026-12-17T11:04:14.086Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 5 shipped in ddcd5bb5a: drag a face to slide its pattern, Shift drag to turn it (Position Pattern, right-click or Edit > Tools). Still not reached: the blind realism score (6 of 10 pairs at chance, today's finishes scored first) and the short reel."}
-{"t":"2026-12-17T11:10:05.864Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
 {"t":"2026-12-17T11:35:27.686Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
 {"t":"2026-12-17T11:35:27.771Z","ev":"task_note","id":"architectural-surfaces-textured-painted-walls-ma"}
 {"t":"2026-12-17T12:23:29.750Z","ev":"task_created","id":"deep-relief-cut-into-a-model-draws-no-black-sliv","priority":"p2-normal","title":"Deep relief cut into a model draws no black slivers along its joints under a low sun"}
@@ -25329,7 +25323,7 @@
 {"t":"2026-12-17T13:25:09.244Z","ev":"task_resequenced","id":"claude-md-says-one-thing-about-when-the-walk-che","from":4100,"to":760}
 {"t":"2026-12-17T13:25:22.887Z","ev":"triage","summary":"dropped 6 (1 unreproduced p1 crash from a runner build, 4 tasks about retired walks folded into the standing walk task, 1 moot sweep-count bug), moved 1 (slow test suite p2->p1), filed 1 (rules disagree on the walk check), retitled 1, acceptance added to 2 (wood species differ in more than colour; the panel says whose look it shows), folded 6 findings into open tasks, reset 0, renumbered 127 open tasks to clean steps of 10"}
 {"t":"2026-12-17T13:26:12.662Z","ev":"digest","file":"2026-12-17.md"}
-{"t":"2026-12-17T13:26:34.185Z","ev":"task_started","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","title":"A reel of a highly detailed sports car being built and textured in the modeler, start to finish, with today's tools","priority":"p1-high"}
+{"t":"2026-12-17T13:26:34.185Z","ev":"task_started","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","title":"A reel of a highly detailed sports car being built and textured in the modeler, start to finish, with today's tools","priority":"p1-high","repeats":1,"until":"2026-12-17T13:26:34.185Z","rolledUp":true}
 {"t":"2026-12-17T13:31:14.272Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
 {"t":"2026-12-17T14:24:16.984Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
 {"t":"2026-12-17T14:30:39.023Z","ev":"task_created","id":"rendered-light-is-smooth-no-static-or-speckle-on","priority":"p1-high","title":"Rendered light is smooth: no static or speckle on floors, walls, glass or paint, in drafts and in final exports"}
@@ -25374,7 +25368,7 @@
 {"t":"2026-12-17T16:29:35.723Z","ev":"task_note","id":"car-materials-and-studio-light-clear-coat-metall"}
 {"t":"2026-12-17T16:29:35.807Z","ev":"task_resequenced","id":"car-materials-and-studio-light-clear-coat-metall","from":220,"to":0.069}
 {"t":"2026-12-17T16:30:32.535Z","ev":"task_pending","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","from":"in_progress","note":"Back to pending behind the tools draft 3 needs, as the user's draft 2 note asks (release refused: the task was not held). Draft 2 posted and judged: queue/reels/2026-12-17-a-sports-car-built-in-the-modeler-draft-2.mp4. Audit queue/audits/2026-12-17-sports-car-build-reel.json has the build diary and draft3Plan (the user's six points). Draft 3 waits on a-model-stands-on-the-floor-in-one-shared-3d-wor (0.065, camera in the floor world so rotationX stays 0), smooth-bodies-shade-smoothly-no-bands-or-ridges (0.066), smooth-modelling-by-shaping-a-cage-subdivision-s (0.067), surfaces-from-curves-blend-through-cross-section (0.0675), panels-and-soft-edges-split-a-surface-along-a-cu (0.068). Build code: Scripts/sports-car-reel.mjs (TIP at line 35 must go) and Scripts/sports-car/. Seats, dash, mirrors and see-through glass need no new tool."}
-{"t":"2026-12-17T16:31:05.511Z","ev":"task_started","id":"a-rounded-edge-is-the-edges-you-see-clicking-the","title":"A rounded edge is the edges you see: clicking the round picks its real edges, and lines snap to their ends and middles, never to the old sharp corner floating in space","priority":"p1-high"}
+{"t":"2026-12-17T16:31:05.511Z","ev":"task_started","id":"a-rounded-edge-is-the-edges-you-see-clicking-the","title":"A rounded edge is the edges you see: clicking the round picks its real edges, and lines snap to their ends and middles, never to the old sharp corner floating in space","priority":"p1-high","repeats":1,"until":"2026-12-17T16:31:05.511Z","rolledUp":true}
 {"t":"2026-12-17T16:46:49.880Z","ev":"task_note","id":"a-rounded-edge-is-the-edges-you-see-clicking-the"}
 {"t":"2026-12-17T17:04:38.744Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T17:22:58.148Z","ev":"task_note","id":"a-rounded-edge-is-the-edges-you-see-clicking-the"}
@@ -25383,7 +25377,7 @@
 {"t":"2026-12-17T17:36:22.536Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T17:36:40.411Z","ev":"task_walks","id":"a-rounded-edge-is-the-edges-you-see-clicking-the","walks":["modeler-bevel-walk"]}
 {"t":"2026-12-17T17:36:54.057Z","ev":"task_done","id":"a-rounded-edge-is-the-edges-you-see-clicking-the","from":"in_progress","note":"Clicking a round's lines picks those lines (lit where they are drawn, Properties 'Top edge of round' with real ends, Soften controls intact); the strip picks the round; a corner patch picks the rounds meeting there; every tool snaps to the round's corners, middles (true curve) and lines, never the old sharp corner. Core: ModelerSoften (tagged lines, face outlines), ModelerPicker/Inference, ModelerSession.pickedParts, ModelerPickMarks, ModelerPickFacts. 17 unit tests (ModelerSoftPickingTests); reproduced on the old code first; verified live in the probe with real captures; modeler-bevel-walk ok; full suite green but for a ModelerFuzzTests count floor that passed on re-run (folded into the CI task). Audit 2026-12-17-a-rounded-edge-is-the-edges-you-see-clicking-the.json."}
-{"t":"2026-12-17T17:43:14.167Z","ev":"task_started","id":"rounded-edges-survive-push-pull-pushing-a-face-k","title":"Rounded edges survive push-pull: pushing a face keeps every round, and the solid never tears","priority":"p1-high"}
+{"t":"2026-12-17T17:43:14.167Z","ev":"task_started","id":"rounded-edges-survive-push-pull-pushing-a-face-k","title":"Rounded edges survive push-pull: pushing a face keeps every round, and the solid never tears","priority":"p1-high","repeats":1,"until":"2026-12-17T17:43:14.167Z","rolledUp":true}
 {"t":"2026-12-17T17:43:36.423Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T18:25:42.589Z","ev":"task_note","id":"rounded-edges-survive-push-pull-pushing-a-face-k"}
 {"t":"2026-12-17T18:25:42.690Z","ev":"task_note","id":"rounded-edges-survive-push-pull-pushing-a-face-k"}
@@ -25392,7 +25386,7 @@
 {"t":"2026-12-17T18:48:56.652Z","ev":"task_note","id":"rounded-edges-survive-push-pull-pushing-a-face-k"}
 {"t":"2026-12-17T18:48:56.741Z","ev":"task_walks","id":"rounded-edges-survive-push-pull-pushing-a-face-k","walks":[]}
 {"t":"2026-12-17T18:53:32.862Z","ev":"task_done","id":"rounded-edges-survive-push-pull-pushing-a-face-k","from":"in_progress","note":"Rounds now survive push-pull: a pushed face carries its rounds, lengthened edges stay round end to end, split edges keep the round on both halves, new sides are sharp, a round with no room is taken off with a toast (Dropped 4 bevels: too short), and a solid whose rounds all failed draws sharp instead of vanishing. Commit 1ac0d05e1; ModelerRoundsThroughPushTests (8, each failing on the old code); verified in the probe (strip push, undo/redo, hand push of a bevelled front, push too far); audit queue/audits/2026-12-17-rounded-edges-survive-push-pull-pushing-a-face-k.json. Full suite green."}
-{"t":"2026-12-17T18:54:26.464Z","ev":"task_started","id":"the-modeler-holds-up-when-tools-are-combined-eve","title":"The modeler holds up when tools are combined: every basic tool on every kind of solid, tested together, before anything new is built","priority":"p1-high"}
+{"t":"2026-12-17T18:54:26.464Z","ev":"task_started","id":"the-modeler-holds-up-when-tools-are-combined-eve","title":"The modeler holds up when tools are combined: every basic tool on every kind of solid, tested together, before anything new is built","priority":"p1-high","repeats":1,"until":"2026-12-17T18:54:26.464Z","rolledUp":true}
 {"t":"2026-12-17T18:54:46.407Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-17T20:02:43.852Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
 {"t":"2026-12-17T20:22:35.633Z","ev":"task_note","id":"soften-any-edge-in-one-step-bevel-or-round-one-e"}
@@ -25402,7 +25396,7 @@
 {"t":"2026-12-17T23:05:27.322Z","ev":"task_walks","id":"the-modeler-holds-up-when-tools-are-combined-eve","walks":[]}
 {"t":"2026-12-17T23:05:27.407Z","ev":"task_note","id":"the-modeler-holds-up-when-tools-are-combined-eve"}
 {"t":"2026-12-17T23:06:14.270Z","ev":"task_done","id":"the-modeler-holds-up-when-tools-are-combined-eve","from":"in_progress","note":"Combination matrix (52 rows, 494 cells: 0 wrong) and 1,008 seeded random runs (0 wrong) check every basic tool on every other's result; 14 shrunk regressions; fixes to triangulation, cylinder sides, rounds through newFace pushes, overlap welding, round-tearing steps refused, bevel snap. Two gaps filed (offset on curved-sided flat faces, tools on sweeps), one folded into soften. Rule in runner-prompt.md. Missed: the suite takes about 12 s alone (55 s CPU), not under 10; weighed 12.1 s in test-weights.tsv. Audit: queue/audits/2026-12-17-the-modeler-holds-up-when-tools-are-combined-eve.json. Pushed dfa1174a5."}
-{"t":"2026-12-17T23:06:51.597Z","ev":"task_started","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","title":"Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube","priority":"p1-high"}
+{"t":"2026-12-17T23:06:51.597Z","ev":"task_started","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","title":"Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube","priority":"p1-high","repeats":1,"until":"2026-12-17T23:06:51.597Z","rolledUp":true}
 {"t":"2026-12-17T23:51:44.761Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
 {"t":"2026-12-17T23:51:44.847Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
 {"t":"2026-12-18T00:41:42.361Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
@@ -25410,14 +25404,14 @@
 {"t":"2026-12-18T00:41:42.533Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
 {"t":"2026-12-18T00:41:42.620Z","ev":"task_walks","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","walks":[]}
 {"t":"2026-12-18T00:41:42.704Z","ev":"task_pending","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","from":"in_progress","note":"Camera-only orbit landed: moves reach the camera at 120 a second on the cube (was 65-85). Still open: one 40-120 ms system wait early in the first gesture, and the 254-part car not yet measured."}
-{"t":"2026-12-18T00:42:42.678Z","ev":"task_started","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","title":"Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube","priority":"p1-high"}
+{"t":"2026-12-18T00:42:42.678Z","ev":"task_started","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","title":"Orbiting a model is a true 120 fps on a ProMotion display: no lag turning even a simple rounded cube","priority":"p1-high","repeats":1,"until":"2026-12-18T00:42:42.678Z","rolledUp":true}
 {"t":"2026-12-18T00:43:08.959Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-18T01:11:55.727Z","ev":"task_created","id":"find-out-what-stops-the-modelling-view-for-a-ten","priority":"p2-normal","title":"Find out what stops the modelling view for a tenth of a second early in the first orbit"}
 {"t":"2026-12-18T01:12:08.015Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
 {"t":"2026-12-18T01:12:08.105Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
 {"t":"2026-12-18T01:12:08.195Z","ev":"task_note","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio"}
 {"t":"2026-12-18T01:12:08.294Z","ev":"task_done","id":"orbiting-a-model-is-a-true-120-fps-on-a-promotio","from":"in_progress","note":"Orbit, pan and zoom move only the camera (landed in ade21cc7f): 118-120 fps delivered on the user's rounded cube and on a 256-part model (was 65-85 moves a second), input to glass p99 12-18 ms. Measured with probe walks saved under queue/audits/2026-12-17-orbit-120-fps-*-walk.json; audit queue/audits/2026-12-17-orbit-120-fps.json. Left: one 50-130 ms system-side stall ~2.7 s after the first move of a session and 0-4 dropped frames per 5 s after it, filed p2 as find-out-what-stops-the-modelling-view-for-a-ten."}
-{"t":"2026-12-18T01:12:53.098Z","ev":"task_started","id":"the-side-pane-is-never-clipped-it-keeps-a-sensib","title":"The side pane is never clipped: it keeps a sensible minimum width, the window cannot be made narrower than it needs, and every control in it fits","priority":"p1-high"}
+{"t":"2026-12-18T01:12:53.098Z","ev":"task_started","id":"the-side-pane-is-never-clipped-it-keeps-a-sensib","title":"The side pane is never clipped: it keeps a sensible minimum width, the window cannot be made narrower than it needs, and every control in it fits","priority":"p1-high","repeats":1,"until":"2026-12-18T01:12:53.098Z","rolledUp":true}
 {"t":"2026-12-18T01:27:41.569Z","ev":"task_created","id":"edges-that-close-an-area-make-a-face-sketchup-st","priority":"p1-high","title":"Edges that close an area make a face, SketchUp style: draw a line or curve that closes a loop with existing edges and a fillable, pushable face appears"}
 {"t":"2026-12-18T01:27:41.717Z","ev":"task_resequenced","id":"edges-that-close-an-area-make-a-face-sketchup-st","from":409.6875,"to":0.059}
 {"t":"2026-12-18T01:27:50.564Z","ev":"task_note","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its"}
@@ -25428,7 +25422,7 @@
 {"t":"2026-12-18T02:23:59.540Z","ev":"task_note","id":"the-side-pane-is-never-clipped-it-keeps-a-sensib"}
 {"t":"2026-12-18T02:23:59.624Z","ev":"task_walks","id":"the-side-pane-is-never-clipped-it-keeps-a-sensib","walks":["every-panel-keeps-its-margins-walk"]}
 {"t":"2026-12-18T02:24:57.866Z","ev":"task_done","id":"the-side-pane-is-never-clipped-it-keeps-a-sensib","from":"in_progress","note":"The pane narrows to fit (down to a measured 260pt minimum) or folds on a small window instead of running past its edge; a video window is held at its transport row's width; asking for the pane on a too-narrow window widens the window. Core rule tested (SidePaneFitTests, PanelMarginRuleTests); measured live at 783/822/900/480 on a video and at 260 across 14 pane states (picture, model, video) with panelMargins, which now fails a pane past the window. Commit 0e8f0652e; audit queue/audits/2026-12-17-side-pane-never-clipped.json. Full suite: only the two known modeler flakes (fuzz, 16ms pick budget), both pass alone and are logged on their owning tasks."}
-{"t":"2026-12-18T02:25:54.025Z","ev":"task_started","id":"edges-that-close-an-area-make-a-face-sketchup-st","title":"Edges that close an area make a face, SketchUp style: draw a line or curve that closes a loop with existing edges and a fillable, pushable face appears","priority":"p1-high"}
+{"t":"2026-12-18T02:25:54.025Z","ev":"task_started","id":"edges-that-close-an-area-make-a-face-sketchup-st","title":"Edges that close an area make a face, SketchUp style: draw a line or curve that closes a loop with existing edges and a fillable, pushable face appears","priority":"p1-high","repeats":1,"until":"2026-12-18T02:25:54.025Z","rolledUp":true}
 {"t":"2026-12-18T02:26:23.151Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-18T02:33:56.463Z","ev":"task_note","id":"edges-that-close-an-area-make-a-face-sketchup-st"}
 {"t":"2026-12-18T03:24:47.968Z","ev":"task_created","id":"a-shape-drawn-across-a-face-edge-always-lands-th","priority":"p1-high","title":"A shape drawn across a face edge always lands: the modeller fuzz test stops failing about one run in three"}
@@ -25438,7 +25432,7 @@
 {"t":"2026-12-18T05:02:36.586Z","ev":"task_note","id":"edges-that-close-an-area-make-a-face-sketchup-st"}
 {"t":"2026-12-18T05:02:36.670Z","ev":"task_note","id":"edges-that-close-an-area-make-a-face-sketchup-st"}
 {"t":"2026-12-18T05:02:36.769Z","ev":"task_done","id":"edges-that-close-an-area-make-a-face-sketchup-st","from":"in_progress","note":"Lines and Pen curves that close an area make a face, the solid's own edges included, on the ground, on a face or on its plane past it: two Line clicks across an extruded L's notch make a triangle flush with the top that pushes down to fill the notch (one 7-face block) or pulls up. A line across a face still splits it; a line that closes nothing stays a loose, pickable edge until a later line closes it. The Line tool lands each segment per click; model_solid draws lines on a face or the ground the same way and a Pen path ending on edges closes a face. Shown by hand in the probe (audit + two reels). Rough: a Pen curve's wall shows a line per facet (folded into a-closed-curved-shape-drawn-with-the-pen-can-be)."}
-{"t":"2026-12-18T05:03:14.133Z","ev":"task_started","id":"rendered-light-is-smooth-no-static-or-speckle-on","title":"Rendered light is smooth: no static or speckle on floors, walls, glass or paint, in drafts and in final exports","priority":"p1-high"}
+{"t":"2026-12-18T05:03:14.133Z","ev":"task_started","id":"rendered-light-is-smooth-no-static-or-speckle-on","title":"Rendered light is smooth: no static or speckle on floors, walls, glass or paint, in drafts and in final exports","priority":"p1-high","repeats":1,"until":"2026-12-18T05:03:14.133Z","rolledUp":true}
 {"t":"2026-12-18T05:38:42.450Z","ev":"task_created","id":"the-line-tool-snaps-to-every-corner-you-can-see","priority":"p1-high","title":"The Line tool snaps to every corner you can see again, as it did before tonight"}
 {"t":"2026-12-18T05:38:42.678Z","ev":"task_resequenced","id":"the-line-tool-snaps-to-every-corner-you-can-see","from":409.84375,"to":0.058}
 {"t":"2026-12-18T05:39:22.810Z","ev":"task_created","id":"delete-removes-what-you-picked-in-the-modelling","priority":"p1-high","title":"Delete removes what you picked in the modelling view: a line, an edge, a face, several at once"}
@@ -25459,7 +25453,7 @@
 {"t":"2026-12-18T06:23:04.710Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
 {"t":"2026-12-18T06:23:04.789Z","ev":"task_note","id":"rendered-light-is-smooth-no-static-or-speckle-on"}
 {"t":"2026-12-18T06:32:06.240Z","ev":"task_done","id":"rendered-light-is-smooth-no-static-or-speckle-on","from":"in_progress","note":"Static gone from real-light renders: the tracer now smooths the light it kept sharp where a pixel's samples disagree (guided by facing, depth, colour and variance) and brings down specks its few samples made (LightTransport sharpPrep/sharpAtrous). Sports car frame at 44 s: specks 0.133% (user's draft) -> 0.021% draft, 0.007% finished 1080p (bar 0.05%); floor grain 0.27-0.43 levels finished; wall 11 -> 0.56 draft. Words and rough concrete keep 97-101% of detail. Finished 1080p frame 1.008 -> 1.043 s. Verified by RealLightSmoothTests, full Scripts/test.sh green, re-export of the last 10 s on the Reels page; audit 2026-12-18-rendered-light-is-smooth.json. Commit b9c153beb."}
-{"t":"2026-12-18T06:37:39.151Z","ev":"task_started","id":"the-line-tool-snaps-to-every-corner-you-can-see","title":"The Line tool snaps to every corner you can see again, as it did before tonight","priority":"p1-high"}
+{"t":"2026-12-18T06:37:39.151Z","ev":"task_started","id":"the-line-tool-snaps-to-every-corner-you-can-see","title":"The Line tool snaps to every corner you can see again, as it did before tonight","priority":"p1-high","repeats":1,"until":"2026-12-18T06:37:39.151Z","rolledUp":true}
 {"t":"2026-12-18T06:45:05.153Z","ev":"task_note","id":"the-line-tool-snaps-to-every-corner-you-can-see"}
 {"t":"2026-12-18T06:52:47.492Z","ev":"task_note","id":"the-line-tool-snaps-to-every-corner-you-can-see"}
 {"t":"2026-12-18T07:40:21.045Z","ev":"task_created","id":"rectangle-circle-tape-measure-and-protractor-sna","priority":"p2-normal","title":"Rectangle, Circle, Tape Measure and Protractor snap to every corner you can see, as Line does"}
@@ -25470,7 +25464,7 @@
 {"t":"2026-12-18T07:40:21.583Z","ev":"task_walks","id":"the-line-tool-snaps-to-every-corner-you-can-see","walks":["modeler-snap-hints-walk","modeler-door-line-eraser-walk"]}
 {"t":"2026-12-18T07:42:43.637Z","ev":"task_note","id":"a-line-drawn-across-a-face-splits-it-into-faces"}
 {"t":"2026-12-18T07:42:44.002Z","ev":"task_done","id":"the-line-tool-snaps-to-every-corner-you-can-see","from":"in_progress","note":"The Line tool lands on any corner, edge middle or edge visible under the pointer, on the first click and every one after, off the plane it began on (Sources/PhotonzCore/ModelerLineSnap.swift). Not a regression: four builds from today all miss the corner when the first click falls on the ground side of the block's corner. Verified by ModelerLineSnapTests, the closed-loop tests, four Line tool walks and before and after pictures in queue/audits/2026-12-17-the-line-tool-lands-on-what-you-can-see.json."}
-{"t":"2026-12-18T07:43:22.078Z","ev":"task_started","id":"a-line-drawn-across-a-face-splits-it-into-faces","title":"A line drawn across a face splits it into faces you can pick, every time","priority":"p1-high"}
+{"t":"2026-12-18T07:43:22.078Z","ev":"task_started","id":"a-line-drawn-across-a-face-splits-it-into-faces","title":"A line drawn across a face splits it into faces you can pick, every time","priority":"p1-high","repeats":1,"until":"2026-12-18T07:43:22.078Z","rolledUp":true}
 {"t":"2026-12-18T08:08:59.611Z","ev":"task_note","id":"a-line-drawn-across-a-face-splits-it-into-faces"}
 {"t":"2026-12-18T09:47:06.046Z","ev":"task_created","id":"a-shape-drawn-against-a-lower-block-pulls-up-pas","priority":"p2-normal","title":"A shape drawn against a lower block pulls up past it, as a tower beside a shed does"}
 {"t":"2026-12-18T09:47:06.179Z","ev":"task_note","id":"a-shape-drawn-across-a-face-edge-always-lands-th"}
@@ -25479,7 +25473,7 @@
 {"t":"2026-12-18T09:47:06.419Z","ev":"task_note","id":"a-line-drawn-across-a-face-splits-it-into-faces"}
 {"t":"2026-12-18T09:47:06.500Z","ev":"task_walks","id":"a-line-drawn-across-a-face-splits-it-into-faces","walks":[]}
 {"t":"2026-12-18T09:47:35.506Z","ev":"task_done","id":"a-line-drawn-across-a-face-splits-it-into-faces","from":"in_progress","note":"A line across a face splits it every time: the user's three diagonals go 13 -> 16 faces (13 -> 13 before), each piece picks, hovers (Faces mode) and push-pulls alone. Cause: coincident edges along the seam of two touching solids made closeUnchecked give up on the whole plane; line ends were 0.0 m off. Lines that divide nothing are amber. ModelerCloseLoops.swift, ModelerSession.swift, ModelerViewport.swift. Verified by hand-drawn clicks in the probe on old and new code, ModelerLineSplitTests (13 tests), Scripts/test.sh green. Audit 2026-12-18-a-line-across-a-face-splits-it.json."}
-{"t":"2026-12-18T10:01:17.349Z","ev":"task_started","id":"delete-removes-what-you-picked-in-the-modelling","title":"Delete removes what you picked in the modelling view: a line, an edge, a face, several at once","priority":"p1-high"}
+{"t":"2026-12-18T10:01:17.349Z","ev":"task_started","id":"delete-removes-what-you-picked-in-the-modelling","title":"Delete removes what you picked in the modelling view: a line, an edge, a face, several at once","priority":"p1-high","repeats":1,"until":"2026-12-18T10:01:17.349Z","rolledUp":true}
 {"t":"2026-12-18T10:04:08.757Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
 {"t":"2026-12-18T12:17:09.378Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
 {"t":"2026-12-18T12:17:09.458Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
@@ -25489,7 +25483,7 @@
 {"t":"2026-12-18T12:17:09.786Z","ev":"task_walks","id":"delete-removes-what-you-picked-in-the-modelling","walks":[]}
 {"t":"2026-12-18T12:17:44.350Z","ev":"task_note","id":"delete-removes-what-you-picked-in-the-modelling"}
 {"t":"2026-12-18T12:17:44.446Z","ev":"task_done","id":"delete-removes-what-you-picked-in-the-modelling","from":"in_progress","note":"Delete and Forward Delete remove whatever is picked, one undo step; also Edit > Delete, right click, Layers and modeler_delete / model_solid delete. Lines on a new model are drawn and undoable. Commit 448a72250, tests green, audit 2026-12-18-delete-removes-what-you-picked.json."}
-{"t":"2026-12-18T12:28:20.158Z","ev":"task_started","id":"hidden-edges-read-as-fine-dots-not-long-dashes","title":"Hidden edges read as fine dots, not long dashes","priority":"p1-high"}
+{"t":"2026-12-18T12:28:20.158Z","ev":"task_started","id":"hidden-edges-read-as-fine-dots-not-long-dashes","title":"Hidden edges read as fine dots, not long dashes","priority":"p1-high","repeats":1,"until":"2026-12-18T12:28:20.158Z","rolledUp":true}
 {"t":"2026-12-18T13:47:24.389Z","ev":"task_walks","id":"hidden-edges-read-as-fine-dots-not-long-dashes","walks":["modeler-house-walk"]}
 {"t":"2026-12-18T13:47:24.475Z","ev":"task_note","id":"hidden-edges-read-as-fine-dots-not-long-dashes"}
 {"t":"2026-12-18T13:47:24.556Z","ev":"task_note","id":"hidden-edges-read-as-fine-dots-not-long-dashes"}
@@ -25639,7 +25633,7 @@
 {"t":"2026-12-18T13:59:37.420Z","ev":"task_resequenced","id":"claude-md-says-one-thing-about-when-the-walk-che","from":760,"to":790}
 {"t":"2026-12-18T13:59:37.578Z","ev":"triage","summary":"dropped 1 (framing report that does not reproduce), filed 1 (draft floor a third as bright as the final), moved 2 to p1 (shape against a lower block, snapping for the other tools), checked 5 loop-filed p1 bugs (all real), cleared 1 leftover, acceptance added to 4, retitled 1, merged 0, reset 0, resequenced all"}
 {"t":"2026-12-18T14:00:19.096Z","ev":"digest","file":"2026-12-18.md"}
-{"t":"2026-12-18T14:00:49.361Z","ev":"task_started","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor","title":"A model stands on the floor in one shared 3D world: wheels touch the ground in every frame while the view moves round it","priority":"p1-high"}
+{"t":"2026-12-18T14:00:49.361Z","ev":"task_started","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor","title":"A model stands on the floor in one shared 3D world: wheels touch the ground in every frame while the view moves round it","priority":"p1-high","repeats":1,"until":"2026-12-18T14:00:49.361Z","rolledUp":true}
 {"t":"2026-12-18T14:01:16.799Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
 {"t":"2026-12-18T14:05:33.564Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
 {"t":"2026-12-18T14:27:56.546Z","ev":"task_note","id":"a-model-stands-on-the-floor-in-one-shared-3d-wor"}
@@ -25947,3 +25941,143 @@
 {"t":"2026-12-20T13:57:11.308Z","ev":"task_note","id":"sparks-bursts-and-glowing-trails-belong-to-a-pie"}
 {"t":"2026-12-20T13:57:11.396Z","ev":"task_walks","id":"sparks-bursts-and-glowing-trails-belong-to-a-pie","walks":["model-part-keys-door-roof-walk"]}
 {"t":"2026-12-20T14:07:07.575Z","ev":"task_done","id":"sparks-bursts-and-glowing-trails-belong-to-a-pie","from":"in_progress","note":"Trail and Burst in the Effects list of any piece in a really lit room, and one agent tool, set_sparks (SparksEffect.swift, SparksInspector.swift, LightTransport+Sparks.swift). One call lays a trail of 10 and 12 bursts of 14 in 0.16 to 0.42 s; by hand it was 70 calls and 4,291 keys in 13 s. 377 sparks cost 1.19 times on the canvas, 1.13 times finished. Verified: full test run green on this Mac, the model-part-keys-door-roof walk, window pictures, and two reels of the same shot on the Reels page judged at full size. GitHub's checks were already red before this and were not used."}
+{"t":"2026-12-20T14:12:15.640Z","ev":"task_note","id":"keyed-motion-through-several-keys-flows-at-an-ev"}
+{"t":"2026-12-20T14:12:15.686Z","ev":"task_note","id":"motion-that-feels-like-apple-springs-speed-ramps"}
+{"t":"2026-12-20T14:12:15.732Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-20T14:12:15.813Z","ev":"task_note","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu"}
+{"t":"2026-12-20T14:19:57.775Z","ev":"task_note","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me"}
+{"t":"2026-12-20T14:19:57.857Z","ev":"task_reprioritized","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","from":"p1-high","to":"p2-normal"}
+{"t":"2026-12-20T14:19:57.938Z","ev":"task_resequenced","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","from":515,"to":149.7}
+{"t":"2026-12-20T14:19:58.071Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":0.0542,"to":10}
+{"t":"2026-12-20T14:19:58.118Z","ev":"task_resequenced","id":"keyed-motion-through-several-keys-flows-at-an-ev","from":0.0545,"to":20}
+{"t":"2026-12-20T14:19:58.164Z","ev":"task_resequenced","id":"new-reels-that-show-off-the-new-3d-tools-each-a","from":0.0548,"to":30}
+{"t":"2026-12-20T14:19:58.210Z","ev":"task_resequenced","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","from":0.0705,"to":40}
+{"t":"2026-12-20T14:19:58.259Z","ev":"task_resequenced","id":"editing-stays-instant-when-a-layer-or-the-camera","from":80,"to":50}
+{"t":"2026-12-20T14:19:58.306Z","ev":"task_resequenced","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th","from":90,"to":60}
+{"t":"2026-12-20T14:19:58.350Z","ev":"task_resequenced","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","from":100,"to":70}
+{"t":"2026-12-20T14:19:58.395Z","ev":"task_resequenced","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":110,"to":80}
+{"t":"2026-12-20T14:19:58.441Z","ev":"task_resequenced","id":"realistic-wood-species-grain-cuts-and-finishes-p","from":120,"to":90}
+{"t":"2026-12-20T14:19:58.500Z","ev":"task_resequenced","id":"architectural-surfaces-textured-painted-walls-ma","from":130,"to":100}
+{"t":"2026-12-20T14:19:58.549Z","ev":"task_resequenced","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":140,"to":110}
+{"t":"2026-12-20T14:19:58.593Z","ev":"task_resequenced","id":"sun-and-sky-by-place-date-and-time-realistic-day","from":150,"to":120}
+{"t":"2026-12-20T14:19:58.638Z","ev":"task_resequenced","id":"animate-inside-a-3d-model-on-the-timeline-parts","from":160,"to":130}
+{"t":"2026-12-20T14:19:58.686Z","ev":"task_resequenced","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":170,"to":140}
+{"t":"2026-12-20T14:19:58.731Z","ev":"task_resequenced","id":"a-character-line-on-a-car-door-draw-a-curve-acro","from":180,"to":150}
+{"t":"2026-12-20T14:19:58.775Z","ev":"task_resequenced","id":"dimensions-in-the-modelling-view-a-length-label","from":190,"to":160}
+{"t":"2026-12-20T14:19:58.820Z","ev":"task_resequenced","id":"a-shape-drawn-across-a-face-edge-always-lands-th","from":200,"to":170}
+{"t":"2026-12-20T14:19:58.865Z","ev":"task_resequenced","id":"the-modelling-mock-plans-the-car-toolset-before","from":210,"to":180}
+{"t":"2026-12-20T14:19:58.915Z","ev":"task_resequenced","id":"the-modelling-tool-bar-holds-every-tool-in-a-few","from":220,"to":190}
+{"t":"2026-12-20T14:19:58.965Z","ev":"task_resequenced","id":"a-door-a-gable-and-an-overhang-push-through-the","from":230,"to":200}
+{"t":"2026-12-20T14:19:59.012Z","ev":"task_resequenced","id":"a-shape-drawn-against-a-lower-block-pulls-up-pas","from":240,"to":210}
+{"t":"2026-12-20T14:19:59.059Z","ev":"task_resequenced","id":"offset-works-on-a-flat-face-with-curved-sides-a","from":250,"to":220}
+{"t":"2026-12-20T14:19:59.105Z","ev":"task_resequenced","id":"a-swept-or-blended-shape-takes-the-basic-tools-d","from":260,"to":230}
+{"t":"2026-12-20T14:19:59.151Z","ev":"task_resequenced","id":"rectangle-circle-tape-measure-and-protractor-sna","from":270,"to":240}
+{"t":"2026-12-20T14:19:59.201Z","ev":"task_resequenced","id":"a-small-house-built-by-hand-in-the-modelling-vie","from":280,"to":250}
+{"t":"2026-12-20T14:19:59.255Z","ev":"task_resequenced","id":"a-flat-model-with-no-thickness-shows-on-the-canv","from":290,"to":260}
+{"t":"2026-12-20T14:19:59.314Z","ev":"task_resequenced","id":"build-half-get-both-live-mirroring-and-soft-move","from":300,"to":270}
+{"t":"2026-12-20T14:19:59.364Z","ev":"task_resequenced","id":"curves-in-real-3d-combine-a-side-view-line-and-a","from":310,"to":280}
+{"t":"2026-12-20T14:19:59.427Z","ev":"task_resequenced","id":"check-a-surface-like-a-car-studio-reflection-str","from":320,"to":290}
+{"t":"2026-12-20T14:19:59.476Z","ev":"task_resequenced","id":"patterns-that-follow-a-surface-a-honeycomb-grill","from":330,"to":300}
+{"t":"2026-12-20T14:19:59.523Z","ev":"task_resequenced","id":"big-models-stay-workable-a-parts-list-to-browse","from":340,"to":310}
+{"t":"2026-12-20T14:19:59.569Z","ev":"task_resequenced","id":"bring-models-in-and-send-them-out-obj-and-usdz-i","from":350,"to":320}
+{"t":"2026-12-20T14:19:59.615Z","ev":"task_resequenced","id":"a-hyper-detailed-sports-car-built-only-with-the","from":360,"to":330}
+{"t":"2026-12-20T14:19:59.661Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":370,"to":340}
+{"t":"2026-12-20T14:19:59.707Z","ev":"task_resequenced","id":"a-modelled-solid-looks-the-same-in-the-modelling","from":380,"to":350}
+{"t":"2026-12-20T14:19:59.751Z","ev":"task_resequenced","id":"three-showcase-objects-and-a-workflow-video-buil","from":390,"to":360}
+{"t":"2026-12-20T14:19:59.797Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":400,"to":370}
+{"t":"2026-12-20T14:19:59.843Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":410,"to":380}
+{"t":"2026-12-20T14:19:59.889Z","ev":"task_resequenced","id":"the-modelling-view-draws-its-edges-at-the-mock-s","from":420,"to":390}
+{"t":"2026-12-20T14:19:59.934Z","ev":"task_resequenced","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","from":430,"to":400}
+{"t":"2026-12-20T14:19:59.978Z","ev":"task_resequenced","id":"draw-a-standing-shape-off-any-face-in-the-modell","from":440,"to":410}
+{"t":"2026-12-20T14:20:00.025Z","ev":"task_resequenced","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":450,"to":420}
+{"t":"2026-12-20T14:20:00.070Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":460,"to":430}
+{"t":"2026-12-20T14:20:00.116Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":470,"to":440}
+{"t":"2026-12-20T14:20:00.161Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":480,"to":450}
+{"t":"2026-12-20T14:20:00.207Z","ev":"task_resequenced","id":"a-music-model-bake-off-by-ear-today-s-model-agai","from":490,"to":460}
+{"t":"2026-12-20T14:20:00.254Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":510,"to":470}
+{"t":"2026-12-20T14:20:00.302Z","ev":"task_resequenced","id":"the-text-flipping-frame-budget-passes-alone-and","from":520,"to":480}
+{"t":"2026-12-20T14:20:00.348Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":530,"to":490}
+{"t":"2026-12-20T14:20:00.394Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":540,"to":500}
+{"t":"2026-12-20T14:20:00.441Z","ev":"task_resequenced","id":"scripts-test-sh-takes-about-2-minutes-again-not","from":550,"to":510}
+{"t":"2026-12-20T14:20:00.493Z","ev":"task_resequenced","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","from":560,"to":520}
+{"t":"2026-12-20T14:20:00.593Z","ev":"task_resequenced","id":"parts-in-the-modelling-view-a-dragged-row-scroll","from":70,"to":60}
+{"t":"2026-12-20T14:20:00.640Z","ev":"task_resequenced","id":"deep-relief-cut-into-a-model-draws-no-black-sliv","from":80,"to":70}
+{"t":"2026-12-20T14:20:00.688Z","ev":"task_resequenced","id":"find-out-what-stops-the-modelling-view-for-a-ten","from":90,"to":80}
+{"t":"2026-12-20T14:20:00.736Z","ev":"task_resequenced","id":"a-solid-moved-onto-a-flat-sheet-lying-in-one-of","from":100,"to":90}
+{"t":"2026-12-20T14:20:00.783Z","ev":"task_resequenced","id":"one-line-that-closes-two-areas-at-once-makes-bot","from":110,"to":100}
+{"t":"2026-12-20T14:20:00.829Z","ev":"task_resequenced","id":"an-agent-reads-every-point-of-a-big-cage-and-mak","from":120,"to":110}
+{"t":"2026-12-20T14:20:00.874Z","ev":"task_resequenced","id":"cutting-a-panel-and-letting-go-of-a-drag-on-a-cu","from":130,"to":120}
+{"t":"2026-12-20T14:20:00.922Z","ev":"task_resequenced","id":"a-plain-coloured-backdrop-you-drew-runs-into-the","from":140,"to":130}
+{"t":"2026-12-20T14:20:00.967Z","ev":"task_resequenced","id":"cut-panels-become-parts-of-their-own-in-one-step","from":145,"to":140}
+{"t":"2026-12-20T14:20:01.014Z","ev":"task_resequenced","id":"the-camera-flies-to-a-part-of-a-model-pick-the-w","from":147.5,"to":150}
+{"t":"2026-12-20T14:20:01.060Z","ev":"task_resequenced","id":"a-glossy-model-seen-side-on-does-not-wash-out-in","from":148.75,"to":160}
+{"t":"2026-12-20T14:20:01.106Z","ev":"task_resequenced","id":"a-turned-group-under-a-real-light-keeps-its-card","from":149.375,"to":170}
+{"t":"2026-12-20T14:20:01.152Z","ev":"task_resequenced","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","from":149.7,"to":180}
+{"t":"2026-12-20T14:20:01.197Z","ev":"task_resequenced","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":150,"to":190}
+{"t":"2026-12-20T14:20:01.242Z","ev":"task_resequenced","id":"a-keyed-scene-light-glides-between-its-keys-inst","from":160,"to":200}
+{"t":"2026-12-20T14:20:01.288Z","ev":"task_resequenced","id":"real-light-lights-a-finished-edit-turned-windows","from":170,"to":210}
+{"t":"2026-12-20T14:20:01.333Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":180,"to":220}
+{"t":"2026-12-20T14:20:01.380Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":190,"to":230}
+{"t":"2026-12-20T14:20:01.426Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":200,"to":240}
+{"t":"2026-12-20T14:20:01.471Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":210,"to":250}
+{"t":"2026-12-20T14:20:01.518Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":220,"to":260}
+{"t":"2026-12-20T14:20:01.565Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":230,"to":270}
+{"t":"2026-12-20T14:20:01.609Z","ev":"task_resequenced","id":"a-turned-window-stays-on-screen-when-the-camera","from":240,"to":280}
+{"t":"2026-12-20T14:20:01.655Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":250,"to":290}
+{"t":"2026-12-20T14:20:01.699Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":260,"to":300}
+{"t":"2026-12-20T14:20:01.746Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":270,"to":310}
+{"t":"2026-12-20T14:20:01.795Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":280,"to":320}
+{"t":"2026-12-20T14:20:01.840Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":290,"to":330}
+{"t":"2026-12-20T14:20:01.886Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":300,"to":340}
+{"t":"2026-12-20T14:20:01.931Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":310,"to":350}
+{"t":"2026-12-20T14:20:01.976Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":320,"to":360}
+{"t":"2026-12-20T14:20:02.024Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":330,"to":370}
+{"t":"2026-12-20T14:20:02.070Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":340,"to":380}
+{"t":"2026-12-20T14:20:02.115Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":350,"to":390}
+{"t":"2026-12-20T14:20:02.162Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":360,"to":400}
+{"t":"2026-12-20T14:20:02.207Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":370,"to":410}
+{"t":"2026-12-20T14:20:02.253Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":380,"to":420}
+{"t":"2026-12-20T14:20:02.298Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":390,"to":430}
+{"t":"2026-12-20T14:20:02.345Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":400,"to":440}
+{"t":"2026-12-20T14:20:02.390Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":410,"to":450}
+{"t":"2026-12-20T14:20:02.438Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":420,"to":460}
+{"t":"2026-12-20T14:20:02.483Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":430,"to":470}
+{"t":"2026-12-20T14:20:02.530Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":440,"to":480}
+{"t":"2026-12-20T14:20:02.577Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":450,"to":490}
+{"t":"2026-12-20T14:20:02.627Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":460,"to":500}
+{"t":"2026-12-20T14:20:02.683Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":470,"to":510}
+{"t":"2026-12-20T14:20:02.733Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":480,"to":520}
+{"t":"2026-12-20T14:20:02.780Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":490,"to":530}
+{"t":"2026-12-20T14:20:02.826Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":500,"to":540}
+{"t":"2026-12-20T14:20:02.872Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":510,"to":550}
+{"t":"2026-12-20T14:20:02.917Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":520,"to":560}
+{"t":"2026-12-20T14:20:02.964Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":530,"to":570}
+{"t":"2026-12-20T14:20:03.009Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":540,"to":580}
+{"t":"2026-12-20T14:20:03.056Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":550,"to":590}
+{"t":"2026-12-20T14:20:03.102Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":560,"to":600}
+{"t":"2026-12-20T14:20:03.148Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":570,"to":610}
+{"t":"2026-12-20T14:20:03.195Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":580,"to":620}
+{"t":"2026-12-20T14:20:03.240Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":590,"to":630}
+{"t":"2026-12-20T14:20:03.286Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":600,"to":640}
+{"t":"2026-12-20T14:20:03.331Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":610,"to":650}
+{"t":"2026-12-20T14:20:03.379Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":620,"to":660}
+{"t":"2026-12-20T14:20:03.425Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":630,"to":670}
+{"t":"2026-12-20T14:20:03.482Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":640,"to":680}
+{"t":"2026-12-20T14:20:03.532Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":650,"to":690}
+{"t":"2026-12-20T14:20:03.578Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":660,"to":700}
+{"t":"2026-12-20T14:20:03.626Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":670,"to":710}
+{"t":"2026-12-20T14:20:03.672Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":680,"to":720}
+{"t":"2026-12-20T14:20:03.717Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":690,"to":730}
+{"t":"2026-12-20T14:20:03.762Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":700,"to":740}
+{"t":"2026-12-20T14:20:03.810Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":710,"to":750}
+{"t":"2026-12-20T14:20:03.854Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":720,"to":760}
+{"t":"2026-12-20T14:20:03.900Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":730,"to":770}
+{"t":"2026-12-20T14:20:03.946Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":740,"to":780}
+{"t":"2026-12-20T14:20:03.993Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":750,"to":790}
+{"t":"2026-12-20T14:20:04.040Z","ev":"task_resequenced","id":"an-agent-sees-the-new-tools-the-first-time-it-st","from":760,"to":800}
+{"t":"2026-12-20T14:20:04.086Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":770,"to":810}
+{"t":"2026-12-20T14:20:04.133Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":780,"to":820}
+{"t":"2026-12-20T14:20:04.182Z","ev":"task_resequenced","id":"claude-md-says-one-thing-about-when-the-walk-che","from":790,"to":830}
+{"t":"2026-12-20T14:20:04.236Z","ev":"task_resequenced","id":"the-canvas-size-row-shows-its-whole-labels-in-a","from":800,"to":840}
+{"t":"2026-12-20T14:20:29.852Z","ev":"triage","summary":"0 merged, 0 dropped, 0 reset, 1 moved p1 to p2 (long lit export, did not reproduce on a draft), 2 rewritten, 5 logged, 131 renumbered; 177 open before and after"}
+{"t":"2026-12-20T14:20:29.880Z","ev":"digest","file":"2026-12-20.md"}

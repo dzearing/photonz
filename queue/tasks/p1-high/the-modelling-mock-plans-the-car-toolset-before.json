@@ -4,12 +4,12 @@
   "goal": "The modelling view's mock draws 10 tools, while the app already has 17 in one flat row plus a dozen more reached only by key or menu: shaping a smooth cage, surfaces from curves, cutting panels and walls. Mirroring, soft moves, patterns, a parts list and surface checks are still to come. Each runner has placed its own controls with nothing to follow, so draw the whole set: how many tools are grouped the way SketchUp and Shapr3D do, where each family lives, and how a person finds the ones that have no button.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 210,
+  "seq": 180,
   "status": "pending",
   "release": "next",
   "area": "mocks",
   "created": "2026-12-15T13:43:44.324Z",
-  "updated": "2026-12-18T14:00:19.009Z",
+  "updated": "2026-12-20T14:19:58.864Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the daily digest 2026-12-15. Evidence: five modeler audits from the last 24 hours say 'no mock draws' their feature (2026-12-15-modeler-box-pick, 2026-12-15-modeler-divide, 2026-12-15-modeler-window, 2026-12-15-modeler-faces-read, 2026-12-14-blueprints-in-the-modelling-views); the move audit notes the built tool bar already runs past the mock's (Offset, Tape Measure, Protractor added by placement rule); queue/audits/2026-12-15-modeler-window-4-through-sc.png shows 16 tools in one flat row with one divider before Done. This is the mock work the car tasks (build-half-get-both-live-mirroring-and-soft-move onward) need, so it runs right after the two car tasks already under way.",
@@ -70,6 +70,10 @@
     {
       "t": "2026-12-18T14:00:19.008Z",
       "note": "triage 2026-12-18: right-clicking a face today offers Follow Path, Reverse Faces, Make Smooth and Delete (queue/audits/2026-12-18-modeler-delete-face-menu-sc.png); Push Pull, the thing a person most wants to do to a face, is only in the tool bar. Actions live where you click (objectives)."
+    },
+    {
+      "t": "2026-12-20T14:19:58.863Z",
+      "note": "seq 210 -> 180"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "With Light set to Studio, a backdrop that is one plain colour across the whole canvas meets the dark floor in a hard line across the picture. The floor should run up into that colour as studio paper does, the way it already does for the untouched white page of a new picture.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 140,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "light",
   "created": "2026-12-19T14:49:42.337Z",
-  "updated": "2026-12-19T14:57:25.345Z",
+  "updated": "2026-12-20T14:20:00.921Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced 2026-12-19 by a fresh agent in .model-eval/car-materials/painted-caddy-with-a-mirror-front (first render_picture): light grey wall, dark floor, hard line; it fixed it by setting floorColor to the backdrop by hand. Places: BlankPage.isOne and pageIsSweep in DocumentRenderer+RealLight.swift, isSheet in LitStage.scene. Left out of the car materials task because picking whose colour wins changes films already made.",
@@ -28,6 +28,10 @@
     {
       "t": "2026-12-19T14:57:25.344Z",
       "note": "seq 138.75 -> 140"
+    },
+    {
+      "t": "2026-12-20T14:20:00.920Z",
+      "note": "seq 140 -> 130"
     }
   ]
 }

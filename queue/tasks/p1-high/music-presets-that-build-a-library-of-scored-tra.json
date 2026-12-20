@@ -4,12 +4,12 @@
   "goal": "Beside generating music on request, Photonz ships a library of ready made tracks that are already excellent: each one generated with the built in music model, then judged, refined and generated again, round after round, until it sounds like the music under a real product ad, with builds, drops, swells and endings that fit any edit length. People and agents pick one and it just works.",
   "epic": "video-audio",
   "priority": "p1-high",
-  "seq": 480,
+  "seq": 450,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-26T18:37:14.011Z",
-  "updated": "2026-12-19T17:07:14.100Z",
+  "updated": "2026-12-20T14:20:00.160Z",
   "deps": [
     "photonz-writes-the-music-an-ai-music-model-built",
     "generated-music-sounds-commercial-mixed-and-mast"
@@ -418,6 +418,10 @@
     {
       "t": "2026-12-19T17:07:14.099Z",
       "note": "USER, 2026-12-19, on the Fun cue under the it-all-clicks drafts: \"i never want to hear that again, it's the worst music\". Fun is being retired (retire-the-fun-music-cue-no-reel-draft-or-agent). Treat it as the floor that failed: no new cue in this library that sounds like it (one catchy synth hook repeated throughout, upbeat electronic pop)."
+    },
+    {
+      "t": "2026-12-20T14:20:00.159Z",
+      "note": "seq 480 -> 450"
     }
   ],
   "started": "2026-12-02T10:11:14.594Z",

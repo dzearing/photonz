@@ -4,12 +4,12 @@
   "goal": "In a finished render of a model whose material has deep relief (stone, cobbles), thin black lines show along some joints where a low sun rakes across them. They read as cracks or rendering dirt. Joints should go into soft shadow, never pure black lines.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 80,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T12:23:29.746Z",
-  "updated": "2026-12-19T14:57:24.778Z",
+  "updated": "2026-12-20T14:20:00.639Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-17 making the materials reel (task materials-go-on-any-part-of-a-model-and-lie-on-i). Reproduction: throwaway harness rendering LightTransport.Quality(samples: 24, airSteps: 1, bounces: 2, samplesPerPass: 4, displaces: true) of stone = NaturalMaterial.ceramic tint #D8D2C8 laid with MaterialPattern(kind: .cells, size: 0.1, colorHex: #5A5048, contrast: 0.35, sharpness: 0.55, warp: 0.4, relief: 0.008), on a 0.5 m box and a 0.25 m radius post, sun from (-cos e*0.9, sin e, -cos e*0.35) at e = 10 degrees, 640x360 (the reel draft). Frame: queue/audits/2026-12-17-relief-joint-black-slivers-frame.png; 4x crop: queue/audits/2026-12-17-relief-joint-black-slivers-4x.png (black curved slivers on the post, low on the box). Likely cause: a shadow terminator, since MaterialDisplacement moves the surface but shading keeps the bump on the original facing (slice 3 notes), so on a steep joint wall the shading normal faces the sun while the cut geometry is in its own shadow. Fixes to try: offset the shadow ray origin along the geometric normal by the relief depth, or bend the shading normal toward the cut geometry on displaced meshes.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-19T14:57:24.777Z",
       "note": "seq 100 -> 80"
+    },
+    {
+      "t": "2026-12-20T14:20:00.638Z",
+      "note": "seq 80 -> 70"
     }
   ]
 }

@@ -4,12 +4,12 @@
   "goal": "An agent shaping a large smooth object, such as a whole car shell, can see every point it made and can lay the cage down ring by ring instead of cutting a box until it has enough points.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 120,
+  "seq": 110,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T19:20:24.535Z",
-  "updated": "2026-12-19T14:57:25.132Z",
+  "updated": "2026-12-20T14:20:00.828Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Left from smooth-modelling-by-shaping-a-cage-subdivision-s. The sports car builder hit both on 2026-12-17 (see that task's log; Scripts/sports-car-reel.mjs buildCage made 51 rings of 22 points). model_solid's answer leaves out a cage's points and faces once there are more than 400 (AgentModeler.swift, cage answer). Mirror is covered by build-half-get-both-live-mirroring.",
@@ -26,6 +26,10 @@
     {
       "t": "2026-12-19T14:57:25.131Z",
       "note": "seq 135 -> 120"
+    },
+    {
+      "t": "2026-12-20T14:20:00.827Z",
+      "note": "seq 120 -> 110"
     }
   ]
 }

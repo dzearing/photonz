@@ -4,12 +4,12 @@
   "goal": "The Line tool now lands on any corner, edge middle or edge visible under the pointer. The other drawing and measuring tools still only offer what lies on the surface the pointer touches, so a corner is missed when the pointer is a hair outside it.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 270,
+  "seq": 240,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T07:40:21.041Z",
-  "updated": "2026-12-18T13:59:28.767Z",
+  "updated": "2026-12-20T14:19:59.150Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced in core on 2026-12-17 with ModelerLineSnapTests.stepped(), ray at (0,2.01,-0.01): rectangle, circle, tape, protractor all print nothing, line prints endpoint (0,2,0). The sight search is ModelerSession.seenSnap (ModelerLineSnap.swift); Rectangle and Circle also need a plane for a corner off the plane under the pointer (resting(at:toward:)). Found while doing the-line-tool-snaps-to-every-corner-you-can-see.",
@@ -34,6 +34,10 @@
     {
       "t": "2026-12-18T13:59:28.766Z",
       "note": "seq 109.375 -> 270"
+    },
+    {
+      "t": "2026-12-20T14:19:59.149Z",
+      "note": "seq 270 -> 240"
     }
   ]
 }
