@@ -57,6 +57,11 @@
 //               of a move eased at every one of its keys
 //               (Scripts/reel-steady.mjs). Things made to pulse on the beat
 //               are named too: look at the frames.
+//   15 still    a reading every second (60 at most) of three frames in a
+//               row: no more than 0.007 percent of the pixels blink (on, off,
+//               on, or the reverse, by 0.1 linear) on their own: glints,
+//               specks and edge pixels of traced light that come and go from
+//               frame to frame though nothing moved (Scripts/reel-sparkle.mjs).
 // Sameness (creative direction, never pass or fail): the form (cuts a minute,
 // longest shot, share moving), the backdrop (the colour of the frame's edge)
 // and the palette (hue and brightness) of each reel, against every --against
@@ -67,6 +72,7 @@ import os from 'os';
 import path from 'path';
 import { reelSharpness } from './reel-sharpness.mjs';
 import { reelSpecks, SPECK_BAR } from './reel-specks.mjs';
+import { reelSparkle, SPARKLE_BAR } from './reel-sparkle.mjs';
 import { reelSteady } from './reel-steady.mjs';
 
 const argv = process.argv.slice(2);
@@ -379,6 +385,7 @@ for (const { name, file } of reels) {
   if (words) Object.assign(r, wordsAndLink(file, len));
   if (words) r.focus = reelSharpness(file);
   r.smooth = reelSpecks(file, 1);
+  r.still = reelSparkle(file, 1);
   r.steady = reelSteady(file);
   const sig = signature(file);
   r.sameness = prior.map(p => {
@@ -403,6 +410,7 @@ for (const r of report) {
   if (r.focus) line('12 in focus', r.focus.findings.slice(0, 6), x => `"${x.text}" ${x.edge} px (crisp ${x.allowed} at most) at ${x.at} s`);
   if (r.focus?.soft > 6) console.log(`  ${''.padEnd(12)}...and ${r.focus.soft - 6} more of ${r.focus.readings} readings`);
   line('13 smooth', r.smooth.findings.slice(0, 6), x => `${(x.share * 100).toFixed(3)}% specks at ${x.at} s (bar ${SPECK_BAR * 100}%)`);
+  line('15 still', r.still.findings.slice(0, 6), x => `${(x.share * 100).toFixed(3)}% blinking pixels at ${x.at} s (bar ${(SPARKLE_BAR * 100).toFixed(3)}%)`);
   line('14 steady', r.steady.findings, x => `pulses from ${x.at} to ${x.until} s: ${x.dips} dips, one every ${x.every} s, the motion falling to ${x.fallsTo}`);
   if (r.words) line('9 words', r.words.findings, x => x.kind === 'too short' ? `"${x.text}" ${x.heldSeconds} s of ${x.needs} at ${x.at} s` : `"${x.text}" ${x.contrast}:1 at ${x.at} s`);
   if (r.sameness.length) console.log(`  ${'sameness'.padEnd(12)}${r.sameAs.length ? 'same form, backdrop and palette as ' + r.sameAs.join(', ') : 'unlike every reel compared'} (${r.sameness.length} compared)`);
@@ -427,6 +435,7 @@ if (framesDir) {
     [...new Set((r.focus?.findings || []).map(x => x.at))].forEach((at, i) => strip(r.file, [at], `${base}-focus-${i + 1}.png`));
     r.smooth.findings.slice(0, 6).forEach((x, i) => strip(r.file, [x.at], `${base}-specks-${i + 1}.png`));
     r.steady.findings.forEach((x, i) => strip(r.file, [x.at, x.at + x.every / 2, x.at + x.every], `${base}-pulse-${i + 1}.png`));
+    r.still.findings.slice(0, 6).forEach((x, i) => strip(r.file, [x.at, x.at + 1 / 30, x.at + 2 / 30], `${base}-blink-${i + 1}.png`));
   }
 }
 if (jsonOut) fs.writeFileSync(jsonOut, JSON.stringify(report, null, 1));

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-20T19:14:49.659Z",
-  "updated": "2026-12-20T22:11:57.772Z",
+  "updated": "2026-12-20T23:51:21.723Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20 on the lighthouse reel, marked screenshot queue/audits/2026-12-20-user-lighthouse-rail-flicker.png (\"Grain flickers with no anti aliasing to smooth it out\"): \"there are serious lighting issues where small reflections flicker pixels off and on causing noise rather than smooth, consistent lighting. It is quite irritating and distracting.\" REPRODUCED by intake: four consecutive frames from 22 s, gallery crop scaled up, queue/audits/2026-12-20-lighthouse-rail-4-frames.png: the rail's glints appear, vanish and reappear in different places frame to frame. The film is 1280x720. A SHIPPED TASK MISSED THIS: rendered-light-is-smooth-no-static-or-speckle-on (b9c153beb, 2026-12-17) measured specks within single stills (share of pixels above the 9x9 median), never across frames, and its denoise (LightTransport sharpPrep/sharpAtrous) may itself make the sparkle pop on and off as a pixel's samples change each frame: a SUSPECT, check it. Also check whether each frame reseeds its random samples (noise that differs per frame shimmers; the fix is not identical noise either, which crawls on moving parts). The user's crop also shows stair-stepped edges on the lamp room glass and the gallery deck: check the samples per pixel and the pixel filter on edges.",
@@ -38,7 +38,20 @@
     {
       "t": "2026-12-20T22:11:57.771Z",
       "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-20T23:51:21.116Z",
+      "note": "Rough, logged not filed: every lit film rendered before this fix fails floor 15 until rendered again (Keeper final 0.031%, watch 0.012%, The last note 0.015%, Lamplighter pass 8 0.025%). Re-render when a film is next touched; no task of its own."
+    },
+    {
+      "t": "2026-12-20T23:51:21.300Z",
+      "note": "Rough: the turning optic's prisms seen through the lamp room glass still change frame to frame; the 256-sample truth shows the same, so it is real motion, not noise."
+    },
+    {
+      "t": "2026-12-20T23:51:21.722Z",
+      "note": "owns no walks; the ones it names are examples"
     }
   ],
-  "started": "2026-12-20T22:11:57.770Z"
+  "started": "2026-12-20T22:11:57.770Z",
+  "walks": []
 }

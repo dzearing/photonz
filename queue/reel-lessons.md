@@ -121,7 +121,7 @@ backdrop and palette.
 Each is a defect in any reel. Check in brackets. Every one is in the skill as
 "Floors no reel goes under" (`recipes/reels.md`, 2026-12-13), each with the
 frame to look at. `node Scripts/reel-floors.mjs <reel.mp4> --frames <dir>`
-measures 3, 4, 8, 9, 10, 12, 13 and 14 off an export and writes the frames of each
+measures 3, 4, 8, 9, 10, 12, 13, 14 and 15 off an export and writes the frames of each
 finding. 1, 2 and 5 need the document (where each face, floor and pane is),
 so `watch_video` measures them and lists each in its `stageFloors`
 (`StageFloors`, 2026-12-13). 7 waits on the pointer task
@@ -282,6 +282,24 @@ mote measure; until then those two are checked by eye.
     even intervals), also run by `Scripts/reel-floors.mjs` as `14 steady`; in
     the skill, floor 10 of `recipes/reels.md`, `reel-sets.md` (a built set) and
     `pictures.md`.
+15. **Light holds still.** A glint, a thin rail, an edge reads the same from
+    one frame to the next: nothing blinks on and off where nothing moved, and
+    edges are smooth (no more than 0.007 per cent of a frame's pixels blink,
+    that is, are off both neighbouring frames the same way by more than 0.1
+    with no blinking neighbour). User, on the lighthouse film 2026-12-20:
+    "there are serious lighting issues where small reflections flicker pixels
+    off and on causing noise rather than smooth, consistent lighting. It is
+    quite irritating and distracting."
+    Landed 2026-12-20 (task rendered-light-holds-still-from-frame-to-frame-n):
+    in the renderer, every frame takes the same samples where nothing moved,
+    the samples inside a pixel are spread evenly over it (smooth edges at
+    1080p), and light bounced off a thin dark part beside a bright one is no
+    longer brightened at the seam; drafts and finished frames alike, nothing
+    for a reel to tune. The lighthouse final reads 0.031 per cent at its
+    worst and fails 14 of 60 readings; re-rendered, the rail clip reads 0.004.
+    Older lit films fail it until they are rendered again. The check is
+    `node Scripts/reel-sparkle.mjs <mp4>`, also run by `Scripts/reel-floors.mjs`
+    as `15 still`; in the skill, floor 4 of `recipes/reels.md` (the light).
 - **The loud parts are clean.** No crackle, fizz or flattened hits where the
   score is biggest. (The user on the sports car film, 2026-12-20: "really
   obvious sound compression issues on the loud parts - clipping and staticy

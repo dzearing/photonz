@@ -69,7 +69,7 @@ struct Uniforms {
     float4 airHi;
     float4 env;        // the light all round: map width, height, on (1); sparks' lights
     float4 aperture;   // radius m (0: a pinhole), focus distance m, blades, cat's eye
-    float4 optics;     // distortion, focus plane tilt, its direction (radians), 0
+    float4 optics;     // distortion, focus plane tilt, its direction (radians), samples a pixel in all
 };
 // One triangle of the scene's meshes (`LitMesh`), in the world. Corner
 // normals with the face's own in their w's; texture places; the picture's
@@ -1798,6 +1798,35 @@ inline float2 openingPoint(uint n, float2 shift, float blades) {
     return edge * sqrt(b);
 }
 
+/// Where in its pixel a pixel's `n`th sample of `total` looks, 0 to 1 each
+/// way. Together the samples take the first `total` Halton points (bases 2
+/// and 3, which cover a square evenly however many there are), so an
+/// edge's share of the pixel is measured, not a few samples' luck; and each
+/// pixel deals them out in an order of its own (`seed`), so where a sample
+/// falls in the pixel says nothing about where it falls in the lens's
+/// opening or on a light's face, which take the same `n` (taken in the same
+/// order, a hexagonal lens drew a speckled near-circle).
+inline float2 placeInPixel(uint n, uint total, uint seed) {
+    uint k = 1, bits = 0;
+    while (k < total) { k <<= 1; bits++; }
+    uint mask = k - 1, i = n & mask;
+    if (n < total && k > 1) {
+        // A shuffle of 0 ..< k, walked until it lands under `total`: an odd
+        // multiple, an offset and a fold of the high bits onto the low,
+        // each of which only reorders k numbers.
+        uint a = (pcg(seed) | 1u) & mask, c = pcg(seed + 1u) & mask, half_ = max(bits / 2, 1u);
+        do {
+            i = (i * a + c) & mask;
+            i ^= i >> half_;
+            i = (i * (a | 1u) + (c ^ 0x5bd1u)) & mask;
+        } while (i >= total);
+    }
+    float x = float(reverse_bits(i)) * 2.3283064365386963e-10;
+    float y = 0, f = 1.0 / 3.0;
+    for (uint j = i; j > 0; j /= 3) { y += float(j % 3) * f; f /= 3; }
+    return float2(x, y);
+}
+
 /// The eye's ray through a pixel's place `ndc` (-1 to 1 each way, y up),
 /// seen through the camera's glass: bent by the lens's distortion, and with
 /// an opening started from a point across it, aimed through where the
@@ -1916,10 +1945,16 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     // from one pixel to the next and could not.
     float3 firstNormal = float3(0);
     float firstGlass = 0;
-    // The light that came by a diffuse or rough first bounce, divided by
-    // the colour of the surface it landed on, kept apart so it can be
-    // smoothed (`atrous`) without blurring a single edge or picture; and
-    // that colour and the surface's facing, which guide the smoothing.
+    // The light that came by a diffuse or rough first bounce, kept apart so
+    // it can be smoothed (`atrous`) without blurring a single edge or
+    // picture once it is divided by the colour of the surface it landed on
+    // (`demodulate`); and that colour and the surface's facing, which guide
+    // the smoothing. Summed as it is and divided once by the pixel's
+    // average colour, never sample by sample: a pixel half on a black rail
+    // and half on a white wall had its rail samples' light divided by the
+    // rail's near-black, came out twice as bright as either, and lined
+    // every edge with a seam that glittered from frame to frame (the
+    // lighthouse's gallery rail, 2026-12-20).
     float3 bounced = float3(0), albedoSum = float3(0);
     // What displays the eye meets straight give off, plain: put in at the
     // picture's own colours once the pixel's samples are all in
@@ -1940,7 +1975,10 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     float3 frostSum = float3(0);
     uint frostN = 0, albN = 0;
     float frostId = -1;
-    uint spp = max(u.quality.x, 1u);
+    uint spp = max(u.quality.x & 0xFFFFu, 1u);
+    // Which of each pixel's samples this pass takes: the pass's own, after
+    // where the render was asked to start (`Quality.sampleStart`).
+    uint seq0 = u.extra.y + (u.quality.x >> 16) * 4096u;
     float clampMax = u.lens.w;
     bool draft = u.quality.z < MIRROR_BOUNCES;
     uint mirrorReach = max(u.quality.z, MIRROR_BOUNCES);
@@ -1948,12 +1986,27 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
     // pixel where it lands fades into its average.
     float pixelAngle = 2 * u.camPos.w / float(H);
     for (uint sIdx = 0; sIdx < spp; sIdx++) {
-        Rng rng; rng.s = pcg(gid.x + gid.y * 9973u + (sIdx + u.extra.y) * 7919u * 131u + u.quality.w * 104729u);
-        float jit = fract(ign(float2(gid)) + float(sIdx + u.extra.y) * 0.61803398875);
-        float2 sub = spp == 1 && u.extra.y == 0 ? float2(0.5) : rnd2(rng);
+        // The same samples every frame, never a fresh set: a still part of
+        // a film is then the same picture frame after frame, where a fresh
+        // set each frame made every speck and edge a pixel's samples had
+        // not settled come and go (the lighthouse's gallery rail at night,
+        // 2026-12-20). The film's grain is still fresh each frame
+        // (`compose`).
+        Rng rng; rng.s = pcg(gid.x + gid.y * 9973u + (sIdx + seq0) * 7919u * 131u);
+        float jit = fract(ign(float2(gid)) + float(sIdx + seq0) * 0.61803398875);
+        // Where in the pixel: spread evenly over it however many samples
+        // there are (`placeInPixel`), from a start of the pixel's own,
+        // rather than at random, where an edge's share of a pixel was a few
+        // samples' luck and a thin rail crawled.
+        float2 sub = float2(0.5);
+        if (!(spp == 1 && seq0 == 0)) {
+            uint hp = pcg(gid.x * 7919u + gid.y * 104729u + 977u);
+            float2 rot = float2(float(hp & 0xFFFFu), float(hp >> 16)) * (1.0 / 65536.0);
+            sub = fract(rot + placeInPixel(sIdx + u.extra.y, uint(u.optics.w), hp));
+        }
         float2 ndc = float2((float(gid.x) + sub.x) / float(W) * 2 - 1, 1 - (float(gid.y) + sub.y) / float(H) * 2);
         float3 d, o;
-        lensRay(u, ndc, sIdx + u.extra.y, gid, o, d);
+        lensRay(u, ndc, sIdx + seq0, gid, o, d);
         float3 L = float3(0), T = float3(1), Lb = float3(0);
         float3 alb = float3(1);
         bool sharp = true, soft = false;
@@ -2081,7 +2134,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     float2 lr = bounce == 0
                         ? fract(float2(float(pcg(gid.x * 7919u + gid.y * 104729u + li * 31u)),
                                        float(pcg(gid.y * 7919u + gid.x * 104729u + li * 31u + 17u))) * (1.0 / 4294967296.0)
-                                + float(sIdx + u.extra.y + li * 7u) * float2(0.7548776662, 0.5698402910))
+                                + float(sIdx + seq0 + li * 7u) * float2(0.7548776662, 0.5698402910))
                         : rnd2(rng);
                     LightSample ls = sampleLight(l, p, lr, far);
                     if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
@@ -2235,15 +2288,15 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 // reflects, and weighed down to match (`mirrorShare`).
                 float pick = glassLeft == 11 && bounce == 0
                     ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 31u)) * (1.0 / 4294967296.0)
-                            + float(sIdx + u.extra.y) * 0.61803398875)
+                            + float(sIdx + seq0) * 0.61803398875)
                     : glassLeft == 10 && bounce == 0
                     ? fract(float(pcg(gid.x * 104729u + gid.y * 7919u + 37u)) * (1.0 / 4294967296.0)
-                            + float(sIdx + u.extra.y) * 0.41421356237)
+                            + float(sIdx + seq0) * 0.41421356237)
                     // A window's later faces too: its inner reflections were
                     // grain where a pixel's samples chose them by chance.
                     : m.window > 0 && glassLeft >= 7 && bounce == 0
                     ? fract(float(pcg(gid.x * 104729u + gid.y * 7919u + glassLeft * 41u)) * (1.0 / 4294967296.0)
-                            + float(sIdx + u.extra.y) * (glassLeft == 9 ? 0.7320508 : (glassLeft == 8 ? 0.2360680 : 0.6457513)))
+                            + float(sIdx + seq0) * (glassLeft == 9 ? 0.7320508 : (glassLeft == 8 ? 0.2360680 : 0.6457513)))
                     : -1.0;
                 // So on any mirror-like way from the eye (the glass seen in
                 // a glossy floor), its front and back.
@@ -2348,7 +2401,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 float2 lr = bounce == 0
                     ? fract(float2(float(pcg(gid.x * 7919u + gid.y * 104729u + li * 31u)),
                                    float(pcg(gid.y * 7919u + gid.x * 104729u + li * 31u + 17u))) * (1.0 / 4294967296.0)
-                            + float(sIdx + u.extra.y + li * 7u) * float2(0.7548776662, 0.5698402910))
+                            + float(sIdx + seq0 + li * 7u) * float2(0.7548776662, 0.5698402910))
                     : rnd2(rng);
                 LightSample ls = sampleLight(l, p, lr, far);
                 if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
@@ -2383,7 +2436,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 float2 er = bounce == 0
                     ? fract(float2(float(pcg(gid.x * 7919u + gid.y * 104729u + 977u)),
                                    float(pcg(gid.y * 7919u + gid.x * 104729u + 991u))) * (1.0 / 4294967296.0)
-                            + float(sIdx + u.extra.y) * float2(0.7548776662, 0.5698402910))
+                            + float(sIdx + seq0) * float2(0.7548776662, 0.5698402910))
                     : rnd2(rng);
                 EnvSample es = sampleEnv(er, envTables, u);
                 float nl = dot(n, es.wi);
@@ -2413,7 +2466,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (u.env.w > 0 && bounce <= 1) {
                 float sp = bounce == 0
                     ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 211u)) * (1.0 / 4294967296.0)
-                            + float(sIdx + u.extra.y) * 0.61803398875)
+                            + float(sIdx + seq0) * 0.61803398875)
                     : rnd(rng);
                 float3 sr = float3(rnd2(rng), rnd(rng));
                 LightSample ls = sampleSparks(sparkLights, uint(u.env.w), p, n, sp, sr);
@@ -2447,7 +2500,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // floor it then met, so a soft box mirrored there was salt.
             float pick = bounce == 0
                 ? fract(float(pcg(gid.x * 7919u + gid.y * 104729u + 53u)) * (1.0 / 4294967296.0)
-                        + float(sIdx + u.extra.y) * (glassLeft < GLASS_MEETINGS ? 0.31662479036 : 0.61803398875))
+                        + float(sIdx + seq0) * (glassLeft < GLASS_MEETINGS ? 0.31662479036 : 0.61803398875))
                 : rnd(rng);
             float3 l;
             // And so is the direction within the lobe: on smooth glass the
@@ -2456,7 +2509,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             float2 r2 = bounce == 0
                 ? fract(float2(float(pcg(gid.x * 104729u + gid.y * 7919u + 71u)),
                                float(pcg(gid.y * 104729u + gid.x * 7919u + 89u))) * (1.0 / 4294967296.0)
-                        + float(sIdx + u.extra.y) * float2(0.7548776662, 0.5698402910))
+                        + float(sIdx + seq0) * float2(0.7548776662, 0.5698402910))
                 : rnd2(rng);
             if (pick < wDiff) {
                 float rr = sqrt(r2.x), phi = 2 * PI * r2.y;
@@ -2495,7 +2548,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (max(T.r, max(T.g, T.b)) < 1e-3) break;
             if (draft && !soft && bounce >= 2) {
                 float turn = fract(float(pcg(gid.x * 104729u + gid.y * 7919u + 139u)) * (1.0 / 4294967296.0)
-                                   + float(sIdx + u.extra.y) * 0.7320508);
+                                   + float(sIdx + seq0) * 0.7320508);
                 if (turn >= LAST_MIRROR_SHARE) break;
                 T /= LAST_MIRROR_SHARE;
             }
@@ -2516,7 +2569,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         float all = lum + dot(Lb, float3(0.2126, 0.7152, 0.0722));
         allSum += all;
         allSq += all * all;
-        bounced += Lb / alb;
+        bounced += Lb;
     }
     outColor.write(float4(total / float(spp), 1), gid);
     outMoments.write(float4(lumSum / float(spp), lumSq / float(spp), allSum / float(spp), allSq / float(spp)), gid);
@@ -2921,6 +2974,19 @@ kernel void atrous(texture2d<float, access::read> src [[texture(0)]],
         }
     }
     dst.write(float4(wsum > 1e-6 ? sum / wsum : c0, 1), gid);
+}
+
+/// The bounced light, every pass's average of it as it came, divided by
+/// its pixel's average surface colour: the light the surfaces there are
+/// lit by, which is smoothed and then given its colours back
+/// (`mergeBounced`), so where nothing is smoothed the pixel comes back
+/// exactly as traced.
+kernel void demodulate(texture2d<float, access::read_write> bounced [[texture(0)]],
+                       texture2d<float, access::read> albedo [[texture(1)]],
+                       uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= bounced.get_width() || gid.y >= bounced.get_height()) return;
+    float3 a = max(albedo.read(gid).rgb, float3(1e-3));
+    bounced.write(float4(bounced.read(gid).rgb / a, 1), gid);
 }
 
 /// The smoothed bounced light, given back its surfaces' colours, added to

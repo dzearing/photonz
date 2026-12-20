@@ -34,6 +34,11 @@ public final class LightTransport {
         /// notched and a low sun throws their shadows. Only a finished frame
         /// does; a preview draws relief as a bump on the surface as it is.
         public var displaces: Bool
+        /// Where in each pixel's sequence of samples the render starts, in
+        /// steps of 4096. Every frame takes the same samples (a still part
+        /// of a film holds still); a reference to measure a render against
+        /// starts elsewhere, so its noise is its own.
+        public var sampleStart: Int = 0
 
         public init(samples: Int, airSteps: Int, bounces: Int, samplesPerPass: Int = 4, displaces: Bool = false) {
             self.samples = samples
@@ -112,6 +117,7 @@ public final class LightTransport {
     private let composePipe: MTLComputePipelineState
     private let atrousPipe: MTLComputePipelineState
     private let mergePipe: MTLComputePipelineState
+    private let demodulatePipe: MTLComputePipelineState
     private let frostBlurPipe: MTLComputePipelineState
     private let mergeFrostPipe: MTLComputePipelineState
     private let sharpPrepPipe: MTLComputePipelineState
@@ -152,7 +158,7 @@ public final class LightTransport {
         }
         guard let t = pipe("trace"), let m = pipe("lightMotes"), let l = pipe("lensLights"),
               let b = pipe("bright"), let c = pipe("compose"), let a = pipe("atrous"),
-              let mg = pipe("mergeBounced"), let cs = pipe("shootCaustics"),
+              let mg = pipe("mergeBounced"), let dm = pipe("demodulate"), let cs = pipe("shootCaustics"),
               let rs = pipe("resolveCaustics"), let fb = pipe("frostBlur"),
               let mf = pipe("mergeFrost"), let sp = pipe("sharpPrep"), let sa = pipe("sharpAtrous"),
               let sm = pipe("sharpMerge"), let ps = pipe("placeSparks"),
@@ -172,6 +178,7 @@ public final class LightTransport {
         self.composePipe = c
         self.atrousPipe = a
         self.mergePipe = mg
+        self.demodulatePipe = dm
         self.frostBlurPipe = fb
         self.mergeFrostPipe = mf
         self.sharpPrepPipe = sp
@@ -1380,7 +1387,9 @@ public final class LightTransport {
             lens: SIMD4(Float(min(max(lens.bloom, 0), 1)), Float(min(max(lens.flare, 0), 1)), Float(exposure),
                         quality.samples > 1 ? 12 : 6),
             counts: SIMD4(UInt32(solids.count), UInt32(lights.count), UInt32(W), UInt32(H)),
-            quality: SIMD4(UInt32(max(quality.samplesPerPass, 1)), UInt32(max(quality.airSteps, 1)),
+            // x: samples a pass, and where the samples start above them.
+            quality: SIMD4(UInt32(min(max(quality.samplesPerPass, 1), 0xFFFF)) | UInt32(quality.sampleStart & 0xFFFF) << 16,
+                           UInt32(max(quality.airSteps, 1)),
                            UInt32(max(quality.bounces, 0)), UInt32(scene.seconds * 60) & 0xFFFF),
             // z, w: the lens's falloff and grain, as float bits.
             extra: SIMD4(UInt32(motes.count), 0, Float(lens.bounded.vignette).bitPattern,
@@ -1395,10 +1404,17 @@ public final class LightTransport {
                 SIMD4(Float(max($0.radius, 0)), Float(max($0.focusDistance, 0.01)), Float(max($0.blades, 0)),
                       Float(min(max($0.catsEye, 0), 1)))
             } ?? .zero,
-            optics: cam.optics.map {
-                SIMD4(Float(min(max($0.distortion, -1), 1)), Float($0.tilt * .pi / 180),
-                      Float($0.tiltDirection * .pi / 180), 0)
-            } ?? .zero)
+            optics: {
+                var o = cam.optics.map {
+                    SIMD4(Float(min(max($0.distortion, -1), 1)), Float($0.tilt * .pi / 180),
+                          Float($0.tiltDirection * .pi / 180), 0)
+                } ?? .zero
+                // w: every sample a pixel takes over all the passes, which
+                // its places in the pixel are dealt out among (`placeInPixel`).
+                o.w = Float(max(1, (quality.samples + max(quality.samplesPerPass, 1) - 1)
+                                / max(quality.samplesPerPass, 1)) * max(quality.samplesPerPass, 1))
+                return o
+            }())
 
         // Buffers (Metal will not bind an empty one).
         func buffer<T>(_ items: [T], minimumCount: Int = 1) -> MTLBuffer? {
@@ -1624,6 +1640,11 @@ public final class LightTransport {
                 let (sg, sper) = groups(sharpMergePipe, W, H)
                 smooth.dispatchThreadgroups(sg, threadsPerThreadgroup: sper)
             }
+            smooth.setComputePipelineState(demodulatePipe)
+            smooth.setTexture(bounced, index: 0)
+            smooth.setTexture(albedo, index: 1)
+            let (dg, dper) = groups(demodulatePipe, W, H)
+            smooth.dispatchThreadgroups(dg, threadsPerThreadgroup: dper)
             var src = bounced, dst = bouncedPass
             for i in 0..<(smoothsBouncedLight ? Self.smoothingPasses : 0) {
                 var step = Int32(1 << i)

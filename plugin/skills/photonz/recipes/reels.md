@@ -182,10 +182,10 @@ it on the frames named, not on the plan.
 3. **Moving pieces never jump back or pass through each other.** Check:
    `watch_video` (a jump is a hitch) and frames where pieces cross.
 4. **The light does not change by accident.** It holds from shot to shot
-   (within about a fifth in brightness) unless the plan says it changes, and
-   something switching on adds light, never takes it away; no static.
-   Check: frames either side of each cut and switch-on;
-   `node Scripts/reel-specks.mjs --reel <mp4>`.
+   (within a fifth in brightness) unless the plan says it changes, and
+   switching something on adds light, never takes it away; no static, no
+   pixels blinking. Check: frames either side of each cut and switch-on;
+   `Scripts/reel-specks.mjs --reel <mp4>`, `Scripts/reel-sparkle.mjs <mp4>`.
 5. **Glass reads as an object**: its face clearly brighter or different from
    what is behind it, what is behind it diffused. Check: `stageFloors`
    floor 5 (clear glass that lets what is behind show through as it was),
@@ -196,11 +196,11 @@ it on the frames named, not on the plan.
 8. **The closing link is readable**, strong against what is behind it (4.5 to
    1) for 2 s or more.
 9. **Everything meant to be read can be read** at its size and for its time,
-   and sharp: focus, glow, bloom and smear soften what the viewer should not
+   and sharp: focus, glow, bloom and smear soften what the viewer need not
    dwell on, never a line they read, never the link. Check: `watch_video`'s
    line problems and its `softWords` (edges against the frame drawn flat);
    off an export `node Scripts/reel-sharpness.mjs --reel <mp4>`. A 256 px
-   contact sheet hides blur: judge words from full size crops.
+   contact sheet hides blur: judge words from full size.
 10. **The camera does not yo-yo.** Pushing in and pulling out give emphasis;
     the defect is in, out, in, out by habit (no more than one reversal of
     distance in any 6 s). Nor does a long move pulse at its keys:
@@ -210,9 +210,9 @@ it on the frames named, not on the plan.
     piece leaving fades or moves out on its own, a clip or crop grows or
     shrinks, blur eases down, opacity never goes back and forth inside one
     handover. A 3D pane keyed out as another keys in cross-dissolves.
-    The built-in transitions do this for both shots and any layer that ends or
-    starts on their cut; your own keys break it: two opacity keys a frame
-    apart, a crop keyed to jump, a layer switched off instead of faded.
+    The built-in transitions do this for layers that end or start on their
+    cut; your own keys break it: opacity keys a frame apart, a crop keyed to
+    jump, a layer switched off instead of faded.
     Check: `watch_video`'s `weirdFrames` (each piece of each transition drawn
     alone) is empty.
 
@@ -227,7 +227,7 @@ looks. Then judge the craft, 0 to 5, on each quality this film's form uses
 pacing, type, opening and ending), on what is on screen, n/a where the form
 has no place for it. No quality under 3, an average of 3.5 or more; rework
 the lowest first, and if a tool is missing to move one, say which. Your own
-scores run about a point high: score from a contact sheet beside a reference
-you admire, not from memory of the plan. Then `export` (a lit set: trial cuts
+scores run a point high: score from a contact sheet beside a reference you
+admire, not from memory of the plan. Then `export` (a lit set: trial cuts
 with `draft: true`; the final once without) and `run_command save_as` the
 `.photonz` beside it.

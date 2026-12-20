@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-20T18:49:13.155Z",
+  "updated": "2026-12-20T23:51:20.965Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -400,6 +400,10 @@
     {
       "t": "2026-12-20T18:49:13.154Z",
       "note": "2026-12-20: StageFloorsRenderTests aClearPaneDoesNotRead... also fails now and then on this Mac in a full parallel run (clear glass read detail 5.72x, through 0.14, change 56.5 levels), and passes alone in 11 s with the usual numbers (0.93x, 0.98, 22.4). It calls RealLightMemo.shared.letGo() between two renders while other suites trace through the same shared memo: worth making it serial or giving it its own."
+    },
+    {
+      "t": "2026-12-20T23:51:20.963Z",
+      "note": "2026-12-20 (runner on rendered-light-holds-still-from-frame-to-frame-n): main still red on CI run 50668721822, slices 1 and 2 at Run tests, stalled or slow slices, not light tests. This task adds RealLightSteadyTests (8 renders at 1080p, about 10 s); no other new weight."
     }
   ]
 }

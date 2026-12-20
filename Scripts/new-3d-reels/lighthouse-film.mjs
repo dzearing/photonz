@@ -64,7 +64,9 @@ export async function film({ s, pieces, look, L, OY, FLOOR, KX, KZ, KB, BAR, LEN
   const scale = Number(s.valueOf("--scale") ?? 55.5), place = placer({ box, middle, scale });
   log(JSON.stringify({ box, scale }));
   const stop = ({ t, near, width, ...o }) => ({ seconds: t, hold: 0, ...place(near), width: width * scale, height: width * scale * .4, fill: 1, ...o });
-  await call("fly_camera", { document, bank: 0, arc: 0, creep: 0, ease: .5, stops: (args.includes("--calibrate") ? [{ t: 0, near: [0, 1.68, 0], width: 1, tip: 0, swing: 0 }, { t: LENGTH, near: [0, 1.68, 0], width: 1, tip: 0, swing: 0 }] : STOPS).map(stop) });
+  await call("fly_camera", { document, bank: 0, arc: 0, creep: 0, ease: .5, stops: (args.includes("--calibrate") ? [{ t: 0, near: [0, 1.68, 0], width: 1, tip: 0, swing: 0 }, { t: LENGTH, near: [0, 1.68, 0], width: 1, tip: 0, swing: 0 }]
+    // --hold <t>: the camera locked off at its stop at t, so frames differ only by what moves in the set and by noise
+    : s.valueOf("--hold") ? (({ t, ...q }) => [{ ...q, t: 0 }, { ...q, t: LENGTH }])(STOPS.find((q) => q.t === Number(s.valueOf("--hold"))) ?? STOPS[3]) : STOPS).map(stop) });
   if (args.includes("--sound")) await call("add_clip", { document, path: path.join(s.out, "tune.wav"), seconds: 0 });
   await s.save(document, "film.photonz");
   await s.finish(document, "keeper");

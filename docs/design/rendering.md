@@ -123,3 +123,28 @@ the music afterwards does not move them.
 
 Cost at 1280 x 720 with 376 live sparks: 1.18 times a canvas frame, 1.11 times a
 finished one (`SparksPerfTests` holds both under 1.5).
+
+## Real light holds still (2026-12-20)
+
+A traced film must not blink where nothing moved. Three rules in
+`LightTransportShaders.swift` `trace`, held by `RealLightSteadyTests`:
+
+1. **The seed never changes with time.** Every frame draws the same samples,
+   so a locked-off shot is the same picture every frame (Cycles' default).
+   Film grain still changes per frame, in `compose`, from `quality.w`.
+2. **Samples are spread evenly over the pixel.** `placeInPixel` deals Halton
+   (2, 3) points in a per-pixel shuffled order, turned by a per-pixel offset.
+   It must stay independent of the R2 sequence the lens (`openingPoint`) and
+   the light picks use: sharing it drew the aperture's blades round
+   (`CameraLensRenderTests`) and made a still grainier than a video frame.
+   `Quality.sampleStart` starts the sequence elsewhere, for an unrelated truth
+   in tests.
+3. **Bounced light is divided by colour once.** `trace` sums the bounced
+   light and `demodulate` divides it by the pixel's average colour before the
+   à-trous smoothing. Dividing each sample by its own colour made a dark rail
+   beside a bright wall come out brighter than either (bright crawling seams),
+   and made tinted glass read milky.
+
+`Scripts/reel-sparkle.mjs` (floor 15 of `Scripts/reel-floors.mjs`) measures
+it off a film: pixels that blink on and back off between three frames, bar
+0.007 per cent.

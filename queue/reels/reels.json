@@ -1,5 +1,23 @@
 [
   {
+    "file": "2026-12-20-lighthouse-rail-2-s-at-22-s-after-light-holds-still.mp4",
+    "title": "Lighthouse rail, 2 s at 22 s: after light holds still",
+    "added": "2026-12-20T23:50:27.542Z",
+    "task": "rendered-light-holds-still-from-frame-to-frame-n",
+    "madeOn": "0.31.0 main 8569929cd plus this task's renderer fix, Photonz Probe",
+    "kind": "after",
+    "notes": "The same 60 frames with the fix: the same samples every frame where nothing moved, samples spread evenly over each pixel, no bright seam where a dark rail crosses a bright wall. Floor 15 reads 0.004%. What still changes is the turning optic seen through the glass and the edges moving with the camera. 1.93 s to 2.01 s a finished 1080p frame."
+  },
+  {
+    "file": "2026-12-20-lighthouse-rail-2-s-at-22-s-before-light-holds-still.mp4",
+    "title": "Lighthouse rail, 2 s at 22 s: before light holds still",
+    "added": "2026-12-20T23:50:27.457Z",
+    "task": "rendered-light-holds-still-from-frame-to-frame-n",
+    "madeOn": "0.31.0 main 8569929cd, Photonz Probe",
+    "kind": "before",
+    "notes": "60 finished 1080p frames from the lighthouse film at 22 s. Glints on the thin rails, bright seams where a rail crosses the white plinth, and specks that blink from frame to frame. Floor 15 (reel-sparkle) reads 0.009% blinking pixels, over the 0.007% bar."
+  },
+  {
     "file": "2026-12-20-night-shift-a-tin-robot-thinks-the-shop-is-empty.mp4",
     "title": "Night shift: a tin robot thinks the shop is empty",
     "added": "2026-12-20T21:42:16.507Z",

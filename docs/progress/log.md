@@ -25079,3 +25079,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Gotcha: `EasingCurve.autoBezier` only describes a run. It is stored as both keys' ease, never in `MotionStop.curve`; `LayerMotion.sayingRuns` is the one way an agent's curves land.
 - Perf: no change to the renderer. A flight keeps its legs per flight and lens instead of working them out each frame (`LegBook`).
 - Open: two of four full test runs drew one real light test's picture wrong, a different one each time, and both pass alone. Logged on the CI task. Audit: `queue/audits/2026-12-20-glide-through-keys.json`.
+
+## 2026-12-20: rendered light holds still (go loop)
+
+- The lighthouse rail blinked for three reasons, each measured: every frame drew fresh samples; samples sat at random in the pixel; and bounced light was divided by each sample's colour, so a dark rail beside the white wall came out brighter than both (crawling seams). Now: a fixed seed (grain still per frame), shuffled Halton points per pixel, and one division by the pixel's average colour (`demodulate`). Notes in `docs/design/rendering.md`.
+- Locked-off shot: any change between frames 3.1% -> 0 (finished), 4.4% -> 0 (draft). Lighthouse rail at 22 s, isolated blinks 0.63% -> 0.11%. Detail kept: words 98.8%, concrete 96.0%.
+- Perf: a finished 1080p lighthouse frame 1.93 s -> 2.01 s (+4%); unit perf budgets green.
+- Tinted glass renders darker (no longer milky); the modeller's Textured tint retuned to match.
+- `Scripts/reel-sparkle.mjs`, floor 15 `still` of `reel-floors.mjs`, lesson 15 in `queue/reel-lessons.md`, floor 4 of the skill's `recipes/reels.md`. Every older lit film fails it until rendered again (logged on the task).
+- Audit: `queue/audits/2026-12-20-rendered-light-holds-still-from-frame-to-frame-n.json`.

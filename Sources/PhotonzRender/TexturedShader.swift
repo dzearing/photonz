@@ -214,7 +214,11 @@ enum TexturedShader {
             float3 m = reflect(-v, n);
             c = photonzRoom(photonzRoomSharp, photonzRoomSoft, m, rough, photonzKey(m, standing, dfdx(m), dfdy(m), photonzKey0, photonzKey1, photonzKey2)) * f
                 * photonzFloorSeen(photonzFloorLight, photonzP, m, 0.03, foot, photonzFoot.xyz);
-            float3 pass = photonzWears6.w > 1.5 ? float3(0.94) : pow(photonzWears6.rgb, float3(0.6));
+            // Tinted glass lets its colour through once, as the trace does
+            // since what it lands behind the glass is no longer brightened
+            // (`demodulate`, 2026-12-20): it was its colour to the 0.6, and
+            // the trace's tinted glass read milky with it.
+            float3 pass = photonzWears6.w > 1.5 ? float3(0.94) : photonzWears6.rgb;
             float clear = dot(pass, float3(0.2126, 0.7152, 0.0722));
             alpha = 1 - (1 - f) * clear;
             // What the far side mirrors has come through the near one.

@@ -1,0 +1,50 @@
+{
+  "feature": "Rendered light holds still from frame to frame: no blinking glints, smooth edges",
+  "epic": "modeler-3d",
+  "task": "rendered-light-holds-still-from-frame-to-frame-n",
+  "summary": "Three causes, each found by measuring and each fixed in the renderer (LightTransportShaders.swift, LightTransport.swift), nothing blurred. (1) Every frame drew a fresh set of samples, so a locked-off shot was never the same picture twice: the seed no longer changes with time (film grain still does). (2) The points each pixel samples were placed at random inside it, so edge coverage was noisy: they are now spread evenly (shuffled Halton points, turned per pixel, independent of the lens and light sampling). (3) Light bounced off a dark thin part (the rail) next to a bright one (the white plinth) was divided by each sample's own colour, so the seam came out brighter than either: bright dotted seams and streaks that changed every frame. It is now summed and divided once by the pixel's average colour (a new `demodulate` pass). On the lighthouse at 22 s the rail's isolated blinks fell from 0.63% to 0.11% of its pixels; the share of pixels jumping over 0.1 between frames from 1.76% to 0.88% (the rest is edges moving with the camera). A locked-off shot is now exactly the same picture every frame, finished and draft.",
+  "setup": "Photonz Probe built from main 8569929cd with this task's change, release Next, no flag changed. The lighthouse film built with Scripts/new-3d-reels/lighthouse.mjs and filmed with lighthouse-film.mjs (new `--hold <t>` locks the camera at a stop for a locked-off measure). Before = the same probe built from 8569929cd.",
+  "switched": {},
+  "measures": {
+    "lockedOff": "Unit test RealLightSteadyTests (thin dark rails in front of a lit white plinth, 1080p): any change between frames 3.10% -> 0 finished, 4.37% -> 0 draft. On the held lighthouse gallery, pixels jumping over 0.1: 0.845% -> 0.",
+    "slowPan": "Error flicker against a 256-sample truth with an unrelated seed, over 0.1: finished 0.078% -> 0.001%, draft 0.313% -> 0.007% (test bars 0.0002 / 0.0005).",
+    "lighthouseMoving22s": "Error flicker against a 256 reference, gallery: 0.119% -> 0.062%; the 48-sample second difference (0.138%) now equals the 256 reference's (0.148%), so what remains is real motion.",
+    "floor15": "Scripts/reel-sparkle.mjs, isolated blinks, bar 0.007%: rail clip before 0.009% (fails), after 0.004%. The user's final Keeper export fails 14 of 60 readings (worst 0.031%), draft 1 fails 26 of 60 (0.046%). Non-traced reels pass (beepbox 0.006%, sizing-3d 0.004%).",
+    "detail": "RealLightSmoothTests against the 256 truth: words 98.8% of their detail, rough concrete 96.0%; draft words 97.7%, concrete 95.8%. All at least 95%.",
+    "time": "Finished 1080p lighthouse frames through video_frame: 1.93 s -> 2.01 s a frame (+4%, bar 1.5x). Unit perf budgets green."
+  },
+  "try": [
+    {
+      "step": "Open the Reels page and play \"Lighthouse rail, 2 s at 22 s: before light holds still\", then the \"after\". Watch the three thin rails where they cross the white wall of the lamp room: before, bright dotted seams crawl along them; after, the rails are clean dark lines.",
+      "shot": "queue/audits/2026-12-20-rendered-light-holds-still-rail-crops.png"
+    },
+    {
+      "step": "Play queue/audits/2026-12-20-rendered-light-holds-still-rail-clip-before-over-after.mp4 (top before, bottom after, 2x, no smoothing). The top half sparkles along the rails and the deck lip; the bottom half holds still except where the camera moves an edge.",
+      "shot": "queue/audits/2026-12-20-rendered-light-holds-still-rail-clip-before-over-after.mp4"
+    },
+    {
+      "step": "Look at the crops picture: rows 1 and 2 are two consecutive finished frames before, row 3 marks pixels that jumped over 0.1 (yellow) and those that blinked on and back (red); rows 4 to 6 the same after. Red lines along the rails before, almost none after.",
+      "shot": "queue/audits/2026-12-20-rendered-light-holds-still-rail-crops.png"
+    },
+    {
+      "step": "Run `node Scripts/reel-sparkle.mjs <any lit reel.mp4>`: it reads the worst share of blinking pixels against the 0.007% bar. `node Scripts/reel-floors.mjs <reel.mp4>` now has a `15 still` line.",
+      "shot": "queue/audits/2026-12-20-rendered-light-holds-still-rail-crops.png"
+    },
+    {
+      "step": "Compare tinted glass in the rendered view, before (top) and after (bottom): before, light behind the glass was brightened and the glass read milky, with a bright line where the floor meets the backdrop. In the modeller, put tinted glass on a solid and switch between Textured and the render: the tint is the same depth in both.",
+      "shot": "queue/audits/2026-12-20-rendered-light-holds-still-tinted-glass-before-after.png"
+    }
+  ],
+  "evaluate": [
+    "Do thin rails and glints hold still in the after clip as smooth, steady light?",
+    "Are edges smooth at 1080p with no stair steps on the rails?",
+    "Is fine detail (the keeper's coat, the concrete, any words) as crisp as before?",
+    "Does tinted glass look right now that it is no longer milky?"
+  ],
+  "rough": [
+    "Through the lamp room glass the turning optic's prisms still change from frame to frame: they really do move, and the 256-sample truth shows the same.",
+    "Tinted glass renders a little darker and more saturated than before (correct now: light behind it was being brightened). The modeller's Textured view was retuned to match (TexturedStudioTests 3.9%, bar 5%).",
+    "Every lit film rendered before this fails floor 15 until it is rendered again: Keeper (final 0.031%), the watch (0.012%), The last note (0.015%), Lamplighter pass 8 (0.025%). Logged, not re-rendered here.",
+    "The plinth lip and the keeper's coat edge keep a few blinks where the camera moves them across a pixel; within the bar."
+  ]
+}
