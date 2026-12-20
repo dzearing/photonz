@@ -1,0 +1,34 @@
+{
+  "id": "keyed-motion-through-several-keys-flows-at-an-ev",
+  "title": "Keyed motion through several keys flows at an even speed, never slowing at each key",
+  "goal": "When something is keyed through many points (a car turning on the floor, a camera flying past stops), it should glide through the in-between keys without slowing down and speeding up at each one. Today every key eases in and out on its own, so a long move made of many keys visibly pulses.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.0545,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-20T13:29:34.301Z",
+  "updated": "2026-12-20T13:29:34.443Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "USER 2026-12-20 on the sports car reel draft 5: \"when we 3d orbit, it's not smooth, it's stuttery like we move to a new place and then slow and then move to a new place and then slow. it's somewhat subtle but very obvious to the eye. it should be smooth with no lag.\" REPRODUCED by intake: queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4, 49 to 55 s, mean frame difference (480 px gray) rises from about 0.35 to about 2 and back every 15 frames. CAUSE CONFIRMED: Scripts/sports-car-reel.mjs:211 keys rotationY with curve \"Auto\", which does not exist (EasingCurve in Sources/PhotonzCore/LayerMotion.swift:753 has no such case), so its catch at :212 re-sends every key as \"Ease in out sine\"; with keys every 0.5 s (Scripts/sports-car/film.mjs LATE) the car stops at each one. Each EasingCurve shapes one segment only, so nothing today keeps speed through a key; linear keeps speed but kinks it. The car reel itself is fixed separately (task a-reel-of-a-highly-detailed-sports-car-being-bui reopened) and can use Linear keys meanwhile. Related: motion-that-feels-like-apple-springs-speed-ramps (speed ramps); fly_camera stops may have the same per-stop ease, check them too.",
+  "acceptance": [
+    "Reproduce first: key a layer's rotation through 20 keys half a second apart with today's curves and measure the frame-to-frame motion; the audit shows the dip at every key (draft 5 of the sports car reel dips to about 0.35 against about 2 between keys, every 15 frames)",
+    "A curve people and agents can pick that carries the speed through a key (like After Effects' auto bezier / continuous): the speed on both sides of an in-between key is the same, the first and last keys may still ease. Named in plain words in the key curve menu and accepted by set_keys and key_part; tests first in PhotonzCore",
+    "Measured: on the same 20-key turn with the new curve, the frame-to-frame motion never drops more than 10 percent between two neighbouring frames away from the ends (numbers in the audit)",
+    "set_keys and key_part refuse an unknown curve name with a sentence naming the real ones, so a script never silently falls back to an ease on every key; the skill's video recipe says which curve to use for a long move through many keys",
+    "A reel floor in queue/reel-lessons.md and Scripts/reel-floors.mjs: a continuous move never pulses (measured frame-difference dips at regular intervals fail)",
+    "Audit under queue/audits/; anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not"
+  ],
+  "log": [
+    {
+      "t": "2026-12-20T13:29:34.303Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-20T13:29:34.442Z",
+      "note": "seq 517.5 -> 0.0545"
+    }
+  ]
+}

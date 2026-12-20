@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 70,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:08.800Z",
-  "updated": "2026-12-19T14:57:24.081Z",
+  "updated": "2026-12-20T11:15:35.692Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Today there is no emitter. Three lights with a trail and sparks took 75 modelled balls keyed one at a time, 67 to 181 seconds of calls per light, and cannot be changed afterwards. The earlier particles-that-belong-to-a-shot task was dropped; this is the real need behind it.",
@@ -32,6 +32,15 @@
     {
       "t": "2026-12-19T14:57:24.080Z",
       "note": "seq 105 -> 70"
+    },
+    {
+      "t": "2026-12-20T11:14:01.458Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-20T11:15:35.691Z",
+      "note": "Design: one Sparks effect with two kinds, Trail and Burst, in the layer's Effects list (a model part is picked in the same row). Positions come from the piece's own keys at past moments, seeded, so the same file draws the same sparks. Drawn as depth-tested streaks in the traced frame before bloom; a few lights per emitter light what is near. Main's red CI is runner time-outs, owned by main-s-ci-goes-green-again-a-glass-test-that-fai."
     }
-  ]
+  ],
+  "started": "2026-12-20T11:14:01.457Z"
 }
