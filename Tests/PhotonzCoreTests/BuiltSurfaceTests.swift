@@ -158,6 +158,37 @@ struct BuiltSurfaceTests {
         #expect(aged.pattern(for: nil) == patina)
     }
 
+    @Test func powderCoatIsBlackUntilAColourIsSaid() throws {
+        // An untouched solid is off-white; its rail came out white too.
+        let black = NaturalMaterial.powderCoat.defaultColorHex
+        func dressed(_ json: String, from start: ModelContent = ModelContent(asset: ModelRef(fileExtension: "usdz"))) throws -> ModelContent {
+            var made = start
+            made.dress(try AgentModelerTests.call(json))
+            return made
+        }
+        let steps = #""steps":[{"draw":"circle","center":[0,0,0],"radius":0.02}]"#
+        let bare = try dressed(#"{\#(steps),"material":"powder-coat"}"#)
+        #expect(bare.finish(for: nil)?.colorHex == black)
+        // Said with the material, or later: the colour said is the one seen.
+        #expect(try dressed(##"{\##(steps),"material":"powder-coat","color":"#1F4FA0"}"##).finish(for: nil)?.colorHex == "#1F4FA0")
+        #expect(try dressed(##"{"layer":"L",\##(steps),"color":"#1F4FA0"}"##, from: bare).finish(for: nil)?.colorHex == "#1F4FA0")
+        // Plastic goes on taking the solid's own colour.
+        #expect(try dressed(##"{\##(steps),"material":"glossy-plastic","color":"#1F4FA0"}"##).finish(for: nil) == nil)
+        // The next finish does not stay black for it.
+        var next = bare
+        next.wear(.ceramic, on: nil)
+        #expect(next.finish(for: nil) == nil)
+    }
+
+    @Test func aSolidMadeFromNumbersComesInItsMaterialsOwnColour() throws {
+        let rail = try #require(try AgentSolidGlowTests.call(#"{"kind":"cylinder","material":"powder-coat"}"#))
+        #expect(rail.solid(over: nil)?.colorHex == NaturalMaterial.powderCoat.defaultColorHex)
+        let blue = try #require(try AgentSolidGlowTests.call(##"{"kind":"cylinder","material":"powder-coat","color":"#1F4FA0"}"##))
+        #expect(blue.solid(over: nil)?.colorHex == "#1F4FA0")
+        // One already there keeps the colour it was given.
+        #expect(rail.solid(over: SolidPrimitive(kind: .cylinder, colorHex: "#AA2200"))?.colorHex == "#AA2200")
+    }
+
     @Test func itReadsBackByTheNamesItIsSaidBy() throws {
         let read = AgentDocumentRead.PatternRead(try made(#"{"surface": "brick", "layout": "flemish"}"#))
         #expect(read.kind == nil && read.surface == "brick" && read.layout == "flemish")

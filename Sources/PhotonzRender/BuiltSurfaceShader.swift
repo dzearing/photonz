@@ -186,6 +186,25 @@ static __attribute__((noinline)) PzStroke pzStrokeAt(float2 q, float2 reach, flo
 }
 
 /// Slate split along its cleavage, at `p` metres of a face.
+/// Drops of something thick thrown at a face: rounded, no two alike, most
+/// small and a few big, run together where they landed close. `share` of the
+/// cells hold one, `top` how flat they were knocked (0 domed, 1 level).
+static __attribute__((noinline)) float pzDrops(float2 q, float share, float top, uint salt) {
+    int2 c = int2(floor(q)); float h = 0.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+        int3 id = int3(c + int2(i, j), 13); float3 r = pzRand3(id, salt), r2 = pzRand3(id, salt + 1u);
+        if (r2.x > share) continue;
+        float2 v = q - (float2(id.xy) + r.xy);
+        float a = r.z * 6.2832; float2 u = float2(dot(v, float2(cos(a), sin(a))), dot(v, float2(-sin(a), cos(a))));
+        float size = 0.17 + 0.50 * r2.y * r2.y * r2.y;
+        u /= size * float2(1.0 + 0.9 * r2.z, 1.0 - 0.35 * r2.z);
+        float d = 1.0 - dot(u, u);
+        if (d <= 0.0) continue;
+        float dome = mix(sqrt(d), smoothstep(0.0, 0.90, d), top) * (0.40 + 0.75 * size);
+        h = max(h, dome) + min(h, dome) * 0.22;
+    }
+    return h;
+}
 inline PzMade pzSlate(float3 p, float px, float3 A, float3 B, float3 C, int finish, float rough) {
     PzMade m; m.bare = 0;
     float3 q = p + pzNoise3(p * 5.0) * 0.09 + pzNoise3(p * 19.0) * 0.030 + pzNoise3(p * 70.0) * 0.010 + pzNoise3(p * 260.0) * 0.0028 * pzSeen(0.004, px);
@@ -411,12 +430,24 @@ inline PzMade pzStone(int which, float3 P, float px, float3 A, float3 B, float3 
             // paler or darker edge.
             float pass = (pzV(float3(t.x * 2.6, t.y * 11.0 + t.z * 11.0, t.z)) - 0.5) + (pzV(float3(t.x * 5.5 + 9.0, t.y * 31.0 + t.z * 31.0, t.z)) - 0.5) * 0.7;
             float line = smoothstep(0.80, 0.90, pzV(float3(t.x * 6.0 + 3.0, (t.y + t.z) * 210.0, 2.0))) * pzSeen(0.003, px);
-            float grit = pzN(P, 260.0, px) + pzN(P + 7.0, 520.0, px);
+            float grit = pzN(P, 260.0, px) + pzN(P.yzx + 7.0, 545.0, px);
             m.color = mix(A, cloud > 0 ? C : B, saturate(abs(cloud) * 1.05));
-            m.color *= 1.0 + pass * 0.05 + sweep * 0.06 + sand * 0.13 + grit * 0.12 + drag * 0.075 + line * 0.02 + pzCloud(P, 60.0, px) * 0.10;
-            float torn = (pzV(P * 24.0) - 0.5) * 0.5 + (pzV(P * 110.0) - 0.5) * 0.25;
+            m.color *= 1.0 + pass * 0.05 + sweep * 0.06 + sand * 0.13 + grit * 0.12 + drag * 0.075 + line * 0.03 + pzCloud(P, 60.0, px) * 0.17 + pzCloud(P * float3(0.5, 1.0, 1.0), 21.0, px) * 0.13;
+            // Cement sets warmer here and cooler there, to a finger's width.
+            m.color *= 1.0 + pzNoise3(P * float3(16.0, 30.0, 30.0) + 21.0) * float3(0.050, 0.014, 0.046) + pzNoise3(P * 95.0) * 0.022;
+            float torn = (pzV(P * float3(9.0, 34.0, 34.0)) - 0.5) * 0.45;
             PzStroke tr = pzStrokeAt(float2(P.x + P.z * 0.3, P.y + P.z) * 5.2, float2(0.95, 0.42), 1.1, 0.5, torn, 45u);
-            float lip = tr.in_ < 0.0 ? 0.0 : (1.0 - smoothstep(0.0, 0.05, tr.in_)) * smoothstep(0.45, 0.6, pzV(P * 13.0 + 9.0));
+            // What the blade scored inside its own pass, the way it went.
+            float inside = tr.in_ < 0.0 ? 0.0 : smoothstep(0.0, 0.3, tr.in_);
+            float score = (pzV(float3(tr.at.x * 2.2, tr.at.y * 95.0, tr.r.x * 60.0)) - 0.5) * pzSeen(0.002, px) + (pzV(float3(tr.at.x * 1.1, tr.at.y * 31.0, tr.r.y * 60.0)) - 0.5);
+            score *= inside * smoothstep(0.35, 0.8, tr.r.z);
+            // A ridge of slurry left by the blade's heel, broken along itself.
+            PzStroke heel = pzStrokeAt(float2(P.x + P.z * 0.2 + 7.0, P.y + P.z) * 3.1, float2(1.05, 0.12), 0.7, 0.35, torn * 0.25, 145u);
+            float ridge = heel.in_ < 0.0 ? 0.0 : (1.0 - smoothstep(0.0, 0.12, heel.in_)) * step(0.0, heel.at.y) * smoothstep(0.45, 0.7, pzV(P * 11.0 + 60.0));
+            // Open grain in some places, closed and burnished in others.
+            float open_ = 0.30 + 1.4 * smoothstep(0.35, 0.68, pzV(P * float3(3.1, 7.0, 7.0) + 81.0) * 0.6 + pzV(P * 19.0 + 2.0) * 0.4);
+            m.color *= 1.0 + score * 0.11 + ridge * 0.06;
+            float lip = tr.in_ < 0.0 ? 0.0 : (1.0 - smoothstep(0.0, 0.16, tr.in_)) * smoothstep(0.42, 0.75, pzV(P * 13.0 + 9.0)) * 0.30;
             float laid = tr.in_ < 0.0 ? 0.0 : (tr.r.y - 0.5) * smoothstep(0.0, 0.25, tr.in_);
             m.color *= 1.0 + laid * 0.075 + lip * 0.035;
             m.color *= 1.0 + (pzV(P * 5.0 + 61.0) - 0.5) * float3(-0.05, 0.0, 0.045);
@@ -428,8 +459,8 @@ inline PzMade pzStone(int which, float3 P, float px, float3 A, float3 B, float3 
             if (rf.x < 0.07) hole = max(hole, (1.0 - smoothstep(0.6, 1.0, length(f.at) / (0.06 + 0.16 * rf.y))) * pzSeen(0.002, px));
             // Dents: a trowel's corner or a boot, a curved lip on one side.
             PzCell d = pzCellAt(P * 13.0 + pzNoise3(P * 40.0) * 0.16 + 3.0, 88u); float3 rd = pzRand3(d.id, 89u);
-            float dr = length(d.at) / (0.05 + 0.11 * rd.y), da = dot(normalize(d.at + 1e-5), normalize(rd - 0.5 + 1e-3));
-            float dented = rd.x < 0.62 ? 1.0 : 0.0;
+            float dr = length(d.at) / (0.02 + 0.16 * rd.y * rd.y), da = dot(normalize(d.at + 1e-5), normalize(rd - 0.5 + 1e-3));
+            float dented = rd.x < 0.30 ? 1.0 : 0.0;
             float rim = dented * (1.0 - smoothstep(0.0, 0.26, abs(dr - 1.0 + (pzV(P * 150.0) - 0.5) * 0.25))) * smoothstep(0.1, 0.9, da);
             float chip = dented * (1.0 - smoothstep(0.55, 1.0, dr)) * 0.6;
             m.color *= 1.0 + rim * 0.16 - chip * 0.06;
@@ -437,7 +468,7 @@ inline PzMade pzStone(int which, float3 P, float px, float3 A, float3 B, float3 
             float damp = smoothstep(0.50, 0.85, pzV(P * 3.7 + 11.0) + pzCloud(P, 30.0, px) * 0.4);
             m.color *= 1.0 - damp * 0.06;
             m.color *= 1.0 - hole * 0.55;
-            m.h = saturate(0.55 + sand * 0.22 + sweep * 0.1 + pass * 0.22 + drag * 0.30 + (pzV(P * 46.0 + 3.0) - 0.5) * 0.45 + grit * 0.20 - chip * 0.55 + rim * 1.3 + lip * 0.9 + laid * 0.6 + pzCloud(P, 34.0, px) * 0.55 + (pzV(P * float3(26.0, 120.0, 120.0)) - 0.5) * 0.35) * (1.0 - hole);
+            m.h = saturate(0.55 + score * 0.45 + ridge * 0.8 + sand * 0.30 * open_ + sweep * 0.1 + pass * 0.22 + drag * 0.42 + (pzV(P * 46.0 + 3.0) - 0.5) * 0.45 + grit * 0.42 * open_ - chip * 0.55 + rim * 1.3 + lip * 0.9 + laid * 0.6 + pzCloud(P, 34.0, px) * 0.55 + (pzV(P * float3(26.0, 120.0, 120.0)) - 0.5) * 0.35) * (1.0 - hole);
             if (finish == 3) {
                 float streak = pzV(float3(P.x * 14.0, P.y * 1.2, P.z * 14.0) + 5.0);
                 m.color *= 1.0 - 0.28 * smoothstep(0.45, 0.8, streak);
@@ -566,8 +597,16 @@ inline PzPiece pzPiece(int which, int layout, float2 p, float L, float W, float 
         r.id = int3(int(c), int(row), 2);
     }
     r.half2 = float2(long_, W) * 0.5;
+    if (which != PZ_brick) {
+        // Set by hand: each a hair off its line, so no two joints match.
+        float3 set = pzRand3(r.id, 177u) - 0.5;
+        r.at -= set.xy * min(joint * 0.42, 0.0014);
+    }
     float2 in_ = r.half2 - abs(r.at);
+    // Pressed or cut, no corner comes to a point.
+    float turn = which == PZ_brick ? 0.0 : (which == PZ_large ? 0.0018 : 0.0008);
     r.edge = min(in_.x, in_.y);
+    if (max(in_.x, in_.y) < turn) r.edge = turn - length(turn - in_);
     return r;
 }
 
@@ -600,14 +639,23 @@ inline PzMade pzLaidOn(int which, float3 p, float px, float3 A, float3 B, float3
         float3 q = p + pzNoise3(p * 34.0) * 0.016 + pzNoise3(p * 115.0) * 0.0062 + pzNoise3(p * 330.0) * 0.0014;
         // Some throws were thick, some nearly missed.
         float thick = pzV(p * 5.5 + 71.0) * 0.55 + pzV(p * 15.0 + 7.0) * 0.45;
-        float a = pzV(q * 58.0) * 0.56 + pzV(q * 135.0 + 5.0) * 0.44, b = pzV(q * 128.0 + 31.0) * 0.62 + pzV(q * 300.0 + 9.0) * 0.38;
-        float big = saturate((a - 0.585 + (thick - 0.5) * 0.26) / 0.17), small = saturate((b - 0.60 + (thick - 0.5) * 0.18) / 0.15);
-        // Paint rounds every edge; the knife only takes the top off.
-        big = sqrt(big * (2.0 - big)); small = sqrt(small * (2.0 - small));
-        float body = max(big * 0.92, small * 0.58) + big * small * 0.10;
-        float cap = 0.60 + 0.26 * pzV(q * 27.0 + 3.0);
+        // Thrown in bursts: thick here, all but missed there.
+        float burst = 0.24 + 0.86 * smoothstep(0.32, 0.66, pzV(p * 17.0 + 13.0) * 0.50 + pzV(p * 61.0 + 3.0) * 0.50) * (0.5 + thick);
+        float2 w = p.xy + (pzNoise3(p * 78.0 + 9.0).xy * 0.0105 + pzNoise3(p * 235.0).xy * 0.0036 + pzNoise3(p * 520.0 + 4.0).xy * 0.0011);
+        float level = 0.35 + 0.65 * smoothstep(0.35, 0.65, pzV(p * 27.0 + 45.0));
+        float body = pzDrops(w * 66.0, burst * 0.62, level, 46u) * 0.92;
+        body = max(body, pzDrops(w * 140.0 + 5.0, burst * 0.85, level, 48u) * 0.62);
+        body = max(body, pzDrops(w * 290.0 + 9.0, 0.12 + burst * 0.75, 0.7, 50u) * 0.36);
+        // The roller's nap over all of it, and paint drawn thin or left thick.
+        float nap = pzN(p, 240.0, px) + pzN(p + 5.0, 430.0, px) * 0.9;
+        m.color *= 1.0 + (pzNoise3(p * 9.0 + 3.0) * 0.55 + pzNoise3(p * 34.0 + 8.0) * 0.8 + pzNoise3(p * 110.0 + 1.0) * 0.8) * float3(0.044, 0.026, 0.048) + body * float3(0.008, 0.002, -0.004);
+        // A stain that came through, small and faint, now and then.
+        m.color *= 1.0 - float3(0.018, 0.034, 0.058) * smoothstep(0.70, 0.82, pzV(p * 52.0 + 23.0) * 0.7 + pzV(p * 175.0) * 0.3);
+        // Dust sits in the lee of the lumps in places.
+        m.color *= 1.0 - float3(0.022, 0.024, 0.034) * smoothstep(0.55, 0.75, pzV(p * 19.0 + 91.0) * 0.6 + pzV(p * 83.0) * 0.4);
+        float cap = 0.58 + 0.30 * pzV(q * 27.0 + 3.0);
         body = body < cap ? body : cap + (body - cap) * 0.28;
-        m.h = saturate(0.07 + 0.10 * pzV(p * 21.0) + body * 0.80 + pzN(p, 420.0, px) * 0.10 + pzN(p, 800.0, px) * 0.07);
+        m.h = saturate(0.10 + 0.08 * pzV(p * 21.0) + body * 0.90 + nap * 0.17 + (pzV(p * 130.0 + 12.0) - 0.5) * 0.09);
         m.rough = clamp(rough - body * 0.04, 0.05, 1.0);
     } else if (which == PZ_skipTrowel) {
         // Thin mud skipped over the wall in short arcs, each lap leaving a
@@ -757,19 +805,25 @@ inline PzMade pzLaidOn(int which, float3 p, float px, float3 A, float3 B, float3
                 body = s.color; polish = s.rough;
             }
         } else {
-            body = A * (1.0 + (r.x - 0.5) * 0.085) * (1.0 + (r.y - 0.5) * float3(0.020, 0.0, -0.030));
+            body = A * (1.0 + (r.x - 0.5) * (which == PZ_large ? 0.11 : 0.085)) * (1.0 + (r.y - 0.5) * float3(0.020, 0.0, -0.030));
             float pool = pzCloud(float3(t.at, r.z * 40.0), which == PZ_penny ? 120.0 : 34.0, px);
-            body *= 1.0 + pool * 0.06;
+            body *= 1.0 + pool * (which == PZ_large ? 0.06 : 0.03);
             // Glaze thins over the edge and shows the clay a little.
             float rim = 1.0 - smoothstep(0.0, 0.0022, t.edge);
             body *= 1.0 - rim * (gloss ? 0.10 : 0.05);
-            if (!gloss) body *= 1.0 + pzCloud(float3(t.at, r.y * 30.0), 300.0, px) * 0.12;
+            if (!gloss) body *= 1.0 + pzCloud(float3(t.at, r.y * 30.0), 300.0, px) * (which == PZ_large ? 0.12 : 0.05);
         }
         float3 own = float3(t.at, r.z * 40.0 + r1.x * 11.0);
-        float soft = (which == PZ_large ? 0.0010 : 0.0016) * (0.7 + 0.8 * pzV(own * 24.0 + 9.0));
+        // A big tile's edge is worn soft in places; a glazed one's is a thin
+        // roll of glass, nearly even, with a nick here and there.
+        float soft = which == PZ_large ? 0.0026 * (0.15 + 2.4 * smoothstep(0.36, 0.72, pzV(own * 24.0 + 9.0) * 0.7 + pzV(own * 95.0) * 0.3))
+            : 0.00050 * (0.7 + 0.7 * pzV(own * 9.0 + 9.0) + 2.2 * smoothstep(0.70, 0.80, pzV(own * 150.0 + 27.0) * 0.6 + pzV(own * 37.0 + 5.0) * 0.4));
         // Pressed and fired clay: edges a little wavy, and grout smeared unevenly over them.
-        float wavy = (pzV(own * 38.0) - 0.5) * 0.00075 + (pzV(own * 130.0) - 0.5) * 0.00022;
-        float smear = (pzV(p * 90.0) - 0.5) * 0.00045;
+        float wavy = (pzV(own * 19.0) - 0.5) * (which == PZ_large ? 0.0005 : 0.00004) + (pzV(own * 130.0) - 0.5) * (which == PZ_large ? 0.00006 : 0.00002);
+        // Knocks an edge took on its way here: a few, each its own size.
+        float knock = smoothstep(0.64, 0.86, pzV(own * 21.0 + 71.0) * 0.72 + pzV(own * 120.0) * 0.28);
+        if (cut == 0 && !gloss && which == PZ_large) wavy -= knock * 0.0006 * (0.3 + 0.9 * pzV(own * 150.0 + 4.0));
+        float smear = (pzV(p * 90.0) - 0.5) * (which == PZ_large ? 0.00045 : 0.00016);
         t.edge += wavy + smear * 0.7;
         float up = smoothstep(-0.0004, soft, t.edge);
         up = mix(up, sqrt(saturate(1.0 - (1.0 - up) * (1.0 - up))), 0.7);
@@ -778,23 +832,67 @@ inline PzMade pzLaidOn(int which, float3 p, float px, float3 A, float3 B, float3
         float lean = dot(t.at, r1.xy - 0.5) * (gloss ? 7.0 : 3.0) / max(L / 0.1, 1.0);
         // Pinholes, dimples and the wipe marks of a cloth.
         float pin = smoothstep(0.83, 0.88, pzV(own * float3(820.0, 820.0, 1.0))) * pzSeen(0.0015, px) * smoothstep(0.45, 0.75, pzV(own * float3(30.0, 30.0, 1.0) + 50.0)) * (which == PZ_large ? 0.45 : 0.16);
-        float skin = pzN(own, 480.0, px) * 0.5 + pzN(own, 1150.0, px) * 0.6;
+        float worn = smoothstep(0.42, 0.72, pzV(own * 13.0 + 5.0) * 0.6 + pzV(own * 47.0 + 9.0) * 0.4);
+        float skin = (pzN(own, 480.0, px) * 0.6 + pzN(own, 1150.0, px) * 0.8) * (0.22 + 1.3 * worn);
+        // Hollows where the press let go, wide and barely there.
+        float dish = (pzV(own * 90.0 + 15.0) - 0.5) * worn + (pzV(own * float3(140.0, 60.0, 1.0) + 33.0) - 0.5) * (1.0 - worn) * 0.5;
+        // A few fine scratches, each its own length, bend and way; and a film
+        // of grout the sponge missed.
+        float nick = 0.0;
+        if (cut == 0 && which != PZ_penny) {
+            PzFlat sc = pzFlatAt(own.xy * 26.0, 0.8, 52u); float3 rs = pzRand3(int3(sc.id, int(r.x * 900.0)), 53u), rt = pzRand3(int3(sc.id, int(r.x * 900.0)), 54u);
+            if (rs.x < 0.13) {
+                float a = rs.y * 6.2832; float2 u = float2(dot(sc.at, float2(cos(a), sin(a))), dot(sc.at, float2(-sin(a), cos(a)))) / 26.0;
+                float far = 0.0010 + 0.0050 * rt.x * rt.x;
+                float off = abs(u.y + u.x * u.x * (rt.y - 0.5) * 16.0), w = 0.00005 + 0.00010 * rt.z;
+                nick = (1.0 - smoothstep(w * 0.5, max(w * 1.6, px), off)) * min(w / max(px, 1e-6), 1.0) * (1.0 - smoothstep(far * 0.5, far, abs(u.x)));
+            }
+            float film = exp(-max(t.edge, 0.0) / 0.0014) * smoothstep(0.55, 0.72, pzV(p * 47.0 + 81.0) * 0.6 + pzV(p * 190.0) * 0.4);
+            // Glass wipes clean; a matte face holds on to it.
+            if (!gloss) body = mix(body, grout * 1.08, film * 0.45);
+            body *= 1.0 - nick * 0.10;
+        }
+        // The glaze a breath warmer or cooler.
+        if (cut == 0) body *= 1.0 + (pzNoise3(own * 23.0) + pzNoise3(own * 71.0 + 5.0) * 0.6) * float3(0.022, 0.008, 0.026);
         // A big tile is pressed stone dust: its skin shows sand, small
         // hollows and the odd scuff where it was carried.
         float hollow = 0.0;
         if (which == PZ_large && cut == 0) {
-            skin += pzN(own, 170.0, px) * 0.8 + pzN(own + 3.0, 330.0, px) * 0.7;
+            skin += pzN(own, 170.0, px) * 0.7 + pzN(own + 3.0, 330.0, px) * 1.1 + pzN(own + 8.0, 61.0, px) * 0.4;
             float bunch = pzV(own * 11.0 + 23.0) * 0.6 + pzV(own * 31.0) * 0.4;
-            hollow = smoothstep(0.765, 0.87, pzV(own * float3(100.0, 135.0, 1.0) + 61.0) * 0.7 + pzV(own * 260.0) * 0.3 + (bunch - 0.60) * 0.55);
+            // Sandy in places, nearly closed in others.
+            float open_ = 0.35 + 1.5 * smoothstep(0.35, 0.72, bunch);
+            skin *= open_;
+            // Hollows of every size from a pinprick to a fingertip, each alone.
+            float n1 = pzV(own * float3(47.0, 63.0, 1.0) + 61.0) * 0.55 + pzV(own * 170.0) * 0.30 + pzV(own * 420.0) * 0.15;
+            float n2 = pzV(own * float3(190.0, 230.0, 1.0) + 31.0) * 0.7 + pzV(own * 470.0) * 0.3;
+            // Dragged by the screed in some, round in others, deep or only a shade.
+            float n3 = pzV(own * float3(30.0, 210.0, 1.0) + 87.0) * 0.7 + pzV(own * 300.0 + 2.0) * 0.3;
+            float deep = smoothstep(0.30, 0.75, pzV(own * 21.0 + 95.0));
+            hollow = max(max(smoothstep(0.735, 0.90, n1) * deep, smoothstep(0.76, 0.90, n2 + (bunch - 0.5) * 0.42) * (0.35 + 0.6 * deep)), smoothstep(0.77, 0.92, n3) * 0.35 * (1.0 - deep));
+            body *= 1.0 + pzCloud(own, 5.0, px) * 0.06 + pzN(own, 330.0, px) * 0.07 + pzN(own.yzx, 170.0, px) * 0.05;
+            // The stone dust left its own small pits everywhere, more of them where it is open.
+            float grainy = smoothstep(0.54, 0.80, pzV(own * float3(150.0, 205.0, 1.0) + 19.0)) * pzSeen(0.004, px) * (0.25 + 0.75 * worn);
+            float fine = smoothstep(0.52, 0.80, pzV(own.yxz * float3(330.0, 290.0, 1.0) + 41.0)) * pzSeen(0.0025, px) * (0.3 + 0.7 * worn);
+            // A corner knocked off an edge here and there.
+            PzFlat ch = pzFlatAt(own.xy * 15.0, 0.9, 49u); float3 rc = pzRand3(int3(ch.id, int(r.z * 900.0)), 50u);
+            float bite = rc.x < 0.22 ? smoothstep(1.0, 0.55, ch.d / (0.06 + 0.30 * rc.y * rc.y) + (pzV(own * 130.0 + 3.0) - 0.5) * 0.9) * smoothstep(0.014, 0.004, t.edge + (pzV(own * 210.0) - 0.5) * 0.006) : 0.0;
+            hollow = max(hollow, bite * (0.7 + 0.5 * pzV(own * 330.0)));
+            hollow = max(hollow, max(grainy * 0.30, fine * 0.24));
             body *= 1.0 - hollow * 0.10 + pzCloud(own, 9.0, px) * 0.05;
         }
+        // What a mop pushes to the edges and leaves.
+        float grime = exp(-max(t.edge, 0.0) / (which == PZ_large ? 0.0055 : 0.0012)) * smoothstep(0.25, 0.8, pzV(p * 13.0 + 6.0) * 0.6 + pzV(p * 61.0) * 0.4);
+        if (!gloss) body *= 1.0 - grime * float3(0.15, 0.17, 0.20);
         body *= 1.0 - pin * 0.22;
         body *= 1.0 + skin * (gloss ? 0.02 : 0.06);
         float wiped = pzHairs(own, normalize(float3(0.9, r.x - 0.5, 0.0)), 0.0012, px) * smoothstep(0.5, 0.75, pzV(p * 9.0));
-        float wave = -pin * 0.045 - hollow * 0.62 + (which == PZ_large ? (pzV(own * 55.0) - 0.5) * 0.10 + pzN(own, 240.0, px) * 0.10 : 0.0) + skin * (gloss ? 0.008 : 0.030) + pzN(float3(t.at, r.z * 50.0), 26.0, px) * (gloss ? 0.16 : 0.05) + pzN(float3(t.at, r.x * 50.0), 75.0, px) * (gloss ? 0.035 : 0.02);
+        float wave = -pin * 0.045 - hollow * 0.62 + (which == PZ_large ? (pzV(own * 55.0) - 0.5) * 0.10 + pzN(own, 240.0, px) * 0.10 : 0.0) + skin * (gloss ? 0.008 : (which == PZ_large ? 0.085 : 0.024)) + (gloss || cut > 0 ? 0.0 : dish * 0.006 - nick * 0.05) + pzN(float3(t.at, r.z * 50.0), 26.0, px) * (gloss ? 0.16 : 0.05) + pzN(float3(t.at, r.x * 50.0), 75.0, px) * (gloss ? 0.035 : 0.02);
         float sand = pzN(p, 1300.0, px) + pzN(p + 5.0, 600.0, px) * 0.8;
-        float gh = 0.34 + sand * 0.07 + (pzV(p * 90.0) - 0.5) * 0.20 + (pzV(p * 300.0) - 0.5) * 0.07;
-        float3 gc = grout * (1.0 + sand * 0.22 + pzCloud(p, 9.0, px) * 0.25);
+        // A glazed tile's rounded edge stands well proud; a matte or cut one
+        // is grouted nearly flush.
+        float gh = (gloss ? 0.46 : 0.66) + sand * 0.03 + (pzV(p * 45.0) - 0.5) * 0.16 + (pzV(p * 300.0) - 0.5) * 0.02;
+        float3 gc = grout * (1.0 + sand * (which == PZ_large ? 0.22 : 0.08) + pzCloud(p, 9.0, px) * 0.45 + pzCloud(p, 70.0, px) * 0.12) * (1.0 + pzNoise3(p * 21.0 + 2.0) * float3(0.05, 0.0, 0.07));
         // Shaded where it sits below the tiles' edges.
         gc *= 0.86 + 0.14 * smoothstep(0.0, joint * 0.5 + 1e-5, -t.edge);
         m.color = mix(mix(body, gc, 1.0 - inside), body, 1.0 - seenJ);
@@ -1001,7 +1099,8 @@ inline PzMade pzBuilt(float4 e0, float4 e1, float4 e2, float4 e6, float4 e7, flo
     PzMade m = pzLaidOn(which, P, px, e0.rgb, B, C, D, layout, finish, cut, e6.z, e7.x, pzLight(e7.w), e2.x, uint(int(seed)) * 16u + 5u);
     if (pixel > 0.0) {
         bool wall = which < PZ_carrara;
-        m.color *= pzLife(P, px, wall ? 0.035 : 0.06);
+        bool glazed = which >= PZ_square && which <= PZ_penny && cut == 0;
+        m.color *= pzLife(P, px, wall ? 0.035 : (glazed ? 0.030 : 0.06));
     }
     return m;
 }

@@ -31,7 +31,7 @@ its own colour, true size, joints and polish, on any material:
 
 **Rails and fittings** are a `followPath` sweep, its profile a circle (round)
 or a square, one part, dressed in `material`: `brushed-stainless`,
-`polished-steel`, `powder-coat` (black), `wrought-iron`, `brass`, `bronze`.
+`polished-steel`, `powder-coat` (black, or any `color`), `wrought-iron`, `brass`, `bronze`.
 Pattern `{"surface": "patina"}` on brass, bronze or copper ages it.
 
 Dress each part, or `Face<id>`, for what it is. Relief shows

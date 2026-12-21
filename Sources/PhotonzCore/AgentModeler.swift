@@ -1045,10 +1045,14 @@ extension ModelContent {
         return under == nil ? "a pattern lies on a material, and the solid wears none; say material too." : nil
     }
 
-    /// Dresses the whole model as `call` says: its material, then its
-    /// pattern, turn and shift. The call was checked first (`patternRefusal`).
+    /// Dresses the whole model as `call` says: its material, its colour where
+    /// the material came in one of its own, then its pattern, turn and shift.
+    /// The call was checked first (`patternRefusal`).
     public mutating func dress(_ call: AgentModelerCall) {
         if let material = call.material { wear(material, on: nil) }
+        if let hex = call.colorHex, material(for: nil)?.comesInItsOwnColor == true {
+            tune(MaterialTuning(colorHex: hex), on: nil)
+        }
         if call.touchesPattern { layPattern(call.patternLay) }
     }
 }

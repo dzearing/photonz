@@ -124,6 +124,11 @@ struct BuiltSurfaceRenderTests {
             #expect(high.count > low.count, "\(s): more joint than tile")
             #expect(dark < pale * 0.6, "\(s): the joint is not its own colour")
         }
+        // A matte tile is grouted nearly flush, and still never level.
+        let m = try Self.swatch(Self.laid(.subway) { $0.builtFinish = .matte; $0.grout = 0.008 }, metres: 0.45, show: .height).values.sorted()
+        let joint = m[m.count / 50], face = m[m.count / 2]
+        print("[built] matte subway: joint at \(joint), face at \(face)")
+        #expect(joint < face - 0.12 && joint > 0.5)
     }
 
     @Test func noTwoTilesAreOneShade() throws {

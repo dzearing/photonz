@@ -149,10 +149,11 @@ extension NaturalMaterial {
 extension NaturalMaterial {
     /// Whether it comes in a colour of its own rather than the model's: what
     /// carbon, a tinted window and a lamp look like is not the paint round
-    /// them. A person can still colour each (`MaterialTuning.colorHex`).
+    /// them, and powder coat is black until someone says otherwise. A person
+    /// can still colour each (`MaterialTuning.colorHex`).
     public var comesInItsOwnColor: Bool {
         switch self {
-        case .carbonFiber, .tintedGlass, .light: true
+        case .carbonFiber, .tintedGlass, .light, .powderCoat: true
         default: false
         }
     }

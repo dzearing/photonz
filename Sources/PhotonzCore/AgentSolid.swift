@@ -66,7 +66,11 @@ public struct AgentSolidCall: Hashable, Sendable {
             made = again
         }
         if let floor { made.standsOnFloor = floor ? true : nil }
-        if let colorHex { made.colorHex = colorHex }
+        if let colorHex {
+            made.colorHex = colorHex
+        } else if start == nil, let material, let material, material.comesInItsOwnColor {
+            made.colorHex = material.defaultColorHex
+        }
         if let depth { made.depth = depth }
         if let roundness { made.roundness = roundness }
         if let height { made.height = height }

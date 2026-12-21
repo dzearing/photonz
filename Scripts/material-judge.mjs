@@ -37,6 +37,14 @@
 // material is, so a pair differs in the surface and not in the view. `--half left|right`
 // cuts each photograph to that half: the other half can then be laid as a
 // photo material and judged against a part of the surface it never showed.
+//
+// The judge is part of the ruler. On 2026-12-21 the `claude` command updated
+// itself between two rounds and the same ten pictures of a wall went from 80%
+// found to 0%, with nothing changed in them. So the model is pinned (--model),
+// judge.json records the version that answered, and a round is only compared
+// with one the same version judged: --claude <path> names an older one
+// (~/.local/share/claude/versions/), and after an update score an old folder
+// of renders again before believing a new number.
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -49,6 +57,9 @@ const jobs = +flag('--jobs', 6);
 const only = flag('--only', '');
 const photosFile = flag('--photos', '');
 const half = flag('--half', '');
+const judge = flag('--claude', 'claude');
+const model = flag('--model', 'claude-opus-5-5');
+const judgedBy = { version: execFileSync(judge, ['--version']).toString().trim(), model };
 const [rendersDir, outDir] = args;
 if (!rendersDir || !outDir) { console.error('usage: material-judge.mjs <renders dir> <out dir> [--trials 5] [--only a,b] [--jobs 6]'); process.exit(2); }
 const here = path.dirname(new URL(import.meta.url).pathname);
@@ -135,7 +146,7 @@ function ask(item) {
   const shows = photos[item.material].words ?? `something made of ${titles[item.material] ?? item.material}`;
   const prompt = `Two pictures, A and B, both show ${shows}. One is a real photograph of a real object. The other is a computer rendering. Read both images (A: ${item.a}, B: ${item.b}), look closely at how the surface takes the light, its reflections, its texture and its edges, and say which one is the real photograph. Answer with ONLY a JSON object, no prose around it: {"real": "A" or "B", "sure": a number from 0.5 to 1, "why": "one short sentence"}.`;
   return new Promise(resolve => {
-    const child = spawn('perl', ['-e', 'alarm shift; exec @ARGV', '240', 'claude', '-p', prompt, '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
+    const child = spawn('perl', ['-e', 'alarm shift; exec @ARGV', '240', judge, '-p', prompt, '--model', model, '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}',
       '--allowedTools', 'Read', '--disallowedTools', 'Skill', 'Bash', 'Write', 'Edit', 'Agent', 'WebFetch', 'WebSearch',
       '--add-dir', pairs, '--output-format', 'json'], { cwd: pairs, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
@@ -163,9 +174,9 @@ for (const r of results) {
 }
 const rows = Object.entries(byMaterial).map(([m, s]) => ({ material: m, ...s, percent: s.answered ? Math.round(100 * s.right / s.answered) : null }));
 const passed = rows.filter(r => r.percent !== null && r.percent <= 70).length;
-fs.writeFileSync(path.join(outDir, 'judge.json'), JSON.stringify({ trials, rows, passed, of: rows.length, results }, null, 1) + '\n');
+fs.writeFileSync(path.join(outDir, 'judge.json'), JSON.stringify({ judgedBy, trials, rows, passed, of: rows.length, results }, null, 1) + '\n');
 const table = ['| Material | Judge right | Trials | Passes (70% or under) |', '| --- | --- | --- | --- |',
   ...rows.map(r => `| ${r.material} | ${r.percent ?? '-'}% | ${r.right}/${r.answered} | ${r.percent !== null && r.percent <= 70 ? 'yes' : 'no'} |`),
-  '', `${passed} of ${rows.length} materials pass.`].join('\n');
+  '', `${passed} of ${rows.length} materials pass.`, `Judged by ${judgedBy.model}, ${judgedBy.version}.`].join('\n');
 fs.writeFileSync(path.join(outDir, 'table.md'), table + '\n');
 console.log(table);
