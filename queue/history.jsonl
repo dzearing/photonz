@@ -26373,3 +26373,9 @@
 {"t":"2026-12-21T16:53:26.906Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T16:54:02.624Z","ev":"triage","summary":"3 merged, 1 moved to p1, 3 narrowed, 1 filed, 0 reset; 171 open to 169; car opening freeze reproduced at 44.7 s"}
 {"t":"2026-12-21T16:54:02.652Z","ev":"digest","file":"2026-12-21.md"}
+{"t":"2026-12-21T16:54:20.836Z","ev":"task_started","id":"find-out-whether-meta-s-deformer-can-split-our-m","title":"Find out whether Meta's DeFormer can split our music into finer parts (piano, guitars, strings, winds) than today's four stems, and adopt it if it sounds better and its licence allows","priority":"p1-high"}
+{"t":"2026-12-21T16:56:09.980Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T16:56:10.059Z","ev":"task_note","id":"find-out-whether-meta-s-deformer-can-split-our-m"}
+{"t":"2026-12-21T16:56:10.143Z","ev":"task_note","id":"find-out-whether-meta-s-deformer-can-split-our-m"}
+{"t":"2026-12-21T16:56:10.224Z","ev":"task_note","id":"find-out-whether-meta-s-deformer-can-split-our-m"}
+{"t":"2026-12-21T16:56:10.325Z","ev":"task_done","id":"find-out-whether-meta-s-deformer-can-split-our-m","from":"in_progress","note":"Not adopted, on the licence. DeFormer is CC BY-NC 4.0 (code and weights, read at Meta's repository and model card), which does not cover the ads and product reels people make with Photonz, so the task stopped at the audit as its first item says. It was never run, so nothing was measured or heard. No app code changed; music keeps its four parts. Audit: queue/audits/2026-12-21-deformer-stems-licence.json"}
