@@ -1006,6 +1006,9 @@ public struct AgentModelerCall: Hashable, Sendable {
     /// What is done to the model's parts after the steps, in order
     /// (`ModelerPartsArrange.swift`).
     public var arrange: [ModelerPartAction] = []
+    /// A plant grown as a part, or a plant part changed
+    /// (`AgentPlant.swift`); its own call, without steps.
+    public var plant: AgentPlantCall?
 
     public init(layer: String? = nil, steps: [ModelerStep] = [], colorHex: String? = nil, frame: CGRect? = nil,
                 name: String? = nil, material: NaturalMaterial?? = nil) {
@@ -1143,6 +1146,7 @@ extension AgentTools {
             "part": ["type": "string", "description": "A part of the model, by name or id: the steps work on its own body alone, which never merges with the rest (a wall on a floor stays a wall). A new name starts a new part. Leave it out for the model's loose body. The answer lists parts."],
             "group": ["type": "string", "description": "With part: the group a new part goes in, made if the model has none of that name (Ground Floor, Roof)."],
             "arrange": arrangeProperty,
+            "plant": AgentPlantCall.property,
         ]))
 
     static func modelerRequest(_ args: [String: AgentJSON], document: String?) -> Result<AgentRequest, AgentToolError> {
@@ -1159,7 +1163,14 @@ extension AgentTools {
             return fail("arrange works on a model's parts; say layer, the model's id.")
         }
         let list = args["steps"]?.arrayValue ?? []
-        guard !list.isEmpty || !call.arrange.isEmpty else {
+        if let said = args["plant"] {
+            switch AgentPlantCall.parse(said) {
+            case .success(let plant): call.plant = plant
+            case .failure(let error): return fail(error.message)
+            }
+            guard list.isEmpty else { return fail("a plant grows on its own: leave steps out, and model anything else in a call of its own.") }
+        }
+        guard !list.isEmpty || !call.arrange.isEmpty || call.plant != nil else {
             return fail("say steps: a list of draw, line, erase, delete, split, pushPull, offset, move, rotate, scale and followPath steps (or arrange, for parts).")
         }
         for (i, item) in list.enumerated() {

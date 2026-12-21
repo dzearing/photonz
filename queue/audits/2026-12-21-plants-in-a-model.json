@@ -1,0 +1,55 @@
+{
+ "feature": "Plants in a model (slice 2 of foliage and water)",
+ "epic": "modeler-3d",
+ "summary": "A part of a model can now be a plant grown by rules: a broadleaf tree, a conifer, a palm, a birch, a shrub, a hedge clipped to a box, a ball or a cone, a lawn, tall grass, and potted indoor plants, ferns and succulents. Each has a seed, so a row of five is five different trees, and a season, so the same garden goes from green to red and gold to bare. Leaves let light through, so a plant against the sun or a window glows. Sway in the wind, instancing for big scenes and a blind pick against photographs are not built yet.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. The garden and interior pictures are the real-light renderer's own frames from its render tests (PlantRenderTests, auditPictures), not screenshots of the app window. The courtyard was built by a fresh agent from the skill alone (Scripts/model-eval.sh, brief courtyard-planted-for-autumn, PASS, 88 s) and is that run's own render.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Ask the agent: make a garden 10 by 8 m with a lawn, a clipped hedge along the back, an oak, a birch and a pine. It grows each one as a part of one model (model_solid with plant).",
+   "shot": "2026-12-21-plants-garden-summer.png"
+  },
+  {
+   "do": "Ask for the same garden in spring: the leaves turn a lighter, fresher green.",
+   "shot": "2026-12-21-plants-garden-spring.png"
+  },
+  {
+   "do": "Ask for autumn: the oak turns red, the birch gold, the shrub orange; the pine and the hedge stay green.",
+   "shot": "2026-12-21-plants-garden-autumn.png"
+  },
+  {
+   "do": "Ask for winter: the oak, birch and shrub are bare branches, the lawn yellows, the evergreens keep their needles.",
+   "shot": "2026-12-21-plants-garden-winter.png"
+  },
+  {
+   "do": "Put a potted indoor plant and a fern on the floor by a bright window and a succulent on the sill, then render: the leaves facing the window glow green with the light coming through them.",
+   "shot": "2026-12-21-plants-interior-backlit.png"
+  },
+  {
+   "do": "Ask an agent with no help for a courtyard: a lawn, a hedge and five birches 9 m tall, 2 m apart, in autumn. Every one is a different birch.",
+   "shot": "2026-12-21-plants-courtyard-by-agent.png"
+  },
+  {
+   "do": "Ask for one of the birches with a different seed, or the hedge clipped to a ball: only that plant changes, in one undo step."
+  }
+ ],
+ "evaluate": [
+  "Do the trees read as trees at a garden's distance, or as a model maker's toy trees?",
+  "Is the autumn colour right: one warm colour per tree chosen by its seed, or should a tree mix colours in its crown?",
+  "Does the backlit indoor plant glow as much as a real one in a window, or too little?",
+  "Is it acceptable that the modelling view shows each plant as its box, while only the real-light picture shows the plant?",
+  "Which kinds are missing that you reach for first (a flowering shrub, a vine on a wall, a hanging pot)?"
+ ],
+ "rough": [
+  "The modelling view (Shaded and Textured) draws a plant as its box; only the real-light picture shows the plant. Logged on the task.",
+  "Nothing sways yet: the leaves are still when the scene is animated. Logged on the task as not done.",
+  "No instancing and no measurement of 50 trees plus a lawn against 16 ms. Each plant is its own mesh (under 24,000 triangles each, a big lawn under 130,000). Logged as not done.",
+  "No blind pick against reference photographs yet. Logged as not done.",
+  "Close up, the lawn is thin: the blades are capped so a big lawn stays light, and at a metre the soil shows between them.",
+  "The pine's leading shoot reads as a small tuft of leaves rather than a tapering spire.",
+  "The large indoor plant reads more like a lily than a rubber plant or monstera; its leaves are long ovals on long stalks.",
+  "A person has no plant control in the panel yet: plants are made by the agent (model_solid plant) and changed by asking it. No mock covers plants.",
+  "App size: the three new source files compile to about 0.45 MB of object code before linking, code only, no pictures or data, well under the 3 MB allowance.",
+  "In the agent courtyard run one call was refused: it tried to colour the locked Background layer. The app's refusal was right; not a bug."
+ ]
+}

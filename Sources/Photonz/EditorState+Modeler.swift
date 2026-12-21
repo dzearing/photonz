@@ -129,7 +129,8 @@ extension EditorState {
     /// material and pattern on it in the same step. Returns the layer's id.
     @discardableResult
     func settleModel(_ existing: Layer?, _ modeled: ModeledSolid, frame: CGRect? = nil, name: String? = nil,
-                     material: NaturalMaterial?? = nil, dress: AgentModelerCall? = nil) throws -> UUID {
+                     material: NaturalMaterial?? = nil, dress: AgentModelerCall? = nil,
+                     worn: [ModelWorn] = []) throws -> UUID {
         guard let document else { throw ModelerFailure(words: "no document is open.") }
         if let dress, let refusal = (existing?.model ?? ModelContent(asset: modeled.body)).patternRefusal(for: dress) {
             throw ModelerFailure(words: refusal)
@@ -176,6 +177,7 @@ extension EditorState {
             model.materials = made.materials
             if let material { model.wear(material, on: nil) }
             if let dress { model.dress(dress) }
+            model.wear(worn)
             let settled = model
             perform { doc in
                 doc.updateLayer(id: layer.id) {
@@ -196,6 +198,7 @@ extension EditorState {
         content.modeled = modeled
         if let material, let material { content.wear(material, on: nil) }
         if let dress { content.dress(dress) }
+        content.wear(worn)
         let drawn = Layer.model(content, poster: poster, name: name.flatMap { $0.isEmpty ? nil : $0 } ?? "Modelled Solid",
                                 frame: box)
         let layer = placedInTimeIfDrawnOnVideo(drawn)

@@ -867,4 +867,35 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'courtyard-planted-for-autumn',
+    nouns: ['courtyard'],
+    ask: 'Model a courtyard planting in autumn. A lawn 10 m wide along x and 8 m deep along z, its middle at the origin. Along the back edge of the lawn, a clipped hedge 8 m long, 1.2 m tall and 0.6 m deep, standing on the ground with its middle at z = -3.7. In front of the hedge, five birch trees about 9 m tall in a row along x, 2 m apart, centred on x = 0, at z = -2.5.',
+    measure(parts) {
+      const ext = p => [0, 1, 2].map(i => p.body.bounds.max[i] - p.body.bounds.min[i]);
+      const mid = (p, i) => (p.body.bounds.max[i] + p.body.bounds.min[i]) / 2;
+      const plants = parts.filter(p => p.plant);
+      const lawn = plants.find(p => p.plant.kind === 'lawn') || null;
+      const hedge = plants.find(p => p.plant.kind === 'hedge') || null;
+      const trees = plants.filter(p => p.plant.kind === 'birch');
+      const xs = trees.map(p => mid(p, 0)).sort((a, b) => a - b);
+      const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+      const he = hedge ? ext(hedge) : null;
+      return {
+        error: null,
+        checks: [
+          { name: 'grown as plants', pass: plants.length >= 7, detail: plants.map(p => `${p.name}: ${p.plant.kind}`).join(', ') || 'no plant parts' },
+          { name: 'a lawn 10 by 8 m on the ground', pass: !!lawn && Math.abs(ext(lawn)[0] - 10) < 0.2 && Math.abs(ext(lawn)[2] - 8) < 0.2 && Math.abs(lawn.body.bounds.min[1]) < 0.02,
+            detail: lawn ? ext(lawn).map(v => v.toFixed(2)).join(' x ') : 'no lawn' },
+          { name: 'the hedge 8 x 1.2 x 0.6 m at the back', pass: !!he && rel(he[0], 8) < 0.03 && rel(he[1], 1.2) < 0.03 && rel(he[2], 0.6) < 0.05 && Math.abs(mid(hedge, 2) + 3.7) < 0.1,
+            detail: he ? `${he.map(v => v.toFixed(2)).join(' x ')} at z ${mid(hedge, 2).toFixed(2)}` : 'no hedge' },
+          { name: 'five birches about 9 m tall', pass: trees.length === 5 && trees.every(p => Math.abs(ext(p)[1] - 9) < 0.5),
+            detail: trees.map(p => ext(p)[1].toFixed(2)).join(', ') || 'no birches' },
+          { name: 'in a row 2 m apart, centred, at z -2.5', pass: gaps.length === 4 && gaps.every(g => Math.abs(g - 2) < 0.05) && Math.abs(xs[0] + xs[4]) < 0.1 && trees.every(p => Math.abs(mid(p, 2) + 2.5) < 0.1),
+            detail: xs.map(x => x.toFixed(2)).join(', ') },
+          { name: 'autumn', pass: plants.length > 0 && plants.every(p => p.plant.season === 'autumn'), detail: plants.map(p => p.plant.season).join(', ') },
+        ],
+      };
+    },
+  },
 ];

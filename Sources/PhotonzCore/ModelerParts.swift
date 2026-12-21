@@ -85,6 +85,10 @@ public struct ModelerPart: Hashable, Codable, Sendable, Identifiable {
     /// set it in the modelling view (`ModelerPartHinge.swift`): its bodies
     /// are turned that far. Nil is shut, as built.
     public var swing: Double?
+    /// A plant grown in the part's body, which is the box it fills
+    /// (`PlantGrowth.swift`): wherever the model is drawn the box is swapped
+    /// for the plant. Nil is a part drawn as its body.
+    public var plant: PlantSpec?
 
     public init(id: UUID = UUID(), name: String, body: ModelRef) {
         self.id = id

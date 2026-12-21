@@ -169,7 +169,10 @@ enum AgentModelWork {
         var part: UUID?
         let before = editor.document
         do {
-            if call.steps.isEmpty {
+            if let plant = call.plant {
+                (id, part, body) = try editor.modelPlant(target, part: call.part, group: call.group, plant: plant,
+                                                         frame: call.frame, name: call.name)
+            } else if call.steps.isEmpty {
                 // Only arranging parts: the model as it stands.
                 guard let target, let layer = document.layer(id: target), layer.model?.modeled != nil,
                       let loose = editor.modeledBody(of: layer) else {
@@ -216,6 +219,8 @@ enum AgentModelWork {
         var group: String?
         var hidden: Bool?
         var component: String?
+        /// A plant grown in it: its kind, season and seed.
+        var plant: PlantRead?
         /// Where it stands and how much it holds, so a part moved or copied
         /// by arrange is measured without being read whole.
         var bounds: ModelerRead.Bounds?
@@ -227,8 +232,24 @@ enum AgentModelWork {
                 let read = editor.partBody(p).map(ModelerRead.init)
                 return PartRead(id: p.id.uuidString, name: p.name, group: tree.parent(of: p.id)?.name,
                                 hidden: tree.isShown(p.id) ? nil : true, component: p.component?.uuidString,
+                                plant: p.plant.map(PlantRead.init),
                                 bounds: read?.bounds, volume: read.map { ($0.volume * 1e9).rounded() / 1e9 })
             }
+        }
+    }
+
+    /// A plant part as an agent reads it.
+    struct PlantRead: Encodable {
+        var kind: String
+        var season: String
+        var seed: Int
+        var clip: String?
+
+        init(_ spec: PlantSpec) {
+            kind = spec.kind.rawValue
+            season = spec.seasonNow.rawValue
+            seed = spec.seed
+            clip = spec.clip?.rawValue
         }
     }
 

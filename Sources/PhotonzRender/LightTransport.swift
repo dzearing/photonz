@@ -263,7 +263,7 @@ public final class LightTransport {
     // MARK: Real materials
 
     /// `float4`s an entry of a real material takes (`natureAt` in the shader).
-    static let natureStride = 14 + MaterialPatternShader.stride
+    static let natureStride = 15 + MaterialPatternShader.stride
 
     /// A real material's layers as the shader reads them, with the frame of
     /// the solid wearing it (`rows`, `position`), so its detail is fixed to
@@ -306,6 +306,10 @@ public final class LightTransport {
         ] + MaterialPatternShader.entries(s.pattern, placement: s.placement, scale: modelScale, middle: modelMiddle,
                                           photo: s.pattern?.photo.flatMap { photos[$0] })
             + [SIMD4(Float(s.flake ?? 0), Float((s.flakeSize ?? 0) * carScale), Float(window), 0)]
+            // Last: how much light a thin sheet lets through from its back
+            // (a leaf), and in `w` the frame's time, which water reads
+            // (`stampWater`).
+            + [SIMD4(Float(s.translucency ?? 0), 0, 0, 0)]
     }
 
     /// The slots (counted from 1, as a solid names its material) of every

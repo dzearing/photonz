@@ -112,7 +112,7 @@ struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · 
 
 constant float PI = 3.14159265358979;
 /// `float4`s a real material's entry takes (`LightTransport.natureStride`).
-constant int NATURE_STRIDE = 26;
+constant int NATURE_STRIDE = 27;
 constant float EPS = 1e-3;
 constant float LAMP_LOBE = \#(LightTransport.lampLobe);
 constant float IOR = 1.5;
@@ -1075,6 +1075,7 @@ struct Surface {
     float3 tilt;                            // how far the layer under the clear coat leans off the surface (flake, tows)
     float3 sheen; float sheenRough;         // cloth's edge glow
     float3 sss; float subsurface;           // light under the surface, its colour
+    float through;                          // a thin sheet's light let through from its back (a leaf)
 };
 
 inline void plainLayers(thread Surface &m) {
@@ -1084,6 +1085,7 @@ inline void plainLayers(thread Surface &m) {
     m.tilt = float3(0);
     m.sheen = float3(0); m.sheenRough = 0.3;
     m.sss = float3(1); m.subsurface = 0;
+    m.through = 0;
     m.glowLight = -1;
 }
 
@@ -1158,6 +1160,13 @@ inline float G1_aniso(float3 w, float3 n, float3 t, float3 b, float at, float ab
 /// add a sheen at the edges (Estevez and Kulla's "Charlie" sheen).
 inline float3 shade(float3 n, float3 v, float3 l, Surface m) {
     float nl = dot(n, l), nv = dot(n, v);
+    // A thin sheet lit from its back (a leaf with the sun behind it): what
+    // gets through comes out scattered every way, in its own colour, the
+    // colour deepened by its second pass through the pigment.
+    if (m.through > 0 && nl < 0) {
+        if (nv <= 0) return float3(0);
+        return m.through * (1 - m.metal) * m.base * sqrt(max(m.base, float3(0))) * 2.2 * (-nl) / PI;
+    }
     float w = m.subsurface * 0.5;
     if (nv <= 0 || nl <= -w || (w <= 0 && nl <= 0)) return float3(0);
     float nlc = max(nl, 0.0);
@@ -1723,6 +1732,7 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
     int kind = int(e[2].w + 0.5);
     m.sheen = e[3].xyz; m.sheenRough = max(e[3].w, 0.07);
     m.sss = e[4].xyz; m.subsurface = e[4].w;
+    m.through = e[NATURE_STRIDE - 1].x;
     // Its glow from within, over whatever it already gives off, brighter
     // in a band round the edges of each face (`e[12]`: the solid's half
     // size in its own frame), as light carried inside a frosted pane
@@ -2685,12 +2695,15 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (max(ls.li.r, max(ls.li.g, ls.li.b)) <= 1e-6) continue;
                 float nl = dot(n, ls.wi);
                 // Light under the surface reaches a little past where it
-                // turns from the light.
-                if (nl <= 0 && (m.subsurface <= 0 || nl <= -0.5 * m.subsurface)) continue;
+                // turns from the light; through a thin sheet, from behind it.
+                bool fromBehind = m.through > 0 && nl < 0;
+                if (nl <= 0 && !fromBehind && (m.subsurface <= 0 || nl <= -0.5 * m.subsurface)) continue;
                 float3 lit = ls.li * shade(n, v, ls.wi, m);
                 float keep = draft ? worthLooking(T * lit, u.lens.z, rnd(rng)) : 1.0;
                 if (keep <= 0) continue;
-                float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                // Light through a sheet is looked for from its far side, so
+                // the sheet itself does not stand in its way.
+                float3 vis = passes(fromBehind ? p - n * 4e-3 : p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                 // Weighed against the next bounce finding the same light.
@@ -2718,10 +2731,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     : rnd2(rng);
                 EnvSample es = sampleEnv(er, envTables, u);
                 float nl = dot(n, es.wi);
-                if (es.pdf > 0 && (nl > 0 || (m.subsurface > 0 && nl > -0.5 * m.subsurface))) {
+                bool skyBehind = m.through > 0 && nl < 0;
+                if (es.pdf > 0 && (nl > 0 || skyBehind || (m.subsurface > 0 && nl > -0.5 * m.subsurface))) {
                     float3 lit = envLook(envMap, es.wi, u) * shade(n, v, es.wi, m) / es.pdf;
                     float keep = draft ? worthLooking(T * lit, u.lens.z, rnd(rng)) : 1.0;
-                    float3 vis = keep <= 0 ? float3(0) : passes(p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                    float3 vis = keep <= 0 ? float3(0) : passes(skyBehind ? p - n * 4e-3 : p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     if (max(vis.r, max(vis.g, vis.b)) > 0) {
                         float wl = 1.0;
                         if (bounces && nl > 0) {

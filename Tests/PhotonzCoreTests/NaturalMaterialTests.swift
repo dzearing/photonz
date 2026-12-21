@@ -152,8 +152,10 @@ struct NaturalMaterialTests {
     }
 
     @Test func detailIsSizedInRealUnits() {
+        // Water's waves are its detail too, but a wave is metres long, set
+        // by the wind (`LitSurface.waveLength`), not a fine thing in a skin.
         for material in NaturalMaterial.allCases {
-            guard let s = material.material(tintHex: nil).surface, s.detail != .none else { continue }
+            guard let s = material.material(tintHex: nil).surface, s.detail != .none, s.detail != .waves else { continue }
             // Between a twentieth of a millimetre and a centimetre: a ring,
             // a streak, a thread or a fibre, never a size picked per object.
             #expect(s.detailScale >= 0.000_05 && s.detailScale <= 0.01, "\(material): \(s.detailScale) m")
@@ -224,7 +226,8 @@ struct NaturalMaterialTests {
     @Test func everyMaterialIsALittleWornAndPolishShowsItMost() throws {
         // No real thing is flawless: smudges in its polish, fine scratches,
         // a speck of dust. A mirror shows them most, cloth least.
-        for material in NaturalMaterial.allCases {
+        // Water is the one exception: nothing stays on it.
+        for material in NaturalMaterial.allCases where material != .water {
             let wear = try #require(material.material(tintHex: nil).surface?.wear, "\(material) is worn")
             #expect(wear > 0 && wear <= 1)
         }

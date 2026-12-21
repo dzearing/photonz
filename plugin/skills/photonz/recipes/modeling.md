@@ -13,7 +13,7 @@ Read this page first, then only the one deeper file the object needs.
 | Paint, glass, lamps; boards, tiles or grain in real sizes | `recipes/modeling-materials.md` |
 | Wood: species, floors, beams, frames, stains | `recipes/modeling-wood.md` |
 | Painted walls, stone, tile, brick, concrete, carpet, rails | `recipes/modeling-architecture.md` |
-| Water in a pool, a pond or a glass | `recipes/modeling-nature.md` |
+| Trees, shrubs, hedges, a lawn, potted plants; water in a pool, a pond or a glass | `recipes/modeling-nature.md` |
 
 Staging and filming a finished solid is `recipes/product-shots.md`, only when
 asked for a picture.
@@ -31,59 +31,51 @@ asked for a picture.
   box on the canvas) go on the first call. A solid's colour is `color` or
   `material` here (`set_layer` `fill` does not paint it), and where it sits on
   the canvas is only framing: leave it unless they asked for a picture.
-- **Separate things are parts.** Loose geometry joins: a wall drawn on a
-  floor's top becomes one solid with it. Give each thing that should stay
-  apart (floor, each wall, roof, a door) its own `part` name on the same
-  `layer`: its steps then work on that part's own body, which never merges
-  with the rest, and a new name starts a new part (draw it on the ground and
-  `move` it `whole` into place). `group` files a new part under a group
-  (Ground Floor, Roof), made when missing. The answer lists `parts` (name,
-  group, hidden, component); its `body` is the part's alone.
-- **Arrange parts by name with `arrange`** (after any steps, same call, no
-  steps needed): `{"do": "move", "part": "Upper Floor", "by": [0,0.1,0]}`
-  carries a part or a whole group without stretching what it touches;
-  `rotate` (center, angle), `scale` (factor); `copy` with `copies: n` leaves
-  n copies a `by` apart. For repeated things (windows) say `component` on
-  the first, then `copy` it: the copies share one body, so steps on any one
-  copy (`part: "Window 3"`) change them all, and `unique` lets one go its own
-  way. Also `hide`, `show`, `solo`, `showAll`, `lock`, `group` (`part` a list,
-  `name`), `ungroup`, `rename`, and `regroup` (`part`, `into` a group's name,
-  left out for the top) to move parts into another group.
-- **Steps run in order and land as one undo, or none.** A refused step names
-  itself and changes nothing. Chain steps in one call when each acts on the one
-  before: `"last"` is the face the step before made or moved.
-- **Ids change.** Face ids, and a smooth object's point and face numbers, come
-  from the LAST answer. After any edit, read the answer before naming a face.
-- **Find a face by its fields, not by guessing its id**: `name` (Top, Front,
-  Left 2; none on a slanted or round face), `center`, `facing` (which way it
-  looks), `size` [across, up], `area`, `holes`.
+- **Separate things are parts.** Loose geometry joins (a wall drawn on a
+  floor becomes one solid with it). Give each thing that stays apart (floor,
+  each wall, roof, a door) its own `part` name on the same `layer`: its steps
+  work on its own body alone, and a new name starts a new part (draw it on
+  the ground, `move` it `whole` into place). `group` files a new part under
+  a group, made when missing. The answer lists `parts`; `body` is the
+  part's alone.
+- **Arrange parts by name with `arrange`** (after any steps, or alone):
+  `{"do": "move", "part": "Upper Floor", "by": [0,0.1,0]}` carries a part or
+  group whole; `rotate` (center, angle), `scale` (factor); `copy` with
+  `copies: n` leaves n copies a `by` apart. Say `component` on the first of
+  repeated things (windows), then `copy` it: steps on any copy change all;
+  `unique` frees one. Also `hide`, `show`, `solo`, `showAll`, `lock`,
+  `group` (`part` a list, `name`), `ungroup`, `rename`, `regroup` (`part`,
+  `into` a group, left out for the top).
+- **Steps run in order as one undo, or none**: a refused step names itself
+  and changes nothing. `"last"` is the face the step before made or moved.
+- **Ids change.** Face, point and cage face numbers come from the LAST
+  answer: read it before naming a face.
+- **Find a face by its fields**, never a guessed id: `name` (Top, Front,
+  Left 2; none on a slanted or round face), `center`, `facing`, `size`
+  [across, up], `area`, `holes`.
 
 ## Machines
 
-A part per piece, grouped as built. Skin panels (doors, hatches, covers) are cut
-from one smooth body with `cutPanel`, 3 to 5 mm gaps and rolled edges, each
-kept `only` in its own part so it can come off or open
-(`recipes/modeling-surfaces.md`), never drawn apart and butted up. Lamps, vents
-pushed in, not laid on.
+A part per piece, grouped as built. Panels (doors, hatches) are cut from one
+smooth body with `cutPanel`, 3 to 5 mm gaps, each kept `only` in its own part
+(`recipes/modeling-surfaces.md`), never drawn apart and butted up. Lamps and
+vents are pushed in, not laid on.
 
 ## Animating parts on a video
 
-A model on a video plays its parts on the timeline with `key_part` (`layer`,
-`part` by name, a group carries every part in it): `property` `move` (`value`
-[x, y, z] metres from where it was built), `turn` (degrees about its pivot),
-`size` or `opacity` (percents); `keys` with `seconds`, `value` and `curve`
-(`Auto Bezier` on every key glides through them; an ease stops at each). A hinged piece turns on its hinge: give
-`hinge` `from` and `to`, two points on that edge, once; it is kept. A positive
-turn is anticlockwise seen from the `to` end (hinge running up: +x swings
-toward -z seen from above). `pivot` [x, y, z]
-is a point to turn and grow about instead; with neither, the middle of its
-bounds. The answer gives the `pivot` kept and `keyedParts`. Check with
-`video_frame` at the keys: a hinge edge stays put.
-Open as built: command `modeler_set_hinge` (`part`, `from`, `to`, `swing`).
-`property` `color` (`value` #RRGGBB) crossfades a part's colour from key to
-key; `material` (`value` a material's name, as `model_solid` takes) dissolves
-one into the next: key the old where the change starts, the new where it
-ends; `finish` tunes that part's own (`tint`, `brightness`, `beam`).
+`key_part` (`layer`, `part` by name; a group carries its parts): `property`
+`move` (`value` [x, y, z] metres from where it was built), `turn` (degrees
+about its pivot), `size` or `opacity` (percents); `keys` with `seconds`,
+`value`, `curve` (`Auto Bezier` on every key glides through; an ease stops
+at each). A hinged piece: `hinge` `from` and `to`, two points on that edge,
+once (kept); a positive turn is anticlockwise seen from the `to` end.
+`pivot` [x, y, z] turns and grows about a point instead; with neither, the
+middle of its bounds. The answer gives the `pivot` and `keyedParts`; check
+with `video_frame` at the keys. Open as built: `modeler_set_hinge` (`part`,
+`from`, `to`, `swing`). `property` `color` (`value` #RRGGBB) crossfades;
+`material` (`value` a material's name) dissolves the old (keyed where the
+change starts) into the new; `finish` tunes its own (`tint`, `brightness`,
+`beam`).
 
 A model builds itself with `key_shape`: `property` `pushPull` keys how far a
 flat `face` (its id in model_solid's answer; with `part`, that part's answer)
@@ -93,49 +85,42 @@ was made at, where it rests with no keys. It never passes its own base.
 
 ## What every answer hands back
 
-`body.bounds` (`min`, `max` corners, metres), `body.volume` (0 while it is only
-open faces), `faces`, and when present `sweeps` (`length`, `volume`,
-`blendsInto`, `flatFaces`, any `trimmedAt`), `paths` (drawn paths waiting to be followed)
-and `cages` (smooth objects: points, faces, `closed`, their own `bounds`), and for surfaces made from
-curves `surfaces`, `seams` (how neighbours really meet) and `joins`; for what is
-cut or thickened `panels`, `gaps` (as measured), `softSeams` and `problems`
-(a cut that no longer lands, drawn whole).
-Check sizes by these.
+`body.bounds` (`min`, `max`, metres), `body.volume` (0 for open faces),
+`faces`; when present `sweeps` (`length`, `volume`, `blendsInto`,
+`flatFaces`, `trimmedAt`), `paths` (waiting to be followed), `cages`
+(points, faces, `closed`, `bounds`), `surfaces`, `seams` (how neighbours
+meet), `joins`, and for cut or thickened work `panels`, `gaps`, `softSeams`
+and `problems` (a cut that no longer lands). Check sizes by these.
 
 ## Do, measure, look, fix
 
-1. **Plan on paper**: the overall size, each part's size and where it sits,
-   in metres.
-2. **Build** the main mass in one call; add each feature in one call after.
-3. **Measure** from that answer: `bounds` max minus min on each axis against
-   the brief (aim inside 1 percent); `holes` and new faces for openings;
-   `volume` above 0 for a closed solid.
-4. **Look** once from three-quarters after the main mass and once at the
-   end: `set_layer` `tip` -30, `swing` -40, then `render_picture` its
-   `layer`. On a set the camera moves
-   instead (`fly_camera`). When an outline must match, add the straight views the same way
-   (front `tip` 0 `swing` 0, top `tip` -90, right `swing` -90). Set both back
-   to 0 when done.
-   A deep body runs off the canvas seen from the top or side: after each turn
-   `run_command` `frame_to_fit` centres it to fit. `sit_on_floor` stands
-   it on a lit floor, else on the picture's bottom edge.
-5. **Fix** with another step, or `undo` the call and send it again changed.
+1. **Plan**: each part's size and place, in metres.
+2. **Build** the main mass in one call, then a call per feature.
+3. **Measure** each answer: `bounds` per axis against the brief (within 1
+   percent); `holes` and new faces for openings; `volume` above 0 if closed.
+4. **Look** from three-quarters after the main mass and at the end:
+   `set_layer` `tip` -30, `swing` -40, `render_picture` its `layer` (on a
+   set, `fly_camera` moves the camera). To match an outline add straight
+   views (front 0 and 0, top `tip` -90, right `swing` -90); set both back to
+   0. After a turn `run_command` `frame_to_fit` keeps it on the canvas;
+   `sit_on_floor` stands it on a lit floor or the picture's bottom edge.
+5. **Fix** with another step, or `undo` the call and send it changed.
 
 ## What a wrong build looks like
 
-- A size off by a wall or a profile's width: an offset or a profile went
-  inside instead of outside.
-- A cut that left no `holes` and no new faces on the far side: pushed in less
-  than the thickness, it is a pocket.
-- `bounds` far too big, or a piece missing from the render: a piece went the
-  other way along its facing (pull it the negative distance).
+- Off by a wall's or profile's width: an offset or profile went inside, not
+  outside.
+- No `holes` and no new far-side faces: pushed in less than the thickness, a
+  pocket.
+- `bounds` far too big or a piece missing: it went the other way along its
+  facing (pull it the negative distance).
 
 ## When a step is refused
 
-It names the step and the limit. "Runs into other geometry
-after d" and "would cut across a line beside it" mean the face met something.
-Pull it no further than that, or start the piece 1 mm clear of what it touches, or cut the opening from the face it
-reaches (`recipes/modeling-hard-surface.md`, Openings).
+It names the step and the limit. "Runs into other geometry after d" and
+"would cut across a line beside it" mean the face met something: pull no
+further, start 1 mm clear, or cut from the face it reaches
+(`recipes/modeling-hard-surface.md`, Openings).
 
 ## The modelling view a person sees
 

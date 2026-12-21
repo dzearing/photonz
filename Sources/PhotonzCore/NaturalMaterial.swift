@@ -299,6 +299,11 @@ public struct LitSurface: Hashable, Codable, Sendable {
     /// (`MaterialTuning.beam`), which flares a lens looking into it. Nil is
     /// none.
     public var beam: Double?
+    /// A thin sheet light passes through (a leaf, a petal, a paper
+    /// lantern's skin): how much of the light falling on its back comes out
+    /// of its front, scattered every way and taking its colour, 0 to 1. A
+    /// leaf with the sun behind it glows. Nil is none.
+    public var translucency: Double?
 
     public init(conductor: LitConductor? = nil, ior: Double = 1.5, absorptionDistance: Double = 0,
                 anisotropy: Double = 0, coatRoughness: Double = 0.075, sheen: Double = 0,
@@ -341,6 +346,7 @@ public struct LitSurface: Hashable, Codable, Sendable {
         s.window = window.map(unit)
         s.emission = emission.map { $0.isFinite ? min(max($0, 0), LitGlow.brightest) : 0 }
         s.beam = beam.map(unit)
+        s.translucency = translucency.map(unit)
         return s
     }
 
@@ -409,9 +415,14 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
     case brass
     case bronze
     case water
+    /// A green leaf: waxy on top, and a thin sheet that glows in its own
+    /// colour with the light behind it.
+    case leaf
+    /// A tree's bark: deep, rough and ridged, the colour of its kind.
+    case bark
 
     public enum Family: String, CaseIterable, Hashable, Sendable {
-        case paint, glass, water, metal, plastic, wood, cloth, soft, other, light
+        case paint, glass, water, metal, plastic, wood, plant, cloth, soft, other, light
 
         public var title: String {
             switch self {
@@ -421,6 +432,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             case .metal: "Metal"
             case .plastic: "Plastic"
             case .wood: "Wood"
+            case .plant: "Leaves and Bark"
             case .cloth: "Cloth"
             case .soft: "Fur, Plush and Felt"
             case .other: "Ceramic, Rubber, Carbon and Paper"
@@ -461,6 +473,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .brass: "Brass"
         case .bronze: "Bronze"
         case .water: "Water"
+        case .leaf: "Leaf"
+        case .bark: "Bark"
         }
     }
 
@@ -477,6 +491,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .light: .light
         case .fur, .plush, .felt: .soft
         case .water: .water
+        case .leaf, .bark: .plant
         }
     }
 
@@ -524,6 +539,9 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         // Clear water seen through a metre or two: the faint blue-green
         // water itself is, before a pool's tiles or a pond's bed add theirs.
         case .water: "#A9D8D3"
+        // A summer leaf in full sun, and a broadleaf's grey-brown bark.
+        case .leaf: "#4C7A2C"
+        case .bark: "#5E5146"
         }
     }
 
@@ -535,8 +553,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .polishedSteel, .gold, .copper, .chrome, .brass, .bronze: .metal
         case .brushedAluminum, .anodizedAluminum, .brushedStainless: .brushed
         case .glossyPlastic, .ceramic, .carPaint, .carbonFiber, .light: .gloss
-        case .varnishedWood: .satin
-        case .softTouchPlastic, .rawWood, .velvet, .fabric, .rubber, .paper, .fur, .plush, .felt, .powderCoat, .wroughtIron: .matte
+        case .varnishedWood, .leaf: .satin
+        case .softTouchPlastic, .rawWood, .velvet, .fabric, .rubber, .paper, .fur, .plush, .felt, .powderCoat, .wroughtIron, .bark: .matte
         }
     }
 
@@ -562,6 +580,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .soft: 0.1
         // Water heals itself: no smudge or scratch stays on it.
         case .water: 0
+        // A leaf is clean and new each season; bark's ridges are its detail.
+        case .plant: 0.05
         }
     }
 
@@ -731,6 +751,20 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             return lit(LitMaterial.smoothest, transmission: 1,
                        LitSurface(ior: 1.333, absorptionDistance: LitSurface.waterColourDepth, detail: .waves,
                                   detailScale: LitSurface.waveLength(wind: wind), detailStrength: wind))
+        case .leaf:
+            // A leaf's waxy cuticle mirrors a soft sheen over a body that
+            // scatters light inside it; it is thin enough that what falls on
+            // its back comes through in its own, deeper green
+            // (`LitSurface.translucency`): about as much passes as is sent
+            // back, measured for green leaves (Jacquemoud and Ustin).
+            var s = LitSurface(ior: 1.45, subsurface: 0.25, subsurfaceHex: lighter, detail: .grain,
+                               detailScale: 0.000_6, detailStrength: 0.35)
+            s.translucency = 0.85
+            return lit(0.42, s)
+        case .bark:
+            // Ridged and fissured: deep grain that breaks up every highlight.
+            return lit(0.92, LitSurface(ior: matted(1.5), subsurface: 0.05, subsurfaceHex: under, detail: .grain,
+                                        detailScale: 0.004, detailStrength: 1))
         case .fur, .plush, .felt:
             // The skin or backing under the fibres is matte; the fibres
             // themselves catch the light (`LitFibre`).
@@ -796,6 +830,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             "powder-coated": .powderCoat, "iron": .wroughtIron,
             "pool": .water, "pool-water": .water, "pond": .water, "lake": .water, "sea": .water, "ocean": .water,
             "river": .water, "fountain": .water, "sea-water": .water,
+            "leaves": .leaf, "foliage": .leaf, "green-leaf": .leaf, "plant": .leaf, "grass": .leaf,
+            "tree-bark": .bark, "trunk": .bark,
         ]
         guard let hit = loose[key] else { return nil }
         self = hit

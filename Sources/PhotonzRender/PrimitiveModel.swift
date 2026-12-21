@@ -93,7 +93,13 @@ public enum PrimitiveModel {
         guard whole.triangleCount > 0 else { return nil }
         let scene = SCNScene()
         let own = srgb(colorHex)
-        for (part, mesh) in whole.splitting(by: { assembly.part(ofSurface: $0)?.id }) where mesh.triangleCount > 0 {
+        for (part, split) in whole.splitting(by: { assembly.part(ofSurface: $0)?.id }) where split.triangleCount > 0 {
+            // A plant part's body is the box it grows in: the plant is
+            // drawn in its place (`PlantGrowth.swift`).
+            var mesh = split
+            if let part, let plant = assembly.parts.first(where: { $0.id == part })?.plant {
+                mesh = plant.fill(box: split, variant: PlantSpec.variant(of: part))
+            }
             let solid = node(mesh, colorHex: colorHex)
             solid.name = part.map(partNodeName) ?? "Solid"
             for material in solid.geometry?.materials ?? [] {
