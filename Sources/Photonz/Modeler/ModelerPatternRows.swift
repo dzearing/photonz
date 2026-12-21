@@ -18,21 +18,26 @@ struct ModelerPatternRows: View {
     let model: ModelContent
     /// Nil is the whole model.
     let surface: String?
+    /// A part's surfaces, dressed at once; nil for one surface or the whole.
+    var surfaces: [String]?
     let units: ModelerUnits
 
     var body: some View {
         // Only a surface wearing a material has something to lay one on.
-        if model.material(for: surface) != nil {
-            let pattern = model.pattern(for: surface)
-            let place = model.placement(for: surface)
+        if surfaces?.contains(where: { model.material(for: $0) != nil }) ?? (model.material(for: surface) != nil) {
+            let across = surfaces.map { model.pattern(across: $0) }
+            let several = across?.several == true
+            let pattern = across.map(\.pattern) ?? model.pattern(for: surface)
+            let place = across?.placement ?? model.placement(for: surface)
+            let title = several ? "Several" : Self.title(of: pattern)
             VStack(alignment: .leading, spacing: 2) {
                 VideoKit.DropdownRow(
-                    label: "Pattern", value: Self.title(of: pattern),
-                    choices: patternChoices(pattern))
-                .panelReadout(Self.title(of: pattern))
+                    label: "Pattern", value: title,
+                    choices: patternChoices(several ? nil : pattern, several: several))
+                .panelReadout(title)
                 .playtestField("Modeler Pattern")
                 .panelHelp("Boards, tiles, stone, wood grain or a photo of a real surface laid over the finish, sized in real units.")
-                if let pattern, pattern.kind == .photo {
+                if let pattern, !several, pattern.kind == .photo {
                     let name = pattern.photo.map { ($0 as NSString).lastPathComponent } ?? "None"
                     VideoKit.DropdownRow(
                         label: "Photo", value: name,
@@ -45,7 +50,7 @@ struct ModelerPatternRows: View {
                         .panelReadout(name)
                         .playtestField("Modeler Pattern Photo")
                 }
-                if let pattern {
+                if let pattern, !several {
                     length("Size", pattern.size, fine: false) { metres in
                         var change = MaterialPattern.Change()
                         change.size = metres
@@ -72,9 +77,9 @@ struct ModelerPatternRows: View {
     /// Vary. A wood laid adds how it was cut and its figure, so species and
     /// cut sit in the one menu the mock draws rather than in rows of their
     /// own (the mock: "never more rows").
-    private func patternChoices(_ pattern: MaterialPattern?) -> [VideoKit.Choice] {
+    private func patternChoices(_ pattern: MaterialPattern?, several: Bool) -> [VideoKit.Choice] {
         let wood = pattern?.wood
-        return [.item("None", isOn: pattern == nil) { set(off: true) }, .divider]
+        return [.item("None", isOn: pattern == nil && !several) { set(off: true) }, .divider]
             + MaterialPattern.Kind.made.map { kind in
                 .item(kind.title, isOn: pattern?.kind == kind && wood == nil) {
                     var change = MaterialPattern.Change()
@@ -139,7 +144,11 @@ struct ModelerPatternRows: View {
     }
 
     private func set(_ change: MaterialPattern.Change? = nil, off: Bool = false, turn: Double? = nil) {
-        editorState.setModelPattern(layer: layer, surface: surface, change: change, off: off, turn: turn)
+        if let surfaces {
+            editorState.setModelPattern(layer: layer, surfaces: surfaces, change: change, off: off, turn: turn)
+        } else {
+            editorState.setModelPattern(layer: layer, surface: surface, change: change, off: off, turn: turn)
+        }
     }
 
     private func length(_ label: String, _ metres: Double, fine: Bool, land: @escaping (Double) -> Void) -> some View {
@@ -183,6 +192,17 @@ struct ModelerPatternRows: View {
 
 extension EditorState {
 
+    /// Lays, changes, turns or takes off the pattern on every one of a part's
+    /// `surfaces`, as one undo step.
+    func setModelPattern(layer: UUID, surfaces: [String], change: MaterialPattern.Change?, off: Bool = false,
+                         turn: Double? = nil) {
+        guard var model = document?.layer(id: layer)?.model else { return }
+        let before = model
+        model.layPattern(change, off: off, turn: turn, on: surfaces)
+        guard model != before else { return }
+        perform { $0.updateLayer(id: layer) { $0.model = model } }
+    }
+
     /// Lays, changes or takes off the pattern on `surface` of the model
     /// `layer` (the whole model with nil), or turns it, as one undo step. On
     /// a modelled solid's face the pattern is turned about that face. With
@@ -196,8 +216,8 @@ extension EditorState {
         call.pattern = change
         call.takesPatternOff = off
         call.turn = turn
-        if let surface, let found = document?.layer(id: layer), let body = modeledBody(of: found) {
-            call.facing = body.patternFacing(of: surface)
+        if let surface, let found = document?.layer(id: layer) {
+            call.facing = patternFacing(of: surface, on: found)
         }
         guard var probe = document, case .success = probe.agentSetModel(call), probe != document else { return false }
         perform { doc in _ = doc.agentSetModel(call) }

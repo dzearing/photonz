@@ -61,6 +61,9 @@ public final class ModelRenderer: @unchecked Sendable {
         /// Every material by the name the file gives it, with the picture it
         /// had before a screen was put on it.
         let materials: [String: [SCNMaterial]]
+        /// The round faces among its materials (`MaterialPlacement.Round`),
+        /// read the first time boards or a photo are laid on it.
+        lazy var rounds: [ObjectIdentifier: MaterialPlacement.Round] = ModelRenderer.rounds(under: model)
         /// How strong the key light is against the scene light's own
         /// strength: a model file's materials take it whole; an extruded
         /// word, lit mostly by its softbox room, takes less so its face keeps
@@ -649,6 +652,31 @@ public final class ModelRenderer: @unchecked Sendable {
         }
     }
 
+    /// The materials under `root` that dress one round face each, by the
+    /// material: read off a few dozen corners in the face's own frame.
+    private static func rounds(under root: SCNNode) -> [ObjectIdentifier: MaterialPlacement.Round] {
+        var points: [ObjectIdentifier: [Vec3]] = [:], normals: [ObjectIdentifier: [Vec3]] = [:]
+        root.enumerateHierarchy { node, _ in
+            guard let geometry = node.geometry, !geometry.materials.isEmpty,
+                  let vertexSource = geometry.sources(for: .vertex).first,
+                  let normalSource = geometry.sources(for: .normal).first else { return }
+            let p = LitMesh.read3(vertexSource), n = LitMesh.read3(normalSource)
+            guard p.count == n.count else { return }
+            for (i, element) in geometry.elements.enumerated() {
+                let key = ObjectIdentifier(geometry.materials[i % geometry.materials.count])
+                let corners = LitMesh.triangles(element, vertexCount: p.count)
+                for k in stride(from: 0, to: corners.count, by: max(1, corners.count / 192)) where corners[k] >= 0 && corners[k] < p.count {
+                    let a = p[corners[k]], b = n[corners[k]]
+                    points[key, default: []].append(Vec3(Double(a.x), Double(a.y), Double(a.z)))
+                    normals[key, default: []].append(Vec3(Double(b.x), Double(b.y), Double(b.z)).normalized)
+                }
+            }
+        }
+        return points.reduce(into: [:]) { out, entry in
+            out[entry.key] = MaterialPlacement.Round(points: entry.value, normals: normals[entry.key] ?? [])
+        }
+    }
+
     private func dress(_ model: Loaded, screens: [String: CGImage], worn: [ModelWorn]? = nil) {
         let whole = worn?.first { $0.surface == nil }
         for (name, materials) in model.materials {
@@ -661,7 +689,10 @@ public final class ModelRenderer: @unchecked Sendable {
                 if screens[name] == nil {
                     if let wears { Self.wear(wears, finish: entry?.finish, on: material) } else { Self.takeOffWorn(material) }
                 }
-                MaterialPatternShader.lay(laid, on: material)
+                MaterialPatternShader.lay(laid.map { pattern, place in
+                    guard pattern.kind.liesOnFaces else { return (pattern, place) }
+                    return (pattern, place.rolled(model.rounds[ObjectIdentifier(material)]))
+                }, on: material)
                 if let picture = screens[name] {
                     material.lightingModel = .physicallyBased
                     material.diffuse.contents = CGColor(gray: 0, alpha: 1)

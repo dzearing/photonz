@@ -149,10 +149,13 @@ public struct ModelContent: Hashable, Codable, Sendable {
                                              placement: was?.placement, finish: carried(was, to: $0))] } ?? []
         }
         // The whole model's first, then the surfaces' in the file's order.
+        // Places looked up once: a part of hundreds of faces is dressed face
+        // by face.
+        let place = Dictionary(materials.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: min)
         list.sort { a, b in
             guard let sa = a.surface else { return b.surface != nil }
             guard let sb = b.surface else { return false }
-            return (materials.firstIndex(of: sa) ?? 0) < (materials.firstIndex(of: sb) ?? 0)
+            return (place[sa] ?? 0) < (place[sb] ?? 0)
         }
         worn = list.isEmpty ? nil : list
     }

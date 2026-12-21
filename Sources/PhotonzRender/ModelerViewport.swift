@@ -202,6 +202,23 @@ public enum ModelerViewport {
             all = mesh.surfaces.flatMap(\.indices)
         }
 
+        /// The round faces by surface name, for boards to be rolled round
+        /// (`MaterialPlacement.Round`), read off a few dozen corners of each.
+        func rounds() -> [String: MaterialPlacement.Round] {
+            var out: [String: MaterialPlacement.Round] = [:]
+            var twice: Set<String> = []
+            for surface in mesh.surfaces where !surface.indices.isEmpty {
+                // A name on several runs of triangles is not one face.
+                if out[surface.name] != nil { twice.insert(surface.name) }
+                let corners = surface.indices
+                let picked = stride(from: 0, to: corners.count, by: max(1, corners.count / 192)).map { Int(corners[$0]) }
+                func vector(_ v: SIMD3<Float>) -> Vec3 { Vec3(Double(v.x), Double(v.y), Double(v.z)) }
+                out[surface.name] = MaterialPlacement.Round(points: picked.map { vector(mesh.positions[$0]) },
+                                                            normals: picked.map { vector(mesh.normals[$0]) })
+            }
+            return out.filter { !twice.contains($0.key) }
+        }
+
         func sources(uvs: Bool = false) -> [SCNGeometrySource] {
             var out = [SCNGeometrySource(vertices: exact), SCNGeometrySource(normals: normals)]
             if uvs, !self.uvs.isEmpty { out.append(SCNGeometrySource(textureCoordinates: self.uvs)) }
@@ -214,8 +231,8 @@ public enum ModelerViewport {
         func grouped<Key: Hashable>(by key: (String) -> Key) -> [(Key, SCNGeometryElement)] {
             var order: [Key] = []
             var indices: [Key: [UInt32]] = [:]
-            for surface in mesh.surfaces where !surface.indices.isEmpty {
-                let k = key(surface.name)
+            let keys = mesh.surfaces.map { $0.indices.isEmpty ? nil : key($0.name) }
+            for case let k? in keys {
                 if indices[k] == nil {
                     order.append(k)
                     indices[k] = []
@@ -224,8 +241,8 @@ public enum ModelerViewport {
             if order.count == 1, let only = order.first {
                 return [(only, SCNGeometryElement(indices: all, primitiveType: .triangles))]
             }
-            for surface in mesh.surfaces where !surface.indices.isEmpty {
-                indices[key(surface.name), default: []] += surface.indices
+            for (surface, k) in zip(mesh.surfaces, keys) {
+                if let k { indices[k, default: []] += surface.indices }
             }
             return order.map { ($0, SCNGeometryElement(indices: indices[$0] ?? [], primitiveType: .triangles)) }
         }
@@ -551,10 +568,17 @@ public enum ModelerViewport {
             var seeThrough: Bool { picture == nil && (material == .tintedGlass || material == .clearGlass) }
         }
         let whole = dress.worn.first { $0.surface == nil }
+        let rounds = dress.worn.contains { $0.pattern?.kind.liesOnFaces == true } ? shape.rounds() : [:]
         let parts = shape.grouped { name in
             let worn = dress.worn.first(where: { $0.surface == name }) ?? whole
+            var placement = worn?.placement
+            // Boards and photos are rolled round a round face, so each such
+            // face is a draw of its own.
+            if worn?.pattern?.kind.liesOnFaces == true, let round = rounds[name] {
+                placement = (placement ?? MaterialPlacement()).rolled(round)
+            }
             return Wearing(picture: dress.pictures[name] == nil ? nil : name, material: worn?.material,
-                           pattern: worn?.pattern, placement: worn?.placement, finish: worn?.finish,
+                           pattern: worn?.pattern, placement: placement, finish: worn?.finish,
                            lit: isLit(name, lit))
         }
         let room = ModelerRoom.made(for: ModelerRoom.light(of: dress.light))

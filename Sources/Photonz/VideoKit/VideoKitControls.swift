@@ -127,6 +127,9 @@ extension VideoKit {
         /// icon a copy's Icon field shows before its name (`ui-variants.html`,
         /// `#iconTrigger`). A template, so it reads in light and dark alike.
         var leadImage: NSImage?
+        /// A picture in front of the value in its own colours, round: the lit
+        /// ball a finish is shown as (`FinishPickerRow`).
+        var leadPicture: NSImage?
         /// The chevron at the end. Down for a list; right for a field that
         /// takes you somewhere, as the variants mock's main-component field does.
         var chevron = "chevron.down"
@@ -219,6 +222,11 @@ extension VideoKit {
                     if showsComponentMark {
                         VideoKit.ComponentMarkShape().fill(Palette.comp).frame(width: 11, height: 11)
                     }
+                    if let leadPicture {
+                        Image(nsImage: leadPicture).resizable().interpolation(.high)
+                            .frame(width: 14, height: 14)
+                            .clipShape(.circle)
+                    }
                     if let leadImage {
                         Image(nsImage: leadImage)
                             .renderingMode(.template)
@@ -232,6 +240,8 @@ extension VideoKit {
                         .foregroundStyle(valueStyle ?? AnyShapeStyle(Palette.ink))
                         .lineLimit(1)
                         .truncationMode(.tail)
+                        // A finish keeps its whole name beside its ball.
+                        .minimumScaleFactor(leadPicture == nil ? 1 : 0.8)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: chevron)

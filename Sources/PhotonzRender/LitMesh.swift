@@ -327,12 +327,44 @@ public struct LitMesh: @unchecked Sendable {
     /// alone.
     public func laying(_ pattern: (String?) -> (MaterialPattern, MaterialPlacement)?) -> LitMesh {
         var copy = self
+        var onFaces: Set<Int> = []
         for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay && copy.surfaces[i].layers != nil {
             guard let (laid, place) = pattern(i < surfaceNames.count ? surfaceNames[i] : nil) else { continue }
             copy.surfaces[i].layers?.pattern = laid
             copy.surfaces[i].layers?.placement = place
+            if laid.kind.liesOnFaces { onFaces.insert(i) }
+        }
+        for (i, round) in rounds(of: onFaces) {
+            let place = copy.surfaces[i].layers?.placement
+            copy.surfaces[i].layers?.placement = place?.rolled(round)
         }
         return copy
+    }
+
+    /// The round faces among the surfaces `wanted`, in the model's own
+    /// frame, for boards and photos to be rolled round
+    /// (`MaterialPlacement.Round`). Read off a few dozen corners of each.
+    func rounds(of wanted: Set<Int>) -> [Int: MaterialPlacement.Round] {
+        guard !wanted.isEmpty else { return [:] }
+        let isWanted = surfaces.indices.map { wanted.contains($0) }
+        var counts = [Int](repeating: 0, count: surfaces.count)
+        for s in surfaceOfTriangle where Int(s) < counts.count { counts[Int(s)] += 1 }
+        var seen = [Int](repeating: 0, count: surfaces.count)
+        var points: [Int: [Vec3]] = [:], normals: [Int: [Vec3]] = [:]
+        for t in 0..<triangleCount {
+            let s = Int(surfaceOfTriangle[t])
+            guard s < isWanted.count, isWanted[s] else { continue }
+            defer { seen[s] += 1 }
+            guard seen[s] % max(1, counts[s] / 64) == 0 else { continue }
+            for k in 0..<3 {
+                let p = positions[t * 3 + k] + middle, n = self.normals[t * 3 + k]
+                points[s, default: []].append(Vec3(Double(p.x), Double(p.y), Double(p.z)))
+                normals[s, default: []].append(Vec3(Double(n.x), Double(n.y), Double(n.z)))
+            }
+        }
+        return points.reduce(into: [:]) { out, entry in
+            out[entry.key] = MaterialPlacement.Round(points: entry.value, normals: normals[entry.key] ?? [])
+        }
     }
 
     /// The mesh with each keyed part wearing its look at this moment

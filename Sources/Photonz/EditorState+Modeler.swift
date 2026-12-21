@@ -24,6 +24,13 @@ extension EditorState {
         return ModelerBody(stored: data)
     }
 
+    /// The way a face of the modelled `layer` looks, a part's face too, for a
+    /// pattern set on it to be turned about.
+    func patternFacing(of surface: String, on layer: Layer) -> Vec3? {
+        guard let modeled = layer.model?.modeled else { return nil }
+        return modeled.partTree.patternFacing(of: surface, loose: modeledBody(of: layer)) { partBody($0) }
+    }
+
     /// The tape measure's guides on `layerID`'s modelled solid, as one undo
     /// step (`ModelerGuides.swift`). False when it is no modelled solid.
     @discardableResult

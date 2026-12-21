@@ -266,7 +266,7 @@ enum AgentReachSource {
         "LayersListView.swift", "MeasurementsListView.swift", "BrushChooser.swift", "TransitionsGroup.swift",
         "LibraryTitleTile.swift", "LibraryCatalogTiles.swift", "AddKeyControl.swift", "ArrowStyleTiles.swift",
         "BrushSettingControls.swift", "CanvasGridSettingsView.swift", "ChipStyleTiles.swift",
-        "ClickEffectRows.swift", "ColorGradeEffectRows.swift", "EffectsListRow.swift",
+        "ClickEffectRows.swift", "ColorGradeEffectRows.swift", "EffectsListRow.swift", "FinishPicker.swift",
         "LayersPanelHeaderControls.swift", "LibraryColorDrop.swift", "TitleBackgroundPicker.swift",
     ]
 

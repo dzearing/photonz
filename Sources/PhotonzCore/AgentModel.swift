@@ -189,6 +189,24 @@ extension PhotonzDocument {
         guard let model = layer.model else {
             return .failure(AgentToolError("set_model: \(layer.name) is not a model; add_model brings one in."))
         }
+        // A part or group by its name: every surface of it, in the one step.
+        if let said = call.surface, !model.showSurfaces.contains(said),
+           let tree = model.modeled?.parts.map(ModelerPartTree.init), let part = tree.node(named: said) {
+            guard !call.touchesScreen else {
+                return .failure(AgentToolError("set_model: \(part.name) is a part; show a picture on one of its faces."))
+            }
+            let mine = tree.surfaces(of: [part.id], in: model.materials)
+            guard !mine.isEmpty else { return .failure(AgentToolError("set_model: \(part.name) has no surfaces to dress.")) }
+            var whole = self
+            for surface in mine {
+                var one = call
+                one.surface = surface
+                one.facing = nil
+                if case .failure(let error) = whole.agentSetModel(one) { return .failure(error) }
+            }
+            self = whole
+            return .success(())
+        }
         if let surface = call.surface, !model.showSurfaces.contains(surface) {
             let names = model.showSurfaces.joined(separator: ", ")
             return .failure(AgentToolError("set_model: \(layer.name) has no surface \(surface); its surfaces are \(names)."))
@@ -464,12 +482,12 @@ extension AgentTools {
             inputSchema: schema([
                 "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
                 "layer": ["type": "string", "description": "The model layer's id from read_document."],
-                "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces, or a solid box's face under model.faces (Front, Back, Left, Right, Top, Bottom): words, a picture or a clip shown on a face become part of the box, kept where they lay over it and drawn only there. Leave it out with material to dress the whole model."],
+                "surface": ["type": "string", "description": "The surface's name, as read_document lists it under model.surfaces, or a solid box's face under model.faces (Front, Back, Left, Right, Top, Bottom): words, a picture or a clip shown on a face become part of the box, kept where they lay over it and drawn only there. With material, finish or pattern it may also be a part's or a group's name: every surface of it is dressed in one step. Leave it out with material to dress the whole model."],
                 "show": ["type": ["string", "null"], "description": "The id of the picture or clip layer to show there (on a face, words or a drawing too); null takes it off."],
                 "material": ["type": "string", "enum": .array((NaturalMaterial.allCases.map(\.rawValue) + ["none"]).map { .string($0) }), "description": "A real material for the surface, or the whole model with no surface, drawn in full under a real light (set_light): the same list as extrude's. Plastic, cloth, ceramic, rubber, paper, anodized metal and glass keep the file's own colour; bare metals and wood wear their own. none takes it off (a surface then wears the whole model's). Leaves a screen as it is."],
                 "finish": finishProperty,
                 "pattern": patternProperty,
-                "turn": ["type": "number", "description": "Degrees the pattern's run is turned about the face (about up for the whole model). 0 runs level, along x."],
+                "turn": ["type": "number", "description": "Degrees the pattern's run is turned about the face. 0 runs level; 90 stands boards up, round a post too. On the whole model or a part it turns the level faces, and standing ones keep their boards level."],
                 "shift": ["type": "array", "items": ["type": "number"], "description": "[along, across] metres the pattern is moved, so a board's edge or a tile's joint lands where you want it."],
                 "floor": ["type": "boolean", "description": "true: the model stands on the lit set's floor wherever its frame lays it, and stays planted while keys turn it. false: it stands where it is laid."],
             ], required: ["layer"])),

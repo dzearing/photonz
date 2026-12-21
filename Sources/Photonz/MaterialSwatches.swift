@@ -19,7 +19,7 @@ final class MaterialSwatches {
         if !asked {
             asked = true
             Task.detached(priority: .utility) {
-                let drawn = MaterialSwatch.render(pixels: 44)
+                let drawn = MaterialSwatch.render(pixels: 72)
                 await MainActor.run { MaterialSwatches.shared.take(drawn) }
             }
         }
@@ -27,6 +27,6 @@ final class MaterialSwatches {
     }
 
     private func take(_ drawn: [NaturalMaterial: CGImage]) {
-        images = drawn.mapValues { NSImage(cgImage: $0, size: NSSize(width: 22, height: 22)) }
+        images = drawn.mapValues { NSImage(cgImage: $0, size: NSSize(width: 36, height: 36)) }
     }
 }

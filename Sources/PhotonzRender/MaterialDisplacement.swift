@@ -101,7 +101,7 @@ public enum MaterialDisplacement {
                                texture2d<float> photo [[texture(0)]],
                                uint id [[thread_position_in_grid]]) {
         if (id >= count) return;
-        out[id] = patternHeight(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], photo, points[id].xyz,
+        out[id] = patternHeight(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], photo, points[id].xyz,
                                 facing[id].xyz);
     }
     """

@@ -316,8 +316,8 @@ enum AgentModelWork {
         // A pattern set on one face of a modelled solid is turned about
         // that face.
         if call.touchesPattern, call.facing == nil, let surface = call.surface, let id = UUID(uuidString: call.layer),
-           let layer = editor.document?.layer(id: id), let body = editor.modeledBody(of: layer) {
-            call.facing = body.patternFacing(of: surface)
+           let layer = editor.document?.layer(id: id) {
+            call.facing = editor.patternFacing(of: surface, on: layer)
         }
         var probe = try AgentWork.document(of: editor)
         if case .failure(let error) = probe.agentSetModel(call) { throw Failure(error.message) }

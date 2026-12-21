@@ -102,22 +102,13 @@ struct ModelMaterialRow: View {
         let current = surface == nil ? whole : own
         // A surface with none of its own wears the whole model's.
         let unset = surface != nil && whole != nil ? "Same as Model" : "As Made"
-        let swatches = MaterialSwatches.shared
         let several = saysSeveral && surface == nil
             && Set(model.materials.map { model.ownMaterial(for: $0) ?? whole }).count > 1
-        VideoKit.DropdownRow(
-            label: "Finish", value: several ? "Several" : current?.title ?? (surface != nil ? whole?.title : nil) ?? unset,
-            choices: [.item(unset, isOn: current == nil) {
-                editorState.setModelMaterial(layer: layer, surface: surface, material: nil)
-            }] + NaturalMaterial.Family.allCases.flatMap { family -> [VideoKit.Choice] in
-                [.divider, .heading(family.title)]
-                    + NaturalMaterial.allCases.filter { $0.family == family }.map { material in
-                        .item(material.title, isOn: current == material, image: swatches.image(for: material)) {
-                            editorState.setModelMaterial(layer: layer, surface: surface, material: material)
-                        }
-                    }
-            })
-        .playtestField("Model Material")
+        FinishPickerRow(value: several ? "Several" : current?.title ?? (surface != nil ? whole?.title : nil) ?? unset,
+                        current: several ? nil : current ?? (surface != nil ? whole : nil),
+                        unset: unset, isUnset: current == nil) { material in
+            editorState.setModelMaterial(layer: layer, surface: surface, material: material)
+        }
         .panelHelp("What the surface is made of, drawn in full under a real light. As Made keeps the file's own look.")
     }
 }
@@ -135,21 +126,12 @@ struct ModelPartMaterialRow: View {
         let whole = model.material(for: nil)
         let unset = whole == nil ? "As Made" : "Same as Model"
         let current = own.count == 1 ? own.first.flatMap { $0 } : nil
-        let swatches = MaterialSwatches.shared
-        VideoKit.DropdownRow(
-            label: "Finish", value: own.count > 1 ? "Several" : current?.title ?? unset,
-            choices: [.item(unset, isOn: own == [nil]) {
-                editorState.setModelMaterial(layer: layer, surfaces: surfaces, material: nil)
-            }] + NaturalMaterial.Family.allCases.flatMap { family -> [VideoKit.Choice] in
-                [.divider, .heading(family.title)]
-                    + NaturalMaterial.allCases.filter { $0.family == family }.map { material in
-                        .item(material.title, isOn: current == material, image: swatches.image(for: material)) {
-                            editorState.setModelMaterial(layer: layer, surfaces: surfaces, material: material)
-                        }
-                    }
-            })
-        .panelReadout(own.count > 1 ? "Several" : current?.title ?? unset)
-        .playtestField("Model Material")
+        // A part with nothing of its own shows the whole model's, by name.
+        let shows = current ?? (own == [nil] ? whole : nil)
+        FinishPickerRow(value: own.count > 1 ? "Several" : shows?.title ?? unset, current: shows,
+                        unset: unset, isUnset: own == [nil]) { material in
+            editorState.setModelMaterial(layer: layer, surfaces: surfaces, material: material)
+        }
         .panelHelp("What this part is made of. The rest of the model keeps its own.")
     }
 }

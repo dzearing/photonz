@@ -1,0 +1,166 @@
+{
+ "out": "/tmp/photonz-playtest/finish-picker",
+ "seed": "Throwaway: the finish picker and whose look it is, at Next defaults.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1360,
+   "height": 940
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Crate\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-0.5, 0, 0], \"width\": 0.6, \"height\": 0.6}, {\"pushPull\": \"last\", \"distance\": 0.5}], \"name\": \"Yard\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Post\", \"layer\": \"$picked\", \"steps\": [{\"draw\": \"circle\", \"on\": \"ground\", \"center\": [0.35, 0, 0], \"radius\": 0.2}, {\"pushPull\": \"last\", \"distance\": 0.8}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$picked\", \"surface\": \"Crate\", \"material\": \"raw-wood\", \"pattern\": {\"species\": \"white-oak\", \"size\": 0.1}, \"turn\": 90}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$picked\", \"surface\": \"Post\", \"material\": \"raw-wood\", \"pattern\": {\"species\": \"walnut\", \"size\": 0.08}, \"turn\": 90}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "snapshot",
+   "name": "1-boards-on-every-face"
+  },
+  {
+   "do": "panel",
+   "stage": "1"
+  },
+  {
+   "do": "click",
+   "at": [
+    -0.5,
+    0.5,
+    0.1
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "panel",
+   "stage": "2"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-crate-picked"
+  },
+  {
+   "do": "press",
+   "control": "Finish",
+   "in": "Model Material"
+  },
+  {
+   "do": "wait",
+   "seconds": 2.5
+  },
+  {
+   "do": "snapshot",
+   "name": "3-picker-open"
+  },
+  {
+   "do": "press",
+   "control": "Varnished Wood"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "expect",
+   "field": "Model Material",
+   "reads": "Varnished Wood"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-varnished"
+  },
+  {
+   "do": "panel",
+   "stage": "4"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$picked\", \"surface\": \"Face10000007\", \"turn\": 90}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "click",
+   "at": [
+    0.35,
+    0.4,
+    0.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "5-post-stood-up"
+  }
+ ]
+}

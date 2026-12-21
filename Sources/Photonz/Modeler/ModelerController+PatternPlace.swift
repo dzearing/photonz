@@ -50,7 +50,7 @@ extension ModelerController {
         }
         let surface = surfaceName("Face", face)
         // The face's own pattern, else the whole model's that it shows.
-        guard model.pattern(for: surface) != nil else {
+        guard let pattern = model.pattern(for: surface) else {
             say("No pattern on this face")
             return true
         }
@@ -58,7 +58,8 @@ extension ModelerController {
             pts.reduce(Vec3.zero, +) * (1 / Double(max(pts.count, 1)))
         } ?? hit.point
         patternDrag = PatternPlaceDrag(
-            drag: PatternDrag(start: model.placement(for: surface), plane: plane, from: hit.point, pivot: middle),
+            drag: PatternDrag(start: model.placement(for: surface), plane: plane, from: hit.point, pivot: middle,
+                              kind: pattern.kind),
             surface: surface, mark: editor.beginOneUndoStep())
         return true
     }

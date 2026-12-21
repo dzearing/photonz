@@ -1,8 +1,8 @@
 # Materials that lie right
 
-`set_model` (`model_solid`: whole solid) dresses a model or a surface
-(`Face<id>`) in a `material`, then lays a `pattern` made by code on it, in
-metres.
+`set_model` (`model_solid`: whole solid) dresses a model, or as `surface` a
+part, group or `Face<id>`, in a `material`, then lays a coded `pattern`
+on it, in metres.
 
 **Tuned:** `finish` sets what a material is picked for: `car-paint`
 {`color`, `flake` 0-1, `flakeSize` metres, `gloss` 0-1}, `carbon-fiber`
@@ -19,8 +19,8 @@ no darker.
 - **Look:** `color` with `contrast` (0 to 1), `sharpness`, `warp`,
   `roughness`, `relief` (metres deep: a tile joint 0.002), `grain` (metres
   between growth lines); `seed` lays it afresh.
-- **Lie:** `turn` degrees about the face (level, along x, at 0); `shift`
-  [along, across] metres places a joint.
+- **Lie:** `turn` degrees about the face (level at 0); `shift` [along, across]
+  metres places a joint. Boards on sides stay level till that `Face<id>` turns.
 
 **A wood:** `"pattern": {"species": "white-oak", "cut": "quarter"}` lays
 boards of it (`"kind": "rings"`: one log down a beam) with its own colour,
@@ -28,8 +28,7 @@ rings, rays, pores, knots; `color`/`contrast`/`grain` said after it win. `cut`
 plain (arches), quarter (oak flecks), rift, end; `figure` curly or burl;
 `knots` 0-1.
 
-Patterns wrap corners and curves seamlessly. A call changes only what it
-says; `"none"` takes it off.
+A call changes only what it says; `"none"` takes it off.
 
 **A photo of a real surface** looks realest:
 `"pattern": {"photo": "/full/path/oak.jpg", "size": 1}` (metres a copy

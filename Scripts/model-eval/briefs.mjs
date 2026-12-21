@@ -647,7 +647,7 @@ export const briefs = [
     id: 'boards-along-a-top',
     nouns: ['worktop', 'countertop', 'counter'],
     ask: 'Model a kitchen worktop 1.8 m long, 600 mm deep and 40 mm thick, finished in oak boards 90 mm wide that run along its length, with the joints between the boards slightly grooved.',
-    measure(parts, { dressed = [] } = {}) {
+    measure(parts, { dressed = [], calls = [] } = {}) {
       const s = sizes(parts, [0.04, 0.6, 1.8], '40 x 600 x 1800 mm');
       // What the model ended up wearing: each set_model call changes only
       // what it says, so later calls win, key by key.
@@ -668,17 +668,52 @@ export const briefs = [
       const o = overall(parts);
       const longX = o.extent[0] >= o.extent[2];
       const a = turn * Math.PI / 180;
+      // Or each board built as a solid of its own, which is as good.
+      const solidBoards = parts.filter(p => { const b = p.body.bounds, w = longX ? b.max[2] - b.min[2] : b.max[0] - b.min[0]; return Math.abs(w - 0.09) <= 0.005; }).length;
+      // Grooved by the pattern's relief, cut as real faces, or bevelled along
+      // each board's own edges.
+      const bevelled = solidBoards >= 6 && calls.some(c => c.tool === 'model_solid'
+        && (c.input?.steps || []).some(t => t.soften && t.size > 0 && t.size <= 0.005));
       const runAlong = Math.abs(longX ? Math.cos(a) : Math.sin(a));
       return {
         error: s.error,
         checks: [
           s.check,
           { name: 'wears boards (a pattern of stripes)', pass: boards, detail: `pattern kind ${kind || 'none'}${material ? `, material ${material}` : ''}` },
-          { name: 'boards 90 mm wide', pass: size > 0 && Math.abs(size - 0.09) / 0.09 <= 0.1, detail: `pattern size ${Number.isFinite(size) ? (size * 1000).toFixed(1) + ' mm' : 'not set'}` },
+          { name: 'boards 90 mm wide', pass: (size > 0 && Math.abs(size - 0.09) / 0.09 <= 0.1) || solidBoards >= 6, detail: solidBoards >= 6 ? `${solidBoards} boards modelled as solids 90 mm wide` : `pattern size ${Number.isFinite(size) ? (size * 1000).toFixed(1) + ' mm' : 'not set'}` },
           { name: 'the boards run along the length', pass: runAlong > 0.95, detail: `turn ${turn} degrees, the long side along ${longX ? 'x' : 'z'}` },
-          // Grooved by the pattern's relief, or cut as real faces.
-          { name: 'the joints grooved', pass: (Number(pattern.relief) > 0 && Number(pattern.relief) <= 0.005) || faces(parts).length > 6,
-            detail: `relief ${pattern.relief ?? 'not set'} m, ${faces(parts).length} faces` },
+          { name: 'the joints grooved', pass: (Number(pattern.relief) > 0 && Number(pattern.relief) <= 0.005) || faces(parts).length > 6 || bevelled,
+            detail: `relief ${pattern.relief ?? 'not set'} m, ${faces(parts).length} faces, ${bevelled ? 'edges bevelled' : 'no bevel'}` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
+    id: 'planked-bollard-on-a-plain-footing',
+    nouns: ['bollard', 'footing'],
+    ask: 'Model a round bollard 250 mm across and 1 m tall standing on a square footing 500 mm wide and 200 mm high. Clad the whole bollard in walnut boards 80 mm wide that stand upright round it, and leave the footing plain ceramic, no boards on it.',
+    measure(parts, { dressed = [] } = {}) {
+      const s = sizes(parts, [0.5, 0.5, 1.2], '500 x 500 x 1200 mm');
+      // What each face ended up wearing: the last answer for each layer lists
+      // every dressed face of it.
+      const layers = {};
+      for (const d of dressed) {
+        try { layers[d.input?.layer ?? ''] = JSON.parse(d.answer).materials ?? []; } catch { /* a note, not a list */ }
+      }
+      const worn = Object.values(layers).flat();
+      const boarded = worn.filter(w => w.pattern?.kind === 'stripes');
+      const wide = boarded.map(w => Number(w.pattern.size));
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          // Its side and at least the end that shows.
+          { name: 'the bollard clad in boards', pass: boarded.length >= 2, detail: `${boarded.length} faces wear boards: ${boarded.map(w => w.surface ?? 'whole').join(', ')}` },
+          { name: 'only the bollard', pass: boarded.length >= 1 && boarded.length <= 3 && boarded.every(w => w.surface), detail: `${boarded.length} of ${worn.length} dressed faces` },
+          { name: 'walnut', pass: boarded.length > 0 && boarded.every(w => String(w.pattern.species ?? '').includes('walnut')), detail: [...new Set(boarded.map(w => w.pattern.species ?? 'no species'))].join(', ') || 'none' },
+          { name: 'the boards stand up round it', pass: boarded.some(w => Math.abs(Math.sin((w.turn ?? 0) * Math.PI / 180)) > 0.95), detail: boarded.map(w => `${w.surface} turned ${w.turn ?? 0}`).join(', ') || 'none' },
+          { name: 'boards 80 mm wide', pass: wide.length > 0 && wide.every(v => Math.abs(v - 0.08) / 0.08 <= 0.1), detail: [...new Set(wide)].map(v => `${(v * 1000).toFixed(1)} mm`).join(', ') || 'not set' },
           closedOutward(parts),
         ],
       };

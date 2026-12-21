@@ -17,8 +17,12 @@ public struct PatternDrag: Hashable, Sendable {
     public let plane: ModelerPlane
     public let from: Vec3
     public let pivot: Vec3
+    /// What is dragged: boards and photos lie level along a standing face.
+    public let kind: MaterialPattern.Kind
 
-    public init(start: MaterialPlacement, plane: ModelerPlane, from: Vec3, pivot: Vec3) {
+    public init(start: MaterialPlacement, plane: ModelerPlane, from: Vec3, pivot: Vec3,
+                kind: MaterialPattern.Kind = .noise) {
+        self.kind = kind
         self.start = start.bounded
         self.plane = plane
         self.from = plane.project(from)
@@ -36,7 +40,7 @@ public struct PatternDrag: Hashable, Sendable {
     /// (a wall under a whole part's level boards) follows the hand along the
     /// run only, since nothing shifts a pattern out of its own surface.
     public func slid(to: Vec3) -> MaterialPlacement {
-        let axes = start.axes(facing: nil)
+        let axes = start.axes(of: kind, on: plane.normal)
         let d = plane.project(to) - from
         var p = start
         p.shiftAlong += d.dot(axes.along)

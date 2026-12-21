@@ -125,11 +125,13 @@ struct ModelerPickInspector: View {
                 }
                 if Self.hasFinish(modeler), !Self.isEmpty(modeler) {
                     if ModelerFinishInspector.isSet(modeler) {
-                        PropertiesSubsection(id: "modelerFinish", title: "Finish", note: nil, help: nil, isFirst: false) {
+                        PropertiesSubsection(id: "modelerFinish", title: "Finish", note: ModelerFinishInspector.scopeNote(modeler),
+                                             help: nil, isFirst: false) {
                             ModelerFinishInspector()
                         }
                     } else {
-                        PropertiesFold(title: "Finish", isOpen: $finishOpen) { ModelerFinishInspector() }
+                        PropertiesFold(title: "Finish", note: ModelerFinishInspector.scopeNote(modeler, folded: !finishOpen),
+                                       isOpen: $finishOpen) { ModelerFinishInspector() }
                     }
                 }
                 if Self.hasUnits(modeler) {
@@ -635,6 +637,8 @@ struct ModelerPickInspector: View {
 /// like its neighbours once it is.
 struct PropertiesFold<Content: View>: View {
     let title: String
+    /// Said beside the title: whose finish the rows are.
+    var note: String?
     @Binding var isOpen: Bool
     @ViewBuilder let content: Content
 
@@ -651,6 +655,14 @@ struct PropertiesFold<Content: View>: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.primary)
                     Spacer(minLength: 4)
+                    if let note {
+                        Text(note)
+                            .font(.system(size: 10.5, weight: .medium))
+                            .foregroundStyle(VideoKit.Palette.faint)
+                            .lineLimit(1)
+                            .panelReadout(note)
+                            .playtestField("\(title) header")
+                    }
                     Image(systemName: "chevron.right")
                         .font(.system(size: 9, weight: .semibold))
                         .foregroundStyle(VideoKit.Palette.faint)
@@ -683,6 +695,26 @@ struct ModelerFinishInspector: View {
         return nil
     }
 
+    /// Whose finish and pattern the rows are (`ModelFinishScope`), for the
+    /// section's header. Folded, a pick with nothing on it says nothing.
+    @MainActor static func scopeNote(_ modeler: ModelerController, folded: Bool = false) -> String? {
+        guard let scope = scope(modeler) else { return nil }
+        if folded, case .unset = scope { return nil }
+        return scope.note
+    }
+
+    @MainActor private static func scope(_ modeler: ModelerController) -> ModelFinishScope? {
+        guard let id = modeler.layerID, let model = modeler.editor?.document?.layer(id: id)?.model else { return nil }
+        if let surface = surface(modeler) {
+            return model.finishScope(of: [surface], as: ModelFinishPick(surface: surface))
+        }
+        if let mine = modeler.partSurfaces(model) {
+            let isGroup = modeler.pickedParts.count > 1 || modeler.pickedParts.first.flatMap { modeler.partTree.node($0) }?.isGroup == true
+            return model.finishScope(of: mine, as: isGroup ? .group : .part)
+        }
+        return model.finishScope(of: nil, as: .face)
+    }
+
     /// Something is already set on this very thing (not the whole model's
     /// finish showing through), so the section stands open.
     @MainActor static func isSet(_ modeler: ModelerController) -> Bool {
@@ -707,6 +739,7 @@ struct ModelerFinishInspector: View {
                 } else if let mine = modeler.partSurfaces(model) {
                     // A part's own surfaces and no one else's.
                     ModelPartMaterialRow(layer: id, model: model, surfaces: mine)
+                    ModelerPatternRows(layer: id, model: model, surface: nil, surfaces: mine, units: units)
                 } else {
                     ModelMaterialRow(layer: id, model: model, surface: nil, saysSeveral: true)
                     ModelerFinishRows(layer: id, model: model, surface: nil, units: units)

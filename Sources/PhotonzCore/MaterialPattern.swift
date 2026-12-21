@@ -363,6 +363,9 @@ public struct MaterialPlacement: Hashable, Codable, Sendable {
     /// The way the face it was set on looks, in the model's own frame: the
     /// run is turned about it. Nil is up, for a whole part.
     public var facing: Vec3?
+    /// The round face it lies on, found from the face's own triangles as it
+    /// is drawn (`MaterialRound.swift`), never set in a document.
+    public var round: Round?
 
     public init(turn: Double = 0, shiftAlong: Double = 0, shiftAcross: Double = 0, facing: Vec3? = nil) {
         self.turn = turn
@@ -509,11 +512,14 @@ extension ModelContent {
 
 extension ModelerBody {
     /// The way the face a surface name (`Face<id>`) stands for looks, which a
-    /// pattern set on it is turned about; nil for a round face, a name that is
+    /// pattern set on it is turned about: a round face's is level and square
+    /// to its axis (`MaterialPlacement.Round.facing`). Nil for a name that is
     /// no face, or a face the body has not got.
     public func patternFacing(of surface: String) -> Vec3? {
         guard surface.hasPrefix("Face"), let id = Int(surface.dropFirst(4)), let face = faces[id],
-              case .plane(let plane) = face.surface else { return nil }
+              case .plane(let plane) = face.surface else {
+            return patternRound(of: surface)?.facing
+        }
         return plane.normal
     }
 }

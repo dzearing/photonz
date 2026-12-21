@@ -2,6 +2,19 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-21: boards lie on every face, finishes picked by eye (go loop)
+
+- Boards and photos on a whole model or part lie along every face like cladding. The top takes Turn, sides stay level, a round face is unrolled about its axis and wears hoops, each cut at a place of its own. Turn 90 used to show a grid of board ends on the sides. The rule: `pzFace` in `MaterialPatternShader.swift`; the round face is fitted in `MaterialRound.swift` (Core).
+- A face's own Turn still turns its own boards: 90 stands them up, on a post in a whole number of boards.
+- Finish opens a grid of lit balls (`FinishPicker.swift`), the same for the whole model, a part, a group or one face, on the canvas and while modelling. Mock first: `pages/modeler.html`, State > Choosing a finish.
+- The Finish header says whose look it is: Whole model (and how many faces differ), This part only, This face only, Same as model (`ModelFinishScope.swift`).
+- A picked part has its own Pattern rows, and an agent dresses a part or group by name in one `set_model` call. New eval brief: `planked-bollard-on-a-plain-footing`.
+- Gotcha: a part's faces are not in the model's loose body, so a Turn on one did nothing. Ask `EditorState.patternFacing(of:on:)`. The agent eval found it.
+- Perf: patterned lit balls and the Textured orbit stay inside their budgets (20 patterned materials, 1M triangles: 0.25 ms median). No change to the 2D composite path.
+- Gotcha: `Scripts/probe-app.sh` takes no `--help`; any flag it does not know starts a full build.
+- Retired `model-material-walk` (it opened the old list); the walk folder's ceiling is 1336.
+- Still open on the task: a photo material passing for a photograph in the blind judge.
+
 ## 2026-12-20: a lit set never ends in view (go loop)
 
 - The wall was exactly as big as the canvas, so a swung, tipped or pulled-back camera saw grey past it. The wall and floor now carry on (`LitBackdrop` in Core, `setAhead` in the tracer), for camera rays and the floor's mirror only, so the light and the straight-on frame are unchanged (within 1 level).

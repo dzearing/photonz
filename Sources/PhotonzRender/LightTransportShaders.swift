@@ -112,7 +112,7 @@ struct LensLight { float4 screen; float4 color; }; // x, y, visible, size px · 
 
 constant float PI = 3.14159265358979;
 /// `float4`s a real material's entry takes (`LightTransport.natureStride`).
-constant int NATURE_STRIDE = 22;
+constant int NATURE_STRIDE = 23;
 constant float EPS = 1e-3;
 constant float LAMP_LOBE = \#(LightTransport.lampLobe);
 constant float IOR = 1.5;
@@ -733,7 +733,7 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
             float ior = ni >= 0 ? natures[ni * NATURE_STRIDE + 2].x : IOR;
             float absorbDist = ni >= 0 ? natures[ni * NATURE_STRIDE + 2].z : 0.0;
             float c = dot(nOut, d);
-            float win = ni >= 0 ? natures[ni * NATURE_STRIDE + 21].z : 0.0;
+            float win = ni >= 0 ? natures[ni * NATURE_STRIDE + 22].z : 0.0;
             if (win > 0) {
                 vis *= tri.mat.w * (1 - windowMirrors(abs(c), ior));
                 if (c < 0) { winAt = at; winRef = win; winTint = tri.color.rgb; }
@@ -805,7 +805,7 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
         if (tr <= 0) return float3(0);
         if (glassStops && glassStops != GLASS_BENDS) {
             int wi = natures ? int(s.extra.y + 0.5) - 1 : -1;
-            float win = wi >= 0 ? natures[wi * NATURE_STRIDE + 21].z : 0.0;
+            float win = wi >= 0 ? natures[wi * NATURE_STRIDE + 22].z : 0.0;
             if (win > 0) {
                 float ior = natures[wi * NATURE_STRIDE + 2].x;
                 float3 nIn = solidNormalLocal(s, oL + dL * max(t0, 0.0), fields), nEx = solidNormalLocal(s, oL + dL * t1, fields);
@@ -1635,13 +1635,13 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
         float3 dp = p + lift - float3(e[6].w, e[7].w, e[8].w);
         float3 qp = r0 * dp.x + r1 * dp.y + r2 * dp.z;
         float3 nqp = r0 * n.x + r1 * n.y + r2 * n.z;
-        float3 t = patternOn(e[13], e[14], e[15], e[16], e[17], e[18], e[19], e[20], photos, qp, nqp, footprint,
+        float3 t = patternOn(e[13], e[14], e[15], e[16], e[17], e[18], e[19], e[20], e[21], photos, qp, nqp, footprint,
                              m.base, m.rough, sharpest);
         if (dot(t, t) > 0) n = normalize(n - float3(dot(r0, t), dot(r1, t), dot(r2, t)));
     }
     float scale = e[5].x, strength = e[5].y;
-    m.window = e[21].z;
-    if (e[21].x > 0 || kind == 5) {
+    m.window = e[22].z;
+    if (e[22].x > 0 || kind == 5) {
         float3 dp = p + lift - float3(e[6].w, e[7].w, e[8].w);
         float3 qp = r0 * dp.x + r1 * dp.y + r2 * dp.z;
         float3 nqp = r0 * n.x + r1 * n.y + r2 * n.z;
@@ -1650,7 +1650,7 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
             photonzTwill(qp, nqp, scale, footprint, m.base, m.rough, m.aniso, tilt, run);
             m.tangent = float3(dot(r0, run), dot(r1, run), dot(r2, run));
         } else {
-            photonzFlake(qp, e[21].x, e[21].y, footprint, m.base, tilt);
+            photonzFlake(qp, e[22].x, e[22].y, footprint, m.base, tilt);
         }
         float3 tw = float3(dot(r0, tilt), dot(r1, tilt), dot(r2, tilt));
         m.tilt = tw - n * dot(tw, n);
@@ -2971,7 +2971,7 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
         }
         // Window glass never bends light (`LitSurface.isWindow`): it goes
         // straight on, and is the trace's own to draw.
-        if (trans > 0 && nature >= 0 && natures[nature * NATURE_STRIDE + 21].z > 0) {
+        if (trans > 0 && nature >= 0 && natures[nature * NATURE_STRIDE + 22].z > 0) {
             flux *= trans;
             paned = true;
             o = p + d * EPS;

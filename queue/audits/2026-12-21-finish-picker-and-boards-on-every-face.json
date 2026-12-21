@@ -1,0 +1,56 @@
+{
+ "feature": "Pick a finish by eye, and boards that lie right on every side",
+ "epic": "modeler-3d",
+ "task": "materials-go-on-any-part-of-a-model-and-lie-on-i",
+ "summary": "Finish now opens a grid of lit balls instead of a long list, for the whole model, a part, a group or one face. Boards on a whole part lie along every side at any turn, and the panel always says whose look you are changing.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures are from a throwaway walk on the probe (queue/audits/2026-12-21-finish-picker-walk.json.txt), screen unlocked, Screen Recording granted. The picker was drawn first in the modeler mock (State > Choosing a finish) and follows it: queue/audits/2026-12-21-finish-picker-mock-vs-app.png.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Model a box and a round post, pick Textured in the viewport header, and give each part Raw Wood and a wood under Pattern. Boards run along every side of the box and round the post, never a grid of board ends.",
+   "shot": "2026-12-21-finish-picker-1-boards-sc.png"
+  },
+  {
+   "do": "Click the box, then click Finish in the panel. All the finishes open beside it as lit balls, with the one it wears marked.",
+   "shot": "2026-12-21-finish-picker-2-open-sc.png"
+  },
+  {
+   "do": "Click Varnished Wood. The grid closes, the box changes and the post does not. The header reads This part only.",
+   "shot": "2026-12-21-finish-picker-3-varnished-sc.png"
+  },
+  {
+   "do": "With the box still picked, type 90 and then 45 in Turn. The boards on top swing round; the sides stay level.",
+   "shot": "2026-12-21-boards-before-after.png"
+  },
+  {
+   "do": "Double-click the post to work inside it, pick its round side and type 90 in Turn. Its boards stand up round it in a whole number of boards.",
+   "shot": "2026-12-21-finish-picker-7-post-stood-up-sc.png"
+  },
+  {
+   "do": "On a model of one solid dressed as a whole, pick its top face. Finish says Same as model.",
+   "shot": "2026-12-21-finish-picker-4-same-as-model-sc.png"
+  },
+  {
+   "do": "Give that face Polished Steel. Finish now says This face only.",
+   "shot": "2026-12-21-finish-picker-5-this-face-only-sc.png"
+  },
+  {
+   "do": "Click off the model. Finish says Whole model, 1 face differs.",
+   "shot": "2026-12-21-finish-picker-6-one-face-differs-sc.png"
+  }
+ ],
+ "evaluate": [
+  "Can you find the finish you want faster by the balls than by the old list?",
+  "Do the boards look like cladding at 0, 45 and 90 degrees, with nothing that reads as a mistake at a corner?",
+  "Is level right for the sides of a turned part, or did you expect them to stand up at 90?",
+  "At a glance, do you know whether you are changing the whole model or just the face?"
+ ],
+ "rough": [
+  "On a smoothed, pebble-like body the boards change direction where the top rolls into the side, and the change is easy to see.",
+  "A picked part or face is tinted while it is picked, so a new finish shows its true colour only after you click off it.",
+  "The blind realism score is not met: on 2026-12-17 the judge picked the real photograph every time. Not measured again today. Wood and stone are being climbed by realistic-wood-species-grain-cuts-and-finishes-p and architectural-surfaces-textured-painted-walls-ma; photo materials stay on this task.",
+  "The upper pair of rows in the board picture is before and the lower pair is after, at 0, 45 and 90 degrees.",
+  "The post was stood up through the agent's call in the picture; the panel's Turn on a face runs the same code but was not typed by hand inside a part.",
+  "In the modelling view a level face in Polished Steel looks nearly black, because it mirrors the dark room there."
+ ]
+}

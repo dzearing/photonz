@@ -120,11 +120,11 @@ kernel void pzSwatch(texture2d<float, access::write> out [[texture(0)]],
     float3 base = tint.rgb;
     float rough = 0.5;
     if (tint.w > 0.5) {
-        float hgt = patternHeight(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], photo, q, n);
+        float hgt = patternHeight(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], photo, q, n);
         out.write(float4(float3(saturate(hgt)), 1.0), gid);
         return;
     }
-    patternOn(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], photo, q, n, frame.w, base, rough, 1.0);
+    patternOn(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], photo, q, n, frame.w, base, rough, 1.0);
     float3 c = saturate(base);
     float3 s = select(1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, c * 12.92, c <= 0.0031308);
     out.write(float4(s, 1.0), gid);

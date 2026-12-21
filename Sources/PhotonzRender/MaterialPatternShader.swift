@@ -33,7 +33,7 @@ enum MaterialPatternShader {
     }
 
     /// How many `float4`s a pattern takes (`entries`).
-    static let stride = 8
+    static let stride = 9
 
     /// Where a photo pattern's tiles are in the texture the shader is
     /// handed, and what it fades to (`PreparedPhoto`).
@@ -81,21 +81,29 @@ enum MaterialPatternShader {
             return Array(repeating: .zero, count: stride)
         }
         let place = (placement ?? MaterialPlacement()).bounded
-        let axes = place.axes(facing: nil)
+        let axes = place.shaderAxes(for: p.kind)
+        // A round face is measured from its own axis.
+        let middle = place.round.map { middle - $0.centre } ?? middle
         let c = LightTransport.linear(LitMaterial(colorHex: p.colorHex).rgb)
         // The model's point at the shader's q is q / scale + middle, so its
         // distance along an axis a, less the shift, is
         // (q.a - (shift - middle.a) * scale) / scale.
         let start = SIMD4(Float((place.shiftAlong - middle.dot(axes.along)) * scale),
                           Float((place.shiftAcross - middle.dot(axes.across)) * scale),
-                          Float(-middle.dot(axes.facing) * scale), 0)
+                          Float(-middle.dot(axes.facing) * scale), Float((place.round?.radius ?? 0) * scale))
+        // How it lies on a face the run does not lie in (`pzFace`): its two
+        // shifts, its turn, and whether it is laid face by face (1), rolled
+        // round a round face (2) or solid all through (0).
+        let lies = SIMD4(Float(place.shiftAlong * scale), Float(place.shiftAcross * scale),
+                         Float(place.shaderTurn * .pi / 180),
+                         p.kind.liesOnFaces ? (place.round == nil ? 1 : 2) : 0)
         if p.kind == .photo, let photo {
             return [
                 SIMD4(photo.mean.x, photo.mean.y, photo.mean.z, code(p.kind)),
                 SIMD4(Float(p.size * scale), Float(p.contrast), Float(photo.aspect), Float(photo.width)),
                 SIMD4(1, Float(p.roughness ?? -1), Float(p.relief * scale), Float(p.seed)),
                 LightTransport.v4(axes.along, Double(photo.grid.x)), LightTransport.v4(axes.across, Double(photo.grid.y)),
-                start, photo.colour, photo.relief,
+                start, photo.colour, photo.relief, lies,
             ]
         }
         return [
@@ -103,7 +111,7 @@ enum MaterialPatternShader {
             SIMD4(Float(p.size * scale), Float(p.contrast), Float(p.sharpness), Float(p.warp)),
             SIMD4(Float(p.stretch), Float(p.roughness ?? -1), Float(p.relief * scale), Float(p.seed)),
             LightTransport.v4(axes.along), LightTransport.v4(axes.across), start,
-        ] + woodEntries(p, scale: scale)
+        ] + woodEntries(p, scale: scale) + [lies]
     }
 
     /// A pattern's last two entries: its boards' grain spacing, and its
@@ -592,13 +600,94 @@ inline float2 pzWood(float3 P, float3 ns, PzLog lg, float3 hb, float xMid, int3 
     return float2(saturate(on), saturate(loss));
 }
 
+/// How a pattern lies at one point: the point in features along the run,
+/// across it and out of the surface (`s`), the way the surface looks in that
+/// frame (`ns`), the frame's three directions, and which of a board's joints
+/// may show (`keep`).
+struct PzFace {
+    float3 s, ns, along, across, upward;
+    float4 keep;
+};
+
+/// The frame a pattern lies in at `q` facing `nq`, from its entries.
+///
+/// A solid pattern (stone, tiles, growth rings) has the one frame everywhere.
+/// Boards lie on every face as cladding does. Where the run lies in the face
+/// that is the solid frame too, so a board carries round the edge between a
+/// top and its side; a standing face the run would meet end on takes its
+/// boards level along itself instead, in rows at the same heights as its
+/// neighbours', so a turn never shows a grid of board ends. Round a corner
+/// the two change over at about 45 degrees, each row at a place of its own,
+/// as boards butt. A round face (`e8.w` 2) is unrolled about its axis.
+inline PzFace pzFace(float4 e1, float4 e3, float4 e4, float4 e5, float4 e8, float3 q, float3 nq) {
+    PzFace f;
+    float size = e1.x;
+    f.along = e3.xyz; f.across = e4.xyz; f.upward = cross(f.along, f.across);
+    f.s = (float3(dot(q, f.along), dot(q, f.across), dot(q, f.upward)) - e5.xyz) / size;
+    f.ns = normalize(float3(dot(nq, f.along), dot(nq, f.across), dot(nq, f.upward)));
+    f.keep = float4(1, 1, 1, 1e6);
+    if (e8.w < 0.5) return f;
+    float ct = cos(e8.z), st = sin(e8.z);
+    // From the model's own origin, or a round face's axis.
+    float3 Q = f.s * size + float3(e8.xy, 0);
+    if (e8.w > 1.5) {
+        float3 A = f.along, C = f.across, U = f.upward;
+        float R = max(e5.w, 1e-6), whole = 6.2831853 * R;
+        float phi = atan2(Q.y, Q.x);
+        float3 T = C * cos(phi) - A * sin(phi), out = A * cos(phi) + C * sin(phi);
+        if (phi < 0) phi += 6.2831853;
+        float r = phi * R;
+        // Boards standing round it are a whole number of boards.
+        bool stands = abs(ct) < 0.02;
+        float n = max(round(whole / size), 1.0);
+        if (stands) r *= n * size / whole;
+        if (abs(st) < 0.02) {
+            // A hoop is cut once and butts on itself, each at a place of its
+            // own round it, so no seam runs down the whole face.
+            float hoop = floor((Q.z * ct - e8.y) / size);
+            float at = fract(phi / 6.2831853 - hoop * 0.6180340 - 0.2 * pzRand3(int3(int(hoop), 7, 5), 23u).x);
+            r = at * whole;
+            f.keep.w = min(at, 1.0 - at) * whole / size;
+        }
+        f.along = T * ct + U * st;
+        f.across = U * ct - T * st;
+        f.upward = out;
+        f.s = float3(r * ct + Q.z * st - e8.x, Q.z * ct - r * st - e8.y, size) / size;
+        if (stands) f.s.y -= floor(f.s.y / n) * n;
+        f.ns = float3(0, 0, 1);
+        return f;
+    }
+    // The run as it lies before it is turned.
+    float3 a0 = f.along * ct - f.across * st, c0 = f.along * st + f.across * ct;
+    float na = dot(nq, a0), nc = dot(nq, c0), nu = dot(nq, f.upward);
+    if (max(abs(na), abs(nc)) <= abs(nu)) return f;
+    float A0 = Q.x * ct - Q.y * st, C0 = Q.x * st + Q.y * ct;
+    float row = floor(Q.z / size - nu * 0.02);
+    float butt = 1.0 + 0.6 * (pzRand3(int3(int(row), 3, 5), 23u).x - 0.5);
+    if (abs(nc) >= abs(na) * butt) {
+        f.along = a0; f.across = c0;
+        f.s = float3(A0 - e8.x, C0 - e8.y, Q.z) / size;
+        f.ns = normalize(float3(na, nc, nu));
+    } else {
+        f.along = c0; f.across = -a0;
+        f.s = float3(C0 - e8.x, -A0 - e8.y, Q.z) / size;
+        f.ns = normalize(float3(nc, -na, nu));
+    }
+    // A joint between boards one behind the other shows only where the face
+    // truly lies along the run.
+    f.keep.y = 1.0 - smoothstep(0.02, 0.1, abs(f.ns.x));
+    return f;
+}
+
 /// A pattern at `s` (features along its run, across it, out of the surface),
 /// on a surface facing `ns` in that frame: `.x` how far it is on, 0 to 1,
 /// toward its colour; `.y` how high it stands, 0 (a joint, a groove) to 1.
+/// `keep` is which of a board's joints show, and how far off the cut of a
+/// hoop is in features (`PzFace.keep`).
 /// `grain` is boards' growth lines a feature (0 none), `pixel` how many
 /// features a pixel spans (0: draw them whole, for relief).
 inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, float stretch, float seed,
-                        float grain, float pixel, float4 w6, float4 w7) {
+                        float grain, float pixel, float4 w6, float4 w7, float4 keep) {
     float3 o = float3(seed * 7.31 + 3.1, seed * 3.17 + 5.3, seed * 5.53 + 1.7);
     float3 p = float3(s.x / max(stretch, 1.0), s.y, s.z);
     if (kind == 1) {
@@ -658,11 +747,12 @@ inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, 
         float3 r0 = pzRand3(board, salt + 3u), r1 = pzRand3(board, salt + 4u);
         float shade = r0.x;
         // Joints where the surface crosses a board's side or end.
-        float3 crossing = saturate((1.0 - abs(ns)) * 2.0);
+        float3 crossing = saturate((1.0 - abs(ns)) * 2.0) * keep.xyz;
         float jw = mix(0.08, 0.012, sharp);
         float dy = min(s.y - sec.x, sec.x + 1.0 - s.y);
         float dz = min(s.z - sec.y, sec.y + 1.0 - s.z);
         float dx = stretch < 199.0 ? min(tl, 1.0 - tl) * (hi - lo) * stretch : 1.0;
+        dx = min(dx, keep.w);
         float joint = max(max((1.0 - smoothstep(0.0, jw, dy)) * crossing.y, (1.0 - smoothstep(0.0, jw, dz)) * crossing.z),
                           (1.0 - smoothstep(0.0, jw, dx)) * crossing.x);
         float on;
@@ -838,35 +928,83 @@ inline float3 pzLaidColour(texture2d<float> t, float4 rect, thread const PzLay &
     return max(mean + a / l.norm, float3(0));
 }
 
-/// A photo laid by box projection (`TileablePhoto.boxWeights`): at `s` (tiles
-/// along, across and out of the face it was set on) facing `ns` in that
-/// frame, each of the three axes' copies of the tile weighed by how square
+/// Where a photo lies at a point: up to three copies of it, each its place in
+/// tiles, its weight, its random patches' salt and the way its right (`u`) and
+/// its top (`v`) run in the model's frame.
+struct PzPhotoFaces {
+    float2 uv[3];
+    float3 a;
+    float salt[3];
+    float3 u[3];
+    float3 v[3];
+};
+
+/// Box projection: a copy for each axis, weighed by how square the surface
+/// faces it; the standing two lie level whatever the turn, the level one is
+/// turned. Round a round face (`e8.w` 2) it is one copy unrolled about the
+/// axis, its two ends blended where they meet.
+inline PzPhotoFaces pzPhotoFaces(float4 e1, float4 e3, float4 e4, float4 e5, float4 e8, float3 q, float3 nq) {
+    PzPhotoFaces p;
+    float size = e1.x, aspect = max(e1.z, 1e-3);
+    float3 along = e3.xyz, across = e4.xyz, upward = cross(along, across);
+    float3 Q = float3(dot(q, along), dot(q, across), dot(q, upward)) - e5.xyz + float3(e8.xy, 0);
+    float ct = cos(e8.z), st = sin(e8.z);
+    if (e8.w > 1.5) {
+        float R = max(e5.w, 1e-6), whole = 6.2831853 * R;
+        float phi = atan2(Q.y, Q.x);
+        float3 T = across * cos(phi) - along * sin(phi);
+        if (phi < 0) phi += 6.2831853;
+        float over = smoothstep(0.92, 1.0, phi / 6.2831853);
+        p.a = float3(0, over, 1.0 - over);
+        for (int k = 0; k < 3; k++) {
+            float r = phi * R - (k == 1 ? whole : 0.0);
+            p.uv[k] = float2(r * ct + Q.z * st - e8.x, -(Q.z * ct - r * st - e8.y) / aspect) / size;
+            p.u[k] = T * ct + upward * st;
+            p.v[k] = upward * ct - T * st;
+            p.salt[k] = 62.0;
+        }
+        return p;
+    }
+    float3 a0 = along * ct - across * st, c0 = along * st + across * ct;
+    float A0 = Q.x * ct - Q.y * st, C0 = Q.x * st + Q.y * ct;
+    p.a = pow(abs(float3(dot(nq, a0), dot(nq, c0), dot(nq, upward))), float3(8.0));
+    p.a /= max(p.a.x + p.a.y + p.a.z, 1e-6);
+    // Across the face each looks along, the picture's top up (or away along
+    // the run on a level face).
+    p.uv[0] = float2(C0 - e8.x, -Q.z / aspect) / size;
+    p.uv[1] = float2(A0 - e8.x, -Q.z / aspect) / size;
+    p.uv[2] = float2(Q.x - e8.x, -(Q.y - e8.y) / aspect) / size;
+    p.u[0] = c0; p.u[1] = a0; p.u[2] = along;
+    p.v[0] = upward; p.v[1] = upward; p.v[2] = across;
+    p.salt[0] = 0.0; p.salt[1] = 31.0; p.salt[2] = 62.0;
+    return p;
+}
+
+/// A photo laid by box projection (`TileablePhoto.boxWeights`, `pzPhotoFaces`):
+/// at `q` facing `nq`, each of the three axes' copies of the tile weighed by how square
 /// the surface faces that axis, narrowly blended round a corner. Each axis
 /// lays the photo in its own random patches (`pzLay`), so nothing repeats.
 /// Colour, polish and relief all come from the photo's sheet
-/// (`PreparedPhoto`). Returns the slope of its relief in that frame, per tile.
-inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e6, float4 e7,
-                      texture2d<float> photo, float3 s,
-                      float3 ns, float fade, thread float3 &base, thread float &rough, float roughCap) {
+/// (`PreparedPhoto`). Returns the slope of its relief in the model's frame, per
+/// tile.
+inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
+                      float4 e8, texture2d<float> photo, float3 q, float3 nq, float fade,
+                      thread float3 &base, thread float &rough, float roughCap) {
     float aspect = max(e1.z, 1e-3), across = max(e1.w, 1.0);
-    float3 a = pow(abs(ns), float3(8.0));
-    a /= max(a.x + a.y + a.z, 1e-6);
-    // Each axis's tile coordinates: across the face it looks along, the
-    // picture's top up (or away along the run on a level face).
-    float2 uv[3] = { float2(s.y, -s.z / aspect), float2(s.x, -s.z / aspect), float2(s.x, -s.y / aspect) };
+    PzPhotoFaces p = pzPhotoFaces(e1, e3, e4, e5, e8, q, nq);
     float3 colour = float3(0); float polish = 0; float3 slope = float3(0);
     float du = 1.0 / across, dv = 1.0 / (across * aspect);
     const float4 middle = float4(0.5);
     for (int k = 0; k < 3; k++) {
-        if (a[k] < 1e-3) continue;
-        PzLay l = pzLay(uv[k], e2.w + float(k) * 31.0, float2(e3.w, e4.w), float2(across, across * aspect));
-        colour += a[k] * pzLaidColour(photo, e6, l, e0.rgb);
+        if (p.a[k] < 1e-3) continue;
+        PzLay l = pzLay(p.uv[k], e2.w + p.salt[k], float2(e3.w, e4.w), float2(across, across * aspect));
+        colour += p.a[k] * pzLaidColour(photo, e6, l, e0.rgb);
         float4 r = pzLaid(photo, e7, l, float2(0), middle);
-        polish += a[k] * saturate(r.g);
+        polish += p.a[k] * saturate(r.g);
         if (e2.z > 0) {
             float gu = (pzLaid(photo, e7, l, float2(du, 0), middle).r - r.r) / du;
             float gv = -(pzLaid(photo, e7, l, float2(0, dv), middle).r - r.r) / (dv * aspect);
-            slope += a[k] * (k == 0 ? float3(0, gu, gv) : (k == 1 ? float3(gu, 0, gv) : float3(gu, gv, 0)));
+            slope += p.a[k] * (p.u[k] * gu + p.v[k] * gv);
         }
     }
     base = mix(base, mix(e0.rgb, colour, fade), e1.y);
@@ -875,38 +1013,33 @@ inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, flo
     return slope;
 }
 
-/// How high the pattern of the eight entries stands at `q` facing `nq` (the
+/// How high the pattern of the nine entries stands at `q` facing `nq` (the
 /// frame they were measured in), 0 (a joint, a groove) to 1: the height whose
 /// slope `patternOn` tilts a surface by, read whole, for relief that moves
 /// the surface itself (`MaterialDisplacement`). A photo's is its relief
 /// tile's, box projected as its colour is.
 inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
-                           texture2d<float> photo, float3 q, float3 nq) {
+                           float4 e8, texture2d<float> photo, float3 q, float3 nq) {
     int kind = int(e0.w + 0.5);
     if (kind <= 0 || e1.x <= 0) return 1.0;
     float size = e1.x;
-    float3 along = e3.xyz, across = e4.xyz, upward = cross(along, across);
-    float3 s = (float3(dot(q, along), dot(q, across), dot(q, upward)) - e5.xyz) / size;
     if (kind == 5) {
         float aspect = max(e1.z, 1e-3);
-        float3 ns = float3(dot(nq, along), dot(nq, across), dot(nq, upward));
-        float3 a = pow(abs(ns), float3(8.0));
-        a /= max(a.x + a.y + a.z, 1e-6);
-        float2 uv[3] = { float2(s.y, -s.z / aspect), float2(s.x, -s.z / aspect), float2(s.x, -s.y / aspect) };
+        PzPhotoFaces p = pzPhotoFaces(e1, e3, e4, e5, e8, q, nq);
         float h = 0;
         for (int k = 0; k < 3; k++) {
-            if (a[k] < 1e-3) continue;
-            PzLay l = pzLay(uv[k], e2.w + float(k) * 31.0, float2(e3.w, e4.w), float2(max(e1.w, 1.0), max(e1.w, 1.0) * aspect));
-            h += a[k] * saturate(pzLaid(photo, e7, l, float2(0), float4(0.5)).r);
+            if (p.a[k] < 1e-3) continue;
+            PzLay l = pzLay(p.uv[k], e2.w + p.salt[k], float2(e3.w, e4.w), float2(max(e1.w, 1.0), max(e1.w, 1.0) * aspect));
+            h += p.a[k] * saturate(pzLaid(photo, e7, l, float2(0), float4(0.5)).r);
         }
         return h;
     }
-    float3 ns = normalize(float3(dot(nq, along), dot(nq, across), dot(nq, upward)));
+    PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq);
     float grain = e6.x > 0 ? size / e6.x : 0.0;
-    return patternAt(kind, s, ns, e1.z, e1.w, e2.x, e2.w, grain, 0.0, e6, e7).y;
+    return patternAt(kind, f.s, f.ns, e1.z, e1.w, e2.x, e2.w, grain, 0.0, e6, e7, f.keep).y;
 }
 
-/// The eight entries of a pattern (`MaterialPatternShader.entries`) laid on a
+/// The nine entries of a pattern (`MaterialPatternShader.entries`) laid on a
 /// surface at `q` (metres, the frame they were measured in) facing `nq` there:
 /// its colour pulled toward the pattern's, its polish toward the pattern's,
 /// and `nq` tilted down the slope of its relief. A pattern finer than the
@@ -914,27 +1047,25 @@ inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4
 /// A photo pattern reads its tiles from `photo`. Returns the tilt to subtract
 /// from the normal, in the same frame.
 inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
-                        texture2d<float> photo, float3 q, float3 nq,
+                        float4 e8, texture2d<float> photo, float3 q, float3 nq,
                         float footprint, thread float3 &base, thread float &rough, float roughCap) {
     int kind = int(e0.w + 0.5);
     if (kind <= 0 || e1.x <= 0) return float3(0);
     float size = e1.x;
-    float3 along = e3.xyz, across = e4.xyz, upward = cross(along, across);
-    float3 s = (float3(dot(q, along), dot(q, across), dot(q, upward)) - e5.xyz) / size;
     if (kind == 5) {
         // Whole while a tile spans a dozen pixels, its average at four.
         float fadeP = saturate((size / max(footprint, 1e-7) - 4.0) / 8.0);
-        float3 ns = float3(dot(nq, along), dot(nq, across), dot(nq, upward));
-        float3 g = photoAt(e0, e1, e2, e3, e4, e6, e7, photo, s, ns, fadeP, base, rough, roughCap);
+        float3 g = photoAt(e0, e1, e2, e3, e4, e5, e6, e7, e8, photo, q, nq, fadeP, base, rough, roughCap);
         if (e2.z <= 0 || fadeP <= 0) return float3(0);
-        float3 tp = (along * g.x + across * g.y + upward * g.z) * (e2.z / size) * fadeP;
+        float3 tp = g * (e2.z / size) * fadeP;
         return tp - nq * dot(tp, nq);
     }
     float sharp = e1.z, warp = e1.w, stretch = e2.x, seed = e2.w;
-    float3 ns = normalize(float3(dot(nq, along), dot(nq, across), dot(nq, upward)));
+    PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq);
+    float3 s = f.s, ns = f.ns;
     float grain = e6.x > 0 ? size / e6.x : 0.0;
     float pixel = max(footprint, 1e-7) / size;
-    float2 h = patternAt(kind, s, ns, sharp, warp, stretch, seed, grain, pixel, e6, e7);
+    float2 h = patternAt(kind, s, ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep);
     // A species' boards or rings are its own pale wood darkening to its own
     // dark (`MaterialPatternShader.woodEntries`).
     bool species = (kind == 3 || kind == 4) && e7.w > 0.5;
@@ -950,12 +1081,12 @@ inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, f
     float eps = 0.004;
     // A face square to one of the pattern's axes has no slope along it that
     // survives being laid along the surface, so that step is not taken.
-    float3 g = float3(abs(ns.x) > 0.999 ? 0.0 : patternAt(kind, s + float3(eps, 0, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7).y - h.y,
-                      abs(ns.y) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, eps, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7).y - h.y,
-                      abs(ns.z) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, 0, eps), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7).y - h.y) / eps;
+    float3 g = float3(abs(ns.x) > 0.999 ? 0.0 : patternAt(kind, s + float3(eps, 0, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep).y - h.y,
+                      abs(ns.y) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, eps, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep).y - h.y,
+                      abs(ns.z) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, 0, eps), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep).y - h.y) / eps;
     // Per metre in the frame, times how deep it is; only what runs along
     // the surface tilts it.
-    float3 t = (along * g.x + across * g.y + upward * g.z) * (relief / size) * fade;
+    float3 t = (f.along * g.x + f.across * g.y + f.upward * g.z) * (relief / size) * fade;
     return t - nq * dot(t, nq);
 }
 """#
