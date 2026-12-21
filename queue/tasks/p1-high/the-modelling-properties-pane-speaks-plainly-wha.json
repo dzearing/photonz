@@ -5,11 +5,11 @@
   "epic": "modeling",
   "priority": "p1-high",
   "seq": 0.057,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T23:02:35.100Z",
-  "updated": "2026-12-20T23:02:45.839Z",
+  "updated": "2026-12-21T02:50:59.103Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From the user, answering my review of the modelling experience. Item 4 there was plain-language properties; they said \"4 sounds good\". Evidence: queue/audits/2026-12-18-modeler-delete-line-menu-sc.png shows an edge picked with \"Edge Length 4 m\" and its Ends as raw coordinates; /private/tmp/photonz-playtest/car-finish/1b-modeler-sc.png shows Model Smooth with size, Thickness, Finish and Units. The pick inspector lives in Sources/Photonz/Modeler/ModelerPickInspector.swift; finish rows in ModelerFinishRows.swift. Not confirmed: which fields are editable today. Coordinate with the-modelling-mock-plans-the-car-toolset-before (mock first) and with the parts task filed alongside this one (Set Hinge on a part).",
@@ -30,6 +30,31 @@
     {
       "t": "2026-12-20T23:02:45.838Z",
       "note": "seq 4130 -> 0.057"
+    },
+    {
+      "t": "2026-12-21T01:26:29.576Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-21T01:27:43.290Z",
+      "note": "Reproduced at HEAD (picture box + part Left Door): picking the part whole shows Model, Width 4 Depth 3 Height 2, the loose box's size and not the door's 1 x 0.2 x 2; the edge shows raw Ends coordinates and no actions."
+    },
+    {
+      "t": "2026-12-21T02:44:59.415Z",
+      "note": "owns these walks: modeler-parts-find-hinge-walk"
+    },
+    {
+      "t": "2026-12-21T02:44:59.494Z",
+      "note": "Left rough: with parts in a model and nothing picked the size is plain text; a round face reads width and height, not a diameter; a part's Finish has no colour, gloss or pattern rows; picking the car's 99-part Body group takes 0.7 s."
+    },
+    {
+      "t": "2026-12-21T02:50:59.101Z",
+      "note": "Shipped in Next, commit 3374a03f8. Properties names the pick (Edge, Face, Part: Left Door, Smooth body, Model), shows only the values that matter, takes typed sizes and places with one undo each (plain text where the model cannot change), and has two or three buttons matching the right-click menu. Details holds end points, profile and an unset thickness; Finish is folded until set. Rules in PhotonzCore/ModelerPickPanel.swift, 29 tests, also on rounded, bevelled, pushed and blended bodies. Checked: full test suite green on this Mac, the five modelling walks in the set, pointer clicks on the buttons, dark and light, the sports car. GitHub's CI is still red for reasons owned by main-s-ci-goes-green-again. Opening the car to model still takes 41 s as before; added to cutting-a-panel-and-letting-go-of-a-drag-on-a-cu."
     }
-  ]
+  ],
+  "started": "2026-12-21T01:26:29.575Z",
+  "walks": [
+    "modeler-parts-find-hinge-walk"
+  ],
+  "completed": "2026-12-21T02:50:59.102Z"
 }

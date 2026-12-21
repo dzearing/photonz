@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-19T09:53:07.422Z",
-  "updated": "2026-12-20T14:20:00.873Z",
+  "updated": "2026-12-21T02:29:13.716Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while building panels and soft edges, 2026-12-19. A 2 m smooth body with one 4 mm door cut: while its top face is dragged a pass reaches 145 ms, and letting go holds the main thread for 0.46 s while the cut is worked out again at full detail (release probe). The time is ModelerFinisher.run on the main thread: thin, clip and refine in ModelerSheet, then measure. Ideas: keep the coarse pieces on screen and work the fine ones out off the main thread, swapping them in when ready; only redo the cuts whose stretch of surface moved. A several-door car body will be several times worse.",
@@ -34,6 +34,14 @@
     {
       "t": "2026-12-20T14:20:00.872Z",
       "note": "seq 130 -> 120"
+    },
+    {
+      "t": "2026-12-21T02:15:14.151Z",
+      "note": "Also: Layer > Model a Solid on the sports car (277 pieces, 15 or so of them cut) holds the main thread for 41 s before the view appears (release probe, 2026-12-20, sampled: ModelerStage.drawSurroundings > ModelerBody.mesh > finishedPieces > ModelerFinisher.run, nearly all in ModelerSheet.refine and halve). The drawn model file already holds those cut pieces, so the view could show them from the file and never cut a part nobody opened. Done means the car opens to model in under 2 s with no main-thread hold over 100 ms."
+    },
+    {
+      "t": "2026-12-21T02:29:13.715Z",
+      "note": "And the first edit after opening it (a door's X typed, one part of 277) lands 47 s later: settleModel measures and meshes the whole model at full detail, cutting everything again. The undo after it is quick."
     }
   ]
 }
