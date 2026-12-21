@@ -65,6 +65,9 @@ struct ModelerFinishRows: View {
         case .beam:
             share("Beam", tuned.beam ?? 0) { set(MaterialTuning(beam: $0)) }
                 .panelHelp("How much it shines ahead like a headlamp. The camera's lens flares as it looks into the beam.")
+        case .wind:
+            share("Wind", tuned.wind ?? MaterialTuning.standardWind) { set(MaterialTuning(wind: $0)) }
+                .panelHelp("How hard the wind blows over the water. 0 is still as glass, 100 is rough with waves.")
         }
     }
 

@@ -87,6 +87,10 @@ public enum LitDetail: String, Hashable, Codable, Sendable, CaseIterable {
     /// Flat tows of fibre woven two over, two under, the cloth carbon parts
     /// are laid up in: `detailScale` is one tow's width.
     case twill
+    /// Waves on water, driven by the wind and moving with time:
+    /// `detailScale` is the length of the longest wave, `detailStrength`
+    /// the wind (`MaterialTuning.wind`). Drawn on faces that look up.
+    case waves
 }
 
 /// What a person or an agent tunes about fibres, each 0 to 1: how long they
@@ -341,6 +345,18 @@ public struct LitSurface: Hashable, Codable, Sendable {
     }
 
     /// How much a smooth dielectric of index `ior` mirrors square on.
+    /// How far light goes through water before it has taken the water's
+    /// colour once, in metres: a glass of water is clear, a deep pool blue.
+    public static let waterColourDepth = 2.5
+
+    /// The length of the longest wave the wind raises, in metres, `wind`
+    /// 0 to 1: a breath of air ripples it in centimetres, a strong wind
+    /// raises waves a metre long.
+    public static func waveLength(wind: Double) -> Double {
+        let w = wind.isFinite ? min(max(wind, 0), 1) : 0
+        return 0.05 + 1.45 * pow(w, 1.5)
+    }
+
     public static func reflectance(ior: Double) -> Double {
         let r = (ior - 1) / (ior + 1)
         return r * r
@@ -392,14 +408,16 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
     case wroughtIron = "wrought-iron"
     case brass
     case bronze
+    case water
 
     public enum Family: String, CaseIterable, Hashable, Sendable {
-        case paint, glass, metal, plastic, wood, cloth, soft, other, light
+        case paint, glass, water, metal, plastic, wood, cloth, soft, other, light
 
         public var title: String {
             switch self {
             case .paint: "Paint"
             case .glass: "Glass"
+            case .water: "Water"
             case .metal: "Metal"
             case .plastic: "Plastic"
             case .wood: "Wood"
@@ -442,6 +460,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .wroughtIron: "Wrought Iron"
         case .brass: "Brass"
         case .bronze: "Bronze"
+        case .water: "Water"
         }
     }
 
@@ -457,6 +476,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .ceramic, .rubber, .paper, .carbonFiber: .other
         case .light: .light
         case .fur, .plush, .felt: .soft
+        case .water: .water
         }
     }
 
@@ -501,6 +521,9 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .wroughtIron: "#3A3A3C"
         case .brass: "#D6B25E"
         case .bronze: "#8C6540"
+        // Clear water seen through a metre or two: the faint blue-green
+        // water itself is, before a pool's tiles or a pond's bed add theirs.
+        case .water: "#A9D8D3"
         }
     }
 
@@ -508,7 +531,7 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
     /// real light.
     public var paintedFinish: ExtrusionFinish {
         switch self {
-        case .clearGlass, .frostedGlass, .tintedGlass: .glass
+        case .clearGlass, .frostedGlass, .tintedGlass, .water: .glass
         case .polishedSteel, .gold, .copper, .chrome, .brass, .bronze: .metal
         case .brushedAluminum, .anodizedAluminum, .brushedStainless: .brushed
         case .glossyPlastic, .ceramic, .carPaint, .carbonFiber, .light: .gloss
@@ -537,6 +560,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .other: self == .paper ? 0.25 : 0.45
         case .cloth: 0.2
         case .soft: 0.1
+        // Water heals itself: no smudge or scratch stays on it.
+        case .water: 0
         }
     }
 
@@ -699,6 +724,13 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             s.emission = look.brightness ?? MaterialTuning.standardBrightness
             s.beam = look.beam
             return lit(0.4, coat: 1, s)
+        case .water:
+            // Water bends light by 1.333 and takes its colour over metres;
+            // the wind ruffles its top (`LitDetail.waves`).
+            let wind = look.wind ?? MaterialTuning.standardWind
+            return lit(LitMaterial.smoothest, transmission: 1,
+                       LitSurface(ior: 1.333, absorptionDistance: LitSurface.waterColourDepth, detail: .waves,
+                                  detailScale: LitSurface.waveLength(wind: wind), detailStrength: wind))
         case .fur, .plush, .felt:
             // The skin or backing under the fibres is matte; the fibres
             // themselves catch the light (`LitFibre`).
@@ -762,6 +794,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             "glowing-light": .light, "lamp": .light,
             "stainless": .brushedStainless, "stainless-steel": .brushedStainless, "polished-stainless": .polishedSteel,
             "powder-coated": .powderCoat, "iron": .wroughtIron,
+            "pool": .water, "pool-water": .water, "pond": .water, "lake": .water, "sea": .water, "ocean": .water,
+            "river": .water, "fountain": .water, "sea-water": .water,
         ]
         guard let hit = loose[key] else { return nil }
         self = hit

@@ -653,6 +653,107 @@ inline float meshNearest(float3 o, float3 d, float tMax, thread uint &prim, thre
 }
 #endif
 
+// MARK: Water
+
+/// The slope of wind-blown water at `xz` (metres, the world's ground
+/// plane) at `t` seconds (`LitDetail.waves`): how far its height climbs per
+/// metre each way. A spread of waves, the longest `longest` metres, each a
+/// little over half the length of the one before, mostly downwind and
+/// fanning out either side, each moving at the speed water carries a wave
+/// of its length (gravity for long ones, surface tension for ripples), so
+/// the pattern rolls on and never repeats. Waves shorter than about two
+/// `footprint`s fade out rather than sparkle. Still water (`wind` 0) has
+/// none: a mirror.
+inline float2 waterSlope(float2 xz, float t, float wind, float longest, float footprint) {
+    if (wind <= 0) return float2(0);
+    // How steep the water is all told: about what a sea's slopes measure
+    // in a light air (about 0.07) up to a strong breeze (about 0.25).
+    float steep = 0.26 * sqrt(wind);
+    float2 slope = float2(0);
+    float L = longest;
+    float total = 0;
+    for (int i = 0; i < 10; i++) {
+        float fi = float(i);
+        // Each wave's own heading (mostly downwind, +x) and starting phase.
+        float h1 = fract(sin(fi * 12.9898 + 78.233) * 43758.5453);
+        float h2 = fract(sin(fi * 39.3468 + 11.135) * 24634.6345);
+        float ang = (h1 - 0.5) * (1.2 + 0.15 * fi);
+        float2 dir = float2(cos(ang), sin(ang));
+        float k = 2 * M_PI_F / L;
+        // Deep water: gravity and, for ripples, surface tension.
+        float w = sqrt(9.81 * k + 7.3e-5 * k * k * k);
+        // Each shorter wave a little less steep, so the longest few are
+        // the lenses that draw a pool's net of light and the short ones
+        // only ruffle it.
+        float weight = pow(0.7, fi);
+        float seen = saturate(L / max(footprint * 4.0, 1e-6) - 0.5);
+        float ph = k * dot(dir, xz) - w * t + h2 * 2 * M_PI_F;
+        // A sharpened wave, crests narrower than troughs, as wind-blown
+        // water is: the slope of sin x + 0.15 sin 2x.
+        float c = cos(ph) + 0.3 * cos(2 * ph);
+        slope += dir * (c * weight * seen);
+        total += weight * weight;
+        L *= 0.62;
+    }
+    return slope * steep / sqrt(max(total * 0.5, 1e-6));
+}
+
+/// `n` tilted by wind-blown water where it faces up or down (the top of a
+/// pool seen from above or from under it), and left alone on a pool's sides.
+inline float3 waterTilt(float3 n, float3 p, float t, float wind, float longest, float footprint) {
+    float up = abs(n.y);
+    if (up < 0.5 || wind <= 0) return n;
+    float2 g = waterSlope(p.xz, t, wind, longest, footprint) * smoothstep(0.5, 0.9, up);
+    return normalize(n - sign(n.y) * float3(g.x, 0, g.y));
+}
+
+/// Whether material entry `idx` is water (`LitDetail.waves`).
+inline bool isWater(constant float4 *natures, int idx) {
+    return natures && idx >= 0 && int(natures[idx * NATURE_STRIDE + 2].w + 0.5) == 6;
+}
+
+/// How much brighter (or darker) light is where it lands `depth` metres
+/// under the water's top at `s`, having come in going `down`: waves are
+/// lenses, and where neighbouring bits of the surface send their light to
+/// the same spot it gathers into the bright net on a pool's floor. Worked
+/// out from how a small square of the surface is stretched or squeezed on
+/// its way down (the light per area is the square's area over the patch it
+/// lands on), so it is the same every frame and costs no photons. Waves too
+/// short to focus at that depth (the sun's own width blurs them) are left
+/// out. 1 for still water.
+inline float waterCaustic(float3 s, float3 down, float depth, constant float4 *e) {
+    float wind = e[5].y, longest = e[5].x, t = e[NATURE_STRIDE - 1].w, ior = max(e[2].x, 1.01);
+    if (wind <= 0 || depth <= 1e-3 || down.y >= -0.05) return 1.0;
+    float blur = max(depth * 0.012, 0.0015);
+    float eps = max(blur * 0.5, 0.001);
+    float dv = depth * -down.y;
+    // Where a bit of the surface at `x` sends its light, on the level
+    // `dv` below it.
+    float3 T0 = refract(down, float3(0, 1, 0), 1.0 / ior);
+    float2 straight = T0.xz * (dv / max(-T0.y, 0.2));
+    // The light landing here left the surface where the waves sent it
+    // here, not where the straight line meets it: found by one step back
+    // along how far they push light aside, so the bright lines lie where
+    // the light gathers and the floor is lit as much in all as without
+    // waves.
+    float2 g0 = waterSlope(s.xz, t, wind, longest, blur);
+    float3 T1 = refract(down, normalize(float3(-g0.x, 1, -g0.y)), 1.0 / ior);
+    if (dot(T1, T1) < 1e-6) T1 = T0;
+    float2 from = s.xz - (T1.xz * (dv / max(-T1.y, 0.2)) - straight);
+    float2 land[3];
+    float2 at[3] = { from, from + float2(eps, 0), from + float2(0, eps) };
+    for (int i = 0; i < 3; i++) {
+        float2 g = waterSlope(at[i], t, wind, longest, blur);
+        float3 n = normalize(float3(-g.x, 1, -g.y));
+        float3 T = refract(down, n, 1.0 / ior);
+        if (dot(T, T) < 1e-6) T = down;
+        land[i] = at[i] + T.xz * (dv / max(-T.y, 0.2));
+    }
+    float2 dx = (land[1] - land[0]) / eps, dz = (land[2] - land[0]) / eps;
+    float det = dx.x * dz.y - dx.y * dz.x;
+    return clamp(1.0 / max(abs(det), 0.15), 0.0, 6.0);
+}
+
 /// The power of a window's tint light takes crossing `t` metres of it, `ref`
 /// the thickness its tint is said for (`LitSurface.windowDepth`).
 inline float windowDepth(float t, float ref) { t = max(t, 0.0); return 1.25 * t / (t + 0.25 * ref); }
@@ -714,6 +815,9 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
         // canopy).
         float winAt = -1, winRef = 0;
         float3 winTint = float3(1);
+        bool inWater = false;
+        float waterAt = 0, waterAbsorb = 0;
+        float3 waterTint = float3(1);
         for (int k = 0; k < 12; k++) {
             uint prim = 0; float2 bary = float2(0);
             float t = meshNearest(o + d * from, d, tMax - from, prim, bary MESH_ARGS);
@@ -734,6 +838,24 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
             float absorbDist = ni >= 0 ? natures[ni * NATURE_STRIDE + 2].z : 0.0;
             float c = dot(nOut, d);
             float win = ni >= 0 ? natures[ni * NATURE_STRIDE + 25].z : 0.0;
+            if (isWater(natures, ni)) {
+                // Water lets light through to what is under it, less what
+                // its top mirrors and its colour takes over the depth, and
+                // gathered or spread by its waves (`waterCaustic`).
+                vis *= tri.mat.w * (1 - windowMirrors(abs(c), ior));
+                if (c < 0) { inWater = true; waterAt = at; waterTint = tri.color.rgb; waterAbsorb = absorbDist; }
+                else {
+                    float span = at - (inWater ? waterAt : 0.0);
+                    float3 tintBy = inWater ? waterTint : tri.color.rgb;
+                    float by = inWater ? waterAbsorb : absorbDist;
+                    vis *= by > 0 ? pow(max(tintBy, float3(1e-4)), float3(span / by)) : tintBy;
+                    if (nOut.y > 0.5) vis *= waterCaustic(o + d * at, -d, span, natures + ni * NATURE_STRIDE);
+                    inWater = false;
+                }
+                if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
+                if (from >= tMax - EPS) { done = true; break; }
+                continue;
+            }
             if (win > 0) {
                 vis *= tri.mat.w * (1 - windowMirrors(abs(c), ior));
                 if (c < 0) { winAt = at; winRef = win; winTint = tri.color.rgb; }
@@ -803,6 +925,27 @@ inline float3 passes(float3 o, float3 d, float tMax, constant Solid *solids, uin
         }
         float tr = s.mat.z;
         if (tr <= 0) return float3(0);
+        int wn = natures ? int(s.extra.y + 0.5) - 1 : -1;
+        if (glassStops && isWater(natures, wn)) {
+            // Water: through, less what its faces mirror and its colour
+            // takes over the depth, gathered or spread by its waves where
+            // the line leaves by its top (`waterCaustic`).
+            constant float4 *we = natures + wn * NATURE_STRIDE;
+            float ior = we[2].x, absorbDist = we[2].z;
+            float a = max(t0, 0.0), b = min(t1, tMax);
+            if (t0 > EPS) {
+                float3 nIn = normalize(dirToWorld(s, solidNormalLocal(s, oL + dL * t0, fields)));
+                vis *= tr * (1 - windowMirrors(abs(dot(nIn, d)), ior));
+            }
+            if (t1 < tMax) {
+                float3 nEx = normalize(dirToWorld(s, solidNormalLocal(s, oL + dL * t1, fields)));
+                vis *= tr * (1 - windowMirrors(abs(dot(nEx, d)), ior));
+                if (nEx.y > 0.5) vis *= waterCaustic(o + d * t1, -d, t1 - a, we);
+            }
+            vis *= absorbDist > 0 ? pow(max(s.color.rgb, float3(1e-4)), float3((b - a) / absorbDist)) : s.color.rgb;
+            if (max(vis.r, max(vis.g, vis.b)) < 1e-3) return float3(0);
+            continue;
+        }
         if (glassStops && glassStops != GLASS_BENDS) {
             int wi = natures ? int(s.extra.y + 0.5) - 1 : -1;
             float win = wi >= 0 ? natures[wi * NATURE_STRIDE + 25].z : 0.0;
@@ -1556,6 +1699,14 @@ inline float detailRelief(int kind) {
     return kind == 1 ? 0.12 : (kind == 2 ? 0.06 : (kind == 3 ? 0.55 : 0.1));
 }
 
+/// A surface's outward way, tilted by its waves where it is water (the
+/// way glass bends and mirrors light is worked from it, `glassStep`).
+inline float3 waterOut(float3 nOut, constant float4 *natures, int idx, float3 p, float seconds, float footprint) {
+    constant float4 *e = natures + idx * NATURE_STRIDE;
+    if (int(e[2].w + 0.5) != 6) return nOut;
+    return waterTilt(nOut, p, e[NATURE_STRIDE - 1].w, e[5].y, e[5].x, footprint);
+}
+
 \#(MaterialPatternShader.source)
 
 /// Dresses `m` in the real material entry `idx` of `natures`
@@ -1564,7 +1715,7 @@ inline float detailRelief(int kind) {
 /// `n`, all faded out where a ring or a thread is smaller than the pixel
 /// (`footprint`, metres a pixel covers there) so it never sparkles.
 inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float3 p, thread float3 &n,
-                     float footprint, texture2d<float> photos, float3 lift = float3(0)) {
+                     float footprint, texture2d<float> photos, float3 lift = float3(0), float seconds = 0) {
     constant float4 *e = natures + idx * NATURE_STRIDE;
     m.conductor = e[0].w > 0.5; m.cn = e[0].xyz; m.ck = e[1].xyz;
     m.aniso = e[1].w;
@@ -1665,6 +1816,11 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
         }
         float3 tw = float3(dot(r0, tilt), dot(r1, tilt), dot(r2, tilt));
         m.tilt = tw - n * dot(tw, n);
+    }
+    if (kind == 6) {
+        // Water: its top ruffled by the wind and rolling on with time.
+        n = waterTilt(n, p, e[NATURE_STRIDE - 1].w, strength, scale, footprint);
+        return;
     }
     if (kind == 0 || kind == 5 || strength <= 0) return;
     float3 dw = p - float3(e[6].w, e[7].w, e[8].w);
@@ -2314,7 +2470,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 m = surfaceAt(s, pL, nL, pics, fields, setOn, setOn ? rnd(rng) : 0.5);
                 int ni = int(s.extra.y + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 100000 + h.id;
-                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas);
+                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas, float3(0), u.air.w);
+                if (ni >= 0) nOut = waterOut(nOut, natures, ni, p, u.air.w, length(p - u.camPos.xyz) * pixelAngle);
             } else {
 #if HAS_MESH
                 constant MeshTri &tri = tris[h.prim];
@@ -2373,7 +2530,8 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 p += face * 1e-3;
                 int ni = int(tri.uv2.z + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 200000;
-                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas, lift);
+                if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas, lift, u.air.w);
+                if (ni >= 0) nOut = waterOut(nOut, natures, ni, p, u.air.w, length(p - u.camPos.xyz) * pixelAngle);
 #else
                 break;
 #endif
@@ -2980,6 +3138,9 @@ kernel void shootCaustics(device atomic_uint *gathered [[buffer(0)]],
             return;
 #endif
         }
+        // Wind-blown water bends the light by its waves, which gathers it
+        // into the moving net of bright lines on a pool's floor.
+        if (trans > 0 && nature >= 0) nOut = waterOut(nOut, natures, nature, p, u.air.w, 0.0);
         // Window glass never bends light (`LitSurface.isWindow`): it goes
         // straight on, and is the trace's own to draw.
         if (trans > 0 && nature >= 0 && natures[nature * NATURE_STRIDE + 25].z > 0) {

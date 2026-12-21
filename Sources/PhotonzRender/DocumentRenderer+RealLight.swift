@@ -646,7 +646,7 @@ extension DocumentRenderer {
             // own depth, deeper where it is thicker: the colour a person
             // picks is the colour they see face on, at any size.
             let depth = LitStage.metresPerPoint(document.canvasSize) * extrusion.depth
-            return made?.wearing(material, colorDepth: material.family == .glass && material != .tintedGlass ? depth : nil,
+            return made?.wearing(material, colorDepth: (material.family == .glass || material.family == .water) && material != .tintedGlass ? depth : nil,
                                  fibres: extrusion.fibres)
         }
         // A Glass block is real glass under a real light: it bends what is

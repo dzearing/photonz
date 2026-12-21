@@ -32,10 +32,13 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
     /// does, 0 (a glow all round) to 1. The camera's lens flares as it looks
     /// down the beam.
     public var beam: Double?
+    /// Water: how hard the wind blows over it, 0 (still, a mirror) to 1
+    /// (whitecap weather): how steep its waves are and how long.
+    public var wind: Double?
 
     public init(colorHex: String? = nil, flake: Double? = nil, flakeSize: Double? = nil, weave: Double? = nil,
                 gloss: Double? = nil, tint: Double? = nil, brightness: Double? = nil,
-                beam: Double? = nil) {
+                beam: Double? = nil, wind: Double? = nil) {
         self.colorHex = colorHex
         self.flake = flake
         self.flakeSize = flakeSize
@@ -44,6 +47,7 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
         self.tint = tint
         self.brightness = brightness
         self.beam = beam
+        self.wind = wind
     }
 
     public static let standardFlake = 0.5
@@ -56,6 +60,8 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
     public static let standardGloss = 0.95
     public static let standardTint = 0.35
     public static let standardBrightness = 4.0
+    /// A light breeze: water ripples in short, shallow waves.
+    public static let standardWind = 0.25
 
     public var isEmpty: Bool { self == MaterialTuning() }
 
@@ -67,7 +73,8 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
                           flake: held(flake, 0...1), flakeSize: held(flakeSize, Self.flakeSizes),
                           weave: held(weave, Self.weaves),
                           gloss: held(gloss, 0...1), tint: held(tint, 0...1),
-                          brightness: held(brightness, 0...LitGlow.brightest), beam: held(beam, 0...1))
+                          brightness: held(brightness, 0...LitGlow.brightest), beam: held(beam, 0...1),
+                          wind: held(wind, 0...1))
     }
 
     /// This look with what `change` says laid over it.
@@ -75,12 +82,12 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
         MaterialTuning(colorHex: change.colorHex ?? colorHex, flake: change.flake ?? flake,
                    flakeSize: change.flakeSize ?? flakeSize, weave: change.weave ?? weave, gloss: change.gloss ?? gloss,
                    tint: change.tint ?? tint, brightness: change.brightness ?? brightness,
-                   beam: change.beam ?? beam).bounded
+                   beam: change.beam ?? beam, wind: change.wind ?? wind).bounded
     }
 
     /// One thing about a finish a person can tune.
     public enum Tune: String, CaseIterable, Hashable, Sendable {
-        case color, flake, flakeSize, weave, gloss, tint, brightness, beam
+        case color, flake, flakeSize, weave, gloss, tint, brightness, beam, wind
     }
 
     /// The number it sets for `tune`; a colour has none.
@@ -95,6 +102,7 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
             case .tint: tint
             case .brightness: brightness
             case .beam: beam
+            case .wind: wind
             }
         }
         set {
@@ -107,6 +115,7 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
             case .tint: tint = newValue
             case .brightness: brightness = newValue
             case .beam: beam = newValue
+            case .wind: wind = newValue
             }
         }
     }
@@ -117,14 +126,14 @@ public struct MaterialTuning: Hashable, Codable, Sendable {
                    flakeSize: tunes.contains(.flakeSize) ? flakeSize : nil,
                    weave: tunes.contains(.weave) ? weave : nil, gloss: tunes.contains(.gloss) ? gloss : nil,
                    tint: tunes.contains(.tint) ? tint : nil, brightness: tunes.contains(.brightness) ? brightness : nil,
-                   beam: tunes.contains(.beam) ? beam : nil)
+                   beam: tunes.contains(.beam) ? beam : nil, wind: tunes.contains(.wind) ? wind : nil)
     }
 
     /// What it says, as the tunes it sets.
     public var says: [Tune] {
         [colorHex == nil ? nil : .color, flake == nil ? nil : .flake, flakeSize == nil ? nil : .flakeSize, weave == nil ? nil : .weave,
          gloss == nil ? nil : .gloss, tint == nil ? nil : .tint, brightness == nil ? nil : .brightness,
-         beam == nil ? nil : .beam]
+         beam == nil ? nil : .beam, wind == nil ? nil : .wind]
             .compactMap { $0 }
     }
 
@@ -141,6 +150,7 @@ extension NaturalMaterial {
         case .carbonFiber: [.color, .weave, .gloss]
         case .tintedGlass: [.color, .tint]
         case .light: [.color, .brightness, .beam]
+        case .water: [.color, .wind]
         default: takesColor ? [.color] : []
         }
     }
@@ -153,7 +163,7 @@ extension NaturalMaterial {
     /// can still colour each (`MaterialTuning.colorHex`).
     public var comesInItsOwnColor: Bool {
         switch self {
-        case .carbonFiber, .tintedGlass, .light, .powderCoat: true
+        case .carbonFiber, .tintedGlass, .light, .powderCoat, .water: true
         default: false
         }
     }

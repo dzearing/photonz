@@ -841,4 +841,30 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'plunge-pool-in-a-breeze',
+    nouns: ['plunge'],
+    ask: 'Model a small plunge pool sunk in the ground. The basin inside is 3 m long, 2 m wide and 1.2 m deep, its floor and sides 100 mm thick, and its rim level with the ground at 0. Fill it with water up to 50 mm under the rim, with a light breeze ruffling the water. Make the water its own part.',
+    measure(parts, { dressed = [], calls = [] } = {}) {
+      const said = [...dressed.map(d => d.input || {}), ...calls.filter(c => c.tool === 'model_solid').map(c => c.input || {})];
+      const norm = v => String(v || '').toLowerCase().replace(/[ _]/g, '-');
+      const wet = said.filter(i => norm(i.material) === 'water');
+      const winds = said.map(i => (i.finish || {}).wind).filter(w => typeof w === 'number');
+      // The water: the part whose top is just under the rim and whose bottom is on the basin floor.
+      const water = parts.find(p => /water/i.test(p.name)) || null;
+      const top = water ? water.body.bounds.max[1] : null, bottom = water ? water.body.bounds.min[1] : null;
+      const w = water ? [0, 2].map(i => water.body.bounds.max[i] - water.body.bounds.min[i]).sort((a, b) => a - b) : null;
+      return {
+        error: null,
+        checks: [
+          { name: 'the water wears water', pass: wet.length > 0, detail: said.map(i => i.material).filter(Boolean).join(', ') || 'no material said' },
+          { name: 'a light breeze, not still and not rough', pass: winds.length === 0 || winds.some(v => v > 0.05 && v <= 0.5), detail: winds.length ? `wind ${winds.join(', ')}` : 'the standard breeze' },
+          { name: 'water its own part', pass: !!water, detail: parts.map(p => p.name).join(', ') },
+          { name: 'water top 50 mm under the rim', pass: top !== null && Math.abs(top + 0.05) < 0.01, detail: top === null ? 'no water' : `top at ${(top * 1000).toFixed(0)} mm` },
+          { name: 'water down to the floor, 1.2 m below the rim', pass: bottom !== null && Math.abs(bottom + 1.2) < 0.02, detail: bottom === null ? 'no water' : `bottom at ${(bottom * 1000).toFixed(0)} mm` },
+          { name: 'water fills the 3 x 2 m basin', pass: !!w && Math.abs(w[0] - 2) < 0.03 && Math.abs(w[1] - 3) < 0.03, detail: w ? w.map(v => v.toFixed(3)).join(' x ') : 'no water' },
+        ],
+      };
+    },
+  },
 ];

@@ -447,7 +447,7 @@ extension MaterialPattern.Kind {
             case .noise: return TrueSize(size: 0.03)
             case .photo, .stone, .built: return TrueSize(size: 1.0)
             }
-        case .other, .plastic, .glass, .paint, .light:
+        case .other, .plastic, .glass, .water, .paint, .light:
             // Tiles 30 cm square, siding 10 cm, plaster's mottling.
             switch self {
             case .stripes: return TrueSize(size: 0.1, stretch: 30)

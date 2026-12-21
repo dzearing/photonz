@@ -287,6 +287,7 @@ public final class LightTransport {
         case .weave: 3
         case .grain: 4
         case .twill: 5
+        case .waves: 6
         }
         // Flake, a window's thickness and carbon's tows are said in the
         // model's metres where it has them (`LitMesh.inMetres`).
@@ -305,6 +306,29 @@ public final class LightTransport {
         ] + MaterialPatternShader.entries(s.pattern, placement: s.placement, scale: modelScale, middle: modelMiddle,
                                           photo: s.pattern?.photo.flatMap { photos[$0] })
             + [SIMD4(Float(s.flake ?? 0), Float((s.flakeSize ?? 0) * carScale), Float(window), 0)]
+    }
+
+    /// The slots (counted from 1, as a solid names its material) of every
+    /// water entry. Water's light on what is under it is worked out where it
+    /// lands (`waterCaustic`), so no photons are thrown at it.
+    static func waterSlots(_ natures: [SIMD4<Float>]) -> Set<Int> {
+        var out: Set<Int> = []
+        var at = 0
+        while at + natureStride <= natures.count {
+            if Int(natures[at + 2].w.rounded()) == 6 { out.insert(at / natureStride + 1) }
+            at += natureStride
+        }
+        return out
+    }
+
+    /// Every water entry in `natures` told the frame's time, in its last
+    /// word (`waterOut`, `waterCaustic` in the shader).
+    static func stampWater(_ natures: inout [SIMD4<Float>], seconds: Double) {
+        var at = 0
+        while at + natureStride <= natures.count {
+            if Int(natures[at + 2].w.rounded()) == 6 { natures[at + natureStride - 1].w = Float(seconds) }
+            at += natureStride
+        }
     }
 
     /// The light a surface gives off by itself (`LitSurface.emission`), in
@@ -1340,12 +1364,15 @@ public final class LightTransport {
         // What glass there is for the photons to be thrown at: a sphere
         // round each glass solid and each mesh with a glass surface. Window
         // glass bends nothing, so none are thrown at it.
+        let waterSlots = Self.waterSlots(natures)
         var glassSpheres: [SIMD4<Float>] = solids.compactMap { s in
-            guard s.mat.z > 0, s.pos.w != 2 else { return nil }
+            guard s.mat.z > 0, s.pos.w != 2, !waterSlots.contains(Int(s.extra.y.rounded())) else { return nil }
             return SIMD4(s.pos.x, s.pos.y, s.pos.z, simd_length(SIMD3(s.half.x, s.half.y, s.half.z)))
         }
         if world != nil {
-            for (solid, mesh) in meshSolids where mesh.surfaces.contains(where: { $0.transmission > 0 && $0.layers?.isWindow != true }) {
+            for (solid, mesh) in meshSolids where mesh.surfaces.contains(where: {
+                $0.transmission > 0 && $0.layers?.isWindow != true && $0.layers?.detail != .waves
+            }) {
                 guard case let .mesh(_, size) = solid.shape else { continue }
                 let scale = Self.meshScale(extent: mesh.extent, size: size)
                 let reach = Double(simd_length(mesh.extent)) / 2 * scale
@@ -1471,6 +1498,10 @@ public final class LightTransport {
                 raw.baseAddress.flatMap { device.makeBuffer(bytes: $0, length: length, options: .storageModeShared) }
             }
         }
+        // Water rolls on with the scene's clock: each water entry carries the
+        // frame's time, so a shadow ray (which has no clock of its own) works
+        // its caustics at the same moment the eye sees the waves.
+        Self.stampWater(&natures, seconds: scene.seconds)
         // The lamps on models that flare the lens, where it flares at all.
         let lamps = world != nil && lens.flare > 0 ? Self.lamps(meshSolids) : ([], [])
         var lampCount = UInt32(lamps.0.count)
