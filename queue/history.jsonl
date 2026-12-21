@@ -26171,3 +26171,11 @@
 {"t":"2026-12-21T06:58:27.466Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
 {"t":"2026-12-21T07:10:46.335Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
 {"t":"2026-12-21T07:10:46.472Z","ev":"task_done","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th","from":"in_progress","note":"A lit set's wall and floor carry on past their built edges for the eye alone (LitBackdrop, setAhead in the tracer), commit ab5faad15. Tested: no pixel past the set in 90 cameras, straight on within 1 level, no seam in a picture's edge or a glossy floor's mirror; full suite green; photographed in the probe at Next defaults. Main's CI was already red for its own reasons (main-s-ci-goes-green-again-a-glass-test-that-fai)."}
+{"t":"2026-12-21T07:12:50.732Z","ev":"task_started","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","title":"Solid words stand in a lit room as neatly as flat ones: one size, on their baseline, in focus","priority":"p1-high"}
+{"t":"2026-12-21T08:33:24.628Z","ev":"task_note","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla"}
+{"t":"2026-12-21T08:33:24.710Z","ev":"task_note","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla"}
+{"t":"2026-12-21T08:33:24.792Z","ev":"task_note","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla"}
+{"t":"2026-12-21T08:33:24.876Z","ev":"task_note","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla"}
+{"t":"2026-12-21T08:33:24.958Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
+{"t":"2026-12-21T08:33:25.044Z","ev":"task_walks","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","walks":[]}
+{"t":"2026-12-21T08:33:46.985Z","ev":"task_done","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","from":"in_progress","note":"Solid words stand as one line of type: one size, their own gaps, on the floor, in focus, anywhere on the canvas. Turn Into Path works on text. Sets high on the canvas no longer draw black. Full suite green but for the skill's length, trimmed after and its suite re-run green; main's CI was already red."}
