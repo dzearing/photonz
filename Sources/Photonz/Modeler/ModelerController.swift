@@ -293,7 +293,42 @@ final class ModelerController {
     private(set) var finishFacts: ModelerFinishFacts?
     @ObservationIgnored private var finishFactsOf: (body: ModelerBody, pick: ModelerSkinPick?, cage: Int?, picks: Bool)?
 
+    /// The parts picked whole, with what a typed number can change of them
+    /// (`ModelerController+Pick`); nil with none picked.
+    private(set) var partFacts: ModelerPartFacts?
+    /// The whole model's size and count of parts, when it has parts.
+    private(set) var wholeFacts: ModelerWholeFacts?
+    @ObservationIgnored private var partFactsOf: (modeled: ModeledSolid?, picked: [UUID], open: UUID?)?
+
+    /// The smooth body the panel is about, picked or alone in the model.
+    private(set) var smoothFacts: ModelerSmoothFacts?
+    @ObservationIgnored private var smoothFactsOf: (body: ModelerBody, pick: ModelerCagePick?, bare: Bool)?
+
+    /// The sizes of the pick, and the places of a picked point, that a typed
+    /// number can change; the panel draws the rest as plain text.
+    private(set) var sizable: Set<ModelerPickFacts.Dimension> = []
+    private(set) var pointSettable: Set<ModelerBoxValue> = []
+
+    private func refreshPartFacts() {
+        let modeled = layerID.flatMap { editor?.document?.layer(id: $0)?.model?.modeled }
+        if let of = partFactsOf, of.picked == pickedParts, of.open == openPart, of.modeled == modeled { return }
+        partFactsOf = (modeled, pickedParts, openPart)
+        let parts = readPartFacts(), whole = pickedParts.isEmpty ? readWholeModel() : wholeFacts
+        if parts != partFacts { partFacts = parts }
+        if whole != wholeFacts { wholeFacts = whole }
+    }
+
+    private func refreshSmoothFacts() {
+        let bare = session.picks.isEmpty && session.skinPick == nil
+        if let of = smoothFactsOf, of.pick == session.cagePick, of.bare == bare, of.body == session.body { return }
+        smoothFactsOf = (session.body, session.cagePick, bare)
+        let facts = session.smoothFacts
+        if facts != smoothFacts { smoothFacts = facts }
+    }
+
     private func refreshPickFacts() {
+        refreshPartFacts()
+        refreshSmoothFacts()
         let hand = (session.body, session.skinPick, session.cagePick?.cage, session.picks.isEmpty)
         if finishFactsOf.map({ $0.pick != hand.1 || $0.cage != hand.2 || $0.picks != hand.3 || $0.body != hand.0 }) ?? true {
             finishFactsOf = (hand.0, hand.1, hand.2, hand.3)
@@ -309,6 +344,17 @@ final class ModelerController {
         factsOf = (session.body, session.picks, session.pickedParts)
         let facts = session.pickFacts
         if facts != pickFacts { pickFacts = facts }
+        // A line of a round is read, never sized as the edge it replaced.
+        let one = session.picks.count < 2 && session.pickedParts.isEmpty
+        let sizes = one ? ModelerPickFacts.sizable(session.picked, in: session.body) : []
+        if sizes != sizable { sizable = sizes }
+        var places: Set<ModelerBoxValue> = []
+        if one, case .vertex(let id)? = session.picked, let p = session.body.vertices[id]?.position {
+            places = Set(ModelerBoxValue.places.filter {
+                ModelerPickFacts.pointSteps($0, to: $0.read((p, p)) + 0.05, of: id, in: session.body) != nil
+            })
+        }
+        if places != pointSettable { pointSettable = places }
     }
 
     /// A size typed into the panel: the push-pulls that make it so, run as

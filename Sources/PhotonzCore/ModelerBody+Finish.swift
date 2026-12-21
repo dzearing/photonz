@@ -169,6 +169,10 @@ extension ModelerBody {
         (finishes ?? [:]).keys.sorted().flatMap { (try? finished($0, detail: detail, cageLevel: cageLevel))?.pieces ?? [] }
     }
 
+    /// Something on it is cut or thickened, so its size is only known by
+    /// making it: a second or more on a big smooth body.
+    public var hasCuts: Bool { finishes?.isEmpty == false }
+
     /// Why a target's cuts cannot be worked out now, or nil.
     public func finishProblem(_ target: Int) -> String? {
         guard finishes?[target] != nil else { return nil }

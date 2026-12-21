@@ -1884,6 +1884,19 @@ public struct ModelerSession: Sendable {
         return .point(hit.point)
     }
 
+    /// The tool in hand (Push Pull or Offset) begun on `face` with nothing
+    /// pressed, at its middle: `startOnPickedFace`.
+    mutating func startDraft(on face: Int, plane: ModelerPlane, at middle: Vec3) {
+        inference = nil
+        if tool == .offset {
+            offsetHole = 0
+            draft = .offset(face: face, plane: plane, distance: 0, round: roundsCorners, outline: [], to: middle)
+        } else {
+            draft = .pull(face: face, anchor: middle, normal: plane.normal, distance: 0)
+            preview = nil
+        }
+    }
+
     /// The pointer moved with the button down.
     public mutating func drag(_ ray: ModelerRay, at point: CGPoint) {
         if let start = pressedAt, hypot(Double(point.x - start.x), Double(point.y - start.y)) > Self.dragSlop {

@@ -139,6 +139,11 @@
 #modeler .md-prow.lift{opacity:.5}
 #modeler .md-pline{height:2px;border-radius:2px;background:var(--accent);margin:0 8px}
 #modeler .md-cmark{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:#9a5cff;margin-right:4px}
+  .md-acts { display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:8px 0 2px; }
+  .md-acts .btn { justify-content:center; width:100%; }
+  .md-fold { all:unset; display:flex; align-items:center; justify-content:space-between; width:100%; box-sizing:border-box; font-size:11px; font-weight:600; color:var(--ink); cursor:default; }
+  .md-picks { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:16px; align-items:start; margin-top:12px; }
+  .md-pick { margin:0; } .md-pick .dgrp, .md-pick .dgrp-b { max-height:none; overflow:visible; } .md-pick figcaption { font-size:11.5px; color:var(--dim); margin-bottom:6px; }
 </style>
 </head>
 <body class="page">
@@ -358,15 +363,24 @@
       <div class="md-pnote" style="margin-bottom:8px"><b>The list before typing</b>: Sports car ▸ Body 7, Cockpit 3, Wheels 4, Power 3, Running 9, Chassis 20, each folded.</div>
       <div class="md-pnote" style="margin-bottom:6px"><b>Properties with Door L picked</b></div>
       <div class="md-plist" style="max-width:300px" aria-label="Properties: Hinge section">
-        <div class="md-prow"><span class="nm" style="font-weight:600">Hinge</span><span class="n">Door L</span></div>
-        <div class="md-prow"><span class="nm" style="color:var(--dim)">Hinge</span><span>Set</span><span class="md-chip" style="margin-left:8px">Move Hinge…</span></div>
+        <div class="md-prow"><span class="nm" style="font-weight:600">Group: Door L</span><span class="n">8 parts</span></div>
         <div class="md-prow"><span class="nm" style="color:var(--dim)">Swing</span><span class="md-chip">-40 °</span></div>
+        <div class="md-prow"><span class="md-chip">Edit Part</span><span class="md-chip">Move Hinge…</span><span class="md-chip">Make Component</span></div>
       </div>
       <div class="md-pnote" style="margin-top:10px">While Set Hinge waits the row reads <b>Click point 1</b>, then <b>Click point 2</b>, with Cancel beside it; Esc cancels too. A cross marks the first point.</div>
       <div class="md-pnote" style="margin-top:14px"><b>The part row's right-click menu</b>: Edit Part · Rename · Visible ✓ · Show Only This | Group · Ungroup (on a group) · Set Hinge… | Make Component · Make Unique | Delete. The Layer row's own words (Rename, Visible, Group, Delete).</div>
       <div class="md-pnote" style="margin-top:14px"><b>Controls on screen, default state</b>: none added on a small model. The find field and the Hinge section appear only when there is something for them (a long list, a part picked).</div>
     </div>
   </div>
+
+  <div class="md-h3">Properties, one panel per pick</div>
+  <div class="caption">
+    <div class="c"><div class="lab">What it is, then what it measures</div><p>The heading says the pick in plain words: <b>Edge</b>, <b>Face</b>, <b>Part: Left Door</b>, <b>Smooth body</b>, or <b>Model</b> with nothing picked. Under it only the values that matter for that pick, each one typed in the model's units and one undo step. A value the model cannot change that way (a round face's width, an area) reads as plain text, never a box that does nothing.</p></div>
+    <div class="c"><div class="lab g2">What you do to it</div><p>Two or three buttons under the values are the things people do most to that pick: Divide and Round on an edge, Push Pull and Offset on a face, Edit Part, Set Hinge and Make Component on a part. The same rows are in its right-click menu. An edge already round offers Make Sharp; a component offers Make Unique.</p></div>
+    <div class="c"><div class="lab g2">What is folded or gone</div><p>An edge's end points, a smooth body's thickness and how smooth the final picture is sit in <b>Details</b>, folded. <b>Finish</b> is folded until one is set or you open it. Hinge rows appear once a part has a hinge. Nothing is shown at zero.</p></div>
+  </div>
+  <div class="md-picks" id="mdPicks"></div>
+  <div class="md-pnote" style="margin:12px 0 0"><b>Where a part stands</b>: X and Y are its middle along the red and green lines, Off Ground is how far its underside is above the ground, so 0 stands it on the floor. A part made of circles keeps its proportions when one size is typed; a component's copies share one shape, so theirs read as plain text until Make Unique.</div>
 
   <div class="md-h3">The header's four menus, drawn open</div>
   <div class="md-specs" id="mdSpecs"></div>
@@ -762,12 +776,17 @@
   const select = (v) => `<span class="select sm block" tabindex="0" role="button"><span class="lead">${v}</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span>`;
   const well = (hex, name) => `<button class="swatch" style="margin-left:auto;width:18px;height:18px;border-radius:5px;background:${hex};box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)" aria-label="${name}"></button>`;
   const ro = v => `<span class="md-ro">${v}</span>`;
+  /* The two or three things people do most to the pick, under its values; the same rows as its right-click menu. */
+  const acts = (...names) => `<div class="md-acts">${names.map(n => `<button class="btn sm">${n}</button>`).join('')}</div>`;
+  /* A folded section: its name and a twist, nothing of what is in it. Finish opens by itself once one is set. */
+  const fold = (name) => `<div class="section"><button class="md-fold" aria-expanded="false">${name}<i class="ic xs ic-chevron-down" style="transform:rotate(-90deg)"></i></button></div>`;
   const PANELS = {
     face: { kind: 'Face', html:
       `<div class="section"><div class="sec-h">Face<span class="mut">Front</span></div>
         ${row('Width', num('5', 'm', 'Width'))}
         ${row('Height', num('2.6', 'm', 'Height'))}
         ${row('Area', ro('9.96 m²'))}
+        ${acts('Push Pull', 'Offset')}
       </div>
       <div class="section"><div class="sec-h">Finish</div>
         ${row('Finish', select('Raw Wood'))}
@@ -777,12 +796,21 @@
         ${row('Relief', num('0.2', 'mm', 'Pattern relief'))}
         ${row('Shows', select('Nothing'))}
       </div>` },
+    plain: { kind: 'Face', html:
+      `<div class="section"><div class="sec-h">Face<span class="mut">Front</span></div>
+        ${row('Width', num('5', 'm', 'Width'))}
+        ${row('Height', num('2.6', 'm', 'Height'))}
+        ${row('Area', ro('13 m²'))}
+        ${acts('Push Pull', 'Offset')}
+      </div>
+      ${fold('Finish')}` },
     roof: { kind: 'Face', html:
       `<div class="section"><div class="sec-h">Face</div>
         ${row('Width', num('5', 'm', 'Width'))}
         ${row('Height', num('2.44', 'm', 'Height'))}
         ${row('Area', ro('12.2 m²'))}
         ${row('Slope', ro('35°'))}
+        ${acts('Push Pull', 'Offset')}
       </div>
       <div class="section"><div class="sec-h">Finish</div>
         ${row('Finish', select('Polished Steel'))}
@@ -798,6 +826,7 @@
         ${row('Width', num('5', 'm', 'Width'))}
         ${row('Height', num('2.6', 'm', 'Height'))}
         ${row('Area', ro('9.96 m²'))}
+        ${acts('Push Pull', 'Offset')}
       </div>
       <div class="section"><div class="sec-h">Finish</div>
         ${row('Finish', select('Car Paint'))}
@@ -811,8 +840,39 @@
     edge: { kind: 'Edge', html:
       `<div class="section"><div class="sec-h">Edge<span class="mut">Ridge</span></div>
         ${row('Length', num('5', 'm', 'Length'))}
-        ${row('Ends', ro('0, 2, 4 → 5, 2, 4 m'))}
-      </div>` },
+        ${acts('Divide', 'Round')}
+      </div>
+      ${fold('Details')}` },
+    round: { kind: 'Edge', html:
+      `<div class="section"><div class="sec-h">Edge<span class="mut">Round</span></div>
+        ${row('Length', ro('5 m'))}
+        ${row('Corner', select('Round'))}
+        ${row('Radius', select('Even'))}
+        ${row('Size', num('80', 'mm', 'Size'))}
+        ${acts('Divide', 'Make Sharp')}
+      </div>
+      ${fold('Details')}` },
+    part: { kind: 'Part', html:
+      `<div class="section"><div class="sec-h">Part: Left Door</div>
+        ${row('Width', num('1', 'm', 'Width'))}
+        ${row('Depth', num('0.2', 'm', 'Depth'))}
+        ${row('Height', num('2', 'm', 'Height'))}
+        ${row('X', num('-4', 'm', 'X'))}
+        ${row('Y', num('0', 'm', 'Y'))}
+        ${row('Off Ground', num('0', 'm', 'Off Ground'))}
+        ${acts('Edit Part', 'Set Hinge…', 'Make Component')}
+      </div>
+      ${fold('Finish')}` },
+    smooth: { kind: 'Smooth body', html:
+      `<div class="section"><div class="sec-h">Smooth body<span class="mut">1 face</span></div>
+        ${row('Smoothness', num('2', 'of 4', 'Smoothness'))}
+        ${row('Width', num('3.4', 'm', 'Width'))}
+        ${row('Depth', num('2.5', 'm', 'Depth'))}
+        ${row('Height', num('1.7', 'm', 'Height'))}
+        ${acts('Extrude', 'Inset', 'Loop Cut')}
+      </div>
+      ${fold('Details')}
+      ${fold('Finish')}` },
     none: { kind: 'Model', html:
       `<div class="section"><div class="sec-h">Model<span class="mut">10 faces</span></div>
         ${row('Width', num('5', 'm', 'Width'))}
@@ -821,8 +881,17 @@
       </div>
       <div class="section"><div class="sec-h">Finish</div>
         ${row('Finish', select('Several'))}
+      </div>
+      <div class="section"><div class="sec-h">Units</div>
+        ${row('Units', select('Metres'))}
+        ${row('Precision', select('0.001 m'))}
       </div>` },
   };
+  /* Every pick kind's panel side by side ("Properties, one panel per pick"). */
+  const gallery = document.getElementById('mdPicks');
+  if (gallery) gallery.innerHTML = [['edge', 'An edge'], ['round', 'An edge made round'], ['plain', 'A face, no finish set'], ['part', 'A part'],
+      ['smooth', 'A smooth body'], ['none', 'Nothing']].map(([k, t]) =>
+    `<figure class="md-pick"><figcaption>${t}</figcaption><div class="dgrp"><div class="dgrp-h"><span class="ttl">Properties</span><span class="cnt">${PANELS[k].kind}</span></div><div class="dgrp-b" style="padding:0">${PANELS[k].html}</div></div></figure>`).join('');
 
   /* ---------- state ---------- */
   const STATES = {

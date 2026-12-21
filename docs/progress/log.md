@@ -25088,3 +25088,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Tinted glass renders darker (no longer milky); the modeller's Textured tint retuned to match.
 - `Scripts/reel-sparkle.mjs`, floor 15 `still` of `reel-floors.mjs`, lesson 15 in `queue/reel-lessons.md`, floor 4 of the skill's `recipes/reels.md`. Every older lit film fails it until rendered again (logged on the task).
 - Audit: `queue/audits/2026-12-20-rendered-light-holds-still-from-frame-to-frame-n.json`.
+
+## 2026-12-20: Properties speaks plainly while modelling (go loop)
+
+- Pick an edge, face, part, smooth body or nothing and the panel names it, shows only the values that matter, and offers two or three buttons that match the right-click menu. Before, a picked door showed the size of the box beside it, and a door on the car showed no size at all.
+- Rules live in `ModelerPickPanel.swift` (Core): what can be typed, how a part or smooth body takes a size or place, the actions. A value the model cannot change is plain text, found by trying it on a copy. `ModelerPickFacts.steps(setting:)` now checks the typed number is really read afterwards: a house typed narrower used to run and change nothing.
+- Mock first: `pages/modeler.html`, "Properties, one panel per pick".
+- Gotcha: `ModelerBody.bounds()` works out every cut. My first version used it for the whole car and froze the app for 40 s on opening. A cut body's size is read off the drawn model instead (`SolidOutline.box`, `box(of:)`).
+- Gotcha: the probe is a release build and its app module takes 6 to 8 minutes to compile. Collect fixes before rebuilding it.
+- Open: the car still takes 41 s to open to model, as before; logged on `cutting-a-panel-and-letting-go-of-a-drag-on-a-cu`.
+- Perf: no change to the composite path. Audit: `queue/audits/2026-12-20-the-modelling-properties-pane-speaks-plainly-wha.json`.

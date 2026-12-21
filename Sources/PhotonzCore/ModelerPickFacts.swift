@@ -356,6 +356,15 @@ public enum ModelerPickFacts {
         default:
             return nil
         }
+        /// Whether `steps` run, and leave the pick reading the number typed:
+        /// a wall pushed in under its roof runs and leaves the width alone.
+        func lands(_ steps: [ModelerStep]) -> Bool {
+            var trial = body
+            guard (try? trial.run(steps)) != nil else { return false }
+            let now = pick.flatMap { following($0, from: body, to: trial) }
+            guard pick == nil || now != nil, let read = reading(dimension, of: now, in: trial) else { return false }
+            return abs(read - value) < 1e-5 * max(1, value)
+        }
         for t in tries {
             let along = t.points.map { $0.dot(t.axis) }
             guard let lo = along.min(), let hi = along.max() else { continue }
@@ -371,8 +380,24 @@ public enum ModelerPickFacts {
                 }
                 guard !pushed.isEmpty else { continue }
                 let steps = pushed.map { ModelerStep.pushPull(.id($0), by: delta, newFace: false) }
-                var trial = body
-                if (try? trial.run(steps)) != nil { return steps }
+                if lands(steps) { return steps }
+            }
+            // No face stands square to it (a roof's slanted edge): the
+            // pick's own corners at that end move along it, alone or with
+            // an edge that leaves them, taking what they are joined to.
+            guard let pick else { continue }
+            for (sign, level) in [(1.0, hi), (-1.0, lo)] {
+                let corners = body.corners(of: [pick]).sorted().filter { abs(body.position($0).dot(t.axis) - level) < 1e-6 }
+                guard !corners.isEmpty else { continue }
+                let leaving = body.edges.keys.sorted().filter { id in
+                    guard let e = body.edges[id], pick != .edge(id) else { return false }
+                    return corners.contains(e.start) != corners.contains(e.end)
+                }
+                let motion = ModelerMotion.move(t.axis * (delta * sign))
+                for moved in [corners.map { ModelerPick.vertex($0) }] + leaving.map({ [ModelerPick.edge($0)] + corners.map { .vertex($0) } }) {
+                    let steps = [ModelerStep.transform(moved, motion)]
+                    if lands(steps) { return steps }
+                }
             }
         }
         return nil

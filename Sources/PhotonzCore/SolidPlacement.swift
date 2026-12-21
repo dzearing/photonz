@@ -79,6 +79,18 @@ public struct SolidOutline: Hashable, Sendable {
         return other
     }
 
+    /// The model's own box at rest, nil for one with nothing drawn.
+    public var box: (Vec3, Vec3)? {
+        pieces.isEmpty ? nil : (middle - extent * 0.5, middle + extent * 0.5)
+    }
+
+    /// The box one part is drawn in, nil for a part the file does not draw
+    /// (a hidden one).
+    public func box(of part: UUID) -> (Vec3, Vec3)? {
+        let mine = SolidOutline(pieces: pieces.filter { $0.part == part })
+        return mine.pieces.isEmpty ? nil : mine.box
+    }
+
     /// The points with each keyed part where `posed` has it, in the model's
     /// own space. A part faded out is not drawn, so it is not there.
     public func points(posed: [UUID: ModelerPartPose] = [:]) -> [Vec3] { Self.placed(pieces, posed: posed) }

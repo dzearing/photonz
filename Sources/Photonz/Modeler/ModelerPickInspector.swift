@@ -3,18 +3,20 @@ import SwiftUI
 
 // MARK: - The panel while modelling
 //
-// While the modelling view is up the pick is a face, an edge or nothing in
-// the model, so the panel says that (`modeler.html`, "The panel while
-// modelling"): a section named Face, Edge or Model with the pick's human name
-// at the right of its header (Front, Ridge, 10 faces), its size as numbers you
-// type, and under it the Finish section with what the face is made of and the
-// picture it shows. The picture layer's own sections (Opacity, Blending, Key
-// It, Masked by, Corner Radius, Effects, Motion) come back with Done.
+// `modeler.html`, "Properties, one panel per pick". The heading says what is
+// picked in plain words (Edge, Face, Part: Left Door, Smooth body, or Model
+// with nothing picked), under it the few values that matter for it, typed in
+// the model's units, and two or three buttons that do what people do most to
+// it, the same rows as its right-click menu. A value no typed number can
+// change is plain text. What few people need (an edge's end points, a
+// thickness nobody set) is folded under Details, and Finish is folded until
+// one is set or it is opened. The picture layer's own sections (Opacity,
+// Blending, Key It, Masked by, Corner Radius, Effects, Motion) come back with
+// Done.
 //
-// What is said is worked out in PhotonzCore (`ModelerPickFacts`, tested); a
-// typed size becomes push-pull steps there and lands through
-// `ModelerController.setSize` as one undo step, the steps an agent's
-// model_solid takes.
+// What is said and what can be typed is worked out in PhotonzCore
+// (`ModelerPickFacts`, `ModelerPickPanel`, tested); a typed value is one undo
+// step (`ModelerController+Pick`).
 
 struct ModelerPickInspector: View {
     @Environment(EditorState.self) private var editorState
@@ -25,53 +27,87 @@ struct ModelerPickInspector: View {
         [.modelerPick]
     }
 
+    /// What the panel is about.
+    private enum Subject {
+        case parts(ModelerPartFacts)
+        case smooth(ModelerSmoothFacts)
+        case skin(ModelerSkinFacts)
+        case pick(ModelerPickFacts.Facts)
+    }
+
+    @MainActor private static func subject(_ modeler: ModelerController) -> Subject {
+        if let parts = modeler.partFacts { return .parts(parts) }
+        if let smooth = modeler.smoothFacts { return .smooth(smooth) }
+        if let skin = modeler.skinFacts { return .skin(skin) }
+        return .pick(modeler.pickFacts)
+    }
+
+    @MainActor private static func hasPick(_ modeler: ModelerController) -> Bool {
+        switch subject(modeler) {
+        case .parts, .skin: true
+        case .smooth(let s): s.picked != nil
+        case .pick(.model): false
+        case .pick: true
+        }
+    }
+
     /// Nothing picked: the model's Units section shows under its size, and
     /// on an empty model alone, so the unit can be set before drawing.
-    @MainActor static func hasUnits(_ modeler: ModelerController) -> Bool {
-        if modeler.skinFacts != nil { return false }
-        if case .model = modeler.pickFacts { return true }
-        return false
-    }
+    @MainActor static func hasUnits(_ modeler: ModelerController) -> Bool { !hasPick(modeler) }
 
     @MainActor static func isEmpty(_ modeler: ModelerController) -> Bool {
-        if modeler.skinFacts != nil { return false }
-        if case .model(let m) = modeler.pickFacts { return m.isEmpty }
+        if case .pick(.model(let m)) = subject(modeler) { return m.isEmpty && modeler.wholeFacts == nil }
         return false
     }
 
-    /// A face or the whole model has a Finish once there is a layer to dress;
-    /// an edge has none.
+    /// A face, a part or the whole model has a Finish once there is a layer
+    /// to dress; an edge or a point has none.
     @MainActor static func hasFinish(_ modeler: ModelerController) -> Bool {
-        if let skin = modeler.skinFacts { return (skin.surface ?? skin.panel) != nil && modeler.layerID != nil }
-        switch modeler.pickFacts {
-        case .edge, .vertex, .several: return false
-        case .face, .model: return modeler.layerID != nil
+        guard modeler.layerID != nil else { return false }
+        switch subject(modeler) {
+        case .parts, .smooth: return true
+        case .skin(let skin): return (skin.surface ?? skin.panel) != nil
+        case .pick(.face), .pick(.model): return true
+        case .pick: return false
         }
     }
 
+    /// The chip on the Properties header.
     @MainActor static func title(_ modeler: ModelerController) -> String {
-        if let skin = modeler.skinFacts { return skin.title }
-        return switch modeler.pickFacts {
-        case .face: "Face"
-        case .edge: "Edge"
-        case .vertex: "Point"
-        case .several: "Picked"
-        case .model: "Model"
+        switch subject(modeler) {
+        case .parts(let parts): parts.heading.kind
+        case .smooth: "Smooth body"
+        case .skin(let skin): skin.title
+        case .pick(.face): "Face"
+        case .pick(.edge): "Edge"
+        case .pick(.vertex): "Point"
+        case .pick(.several): "Picked"
+        case .pick(.model): modeler.openPart == nil ? "Model" : "Part"
         }
+    }
+
+    /// The heading over the values: a part by its name.
+    @MainActor static func heading(_ modeler: ModelerController) -> String {
+        if case .parts(let parts) = subject(modeler) { return parts.heading.title }
+        if !hasPick(modeler), let open = modeler.openPartNode { return "Part: \(open.name)" }
+        return title(modeler)
     }
 
     /// The muted name at the right of the header.
     @MainActor static func headerName(_ modeler: ModelerController) -> String? {
-        if let skin = modeler.skinFacts { return skin.note }
-        return switch modeler.pickFacts {
-        case .face(let f): f.name
-        case .edge(let e): e.name
-        case .vertex: nil
-        case .several(let s): ModelerPickFacts.countText(s)
-        case .model(let m):
-            m.faces == 0 && m.surfaces == 0 && m.smooth > 0 ? "Smooth"
-                : m.faces == 0 && m.surfaces > 0 ? (m.surfaces == 1 ? "1 surface" : "\(m.surfaces) surfaces")
-                : m.faces == 1 ? "1 face" : "\(m.faces) faces"
+        switch subject(modeler) {
+        case .parts(let parts): return parts.heading.note
+        case .smooth(let s): return s.picked
+        case .skin(let skin): return skin.note
+        case .pick(.face(let f)): return f.name
+        case .pick(.edge(let e)): return e.name
+        case .pick(.vertex): return nil
+        case .pick(.several(let s)): return ModelerPickFacts.countText(s)
+        case .pick(.model(let m)):
+            if let whole = modeler.wholeFacts { return whole.parts == 1 ? "1 part" : "\(whole.parts) parts" }
+            if m.faces == 0, m.surfaces == 0, m.smooth > 0 { return "Smooth" }
+            if m.faces == 0, m.surfaces > 0 { return m.surfaces == 1 ? "1 surface" : "\(m.surfaces) surfaces" }
+            return m.faces == 1 ? "1 face" : "\(m.faces) faces"
         }
     }
 
@@ -79,22 +115,21 @@ struct ModelerPickInspector: View {
         if let modeler = editorState.modeler {
             VStack(alignment: .leading, spacing: 0) {
                 if !Self.isEmpty(modeler) {
-                    PropertiesSubsection(id: "modelerPick", title: Self.title(modeler), note: Self.headerName(modeler),
+                    PropertiesSubsection(id: "modelerPick", title: Self.heading(modeler), note: Self.headerName(modeler),
                                          help: nil, isFirst: true) {
                         rows(modeler)
                     }
-                }
-                // One part or group picked whole: its hinge and how far it
-                // stands swung (`ModelerHingeRows`).
-                if ModelerHingeRows.row(modeler) != nil {
-                    PropertiesSubsection(id: "modelerHinge", title: "Hinge", note: ModelerHingeRows.row(modeler)?.name,
-                                         help: nil, isFirst: Self.isEmpty(modeler)) {
-                        ModelerHingeRows(controller: modeler)
+                    if hasDetails(modeler) {
+                        PropertiesFold(title: "Details", isOpen: $detailsOpen) { details(modeler) }
                     }
                 }
                 if Self.hasFinish(modeler), !Self.isEmpty(modeler) {
-                    PropertiesSubsection(id: "modelerFinish", title: "Finish", note: nil, help: nil, isFirst: false) {
-                        ModelerFinishInspector()
+                    if ModelerFinishInspector.isSet(modeler) {
+                        PropertiesSubsection(id: "modelerFinish", title: "Finish", note: nil, help: nil, isFirst: false) {
+                            ModelerFinishInspector()
+                        }
+                    } else {
+                        PropertiesFold(title: "Finish", isOpen: $finishOpen) { ModelerFinishInspector() }
                     }
                 }
                 if Self.hasUnits(modeler) {
@@ -108,25 +143,38 @@ struct ModelerPickInspector: View {
         }
     }
 
+    /// Whether Details and Finish are unfolded, kept from pick to pick.
+    static let detailsKey = "modeler.panel.details", finishKey = "modeler.panel.finish"
+    @AppStorage(Self.detailsKey) private var detailsOpen = false
+    @AppStorage(Self.finishKey) private var finishOpen = false
+
     private func rows(_ modeler: ModelerController) -> some View {
         let units = modeler.view.units
         return VStack(alignment: .leading, spacing: 2) {
-            if let skin = modeler.skinFacts {
+            switch Self.subject(modeler) {
+            case .parts(let parts):
+                partRows(parts, modeler)
+            case .smooth(let smooth):
+                smoothRows(smooth, modeler)
+            case .skin(let skin):
                 skinRows(skin, modeler)
-            } else {
-            switch modeler.pickFacts {
-            case .face(let f):
-                size("Width", f.width, .width, typeable: f.isFlat, modeler)
-                size("Height", f.height, .height, typeable: f.isFlat, modeler)
+            case .pick(.face(let f)):
+                size("Width", f.width, .width, modeler)
+                size("Height", f.height, .height, modeler)
                 readOnly("Area", ModelerPickFacts.areaText(f.area, units))
                 if let slope = f.slope { readOnly("Slope", ModelerPickFacts.slopeText(slope)) }
-            case .edge(let e):
-                size("Length", e.length, .length, typeable: e.isStraight, modeler)
-                readOnly("Ends", ModelerPickFacts.endsText(e, units))
+                actions(ModelerPickAction.face(isFlat: f.isFlat), modeler)
+            case .pick(.edge(let e)):
+                size("Length", e.length, .length, modeler)
                 softRows(modeler)
-            case .vertex(let v):
-                readOnly("Position", ModelerPickFacts.pointText(v.position, units))
-            case .several(let s):
+                actions(ModelerPickAction.edge(softened: modeler.pickedSoftening != nil,
+                                               softens: !modeler.pickedSoftenable.isEmpty), modeler)
+            case .pick(.vertex(let v)):
+                let at = (v.position, v.position)
+                ForEach(ModelerBoxValue.places, id: \.self) { place in
+                    boxValue(place, at, typeable: modeler.pointSettable.contains(place), modeler) { modeler.setPoint(place, to: $0) }
+                }
+            case .pick(.several(let s)):
                 if s.faces > 0 { readOnly("Faces", "\(s.faces)") }
                 if s.edges > 0 {
                     readOnly("Edges", "\(s.edges)")
@@ -134,19 +182,134 @@ struct ModelerPickInspector: View {
                     softRows(modeler)
                 }
                 if s.vertices > 0 { readOnly("Points", "\(s.vertices)") }
-            case .model(let m):
-                // A size is typed by pushing flat faces, which a smooth
-                // object has none of: it reads its size.
-                let typeable = m.faces > 0 || m.smooth == 0
-                size("Width", m.width, .width, typeable: typeable, modeler)
-                size("Depth", m.depth, .depth, typeable: typeable, modeler)
-                size("Height", m.height, .height, typeable: typeable, modeler)
+                if s.faces == 0, !modeler.pickedSoftenable.isEmpty {
+                    actions([modeler.pickedSoftening == nil ? .round : .makeSharp], modeler)
+                }
+            case .pick(.model(let m)):
+                if let whole = modeler.wholeFacts {
+                    ForEach(ModelerBoxValue.sizes, id: \.self) { value in
+                        readOnly(value.title, units.words(value.read((whole.low, whole.high))))
+                    }
+                } else {
+                    size("Width", m.width, .width, modeler)
+                    size("Depth", m.depth, .depth, modeler)
+                    size("Height", m.height, .height, modeler)
+                }
             }
-            }
-            if let finish = modeler.finishFacts { finishRows(finish, modeler) }
+            if modeler.partFacts == nil, let finish = modeler.finishFacts { finishRows(finish, modeler) }
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
+    }
+
+    /// Parts picked whole: how big, where they stand, how far a hinged one
+    /// is swung, and what people do to a part.
+    @ViewBuilder
+    private func partRows(_ parts: ModelerPartFacts, _ modeler: ModelerController) -> some View {
+        if let box = parts.box {
+            ForEach(ModelerBoxValue.allCases, id: \.self) { value in
+                boxValue(value, box, typeable: parts.settable.contains(value), modeler) { modeler.setPart(value, to: $0) }
+            }
+        }
+        ModelerHingeRows(controller: modeler)
+        if modeler.hingeSetting == nil { actions(parts.actions, modeler) }
+    }
+
+    /// A smooth body: how smooth, how big, and what suits the points, edges
+    /// or faces picked on it.
+    @ViewBuilder
+    private func smoothRows(_ smooth: ModelerSmoothFacts, _ modeler: ModelerController) -> some View {
+        level("Smoothness", smooth.level) { modeler.setSmoothness($0) }
+            .panelHelp("How round it is. 0 has flat sides, 4 is smoothest.")
+        ForEach(ModelerBoxValue.sizes, id: \.self) { value in
+            boxValue(value, (smooth.low, smooth.high), typeable: true, modeler) { modeler.setSmooth(value, to: $0) }
+        }
+        actions(ModelerPickAction.smooth(modeler.session.cagePick), modeler)
+    }
+
+    /// The buttons under the values: the right-click menu's own rows.
+    @ViewBuilder
+    private func actions(_ list: [ModelerPickAction], _ modeler: ModelerController) -> some View {
+        if !list.isEmpty {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible())], spacing: 6) {
+                ForEach(list, id: \.self) { action in
+                    Button { modeler.run(action) } label: {
+                        Text(action.title).lineLimit(1).minimumScaleFactor(0.85).frame(maxWidth: .infinity)
+                    }
+                    .controlSize(.small)
+                    .playtestControl(action.title.replacingOccurrences(of: "\u{2026}", with: ""), detail: "Properties")
+                }
+            }
+            .padding(.top, 6)
+        }
+    }
+
+    // MARK: Details
+
+    private func hasDetails(_ modeler: ModelerController) -> Bool {
+        switch Self.subject(modeler) {
+        case .parts: false
+        case .smooth: true
+        case .skin(let skin): skin.angle != nil || skin.softened != nil || unsetThickness(modeler)
+        case .pick(.edge): true
+        case .pick(.several): hasProfile(modeler)
+        case .pick: unsetThickness(modeler)
+        }
+    }
+
+    /// It can be given a thickness, and has none.
+    private func unsetThickness(_ modeler: ModelerController) -> Bool {
+        modeler.finishFacts.map { $0.thickness == nil } ?? false
+    }
+
+    @ViewBuilder
+    private func details(_ modeler: ModelerController) -> some View {
+        let units = modeler.view.units
+        VStack(alignment: .leading, spacing: 2) {
+            switch Self.subject(modeler) {
+            case .pick(.edge(let e)):
+                readOnly("Starts", ModelerPickFacts.pointText(e.start, units))
+                readOnly("Ends", ModelerPickFacts.pointText(e.end, units))
+                profileRow(modeler)
+            case .pick(.several):
+                profileRow(modeler)
+            case .smooth(let smooth):
+                level("Final Picture", smooth.finalLevel) { modeler.setSmoothness(view: nil, render: $0) }
+                    .panelHelp("How smooth it is in renders and exports.")
+            case .skin(let skin):
+                if let angle = skin.softened?.angle ?? skin.angle { readOnly("Crease", String(format: "%.1f\u{00B0}", angle)) }
+                if let bend = skin.softened?.bend ?? skin.bend { readOnly("Bend Change", "\(Int((bend * 100).rounded()))%") }
+            default:
+                EmptyView()
+            }
+            if unsetThickness(modeler) {
+                fineNumber("Thickness", nil, units, floor: nil, unset: "None") { modeler.setThickness($0) }
+            }
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
+    }
+
+    /// A softened corner has a profile, unless its round changes along it.
+    private func hasProfile(_ modeler: ModelerController) -> Bool {
+        modeler.pickedSoftening.map { !($0.shape == .round && $0.radii != nil) } ?? false
+    }
+
+    @ViewBuilder
+    private func profileRow(_ modeler: ModelerController) -> some View {
+        if hasProfile(modeler), let soft = modeler.pickedSoftening {
+            softNumber("Profile", soft.profile * 100, suffix: "%", step: 5, floor: 0, ceiling: 100, whole: true,
+                       shown: "\(Int((soft.profile * 100).rounded()))", read: nil) { v in
+                modeler.changePickedSoftening { $0.profile = v / 100 }
+            }
+            .panelHelp("How full the corner's curve is. 50 is a true round.")
+        }
+    }
+
+    /// 0 to 4, how finely a smooth body is rounded.
+    private func level(_ label: String, _ now: Int, land: @escaping (Int) -> Void) -> some View {
+        softNumber(label, Double(now), suffix: "of \(ModelerCage.maxLevel)", step: 1, floor: 0,
+                   ceiling: Double(ModelerCage.maxLevel), whole: true, shown: "\(now)", read: nil) { land(Int($0.rounded())) }
     }
 
     /// Picked curves and surfaces: how big, and how the surfaces meet along
@@ -154,12 +317,14 @@ struct ModelerPickInspector: View {
     @ViewBuilder
     private func skinRows(_ skin: ModelerSkinFacts, _ modeler: ModelerController) -> some View {
         let units = modeler.view.units
-        if let p = skin.position { readOnly("Position", ModelerPickFacts.pointText(p, units)) }
+        if let p = skin.position {
+            ForEach(ModelerBoxValue.places, id: \.self) { readOnly($0.title, units.words($0.read((p, p)))) }
+        }
         if let l = skin.length { readOnly("Length", units.words(l)) }
         if let a = skin.area { readOnly("Area", ModelerPickFacts.areaText(a, units)) }
         if skin.softens { softSeamRows(skin.softened, modeler) }
         // Once it is softened the round is what meets them.
-        if let angle = skin.angle, skin.softened == nil {
+        if skin.angle != nil, skin.softened == nil {
             VideoKit.DropdownRow(
                 label: "Meets", value: skin.meeting?.word.capitalized ?? "Several",
                 choices: ModelerSkin.Meeting.allCases.map { way in
@@ -169,28 +334,26 @@ struct ModelerPickInspector: View {
                 })
             .panelReadout(skin.meeting?.word.capitalized ?? "Several")
             .playtestField("Modeler Meets")
-            readOnly("Crease", String(format: "%.1f\u{00B0}", angle))
-            readOnly("Bend Change", "\(Int(((skin.bend ?? 0) * 100).rounded()))%")
         }
     }
 
-    /// The picked edges' softening (Bevel, `ModelerController+Bevel`):
-    /// Sharp, Round or Bevel, and once soft its size, a bevel's steps and
-    /// the profile. Each change is one undo.
+    /// The picked edges' softening once they have one (Round, or Bevel,
+    /// `ModelerController+Bevel`): Sharp, Round or Bevel, its size, a
+    /// bevel's steps (its profile is under Details). Each change is one undo. A sharp edge
+    /// shows none of it: the Round button starts it.
     @ViewBuilder
     private func softRows(_ modeler: ModelerController) -> some View {
-        if !modeler.pickedSoftenable.isEmpty {
-            let soft = modeler.pickedSoftening
+        if let soft = modeler.pickedSoftening {
             VideoKit.DropdownRow(
-                label: "Soften", value: soft?.shape.title ?? "Sharp",
+                label: "Corner", value: soft.shape.title,
                 choices: [
-                    .item("Sharp", isOn: soft == nil) { modeler.softenPicked(nil) },
-                    .item("Round", isOn: soft?.shape == .round) { modeler.softenPicked(shape: .round) },
-                    .item("Bevel", isOn: soft?.shape == .bevel) { modeler.softenPicked(shape: .bevel) },
+                    .item("Sharp", isOn: false) { modeler.softenPicked(nil) },
+                    .item("Round", isOn: soft.shape == .round) { modeler.softenPicked(shape: .round) },
+                    .item("Bevel", isOn: soft.shape == .bevel) { modeler.softenPicked(shape: .bevel) },
                 ])
-            .panelReadout(soft?.shape.title ?? "Sharp")
+            .panelReadout(soft.shape.title)
             .playtestField("Modeler Soften")
-            if let soft, soft.shape == .round, let edge = soft.radii {
+            if soft.shape == .round, let edge = soft.radii {
                 radiusRows(edge, matches: soft.matchesBend == true, modeler) { radii, matches in
                     modeler.changePickedSoftening { s in
                         s.size = radii.map(\.radius).max() ?? s.size
@@ -198,7 +361,7 @@ struct ModelerPickInspector: View {
                         s.matchesBend = matches ? true : nil
                     }
                 }
-            } else if let soft {
+            } else {
                 softNumber("Size", Double(soft.size) / modeler.view.units.unit.metres, suffix: modeler.view.units.fieldMark,
                            step: modeler.view.units.unit == .metres ? 0.01 : 1,
                            floor: 0.0001 / modeler.view.units.unit.metres, ceiling: nil, whole: false,
@@ -217,10 +380,6 @@ struct ModelerPickInspector: View {
                         let r = soft.size
                         modeler.changePickedSoftening { $0.radii = Self.changing(r) }
                     }
-                }
-                softNumber("Profile", soft.profile * 100, suffix: "%", step: 5, floor: 0, ceiling: 100, whole: true,
-                           shown: "\(Int((soft.profile * 100).rounded()))", read: nil) { v in
-                    modeler.changePickedSoftening { $0.profile = v / 100 }
                 }
             }
         }
@@ -242,8 +401,6 @@ struct ModelerPickInspector: View {
             radiusRows(soft.radii, matches: soft.meets == .curvature, modeler) { radii, matches in
                 modeler.softenSeam(radii, matches ? .curvature : .tangent)
             }
-            readOnly("Crease", String(format: "%.1f\u{00B0}", soft.angle))
-            readOnly("Bend Change", "\(Int((soft.bend * 100).rounded()))%")
         }
     }
 
@@ -298,20 +455,21 @@ struct ModelerPickInspector: View {
             if finish.thickness == nil { fineNumber("Depth", finish.depth, units, floor: 0) { modeler.setCuts(.init(depth: $0)) } }
             if let lo = finish.narrowest, let hi = finish.widest { readOnly("Measures", units.fineSpan(lo, hi)) }
         }
-        fineNumber("Thickness", finish.thickness ?? 0, units, floor: nil) { modeler.setThickness($0) }
+        if let thickness = finish.thickness { fineNumber("Thickness", thickness, units, floor: nil) { modeler.setThickness($0) } }
     }
 
     /// A few millimetres on a body metres long: in millimetres, or inches in
     /// an imperial model, whatever the model's own unit is.
-    private func fineNumber(_ label: String, _ metres: Double?, _ units: ModelerUnits, floor: Double?, land: @escaping (Double) -> Void) -> some View {
+    private func fineNumber(_ label: String, _ metres: Double?, _ units: ModelerUnits, floor: Double?,
+                            unset: String? = nil, land: @escaping (Double) -> Void) -> some View {
         let per = units.fineMetres, step = units.unit.isImperial ? 0.0625 : 0.5
         let shown = metres.map(units.fine)
         return VideoKit.FieldRow(label: label) {
             PanelNumberField(
-                showing: shown.map(NumberBox.Showing.number) ?? .standIn(MixedValue.text),
+                showing: shown.map(NumberBox.Showing.number) ?? .standIn(unset ?? MixedValue.text),
                 label: label,
                 leading: "",
-                suffix: units.fineMark,
+                suffix: shown == nil && unset != nil ? nil : units.fineMark,
                 width: .flexible(least: 60),
                 floor: floor.map { CGFloat($0 / per) },
                 playtest: (label, "Modeler"),
@@ -329,7 +487,7 @@ struct ModelerPickInspector: View {
                 })
             .frame(maxWidth: .infinity)
         }
-        .panelReadout(shown.map { "\($0) \(units.fineMark)" } ?? "Mixed")
+        .panelReadout(shown.map { "\($0) \(units.fineMark)" } ?? unset ?? "Mixed")
         .playtestField("Modeler \(label)")
     }
 
@@ -409,17 +567,36 @@ struct ModelerPickInspector: View {
         .playtestField("Modeler \(label)")
     }
 
-    /// A size you type over, in the model's unit (`ModelerUnits`): a bare
-    /// number is in it, 2' or 300mm convert. A round face's or a curved
-    /// edge's reads only.
-    @ViewBuilder
-    private func size(_ label: String, _ metres: Double, _ dimension: ModelerPickFacts.Dimension, typeable: Bool,
+    /// A size of the pick, typed over where some number lands
+    /// (`ModelerPickFacts.sizable`): a round face's or a curved edge's is
+    /// plain text.
+    private func size(_ label: String, _ metres: Double, _ dimension: ModelerPickFacts.Dimension,
                       _ modeler: ModelerController) -> some View {
+        length(label, metres, typeable: modeler.sizable.contains(dimension), floor: 0.001, modeler) {
+            modeler.setSize(dimension, to: $0)
+        }
+    }
+
+    /// A size or place read off a box (a part, a smooth body, a point).
+    private func boxValue(_ value: ModelerBoxValue, _ box: (Vec3, Vec3), typeable: Bool, _ modeler: ModelerController,
+                          land: @escaping (Double) -> Void) -> some View {
+        length(value.title, value.read(box), typeable: typeable, floor: value.isSize ? 0.001 : nil, modeler, land: land)
+    }
+
+    /// A length in the model's unit (`ModelerUnits`): a bare number is in
+    /// it, 2' or 300mm convert.
+    @ViewBuilder
+    private func length(_ label: String, _ metres: Double, typeable: Bool, floor: Double?, _ modeler: ModelerController,
+                        land: @escaping (Double) -> Void) -> some View {
         let units = modeler.view.units
         // The box holds the unit's number (inches, in feet and inches, so an
         // arrow steps an inch); what it shows is the unit's own spelling.
         let per = units.unit.metres
         let shown = units.number(metres)
+        let set: (Double) -> Void = { next in
+            guard next.isFinite, abs(next - metres) > 0.0005 else { return }
+            land(next)
+        }
         if typeable {
             VideoKit.FieldRow(label: label) {
                 PanelNumberField(
@@ -430,18 +607,18 @@ struct ModelerPickInspector: View {
                     leading: "",
                     suffix: units.fieldMark,
                     width: .flexible(least: 60),
-                    floor: CGFloat(0.001 / per),
+                    floor: floor.map { CGFloat($0 / per) },
                     playtest: (label, "Modeler"),
                     stepEach: { direction, coarse in
                         let step = units.unit == .feetAndInches ? (coarse ? 0.3048 : 0.0254)
                             : units.unit == .metres ? (coarse ? 1 : 0.1) : per * (coarse ? 10 : 1)
-                        land(metres + Double(direction) * step, was: metres, dimension, modeler)
+                        set(metres + Double(direction) * step)
                     },
                     spell: { units.number(Double($0) * per) },
                     look: .well,
                     read: { text in units.length(text).map { CGFloat($0 / per) } },
                     land: { typed in
-                        land(Double(typed) * per, was: metres, dimension, modeler)
+                        set(Double(typed) * per)
                         return nil
                     })
                 .frame(maxWidth: .infinity)
@@ -452,11 +629,42 @@ struct ModelerPickInspector: View {
             readOnly(label, units.words(metres))
         }
     }
+}
 
-    private func land(_ metres: Double, was: Double, _ dimension: ModelerPickFacts.Dimension,
-                      _ modeler: ModelerController) {
-        guard metres.isFinite, abs(metres - was) > 0.0005 else { return }
-        modeler.setSize(dimension, to: metres)
+/// A section of the pane folded to its name until it is opened, and drawn
+/// like its neighbours once it is.
+struct PropertiesFold<Content: View>: View {
+    let title: String
+    @Binding var isOpen: Bool
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(VideoKit.Palette.line)
+                .frame(height: 1)
+                .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+                .padding(.vertical, 6)
+            Button { isOpen.toggle() } label: {
+                HStack(spacing: 6) {
+                    Text(title)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.primary)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(VideoKit.Palette.faint)
+                        .rotationEffect(.degrees(isOpen ? 90 : 0))
+                }
+                .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+                .frame(minHeight: 20)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isOpen ? "Open" : "Folded")
+            .playtestControl(title, detail: isOpen ? "open" : "folded")
+            if isOpen { content }
+        }
     }
 }
 
@@ -465,27 +673,44 @@ struct ModelerPickInspector: View {
 struct ModelerFinishInspector: View {
     @Environment(EditorState.self) private var editorState
 
+    /// The surface of the one curve surface, panel or face picked, as the
+    /// model's file names it.
+    @MainActor private static func surface(_ modeler: ModelerController) -> String? {
+        if let skin = modeler.skinFacts {
+            return skin.panel.map { modeler.surfaceName("Panel", $0) } ?? skin.surface.map { modeler.surfaceName("Surface", $0) }
+        }
+        if modeler.partFacts == nil, modeler.smoothFacts == nil, case .face(let f) = modeler.pickFacts { return modeler.surfaceName("Face", f.id) }
+        return nil
+    }
+
+    /// Something is already set on this very thing (not the whole model's
+    /// finish showing through), so the section stands open.
+    @MainActor static func isSet(_ modeler: ModelerController) -> Bool {
+        guard let id = modeler.layerID, let model = modeler.editor?.document?.layer(id: id)?.model else { return false }
+        if let surface = surface(modeler) {
+            return model.ownMaterial(for: surface) != nil || model.screen(for: surface) != nil
+        }
+        if let mine = modeler.partSurfaces(model) { return mine.contains { model.ownMaterial(for: $0) != nil } }
+        return model.worn?.isEmpty == false
+    }
+
     var body: some View {
         if let modeler = editorState.modeler, let id = modeler.layerID,
            let layer = editorState.document?.layer(id: id), let model = layer.model {
+            let units = modeler.view.units
             VStack(alignment: .leading, spacing: 2) {
-                if let surface = modeler.skinFacts.flatMap({ f in f.panel.map { "Panel\($0)" } ?? f.surface.map { "Surface\($0)" } }) {
+                if let surface = Self.surface(modeler) {
                     ModelMaterialRow(layer: id, model: model, surface: surface)
-                    ModelerFinishRows(layer: id, model: model, surface: surface, units: modeler.view.units)
-                    ModelerPatternRows(layer: id, model: model, surface: surface, units: modeler.view.units)
+                    ModelerFinishRows(layer: id, model: model, surface: surface, units: units)
+                    ModelerPatternRows(layer: id, model: model, surface: surface, units: units)
+                    if surface.hasPrefix("Face") { shows(layer: id, model: model, surface: surface) }
+                } else if let mine = modeler.partSurfaces(model) {
+                    // A part's own surfaces and no one else's.
+                    ModelPartMaterialRow(layer: id, model: model, surfaces: mine)
                 } else {
-                switch modeler.pickFacts {
-                case .face(let f):
-                    let surface = "Face\(f.id)"
-                    ModelMaterialRow(layer: id, model: model, surface: surface)
-                    ModelerFinishRows(layer: id, model: model, surface: surface, units: modeler.view.units)
-                    ModelerPatternRows(layer: id, model: model, surface: surface, units: modeler.view.units)
-                    shows(layer: id, model: model, surface: surface)
-                default:
                     ModelMaterialRow(layer: id, model: model, surface: nil, saysSeveral: true)
-                    ModelerFinishRows(layer: id, model: model, surface: nil, units: modeler.view.units)
-                    ModelerPatternRows(layer: id, model: model, surface: nil, units: modeler.view.units)
-                }
+                    ModelerFinishRows(layer: id, model: model, surface: nil, units: units)
+                    ModelerPatternRows(layer: id, model: model, surface: nil, units: units)
                 }
             }
             .padding(.horizontal, EditorChromeLayout.panelEdgeInset)

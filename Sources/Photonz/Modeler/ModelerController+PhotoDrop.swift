@@ -16,7 +16,7 @@ extension ModelerController {
         switch ModelerPhotoDrop.target(hitFace: hit, pickedFaces: picked, hasModel: model != nil) {
         case .blueprint: return false
         case .model: surface = nil
-        case .face(let f): surface = "Face\(f)"
+        case .face(let f): surface = surfaceName("Face", f)
         }
         guard let layerID, let model else { return false }
         let (material, change) = ModelerPhotoDrop.dressing(model, photo: url.path, surface: surface)

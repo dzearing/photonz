@@ -1,9 +1,11 @@
 import PhotonzCore
 import SwiftUI
 
-/// Properties' Hinge section for one part or group picked whole
-/// (`ModelerController+Hinge.swift`): Set Hinge, then Swing in degrees about
-/// it, one undo step each. Positive opens anticlockwise seen from the
+/// The hinge rows of one part or group picked whole
+/// (`ModelerController+Hinge.swift`): while Set Hinge waits for its two
+/// clicks, which one it wants; once it has a hinge, Swing in degrees about
+/// it, one undo step. A part with none shows neither: Set Hinge is a button
+/// under its values. Positive opens anticlockwise seen from the
 /// hinge's second point, the agent's key_part rule.
 struct ModelerHingeRows: View {
     let controller: ModelerController
@@ -31,28 +33,10 @@ struct ModelerHingeRows: View {
                                 .playtestControl("Cancel Hinge")
                         }
                     }
-                } else {
-                    VideoKit.FieldRow(label: "Hinge") {
-                        HStack(spacing: 6) {
-                            Text(row.pivot == nil ? "None" : "Set")
-                                .font(.system(size: 12))
-                                .foregroundStyle(row.pivot == nil ? .secondary : .primary)
-                                .panelReadout(row.pivot == nil ? "None" : "Set")
-                                .playtestField("Modeler Hinge")
-                            Spacer(minLength: 4)
-                            Button(row.pivot == nil ? "Set Hinge…" : "Move Hinge…") { controller.beginHinge(row.id) }
-                                .controlSize(.small)
-                                .disabled(!controller.partTree.isEditable(row.id))
-                                .playtestControl("Set Hinge", detail: row.name)
-                        }
-                    }
-                    if row.pivot != nil {
-                        swingField(row)
-                    }
+                } else if row.pivot != nil {
+                    swingField(row)
                 }
             }
-            .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
-            .padding(.vertical, 6)
         }
     }
 

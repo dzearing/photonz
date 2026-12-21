@@ -48,7 +48,7 @@ extension ModelerController {
             setPositioningPattern(false)
             return false
         }
-        let surface = "Face\(face)"
+        let surface = surfaceName("Face", face)
         // The face's own pattern, else the whole model's that it shows.
         guard model.pattern(for: surface) != nil else {
             say("No pattern on this face")

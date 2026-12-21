@@ -141,7 +141,7 @@ extension PlaytestMemory {
         case .ask:
             [AskLocalModel.builtInChoiceKey, AskLocalModel.choiceKey, AskRuntime.settingKey]
         case .modelling:
-            [ModelerController.navigationKey]
+            [ModelerController.navigationKey, ModelerPickInspector.detailsKey, ModelerPickInspector.finishKey]
         }
     }
 }

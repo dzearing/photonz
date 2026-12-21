@@ -1168,6 +1168,8 @@ final class ModelerSceneNSView: SCNView {
         // A part standing whole: it is picked, and Delete takes it.
         if let part = controller.partUnder(r) {
             if !controller.pickedParts.contains(part.id) { controller.pickPart(part.id) }
+            for action in controller.partFacts?.actions ?? [] { menu.addItem(actionItem(action)) }
+            if !menu.items.isEmpty { menu.addItem(.separator()) }
             menu.addItem(deleteItem())
             controller.activate(pane)
             return menu
@@ -1187,6 +1189,12 @@ final class ModelerSceneNSView: SCNView {
             bevel.keyEquivalentModifierMask = []
             bevel.target = self
             bevel.representedObject = edge
+            if session.body.softening(of: edge) == nil {
+                let round = NSMenuItem(title: ModelerPickAction.round.title, action: #selector(roundFromMenu(_:)), keyEquivalent: "")
+                round.target = self
+                round.representedObject = edge
+                menu.addItem(round)
+            }
             menu.addItem(bevel)
             if session.body.softening(of: edge) != nil {
                 let sharp = NSMenuItem(title: "Make Sharp", action: #selector(makeSharpFromMenu(_:)), keyEquivalent: "")
@@ -1261,6 +1269,16 @@ final class ModelerSceneNSView: SCNView {
                 menu.addItem(blendItem)
             }
         } else if let face = session.picker.surface(along: r)?.face, case .plane? = session.body.faces[face]?.surface {
+            // What people do most to a face, first.
+            for (action, tool) in [(ModelerPickAction.pushPull, ModelerTool.pushPull), (.offset, .offset)] {
+                let row = NSMenuItem(title: action.title, action: #selector(faceActionFromMenu(_:)),
+                                     keyEquivalent: tool.letter.map { String($0) } ?? "")
+                row.keyEquivalentModifierMask = []
+                row.target = self
+                row.representedObject = [action.rawValue, String(face)]
+                menu.addItem(row)
+            }
+            menu.addItem(.separator())
             let item = NSMenuItem(title: ModelerTool.followPath.title, action: #selector(followPathFromMenu(_:)),
                                   keyEquivalent: ModelerTool.followPath.letter.map { String($0) } ?? "")
             item.keyEquivalentModifierMask = []
@@ -1328,6 +1346,34 @@ final class ModelerSceneNSView: SCNView {
     }
 
     @objc private func deleteFromMenu(_ sender: NSMenuItem) { controller.deletePicked() }
+
+    /// A row for one of the pick's actions, as its button in Properties.
+    private func actionItem(_ action: ModelerPickAction) -> NSMenuItem {
+        let item = NSMenuItem(title: action.title, action: #selector(pickActionFromMenu(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = action.rawValue
+        return item
+    }
+
+    @objc private func pickActionFromMenu(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let action = ModelerPickAction(rawValue: raw) else { return }
+        controller.run(action)
+    }
+
+    /// Push Pull or Offset on the face under the menu.
+    @objc private func faceActionFromMenu(_ sender: NSMenuItem) {
+        guard let pair = sender.representedObject as? [String], pair.count == 2, let action = ModelerPickAction(rawValue: pair[0]),
+              let face = Int(pair[1]) else { return }
+        controller.change { $0.pickExactly([.face(face)]) }
+        controller.run(action)
+    }
+
+    /// Round on the edge under the menu, or the picked edges when it is one.
+    @objc private func roundFromMenu(_ sender: NSMenuItem) {
+        guard let edge = sender.representedObject as? Int else { return }
+        if !controller.pickedSoftenable.contains(edge) { controller.change { $0.pickExactly([.edge(edge)]) } }
+        controller.run(.round)
+    }
 
     /// The right-click rows on a smooth object: its cage's commands, live
     /// when the pick suits them, with their keys, and its smoothness.

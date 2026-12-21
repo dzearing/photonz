@@ -180,6 +180,14 @@
    "reads": "4 mm"
   },
   {
+   "do": "press",
+   "control": "Details"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
    "do": "focus",
    "field": "Thickness"
   },

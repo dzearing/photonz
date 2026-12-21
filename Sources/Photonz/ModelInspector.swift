@@ -122,7 +122,49 @@ struct ModelMaterialRow: View {
     }
 }
 
+/// Finish on the parts picked in the modelling view: every surface of theirs
+/// at once, and nothing else of the model.
+struct ModelPartMaterialRow: View {
+    @Environment(EditorState.self) private var editorState
+    let layer: UUID
+    let model: ModelContent
+    let surfaces: [String]
+
+    var body: some View {
+        let own = Set(surfaces.map { model.ownMaterial(for: $0) })
+        let whole = model.material(for: nil)
+        let unset = whole == nil ? "As Made" : "Same as Model"
+        let current = own.count == 1 ? own.first.flatMap { $0 } : nil
+        let swatches = MaterialSwatches.shared
+        VideoKit.DropdownRow(
+            label: "Finish", value: own.count > 1 ? "Several" : current?.title ?? unset,
+            choices: [.item(unset, isOn: own == [nil]) {
+                editorState.setModelMaterial(layer: layer, surfaces: surfaces, material: nil)
+            }] + NaturalMaterial.Family.allCases.flatMap { family -> [VideoKit.Choice] in
+                [.divider, .heading(family.title)]
+                    + NaturalMaterial.allCases.filter { $0.family == family }.map { material in
+                        .item(material.title, isOn: current == material, image: swatches.image(for: material)) {
+                            editorState.setModelMaterial(layer: layer, surfaces: surfaces, material: material)
+                        }
+                    }
+            })
+        .panelReadout(own.count > 1 ? "Several" : current?.title ?? unset)
+        .playtestField("Model Material")
+        .panelHelp("What this part is made of. The rest of the model keeps its own.")
+    }
+}
+
 extension EditorState {
+
+    /// Dresses every one of `surfaces` in `material`, or takes theirs off,
+    /// as one undo step.
+    func setModelMaterial(layer: UUID, surfaces: [String], material: NaturalMaterial?) {
+        guard var model = document?.layer(id: layer)?.model else { return }
+        let before = model
+        for surface in surfaces { model.wear(material, on: surface) }
+        guard model != before else { return }
+        perform { $0.updateLayer(id: layer) { $0.model = model } }
+    }
 
     /// Dresses `surface` of the model `layer` (the whole model with nil) in
     /// `material`, or takes it off, as one undo step.

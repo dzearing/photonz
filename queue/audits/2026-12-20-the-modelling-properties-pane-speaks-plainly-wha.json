@@ -1,0 +1,107 @@
+{
+  "feature": "The modelling view's Properties says what is picked, in plain words",
+  "epic": "modeling",
+  "summary": "Pick an edge, a face, a part, a smooth body or nothing while modelling and Properties names it (Edge, Face, Part: Left Door, Smooth body, Model), shows only the few values that matter in the document's units, takes a typed value where the model can change (one undo step each, plain text where it cannot), and offers two or three buttons that match the right-click menu. An edge's end points and other rare values are folded under Details; Finish is folded until one is set.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Checked in the probe on a 4 by 3 by 2 m box with a part called Left Door, on a box made smooth, and on the sports car (347 part rows, a video), in dark and light.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Draw a box, choose Layer > Model a Solid and click one of its edges: Edge, its Length, Divide and Round.",
+      "shot": "2026-12-20-modeler-properties-after-box-edge-sc.png"
+    },
+    {
+      "do": "Click Round, then the Details arrow: Corner, Size and Radius are above, Starts, Ends and Profile below.",
+      "shot": "2026-12-20-modeler-properties-after-edge-round-light-sc.png"
+    },
+    {
+      "do": "Click a flat side: Face, Width, Height, Area, Push Pull and Offset.",
+      "shot": "2026-12-20-modeler-properties-after-box-face-sc.png"
+    },
+    {
+      "do": "Click Push Pull, type 0.5 and press Return: that side comes out half a metre.",
+      "shot": "2026-12-20-modeler-properties-after-face-pushed-sc.png"
+    },
+    {
+      "do": "Click a part: Part: Left Door with its size and place. Type 1.5 in Width and press Return, then Cmd Z.",
+      "shot": "2026-12-20-modeler-properties-after-box-part-sc.png"
+    },
+    {
+      "do": "Make a box smooth and click it: Smooth body. Type 4 in Smoothness.",
+      "shot": "2026-12-20-modeler-properties-after-smooth-sc.png"
+    },
+    {
+      "do": "Open the sports car to model, find Door L and click its row: Group: Door L, 8 parts, 1.296 by 0.484 by 0.763 m.",
+      "shot": "2026-12-20-modeler-properties-after-car-door-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Is there any word left in the panel you could not explain to someone who has never modelled?",
+    "X and Y are a part's middle, and Off Ground is how high its underside is. Is that how you think of where a part stands?",
+    "Are Edit Part, Set Hinge and Make Component the right three buttons for a part, or would Move be more use than one of them?",
+    "Typing one size of a part stretches it that way, except round parts, which grow evenly. Is that what you expected?",
+    "Is Details the right home for an edge's end points and a smooth body's thickness?"
+  ],
+  "before": {
+    "note": "Every field the old panel showed, and whether a first-time person could explain it.",
+    "nothing, box": {
+      "shot": "2026-12-20-modeler-properties-before-box-nothing-sc.png",
+      "fields": [
+        "Model, Width, Depth, Height: clear, but the size was the loose box's alone, without the door",
+        "Finish As Made: unclear",
+        "Units, Precision: clear"
+      ]
+    },
+    "edge": {
+      "shot": "2026-12-20-modeler-properties-before-box-edge-sc.png",
+      "fields": [
+        "Length: clear",
+        "Ends 2, 1.5, 0 to 2, 1.5, 2 m: could not explain",
+        "Soften Sharp: could not explain"
+      ]
+    },
+    "face": {
+      "shot": "2026-12-20-modeler-properties-before-box-face-sc.png",
+      "fields": [
+        "Width, Height, Area: clear",
+        "Finish As Made: unclear",
+        "Shows Nothing: could not explain"
+      ]
+    },
+    "part": {
+      "shot": "2026-12-20-modeler-properties-before-box-part-sc.png",
+      "fields": [
+        "Model, 4 by 3 by 2: wrong, that is the box and not the door picked",
+        "Hinge None: unclear, with no size or place for the door"
+      ]
+    },
+    "smooth body": {
+      "shot": "2026-12-20-modeler-properties-before-smooth-sc.png",
+      "fields": [
+        "Model, Smooth: unclear",
+        "Width, Depth, Height: clear, but could not be typed",
+        "Thickness 0 mm: could not explain",
+        "Finish As Made: unclear"
+      ]
+    },
+    "nothing, sports car": {
+      "shot": "2026-12-20-modeler-properties-before-car-nothing-sc.png",
+      "fields": [
+        "Units and Precision only: nothing about the car"
+      ]
+    },
+    "part, sports car": {
+      "shot": "2026-12-20-modeler-properties-before-car-door-sc.png",
+      "fields": [
+        "Hinge None, Units: nothing about the door's size or place"
+      ]
+    }
+  },
+  "rough": [
+    "Opening the sports car to model still holds the app for 41 seconds, as it did before this change, and the first edit after opening it lands about 47 seconds later: every cut panel is worked out again. Added to the open task cutting-a-panel-and-letting-go-of-a-drag-on-a-cu.",
+    "With parts in the model and nothing picked, its whole size is plain text. Pick the parts to size them.",
+    "A round face reads Width and Height rather than a diameter, as plain text. Kept in this task's log.",
+    "A part's Finish picks a material only. Colour, gloss and patterns are set per face or for the whole model. Kept in this task's log.",
+    "Picking the car's whole Body group (99 parts) takes 0.7 seconds. A single door takes 0.1.",
+    "The mock page pages/modeler.html gained the section 'Properties, one panel per pick' in this task and the app matches it, except that the mock draws a fold arrow beside each heading and the app does not yet: the-sections-inside-properties-fold-like-the-moc covers it."
+  ]
+}
