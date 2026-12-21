@@ -500,6 +500,13 @@ stream"); task `music-comes-as-stems-drums-bass-chords-lead-and`, study in
   only while splitting and lets it go. A part more than 30 dB under the take
   gets no file of its own and goes into the chords and pads, and so does what
   the separation left out, so the files add up exactly.
+* **Why not DeFormer (2026-12-21).** Meta's 12-part model (piano, guitars,
+  winds, strings and more) is CC BY-NC 4.0, code and weights both, read at
+  Meta's own repository and model card. People make commercial videos with
+  Photonz, and a port of the code could not live in this MIT repository, so it
+  was turned down on the licence and never run. The community ports use the
+  same weights. What would change the answer:
+  `queue/audits/2026-12-21-deformer-stems-licence.json`.
 * **How it is installed.** Its weights (168 MB, `MusicModelPlan.stems`,
   pinned revision) and four small MIT packages (`stemsPackages`) are added to
   the music tools with a stamp of their own (`stems-installed.txt`), so a

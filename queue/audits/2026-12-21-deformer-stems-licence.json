@@ -1,0 +1,49 @@
+{
+  "feature": "DeFormer for finer stems: not adopted, because of its licence",
+  "epic": "video-audio",
+  "task": "find-out-whether-meta-s-deformer-can-split-our-m",
+  "summary": "Meta's DeFormer splits a song into twelve parts, but Meta allows it for non-commercial use only, code and weights both, so Photonz should not ship it. Music keeps the four parts it has today: drums, bass, chords and pads, lead and voices. The check stopped at the licence, so DeFormer was never run and nothing here says how it sounds on our music.",
+  "setup": "Nothing was built or changed in the app. Licence read on 2026-12-21 at Meta's own pages: github.com/facebookresearch/DeFormer (LICENSE, commit 4799017) and huggingface.co/facebook/DeFormer (LICENSE and model card, revision 5e8783c). The two LICENSE files are identical.",
+  "switched": {},
+  "try": [
+    { "do": "Open https://huggingface.co/facebook/DeFormer and read the License section: the weights are CC BY-NC 4.0." },
+    { "do": "Open https://github.com/facebookresearch/DeFormer/blob/main/LICENSE and read Section 2(a)(1): copying, sharing and adapting are allowed for NonCommercial purposes only." },
+    { "do": "In Photonz Dev, open a video with generated music and click the arrow on the music's track to see the four parts there today." }
+  ],
+  "evaluate": [
+    "Do you agree that a non-commercial licence rules this out for Photonz, given that people make ads and product reels with it?",
+    "Which part do you most want to pull out on its own: piano, guitars, strings or winds?"
+  ],
+  "licence": {
+    "code": "CC BY-NC 4.0 (the repository's LICENSE, and its README says the same)",
+    "weights": "CC BY-NC 4.0 for all four checkpoints (S, M, paper, paper + adversarial)",
+    "mayPhotonzShipIt": "Not on terms that fit the app. The licence permits copying, sharing and adapting only when the use is not primarily intended for commercial advantage. Photonz itself is free, so handing the weights out might pass, but the people using it make ads and product reels, and that use would not be covered. We tell people today that they may use their generated music in commercial videos.",
+    "mayWePortIt": "Not into this repository as it stands. An MLX port made from Meta's code would be adapted material that stays non-commercial, and Photonz is MIT, which promises everyone commercial use.",
+    "access": "The model card asks for an access form (legal name, date of birth, employer). On 2026-12-21 Hugging Face listed the model as not gated, and a header-only request for the small checkpoint, not signed in, was answered with a download link. Nothing was downloaded and no form was submitted. Being easy to fetch does not change the licence.",
+    "communityVersions": "The ports found (jake-101/deformer-stems for Apple silicon, mryolkis/deformer, openmirlab/deformer-infer) run Meta's weights, so the same limit applies. allyourlulz-ops/deformer-cleanroom is MIT but has no trained weights, so it cannot split anything yet.",
+    "standing": "This is a plain reading of the licence, not legal advice."
+  },
+  "metaReports": {
+    "note": "Meta's own numbers on its own test sets, not checked here and not about our music. Mean cSDR in dB, higher is better.",
+    "parts": "drums, bass, vocals, piano, acoustic guitar, electric guitar, wind, pitched percussion, keys, sitar, sound effects, strings",
+    "internalSet": "paper model 6.56, S 7.36, M 7.88",
+    "moisesDB": "paper model 4.40, S 4.93, M 5.29",
+    "weakestOnMoisesDB_M": "pitched percussion 0.33, sound effects 0.66, keys 1.89, strings 2.36, piano 3.11 (drums 12.26, bass 13.55)",
+    "size": "S 46.0M parameters, 184 MB; M 152.5M, 610 MB"
+  },
+  "alternatives": {
+    "htdemucs_6s": "MIT, adds guitar and piano. Already measured on 2026-12-03 on 4 of our takes and worse than today's split on every count; its own authors say the piano is not working great. Those takes were energetic, dark epic, dubstep and emotional epic, so a take led by piano or guitar has not been tried (queue/audits/2026-12-03-music-comes-as-stems.json).",
+    "bsRoformerSW": "Six parts with guitar and piano, passed around by the community. Copies carry different licences (MIT, other, unknown) and the bs-roformer-infer README says it has not verified who trained it, so there is no licence to rely on.",
+    "search": "A quick look, not a survey. It found no model with more than four parts, trained weights and a clear licence for commercial use, other than htdemucs_6s."
+  },
+  "whatWouldChangeTheAnswer": [
+    "Meta releases the weights under a licence that allows commercial use, or grants Photonz permission in writing.",
+    "Somebody publishes trained weights for the same kind of model under MIT, Apache or similar. The MIT clean-room code exists, and a large CC BY 4.0 set of separate parts to train on (SPDMX, arxiv.org/abs/2611.09140) was published in November 2026.",
+    "You decide you want it for personal, non-commercial use only. That would be a different feature with its own terms to accept, and the comparison on our music would come first."
+  ],
+  "rough": [
+    "Not measured, because the task stops at the licence: leakage between parts, how closely the parts add back to the take, empty parts, speed and memory on this Mac.",
+    "There is no listening pack, for the same reason.",
+    "Finer remixing is still not possible: piano, guitars, strings and winds stay together in the chords and lead parts."
+  ]
+}

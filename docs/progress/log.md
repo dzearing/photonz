@@ -25172,3 +25172,9 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Gotcha: a photo is put in the middle of each face, so a test line through the middle can run along a joint.
 - Open: opening a document that wears a photo still gets it ready on the main thread (0.3 to 0.75 s, once).
 - Perf: the 1,024,000 triangle modelling view orbits at 0.27 ms median, 1.12 ms at the 95th. One read of the photo a point instead of three. Audit: `queue/audits/2026-12-21-photo-materials-look-real.json`.
+
+## 2026-12-21: DeFormer is not for us, on its licence (go loop)
+
+- Meta's 12-part music separator is CC BY-NC 4.0, code and weights, read at Meta's repository and model card. Not adopted, and never run: the task stopped at the licence. Music keeps its four parts.
+- What would change the answer, and the alternatives looked at: `queue/audits/2026-12-21-deformer-stems-licence.json`; short version in `docs/design/music-model.md`, "Stems".
+- No code changed.

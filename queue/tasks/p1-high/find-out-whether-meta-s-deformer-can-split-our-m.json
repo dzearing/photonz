@@ -5,11 +5,11 @@
   "epic": "video-audio",
   "priority": "p1-high",
   "seq": 10,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-21T13:08:05.275Z",
-  "updated": "2026-12-21T16:53:02.165Z",
+  "updated": "2026-12-21T16:56:10.324Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"meta released a new model called deformer which can pull stems out of generated audio. i'm wondering if we can pull that out to allow for more fine grained remixing. i don't know if we already have stem pulling baked in but it is worth researching\". We DO have stems: Demucs htdemucs (MIT) via demucs-mlx, four parts (Sources/PhotonzCore/SoundStems.swift, SoundStemPart drums/bass/chords/lead; Scripts/music-model/separate.py, stems.py, stems.sh; docs/design/music-model.md \"Stems (2026-12-03)\"; study queue/audits/2026-12-03-music-comes-as-stems.json). separate.py already knows htdemucs_6s (adds guitar and piano), an easy baseline to include in the comparison. Reported about DeFormer, NOT confirmed: Meta with the Hebrew University, 12 stems, 156M parameters, authors report 6.59 dB mean cSDR and beat BS-RoFormer in a listening test; weak on sound effects and pitched percussion; community ports exist (a macOS app, an Audacity effect, an audio.cpp PR). Licence reported as CC-BY-NC 4.0 with gated weights: that is the gate, check it at the source. Trap: the stem remix is one suspect in the loud-passage distortion (music-sounds-crisp-and-open-our-processing-stops), so more stems summed means more chances for that; measure peaks on the remix.",
@@ -42,6 +42,28 @@
     {
       "t": "2026-12-21T16:53:02.164Z",
       "note": "seq 0.001 -> 10"
+    },
+    {
+      "t": "2026-12-21T16:54:20.830Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-21T16:56:10.057Z",
+      "note": "Licence read at the source: CC BY-NC 4.0 on Meta's repository (LICENSE at 4799017) and on the Hugging Face model card (5e8783c), code and all four checkpoints. Chose not to adopt over shipping it as an optional download because people make ads and product reels with Photonz, which non-commercial terms do not cover, and a port of Meta's code could not live in this MIT repository. Per the first checklist item the task stops here."
+    },
+    {
+      "t": "2026-12-21T16:56:10.141Z",
+      "note": "Not done, on purpose: DeFormer was never downloaded or run, so there is no leakage, residual, speed or memory table, no listening pack, and no view on how it sounds on our music. No app code changed."
+    },
+    {
+      "t": "2026-12-21T16:56:10.222Z",
+      "note": "left rough: finer parts are still wanted. htdemucs_6s (MIT, guitar and piano) lost to today's split on 4 takes on 2026-12-03, none of them led by piano or guitar; the community BS-RoFormer SW weights have no licence to rely on. Not filed: there is nothing to build until a model with clear commercial terms exists. The audit lists what would change the answer."
+    },
+    {
+      "t": "2026-12-21T16:56:10.322Z",
+      "note": "Not adopted, on the licence. DeFormer is CC BY-NC 4.0 (code and weights, read at Meta's repository and model card), which does not cover the ads and product reels people make with Photonz, so the task stopped at the audit as its first item says. It was never run, so nothing was measured or heard. No app code changed; music keeps its four parts. Audit: queue/audits/2026-12-21-deformer-stems-licence.json"
     }
-  ]
+  ],
+  "started": "2026-12-21T16:54:20.829Z",
+  "completed": "2026-12-21T16:56:10.323Z"
 }
