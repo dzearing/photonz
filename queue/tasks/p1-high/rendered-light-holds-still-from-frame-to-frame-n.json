@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.053,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T19:14:49.659Z",
-  "updated": "2026-12-20T23:51:21.723Z",
+  "updated": "2026-12-21T00:00:22.553Z",
   "deps": [],
   "blockedBy": [],
   "notes": "USER 2026-12-20 on the lighthouse reel, marked screenshot queue/audits/2026-12-20-user-lighthouse-rail-flicker.png (\"Grain flickers with no anti aliasing to smooth it out\"): \"there are serious lighting issues where small reflections flicker pixels off and on causing noise rather than smooth, consistent lighting. It is quite irritating and distracting.\" REPRODUCED by intake: four consecutive frames from 22 s, gallery crop scaled up, queue/audits/2026-12-20-lighthouse-rail-4-frames.png: the rail's glints appear, vanish and reappear in different places frame to frame. The film is 1280x720. A SHIPPED TASK MISSED THIS: rendered-light-is-smooth-no-static-or-speckle-on (b9c153beb, 2026-12-17) measured specks within single stills (share of pixels above the 9x9 median), never across frames, and its denoise (LightTransport sharpPrep/sharpAtrous) may itself make the sparkle pop on and off as a pixel's samples change each frame: a SUSPECT, check it. Also check whether each frame reseeds its random samples (noise that differs per frame shimmers; the fix is not identical noise either, which crawls on moving parts). The user's crop also shows stair-stepped edges on the lamp room glass and the gallery deck: check the samples per pixel and the pixel filter on edges.",
@@ -50,8 +50,13 @@
     {
       "t": "2026-12-20T23:51:21.722Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-21T00:00:22.551Z",
+      "note": "Fixed in the tracer (efbf44c32): fixed seed, evenly spread samples per pixel (placeInPixel), bounced light divided by colour once (demodulate). Locked-off shot 3.1% -> 0 pixels changing (draft 4.4% -> 0); lighthouse rail isolated blinks 0.63% -> 0.11%; detail 96-99% kept; 1.93 -> 2.01 s a 1080p frame. Floor 15 (Scripts/reel-sparkle.mjs) in reel-floors, lesson 15, skill floor 4. Before/after on the Reels page; audit queue/audits/2026-12-20-rendered-light-holds-still-from-frame-to-frame-n.json. Older lit films fail floor 15 until re-rendered (logged)."
     }
   ],
   "started": "2026-12-20T22:11:57.770Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-21T00:00:22.552Z"
 }
