@@ -677,7 +677,10 @@ final class ModelerController {
 
     /// Changes the session and runs whatever steps it hands back.
     func act(_ work: (inout ModelerSession) -> [ModelerStep]?) {
+        let asked = session.ask
         let steps = work(&session)
+        // Landed: what to type is done with.
+        if let asked, session.ask == nil, steps != nil { say(asked.kind.title) }
         if carrying != nil, session.draft == nil {
             landCarry(steps)
             return
@@ -686,7 +689,7 @@ final class ModelerController {
         if let steps, !landPartArray(steps) { apply(steps) }
     }
 
-    /// Edit > Tools > Divide with a count: the picked edge divided at once.
+    /// Model > Draw > Divide with a count: the picked edge divided at once.
     func dividePicked(into n: Int) {
         act { session in session.dividePickedStep(into: n).map { [$0] } }
     }
@@ -702,7 +705,7 @@ final class ModelerController {
         change { $0.setTool(tool) }
     }
 
-    /// Keys 1, 2, 3, the viewport header and Edit ▸ Tools ▸ Pick Mode:
+    /// Keys 1, 2, 3, the viewport header and Model ▸ Pick:
     /// Select in hand, picking only `mode` (nil: an edge, else a face).
     func setPickMode(_ mode: ModelerPickKind?) {
         change {
@@ -766,7 +769,7 @@ final class ModelerController {
         if down, session.tool == .followPath { toggleSweepHold() }
     }
 
-    /// Edit ▸ Tools ▸ Keep Level, and Option with Follow Path in hand.
+    /// Model ▸ Shape ▸ Keep Level, and Option with Follow Path in hand.
     func toggleSweepHold() {
         change { $0.toggleSweepHold() }
         say(session.sweepHold == .level ? "Keep level" : "Turn with the path")
@@ -783,7 +786,8 @@ final class ModelerController {
     /// The right-click menu's Blend on a blended sweep: where along the
     /// path its change of shape happens, one step.
     func setBlend(of sweep: Int, ease: ModelerBlendEase) {
-        apply([.blendSweep(sweep, ease: ease, turns: nil)])
+        guard let steps = session.blendSteps(ease, of: sweep) else { return }
+        apply(steps)
         say("Blend: \(ease.label)")
     }
 
@@ -797,8 +801,8 @@ final class ModelerController {
     /// The right-click menu's Turn Seam: every shape after the start turned
     /// round its outline by `by` of the way round, one step.
     func turnBlendSeam(of sweep: Int, by: Double) {
-        guard let blend = session.body.sweeps?[sweep]?.blend else { return }
-        apply([.blendSweep(sweep, ease: nil, turns: blend.sections.map { $0.turn + by })])
+        guard let step = ModelerSession.turnSeam(of: sweep, by: by, in: session.body) else { return }
+        apply([step])
         say("Seam turned")
     }
 
@@ -812,9 +816,12 @@ final class ModelerController {
 
     // MARK: Curves and surfaces
 
-    /// A command on picked curves and surfaces (Edit ▸ Tools, their
+    /// A command on picked curves and surfaces (the Model menu, their
     /// right-click menu, its key): one step, and what it leaves picked.
     func runSkin(_ command: ModelerSkinCommand) {
+        // These two show their number first.
+        if command == .cutPanel { return ask(.cutPanel) }
+        if command == .soften { return ask(.soften) }
         guard let steps = session.skinCommand(command) else {
             say(command.need)
             return
@@ -842,14 +849,12 @@ final class ModelerController {
         case .trim:
             change { $0.pickSkins(pick?.surfaces ?? []) }
             say(command.title)
-        case .cutPanel:
-            // The panels it left, ready for their gap and material.
-            let had = Set((was.finishes ?? [:]).values.flatMap { ($0.panels ?? [:]).keys })
-            var made = ModelerSkinPick()
-            made.panels = (session.body.finishes ?? [:]).values.flatMap { ($0.panels ?? [:]).keys }.filter { !had.contains($0) }.sorted()
-            if !made.isEmpty { change { $0.setSkinPick(made) } }
-            say(command.title)
-        case .separate, .meetTouching, .meetTangent, .meetCurvature, .soften, .putBack:
+        case .sectionsSolid:
+            let made = (session.body.skins ?? [:]).keys.filter { !surfaces.contains($0) }.sorted()
+            change { $0.pickSkins(made.first.map { [$0] } ?? []) }
+            say("Solid")
+        case .separate, .meetTouching, .meetTangent, .meetCurvature, .soften, .putBack, .cutPanel, .keepHeight, .removeTrim,
+             .removeCut, .keepPanel, .turnLeft, .turnRight:
             change { $0.setSkinPick(pick) }
             say(command.title)
         }
@@ -857,7 +862,7 @@ final class ModelerController {
 
     // MARK: Smooth objects
 
-    /// A cage command on the pick (Edit ▸ Tools, the cage's right-click
+    /// A cage command on the pick (the Model menu, the cage's right-click
     /// menu, its key): one step, and what it leaves picked.
     /// Extrude, Inset, Slide and Crease with no `amount` follow the pointer
     /// until Return or a click lands them.
@@ -869,11 +874,11 @@ final class ModelerController {
         if command.isPulled, amount == nil {
             var started = false
             change { started = $0.startCagePull(command) }
-            say(started ? command.title : "Pick part of a smooth object first")
+            say(started ? command.title : command.need)
             return
         }
         guard let made = session.cageCommand(command, amount: amount) else {
-            say("Pick part of a smooth object first")
+            say(command.need)
             return
         }
         let before = Set(session.body.cages?.keys.map { $0 } ?? [])
@@ -895,7 +900,7 @@ final class ModelerController {
     func startLoopCut() {
         var started = false
         change { started = $0.startCageLoopCut() }
-        say(started ? "Type a count, then Return" : "Pick an edge of a smooth object first")
+        say(started ? "Type a count, then Return" : ModelerCageCommand.loopCut.need)
     }
 
     /// Loop Cut at once, `count` rings (an agent's).
@@ -914,10 +919,7 @@ final class ModelerController {
     }
 
     /// The picked face Reverse Faces would turn over, if one can be.
-    var reversibleFace: Int? {
-        session.picks.lazy.compactMap { pick -> Int? in if case .face(let f) = pick { f } else { nil } }
-            .first { self.session.body.canReverseFaces(of: $0) }
-    }
+    var reversibleFace: Int? { session.reversibleFace }
 
     /// The right-click menu's Follow Path: the face under the pointer is the
     /// profile, and the next click picks the path.
@@ -925,7 +927,7 @@ final class ModelerController {
         change { $0.followFrom(ray) }
     }
 
-    /// Edit ▸ Tools ▸ Round Corners, and Option with Offset in hand.
+    /// Model ▸ Shape ▸ Round Corners, and Option with Offset in hand.
     func toggleRoundCorners() {
         change { $0.toggleRoundCorners() }
         say(session.roundsCorners ? "Round corners" : "Sharp corners")
@@ -1157,7 +1159,7 @@ final class ModelerController {
         }
         // ⇧P Cut Panel along a picked curve, ⇧H Shell on picked faces.
         if session.draft == nil, session.typed.isEmpty, flags == .shift, event.keyCode == 35, session.skinPick != nil {
-            runSkin(.cutPanel)
+            ask(.cutPanel)
             return true
         }
         if session.typed.isEmpty, flags == .shift, event.keyCode == 4, session.shellFaces != nil {

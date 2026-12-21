@@ -1,4 +1,5 @@
 import Foundation
+import PhotonzCore
 import Testing
 
 /// Every command a right-click or the panel offers is also a row of the menu
@@ -297,7 +298,8 @@ struct EveryCommandIsInTheMenuBarTests {
     static func menuBarTitles() throws -> Set<String> {
         let commands = try String(contentsOf: root.appendingPathComponent("Sources/Photonz/EditorCommands.swift"),
                                   encoding: .utf8)
-        var titles = Set(controlTitles(in: commands[...]))
+        // The Model menu's rows are a list the view draws (`ModelerMenu`).
+        var titles = Set(controlTitles(in: commands[...])).union(ModelerMenu.rows.map(\.title))
         let names = try String(contentsOf: root.appendingPathComponent("Sources/PhotonzCore/MenuToggleNames.swift"),
                                encoding: .utf8)
         var constants: [String: String] = [:]

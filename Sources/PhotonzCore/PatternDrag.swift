@@ -3,7 +3,7 @@ import Foundation
 // MARK: - Position Pattern: a pattern dragged into place on a face
 //
 // SketchUp's Position Texture, by hand: in the modelling view, Position
-// Pattern (a face's right-click menu, Edit > Tools) lets a drag on a face
+// Pattern (a face's right-click menu, Model > Shape) lets a drag on a face
 // carry its pattern with the pointer, so what was under the pointer at the
 // press stays under it, and a Shift drag turn it about the face's middle, the
 // way a hand turns a sheet of paper pinned at its centre. The drag works in

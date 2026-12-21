@@ -190,6 +190,7 @@ public struct ModelerSkinPicker: Sendable {
 public enum ModelerSkinCommand: String, CaseIterable, Hashable, Sendable {
     case surface, trim, join, separate, makeSmooth, meetTouching, meetTangent, meetCurvature
     case cutPanel, soften, putBack
+    case sectionsSolid, keepHeight, removeTrim, removeCut, keepPanel, turnLeft, turnRight
 
     public var title: String {
         switch self {
@@ -204,6 +205,13 @@ public enum ModelerSkinCommand: String, CaseIterable, Hashable, Sendable {
         case .cutPanel: "Cut Panel"
         case .soften: "Soften Edge"
         case .putBack: "Put Panels Back"
+        case .sectionsSolid: "Solid from Sections"
+        case .keepHeight: "Keep Section Height"
+        case .removeTrim: "Remove Trim"
+        case .removeCut: "Remove Cut"
+        case .keepPanel: "Keep Only This Panel"
+        case .turnLeft: "Turn Seam Left"
+        case .turnRight: "Turn Seam Right"
         }
     }
 
@@ -228,6 +236,12 @@ public enum ModelerSkinCommand: String, CaseIterable, Hashable, Sendable {
         case .cutPanel: "Pick a curve over a surface"
         case .soften: "Pick an edge two surfaces share"
         case .putBack: "No panel is taken out"
+        case .sectionsSolid: "Pick two or more closed curves"
+        case .keepHeight: "Pick a surface run along two rails"
+        case .removeTrim: "Pick a trimmed surface"
+        case .removeCut: "Pick a panel, or the curve it was cut by"
+        case .keepPanel: "Pick one panel first"
+        case .turnLeft, .turnRight: "Pick a surface through closed curves"
         }
     }
 }
@@ -573,11 +587,12 @@ extension ModelerSession {
         case .cutPanel: return cutPanelSteps()
         case .soften: return softenSeamStep()
         case .putBack: return putBackSteps()
+        case .sectionsSolid, .keepHeight, .removeTrim, .removeCut, .keepPanel, .turnLeft, .turnRight: return moreSkinSteps(command)
         default: break
         }
         guard let pick = skinPick else { return nil }
         switch command {
-        case .cutPanel, .soften, .putBack: return nil
+        case .cutPanel, .soften, .putBack, .sectionsSolid, .keepHeight, .removeTrim, .removeCut, .keepPanel, .turnLeft, .turnRight: return nil
         case .surface:
             guard suits(.surface) else { return nil }
             return [.skin(.make(body.skinDraft(through: pick.curves), name: nil, reshape: nil))]
@@ -624,6 +639,8 @@ extension ModelerSession {
         case .separate: return (body.skinJoins ?? [:]).values.contains { !Set($0).isDisjoint(with: pick.surfaces) }
         case .makeSmooth: return !pick.surfaces.isEmpty
         case .meetTouching, .meetTangent, .meetCurvature: return (body.skins?.count ?? 0) > 1
+        case .sectionsSolid: return pick.surfaces.isEmpty && pick.curves.count > 1 && pick.curves.allSatisfy(isClosed)
+        case .keepHeight, .removeTrim, .removeCut, .keepPanel, .turnLeft, .turnRight: return moreSkinSteps(command) != nil
         }
     }
 

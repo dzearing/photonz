@@ -341,6 +341,17 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerPutPanelsBack = "modeler_put_panels_back"
     case modelerSoftenEdge = "modeler_soften_edge"
     case modelerShell = "modeler_shell"
+    case modelerThicken = "modeler_thicken"
+    case modelerSolidFromSections = "modeler_solid_from_sections"
+    case modelerKeepSectionHeight = "modeler_keep_section_height"
+    case modelerRemoveTrim = "modeler_remove_trim"
+    case modelerRemoveCut = "modeler_remove_cut"
+    case modelerKeepOnlyPanel = "modeler_keep_only_panel"
+    case modelerBlend = "modeler_blend"
+    case modelerLeaveOutline = "modeler_leave_outline"
+    case modelerLeaveCopy = "modeler_leave_copy"
+    case modelerReverseFaces = "modeler_reverse_faces"
+    case modelerPickWholeSolid = "modeler_pick_whole_solid"
     case modelerSmoothness = "modeler_smoothness"
     case modelerPickMode = "modeler_pick_mode"
     case modelerUnits = "modeler_units"
@@ -973,11 +984,11 @@ public enum AppCommandTable {
             make(.makeUnique, "Make Unique", layer, .layers, needs: "a component copy picked", picks: .layers),
             // A model's parts while it is modelled, the part row's right-click
             // rows (`ModelPartRows`, `ModelerPartHinge.swift`).
-            make(.modelerEditPart, "Edit Part", layer, .layers, needs: partPicked,
+            make(.modelerEditPart, "Edit Part", "Model > Parts", .layers, needs: partPicked,
                  options: [partOption], also: ["Enter Part", "Open Part", "Edit Group", "Step Into"]),
-            make(.modelerShowOnlyThis, "Show Only This", layer, .layers, needs: partPicked,
+            make(.modelerShowOnlyThis, "Show Only This", "Model > Parts", .layers, needs: partPicked,
                  options: [partOption], also: ["Solo Part", "Isolate", "Show All Parts"]),
-            make(.modelerSetHinge, "Set Hinge\u{2026}", layer, .layers, needs: partPicked,
+            make(.modelerSetHinge, "Set Hinge\u{2026}", "Model > Parts", .layers, needs: partPicked,
                  options: [partOption,
                            .init("from", .text, "The hinge's first point, \"x, y, z\" in metres. With to, sets the hinge at once; left out, the next two clicks in the viewport set it."),
                            .init("to", .text, "The hinge's second point, \"x, y, z\" in metres. A turn is anticlockwise seen from this end."),
@@ -1185,17 +1196,17 @@ public enum AppCommandTable {
                  also: ["Hide Rest", "Isolate Part", "Edit Group Alone", "Show Rest of Model"], toggle: true),
             // Offset's corners rounded or sharp (`ModelerOffset.swift`):
             // also Option tapped with Offset in hand.
-            make(.modelerRoundCorners, "Round Corners", "Edit > Tools", .edit, needs: modelingView,
+            make(.modelerRoundCorners, "Round Corners", "Model > Shape", .edit, needs: modelingView,
                  also: ["Rounded Offset", "Round Offset Corners", "Sharp Corners", "Fillet Offset"], toggle: true),
             // Follow Path's hold (`ModelerFollowFace.swift`): level, or
             // turning with the path; also Option tapped with Follow Path.
-            make(.modelerKeepLevel, "Keep Level", "Edit > Tools", .edit, needs: modelingView,
+            make(.modelerKeepLevel, "Keep Level", "Model > Shape", .edit, needs: modelingView,
                  also: ["Keep Profile Level", "Turn With Path", "Bank Sweep", "Follow Path Level"], toggle: true),
             // What Select picks (`ModelerPicking.swift`): points, edges or
             // faces only (keys 1, 2, 3, Blender's), or an edge else a face.
             // Select's box (`ModelerPicking.box`): what a person's drag from
             // empty space picks, for an agent, in the active viewport.
-            make(.modelerPickMode, "Pick Mode", "Edit > Tools", .edit, needs: modelingView,
+            make(.modelerPickMode, "Pick Mode", "Model > Pick", .edit, needs: modelingView,
                  options: [.init("mode", .choice(["vertex", "edge", "face", "any"]),
                                  "What Select picks in the modelling view: vertex (points only, drawn as dots), edge, face, or any (an edge, else a face). A double click picks an edge's loop or a face with its edges; a triple click everything joined to it. Give mode, a box, or both."),
                            .init("fromX", .amount(minimum: -10_000, maximum: 10_000),
@@ -1229,7 +1240,7 @@ public enum AppCommandTable {
             // Divide (`ModelerDivide.swift`): the picked edge cut into equal
             // pieces, its points left to snap to; also on an edge's
             // right-click menu.
-            make(.modelerDivide, "Divide", "Edit > Tools", .edit,
+            make(.modelerDivide, "Divide", "Model > Draw", .edit,
                  needs: "an edge picked in the modelling view",
                  options: [.init("into", .amount(minimum: 2, maximum: 1000),
                                  "How many equal pieces. Left out, Divide starts on the edge: moving along it changes the count, a typed count and Return lands it.")],
@@ -1237,13 +1248,13 @@ public enum AppCommandTable {
             // Soft edges made sharp again (`ModelerSoften.swift`): the picked
             // rounded or bevelled edges lose their softening, one step; also
             // on a soft edge's right-click menu. Bevel (B) softens them.
-            make(.modelerMakeSharp, "Make Sharp", "Edit > Tools", .edit,
+            make(.modelerMakeSharp, "Make Sharp", "Model > Shape", .edit,
                  needs: "a rounded or bevelled edge picked in the modelling view",
                  also: ["Remove Fillet", "Remove Bevel", "Remove Chamfer", "Unround", "Sharp Edge", "Clear Soften"]),
             // Position Pattern (`PatternDrag.swift`): a drag on a face
             // carries its pattern, Shift turns it; on again or off again.
             // Also on a face's right-click menu, SketchUp's place for it.
-            make(.modelerPositionPattern, "Position Pattern", "Edit > Tools", .edit,
+            make(.modelerPositionPattern, "Position Pattern", "Model > Shape", .edit,
                  needs: "a model wearing a pattern in the modelling view",
                  also: ["Position Texture", "Move Texture", "Texture Position", "Align Texture", "Rotate Texture",
                         "Move Pattern", "Texture Offset", "UV Offset"]),
@@ -1251,25 +1262,25 @@ public enum AppCommandTable {
             // solid made smooth, then its cage's picked points, edges and
             // faces worked on, each one step. Also on the cage's right-click
             // menu. model_solid's cage steps do the same by number.
-            make(.modelerMakeSmooth, "Make Smooth", "Edit > Tools", .edit,
+            make(.modelerMakeSmooth, "Make Smooth", "Model > Smooth", .edit,
                  needs: "a face of a solid, or a surface, picked in the modelling view",
                  also: ["Subdivision Surface", "Subdivide", "Smooth Object", "SubD", "Catmull-Clark", "Round Off"]),
             // Surfaces made from drawn curves (`ModelerSession+Skin.swift`),
             // also on a curve's and a surface's right-click menu.
             // model_solid's surface, trim and join steps do the same by name.
-            make(.modelerSurface, "Surface", "Edit > Tools", .edit,
+            make(.modelerSurface, "Surface", "Model > Surfaces", .edit,
                  needs: "drawn curves picked: a closed loop, a crossing set, rails, or sections in order",
                  also: ["Loft", "Fill", "Patch", "Boundary Surface", "Network Surface", "Sweep Two Rails", "Blend Curves", "Skin"]),
-            make(.modelerTrim, "Trim", "Edit > Tools", .edit,
+            make(.modelerTrim, "Trim", "Model > Surfaces", .edit,
                  needs: "a surface and a curve across it picked; the side you clicked is kept",
                  also: ["Trim Surface", "Split Surface", "Cut Surface"]),
-            make(.modelerJoin, "Join", "Edit > Tools", .edit,
+            make(.modelerJoin, "Join", "Model > Surfaces", .edit,
                  needs: "surfaces that share edges picked, or one of them",
                  also: ["Join Surfaces", "Sew", "Stitch", "Make Solid", "Knit"]),
-            make(.modelerSeparate, "Separate", "Edit > Tools", .edit,
+            make(.modelerSeparate, "Separate", "Model > Surfaces", .edit,
                  needs: "a joined surface picked",
                  also: ["Unjoin", "Explode", "Unstitch"]),
-            make(.modelerMeet, "Meet", "Edit > Tools", .edit,
+            make(.modelerMeet, "Meet", "Model > Surfaces", .edit,
                  needs: "a surface that shares an edge with another, or that edge, picked",
                  options: [.init("how", .choice(["touching", "tangent", "curvature"]),
                                  "Along the picked edges, or every edge of the picked surface: touching shares the edge and may crease, tangent has no crease, curvature bends alike on both sides so a reflection runs over it unbroken.",
@@ -1277,55 +1288,93 @@ public enum AppCommandTable {
                  also: ["Continuity", "G0", "G1", "G2", "Match Surface", "Tangent", "Curvature", "Smooth Seam"]),
             // Panels, thickness and soft edges (`ModelerSession+Finish.swift`);
             // their numbers are in the panel afterwards.
-            make(.modelerCutPanel, "Cut Panel", "Edit > Tools", .edit,
+            make(.modelerCutPanel, "Cut Panel", "Model > Surfaces", .edit,
                  needs: "a drawn curve picked, lying over a surface, a smooth object or a sweep",
+                 options: [.init("gap", .amount(minimum: 0, maximum: 1000),
+                                 "Metres between the edges it leaves. Left out, the cut shows at 4 mm until a gap is typed, or Return or a click lands it.")],
                  also: ["Split Surface", "Shut Line", "Panel Gap", "Door", "Hatch", "Seam", "Split Along Curve"]),
-            make(.modelerPutPanelsBack, "Put Panels Back", "Edit > Tools", .edit,
+            make(.modelerPutPanelsBack, "Put Panels Back", "Model > Surfaces", .edit,
                  needs: "something picked that a panel was taken out of",
                  also: ["Restore Panel", "Close Opening"]),
-            make(.modelerSoftenEdge, "Soften Edge", "Edit > Tools", .edit,
+            make(.modelerSoftenEdge, "Soften Edge", "Model > Surfaces", .edit,
                  needs: "an edge two surfaces share picked",
+                 options: [.init("radius", .amount(minimum: 0, maximum: 1000),
+                                 "Metres. Left out, a round that fits shows until a radius is typed, or Return or a click lands it.")],
                  also: ["Blend Surfaces", "Fillet Surfaces", "Round Seam", "Variable Radius"]),
-            make(.modelerShell, "Shell", "Edit > Tools", .edit,
+            make(.modelerShell, "Shell", "Model > Shape", .edit,
                  needs: "flat faces of a solid picked: the ones to leave open",
                  options: [.init("thickness", .amount(minimum: -1000, maximum: 1000),
                                  "Metres, inward, or outward when below 0. Left out, the wall follows the pointer until a click, a number or Return.")],
                  also: ["Hollow", "Wall Thickness", "Thicken", "Make Hollow"]),
-            make(.modelerExtrude, "Extrude", "Edit > Tools", .edit,
+            make(.modelerThicken, "Thicken", "Model > Surfaces", .edit,
+                 needs: "a surface, smooth object or panel picked, or only one of them in the model",
+                 options: [.init("thickness", .amount(minimum: -1000, maximum: 1000),
+                                 "Metres, inward, or outward when below 0; 0 takes it off. Left out, one that fits shows until another is typed, or Return or a click lands it.")],
+                 also: ["Thickness", "Give Thickness", "Solidify", "Sheet Thickness"]),
+            make(.modelerSolidFromSections, "Solid from Sections", "Model > Surfaces", .edit,
+                 needs: "two or more closed drawn curves picked in order",
+                 also: ["Solid Loft", "Loft with Ends", "Cap Ends", "Fill Ends"]),
+            make(.modelerKeepSectionHeight, "Keep Section Height", "Model > Surfaces", .edit,
+                 needs: "a surface run along two rails picked",
+                 also: ["Keep Height", "Sweep Two Rails Height"], toggle: true),
+            make(.modelerRemoveTrim, "Remove Trim", "Model > Surfaces", .edit,
+                 needs: "a trimmed surface picked", also: ["Untrim", "Undo Trim"]),
+            make(.modelerRemoveCut, "Remove Cut", "Model > Surfaces", .edit,
+                 needs: "a panel, or the curve it was cut along, picked", also: ["Uncut Panel", "Heal Cut", "Close Gap"]),
+            make(.modelerKeepOnlyPanel, "Keep Only This Panel", "Model > Surfaces", .edit,
+                 needs: "one panel picked", also: ["Isolate Panel", "Keep Panel"]),
+            // A blended sweep's change of shape, and the seam of a surface
+            // through closed curves; also on their right-click menus.
+            make(.modelerBlend, "Blend", "Model > Shape", .edit,
+                 needs: "one blended sweep in the model; turn also takes a picked surface",
+                 options: [.init("ease", .choice(ModelerBlendEase.allCases.map(\.rawValue)),
+                                 "Where along the path the change of shape happens."),
+                           .init("turn", .choice(["left", "right"]),
+                                 "Turns the seam a sixteenth of the way round.")],
+                 also: ModelerBlendEase.allCases.map(\.label) + ["Turn Seam Left", "Turn Seam Right", "Blend Ease", "Twist"]),
+            make(.modelerLeaveOutline, "Leave the Outline", "Model > Shape", .edit, needs: modelingView,
+                 also: ["New Face", "Push Pull New Face", "Keep Seam", "Keep Outline"], toggle: true),
+            make(.modelerLeaveCopy, "Leave a Copy", "Model > Shape", .edit, needs: modelingView,
+                 also: ["Copy", "Array", "Duplicate Along", "Move a Copy", "Rotate a Copy", "Repeat"], toggle: true),
+            make(.modelerReverseFaces, "Reverse Faces", "Model > Shape", .edit,
+                 needs: "a face of an open surface picked", also: ["Flip Faces", "Flip Normals", "Turn Over"]),
+            make(.modelerPickWholeSolid, "Pick Whole Solid", "Model > Pick", .edit,
+                 needs: "part of a solid picked", also: ["Select Connected", "Select All Connected", "Pick Joined"]),
+            make(.modelerExtrude, "Extrude", "Model > Smooth", .edit,
                  needs: "faces or open edges of a smooth object's cage picked",
                  options: [.init("distance", .amount(minimum: -1000, maximum: 1000),
                                  "Metres out along their facing; negative goes in. Left out, Extrude starts: it follows the pointer until a click, or a typed length and Return, lands it.")],
                  also: ["Extrude Faces", "Extrude Region", "Pull Out Faces", "Extrude Edges"]),
-            make(.modelerInset, "Inset", "Edit > Tools", .edit,
+            make(.modelerInset, "Inset", "Model > Smooth", .edit,
                  needs: "faces of a smooth object's cage picked",
                  options: [.init("distance", .amount(minimum: 0, maximum: 1000),
                                  "Metres in from their sides. Left out, Inset starts: it follows the pointer until a click, or a typed length and Return, lands it.")],
                  also: ["Inset Faces", "Inset Face"]),
-            make(.modelerLoopCut, "Loop Cut", "Edit > Tools", .edit,
+            make(.modelerLoopCut, "Loop Cut", "Model > Smooth", .edit,
                  needs: "an edge or a face of a smooth object's cage picked",
                  options: [.init("count", .amount(minimum: 1, maximum: 64),
                                  "How many rings of edges, evenly spaced, round the body across the picked edge. Left out, Loop Cut starts: a typed count and Return (or a click) lands it.")],
                  also: ["Edge Loop", "Add Edge Loop", "Loop Cut and Slide", "Ring Cut", "Supporting Edge"]),
-            make(.modelerSlide, "Slide", "Edit > Tools", .edit,
+            make(.modelerSlide, "Slide", "Model > Smooth", .edit,
                  needs: "a loop of edges of a smooth object's cage picked",
                  options: [.init("factor", .amount(minimum: -1, maximum: 1),
                                  "How far along the edges either side: 1 all the way to the next loop on one side, -1 on the other. Left out, Slide starts: it follows the pointer until a click, or a typed number and Return, lands it.")],
                  also: ["Edge Slide", "Slide Edge", "Slide Loop", "Move Edge Loop"]),
-            make(.modelerCrease, "Crease", "Edit > Tools", .edit,
+            make(.modelerCrease, "Crease", "Model > Smooth", .edit,
                  needs: "edges or points of a smooth object's cage picked",
                  options: [.init("weight", .amount(minimum: 0, maximum: 1),
                                  "0 smooth to 1 fully sharp (a hard edge on the smooth surface). Left out, Crease starts fully sharp (smooth again when the pick already is) and follows the pointer until a click, or a typed number and Return, lands it.")],
                  also: ["Edge Crease", "Sharpen Edge", "Hard Edge", "Sharp Edge", "Shoulder Line", "Uncrease"]),
-            make(.modelerMerge, "Merge", "Edit > Tools", .edit,
+            make(.modelerMerge, "Merge", "Model > Smooth", .edit,
                  needs: "two or more points, or an edge, of a smooth object's cage picked",
                  also: ["Merge Points", "Merge at Center", "Weld", "Collapse"]),
-            make(.modelerDissolve, "Dissolve", "Edit > Tools", .edit,
+            make(.modelerDissolve, "Dissolve", "Model > Smooth", .edit,
                  needs: "edges or points of a smooth object's cage picked",
                  also: ["Dissolve Edges", "Dissolve Vertices", "Remove Edge Loop", "Delete Edge"]),
-            make(.modelerBridge, "Bridge", "Edit > Tools", .edit,
+            make(.modelerBridge, "Bridge", "Model > Smooth", .edit,
                  needs: "two matching faces or edge loops of a smooth object's cage picked",
                  also: ["Bridge Faces", "Bridge Edge Loops", "Connect Faces", "Tunnel"]),
-            make(.modelerSmoothness, "Smoothness", "Edit > Tools", .edit,
+            make(.modelerSmoothness, "Smoothness", "Model > Smooth", .edit,
                  needs: "a smooth object in the modelling view, picked or the only one",
                  options: [.init("view", .amount(minimum: 0, maximum: 4),
                                  "Levels of subdivision the modelling view draws it at, 0 (the cage) to 4."),

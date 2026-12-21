@@ -4,7 +4,7 @@ import PhotonzCore
 // MARK: - Position Pattern
 //
 // SketchUp's Position Texture (`PatternDrag`): on from a face's right-click
-// menu or Edit > Tools while the model wears a pattern. A drag on a face then
+// menu or Model > Shape while the model wears a pattern. A drag on a face then
 // carries that face's pattern with the pointer, a Shift drag turns it about
 // the face's middle in 15 degree steps (Option with Shift turns it freely),
 // and each drag lands as one undo step. Return, Escape, a press off the

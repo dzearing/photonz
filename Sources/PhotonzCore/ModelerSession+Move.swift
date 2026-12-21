@@ -238,12 +238,30 @@ extension ModelerSession {
             if down { setCopying(true) }
             return
         }
-        copyFace = down
+        copyFace = down || leavesOutline
     }
 
     /// Option tapped with Move or Rotate in hand: copy, or move again.
     public mutating func toggleCopying() {
         setCopying(!copyFace)
+    }
+
+    /// Move or Rotate in hand leaves the original where it is.
+    public var leavesACopy: Bool { copyFace && [.move, .rotate].contains(tool) }
+
+    /// Model ▸ Shape ▸ Leave a Copy: switched for Move or Rotate; with any
+    /// other tool in hand, Move is taken up to copy.
+    public mutating func toggleLeaveCopy() {
+        if ![.move, .rotate].contains(tool) { setTool(.move) }
+        toggleCopying()
+    }
+
+    /// Model ▸ Shape ▸ Leave the Outline: switched for Push Pull, taken up
+    /// if another tool is in hand.
+    public mutating func toggleLeaveOutline() {
+        if tool != .pushPull { setTool(.pushPull) }
+        leavesOutline.toggle()
+        copyFace = leavesOutline
     }
 
     /// Copy or move, and the preview shows which.

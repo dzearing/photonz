@@ -45,6 +45,11 @@ extension EditorState {
         case .modelerCutPanel: .cutPanel
         case .modelerPutPanelsBack: .putBack
         case .modelerSoftenEdge: .soften
+        case .modelerSolidFromSections: .sectionsSolid
+        case .modelerKeepSectionHeight: .keepHeight
+        case .modelerRemoveTrim: .removeTrim
+        case .modelerRemoveCut: .removeCut
+        case .modelerKeepOnlyPanel: .keepPanel
         case .modelerMeet:
             switch call.word("how").flatMap(ModelerSkin.Meeting.init(word:)) {
             case .touch?: .meetTouching
@@ -102,6 +107,9 @@ extension EditorState {
         case .modelerHideRestOfModel: modelerView.hidesRestOfModel
         case .modelerRoundCorners: modeler?.session.roundsCorners ?? false
         case .modelerKeepLevel: modeler?.session.sweepHold == .level
+        case .modelerLeaveOutline: modeler?.session.leavesOutline ?? false
+        case .modelerLeaveCopy: modeler?.session.leavesACopy ?? false
+        case .modelerKeepSectionHeight: modeler?.session.keepsSectionHeight ?? false
         case .modelerLayout: modelerView.layout == .four
         case .followCursor: !pickedZooms.isEmpty && pickedZoomsReading.followsCursor == true
         case .fillTheStack: flowFillCommand.isOn
@@ -467,8 +475,16 @@ extension EditorState {
         case .modelerSetHinge:
             guard let modeler, let id = modeler.commandPart(call.word("part")) else { break }
             modeler.hingeCommand(id, from: call.word("from"), to: call.word("to"), swing: call.amount("swing"))
-        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerCutPanel, .modelerPutPanelsBack,
-             .modelerSoftenEdge:
+        case .modelerCutPanel: modeler?.ask(.cutPanel, call.amount("gap"))
+        case .modelerSoftenEdge: modeler?.ask(.soften, call.amount("radius"))
+        case .modelerThicken: modeler?.ask(.thicken, call.amount("thickness"))
+        case .modelerBlend: modeler?.blendCommand(ease: call.word("ease").flatMap(ModelerBlendEase.init(rawValue:)), turn: call.word("turn"))
+        case .modelerLeaveOutline: modeler?.toggleLeaveOutline()
+        case .modelerLeaveCopy: modeler?.toggleLeaveCopy()
+        case .modelerReverseFaces: if let modeler { modeler.reversibleFace.map(modeler.reverseFaces) }
+        case .modelerPickWholeSolid: modeler?.change { _ = $0.pickWholeSolid() }
+        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerPutPanelsBack,
+             .modelerSolidFromSections, .modelerKeepSectionHeight, .modelerRemoveTrim, .modelerRemoveCut, .modelerKeepOnlyPanel:
             if let command = Self.skinCommand(call) { modeler?.runSkin(command) }
         case .modelerMakeSmooth where modeler?.session.suits(.makeSmooth) == true:
             modeler?.runSkin(.makeSmooth)
@@ -837,8 +853,15 @@ extension EditorState {
         case .modelerEditPart, .modelerShowOnlyThis, .modelerSetHinge:
             guard let modeler, let id = modeler.commandPart(call.word("part")) else { return false }
             return modeler.partTree.isEditable(id) || call.id == .modelerShowOnlyThis
-        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerCutPanel, .modelerPutPanelsBack,
-             .modelerSoftenEdge:
+        case .modelerCutPanel: return modeler?.session.canAsk(.cutPanel) ?? false
+        case .modelerSoftenEdge: return modeler?.session.canAsk(.soften) ?? false
+        case .modelerThicken: return modeler?.session.canAsk(.thicken) ?? false
+        case .modelerBlend: return modeler?.canBlend(turning: call.word("turn") != nil) ?? false
+        case .modelerLeaveCopy, .modelerLeaveOutline: return modeler != nil
+        case .modelerReverseFaces: return modeler?.reversibleFace != nil
+        case .modelerPickWholeSolid: return modeler?.session.picks.isEmpty == false
+        case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerPutPanelsBack,
+             .modelerSolidFromSections, .modelerKeepSectionHeight, .modelerRemoveTrim, .modelerRemoveCut, .modelerKeepOnlyPanel:
             guard let command = Self.skinCommand(call) ?? (call.id == .modelerMeet ? .meetTangent : nil) else { return false }
             return modeler?.session.suits(command) ?? false
         case .modelerMakeSmooth where modeler?.session.suits(.makeSmooth) == true: return true

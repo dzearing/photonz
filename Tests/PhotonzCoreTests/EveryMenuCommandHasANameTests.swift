@@ -222,14 +222,6 @@ struct EveryMenuCommandHasANameTests {
             "opens the panel's Time section for a person; set_speed sets the speed",
         "toolsMenu: tool.barTitle(onVideoBar: editor?.hasVideoToolBar ?? false)":
             "picks up a tool for the pointer; an agent works through commands, not a pointer",
-        "toolsMenu: tool.title":
-            "picks up a modelling tool for the pointer; an agent models with model_solid's steps",
-        "toolsMenu: \"Lock \\(axis.title) Axis\"":
-            "holds the axis a line is drawn along by the pointer; an agent gives model_solid exact points",
-        "toolsMenu: \"Unlock Axis\"":
-            "lets go of an axis held for the pointer; an agent gives model_solid exact points",
-        "toolsMenu: \"Reverse Faces\"":
-            "turns over the face a person picked; an agent names the face in model_solid's reverse step",
         "toolsMenu: \"Blade\"":
             "picks up a tool for the pointer; an agent works through commands, not a pointer",
         "toolsMenu: \"Decrease Brush Size\"":
@@ -496,7 +488,9 @@ struct EveryMenuCommandHasANameTests {
 
     @Test("Every command in the table is reached by a menu bar row")
     func everyCommandHasARow() throws {
+        // The Model menu is built from its list (`ModelerMenu`).
         let reached = Set(try Self.menuBarRows().flatMap(\.commands))
+            .union(ModelerMenu.rows.compactMap(\.command).map { "\($0)" })
         for id in AppCommandID.allCases {
             #expect(reached.contains("\(id)"), "\(id.rawValue) is in the table but no menu bar row runs it")
         }

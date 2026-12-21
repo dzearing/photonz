@@ -18,9 +18,13 @@ public enum MenuBarOrder {
     /// The commands about time as a whole (Premiere's Sequence menu).
     public static let sequence = "Sequence"
 
+    /// Every modelling command by family (`ModelerMenu`).
+    public static let model = "Model"
+
     /// The menus for what the document is made of, in the order they read.
-    /// Clip and Sequence are there only on a document with time.
-    public static let documentMenus = ["Image", "Layer", clip, sequence, "Measure"]
+    /// Clip and Sequence are there only on a document with time, Model only
+    /// while the modelling view is up.
+    public static let documentMenus = ["Image", "Layer", model, clip, sequence, "Measure"]
 
     public struct Move: Equatable, Sendable {
         public let from: Int

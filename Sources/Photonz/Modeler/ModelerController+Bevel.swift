@@ -19,9 +19,8 @@ extension ModelerController {
 
     /// The picked edges softened as `softening` (nil: sharp again).
     func softenPicked(_ softening: ModelerSoftening?) {
-        let edges = pickedSoftenable
-        guard !edges.isEmpty else { return }
-        apply([.soften(.ids(edges), softening)])
+        guard let steps = session.softenSteps(softening) else { return }
+        apply(steps)
     }
 
     /// The picked edges made `shape`, keeping a size they have, else the

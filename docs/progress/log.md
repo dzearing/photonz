@@ -25098,3 +25098,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Gotcha: the probe is a release build and its app module takes 6 to 8 minutes to compile. Collect fixes before rebuilding it.
 - Open: the car still takes 41 s to open to model, as before; logged on `cutting-a-panel-and-letting-go-of-a-drag-on-a-cu`.
 - Perf: no change to the composite path. Audit: `queue/audits/2026-12-20-the-modelling-properties-pane-speaks-plainly-wha.json`.
+
+## 2026-12-20: whatever an agent can do to a model, a person can (go loop)
+
+- A Model menu stands in the menu bar while modelling: Draw, Shape, Smooth, Surfaces, Parts, with every tool and command, its key, and a tooltip on a greyed row saying what to pick. Edit > Tools steps aside then.
+- The inventory (`ModelerReach.swift`) lists 79 steps, values and arrange words. Five had no place in the window and five only a hidden key; none now. `ModelerReachTests` reads the tool's schema and fails for a new step with no place.
+- Cut Panel, Soften Edge and Thicken show their number and result, then take a typed one, Return or a click (`ModelerSession+Ask.swift`).
+- `ModelerCommandParityTests`: each menu command and the agent's step, run on the same pick, make equal models.
+- Harness: `menuShot` takes a submenu's path ("Model > Surfaces"), and a `menus` step reads tooltips.
+- Gotcha: `suits(...)` answers for every row each time the menu bar is read. Keep it cheap: work the steps out only when the command runs.
+- Perf: no change to the composite path. Audit: `queue/audits/2026-12-20-everything-an-agent-can-do-to-a-model-a-person-c.json`.

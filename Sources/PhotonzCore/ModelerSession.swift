@@ -1036,6 +1036,9 @@ public struct ModelerSession: Sendable {
     }
     /// Option held: a push-pull copies the face out and leaves its outline.
     public var copyFace = false
+    /// Push Pull leaves the old outline as a seam without Option held (Model
+    /// ▸ Shape ▸ Leave the Outline), until another tool is taken up.
+    public internal(set) var leavesOutline = false
     /// Faces hide nothing from the pointer (X-ray, Wireframe:
     /// `ModelerDisplay.picksThroughFaces`): an edge behind one can be picked.
     public var seesThrough = false
@@ -1052,7 +1055,7 @@ public struct ModelerSession: Sendable {
     public private(set) var followRefused: ModelerFollowRefusal?
     /// How Follow Path holds the profile: level (a handrail stays upright)
     /// or turning with the path (a banked tube). Option tapped with Follow
-    /// Path in hand, or Edit ▸ Tools ▸ Keep Level, switches it.
+    /// Path in hand, or Model ▸ Shape ▸ Keep Level, switches it.
     public internal(set) var sweepHold: ModelerSweepHold = .level
     /// With Select, the sweep under the pointer and the point of its path
     /// a press would move (`ModelerSession+Pen.swift`).
@@ -1091,7 +1094,13 @@ public struct ModelerSession: Sendable {
     /// What to pick once the step just handed back lands.
     var cagePickAfter: ModelerCagePick?
     /// A cage command is under way: the next click, Return or number is its.
-    public var cageCommandUnderWay: Bool { cageLoopCut != nil || cagePull != nil }
+    public var cageCommandUnderWay: Bool { cageLoopCut != nil || cagePull != nil || ask != nil }
+    /// Cut Panel, Soften Edge or Thicken shown with its number, waiting for
+    /// another or for Return (`ModelerSession+Ask.swift`).
+    public internal(set) var ask: ModelerAsk?
+    /// The panels there were when the cut just handed back was asked for, so
+    /// the ones it makes can be picked.
+    var panelsBeforeCut: Set<Int>?
     /// The axis an arrow key stood the Pen's plane across before its first
     /// point (SketchUp's arrow keys on its drawing tools): the next shape is
     /// drawn upright, square to it, through wherever it starts. Kept from
@@ -1133,7 +1142,7 @@ public struct ModelerSession: Sendable {
     public internal(set) var bevelProfile: Double = ModelerSoftening.defaultProfile
     /// The last bevel, which a double click repeats.
     public internal(set) var lastBevel: ModelerSoftening?
-    /// Offset rounds every corner (Option tapped, or Edit ▸ Tools ▸ Round
+    /// Offset rounds every corner (Option tapped, or Model ▸ Shape ▸ Round
     /// Corners); kept from one offset to the next, as SketchUp keeps a
     /// tool's toggles.
     public private(set) var roundsCorners = false
@@ -1234,6 +1243,8 @@ public struct ModelerSession: Sendable {
         cagePickAfter = nil
         hoverCage = nil
         cagePull = nil
+        ask = nil
+        pickNewPanels()
         draft = nil
         preview = nil
         typed = ""
@@ -1390,6 +1401,20 @@ public struct ModelerSession: Sendable {
             if change == .replace { picks = [] }
             return
         }
+        pickJoined(to: seed, change)
+    }
+
+    /// Pick Whole Solid: everything joined to what was picked last, as a
+    /// triple click does. False with nothing of a solid picked.
+    @discardableResult
+    public mutating func pickWholeSolid() -> Bool {
+        guard let seed = picks.last else { return false }
+        if tool != .select { setTool(.select) }
+        pickJoined(to: seed, .replace)
+        return true
+    }
+
+    private mutating func pickJoined(to seed: ModelerPick, _ change: ModelerPickChange) {
         let all = ModelerPicking.connected(to: seed, in: body)
         var found: [ModelerPick]
         switch pickMode {
@@ -1558,6 +1583,7 @@ public struct ModelerSession: Sendable {
     public mutating func setTool(_ tool: ModelerTool) {
         cancel()
         self.tool = tool
+        if leavesOutline { (leavesOutline, copyFace) = (false, false) }
         hoverPick = nil
         profileShape = nil
         hoverSweep = nil
@@ -1581,6 +1607,8 @@ public struct ModelerSession: Sendable {
         movingSkin = nil
         cageLoopCut = nil
         cagePull = nil
+        ask = nil
+        panelsBeforeCut = nil
         cagePickAfter = nil
         lastCopy = nil
         if [.move, .rotate].contains(tool) { copyFace = false }
@@ -1601,6 +1629,7 @@ public struct ModelerSession: Sendable {
     public var readout: String? {
         guard let draft else {
             if let cagePull { return typed.isEmpty ? cagePull.words(units) : typed }
+            if let ask { return ask.words(units, typed: typed) }
             if takesResizeLength, let measured { return typed.isEmpty ? units.words(measured.length) : typed }
             return takesArrayCount && !typed.isEmpty ? typed : nil
         }
@@ -1625,7 +1654,7 @@ public struct ModelerSession: Sendable {
         case .divide(_, _, let to)?: return to
         case .bevel(let d)?: return d.to
         case .shell(_, _, _, let to)?: return to
-        case nil: return cagePull?.anchor ?? measured?.to ?? lastCopy?.at
+        case nil: return cagePull?.anchor ?? ask?.at ?? measured?.to ?? lastCopy?.at
         }
     }
 
@@ -1645,7 +1674,7 @@ public struct ModelerSession: Sendable {
         hoverPick = hovered?.pick
         hoverPart = hovered?.part
         hoverPoint = nil
-        if cagePull != nil {
+        if cagePull != nil || ask != nil {
             hoverCage = nil
         } else if tool == .select, draft == nil {
             hoverJoint = picker.sweepJoint(along: ray)
@@ -1712,6 +1741,7 @@ public struct ModelerSession: Sendable {
             return nil
         }
         if cageLoopCut != nil { return commitCageLoopCut() }
+        if ask != nil { return commitAsk() }
         if cagePull != nil {
             followCagePull(ray)
             return commitCagePull()
@@ -2391,17 +2421,20 @@ public struct ModelerSession: Sendable {
         }
         if typed.isEmpty, ch == " " { return true }
         typed.append(ch)
+        refreshAsk()
         return true
     }
 
     public mutating func deleteTyped() {
         if !typed.isEmpty { typed.removeLast() }
+        refreshAsk()
     }
 
     /// Return: the size typed (or the shape as drawn) lands.
     public mutating func enter() -> [ModelerStep]? {
         if cageLoopCut != nil { return commitCageLoopCut() }
         if cagePull != nil { return commitCagePull() }
+        if ask != nil { return commitAsk() }
         if takesResizeLength { return enterResize() }
         if takesArrayCount { return enterArray() }
         if movesSomething { return enterMove() }

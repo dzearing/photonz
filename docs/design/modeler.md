@@ -318,7 +318,7 @@ modelling, written here (no OpenSubdiv dependency).
   A press on a cage part picks it and drags the pick on the plane facing the
   eye (it is Move's draft, so arrows hold an axis and a typed distance lands
   it); Move, Rotate and Scale take the cage pick. Commands, each one step,
-  in Edit > Tools and the cage's right-click menu: Make Smooth (a solid's
+  in Model > Smooth and the cage's right-click menu: Make Smooth (a solid's
   face), Extrude ⌥E, Inset I, Loop Cut ⌃R (a count typed, Return or a click
   lands it), Crease ⇧E (sharp, again smooth; agents give a weight), Merge ⌥M,
   Dissolve ⌃X, Bridge, Smoothness (view and render levels). Blender's keys
@@ -370,9 +370,33 @@ A car body's way: draw its lines, then stretch surfaces through them.
   and surfaces, Shift adds. With curves picked ⇧S makes the surface they
   describe, worked out from the curves; ⇧T trims the surface where it was
   clicked to keep; J joins; Meets in the panel sets a shared edge. All in
-  Edit > Tools and the right-click menu.
+  Model > Surfaces and the right-click menu.
 * **Not yet:** a curve lying exactly on two surfaces' shared trim; a check
   with stripes inside the app (`PHOTONZ_STRIPES` is for tests).
+
+## The Model menu, and where a person finds each thing (built 2026-12-20)
+
+Everything an agent can do to a model has a place in the window.
+
+* **`ModelerMenu.swift` is the one list**: every tool and command by family
+  (Draw, Shape, Smooth, Surfaces, Parts), its key, what to pick first and a
+  tip. The Model menu draws it (`ModelMenuRows.swift`, only while the view is
+  up, when Edit > Tools steps aside), and the right-click menus take their
+  rows and greyed reasons from it.
+* **`ModelerReach.swift` is the inventory**: each `model_solid` step, each
+  value that changes what one makes and each arrange word, with its places.
+  `ModelerReachTests` reads the tool's own schema and fails for one with no
+  place, and checks every place named against the window's source.
+  A NEW AGENT STEP IS NOT DONE UNTIL IT IS THERE.
+* **`ModelerCommandParityTests`** runs every Model menu command on a pick and
+  the agent's step on the same model: the two must be equal.
+* **Commands that show their number first** (`ModelerSession+Ask.swift`): Cut
+  Panel asks for a gap, Soften Edge a radius, Thicken a thickness. The result
+  shows at once with the number beside it; typing changes both, Return or a
+  click lands it, Escape leaves the model. An agent that gives the number
+  lands it at once.
+* Blend in the menu bar acts on the only blended sweep; with more, right-click
+  the one to change.
 
 ## Panels, gaps, walls and soft edges (built 2026-12-19)
 

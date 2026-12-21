@@ -66,7 +66,7 @@ import Testing
     }
 
     @Test func theContractsOrderIsTheOneWritten() {
-        #expect(MenuBarOrder.documentMenus == ["Image", "Layer", "Clip", "Sequence", "Measure"])
+        #expect(MenuBarOrder.documentMenus == ["Image", "Layer", "Model", "Clip", "Sequence", "Measure"])
         #expect(MenuBarOrder.clip == "Clip")
         #expect(MenuBarOrder.sequence == "Sequence")
     }

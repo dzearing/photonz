@@ -107,7 +107,7 @@ extension ModelerSession {
     /// Cut Panel: the picked surface (or the body nearest the curve, with
     /// none picked) cut along each picked curve. A line right over a body
     /// goes through both its sides, or it would part nothing.
-    func cutPanelSteps() -> [ModelerStep]? {
+    func cutPanelSteps(gap: Double? = nil) -> [ModelerStep]? {
         guard suits(.cutPanel), let pick = skinPick else { return nil }
         var trial = body
         var out: [ModelerStep] = []
@@ -118,7 +118,7 @@ extension ModelerSession {
             var done = false
             search: for through in [false, true] {
                 for t in targets {
-                    let step = ModelerStep.finish(.cut(of: .id(t), with: .id(path), .init(), along: nil, through: through, name: nil))
+                    let step = ModelerStep.finish(.cut(of: .id(t), with: .id(path), .init(gap: gap), along: nil, through: through, name: nil))
                     first = first ?? step
                     var next = trial
                     if (try? next.run([step])) != nil {

@@ -12,16 +12,15 @@ Read this page first, then only the one deeper file the object needs.
 | A real object you have drawings or photos of | `recipes/modeling-reference.md` |
 | Paint, glass, lamps; boards, tiles or grain in real sizes | `recipes/modeling-materials.md` |
 
-Objects mix: a hollow box with a swept trim reads two files. Staging and
-filming a finished solid is `recipes/product-shots.md`, only when they asked
-for a picture.
+Staging and filming a finished solid is `recipes/product-shots.md`, only when
+asked for a picture.
 
 ## Ground rules
 
 - **Metres, y up.** The ground is y 0, x runs right, z toward the front
   viewer. Convert every size first (90 mm is 0.09). The person may read sizes
   in another unit (`run_command modeler_units` `unit` mm, cm, m, in or ftin);
-  your calls stay in metres whatever it says.
+  your calls stay in metres.
 - **One object, one layer.** The first call (no `layer`) makes the layer; pass
   its `layer` id on every call after, with `document`. Two `model_solid` layers
   are two separate pictures that never line up in depth, so build every part
@@ -46,8 +45,7 @@ for a picture.
   copy (`part: "Window 3"`) change them all, and `unique` lets one go its own
   way. Also `hide`, `show`, `solo`, `showAll`, `lock`, `group` (`part` a list,
   `name`), `ungroup`, `rename`, and `regroup` (`part`, `into` a group's name,
-  left out for the top) to move parts into another group, as a copy made from
-  a ground-floor window and lifted to the upper floor needs.
+  left out for the top) to move parts into another group.
 - **Steps run in order and land as one undo, or none.** A refused step names
   itself and changes nothing. Chain steps in one call when each acts on the one
   before: `"last"` is the face the step before made or moved.
@@ -99,20 +97,20 @@ and `cages` (smooth objects: points, faces, `closed`, their own `bounds`), and f
 curves `surfaces`, `seams` (how neighbours really meet) and `joins`; for what is
 cut or thickened `panels`, `gaps` (as measured), `softSeams` and `problems`
 (a cut that no longer lands, drawn whole).
-Check sizes by these, not by a picture.
+Check sizes by these.
 
 ## Do, measure, look, fix
 
 1. **Plan on paper**: the overall size, each part's size and where it sits,
-   in metres, before the first call.
+   in metres.
 2. **Build** the main mass in one call; add each feature in one call after.
 3. **Measure** from that answer: `bounds` max minus min on each axis against
    the brief (aim inside 1 percent); `holes` and new faces for openings;
    `volume` above 0 for a closed solid.
 4. **Look** once from three-quarters after the main mass and once at the
    end: `set_layer` `tip` -30, `swing` -40, then `render_picture` its
-   `layer`. That turns the solid in your hand to check it; on a set the
-   camera moves instead (`fly_camera`). When an outline must match, add the straight views the same way
+   `layer`. On a set the camera moves
+   instead (`fly_camera`). When an outline must match, add the straight views the same way
    (front `tip` 0 `swing` 0, top `tip` -90, right `swing` -90). Set both back
    to 0 when done.
    A deep body runs off the canvas seen from the top or side: after each turn
@@ -131,7 +129,7 @@ Check sizes by these, not by a picture.
 
 ## When a step is refused
 
-Read its sentence: it names the step and the limit. "Runs into other geometry
+It names the step and the limit. "Runs into other geometry
 after d" and "would cut across a line beside it" mean the face met something.
 Pull it no further than that, or start the piece 1 mm clear of what it touches, or cut the opening from the face it
 reaches (`recipes/modeling-hard-surface.md`, Openings).
@@ -145,11 +143,10 @@ perspective or parallel, `fieldOfView`; `modeler_frame_all`,
 `layout` four or one, `viewport` 1 to 4; `modeler_display` `mode` wireframe,
 shaded, textured or xray; `modeler_show_grid`, `_axes`, `_edges`,
 `_ground_shadow`, `_guides`; `modeler_delete_guides`; `modeler_units` `unit`,
-`precision`. What a person picked, as their right-click menu does:
+`precision`. On what is picked:
 `modeler_pick_mode` `mode` vertex, edge, face or any, and a box pick `fromX`,
-`fromY`, `toX`, `toY` (from the active viewport's top left; left to right takes
-what is wholly inside, right to left what it touches; `change` add, remove or
-toggle); `modeler_delete`;
+`fromY`, `toX`, `toY` (from the viewport's top left; rightward takes what is
+wholly inside, leftward what it touches; `change` add, remove or toggle); `modeler_delete`;
 `modeler_divide` `into`; `modeler_round_corners`;
 `modeler_keep_level`; and on a smooth object `modeler_make_smooth`,
 `modeler_extrude` `distance`, `modeler_inset` `distance`, `modeler_loop_cut`
@@ -158,5 +155,10 @@ number), `modeler_merge`, `modeler_dissolve`,
 `modeler_bridge`, `modeler_smoothness` `view`, `render`; and on picked curves
 and surfaces `modeler_surface`, `modeler_trim`, `modeler_join`,
 `modeler_separate`, `modeler_meet` `how` touching, tangent or curvature,
-`modeler_cut_panel`, `modeler_soften_edge`, `modeler_put_panels_back`; on
-picked flat faces `modeler_shell` `thickness`.
+`modeler_cut_panel` `gap`, `modeler_soften_edge` `radius`, `modeler_thicken`
+`thickness` (unsaid, they wait for a Return), `modeler_put_panels_back`,
+`modeler_keep_only_panel`, `modeler_remove_cut`, `_remove_trim`,
+`_solid_from_sections`, `_keep_section_height`; on picked faces
+`modeler_shell` `thickness`, `_reverse_faces`; `_pick_whole_solid`,
+`_leave_copy`, `_leave_outline`, `modeler_blend` `ease`, `turn`. A person
+has them all in the Model menu.

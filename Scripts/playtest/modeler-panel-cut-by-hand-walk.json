@@ -107,6 +107,23 @@
   },
   {
    "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "1b-gap",
+   "note": "Shift P: the cut shows at once with its gap beside it, waiting for a number or Return"
+  },
+  {
+   "do": "snapshot",
+   "name": "1b-gap"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
    "seconds": 2
   },
   {
@@ -117,7 +134,7 @@
   {
    "do": "describe",
    "stage": "2-cut",
-   "note": "Shift P: the door is a piece of its own, picked, a 4 mm gap round it"
+   "note": "Return: the door is a piece of its own, picked, a 4 mm gap round it"
   },
   {
    "do": "snapshot",

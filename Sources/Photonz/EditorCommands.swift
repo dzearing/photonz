@@ -552,7 +552,8 @@ struct EditorCommands: Commands {
                 Divider()
                 transformMenu
             }
-            if Experiments.shared.proMenuBarEnabled {
+            // While modelling, the tools in hand are the Model menu's.
+            if Experiments.shared.proMenuBarEnabled, editor?.modeler == nil {
                 Divider()
                 toolsMenu
             }
@@ -625,6 +626,11 @@ struct EditorCommands: Commands {
             videoMenu
         }
         layerMenu
+        // Only while modelling: a menu of rows a picture can never use is
+        // a menu that lies about what is in front of it.
+        if editor?.modeler != nil {
+            modelMenu
+        }
         // Only on a document with time: a picture has no clips and no
         // sequence, and a menu of dimmed rows it can never use is a menu that
         // lies about what the document is.
@@ -1423,9 +1429,6 @@ struct EditorCommands: Commands {
     @ViewBuilder private var toolsMenu: some View {
         let tools = menuTools
         Menu("Tools") {
-          if let modeler = editor?.modeler {
-            modelerToolRows(modeler)
-          } else {
             ForEach(tools, id: \.self) { tool in
                 let key = editor.flatMap { editor in
                     ToolMenu.printedKey(for: tool, among: tools, active: editor.activeTool,
@@ -1460,150 +1463,18 @@ struct EditorCommands: Commands {
                     .keyboardShortcut("]", modifiers: [])
                     .disabled(!(editor?.bracketsStepBrushSize ?? false))
             }
-          }
         }
         .disabled(editor?.document == nil)
     }
 
-    /// Edit ▸ Tools while the modelling view is up: its own tools, each with
-    /// its letter (Space for Select), and the arrows that hold an axis while
-    /// a line is drawn (`ModelerController`). The view takes these keys
-    /// first, so the rows print them and a click picks the same thing.
-    @ViewBuilder private func modelerToolRows(_ modeler: ModelerController) -> some View {
-        ForEach(ModelerTool.allCases, id: \.self) { tool in
-            Toggle(tool.title, isOn: Binding(
-                get: { modeler.session.tool == tool },
-                set: { _ in modeler.setTool(tool) }))
-            .keyboardShortcut(tool.letter.map { KeyboardShortcut(KeyEquivalent($0), modifiers: []) }
-                ?? KeyboardShortcut(.space, modifiers: []))
-        }
-        // What Select picks: points, edges or faces only (Blender's 1, 2, 3).
-        Divider()
-        ForEach(ModelerPickKind.allCases, id: \.self) { kind in
-            Toggle("Pick \(kind.title)s", isOn: Binding(
-                get: { modeler.session.pickMode == kind },
-                set: { _ in editor?.run(.modelerPickMode, ["mode": .string(modeler.session.pickMode == kind ? "any" : kind.rawValue)]) }))
-            .keyboardShortcut(KeyEquivalent(kind.keyDigit), modifiers: [])
-        }
-        Divider()
-        // Offset's corners: Option tapped with Offset in hand does the same.
-        Toggle("Round Corners", isOn: Binding(
-            get: { modeler.session.roundsCorners },
-            set: { _ in editor?.run(.modelerRoundCorners) }))
-        // Follow Path's hold: Option tapped with Follow Path in hand does the same.
-        Toggle("Keep Level", isOn: Binding(
-            get: { modeler.session.sweepHold == .level },
-            set: { _ in editor?.run(.modelerKeepLevel) }))
-        // The picked open surface turned over (the face's right-click menu
-        // has it too); a closed solid's faces already face out.
-        Button("Reverse Faces") { modeler.reversibleFace.map(modeler.reverseFaces) }
-            .disabled(modeler.reversibleFace == nil)
-        // A drag on a face carries its pattern (the face's right-click menu
-        // has it too, SketchUp's place for Position Texture).
-        Toggle("Position Pattern", isOn: Binding(
-            get: { modeler.positioningPattern },
-            set: { _ in editor?.run(.modelerPositionPattern) }))
-            .disabled(!(editor?.canRun(.modelerPositionPattern) ?? false))
-        // The picked edge cut into equal pieces (the edge's right-click menu
-        // has it too, SketchUp's place for it).
-        Button("Divide") { editor?.run(.modelerDivide) }
-            .disabled(modeler.session.pickedEdge == nil)
-        // The picked softened edges sharp again (their right-click menu has
-        // it too); Bevel (B) above rounds or cuts them.
-        Button("Make Sharp") { editor?.run(.modelerMakeSharp) }
-            .disabled(!(editor?.canRun(.modelerMakeSharp) ?? false))
-        // Curves and the surfaces made from them (their right-click menus
-        // have these too). S is Scale's and T the Tape Measure's, so Surface
-        // and Trim take Shift.
-        Divider()
-        Button("Surface") { editor?.run(.modelerSurface) }
-            .keyboardShortcut("s", modifiers: .shift)
-            .disabled(!(editor?.canRun(.modelerSurface) ?? false))
-        Button("Trim") { editor?.run(.modelerTrim) }
-            .keyboardShortcut("t", modifiers: .shift)
-            .disabled(!(editor?.canRun(.modelerTrim) ?? false))
-        Button("Join") { editor?.run(.modelerJoin) }
-            .keyboardShortcut("j", modifiers: [])
-            .disabled(!(editor?.canRun(.modelerJoin) ?? false))
-        Button("Separate") { editor?.run(.modelerSeparate) }
-            .disabled(!(editor?.canRun(.modelerSeparate) ?? false))
-        Menu("Meet") {
-            ForEach(ModelerSkin.Meeting.allCases, id: \.self) { meeting in
-                Toggle(meeting.word.capitalized, isOn: Binding(
-                    get: { modeler.skinFacts?.angle != nil && modeler.skinFacts?.meeting == meeting },
-                    set: { _ in editor?.run(.modelerMeet, ["how": .string(meeting.word)]) }))
+    /// Model: every modelling command by family, only while the modelling
+    /// view is up (`ModelMenuRows`, `ModelerMenu`). Edit ▸ Tools is the
+    /// picture's tools and is not there then, so each letter is on one row.
+    @CommandsBuilder private var modelMenu: some Commands {
+        CommandMenu(ModelerMenu.title) {
+            if let editor, let modeler = editor.modeler {
+                ModelMenuRows(editor: editor, modeler: modeler)
             }
-        }
-        .disabled(!(editor?.canRun(.modelerMeet) ?? false))
-        // Panels, soft edges and hollow solids. P is Push Pull's and H Pan's,
-        // so Cut Panel and Shell take Shift.
-        Button("Cut Panel") { editor?.run(.modelerCutPanel) }
-            .keyboardShortcut("p", modifiers: .shift)
-            .disabled(!(editor?.canRun(.modelerCutPanel) ?? false))
-        Button("Put Panels Back") { editor?.run(.modelerPutPanelsBack) }
-            .disabled(!(editor?.canRun(.modelerPutPanelsBack) ?? false))
-        Button("Soften Edge") { editor?.run(.modelerSoftenEdge) }
-            .disabled(!(editor?.canRun(.modelerSoftenEdge) ?? false))
-        Button("Shell") { editor?.run(.modelerShell) }
-            .keyboardShortcut("h", modifiers: .shift)
-            .disabled(!(editor?.canRun(.modelerShell) ?? false))
-        // Smooth objects: a solid made smooth, then its cage shaped by its
-        // picked points, edges and faces (the cage's right-click menu has
-        // these too). Blender's keys where the view leaves them free; E and
-        // M are the Eraser's and Move's here, so Extrude and Merge take
-        // Option with them.
-        Divider()
-        Button("Make Smooth") { editor?.run(.modelerMakeSmooth) }
-            .disabled(!(editor?.canRun(.modelerMakeSmooth) ?? false))
-        Button("Extrude") { editor?.run(.modelerExtrude) }
-            .keyboardShortcut("e", modifiers: .option)
-            .disabled(!(editor?.canRun(.modelerExtrude) ?? false))
-        Button("Inset") { editor?.run(.modelerInset) }
-            .keyboardShortcut("i", modifiers: [])
-            .disabled(!(editor?.canRun(.modelerInset) ?? false))
-        Button("Loop Cut") { editor?.run(.modelerLoopCut) }
-            .keyboardShortcut("r", modifiers: .control)
-            .disabled(!(editor?.canRun(.modelerLoopCut) ?? false))
-        Button("Slide") { editor?.run(.modelerSlide) }
-            .keyboardShortcut("g", modifiers: .option)
-            .disabled(!(editor?.canRun(.modelerSlide) ?? false))
-        Button("Crease") { editor?.run(.modelerCrease) }
-            .keyboardShortcut("e", modifiers: .shift)
-            .disabled(!(editor?.canRun(.modelerCrease) ?? false))
-        Button("Merge") { editor?.run(.modelerMerge) }
-            .keyboardShortcut("m", modifiers: .option)
-            .disabled(!(editor?.canRun(.modelerMerge) ?? false))
-        Button("Dissolve") { editor?.run(.modelerDissolve) }
-            .keyboardShortcut("x", modifiers: .control)
-            .disabled(!(editor?.canRun(.modelerDissolve) ?? false))
-        Button("Bridge") { editor?.run(.modelerBridge) }
-            .disabled(!(editor?.canRun(.modelerBridge) ?? false))
-        Menu("Smoothness") {
-            ForEach(0...ModelerCage.maxLevel, id: \.self) { level in
-                Button("View \(level)") { editor?.run(.modelerSmoothness, ["view": .number(Double(level))]) }
-            }
-            Divider()
-            ForEach(0...ModelerCage.maxLevel, id: \.self) { level in
-                Button("Render \(level)") { editor?.run(.modelerSmoothness, ["render": .number(Double(level))]) }
-            }
-        }
-        .disabled(!(editor?.canRun(.modelerSmoothness) ?? false))
-        Divider()
-        ForEach(ModelerAxis.allCases, id: \.self) { axis in
-            Button("Lock \(axis.title) Axis") { modeler.holdAxis(axis) }
-                .keyboardShortcut(Self.arrowKey(for: axis), modifiers: [])
-                .disabled(!modeler.session.holdsAnAxis)
-        }
-        Button("Unlock Axis") { modeler.change { $0.unlock() } }
-            .keyboardShortcut(.downArrow, modifiers: [])
-            .disabled(modeler.session.lock == nil)
-    }
-
-    private static func arrowKey(for axis: ModelerAxis) -> KeyEquivalent {
-        switch axis {
-        case .red: .rightArrow
-        case .green: .leftArrow
-        case .blue: .upArrow
         }
     }
 
@@ -2594,18 +2465,6 @@ struct EditorCommands: Commands {
                     .keyboardShortcut(Experiments.shared.proMenuBarEnabled && (editor?.canBreakApartInHand ?? false)
                                       ? nil : KeyboardShortcut("g", modifiers: [.command, .shift]))
                     .disabled(!(editor?.canRun(.ungroup) ?? false))
-            }
-            // A model's parts while it is modelled: the part row's own
-            // right-click rows (`ModelPartRows`). Absent, not greyed, outside
-            // the modelling view.
-            if editor?.modeler != nil {
-                Divider()
-                Button("Edit Part") { editor?.run(.modelerEditPart) }
-                    .disabled(!(editor?.canRun(.modelerEditPart) ?? false))
-                Button("Show Only This") { editor?.run(.modelerShowOnlyThis) }
-                    .disabled(!(editor?.canRun(.modelerShowOnlyThis) ?? false))
-                Button("Set Hinge…") { editor?.run(.modelerSetHinge) }
-                    .disabled(!(editor?.canRun(.modelerSetHinge) ?? false))
             }
             // Groups that arrange their own contents (`next-auto-layout`),
             // right under Group, because a stack IS a group that arranges

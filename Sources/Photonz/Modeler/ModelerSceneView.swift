@@ -1212,6 +1212,8 @@ final class ModelerSceneNSView: SCNView {
             }
             menu.autoenablesItems = false
             for item in cageItems() { menu.addItem(item) }
+            menu.addItem(.separator())
+            if let thicken = modelRow(.modelerThicken) { menu.addItem(thicken) }
             if controller.session.suits(.putBack) { menu.addItem(skinRow(.putBack)) }
             menu.addItem(.separator())
             let delete = deleteItem()
@@ -1240,6 +1242,13 @@ final class ModelerSceneNSView: SCNView {
             item.target = self
             item.representedObject = sweep
             menu.addItem(item)
+            if let row = ModelerMenu.row(.modelerThicken) {
+                let thicken = NSMenuItem(title: row.title, action: #selector(thickenSweepFromMenu(_:)), keyEquivalent: "")
+                thicken.target = self
+                thicken.toolTip = row.tip
+                thicken.representedObject = sweep
+                menu.addItem(thicken)
+            }
             // A blended sweep: where along the path it changes shape, and
             // its end shape's seam turned when the match is not the one wanted.
             if let blend = session.body.sweeps?[sweep]?.blend {
@@ -1385,6 +1394,7 @@ final class ModelerSceneNSView: SCNView {
             item.target = self
             item.representedObject = command.rawValue
             item.isEnabled = session.cageCommand(command) != nil
+            item.toolTip = item.isEnabled ? nil : command.need
             return item
         }
         let levels = NSMenu(title: "Smoothness")
@@ -1410,7 +1420,13 @@ final class ModelerSceneNSView: SCNView {
     /// pick suits them, with their keys.
     private func skinItems() -> [NSMenuItem] {
         let row = skinRow
-        if controller.session.skinPick?.panels.isEmpty == false { return [row(.putBack, "", [])] }
+        // The rarer ones are there only when they fit the pick.
+        func fitting(_ ids: [AppCommandID]) -> [NSMenuItem] {
+            ids.compactMap { modelRow($0) }.filter(\.isEnabled)
+        }
+        if controller.session.skinPick?.panels.isEmpty == false {
+            return fitting([.modelerKeepOnlyPanel]) + [row(.putBack, "", [])] + fitting([.modelerRemoveCut, .modelerThicken])
+        }
         let ways = NSMenu(title: "Meet")
         ways.autoenablesItems = false
         let facts = controller.skinFacts
@@ -1423,8 +1439,12 @@ final class ModelerSceneNSView: SCNView {
         let meet = NSMenuItem(title: "Meet", action: nil, keyEquivalent: "")
         meet.submenu = ways
         meet.isEnabled = facts?.angle != nil
-        return [row(.surface, "S", .shift), row(.trim, "T", .shift), row(.join, "j", []), row(.separate, "", []), .separator(),
-                row(.cutPanel, "P", .shift), row(.putBack, "", []), .separator(), meet, row(.soften, "", []), row(.makeSmooth, "", [])]
+        let turns = controller.session.suits(.turnLeft)
+            ? ["left", "right"].compactMap { modelRow(.modelerBlend, ["turn": .string($0)]) } : []
+        return [row(.surface, "S", .shift)] + fitting([.modelerSolidFromSections, .modelerKeepSectionHeight]) + turns
+            + [row(.trim, "T", .shift)] + fitting([.modelerRemoveTrim]) + [row(.join, "j", []), row(.separate, "", []), .separator(),
+               row(.cutPanel, "P", .shift), row(.putBack, "", [])] + fitting([.modelerRemoveCut, .modelerThicken])
+            + [.separator(), meet, row(.soften, "", []), row(.makeSmooth, "", [])]
     }
 
     private func skinRow(_ command: ModelerSkinCommand, _ key: String = "", _ mask: NSEvent.ModifierFlags = []) -> NSMenuItem {
@@ -1433,7 +1453,32 @@ final class ModelerSceneNSView: SCNView {
         item.target = self
         item.representedObject = command.rawValue
         item.isEnabled = controller.session.suits(command)
+        item.toolTip = item.isEnabled ? nil : command.need
         return item
+    }
+
+    /// The Model menu's row for `id`, here on what is under the pointer:
+    /// the same words, tick and tooltip.
+    private func modelRow(_ id: AppCommandID, _ options: [String: AgentJSON] = [:]) -> NSMenuItem? {
+        guard let editor = controller.editor, let row = ModelerMenu.row(id, options) else { return nil }
+        let item = NSMenuItem(title: row.title, action: #selector(modelRowFromMenu(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = ModelerMenu.rows.firstIndex(of: row)
+        item.isEnabled = editor.canRunModelRow(row)
+        item.state = editor.isModelRowOn(row) ? .on : .off
+        item.toolTip = row.help(isLive: item.isEnabled)
+        return item
+    }
+
+    @objc private func modelRowFromMenu(_ sender: NSMenuItem) {
+        guard let index = sender.representedObject as? Int, ModelerMenu.rows.indices.contains(index) else { return }
+        controller.editor?.runModelRow(ModelerMenu.rows[index])
+    }
+
+    /// The right-click's Thicken on the sweep under the pointer.
+    @objc private func thickenSweepFromMenu(_ sender: NSMenuItem) {
+        guard let sweep = sender.representedObject as? Int else { return }
+        controller.ask(.thicken, target: sweep)
     }
 
     @objc private func shellFromMenu(_ sender: NSMenuItem) {

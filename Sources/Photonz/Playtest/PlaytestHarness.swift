@@ -16778,8 +16778,7 @@ private final class Run {
             // any other: the same `NSMenu` the icon opens.
             menu = try Self.statusItemMenu()
             Self.fill(menu)
-        } else if let top = bar.items.first(where: { $0.title == name && !$0.isHidden }),
-                  let submenu = top.submenu {
+        } else if let submenu = Self.menuBarMenu(name, in: bar) {
             menu = submenu
         } else {
             let names = bar.items.map(\.title).joined(separator: ", ")
@@ -21353,12 +21352,25 @@ private final class Run {
         return flags
     }
 
+    /// A menu of the bar by its title, or a submenu by its path ("Model >
+    /// Surfaces").
+    private static func menuBarMenu(_ path: String, in bar: NSMenu) -> NSMenu? {
+        var at = bar
+        for title in path.components(separatedBy: " > ") {
+            guard let next = at.items.first(where: { $0.title == title && !$0.isHidden })?.submenu else { return nil }
+            fill(next)
+            at = next
+        }
+        return at
+    }
+
     /// One item and, when it has one, its whole submenu. Depth is capped so a
     /// menu that somehow refers to itself cannot spin.
     private static func describe(item: NSMenuItem, depth: Int) -> [String: Any] {
         if item.isSeparatorItem { return ["separator": true] }
         var entry: [String: Any] = ["title": item.title, "enabled": item.isEnabled]
         if let shortcut = shortcut(for: item) { entry["shortcut"] = shortcut }
+        if let help = item.toolTip, !help.isEmpty { entry["help"] = help }
         if item.isHidden { entry["hidden"] = true }
         switch item.state {
         case .on: entry["state"] = "on"
@@ -21430,6 +21442,7 @@ private final class Run {
             if dimming, entry["enabled"] as? Bool == false { line += "  (dimmed)" }
             if let state = entry["state"] as? String { line += "  (\(state))" }
             if entry["hidden"] as? Bool == true { line += "  (hidden)" }
+            if let help = entry["help"] as? String { line += "  [\(help)]" }
             if let children = entry["items"] as? [[String: Any]], !children.isEmpty {
                 line += "\n" + outline(children, dimming: dimming, indent: indent + "  ")
             }

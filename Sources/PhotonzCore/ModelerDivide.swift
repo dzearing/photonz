@@ -161,7 +161,7 @@ extension ModelerSession {
         return true
     }
 
-    /// The edge picked last, if any: what Edit > Tools > Divide works on.
+    /// The edge picked last, if any: what Model > Draw > Divide works on.
     public var pickedEdge: Int? {
         picks.reversed().lazy.compactMap { pick -> Int? in
             if case .edge(let id) = pick { id } else { nil }

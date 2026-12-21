@@ -6,7 +6,7 @@ import Testing
 /// Divide (`ModelerDivide.swift`), as SketchUp's works: an edge cut into N
 /// equal pieces, leaving points a line drawn afterwards snaps to, named
 /// "Division" (the centre stays "Midpoint"). Started on an edge from its
-/// right-click menu or Edit > Tools; moving along the edge changes the count,
+/// right-click menu or Model > Draw; moving along the edge changes the count,
 /// a typed count and Return lands it, one undo.
 @Suite("Modeler divide")
 struct ModelerDivideTests {
