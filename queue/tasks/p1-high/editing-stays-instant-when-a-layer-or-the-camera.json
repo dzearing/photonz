@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 50,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:08.940Z",
-  "updated": "2026-12-20T14:19:58.258Z",
+  "updated": "2026-12-21T05:50:34.853Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Measured 2026-12-18 in the Probe, a 30 s film with about 16,000 part keys: one set_camera call took about 2.4 s (61 calls, 146 s); laying three trails took 67, then 127, then 181 s as keys piled up; re-keying the pieces took 4 min 41 s with the whole film open against 2.4 s before the lights existed. A sample of the app shows the time in the timeline redrawing every key diamond (KeyLaneView, ClipPiecesBar.keyDiamond, EditorState.keyLanes). One cubic cost underneath (StretchCurve) is already fixed and held by ManyKeysPerfTests.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs keys <a copy of the ad's draft 3 document>. One set_camera key took 43 ms the first time, then 6,378 and 2,539 ms; one set_light key 2,211 to 2,773 ms; read_document 2,398 ms.",
@@ -33,6 +33,44 @@
     {
       "t": "2026-12-20T14:19:58.257Z",
       "note": "seq 80 -> 50"
+    },
+    {
+      "t": "2026-12-21T04:32:59.670Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-21T05:49:20.857Z",
+      "note": "Before, after (medians, same script, timeline open): set_camera 345 to 16-26 ms, key_part 331 to 12-25 ms, set_keys 355 to 19-24 ms. One of 60 calls after the change took 101 ms, the first run after launch; every other was 79 or under. Real ad film: about 2 s to 47-101 ms."
+    },
+    {
+      "t": "2026-12-21T05:49:20.935Z",
+      "note": "Frames on that film: scroll median 8.3 ms, p95 10.6, worst 37; zoom p95 12.4; scrub 240 looks of 240, longest refresh 17 ms. A film with few keys has the same worst scroll frame (36 ms), so it is not the keys."
+    },
+    {
+      "t": "2026-12-21T05:49:21.012Z",
+      "note": "Chose painting a row past 24 keys on screen over making each key view cheaper: the cost was one view per key. Chose dropping the dark edge on packed keys and leaving out curve handles that lie on their own key."
+    },
+    {
+      "t": "2026-12-21T05:49:21.091Z",
+      "note": "Pictures opened: picked key white on a solid bar, two dragged together, the graph with the picked key clear on it, separate diamonds once zoomed in, the Camera row, light mode, a still picture's lines. All read well. Not tried by hand: Option-drag copy on a painted row. Below the follow-up bar: handles return when you zoom in."
+    },
+    {
+      "t": "2026-12-21T05:49:21.248Z",
+      "note": "owns these walks: key-lanes-walk, key-lanes-menu-walk, every-key-dot-picks-walk, key-value-popover-walk, camera-keys-row-walk, picture-keys-walk"
+    },
+    {
+      "t": "2026-12-21T05:50:34.851Z",
+      "note": "Setting a key on a film with 16,000 keys takes about 20 ms, was about 340. Timeline rows with more than 24 keys on screen are painted as one picture (KeyCrowd.swift, CrowdedKeys.swift). Verified with Scripts/perf/many-keys-film.mjs in the probe, 14 key and graph walks, two new speed budgets and the full local test suite; main's CI is still red for other reasons."
     }
-  ]
+  ],
+  "started": "2026-12-21T04:32:59.669Z",
+  "walks": [
+    "key-lanes-walk",
+    "key-lanes-menu-walk",
+    "every-key-dot-picks-walk",
+    "key-value-popover-walk",
+    "camera-keys-row-walk",
+    "picture-keys-walk"
+  ],
+  "completed": "2026-12-21T05:50:34.852Z"
 }
