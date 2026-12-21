@@ -26164,3 +26164,10 @@
 {"t":"2026-12-21T05:49:21.171Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T05:49:21.250Z","ev":"task_walks","id":"editing-stays-instant-when-a-layer-or-the-camera","walks":["key-lanes-walk","key-lanes-menu-walk","every-key-dot-picks-walk","key-value-popover-walk","camera-keys-row-walk","picture-keys-walk"]}
 {"t":"2026-12-21T05:50:34.854Z","ev":"task_done","id":"editing-stays-instant-when-a-layer-or-the-camera","from":"in_progress","note":"Setting a key on a film with 16,000 keys takes about 20 ms, was about 340. Timeline rows with more than 24 keys on screen are painted as one picture (KeyCrowd.swift, CrowdedKeys.swift). Verified with Scripts/perf/many-keys-film.mjs in the probe, 14 key and graph walks, two new speed budgets and the full local test suite; main's CI is still red for other reasons."}
+{"t":"2026-12-21T05:50:59.674Z","ev":"task_started","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th","title":"The wall of a lit set never ends in view when the camera swings round","priority":"p1-high"}
+{"t":"2026-12-21T05:55:27.749Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
+{"t":"2026-12-21T06:31:54.542Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
+{"t":"2026-12-21T06:31:54.629Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
+{"t":"2026-12-21T06:58:27.466Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
+{"t":"2026-12-21T07:10:46.335Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
+{"t":"2026-12-21T07:10:46.472Z","ev":"task_done","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th","from":"in_progress","note":"A lit set's wall and floor carry on past their built edges for the eye alone (LitBackdrop, setAhead in the tracer), commit ab5faad15. Tested: no pixel past the set in 90 cameras, straight on within 1 level, no seam in a picture's edge or a glossy floor's mirror; full suite green; photographed in the probe at Next defaults. Main's CI was already red for its own reasons (main-s-ci-goes-green-again-a-glass-test-that-fai)."}
