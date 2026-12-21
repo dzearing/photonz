@@ -31,6 +31,22 @@ struct CurveRow: View {
 
     @State private var isDrawing = false
 
+    /// Written out: left to the compiler, some of the files calling it lost
+    /// `pick`'s main-actor mark once a menu row could hold rows of its own
+    /// (`VideoKit.Choice.children`), and the app no longer linked.
+    init(label: String = "Curve", current: EasingCurve?, ownDefault: EasingCurve? = nil, kept: EasingCurve? = nil,
+         extra: [VideoKit.Choice] = [], help: String, row: String? = nil,
+         pick: @escaping @MainActor (EasingCurve) -> Void) {
+        self.label = label
+        self.current = current
+        self.ownDefault = ownDefault
+        self.kept = kept
+        self.extra = extra
+        self.help = help
+        self.row = row
+        self.pick = pick
+    }
+
     var body: some View {
         let saved = SavedCurveStore.shared.curves
         let value = Self.value(current, saved: saved)

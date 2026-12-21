@@ -574,6 +574,13 @@ public struct ModelerAssembly: Sendable {
     /// Ids from `block` times (n + 1) up belong to the nth part of the tree.
     public static let block = 10_000_000
 
+    /// Which part a drawn surface's name (`Face<id>`) belongs to: 0 for the
+    /// loose body or any other name, else one more than its place in the tree.
+    public static func partNumber(ofSurface name: String?) -> Int {
+        guard let name, name.hasPrefix("Face"), let id = Int(name.dropFirst(4)) else { return 0 }
+        return max(id / block, 0)
+    }
+
     public let body: ModelerBody
     /// The tree's parts in order; a face's block indexes it.
     public let parts: [ModelerPart]

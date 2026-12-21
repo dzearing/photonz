@@ -64,6 +64,9 @@ public final class ModelRenderer: @unchecked Sendable {
         /// The round faces among its materials (`MaterialPlacement.Round`),
         /// read the first time boards or a photo are laid on it.
         lazy var rounds: [ObjectIdentifier: MaterialPlacement.Round] = ModelRenderer.rounds(under: model)
+        /// The timbers its materials dress, and where every corner of each is,
+        /// the first time a wood or a starting side is laid on it.
+        lazy var pieces: Pieces = ModelRenderer.pieces(under: model, materials: materials)
         /// How strong the key light is against the scene light's own
         /// strength: a model file's materials take it whole; an extruded
         /// word, lit mostly by its softbox room, takes less so its face keeps
@@ -677,6 +680,47 @@ public final class ModelRenderer: @unchecked Sendable {
         }
     }
 
+    struct Pieces {
+        var timbers: [ObjectIdentifier: MaterialPlacement.Timber] = [:]
+        var corners: [ObjectIdentifier: [Vec3]] = [:]
+    }
+
+    /// The timbers under `root` (`TimberFinder`) by the material that dresses
+    /// them, each read in its own node's frame, as `rounds` is.
+    private static func pieces(under root: SCNNode, materials: [String: [SCNMaterial]]) -> Pieces {
+        var names: [ObjectIdentifier: String] = [:]
+        for (name, list) in materials { for m in list { names[ObjectIdentifier(m)] = name } }
+        var out = Pieces()
+        root.enumerateHierarchy { node, _ in
+            guard let geometry = node.geometry, !geometry.materials.isEmpty,
+                  let vertexSource = geometry.sources(for: .vertex).first,
+                  let normalSource = geometry.sources(for: .normal).first else { return }
+            let p = LitMesh.read3(vertexSource), n = LitMesh.read3(normalSource)
+            guard p.count == n.count else { return }
+            var corners: [Vec3] = [], normals: [Vec3] = [], surface: [Int] = []
+            for (i, element) in geometry.elements.enumerated() {
+                let at = i % geometry.materials.count
+                let list = LitMesh.triangles(element, vertexCount: p.count)
+                for t in stride(from: 0, to: list.count - 2, by: 3) where list[t..<t + 3].allSatisfy({ $0 >= 0 && $0 < p.count }) {
+                    for k in 0..<3 {
+                        let a = p[list[t + k]], b = n[list[t + k]]
+                        corners.append(Vec3(Double(a.x), Double(a.y), Double(a.z)))
+                        normals.append(Vec3(Double(b.x), Double(b.y), Double(b.z)))
+                    }
+                    surface.append(at)
+                }
+            }
+            let found = TimberFinder.timbers(corners: corners, normals: normals, surface: surface, wanted: Set(surface)) {
+                ModelerAssembly.partNumber(ofSurface: names[ObjectIdentifier(geometry.materials[$0])])
+            }
+            for (at, timber) in found { out.timbers[ObjectIdentifier(geometry.materials[at])] = timber }
+            for (t, at) in surface.enumerated() {
+                out.corners[ObjectIdentifier(geometry.materials[at]), default: []] += corners[(t * 3)..<(t * 3 + 3)]
+            }
+        }
+        return out
+    }
+
     private func dress(_ model: Loaded, screens: [String: CGImage], worn: [ModelWorn]? = nil) {
         let whole = worn?.first { $0.surface == nil }
         for (name, materials) in model.materials {
@@ -687,9 +731,16 @@ public final class ModelRenderer: @unchecked Sendable {
                 ? entry?.pattern.map { ($0, entry?.placement ?? MaterialPlacement()) } : nil
             for material in materials {
                 if screens[name] == nil {
-                    if let wears { Self.wear(wears, finish: entry?.finish, on: material) } else { Self.takeOffWorn(material) }
+                    if let wears {
+                        Self.wear(wears, finish: entry?.finish, wood: laid?.0.wood?.finish, on: material)
+                    } else {
+                        Self.takeOffWorn(material)
+                    }
                 }
                 MaterialPatternShader.lay(laid.map { pattern, place in
+                    var place = place
+                    if place.start != nil { place = place.started(at: model.pieces.corners[ObjectIdentifier(material)] ?? []) }
+                    if pattern.followsTimber { place.timber = model.pieces.timbers[ObjectIdentifier(material)] }
                     guard pattern.kind.liesOnFaces else { return (pattern, place) }
                     return (pattern, place.rolled(model.rounds[ObjectIdentifier(material)]))
                 }, on: material)
@@ -715,12 +766,15 @@ public final class ModelRenderer: @unchecked Sendable {
     /// shading comes (the path tracer draws it in full under a real light):
     /// its colour where it keeps its own, its polish, metal and coat. What
     /// the file gave it is kept on the side, to give back.
-    public static func wear(_ worn: NaturalMaterial, finish: MaterialTuning? = nil, on material: SCNMaterial) {
+    /// `wood` is what was done to the species laid on it.
+    public static func wear(_ worn: NaturalMaterial, finish: MaterialTuning? = nil, wood: WoodFinish? = nil,
+                            on material: SCNMaterial) {
         if material.value(forKey: wornFromKey) == nil, let original = material.copy() as? SCNMaterial {
             material.setValue(original, forKey: wornFromKey)
         }
         let original = material.value(forKey: wornFromKey) as? SCNMaterial
-        let made = worn.material(tintHex: nil, finish: finish).bounded
+        var made = worn.material(tintHex: nil, finish: finish).bounded
+        wood?.dress(&made)
         material.lightingModel = .physicallyBased
         if worn.takesColor, finish?.colorHex == nil {
             material.diffuse.contents = original?.diffuse.contents

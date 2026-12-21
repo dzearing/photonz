@@ -1,0 +1,57 @@
+{
+ "feature": "Realistic wood: species, cuts, finishes, floors, beams and frames",
+ "epic": "modeler-3d",
+ "task": "realistic-wood-species-grain-cuts-and-finishes-p",
+ "summary": "Fifteen woods, four cuts, eight finishes and seven floor layouts, all grown by code. Beams, posts and frames get grain along their length on their own. In a blind pick against real scanned wood, 7 of 10 now pass; the bar was 6. Cherry and a worn herringbone floor still lose every time.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. App pictures are from a throwaway walk on the probe (queue/audits/2026-12-21-wood-walk.json.txt), every menu row picked with a pointer click. Lit pictures were rendered at 1600 wide by the app's own real-light renderer.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Model a flat floor 4 m by 3 m and pick Textured in the viewport header. Set Finish to Raw Wood.",
+   "shot": "2026-12-21-wood-1-raw-wood-sc.png"
+  },
+  {
+   "do": "In Pattern choose White Oak, then Layout, Herringbone. The boards change width to suit the layout.",
+   "shot": "2026-12-21-wood-3-herringbone-sc.png"
+  },
+  {
+   "do": "In Pattern choose Treatment, Stained. A Stain colour appears under Pattern; pick any colour. Start At begins the boards from a wall you choose.",
+   "shot": "2026-12-21-wood-4-stained-sc.png"
+  },
+  {
+   "do": "Look at the seven layouts in one room at the same light. Gloss shows the window as a clear coat over the grain.",
+   "shot": "2026-12-21-wood-floors.jpg"
+  },
+  {
+   "do": "Lay a wood on beams, posts or a one-piece frame. Grain runs along each, rings show on the cut ends, and it turns at the mitre. Nothing to set.",
+   "shot": "2026-12-21-wood-timbers.jpg"
+  },
+  {
+   "do": "Compare the woods. Each column is a wood, each row a cut. White oak's Quarter board shows the pale flecks real quarter sawn oak has.",
+   "shot": "2026-12-21-wood-boards.jpg"
+  },
+  {
+   "do": "Watch the reel on the Reels page: The floor plays itself. A room lays its own herringbone floor, one note a board, and the last board has to turn round to fit. 16 seconds, every frame the app's own real light."
+  },
+  {
+   "do": "Look close: these are cut out of the renders at full size.",
+   "shot": "2026-12-21-wood-full-size.jpg"
+  }
+ ],
+ "evaluate": [
+  "Which woods look right to you, and which look drawn?",
+  "Is a Layout, Treatment and Start At inside the Pattern menu where you would look for them?",
+  "Boards on a floor 9 to 14 cm wide: is that the size you expect to get first?"
+ ],
+ "rough": [
+  "Blind pick, 10 trials each, how often the judge found the real wood: red oak 0%, walnut 0%, maple 20%, white oak 20%, teak 60%, plank floor 60%, ash 70% (these pass, 70% or under); mahogany 80%, cherry 100%, herringbone 100% (these do not). On 2026-12-17 it was right every time: 12 of 12 plain finishes, 18 of 18 species boards.",
+  "How that was judged: the references are free scans made from photographs of real boards, lit flat, seen square on, one board against one board at the same scale, the render's brightness set to match. Seven passing says a board close up passes for real. It does not say a whole room does.",
+  "Late find, now fixed and tested: on any real part, as opposed to a flat test picture, quarter sawn wood had no flecks and rift had them, the wrong way round. Ash, walnut and mahogany were judged again after the fix (they were 80%, 40% and 90%). The other seven pictures did not change.",
+  "Why three still lose: cherry comes out a little yellow and too even, mahogany's ribbon is too regular, and the old herringbone floor lacks real dirt and damage.",
+  "App size, release build, du: 193060 KB before, 193420 KB after, +360 KB. The limit was 3 MB. No pictures were added.",
+  "Speed while turning a million-triangle model with 20 patterned surfaces: 43 ms a frame before, 2.6 now; 20 wood floors 5 to 7 ms. The earlier test said 0.25 to 0.4 ms because it was timing an empty picture. It now checks that something was drawn. The first time a new kind of floor is drawn there is one pause of 0.3 to 0.5 s.",
+  "Measured at one seed, distance between rings in mm: red oak 4.2, white oak 8.7, walnut 7.4, maple 7.7, cherry 5.9, ash 4.2, pine 4.3, Douglas fir 3.8, teak 6.1, mahogany 10.0, birch 8.0, hickory 5.3, bamboo 9.1, reclaimed 6.1, weathered 4.9.",
+  "Knots in 5.8 square metres: pine 22, weathered 12, fir 9, red oak 5, reclaimed 5, white oak 4, cherry 4, mahogany 4, hickory 4, teak 2, birch 1, walnut, maple, ash and bamboo 0. No two woods share arches or knots: the most alike pair, white oak and birch, match 0.13 where 1 is the same board.",
+  "Fresh agent, skill only: a whitewashed ash chevron hallway starting from the right, correct on the first try in 46 s and one build call."
+ ]
+}

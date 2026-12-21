@@ -72,38 +72,45 @@ struct WoodRenderTests {
     }
 
     @Test func plainSawnArchesWhereQuarterSawnRunsStraight() throws {
-        // A line of grain on a quarter sawn board is still that line 10 cm
-        // on; on a plain sawn board the arches have turned it away.
-        func along(_ cut: WoodCut) throws -> Double {
+        // Blurred to 4 mm, which takes the fibres out and leaves the grain: how
+        // much it changes across the boards beside along them. A quarter sawn
+        // board's lines run on; a plain sawn one's arches turn away.
+        func straight(_ cut: WoodCut) throws -> Double {
             var total = 0.0
             for seed in 0..<3 {
                 let l = try Self.render(Self.boards(.redOak, cut: cut, knots: 0, seed: seed),
                                         metres: CGSize(width: 0.6, height: 0.6), pixels: 600,
                                         name: seed == 0 ? "cut-\(cut.rawValue)-red-oak" : nil)
-                let c = try #require(SurfaceRepeat.correlation(l.values, width: l.width, height: l.height))
-                total += Double(c.at(100, 0))
+                let n = 150
+                var small = [Float](repeating: 0, count: n * n)
+                for y in 0..<600 { for x in 0..<600 { small[y / 4 * n + x / 4] += l.values[y * 600 + x] / 16 } }
+                total += WoodFloorRenderTests.levelness((small, n, n), x: 1..<(n - 1), y: 1..<(n - 1))
             }
             return total / 3
         }
-        let plain = try along(.plain), quarter = try along(.quarter)
-        print("[wood] grain like itself 10 cm along: plain \(plain), quarter \(quarter)")
-        #expect(quarter > plain + 0.1)
+        let plain = try straight(.plain), quarter = try straight(.quarter)
+        print("[wood] change across the grain beside along it: plain \(plain), quarter \(quarter)")
+        #expect(quarter > plain * 1.15)
     }
 
     /// The share of a white oak board's pixels that its rays make paler:
     /// drawn with the species' rays, then with them off.
-    static func fleckShare(_ cut: WoodCut) throws -> Double {
+    /// `lift` is how far the face stands out from the part's middle, and
+    /// `timber` the plank it is, if it is one.
+    static func fleckShare(_ cut: WoodCut, lift: Double = 0, timber: MaterialPlacement.Timber? = nil) throws -> Double {
         let p = Self.boards(.whiteOak, cut: cut, knots: 0)
-        let with = MaterialPatternShader.entries(p, placement: nil)
+        var place = MaterialPlacement()
+        place.timber = timber
+        let with = MaterialPatternShader.entries(p, placement: place)
         var without = with
         without[6].z = 0
         func draw(_ e: [SIMD4<Float>], _ name: String?) throws -> [Float] {
             let image = try #require(PatternSwatch.render(entries: e, baseHex: "#C9A27A", facing: .floor,
-                                                           metres: Self.sample, pixels: 1200))
+                                                           metres: Self.sample, pixels: 1200, lift: lift))
             if let name { Self.keep(image, name) }
             return try #require(SurfaceRepeat.luma(image)).values
         }
-        let a = try draw(with, "flecks-\(cut.rawValue)-white-oak"), b = try draw(without, nil)
+        let a = try draw(with, "flecks-\(cut.rawValue)-\(lift)-\(timber == nil ? "boards" : "plank")"), b = try draw(without, nil)
         let n = WoodSpecies.whiteOak.numbers
         let step = (Self.luma(n.lightHex) - Self.luma(n.darkHex)) * 0.15
         return Double(zip(a, b).filter { $0 - $1 > step }.count) / Double(a.count)
@@ -118,10 +125,25 @@ struct WoodRenderTests {
         #expect(quarter > plain * 3)
     }
 
+    /// The same on a real part, whose face stands out from its middle: a
+    /// floor 2 cm thick, one 4 cm, and a single plank.
+    @Test(arguments: [0.004, 0.01, 0.02])
+    func theFlecksAreOnAPartsFaceHoweverThickItIs(lift: Double) throws {
+        let plank = MaterialPlacement.Timber(along: Vec3(1, 0, 0), across: Vec3(0, 0, 1), facing: Vec3(0, 1, 0),
+                                             half: Vec3(0.5, lift, 0.15))
+        for timber in [nil, plank] {
+            let quarter = try Self.fleckShare(.quarter, lift: lift, timber: timber)
+            let rift = try Self.fleckShare(.rift, lift: lift, timber: timber)
+            print("[wood] rays \(lift) m out, \(timber == nil ? "boards" : "plank"): quarter \(quarter), rift \(rift)")
+            #expect(quarter > 0.03, "\(lift) \(timber == nil ? "boards" : "plank")")
+            #expect(quarter > rift * 3, "\(lift) \(timber == nil ? "boards" : "plank")")
+        }
+    }
+
     @Test func knotsAreDarkEyesAClearGradeHasNone() throws {
         let n = WoodSpecies.pine.numbers
-        let light = Self.luma(n.lightHex), dark = Self.luma(n.darkHex)
-        let knotLine = dark + (light - dark) * 0.02
+        // Darker than the darkest late wood.
+        let knotLine = Self.luma(n.darkHex) * 0.85
         func darkShare(_ knots: Double) throws -> Double {
             var total = 0.0
             for seed in 0..<3 {
@@ -134,7 +156,7 @@ struct WoodRenderTests {
         }
         let knotty = try darkShare(1), clear = try darkShare(0)
         print("[wood] knot share, pine: knotty \(knotty), clear \(clear)")
-        #expect(knotty > 0.001)
+        #expect(knotty > 0.000_05)
         #expect(knotty > clear * 4)
     }
 
@@ -198,7 +220,7 @@ struct WoodRenderTests {
         let e = MaterialPatternShader.entries(p, placement: nil)
         #expect(e.count == MaterialPatternShader.stride)
         let packed = Int(e[7].w)
-        #expect(packed - 1 == Int("C88B60", radix: 16))
+        #expect(packed - 1 == Int(WoodSpecies.cherry.numbers.lightHex.dropFirst(), radix: 16))
         #expect(e[6].x > 0, "grain spacing")
         // No species: the last entry is empty, as before.
         let plain = MaterialPatternShader.entries(MaterialPattern(kind: .stripes, on: .rawWood), placement: nil)

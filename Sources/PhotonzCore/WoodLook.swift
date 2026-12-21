@@ -94,55 +94,85 @@ public enum WoodSpecies: String, CaseIterable, Hashable, Codable, Sendable {
         /// Wear: 0 none, 1 reclaimed (nail holes, checks), 2 weathered (grain
         /// raised, silvered, checks).
         public var worn: Int = 0
+        /// How strong the thin dark line at each year's end is, 0 to 1:
+        /// cherry's and walnut's fine drawn arches.
+        public var line: Double = 0.3
+        /// How much each year darkens slowly toward its end, 0 to 1.
+        public var swell: Double = 0.2
+        /// How strong the fine streaks along the grain are, 0 to 1.
+        public var fibre: Double = 0.5
+        /// How fast its logs narrow: how many rings come up through a plain
+        /// sawn face in one ring's width of board (0.02 is an arch every
+        /// 50 rings or so).
+        public var taper: Double = 0.02
+        /// How much its rings wander, 0 (straight as fir) to 2 (birch).
+        public var wander: Double = 0.8
+        /// Dark mineral streaks through a few years, 0 to 1: walnut, teak.
+        public var streaks: Double = 0
     }
 
     public var numbers: Numbers {
         switch self {
         case .redOak:
-            Numbers(lightHex: "#D3A27C", darkHex: "#93593A", grain: 0.0035, rays: 0.55, pores: 1, late: 0.5,
-                    spread: 0.35, knots: 0.2)
+            Numbers(lightHex: "#C7AC90", darkHex: "#7C614A", grain: 0.0032, rays: 0.45, pores: 1, late: 0.2,
+                    spread: 0.24, knots: 0.15, line: 0.6, swell: 0.45, fibre: 0.7,
+                    taper: 0.026, wander: 0.7, streaks: 0)
         case .whiteOak:
-            Numbers(lightHex: "#CDAA7E", darkHex: "#80603C", grain: 0.003, rays: 1, pores: 0.8, late: 0.45,
-                    spread: 0.3, knots: 0.2)
+            Numbers(lightHex: "#CBA888", darkHex: "#937557", grain: 0.004, rays: 0.9, pores: 0.5, late: 0.12,
+                    spread: 0.2, knots: 0.12, line: 0.25, swell: 0.35, fibre: 0.32,
+                    taper: 0.02, wander: 1.6, streaks: 0.12)
         case .walnut:
-            Numbers(lightHex: "#8C6446", darkHex: "#3F2718", grain: 0.004, rays: 0.1, pores: 0.5, late: 0.25,
-                    spread: 0.5, knots: 0.15)
+            Numbers(lightHex: "#7F634F", darkHex: "#39271D", grain: 0.006, rays: 0.08, pores: 0.35, late: 0.05,
+                    spread: 0.26, knots: 0.04, line: 0.4, swell: 0.7, fibre: 0.4,
+                    taper: 0.016, wander: 3, streaks: 0.5)
         case .maple:
-            Numbers(lightHex: "#EAD5B1", darkHex: "#C7A47A", grain: 0.003, rays: 0.15, pores: 0.05, late: 0.2,
-                    spread: 0.18, knots: 0.05)
+            Numbers(lightHex: "#E8D3AC", darkHex: "#AE8C62", grain: 0.0036, rays: 0.12, pores: 0.04, late: 0.04,
+                    spread: 0.14, knots: 0.04, line: 0.55, swell: 0.2, fibre: 0.5,
+                    taper: 0.028, wander: 1.3, streaks: 0.12)
         case .cherry:
-            Numbers(lightHex: "#C88B60", darkHex: "#8A4E31", grain: 0.003, rays: 0.1, pores: 0.1, late: 0.25,
-                    spread: 0.35, knots: 0.05)
+            Numbers(lightHex: "#C48F69", darkHex: "#91593A", grain: 0.0044, rays: 0.1, pores: 0.05, late: 0.03,
+                    spread: 0.18, knots: 0.2, line: 0.65, swell: 0.25, fibre: 0.3,
+                    taper: 0.018, wander: 2.4, streaks: 0.1)
         case .ash:
-            Numbers(lightHex: "#DDC6A0", darkHex: "#9A7A52", grain: 0.005, rays: 0.1, pores: 1, late: 0.55,
-                    spread: 0.2, knots: 0.1)
+            Numbers(lightHex: "#D5B99F", darkHex: "#7E644E", grain: 0.0027, rays: 0.06, pores: 0.45, late: 0.2,
+                    spread: 0.18, knots: 0.06, line: 0.85, swell: 0.2, fibre: 0.5,
+                    taper: 0.03, wander: 1.3, streaks: 0.02)
         case .pine:
-            Numbers(lightHex: "#E7C793", darkHex: "#B4783C", grain: 0.006, rays: 0, pores: 0, late: 0.8,
-                    spread: 0.3, knots: 1)
+            Numbers(lightHex: "#E4C592", darkHex: "#B27A42", grain: 0.0036, rays: 0, pores: 0, late: 0.42,
+                    spread: 0.26, knots: 1, line: 0.35, swell: 0.4, fibre: 0.5,
+                    taper: 0.022, wander: 0.45, streaks: 0)
         case .douglasFir:
-            Numbers(lightHex: "#E2B386", darkHex: "#9C572C", grain: 0.004, rays: 0, pores: 0, late: 0.95,
-                    spread: 0.3, knots: 0.4)
+            Numbers(lightHex: "#DBB085", darkHex: "#96582F", grain: 0.0028, rays: 0, pores: 0, late: 0.5,
+                    spread: 0.24, knots: 0.3, line: 0.55, swell: 0.35, fibre: 0.45,
+                    taper: 0.026, wander: 0.35, streaks: 0)
         case .teak:
-            Numbers(lightHex: "#BA8A55", darkHex: "#77522A", grain: 0.005, rays: 0.05, pores: 0.5, late: 0.3,
-                    spread: 0.3, knots: 0.05)
+            Numbers(lightHex: "#B78659", darkHex: "#54352A", grain: 0.0056, rays: 0.05, pores: 0.35, late: 0.08,
+                    spread: 0.26, knots: 0.08, line: 0.85, swell: 0.3, fibre: 0.42,
+                    taper: 0.014, wander: 1.6, streaks: 0.4)
         case .mahogany:
-            Numbers(lightHex: "#A65B3B", darkHex: "#6C3320", grain: 0.006, rays: 0.1, pores: 0.4, late: 0.15,
-                    spread: 0.25, knots: 0.02)
+            Numbers(lightHex: "#A56B53", darkHex: "#6F3D2C", grain: 0.009, rays: 0.1, pores: 0.45, late: 0.03,
+                    spread: 0.16, knots: 0.06, line: 0.12, swell: 0.35, fibre: 0.42,
+                    taper: 0.012, wander: 2.6, streaks: 0.08)
         case .birch:
-            Numbers(lightHex: "#E5CEA4", darkHex: "#C2A177", grain: 0.003, rays: 0.05, pores: 0.05, late: 0.2,
-                    spread: 0.15, knots: 0.1)
+            Numbers(lightHex: "#E3CDA6", darkHex: "#B99166", grain: 0.003, rays: 0.05, pores: 0.08, late: 0.05,
+                    spread: 0.13, knots: 0.12, line: 0.35, swell: 0.12, fibre: 0.4,
+                    taper: 0.036, wander: 1.7, streaks: 0.1)
         case .hickory:
-            Numbers(lightHex: "#E3C8A0", darkHex: "#8B6340", grain: 0.004, rays: 0.1, pores: 0.9, late: 0.5,
-                    spread: 0.9, knots: 0.2)
+            Numbers(lightHex: "#DEC29A", darkHex: "#85603F", grain: 0.004, rays: 0.1, pores: 0.85, late: 0.25,
+                    spread: 0.8, knots: 0.25, line: 0.4, swell: 0.2, fibre: 0.55,
+                    taper: 0.031, wander: 0.7, streaks: 0.25)
         case .bamboo:
-            Numbers(lightHex: "#E2C38D", darkHex: "#BF975C", grain: 0.0012, rays: 0, pores: 0.3, late: 0.3,
-                    spread: 0.15, knots: 0, nodes: true)
+            Numbers(lightHex: "#E0C08A", darkHex: "#B08A52", grain: 0.0012, rays: 0, pores: 0.3, late: 0.3,
+                    spread: 0.15, knots: 0, nodes: true, line: 0, swell: 0, fibre: 0.5,
+                    taper: 0.01, wander: 0.3, streaks: 0)
         case .reclaimed:
-            Numbers(lightHex: "#AF8961", darkHex: "#5C4027", grain: 0.004, rays: 0.4, pores: 0.7, late: 0.5,
-                    spread: 0.8, knots: 0.5, worn: 1)
+            Numbers(lightHex: "#A67E52", darkHex: "#4E351A", grain: 0.0024, rays: 0.3, pores: 1, late: 0.2,
+                    spread: 0.36, knots: 0.12, worn: 1, line: 0.3, swell: 0.25, fibre: 0.7,
+                    taper: 0.021, wander: 0.8, streaks: 0.1)
         case .weatheredGrey:
-            Numbers(lightHex: "#AAA59C", darkHex: "#5E5A53", grain: 0.005, rays: 0, pores: 0.3, late: 0.6,
-                    spread: 0.3, knots: 0.4, worn: 2)
+            Numbers(lightHex: "#A9A49B", darkHex: "#5E5A53", grain: 0.003, rays: 0, pores: 0.3, late: 0.35,
+                    spread: 0.28, knots: 0.4, worn: 2, line: 0.4, swell: 0.3, fibre: 0.9,
+                    taper: 0.024, wander: 0.5, streaks: 0)
         }
     }
 }
@@ -207,6 +237,88 @@ public enum WoodFigure: String, CaseIterable, Hashable, Codable, Sendable {
     }
 }
 
+/// What was done to the wood after it was cut.
+public enum WoodFinish: String, CaseIterable, Hashable, Codable, Sendable {
+    case raw, oiled, satin, gloss, painted, stained, whitewashed, weathered
+
+    public var title: String { rawValue.capitalized }
+
+    /// Takes a colour of its own: the paint's or the stain's.
+    public var takesTint: Bool { self == .painted || self == .stained }
+
+    /// The colour it has until one is chosen.
+    public var standardTint: String { self == .painted ? "#E9E6DE" : "#5A3A22" }
+
+    public init?(named said: String) {
+        let key = said.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "-", with: " ")
+        let loose: [String: WoodFinish] = [
+            "unfinished": .raw, "bare": .raw, "oil": .oiled, "waxed": .oiled, "wax": .oiled, "matte": .oiled,
+            "semi gloss": .satin, "varnished": .satin, "lacquered": .gloss, "high gloss": .gloss, "glossy": .gloss,
+            "polished": .gloss, "paint": .painted, "stain": .stained, "limed": .whitewashed, "whitewash": .whitewashed,
+            "pickled": .whitewashed, "aged": .weathered,
+        ]
+        guard let hit = WoodFinish(rawValue: key) ?? loose[key] else { return nil }
+        self = hit
+    }
+
+    /// The species' pale and dark wood once it is finished: oil wets them
+    /// deeper, a stain pulls both toward its colour and keeps them apart,
+    /// paint covers them and leaves the grain a shade deeper, whitewash lies
+    /// in the pores and pales the rest, weather takes the colour out.
+    public func colours(light: String, dark: String, tint: String?) -> (light: String, dark: String) {
+        let l = LitColor.linear(LitColor.rgb(light)), d = LitColor.linear(LitColor.rgb(dark))
+        let t = LitColor.linear(LitColor.rgb(tint ?? standardTint))
+        func hex(_ c: Vec3) -> String { LitColor.hex(LitColor.encoded(c)) }
+        /// Deeper and richer, as wet wood is.
+        func wet(_ c: Vec3, _ by: Double) -> Vec3 { Vec3(pow(c.x, 1 + by * 0.8), pow(c.y, 1 + by), pow(c.z, 1 + by * 1.15)) }
+        switch self {
+        case .raw: return (light, dark)
+        case .oiled: return (hex(wet(l, 0.22)), hex(wet(d, 0.2)))
+        case .satin: return (hex(wet(l, 0.12)), hex(wet(d, 0.12)))
+        case .gloss: return (hex(wet(l, 0.18)), hex(wet(d, 0.2)))
+        case .painted: return (hex(t), hex(t * 0.8))
+        case .stained: return (hex(l.mixed(with: t, by: 0.82)), hex(d.mixed(with: t * 0.42, by: 0.82)))
+        case .whitewashed:
+            let white = Vec3(0.78, 0.77, 0.74)
+            return (hex(l.mixed(with: white, by: 0.62)), hex(d.mixed(with: white, by: 0.42)))
+        case .weathered:
+            return (hex(l.mixed(with: Vec3(0.36, 0.35, 0.33), by: 0.72)), hex(d.mixed(with: Vec3(0.1, 0.095, 0.085), by: 0.72)))
+        }
+    }
+
+    /// How deep its relief still stands: a thick coat fills the pores.
+    public var reliefShare: Double {
+        switch self {
+        case .raw, .whitewashed, .stained: 1
+        case .oiled: 0.85
+        case .satin: 0.6
+        case .gloss: 0.3
+        case .painted: 0.7
+        case .weathered: 1.8
+        }
+    }
+
+    /// Finishes `m`'s surface: how polished the wood is and the clear coat
+    /// over it.
+    public func dress(_ m: inout LitMaterial) {
+        let look: (rough: Double, coat: Double, coatRough: Double) = switch self {
+        case .raw: (0.82, 0, 0.5)
+        case .oiled: (0.52, 0.2, 0.42)
+        case .satin: (0.5, 0.75, 0.3)
+        case .gloss: (0.45, 1, 0.035)
+        case .painted: (0.45, 0.35, 0.34)
+        case .stained: (0.6, 0.15, 0.45)
+        case .whitewashed: (0.8, 0, 0.5)
+        case .weathered: (0.95, 0, 0.5)
+        }
+        m.roughness = look.rough
+        m.clearcoat = look.coat
+        m.surface?.coatRoughness = look.coatRough
+        if self == .painted { m.surface?.subsurface = 0 }
+    }
+}
+
 /// Which wood boards or rings are, and how it was cut.
 public struct WoodLook: Hashable, Codable, Sendable {
     public var species: WoodSpecies
@@ -214,19 +326,37 @@ public struct WoodLook: Hashable, Codable, Sendable {
     public var figure: WoodFigure
     /// How knotty, 0 (clear) to 1 (rustic); nil is the species' usual grade.
     public var knots: Double?
+    /// What was done to it; nil leaves the material's own polish.
+    public var finish: WoodFinish?
+    /// The paint's or stain's colour, #RRGGBB; nil is the finish's own.
+    public var tintHex: String?
 
-    public init(species: WoodSpecies, cut: WoodCut = .plain, figure: WoodFigure = .none, knots: Double? = nil) {
+    public init(species: WoodSpecies, cut: WoodCut = .plain, figure: WoodFigure = .none, knots: Double? = nil,
+                finish: WoodFinish? = nil, tintHex: String? = nil) {
         self.species = species
         self.cut = cut
         self.figure = figure
         self.knots = knots
+        self.finish = finish
+        self.tintHex = tintHex
     }
 
     public var bounded: WoodLook {
         var w = self
+        w.tintHex = tintHex.flatMap { LitColor.isHex($0) ? $0 : nil }
         if let k = knots { w.knots = k.isFinite ? min(max(k, 0), 1) : (k == .infinity ? 1 : 0) }
         return w
     }
+
+    /// The two colours it is drawn in once finished; `dark` is the pattern's
+    /// own colour, which a person may have chosen.
+    public func colours(dark: String) -> (light: String, dark: String) {
+        let light = species.numbers.lightHex
+        return finish?.colours(light: light, dark: dark, tint: tintHex) ?? (light, dark)
+    }
+
+    /// Its wear: the species' own, or what a weathered finish did.
+    public var worn: Int { finish == .weathered ? 2 : species.numbers.worn }
 
     /// How knotty it is drawn.
     public var knotAmount: Double { bounded.knots ?? species.numbers.knots }

@@ -45,9 +45,11 @@ public enum PatternSwatch {
 
     /// The same, from a pattern's entries as the shader reads them, so a test
     /// can turn one number of a species (its rays) off and see what it did.
+    /// `lift` stands the surface that many metres out from the pattern's
+    /// middle, as a part's face stands out from the part's.
     static func render(entries given: [SIMD4<Float>], photo: MTLTexture? = nil, baseHex: String,
                        facing: Facing = .wall, metres: CGSize, pixels width: Int,
-                       show: Show = .colour) -> CGImage? {
+                       show: Show = .colour, lift: Double = 0) -> CGImage? {
         guard width > 0, metres.width > 0, metres.height > 0, let device = MaterialPatternShader.device,
               let pipe = pipeline(device) else { return nil }
         let height = max(1, Int((Double(width) * metres.height / metres.width).rounded()))
@@ -69,6 +71,8 @@ public enum PatternSwatch {
         enc.setBytes(&entries, length: MemoryLayout<SIMD4<Float>>.stride * entries.count, index: 0)
         enc.setBytes(&frame, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
         enc.setBytes(&tint, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
+        var raised = Float(lift)
+        enc.setBytes(&raised, length: MemoryLayout<Float>.stride, index: 3)
         let group = MTLSize(width: 16, height: 16, depth: 1)
         enc.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: group)
         enc.endEncoding()
@@ -108,6 +112,7 @@ kernel void pzSwatch(texture2d<float, access::write> out [[texture(0)]],
                      constant float4 *e [[buffer(0)]],
                      constant float4 &frame [[buffer(1)]],
                      constant float4 &tint [[buffer(2)]],
+                     constant float &lift [[buffer(3)]],
                      uint2 gid [[thread_position_in_grid]]) {
     uint w = out.get_width(), h = out.get_height();
     if (gid.x >= w || gid.y >= h) return;
@@ -117,14 +122,15 @@ kernel void pzSwatch(texture2d<float, access::write> out [[texture(0)]],
     // the side seen from the right.
     float3 q = frame.z < 0.5 ? float3(x, 0, -v) : (frame.z < 1.5 ? float3(x, v, 0) : float3(0, v, -x));
     float3 n = frame.z < 0.5 ? float3(0, 1, 0) : (frame.z < 1.5 ? float3(0, 0, 1) : float3(1, 0, 0));
+    q += n * lift;
     float3 base = tint.rgb;
     float rough = 0.5;
     if (tint.w > 0.5) {
-        float hgt = patternHeight(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], photo, q, n);
+        float hgt = patternHeight(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], photo, q, n);
         out.write(float4(float3(saturate(hgt)), 1.0), gid);
         return;
     }
-    patternOn(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], photo, q, n, frame.w, base, rough, 1.0);
+    patternOn(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], photo, q, n, frame.w, base, rough, 1.0);
     float3 c = saturate(base);
     float3 s = select(1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, c * 12.92, c <= 0.0031308);
     out.write(float4(s, 1.0), gid);

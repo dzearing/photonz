@@ -11,6 +11,7 @@ Read this page first, then only the one deeper file the object needs.
 | A profile carried along a line: trims round an opening, rails, pipes, coils, a lathe-turned body, one shape turning into another | `recipes/modeling-sweeps.md` |
 | A real object you have drawings or photos of | `recipes/modeling-reference.md` |
 | Paint, glass, lamps; boards, tiles or grain in real sizes | `recipes/modeling-materials.md` |
+| Wood: species, floors, beams, frames, stains | `recipes/modeling-wood.md` |
 
 Staging and filming a finished solid is `recipes/product-shots.md`, only when
 asked for a picture.

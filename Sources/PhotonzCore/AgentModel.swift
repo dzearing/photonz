@@ -346,6 +346,33 @@ extension AgentTools {
                     return .failure(AgentToolError("pattern figure is one of \(names), not \(value.stringValue ?? value.typeName)."))
                 }
                 change.figure = figure
+            case "finish":
+                guard let said = value.stringValue, let finish = WoodFinish(named: said) else {
+                    let names = WoodFinish.allCases.map(\.rawValue).joined(separator: ", ")
+                    return .failure(AgentToolError("pattern finish is one of \(names), not \(value.stringValue ?? value.typeName)."))
+                }
+                change.finish = finish
+            case "tint":
+                guard let said = value.stringValue, let hex = hexColour(said) else {
+                    return .failure(AgentToolError("pattern tint is the paint's or stain's #RRGGBB, not \(value.stringValue ?? value.typeName)."))
+                }
+                change.tintHex = hex
+            case "layout":
+                guard let said = value.stringValue, let layout = BoardLayout(named: said) else {
+                    let names = BoardLayout.allCases.map(\.rawValue).joined(separator: ", ")
+                    return .failure(AgentToolError("pattern layout is one of \(names), not \(value.stringValue ?? value.typeName)."))
+                }
+                change.layout = layout
+            case "start":
+                if value.stringValue?.lowercased() == "none" {
+                    change.start = .some(nil)
+                    continue
+                }
+                guard let said = value.stringValue, let start = PatternStart(rawValue: said.lowercased()) else {
+                    let names = PatternStart.allCases.map(\.rawValue).joined(separator: ", ")
+                    return .failure(AgentToolError("pattern start is one of \(names) or none, not \(value.stringValue ?? value.typeName)."))
+                }
+                change.start = start
             case "size", "contrast", "sharpness", "warp", "stretch", "roughness", "relief", "grain", "knots":
                 guard let v = value.doubleValue, v.isFinite else {
                     return .failure(AgentToolError("pattern \(key) is a number."))
@@ -435,7 +462,7 @@ extension AgentTools {
 
     /// set_model's pattern argument.
     static let patternProperty: AgentJSON = [
-        "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind made by code fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding), rings (growth rings about the run: wood grain), or photo: a picture file of a real surface on this Mac (photo: its full path; it stays where it is), made to tile with no seam, its relief and polish read from its light and dark, laid on each face from the side it faces. size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006), or how wide one copy of a photo is. color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 11.8, each board then its own length about that). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). grain: metres between the growth lines each stripe board is cut through (0.004), every board its own slice of one log; 0 none. A new kind comes at its true size on the material (on wood, stripes are 14 cm boards with 4 mm grain; a photo spans 1 m). seed: another arrangement of the same look (Vary); photos are laid in randomly placed patches so no copy repeats. species: which wood boards or rings are (each with its own colours, ring spacing, rays, pores and knots; boards unless kind is rings). cut: plain (arches), quarter (straight lines, oak's flecks), rift, end (end grain blocks). figure: none, curly, burl. knots 0 clear to 1 rustic.",
+        "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind made by code fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding), rings (growth rings about the run: wood grain), or photo: a picture file of a real surface on this Mac (photo: its full path; it stays where it is), made to tile with no seam, its relief and polish read from its light and dark, laid on each face from the side it faces. size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006), or how wide one copy of a photo is. color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 11.8, each board then its own length about that). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). grain: metres between the growth lines each stripe board is cut through (0.004), every board its own slice of one log; 0 none. A new kind comes at its true size on the material (on wood, stripes are 14 cm boards with 4 mm grain; a photo spans 1 m). seed: another arrangement of the same look (Vary); photos are laid in randomly placed patches so no copy repeats. species: which wood boards or rings are (each with its own colours, ring spacing, rays, pores and knots; boards unless kind is rings). cut: plain (arches), quarter (straight lines, oak's flecks), rift, end (end grain blocks). figure: none, curly, burl. knots 0 clear to 1 rustic. finish: what was done to the wood, with its own sheen (tint #RRGGBB: the paint or stain). layout: how a floor's boards are laid, at that layout's usual board size; each board its own grain. start: the side the first full board lies along. A species on a beam, post or rail part, with no layout, is one timber: grain along its length, rings on its ends, turned at a one-piece frame's mitres.",
         "anyOf": .array([
             .object(["type": "string", "enum": .array([.string("none")])]),
             .object(["type": "object", "properties": .object([
@@ -451,6 +478,10 @@ extension AgentTools {
                 "cut": .object(["type": "string", "description": .string(WoodCut.allCases.map(\.rawValue).joined(separator: ", "))]),
                 "figure": .object(["type": "string", "description": .string(WoodFigure.allCases.map(\.rawValue).joined(separator: ", "))]),
                 "knots": .object(["type": "number"]),
+                "finish": .object(["type": "string", "description": .string(WoodFinish.allCases.map(\.rawValue).joined(separator: ", "))]),
+                "tint": .object(["type": "string"]),
+                "layout": .object(["type": "string", "description": .string(BoardLayout.allCases.map(\.rawValue).joined(separator: ", "))]),
+                "start": .object(["type": "string", "description": .string(PatternStart.allCases.map(\.rawValue).joined(separator: ", ") + ", none")]),
             ])]),
         ]),
     ]
@@ -797,8 +828,14 @@ extension AgentDocumentRead {
         public var cut: String?
         public var figure: String?
         public var knots: Double?
+        /// What was done to the wood, and its paint's or stain's colour.
+        public var finish: String?
+        public var tint: String?
+        /// How its boards are laid, and the side the first lies along.
+        public var layout: String?
+        public var start: String?
 
-        init(_ p: MaterialPattern) {
+        init(_ p: MaterialPattern, placement: MaterialPlacement? = nil) {
             kind = p.kind.rawValue
             size = p.size
             color = p.colorHex
@@ -816,7 +853,11 @@ extension AgentDocumentRead {
                 cut = wood.cut.rawValue
                 figure = wood.figure.rawValue
                 knots = wood.knotAmount
+                finish = wood.finish?.rawValue
+                tint = wood.finish?.takesTint == true ? wood.tintHex ?? wood.finish?.standardTint : nil
             }
+            layout = p.layout?.rawValue
+            start = placement?.start?.rawValue
         }
     }
 
@@ -893,7 +934,7 @@ extension AgentDocumentRead {
         let worn = (model.worn ?? []).map { w -> ModelMaterialRead in
             let place = w.placement?.bounded
             let shift = place.map { [tidy($0.shiftAlong), tidy($0.shiftAcross)] }
-            return ModelMaterialRead(surface: w.surface, material: w.material.rawValue, finish: w.finish.map(FinishRead.init), pattern: w.pattern.map(PatternRead.init),
+            return ModelMaterialRead(surface: w.surface, material: w.material.rawValue, finish: w.finish.map(FinishRead.init), pattern: w.pattern.map { PatternRead($0, placement: w.placement) },
                                      turn: said(place?.turn), shift: shift == [0, 0] ? nil : shift)
         }
         return ModelRead(surfaces: model.materials, faces: model.faceNames.isEmpty ? nil : model.faceNames, screens: screens.isEmpty ? nil : screens,

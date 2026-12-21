@@ -1,0 +1,151 @@
+{
+ "out": "/tmp/pz-wood/walk",
+ "setup": {
+  "forget": [
+   "all"
+  ],
+  "firstModelling": true
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 4, \"height\": 3}, {\"pushPull\": \"last\", \"distance\": 0.05}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$picked\", \"material\": \"raw-wood\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.0
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "key",
+   "key": "3",
+   "modifiers": [
+    "control"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "snapshot",
+   "name": "1-raw-wood"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Pattern",
+   "at": [
+    "centre"
+   ],
+   "choose": "White Oak"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Pattern",
+   "reads": "White Oak"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-white-oak"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Pattern",
+   "at": [
+    "centre"
+   ],
+   "choose": "Herringbone"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Pattern Size",
+   "reads": "9 cm"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-herringbone"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Pattern",
+   "at": [
+    "centre"
+   ],
+   "choose": "Stained"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Wood Colour",
+   "present": true
+  },
+  {
+   "do": "snapshot",
+   "name": "4-stained"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Pattern",
+   "at": [
+    "centre"
+   ],
+   "choose": "Left"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "snapshot",
+   "name": "5-start-left"
+  }
+ ]
+}

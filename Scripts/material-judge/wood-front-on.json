@@ -1,0 +1,162 @@
+{
+ "ash": {
+  "page": "https://polyhaven.com/a/ash_veneer",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/ash_veneer/ash_veneer_diff_2k.jpg",
+  "title": "ash_veneer",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "an ash wood surface, seen square on",
+  "at": [
+   300,
+   500,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "cherry": {
+  "page": "https://polyhaven.com/a/cherry_veneer",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cherry_veneer/cherry_veneer_diff_2k.jpg",
+  "title": "cherry_veneer",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "a cherry wood surface, seen square on",
+  "at": [
+   200,
+   200,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "red-oak": {
+  "page": "https://polyhaven.com/a/red_oak_veneer",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/red_oak_veneer/red_oak_veneer_diff_2k.jpg",
+  "title": "red_oak_veneer",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "a red oak surface, seen square on",
+  "at": [
+   300,
+   300,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "white-oak": {
+  "page": "https://polyhaven.com/a/silver_oak_veneer_01",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/silver_oak_veneer_01/silver_oak_veneer_01_diff_2k.jpg",
+  "title": "silver_oak_veneer_01",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "an oak surface, seen square on",
+  "at": [
+   300,
+   700,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "teak": {
+  "page": "https://polyhaven.com/a/teak_veneer",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/teak_veneer/teak_veneer_diff_2k.jpg",
+  "title": "teak_veneer",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "a teak surface, seen square on",
+  "at": [
+   500,
+   100,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "walnut": {
+  "page": "https://polyhaven.com/a/black_walnut_veneer_02",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/black_walnut_veneer_02/black_walnut_veneer_02_diff_2k.jpg",
+  "title": "black_walnut_veneer_02",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "a walnut surface, seen square on",
+  "at": [
+   400,
+   400,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "maple": {
+  "page": "https://polyhaven.com/a/white_maple_veneer",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_maple_veneer/white_maple_veneer_diff_2k.jpg",
+  "title": "white_maple_veneer",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "a maple surface, seen square on",
+  "at": [
+   300,
+   900,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "mahogany": {
+  "page": "https://polyhaven.com/a/sapele_veneer_02",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sapele_veneer_02/sapele_veneer_02_diff_2k.jpg",
+  "title": "sapele_veneer_02",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "a mahogany surface, seen square on",
+  "at": [
+   400,
+   300,
+   573,
+   573
+  ],
+  "metres": 0.28,
+  "turned": false
+ },
+ "plank-floor": {
+  "page": "https://polyhaven.com/a/laminate_floor_03",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/laminate_floor_03/laminate_floor_03_diff_2k.jpg",
+  "title": "laminate_floor_03",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "an oak plank floor, seen from above",
+  "at": [
+   300,
+   300,
+   1024,
+   1024
+  ],
+  "metres": 1.04,
+  "turned": true
+ },
+ "herringbone": {
+  "page": "https://polyhaven.com/a/herringbone_parquet",
+  "thumb": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_parquet/herringbone_parquet_diff_2k.jpg",
+  "title": "herringbone_parquet",
+  "license": "CC0",
+  "artist": "Poly Haven",
+  "words": "a herringbone wood floor, seen from above",
+  "at": [
+   600,
+   500,
+   1024,
+   1024
+  ],
+  "metres": 1.7,
+  "turned": false
+ }
+}

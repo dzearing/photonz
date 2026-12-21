@@ -2,6 +2,20 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-21: realistic wood, seven floors, beams and frames (go loop)
+
+- Fifteen woods redrawn against free scans of real boards, scale by scale. Blind pick on lit renders, 10 trials a pair: 7 of 10 pass (bar 6). Cherry, herringbone and mahogany still lose. Tools: `Scripts/material-judge.mjs <renders> <out> --photos Scripts/material-judge/wood-front-on.json`; the scans stay out of the repo.
+- Eight finishes (raw, oiled, satin, gloss, painted, stained, whitewashed, weathered) and seven layouts (`BoardLayout.swift`), with a wall to start from. All in the Pattern menu, one step in: Cut, Layout, Treatment, Start At.
+- Beams, posts and rails wear one log along their length; a one-piece frame turns its grain at the mitre (`TimberFinder` in `MaterialTimber.swift`). It counted only faces looking straight out, so a moulded casing was missed; fixed.
+- Perf, and a test that measured nothing: the million-triangle Textured orbit budget had read 0.25 to 0.4 ms because its frames drew an empty picture (no `SCNTransaction.flush()`). Really 43 ms with 20 patterns, over budget. Now 2.6 ms, and 5 to 7 ms for 20 wood floors. The test now checks its frame drew something.
+- What made it slow was the size of the compiled surface, not the maths: write whole-number choices into the shader text (`MaterialPatternShader.argument`), and keep `pzNoiseI`, `pzFibre` and `pzBoardEnd` as real calls. Skipping unseen noise did nothing until then. Real-light pictures unchanged (within 2 levels of 255). No change to the 2D composite path.
+- A new kind of floor pauses 0.3 to 0.5 s the first time it is drawn, while its surface compiles.
+- Bug found late, by looking at the sample boards: on a real part, quarter sawn had no ray flecks and rift did. Boards stack in layers a board's width deep and a thin part's face sits at the bottom of one; the tests only drew a flat swatch at height 0. Tests can now stand a swatch off its middle (`PatternSwatch.render(entries:lift:)`): do that for anything read by depth.
+- Reel: The floor plays itself (Reels page).
+- App size +360 KB. Skill: `recipes/modeling-wood.md`; eval brief `chevron-hallway-floor` passes first try.
+- `Scripts/test.sh` took 7 to 10 minutes today, not 2, with 20,000 tests.
+- Next: `architectural-surfaces-textured-painted-walls-ma`.
+
 ## 2026-12-21: boards lie on every face, finishes picked by eye (go loop)
 
 - Boards and photos on a whole model or part lie along every face like cladding. The top takes Turn, sides stay level, a round face is unrolled about its axis and wears hoops, each cut at a place of its own. Turn 90 used to show a grid of board ends on the sides. The rule: `pzFace` in `MaterialPatternShader.swift`; the round face is fitted in `MaterialRound.swift` (Core).

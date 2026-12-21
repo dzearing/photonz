@@ -328,6 +328,16 @@ enum LitColor {
         return s.count == 6 && UInt32(s, radix: 16) != nil
     }
 
+    /// Light from a colour as it is written, and back.
+    static func linear(_ c: Vec3) -> Vec3 {
+        func one(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return Vec3(one(c.x), one(c.y), one(c.z))
+    }
+    static func encoded(_ c: Vec3) -> Vec3 {
+        func one(_ v: Double) -> Double { v <= 0.003_130_8 ? max(v, 0) * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055 }
+        return Vec3(one(c.x), one(c.y), one(c.z))
+    }
+
     static func rgb(_ hex: String) -> Vec3 {
         var s = hex.trimmingCharacters(in: .whitespaces)
         if s.hasPrefix("#") { s.removeFirst() }

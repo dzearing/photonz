@@ -53,8 +53,8 @@ struct WoodLookTests {
         let n = { (s: WoodSpecies) in s.numbers }
         #expect(n(.whiteOak).rays > n(.redOak).rays)
         #expect(n(.redOak).rays > n(.maple).rays * 2)
-        #expect(n(.ash).pores > 0.7 && n(.maple).pores < 0.2)
-        #expect(n(.douglasFir).late > 0.8 && n(.pine).late > 0.7 && n(.maple).late < 0.4)
+        #expect(n(.ash).pores > n(.maple).pores * 5 && n(.redOak).pores > n(.ash).pores && n(.maple).pores < 0.2)
+        #expect(n(.douglasFir).late > n(.maple).late * 2 && n(.pine).late > n(.maple).late * 1.5)
         #expect(n(.pine).knots > n(.maple).knots * 5)
         #expect(n(.hickory).spread > n(.maple).spread * 2, "hickory's boards differ most")
         #expect(n(.bamboo).nodes && !n(.oakLike).nodes)

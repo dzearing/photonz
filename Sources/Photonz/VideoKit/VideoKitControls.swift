@@ -331,6 +331,9 @@ extension VideoKit {
         var image: NSImage?
         /// What resting the pointer on the row says.
         var help: String?
+        /// Rows one step in: a setting of what the menu picks, so a long menu
+        /// stays short.
+        var children: [Choice] = []
         var action: @MainActor () -> Void = {}
 
         static func item(_ title: String, isOn: Bool = false, isEnabled: Bool = true,
@@ -343,6 +346,16 @@ extension VideoKit {
         static var divider: Choice { Choice(kind: .divider, title: "") }
 
         static func heading(_ title: String) -> Choice { Choice(kind: .heading, title: title) }
+
+        static func holding(_ title: String, _ children: [Choice]) -> Choice {
+            Choice(kind: .item, title: title, children: children)
+        }
+
+        /// What a menu built from it shows, to tell when it has to be rebuilt.
+        var shape: String {
+            "\(kind)|\(title)|\(isOn)|\(isEnabled)|\(image.map { ObjectIdentifier($0).hashValue } ?? 0)"
+                + (children.isEmpty ? "" : "(\(children.map(\.shape).joined(separator: ",")))")
+        }
     }
 
     /// The dropdown on its own (`.select`), for a row that already has its
@@ -561,8 +574,8 @@ extension VideoKit {
             setAccessibilityValue(value)
             (cell as? NSPopUpButtonCell)?.usesItemFromMenu = false
             (cell as? NSPopUpButtonCell)?.menuItem = NSMenuItem(title: value, action: nil, keyEquivalent: "")
-            actions = choices.map(\.action)
-            let shape = choices.map { "\($0.kind)|\($0.title)|\($0.isOn)|\($0.isEnabled)|\($0.image.map { ObjectIdentifier($0).hashValue } ?? 0)" }
+            actions = choices.flatMap { [$0] + $0.children }.map(\.action)
+            let shape = choices.map(\.shape)
             guard shape != built, let menu else { return }
             built = shape
             menu.removeAllItems()
@@ -570,7 +583,15 @@ extension VideoKit {
             let title = NSMenuItem(title: "", action: nil, keyEquivalent: "")
             title.isHidden = true
             menu.addItem(title)
-            for (index, choice) in choices.enumerated() {
+            var next = 0
+            fill(menu, with: choices, next: &next)
+        }
+
+        /// Adds `choices` to `menu`, each row's tag the place of its action.
+        private func fill(_ menu: NSMenu, with choices: [Choice], next: inout Int) {
+            for choice in choices {
+                let index = next
+                next += 1
                 switch choice.kind {
                 case .divider:
                     menu.addItem(.separator())
@@ -583,6 +604,12 @@ extension VideoKit {
                     item.state = choice.isOn ? .on : .off
                     item.isEnabled = choice.isEnabled
                     item.image = choice.image
+                    if !choice.children.isEmpty {
+                        let inside = NSMenu(title: choice.title)
+                        inside.autoenablesItems = false
+                        fill(inside, with: choice.children, next: &next)
+                        item.submenu = inside
+                    }
                     menu.addItem(item)
                 }
             }

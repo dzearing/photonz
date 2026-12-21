@@ -97,6 +97,14 @@ extension MaterialPlacement {
     /// face's own (two directions across its axis, then the axis), else
     /// `axes`.
     public func shaderAxes(for kind: MaterialPattern.Kind) -> (along: Vec3, across: Vec3, facing: Vec3) {
+        if kind == .rings, let timber {
+            // Its grain along it, turned about its widest side by as much as
+            // the pattern is.
+            let a = bounded.turn * .pi / 180
+            guard a != 0, timber.frame == nil else { return (timber.along, timber.across, timber.facing) }
+            let along = timber.along * cos(a) + timber.across * sin(a)
+            return (along, timber.facing.cross(along).normalized, timber.facing)
+        }
         guard kind.liesOnFaces, let round else { return axes(facing: nil) }
         let a = round.axis.anyPerpendicular.normalized
         return (a, round.axis.cross(a).normalized, round.axis)

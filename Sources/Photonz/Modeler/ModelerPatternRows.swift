@@ -11,7 +11,8 @@ import SwiftUI
 // modeller mock draws them (docs/design/mocks/pages/modeler.html, the face
 // panel; `materials-go-on-any-part-of-a-model-and-lie-on-i`). On a face they
 // are that face's own; with nothing picked, the whole model's. Colour,
-// contrast and the rest are set_model's, never more rows.
+// contrast and the rest are set_model's, never more rows; a painted or stained
+// wood alone shows its colour.
 
 struct ModelerPatternRows: View {
     @Environment(EditorState.self) private var editorState
@@ -34,7 +35,7 @@ struct ModelerPatternRows: View {
             VStack(alignment: .leading, spacing: 2) {
                 VideoKit.DropdownRow(
                     label: "Pattern", value: title,
-                    choices: patternChoices(several ? nil : pattern, several: several))
+                    choices: patternChoices(several ? nil : pattern, start: place.start, several: several))
                 .panelReadout(title)
                 .playtestField("Modeler Pattern")
                 .panelHelp("Boards, tiles, stone, wood grain or a photo of a real surface laid over the finish, sized in real units.")
@@ -50,6 +51,20 @@ struct ModelerPatternRows: View {
                                   }])
                         .panelReadout(name)
                         .playtestField("Modeler Pattern Photo")
+                }
+                if let pattern, !several, let wood = pattern.wood, let finish = wood.finish, finish.takesTint {
+                    let hex = wood.tintHex ?? finish.standardTint
+                    VideoKit.FieldRow(label: finish == .painted ? "Paint" : "Stain") {
+                        HStack {
+                            Spacer(minLength: 0)
+                            ColorWellButton(hex: hex, name: "Wood Colour", wellKey: "model-wood-\(surface ?? "whole")") { picked in
+                                pick { $0.tintHex = picked }
+                                editorState.recordRecentColor(hex: picked)
+                            }
+                        }
+                    }
+                    .panelReadout(hex)
+                    .playtestField("Modeler Wood Colour")
                 }
                 if let pattern, !several {
                     length("Size", pattern.size, fine: false) { metres in
@@ -75,60 +90,68 @@ struct ModelerPatternRows: View {
     }
 
     /// None, each kind made by code, each wood, a photo, and with one laid,
-    /// Vary. A wood laid adds how it was cut and its figure, so species and
-    /// cut sit in the one menu the mock draws rather than in rows of their
-    /// own (the mock: "never more rows").
-    private func patternChoices(_ pattern: MaterialPattern?, several: Bool) -> [VideoKit.Choice] {
+    /// Vary. A wood laid adds how it was cut, what was done to it, how its
+    /// boards are laid and which side they start from, each one step in, so
+    /// all of it sits in the one menu the mock draws rather than in rows of
+    /// their own (the mock: "never more rows").
+    private func patternChoices(_ pattern: MaterialPattern?, start: PatternStart?, several: Bool) -> [VideoKit.Choice] {
         let wood = pattern?.wood
-        return [.item("None", isOn: pattern == nil && !several) { set(off: true) }, .divider]
-            + MaterialPattern.Kind.made.map { kind in
-                .item(kind.title, isOn: pattern?.kind == kind && wood == nil) {
-                    var change = MaterialPattern.Change()
-                    change.kind = kind
-                    set(change)
-                }
-            }
-            + [.divider, .heading("Wood")]
-            + WoodSpecies.allCases.map { species in
-                .item(species.title, isOn: wood?.species == species) {
-                    var change = MaterialPattern.Change()
-                    change.species = species
-                    set(change)
-                }
-            }
-            + (wood.map { look in
-                [.divider, .heading("Cut")]
-                    + WoodCut.allCases.map { cut in
-                        .item(cut.title, isOn: look.cut == cut) {
-                            var change = MaterialPattern.Change()
-                            change.cut = cut
-                            set(change)
-                        }
-                    }
-                    + [.divider, .heading("Figure")]
-                    + WoodFigure.allCases.map { figure in
-                        .item(figure.title, isOn: look.figure == figure) {
-                            var change = MaterialPattern.Change()
-                            change.figure = figure
-                            set(change)
-                        }
-                    }
-                    + [.item("Knots", isOn: look.knotAmount > 0) {
-                        var change = MaterialPattern.Change()
-                        change.knots = look.knotAmount > 0 ? 0 : max(look.species.numbers.knots, 0.4)
-                        set(change)
-                    }]
-            } ?? [])
-            + [.divider, .item("Photo…", isOn: pattern?.kind == .photo) { choosePhoto() }]
-            + (pattern.map { laid in
-                [.divider, .item("Vary") {
-                    // Another arrangement of the same look: boards cut and
-                    // laid afresh, a photo moved and its pieces with it.
-                    var change = MaterialPattern.Change()
-                    change.seed = laid.varied.seed
-                    set(change)
-                }]
-            } ?? [])
+        var choices: [VideoKit.Choice] = [.item("None", isOn: pattern == nil && !several) { set(off: true) }, .divider]
+        choices += MaterialPattern.Kind.made.map { kind in
+            .item(kind.title, isOn: pattern?.kind == kind && wood == nil) { pick { $0.kind = kind } }
+        }
+        choices += [.divider, .heading("Wood")]
+        choices += WoodSpecies.allCases.map { species in
+            .item(species.title, isOn: wood?.species == species) { pick { $0.species = species } }
+        }
+        if let wood { choices += [.divider, cutMenu(wood), finishMenu(wood)] }
+        if let pattern, wood != nil || pattern.kind == .stripes {
+            if wood == nil { choices.append(.divider) }
+            choices += [layoutMenu(pattern), startMenu(start)]
+        }
+        choices += [.divider, .item("Photo…", isOn: pattern?.kind == .photo) { choosePhoto() }]
+        if let pattern {
+            // Another arrangement of the same look: boards cut and laid
+            // afresh, a photo moved and its pieces with it.
+            choices += [.divider, .item("Vary") { pick { $0.seed = pattern.varied.seed } }]
+        }
+        return choices
+    }
+
+    private func cutMenu(_ wood: WoodLook) -> VideoKit.Choice {
+        .holding("Cut", WoodCut.allCases.map { cut in
+            .item(cut.title, isOn: wood.cut == cut) { pick { $0.cut = cut } }
+        } + [.divider, .heading("Figure")] + WoodFigure.allCases.map { figure in
+            .item(figure.title, isOn: wood.figure == figure) { pick { $0.figure = figure } }
+        } + [.item("Knots", isOn: wood.knotAmount > 0) {
+            pick { $0.knots = wood.knotAmount > 0 ? 0 : max(wood.species.numbers.knots, 0.4) }
+        }])
+    }
+
+    private func finishMenu(_ wood: WoodLook) -> VideoKit.Choice {
+        .holding("Treatment", WoodFinish.allCases.map { finish in
+            .item(finish.title, isOn: wood.finish == finish) { pick { $0.finish = finish } }
+        })
+    }
+
+    private func layoutMenu(_ pattern: MaterialPattern) -> VideoKit.Choice {
+        .holding("Layout", BoardLayout.allCases.map { layout in
+            .item(layout.title, isOn: pattern.layout == layout) { pick { $0.layout = layout } }
+        })
+    }
+
+    private func startMenu(_ start: PatternStart?) -> VideoKit.Choice {
+        .holding("Start At", [.item("Middle", isOn: start == nil) { pick { $0.start = .some(nil) } }, .divider]
+            + PatternStart.allCases.map { side in
+                .item(side.title, isOn: start == side) { pick { $0.start = side } }
+            })
+    }
+
+    /// Lays what `fill` says.
+    private func pick(_ fill: (inout MaterialPattern.Change) -> Void) {
+        var change = MaterialPattern.Change()
+        fill(&change)
+        set(change)
     }
 
     private func choosePhoto() {

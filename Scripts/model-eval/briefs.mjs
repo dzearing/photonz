@@ -753,6 +753,33 @@ export const briefs = [
     },
   },
   {
+    id: 'chevron-hallway-floor',
+    nouns: ['hallway', 'corridor'],
+    ask: 'Model a hallway floor 5 m long, 1.4 m wide and 20 mm thick in ash laid in a chevron pattern, whitewashed, with the first full board against its right side.',
+    measure(parts, { dressed = [] } = {}) {
+      const s = sizes(parts, [0.02, 1.4, 5], '20 x 1400 x 5000 mm');
+      const pattern = {};
+      for (const d of dressed) {
+        const i = d.input || {};
+        if (i.pattern === 'none') { for (const k of Object.keys(pattern)) delete pattern[k]; } else if (i.pattern && typeof i.pattern === 'object') Object.assign(pattern, i.pattern);
+      }
+      const said = k => String(pattern[k] || '').toLowerCase();
+      const want = (name, k, value) => ({ name, pass: said(k) === value, detail: `${k} ${said(k) || 'not set'}` });
+      return {
+        error: s.error,
+        checks: [
+          s.check,
+          want('ash', 'species', 'ash'),
+          want('chevron as one setting', 'layout', 'chevron'),
+          want('whitewashed', 'finish', 'whitewashed'),
+          want('starts at the right', 'start', 'right'),
+          { name: 'one slab, not a board at a time', pass: (parts[0]?.body.parts || []).length <= 1 && parts.length <= 1, detail: `${parts.length} solids` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
+  {
     id: 'quarter-sawn-oak-top',
     nouns: ['tabletop', 'dining'],
     ask: 'Model a dining table top 2 m long, 900 mm wide and 40 mm thick in quarter sawn white oak, the boards running along its length, so the oak shows its ray flecks.',

@@ -219,6 +219,34 @@ public enum ModelerViewport {
             return out.filter { !twice.contains($0.key) }
         }
 
+        /// The timbers by surface name (`TimberFinder`), for a wood's grain to
+        /// run along; none unless one is `wanted`.
+        func timbers(_ wanted: Set<String>) -> [String: MaterialPlacement.Timber] {
+            guard !wanted.isEmpty else { return [:] }
+            func vector(_ v: SIMD3<Float>) -> Vec3 { Vec3(Double(v.x), Double(v.y), Double(v.z)) }
+            var corners: [Vec3] = [], facing: [Vec3] = [], owner: [Int] = []
+            for (i, surface) in mesh.surfaces.enumerated() {
+                for c in surface.indices {
+                    corners.append(vector(mesh.positions[Int(c)]))
+                    facing.append(vector(mesh.normals[Int(c)]))
+                }
+                owner += [Int](repeating: i, count: surface.indices.count / 3)
+            }
+            let want = Set(mesh.surfaces.indices.filter { wanted.contains(mesh.surfaces[$0].name) && !mesh.surfaces[$0].indices.isEmpty })
+            let found = TimberFinder.timbers(corners: corners, normals: facing, surface: owner, wanted: want) {
+                ModelerAssembly.partNumber(ofSurface: mesh.surfaces[$0].name)
+            }
+            return found.reduce(into: [:]) { $0[mesh.surfaces[$1.key].name] = $1.value }
+        }
+
+        /// Every corner of the surface `name`.
+        func corners(of name: String) -> [Vec3] {
+            mesh.surfaces.filter { $0.name == name }.flatMap(\.indices).map {
+                let p = mesh.positions[Int($0)]
+                return Vec3(Double(p.x), Double(p.y), Double(p.z))
+            }
+        }
+
         func sources(uvs: Bool = false) -> [SCNGeometrySource] {
             var out = [SCNGeometrySource(vertices: exact), SCNGeometrySource(normals: normals)]
             if uvs, !self.uvs.isEmpty { out.append(SCNGeometrySource(textureCoordinates: self.uvs)) }
@@ -569,6 +597,12 @@ public enum ModelerViewport {
         }
         let whole = dress.worn.first { $0.surface == nil }
         let rounds = dress.worn.contains { $0.pattern?.kind.liesOnFaces == true } ? shape.rounds() : [:]
+        // What each surface wears, once: which wear a wood that runs along
+        // its timber, and which start at a side.
+        let entries = Dictionary(dress.worn.compactMap { w in w.surface.map { ($0, w) } }, uniquingKeysWith: { a, _ in a })
+        let timbers: [String: MaterialPlacement.Timber] = dress.worn.contains { $0.pattern?.followsTimber == true }
+            ? shape.timbers(Set(shape.mesh.surfaces.map(\.name).filter { (entries[$0] ?? whole)?.pattern?.followsTimber == true }))
+            : [:]
         let parts = shape.grouped { name in
             let worn = dress.worn.first(where: { $0.surface == name }) ?? whole
             var placement = worn?.placement
@@ -577,6 +611,12 @@ public enum ModelerViewport {
             if worn?.pattern?.kind.liesOnFaces == true, let round = rounds[name] {
                 placement = (placement ?? MaterialPlacement()).rolled(round)
             }
+            if worn?.pattern?.followsTimber == true, let timber = timbers[name] {
+                var place = placement ?? MaterialPlacement()
+                place.timber = timber
+                placement = place
+            }
+            if placement?.start != nil { placement = placement?.started(at: shape.corners(of: name)) }
             return Wearing(picture: dress.pictures[name] == nil ? nil : name, material: worn?.material,
                            pattern: worn?.pattern, placement: placement, finish: worn?.finish,
                            lit: isLit(name, lit))
@@ -596,6 +636,7 @@ public enum ModelerViewport {
             seenFromEitherSide(material, backTint: false, nudge: shape.nudge, pattern: laid, carriesModel: true)
             var worn = wearing.material?.material(tintHex: colourHex, finish: wearing.finish)
                 ?? LitMaterial(colorHex: colourHex, roughness: 0.55)
+            if laid != nil { wearing.pattern?.wood?.finish?.dress(&worn) }
             let picture = wearing.picture.flatMap { dress.pictures[$0] }
             if picture != nil { worn = LitMaterial(colorHex: "#000000", roughness: 0.2) }
             worn = worn.bounded.dulledByWear

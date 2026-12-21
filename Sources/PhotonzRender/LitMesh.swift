@@ -327,18 +327,58 @@ public struct LitMesh: @unchecked Sendable {
     /// alone.
     public func laying(_ pattern: (String?) -> (MaterialPattern, MaterialPlacement)?) -> LitMesh {
         var copy = self
-        var onFaces: Set<Int> = []
+        var onFaces: Set<Int> = [], timbers: Set<Int> = [], starts: Set<Int> = []
         for i in copy.surfaces.indices where !copy.surfaces[i].isDisplay && copy.surfaces[i].layers != nil {
             guard let (laid, place) = pattern(i < surfaceNames.count ? surfaceNames[i] : nil) else { continue }
             copy.surfaces[i].layers?.pattern = laid
             copy.surfaces[i].layers?.placement = place
             if laid.kind.liesOnFaces { onFaces.insert(i) }
+            if laid.followsTimber { timbers.insert(i) }
+            if place.start != nil { starts.insert(i) }
+            if let finish = laid.wood?.finish {
+                var m = LitMaterial(colorHex: "#808080")
+                m.surface = copy.surfaces[i].layers
+                finish.dress(&m)
+                copy.surfaces[i].roughness = Float(m.roughness)
+                copy.surfaces[i].clearcoat = Float(m.clearcoat)
+                copy.surfaces[i].layers = m.surface
+            }
+            if laid.wood != nil { copy.surfaces[i].layers?.detailStrength = 0 }
+        }
+        for (i, timber) in self.timbers(of: timbers) { copy.surfaces[i].layers?.placement?.timber = timber }
+        for i in starts {
+            let begun = copy.surfaces[i].layers?.placement?.started(at: corners(of: i))
+            copy.surfaces[i].layers?.placement = begun
         }
         for (i, round) in rounds(of: onFaces) {
             let place = copy.surfaces[i].layers?.placement
             copy.surfaces[i].layers?.placement = place?.rolled(round)
         }
         return copy
+    }
+
+    /// Every corner of surface `i`, in the model's own frame.
+    private func corners(of i: Int) -> [Vec3] {
+        var out: [Vec3] = []
+        for t in 0..<triangleCount where Int(surfaceOfTriangle[t]) == i {
+            for k in 0..<3 {
+                let p = positions[t * 3 + k] + middle
+                out.append(Vec3(Double(p.x), Double(p.y), Double(p.z)))
+            }
+        }
+        return out
+    }
+
+    /// The timbers the surfaces `wanted` belong to (`TimberFinder`), in the
+    /// model's own frame.
+    func timbers(of wanted: Set<Int>) -> [Int: MaterialPlacement.Timber] {
+        guard !wanted.isEmpty else { return [:] }
+        func vector(_ v: SIMD3<Float>) -> Vec3 { Vec3(Double(v.x), Double(v.y), Double(v.z)) }
+        return TimberFinder.timbers(corners: positions.prefix(triangleCount * 3).map { vector($0 + middle) },
+                                    normals: normals.prefix(triangleCount * 3).map(vector),
+                                    surface: surfaceOfTriangle.prefix(triangleCount).map(Int.init), wanted: wanted) { i in
+            i < surfaceNames.count ? ModelerAssembly.partNumber(ofSurface: surfaceNames[i]) : 0
+        }
     }
 
     /// The round faces among the surfaces `wanted`, in the model's own

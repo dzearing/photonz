@@ -103,11 +103,15 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
     /// Which wood boards or rings are, how they were cut and their figure
     /// (`WoodLook`); nil is grain with no species. Only on boards and rings.
     public var wood: WoodLook?
+    /// How boards are laid (`BoardLayout`); nil is straight boards, which a
+    /// beam, a post or a frame turns into one timber (`MaterialTimber`).
+    /// Only on boards.
+    public var layout: BoardLayout?
 
     public init(kind: Kind, size: Double? = nil, colorHex: String = "#000000", contrast: Double? = nil,
                 sharpness: Double? = nil, warp: Double? = nil, stretch: Double? = nil, roughness: Double? = nil,
                 relief: Double? = nil, seed: Int = 0, photo: String? = nil, grain: Double? = nil,
-                wood: WoodLook? = nil) {
+                wood: WoodLook? = nil, layout: BoardLayout? = nil) {
         self.kind = kind
         let start = kind.startNumbers
         self.size = size ?? start.size
@@ -122,6 +126,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         self.photo = photo
         self.grain = grain
         self.wood = wood
+        self.layout = layout
     }
 
     /// A pattern of `kind` at the real size it has on `material`: a board on
@@ -185,6 +190,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
             p.grain = grain == .infinity ? Self.coarsestGrain : nil
         }
         p.wood = Self.woodKinds.contains(kind) ? wood?.bounded : nil
+        if kind != .stripes { p.layout = nil }
         return p
     }
 
@@ -211,16 +217,26 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         public var figure: WoodFigure?
         /// How knotty, 0 to 1.
         public var knots: Double?
+        /// What was done to the wood, and its paint's or stain's colour.
+        public var finish: WoodFinish?
+        public var tintHex: String?
+        /// How boards are laid: boards at once, at that layout's usual size.
+        public var layout: BoardLayout?
+        /// The side the first board lies along; `.some(nil)` lets the pattern
+        /// start at the model's own origin again.
+        public var start: PatternStart??
 
         public init() {}
 
         /// The numbers by name, as they are said.
         public static let names = ["kind", "size", "color", "contrast", "sharpness", "warp", "stretch",
                                    "roughness", "relief", "seed", "photo", "grain", "species", "cut", "figure",
-                                   "knots"]
+                                   "knots", "finish", "tint", "layout", "start"]
 
         /// Says something about the wood.
-        var saysWood: Bool { species != nil || cut != nil || figure != nil || knots != nil }
+        var saysWood: Bool {
+            species != nil || cut != nil || figure != nil || knots != nil || finish != nil || tintHex != nil
+        }
 
         public var isEmpty: Bool { self == Change() }
 
@@ -231,6 +247,7 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
             var p: MaterialPattern
             // Wood is boards unless it is said to be rings.
             var kind = kind ?? (photo != nil ? .photo : nil)
+            if layout != nil { kind = .stripes }
             if saysWood, !MaterialPattern.woodKinds.contains(kind ?? pattern?.kind ?? .noise) { kind = .stripes }
             if let kind, kind != pattern?.kind {
                 p = MaterialPattern(kind: kind, on: material)
@@ -259,8 +276,15 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
                 if let cut { look.cut = cut }
                 if let figure { look.figure = figure }
                 if let knots { look.knots = knots }
+                if let finish { look.finish = finish }
+                if let tintHex {
+                    look.tintHex = tintHex
+                    // A colour alone is a stain, unless it is painted.
+                    if look.finish?.takesTint != true { look.finish = .stained }
+                }
                 p.takeWood(look, from: old, on: material)
             }
+            if let layout { p.takeLayout(layout, on: material) }
             if let size { p.size = size }
             if let colorHex { p.colorHex = colorHex }
             if let contrast { p.contrast = contrast }
@@ -366,6 +390,12 @@ public struct MaterialPlacement: Hashable, Codable, Sendable {
     /// The round face it lies on, found from the face's own triangles as it
     /// is drawn (`MaterialRound.swift`), never set in a document.
     public var round: Round?
+    /// The timber it is, found the same way (`MaterialTimber.swift`), never
+    /// set in a document.
+    public var timber: Timber?
+    /// The side of the surface the first board lies along, found from its
+    /// triangles as it is drawn; nil starts at the model's own origin.
+    public var start: PatternStart?
 
     public init(turn: Double = 0, shiftAlong: Double = 0, shiftAcross: Double = 0, facing: Vec3? = nil) {
         self.turn = turn
@@ -434,7 +464,10 @@ extension LitMaterial {
         // A photo carries its own detail (its relief and polish are read
         // from it); the material's made detail would run across it.
         if pattern.kind == .photo { s.detailStrength = 0 }
+        // A species is its own grain, whichever way its material's ran.
+        if pattern.wood != nil { s.detailStrength = 0 }
         m.surface = s
+        pattern.wood?.finish?.dress(&m)
         return m
     }
 }
@@ -503,8 +536,12 @@ extension ModelContent {
             place.shiftAlong = shift[0]
             place.shiftAcross = shift[1]
         }
-        if let facing = call.facing, surface != nil { place = MaterialPlacement(turn: place.turn, shiftAlong: place.shiftAlong,
-                                                                                 shiftAcross: place.shiftAcross, facing: facing) }
+        if let start = call.pattern?.start { place.start = start }
+        if let facing = call.facing, surface != nil {
+            let start = place.start
+            place = MaterialPlacement(turn: place.turn, shiftAlong: place.shiftAlong, shiftAcross: place.shiftAcross, facing: facing)
+            place.start = start
+        }
         let plain = place.bounded == MaterialPlacement().bounded
         setPlacement(plain ? nil : place, on: surface)
     }

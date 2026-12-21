@@ -22,11 +22,8 @@ no darker.
 - **Lie:** `turn` degrees about the face (level at 0); `shift` [along, across]
   metres places a joint. Boards on sides stay level till that `Face<id>` turns.
 
-**A wood:** `"pattern": {"species": "white-oak", "cut": "quarter"}` lays
-boards of it (`"kind": "rings"`: one log down a beam) with its own colour,
-rings, rays, pores, knots; `color`/`contrast`/`grain` said after it win. `cut`
-plain (arches), quarter (oak flecks), rift, end; `figure` curly or burl;
-`knots` 0-1.
+**A wood:** `"pattern": {"species": "white-oak"}` lays boards of it; floors
+laid herringbone, finishes, stains, beams and frames: `recipes/modeling-wood.md`.
 
 A call changes only what it says; `"none"` takes it off.
 

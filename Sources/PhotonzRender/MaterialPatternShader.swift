@@ -33,7 +33,7 @@ enum MaterialPatternShader {
     }
 
     /// How many `float4`s a pattern takes (`entries`).
-    static let stride = 9
+    static let stride = 12
 
     /// Where a photo pattern's parts are in the texture the shader is
     /// handed, and what it fades to (`PreparedPhoto`).
@@ -79,26 +79,34 @@ enum MaterialPatternShader {
     /// in the texture (`photo`); with no photo found it is none.
     static func entries(_ pattern: MaterialPattern?, placement: MaterialPlacement?, scale: Double = 1,
                         middle: Vec3 = .zero, photo: PhotoPlace? = nil) -> [SIMD4<Float>] {
-        guard let p = pattern?.bounded, scale > 0, scale.isFinite, p.kind != .photo || photo != nil else {
+        // Straight boards on a beam or a frame are one length of the wood.
+        guard let p = pattern?.bounded.cut(as: placement?.timber), scale > 0, scale.isFinite, p.kind != .photo || photo != nil else {
             return Array(repeating: .zero, count: stride)
         }
         let place = (placement ?? MaterialPlacement()).bounded
         let axes = place.shaderAxes(for: p.kind)
-        // A round face is measured from its own axis.
-        let middle = place.round.map { middle - $0.centre } ?? middle
-        let c = LightTransport.linear(LitMaterial(colorHex: p.colorHex).rgb)
+        // A round face is measured from its own axis, a timber from its middle.
+        let timber = p.kind == .rings ? place.timber : nil
+        let round = p.kind.liesOnFaces ? place.round : nil
+        let middle = round.map { middle - $0.centre } ?? timber.map { middle - $0.centre } ?? middle
+        let dark = p.wood?.colours(dark: p.colorHex).dark ?? p.colorHex
+        let c = LightTransport.linear(LitMaterial(colorHex: dark).rgb)
         // The model's point at the shader's q is q / scale + middle, so its
         // distance along an axis a, less the shift, is
         // (q.a - (shift - middle.a) * scale) / scale.
         let start = SIMD4(Float((place.shiftAlong - middle.dot(axes.along)) * scale),
                           Float((place.shiftAcross - middle.dot(axes.across)) * scale),
-                          Float(-middle.dot(axes.facing) * scale), Float((place.round?.radius ?? 0) * scale))
+                          Float(-middle.dot(axes.facing) * scale), Float((round?.radius ?? 0) * scale))
         // How it lies on a face the run does not lie in (`pzFace`): its two
         // shifts, its turn, and whether it is laid face by face (1), rolled
         // round a round face (2) or solid all through (0).
-        let lies = SIMD4(Float(place.shiftAlong * scale), Float(place.shiftAcross * scale),
-                         Float(place.shaderTurn * .pi / 180),
-                         p.kind.liesOnFaces ? (place.round == nil ? 1 : 2) : 0)
+        // A frame in one piece says how far it reaches and how wide its members
+        // are (3).
+        var lies = SIMD4(Float(place.shiftAlong * scale), Float(place.shiftAcross * scale),
+                         Float(place.shaderTurn * .pi / 180), p.kind.liesOnFaces ? (round == nil ? 1 : 2) : 0)
+        if p.wood != nil, let timber, let frame = timber.frame {
+            lies = SIMD4(Float(timber.half.x * scale), Float(timber.half.y * scale), Float(frame.ends * scale), 3)
+        }
         if p.kind == .photo, let photo {
             return [
                 SIMD4(photo.mean.x, photo.mean.y, photo.mean.z, code(p.kind)),
@@ -106,20 +114,48 @@ enum MaterialPatternShader {
                 SIMD4(1, Float(p.roughness ?? -1), Float(p.relief * scale), Float(p.seed)),
                 LightTransport.v4(axes.along, Double(photo.cell.x)), LightTransport.v4(axes.across, Double(photo.cell.y)),
                 start, photo.colour, photo.relief, lies,
+                .zero, .zero, .zero,
             ]
         }
         return [
             SIMD4(c.x, c.y, c.z, code(p.kind)),
             SIMD4(Float(p.size * scale), Float(p.contrast), Float(p.sharpness), Float(p.warp)),
-            SIMD4(Float(p.stretch), Float(p.roughness ?? -1), Float(p.relief * scale), Float(p.seed)),
+            SIMD4(Float(p.stretch), Float(p.roughness ?? -1), Float(p.relief * (p.wood?.finish?.reliefShare ?? 1) * scale), Float(p.seed)),
             LightTransport.v4(axes.along), LightTransport.v4(axes.across), start,
-        ] + woodEntries(p, scale: scale) + [lies]
+        ] + woodEntries(p, scale: scale) + [lies] + grownEntries(p, timber: timber, scale: scale)
+    }
+
+    /// How a species' grain grows (`pzWood`), and how its boards are laid or
+    /// what timber it is: the layout (`BoardLayout.code`; a frame's members)
+    /// and millimetres between rings, its line and swell; its fibre, taper,
+    /// wander and streaks; which species, a board's joint in board widths (a
+    /// frame's side width in metres), which timber, and how far a timber
+    /// reaches across in rings, less than none for a plank sawn clear of the
+    /// heart.
+    static func grownEntries(_ p: MaterialPattern, timber: MaterialPlacement.Timber?, scale: Double) -> [SIMD4<Float>] {
+        let layout = Float(p.layout?.code ?? 0)
+        guard let look = p.wood else { return [SIMD4(layout, 0, 0, 0), .zero, .zero] }
+        let n = look.species.numbers
+        let ring = p.kind == .rings ? p.size : (p.grain ?? n.grain)
+        let which = Float((WoodSpecies.allCases.firstIndex(of: look.species) ?? 0) + 1)
+        var joint = min(0.000_5 / p.size, 0.08), reach = 0.0, first = layout
+        if let timber {
+            reach = (timber.boxesHeart ? 1 : -1) * max(timber.half.y, timber.half.z) / ring
+            if let frame = timber.frame {
+                reach = -max(frame.ends, frame.sides) / 2 / ring
+                joint = frame.sides * scale
+                first = Float(frame.members)
+            }
+        }
+        return [SIMD4(first, Float(ring * 1000), Float(n.line), Float(n.swell)),
+                SIMD4(Float(n.fibre), Float(n.taper), Float(n.wander), Float(n.streaks)),
+                SIMD4(which, Float(joint), Float(timber?.number ?? 0), Float(reach))]
     }
 
     /// A pattern's last two entries: its boards' grain spacing, and its
     /// species (`WoodLook`) as the shader's `pzWood` reads it: how it was cut,
     /// its figure, wear and nodes as one whole number (cut + 4 figure + 16
-    /// wear + 64 nodes), its rays and knots; its pores, late wood and spread
+    /// wear + 64 nodes + 128 where a coat hides it), its rays and knots; its pores, late wood and spread
     /// between boards, and its pale wood packed as one whole number (0 none).
     static func woodEntries(_ p: MaterialPattern, scale: Double = 1) -> [SIMD4<Float>] {
         let grain = Float((p.grain ?? 0) * scale)
@@ -127,9 +163,10 @@ enum MaterialPatternShader {
         let n = look.species.numbers
         let cut: Int = switch look.cut { case .plain: 0; case .quarter: 1; case .rift: 2; case .end: 3 }
         let figure: Int = switch look.figure { case .none: 0; case .curly: 1; case .burl: 2 }
-        let flags = cut + 4 * figure + 16 * min(max(n.worn, 0), 3) + (n.nodes ? 64 : 0)
+        let covered = look.finish == .painted || look.finish == .whitewashed
+        let flags = cut + 4 * figure + 16 * min(max(look.worn, 0), 3) + (n.nodes ? 64 : 0) + (covered ? 128 : 0)
         return [SIMD4(grain, Float(flags), Float(n.rays), Float(look.knotAmount)),
-                SIMD4(Float(n.pores), Float(n.late), Float(n.spread), Float(packed(n.lightHex)))]
+                SIMD4(Float(n.pores), Float(n.late), Float(n.spread), Float(packed(look.colours(dark: p.colorHex).light)))]
     }
 
     /// `#RRGGBB` as one whole number a float holds exactly, plus one so no
@@ -153,7 +190,8 @@ enum MaterialPatternShader {
     nonisolated(unsafe) static let device = MTLCreateSystemDefaultDevice()
 
     /// Sets the pattern's entries and its photo texture as a SceneKit
-    /// material's shader arguments (`argumentNames`), and returns the names.
+    /// material's shader arguments (`argumentLines`), and returns each as the
+    /// surface code passes it on (`argument`).
     @discardableResult
     static func bind(_ laid: MaterialPattern, placement: MaterialPlacement, on material: SCNMaterial) -> [String] {
         var photo: PhotoPlace?
@@ -170,8 +208,32 @@ enum MaterialPatternShader {
         if let tex = texture ?? device.flatMap(blankTexture) {
             material.setValue(SCNMaterialProperty(contents: tex), forKey: photoArgument)
         }
-        return (0..<entries.count).map { "photonzPattern\($0)" }
+        return entries.enumerated().map { Self.argument($0.offset, $0.element) }
     }
+
+    /// Entry `i` as the surface code passes it on: its numbers as the
+    /// argument carries them, and every whole numbered choice (which kind,
+    /// how it lies, how boards are laid, how a wood was cut and worn, whether
+    /// it is a wood at all) written into the code itself. The compiler then
+    /// drops every other pattern, and a surface runs only its own: twenty
+    /// patterned panels filling a 2030 by 1736 view went from 43 ms to draw
+    /// to 4 (2026-12-21). A species' own numbers stay arguments, so every
+    /// species laid and cut one way shares one compiled surface.
+    static func argument(_ i: Int, _ e: SIMD4<Float>) -> String {
+        let name = argumentName(i)
+        func whole(_ v: Float) -> String { String(format: "%.1f", v.rounded()) }
+        switch i {
+        case 0, 8: return "float4(\(name).xyz, \(whole(e.w)))"
+        case 2 where e.z <= 0: return "float4(\(name).xy, 0.0, \(name).w)"
+        case 6 where e.w <= 0 && e.z <= 0: return "float4(\(e.x > 0 ? name + ".x" : "0.0"), \(whole(e.y)), 0.0, 0.0)"
+        case 6: return "float4(\(name).x, \(whole(e.y)), \(name).zw)"
+        case 7 where e.w <= 0.5: return "float4(\(name).xyz, 0.0)"
+        case 9: return "float4(\(whole(e.x)), \(name).yzw)"
+        default: return name
+        }
+    }
+
+    static func argumentName(_ i: Int) -> String { "photonzPattern\(i)" }
 
     nonisolated(unsafe) private static var blankMade: MTLTexture?
     private static func blankTexture(_ device: MTLDevice) -> MTLTexture? {
@@ -184,8 +246,8 @@ enum MaterialPatternShader {
     static let photoArgument = "photonzPhoto"
 
     /// The arguments a SceneKit surface modifier declares for a pattern.
-    static func argumentLines(_ names: [String]) -> String {
-        names.map { "float4 \($0);" }.joined(separator: "\n") + "\ntexture2d<float> \(photoArgument);"
+    static func argumentLines(_ entries: [String]) -> String {
+        entries.indices.map { "float4 \(argumentName($0));" }.joined(separator: "\n") + "\ntexture2d<float> \(photoArgument);"
     }
 
     /// Lays `pattern` on a SceneKit material the canvas draws a model with
@@ -230,8 +292,17 @@ enum MaterialPatternShader {
             float photonzRough = _surface.roughness;
             float3 photonzN = normalize(in.photonzModelNormal);
             float photonzPx = max(length(dfdx(in.photonzModelPosition)), length(dfdy(in.photonzModelPosition)));
+            float photonzStands = 0.0;
             float3 photonzTilt = patternOn(\(names.joined(separator: ", ")), \(photoArgument), in.photonzModelPosition,
-                                           photonzN, photonzPx, photonzBase, photonzRough, 1.0);
+                                           photonzN, photonzPx, photonzBase, photonzRough, 1.0, true, photonzStands);
+            // The slope of the relief from the pixels beside this one.
+            float2 photonzRise = float2(dfdx(photonzStands), dfdy(photonzStands));
+            if (dot(photonzRise, photonzRise) > 0.0) {
+                float3 photonzDx = dfdx(in.photonzModelPosition), photonzDy = dfdy(in.photonzModelPosition);
+                float3 photonzR1 = cross(photonzDy, photonzN), photonzR2 = cross(photonzN, photonzDx);
+                float photonzDet = dot(photonzDx, photonzR1);
+                photonzTilt = (photonzR1 * photonzRise.x + photonzR2 * photonzRise.y) * sign(photonzDet) / max(abs(photonzDet), 1e-20);
+            }
             _surface.diffuse.rgb = photonzBase;
             _surface.roughness = photonzRough;
             if (dot(photonzTilt, photonzTilt) > 0.0) {
@@ -289,32 +360,49 @@ inline float pzFbm(float3 p) {
 /// within a tenth of a length of an end in a row beside it to the nearest
 /// clear place no more than a tenth away, as a floor fitter staggers joints.
 /// So boards run 0.54 to 1.46 lengths, most near one.
-inline float pzBoardEndAsCut(int2 row, int k, uint salt) {
-    return float(k) + pzRand3(int3(row, 0), salt + 1u).x + (pzRand3(int3(row, k), salt + 2u).x - 0.5) * 0.26;
+inline float pzBoardEndAsCut(int2 row, int k, float from, uint salt) {
+    return float(k) + from + (pzRand3(int3(row, k), salt + 2u).x - 0.5) * 0.26;
 }
-inline float pzBoardEnd(int2 row, int k, uint salt) {
-    float e = pzBoardEndAsCut(row, k, salt);
-    if ((row.x & 1) == 0) return e;
-    float near[6];
-    for (int b = 0; b < 2; b++) {
-        int2 n = row + int2(b == 0 ? 1 : -1, 0);
-        int kn = int(floor(e - pzRand3(int3(n, 0), salt + 1u).x + 0.5));
-        for (int j = 0; j < 3; j++) near[b * 3 + j] = pzBoardEndAsCut(n, kn + j - 1, salt);
-    }
-    float best = e, bestGap = -1.0;
-    for (int c = -1; c < 12; c++) {
-        float cand = c < 0 ? e : near[c / 2] + ((c & 1) == 0 ? 0.1 : -0.1);
-        if (abs(cand - e) > 0.1001) continue;
-        float gap = 1.0;
-        for (int i = 0; i < 6; i++) gap = min(gap, abs(cand - near[i]));
-        // Clear and nearest wins; else the clearest.
-        bool clear = gap >= 0.0999;
-        bool bestClear = bestGap >= 0.0999;
-        if ((clear && (!bestClear || abs(cand - e) < abs(best - e))) || (!clear && !bestClear && gap > bestGap)) {
-            best = cand; bestGap = gap;
-        }
+/// The three ends of row `n` about the place `e`.
+inline float3 pzBoardEndsNear(int2 n, float e, float from, uint salt) {
+    int k = int(floor(e - from + 0.5));
+    return float3(pzBoardEndAsCut(n, k - 1, from, salt), pzBoardEndAsCut(n, k, from, salt), pzBoardEndAsCut(n, k + 1, from, salt));
+}
+/// How far `at` is from the nearest of the six ends beside it.
+inline float pzEndGap(float at, float3 a, float3 b) {
+    float3 off = min(abs(at - a), abs(at - b));
+    return min(min(off.x, off.y), min(off.z, 1.0));
+}
+/// The better place (`x`, and `y` its gap) for the end that fell at `e`: the
+/// one so far, or a tenth either side of the end `by`.
+inline float2 pzBetterEnd(float2 best, float e, float by, float3 a, float3 b) {
+    for (int way = 0; way < 2; way++) {
+        float at = by + (way == 0 ? 0.1 : -0.1);
+        if (abs(at - e) > 0.1001) continue;
+        float gap = pzEndGap(at, a, b);
+        bool clear = gap >= 0.0999, had = best.y >= 0.0999;
+        if ((clear && (!had || abs(at - e) < abs(best.x - e))) || (!clear && !had && gap > best.y)) best = float2(at, gap);
     }
     return best;
+}
+/// `from` is where the row and the rows either side of it start (own, next,
+/// before), worked out once for all the ends a point asks about.
+///
+/// Called and not copied in (as `pzNoiseI` and `pzFibre` are): written out at
+/// each of the fifty places a wood asks, they made a surface too big for the
+/// graphics chip to run many of at once, and twenty wood floors took 28 ms a
+/// frame against 7 (2026-12-21).
+static __attribute__((noinline)) float pzBoardEnd(int2 row, int k, float3 from, uint salt) {
+    float e = pzBoardEndAsCut(row, k, from.x, salt);
+    if ((row.x & 1) == 0) return e;
+    float3 a = pzBoardEndsNear(row + int2(1, 0), e, from.y, salt), b = pzBoardEndsNear(row - int2(1, 0), e, from.z, salt);
+    // Most ends are clear where they are, and nothing is nearer.
+    if (pzEndGap(e, a, b) >= 0.0999) return e;
+    // Clear and nearest wins; else the clearest.
+    float2 best = float2(e, pzEndGap(e, a, b));
+    best = pzBetterEnd(best, e, a.x, a, b); best = pzBetterEnd(best, e, a.y, a, b); best = pzBetterEnd(best, e, a.z, a, b);
+    best = pzBetterEnd(best, e, b.x, a, b); best = pzBetterEnd(best, e, b.y, a, b); best = pzBetterEnd(best, e, b.z, a, b);
+    return best.x;
 }
 
 /// A species' pale wood, packed as one whole number (`woodEntries`), in
@@ -328,7 +416,7 @@ inline float3 pzLight(float packed) {
 /// Value noise on the integer hash (`pzRand3`), so it never repeats: the
 /// fractional `pzNoise` comes round again every pi, which on a floor of one
 /// species shows as the same streak every few dozen rings.
-inline float pzNoiseI(float3 x) {
+static __attribute__((noinline)) float pzNoiseI(float3 x) {
     float3 i = floor(x); float3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
     int3 b = int3(i);
     float n000 = pzRand3(b, 91u).x, n100 = pzRand3(b + int3(1,0,0), 91u).x;
@@ -342,6 +430,20 @@ inline float pzFbmI(float3 p) {
     return pzNoiseI(p) * 0.5 + pzNoiseI(p * 2.03 + 17.0) * 0.3 + pzNoiseI(p * 4.07 + 31.0) * 0.2;
 }
 
+/// Noise drawn out along `x` as fibres are: each fibre's cells begin at a
+/// place of their own, so no two end side by side the way a grid's would.
+static __attribute__((noinline)) float pzFibre(float3 p) {
+    float2 q = floor(p.yz), f = fract(p.yz); f = f * f * (3.0 - 2.0 * f);
+    float v[4];
+    for (int k = 0; k < 4; k++) {
+        int2 c = int2(q) + int2(k & 1, k >> 1);
+        float u = p.x + pzRand3(int3(c, 7), 92u).x * 61.0;
+        float i = floor(u), g = u - i; g = g * g * (3.0 - 2.0 * g);
+        v[k] = mix(pzRand3(int3(int(i), c), 93u).x, pzRand3(int3(int(i) + 1, c), 93u).x, g);
+    }
+    return mix(mix(v[0], v[1], f.x), mix(v[2], v[3], f.x), f.y);
+}
+
 /// The log a board was cut from, in rings from the board's middle: a point
 /// on its heart and the way its heart runs.
 struct PzLog { float3 heart; float3 axis; };
@@ -350,162 +452,329 @@ struct PzLog { float3 heart; float3 axis; };
 /// of a board `hw` rings from middle to edge, from its random numbers: below
 /// it for plain sawn (wide arches), beside it for quarter sawn (straight
 /// lines, the face along the rays), between for rift; for end grain the heart
-/// runs out of the face. `whole` is one log for a whole part, its heart well
-/// off the part.
-inline PzLog pzLogFor(float4 w6, float3 r0, float3 r1, float hw, bool whole) {
+/// runs out of the face. `taper` is how fast the log narrows, which is what
+/// brings one ring after another up through a plain sawn face.
+inline PzLog pzLogFor(float4 w6, float taper, float3 r0, float3 r1, float hw) {
     int flags = int(w6.y + 0.5);
     int cut = flags & 3;
     bool nodes = ((flags >> 6) & 1) != 0;
     if (nodes) cut = 1;
     PzLog l;
     float side = r0.y > 0.5 ? 1.0 : -1.0;
-    float farD = hw * (1.2 + r1.x * r1.x * 6.0);
-    if (whole) farD = hw * (1.0 + r1.x * 1.5);
-    // A log tapers and leans, so its heart drifts along the board: what
-    // brings each ring up through the face in an arch.
-    float3 lean = float3(0, (r1.y - 0.5) * 0.008, (r1.z - 0.5) * 0.016);
+    float farD = hw * (1.0 + r1.x * r1.x * 5.0);
+    // Mostly one way along the board, now and then nearly level.
+    float up = (r1.z > 0.5 ? 1.0 : -1.0) * taper * (0.35 + 1.3 * abs(r1.z - 0.5) * 2.0);
+    float over = (r1.y - 0.5) * taper * 0.5;
     // The face a board shows is its top, `hw` above its middle: the heart
     // is placed from there.
     if (cut == 0) {
-        l.heart = float3(0, (r0.z - 0.5) * 1.2 * hw, hw - farD);
-        l.axis = normalize(float3(1, lean.y, lean.z));
+        l.heart = float3(0, (r0.z - 0.5) * 1.3 * hw, hw - farD);
+        l.axis = normalize(float3(1, over, up));
     } else if (cut == 1) {
         l.heart = float3(0, side * (hw * 1.3 + farD * 0.8), hw + (r0.z - 0.5) * 0.15 * hw);
-        l.axis = normalize(float3(1, lean.z * 0.3, lean.y * 0.3));
+        l.axis = normalize(float3(1, up * 0.2, over * 0.3));
     } else if (cut == 2) {
         float a = 0.6 + r1.y * 0.4;
         float d = hw * 1.4 + farD * 0.8;
         l.heart = float3(0, side * d * sin(a), hw - d * cos(a));
-        l.axis = normalize(float3(1, lean.y, lean.z * 0.5));
+        l.axis = normalize(float3(1, over * 0.5, up * 0.25));
     } else {
         l.heart = float3((r0.z - 0.5) * hw, -(hw * 1.4 + farD * 0.6), 0);
-        l.axis = normalize(float3(lean.y, lean.z * 0.3, 1));
+        l.axis = normalize(float3(over, up * 0.2, 1));
     }
     return l;
 }
 
+/// How much of a detail `size` across survives a pixel `px` across.
+inline float pzSeen(float size, float px) { return saturate((size / max(px, 1e-6) - 0.6) * 0.9); }
+
+/// The two noises where a detail is seen by `seen` of its strength: the
+/// middle, and no work, where a pixel has swallowed it. Most of a wood is
+/// finer than a pixel in any view that shows a whole room.
+inline float pzFibreAt(float3 p, float seen) { return seen > 0.0 ? pzFibre(p) : 0.5; }
+inline float pzNoiseAt(float3 p, float seen) { return seen > 0.0 ? pzNoiseI(p) : 0.5; }
+/// And fading there as it goes.
+inline float pzNoiseTo(float3 p, float seen) { return seen > 0.0 ? 0.5 + (pzNoiseI(p) - 0.5) * seen : 0.5; }
+
 /// Wood grown from a species' numbers (`WoodSpecies.Numbers`, packed by
-/// `MaterialPatternShader.woodEntries` into `w6` and `w7`) at `P`, in rings
-/// (the board's own frame: along, across, out of the face), on a surface
-/// facing `ns`: growth rings round the log's heart (`lg`) whose widths vary
-/// year to year, the late wood hard or soft; rays as thin radial sheets, so
-/// a quarter sawn face lies along them and shows flecks while a plain face
-/// cuts them into short dashes; pores in the early wood; knots, branches out
-/// of the heart that the rings bend round; a figure; wear. `hb` is how far
-/// the board reaches from `xMid` along and from its middle across, `id` and
-/// `salt` its random numbers, `pixelR` how many rings a pixel spans (0 whole)
-/// and `tone` its own shade. Returns how dark it is (0 the pale wood, 1 the
-/// dark) and how much lower it stands (0 to 1).
-inline float2 pzWood(float3 P, float3 ns, PzLog lg, float3 hb, float xMid, int3 id, uint salt, float warp,
-                     float4 w6, float4 w7, float pixelR, float tone) {
+/// `MaterialPatternShader.woodEntries` into `w6`, `w7`, `w9` and `w10`) at
+/// `P`, in rings (the board's own frame: along, across, out of the face), on
+/// a surface facing `ns`: growth rings round the log's heart (`lg`), each
+/// year its own width and strength, their edges feathered along the fibres as
+/// a saw leaves them; the late wood a line, a swell or a hard band; rays as
+/// thin radial sheets, so a quarter sawn face lies along them and shows
+/// flecks while a plain face cuts them into short dashes; pores in the early
+/// wood; fine fibre and slow streaks of tone along the grain; knots, branches
+/// out of the heart that the rings bend round; a figure; wear. `hb` is how
+/// far the board reaches from its middle, `id` and `salt` its random numbers,
+/// `pixelR` how many rings a pixel spans (0 whole) and `tone` its own shade,
+/// -1 to 1. Returns how dark it is (0 the pale wood, 1 the dark), how much
+/// lower it stands (0 to 1), how much lighter or darker (`z`) and how much
+/// warmer (`w`) it is than its two colours.
+inline float4 pzWood(float3 P, float3 ns, PzLog lg, float3 hb, int3 id, uint salt, float warp,
+                     float4 w6, float4 w7, float4 w9, float4 w10, float pixelR, float tone) {
     int flags = int(w6.y + 0.5);
     int figure = (flags >> 2) & 3;
     int worn = (flags >> 4) & 3;
     bool nodes = ((flags >> 6) & 1) != 0;
     float rays = w6.z, knots = w6.w, pores = w7.x, late = w7.y, spread = w7.z;
-    float3 go = float3(id) * float3(1.7, 2.3, 3.1) + pzRand3(id, salt + 9u) * 50.0 + 19.0;
-    float px = max(pixelR, 1e-6);
-    bool whole = pixelR <= 0.0;
-    float on = 0.12 + tone * spread;
-    float loss = 0.0;
+    float mm = max(w9.y, 0.1), line = w9.z, swell = w9.w;
+    float fibre = w10.x, wander = w10.z, streaky = w10.w;
+    float3 rg = pzRand3(id, salt + 9u);
+    float3 go = rg * 400.0 + 19.0;
+    float pxm = pixelR * mm;
+    float on = 0.0, shade = tone * spread, loss = 0.0;
+    float warm = (rg.x - 0.5) * spread * 1.4;
 
     if (nodes) {
-        // Bamboo: strips glued side by side, each straight with fine dark
-        // fibres and a node, a dark band across, every 30 cm or so.
-        float stripW = max(hb.y * 2.0 / 5.0, 1.0);
-        float sid = floor((P.y + hb.y) / stripW);
-        float3 rs = pzRand3(int3(id.x, id.y * 16 + int(sid), id.z), salt + 11u);
-        float fibre = pzNoiseI(float3(P.x * 0.08, P.y * 2.2, P.z * 2.2) + go + sid * 7.0);
-        float fibreFade = whole ? 1.0 : saturate((0.4 / px - 1.0) * 0.5);
-        on = 0.2 + (rs.x - 0.5) * spread * 1.2 + mix(0.1, smoothstep(0.45, 0.75, fibre) * 0.45, fibreFade)
-             + (pzNoiseI(float3(P.x * 0.01, P.y * 0.5, 0) + go) - 0.5) * 0.2;
-        float Ln = 260.0, off = rs.y * Ln;
-        float nd = abs((P.x + off) - Ln * round((P.x + off) / Ln));
-        float node = exp(-pow(nd / 2.5, 2.0));
-        float halo = exp(-pow(nd / 9.0, 2.0)) - node;
-        on += node * 0.55 - halo * 0.08;
-        float edge = abs(fract((P.y + hb.y) / stripW) - 0.5) * stripW;
-        on += (1.0 - smoothstep(0.0, 0.25 + px, (stripW * 0.5 - edge))) * 0.12;
-        return float2(saturate(on), node * 0.4 + fibre * 0.05);
+        // Bamboo: strips glued side by side, each its own shade, straight
+        // dark fibres, and a node, an uneven band across, every 25 cm or so.
+        float3 B = P * mm;
+        float wide = max(hb.y * 2.0 * mm / max(round(hb.y * 2.0 * mm / 20.0), 1.0), 4.0);
+        float at = B.y + hb.y * mm;
+        float sid = floor(at / wide);
+        float3 rs = pzRand3(int3(id.x, id.y * 64 + int(sid), id.z), salt + 11u);
+        float3 rt = pzRand3(int3(id.x, id.y * 64 + int(sid), id.z), salt + 12u);
+        float f1 = pzNoiseI(float3(B.x / 160.0, B.y / 0.5, B.z / 0.5) + go + sid * 7.0) - 0.5;
+        float f2 = pzNoiseI(float3(B.x / 300.0, B.y / 1.4, B.z / 1.4) + go * 0.7 + sid * 3.0) - 0.5;
+        float f3 = pzNoiseI(float3(B.x / 500.0, B.y / 6.0, B.z / 6.0) + go * 0.3 + sid * 5.0) - 0.5;
+        on = 0.35 + f1 * 0.5 * pzSeen(0.5, pxm) + f2 * 0.5 * pzSeen(1.4, pxm) + f3 * 0.3;
+        shade += (rs.x - 0.5) * 0.24;
+        warm += (rs.y - 0.5) * 0.5;
+        float Ln = 210.0 + 90.0 * rt.x, off = rs.z * Ln;
+        float u = B.x + off + (pzNoiseI(float3(B.y / 3.0, sid, 5.0) + go) - 0.5) * 3.0;
+        float nd = u - Ln * round(u / Ln);
+        float node = exp(-pow(nd / 1.3, 2.0)) * 0.8 + exp(-pow((nd - 4.0) / 3.0, 2.0)) * 0.35;
+        node *= 0.35 + 0.65 * rt.y;
+        on += node * 0.9 - exp(-pow((nd + 5.0) / 4.0, 2.0)) * 0.1;
+        float edge = min(at - sid * wide, (sid + 1.0) * wide - at);
+        on += (1.0 - smoothstep(0.0, 0.25 + pxm * 0.5, edge)) * 0.3 * pzSeen(0.6, pxm * 0.5);
+        return float4(saturate(on), saturate(node * 0.3 + f1 * 0.1 + 0.05), shade, warm);
     }
 
     // The log's own measure: how far along its heart, and the way out. A
-    // log sweeps and bends, so its heart wanders slowly along its length:
-    // what brings the rings up through a face in arches of every width.
+    // log sweeps and bends, so its heart wanders slowly along its length.
     float3 d = P - lg.heart;
-    float alongLog = dot(d, lg.axis);
-    float3 sweep = float3(pzFbmI(float3(alongLog * 0.004, 3.0, 0) + go) - 0.5,
-                          pzFbmI(float3(alongLog * 0.004, 7.0, 0) + go) - 0.5,
-                          pzFbmI(float3(alongLog * 0.004, 11.0, 0) + go) - 0.5)
-                   // Across a quarter or rift sawn face it would wave its
-                   // straight lines; toward a plain sawn face it makes arches.
-                   * ((flags & 3) == 0 ? float3(4.0, 4.0, 14.0) : float3(4.0, 1.5, 3.0));
-    d -= sweep - lg.axis * dot(sweep, lg.axis);
+    float alongLog = dot(d, lg.axis) * mm;
+    int cut = flags & 3;
+    float2 bend = float2(pzNoiseI(float3(alongLog / 420.0, 3.0, 0) + go) - 0.5,
+                         pzNoiseI(float3(alongLog / 420.0, 7.0, 0) + go) - 0.5)
+                + 0.35 * float2(pzNoiseI(float3(alongLog / 130.0, 3.0, 9.0) + go) - 0.5,
+                                pzNoiseI(float3(alongLog / 130.0, 7.0, 9.0) + go) - 0.5);
+    // Angles round the heart are from the way out to the board's middle, so
+    // where they come round to the start is never on the board.
+    float3 e1 = normalize(-lg.heart - lg.axis * dot(-lg.heart, lg.axis) + float3(1e-5, 2e-5, 3e-5));
+    float3 e2 = cross(lg.axis, e1);
+    // Out of the face it leans less than it does in it: an arch is the taper
+    // of the log coming through, and a heart that swung would break the arches
+    // into islands.
+    // And no board is sawn dead along it: its lines run off a degree or so.
+    if (cut != 3) d += e2 * (alongLog / mm) * (rg.z - 0.5) * 0.05;
+    d += (e1 * bend.x * (cut == 0 ? 1.6 : 1.2) + e2 * bend.y * (cut == 0 ? 5.0 : 2.0)) * wander;
+    // The whole wood weaves, fibre and ring together, so every streak below
+    // follows the figure instead of ruling lines across it.
+    {
+        float2 q = float2(dot(d, e1), dot(d, e2)) * mm;
+        float s70 = pzSeen(70.0, pxm), s24 = pzSeen(24.0, pxm);
+        float2 weave = (float2(pzNoiseTo(float3(alongLog / 330.0, q / 70.0) + go * 1.9, s70),
+                               pzNoiseTo(float3(alongLog / 330.0, q / 70.0) + go * 2.7, s70)) - 0.5) * float2(1.5 + 1.5 * wander, 16.0)
+                     + (float2(pzNoiseTo(float3(alongLog / 95.0, q / 24.0) + go * 3.1, s24),
+                               pzNoiseTo(float3(alongLog / 95.0, q / 24.0) + go * 3.7, s24)) - 0.5) * float2(0.5, 4.5);
+        d += (e1 * weave.x + e2 * weave.y) / mm * (0.15 + 0.85 * wander);
+    }
     float ax = dot(d, lg.axis);
     float3 radial = d - lg.axis * ax;
-    float rBoard = length(-lg.heart - lg.axis * dot(-lg.heart, lg.axis));
     float r = length(radial);
-    float3 e1 = normalize(cross(lg.axis, abs(lg.axis.z) < 0.9 ? float3(0, 0, 1) : float3(0, 1, 0)));
-    float3 e2 = cross(lg.axis, e1);
-    float theta = atan2(dot(radial, e2), dot(radial, e1));
-    // The rings waver as the tree swayed, slowly along it and a little round.
-    float rr = r + (pzFbmI(float3(ax * 0.004, theta * 0.6, r * 0.01) + go) - 0.5) * (0.6 + warp * 1.4)
-                 + (pzNoiseI(float3(ax * 0.02, theta * 2.0, r * 0.05) + go * 1.7) - 0.5) * 0.35;
+    float3 wr = radial / max(r, 1e-5);
+    // Millimetres along the grain and in the two directions across it.
+    float3 F = float3(ax, dot(radial, e1), dot(radial, e2)) * mm;
+    float theta = atan2(F.z, F.y);
+    float rBoard = length(-lg.heart - lg.axis * dot(-lg.heart, lg.axis));
+    // Rings closer than a pixel fade to their average, never sparkle; a
+    // hard line is softened to the pixel, never stepped.
+    float alongFace = length(wr - ns * dot(ns, wr));
+    float px = alongFace * pixelR;
+    float ringSeen = pixelR <= 0.0 ? 1.0 : saturate((1.0 / max(px, 1e-5) - 1.0) * 0.5);
+    float wavers = saturate(ringSeen * 8.0);
+    // The rings waver as the tree swayed (metres long), buckle (centimetres)
+    // and feather along the fibres: a cell ends here, the next one there.
+    // Where a face cuts the rings at a slant those small steps are drawn out
+    // along the board, which is what makes an arch ragged and not ruled.
+    float rr = r + (pzNoiseTo(float3(F.x / 1400.0, F.yz / 60.0) + go, wavers) - 0.5) * (0.5 + warp * 0.6) * (0.4 + wander)
+                 + (pzNoiseTo(float3(F.x / 420.0, F.yz / 17.0) + go * 1.7, wavers) - 0.5) * (0.12 + 0.2 * wander)
+                 + ((pzNoiseTo(float3(F.x / 190.0, F.yz / 5.0) + go * 0.6, wavers) - 0.5) * 0.05
+                    + (pzFibreAt(float3(F.x / 34.0, F.yz / 1.1) + go * 1.1, pzSeen(1.1, pxm)) - 0.5) * 0.05 * pzSeen(1.1, pxm)
+                    + (pzFibreAt(float3(F.x / 12.0, F.yz / 0.5) + go * 0.9, pzSeen(0.5, pxm)) - 0.5) * 0.06 * pzSeen(0.5, pxm))
+                   * (1.0 - 0.6 * late);
     if (figure == 2) {
         // Burl: grain twisted every way round knots of buds.
-        rr += (pzFbmI(P * 0.12 + go) - 0.5) * 16.0 + (pzFbmI(P * 0.5 + go * 1.3) - 0.5) * 4.0;
+        float3 q = P * mm;
+        float3 w = float3(pzFbmI(q / 45.0 + go), pzFbmI(q / 45.0 + go * 1.3), pzFbmI(q / 45.0 + go * 1.7)) - 0.5;
+        rr = (pzFbmI(q / 42.0 + w * 3.4 + go) - 0.5) * 30.0 + (pzNoiseI(q / 6.0 + w * 9.0 + go * 1.3) - 0.5) * 1.6;
+        // Its fibres run every way, so no streak runs along it.
+        F = q + w * 90.0;
+        F.x *= 12.0;
     }
     // Knots: branches out of the heart, wider further out, that the rings
-    // bend round, each a dark eye with rings of its own.
-    float knot = 0.0;
-    float expected = knots * hb.x * 2.0 / 160.0;
-    float3 outward = normalize(-lg.heart - lg.axis * dot(-lg.heart, lg.axis) + float3(1e-5));
-    for (int i = 0; i < 3; i++) {
-        float3 kr = pzRand3(id, salt + 20u + uint(i));
-        if (kr.x >= saturate(expected - float(i))) continue;
-        float xk = xMid + (kr.y - 0.5) * 2.0 * hb.x * 0.85;
-        float tw = (kr.z - 0.5) * 0.5;
+    // bend round, each a dark eye with rings of its own: no more than one in
+    // each half metre of log.
+    float knot = 0.0, ember = 0.0;
+    // A quarter or rift sawn board is cut clear of them, and an end is sawn
+    // between them: one there would lie along the face as a spike.
+    if (knots > 0.0 && cut == 0) {
+        float each = 420.0 / mm;
+        float3 outward = normalize(-lg.heart - lg.axis * dot(-lg.heart, lg.axis) + float3(1e-5));
         float3 side = cross(lg.axis, outward);
-        float3 B = normalize(outward * cos(tw) + side * sin(tw) + lg.axis * 0.25);
-        float3 O = lg.heart + lg.axis * (dot(float3(xk, 0, 0) - lg.heart, lg.axis) - 0.25 * rBoard);
-        float3 v = P - O;
-        float t = dot(v, B);
-        if (t <= 0.0) continue;
-        float perp = length(v - B * t);
-        float3 kq = pzRand3(id, salt + 30u + uint(i));
-        float Rk = min(t * 0.1, 2.0 + kq.x * 4.0);
-        float swirl = exp(-pow(perp / (Rk * 2.4), 2.0));
-        rr += swirl * (2.5 + kq.y * 3.0);
-        on += swirl * 0.12;
-        float body = smoothstep(Rk, Rk * 0.8, perp);
-        float kring = pow(fract(perp * 1.1 + kq.z), 3.0);
-        float dead = kq.y > 0.6 ? smoothstep(0.35, 0.0, abs(perp - Rk)) : 0.0;
-        knot = max(knot, max(body * (0.92 + 0.08 * kring), dead));
+        float cell = floor(P.x / each);
+        for (int i = -1; i <= 1; i++) {
+            int3 kid = int3(id.x * 31 + int(cell) + i, id.y, id.z);
+            float3 kr = pzRand3(kid, salt + 20u), kq = pzRand3(kid, salt + 30u);
+            if (kr.x >= knots * 0.8) continue;
+            float xk = (cell + float(i) + 0.15 + 0.7 * kr.y) * each;
+            float tw = (kr.z - 0.5) * 2.0 * asin(min(hb.y / max(rBoard, hb.y * 1.05), 0.95));
+            float3 B = normalize(outward * cos(tw) + side * sin(tw) + lg.axis * (0.15 + 0.3 * kq.z));
+            float3 O = lg.heart + lg.axis * (dot(float3(xk, 0, 0) - lg.heart, lg.axis) - 0.3 * rBoard);
+            float3 v = P - O;
+            float t = dot(v, B);
+            if (t <= 0.0) continue;
+            float3 off = v - B * t;
+            float perp = length(off);
+            float Rk = min(t * 0.09, (3.0 + kq.x * kq.x * 13.0) / mm);
+            // Never quite round.
+            float ang = atan2(dot(off, lg.axis), dot(off, cross(B, lg.axis)));
+            perp *= 1.0 + (pzNoiseI(float3(cos(ang), sin(ang), kq.y * 40.0) * 1.7 + go) - 0.5) * 0.45;
+            // Longer along the grain than across it is the pull of the knot.
+            float2 pull = float2(dot(off, lg.axis) * 0.55, dot(off, cross(B, lg.axis)));
+            float near = length(pull) / max(Rk, 1e-3);
+            float swirl = exp(-pow(near / 2.0, 2.0));
+            rr += swirl * (1.5 + kq.y * 2.0 + Rk * 0.5);
+            ember = max(ember, exp(-pow(near / 1.7, 2.0)));
+            float body = smoothstep(Rk + 0.12 + pixelR, Rk - 0.12 - pixelR, perp);
+            float kring = pzNoiseI(float3(perp * 3.2, kq.z * 90.0, ang * 0.5) + go);
+            float bark = exp(-pow((perp - Rk) / (0.35 + pixelR * 0.6), 2.0)) * (kq.y > 0.45 ? 1.0 : 0.35);
+            float split = smoothstep(0.06 + pixelR * 0.3, 0.0, abs(dot(off, cross(B, normalize(lg.axis + side * (kq.x - 0.5))))))
+                        * smoothstep(Rk, Rk * 0.3, perp) * step(0.5, kq.x);
+            knot = max(knot, mix(0.8, 1.0, smoothstep(3.0, 9.0, Rk * mm)) * max(body * (0.5 + 0.4 * kring + 0.2 * (1.0 - perp / max(Rk, 1e-3))), max(bark, split)));
+        }
     }
-    // Uneven years: each ring its own width.
-    float ph = fract(rr + (pzNoiseI(float3(rr * 0.23, go.x, go.y)) - 0.5) * 0.9);
-    // Rings closer than a pixel fade to their average, never sparkle; a
-    // hard late wood line is softened to the pixel, never stepped.
-    float3 wr = radial / max(r, 1e-5);
-    float alongFace = length(wr - ns * dot(ns, wr));
-    float ringsAPixel = whole ? 0.0 : alongFace * px;
-    float soft = max(0.08, ringsAPixel * 0.8);
-    float ring = mix(pow(ph, 2.5), smoothstep(0.6 - soft, 0.6 + soft, ph) * (1.0 - smoothstep(1.0 - soft * 0.5, 1.0, ph)),
-                     late);
-    float ringFade = whole ? 1.0 : saturate((1.0 / max(ringsAPixel, 1e-5) - 1.0) * 0.5);
-    ring = mix(0.3 + 0.2 * late, ring, ringFade);
-    // Fine streaks of fibre along the grain, within each ring.
-    float fibreFade = whole ? 1.0 : saturate((0.3 / px - 1.0) * 0.5);
-    on += (pzNoiseI(float3(ax * 0.04, theta * r * 2.5, rr * 2.5) + go * 0.3) - 0.5) * 0.14 * fibreFade;
-    on += ring * 0.62;
-    // A board's colour drifts slowly along it and across, as real boards do.
-    on += (pzFbmI(float3(ax * 0.015, P.y * 0.04, P.z * 0.04) + go * 0.9) - 0.5) * 0.22;
-    loss += ring * 0.12;
+    // Small flaws, one here and there: pin knots and gum flecks, dark, that
+    // the lines bend round, and a pale scar.
+    float flaw = 0.0, scar = 0.0, flawSeen = pzSeen(5.0, pxm);
+    if (flawSeen > 0.0) {
+        float3 cell = float3(F.x / 60.0, F.yz / 34.0), at = floor(cell);
+        for (int i = 0; i < 2; i++) {
+            float3 fr = pzRand3(int3(at) + int3(id.x * 13, id.y * 7, i * 5), salt + 90u), fq = pzRand3(int3(at) + int3(id.x * 13, id.y * 7, i * 5), salt + 91u);
+            if (fq.x > 0.16 + 0.8 * knots) continue;
+            float3 v = (cell - at - (0.15 + 0.7 * fr)) * float3(60.0, 34.0, 34.0);
+            bool pale = fq.z > 0.6;
+            float size = pale ? 0.22 : 0.35 + 1.3 * fq.y * fq.y * fq.y, longer = pale ? 10.0 + 60.0 * fq.y : 1.0 + 5.0 * fq.z;
+            float far = length(float3(v.x / longer, v.yz)) / size + (pzNoiseI(float3(v * 1.6) + fr * 50.0) - 0.5) * 0.8;
+            float mark = smoothstep(1.0 + pxm * 0.4 / size, 0.6, far) * flawSeen;
+            if (pale) { scar = max(scar, mark); continue; }
+            flaw = max(flaw, mark);
+            rr += exp(-dot(float3(v.x * 0.4, v.yz), float3(v.x * 0.4, v.yz)) / (size * size * 9.0 + 2.0)) * 0.55 * size * flawSeen;
+        }
+    }
+    // Uneven years: each ring its own width, and its own strength, runs of
+    // good years and bad ones.
+    float even = ringSeen + streaky;
+    float yr = rr + (pzNoiseAt(float3(rr * 0.31, go.x, go.y), even) - 0.5) * 1.5
+                  + (pzNoiseAt(float3(rr * 0.11, go.y, go.z), even) - 0.5) * 7.0;
+    float year = floor(yr), ph = yr - year;
+    float3 ry = pzRand3(int3(int(year), id.y, id.z ^ id.x), salt + 13u);
+    float spell = pzNoiseAt(float3(yr * 0.17, go.z, go.x), ringSeen);
+    float strong = saturate(0.4 + 0.75 * ry.x * (0.4 + 1.2 * spell));
+    // Some years hardly show, so the lines that do never come evenly.
+    float3 rv = pzRand3(int3(int(year), id.y, id.z ^ id.x), salt + 14u);
+    float shows = smoothstep(0.12, 0.45, rv.x);
+    strong *= mix(1.0, 0.12 + 1.05 * shows, saturate(wander * 0.8));
+    float w = 0.05 + 0.07 * ry.y;
+    // The line at a year's end: it darkens up to it and stops short.
+    float stop = 1.0 - smoothstep(1.0 - max(0.09, px * 0.7), 1.0, ph);
+    float thin = exp((ph - 1.0) / max(w, px * 0.6)) * stop;
+    float band = smoothstep(0.62 - 0.18 * ry.z - max(0.12, px), 0.9, ph) * stop;
+    float soft = pow(ph, 3.0) * stop;
+    float ring = thin * line + band * late + soft * swell * 0.4;
+    ring = mix((line * 0.09 + late * 0.24 + swell * 0.10), ring * mix(1.0, strong, 0.3 + 0.2 * line), ringSeen);
+    // No two years grew the same wood: each its own depth and its own hue.
+    {
+        float3 rn = pzRand3(int3(int(year) + 1, id.y, id.z ^ id.x), salt + 13u);
+        float into = smoothstep(1.0 - max(mix(0.5, 0.07, shows), px * 0.7), 1.0, ph);
+        float own = (mix(ry.z, rn.z, into) - 0.5) * ringSeen;
+        on += own * (0.08 + 0.42 * swell);
+        warm += (mix(ry.y, rn.y, into) - 0.5) * ringSeen * (0.45 + 1.8 * streaky);
+        // And its fibres run redder and yellower, at one brightness.
+        warm += (pzFibreAt(float3(F.x / 70.0, F.yz / 1.3) + go * 7.3, pzSeen(1.3, pxm)) - 0.5) * (0.35 + streaky) * pzSeen(1.3, pxm)
+              + (pzNoiseTo(float3(F.x / 210.0, F.yz / 5.0) + go * 7.9, pzSeen(5.0, pxm)) - 0.5) * (0.2 + 1.3 * streaky);
+    }
+    // A line comes and goes along its length.
+    float broken = pzFibreAt(float3(F.x / 45.0, F.yz / 2.6) + go * 2.1, ringSeen);
+    // A year's dark is made of fibres, so its edge is a row of crisp ticks
+    // and never an airbrushed fade.
+    float tick = smoothstep(0.38, 0.6, pzFibreAt(float3(F.x / 8.0, F.yz / 0.7) + go * 2.6, pores * pzSeen(0.8, pxm)));
+    float ticks = mix(1.0, 0.62 + 0.7 * tick, pzSeen(0.8, pxm));
+    float comb = smoothstep(0.35, 0.62, pzFibreAt(float3(F.x / 38.0, F.yz / 1.9) + go * 1.3, pores * pzSeen(2.0, pxm)));
+    ticks *= mix(1.0, 0.85 + 0.28 * comb, pzSeen(2.0, pxm));
+    // Open pored woods most: a fine pored one keeps its line whole.
+    ticks = mix(1.0, ticks, saturate(pores * 1.5) * (1.0 - 0.6 * saturate(line * thin * 2.0)));
+    on += ring * mix(1.0, 0.45 + 1.1 * broken, 0.28 * ringSeen) * ticks;
+    loss += (band * late * 0.25 + soft * 0.05) * ringSeen;
+    on += flaw * 0.75 - scar * 0.6;
+    warm += flaw * 0.4;
+    // Nowhere is wood evenly grained: its pores and fibres crowd in one place
+    // and thin out in the next.
+    float dense = 0.65 + 0.7 * smoothstep(0.2, 0.8, pzNoiseTo(float3(F.x / 150.0, F.yz / 8.0) + go * 8.3, pzSeen(8.0, pxm)));
+    // Fibre, fine and coarse, long along the grain: the streaks that make
+    // wood look like wood at any distance.
+    float f1 = pzFibreAt(float3(F.x / 60.0, F.yz / 0.45) + go * 0.3, pzSeen(worn == 2 ? 0.6 : 0.45, pxm)) - 0.5;
+    float f1b = pzFibreAt(float3(F.x / 30.0, F.yz / 1.15) + go * 1.4, pzSeen(1.7, pxm)) - 0.5;
+    float speck = pzNoiseAt(float3(F.x / 3.0, F.yz / 1.2) + go * 1.8, pzSeen(1.7, pxm)) - 0.5;
+    float f2 = pzFibreAt(float3(F.x / 120.0, F.yz / 2.1) + go * 0.8, pzSeen(2.6, pxm)) - 0.5;
+    float f3 = pzNoiseTo(float3(F.x / 420.0, F.yz / 7.0) + go * 0.5, pzSeen(7.0, pxm)) - 0.5;
+    float f4 = pzNoiseTo(float3(F.x / 800.0, F.yz / 28.0) + go * 0.4, pzSeen(28.0, pxm)) - 0.5;
+    on += fibre * (f1 * 0.4 * pzSeen(0.45, pxm) + (f1b * 0.08 + speck * 0.06) * pzSeen(1.7, pxm) 
+                   + f2 * (0.14 + 0.75 * (1.0 - pzSeen(0.95, pxm))) * pzSeen(2.6, pxm) + f3 * (0.12 + 0.35 * (1.0 - pzSeen(1.3, pxm))));
+    // And single fibres, crisp hair lines a few centimetres long with short
+    // ends among them, in every wood and at every distance a pixel can still
+    // hold one: most of what a scan of a board measures as contrast.
+    float d1 = 0.7 - smoothstep(0.0, 0.22, abs(pzFibreAt(float3(F.x / 85.0, F.yz / 1.5) + go * 2.3, pzSeen(0.95, pxm)) - 0.5));
+    float d2 = pzNoiseAt(float3(F.x / 0.8, F.yz / 0.36) + go * 2.9, pzSeen(0.55, pxm)) + pzFibreAt(float3(F.x / 2.4, F.yz / 0.5) + go * 3.3, pzSeen(0.55, pxm)) - 1.0;
+    float d3 = 0.72 - smoothstep(0.0, 0.2, abs(pzFibreAt(float3(F.x / 90.0, F.yz / 3.4) + go * 3.9, pzSeen(2.2, pxm)) - 0.5));
+    // And pale fibres among them, catching the light.
+    on -= fibre * 0.22 * dense * smoothstep(0.62, 0.74, pzFibreAt(float3(F.x / 55.0, F.yz / 0.75) + go * 6.1, pzSeen(0.75, pxm))) * pzSeen(0.75, pxm);
+    // The year's line is a row of pores as much as a colour: dark dots and
+    // dashes strung along it, crowded here and gone there.
+    if (pores * pzSeen(0.55, pxm) * ringSeen > 0.0) {
+        float near = exp(-abs(ph - 0.97) / max(0.05, px * 0.5)) + exp(-ph / max(0.05, px * 0.5));
+        float dots = smoothstep(0.58, 0.68, pzFibre(float3(F.x / 2.8, F.yz / 0.5) + go * 5.3));
+        float crowd = smoothstep(0.3, 0.7, pzNoiseI(float3(F.x / 55.0, yr * 0.9, theta * 9.0) + go * 2.2));
+        on += near * dots * crowd * (0.15 + 0.6 * line) * saturate(pores * 2.0) * strong * pzSeen(0.55, pxm) * ringSeen;
+    }
+    // Its cells, open to the eye: tiny dashes, sharp ended, everywhere.
+    float cells = dense * smoothstep(0.56, 0.7, pzFibreAt(float3(F.x / 2.6, F.yz / 0.42) + go * 4.1, pzSeen(0.7, pxm))) - 0.3;
+    on += cells * (0.05 + 0.3 * pores * (1.0 - 0.8 * pores)) * pzSeen(0.7, pxm);
+    on += fibre * (d1 * 0.07 * pzSeen(0.95, pxm) + d2 * 0.42 * (0.4 + 0.6 * dense) * pzSeen(0.55, pxm)) + fibre * d3 * (0.03 + 0.05 * pores + 0.2 * (1.0 - pzSeen(0.95, pxm))) * pzSeen(2.2, pxm);
+    shade -= fibre * d2 * 0.05 * pzSeen(0.55, pxm);
+    loss += fibre * (f1 + 0.5) * 0.12 * pzSeen(0.45, pxm);
+    // Its colour drifts along it, and a few years carry a dark mineral
+    // streak (walnut, teak).
+    shade += (f4 * 0.14 + f3 * 0.03) * (0.5 + spread);
+    warm += (f4 * 0.9 + f3 * 0.6) * (0.12 + streaky);
+    // Its colour is never one hue: redder and yellower patches a hand wide,
+    // and the late wood cooler than the wood it grew in.
+    warm += (pzNoiseTo(float3(F.x / 170.0, F.yz / 15.0) + go * 3.3, pzSeen(15.0, pxm)) - 0.5) * (0.2 + 1.8 * streaky) - ring * (0.1 + 0.4 * streaky) * ringSeen;
+    if (streaky > 0.0) {
+        float m = pzNoiseI(float3(F.x / 900.0, yr * 0.42, theta * 1.5) + go * 0.2);
+        on += streaky * smoothstep(0.55, 0.95, m) * (0.3 + 0.6 * f2 * pzSeen(2.6, pxm));
+    }
     // Sapwood: on some boards the outer rings are paler.
     float3 r2 = pzRand3(id, salt + 6u);
-    if (r2.y < spread * 0.6) {
+    if (r2.y < spread * 0.45) {
         float rSap = rBoard + (r2.z - 0.3) * hb.y * 2.0;
-        on -= smoothstep(rSap - 1.5, rSap + 1.5, rr) * 0.35;
+        float sap = smoothstep(rSap - 2.0, rSap + 2.0, rr);
+        shade += sap * 0.1 * (0.5 + spread);
+        on *= 1.0 - 0.45 * sap;
+        warm -= sap * 0.5;
     }
     // Rays: thin sheets out from the heart, a ring or so apart round it, a
     // few rings to a dozen tall along it.
@@ -515,91 +784,289 @@ inline float2 pzWood(float3 P, float3 ns, PzLog lg, float3 hb, float xMid, int3 
         // of its own at its own place, and a face across them (plain sawn)
         // cuts them into short dashes.
         float tA = theta * r;
-        float S = 0.8, L = 18.0;
+        // The fibres weave, so a face runs in and out of ray after ray.
+        tA += (pzNoiseI(float3(F.x / 60.0, F.yz / 45.0) + go * 1.5) - 0.5) * 3.0;
+        float S = 1.1, L = 16.0;
         float it = floor(tA / S);
         float3 tdir = cross(lg.axis, wr);
         float tanFace = length(tdir - ns * dot(ns, tdir));
-        float ray = 0.0;
-        for (int j = -1; j <= 1; j++) {
+        float ray = 0.0, rayFade = pixelR <= 0.0 ? 1.0 : saturate((S / max(pixelR * tanFace, 1e-5) - 1.0) * 0.5);
+        for (int j = -1; j <= 1 && rayFade > 0.0; j++) {
             float k = it + float(j);
             float3 rc = pzRand3(int3(int(k), 0, id.z), salt + 40u);
-            float tall = 3.0 + rays * 10.0 * (0.4 + rc.y);
+            float tall = 3.0 + rays * 9.0 * (0.3 + rc.y);
             float ir = floor(r / L + rc.x);
             float rcen = (ir + 0.5 - rc.x) * L;
             float ia = floor(ax / tall + rc.z * 7.0);
             float3 rh = pzRand3(int3(int(k), int(ia), int(ir)), salt + 41u);
             if (rh.y >= 0.8) continue;
-            float slope = (rh.z - 0.5) * 0.3;
+            float slope = (rh.z - 0.5) * 0.14;
             float u = fract(ax / tall + rc.z * 7.0) * 2.0 - 1.0;
             float v = (r - rcen) / (L * 0.5);
-            float ragged = 0.6 + 0.8 * pzNoiseI(float3(ax * 0.6, r * 0.8, k) + go);
-            float halfT = (0.04 + 0.1 * rh.x) * rays * ragged * sqrt(max(1.0 - u * u, 0.0)) * sqrt(max(1.0 - v * v, 0.0));
+            float ragged = 0.35 + 1.3 * pzNoiseI(float3(ax * 0.9, r * 1.1, k) + go);
+            float halfT = (0.05 + 0.24 * rh.x * rh.x) * rays * ragged * sqrt(max(1.0 - u * u, 0.0)) * sqrt(max(1.0 - v * v, 0.0));
             float cT = (k + 0.2 + 0.6 * rc.y) * S;
             float dt = abs(tA + (r - rcen) * slope - cT);
-            float aa = whole ? 0.005 : max(px * (abs(slope) + tanFace) * 0.7, 0.005);
-            ray = max(ray, saturate((halfT - dt) / aa + 0.5) * saturate(halfT / aa * 2.0));
+            float aa = pixelR <= 0.0 ? 0.005 : max(pixelR * (abs(slope) + tanFace) * 0.7, 0.005);
+            ray = max(ray, saturate((halfT - dt) / aa + 0.5) * saturate(halfT / aa * 2.0) * (0.55 + 0.45 * rh.x));
         }
-        float rayFade = whole ? 1.0 : saturate((S / max(px * tanFace, 1e-5) - 1.0) * 0.5);
         ray = mix(0.05 * rays, ray, rayFade);
         // A fleck is pale and satin; a dash a little darker.
         float across = abs(dot(ns, wr));
-        on += ray * rays * mix(-0.5, 0.25, across);
+        on = mix(on, mix(0.02, 0.6, across), ray * rays * mix(0.8, 0.35, across));
+        shade += ray * rays * mix(0.15, -0.02, across);
     }
     // Pores: oak's and ash's open in the early wood, maple's fine all
     // through; long dashes along the grain, dots on an end.
     if (pores > 0.0) {
-        float early = mix(1.0, 1.0 - smoothstep(0.06, 0.32, ph), saturate(pores * 1.4));
-        float n = pzNoiseI(float3(ax * 1.1, theta * r * 9.0, rr * 9.0) + go);
-        float poreFade = whole ? 1.0 : saturate((0.11 / px - 1.0) * 0.5);
-        float pore = mix(0.15, smoothstep(0.6, 0.78, n), poreFade) * early * pores;
-        on += pore * 0.45;
-        loss += pore * 0.35;
+        float early = mix(0.55, 1.15 * (1.0 - smoothstep(0.06, 0.34, ph)), saturate(pores * 1.4)) * mix(1.0, 0.5 + strong, 0.6);
+        float n1 = pzFibreAt(float3(F.x / 3.4, F.yz / 0.34) + go, pzSeen(0.4, pxm));
+        float n2 = pzFibreAt(float3(F.x / 10.0, F.yz / 0.66) + go * 1.9, pzSeen(1.0, pxm));
+        // Seen from further off they run together into broken streaks.
+        float pore = mix(0.2, smoothstep(0.6, 0.8, n1), pzSeen(0.4, pxm)) * 0.6
+                   + mix(0.25, smoothstep(0.5, 0.64, n2), pzSeen(1.0, pxm)) * mix(0.3, 0.55, saturate(pores * 1.6 - 0.6));
+        pore *= mix(mix(0.4, 0.25, pores), early, max(ringSeen, 0.0)) * mix(sqrt(pores) * 0.8, pores, saturate(pores * 1.4));
+        pore *= mix(dense, 1.0, saturate(pores * 0.7));
+        on += pore * 0.5;
+        loss += pore * 0.6;
     }
     if (figure == 1) {
         // Curly: the fibres wave, so bands across the grain catch the light
         // and lose it as you move.
-        float lambda = 3.0 + 3.0 * pzFbmI(float3(ax * 0.01, r * 0.02, 5.0) + go);
-        float curl = sin(6.2831853 * ax / lambda + 4.0 * pzFbmI(float3(r * 0.06, theta * 3.0, ax * 0.01) + go));
+        float lambda = 9.0 + 9.0 * rg.y;
+        float curl = sin(6.2831853 * F.x / lambda + 9.0 * pzNoiseI(float3(F.x / 70.0, F.yz / 60.0) + go) + 2.5 * pzNoiseI(float3(F.x / 25.0, F.yz / 14.0) + go * 1.2));
         // Strong in patches, faint between.
-        float patch = smoothstep(0.25, 0.55, pzFbmI(float3(ax * 0.012, r * 0.03, 9.0) + go));
-        on += curl * 0.22 * patch;
-        loss += (curl * 0.5 + 0.5) * 0.7 * patch;
+        float patch = smoothstep(0.25, 0.6, pzNoiseI(float3(F.x / 200.0, F.yz / 40.0) + go * 1.4));
+        shade += curl * 0.075 * patch;
+        loss += (curl * 0.5 + 0.5) * 0.4 * patch;
     }
     if (figure == 2) {
-        // A burl's eyes: tiny dark knots in clusters.
-        float3 ec = floor(P * 0.35);
-        float3 er = pzRand3(int3(ec), salt + 60u);
-        float3 eAt = (ec + 0.2 + 0.6 * er) / 0.35;
-        float eye = er.x < 0.35 ? smoothstep(0.9, 0.3, length(P - eAt)) : 0.0;
-        knot = max(knot, eye * 0.9);
+        // A burl's eyes: tiny dark knots crowded in clusters, no two alike.
+        float3 q = P * mm / 7.0;
+        float thick = smoothstep(0.45, 0.72, pzFbmI(q / 6.0 + go));
+        shade += (pzFbmI(q / 5.0 + go * 1.6) - 0.5) * 0.35;
+        warm += (pzFbmI(q / 7.0 + go * 0.7) - 0.5) * 1.6;
+        float2 c0 = floor(q.xy);
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+            float2 c = c0 + float2(i, j);
+            float3 er = pzRand3(int3(int2(c), int(floor(q.z)) + id.x * 7), salt + 60u);
+            if (er.x > thick * 0.75) continue;
+            float3 es = pzRand3(int3(int2(c), int(floor(q.z)) + id.x * 7), salt + 61u);
+            float far = length(q.xy - (c + er.yz)) / (0.12 + 0.3 * es.x * es.x);
+            knot = max(knot, max(smoothstep(1.0, 0.4, far) * (0.5 + 0.45 * es.y), exp(-pow((far - 1.5) / 0.4, 2.0)) * 0.25));
+        }
     }
-    on = mix(on, 1.0, knot);
-    loss = max(loss, knot * 0.3);
+    // The end of a board drinks its finish: darker, its fibres seen end on.
+    float endOn = smoothstep(0.6, 0.95, abs(dot(ns, lg.axis)));
+    if (endOn > 0.0) {
+        on += endOn * 0.12;
+        shade -= endOn * 0.1;
+        // Checks run out from the heart where the end dried first.
+        float spoke = theta / 6.2831853 * 11.0 + (pzNoiseI(float3(r * 0.05, go.x, 3.0)) - 0.5) * 0.3
+                    + (pzNoiseI(float3(r * 0.5, go.x, 9.0)) - 0.5) * 0.03;
+        float3 cr = pzRand3(int3(int(floor(spoke)) , id.y, id.z), salt + 80u);
+        float gap = abs(fract(spoke) - 0.5) / 11.0 * 6.2831853 * r * mm;
+        float open = (0.2 + 0.9 * cr.y) * smoothstep(0.0, 6.0, r) * smoothstep(cr.z * hb.y * 1.6, 0.0, r - 6.0);
+        float check = cr.x < 0.35 && hb.y * mm > 55.0 ? 1.0 - smoothstep(open, open + 0.3 + pxm, gap) : 0.0;
+        on = mix(on, 1.0, check * endOn * 0.9);
+        shade -= check * endOn * 0.3;
+        loss = max(loss, check * endOn);
+    }
+    // Round a knot the wood is darker and warmer.
+    on += ember * 0.22;
+    warm += ember * 0.8;
+    on = mix(on, 1.0, saturate(knot));
+    shade -= saturate(knot) * 0.22;
+    loss = max(loss, saturate(knot) * 0.3);
     if (worn >= 1) {
         // Checks: thin cracks along the grain, where the wood dried.
-        float ck = abs(pzNoiseI(float3(ax * 0.006, P.y * 0.25, P.z * 0.25) + go * 0.7) - 0.5);
-        float lineW = 0.012 + (whole ? 0.0 : px * 0.004);
-        float crack = (1.0 - smoothstep(0.0, lineW, ck)) * smoothstep(0.45, 0.7, pzNoiseI(float3(ax * 0.004, 0, 0) + go));
-        on = mix(on, 1.0, crack * 0.8);
+        float ck = abs(pzNoiseI(float3(F.x / 1100.0, F.yz / 13.0) + go * 0.7) - 0.5);
+        float lineW = 0.010 + pxm * 0.006;
+        float crack = (1.0 - smoothstep(0.0, lineW, ck)) * smoothstep(0.6, 0.8, pzNoiseI(float3(F.x / 330.0, F.yz / 60.0) + go));
+        // Along the grain, so an end shows its own checks instead.
+        crack *= 1.0 - endOn;
+        on = mix(on, 1.0, crack * 0.85);
+        shade -= crack * 0.3;
         loss = max(loss, crack);
+        // And grime: broad stains no two boards share.
+        shade -= smoothstep(0.45, 0.8, pzFbmI(float3(P.x * mm / 240.0, P.yz * mm / 50.0) + go * 1.2)) * 0.22;
     }
     if (worn == 1) {
-        // Nail holes, each with the iron's stain round it.
+        // Scuffs and scratches, every way, and dirt rubbed into its edges.
+        float3 q = P * mm;
+        for (int i = 0; i < 3; i++) {
+            float2 cell = floor(q.xy / 90.0 + float(i) * 0.37);
+            float3 a = pzRand3(int3(int2(cell), id.x * 7 + id.y * 13 + id.z + i * 31), salt + 95u), b = pzRand3(int3(int2(cell), id.x * 7 + id.y * 13 + id.z + i * 31), salt + 96u);
+            if (a.x > 0.55) continue;
+            float2 v = q.xy - (cell - float(i) * 0.37 + 0.2 + 0.6 * a.yz) * 90.0;
+            float turn = b.x * 6.2831853;
+            float2 u = float2(v.x * cos(turn) + v.y * sin(turn), v.y * cos(turn) - v.x * sin(turn));
+            u.y += u.x * u.x * (b.y - 0.5) * 0.02;
+            float far = 8.0 + 30.0 * b.y;
+            float scratch = smoothstep(0.35 + pxm * 0.6, 0.0, abs(u.y)) * smoothstep(far, far * 0.6, abs(u.x));
+            shade += scratch * (b.z > 0.6 ? 0.16 : -0.28) * saturate(0.7 / max(pxm, 0.35));
+        }
+        float2 rim = (hb.xy - abs(P.xy)) * mm;
+        float dirt = exp(-max(min(rim.x, rim.y), 0.0) / (1.2 + 5.0 * pzNoiseI(float3(q.x / 22.0, q.y / 22.0, 3.0) + go)));
+        shade -= dirt * 0.3 * pzNoiseI(float3(q.xy / 9.0, 5.0) + go);
+        // Nail holes, each with the iron's stain drawn out along the grain.
+        float each = 400.0 / mm, cell = floor(P.x / each);
         for (int i = 0; i < 2; i++) {
-            float3 nr = pzRand3(id, salt + 70u + uint(i));
-            if (nr.x > 0.7) continue;
-            float2 c = float2(xMid + (nr.y - 0.5) * 2.0 * hb.x * 0.9, (nr.z - 0.5) * hb.y * 1.4);
-            float dn = length(P.xy - c);
-            float hole = smoothstep(0.9, 0.6, dn);
-            on = mix(on, 1.0, max(hole, exp(-pow(dn / 5.0, 2.0)) * 0.45));
+            float3 nr = pzRand3(int3(id.x * 17 + int(cell), id.y, id.z), salt + 70u + uint(i));
+            if (nr.x > 0.16) continue;
+            float2 v = (P.xy - float2((cell + 0.1 + 0.8 * nr.y) * each, (nr.z - 0.5) * hb.y * 1.5)) * mm;
+            float dn = length(v);
+            float hole = smoothstep(2.1, 1.5, dn);
+            on = mix(on, 1.0, max(hole, exp(-length(float2(v.x * 0.25, v.y)) / 3.5) * 0.5));
+            shade -= hole * 0.35;
             loss = max(loss, hole);
         }
     }
     if (worn == 2) {
         // Weathered: the soft early wood worn away, the late wood standing.
-        loss = max(loss, (1.0 - ring) * 0.75);
+        loss = max(loss, (1.0 - saturate(band + thin)) * 0.75 * ringSeen);
+        shade += (f2 * 0.2 + f1 * 0.16) * pzSeen(0.6, pxm);
     }
-    return float2(saturate(on), saturate(loss));
+    // Wood goes a little paler than its own pale as well as darker, or every
+    // bright part of a board would be one flat colour.
+    on = on < 0.0 ? -0.4 * (1.0 - exp(on * 2.2)) : min(on, 1.0);
+    return float4(on, saturate(loss), shade, warm);
+}
+
+/// The board a point of a floor is on (`pzBoardAt`): which one, where the
+/// point is from its middle along and across it, how far it reaches each
+/// way, the way it runs in the floor's plane, and how far off its nearest
+/// long side and end are, all in board widths.
+struct PzBoard {
+    int3 id;
+    float2 at;
+    float2 half2;
+    float2 dir;
+    float side, end;
+};
+
+/// The boards of a floor laid in one of the patterns floors are laid in
+/// (`BoardLayout`) at `p`, in board widths along the run and across it,
+/// `L` widths long: 1 herringbone, 2 chevron, 3 basketweave, 4 Versailles
+/// panels. Straight boards (0) are laid by `patternAt` itself.
+inline PzBoard pzBoardAt(int layout, float2 p, float L) {
+    PzBoard b;
+    float n = max(round(L), 2.0);
+    const float h = 0.70710678;
+    if (layout == 1) {
+        // Herringbone: each board butts the side of the next, at 45 degrees
+        // to the run.
+        float2 q = float2(p.x + p.y, p.y - p.x) * h;
+        float2 c = floor(q);
+        float k = c.x - c.y;
+        k -= 2.0 * n * floor(k / (2.0 * n));
+        if (k < n) {
+            float x0 = c.x - k;
+            b.at = float2(q.x - x0 - n * 0.5, q.y - c.y - 0.5);
+            b.dir = float2(h, h);
+            b.id = int3(int(x0), int(c.y), 0);
+        } else {
+            float y0 = c.y - (2.0 * n - k - 1.0);
+            b.at = float2(q.y - y0 - n * 0.5, -(q.x - c.x - 0.5));
+            b.dir = float2(-h, h);
+            b.id = int3(int(c.x), int(y0), 1);
+        }
+        b.half2 = float2(n * 0.5, 0.5);
+        b.side = 0.5 - abs(b.at.y);
+        b.end = n * 0.5 - abs(b.at.x);
+        return b;
+    }
+    if (layout == 2) {
+        // Chevron: ends cut at 45 degrees meet in one straight line.
+        float W = L * h;
+        float col = floor(p.y / W);
+        float up = p.y - col * W;
+        bool odd = (int(col) & 1) != 0;
+        float slant = odd ? W - up : up;
+        float c = (p.x - slant) * h;
+        float i = floor(c);
+        b.dir = odd ? float2(h, -h) : float2(h, h);
+        b.at = float2((up - W * 0.5) / h * (odd ? -1.0 : 1.0), c - i - 0.5);
+        if (!odd) b.at.y = -b.at.y;
+        // Along the board from its middle, as the saw cut runs across it.
+        b.at.x += b.at.y * (odd ? 1.0 : 1.0);
+        b.half2 = float2(L * 0.5 + 0.5, 0.5);
+        b.side = min(c - i, i + 1.0 - c);
+        b.end = min(up, W - up);
+        b.id = int3(int(i), int(col), 0);
+        return b;
+    }
+    if (layout == 3) {
+        // Basketweave: squares of boards, each square turned from the next.
+        float2 c = floor(p / n);
+        float2 q = p - c * n;
+        bool turned = ((int(c.x) + int(c.y)) & 1) != 0;
+        float a = turned ? q.y : q.x, o = turned ? n - q.x : q.y;
+        float i = min(floor(o), n - 1.0);
+        b.at = float2(a - n * 0.5, o - i - 0.5);
+        b.dir = turned ? float2(0, 1) : float2(1, 0);
+        b.half2 = float2(n * 0.5, 0.5);
+        b.side = 0.5 - abs(b.at.y);
+        b.end = n * 0.5 - abs(b.at.x);
+        b.id = int3(int(c.x), int(c.y), int(i));
+        return b;
+    }
+    // Versailles: square panels in a frame, a lattice at 45 degrees woven
+    // over and under itself, and a square of wood in each of its openings.
+    float D = 9.0, S = D + 2.0, g = D * 0.35355339;
+    float2 c = floor(p / S);
+    float2 q = p - (c + 0.5) * S;
+    int pid = int(c.x) * 512 + int(c.y) * 7;
+    float in2 = D * 0.5 - max(abs(q.x), abs(q.y));
+    if (in2 < 0.0) {
+        // The frame: four boards, each butting the next.
+        float o = S * 0.5;
+        bool level = abs(q.y) > D * 0.5 && !(abs(q.x) > D * 0.5 && q.x * q.y > 0.0);
+        float along = level ? q.x : q.y, over = level ? q.y : q.x;
+        float sgn = over > 0.0 ? 1.0 : -1.0;
+        float mid = level ? -sgn * 0.5 : sgn * 0.5;
+        b.at = float2(along - mid, abs(over) - o + 0.5);
+        b.dir = level ? float2(1, 0) : float2(0, 1);
+        b.half2 = float2((S - 1.0) * 0.5, 0.5);
+        b.side = 0.5 - abs(b.at.y);
+        b.end = (S - 1.0) * 0.5 - abs(b.at.x);
+        b.id = int3(pid, level ? 1 : 2, sgn > 0.0 ? 1 : 2);
+        return b;
+    }
+    float2 a = float2(q.x + q.y, q.y - q.x) * h;
+    float2 near = round(a / g), off = a - near * g;
+    bool on0 = abs(off.x) < 0.5, on1 = abs(off.y) < 0.5;
+    int2 ij = int2(near);
+    bool overOne = ((ij.x + ij.y) & 1) == 0;
+    if (on0 && (!on1 || overOne)) {
+        // A strip that runs along a.y, on top where i + j is even.
+        float par = (ij.x & 1) == 0 ? 1.0 : 0.0;
+        float k = floor((a.y / g - par) * 0.5);
+        float mid = (2.0 * k + par + 1.0) * g;
+        b.at = float2(a.y - mid, -off.x);
+        b.dir = float2(-h, h);
+        b.half2 = float2(g - 0.5, 0.5);
+        b.id = int3(pid, 16 + ij.x, 32 + int(k));
+    } else if (on1) {
+        float par = (ij.y & 1) == 0 ? 0.0 : 1.0;
+        float k = floor((a.x / g - par) * 0.5);
+        float mid = (2.0 * k + par + 1.0) * g;
+        b.at = float2(a.x - mid, off.y);
+        b.dir = float2(h, h);
+        b.half2 = float2(g - 0.5, 0.5);
+        b.id = int3(pid, 64 + ij.y, 96 + int(k));
+    } else {
+        float2 sq = floor(a / g);
+        float2 m = a - (sq + 0.5) * g;
+        bool turned = ((int(sq.x) + int(sq.y)) & 1) != 0;
+        b.at = turned ? float2(m.y, -m.x) : m;
+        b.dir = turned ? float2(-h, h) : float2(h, h);
+        b.half2 = float2((g - 1.0) * 0.5);
+        b.id = int3(pid, 128 + int(sq.x), 160 + int(sq.y));
+    }
+    b.side = b.half2.y - abs(b.at.y);
+    b.end = min(b.half2.x - abs(b.at.x), in2);
+    return b;
 }
 
 /// How a pattern lies at one point: the point in features along the run,
@@ -620,8 +1087,11 @@ struct PzFace {
 /// boards level along itself instead, in rows at the same heights as its
 /// neighbours', so a turn never shows a grid of board ends. Round a corner
 /// the two change over at about 45 degrees, each row at a place of its own,
-/// as boards butt. A round face (`e8.w` 2) is unrolled about its axis.
-inline PzFace pzFace(float4 e1, float4 e3, float4 e4, float4 e5, float4 e8, float3 q, float3 nq) {
+/// as boards butt. A round face (`e8.w` 2) is unrolled about its axis; a frame
+/// (3) is its `members`, the far and near ends and the far and near sides,
+/// `sideWidth` how wide its sides are.
+inline PzFace pzFace(float4 e1, float4 e3, float4 e4, float4 e5, float4 e8, float3 q, float3 nq,
+                     int members = 0, float sideWidth = 0) {
     PzFace f;
     float size = e1.x;
     f.along = e3.xyz; f.across = e4.xyz; f.upward = cross(f.along, f.across);
@@ -629,6 +1099,30 @@ inline PzFace pzFace(float4 e1, float4 e3, float4 e4, float4 e5, float4 e8, floa
     f.ns = normalize(float3(dot(nq, f.along), dot(nq, f.across), dot(nq, f.upward)));
     f.keep = float4(1, 1, 1, 1e6);
     if (e8.w < 0.5) return f;
+    if (e8.w > 2.5) {
+        // A frame in one piece: a point is on the member whose outer edge is
+        // nearest, counted in that member's own width, which is where the
+        // mitres run; the grain runs along that member.
+        float3 Q = f.s * size;
+        float ends = max(e8.z, 1e-6), sides = max(sideWidth, 1e-6);
+        float d[4] = {(e8.x - Q.x) / ends, (e8.x + Q.x) / ends, (e8.y - Q.y) / sides, (e8.y + Q.y) / sides};
+        int m = 0; float a = 1e6, b = 1e6;
+        for (int i = 0; i < 4; i++) {
+            if (((members >> i) & 1) == 0) continue;
+            if (d[i] < a) { b = a; a = d[i]; m = i; } else { b = min(b, d[i]); }
+        }
+        float sgn = (m & 1) == 0 ? 1.0 : -1.0;
+        if (m < 2) {
+            float3 A = f.along, C = f.across;
+            f.s = float3(Q.y, sgn * (e8.x - ends * 0.5) - Q.x, Q.z) / size;
+            f.ns = float3(f.ns.y, -f.ns.x, f.ns.z);
+            f.along = C; f.across = -A;
+        } else {
+            f.s = float3(Q.x, Q.y - sgn * (e8.y - sides * 0.5), Q.z) / size;
+        }
+        f.keep = float4(float(m + 1), (b - a) * min(ends, sides) * 0.7 / size, 1, 1e6);
+        return f;
+    }
     float ct = cos(e8.z), st = sin(e8.z);
     // From the model's own origin, or a round face's axis.
     float3 Q = f.s * size + float3(e8.xy, 0);
@@ -687,9 +1181,12 @@ inline PzFace pzFace(float4 e1, float4 e3, float4 e4, float4 e5, float4 e8, floa
 /// `keep` is which of a board's joints show, and how far off the cut of a
 /// hoop is in features (`PzFace.keep`).
 /// `grain` is boards' growth lines a feature (0 none), `pixel` how many
-/// features a pixel spans (0: draw them whole, for relief).
-inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, float stretch, float seed,
-                        float grain, float pixel, float4 w6, float4 w7, float4 keep) {
+/// features a pixel spans (0: draw them whole, for relief). `.z` is how much
+/// lighter or darker a wood is there than its two colours and `.w` how much
+/// warmer.
+inline float4 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, float stretch, float seed,
+                        float grain, float pixel, float4 w6, float4 w7, float4 w9, float4 w10, float4 w11,
+                        float4 keep) {
     float3 o = float3(seed * 7.31 + 3.1, seed * 3.17 + 5.3, seed * 5.53 + 1.7);
     float3 p = float3(s.x / max(stretch, 1.0), s.y, s.z);
     if (kind == 1) {
@@ -697,7 +1194,7 @@ inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, 
         float3 w = float3(pzFbm(p * 0.5 + o), pzFbm(p * 0.5 + o + 7.0), pzFbm(p * 0.5 + o + 13.0)) - 0.5;
         float n = pzFbm(p + o + w * warp * 2.5);
         float soft = mix(0.35, 0.02, sharp);
-        return float2(smoothstep(0.5 - soft, 0.5 + soft, n), n);
+        return float4(smoothstep(0.5 - soft, 0.5 + soft, n), n, 0, 0);
     }
     if (kind == 2) {
         // Cells: pieces each their own shade, a joint between them. The
@@ -715,7 +1212,7 @@ inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, 
         float edge = (d2 - d1) * 0.5;
         float joint = 1.0 - smoothstep(0.0, mix(0.12, 0.02, sharp), edge);
         float shade = pzHash(id + 51.3);
-        return float2(saturate(shade * (1.0 - joint) + joint), 1.0 - joint);
+        return float4(saturate(shade * (1.0 - joint) + joint), 1.0 - joint, 0, 0);
     }
     if (kind == 3) {
         // Stripes: a stack of boards, each a feature square in section, laid
@@ -725,65 +1222,110 @@ inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, 
         // lying on a board's side is that board's, never a speckle of two.
         float3 inside = s - ns * 0.02;
         float2 sec = floor(inside.yz);
-        int2 row = int2(sec);
         uint salt = uint(int(seed)) * 16u;
-        // Each board its own length, about `stretch` features, and no end
-        // within a tenth of a length of an end in the row beside it
-        // (`pzBoardEnd`).
-        float run = s.x / max(stretch, 1.0);
-        float k = floor(run - pzRand3(int3(row, 0), salt + 1u).x);
-        float lo = pzBoardEnd(row, int(k), salt);
-        float hi;
-        if (run < lo) {
-            hi = lo; k -= 1.0;
-            lo = pzBoardEnd(row, int(k), salt);
-        } else {
-            hi = pzBoardEnd(row, int(k) + 1, salt);
-            if (run >= hi) {
-                k += 1.0; lo = hi;
-                hi = pzBoardEnd(row, int(k) + 1, salt);
+        int layout = int(w9.x + 0.5);
+        int3 board;
+        // Where the point is in its board, from its middle, how far the board
+        // reaches, and how the board's own run lies in the floor.
+        float2 at, half2, dir = float2(1, 0);
+        // How far its nearest joints are: a long side, an end, and the board
+        // behind it, each only where the surface crosses it.
+        float dy, dx, dz = min(s.z - sec.y, sec.y + 1.0 - s.z);
+        float3 crossing = saturate((1.0 - abs(ns)) * 2.0) * keep.xyz;
+        float local = 0.0;
+        if (layout == 0) {
+            int2 row = int2(sec);
+            // Each board its own length, about `stretch` features, and no end
+            // within a tenth of a length of an end in the row beside it
+            // (`pzBoardEnd`).
+            float run = s.x / max(stretch, 1.0);
+            float3 from = float3(pzRand3(int3(row, 0), salt + 1u).x, pzRand3(int3(row + int2(1, 0), 0), salt + 1u).x,
+                                 pzRand3(int3(row - int2(1, 0), 0), salt + 1u).x);
+            float k = floor(run - from.x);
+            float lo = pzBoardEnd(row, int(k), from, salt);
+            float hi;
+            if (run < lo) {
+                hi = lo; k -= 1.0;
+                lo = pzBoardEnd(row, int(k), from, salt);
+            } else {
+                hi = pzBoardEnd(row, int(k) + 1, from, salt);
+                if (run >= hi) {
+                    k += 1.0; lo = hi;
+                    hi = pzBoardEnd(row, int(k) + 1, from, salt);
+                }
             }
+            board = int3(row, int(k));
+            at = float2((run - (lo + hi) * 0.5) * stretch, s.y - sec.x - 0.5);
+            half2 = float2((hi - lo) * stretch * 0.5, 0.5);
+            dy = min(s.y - sec.x, sec.x + 1.0 - s.y);
+            dx = stretch < 199.0 ? half2.x - abs(at.x) : 1.0;
+            local = k;
+        } else {
+            PzBoard b = pzBoardAt(layout, s.xy, stretch);
+            // The floor below, and the next one down, are laid afresh.
+            board = b.id + int3(0, 0, int(sec.y) * 4096);
+            at = b.at; half2 = b.half2; dir = b.dir;
+            dy = b.side; dx = b.end;
+            crossing = float3(1, 1, 1) * saturate(abs(ns.z) * 2.0);
+            crossing.z = saturate((1.0 - abs(ns.z)) * 2.0) * keep.z;
+            local = float(b.id.x * 3 + b.id.z);
         }
-        float tl = (run - lo) / max(hi - lo, 1e-4);
-        int3 board = int3(row, int(k));
+        dx = min(dx, keep.w);
         float3 r0 = pzRand3(board, salt + 3u), r1 = pzRand3(board, salt + 4u);
         float shade = r0.x;
-        // Joints where the surface crosses a board's side or end.
-        float3 crossing = saturate((1.0 - abs(ns)) * 2.0) * keep.xyz;
-        float jw = mix(0.08, 0.012, sharp);
-        float dy = min(s.y - sec.x, sec.x + 1.0 - s.y);
-        float dz = min(s.z - sec.y, sec.y + 1.0 - s.z);
-        float dx = stretch < 199.0 ? min(tl, 1.0 - tl) * (hi - lo) * stretch : 1.0;
-        dx = min(dx, keep.w);
-        float joint = max(max((1.0 - smoothstep(0.0, jw, dy)) * crossing.y, (1.0 - smoothstep(0.0, jw, dz)) * crossing.z),
-                          (1.0 - smoothstep(0.0, jw, dx)) * crossing.x);
+        // A joint is as wide as its sharpness says; between boards of a
+        // species it is a hairline, `w11.y` of a board, and it is a gap, not
+        // a colour of wood. A joint finer than the pixel darkens it by as
+        // much of it as it covers.
+        bool species = grain > 0.0 && w7.w > 0.5;
+        float jw = species ? w11.y : mix(0.08, 0.012, sharp);
+        // A joint is never one width: it opens and closes, more so in old
+        // boards.
+        if (species) {
+            bool old = ((int(w6.y + 0.5) >> 4) & 3) == 1;
+            jw *= mix(1.0, 0.5 + 2.2 * pzNoiseI(float3(s.xy * 1.3, float(salt))), old ? 1.4 : 0.5);
+        }
+        float js = species ? max(jw, pixel * 0.75) : jw;
+        float3 gap = 1.0 - smoothstep(species ? js * 0.35 : 0.0, js, float3(dx, dy, dz));
+        float joint = max(max(gap.y * crossing.y, gap.z * crossing.z), gap.x * crossing.x) * (jw / js);
         float on;
         float raised = 0.0;
-        if (grain > 0.0 && w7.w > 0.5) {
+        if (species) {
             // A species (`pzWood`): the board's own cut of its own log, in
-            // rings, from the board's middle.
-            float mid = (lo + hi) * 0.5;
-            float3 P = float3((run - mid) * stretch, s.y - sec.x - 0.5, s.z - sec.y - 0.5) * grain;
-            float3 hb = float3((hi - lo) * stretch * 0.5, 0.5, 0.5) * grain;
-            PzLog lg = pzLogFor(w6, r0, r1, hb.y, false);
-            float2 w = pzWood(P, ns, lg, hb, 0.0, board, salt, warp, w6, w7, pixel * grain, (r0.x - 0.5));
-            on = w.x;
-            raised = w.y;
+            // rings, from the board's middle. Some boards are laid the other
+            // way round, and no two species are cut from the same log.
+            float3 hb = float3(half2, 0.5) * grain;
+            float way = r1.y > 0.5 ? 1.0 : -1.0;
+            float3 P = float3(at * way, s.z - sec.y - 0.5) * grain;
+            float3 nb = float3(float2(ns.x * dir.x + ns.y * dir.y, ns.y * dir.x - ns.x * dir.y) * way, ns.z);
+            // How deep in its board a face lies depends on how thick the part
+            // is; a quarter or rift sawn board shows its rays by the angle
+            // its face lies at, so its wide faces are its top.
+            int sawn = int(w6.y + 0.5) & 3;
+            if ((sawn == 1 || sawn == 2) && abs(ns.z) > 0.7) P.z = hb.y;
+            uint own = salt + uint(int(w11.x)) * 977u;
+            float3 q0 = pzRand3(board, own + 3u), q1 = pzRand3(board, own + 4u);
+            PzLog lg = pzLogFor(w6, w10.y, q0, q1, hb.y);
+            float4 w = pzWood(P, nb, lg, hb, board, own, warp, w6, w7, w9, w10, pixel * grain,
+                              (r0.x - 0.5) * 1.1 + (r0.z - 0.5) * 0.9);
+            // The bevel: its edge rounds down to the joint.
+            float bevel = 1.0 - smoothstep(0.0, max(jw * 4.0, 1e-4), min(min(dx + (1.0 - crossing.x), dy + (1.0 - crossing.y)), dz + (1.0 - crossing.z)));
+            return float4(w.x, (1.0 - joint) * (1.0 - bevel * bevel * 0.8) * (1.0 - w.y * 0.3), w.z - joint * 0.75, w.w);
         } else if (grain > 0.0) {
             // Each board its own cut of one long log: the heart it grew round
             // lies below it and off to one side, near for some boards (tight
             // curving figure) and far for others (long straight lines),
             // drifting a little along the board so the rings arch; a board
             // may be turned over; each its own tone and strength of figure.
-            float2 local = float2(s.y - sec.x - 0.5, s.z - sec.y - 0.5);
-            if (r0.y > 0.5) local.x = -local.x;
+            float2 across = float2(at.y, s.z - sec.y - 0.5);
+            if (r0.y > 0.5) across.x = -across.x;
             float2 heart = float2((r0.z - 0.5) * 1.6, -(0.6 + r1.x * r1.x * 4.0));
-            heart += float2(r1.y - 0.5, r1.z - 0.5) * 0.05 * s.x;
+            heart += float2(r1.y - 0.5, r1.z - 0.5) * 0.05 * at.x;
             float3 go = float3(board) * float3(1.7, 2.3, 3.1) + float3(r0) * 50.0 + 19.0;
-            float wob = (pzFbm(float3(s.x * 0.06, local * 1.5) + go) - 0.5) * (0.2 + warp) * 0.3;
-            float2 fromHeart = local - heart;
+            float wob = (pzFbm(float3(at.x * 0.06, across * 1.5) + go) - 0.5) * (0.2 + warp) * 0.3;
+            float2 fromHeart = across - heart;
             float r = (length(fromHeart) + wob) * grain;
-            r += (pzNoise(float3(s.x * 0.5, local * 5.0) + go + 5.0) - 0.5) * warp * 1.2;
+            r += (pzNoise(float3(at.x * 0.5, across * 5.0) + go + 5.0) - 0.5) * warp * 1.2;
             // How many rings a pixel crosses on this face: the rings' way out
             // from the heart, as much of it as runs along the surface. Lines
             // closer than a pixel fade to their average, never sparkle.
@@ -796,33 +1338,49 @@ inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, 
             float ring = mix(0.22, pow(ph, 3.5), fadeHere);
             // Fine pores drawn out along the run.
             float poreFade = pixel > 0 ? saturate((1.0 / max(grain * 1.7 * pixel, 1e-5) - 1.0) * 0.5) : 1.0;
-            float pores = mix(0.0, pzNoise(float3(s.x * 0.8, local * grain * 1.7) + go) - 0.5, poreFade);
+            float pores = mix(0.0, pzNoise(float3(at.x * 0.8, across * grain * 1.7) + go) - 0.5, poreFade);
             // And finer still, the dark flecks of open pores, a millimetre
             // or two long.
             float fleckFade = pixel > 0 ? saturate((1.0 / max(grain * 2.5 * pixel, 1e-5) - 1.0) * 0.5) : 1.0;
-            float flecks = smoothstep(0.58, 0.78, pzNoise(float3(s.x * 9.0, local * grain * 2.5) + go * 1.3)) * fleckFade;
+            float flecks = smoothstep(0.58, 0.78, pzNoise(float3(at.x * 9.0, across * grain * 2.5) + go * 1.3)) * fleckFade;
             float figure = 0.55 + 0.9 * pzRand3(board, salt + 5u).x;
             float g = saturate(ring * figure + pores * 0.35 + flecks * 0.45);
             on = saturate(mix(0.1 + 0.8 * shade, g, 0.5));
             raised = ring * 0.12;
         } else {
             // Within a board, streaking along the run, as much as it wanders.
-            float streak = pzFbm(float3(s.x * 0.15, s.y * 7.0, s.z * 7.0) + float3(sec.x * 3.1, k * 5.7, seed + sec.y * 1.3));
+            float streak = pzFbm(float3(at.x * 0.15, at.y * 7.0, s.z * 7.0) + float3(float(board.x) * 3.1, local * 5.7, seed + sec.y * 1.3));
             on = mix(shade, streak, 0.6 * warp);
         }
-        return float2(saturate(on * (1.0 - joint) + joint), (1.0 - joint) * (1.0 - raised));
+        return float4(saturate(on * (1.0 - joint) + joint), (1.0 - joint) * (1.0 - raised), 0, 0);
     }
     if (kind == 4 && w7.w > 0.5) {
         // Rings of a species (`pzWood`): one log the whole part is cut from,
-        // its knots and wear in lengths of 300 rings along it.
-        uint salt = uint(int(seed)) * 16u + 7u;
-        float3 lr0 = pzRand3(int3(int(seed), 0, 0), salt), lr1 = pzRand3(int3(int(seed), 0, 1), salt);
-        PzLog lg = pzLogFor(w6, lr0, lr1, 40.0, true);
-        float k = floor(s.x / 300.0);
-        int3 seg = int3(int(k), 0, int(seed));
-        float tone = (pzRand3(seg, salt + 3u).x - 0.5) * 0.3;
-        float2 w = pzWood(s, ns, lg, float3(150.0, 40.0, 40.0), (k + 0.5) * 300.0, seg, salt, warp, w6, w7, pixel, tone);
-        return float2(w.x, 1.0 - w.y);
+        // the same log from end to end. `w11` says how far the part reaches
+        // from its middle each way across, in rings (0 not known), so a beam
+        // is cut from round its log's own heart.
+        uint salt = uint(int(seed)) * 16u + 7u + uint(int(w11.x)) * 977u;
+        int member = keep.w > 1e5 ? int(keep.x + 0.5) : 0;
+        bool framed = keep.x > 1.5 || keep.y != 1.0;
+        int3 id = int3(int(seed), framed ? member : 0, int(w11.z));
+        float3 lr0 = pzRand3(id, salt), lr1 = pzRand3(id, salt + 1u);
+        float reach = w11.w != 0.0 ? abs(w11.w) : 40.0;
+        PzLog lg = pzLogFor(w6, w10.y * 0.6, lr0, lr1, reach);
+        if (w11.w > 0.0 && (int(w6.y + 0.5) & 3) == 0) {
+            // A timber is sawn round its log's heart or a little off it.
+            lg.heart = float3(0, (lr0.z - 0.5) * 1.1 * reach, (lr1.x - 0.5) * 1.1 * reach);
+        } else if (w11.w < 0.0 && (int(w6.y + 0.5) & 3) == 0) {
+            lg.heart.z -= 0.6 * reach;
+        } else if ((int(w6.y + 0.5) & 3) == 1 || (int(w6.y + 0.5) & 3) == 2) {
+            // Its rays lie by its faces, which stand either side of its middle.
+            lg.heart.z -= reach;
+        }
+        float4 w = pzWood(s, ns, lg, float3(150.0, reach, reach), id, salt, warp, w6, w7, w9, w10, pixel,
+                          (pzRand3(id, salt + 3u).x - 0.5) * 1.2);
+        // The hairline where two members of a frame meet.
+        float thin = max(0.35, pixel * w9.y * 0.75);
+        float mitre = framed ? (1.0 - smoothstep(thin * 0.35, thin, keep.y * w9.y)) * 0.35 / thin : 0.0;
+        return float4(w.x, (1.0 - w.y) * (1.0 - mitre), w.z - mitre * 0.55, w.w);
     }
     if (kind == 4) {
         // Rings about the run, round a heart well off the piece, wavering:
@@ -837,9 +1395,9 @@ inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, 
         // Fine pores drawn out along the run.
         float pores = pzNoise(float3(s.x * 0.08, s.y * 9.0, s.z * 9.0) + o) - 0.5;
         float on = saturate(ring + pores * 0.25 * warp);
-        return float2(on, 1.0 - ring * 0.6);
+        return float4(on, 1.0 - ring * 0.6, 0, 0);
     }
-    return float2(0.0, 0.5);
+    return float4(0.0, 0.5, 0, 0);
 }
 
 /// A photo's sheet (`rect` of `t`, colour or relief) at `uv` of the photo.
@@ -1040,13 +1598,14 @@ inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, flo
     return slope;
 }
 
-/// How high the pattern of the nine entries stands at `q` facing `nq` (the
+/// How high the pattern of the twelve entries stands at `q` facing `nq` (the
 /// frame they were measured in), 0 (a joint, a groove) to 1: the height whose
 /// slope `patternOn` tilts a surface by, read whole, for relief that moves
 /// the surface itself (`MaterialDisplacement`). A photo's is its relief
 /// tile's, box projected as its colour is.
 inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
-                           float4 e8, texture2d<float> photo, float3 q, float3 nq) {
+                           float4 e8, float4 e9, float4 e10, float4 e11, texture2d<float> photo, float3 q,
+                           float3 nq) {
     int kind = int(e0.w + 0.5);
     if (kind <= 0 || e1.x <= 0) return 1.0;
     float size = e1.x;
@@ -1062,21 +1621,28 @@ inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4
         }
         return h;
     }
-    PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq);
+    PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq, int(e9.x + 0.5), e11.y);
     float grain = e6.x > 0 ? size / e6.x : 0.0;
-    return patternAt(kind, f.s, f.ns, e1.z, e1.w, e2.x, e2.w, grain, 0.0, e6, e7, f.keep).y;
+    return patternAt(kind, f.s, f.ns, e1.z, e1.w, e2.x, e2.w, grain, 0.0, e6, e7, e9, e10, e11, f.keep).y;
 }
 
-/// The nine entries of a pattern (`MaterialPatternShader.entries`) laid on a
+/// The twelve entries of a pattern (`MaterialPatternShader.entries`) laid on a
 /// surface at `q` (metres, the frame they were measured in) facing `nq` there:
 /// its colour pulled toward the pattern's, its polish toward the pattern's,
 /// and `nq` tilted down the slope of its relief. A pattern finer than the
 /// pixel (`footprint`, metres) fades to its average so it never sparkles.
 /// A photo pattern reads its tiles from `photo`. Returns the tilt to subtract
 /// from the normal, in the same frame.
+///
+/// `live` is for a view that redraws at every move: the slope is then left to
+/// the caller, who has the pixel beside this one and need not run the whole
+/// pattern three more times for it. `stands` is how high the pattern stands
+/// here in metres, already faded, and the tilt returned is 0.
 inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
-                        float4 e8, texture2d<float> photo, float3 q, float3 nq,
-                        float footprint, thread float3 &base, thread float &rough, float roughCap) {
+                        float4 e8, float4 e9, float4 e10, float4 e11, texture2d<float> photo, float3 q, float3 nq,
+                        float footprint, thread float3 &base, thread float &rough, float roughCap,
+                        bool live, thread float &stands) {
+    stands = 0;
     int kind = int(e0.w + 0.5);
     if (kind <= 0 || e1.x <= 0) return float3(0);
     float size = e1.x;
@@ -1089,33 +1655,49 @@ inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, f
         return tp - nq * dot(tp, nq);
     }
     float sharp = e1.z, warp = e1.w, stretch = e2.x, seed = e2.w;
-    PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq);
+    PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq, int(e9.x + 0.5), e11.y);
     float3 s = f.s, ns = f.ns;
     float grain = e6.x > 0 ? size / e6.x : 0.0;
     float pixel = max(footprint, 1e-7) / size;
-    float2 h = patternAt(kind, s, ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep);
+    float4 h = patternAt(kind, s, ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, e9, e10, e11, f.keep);
     // A species' boards or rings are its own pale wood darkening to its own
     // dark (`MaterialPatternShader.woodEntries`).
     bool species = (kind == 3 || kind == 4) && e7.w > 0.5;
     if (species) base = pzLight(e7.w);
     // Whole from three pixels a feature up, its average at one.
-    float fade = saturate((size / max(footprint, 1e-7) - 1.0) * 0.5);
-    float on = mix(species ? 0.38 : 0.5, h.x, fade);
+    // A species fades each of its own details as it gets there (`pzWood`).
+    float fade = species ? 1.0 : saturate((size / max(footprint, 1e-7) - 1.0) * 0.5);
+    float on = mix(0.5, h.x, fade);
     base = mix(base, e0.rgb, on * e1.y);
+    // Lighter and darker, warmer and cooler, as wood drifts.
+    if (species && (int(e6.y + 0.5) & 128) != 0) h.zw *= 0.25;
+    if (species) base *= max(1.0 + h.z * fade, 0.0) * (1.0 + h.w * fade * float3(0.05, 0.0, -0.09));
+    if (species) base = clamp(base, 0.0, 0.92);
     if (e2.y >= 0) rough = clamp(mix(rough, e2.y, on), 0.03, max(roughCap, rough));
     float relief = e2.z;
+    // A species' relief is its pores and joints, a millimetre or two across.
+    float perMm = species ? 1.0 / max((kind == 3 ? grain : 1.0) * e9.y, 1e-4) : 0.0;
+    if (species) fade = pzSeen(2.5, pixel / perMm);
     if (relief <= 0 || fade <= 0) return float3(0);
+    if (live) { stands = h.y * relief * fade; return float3(0); }
     // Its height's slope, a small step each way in its own measure.
-    float eps = 0.004;
+    float eps = species ? 0.25 * perMm : 0.004;
     // A face square to one of the pattern's axes has no slope along it that
     // survives being laid along the surface, so that step is not taken.
-    float3 g = float3(abs(ns.x) > 0.999 ? 0.0 : patternAt(kind, s + float3(eps, 0, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep).y - h.y,
-                      abs(ns.y) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, eps, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep).y - h.y,
-                      abs(ns.z) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, 0, eps), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, f.keep).y - h.y) / eps;
+    float3 g = float3(abs(ns.x) > 0.999 ? 0.0 : patternAt(kind, s + float3(eps, 0, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, e9, e10, e11, f.keep).y - h.y,
+                      abs(ns.y) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, eps, 0), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, e9, e10, e11, f.keep).y - h.y,
+                      abs(ns.z) > 0.999 ? 0.0 : patternAt(kind, s + float3(0, 0, eps), ns, sharp, warp, stretch, seed, grain, pixel, e6, e7, e9, e10, e11, f.keep).y - h.y) / eps;
     // Per metre in the frame, times how deep it is; only what runs along
     // the surface tilts it.
     float3 t = (f.along * g.x + f.across * g.y + f.upward * g.z) * (relief / size) * fade;
     return t - nq * dot(t, nq);
+}
+inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
+                        float4 e8, float4 e9, float4 e10, float4 e11, texture2d<float> photo, float3 q, float3 nq,
+                        float footprint, thread float3 &base, thread float &rough, float roughCap) {
+    float stands;
+    return patternOn(e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, photo, q, nq, footprint, base, rough, roughCap,
+                     false, stands);
 }
 """#
 }

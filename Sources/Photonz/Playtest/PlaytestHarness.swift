@@ -17498,6 +17498,11 @@ private final class Run {
                     } else {
                         reading.problem = "the row \"\(wanted)\" is dimmed, so picking it would do nothing"
                     }
+                } else if let menu, let found = Self.find(wanted, in: menu), found.menu !== menu,
+                          found.menu.items[found.index].isEnabled {
+                    // One step into a row that holds rows (Pattern's Layout).
+                    found.menu.performActionForItem(at: found.index)
+                    reading.chose = wanted
                 } else {
                     reading.problem = "no row called \"\(wanted)\"; the rows are: "
                         + reading.rows.map { $0.isEmpty ? "—" : $0 }.joined(separator: ", ")

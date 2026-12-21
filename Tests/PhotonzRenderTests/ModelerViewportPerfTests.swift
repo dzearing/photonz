@@ -128,8 +128,9 @@ struct ModelerViewportPerfTests {
             return made.triangles
         }
 
-        /// One frame from `step` degrees round the model, drawn and waited for.
-        func draw(_ step: Int, reach: Double = 2.6) {
+        /// One frame from `step` degrees round the model, drawn and waited for:
+        /// how long the GPU spent on it, in milliseconds.
+        @discardableResult func draw(_ step: Int, reach: Double = 2.6) -> Double {
             let yaw = Double(step) * 3 * .pi / 180
             let distance = radius * reach
             let eye = centre + Vec3(sin(yaw) * distance * 0.8, distance * 0.55, cos(yaw) * distance * 0.8)
@@ -145,12 +146,37 @@ struct ModelerViewportPerfTests {
             pass.depthAttachment.texture = depth
             pass.depthAttachment.loadAction = .clear
             pass.depthAttachment.storeAction = .dontCare
-            guard let buffer = queue.makeCommandBuffer() else { return }
+            guard let buffer = queue.makeCommandBuffer() else { return 0 }
+            // The scene as it stands now, not as it was when the last run loop
+            // turned: a test never turns one, and drew nothing at all.
+            SCNTransaction.flush()
             renderer.render(atTime: CFAbsoluteTimeGetCurrent(),
                             viewport: CGRect(x: 0, y: 0, width: target.width, height: target.height),
                             commandBuffer: buffer, passDescriptor: pass)
             buffer.commit()
             buffer.waitUntilCompleted()
+            return (buffer.gpuEndTime - buffer.gpuStartTime) * 1000
+        }
+
+        /// The share of the frame last drawn that is not the clear grey, read
+        /// back from what was timed: a draw that drew nothing is quick.
+        func share() -> Double {
+            let row = resolve.width * 4
+            guard let out = device.makeBuffer(length: row * resolve.height, options: .storageModeShared),
+                  let buffer = queue.makeCommandBuffer(), let blit = buffer.makeBlitCommandEncoder() else { return 0 }
+            blit.copy(from: resolve, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(),
+                      sourceSize: MTLSize(width: resolve.width, height: resolve.height, depth: 1),
+                      to: out, destinationOffset: 0, destinationBytesPerRow: row, destinationBytesPerImage: row * resolve.height)
+            blit.endEncoding()
+            buffer.commit()
+            buffer.waitUntilCompleted()
+            let px = out.contents().bindMemory(to: UInt8.self, capacity: out.length)
+            var seen = 0, all = 0
+            for i in stride(from: 0, to: out.length, by: 64) {
+                all += 1
+                if abs(Int(px[i]) - 33) + abs(Int(px[i + 1]) - 33) + abs(Int(px[i + 2]) - 33) > 6 { seen += 1 }
+            }
+            return Double(seen) / Double(max(all, 1))
         }
     }
 
@@ -405,6 +431,8 @@ struct ModelerViewportPerfTests {
                 pass.depthAttachment.loadAction = .clear
                 pass.depthAttachment.storeAction = .dontCare
                 guard let buffer = queue.makeCommandBuffer() else { return }
+                // The scene as it stands now (`Stage.draw`).
+                SCNTransaction.flush()
                 renderers[pane].render(atTime: CFAbsoluteTimeGetCurrent(), viewport: CGRect(x: 0, y: 0, width: width, height: height),
                                 commandBuffer: buffer, passDescriptor: pass)
                 buffer.commit()
@@ -614,13 +642,41 @@ struct ModelerViewportPerfTests {
         return ModelerViewport.Dress(worn: worn)
     }
 
+    /// Twenty floors of wood: every species, every way boards are laid.
+    static var woodDress: ModelerViewport.Dress {
+        let species = WoodSpecies.allCases, layouts = BoardLayout.allCases
+        let worn = (0..<20).map { k in
+            var pattern = MaterialPattern(kind: .stripes, on: .rawWood)
+            pattern.wood = WoodLook(species: species[k % species.count])
+            pattern.layout = layouts[k % layouts.count]
+            pattern.size = 0.09
+            pattern.relief = 0.0004
+            pattern.seed = k
+            return ModelWorn(surface: "Face\(k)", material: .rawWood, pattern: pattern)
+        }
+        return ModelerViewport.Dress(worn: worn)
+    }
+
     @Test("A 1,000,000 triangle interior wearing 20 patterned materials orbits inside 16.7 ms in Textured mode")
     func patternedInteriorHoldsSixty() throws {
+        // This Mac, 2026-12-21: see the [perf] line, debug build, 2030 by
+        // 1736 at 4x multisampling with the panels filling three quarters of
+        // the picture; 60 fps is 16.7 ms. It read 0.40 ms until then because
+        // the timed frames drew nothing (`Stage.draw`): it was really 43.
+        try orbitInterior(wearing: Self.interiorDress, named: "20 patterned materials", baselineMS: 5)
+    }
+
+    @Test("A 1,000,000 triangle interior floored in 15 species of wood orbits inside 16.7 ms in Textured mode")
+    func woodInteriorHoldsSixty() throws {
+        try orbitInterior(wearing: Self.woodDress, named: "20 wood floors", baselineMS: 6)
+    }
+
+    func orbitInterior(wearing dress: ModelerViewport.Dress, named name: String, baselineMS: Double) throws {
         let shape = Self.interior
         #expect(shape.mesh.surfaces.reduce(0) { $0 + $1.indices.count } / 3 >= 1_000_000)
         let stage = try #require(Stage(width: 2030, height: 1736))
         let look = ModelerViewport.Look(display: .textured, colourHex: ModeledSolid.defaultColor,
-                                        dress: Self.interiorDress, dark: true)
+                                        dress: dress, dark: true)
         stage.model.removeFromParentNode()
         stage.model = SCNNode()
         let made = ModelerViewport.model(shape, look: look)
@@ -631,24 +687,23 @@ struct ModelerViewportPerfTests {
         stage.draw(0, reach: 0.9)
         stage.draw(1, reach: 0.9)
         var frames: [Double] = []
-        // This Mac, 2026-12-16: median 0.40 ms, 95th 1.09 ms, debug build,
-        // 2030 by 1736 at 4x multisampling with the panels filling the
-        // picture; 60 fps is 16.7 ms.
-        _ = MachineSpeed.checkFrames("Modelling view orbit, Textured, 1,024,000 triangles, 20 patterned materials",
-                                     baselineMS: 0.5, frames: 30) { step in
+        _ = MachineSpeed.checkFrames("Modelling view orbit, Textured, 1,024,000 triangles, \(name)",
+                                     baselineMS: baselineMS, frames: 30) { step in
             let start = ContinuousClock.now
             stage.draw(step + 2, reach: 0.9)
             frames.append(Self.ms(ContinuousClock.now - start))
         }
         frames.sort()
+        let drawn = stage.share()
+        #expect(drawn > 0.6, "the frame that was timed drew \(drawn) of the picture")
         let small = stage.renderer.snapshot(atTime: 0, with: CGSize(width: 406, height: 348), antialiasingMode: .none)
         if let dump = ProcessInfo.processInfo.environment["PHOTONZ_MODELER_PERF_DUMP"],
            let tiff = small.tiffRepresentation {
-            try? tiff.write(to: URL(fileURLWithPath: "\(dump)/patterned-interior.tiff"))
+            try? tiff.write(to: URL(fileURLWithPath: "\(dump)/\(name).tiff"))
         }
         let seen = Self.drawnShare(small)
         #expect(seen > 0.6, "the panels cover \(seen) of the picture")
-        print(String(format: "[perf] modelling view, Textured, %d triangles, 20 patterned materials, 2030x1736 4x MSAA orbit: frame median %.2fms, 95th %.2fms",
-                     made.triangles, frames[frames.count / 2], frames[frames.count * 95 / 100]))
+        print(String(format: "[perf] modelling view, Textured, %d triangles, %@, 2030x1736 4x MSAA orbit: frame median %.2fms, 95th %.2fms",
+                     made.triangles, name, frames[frames.count / 2], frames[frames.count * 95 / 100]))
     }
 }
