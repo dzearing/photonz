@@ -458,6 +458,15 @@ extension EditorState {
         case .modelerMakeSharp: modeler?.softenPicked(nil)
         case .modelerPositionPattern: modeler.map { $0.setPositioningPattern(!$0.positioningPattern) }
         case .modelerShell: modeler?.shell(call.amount("thickness"))
+        case .modelerEditPart:
+            if let modeler, let id = modeler.commandPart(call.word("part")) { modeler.enter(id) }
+        case .modelerShowOnlyThis:
+            if let modeler, let id = modeler.commandPart(call.word("part")), let layerID = modeler.layerID {
+                soloModelPart(layerID, id)
+            }
+        case .modelerSetHinge:
+            guard let modeler, let id = modeler.commandPart(call.word("part")) else { break }
+            modeler.hingeCommand(id, from: call.word("from"), to: call.word("to"), swing: call.amount("swing"))
         case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerCutPanel, .modelerPutPanelsBack,
              .modelerSoftenEdge:
             if let command = Self.skinCommand(call) { modeler?.runSkin(command) }
@@ -825,6 +834,9 @@ extension EditorState {
         case .modelerMakeSharp: return modeler?.pickedSoftening != nil
         case .modelerPositionPattern: return modeler?.canPositionPattern ?? false
         case .modelerShell: return modeler?.session.shellFaces != nil
+        case .modelerEditPart, .modelerShowOnlyThis, .modelerSetHinge:
+            guard let modeler, let id = modeler.commandPart(call.word("part")) else { return false }
+            return modeler.partTree.isEditable(id) || call.id == .modelerShowOnlyThis
         case .modelerSurface, .modelerTrim, .modelerJoin, .modelerSeparate, .modelerMeet, .modelerCutPanel, .modelerPutPanelsBack,
              .modelerSoftenEdge:
             guard let command = Self.skinCommand(call) ?? (call.id == .modelerMeet ? .meetTangent : nil) else { return false }

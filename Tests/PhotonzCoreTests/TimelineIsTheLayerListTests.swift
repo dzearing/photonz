@@ -80,4 +80,19 @@ struct TimelineIsTheLayerListTests {
         #expect(!FeatureCatalog.flags(for: .current)
             .contains { $0.name == FeatureCatalog.timelineIsTheLayerListFlag })
     }
+
+    // MARK: - Modelling a model with parts
+
+    /// The timeline cannot nest a model's parts, so while one is modelled the
+    /// list comes back with the parts under the model, timeline or not
+    /// (`a-person-can-find-open-and-work-a-model-s-parts`).
+    @Test func modellingAModelWithPartsKeepsTheListUnderAnOpenTimeline() {
+        #expect(TimelineIsTheLayerList.showsLayersList(isOn: true, documentHasTime: true, isTimelineOpen: true,
+                                                       modellingParts: true))
+        #expect(TimelineIsTheLayerList.sections(["layers", "modelerPick"], isOn: true, documentHasTime: true,
+                                                isTimelineOpen: true, modellingParts: true) == ["layers", "modelerPick"])
+        // A model with no parts has nothing to list: the timeline still is it.
+        #expect(!TimelineIsTheLayerList.showsLayersList(isOn: true, documentHasTime: true, isTimelineOpen: true,
+                                                        modellingParts: false))
+    }
 }

@@ -66,6 +66,9 @@ final class ModelerController {
     /// The parts Move last copied with Option, so x5 or /5 typed after it
     /// makes more of them.
     @ObservationIgnored var lastPartCopy: PartCarry?
+    /// Set Hinge under way on a part or group: the next two clicks in the
+    /// viewport on its edges hinge it (`ModelerController+Hinge.swift`).
+    var hingeSetting: ModelerHingeSetting?
 
     init(editor: EditorState, layerID: UUID?, body: ModelerBody, guides: [ModelerGuide] = [], colorHex: String,
          settings: ModelerViewSettings) {
@@ -1117,6 +1120,11 @@ final class ModelerController {
         }
         // Set Size's distance, and Delete on a picked blueprint.
         if blueprintKey(event) { return true }
+        // Escape drops Set Hinge before anything else.
+        if hingeSetting != nil, event.keyCode == 53 {
+            cancelHinge()
+            return true
+        }
         // Return, Enter or Escape ends Position Pattern before anything else.
         if positioningPattern, [36, 76, 53].contains(event.keyCode) {
             setPositioningPattern(false)

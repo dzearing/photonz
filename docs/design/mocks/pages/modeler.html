@@ -339,6 +339,35 @@
     </div>
   </div>
 
+  <div class="md-h3">A big model's parts: found by name, hinged and swung by hand</div>
+  <div class="caption">
+    <div class="c"><div class="lab">Still one list</div><p>A model of hundreds of parts (an agent's car) keeps its parts under the model in <b>Layers</b>, on a picture or a video alike: while it is modelled the Layers list stays in the panel even under an open timeline, which cannot nest parts. Past 40 rows the list opens <b>folded to its groups</b> by name; past a dozen the list's own find field reads <b>Find a part</b>.</p></div>
+    <div class="c"><div class="lab g2">Find, then pick</div><p>Typing shows only the parts whose name holds it and the groups round them, opened to them, with the count under the list (1 of 347). A part picked in the viewport opens the groups round its row and scrolls it into view.</p></div>
+    <div class="c"><div class="lab g2">Set Hinge, then Swing</div><p>On a part or group's right-click menu, and in Properties: click two points on its edge (a corner is taken when near it; a smooth skin takes the point clicked). The hinge is kept on the part and drawn as an accent line while it is picked. <b>Swing</b> turns it about the hinge, one undo step; positive opens anticlockwise seen from the second point, as the agent's key_part does. 0 shuts it.</p></div>
+  </div>
+  <div class="md-parts">
+    <div class="md-plist" aria-label="Layers while modelling a car of 347 parts, after typing door l">
+      <div class="md-prow" style="padding:4px 8px;background:rgba(255,255,255,.06)"><span class="nm" style="color:var(--dim)">⌕ door l</span><span class="n">✕</span></div>
+      <div class="md-prow sel"><span class="tw">▾</span><i class="ic ic-cube"></i><span class="nm">Sports car</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:24px"><span class="tw">▾</span><i class="ic ic-folder"></i><span class="nm">Body</span><span class="n">7</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="padding-left:40px"><span class="tw">▾</span><i class="ic ic-folder"></i><span class="nm">Doors</span><span class="n">2</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow sel" style="padding-left:56px"><span class="tw">▸</span><i class="ic ic-folder"></i><span class="nm">Door L</span><span class="n" title="Hinged">⟂</span><span class="n">8</span><i class="ic ic-lock"></i><i class="ic ic-eye"></i></div>
+      <div class="md-prow" style="justify-content:flex-end"><span class="n">1 of 347</span></div>
+    </div>
+    <div>
+      <div class="md-pnote" style="margin-bottom:8px"><b>The list before typing</b>: Sports car ▸ Body 7, Cockpit 3, Wheels 4, Power 3, Running 9, Chassis 20, each folded.</div>
+      <div class="md-pnote" style="margin-bottom:6px"><b>Properties with Door L picked</b></div>
+      <div class="md-plist" style="max-width:300px" aria-label="Properties: Hinge section">
+        <div class="md-prow"><span class="nm" style="font-weight:600">Hinge</span><span class="n">Door L</span></div>
+        <div class="md-prow"><span class="nm" style="color:var(--dim)">Hinge</span><span>Set</span><span class="md-chip" style="margin-left:8px">Move Hinge…</span></div>
+        <div class="md-prow"><span class="nm" style="color:var(--dim)">Swing</span><span class="md-chip">-40 °</span></div>
+      </div>
+      <div class="md-pnote" style="margin-top:10px">While Set Hinge waits the row reads <b>Click point 1</b>, then <b>Click point 2</b>, with Cancel beside it; Esc cancels too. A cross marks the first point.</div>
+      <div class="md-pnote" style="margin-top:14px"><b>The part row's right-click menu</b>: Edit Part · Rename · Visible ✓ · Show Only This | Group · Ungroup (on a group) · Set Hinge… | Make Component · Make Unique | Delete. The Layer row's own words (Rename, Visible, Group, Delete).</div>
+      <div class="md-pnote" style="margin-top:14px"><b>Controls on screen, default state</b>: none added on a small model. The find field and the Hinge section appear only when there is something for them (a long list, a part picked).</div>
+    </div>
+  </div>
+
   <div class="md-h3">The header's four menus, drawn open</div>
   <div class="md-specs" id="mdSpecs"></div>
 

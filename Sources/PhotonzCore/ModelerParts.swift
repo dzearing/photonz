@@ -81,6 +81,10 @@ public struct ModelerPart: Hashable, Codable, Sendable, Identifiable {
     /// door's hinge. Nil is the middle of its bounds, upright, written here
     /// when it is first keyed.
     public var pivot: ModelerPartPivot?
+    /// How far it stands swung open about its hinge, in degrees, as a person
+    /// set it in the modelling view (`ModelerPartHinge.swift`): its bodies
+    /// are turned that far. Nil is shut, as built.
+    public var swing: Double?
 
     public init(id: UUID = UUID(), name: String, body: ModelRef) {
         self.id = id

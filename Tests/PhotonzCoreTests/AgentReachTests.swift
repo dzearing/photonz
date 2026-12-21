@@ -630,6 +630,7 @@ struct AgentReachTests {
     static let rowTable = """
         AgentsSettingsSection.swift › row (right-click) :: "Copy Setup Command" | leftOut: ask
         EditorState+SolidPlacement.swift › placeSolidRows :: sit | command: sit_on_floor
+        ModelPartRows.swift › partRow (right-click) :: MenuToggleNames.layerVisible | model_solid.arrange
         EditorState+SolidPlacement.swift › placeSolidRows :: PlacementAction.frameToFit.title | command: frame_to_fit
         EditorState+SolidFaces.swift › putOnFaceRows :: face.title | set_model.surface
         EditorState+SolidFaces.swift › putOnFaceRows :: "Nothing" | set_model.show

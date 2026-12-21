@@ -95,7 +95,7 @@ extension EditorState {
     /// is typed in it, so a flag switched off mid-session cannot leave a
     /// window stuck showing a filtered list.
     var isSearchingLayers: Bool {
-        Experiments.shared.findALayerEnabled && !LayerSearch.normalized(layerSearchQuery).isEmpty
+        Experiments.shared.findALayerEnabled && !modellingParts && !LayerSearch.normalized(layerSearchQuery).isEmpty
     }
 
     /// How many layers there are altogether to search, which is the second
@@ -180,7 +180,22 @@ extension EditorState {
     var timelineStandsInForTheLayersList: Bool {
         !TimelineIsTheLayerList.showsLayersList(isOn: Experiments.shared.timelineIsTheLayerListEnabled,
                                                 documentHasTime: documentHasTime,
-                                                isTimelineOpen: motionStripPhase == .open)
+                                                isTimelineOpen: motionStripPhase == .open,
+                                                modellingParts: modellingParts)
+    }
+
+    /// What the find field holds while a model with parts is modelled: it
+    /// finds a part then, not a layer (`ModelPartRows`). Empty otherwise.
+    var partSearchQuery: String {
+        guard Experiments.shared.findALayerEnabled, modellingParts else { return "" }
+        return layerSearchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// A model with parts is open in the modelling view: the panel keeps its
+    /// layers list to hold them, timeline or not.
+    var modellingParts: Bool {
+        guard let modeler, let layerID = modeler.layerID else { return false }
+        return !modelParts(layerID).isEmpty
     }
 
     /// The twist-open control on a group row.

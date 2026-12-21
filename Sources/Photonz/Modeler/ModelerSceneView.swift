@@ -336,6 +336,7 @@ final class ModelerStage {
         }
 
         drawGuides(session)
+        drawHinge()
         drawBlueprints()
 
         // The edge the eraser would take, in the redline red.
@@ -643,6 +644,20 @@ final class ModelerStage {
                 draftNode.addChildNode(node)
             }
         }
+    }
+
+    /// The picked part's hinge as an accent line along it, and, while Set
+    /// Hinge waits for its second click, a cross on the first point.
+    private func drawHinge() {
+        guard let run = controller.hingeRun else { return }
+        if run.count == 1, let p = run.first {
+            let k = controller.camera(of: controller.pointerPane ?? controller.activePane).distance * 0.015
+            let cross = [[p - Vec3(k, 0, 0), p + Vec3(k, 0, 0)], [p - Vec3(0, k, 0), p + Vec3(0, k, 0)],
+                         [p - Vec3(0, 0, k), p + Vec3(0, 0, k)]]
+            if let node = Self.lines(cross, colour: .controlAccentColor, onTop: true) { draftNode.addChildNode(node) }
+            return
+        }
+        if let node = Self.lines([run], colour: .controlAccentColor, onTop: true) { draftNode.addChildNode(node) }
     }
 
     static func plane(of draft: ModelerDraft) -> (Int?, ModelerPlane)? {
@@ -983,6 +998,12 @@ final class ModelerSceneNSView: SCNView {
         // Set Size takes its two clicks on the blueprint, whatever is in hand.
         if controller.sizing != nil {
             controller.sizingClick(ray(p))
+            return
+        }
+        // Set Hinge takes its two clicks on the part's edges, whatever is in
+        // hand (`ModelerController+Hinge.swift`); Control still orbits.
+        if controller.hingeSetting != nil, !event.modifierFlags.contains(.control) {
+            _ = controller.hingeClick(ray(p))
             return
         }
         // Position Pattern: a press on a patterned face carries its pattern.

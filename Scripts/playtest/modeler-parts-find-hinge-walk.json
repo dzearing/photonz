@@ -1,0 +1,278 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-parts-find-hinge-walk",
+ "seed": "A person finds a model's part by name and hinges it by hand (task a-person-can-find-open-and-work-a-model-s-parts). A house of 15 rows built by model_solid on a video, timeline open, Next defaults with no flag changed. Layer > Model a Solid keeps Layers in the panel with the parts under the model; door typed in Find a part shows Ground Floor and Door (1 of 15); the Door row picks it; Properties > Hinge > Set Hinge, two clicks on the door's left edge set the hinge; Swing -90 opens it; Cmd Z twice takes the swing and then the hinge back.",
+ "setup": {
+  "timelineOpen": true,
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blankVideo"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "action",
+   "action": "videoPause"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Floor\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 0.2}], \"name\": \"House\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall North\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, -1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall South\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall East\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Wall West\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.5}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Door\", \"group\": \"Ground Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 2.025], \"width\": 0.9, \"height\": 0.05}, {\"pushPull\": \"last\", \"distance\": 2.0}, {\"move\": \"last\", \"by\": [0, 0.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Upper Slab\", \"group\": \"Upper Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6, \"height\": 4}, {\"pushPull\": \"last\", \"distance\": 0.2}, {\"move\": \"last\", \"by\": [0, 2.7, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Upper Wall North\", \"group\": \"Upper Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, -1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.3}, {\"move\": \"last\", \"by\": [0, 2.9, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Upper Wall South\", \"group\": \"Upper Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 1.9], \"width\": 6, \"height\": 0.2}, {\"pushPull\": \"last\", \"distance\": 2.3}, {\"move\": \"last\", \"by\": [0, 2.9, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Upper Wall East\", \"group\": \"Upper Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.3}, {\"move\": \"last\", \"by\": [0, 2.9, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Upper Wall West\", \"group\": \"Upper Floor\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [-2.9, 0, 0], \"width\": 0.2, \"height\": 3.6}, {\"pushPull\": \"last\", \"distance\": 2.3}, {\"move\": \"last\", \"by\": [0, 2.9, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"part\": \"Roof Slab\", \"group\": \"Roof\", \"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 6.6, \"height\": 4.6}, {\"pushPull\": \"last\", \"distance\": 0.25}, {\"move\": \"last\", \"by\": [0, 5.2, 0], \"whole\": true}], \"layer\": \"$picked\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "expect",
+   "row": "Ground Floor",
+   "present": true
+  },
+  {
+   "do": "describe",
+   "stage": "1-parts",
+   "note": "a video with the timeline open: Layers stays in the panel while the house of 15 rows is modelled, its parts under it, with Find a part above"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-parts"
+  },
+  {
+   "do": "focus",
+   "field": "Find a part"
+  },
+  {
+   "do": "type",
+   "text": "door"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "field": "Search count",
+   "reads": "1 of 15"
+  },
+  {
+   "do": "press",
+   "control": "Door"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Hinge",
+   "reads": "None"
+  },
+  {
+   "do": "describe",
+   "stage": "2-found",
+   "note": "door typed: Ground Floor and Door alone; Door picked, Properties shows Hinge None"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-found"
+  },
+  {
+   "do": "press",
+   "control": "Set Hinge"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Hinge",
+   "reads": "Click point 1"
+  },
+  {
+   "do": "click",
+   "at": [
+    -0.45,
+    0.2,
+    2.05
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Hinge",
+   "reads": "Click point 2"
+  },
+  {
+   "do": "click",
+   "at": [
+    -0.45,
+    2.2,
+    2.05
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Hinge",
+   "reads": "Set"
+  },
+  {
+   "do": "focus",
+   "field": "Swing"
+  },
+  {
+   "do": "type",
+   "text": "-90"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Swing",
+   "reads": "-90°"
+  },
+  {
+   "do": "describe",
+   "stage": "3-swung",
+   "note": "Set Hinge, two clicks on the door's left edge, Swing -90: the door stands open on its hinge, drawn as an accent line"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-swung"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Swing",
+   "reads": "0°"
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "expect",
+   "field": "Modeler Hinge",
+   "reads": "None"
+  },
+  {
+   "do": "describe",
+   "stage": "4-undone",
+   "note": "two undos: the swing, then the hinge"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-undone"
+  }
+ ]
+}

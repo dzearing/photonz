@@ -312,6 +312,9 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerShowGuides = "modeler_show_guides"
     case modelerShowBlueprints = "modeler_show_blueprints"
     case modelerHideRestOfModel = "modeler_hide_rest_of_model"
+    case modelerEditPart = "modeler_edit_part"
+    case modelerShowOnlyThis = "modeler_show_only_this"
+    case modelerSetHinge = "modeler_set_hinge"
     case modelerAddBlueprint = "modeler_add_blueprint"
     case modelerDelete = "modeler_delete"
     case modelerDeleteGuides = "modeler_delete_guides"
@@ -557,6 +560,9 @@ public enum AppCommandTable {
     private static let aVideo = "a video"
     private static let clipInHand = "a clip picked, or under the playhead"
     private static let layersPicked = "one or more layers picked"
+    private static let partPicked = "one part or group of a model picked whole in the modelling view"
+    private static let partOption = AppCommandArgument(
+        "part", .text, "The part or group, by name; left out, the one picked whole.")
     private static let cutInHand = "a cut picked, or the cut at the playhead on the clip in hand"
     private static let marked = "an in and an out set"
     private static let musicUnderClips = "music with a beat heard in it, under clips to cut"
@@ -965,6 +971,19 @@ public enum AppCommandTable {
             make(.frameSelection, "Frame Selection", layer, .layers, needs: layersPicked, picks: .layers),
             make(.makeComponent, "Make Component", layer, .layers, needs: "one group picked", picks: .layers),
             make(.makeUnique, "Make Unique", layer, .layers, needs: "a component copy picked", picks: .layers),
+            // A model's parts while it is modelled, the part row's right-click
+            // rows (`ModelPartRows`, `ModelerPartHinge.swift`).
+            make(.modelerEditPart, "Edit Part", layer, .layers, needs: partPicked,
+                 options: [partOption], also: ["Enter Part", "Open Part", "Edit Group", "Step Into"]),
+            make(.modelerShowOnlyThis, "Show Only This", layer, .layers, needs: partPicked,
+                 options: [partOption], also: ["Solo Part", "Isolate", "Show All Parts"]),
+            make(.modelerSetHinge, "Set Hinge\u{2026}", layer, .layers, needs: partPicked,
+                 options: [partOption,
+                           .init("from", .text, "The hinge's first point, \"x, y, z\" in metres. With to, sets the hinge at once; left out, the next two clicks in the viewport set it."),
+                           .init("to", .text, "The hinge's second point, \"x, y, z\" in metres. A turn is anticlockwise seen from this end."),
+                           .init("swing", .amount(minimum: -360, maximum: 360),
+                                 "Degrees open about the hinge (Properties > Hinge > Swing): the part's bodies turn there, one undo step. 0 shuts it.")],
+                 also: ["Hinge", "Pivot", "Swing", "Open Door", "Hinge Edge", "Set Pivot"]),
             make(.align, "Align", "Layer > Align", .layers, needs: layersPicked, picks: .layers,
                  options: [.init("edge", .choice(LayerAlignment.allCases.map(\.rawValue)),
                                  "Which edges or centres line up.", required: true)]),

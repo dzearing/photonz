@@ -1788,14 +1788,16 @@ struct InspectorPanel: View {
         TimelineIsTheLayerList.sections(sections.map(\.rawValue),
                                         isOn: Experiments.shared.timelineIsTheLayerListEnabled,
                                         documentHasTime: editorState.documentHasTime,
-                                        isTimelineOpen: editorState.motionStripPhase == .open)
+                                        isTimelineOpen: editorState.motionStripPhase == .open,
+                                        modellingParts: editorState.modellingParts)
             .compactMap(InspectorSectionID.init(rawValue:))
     }
 
     private var showsLayersList: Bool {
         TimelineIsTheLayerList.showsLayersList(isOn: Experiments.shared.timelineIsTheLayerListEnabled,
                                                documentHasTime: editorState.documentHasTime,
-                                               isTimelineOpen: editorState.motionStripPhase == .open)
+                                               isTimelineOpen: editorState.motionStripPhase == .open,
+                                               modellingParts: editorState.modellingParts)
     }
 
     /// In a document with time, the saved order with what the picked layer is

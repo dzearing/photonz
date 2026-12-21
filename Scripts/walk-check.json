@@ -242,6 +242,11 @@
       "walk": "ask-stops-a-running-request-walk",
       "surface": "Ask",
       "why": "Stopping an Ask request part way."
+    },
+    {
+      "walk": "modeler-parts-find-hinge-walk",
+      "surface": "Modeler",
+      "why": "A model's parts worked by a person: found by name in Layers under an open timeline, picked, hinged with two clicks and swung, then undone."
     }
   ]
 }

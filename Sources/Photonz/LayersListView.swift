@@ -625,6 +625,18 @@ struct LayersListView: View {
         return modeler.partRowsHeight
     }
 
+    /// Brings a span of the list (a model's part row) into view, the
+    /// shortest move that shows it whole; nothing when it already shows.
+    private func revealSpan(_ span: ClosedRange<CGFloat>, viewport: CGFloat) {
+        let offset = scroll.offset
+        guard span.lowerBound < offset || span.upperBound > offset + viewport else { return }
+        let target = max(0, span.lowerBound < offset ? span.lowerBound - 8 : span.upperBound - viewport + 8)
+        scroll.offset = target
+        withAnimation(.easeInOut(duration: Self.followDuration)) {
+            scrollPosition.scrollTo(y: target)
+        }
+    }
+
     /// Brings a picked row into view, or leaves the list exactly where it is.
     ///
     /// The arithmetic is `LayerListMetrics.revealOffset` and the rules are
@@ -795,7 +807,8 @@ struct LayersListView: View {
                 // (`ModelPartRows`): one list, not a second outliner.
                 if let modeler = editorState.modeler, modeler.layerID == display.id,
                    !modeler.partTree.isEmpty {
-                    ModelPartRows(controller: modeler, depth: display.row.depth)
+                    ModelPartRows(controller: modeler, depth: display.row.depth,
+                                  reveal: { span in revealSpan(span, viewport: viewport) })
                 }
             }
             // The Canvas pseudo-layer: pinned at the very bottom (beneath the
@@ -917,15 +930,22 @@ struct LayersListView: View {
     /// for is exactly what can be seen: a piece of text nobody renamed is
     /// found by the words it holds.
     @ViewBuilder private var findField: some View {
+        // While a model with parts is modelled it finds a part instead, and
+        // shows once the parts would scroll (`ModelPartRows`).
+        let parts = editorState.modellingParts ? editorState.modeler?.partTree.all.count ?? 0 : 0
         if Experiments.shared.findALayerEnabled,
            editorState.searchableLayerCount > Self.findFieldAppearsOver
+            || parts > Self.findFieldAppearsOver
             || !editorState.layerSearchQuery.isEmpty {
             @Bindable var editor = editorState
             HStack(spacing: 5) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
-                TextField("Find a layer", text: $editor.layerSearchQuery)
+                // While a model with parts is modelled it finds a part, and
+                // says so in its prompt.
+                TextField("Find a layer", text: $editor.layerSearchQuery,
+                          prompt: Text(editorState.modellingParts ? "Find a part" : "Find a layer"))
                     .textFieldStyle(.plain)
                     .font(.caption)
                     .focused($findFieldFocused)
@@ -939,7 +959,7 @@ struct LayersListView: View {
                                        editor.layerSearchQuery = ""
                                        findFieldFocused = false
                                    })
-                    .playtestField("Find a layer")
+                    .playtestField(editorState.modellingParts ? "Find a part" : "Find a layer")
                 if !editorState.layerSearchQuery.isEmpty {
                     Button { editor.layerSearchQuery = "" } label: {
                         // quiet on purpose: the Mac's own search field draws its clear button
@@ -966,7 +986,22 @@ struct LayersListView: View {
     /// exactly the same, and the second one is the one that means you typed
     /// the wrong thing.
     @ViewBuilder private func searchCount(showing: Int) -> some View {
-        if editorState.isSearchingLayers {
+        if let modeler = editorState.modeler, !editorState.partSearchQuery.isEmpty {
+            // Parts found, of every part and group the model holds.
+            let tree = modeler.partTree
+            let query = editorState.partSearchQuery
+            let found = tree.all.filter { $0.name.range(of: query, options: .caseInsensitive) != nil }.count
+            let words = "\(found) of \(tree.all.count)"
+            Text(words)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.leading, EditorChromeLayout.panelEdgeInset)
+                .panelEdgePadding()
+                .padding(.top, 4)
+                .panelReadout(words)
+                .playtestField("Search count")
+        } else if editorState.isSearchingLayers {
             let all = editorState.searchableLayerCount
             // While the words in a freshly separated screenshot are still being
             // read, "0 of 142" is a wrong answer given a second early: the

@@ -6,16 +6,26 @@ import SwiftUI
 /// row while it is being modelled (`ModelerParts.swift`). One list, not a
 /// second outliner: the rows wear the Layers list's twist, indent, eye and
 /// padlock, and do what a layer row does. A click picks the part in the
-/// viewport (and a part picked there lights its row), a double click steps
-/// into it, a double click on the name renames, the eye hides it and Option
-/// click on the eye shows it alone, as in Photoshop. Its right-click menu
-/// (Edit Part, Show Only This, Make Component) waits for its menu bar rows.
+/// viewport (and a part picked there lights its row, the groups round it
+/// opened and the list scrolled to it), a double click steps into it, a
+/// double click on the name renames, the eye hides it and Option click on
+/// the eye shows it alone, as in Photoshop. A big model opens folded to its
+/// groups, and the Layers list's find field finds a part by name
+/// (`ModelerPartHinge.swift`). Right click: Edit Part, Rename, Visible,
+/// Show Only This, Group, Set Hinge, the component rows, Delete.
 struct ModelPartRows: View {
     let controller: ModelerController
     @Environment(EditorState.self) private var editorState
     /// The depth of the model's own row, so the parts sit one in from it.
     let depth: Int
-    @State private var shut: Set<UUID> = []
+    /// Scrolls the list to show a span of it, in the list's own points
+    /// (`LayersListView`): how a row picked in the viewport comes into view.
+    var reveal: ((ClosedRange<CGFloat>) -> Void)?
+    /// The groups folded; nil until the list first shows, when a big model
+    /// starts folded to its groups (`ModelerPartTree.foldedAtFirst`).
+    @State private var folded: Set<UUID>?
+    /// Where the rows start in the list's own points, for `reveal`.
+    @State private var top: CGFloat = 0
     @State private var renaming: UUID?
     @State private var draft = ""
     @FocusState private var nameFocused: Bool
@@ -26,6 +36,15 @@ struct ModelPartRows: View {
     @State private var spot: ModelerPartDrop?
 
     static let space = "modelPartRows"
+
+    /// The groups folded now.
+    private func shut(_ tree: ModelerPartTree) -> Set<UUID> { folded ?? tree.foldedAtFirst }
+
+    private func toggle(_ id: UUID, _ tree: ModelerPartTree) {
+        var now = shut(tree)
+        if now.contains(id) { now.remove(id) } else { now.insert(id) }
+        folded = now
+    }
 
     var body: some View {
         let tree = controller.partTree
@@ -39,6 +58,22 @@ struct ModelPartRows: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
             if abs(controller.partRowsHeight - height) > 0.5 { controller.partRowsHeight = height }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(LayersListView.stackSpace)).minY } action: { top = $0 }
+        // A part picked in the viewport: the groups round it open and the
+        // list comes to its row.
+        .onChange(of: controller.pickedParts) { _, picked in
+            guard let id = picked.last else { return }
+            let tree = controller.partTree
+            let opened = tree.opening(shut(tree), toShow: id)
+            if opened != shut(tree) { folded = opened }
+            DispatchQueue.main.async { scrollTo(id) }
+        }
+    }
+
+    /// Asks the list to bring the row `id` into view, once it is laid out.
+    private func scrollTo(_ id: UUID) {
+        guard let frame = frames[id], let reveal else { return }
+        reveal((top + frame.minY)...(top + frame.maxY))
     }
 
     // MARK: Dragging a row to regroup it
@@ -84,7 +119,7 @@ struct ModelPartRows: View {
                       let landed = spot(for: part, at: drag.location.y, tree: tree) else { return }
                 let ids = carried(part)
                 if editorState.dropModelParts(layerID, ids, at: landed) {
-                    if case .into(let g) = landed { shut.remove(g) }
+                    if case .into(let g) = landed { folded = shut(tree).subtracting([g]) }
                     controller.pickParts(ids)
                 }
             }
@@ -105,16 +140,11 @@ struct ModelPartRows: View {
         }
     }
 
+    /// The rows drawn: folded as the person left them, or only what the
+    /// Layers list's find field names and the groups round it.
     private func rows(_ tree: ModelerPartTree) -> [(part: ModelerPart, depth: Int)] {
-        var out: [(ModelerPart, Int)] = []
-        func walk(_ list: [ModelerPart], _ d: Int) {
-            for row in list {
-                out.append((row, d))
-                if let kids = row.children, !shut.contains(row.id) { walk(kids, d + 1) }
-            }
-        }
-        walk(tree.rows, depth + 1)
-        return out.map { (part: $0.0, depth: $0.1) }
+        tree.visibleRows(folded: shut(tree), filter: editorState.partSearchQuery)
+            .map { (part: $0.part, depth: $0.depth + depth + 1) }
     }
 
     private func partRow(_ part: ModelerPart, depth: Int, tree: ModelerPartTree) -> some View {
@@ -123,16 +153,23 @@ struct ModelPartRows: View {
         let shown = !part.isHidden
         return HStack(spacing: 8) {
             if part.isGroup {
+                // Open when its rows are showing: folded, or a find that
+                // shows none of them, reads shut.
+                let isShut = editorState.partSearchQuery.isEmpty
+                    ? shut(tree).contains(part.id)
+                    : !tree.visibleRows(folded: shut(tree), filter: editorState.partSearchQuery)
+                        .contains { row in part.children?.contains { $0.id == row.part.id } ?? false }
                 Button {
-                    if shut.contains(part.id) { shut.remove(part.id) } else { shut.insert(part.id) }
+                    toggle(part.id, tree)
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 9, weight: .semibold))
-                        .rotationEffect(.degrees(shut.contains(part.id) ? 0 : 90))
+                        .rotationEffect(.degrees(isShut ? 0 : 90))
                         .frame(width: 12)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .playtestControl(shut.contains(part.id) ? "Open Group" : "Close Group", detail: part.name)
+                .playtestControl(isShut ? "Open Group" : "Close Group", detail: part.name)
             } else {
                 Color.clear.frame(width: 12, height: 1)
             }
@@ -169,6 +206,12 @@ struct ModelPartRows: View {
                     .fill(ComponentGlyph.color)
                     .frame(width: 12, height: 12)
                     .panelHelp("A component: its copies change together")
+            }
+            if part.pivot != nil {
+                Image(systemName: "door.left.hand.open")
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                    .panelHelp("Hinged")
             }
             Spacer(minLength: 4)
             if part.isGroup {
@@ -227,20 +270,37 @@ struct ModelPartRows: View {
         // The row's verbs, the Layer menu's own rows on the part (picked
         // first, as a right click on a layer row picks it).
         .contextMenu {
+            Button("Edit Part") { controller.enter(part.id) }
+                .disabled(!tree.isEditable(part.id))
+            Button("Rename") { beginRename(part) }
+            Toggle(MenuToggleNames.layerVisible, isOn: Binding(
+                get: { !part.isHidden },
+                set: { shown in
+                    if let layerID = controller.layerID { editorState.setModelPartHidden(layerID, part.id, !shown) }
+                }))
+            Button("Show Only This") {
+                if let layerID = controller.layerID { editorState.soloModelPart(layerID, part.id) }
+            }
+            Divider()
+            Button("Group") { rowCommand(part) { $0.makeGroup() } }
+                .disabled(!tree.isEditable(part.id))
+            if part.isGroup {
+                Button("Ungroup") { rowCommand(part) { $0.ungroup() } }
+            }
+            Button("Set Hinge…") { controller.beginHinge(part.id) }
+                .disabled(!tree.isEditable(part.id))
+            Divider()
             Button("Make Component") { rowCommand(part) { $0.makeComponent() } }
                 .disabled(tree.isComponent(part.id))
             Button("Make Unique") { rowCommand(part) { $0.makeUnique() } }
                 .disabled(!tree.holdsComponent(part.id))
-            if part.isGroup {
-                Button("Ungroup") { rowCommand(part) { $0.ungroup() } }
-            }
             Divider()
             Button("Delete", role: .destructive) { rowCommand(part) { $0.deletePicked(); return true } }
                 .disabled(!tree.isEditable(part.id))
         }
         .playtestTarget(part.name, kind: .row,
                         detail: [part.isGroup ? "group" : "part", picked ? "picked" : nil, open ? "open" : nil,
-                                 shown ? nil : "hidden"].compactMap { $0 }.joined(separator: ", "))
+                                 shown ? nil : "hidden", part.pivot != nil ? "hinged" : nil].compactMap { $0 }.joined(separator: ", "))
     }
 
     /// A right-click row's command on `part`: picked first unless it

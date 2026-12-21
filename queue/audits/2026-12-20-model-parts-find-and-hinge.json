@@ -1,0 +1,49 @@
+{
+  "feature": "A model's parts found, picked and hinged from the window",
+  "epic": "modeling",
+  "summary": "While a model with parts is open in the modelling view, Layers stays in the panel (even on a video with the timeline open) with the parts under the model. A big model opens folded to its groups, Find a part finds one by name, and a picked part or group can be given a hinge with two clicks and swung open by degrees, one undo step each.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on the sports car an agent built (347 part rows, a video) and on a 15-row house built in the walk modeler-parts-find-hinge-walk.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open a video with a model built of parts (the sports car), pick the model and choose Layer > Model a Solid.",
+      "shot": "2026-12-20-model-parts-car-1-parts-folded-sc.png"
+    },
+    {
+      "do": "In Layers, click Find a part and type door l: Body, Doors and Door L remain, with 1 of 347 under the list.",
+      "shot": "2026-12-20-model-parts-car-2-found-sc.png"
+    },
+    {
+      "do": "Click the Door L row: the door is picked and Properties shows Hinge, None, Set Hinge…"
+    },
+    {
+      "do": "Click Set Hinge…, then click two points along the door's front edge in the viewport.",
+      "shot": "2026-12-20-model-parts-car-4-hinged-sc.png"
+    },
+    {
+      "do": "Type -40 in Swing and press Return: the door swings open about that line.",
+      "shot": "2026-12-20-model-parts-car-5-swung-sc.png"
+    },
+    {
+      "do": "Press Cmd Z twice: the door shuts, then the hinge goes.",
+      "shot": "2026-12-20-model-parts-house-4-undone-sc.png"
+    },
+    {
+      "do": "Right-click any part row: Edit Part, Rename, Visible, Show Only This, Group, Set Hinge…, Make Component, Make Unique, Delete."
+    }
+  ],
+  "evaluate": [
+    "Before, on the car (a video), the modelling view's panel showed only Properties: no list of parts at all, and a click on the door in the viewport picked the whole Body. Now it is two clicks and a word (the find field, then the Door L row), or three clicks by the twists (Body, Doors, Door L). Is that quick enough on a 347 part model?",
+    "Is two clicks on the edge, with the ends taken when you click near them, a natural way to say where a hinge runs?",
+    "Is a typed Swing in degrees enough, or do you want to drag a turn handle in the viewport?",
+    "Should the Layers list stay above the timeline while modelling a video, or would you rather the parts list live somewhere else there?"
+  ],
+  "rough": [
+    "Before this change the part row's right-click menu had only Make Component, Make Unique, Ungroup (on a group) and Delete; it now has Edit Part and Show Only This as well, plus Rename, Visible, Group and Set Hinge… in the Layer row's words. Hide is the Layer row's Visible checkmark (MenuToggleNames), which the task's checklist asked to match.",
+    "Swing turns the part's bodies in the model (as Rotate would) and remembers how far it is open, so timeline keys turn it from where it stands. A door swung open here and then keyed from 0 opens further. The timeline keying of parts is the open task animate-inside-a-3d-model-on-the-timeline-parts.",
+    "There is no turn handle in the viewport yet, only the Swing field. The acceptance allowed either; a handle is a nice-to-have, kept in this task's log.",
+    "A smooth door skin has no edges, so a click on it takes the point on its surface. On the car the two hinge points land on the door's outer skin, which is close to, but not exactly on, the shut line.",
+    "The mock page pages/modeler.html gained the section 'A big model's parts: found by name, hinged and swung by hand' in this task, and the app matches it.",
+    "No model-eval brief uses the new modeler_set_hinge command: the eval reads only model_solid's answers, so a brief would need the harness to read the model after run_command. Logged on this task."
+  ]
+}

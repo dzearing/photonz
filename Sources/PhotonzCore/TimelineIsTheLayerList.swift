@@ -29,18 +29,21 @@ public enum TimelineIsTheLayerList {
     ///   - documentHasTime: the document has a length, so it has a timeline.
     ///   - isTimelineOpen: the timeline is on screen rather than folded down
     ///     to the one row it leaves behind.
+    ///   - modellingParts: a model with parts is open in the modelling view.
+    ///     The timeline cannot nest its parts, so the list stays to hold them.
     public static func showsLayersList(isOn: Bool, documentHasTime: Bool,
-                                       isTimelineOpen: Bool) -> Bool {
-        !(isOn && documentHasTime && isTimelineOpen)
+                                       isTimelineOpen: Bool, modellingParts: Bool = false) -> Bool {
+        modellingParts || !(isOn && documentHasTime && isTimelineOpen)
     }
 
     /// The panel's sections with the layers list taken out where the timeline
     /// stands in for it, keeping the rest in their order. Nothing else is ever
     /// removed: this rule is about one list and only that list.
     public static func sections(_ sections: [String], isOn: Bool,
-                                documentHasTime: Bool, isTimelineOpen: Bool) -> [String] {
+                                documentHasTime: Bool, isTimelineOpen: Bool,
+                                modellingParts: Bool = false) -> [String] {
         guard !showsLayersList(isOn: isOn, documentHasTime: documentHasTime,
-                               isTimelineOpen: isTimelineOpen) else { return sections }
+                               isTimelineOpen: isTimelineOpen, modellingParts: modellingParts) else { return sections }
         return sections.filter { $0 != layersSection }
     }
 }

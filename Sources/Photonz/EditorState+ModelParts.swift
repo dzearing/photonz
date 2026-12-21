@@ -140,6 +140,49 @@ extension EditorState {
             guard carry(&carried, by: motion) else { return false }
             tree.update(part.id) { $0 = carried }
         }
+        // A hinge goes with what it hinges, so a moved door still turns on
+        // its own edge.
+        for top in Self.outermost(ids, in: tree) {
+            for row in tree.node(top)?.selfAndDescendants ?? [] where row.pivot != nil {
+                tree.update(row.id) { $0.pivot = $0.pivot?.moved(by: motion) }
+            }
+        }
+        var next = modeled
+        next.partTree = tree
+        return (try? settleModel(layer, next)) != nil
+    }
+
+    /// Hinges the row `id` on the line from `from` to `to`, kept on it, as
+    /// one undo step (`ModelerPartHinge.swift`). False when the two points
+    /// meet or the row cannot change.
+    @discardableResult
+    func setModelPartHinge(_ layerID: UUID, _ id: UUID, from: Vec3, to: Vec3) -> Bool {
+        guard let hinge = ModelerPartPivot.hinge(from: from, to: to), modelParts(layerID).isEditable(id) else { return false }
+        return changeModelParts(layerID) { $0.settingHinge(id, hinge) }
+    }
+
+    /// Swings the row `id` about its hinge to `degrees` open, as one undo
+    /// step: its bodies turn by what is left, and it remembers how far it
+    /// stands open. Positive is anticlockwise seen from the hinge's to end,
+    /// the agent's key_part rule. False when it has no hinge, is there
+    /// already, or cannot turn.
+    @discardableResult
+    func swingModelPart(_ layerID: UUID, _ id: UUID, to degrees: Double) -> Bool {
+        guard let layer = document?.layer(id: layerID), let modeled = layer.model?.modeled else { return false }
+        var tree = modeled.partTree
+        guard let motion = tree.swingMotion(id, to: degrees) else { return false }
+        let moving = Self.distinctParts([id], in: tree)
+        guard !moving.isEmpty, moving.allSatisfy({ tree.isEditable($0.id) }) else { return false }
+        for part in moving {
+            var carried = part
+            guard carry(&carried, by: motion) else { return false }
+            tree.update(part.id) { $0 = carried }
+        }
+        // The hinges inside it turn with it; its own stays on its line.
+        for row in tree.node(id)?.selfAndDescendants ?? [] where row.pivot != nil && row.id != id {
+            tree.update(row.id) { $0.pivot = $0.pivot?.moved(by: motion) }
+        }
+        tree.update(id) { $0.swing = abs(degrees) < 1e-9 ? nil : degrees }
         var next = modeled
         next.partTree = tree
         return (try? settleModel(layer, next)) != nil

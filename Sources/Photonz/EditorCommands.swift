@@ -2595,6 +2595,18 @@ struct EditorCommands: Commands {
                                       ? nil : KeyboardShortcut("g", modifiers: [.command, .shift]))
                     .disabled(!(editor?.canRun(.ungroup) ?? false))
             }
+            // A model's parts while it is modelled: the part row's own
+            // right-click rows (`ModelPartRows`). Absent, not greyed, outside
+            // the modelling view.
+            if editor?.modeler != nil {
+                Divider()
+                Button("Edit Part") { editor?.run(.modelerEditPart) }
+                    .disabled(!(editor?.canRun(.modelerEditPart) ?? false))
+                Button("Show Only This") { editor?.run(.modelerShowOnlyThis) }
+                    .disabled(!(editor?.canRun(.modelerShowOnlyThis) ?? false))
+                Button("Set Hinge…") { editor?.run(.modelerSetHinge) }
+                    .disabled(!(editor?.canRun(.modelerSetHinge) ?? false))
+            }
             // Groups that arrange their own contents (`next-auto-layout`),
             // right under Group, because a stack IS a group that arranges
             // itself and the two are pressed for the same reason. Stacking is

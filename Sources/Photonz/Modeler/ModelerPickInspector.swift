@@ -84,6 +84,14 @@ struct ModelerPickInspector: View {
                         rows(modeler)
                     }
                 }
+                // One part or group picked whole: its hinge and how far it
+                // stands swung (`ModelerHingeRows`).
+                if ModelerHingeRows.row(modeler) != nil {
+                    PropertiesSubsection(id: "modelerHinge", title: "Hinge", note: ModelerHingeRows.row(modeler)?.name,
+                                         help: nil, isFirst: Self.isEmpty(modeler)) {
+                        ModelerHingeRows(controller: modeler)
+                    }
+                }
                 if Self.hasFinish(modeler), !Self.isEmpty(modeler) {
                     PropertiesSubsection(id: "modelerFinish", title: "Finish", note: nil, help: nil, isFirst: false) {
                         ModelerFinishInspector()
