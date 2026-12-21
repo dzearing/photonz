@@ -26179,3 +26179,11 @@
 {"t":"2026-12-21T08:33:24.958Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
 {"t":"2026-12-21T08:33:25.044Z","ev":"task_walks","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","walks":[]}
 {"t":"2026-12-21T08:33:46.985Z","ev":"task_done","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","from":"in_progress","note":"Solid words stand as one line of type: one size, their own gaps, on the floor, in focus, anywhere on the canvas. Turn Into Path works on text. Sets high on the canvas no longer draw black. Full suite green but for the skill's length, trimmed after and its suite re-run green; main's CI was already red."}
+{"t":"2026-12-21T08:34:12.594Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
+{"t":"2026-12-21T08:34:46.437Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-21T09:30:40.820Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T09:30:40.901Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-21T09:30:40.980Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-21T10:05:15.119Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-21T10:05:15.197Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-21T10:05:15.273Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 7 shipped (a1766feef): lit ball finish picker, boards along every side of a part, the panel says whose look it shows. Left: the blind realism score, climbing photo materials next."}
