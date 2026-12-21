@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 70,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:09.241Z",
-  "updated": "2026-12-21T08:33:25.043Z",
+  "updated": "2026-12-21T08:33:46.984Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Extruded words laid in a row on the floor come out different sizes with uneven gaps the further they stand from the middle of the frame, hang over the floor by the space under their baseline, and go soft because the lens only holds flat words sharp (read: true did not help). Words also cannot be turned into outlines (turn_into_path refuses text). Already fixed from this task: solid words no longer sink the floor (LitStageFloorStandTests). The ad fell back to flat words.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs words. Three words laid out flat on one line with even 40 point gaps stand at three heights with uneven gaps, hang over their shadows, and lean: queue/audits/2026-12-19-triage-solid-words-uneven.png.",
@@ -58,8 +58,13 @@
     {
       "t": "2026-12-21T08:33:25.042Z",
       "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-21T08:33:46.982Z",
+      "note": "Solid words stand as one line of type: one size, their own gaps, on the floor, in focus, anywhere on the canvas. Turn Into Path works on text. Sets high on the canvas no longer draw black. Full suite green but for the skill's length, trimmed after and its suite re-run green; main's CI was already red."
     }
   ],
   "started": "2026-12-21T07:12:50.729Z",
-  "walks": []
+  "walks": [],
+  "completed": "2026-12-21T08:33:46.983Z"
 }
