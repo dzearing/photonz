@@ -729,6 +729,9 @@ public struct LitScene: Hashable, Codable, Sendable {
     public var environment: LitEnvironment?
     /// The sparks in the room at this moment (`SparksEffect.swift`).
     public var sparks: LitSparks?
+    /// The set carried on past its built edges, for the eye alone
+    /// (`LitBackdrop`). Nil ends the set where its solids do.
+    public var backdrop: LitBackdrop?
 
     public init(camera: LitCamera, lights: [LitLight], solids: [LitSolid], air: LitAir = LitAir(),
                 lens: LitLens = LitLens(), backgroundHex: String = "#000000", backgroundIntensity: Double = 0,

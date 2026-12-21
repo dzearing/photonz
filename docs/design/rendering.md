@@ -148,3 +148,26 @@ A traced film must not blink where nothing moved. Three rules in
 `Scripts/reel-sparkle.mjs` (floor 15 of `Scripts/reel-floors.mjs`) measures
 it off a film: pixels that blink on and back off between three frames, bar
 0.007 per cent.
+
+## A lit set never ends in view (2026-12-20)
+
+The set's wall is built as big as the canvas and its floor twice as wide, and
+all the light in the room is worked out from those. A swung, tipped or
+pulled-back camera looks past them. What it meets there is `LitBackdrop`
+(PhotonzCore, worked out by `LitStage.scene`): the wall carried on flat, bending
+round toward the viewer far off to each side, and the floor with its curve
+carried on under it. `setAhead` in `LightTransportShaders.swift` is the same
+maths for the chip.
+
+1. **Only the eye meets it.** A ray asks for it when it has met nothing (or only
+   the back of the set) on the eye's own way, straight through panes included,
+   or in the floor's mirror. Shadows, bounces and the light all round see the
+   built room. A bigger wall box would have blocked light from behind the set
+   and changed every frame already made.
+2. **Straight on is the same frame**, within 1 level a channel. A camera that
+   sees no further than the built wall (`isAllThatShows`) keeps its mirror too.
+3. **A picture on the wall keeps its place.** Past its edge the edge's own
+   colours run on, washing into each other the further out they go.
+
+Held by `LitBackdropTests`, `LitBackdropRenderTests` and `LitBackdropPerfTests`.
+A camera under the floor still sees the floor's dark underside.

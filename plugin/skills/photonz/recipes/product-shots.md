@@ -20,8 +20,8 @@
    `set_camera` `tip` 10, `focalLength` 85. On video `fly_camera`
    stops' `tip`, never a piece's: it leans off the floor.
 4. `render_picture`: one plinth, few props.
-5. **A long take of one big thing.** Stand it about 36% of the canvas
-   and fly the camera in: a low camera then never sees over the wall.
+5. **A long take of one big thing.** The set never ends: swing to 45
+   or look over the wall freely, but stay above the floor (`tip` 0 up).
    `set_camera` `focalLength` before `fly_camera`. Turn it one way all through
    (`rotationY`); close on what is shown, back out between. A lamp is keyed
    dark plastic to `light` as it comes on, with a `beam` the turn crosses.

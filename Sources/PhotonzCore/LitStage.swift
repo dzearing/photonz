@@ -378,7 +378,7 @@ public enum LitStage {
                              max: Vec3(width * 0.75, height * 0.75, eye * 0.92))
         var lights = [self.light(light, width: width, height: height)]
         if let rim = light.rim { lights.append(self.rim(rim, softness: light.softness, height: height)) }
-        return LitScene(camera: camera(seenAs: view, canvas: canvas), lights: lights,
+        var scene = LitScene(camera: camera(seenAs: view, canvas: canvas), lights: lights,
                         solids: solids,
                         air: LitAir(density: light.haze * LitStage.hazeDensity, forwardScatter: 0.45, colorHex: "#FFFFFF",
                                     dust: light.dust, wisps: 0.35, room: room),
@@ -386,6 +386,10 @@ public enum LitStage {
                         backgroundHex: "#000000", backgroundIntensity: 0,
                         ambient: 0.015 + 0.1 * (1 - light.strength),
                         seconds: seconds, environment: light.environment)
+        // Past its built edges the set carries on, for the eye alone.
+        scene.backdrop = backdrop(wall: solids[0], floor: solids.first { $0.name == floorName }, width: width,
+                                  height: height, eye: eye)
+        return scene
     }
 
     /// A flat piece stood up as a card cut to its picture, standing off the

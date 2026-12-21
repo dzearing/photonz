@@ -210,7 +210,13 @@ extension ModelerBody {
         // Points moved until the smooth surface lands on the surfaces.
         let rim = Set(beside.filter { $0.value.count == 1 }.keys)
         var lines = [[Int]](repeating: [], count: points.count), spokes = lines, across = lines, around = [Int](repeating: 0, count: points.count)
-        for e in beside.keys {
+        // In one order every time: a point's neighbours are summed below, and
+        // in a dictionary's own order the same surfaces came out a last
+        // digit apart from one launch to the next.
+        func inOrder(_ keys: some Sequence<ModelerCage.EdgeKey>) -> [ModelerCage.EdgeKey] {
+            keys.sorted { ($0.a, $0.b) < ($1.a, $1.b) }
+        }
+        for e in inOrder(beside.keys) {
             spokes[e.a].append(e.b)
             spokes[e.b].append(e.a)
             if rim.contains(e) || sharp.contains(e) {
@@ -243,7 +249,7 @@ extension ModelerBody {
             points = next
         }
         var cage = ModelerCage(points: points, faces: faces)
-        for e in sharp { cage.setCrease(e, 1) }
+        for e in inOrder(sharp) { cage.setCrease(e, 1) }
         let saved = self
         do {
             // What they were cut along and how thick they were stay with it.

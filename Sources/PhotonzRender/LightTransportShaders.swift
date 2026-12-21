@@ -70,6 +70,14 @@ struct Uniforms {
     float4 env;        // the light all round: map width, height, on (1); sparks' lights
     float4 aperture;   // radius m (0: a pinhole), focus distance m, blades, cat's eye
     float4 optics;     // distortion, focus plane tilt, its direction (radians), samples a pixel in all
+    // The set carried on past its built edges (`LitBackdrop`), for the eye
+    // alone: how far the wall runs flat to each side, the radius it bends
+    // by after that, the floor's curve and how high its colour goes ·
+    // half the built wall's width and height, the floor's top and underside
+    // (-1e9: no floor).
+    float4 set0;
+    float4 set1;
+    float4 set2;       // x on (1), y the camera looks past the built wall (1)
 };
 // One triangle of the scene's meshes (`LitMesh`), in the world. Corner
 // normals with the face's own in their w's; texture places; the picture's
@@ -1205,8 +1213,86 @@ inline GlassStep glassStep(float3 p, float3 d, float3 nOut, float rough, thread 
     return g;
 }
 
+/// How far inside the carried-on set `p` is (never more than `sweep`) and
+/// the way in: `LitBackdrop.inside`, written once more for the chip.
+inline float setInside(float3 p, float flat, float bend, bool floored, float level, float flip, float sweep,
+                       thread float3 &n, thread bool &nearFloor) {
+    float qx = max(abs(p.x) - flat, 0.0), qz = max(bend - p.z, 0.0);
+    float q = length(float2(qx, qz));
+    float toWall = bend - q;
+    float3 wn = q > 0 ? float3(p.x < 0 ? qx : -qx, 0, qz) / q : float3(0, 0, 1);
+    float toFloor = floored ? (p.y - level) * flip : INFINITY;
+    float a = max(sweep - toWall, 0.0), b = floored ? max(sweep - toFloor, 0.0) : 0.0;
+    float l = length(float2(a, b));
+    float3 up = float3(0, flip, 0);
+    if (l <= 1e-7) { nearFloor = toFloor <= toWall; n = nearFloor ? up : wn; return sweep; }
+    nearFloor = b > a;
+    n = normalize(wn * (a / l) + up * (b / l));
+    return sweep - l;
+}
+
+/// Where a ray that met nothing meets the set carried on past its built
+/// edges: how far, which way it faces and whether it is the floor, or -1
+/// (`LitBackdrop.meet`). The room is convex, so closing in on it from
+/// outside never steps past it.
+inline float setAhead(float3 o, float3 d, constant Uniforms &u, thread float3 &n, thread bool &isFloor) {
+    if (u.set2.x < 0.5 || o.z < 0) return -1;
+    float bend = u.set0.y, sweep = 0, level = 0, flip = 1;
+    bool floored = false;
+    if (u.set1.z > -1e8) {
+        if (o.y >= u.set1.z) { floored = true; level = u.set1.z; sweep = u.set0.z; }
+        else if (o.y < u.set1.w) { floored = true; level = u.set1.w; flip = -1; }
+    }
+    float flat = max(u.set0.x, abs(o.x) + 1);
+    float t = INFINITY;
+    if (d.z < 0) t = min(t, -o.z / d.z);
+    if (d.x != 0) t = min(t, ((d.x > 0 ? flat + bend : -flat - bend) - o.x) / d.x);
+    if (floored && d.y * flip < 0) t = min(t, (level - o.y) / d.y);
+    if (!(t > 0) || t > 1e6) return -1;
+    bool nearFloor = false;
+    float depth = setInside(o + d * t, flat, bend, floored, level, flip, sweep, n, nearFloor);
+    for (int k = 0; k < 12 && depth < -2e-5; k++) {
+        float slope = dot(n, d);
+        if (slope >= -1e-6) break;
+        t -= depth / slope;
+        depth = setInside(o + d * t, flat, bend, floored, level, flip, sweep, n, nearFloor);
+    }
+    isFloor = floored && (flip < 0 ? nearFloor : o.y + d.y * t <= level + max(u.set0.w, 1e-3));
+    return t > EPS ? t : -1;
+}
+
+/// The set's picture past its edge: the edge itself carried straight on,
+/// melting along its own length the further out it goes, so a photo's edge
+/// runs on as a soft wash rather than as hard streaks. `over` is how far
+/// past the edge the point is, in shares of the picture.
+inline float3 carriedPicture(texture2d<float> pic, float2 uv, float2 half_, float jit) {
+    constexpr sampler ts(filter::linear, address::clamp_to_edge);
+    float2 at = clamp(uv, 0.0, 1.0);
+    float2 over = abs(uv - at) * 2 * half_;          // metres past each edge
+    // Along the top edge the wash runs sideways, along a side up and down.
+    float2 wash = 0.45 * float2(over.y, over.x) / (2 * half_);
+    if (max(wash.x, wash.y) < 1e-4) return pic.sample(ts, at, level(0)).rgb;
+    wash = min(wash, float2(0.5));
+    float3 sum = float3(0);
+    float total = 0;
+    const int taps = 16;
+    for (int i = 0; i < taps; i++) {
+        float x = ((float(i) + jit) / float(taps)) * 2 - 1;
+        float w = exp(-3 * x * x);
+        // Past the picture's other edge it is read back in, so the wash
+        // never piles up on one corner.
+        float2 q = at + wash * x * 1.8;
+        q = 1 - abs(1 - abs(q));
+        sum += pic.sample(ts, q, level(0)).rgb * w;
+        total += w;
+    }
+    return sum / total;
+}
+
+/// `carriedOn` is a point past the built wall (`setAhead`), `jit` its
+/// sample's own share of a step for the picture's wash.
 inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2d<float>, 4> pics,
-                         Fields fields) {
+                         Fields fields, bool carriedOn = false, float jit = 0.5) {
     Surface m;
     m.base = s.color.rgb; m.rough = s.color.w; m.metal = s.mat.x; m.coat = s.mat.y; m.trans = s.mat.z;
     m.glow = float3(0);
@@ -1232,7 +1318,7 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
         }
         return m;
     }
-    if (m.trans <= 0 && s.extra.y < 0.5) {
+    if (m.trans <= 0 && s.extra.y < 0.5 && s.extra.z < 0.5) {
         // No real surface is one even colour and sheen: broad blotches, finer
         // mottling and a faint grain, fixed to the solid so they move with
         // it. Paint and plaster vary in shade; anything varies in polish.
@@ -1244,7 +1330,10 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
         m.rough = clamp(m.rough + (vnoise(q * 2.2 + 13.0) - 0.5) * 0.18 * (0.4 + m.rough), 0.02, 1.0);
     }
     int pi = int(s.mat.w);
-    if (pi >= 0 && nL.z > 0.7 && int(s.pos.w) == 0) {
+    if (carriedOn && pi >= 0) {
+        float2 h = max(s.half_.xy, float2(1e-4));
+        m.base = carriedPicture(pics[clamp(pi, 0, 3)], float2(pL.x / (2 * h.x) + 0.5, 0.5 - pL.y / (2 * h.y)), h, jit);
+    } else if (pi >= 0 && nL.z > 0.7 && int(s.pos.w) == 0) {
         float bev = s.half_.w;
         float2 inner = max(s.half_.xy - bev, float2(1e-4));
         float2 uv = float2(pL.x / (2 * inner.x) + 0.5, 0.5 - pL.y / (2 * inner.y));
@@ -2056,8 +2145,28 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
         // gathered before it (`L0`, `Lb0`) stays where it is.
         bool frostEye = false;
         float3 L0 = float3(0), Lb0 = float3(0);
+        // The set carries on past its built edges (`setAhead`) for the eye's
+        // own way, straight through any pane (0), and for what its floor
+        // mirrors past the wall's end (1). Any other way (2) sees the room
+        // as it is built, which is what lights it: so a frame that never
+        // looks past the wall is the same frame with or without this.
+        int setWay = u.set2.x > 0.5 ? 0 : 2;
+        const float3 eyeWay = d;
         for (uint bounce = 0; bounce <= mirrorReach; ) {
             Hit h = intersectScene(o, d, far, solids, u.counts.x, fields MESH_ARGS);
+            float3 setN = float3(0);
+            bool setOn = false;
+            // Nothing in the way, or only what the set hides: the back of the
+            // floor's slab and the wall's own thickness, behind its face.
+            if (setWay < 2 && (h.id == -1 || o.z + d.z * h.t < -2e-3) && (setWay == 1 || dot(d, eyeWay) > 0.99999)) {
+                bool setFloor = false;
+                float t = setAhead(o, d, u, setN, setFloor);
+                if (t > 0) {
+                    // Its wall and floor wait past the solids a ray can meet.
+                    h.t = t; h.id = int(u.counts.x) + (setFloor ? 1 : 0); h.prim = 0;
+                    setOn = true;
+                }
+            }
             float tEnd = h.t;
             if (first) {
                 float z = h.id != -1 ? dot(o + d * h.t - u.camPos.xyz, u.camF.xyz) : far;
@@ -2187,11 +2296,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             if (h.id >= 0) {
                 constant Solid &s = solids[h.id];
                 float3 pL = toLocal(s, p);
-                float3 nL = solidNormalLocal(s, pL, fields);
+                float3 nL = setOn ? dirToLocal(s, setN) : solidNormalLocal(s, pL, fields);
                 n = normalize(dirToWorld(s, nL));
                 nOut = n;
                 if (dot(n, v) < 0) n = -n;
-                m = surfaceAt(s, pL, nL, pics, fields);
+                m = surfaceAt(s, pL, nL, pics, fields, setOn, setOn ? rnd(rng) : 0.5);
                 int ni = int(s.extra.y + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 100000 + h.id;
                 if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas);
@@ -2539,6 +2648,21 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             // was a rare and far too bright speck on a dark glossy floor.
             soft = soft || !sharp;
             offScreen = gleam;
+            // What the floor mirrors of the set past the wall's end is the
+            // set carried on. A camera that sees no further than the built
+            // wall (`set2.y` 0, every straight-on one) keeps the mirror it
+            // had: only a mirror that lands past the end, which none of its
+            // does, looks further.
+            if (setWay < 2) {
+                bool onFloor = setWay == 0 && sharp && u.set1.z > -1e8 && n.y > 0.95 && abs(p.y - u.set1.z) < 4e-3;
+                setWay = 2;
+                float3 dm = reflect(d, n);
+                if (onFloor && u.set2.y > 0.5) setWay = 1;
+                else if (onFloor && dm.z < -1e-6) {
+                    float3 far_ = p - dm * (p.z / dm.z);
+                    if (abs(far_.x) > u.set1.x || far_.y > u.set1.y + max(2 * u.set1.z, 0.0)) setWay = 1;
+                } else if (onFloor) setWay = 1;
+            }
             o = p + n * 2e-3;
             d = l;
             // Under a canopy modelled as one solid window, a bounce is still

@@ -214,6 +214,38 @@ public final class LightTransport {
         var aperture: SIMD4<Float> = .zero
         /// Distortion, the focus plane's tilt and its direction, in radians.
         var optics: SIMD4<Float> = .zero
+        /// The set carried on past its built edges (`LitBackdrop`), for the
+        /// eye alone.
+        var set0: SIMD4<Float> = .zero
+        var set1: SIMD4<Float> = SIMD4(0, 0, -1e9, -1e9)
+        var set2: SIMD4<Float> = .zero
+    }
+    /// The wall and the floor of `scene`'s backdrop as the shader reads
+    /// them, made of just what the built ones are: empty where the scene has
+    /// no backdrop, the wall alone where its floor is not carried on.
+    static func carriedOn(_ scene: LitScene, solids: [GPUSolid], meshSolids: [(LitSolid, LitMesh)],
+                          slots: [[Float]]) -> [GPUSolid] {
+        guard let drop = scene.backdrop else { return [] }
+        // Solids go into the buffer in the scene's order, meshes and cards
+        // with no picture left out: the set's own are found by where they
+        // stand.
+        func built(_ name: String) -> GPUSolid? {
+            guard let solid = scene.solids.first(where: { $0.name == name }), case .box = solid.shape else { return nil }
+            let at = v4(solid.position, 0), half = halfSize(of: solid)
+            return solids.first { $0.pos == at && $0.half.x == Float(half.x) && $0.half.y == Float(half.y) }
+        }
+        guard let wall = built(drop.wall) else { return [] }
+        guard let name = drop.floor else { return [wall] }
+        if let floor = built(name) { return [wall, floor] }
+        guard let index = meshSolids.firstIndex(where: { $0.0.name == name }),
+              let surface = meshSolids[index].1.surfaces.first else { return [wall] }
+        let solid = meshSolids[index].0, rows = solid.rotationRows
+        // The mesh's own colour and finish; its mottling is a solid's alone.
+        return [wall, GPUSolid(
+            r0: v4(rows.0), r1: v4(rows.1), r2: v4(rows.2), pos: v4(solid.position), half: v4(halfSize(of: solid)),
+            color: SIMD4(surface.color.x, surface.color.y, surface.color.z, surface.roughness),
+            mat: SIMD4(surface.metalness, surface.clearcoat, 0, -1),
+            extra: SIMD4(0, slots[index].first ?? 0, 1, 0))]
     }
     struct GPUMote { var pos, info: SIMD4<Float> }
     struct GPUCausticJob { var sphere: SIMD4<Float>; var info: SIMD4<UInt32> }
@@ -1299,6 +1331,11 @@ public final class LightTransport {
             }
         }
 
+        // The set carried on past its edges: its wall and its floor wait in
+        // the buffer after the solids a ray can meet, which `counts` leaves
+        // them out of.
+        let carriedOn = Self.carriedOn(scene, solids: solids, meshSolids: meshSolids, slots: meshNatures.slots)
+
         // What glass there is for the photons to be thrown at: a sphere
         // round each glass solid and each mesh with a glass surface. Window
         // glass bends nothing, so none are thrown at it.
@@ -1415,6 +1452,14 @@ public final class LightTransport {
                                 / max(quality.samplesPerPass, 1)) * max(quality.samplesPerPass, 1))
                 return o
             }())
+        if let drop = scene.backdrop, !carriedOn.isEmpty {
+            let floored = carriedOn.count > 1
+            uniforms.set0 = SIMD4(Float(drop.flat), Float(drop.bend), Float(drop.sweep), Float(drop.lip))
+            uniforms.set1 = SIMD4(Float(drop.halfWidth), Float(drop.halfHeight),
+                                  floored ? Float(drop.floorTop ?? -1e9) : -1e9,
+                                  floored ? Float(drop.floorUnder ?? -1e9) : -1e9)
+            uniforms.set2 = SIMD4(1, drop.isAllThatShows(to: cam, aspect: Double(W) / Double(H)) ? 0 : 1, 0, 0)
+        }
 
         // Buffers (Metal will not bind an empty one).
         func buffer<T>(_ items: [T], minimumCount: Int = 1) -> MTLBuffer? {
@@ -1430,7 +1475,7 @@ public final class LightTransport {
         var lampCount = UInt32(lamps.0.count)
         guard let sparkLightBuf = buffer(sparkLights, minimumCount: 2) else { return nil }
         guard let lampBuf = buffer(lamps.0), let lampPointBuf = buffer(lamps.1) else { return nil }
-        guard let solidBuf = buffer(solids), let lightBuf = buffer(lights),
+        guard let solidBuf = buffer(solids + carriedOn), let lightBuf = buffer(lights),
               let natureBuf = buffer(natures, minimumCount: Self.natureStride),
               let moteIn = buffer(motes.map { GPUMote(pos: Self.v4($0.position, $0.radius),
                                                        info: SIMD4(Float($0.sheen), 0, 0, 0)) }),
