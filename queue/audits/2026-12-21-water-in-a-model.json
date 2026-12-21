@@ -1,0 +1,30 @@
+{
+  "feature": "Water a model can hold (slice 1 of foliage and water)",
+  "epic": "modeler-3d",
+  "summary": "A part can now be Water: it bends what is under it, mirrors the sky low across it, and a Wind setting ruffles it so the sun lays a moving net of light on the floor under it. Trees, shrubs, grass and plants are not built yet.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The pictures are the real-light renderer's own frames from its render tests (WaterRenderTests), not screenshots of the app window: no walk was run for this slice. The plunge pool was also built by a fresh agent from the skill alone (Scripts/model-eval.sh, brief plunge-pool-in-a-breeze, PASS).",
+  "switched": {},
+  "try": [
+    { "do": "In the modelling view, make a pool: a box pushed down 1.2 m, shelled 10 cm, and a second part inside it whose top sits 5 cm under the rim." },
+    { "do": "Pick the inner part, click Finish in the panel and choose Water.", "shot": "2026-12-21-water-pool-still.png" },
+    { "do": "Type 30 in Wind. Leave the modelling view, pick Sun in the Light panel and look at the canvas.", "shot": "2026-12-21-water-pool-breeze.png" },
+    { "do": "Type 85 in Wind: long waves break up the floor and the line on it.", "shot": "2026-12-21-water-pool-wind.png" },
+    { "do": "Watch three seconds of a breeze over the pool: the net of light moves and the line wobbles.", "shot": "2026-12-21-water-pool-ripples-sheet.png" },
+    { "do": "Compare looking straight down with still water and with a breeze.", "shot": "2026-12-21-water-floor-breeze.png" },
+    { "do": "Compare the pool's line seen from the side, empty and full: the water lifts the floor toward you.", "shot": "2026-12-21-water-side-water.png" }
+  ],
+  "evaluate": [
+    "Does the breeze picture read as a real pool on a sunny day, or as a pattern painted on the floor?",
+    "Is 25 per cent (the standard breeze) the right amount of ripple for a garden pool, or should it start stiller?",
+    "At wind 85 the lane line breaks into pieces. Is that the rough water you expect, or too much?",
+    "Is one Wind control enough, or do you want the ripple size set apart from how rough it is?"
+  ],
+  "rough": [
+    "In the modelling view (Shaded and Textured) water is drawn as an opaque cyan slab; only the real-light picture shows it as water. Logged on foliage-and-water-in-a-model-trees-shrubs-grass; the epic's Textured-matches-real-light criterion covers it.",
+    "Still water under the dim test sky shows little reflection, so a still pool can look like an empty one. Real scenes with a bright sky or things round the pool mirror more.",
+    "The pool's colour comes only from the water's own tint and the floor. A real pool's blue comes mostly from its tiles; dressing the floor in pale blue tile does that today.",
+    "Caustics are worked out for a sun or lamp above the water; light coming in sideways through the side of a glass tank is not focused.",
+    "No blind pick against photographs yet, and the app's size was not measured for this slice (it adds code only, no pictures).",
+    "No mock covers the water finish: Wind sits with the other finish settings (Tint, Beam) in the panel, and Water has its own heading in the finish picker."
+  ]
+}
