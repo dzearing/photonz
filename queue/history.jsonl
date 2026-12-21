@@ -26397,3 +26397,15 @@
 {"t":"2026-12-21T21:19:56.814Z","ev":"task_note","id":"architectural-surfaces-textured-painted-walls-ma"}
 {"t":"2026-12-21T21:19:56.901Z","ev":"task_note","id":"architectural-surfaces-textured-painted-walls-ma"}
 {"t":"2026-12-21T21:20:10.594Z","ev":"task_done","id":"architectural-surfaces-textured-painted-walls-ma","from":"in_progress","note":"Walls, stone, tile, brick, concrete, carpet and rail metals, all grown by code; 6 of 10 pass the blind pick (bar 6); rows always say layout, cut and treatment; plain walls render even; audit and reel up. Scripts/test.sh green, 20,176 tests."}
+{"t":"2026-12-21T21:22:54.718Z","ev":"task_started","id":"foliage-and-water-in-a-model-trees-shrubs-grass","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples","priority":"p1-high"}
+{"t":"2026-12-21T22:16:40.804Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T22:17:35.097Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.178Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.253Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.327Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.406Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.489Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.568Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.643Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T22:17:35.719Z","ev":"task_walks","id":"foliage-and-water-in-a-model-trees-shrubs-grass","walks":[]}
+{"t":"2026-12-21T22:18:37.755Z","ev":"task_pending","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Slice 1 (water) landed in 64e03afc6: Water material with Wind, moving ripples, refraction, Fresnel and pool-floor caustics, tested and taught (model-eval brief passes). Left: trees, shrubs, hedges, grass and potted plants by rules; instancing and the 16 ms preview bar; shoreline; app size; blind pick; the garden, interior and leaf reel audits."}
