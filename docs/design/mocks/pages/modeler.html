@@ -165,7 +165,8 @@
     <div class="c"><div class="lab">The rule</div><p>How you <b>look</b> at the model lives in a slim header across the top of each viewport: which view, perspective or parallel, how it is drawn, what else shows, framing, and one or four viewports. The tool bar keeps tools only. Every header row is also in <b>View</b> with its key.</p></div>
     <div class="c"><div class="lab g2">What a 3D user expects</div><p>Blender and Cinema 4D put the view, the shading and the layout on a strip over each viewport; SketchUp users expect L, R, C, P, E, M, Q, S, A for tools and to type a size at any moment. Both hold here, so the view keys carry modifiers and bare letters stay the tools'.</p></div>
     <div class="c"><div class="lab g2">The panel while modelling</div><p>The pick is a face, an edge or nothing in the model, so the panel says that: its name (Front, Top, or none for a slanted face), its size as numbers you type, its finish. The picture layer's own sections (Opacity, Blending, Masked by, Key It, Corner Radius, Effects, Motion) are not shown until Done.</p></div>
-    <div class="c"><div class="lab g2">Patterns on a finish</div><p>Under Finish, <b>Pattern</b> lays boards, tiles, stone or wood grain over it (None, Noise, Cells, Stripes, Rings, Photo…). Only when one is picked do <b>Size</b> (real units: a 15 cm plank), <b>Turn</b> and <b>Relief</b> appear. <b>Photo…</b> asks for a picture of a real surface on the Mac (it stays where it is); a <b>Photo</b> row then names the file and picks another, and Size is how wide one copy of it is. On a face they are that face's own; with nothing picked, the whole model's. A wood picked in the menu (White Oak, Walnut…) adds four settings one step in, in that same menu: <b>Cut</b> (Plain, Quarter, Rift, End, its figure and knots), <b>Treatment</b> (Raw, Oiled, Satin, Gloss, Painted, Stained, Whitewashed, Weathered), <b>Layout</b> (Plank, Wide Plank, Herringbone, Chevron, Basketweave, Versailles, End Grain Block) and <b>Start At</b> (Middle or a side). A painted or stained wood shows its <b>Paint</b> or <b>Stain</b> colour as a well; nothing else adds a row. On a beam, a post or a frame a wood runs along it by itself. Contrast and the rest are an agent's or a later popover's, never more rows.</p></div>
+    <div class="c"><div class="lab g2">Patterns on a finish</div><p>Under Finish, <b>Pattern</b> lays a real surface over it. Its menu holds None, the plain patterns (Noise, Cells, Stripes, Rings), then one submenu each for <b>Wood</b>, <b>Paint and Plaster</b>, <b>Stone</b>, <b>Tile</b>, <b>Brick</b>, <b>Concrete</b> and <b>Carpet</b>, then Photo…. Only when one is picked do <b>Size</b> (real units: a 15 cm plank), <b>Turn</b> and <b>Relief</b> appear. <b>Photo…</b> asks for a picture of a real surface on the Mac (it stays where it is); a <b>Photo</b> row then names the file and picks another, and Size is how wide one copy of it is. On a face they are that face's own; with nothing picked, the whole model's.</p></div>
+    <div class="c"><div class="lab g2">What a surface is</div><p>A real surface says what it is without a menu being opened, one row each, right under Pattern, and each row changes it there. A wood has <b>Layout</b> (Plank, Herringbone, Chevron… and Start At, the side it starts from), <b>Cut</b> (Plain, Quarter, Rift, End, with its figure and knots) and <b>Treatment</b> (Oiled, Painted, Whitewashed…). Tile and brick have the same <b>Layout</b> (Stack, Running, Flemish, Herringbone) and <b>Treatment</b> (Glossy, Matte; Natural, Weathered, Painted); a tile's <b>Cut From</b> is glazed clay or a stone; <b>Grout</b> or <b>Mortar</b> is a width and a colour in one row. Paint has <b>Sheen</b>, stone its polish as Treatment. What takes a colour shows it as a well. Only the rows a surface has are there: a carpet adds one, plain noise none. A real surface is its own finish, so <b>Finish</b> reads From Pattern; picking a finish there takes the surface off and shows it. On a beam, a post or a frame a wood runs along it by itself. Contrast and the rest are an agent's or a later popover's, never more rows.</p></div>
     <div class="c"><div class="lab g2">Choosing a finish</div><p>The <b>Finish</b> row shows the finish as a small lit ball beside its name. It opens every finish at once, each a ball under the same soft light with its name under it, ordered by kind: paint, glass, metal, plastic, wood, cloth. The first tile puts the pick back to what it had (<b>As Made</b>, or <b>Same as Model</b> on a face or a part). A click wears it and closes; Escape closes without.</p></div>
     <div class="c"><div class="lab g2">Whose look it is</div><p>The Finish header always says whose finish and pattern the rows below are: <b>Whole model</b>, <b>This face only</b>, <b>This part only</b>, or <b>Same as model</b> on a face or part showing the model's. Where faces wear their own, the whole model's says how many: <b>Whole model, 2 faces differ</b>. A part has the same Pattern, Size, Turn and Relief as a face, for all its faces in one step.</p></div>
     <div class="c"><div class="lab g2">Boards lie on every face</div><p>Boards on a whole model or a part lie the way cladding does. A standing face takes them level, a round one has them round it, and Turn turns the floor or top. Turn a standing face's own boards by picking it: 90° stands them up, round a post too. No turn ever shows a grid of board ends.</p></div>
@@ -180,6 +181,7 @@
       <button data-md-state="wire">Wireframe, an edge picked</button>
       <button data-md-state="tex">Textured</button>
       <button data-md-state="paint">Car Paint on a face</button>
+      <button data-md-state="tiled">Tile on a face</button>
       <button data-md-state="pickfinish">Choosing a finish</button>
       <button data-md-state="place">Position Pattern</button>
       <button data-md-state="quad">Four viewports</button>
@@ -789,9 +791,11 @@
   const num = (v, unit, name) => `<span class="stepper sm block"><input value="${v}" aria-label="${name}"><span class="u">${unit}</span></span>`;
   const select = (v) => `<span class="select sm block" tabindex="0" role="button"><span class="lead">${v}</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span>`;
   const well = (hex, name) => `<button class="swatch" style="margin-left:auto;width:18px;height:18px;border-radius:5px;background:${hex};box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)" aria-label="${name}"></button>`;
+  /* A joint between tiles or bricks: how wide, then its colour, in one row. */
+  const joint = (v, unit, hex, name) => `<span style="display:flex;flex:1;gap:8px;align-items:center;min-width:0"><span class="stepper sm block" style="flex:1"><input value="${v}" aria-label="${name} width"><span class="u">${unit}</span></span>${well(hex, name + ' colour')}</span>`;
   /* The finishes, by kind: name, light side, dark side of its ball. */
   const FINISHES = [['Car Paint','#ff6a6f','#5e0710'],['Clear Glass','#f4fbff','#8fa7b3'],['Frosted Glass','#eef3f5','#a9b4b8'],['Tinted Glass','#5c6a72','#11181c'],
-    ['Polished Steel','#ffffff','#4d5257'],['Brushed Aluminum','#e9ebee','#777c82'],['Anodized Aluminum','#c3c9d2','#4b5058'],['Gold','#ffe9a6','#8a5a10'],['Copper','#ffc3a0','#7c341a'],['Chrome','#ffffff','#23272b'],
+    ['Polished Steel','#ffffff','#4d5257'],['Brushed Aluminum','#e9ebee','#777c82'],['Anodized Aluminum','#c3c9d2','#4b5058'],['Gold','#ffe9a6','#8a5a10'],['Copper','#ffc3a0','#7c341a'],['Chrome','#ffffff','#23272b'],['Brushed Stainless','#f1f2f3','#83878b'],['Powder Coat','#4a4c50','#0c0d0e'],['Wrought Iron','#5d5e62','#161618'],['Brass','#ffe7a0','#7a5716'],['Bronze','#d6a076','#472c18'],
     ['Glossy Plastic','#ffffff','#b9b6b0'],['Soft Touch Plastic','#e4e1da','#8d8a84'],['Varnished Wood','#d9925a','#4c260f'],['Raw Wood','#e6c79c','#8e6a42'],['Velvet','#c9b8c4','#5d4a58'],['Fabric','#dcd8cf','#87827a'],['Fur','#e2dccf','#8b8374'],['Plush','#e6dfd4','#958c7f'],['Felt','#d5d0c6','#8a857b'],['Ceramic','#ffffff','#a9a59d'],['Rubber','#6a6a6c','#1a1a1b'],['Paper','#ffffff','#bdb9b1'],['Carbon Fiber','#6b7076','#0c0d0f'],['Glowing Light','#ffffff','#ffd98a']];
   const ballCss = f => `background:radial-gradient(circle at 34% 28%, ${f[1]}, ${f[2]} 78%)`;
   const finish = (name) => { const f = FINISHES.find(x => x[0] === name); return `<span class="select sm block" tabindex="0" role="button" data-md-finish="${name}"><span class="lead">${f ? `<span class="md-dot" style="${ballCss(f)}"></span>` : ''}${name}</span><span class="car"><i class="ic xs ic-chevron-down"></i></span></span>`; };
@@ -865,6 +869,26 @@
         ${row('Pattern', select('None'))}
         ${row('Shows', select('Nothing'))}
       </div>` },
+    tiled: { kind: 'Face', html:
+      `<div class="section"><div class="sec-h">Face<span class="mut">Front</span></div>
+        ${row('Width', num('5', 'm', 'Width'))}
+        ${row('Height', num('2.6', 'm', 'Height'))}
+        ${row('Area', ro('9.96 m²'))}
+        ${acts('Push Pull', 'Offset')}
+      </div>
+      <div class="section">${finHead('This face only')}
+        ${row('Finish', finish('From Pattern'))}
+        ${row('Pattern', select('Subway Tile'))}
+        ${row('Layout', select('Herringbone'))}
+        ${row('Cut From', select('Glazed Clay'))}
+        ${row('Treatment', select('Glossy'))}
+        ${row('Colour', well('#2F5D57', 'Colour'))}
+        ${row('Grout', joint('2', 'mm', '#D3D0C8', 'Grout'))}
+        ${row('Size', num('15', 'cm', 'Pattern size'))}
+        ${row('Turn', num('0', '°', 'Pattern turn'))}
+        ${row('Relief', num('2', 'mm', 'Pattern relief'))}
+        ${row('Shows', select('Nothing'))}
+      </div>` },
     edge: { kind: 'Edge', html:
       `<div class="section"><div class="sec-h">Edge<span class="mut">Ridge</span></div>
         ${row('Length', num('5', 'm', 'Length'))}
@@ -893,6 +917,9 @@
       <div class="section">${finHead('This part only')}
         ${row('Finish', finish('Raw Wood'))}
         ${row('Pattern', select('Walnut'))}
+        ${row('Layout', select('Plank'))}
+        ${row('Cut', select('Plain Sawn'))}
+        ${row('Treatment', select('Stained'))}
         ${row('Stain', well('#5A3A22', 'Stain colour'))}
         ${row('Size', num('9', 'cm', 'Pattern size'))}
         ${row('Turn', num('0', '°', 'Pattern turn'))}
@@ -917,6 +944,9 @@
       <div class="section">${finHead('Whole model, 2 faces differ')}
         ${row('Finish', finish('Raw Wood'))}
         ${row('Pattern', select('White Oak'))}
+        ${row('Layout', select('Herringbone'))}
+        ${row('Cut', select('Quarter Sawn'))}
+        ${row('Treatment', select('Oiled'))}
         ${row('Size', num('14', 'cm', 'Pattern size'))}
         ${row('Turn', num('0', '°', 'Pattern turn'))}
         ${row('Relief', num('0.6', 'mm', 'Pattern relief'))}
@@ -928,7 +958,7 @@
   };
   /* Every pick kind's panel side by side ("Properties, one panel per pick"). */
   const gallery = document.getElementById('mdPicks');
-  if (gallery) gallery.innerHTML = [['edge', 'An edge'], ['round', 'An edge made round'], ['plain', 'A face, no finish set'], ['part', 'A part'],
+  if (gallery) gallery.innerHTML = [['edge', 'An edge'], ['round', 'An edge made round'], ['plain', 'A face, no finish set'], ['tiled', 'A tiled face'], ['part', 'A part'],
       ['smooth', 'A smooth body'], ['none', 'Nothing']].map(([k, t]) =>
     `<figure class="md-pick"><figcaption>${t}</figcaption><div class="dgrp"><div class="dgrp-h"><span class="ttl">Properties</span><span class="cnt">${PANELS[k].kind}</span></div><div class="dgrp-b" style="padding:0">${PANELS[k].html}</div></div></figure>`).join('');
 
@@ -938,6 +968,7 @@
     wire:   { quad: false, pick: 'edge', vps: [{ view: 'iso', persp: true, mode: 'wire', pickEdge: true }] },
     tex:    { quad: false, pick: 'roof', vps: [{ view: 'iso', persp: true, mode: 'tex', pickFace: 'roofF' }] },
     paint:  { quad: false, pick: 'paint', vps: [{ view: 'iso', persp: true, mode: 'tex', pickFace: 'front' }] },
+    tiled:  { quad: false, pick: 'tiled', vps: [{ view: 'iso', persp: true, mode: 'tex', pickFace: 'front' }] },
     pickfinish: { quad: false, pick: 'none', choosing: true, vps: [{ view: 'iso', persp: true, mode: 'tex' }] },
     place:  { quad: false, pick: 'roof', placing: true, vps: [{ view: 'iso', persp: true, mode: 'tex', pickFace: 'roofF' }] },
     quad:   { quad: true,  pick: 'none', active: 3, vps: [

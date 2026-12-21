@@ -129,7 +129,7 @@ the file before the first call of that kind of work**; this page is only the map
 | Base components, a UI kit, controls in their states, a website's design system | `recipes/design-systems.md` |
 | A photo, a painting, an icon or drawing as SVG, an animated SVG | `recipes/pictures.md` |
 | A product shot on a studio set | `recipes/product-shots.md` |
-| A 3D model of an object, built to size | `recipes/modeling.md`, then one of `recipes/modeling-hard-surface.md`, `recipes/modeling-smooth.md`, `recipes/modeling-surfaces.md`, `recipes/modeling-sweeps.md`, `recipes/modeling-reference.md`, `recipes/modeling-materials.md`, `recipes/modeling-wood.md` as it says |
+| A 3D model of an object, built to size | `recipes/modeling.md`, then one of `recipes/modeling-hard-surface.md`, `recipes/modeling-smooth.md`, `recipes/modeling-surfaces.md`, `recipes/modeling-sweeps.md`, `recipes/modeling-reference.md`, `recipes/modeling-materials.md`, `recipes/modeling-wood.md`, `recipes/modeling-architecture.md` as it says |
 | Measurements or misalignments on a screenshot | `recipes/screenshots.md` |
 
 A plain montage of recordings needs nothing more than this:

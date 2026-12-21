@@ -95,6 +95,8 @@ struct ModelMaterialRow: View {
     /// The whole model's row says Several when its surfaces wear different
     /// finishes of their own (the modelling view's Model section).
     var saysSeveral = false
+    /// What Finish reads under a tile, a stone or a paint.
+    static let fromPattern = "From Pattern"
 
     var body: some View {
         let whole = model.material(for: nil)
@@ -104,8 +106,11 @@ struct ModelMaterialRow: View {
         let unset = surface != nil && whole != nil ? "Same as Model" : "As Made"
         let several = saysSeveral && surface == nil
             && Set(model.materials.map { model.ownMaterial(for: $0) ?? whole }).count > 1
-        FinishPickerRow(value: several ? "Several" : current?.title ?? (surface != nil ? whole?.title : nil) ?? unset,
-                        current: several ? nil : current ?? (surface != nil ? whole : nil),
+        // A tile or a stone is its own finish; one picked here takes its place.
+        let hidden = !several && model.pattern(for: surface)?.hidesFinish == true
+        FinishPickerRow(value: several ? "Several" : hidden ? Self.fromPattern
+                            : current?.title ?? (surface != nil ? whole?.title : nil) ?? unset,
+                        current: several || hidden ? nil : current ?? (surface != nil ? whole : nil),
                         unset: unset, isUnset: current == nil) { material in
             editorState.setModelMaterial(layer: layer, surface: surface, material: material)
         }
@@ -128,7 +133,10 @@ struct ModelPartMaterialRow: View {
         let current = own.count == 1 ? own.first.flatMap { $0 } : nil
         // A part with nothing of its own shows the whole model's, by name.
         let shows = current ?? (own == [nil] ? whole : nil)
-        FinishPickerRow(value: own.count > 1 ? "Several" : shows?.title ?? unset, current: shows,
+        let across = model.pattern(across: surfaces)
+        let hidden = own.count == 1 && !across.several && across.pattern?.hidesFinish == true
+        FinishPickerRow(value: own.count > 1 ? "Several" : hidden ? ModelMaterialRow.fromPattern : shows?.title ?? unset,
+                        current: hidden ? nil : shows,
                         unset: unset, isUnset: own == [nil]) { material in
             editorState.setModelMaterial(layer: layer, surfaces: surfaces, material: material)
         }
@@ -143,7 +151,7 @@ extension EditorState {
     func setModelMaterial(layer: UUID, surfaces: [String], material: NaturalMaterial?) {
         guard var model = document?.layer(id: layer)?.model else { return }
         let before = model
-        for surface in surfaces { model.wear(material, on: surface) }
+        for surface in surfaces { model.wear(material, on: surface, showing: true) }
         guard model != before else { return }
         perform { $0.updateLayer(id: layer) { $0.model = model } }
     }

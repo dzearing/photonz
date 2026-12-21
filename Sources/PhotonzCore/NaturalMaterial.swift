@@ -39,6 +39,8 @@ public struct LitConductor: Hashable, Codable, Sendable {
     public static let aluminum = LitConductor(n: Vec3(1.657, 0.880, 0.521), k: Vec3(9.224, 6.270, 4.837))
     /// The plating on trim and wheels: an even, faintly cool mirror.
     public static let chromium = LitConductor(n: Vec3(3.110, 3.181, 2.323), k: Vec3(3.331, 3.329, 3.135))
+    /// Brass, 70 parts copper to 30 zinc.
+    public static let brass = LitConductor(n: Vec3(0.444, 0.527, 1.094), k: Vec3(3.695, 2.765, 1.829))
     /// Iron, which steel's surface is.
     public static let iron = LitConductor(n: Vec3(2.911, 2.950, 2.584), k: Vec3(3.089, 2.932, 2.767))
 
@@ -385,6 +387,11 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
     case tintedGlass = "tinted-glass"
     case carbonFiber = "carbon-fiber"
     case light
+    case brushedStainless = "brushed-stainless"
+    case powderCoat = "powder-coat"
+    case wroughtIron = "wrought-iron"
+    case brass
+    case bronze
 
     public enum Family: String, CaseIterable, Hashable, Sendable {
         case paint, glass, metal, plastic, wood, cloth, soft, other, light
@@ -430,6 +437,11 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .tintedGlass: "Tinted Glass"
         case .carbonFiber: "Carbon Fiber"
         case .light: "Glowing Light"
+        case .brushedStainless: "Brushed Stainless"
+        case .powderCoat: "Powder Coat"
+        case .wroughtIron: "Wrought Iron"
+        case .brass: "Brass"
+        case .bronze: "Bronze"
         }
     }
 
@@ -437,7 +449,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         switch self {
         case .carPaint: .paint
         case .clearGlass, .frostedGlass, .tintedGlass: .glass
-        case .polishedSteel, .brushedAluminum, .anodizedAluminum, .gold, .copper, .chrome: .metal
+        case .polishedSteel, .brushedAluminum, .anodizedAluminum, .gold, .copper, .chrome, .brushedStainless, .powderCoat,
+             .wroughtIron, .brass, .bronze: .metal
         case .glossyPlastic, .softTouchPlastic: .plastic
         case .varnishedWood, .rawWood: .wood
         case .velvet, .fabric: .cloth
@@ -451,7 +464,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
     /// glass) or has its own (a bare metal, wood).
     public var takesColor: Bool {
         switch self {
-        case .polishedSteel, .brushedAluminum, .gold, .copper, .chrome, .varnishedWood, .rawWood: false
+        case .polishedSteel, .brushedAluminum, .gold, .copper, .chrome, .varnishedWood, .rawWood, .brushedStainless,
+             .wroughtIron, .brass, .bronze: false
         default: true
         }
     }
@@ -482,6 +496,11 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .tintedGlass: "#1F262B"
         case .carbonFiber: "#55575B"
         case .light: "#FFF4E2"
+        case .brushedStainless: "#C2C3C4"
+        case .powderCoat: "#1D1E20"
+        case .wroughtIron: "#3A3A3C"
+        case .brass: "#D6B25E"
+        case .bronze: "#8C6540"
         }
     }
 
@@ -490,11 +509,11 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
     public var paintedFinish: ExtrusionFinish {
         switch self {
         case .clearGlass, .frostedGlass, .tintedGlass: .glass
-        case .polishedSteel, .gold, .copper, .chrome: .metal
-        case .brushedAluminum, .anodizedAluminum: .brushed
+        case .polishedSteel, .gold, .copper, .chrome, .brass, .bronze: .metal
+        case .brushedAluminum, .anodizedAluminum, .brushedStainless: .brushed
         case .glossyPlastic, .ceramic, .carPaint, .carbonFiber, .light: .gloss
         case .varnishedWood: .satin
-        case .softTouchPlastic, .rawWood, .velvet, .fabric, .rubber, .paper, .fur, .plush, .felt: .matte
+        case .softTouchPlastic, .rawWood, .velvet, .fabric, .rubber, .paper, .fur, .plush, .felt, .powderCoat, .wroughtIron: .matte
         }
     }
 
@@ -505,6 +524,10 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         // A show car's finish: washed, polished and photographed.
         case .paint, .light: 0.05
         case .metal where self == .chrome: 0.1
+        case .metal where self == .powderCoat || self == .wroughtIron: 0.25
+        // A handrail is wiped by every hand that runs along it.
+        case .metal where self == .brushedStainless: 0.15
+        case .metal where self == .brass || self == .bronze: 0.35
         case .glass where self == .tintedGlass: 0.05
         case .other where self == .carbonFiber: 0.05
         case .metal: 0.7
@@ -604,6 +627,20 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
         case .copper:
             return lit(0.17, metal: 1, LitSurface(conductor: .copper, detail: .grain, detailScale: 0.000_2,
                                                  detailStrength: 0.2))
+        case .brushedStainless:
+            return lit(0.3, metal: 1, LitSurface(conductor: .iron, anisotropy: 0.75, detail: .brushed,
+                                                 detailScale: 0.000_6, detailStrength: 0.6))
+        case .powderCoat:
+            // Paint baked on as powder: an even satin with a fine skin.
+            return lit(0.48, LitSurface(ior: 1.5, detail: .grain, detailScale: 0.000_6, detailStrength: 0.35))
+        case .wroughtIron:
+            // Hammered, blackened and waxed.
+            return lit(0.5, metal: 0.75, LitSurface(detail: .grain, detailScale: 0.004, detailStrength: 0.9))
+        case .brass:
+            return lit(0.16, metal: 1, LitSurface(conductor: .brass, detail: .grain, detailScale: 0.000_2,
+                                                 detailStrength: 0.2))
+        case .bronze:
+            return lit(0.3, metal: 1, LitSurface(detail: .grain, detailScale: 0.000_3, detailStrength: 0.3))
         case .glossyPlastic:
             return lit(0.1, LitSurface(ior: 1.49, subsurface: 0.3, subsurfaceHex: lighter))
         case .softTouchPlastic:
@@ -723,6 +760,8 @@ public enum NaturalMaterial: String, CaseIterable, Hashable, Codable, Sendable {
             "window-glass": .tintedGlass, "smoked-glass": .tintedGlass, "tyre": .rubber, "tire": .rubber,
             "tyre-rubber": .rubber, "tire-rubber": .rubber, "emissive": .light, "glowing": .light,
             "glowing-light": .light, "lamp": .light,
+            "stainless": .brushedStainless, "stainless-steel": .brushedStainless, "polished-stainless": .polishedSteel,
+            "powder-coated": .powderCoat, "iron": .wroughtIron,
         ]
         guard let hit = loose[key] else { return nil }
         self = hit

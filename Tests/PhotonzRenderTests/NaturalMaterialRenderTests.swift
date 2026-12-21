@@ -174,12 +174,33 @@ struct NaturalMaterialRenderTests {
     // MARK: Light goes under a soft surface and comes out past its shadow line
 
     @Test func lightWrapsPastTheShadowLineOfPlastic() throws {
-        // Low on the ball's right, turned from the soft box: lit only by
-        // what bounces, unless light under the surface carries some round.
-        let p = try Self.onBall(0.75, toward: 1, 0.35)
-        let soft = Shot.luma(try Self.shot(.glossyPlastic).mean(p))
-        let plain = Shot.luma(try Self.shot(Self.plain(.glossyPlastic)).mean(p))
-        #expect(soft > plain * 1.15, "with light under the surface \(soft), without \(plain)")
+        // One sun straight from the right and nothing else, so the ball's
+        // middle is its shadow line. A twentieth of the way past it only light
+        // carried under the surface shows. The same plastic with that turned
+        // off is what it is held against: the material balls' soft box hid
+        // the shadow line, and the shade blotches a plain colour used to get
+        // (until 2026-12-21) were what passed.
+        let lt = try #require(Self.renderer)
+        func past(_ carried: Double?) throws -> Double {
+            var m = NaturalMaterial.glossyPlastic.material(tintHex: nil)
+            if let carried { m.surface?.subsurface = carried }
+            var s = LitStudio.materialBalls(m)
+            s.lights = [.sun(from: Vec3(1, 0, 0), intensity: 10)]
+            s.environment = nil
+            s.ambient = 0
+            s.backgroundIntensity = 0
+            s.lens = LitLens(bloom: 0, flare: 0)
+            // One bounce: what the floor sends back is not the question.
+            var q = Self.quality
+            q.bounces = 0
+            let shot = Shot(try #require(lt.render(s, size: Self.size, quality: q)).image)
+            let p = try Self.onScreen(Vec3(-0.12 - 0.0035, 0.07, -0.02) + Vec3(0, 0, 0.0696))
+            return Shot.luma(shot.mean(p, radius: 1))
+        }
+        let soft = try past(nil), without = try past(0)
+        print("light past the shadow line: \(soft), \(without) with none carried")
+        #expect(soft > 0.001, "nothing past the shadow line: \(soft)")
+        #expect(soft > without * 3, "with light under the surface \(soft), without \(without)")
     }
 
     // MARK: Wood shows its rings

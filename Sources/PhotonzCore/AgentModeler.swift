@@ -1037,7 +1037,7 @@ extension ModelContent {
     /// pattern lies on a material, the call's or the one the model wears.
     /// Nil when it can (or the call says nothing about a pattern).
     public func patternRefusal(for call: AgentModelerCall) -> String? {
-        guard call.touchesPattern, !call.takesPatternOff else { return nil }
+        guard call.touchesPattern, !call.takesPatternOff, call.pattern?.surface == nil else { return nil }
         let under: NaturalMaterial? = switch call.material {
         case .some(let said): said
         case .none: material(for: nil)

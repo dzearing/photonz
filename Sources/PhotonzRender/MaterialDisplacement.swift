@@ -38,6 +38,19 @@ public enum MaterialDisplacement {
         case .cells, .stripes: p.size * 0.02
         case .rings: p.size * 0.05
         case .photo: p.size / 96
+        case .stone, .built: builtStep(p)
+        }
+    }
+
+    /// The step a built surface needs: about a third of its joint, or of the
+    /// coarse shape a texture as fine as carpet has.
+    private static func builtStep(_ p: MaterialPattern) -> Double {
+        guard let look = p.built else { return p.size * 0.1 }
+        let real = p.size / max(look.surface.size, 1e-9)
+        if let joint = look.shownGrout, joint > 0 { return max(joint * 0.36, 0.001) * real }
+        return switch look.surface {
+        case .loopPile, .shag, .cutPile: 0.001_4 * real
+        default: 0.004 * real
         }
     }
 
@@ -46,6 +59,10 @@ public enum MaterialDisplacement {
         guard !surface.isDisplay, let p = surface.layers?.pattern?.bounded, p.relief > 0, p.size > 0 else {
             return nil
         }
+        // A wall's texture and a tile's joint are a millimetre or two deep:
+        // the bump says all of it, finer than any cut, and an outline shows
+        // none.
+        if p.built != nil, p.relief < 0.002_4 { return nil }
         if p.kind == .photo {
             guard let path = p.photo, PhotoMaterialLibrary.shared.prepared(path) != nil else { return nil }
         }
@@ -56,7 +73,7 @@ public enum MaterialDisplacement {
     /// `budget` triangles; the mesh as it is when no surface has relief, or
     /// it already has `budget` triangles.
     public static func displaced(_ mesh: LitMesh, budget: Int = mostTriangles) -> LitMesh {
-        let reliefs = mesh.surfaces.map(relief(of:))
+        let reliefs = fitting(mesh.surfaces.map(relief(of:)), on: mesh, budget: budget)
         guard reliefs.contains(where: { $0 != nil }), mesh.triangleCount < budget else { return mesh }
         let moves = (0..<mesh.triangleCount).map { t -> Bool in
             let s = Int(mesh.surfaceOfTriangle[t])
@@ -82,6 +99,29 @@ public enum MaterialDisplacement {
             step *= 1.3
         }
         return mesh
+    }
+
+    /// The reliefs that fit: a built surface too big to be cut as fine as its
+    /// joints keeps the bump alone, since a coarser cut would miss half of
+    /// them. (A pattern without joints eases off instead.)
+    private static func fitting(_ reliefs: [MaterialPattern?], on mesh: LitMesh, budget: Int) -> [MaterialPattern?] {
+        guard reliefs.contains(where: { $0?.built != nil }) else { return reliefs }
+        var areas = [Double](repeating: 0, count: reliefs.count)
+        for t in 0..<mesh.triangleCount where Int(mesh.surfaceOfTriangle[t]) < areas.count {
+            let a = mesh.positions[t * 3], b = mesh.positions[t * 3 + 1], c = mesh.positions[t * 3 + 2]
+            areas[Int(mesh.surfaceOfTriangle[t])] += Double(simd_length(simd_cross(b - a, c - a))) * 0.5
+        }
+        var out = reliefs
+        // The smallest first, so a sill keeps its shape beside a long wall.
+        var room = Double(budget - mesh.triangleCount)
+        var finest: Double?
+        for s in reliefs.indices.sorted(by: { areas[$0] < areas[$1] }) {
+            guard let p = reliefs[s], p.built != nil else { continue }
+            let step = min(self.finest(p), finest ?? .infinity)
+            let needs = areas[s] / (0.15 * step * step)
+            if needs > room { out[s] = nil } else { room -= needs; finest = step }
+        }
+        return out
     }
 
     // MARK: Heights, on the graphics chip

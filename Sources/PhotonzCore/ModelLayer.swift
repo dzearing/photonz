@@ -160,6 +160,17 @@ public struct ModelContent: Hashable, Codable, Sendable {
         worn = list.isEmpty ? nil : list
     }
 
+    /// The same, and where a new finish would be hidden under a tile or a
+    /// stone laid on it (`MaterialPattern.hidesFinish`) that comes off, so the
+    /// finish asked for is the one seen.
+    public mutating func wear(_ material: NaturalMaterial?, on surface: String?, showing: Bool) {
+        if showing, let was = worn?.first(where: { $0.surface == surface }), was.material != material,
+           was.pattern?.hidesFinish == true {
+            setPattern(nil, on: surface)
+        }
+        wear(material, on: surface)
+    }
+
     /// The look a new material takes from the one it replaces: all of it on
     /// the same material, on another only the surface's colour. Carbon, window
     /// glass and a lamp come in their own colour instead, whatever the body

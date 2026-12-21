@@ -221,12 +221,12 @@ extension PhotonzDocument {
         if call.touchesPattern {
             // A pattern lies on a material: the surface's own, the one this
             // call puts on, or the whole model's (which it then takes as its
-            // own, so the pattern is its alone).
+            // own, so the pattern is its alone). A built surface brings its own.
             let under: NaturalMaterial? = switch call.material {
             case .some(let said): said
             case .none: model.material(for: call.surface)
             }
-            if under == nil, !call.takesPatternOff {
+            if under == nil, !call.takesPatternOff, call.pattern?.surface == nil {
                 let what = call.surface.map { "on \($0)" } ?? "on the model"
                 return .failure(AgentToolError("set_model: a pattern lies on a material, and there is none \(what); say material too."))
             }
@@ -272,7 +272,7 @@ extension PhotonzDocument {
             if call.touchesScreen, let surface = call.surface {
                 $0.model?.setScreen(material: surface, source: source, area: area)
             }
-            if let material = call.material { $0.model?.wear(material, on: call.surface) }
+            if let material = call.material { $0.model?.wear(material, on: call.surface, showing: call.pattern == nil) }
             if let finish = call.finish { $0.model?.tune(finish, on: call.surface) }
             if let floor = call.floor { $0.standOnFloor(floor) }
             if call.touchesPattern, var m = $0.model {
@@ -302,7 +302,7 @@ extension AgentTools {
             switch key {
             case "kind":
                 guard let said = value.stringValue, let kind = MaterialPattern.Kind(named: said) else {
-                    let names = MaterialPattern.Kind.allCases.map(\.rawValue).joined(separator: ", ")
+                    let names = MaterialPattern.Kind.said.map(\.rawValue).joined(separator: ", ")
                     return .failure(AgentToolError("pattern kind is one of \(names), not \(value.stringValue ?? value.typeName)."))
                 }
                 change.kind = kind
@@ -347,22 +347,43 @@ extension AgentTools {
                 }
                 change.figure = figure
             case "finish":
-                guard let said = value.stringValue, let finish = WoodFinish(named: said) else {
-                    let names = WoodFinish.allCases.map(\.rawValue).joined(separator: ", ")
-                    return .failure(AgentToolError("pattern finish is one of \(names), not \(value.stringValue ?? value.typeName)."))
+                // Wood and the surfaces a building is made of each have theirs;
+                // what the pattern is says which is meant.
+                let said = value.stringValue ?? ""
+                change.finish = WoodFinish(named: said)
+                change.builtFinish = BuiltFinish(named: said)
+                if change.finish == nil, change.builtFinish == nil {
+                    return .failure(AgentToolError("pattern finish is one of \(finishNames), not \(value.stringValue ?? value.typeName)."))
                 }
-                change.finish = finish
             case "tint":
                 guard let said = value.stringValue, let hex = hexColour(said) else {
                     return .failure(AgentToolError("pattern tint is the paint's or stain's #RRGGBB, not \(value.stringValue ?? value.typeName)."))
                 }
                 change.tintHex = hex
             case "layout":
-                guard let said = value.stringValue, let layout = BoardLayout(named: said) else {
-                    let names = BoardLayout.allCases.map(\.rawValue).joined(separator: ", ")
-                    return .failure(AgentToolError("pattern layout is one of \(names), not \(value.stringValue ?? value.typeName)."))
+                let said = value.stringValue ?? ""
+                change.layout = BoardLayout(named: said)
+                change.bond = BuiltLayout(named: said)
+                if change.layout == nil, change.bond == nil {
+                    return .failure(AgentToolError("pattern layout is one of \(layoutNames), not \(value.stringValue ?? value.typeName)."))
                 }
-                change.layout = layout
+            case "surface", "cutFrom":
+                if key == "cutFrom", value.stringValue?.lowercased() == "none" {
+                    change.cutFrom = .some(nil)
+                    continue
+                }
+                guard let said = value.stringValue, let surface = BuiltSurface(named: said),
+                      key == "surface" || surface.family == .stone || surface == .terrazzo else {
+                    let names = (key == "surface" ? BuiltSurface.allCases : BuiltSurface.Family.stone.surfaces + [.terrazzo])
+                        .map(\.rawValue).joined(separator: ", ")
+                    return .failure(AgentToolError("pattern \(key) is one of \(names), not \(value.stringValue ?? value.typeName)."))
+                }
+                if key == "surface" { change.surface = surface } else { change.cutFrom = surface }
+            case "grout":
+                guard let said = value.stringValue, let hex = hexColour(said) else {
+                    return .failure(AgentToolError("pattern grout is the grout's or mortar's #RRGGBB (joint is its width in metres), not \(value.stringValue ?? value.typeName)."))
+                }
+                change.groutHex = hex
             case "start":
                 if value.stringValue?.lowercased() == "none" {
                     change.start = .some(nil)
@@ -373,7 +394,7 @@ extension AgentTools {
                     return .failure(AgentToolError("pattern start is one of \(names) or none, not \(value.stringValue ?? value.typeName)."))
                 }
                 change.start = start
-            case "size", "contrast", "sharpness", "warp", "stretch", "roughness", "relief", "grain", "knots":
+            case "size", "contrast", "sharpness", "warp", "stretch", "roughness", "relief", "grain", "knots", "joint":
                 guard let v = value.doubleValue, v.isFinite else {
                     return .failure(AgentToolError("pattern \(key) is a number."))
                 }
@@ -386,6 +407,7 @@ extension AgentTools {
                 case "roughness": change.roughness = v
                 case "grain": change.grain = v
                 case "knots": change.knots = v
+                case "joint": change.grout = v
                 default: change.relief = v
                 }
             default:
@@ -393,10 +415,34 @@ extension AgentTools {
                 return .failure(AgentToolError("pattern has no \(key); its numbers are \(names)."))
             }
         }
+        // A finish or a layout said with a surface or a species is that one's.
+        if let surface = change.surface {
+            if let said = o["finish"]?.stringValue, change.builtFinish?.nearest(in: surface.finishes) == nil {
+                let names = surface.finishes.map(\.rawValue).joined(separator: ", ")
+                return .failure(AgentToolError(names.isEmpty ? "\(surface.rawValue) has no finish to choose."
+                    : "\(surface.rawValue)'s finish is one of \(names), not \(said)."))
+            }
+            if let said = o["layout"]?.stringValue, change.bond.map(surface.layouts.contains) != true {
+                let names = surface.layouts.map(\.rawValue).joined(separator: ", ")
+                return .failure(AgentToolError(names.isEmpty ? "\(surface.rawValue) has no layout to choose."
+                    : "\(surface.rawValue)'s layout is one of \(names), not \(said)."))
+            }
+        } else if change.species != nil {
+            if let said = o["finish"]?.stringValue, change.finish == nil {
+                return .failure(AgentToolError("a wood's finish is one of \(WoodFinish.allCases.map(\.rawValue).joined(separator: ", ")), not \(said)."))
+            }
+            if let said = o["layout"]?.stringValue, change.layout == nil {
+                return .failure(AgentToolError("a wood's layout is one of \(BoardLayout.allCases.map(\.rawValue).joined(separator: ", ")), not \(said)."))
+            }
+        }
         // A photo alone says what kind of pattern it is.
         if change.photo != nil, change.kind == nil { change.kind = .photo }
         return .success(change)
     }
+
+    /// What a pattern's finish and layout may be: wood's, then a built surface's.
+    static let finishNames = "for wood \(WoodFinish.allCases.map(\.rawValue).joined(separator: ", ")); for a surface \(BuiltFinish.allCases.map(\.rawValue).joined(separator: ", "))"
+    static let layoutNames = "for boards \(BoardLayout.allCases.map(\.rawValue).joined(separator: ", ")); for tile and brick \(BuiltLayout.allCases.map(\.rawValue).joined(separator: ", "))"
 
     /// set_model's finish object read into what it tunes.
     static func finishTuning(_ json: AgentJSON) -> Result<MaterialTuning, AgentToolError> {
@@ -462,11 +508,11 @@ extension AgentTools {
 
     /// set_model's pattern argument.
     static let patternProperty: AgentJSON = [
-        "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind made by code fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding), rings (growth rings about the run: wood grain), or photo: a picture file of a real surface on this Mac (photo: its full path; it stays where it is), made to tile with no seam, its relief and polish read from its light and dark, laid on each face from the side it faces. size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006), or how wide one copy of a photo is. color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 11.8, each board then its own length about that). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). grain: metres between the growth lines each stripe board is cut through (0.004), every board its own slice of one log; 0 none. A new kind comes at its true size on the material (on wood, stripes are 14 cm boards with 4 mm grain; a photo spans 1 m). seed: another arrangement of the same look (Vary); photos are laid in randomly placed patches so no copy repeats. species: which wood boards or rings are (each with its own colours, ring spacing, rays, pores and knots; boards unless kind is rings). cut: plain (arches), quarter (straight lines, oak's flecks), rift, end (end grain blocks). figure: none, curly, burl. knots 0 clear to 1 rustic. finish: what was done to the wood, with its own sheen (tint #RRGGBB: the paint or stain). layout: how a floor's boards are laid, at that layout's usual board size; each board its own grain. start: the side the first full board lies along. A species on a beam, post or rail part, with no layout, is one timber: grain along its length, rings on its ends, turned at a one-piece frame's mitres.",
+        "description": "A pattern made by code laid on the material, its numbers in the model's own metres; what you leave out stays (a new kind starts from its own). \"none\" takes it off. The surface takes the whole model's material as its own when it has none. Each kind made by code fills space, so it wraps corners and round faces with no seam. kind: noise (mottling: plaster, stone, concrete), cells (pieces with joints: tiles, flagstones), stripes (bands across the run, broken into lengths: boards, planks, siding), rings (growth rings about the run: wood grain), or photo: a picture file of a real surface on this Mac (photo: its full path; it stays where it is), made to tile with no seam, its relief and polish read from its light and dark, laid on each face from the side it faces. size: metres of one blot, piece, band or ring gap (a plank 0.15, a tile 0.3, a ring 0.006), or how wide one copy of a photo is. color #RRGGBB it runs toward and contrast 0 to 1 how far. sharpness 0 soft to 1 hard edged. warp 0 ruled to 1 wandering. stretch 1 or more: a feature's length to its width (a board 11.8, each board then its own length about that). roughness 0 to 1 its polish where it is on. relief metres deep (a tile joint 0.002). grain: metres between the growth lines each stripe board is cut through (0.004), every board its own slice of one log; 0 none. A new kind comes at its true size on the material (on wood, stripes are 14 cm boards with 4 mm grain; a photo spans 1 m). seed: another arrangement of the same look (Vary); photos are laid in randomly placed patches so no copy repeats. species: which wood boards or rings are (each with its own colours, ring spacing, rays, pores and knots; boards unless kind is rings). cut: plain (arches), quarter (straight lines, oak's flecks), rift, end (end grain blocks). figure: none, curly, burl. knots 0 clear to 1 rustic. finish: what was done to the wood, with its own sheen (tint #RRGGBB: the paint or stain). layout: how a floor's boards are laid, at that layout's usual board size; each board its own grain. start: the side the first full board lies along. A species on a beam, post or rail part, with no layout, is one timber: grain along its length, rings on its ends, turned at a one-piece frame's mitres. surface: a whole built surface at its real size instead of a kind: painted wall textures, stucco, stone, tile, brick, concrete, carpet, or patina over a metal; tint is its paint, glaze or yarn, finish its sheen or polish, layout its bond, grout #RRGGBB and joint metres wide between tiles or bricks, cutFrom the stone its tiles are cut from. Stone's veins run on over an edge. A surface needs no material of its own.",
         "anyOf": .array([
             .object(["type": "string", "enum": .array([.string("none")])]),
             .object(["type": "object", "properties": .object([
-                "kind": .object(["type": "string", "description": .string(MaterialPattern.Kind.allCases.map(\.rawValue).joined(separator: ", "))]),
+                "kind": .object(["type": "string", "description": .string(MaterialPattern.Kind.said.map(\.rawValue).joined(separator: ", "))]),
                 "size": .object(["type": "number"]), "color": .object(["type": "string"]),
                 "contrast": .object(["type": "number"]), "sharpness": .object(["type": "number"]),
                 "warp": .object(["type": "number"]), "stretch": .object(["type": "number"]),
@@ -478,9 +524,12 @@ extension AgentTools {
                 "cut": .object(["type": "string", "description": .string(WoodCut.allCases.map(\.rawValue).joined(separator: ", "))]),
                 "figure": .object(["type": "string", "description": .string(WoodFigure.allCases.map(\.rawValue).joined(separator: ", "))]),
                 "knots": .object(["type": "number"]),
-                "finish": .object(["type": "string", "description": .string(WoodFinish.allCases.map(\.rawValue).joined(separator: ", "))]),
+                "finish": .object(["type": "string", "description": .string(finishNames)]),
                 "tint": .object(["type": "string"]),
-                "layout": .object(["type": "string", "description": .string(BoardLayout.allCases.map(\.rawValue).joined(separator: ", "))]),
+                "layout": .object(["type": "string", "description": .string(layoutNames)]),
+                "surface": .object(["type": "string", "description": .string(BuiltSurface.allCases.map(\.rawValue).joined(separator: ", "))]),
+                "grout": .object(["type": "string"]), "joint": .object(["type": "number"]),
+                "cutFrom": .object(["type": "string", "description": .string("a stone, terrazzo or none")]),
                 "start": .object(["type": "string", "description": .string(PatternStart.allCases.map(\.rawValue).joined(separator: ", ") + ", none")]),
             ])]),
         ]),
@@ -808,13 +857,15 @@ extension AgentDocumentRead {
 
     /// A pattern made by code, every number by the name set_model takes.
     public struct PatternRead: Codable, Hashable, Sendable {
-        public var kind: String
+        /// Nil for a built surface, which `surface` names; so are the
+        /// numbers it does not use.
+        public var kind: String?
         public var size: Double
-        public var color: String
-        public var contrast: Double
-        public var sharpness: Double
-        public var warp: Double
-        public var stretch: Double
+        public var color: String?
+        public var contrast: Double?
+        public var sharpness: Double?
+        public var warp: Double?
+        public var stretch: Double?
         public var roughness: Double?
         public var relief: Double
         public var seed: Int
@@ -834,10 +885,29 @@ extension AgentDocumentRead {
         /// How its boards are laid, and the side the first lies along.
         public var layout: String?
         public var start: String?
+        /// Which stone, tile, brick, plaster, concrete or carpet it is, its
+        /// grout's colour and width, and the stone its tiles are cut from.
+        public var surface: String?
+        public var grout: String?
+        public var joint: Double?
+        public var cutFrom: String?
 
         init(_ p: MaterialPattern, placement: MaterialPlacement? = nil) {
-            kind = p.kind.rawValue
             size = p.size
+            if let look = p.bounded.built {
+                relief = p.relief
+                seed = p.seed
+                roughness = p.roughness
+                surface = look.surface.rawValue
+                finish = look.shownFinish?.rawValue
+                layout = look.shownLayout?.rawValue
+                tint = look.surface.takesTint && look.cutFrom == nil ? look.shownTintHex : nil
+                grout = look.shownGroutHex
+                joint = look.shownGrout
+                cutFrom = look.cutFrom?.rawValue
+                return
+            }
+            kind = p.kind.rawValue
             color = p.colorHex
             contrast = p.contrast
             sharpness = p.sharpness

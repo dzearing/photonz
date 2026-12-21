@@ -19,7 +19,7 @@ struct ModelerFinishRows: View {
     let units: ModelerUnits
 
     var body: some View {
-        if let material = model.material(for: surface) {
+        if let material = model.material(for: surface), model.pattern(for: surface)?.hidesFinish != true {
             let tuned = model.finish(for: surface) ?? MaterialTuning()
             ForEach(material.tunes, id: \.self) { tune in
                 row(tune, material: material, tuned: tuned)

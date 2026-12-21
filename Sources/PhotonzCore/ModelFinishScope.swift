@@ -75,7 +75,7 @@ extension ModelContent {
     /// whole model's do. A surface wearing nothing is left alone.
     public mutating func layPattern(_ change: MaterialPattern.Change?, off: Bool = false, turn: Double? = nil,
                                     shift: [Double]? = nil, on surfaces: [String]) {
-        for surface in surfaces where material(for: surface) != nil {
+        for surface in surfaces where material(for: surface) != nil || change?.surface != nil {
             var call = AgentModelScreenCall(layer: "", surface: surface, show: nil, touchesScreen: false)
             call.pattern = change
             call.takesPatternOff = off

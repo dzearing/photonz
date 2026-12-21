@@ -41,6 +41,13 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         /// pieces (`PhotoQuilt`) by box projection, its relief and polish read
         /// from its light and dark (`TileablePhoto`). `size` is how wide one copy of it is.
         case photo
+        /// A built surface that fills space (`BuiltSurface.fillsSpace`): stone
+        /// and concrete, whose veins carry over an edge. `size` is one
+        /// feature of it.
+        case stone
+        /// A built surface laid on each face: paint over plaster, tile,
+        /// brick, carpet. `size` is one piece's length.
+        case built
 
         public var title: String {
             switch self {
@@ -49,16 +56,24 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
             case .stripes: "Stripes"
             case .rings: "Rings"
             case .photo: "Photo"
+            case .stone: "Stone"
+            case .built: "Built Surface"
             }
         }
 
-        /// The kinds made by code, with no picture behind them.
+        /// The kinds an agent says by name; a built surface is said by its own
+        /// (`BuiltSurface`).
+        public static let said: [Kind] = [.noise, .cells, .stripes, .rings, .photo]
+        /// The kinds a built surface is drawn as.
+        public var isBuilt: Bool { self == .stone || self == .built }
+
+        /// The plain kinds made by code, with no picture behind them.
         public static let made: [Kind] = [.noise, .cells, .stripes, .rings]
 
         /// A kind as a person or an agent says it, loosely.
         public init?(named said: String) {
             let key = said.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-            if let exact = Kind(rawValue: key) {
+            if let exact = Kind(rawValue: key), Self.said.contains(exact) {
                 self = exact
                 return
             }
@@ -107,11 +122,18 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
     /// beam, a post or a frame turns into one timber (`MaterialTimber`).
     /// Only on boards.
     public var layout: BoardLayout?
+    /// Which stone, tile, brick, plaster, concrete or carpet it is
+    /// (`BuiltLook`). Only on the two built kinds.
+    public var built: BuiltLook?
+
+    /// It has a body of its own, so the finish under it does not show: every
+    /// built surface but a patina, which grows on its metal.
+    public var hidesFinish: Bool { built.map { $0.surface != .patina } ?? false }
 
     public init(kind: Kind, size: Double? = nil, colorHex: String = "#000000", contrast: Double? = nil,
                 sharpness: Double? = nil, warp: Double? = nil, stretch: Double? = nil, roughness: Double? = nil,
                 relief: Double? = nil, seed: Int = 0, photo: String? = nil, grain: Double? = nil,
-                wood: WoodLook? = nil, layout: BoardLayout? = nil) {
+                wood: WoodLook? = nil, layout: BoardLayout? = nil, built: BuiltLook? = nil) {
         self.kind = kind
         let start = kind.startNumbers
         self.size = size ?? start.size
@@ -127,6 +149,13 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         self.grain = grain
         self.wood = wood
         self.layout = layout
+        self.built = built
+    }
+
+    /// `look` at its real size and depth.
+    public init(_ look: BuiltLook, seed: Int = 0) {
+        self.init(kind: look.surface.kind, size: look.surface.size, colorHex: look.surface.colours[0], contrast: 1,
+                  sharpness: 0.5, warp: 0.5, stretch: look.surface.aspect, relief: look.surface.relief, seed: seed, built: look)
     }
 
     /// A pattern of `kind` at the real size it has on `material`: a board on
@@ -191,6 +220,13 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         }
         p.wood = Self.woodKinds.contains(kind) ? wood?.bounded : nil
         if kind != .stripes { p.layout = nil }
+        p.built = nil
+        if kind.isBuilt {
+            // A built kind is drawn as what its surface is, whichever was said.
+            let look = (built ?? BuiltLook(kind == .stone ? .carrara : .orangePeel)).bounded
+            p.built = look
+            p.kind = look.surface.kind
+        }
         return p
     }
 
@@ -225,17 +261,63 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         /// The side the first board lies along; `.some(nil)` lets the pattern
         /// start at the model's own origin again.
         public var start: PatternStart??
+        /// Which built surface: its own real size and colours at once.
+        public var surface: BuiltSurface?
+        public var bond: BuiltLayout?
+        public var builtFinish: BuiltFinish?
+        public var groutHex: String?
+        /// The joint's width, in metres.
+        public var grout: Double?
+        /// What its tiles are cut from; `.some(nil)` is glazed clay again.
+        public var cutFrom: BuiltSurface??
 
         public init() {}
 
         /// The numbers by name, as they are said.
         public static let names = ["kind", "size", "color", "contrast", "sharpness", "warp", "stretch",
                                    "roughness", "relief", "seed", "photo", "grain", "species", "cut", "figure",
-                                   "knots", "finish", "tint", "layout", "start"]
+                                   "knots", "finish", "tint", "layout", "start", "surface", "grout", "joint", "cutFrom"]
 
         /// Says something about the wood.
         var saysWood: Bool {
             species != nil || cut != nil || figure != nil || knots != nil || finish != nil || tintHex != nil
+        }
+
+        /// Whether it is about a built surface: names one, or changes the one
+        /// `pattern` is without naming another kind.
+        func isBuilt(over pattern: MaterialPattern?) -> Bool {
+            if surface != nil { return true }
+            return pattern?.kind.isBuilt == true && kind == nil && photo == nil && species == nil && cut == nil && figure == nil
+        }
+
+        /// `pattern` with these said over it as a built surface; a surface
+        /// newly named comes at its own size, keeping a colour, a joint and a
+        /// finish already chosen where it takes them.
+        func builtOver(_ pattern: MaterialPattern?) -> MaterialPattern {
+            let old = pattern?.built
+            var look = old ?? BuiltLook(surface ?? .orangePeel)
+            if let surface { look.surface = surface }
+            var p: MaterialPattern
+            if let pattern, old?.surface == look.surface {
+                p = pattern
+            } else {
+                // A glaze's grout is not a brick's mortar.
+                if old?.surface.family != look.surface.family { look = BuiltLook(look.surface) }
+                p = MaterialPattern(look, seed: pattern?.seed ?? 0)
+            }
+            if let builtFinish { look.finish = builtFinish }
+            if let bond { look.layout = bond }
+            if let hex = tintHex ?? colorHex { look.tintHex = hex }
+            if let groutHex { look.groutHex = groutHex }
+            if let grout { look.grout = grout }
+            if let cutFrom { look.cutFrom = cutFrom }
+            p.built = look
+            if let size { p.size = size }
+            if let relief { p.relief = relief }
+            if let roughness { p.roughness = roughness }
+            if let seed { p.seed = seed }
+            if let contrast { p.contrast = contrast }
+            return p.bounded
         }
 
         public var isEmpty: Bool { self == Change() }
@@ -244,6 +326,8 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         /// kind's own numbers, at its true size on `material` when one is
         /// given, before the rest are said over it.
         public func applied(to pattern: MaterialPattern?, on material: NaturalMaterial? = nil) -> MaterialPattern {
+            if isBuilt(over: pattern) { return builtOver(pattern) }
+            let pattern = pattern?.kind.isBuilt == true ? nil : pattern
             var p: MaterialPattern
             // Wood is boards unless it is said to be rings.
             var kind = kind ?? (photo != nil ? .photo : nil)
@@ -306,6 +390,7 @@ extension MaterialPattern.Kind {
         case .stripes: (0.15, 0.3, 0.9, 0.05, 8, 0.001)
         case .rings: (0.006, 0.5, 0.45, 0.5, 6, 0.000_2)
         case .photo: (1.0, 1, 0.5, 0, 1, 0.001)
+        case .stone, .built: (0.1, 1, 0.5, 0.5, 1, 0)
         }
     }
 }
@@ -328,6 +413,8 @@ extension MaterialPattern.Kind {
     func trueSize(on material: NaturalMaterial) -> TrueSize {
         // A photo of a floor, a wall or a worktop spans about a metre.
         if self == .photo { return TrueSize(size: 1.0) }
+        // A built surface comes at its own size, whatever it is laid on.
+        if isBuilt { return TrueSize(size: 0.1) }
         switch material.family {
         case .wood:
             // Oak, ash or pine boards: 14 cm wide, 1.65 m long on average
@@ -340,7 +427,7 @@ extension MaterialPattern.Kind {
             case .rings: return TrueSize(size: 0.004, relief: 0.000_15, colorHex: dark, contrast: 0.55)
             case .cells: return TrueSize(size: 0.07, relief: 0.000_8, colorHex: dark, contrast: 0.3)
             case .noise: return TrueSize(size: 0.08, colorHex: dark, contrast: 0.25)
-            case .photo: return TrueSize(size: 1.0)
+            case .photo, .stone, .built: return TrueSize(size: 1.0)
             }
         case .cloth, .soft:
             // A woven stripe or check, a fleck in the weave.
@@ -349,7 +436,7 @@ extension MaterialPattern.Kind {
             case .cells: return TrueSize(size: 0.008, relief: 0.000_1)
             case .rings: return TrueSize(size: 0.003)
             case .noise: return TrueSize(size: 0.02)
-            case .photo: return TrueSize(size: 1.0)
+            case .photo, .stone, .built: return TrueSize(size: 1.0)
             }
         case .metal:
             // Tread plate, panels and brushed mottling.
@@ -358,7 +445,7 @@ extension MaterialPattern.Kind {
             case .cells: return TrueSize(size: 0.025, relief: 0.000_5)
             case .rings: return TrueSize(size: 0.002)
             case .noise: return TrueSize(size: 0.03)
-            case .photo: return TrueSize(size: 1.0)
+            case .photo, .stone, .built: return TrueSize(size: 1.0)
             }
         case .other, .plastic, .glass, .paint, .light:
             // Tiles 30 cm square, siding 10 cm, plaster's mottling.
@@ -367,7 +454,7 @@ extension MaterialPattern.Kind {
             case .cells: return TrueSize(size: 0.3, relief: 0.002)
             case .rings: return TrueSize(size: 0.006)
             case .noise: return TrueSize(size: 0.06)
-            case .photo: return TrueSize(size: 1.0)
+            case .photo, .stone, .built: return TrueSize(size: 1.0)
             }
         }
     }
@@ -468,6 +555,7 @@ extension LitMaterial {
         if pattern.wood != nil { s.detailStrength = 0 }
         m.surface = s
         pattern.wood?.finish?.dress(&m)
+        pattern.bounded.built?.dress(&m)
         return m
     }
 }
@@ -523,6 +611,7 @@ extension ModelContent {
             setPattern(whole?.pattern, on: surface)
             setPlacement(whole?.placement, on: surface)
         }
+        if let made = call.pattern?.surface, worn?.contains(where: { $0.surface == surface }) != true { wear(made.under, on: surface) }
         guard worn?.contains(where: { $0.surface == surface }) == true else { return }
         if call.takesPatternOff {
             setPattern(nil, on: surface)

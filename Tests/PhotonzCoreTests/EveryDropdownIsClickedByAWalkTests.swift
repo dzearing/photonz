@@ -66,9 +66,13 @@ struct EveryDropdownIsClickedByAWalkTests {
         // The Properties section's Move and its Edge (`PieceMoveRows`,
         // a-piece-swings-open-on-the-beat-walk).
         "Move", "Edge",
+        // What a wood, a tile, a stone or a paint is, under Pattern
+        // (`ModelerPatternRows`, modeler-units-walk).
+        "Modeler Pattern Layout", "Modeler Pattern Cut", "Modeler Pattern Treatment", "Modeler Pattern Cut From",
+        "Modeler Pattern Sheen",
     ]
     /// How many dropdown call sites build their row name from a variable.
-    static let builtSites = 14
+    static let builtSites = 15
 
     /// The name a walk finds each dropdown by: the first `playtestField` or
     /// `playtestControl` after the call, nil when that name is built at run

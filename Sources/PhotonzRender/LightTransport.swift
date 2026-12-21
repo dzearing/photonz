@@ -1497,9 +1497,13 @@ public final class LightTransport {
         let bw = max(W / 4, 1), bh = max(H / 4, 1)
         guard let accum = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
               let pass = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
-              let bounced = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              // Averages over every pass are kept in full floats: a pass's
+              // share of a half float one is smaller than its last place, was
+              // rounded away, and left a plain wall mottled brown, pink and
+              // green, more so the more samples it had (2026-12-21).
+              let bounced = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
               let bouncedPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
-              let albedo = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
+              let albedo = texture(.rgba32Float, W, H, [.shaderRead, .shaderWrite]),
               let albedoPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let normals = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),
               let normalsPass = texture(.rgba16Float, W, H, [.shaderRead, .shaderWrite]),

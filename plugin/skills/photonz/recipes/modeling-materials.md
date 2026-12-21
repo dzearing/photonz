@@ -24,6 +24,8 @@ no darker.
 
 **A wood:** `"pattern": {"species": "white-oak"}` lays boards of it; floors
 laid herringbone, finishes, stains, beams and frames: `recipes/modeling-wood.md`.
+**A real wall, stone, tile, brick, concrete or carpet** is one `surface`:
+`recipes/modeling-architecture.md`.
 
 A call changes only what it says; `"none"` takes it off.
 

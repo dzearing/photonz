@@ -671,6 +671,25 @@ struct ModelerViewportPerfTests {
         try orbitInterior(wearing: Self.woodDress, named: "20 wood floors", baselineMS: 6)
     }
 
+    /// Twenty of a building's surfaces: paint, stone, tile, brick, concrete
+    /// and carpet, each at its real size.
+    static var builtDress: ModelerViewport.Dress {
+        let all: [BuiltSurface] = [.orangePeel, .knockdown, .skipTrowel, .venetian, .limewash, .stucco, .carrara, .calacatta,
+                                   .graniteGrey, .slate, .square, .subway, .hexagon, .large, .brick, .concrete, .boardFormed,
+                                   .terrazzo, .cutPile, .loopPile]
+        return ModelerViewport.Dress(worn: all.enumerated().map { k, surface in
+            var change = MaterialPattern.Change()
+            change.surface = surface
+            change.seed = k
+            return ModelWorn(surface: "Face\(k)", material: surface.under, pattern: change.applied(to: nil))
+        })
+    }
+
+    @Test("A 1,000,000 triangle interior in 20 of a building's surfaces orbits inside 16.7 ms in Textured mode")
+    func builtInteriorHoldsSixty() throws {
+        try orbitInterior(wearing: Self.builtDress, named: "20 built surfaces", baselineMS: 8)
+    }
+
     func orbitInterior(wearing dress: ModelerViewport.Dress, named name: String, baselineMS: Double) throws {
         let shape = Self.interior
         #expect(shape.mesh.surfaces.reduce(0) { $0 + $1.indices.count } / 3 >= 1_000_000)

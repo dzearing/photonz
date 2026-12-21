@@ -12,6 +12,7 @@ Read this page first, then only the one deeper file the object needs.
 | A real object you have drawings or photos of | `recipes/modeling-reference.md` |
 | Paint, glass, lamps; boards, tiles or grain in real sizes | `recipes/modeling-materials.md` |
 | Wood: species, floors, beams, frames, stains | `recipes/modeling-wood.md` |
+| Painted walls, stone, tile, brick, concrete, carpet, rails | `recipes/modeling-architecture.md` |
 
 Staging and filming a finished solid is `recipes/product-shots.md`, only when
 asked for a picture.

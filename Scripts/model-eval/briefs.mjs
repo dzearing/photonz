@@ -813,4 +813,32 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'stone-counter-and-tiled-wall',
+    nouns: ['kitchen', 'counter', 'backsplash'],
+    ask: 'Model a kitchen counter with the wall behind it. The counter top is white marble with bold veins, honed, 2.4 m long, 650 mm deep and 40 mm thick, its top 900 mm off the ground. Behind it stands a wall 2.4 m wide, 2.4 m tall and 100 mm thick, its near side covered in dark green subway tile laid herringbone with pale grout 2 mm wide. Give the counter and the wall a part each.',
+    measure(parts, { dressed = [] } = {}) {
+      const o = overall(parts);
+      const e = [...o.extent].sort((a, b) => a - b), want = [0.75, 2.4, 2.4];
+      const near = e.every((v, i) => Math.abs(v - want[i]) < 0.02);
+      const laid = dressed.map(d => (d.input || {}).pattern).filter(p => p && typeof p === 'object');
+      const all = laid.map(p => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'string' ? v.toLowerCase().replace(/[ _]/g, '-') : v])));
+      const stone = all.find(p => String(p.surface || '').includes('calacatta')) || {};
+      const tile = Object.assign({}, ...all.filter(p => String(p.surface || '').includes('subway') || (p.surface === undefined && (p.grout || p.joint))));
+      const rgb = h => /^#[0-9a-f]{6}$/i.test(h || '') ? [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) : null;
+      const t = rgb(tile.tint), g = rgb(tile.grout);
+      return {
+        error: null,
+        checks: [
+          { name: 'overall 2.4 x 2.4 x 0.75 m', pass: near, detail: e.map(v => v.toFixed(3)).join(' x ') },
+          { name: 'bold veined marble on the counter', pass: !!stone.surface, detail: all.map(p => p.surface).join(', ') || 'no surface set' },
+          { name: 'honed', pass: stone.finish === 'honed', detail: `finish ${stone.finish || 'not set'}` },
+          { name: 'subway tile, herringbone', pass: !!tile.surface && tile.layout === 'herringbone', detail: `${tile.surface || 'no tile'} ${tile.layout || 'no layout'}` },
+          { name: 'dark green glaze', pass: !!t && t[1] > t[0] && t[1] >= t[2] && t[1] < 150, detail: `tint ${tile.tint || 'not set'}` },
+          { name: 'pale grout 2 mm wide', pass: !!g && Math.min(...g) > 170 && (tile.joint === undefined || Math.abs(tile.joint - 0.002) < 0.0003), detail: `grout ${tile.grout || 'not set'} ${tile.joint ?? 'usual width'}` },
+          closedOutward(parts),
+        ],
+      };
+    },
+  },
 ];

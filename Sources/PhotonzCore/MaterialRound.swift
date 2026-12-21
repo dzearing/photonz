@@ -11,7 +11,7 @@ import Foundation
 extension MaterialPattern.Kind {
     /// Lies face by face, as boards and photos do, rather than filling space
     /// as stone, tiles and a log's rings do.
-    public var liesOnFaces: Bool { self == .stripes || self == .photo }
+    public var liesOnFaces: Bool { self == .stripes || self == .photo || self == .built }
 }
 
 extension MaterialPlacement {

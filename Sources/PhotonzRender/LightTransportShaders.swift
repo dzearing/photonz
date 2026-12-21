@@ -1319,14 +1319,14 @@ inline Surface surfaceAt(constant Solid &s, float3 pL, float3 nL, array<texture2
         return m;
     }
     if (m.trans <= 0 && s.extra.y < 0.5 && s.extra.z < 0.5) {
-        // No real surface is one even colour and sheen: broad blotches, finer
-        // mottling and a faint grain, fixed to the solid so they move with
-        // it. Paint and plaster vary in shade; anything varies in polish.
+        // No real surface is one even polish: it drifts across a metre or so
+        // and mottles finely, fixed to the solid so it moves with it. Its
+        // colour is the one asked for, all over but for a grain of a
+        // hundredth: shaded in broad blotches as well (15 per cent either
+        // way, until 2026-12-21), a plain painted wall looked dirty.
         float3 q = pL * 1.4 + s.pos.xyz * 0.37;
-        float broad = vnoise(q) * 0.6 + vnoise(q * 3.1 + 7.0) * 0.4;
         float fine = vnoise(pL * 22.0 + 3.0) * 0.6 + vnoise(pL * 71.0 + 5.0) * 0.4;
-        float shade = 1.0 + (broad - 0.5) * 0.30 + (fine - 0.5) * 0.10;
-        m.base *= mix(shade, 1.0, m.metal * 0.6);
+        m.base *= mix(1.0 + (fine - 0.5) * 0.02, 1.0, m.metal * 0.6);
         m.rough = clamp(m.rough + (vnoise(q * 2.2 + 13.0) - 0.5) * 0.18 * (0.4 + m.rough), 0.02, 1.0);
     }
     int pi = int(s.mat.w);
@@ -1638,8 +1638,16 @@ inline void natureAt(thread Surface &m, constant float4 *natures, int idx, float
         // A species is traced finer than the pixel: its samples land all over
         // it, so they average the grain themselves and nothing sparkles.
         float grainSeen = e[20].w > 0.5 && e[13].w < 4.5 ? footprint * 0.4 : footprint;
+        float bare; float3 metal = m.base; float shine = m.rough;
         float3 t = patternOn(e[13], e[14], e[15], e[16], e[17], e[18], e[19], e[20], e[21], e[22], e[23], e[24], photos, qp, nqp, grainSeen,
-                             m.base, m.rough, sharpest);
+                             m.base, m.rough, sharpest, bare);
+        if (bare < 1.0) {
+            // Patina over a metal: the bare metal's own colour and polish
+            // where it still shows, chalk where it does not.
+            m.base = mix(m.base, metal, bare);
+            m.rough = mix(m.rough, shine, bare);
+            m.metal *= bare; m.conductor = false; m.aniso = 0;
+        }
         if (dot(t, t) > 0) n = normalize(n - float3(dot(r0, t), dot(r1, t), dot(r2, t)));
     }
     float scale = e[5].x, strength = e[5].y;

@@ -16,7 +16,7 @@ struct MaterialPatternTests {
     // MARK: The pattern's own numbers
 
     @Test func everyKindHasANameAPersonReads() {
-        #expect(MaterialPattern.Kind.allCases.map(\.title) == ["Noise", "Cells", "Stripes", "Rings", "Photo"])
+        #expect(MaterialPattern.Kind.said.map(\.title) == ["Noise", "Cells", "Stripes", "Rings", "Photo"])
     }
 
     @Test func aKindIsFoundByWhatAPersonCallsIt() {
@@ -69,7 +69,7 @@ struct MaterialPatternTests {
     }
 
     @Test func everyKindStartsAtASensibleSize() {
-        for kind in MaterialPattern.Kind.allCases {
+        for kind in MaterialPattern.Kind.said {
             let p = MaterialPattern(kind: kind)
             // A photo of a surface spans about a metre; everything else is
             // under one.

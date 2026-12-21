@@ -1,0 +1,92 @@
+{
+ "painted-wall": {
+  "page": "https://commons.wikimedia.org/wiki/File:White_textured_coat_finish_clean_seamless_building_wall_texture.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/d0/White_textured_coat_finish_clean_seamless_building_wall_texture.jpg",
+  "title": "File:White textured coat finish clean seamless building wall texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a painted, textured wall",
+  "px": 2400
+ },
+ "marble": {
+  "page": "https://commons.wikimedia.org/wiki/File:Marble_Top.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Marble_Top.jpg/1280px-Marble_Top.jpg",
+  "title": "File:Marble Top.jpg",
+  "license": "CC0",
+  "artist": "Ambadyanands",
+  "words": "a marble surface",
+  "px": 2400
+ },
+ "granite": {
+  "page": "https://commons.wikimedia.org/wiki/File:Granite_(cut_%26_polished_surface).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Granite_%28cut_%26_polished_surface%29.jpg/1280px-Granite_%28cut_%26_polished_surface%29.jpg",
+  "title": "File:Granite (cut & polished surface).jpg",
+  "license": "CC BY 2.0",
+  "artist": "James St. John",
+  "words": "a polished granite surface",
+  "px": 2400
+ },
+ "slate-tiles": {
+  "page": "https://commons.wikimedia.org/wiki/File:Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg/1280px-Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg",
+  "title": "File:Grey blue slate slightly chipped stack bond tiled rectangle floor paving texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a floor of slate tiles",
+  "px": 2400
+ },
+ "tiles": {
+  "page": "https://commons.wikimedia.org/wiki/File:White_brick_clean_smooth_seamless_building_wall_tile_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/White_brick_clean_smooth_seamless_building_wall_tile_texture.jpg/1280px-White_brick_clean_smooth_seamless_building_wall_tile_texture.jpg",
+  "title": "File:White brick clean smooth seamless building wall tile texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a wall of white tiles",
+  "px": 2400
+ },
+ "large-tiles": {
+  "page": "https://commons.wikimedia.org/wiki/File:Grey_slightly_chipped_brick_seamless_building_wall_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Grey_slightly_chipped_brick_seamless_building_wall_texture.jpg/1280px-Grey_slightly_chipped_brick_seamless_building_wall_texture.jpg",
+  "title": "File:Grey slightly chipped brick seamless building wall texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a wall of large grey tiles",
+  "px": 2400
+ },
+ "brick": {
+  "page": "https://commons.wikimedia.org/wiki/File:Brick_wall_close-up_view.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Brick_wall_close-up_view.jpg/1280px-Brick_wall_close-up_view.jpg",
+  "title": "File:Brick wall close-up view.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Pawel Wozniak",
+  "words": "a brick wall",
+  "px": 2400
+ },
+ "plaster": {
+  "page": "https://commons.wikimedia.org/wiki/File:Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg/1280px-Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg",
+  "title": "File:Grey speckled rough moderately worn grubby seamless concrete building wall texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a rough grey rendered or plastered wall",
+  "px": 2400
+ },
+ "stucco": {
+  "page": "https://commons.wikimedia.org/wiki/File:Light_grey_slightly_dirty_concrete_seamless_building_wall_texture.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Light_grey_slightly_dirty_concrete_seamless_building_wall_texture.jpg",
+  "title": "File:Light grey slightly dirty concrete seamless building wall texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a rough rendered wall",
+  "px": 2400
+ },
+ "carpet": {
+  "page": "https://commons.wikimedia.org/wiki/File:Hard_wearing_grey_carpet_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Hard_wearing_grey_carpet_texture.jpg/1280px-Hard_wearing_grey_carpet_texture.jpg",
+  "title": "File:Hard wearing grey carpet texture.jpg",
+  "license": "Public domain",
+  "artist": "Titus Tscharntke",
+  "words": "a carpet, close up",
+  "px": 2400
+ }
+}

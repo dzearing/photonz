@@ -490,6 +490,141 @@
       "name": "10b-pattern-varied"
     },
     {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern",
+      "at": [
+        "centre"
+      ],
+      "choose": "White Oak"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Layout",
+      "reads": "Plank"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern Layout",
+      "at": [
+        "centre"
+      ],
+      "choose": "Herringbone"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern Cut",
+      "at": [
+        "centre"
+      ],
+      "choose": "Quarter Sawn"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern Treatment",
+      "at": [
+        "centre"
+      ],
+      "choose": "Oiled"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Layout",
+      "reads": "Herringbone"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Cut",
+      "reads": "Quarter Sawn"
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Treatment",
+      "reads": "Oiled"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern",
+      "at": [
+        "centre"
+      ],
+      "choose": "Subway Tile"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Layout",
+      "reads": "Running Bond"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern Cut From",
+      "at": [
+        "centre"
+      ],
+      "choose": "Slate"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Cut From",
+      "reads": "Slate"
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern",
+      "at": [
+        "centre"
+      ],
+      "choose": "Knockdown"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "panelMenu",
+      "menu": "Modeler Pattern Sheen",
+      "at": [
+        "centre"
+      ],
+      "choose": "Satin"
+    },
+    {
+      "do": "wait",
+      "seconds": 0.6
+    },
+    {
+      "do": "expect",
+      "field": "Modeler Pattern Sheen",
+      "reads": "Satin"
+    },
+    {
+      "do": "snapshot",
+      "name": "10c-surface-said"
+    },
+    {
       "do": "agentTool",
       "tool": "set_model",
       "arguments": "{\"layer\": \"$picked\", \"pattern\": {\"photo\": \"$walkFolder/fixtures/Busy photo 1200x800.png\", \"size\": 0.5}}"

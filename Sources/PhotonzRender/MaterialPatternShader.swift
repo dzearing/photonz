@@ -29,6 +29,8 @@ enum MaterialPatternShader {
         case .stripes: 3
         case .rings: 4
         case .photo: 5
+        case .stone: 6
+        case .built: 7
         }
     }
 
@@ -89,7 +91,7 @@ enum MaterialPatternShader {
         let timber = p.kind == .rings ? place.timber : nil
         let round = p.kind.liesOnFaces ? place.round : nil
         let middle = round.map { middle - $0.centre } ?? timber.map { middle - $0.centre } ?? middle
-        let dark = p.wood?.colours(dark: p.colorHex).dark ?? p.colorHex
+        let dark = p.built?.colours[0] ?? p.wood?.colours(dark: p.colorHex).dark ?? p.colorHex
         let c = LightTransport.linear(LitMaterial(colorHex: dark).rgb)
         // The model's point at the shader's q is q / scale + middle, so its
         // distance along an axis a, less the shift, is
@@ -117,12 +119,16 @@ enum MaterialPatternShader {
                 .zero, .zero, .zero,
             ]
         }
+        let rest = p.built.map { BuiltSurfaceShader.entries($0, pattern: p, lies: lies) }
+            ?? (woodEntries(p, scale: scale) + [lies] + grownEntries(p, timber: timber, scale: scale))
+        // Leathered stone is brushed a third of a millimetre deep.
+        let deep = p.built?.shownFinish == .leathered ? max(p.relief, 0.000_35 * p.size / (p.built?.surface.size ?? p.size)) : p.relief
         return [
             SIMD4(c.x, c.y, c.z, code(p.kind)),
             SIMD4(Float(p.size * scale), Float(p.contrast), Float(p.sharpness), Float(p.warp)),
-            SIMD4(Float(p.stretch), Float(p.roughness ?? -1), Float(p.relief * (p.wood?.finish?.reliefShare ?? 1) * scale), Float(p.seed)),
+            SIMD4(Float(p.stretch), Float(p.roughness ?? -1), Float(deep * (p.wood?.finish?.reliefShare ?? 1) * scale), Float(p.seed)),
             LightTransport.v4(axes.along), LightTransport.v4(axes.across), start,
-        ] + woodEntries(p, scale: scale) + [lies] + grownEntries(p, timber: timber, scale: scale)
+        ] + rest
     }
 
     /// How a species' grain grows (`pzWood`), and how its boards are laid or
@@ -292,9 +298,10 @@ enum MaterialPatternShader {
             float photonzRough = _surface.roughness;
             float3 photonzN = normalize(in.photonzModelNormal);
             float photonzPx = max(length(dfdx(in.photonzModelPosition)), length(dfdy(in.photonzModelPosition)));
-            float photonzStands = 0.0;
+            float photonzStands = 0.0, photonzBare = 1.0;
+            float3 photonzMetal = photonzBase;
             float3 photonzTilt = patternOn(\(names.joined(separator: ", ")), \(photoArgument), in.photonzModelPosition,
-                                           photonzN, photonzPx, photonzBase, photonzRough, 1.0, true, photonzStands);
+                                           photonzN, photonzPx, photonzBase, photonzRough, 1.0, true, photonzStands, photonzBare);
             // The slope of the relief from the pixels beside this one.
             float2 photonzRise = float2(dfdx(photonzStands), dfdy(photonzStands));
             if (dot(photonzRise, photonzRise) > 0.0) {
@@ -303,7 +310,8 @@ enum MaterialPatternShader {
                 float photonzDet = dot(photonzDx, photonzR1);
                 photonzTilt = (photonzR1 * photonzRise.x + photonzR2 * photonzRise.y) * sign(photonzDet) / max(abs(photonzDet), 1e-20);
             }
-            _surface.diffuse.rgb = photonzBase;
+            _surface.diffuse.rgb = mix(photonzBase, photonzMetal, photonzBare < 1.0 ? photonzBare : 0.0);
+            if (photonzBare < 1.0) { _surface.metalness *= photonzBare; }
             _surface.roughness = photonzRough;
             if (dot(photonzTilt, photonzTilt) > 0.0) {
                 // Turned into the view, its length kept: a model drawn
@@ -1598,6 +1606,7 @@ inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, flo
     return slope;
 }
 
+"""# + BuiltSurfaceShader.source + #"""
 /// How high the pattern of the twelve entries stands at `q` facing `nq` (the
 /// frame they were measured in), 0 (a joint, a groove) to 1: the height whose
 /// slope `patternOn` tilts a surface by, read whole, for relief that moves
@@ -1621,6 +1630,10 @@ inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4
         }
         return h;
     }
+    if (kind >= 6) {
+        PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq);
+        return pzBuilt(e0, e1, e2, e6, e7, e8, e9, f.s, f.ns, 0.0).h;
+    }
     PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq, int(e9.x + 0.5), e11.y);
     float grain = e6.x > 0 ? size / e6.x : 0.0;
     return patternAt(kind, f.s, f.ns, e1.z, e1.w, e2.x, e2.w, grain, 0.0, e6, e7, e9, e10, e11, f.keep).y;
@@ -1641,8 +1654,8 @@ inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4
 inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
                         float4 e8, float4 e9, float4 e10, float4 e11, texture2d<float> photo, float3 q, float3 nq,
                         float footprint, thread float3 &base, thread float &rough, float roughCap,
-                        bool live, thread float &stands) {
-    stands = 0;
+                        bool live, thread float &stands, thread float &bare) {
+    stands = 0; bare = 1.0;
     int kind = int(e0.w + 0.5);
     if (kind <= 0 || e1.x <= 0) return float3(0);
     float size = e1.x;
@@ -1653,6 +1666,26 @@ inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, f
         if (e2.z <= 0 || fadeP <= 0) return float3(0);
         float3 tp = g * (e2.z / size) * fadeP;
         return tp - nq * dot(tp, nq);
+    }
+    if (kind >= 6) {
+        // A built surface (`pzBuilt`) is a body of its own: its colour, its
+        // polish, and how high it stands.
+        PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq);
+        float pixel = max(footprint, 1e-7) / size;
+        PzMade m = pzBuilt(e0, e1, e2, e6, e7, e8, e9, f.s, f.ns, pixel);
+        bare = int(e9.x + 0.5) == PZ_patina ? m.bare : 1.0;
+        base = clamp(mix(e0.rgb, m.color, e1.y), 0.0, 0.92);
+        // Bare metal keeps its own colour and polish between the patina.
+        rough = clamp(m.rough, 0.03, 1.0);
+        float relief = e2.z;
+        if (relief <= 0) return float3(0);
+        if (live) { stands = m.h * relief; return float3(0); }
+        float eps = max(pixel * 0.6, 0.00012 / e6.x);
+        float3 g = float3(abs(f.ns.x) > 0.999 ? 0.0 : pzBuilt(e0, e1, e2, e6, e7, e8, e9, f.s + float3(eps, 0, 0), f.ns, pixel).h - m.h,
+                          abs(f.ns.y) > 0.999 ? 0.0 : pzBuilt(e0, e1, e2, e6, e7, e8, e9, f.s + float3(0, eps, 0), f.ns, pixel).h - m.h,
+                          abs(f.ns.z) > 0.999 || kind == 7 ? 0.0 : pzBuilt(e0, e1, e2, e6, e7, e8, e9, f.s + float3(0, 0, eps), f.ns, pixel).h - m.h) / eps;
+        float3 t = (f.along * g.x + f.across * g.y + f.upward * g.z) * (relief / size);
+        return t - nq * dot(t, nq);
     }
     float sharp = e1.z, warp = e1.w, stretch = e2.x, seed = e2.w;
     PzFace f = pzFace(e1, e3, e4, e5, e8, q, nq, int(e9.x + 0.5), e11.y);
@@ -1694,10 +1727,10 @@ inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, f
 }
 inline float3 patternOn(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, float4 e5, float4 e6, float4 e7,
                         float4 e8, float4 e9, float4 e10, float4 e11, texture2d<float> photo, float3 q, float3 nq,
-                        float footprint, thread float3 &base, thread float &rough, float roughCap) {
+                        float footprint, thread float3 &base, thread float &rough, float roughCap, thread float &bare) {
     float stands;
     return patternOn(e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, photo, q, nq, footprint, base, rough, roughCap,
-                     false, stands);
+                     false, stands, bare);
 }
 """#
 }
