@@ -1,0 +1,35 @@
+{
+  "id": "find-out-whether-meta-s-deformer-can-split-our-m",
+  "title": "Find out whether Meta's DeFormer can split our music into finer parts (piano, guitars, strings, winds) than today's four stems, and adopt it if it sounds better and its licence allows",
+  "goal": "Generated music already arrives split into four parts (drums, bass, chords and pads, lead and voices) so a person can turn each up or down on the timeline. Meta has released DeFormer, which splits a song into twelve instrument groups. Find out whether it splits OUR generated music more cleanly and more usefully than what we use now, whether we are allowed to ship it, and whether it runs well enough on a Mac. Then either adopt it or write down why not.",
+  "epic": "music",
+  "priority": "p1-high",
+  "seq": 0.059,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-21T13:08:05.275Z",
+  "updated": "2026-12-21T13:08:05.413Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User 2026-12-21: \"meta released a new model called deformer which can pull stems out of generated audio. i'm wondering if we can pull that out to allow for more fine grained remixing. i don't know if we already have stem pulling baked in but it is worth researching\". We DO have stems: Demucs htdemucs (MIT) via demucs-mlx, four parts (Sources/PhotonzCore/SoundStems.swift, SoundStemPart drums/bass/chords/lead; Scripts/music-model/separate.py, stems.py, stems.sh; docs/design/music-model.md \"Stems (2026-12-03)\"; study queue/audits/2026-12-03-music-comes-as-stems.json). separate.py already knows htdemucs_6s (adds guitar and piano), an easy baseline to include in the comparison. Reported about DeFormer, NOT confirmed: Meta with the Hebrew University, 12 stems, 156M parameters, authors report 6.59 dB mean cSDR and beat BS-RoFormer in a listening test; weak on sound effects and pitched percussion; community ports exist (a macOS app, an Audacity effect, an audio.cpp PR). Licence reported as CC-BY-NC 4.0 with gated weights: that is the gate, check it at the source. Trap: the stem remix is one suspect in the loud-passage distortion (music-sounds-crisp-and-open-our-processing-stops), so more stems summed means more chances for that; measure peaks on the remix.",
+  "acceptance": [
+    "Licence first, before any code: read the licence on Meta's own DeFormer repository and model card (not third-party reports, which say CC-BY-NC 4.0 and gated weights). Record in the audit whether Photonz may download and run the weights for its users, and on what terms. If it is non-commercial and that rules out shipping, the task stops at the audit and the log says so.",
+    "Run it on our own music: at least 8 takes from make_music across different styles (include the music box scene's mood, a beat-driven piece and an orchestral one). For each take, measure for DeFormer and for today's Demucs: how much other instruments leak into each stem (dB), how far the sum of stems lands from the take (residual dB), how many of the 12 stems are effectively empty for our music, and time and memory on this Mac. Put the table in the audit.",
+    "A listening pack in queue/audits/: for 3 takes, each stem from both models as short WAVs plus a remix that mutes one instrument (for example the piano out under a quiet shot), so the user can hear the difference. Name it in the audit.",
+    "Say whether the extra parts are useful for editing: which of the 12 groups our generator actually produces, and whether merging them back into a smaller set (for example drums, bass, keys, guitars, strings and winds, voices) beats today's four.",
+    "If adopted: it runs on the Mac's GPU without Torch in the app (ported to MLX as demucs-mlx was, as our own fork, per the own-forks rule), stems still add back to the take exactly (the remainder goes to a stem as today), the timeline lanes and set_sound stem names grow to the new parts, existing documents with four stems keep working, and the export stays clean on loud passages (checked against music-sounds-crisp-and-open-our-processing-stops).",
+    "If not adopted: the audit names the reason (licence, quality on our music, speed) and what would change the answer.",
+    "Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-21T13:08:05.277Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-21T13:08:05.412Z",
+      "note": "seq 4120 -> 0.059"
+    }
+  ]
+}
