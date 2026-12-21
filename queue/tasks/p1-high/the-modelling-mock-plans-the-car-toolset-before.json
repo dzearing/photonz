@@ -9,7 +9,7 @@
   "release": "next",
   "area": "mocks",
   "created": "2026-12-15T13:43:44.324Z",
-  "updated": "2026-12-20T14:19:58.864Z",
+  "updated": "2026-12-21T03:34:53.983Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Filed by the daily digest 2026-12-15. Evidence: five modeler audits from the last 24 hours say 'no mock draws' their feature (2026-12-15-modeler-box-pick, 2026-12-15-modeler-divide, 2026-12-15-modeler-window, 2026-12-15-modeler-faces-read, 2026-12-14-blueprints-in-the-modelling-views); the move audit notes the built tool bar already runs past the mock's (Offset, Tape Measure, Protractor added by placement rule); queue/audits/2026-12-15-modeler-window-4-through-sc.png shows 16 tools in one flat row with one divider before Done. This is the mock work the car tasks (build-half-get-both-live-mirroring-and-soft-move onward) need, so it runs right after the two car tasks already under way.",
@@ -74,6 +74,10 @@
     {
       "t": "2026-12-20T14:19:58.863Z",
       "note": "seq 210 -> 180"
+    },
+    {
+      "t": "2026-12-21T03:34:53.982Z",
+      "note": "Built 2026-12-20 ahead of the mock: a Model menu (Draw, Shape, Smooth, Surfaces, Parts, plus Pick, Blend, Meet, Smoothness, Hold Axis) while modelling; pages/modeler.html still says Edit > Tools for Position Pattern. Plan the menu in the mock from Sources/PhotonzCore/ModelerMenu.swift."
     }
   ]
 }

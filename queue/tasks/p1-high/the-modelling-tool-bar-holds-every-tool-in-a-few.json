@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:26.604Z",
-  "updated": "2026-12-20T14:19:58.914Z",
+  "updated": "2026-12-21T03:34:53.891Z",
   "deps": [
     "the-modelling-mock-plans-the-car-toolset-before"
   ],
@@ -47,6 +47,10 @@
     {
       "t": "2026-12-20T14:19:58.913Z",
       "note": "seq 220 -> 190"
+    },
+    {
+      "t": "2026-12-21T03:34:53.890Z",
+      "note": "Since 2026-12-20 every tool with its key is in the Model menu (ModelerMenu.swift), not Edit > Tools, which steps aside while modelling. Read 'from Edit > Tools' in this task as 'from the Model menu'."
     }
   ]
 }

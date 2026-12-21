@@ -1,0 +1,52 @@
+{
+  "feature": "A Model menu holds everything an agent can do to a model",
+  "epic": "modeling",
+  "summary": "An agent has 79 steps, values and arrange words for a model. Five of them had no place in the window (keep only a panel, take a trim or a cut off, fill the ends of a surface, keep a section's height, turn a surface's seam) and five only a hidden key or three clicks. None now. While you model, a Model menu stands in the menu bar with every tool and command by family: Draw, Shape, Smooth, Surfaces, Parts. A greyed row's tooltip says what to pick. Cut Panel, Soften Edge and Thicken show their number with the result already drawn; type another, press Return. The before and after table is in queue/audits/2026-12-20-everything-an-agent-can-do-to-a-model-inventory.md, and a unit test fails when a new agent step lands with no place.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Checked in the probe on a smooth body with a door outline drawn in front of it.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > Model a Solid, then open the Model menu in the menu bar.",
+      "shot": "2026-12-20-model-menu-menu-model-sc.png"
+    },
+    {
+      "do": "Point at Shape: tools with their keys, and what each can leave behind.",
+      "shot": "2026-12-20-model-menu-menu-shape-sc.png"
+    },
+    {
+      "do": "Click a curve drawn over a smooth body, then open Model > Surfaces: Cut Panel is live. Rest the pointer on a grey row to read what it needs.",
+      "shot": "2026-12-20-model-menu-menu-surfaces-curve-sc.png"
+    },
+    {
+      "do": "Choose Cut Panel and type 20: the gap widens as you type. Press Return.",
+      "shot": "2026-12-20-model-menu-gap-typed-sc.png"
+    },
+    {
+      "do": "Right-click the new panel: Keep Only This Panel, Remove Cut and Thicken are there.",
+      "shot": "2026-12-20-model-menu-rc-panel-sc.png"
+    },
+    {
+      "do": "Choose Thicken, type 15 and press Return.",
+      "shot": "2026-12-20-model-menu-thick-shown-sc.png"
+    },
+    {
+      "do": "Choose Model > Surfaces > Keep Only This Panel: the rest of the body is taken out.",
+      "shot": "2026-12-20-model-menu-only-sc.png"
+    },
+    {
+      "do": "Choose Model > Surfaces > Put Panels Back.",
+      "shot": "2026-12-20-model-menu-back-sc.png"
+    }
+  ],
+  "evaluate": [
+    "Are Draw, Shape, Smooth, Surfaces and Parts where you would look for each command?",
+    "Cut Panel now waits for Return, showing 4 mm first. Is that better than cutting at once and changing the gap in Properties?",
+    "Is any row's name one you could not explain to someone who has never modelled? Solid from Sections and Keep Section Height are the likeliest.",
+    "Edit > Tools is gone while you model, since the Model menu has the tools. Did you miss it?"
+  ],
+  "rough": [
+    "The number sits on the edge of the thing being cut, as Extrude's does. It can cover a corner of a small panel.",
+    "Blend in the menu bar works when the model has one blend. With more, right-click the one to change, because a swept solid cannot be picked by a click yet.",
+    "A tooltip on a greyed row takes the Mac's usual second or so to appear."
+  ]
+}
