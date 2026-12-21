@@ -35,7 +35,7 @@ enum MaterialPatternShader {
     /// How many `float4`s a pattern takes (`entries`).
     static let stride = 9
 
-    /// Where a photo pattern's tiles are in the texture the shader is
+    /// Where a photo pattern's parts are in the texture the shader is
     /// handed, and what it fades to (`PreparedPhoto`).
     struct PhotoPlace {
         var colour: SIMD4<Float>
@@ -43,8 +43,10 @@ enum MaterialPatternShader {
         var mean: SIMD3<Float>
         var width: Int
         var aspect: Double
-        /// The step of the grid it is laid out on, if any (`PreparedPhoto.grid`).
-        var grid: SIMD2<Float> = .zero
+        /// The cells it is laid in, in its own pixels (`PhotoQuilt`), less
+        /// than none across where its boards run on up the cells, or down
+        /// where they run on along them.
+        var cell: SIMD2<Int>
 
         /// A prepared photo bound as its own texture.
         init(_ photo: PreparedPhoto) {
@@ -58,7 +60,7 @@ enum MaterialPatternShader {
             mean = photo.mean
             width = photo.width
             aspect = photo.aspect
-            grid = photo.grid
+            cell = SIMD2(photo.columnsRunOn ? -photo.cell.x : photo.cell.x, photo.rowsRunOn ? -photo.cell.y : photo.cell.y)
         }
     }
 
@@ -72,9 +74,9 @@ enum MaterialPatternShader {
     /// is drawn. All zero for none.
     ///
     /// A photo pattern carries its average colour in place of a colour, its
-    /// tile's height over width and pixels across beside its size, and where
-    /// its colour and relief tiles are in the texture (`photo`); with no
-    /// photo found it is none.
+    /// height over width and pixels across beside its size, the cells it is
+    /// laid in beside its run and across, and where its colour and relief are
+    /// in the texture (`photo`); with no photo found it is none.
     static func entries(_ pattern: MaterialPattern?, placement: MaterialPlacement?, scale: Double = 1,
                         middle: Vec3 = .zero, photo: PhotoPlace? = nil) -> [SIMD4<Float>] {
         guard let p = pattern?.bounded, scale > 0, scale.isFinite, p.kind != .photo || photo != nil else {
@@ -102,7 +104,7 @@ enum MaterialPatternShader {
                 SIMD4(photo.mean.x, photo.mean.y, photo.mean.z, code(p.kind)),
                 SIMD4(Float(p.size * scale), Float(p.contrast), Float(photo.aspect), Float(photo.width)),
                 SIMD4(1, Float(p.roughness ?? -1), Float(p.relief * scale), Float(p.seed)),
-                LightTransport.v4(axes.along, Double(photo.grid.x)), LightTransport.v4(axes.across, Double(photo.grid.y)),
+                LightTransport.v4(axes.along, Double(photo.cell.x)), LightTransport.v4(axes.across, Double(photo.cell.y)),
                 start, photo.colour, photo.relief, lies,
             ]
         }
@@ -840,101 +842,126 @@ inline float2 patternAt(int kind, float3 s, float3 ns, float sharp, float warp, 
     return float2(0.0, 0.5);
 }
 
-/// One repeat of a photo's tile (`rect`, inside its border in `t`) at `uv`
-/// tiles.
-inline float4 pzTile(texture2d<float> t, float4 rect, float2 uv) {
+/// A photo's sheet (`rect` of `t`, colour or relief) at `uv` of the photo.
+inline float4 pzPhoto(texture2d<float> t, float4 rect, float2 uv) {
     constexpr sampler ps(filter::linear, address::clamp_to_edge);
-    return t.sample(ps, rect.xy + fract(uv) * rect.zw, level(0));
+    return t.sample(ps, rect.xy + saturate(uv) * rect.zw, level(0));
 }
 
-/// Where a photo is laid so it never repeats: the plane is cut into
-/// overlapping patches on a triangle grid, about `pzPatches` across a tile,
-/// each its own randomly placed copy of the tile (moved anywhere in it,
-/// never mirrored or turned, so a grain on a slant, a vein or a brushing,
-/// keeps its way in every patch rather than reading as herringbone), and
-/// every point is the blend of the three patches round it (Heitz
-/// and Neyret 2018). The blend keeps the photo's spread: taken from its
-/// average and divided by the weights' length, so the seams between patches
-/// are neither paler nor flatter than the photo.
-constant float pzPatchesATile = 2.2;
-
+/// Where a photo is laid so it never repeats and never smears
+/// (`PhotoQuilt`): the plane is cut into cells, each of a cell's four sides is
+/// one of two drawn at random from its place, and the kind of cell those make
+/// has a map of which whole piece of the photo covers each two by two pixels.
+/// A point is one piece, one read of the photo; only within a pixel or two of
+/// a cut are the pieces either side blended, which is what a camera does to
+/// any edge. Round the middle of a face the photo lies whole. A piece may be of the photo turned half round (`way` -1, which its
+/// slopes turn with). `uv` is the place in photos, `cell` and `texels` the cell's and
+/// the photo's pixels, `rect` the colour's place in the sheet.
 struct PzLay {
-    float2 uv[3];
-    float3 w;
-    float norm;
+    float2 uv[4];
+    float4 w;
+    float4 way;
 };
 
-inline PzLay pzLay(float2 uv, float seed, float2 grid, float2 texels) {
+inline int pzSide(int upright, int i, int j, int seed) {
+    // The four cells round the middle of a face always have the same sides.
+    int over = upright ? i : j, along = upright ? j : i;
+    if (abs(over) <= 1 && (along == 0 || along == -1)) return over == 0 ? 1 : 0;
+    return pzRand3(int3(i, j, seed), upright ? 7u : 11u).x > 0.5 ? 1 : 0;
+}
+
+inline PzLay pzLay(texture2d<float> t, float4 rect, float2 uv, float seed, int face, float2 cell, float2 texels) {
     PzLay l;
-    float2 g = uv * pzPatchesATile;
-    float2 skew = float2(g.x, -0.57735027 * g.x + 1.15470054 * g.y);
-    float2 base = floor(skew);
-    float3 t = float3(fract(skew), 0.0);
-    t.z = 1.0 - t.x - t.y;
-    float2 v[3];
-    float3 w;
-    if (t.z > 0.0) {
-        w = float3(t.z, t.y, t.x);
-        v[0] = base; v[1] = base + float2(0, 1); v[2] = base + float2(1, 0);
-    } else {
-        w = float3(-t.z, 1.0 - t.y, 1.0 - t.x);
-        v[0] = base + float2(1, 1); v[1] = base + float2(1, 0); v[2] = base + float2(0, 1);
+    // Boards run on: their sides are the same all the way along.
+    bool up = cell.x < 0.0, level = cell.y < 0.0;
+    cell = abs(cell);
+    l.w = float4(1, 0, 0, 0);
+    l.way = float4(1);
+    for (int k = 0; k < 4; k++) l.uv[k] = uv;
+    // The pieces sit right of the colour and the relief, each two pixels of
+    // border all round, from the sheet's top.
+    int2 origin = int2(round(rect.xy * float2(t.get_width(), t.get_height()))) - 2 + int2(2 * (int(texels.x) + 4), 0);
+    int2 m = int2(cell) / 2;
+    int across = 4 * m.x, rows = (2 * 20 * 10 + across - 1) / across;
+    // Round the middle of a face the photo lies whole. A box's sides show a
+    // quarter of it to either side, so they are not each other's copies, and
+    // a photo laid another way (its seed) is moved up to a quarter each way:
+    // by whole steps of its grid, if it has one.
+    float2 slide = float2(face == 0 ? 0.25 : face == 1 ? -0.25 : 0.0, 0.0);
+    int s = int(seed);
+    if (s != 0) slide = float2(pzRand3(int3(s, face, 5), 23u).x, pzRand3(int3(s, 3, 9), 29u).x) * 0.5 - 0.25;
+    float2 P = uv * texels;
+    if (any(slide != 0.0)) {
+        float2 by;
+        for (int k = 0; k < 2; k++) {
+            int n = 18 + k;
+            int3 v = int3(round(t.read(uint2(origin + int2(n % across, n / across)), 0).rgb * 255.0));
+            by[k] = max(float(v.x * 256 + v.y - 32768) / 8.0, 1.0);
+        }
+        P += round(round(slide * texels / by) * by);
     }
-    // Sharpened, so most of each patch is the photo whole and only a band
-    // between them is blended.
-    w = w * w * w;
-    w /= max(w.x + w.y + w.z, 1e-6);
-    l.w = w;
-    l.norm = max(sqrt(dot(w, w)), 1e-4);
-    // A photo of a grid blends patches whose joints lie in line, alike
-    // enough that keeping the spread as for unlike ones would overshoot it.
-    if (grid.x > 0.0 || grid.y > 0.0) l.norm = mix(l.norm, 1.0, 0.5);
-    for (int k = 0; k < 3; k++) {
-        float3 rr = pzRand3(int3(int2(v[k]), int(seed)), 7u);
-        float2 shift = rr.xy * 8.0;
-        // A photo of a grid moves by whole steps of it, so its joints stay
-        // in line.
-        if (grid.x > 0.0) shift.x = round(shift.x / grid.x) * grid.x;
-        if (grid.y > 0.0) shift.y = round(shift.y / grid.y) * grid.y;
-        // By whole pixels of the photo, so a patch's pixels land where the
-        // photo's own do and are never smeared between two.
-        shift = round(shift * texels) / max(texels, float2(1.0));
-        l.uv[k] = uv + shift;
+    s += 31 * face;
+    float2 at = floor(P / cell);
+    float2 p = P - at * cell;
+    int i = int(at.x), j = int(at.y);
+    int r = up ? 0 : j, c = level ? 0 : i;
+    int kind = pzSide(1, i, r, s) | pzSide(1, i + 1, r, s) << 1 | pzSide(0, c, j, s) << 2 | pzSide(0, c, j + 1, s) << 3;
+    if ((i == 0 || i == -1) && (j == 0 || j == -1)) kind = 16 + (i + 1) + 2 * (j + 1);
+    int2 map = origin + int2((kind / 6) * m.x, rows);
+    int slot = kind % 6;
+    float2 g = p * 0.5 - 0.5, g0 = floor(g), f = g - g0;
+    float4 share = float4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
+    int pieces[4];
+    for (int k = 0; k < 4; k++) {
+        int2 g1 = clamp(int2(g0) + int2(k & 1, k >> 1), int2(0), m - 1);
+        int byte = int(round(t.read(uint2(map + g1), 0)[slot / 2] * 255.0));
+        pieces[k] = slot % 2 == 0 ? byte & 15 : byte >> 4;
+    }
+    l.w = share;
+    for (int k = 1; k < 4; k++) {
+        for (int n = 0; n < k; n++) {
+            if (pieces[n] == pieces[k] && l.w[k] > 0.0) { l.w[n] += l.w[k]; l.w[k] = 0.0; }
+        }
+    }
+    for (int k = 0; k < 4; k++) {
+        if (l.w[k] <= 0.0) continue;
+        int n = 2 * (kind * 10 + pieces[k]);
+        int3 x = int3(round(t.read(uint2(origin + int2(n % across, n / across)), 0).rgb * 255.0));
+        n += 1;
+        int3 y = int3(round(t.read(uint2(origin + int2(n % across, n / across)), 0).rgb * 255.0));
+        l.uv[k] = (p + float2(x.x * 256 + x.y, y.x * 256 + y.y) - 32768.0) / texels;
+        if (x.z > 127) { l.uv[k] = 1.0 - l.uv[k]; l.way[k] = -1.0; }
     }
     return l;
 }
 
-/// The photo's tile (`rect`) laid by `l` at its point moved `d` tiles, its
-/// spread kept about `mean`.
-inline float4 pzLaid(texture2d<float> t, float4 rect, thread const PzLay &l, float2 d, float4 mean) {
+/// The photo's relief half (`rect`) laid by `l`, its point moved `d` photos.
+inline float4 pzLaid(texture2d<float> t, float4 rect, thread const PzLay &l, float2 d) {
     float4 a = float4(0);
-    for (int k = 0; k < 3; k++) {
-        if (l.w[k] < 1e-4) continue;
-        a += l.w[k] * (pzTile(t, rect, l.uv[k] + d) - mean);
+    for (int k = 0; k < 4; k++) {
+        if (l.w[k] > 0.0) a += l.w[k] * pzPhoto(t, rect, l.uv[k] + d * l.way[k]);
     }
-    return mean + a / l.norm;
+    return a;
 }
 
-/// The same for the colour half, blended in linear light about the photo's
-/// own average (`mean`).
-inline float3 pzLaidColour(texture2d<float> t, float4 rect, thread const PzLay &l, float3 mean) {
+/// The same for the colour half, in linear light.
+inline float3 pzLaidColour(texture2d<float> t, float4 rect, thread const PzLay &l) {
     float3 a = float3(0);
-    for (int k = 0; k < 3; k++) {
-        if (l.w[k] < 1e-4) continue;
-        float3 srgb = saturate(pzTile(t, rect, l.uv[k]).rgb);
-        float3 lin = select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
-        a += l.w[k] * (lin - mean);
+    for (int k = 0; k < 4; k++) {
+        if (l.w[k] <= 0.0) continue;
+        float3 srgb = saturate(pzPhoto(t, rect, l.uv[k]).rgb);
+        a += l.w[k] * select(pow((srgb + 0.055) / 1.055, float3(2.4)), srgb / 12.92, srgb <= 0.04045);
     }
-    return max(mean + a / l.norm, float3(0));
+    return a;
 }
 
 /// Where a photo lies at a point: up to three copies of it, each its place in
-/// tiles, its weight, its random patches' salt and the way its right (`u`) and
+/// tiles, its weight, which way the face looks and the way its right (`u`) and
 /// its top (`v`) run in the model's frame.
 struct PzPhotoFaces {
     float2 uv[3];
     float3 a;
-    float salt[3];
+    int face[3];
     float3 u[3];
     float3 v[3];
 };
@@ -961,7 +988,7 @@ inline PzPhotoFaces pzPhotoFaces(float4 e1, float4 e3, float4 e4, float4 e5, flo
             p.uv[k] = float2(r * ct + Q.z * st - e8.x, -(Q.z * ct - r * st - e8.y) / aspect) / size;
             p.u[k] = T * ct + upward * st;
             p.v[k] = upward * ct - T * st;
-            p.salt[k] = 62.0;
+            p.face[k] = 2;
         }
         return p;
     }
@@ -976,14 +1003,14 @@ inline PzPhotoFaces pzPhotoFaces(float4 e1, float4 e3, float4 e4, float4 e5, flo
     p.uv[2] = float2(Q.x - e8.x, -(Q.y - e8.y) / aspect) / size;
     p.u[0] = c0; p.u[1] = a0; p.u[2] = along;
     p.v[0] = upward; p.v[1] = upward; p.v[2] = across;
-    p.salt[0] = 0.0; p.salt[1] = 31.0; p.salt[2] = 62.0;
+    p.face[0] = 0; p.face[1] = 1; p.face[2] = 2;
     return p;
 }
 
 /// A photo laid by box projection (`TileablePhoto.boxWeights`, `pzPhotoFaces`):
-/// at `q` facing `nq`, each of the three axes' copies of the tile weighed by how square
+/// at `q` facing `nq`, each of the three axes' copies of the photo weighed by how square
 /// the surface faces that axis, narrowly blended round a corner. Each axis
-/// lays the photo in its own random patches (`pzLay`), so nothing repeats.
+/// lays the photo in its own pieces (`pzLay`), so nothing repeats.
 /// Colour, polish and relief all come from the photo's sheet
 /// (`PreparedPhoto`). Returns the slope of its relief in the model's frame, per
 /// tile.
@@ -993,17 +1020,17 @@ inline float3 photoAt(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4, flo
     float aspect = max(e1.z, 1e-3), across = max(e1.w, 1.0);
     PzPhotoFaces p = pzPhotoFaces(e1, e3, e4, e5, e8, q, nq);
     float3 colour = float3(0); float polish = 0; float3 slope = float3(0);
-    float du = 1.0 / across, dv = 1.0 / (across * aspect);
-    const float4 middle = float4(0.5);
+    float2 texels = float2(across, round(across * aspect));
+    float du = 1.0 / texels.x, dv = 1.0 / texels.y;
     for (int k = 0; k < 3; k++) {
         if (p.a[k] < 1e-3) continue;
-        PzLay l = pzLay(p.uv[k], e2.w + p.salt[k], float2(e3.w, e4.w), float2(across, across * aspect));
-        colour += p.a[k] * pzLaidColour(photo, e6, l, e0.rgb);
-        float4 r = pzLaid(photo, e7, l, float2(0), middle);
+        PzLay l = pzLay(photo, e6, p.uv[k], e2.w, p.face[k], float2(e3.w, e4.w), texels);
+        colour += p.a[k] * pzLaidColour(photo, e6, l);
+        float4 r = pzLaid(photo, e7, l, float2(0));
         polish += p.a[k] * saturate(r.g);
         if (e2.z > 0) {
-            float gu = (pzLaid(photo, e7, l, float2(du, 0), middle).r - r.r) / du;
-            float gv = -(pzLaid(photo, e7, l, float2(0, dv), middle).r - r.r) / (dv * aspect);
+            float gu = (pzLaid(photo, e7, l, float2(du, 0)).r - r.r) / du;
+            float gv = -(pzLaid(photo, e7, l, float2(0, dv)).r - r.r) / (dv * aspect);
             slope += p.a[k] * (p.u[k] * gu + p.v[k] * gv);
         }
     }
@@ -1029,8 +1056,9 @@ inline float patternHeight(float4 e0, float4 e1, float4 e2, float4 e3, float4 e4
         float h = 0;
         for (int k = 0; k < 3; k++) {
             if (p.a[k] < 1e-3) continue;
-            PzLay l = pzLay(p.uv[k], e2.w + p.salt[k], float2(e3.w, e4.w), float2(max(e1.w, 1.0), max(e1.w, 1.0) * aspect));
-            h += p.a[k] * saturate(pzLaid(photo, e7, l, float2(0), float4(0.5)).r);
+            PzLay l = pzLay(photo, e6, p.uv[k], e2.w, p.face[k], float2(e3.w, e4.w),
+                            float2(max(e1.w, 1.0), round(max(e1.w, 1.0) * aspect)));
+            h += p.a[k] * saturate(pzLaid(photo, e7, l, float2(0)).r);
         }
         return h;
     }

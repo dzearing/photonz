@@ -1,0 +1,152 @@
+{
+ "out": "/tmp/photonz-playtest/photo-materials-2026-12-21",
+ "seed": "Photo materials lie whole on a part no bigger than the photo",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1200,
+   "canvasHeight": 800,
+   "width": 1280,
+   "height": 900
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "model_solid",
+   "arguments": "{\"steps\": [{\"draw\": \"rectangle\", \"on\": \"ground\", \"center\": [0, 0, 0], \"width\": 0.6, \"height\": 0.6}, {\"pushPull\": \"last\", \"distance\": 0.05}]}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "key",
+   "key": "space"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"textured\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$picked\", \"pattern\": {\"photo\": \"/tmp/pz-realism/walkphotos/oak parquet.jpg\", \"size\": 0.7, \"relief\": 0.0005}, \"material\": \"raw-wood\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"top\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "1-whole",
+   "note": "A table top 60 cm wide in a photo 70 cm across: the photo lies whole, no join"
+  },
+  {
+   "do": "snapshot",
+   "name": "1-whole"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "2-corner",
+   "note": "The same from the corner: the sides carry it too"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-corner"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$picked\", \"pattern\": {\"photo\": \"/tmp/pz-realism/walkphotos/oak parquet.jpg\", \"size\": 0.25}, \"material\": \"raw-wood\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"top\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "3-small",
+   "note": "The photo 25 cm across: whole in the middle, cut into pieces past it"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-small"
+  },
+  {
+   "do": "agentTool",
+   "tool": "set_model",
+   "arguments": "{\"layer\": \"$picked\", \"pattern\": {\"photo\": \"/tmp/pz-realism/walkphotos/ground concrete.jpg\", \"size\": 0.7, \"relief\": 0.0005}, \"material\": \"paper\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.5
+  },
+  {
+   "do": "describe",
+   "stage": "4-concrete",
+   "note": "Ground concrete on the same top"
+  },
+  {
+   "do": "snapshot",
+   "name": "4-concrete"
+  }
+ ]
+}

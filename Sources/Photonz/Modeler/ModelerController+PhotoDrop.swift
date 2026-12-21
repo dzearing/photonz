@@ -1,5 +1,6 @@
 import Foundation
 import PhotonzCore
+import PhotonzRender
 
 extension ModelerController {
 
@@ -18,9 +19,14 @@ extension ModelerController {
         case .model: surface = nil
         case .face(let f): surface = surfaceName("Face", f)
         }
-        guard let layerID, let model else { return false }
-        let (material, change) = ModelerPhotoDrop.dressing(model, photo: url.path, surface: surface)
-        return editor.setModelPattern(layer: layerID, surface: surface, change: change,
-                                      material: material.map { .some($0) })
+        guard let layerID, model != nil else { return false }
+        // Laid once it is ready, so the window never waits for a big photo.
+        Task {
+            await PhotoMaterialLibrary.shared.readied(url.path)
+            guard let model = editor.document?.layer(id: layerID)?.model else { return }
+            let (material, change) = ModelerPhotoDrop.dressing(model, photo: url.path, surface: surface)
+            editor.setModelPattern(layer: layerID, surface: surface, change: change, material: material.map { .some($0) })
+        }
+        return true
     }
 }

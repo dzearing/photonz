@@ -1,0 +1,92 @@
+{
+ "wood-floor": {
+  "page": "https://commons.wikimedia.org/wiki/File:Scuffed_parquet_flooring.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Scuffed_parquet_flooring.jpg/1280px-Scuffed_parquet_flooring.jpg",
+  "title": "File:Scuffed parquet flooring.jpg",
+  "license": "CC0",
+  "artist": "FW Studio",
+  "words": "a wood plank floor or wall, close up",
+  "px": 2400
+ },
+ "marble": {
+  "page": "https://commons.wikimedia.org/wiki/File:Marble_Top.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Marble_Top.jpg/1280px-Marble_Top.jpg",
+  "title": "File:Marble Top.jpg",
+  "license": "CC0",
+  "artist": "Ambadyanands",
+  "words": "a marble surface",
+  "px": 2400
+ },
+ "granite": {
+  "page": "https://commons.wikimedia.org/wiki/File:Capao_bonito_granite.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Capao_bonito_granite.JPG/1280px-Capao_bonito_granite.JPG",
+  "title": "File:Capao bonito granite.JPG",
+  "license": "CC BY-SA 2.5",
+  "artist": "Eurico Zimbres",
+  "words": "a polished granite surface",
+  "px": 2400
+ },
+ "slate-tiles": {
+  "page": "https://commons.wikimedia.org/wiki/File:Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg/1280px-Grey_blue_slate_slightly_chipped_stack_bond_tiled_rectangle_floor_paving_texture.jpg",
+  "title": "File:Grey blue slate slightly chipped stack bond tiled rectangle floor paving texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a floor of slate tiles",
+  "px": 2400
+ },
+ "plaster": {
+  "page": "https://commons.wikimedia.org/wiki/File:Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg/1280px-Grey_speckled_rough_moderately_worn_grubby_seamless_concrete_building_wall_texture.jpg",
+  "title": "File:Grey speckled rough moderately worn grubby seamless concrete building wall texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a rough grey rendered or plastered wall",
+  "px": 2400
+ },
+ "parquet": {
+  "page": "https://commons.wikimedia.org/wiki/File:Parquet_floor_wood_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Parquet_floor_wood_texture.jpg/1280px-Parquet_floor_wood_texture.jpg",
+  "title": "File:Parquet floor wood texture.jpg",
+  "license": "CC0",
+  "artist": "Kurt Kaiser",
+  "words": "an oak parquet floor, close up",
+  "px": 2400
+ },
+ "speckled-concrete": {
+  "page": "https://commons.wikimedia.org/wiki/File:Cream_speckled_spotted_clean_seamless_concrete_building_wall_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Cream_speckled_spotted_clean_seamless_concrete_building_wall_texture.jpg/1280px-Cream_speckled_spotted_clean_seamless_concrete_building_wall_texture.jpg",
+  "title": "File:Cream speckled spotted clean seamless concrete building wall texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a speckled concrete wall",
+  "px": 2400
+ },
+ "brick": {
+  "page": "https://commons.wikimedia.org/wiki/File:Brick_wall_close-up_view.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Brick_wall_close-up_view.jpg/1280px-Brick_wall_close-up_view.jpg",
+  "title": "File:Brick wall close-up view.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Pawel Wozniak",
+  "words": "a brick wall",
+  "px": 2400
+ },
+ "steel": {
+  "page": "https://commons.wikimedia.org/wiki/File:Dark_grey_stainless_steel_heavily_scratched_worn_seamless_metal_surface_texture.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Dark_grey_stainless_steel_heavily_scratched_worn_seamless_metal_surface_texture.jpg/1280px-Dark_grey_stainless_steel_heavily_scratched_worn_seamless_metal_surface_texture.jpg",
+  "title": "File:Dark grey stainless steel heavily scratched worn seamless metal surface texture.jpg",
+  "license": "CC0",
+  "artist": "Sisters.seamless",
+  "words": "a sheet of scratched stainless steel",
+  "px": 2400
+ },
+ "ground-concrete": {
+  "page": "https://commons.wikimedia.org/wiki/File:Concrete_aggregate_grinding.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Concrete_aggregate_grinding.JPG/1280px-Concrete_aggregate_grinding.JPG",
+  "title": "File:Concrete aggregate grinding.JPG",
+  "license": "Public domain",
+  "artist": "",
+  "words": "a ground concrete floor showing its stones",
+  "px": 2400
+ }
+}

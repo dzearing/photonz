@@ -1221,7 +1221,8 @@ public final class LightTransport {
             photoSheets[path] = photo.sheet
         }
         let photoAtlas = photoSheets.isEmpty ? nil : self.atlas(for: photoSheets.keys.sorted(), from: photoSheets,
-                                                           cache: &lastPhotoAtlas)
+                                                           cache: &lastPhotoAtlas,
+                                                           largest: Self.largestPhotoAtlas)
         var photos: [String: MaterialPatternShader.PhotoPlace] = [:]
         for (path, photo) in prepared {
             if let at = photoAtlas?.rects[path] { photos[path] = MaterialPatternShader.PhotoPlace(photo, at: at) }
@@ -1927,8 +1928,13 @@ public final class LightTransport {
     private var lastPhotoAtlas: Atlas?
     /// The widest an atlas is made.
     static let largestAtlas = 8192
+    /// The same for photos laid as materials, whose sheets are read pixel by
+    /// pixel (`PhotoQuilt`) and so are never shrunk to fit: the widest texture
+    /// a Mac takes, room for seventy of them.
+    static let largestPhotoAtlas = 16384
 
-    private func atlas(for names: [String], from pictures: [String: CGImage], cache: inout Atlas?) -> Atlas? {
+    private func atlas(for names: [String], from pictures: [String: CGImage], cache: inout Atlas?,
+                       largest: Int = LightTransport.largestAtlas) -> Atlas? {
         var images: [(String, CGImage)] = []
         var seen = Set<String>()
         for name in names where !seen.contains(name) {
@@ -1943,7 +1949,7 @@ public final class LightTransport {
         // shrunk until they fit the largest atlas.
         let area = images.reduce(0.0) { $0 + Double($1.1.width * $1.1.height) }
         let widest = Double(images.map(\.1.width).max() ?? 1)
-        var side = min(Double(Self.largestAtlas), max(widest, (area * 1.3).squareRoot()).rounded(.up))
+        var side = min(Double(largest), max(widest, (area * 1.3).squareRoot()).rounded(.up))
         var scale = min(1, side / widest)
         let order = images.sorted { $0.1.height > $1.1.height }
         var placed: [String: CGRect] = [:]
@@ -1961,7 +1967,7 @@ public final class LightTransport {
                 shelf = max(shelf, h)
             }
             if fits { break }
-            if side < Double(Self.largestAtlas) { side = min(Double(Self.largestAtlas), side * 1.25) } else { scale *= 0.85 }
+            if side < Double(largest) { side = min(Double(largest), side * 1.25) } else { scale *= 0.85 }
         }
         let width = Int(side), height = Int((placed.values.map(\.maxY).max() ?? 1).rounded(.up))
         guard width > 0, height > 0, placed.count == order.count,

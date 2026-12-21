@@ -1,0 +1,48 @@
+{
+ "feature": "A photo material looks like the real surface",
+ "epic": "modeler-3d",
+ "task": "materials-go-on-any-part-of-a-model-and-lie-on-i",
+ "summary": "Put a photo of a surface on a part and the part shows the photo whole, with no join and nothing twice. Past the photo's edge it carries on in pieces cut in where the join hides. In a blind pick against real photographs, 7 of 10 surfaces now pass; the bar was 6.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Any straight-on photo of a surface will do. Pictures are from a throwaway walk on the probe (queue/audits/2026-12-21-photo-materials-walk.json.txt), screen unlocked, Screen Recording granted.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Model a flat box 0.6 m square and 0.05 m high, look from Top and pick Textured in the viewport header. Drag a photo of a floor onto it. The top shows the photo whole.",
+   "shot": "2026-12-21-photo-materials-0-dropped-sc.png"
+  },
+  {
+   "do": "Type 70 in Size. More of the photo fits, still with no join.",
+   "shot": "2026-12-21-photo-materials-1-whole-sc.png"
+  },
+  {
+   "do": "Switch to Iso. Each side shows its own stretch of the photo, not a copy of the top.",
+   "shot": "2026-12-21-photo-materials-2-corner-sc.png"
+  },
+  {
+   "do": "Try a photo of stone or concrete the same way.",
+   "shot": "2026-12-21-photo-materials-4-concrete-sc.png"
+  },
+  {
+   "do": "Go back to Top and type 25 in Size, so the photo is much smaller than the part. The middle is whole; past it you can find the pieces. This is the weak case.",
+   "shot": "2026-12-21-photo-materials-3-small-sc.png"
+  },
+  {
+   "do": "Compare final renders before (top row) and after (bottom row): boards were cut in jagged shapes and the same stones came back.",
+   "shot": "2026-12-21-photo-materials-before-after.png"
+  }
+ ],
+ "evaluate": [
+  "Does a part the size of its photo look like the real thing to you?",
+  "Is showing the photo whole in the middle of each face what you expect when you drop one?",
+  "How bad is the 25 cm case for you: do you often lay a small photo over something much bigger?"
+ ],
+ "rough": [
+  "The blind pick, 10 trials a surface, a part a little smaller than its photo. How often the judge found the photograph: plaster 0%, ground concrete 10%, brick 10%, parquet 50%, slate 50%, speckled concrete 50%, steel 70%, granite 90%, marble 100%, wood floor 100%. Pass is 70% or under. On 2026-12-17 the judge was right every time.",
+  "With about two photos across the view only 2 of 10 pass (ground concrete and plaster, both 67%). A photo with marks you remember gives itself away when it has to repeat. Use a photo that covers the part, or set Size to the part's size.",
+  "Those renders are made from the left half of each photograph and judged against the right half, so the judge never sees the same patch twice. Marble, granite and wood lose mostly on being slightly soft and too evenly lit, by the judge's own words.",
+  "Five of the ten reference photographs were swapped for ones taken straight on (hickory floor, end grain, concrete, cobbles and brushed metal out; parquet, speckled concrete, brick, steel and ground concrete in), because a photo taken at an angle shows the angle, not the surface. The scores are not like for like with 2026-12-17. The old set is still there.",
+  "This is the score for photos. Finishes made by code were beaten every time on 2026-12-17 and were not scored again; wood and walls have their own tasks.",
+  "The first photo you lay takes 0.3 to 0.75 s to get ready. Dropping or choosing one no longer holds the window up, but opening a document that wears one still does, once.",
+  "Choosing a photo from the Pattern list was changed the same way as dropping one, and was not tried by hand."
+ ]
+}

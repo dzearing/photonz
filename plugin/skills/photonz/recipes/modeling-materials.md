@@ -32,4 +32,5 @@ A call changes only what it says; `"none"` takes it off.
 
 **A photo of a real surface** looks realest:
 `"pattern": {"photo": "/full/path/oak.jpg", "size": 1}` (metres a copy
-spans), laid in random patches, relief and polish read from its tones.
+spans; whole on a part that size), relief and polish read from
+its tones.

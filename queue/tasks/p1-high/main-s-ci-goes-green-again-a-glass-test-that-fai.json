@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-21T09:30:40.819Z",
+  "updated": "2026-12-21T12:16:28.584Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).",
@@ -424,6 +424,26 @@
     {
       "t": "2026-12-21T09:30:40.818Z",
       "note": "From run 50738312972, slice 3 (seen 2026-12-21 while starting the materials task): BusyVideoSizeTests, 'Where the budget cannot hold, what the sheet weighs is what lands', at speed 900.0 threw writerFailed (AVFoundationErrorDomain -11800) on the runner. The whole suite passes that test on this Mac. Related: find-out-why-a-busy-mp4-export-test-misses-its-w."
+    },
+    {
+      "t": "2026-12-21T10:18:21.280Z",
+      "note": "Run 50761227123, slice 2 (seen 2026-12-21 while on the materials task): solidWordsStandTheFloorAtTheirOwnFoot failed, LitStageFloorStandTests.swift:128 'abs(try gap(card)) < 0.003', after 807 s on the runner. It landed with the solid words task the same day."
+    },
+    {
+      "t": "2026-12-21T10:18:26.117Z",
+      "note": "About that LitStageFloorStandTests failure: the gap it reads depends on whether a renderer has already lent the model its letter reader (its own comment, line 117), and the scenes are built before and after in one test, so another suite lending it mid-test in the same process would move the foot. Not proven; a likely cause."
+    },
+    {
+      "t": "2026-12-21T11:54:38.391Z",
+      "note": "Rare local miss, 2026-12-21, one full run of three on the materials task: ModelerFuzzTests slice 6, 1 volume miss: push-pull of face 8 by -0.3308 moved the volume -0.581 where -0.525 was expected (finely -0.584 against -0.528). The same test passed alone straight after and in the run before; its steps differ from process to process, so a push-pull that changes more than its own face is there but seldom drawn."
+    },
+    {
+      "t": "2026-12-21T12:05:29.569Z",
+      "note": "Speed reading that swings with its neighbours, 2026-12-21: ModelPerfTests 'extruded headline' read 25 ms in one full Scripts/test.sh, then 137 and 133 ms in the next two (budget 68 on the calibration clock), and 34 ms four times running alone. Same code each time and no pattern in the scene. The yardstick beside it read only 2 to 4 times slower, so it does not cancel what the two speed suites running next to it take from the graphics chip."
+    },
+    {
+      "t": "2026-12-21T12:16:28.583Z",
+      "note": "2026-12-21, materials task, four full runs on this Mac: SolidGlowRenderTests.wordsOnAGlowingPaneStayLegible failed in one (white words read 3.3 and 4.3 to 1, wanted 4.5) and passed in the other three and alone in 5 s. Same suite and same kind of miss as the 2026-12-20 note about real light pictures traced beside each other."
     }
   ]
 }

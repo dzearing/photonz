@@ -1,0 +1,64 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+import Testing
+import PhotonzCore
+@testable import PhotonzRender
+
+/// Throwaway: photo materials rendered for the blind realism score.
+@Suite("ZZ photo realism", .serialized)
+struct ZZPhotoRealism {
+    struct Subject: Codable {
+        var id: String, photo: String, base: String, size: Double, view: Double
+        var relief: Double, sun: [Double], sunPower: Double, ambient: Double
+        var shift: [Double]?, turn: Double?, env: String?, envPower: Double?, height: Double?, grain: Double?, vignette: Double?, seed: Int?
+    }
+
+    @Test func renders() throws {
+        guard let file = ProcessInfo.processInfo.environment["PZ_REALISM"] else { return }
+        let dir = URL(fileURLWithPath: file).deletingLastPathComponent().appendingPathComponent("renders")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let only = ProcessInfo.processInfo.environment["PZ_REALISM_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+        let lt = try #require(LightTransport())
+        for s in try JSONDecoder().decode([Subject].self, from: Data(contentsOf: URL(fileURLWithPath: file))) where only?.contains(s.id) ?? true {
+            var p = MaterialPattern(kind: .photo, size: s.size, relief: s.relief, seed: s.seed ?? 3)
+            p.photo = s.photo
+            let base = try #require(NaturalMaterial.allCases.first { "\($0)" == s.base })
+            let m = base.material(tintHex: "#FFFFFF").laid(p, placement: MaterialPlacement(turn: s.turn ?? 0, shiftAlong: s.shift?[0] ?? 0, shiftAcross: s.shift?[1] ?? 0))
+            // Straight down, or a little off it, far enough that the view is as wide as asked.
+            let fov = 30.0, h = s.view / 2 / tan(fov / 2 * .pi / 180), off = s.height ?? 0.02
+            let camera = LitCamera(position: Vec3(0, h, h * off), target: Vec3(0, 0, 0), fieldOfView: fov)
+            let slab = LitSolid.box(size: Vec3(s.view * 6, 0.04, s.view * 6), at: Vec3(0, -0.02, 0), material: m, name: "slab")
+            var photoMean = SIMD3<Float>.zero
+            if let prepared = PhotoMaterialLibrary.shared.prepared(s.photo) { photoMean = prepared.mean; print("realism grid \(s.id) \(prepared.grid) cell \(prepared.cell) of \(prepared.width) \(prepared.height)") }
+            func scene(_ exposure: Double) -> LitScene {
+                var scene = LitScene(camera: camera, lights: [.sun(from: Vec3(s.sun[0], s.sun[1], s.sun[2]), intensity: s.sunPower)],
+                                     solids: [slab], ambient: s.ambient,
+                                     environment: s.env.flatMap { LitEnvironment.Kind(named: $0) }.map { LitEnvironment($0, intensity: s.envPower ?? 1) })
+                scene.lens = LitLens(bloom: 0, flare: 0, exposure: exposure)
+                scene.lens.grain = s.grain ?? 0
+                scene.lens.vignette = s.vignette ?? 0
+                return scene
+            }
+            func mean(_ image: CGImage) -> SIMD3<Float> { PhotoMaterialLibrary.linearPixels(image).map(TileablePhoto.mean) ?? .zero }
+            // Metered as a camera meters: as bright as the photo laid.
+            var exposure = 0.0
+            var meter = LightTransport.Quality.still; meter.samples = 8; meter.displaces = false
+            for _ in 0..<4 {
+                let got = mean(try #require(lt.render(scene(exposure), size: CGSize(width: 128, height: 128), quality: meter)).image)
+                exposure += Double(log2(max(photoMean.y, 0.01) / max(got.y, 0.001))) * 0.8
+                exposure = min(max(exposure, -4), 4)
+            }
+            var q = LightTransport.Quality.still
+            q.samples = 128
+            let t = Date()
+            let image = try #require(lt.render(scene(exposure), size: CGSize(width: 1024, height: 1024), quality: q)).image
+            print("realism \(s.id): exposure \(exposure), photo mean \(photoMean), render mean \(mean(image)), \(Int(Date().timeIntervalSince(t) * 1000)) ms")
+            let url = dir.appendingPathComponent("\(s.id).png")
+            let d = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
+            CGImageDestinationAddImage(d, image, nil)
+            CGImageDestinationFinalize(d)
+        }
+    }
+}

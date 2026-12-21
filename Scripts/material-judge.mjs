@@ -31,7 +31,10 @@
 // photograph of one. Each entry there says what the pair shows ("words") and
 // may crop the photograph to the surface ("crop": [x, y, w, h], fractions);
 // the render's subject is its middle. Its photographs are fetched into the
-// gitignored queue/reels/private/material-judge/<set>/. `--half left|right`
+// gitignored queue/reels/private/material-judge/<set>/. surfaces.json holds
+// surfaces as people photograph them, some at an angle;
+// surfaces-front-on.json holds ten seen square on, as a photo laid as a
+// material is, so a pair differs in the surface and not in the view. `--half left|right`
 // cuts each photograph to that half: the other half can then be laid as a
 // photo material and judged against a part of the surface it never showed.
 import fs from 'fs';
@@ -93,7 +96,17 @@ for (const [material, photo] of Object.entries(photos)) {
   const local = path.join(cache, `${material}.jpg`);
   if (!fs.existsSync(local)) {
     const get = url => execFileSync('curl', ['-sfL', '-A', 'material-eval/1.0 (research script)', '-o', local, url]);
-    try { get(photo.thumb.replace(/\/\d+px-/, '/1280px-')); } catch { get(photo.thumb); }
+    try {
+      // A set can ask for its photographs at more than the usual 1280 px
+      // ("px"): the original, scaled down to that.
+      if (photo.px) {
+        get(photo.page.replace('/wiki/File:', '/wiki/Special:FilePath/'));
+        const whole = local + '.whole.jpg';
+        fs.renameSync(local, whole);
+        execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', whole, '-vf', `scale='min(iw,${photo.px})':-2:flags=lanczos`, '-q:v', '2', local]);
+        fs.rmSync(whole);
+      } else get(photo.thumb.replace(/\/\d+px-/, '/1280px-'));
+    } catch { get(photo.thumb); }
     if (photo.crop) {
       const [x, y, w, h] = photo.crop;
       const tmp = local + '.crop.jpg';

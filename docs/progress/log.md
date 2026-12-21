@@ -25149,3 +25149,12 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - A floor never stands over eye level any more, so a set laid out in the top half of the canvas is lit instead of black.
 - Checks: `SolidWordsLineTests`, `WordShapeReaderTests`, and `node queue/audits/2026-12-21-solid-words-in-a-lit-room.mjs` on the probe.
 - Perf: no change to the composite path. `Scripts/test.sh` took over 8 minutes; already filed as `scripts-test-sh-takes-about-2-minutes-again-not`.
+
+## 2026-12-21: a photo material looks like the real surface (go loop)
+
+- A photo on a part no bigger than it lies whole, centred on each face. Past its edge it is laid in whole pieces cut in along the cheapest path (`PhotoQuilt.swift` in Core: sixteen kinds of cell and four for the middle). Nothing is blended. A lamp's sheen is evened out first, boards run on, courses and tiles move by whole steps even when they do not fill the photo.
+- Blind pick with `Scripts/material-judge/surfaces-front-on.json`: 7 of 10 surfaces pass with the part a little smaller than the photo, 2 of 10 with about two photos across the view.
+- Photos are kept at up to 2 million pixels (was 1024 a side), 24 million in all.
+- Gotcha: a photo is put in the middle of each face, so a test line through the middle can run along a joint.
+- Open: opening a document that wears a photo still gets it ready on the main thread (0.3 to 0.75 s, once).
+- Perf: the 1,024,000 triangle modelling view orbits at 0.27 ms median, 1.12 ms at the 95th. One read of the photo a point instead of three. Audit: `queue/audits/2026-12-21-photo-materials-look-real.json`.

@@ -4,9 +4,10 @@ import Foundation
 //
 // Task `materials-go-on-any-part-of-a-model-and-lie-on-i`. A photo of oak, a
 // granite worktop or a painted wall becomes a material (`MaterialPattern`
-// kind `.photo`): it is made to tile so its repeat shows no seam, its relief
-// and polish are read from its light and dark, and it is laid on the model by
-// box projection, each face taking it from the axis it faces most, blended
+// kind `.photo`): the light it was taken in is evened out, its relief and
+// polish are read from its light and dark, it is laid as whole pieces joined
+// where the join is hidden (`PhotoQuilt`), and it is put on the model by box
+// projection, each face taking it from the axis it faces most, blended
 // over a narrow band at corners so no edge shows.
 //
 // Only the arithmetic is here, on plain pixel values; reading the file and
@@ -34,6 +35,17 @@ public struct PhotoPixels: Hashable, Sendable {
         let xi = ((x % width) + width) % width, yi = ((y % height) + height) % height
         let i = (yi * width + xi) * 3
         return SIMD3(rgb[i], rgb[i + 1], rgb[i + 2])
+    }
+
+    /// The same picture with across and down swapped.
+    var turnedOver: PhotoPixels {
+        var out = PhotoPixels(width: height, height: width, rgb: [Float](repeating: 0, count: rgb.count))
+        for y in 0..<height {
+            for x in 0..<width {
+                for c in 0..<3 { out.rgb[(x * height + y) * 3 + c] = rgb[(y * width + x) * 3 + c] }
+            }
+        }
+        return out
     }
 
     /// How bright each pixel is (Rec. 709 weights on the linear values).
@@ -104,46 +116,57 @@ public enum TileablePhoto {
         return max(score(columns), score(rows))
     }
 
-    // MARK: Made to tile
+    // MARK: Its own light taken away
 
-    /// The photo made to repeat with no seam: four copies of it, moved half
-    /// its width, half its height and both, blended so each copy's own wrap
-    /// line sits where its weight is nothing. At the photo's edges only the
-    /// moved copies show, and they run on round the wrap as one picture. The
-    /// blend keeps the photo's spread (each pixel's difference from the
-    /// average is divided by the length of the weights), so where copies
-    /// overlap the surface is as lively as the photo rather than a grey
-    /// double exposure.
-    public static func tileable(_ p: PhotoPixels) -> PhotoPixels {
-        guard p.isWhole, p.width > 1, p.height > 1 else { return p }
-        let w = p.width, h = p.height
-        let m = mean(p)
-        // 1 in the middle, falling to nothing at the edges.
-        func tent(_ i: Int, _ n: Int) -> Float {
-            let t = (Float(i) + 0.5) / Float(n)
-            return 1 - abs(2 * t - 1)
+    /// The photo with the light it was taken in evened out: a corner in
+    /// shade, a lamp's sheen across it or a lens's darker edges would lie on
+    /// the model as blotches, and they are the room's, not the surface's. A
+    /// smooth hill (a second degree curve through the brightness) is fitted to
+    /// the whole photo and divided away, so what the surface itself does from
+    /// place to place stays. The average stays the photo's.
+    public static func evened(_ p: PhotoPixels) -> PhotoPixels {
+        guard p.isWhole, p.width > 7, p.height > 7 else { return p }
+        let l = p.luminance
+        func terms(_ x: Int, _ y: Int) -> [Double] {
+            let u = 2 * (Double(x) + 0.5) / Double(p.width) - 1, v = 2 * (Double(y) + 0.5) / Double(p.height) - 1
+            return [1, u, v, u * u, u * v, v * v]
         }
-        var out = [Float](repeating: 0, count: w * h * 3)
-        for y in 0..<h {
-            let wy = tent(y, h)
-            for x in 0..<w {
-                let wx = tent(x, w)
-                let weights = [wx * wy, (1 - wx) * wy, wx * (1 - wy), (1 - wx) * (1 - wy)]
-                let copies = [p.at(x, y), p.at(x + w / 2, y), p.at(x, y + h / 2), p.at(x + w / 2, y + h / 2)]
-                var sum = SIMD3<Float>.zero
-                var length: Float = 0
-                for k in 0..<4 {
-                    sum += (copies[k] - m) * weights[k]
-                    length += weights[k] * weights[k]
+        // Least squares on the brightness's logarithm, a few thousand places.
+        var m = [[Double]](repeating: [Double](repeating: 0, count: 7), count: 6)
+        let sx = max(1, p.width / 64), sy = max(1, p.height / 64)
+        for y in stride(from: 0, to: p.height, by: sy) {
+            for x in stride(from: 0, to: p.width, by: sx) {
+                let t = terms(x, y), v = log(Double(max(l[y * p.width + x], 0.004)))
+                for i in 0..<6 {
+                    for j in 0..<6 { m[i][j] += t[i] * t[j] }
+                    m[i][6] += t[i] * v
                 }
-                let v = m + sum / max(length.squareRoot(), 1e-6)
-                let i = (y * w + x) * 3
-                out[i] = max(v.x, 0)
-                out[i + 1] = max(v.y, 0)
-                out[i + 2] = max(v.z, 0)
             }
         }
-        return PhotoPixels(width: w, height: h, rgb: out)
+        for i in 0..<6 {
+            guard let best = (i..<6).max(by: { abs(m[$0][i]) < abs(m[$1][i]) }), abs(m[best][i]) > 1e-9 else { return p }
+            m.swapAt(i, best)
+            for r in 0..<6 where r != i {
+                let f = m[r][i] / m[i][i]
+                for c in i..<7 { m[r][c] -= f * m[i][c] }
+            }
+        }
+        let c = (0..<6).map { m[$0][6] / m[$0][$0] }
+        var out = p
+        for y in 0..<p.height {
+            for x in 0..<p.width {
+                let u = 2 * (Double(x) + 0.5) / Double(p.width) - 1, v = 2 * (Double(y) + 0.5) / Double(p.height) - 1
+                let hill = c[1] * u + c[2] * v + c[3] * (u * u - 1.0 / 3) + c[4] * u * v + c[5] * (v * v - 1.0 / 3)
+                let gain = Float(exp(-min(max(hill, -1.5), 1.5)))
+                let i = (y * p.width + x) * 3
+                out.rgb[i] *= gain; out.rgb[i + 1] *= gain; out.rgb[i + 2] *= gain
+            }
+        }
+        // Back to the photo's own average brightness.
+        let was = l.reduce(0, +), now = out.luminance.reduce(0, +)
+        guard now > 1e-6 else { return p }
+        for i in out.rgb.indices { out.rgb[i] *= was / now }
+        return out
     }
 
     // MARK: Relief and polish
@@ -190,7 +213,8 @@ public enum TileablePhoto {
         // Spread across 0 to 1 by its own extent, lowest to highest, the
         // furthest few hundredths let go so one speck of glare or shadow does
         // not flatten the rest.
-        let sorted = detail.sorted()
+        // A big photo's extent is read from a hundred thousand of its pixels.
+        let sorted = stride(from: 0, to: detail.count, by: max(1, detail.count / 100_000)).map { detail[$0] }.sorted()
         func at(_ q: Double) -> Float { sorted[min(sorted.count - 1, max(0, Int(Double(sorted.count - 1) * q)))] }
         let low = at(0.02), high = at(0.98)
         guard high - low > 1e-4 else { return Array(repeating: 0.5, count: l.count) }

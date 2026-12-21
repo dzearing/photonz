@@ -1,5 +1,6 @@
 import AppKit
 import PhotonzCore
+import PhotonzRender
 import SwiftUI
 
 // MARK: - A pattern on the finish, in the modelling panel
@@ -122,7 +123,7 @@ struct ModelerPatternRows: View {
             + (pattern.map { laid in
                 [.divider, .item("Vary") {
                     // Another arrangement of the same look: boards cut and
-                    // laid afresh, a photo's patches moved.
+                    // laid afresh, a photo moved and its pieces with it.
                     var change = MaterialPattern.Change()
                     change.seed = laid.varied.seed
                     set(change)
@@ -140,7 +141,10 @@ struct ModelerPatternRows: View {
         var change = MaterialPattern.Change()
         change.kind = .photo
         change.photo = url.path
-        set(change)
+        Task {
+            await PhotoMaterialLibrary.shared.readied(url.path)
+            set(change)
+        }
     }
 
     private func set(_ change: MaterialPattern.Change? = nil, off: Bool = false, turn: Double? = nil) {

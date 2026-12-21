@@ -49,25 +49,43 @@ struct PhotoMaterialRenderTests {
 
     // MARK: Prepared
 
-    @Test func aPhotoFileIsMadeIntoATileThatRepeatsWithNoSeam() throws {
+    @Test func aPhotoFileIsKeptOnceWithItsReliefAndItsPieces() throws {
         let path = try Self.photoFile("ramp", 80, 60) { x, y in
             (UInt8(40 + x * 2), UInt8(60 + y * 2), UInt8(200 - x))
         }
         defer { try? FileManager.default.removeItem(atPath: path) }
-        let source = try #require(CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil))
-        let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
-        let raw = try #require(PhotoMaterialLibrary.linearPixels(image))
-        #expect(TileablePhoto.seamScore(raw) > 5)
         let photo = try #require(PhotoMaterialLibrary().prepared(path))
         #expect(photo.width == 80 && photo.height == 60)
-        #expect(TileablePhoto.seamScore(photo.tile) < 1.6)
-        // The sheet holds the tile twice (colour and relief), each with a
-        // border of its own opposite edge.
-        #expect(photo.sheet.width == 2 * (80 + 4) && photo.sheet.height == 60 + 4)
+        #expect(photo.cell.x >= 32 && photo.cell.x < 72 && photo.cell.y >= 24 && photo.cell.y < 54, "\(photo.cell)")
+        // Colour and relief, each with a border, and the pieces beside them.
+        #expect(photo.sheet.width == 2 * (80 + 4) + 4 * photo.cell.x / 2 && photo.sheet.height >= 60 + 4)
         #expect(abs(photo.aspect - 0.75) < 1e-9)
     }
 
-    @Test func theSheetsBorderIsTheTilesOppositeEdge() throws {
+    @Test func coursesThatDoNotFillThePhotoAreStillAGrid() throws {
+        // Courses 27 pixels high in a photo of 200, their bricks of odd
+        // widths and shades, as a wall is photographed: pieces have to move by
+        // whole courses, or one is cut thin. Across there is no step.
+        var seed: UInt32 = 7
+        func next() -> Int { seed = seed &* 1_664_525 &+ 1_013_904_223; return Int(seed >> 16) }
+        var pixels = PhotoPixels(width: 240, height: 200, rgb: [Float](repeating: 0.75, count: 240 * 200 * 3))
+        for row in 0..<8 {
+            var x = -(next() % 30)
+            while x < 240 {
+                let wide = 22 + next() % 40, shade = 0.12 + Float(next() % 100) / 500
+                for y in (row * 27 + 4)..<(row * 27 + 27) where y < 200 {
+                    for k in 4..<wide where (0..<240).contains(x + k) {
+                        for c in 0..<3 { pixels.rgb[(y * 240 + x + k) * 3 + c] = shade + Float((k * 7 + y * 13) % 11) / 200 }
+                    }
+                }
+                x += wide
+            }
+        }
+        let grid = PhotoMaterialLibrary.grid(pixels)
+        #expect(abs(grid.y * 200 - 27) < 0.6 && grid.x == 0, "\(grid)")
+    }
+
+    @Test func theSheetsBorderIsThePhotosOwnEdge() throws {
         let path = try Self.halves()
         defer { try? FileManager.default.removeItem(atPath: path) }
         let photo = try #require(PhotoMaterialLibrary().prepared(path))
@@ -77,13 +95,34 @@ struct PhotoMaterialRenderTests {
             let i = (y * sw + x) * 4
             return SIMD3(Int(bytes[i]), Int(bytes[i + 1]), Int(bytes[i + 2]))
         }
-        // Column 0 of the sheet is the tile's column w-2; column 1 is w-1.
         let b = 2, w = photo.width
         for y in [b, b + 10, b + 40] {
-            #expect(px(0, y) == px(b + w - 2, y))
-            #expect(px(1, y) == px(b + w - 1, y))
-            #expect(px(b + w, y) == px(b, y))
+            #expect(px(0, y) == px(b, y) && px(1, y) == px(b, y))
+            #expect(px(b + w + 1, y) == px(b + w - 1, y))
         }
+    }
+
+    @Test func onlySoManyPhotosAreKept() throws {
+        // Room for four of these; the one unused longest goes first.
+        let library = PhotoMaterialLibrary(room: 4 * 48 * 48)
+        var paths: [String] = []
+        defer { for p in paths { try? FileManager.default.removeItem(atPath: p) } }
+        for n in 0..<7 {
+            paths.append(try Self.photoFile("many\(n)", 48, 48) { x, _ in (UInt8(x * 5), UInt8(n * 5), 80) })
+            #expect(library.prepared(paths[n]) != nil)
+        }
+        #expect(library.kept == 4)
+        // One let go is made again when it is asked for.
+        #expect(library.prepared(paths[0]) != nil)
+        #expect(library.kept == 4)
+    }
+
+    @Test func aBigPhotoIsKeptSharpAndWithinItsPixels() throws {
+        let path = try Self.photoFile("big", 3000, 1000) { x, y in (UInt8((x / 8 % 2) * 200), UInt8(y / 4), 90) }
+        defer { try? FileManager.default.removeItem(atPath: path) }
+        let photo = try #require(PhotoMaterialLibrary().prepared(path))
+        #expect(photo.width == 2048 && abs(photo.height - 683) <= 1, "\(photo.width) by \(photo.height)")
+        #expect(photo.width * photo.height <= PhotoMaterialLibrary.mostPixels)
     }
 
     @Test func noFileIsNoPhoto() {
@@ -149,10 +188,10 @@ struct PhotoMaterialRenderTests {
             let signs = r.filter { abs($0) > 0.15 }.map { $0 > 0 }
             return zip(signs.dropFirst(), signs).filter { $0 != $1 }.count
         }
-        // Made to tile, the halves photo runs blue, red, blue, red across one
-        // copy: about four swaps a copy.
+        // Round the middle the photo lies whole, one swap in it, and past it
+        // the pieces go on swapping at the same size.
         let ten = try swaps(0.1), twenty = try swaps(0.2)
-        #expect(twenty >= 6, "20 cm: \(twenty) swaps")
+        #expect(twenty >= 2, "20 cm: \(twenty) swaps")
         #expect(Double(ten) >= Double(twenty) * 1.6, "10 cm: \(ten) swaps, 20 cm: \(twenty)")
     }
 
@@ -331,12 +370,16 @@ struct PhotoMaterialAuditPictures {
                 let source = try #require(CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil))
                 let image = try #require(CGImageSourceCreateThumbnailAtIndex(source, 0, [
                     kCGImageSourceCreateThumbnailFromImageAlways: true,
-                    kCGImageSourceThumbnailMaxPixelSize: PhotoMaterialLibrary.largest,
+                    kCGImageSourceThumbnailMaxPixelSize: 1024,
                 ] as CFDictionary))
                 let pixels = try #require(PhotoMaterialLibrary.linearPixels(image))
                 if let a = Self.repeated(pixels) { Self.save(a, out.appendingPathComponent("\(name)-repeat-as-taken.png")) }
-                if let b = Self.repeated(photo.tile) { Self.save(b, out.appendingPathComponent("\(name)-repeat-made-to-tile.png")) }
-                print("photo-audit \(name): seam as taken \(TileablePhoto.seamScore(pixels)), made to tile \(TileablePhoto.seamScore(photo.tile))")
+                let laid = MaterialPattern(kind: .photo, size: 1, relief: 0, photo: path)
+                if let b = PatternSwatch.render(laid, baseHex: "#FFFFFF", metres: CGSize(width: 2, height: 2 * photo.aspect),
+                                                pixels: photo.width * 2) {
+                    Self.save(b, out.appendingPathComponent("\(name)-laid.png"))
+                }
+                print("photo-audit \(name): seam as taken \(TileablePhoto.seamScore(pixels)), cell \(photo.cell)")
             }
             Self.save(photo.sheet, out.appendingPathComponent("\(name)-sheet.png"))
             let camera = LitCamera(position: Vec3(0.9, 0.75, 1.1), target: Vec3(0, 0.05, 0), fieldOfView: 40)

@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import PhotonzCore
 
-/// A person's own photo of a surface becomes a material: made to tile with no
-/// seam, its relief and polish read from its light and dark, laid on the model
+/// A person's own photo of a surface becomes a material: its light evened
+/// out, its relief and polish read from its light and dark, laid on the model
 /// by box projection (`materials-go-on-any-part-of-a-model-and-lie-on-i`).
 @Suite("Photo materials")
 struct PhotoMaterialTests {
@@ -96,59 +96,56 @@ struct PhotoMaterialTests {
         #expect(back == photo)
     }
 
-    // MARK: Made to tile
+    // MARK: Its own light taken away
+
+    @Test func theLightItWasTakenInIsEvenedOut() {
+        // Speckle under a lamp: one side three times as bright as the other.
+        var lit = Self.speckle(96, 64)
+        for y in 0..<64 {
+            for x in 0..<96 {
+                let gain = exp(1.1 * (Float(x) / 95 - 0.5))
+                for c in 0..<3 { lit.rgb[(y * 96 + x) * 3 + c] *= gain }
+            }
+        }
+        func sides(_ p: PhotoPixels) -> Double {
+            let l = p.luminance
+            var left = 0.0, right = 0.0
+            for y in 0..<64 { for x in 0..<96 { if x < 24 { left += Double(l[y * 96 + x]) } else if x >= 72 { right += Double(l[y * 96 + x]) } } }
+            return right / left
+        }
+        let even = TileablePhoto.evened(lit)
+        #expect(sides(lit) > 2)
+        #expect(abs(sides(even) - 1) < 0.08, "right over left \(sides(even))")
+        // Its average and its own speckle stay.
+        #expect(abs(TileablePhoto.mean(even).x - TileablePhoto.mean(lit).x) < 0.01)
+        #expect(TileablePhoto.spread(even) > TileablePhoto.spread(Self.speckle(96, 64)) * 0.85)
+    }
+
+    @Test func aPhotoTakenInEvenLightIsLeftAlone() {
+        let photo = Self.speckle(96, 64), even = TileablePhoto.evened(photo)
+        let worst = zip(photo.rgb, even.rgb).map { abs($0 - $1) }.max() ?? 1
+        #expect(worst < 0.06, "moved by \(worst)")
+        let bad = PhotoPixels(width: 4, height: 4, rgb: [0.1])
+        #expect(TileablePhoto.evened(bad) == bad)
+    }
 
     @Test func aPhotoTakenAsItIsShowsASeamWhereItRepeats() {
         // The ramp's last column is far from its first: repeated, the edge
         // shows as a line many times stronger than any two neighbours inside.
         #expect(TileablePhoto.seamScore(Self.ramp()) > 5)
-    }
-
-    @Test func madeToTileItsRepeatIsNoStrongerThanAnyNeighbourInside() {
-        let made = TileablePhoto.tileable(Self.ramp())
-        #expect(made.width == 64 && made.height == 48)
-        let score = TileablePhoto.seamScore(made)
-        #expect(score < 1.6, "seam score \(score)")
+        #expect(TileablePhoto.seamScore(PhotoPixels(width: 1, height: 1, rgb: [0.5, 0.5, 0.5])) == 0)
     }
 
     /// Grain with no light falling across it: a surface's own texture.
-    static func speckle() -> PhotoPixels {
+    static func speckle(_ w: Int = 64, _ h: Int = 48) -> PhotoPixels {
         var rng: UInt64 = 11
         var rgb: [Float] = []
-        for _ in 0..<(64 * 48) {
+        for _ in 0..<(w * h) {
             rng = rng &* 6364136223846793005 &+ 1442695040888963407
             let v = 0.2 + Float((rng >> 33) % 1000) / 1000 * 0.5
             rgb += [v, v * 0.9, v * 0.7]
         }
-        return PhotoPixels(width: 64, height: 48, rgb: rgb)
-    }
-
-    @Test func madeToTileItKeepsThePhotosColourAndContrast() {
-        let photo = Self.speckle()
-        let made = TileablePhoto.tileable(photo)
-        let a = TileablePhoto.mean(photo), b = TileablePhoto.mean(made)
-        for i in 0..<3 { #expect(abs(a[i] - b[i]) < 0.02) }
-        // Blending two copies halfway greys a photo out; the blend keeps its
-        // spread, so the tiled surface is as lively as the photo.
-        let sa = TileablePhoto.spread(photo), sb = TileablePhoto.spread(made)
-        #expect(sb > sa * 0.75, "spread \(sa) -> \(sb)")
-    }
-
-    @Test func aPhotoThatAlreadyTilesIsLeftLookingTheSame() {
-        let tiles = Self.tiles()
-        #expect(TileablePhoto.seamScore(tiles) < 1.6)
-        let made = TileablePhoto.tileable(tiles)
-        // Its middle tile is still a light tile with a dark joint round it.
-        #expect(made.at(24, 24).x > 0.6)
-        #expect(made.at(32, 24).x < 0.3)
-    }
-
-    @Test func aPictureOfOnePixelOrNoneIsHandedBack() {
-        let one = PhotoPixels(width: 1, height: 1, rgb: [0.5, 0.5, 0.5])
-        #expect(TileablePhoto.tileable(one) == one)
-        #expect(TileablePhoto.seamScore(one) == 0)
-        let bad = PhotoPixels(width: 4, height: 4, rgb: [0.1])
-        #expect(TileablePhoto.tileable(bad) == bad)
+        return PhotoPixels(width: w, height: h, rgb: rgb)
     }
 
     // MARK: Relief and polish read from it
@@ -170,7 +167,7 @@ struct PhotoMaterialTests {
     @Test func reliefFollowsDetailNotTheLightFallingAcrossThePhoto() {
         // A ramp of light across a photo is how it was lit, not its shape:
         // its relief stays near level apart from the speckle.
-        let relief = TileablePhoto.relief(TileablePhoto.tileable(Self.ramp()))
+        let relief = TileablePhoto.relief(TileablePhoto.evened(Self.ramp()))
         var left: Float = 0, right: Float = 0
         for y in 0..<48 {
             left += relief[y * 64 + 8] / 48

@@ -26187,3 +26187,12 @@
 {"t":"2026-12-21T10:05:15.119Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-21T10:05:15.197Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-21T10:05:15.273Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 7 shipped (a1766feef): lit ball finish picker, boards along every side of a part, the panel says whose look it shows. Left: the blind realism score, climbing photo materials next."}
+{"t":"2026-12-21T10:05:42.432Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
+{"t":"2026-12-21T10:18:21.282Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T10:18:26.120Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T10:30:45.526Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-21T11:54:38.393Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T12:05:29.571Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T12:16:28.585Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T12:16:28.668Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
+{"t":"2026-12-21T12:16:28.979Z","ev":"task_done","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Every item met. The last one, the blind pick against real photographs, passes on 7 of 10 surfaces at the photo's own size (bar 6); 2 of 10 with two photos across the view, written in the audit."}

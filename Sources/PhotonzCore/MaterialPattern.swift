@@ -37,9 +37,9 @@ public struct MaterialPattern: Hashable, Codable, Sendable {
         /// lines along a board and as rings on its end. `size` is the
         /// distance from one ring to the next.
         case rings
-        /// A person's own photo of a surface (`photo`), made to tile and laid
-        /// on by box projection, its relief and polish read from its light and
-        /// dark (`TileablePhoto`). `size` is how wide one copy of it is.
+        /// A person's own photo of a surface (`photo`), laid in whole
+        /// pieces (`PhotoQuilt`) by box projection, its relief and polish read
+        /// from its light and dark (`TileablePhoto`). `size` is how wide one copy of it is.
         case photo
 
         public var title: String {
