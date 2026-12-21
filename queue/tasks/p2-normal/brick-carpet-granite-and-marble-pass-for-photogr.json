@@ -1,0 +1,28 @@
+{
+  "id": "brick-carpet-granite-and-marble-pass-for-photogr",
+  "title": "Brick, carpet, granite and marble pass for photographs up close",
+  "goal": "The four building surfaces that are still told from a real photograph every time (100 percent of 20 trials each on 2026-12-21) become as hard to tell as stucco, slate and painted wall already are.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 175,
+  "status": "pending",
+  "release": "next",
+  "area": "modeler",
+  "created": "2026-12-21T21:14:40.126Z",
+  "updated": "2026-12-21T21:14:40.129Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "What the judge names: brick pits are even noise and every edge wobbles alike, real bricks chip, crack and differ; carpet loops are too regular; granite grains have no crystal shapes; marble veins run side by side too neatly. Shader: Sources/PhotonzRender/BuiltSurfaceShader.swift. Audit: queue/audits/2026-12-21-surfaces-a-building-is-made-of.json.",
+  "acceptance": [
+    "Each of the four is scored by Scripts/material-judge.mjs against Scripts/material-judge/architecture-front-on.json, 20 trials, one run declared before it starts, with the same judge version as the first score (2.1.353, --claude) and that version named: at least 3 of 4 found 70 percent of the time or less.",
+    "The six that already pass (stucco, slate tiles, painted wall, glazed tiles, large tiles, concrete) are scored again and still pass.",
+    "20 built surfaces on a million triangles stay under 16 ms a frame in Textured.",
+    "The audit shows before and after of each at full size."
+  ],
+  "log": [
+    {
+      "t": "2026-12-21T21:14:40.128Z",
+      "note": "created (runner)"
+    }
+  ]
+}

@@ -2,6 +2,19 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-21: the surfaces a building is made of (go loop)
+
+- Thirty six surfaces grown by code (`BuiltSurface.swift`, `BuiltSurfaceShader.swift`): eight wall textures, eleven stones, five tiles, brick, concretes, stucco, terrazzo, carpets, patina; and five rail metals (`NaturalMaterial`).
+- The panel always shows Layout, Cut, Treatment, Bond, Grout. Mock first: `pages/modeler.html`.
+- Blind pick, 20 trials each: 6 of 10 pass (bar 6). Brick, carpet, granite and marble are found every time.
+- Gotcha: the blind judge is part of the ruler. `claude` updated itself mid-day and the same old pictures went from found 80% to 0%. `material-judge.mjs` now pins the model, records the version and takes `--claude <path>`.
+- Plain walls were mottled for two reasons: blotches put on every plain solid (`surfaceAt`), and bounced light averaged in half floats. `PlainWallRenderTests` holds both.
+- Powder coat was white on a new solid; a material that comes in its own colour now yields to a colour the caller says (`ModelContent.dress`).
+- Perf: 20 built surfaces on a million triangles, 9.5 ms a frame Textured. Program file +486 KB with the wood. No change to the 2D composite path.
+- Tool worth keeping in mind: a copied test bundle run with `swiftpm-testing-helper` renders frames without holding the build lock, so a film and a build can run at once.
+- Reel: The ball gets out. Audit: `queue/audits/2026-12-21-surfaces-a-building-is-made-of.json`.
+- Main's CI was red before this and still needs its own fix.
+
 ## 2026-12-21: realistic wood, seven floors, beams and frames (go loop)
 
 - Fifteen woods redrawn against free scans of real boards, scale by scale. Blind pick on lit renders, 10 trials a pair: 7 of 10 pass (bar 6). Cherry, herringbone and mahogany still lose. Tools: `Scripts/material-judge.mjs <renders> <out> --photos Scripts/material-judge/wood-front-on.json`; the scans stay out of the repo.

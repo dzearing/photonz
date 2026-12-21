@@ -1,0 +1,60 @@
+{
+ "feature": "Surfaces a building is made of: walls, stone, tile, brick, concrete, carpet and metal",
+ "epic": "modeler-3d",
+ "task": "architectural-surfaces-textured-painted-walls-ma",
+ "summary": "Thirty six surfaces grown by code: wall textures under any paint, marble whose veins run over the counter's edge, tile and brick with real grout, concrete, carpet, rugs and rail metals. The panel now always says which layout, cut and treatment a surface wears. In a blind pick against real photographs, 6 of 10 pass; the bar was 6. Brick, carpet, granite and marble are still found every time.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. App pictures are from throwaway walks on the probe, every menu row picked with a pointer click. Lit pictures were rendered at 2560 by 1600 by the app's own real-light renderer.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Model a flat floor 4 m by 3 m, pick Textured in the viewport header, then choose Subway Tile in Pattern. Set Layout to Herringbone and Cut From to Slate, right there in the panel.",
+   "shot": "2026-12-21-surfaces-1-tile-sc.png"
+  },
+  {
+   "do": "Choose White Oak in Pattern, then Herringbone in Layout and Stained in Treatment. All three now always show; they used to be hidden inside the menu.",
+   "shot": "2026-12-21-surfaces-3-oak-sc.png"
+  },
+  {
+   "do": "Ask an agent for a handrail, round or square, in stainless or black powder coat. It arrives as one solid.",
+   "shot": "2026-12-21-surfaces-4-rails-sc.png"
+  },
+  {
+   "do": "Look at the kitchen corner: textured painted wall, marble that turns down over the end of the counter, green tile with pink grout, a brass rail.",
+   "shot": "2026-12-21-surfaces-kitchen.jpg"
+  },
+  {
+   "do": "Look at the living room: limewashed walls, loop carpet, a shag rug with its edge showing, a terrazzo table.",
+   "shot": "2026-12-21-surfaces-living.jpg"
+  },
+  {
+   "do": "Look at the brick front: weathered brick, travertine steps, wrought iron rails, a lamp with patina.",
+   "shot": "2026-12-21-surfaces-front.jpg"
+  },
+  {
+   "do": "Look close. Top: the eight wall textures under a low light. Below: six pieces cut out of the renders at full size.",
+   "shot": "2026-12-21-surfaces-full-size.jpg"
+  },
+  {
+   "do": "Watch the reel on the Reels page: The ball gets out. A toy ball crosses every one of these surfaces to reach a friend, and you hear what each one is made of."
+  }
+ ],
+ "evaluate": [
+  "Which surfaces look real to you, and which look drawn?",
+  "Do Layout, Cut and Treatment, always showing under Pattern, tell you what you need, or is it now too many rows?",
+  "Are the sizes right when a surface first goes on: tiles, bricks, wall texture, carpet?"
+ ],
+ "rough": [
+  "Blind pick, 20 trials each, how often the judge found the real photograph: stucco 35%, slate tiles 45%, painted wall 50%, glazed tiles 50%, large tiles 55%, concrete 65% (these pass, 70% or under); brick, carpet, granite and marble 100% (these do not). On 2026-12-17 the old finishes were found every time: 28 of 28 plain, 42 of 42 patterned.",
+  "How that was judged: the references are free scans and photographs of real surfaces, seen square on at the same scale, the render's brightness set to match. Real and ours side by side: queue/reels/private/material-judge/2026-12-21-real-left-ours-right.jpg, which stays on this Mac. Passing says a patch close up can be taken for real. It does not say a whole room can.",
+  "The judge changed in the middle of the day: its tool updated itself, and the same old wall pictures went from found 80% of the time to 0%. The easy scores were thrown away. Every score here uses the version the earlier marks were made with, and the final run was declared before it started.",
+  "Why four still lose: the brick's pits are too even and its edges wobble alike, real ones chip; the carpet's loops are too regular; the granite's grains have no crystal shapes; the marble's veins run too neatly side by side. That is its own task now: brick-carpet-granite-and-marble-pass-for-photogr.",
+  "Every other surface in one picture: queue/audits/2026-12-21-surfaces-the-rest.jpg.",
+  "Plain painted walls came out mottled brown and pink because every plain solid was given faint blotches on purpose, and bounced light was added up too coarsely. Both are fixed, with tests.",
+  "Found while making the rail pictures: black powder coat came out white on a new solid. Fixed: it is black until you give it a colour.",
+  "App size, release build: the program file is 486 KB bigger than before the wood and these surfaces together. The limit was 3 MB. No pictures were added. Measured before the last shader touches, which add a few KB of text.",
+  "Speed: turning a million-triangle model wearing 20 of these surfaces takes 9.5 ms a frame, inside the 16 ms budget; 20 wood floors take 5.7.",
+  "The first time a surface is ever used on a Mac, the old one stays up for about half a second while the new one is prepared. Once, on the first launch after a build, it took over a second.",
+  "Fresh agent, skill only: a stone counter with a tiled wall behind, correct on the first try in 42 seconds and two build calls.",
+  "Reel, for whom and why: someone deciding whether these rooms can look real, who should finish it wondering how the marble was shot. Gaps: no filmed footage beside it, the ball never squashes, and the sound was made by code and checked by its levels and picture, not by ear."
+ ]
+}
