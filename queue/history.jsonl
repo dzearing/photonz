@@ -26196,3 +26196,16 @@
 {"t":"2026-12-21T12:16:28.585Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T12:16:28.668Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-21T12:16:28.979Z","ev":"task_done","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Every item met. The last one, the blind pick against real photographs, passes on 7 of 10 surfaces at the photo's own size (bar 6); 2 of 10 with two photos across the view, written in the audit."}
+{"t":"2026-12-21T12:21:54.047Z","ev":"task_started","id":"realistic-wood-species-grain-cuts-and-finishes-p","title":"Realistic wood: species, grain, cuts and finishes, plank and parquet floors in every common pattern, beams and frames","priority":"p1-high"}
+{"t":"2026-12-21T12:35:45.951Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T13:08:05.279Z","ev":"task_created","id":"find-out-whether-meta-s-deformer-can-split-our-m","priority":"p1-high","title":"Find out whether Meta's DeFormer can split our music into finer parts (piano, guitars, strings, winds) than today's four stems, and adopt it if it sounds better and its licence allows"}
+{"t":"2026-12-21T13:08:05.414Z","ev":"task_resequenced","id":"find-out-whether-meta-s-deformer-can-split-our-m","from":4120,"to":0.059}
+{"t":"2026-12-21T14:04:07.672Z","ev":"task_resequenced","id":"find-out-whether-meta-s-deformer-can-split-our-m","from":0.059,"to":0.001}
+{"t":"2026-12-21T16:31:32.060Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T16:31:32.195Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T16:31:32.354Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T16:31:32.500Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T16:31:32.641Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T16:31:32.781Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T16:31:32.926Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
+{"t":"2026-12-21T16:42:35.458Z","ev":"task_done","id":"realistic-wood-species-grain-cuts-and-finishes-p","from":"in_progress","note":"Fifteen woods, four cuts, eight finishes, seven floor layouts, and beams and frames with grain along them. 7 of 10 pass a blind pick against real scanned wood (bar 6); app size +360 KB. Audit 2026-12-21-realistic-wood, reel The floor plays itself. Next: architectural surfaces."}
