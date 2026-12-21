@@ -5,11 +5,11 @@
   "epic": "modeling",
   "priority": "p1-high",
   "seq": 0.056,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T23:02:34.967Z",
-  "updated": "2026-12-21T01:12:20.435Z",
+  "updated": "2026-12-21T01:13:02.895Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From the user, answering my review of the modelling experience. Item 3 there was: what the agent builds becomes something a person can browse, rename, hide and hinge. They said \"3 is interesting\". Correction to my answer: a parts list DOES exist. Sources/Photonz/Modeler/ModelPartRows.swift nests the parts under the model's row in Layers (LayersListView.swift:795), with click to pick, double click to enter, double click on the name to rename, eye and Option eye. Its context menu (ModelPartRows.swift:229) has only Make Component, Make Unique, Ungroup and Delete. My suspicion, NOT confirmed: in the user's screenshot (/private/tmp/photonz-playtest/car-finish/1b-modeler-sc.png) the right pane showed one row \"Car body\", so the list may be folded or hard to see at 277 parts. Reproduce before changing. Hinges: the agent's key_part takes hinge from/to (plugin/skills/photonz/recipes/modeling.md, Animating parts on a video). There is no hinge in the modeller UI (grep finds only PieceMoveRows.swift, which is the flat-piece Hinge move under Add Key, a different feature; reuse its wording if it fits). Part pick and carry: ModelerController+Parts.swift. Memory modeler-ux-bar: SketchUp's power, far fewer buttons, Shapr3D polish, UI in mock first. Keying parts on the timeline is owned by animate-inside-a-3d-model-on-the-timeline-parts, not this task; the hinge set here is the pivot that task asks for (\"a door hinge edge, picked with one click on an edge\"), so build it once and share it.",
@@ -54,10 +54,15 @@
     {
       "t": "2026-12-21T01:12:20.434Z",
       "note": "owns these walks: modeler-parts-find-hinge-walk"
+    },
+    {
+      "t": "2026-12-21T01:13:02.893Z",
+      "note": "Commit 75e14acb6. While a model with parts is modelled, Layers stays in the panel (also under an open timeline, where before the parts list was unreachable), folded to its groups past 40 rows, with Find a part (door l -> 1 of 347 on the sports car; Door L picked in 2 clicks + typing, or 3 by twists). Set Hinge from the part row menu, Properties, Layer menu or modeler_set_hinge: two viewport clicks; Swing turns it, one undo step, key_part's rule. Mock section in pages/modeler.html. Verified: 14 core tests, Scripts/test.sh green, the new walk modeler-parts-find-hinge-walk (no flags, in the set) and a throwaway walk on the real 347-part car, both ok. Audit queue/audits/2026-12-20-model-parts-find-and-hinge.json."
     }
   ],
   "started": "2026-12-21T00:00:51.815Z",
   "walks": [
     "modeler-parts-find-hinge-walk"
-  ]
+  ],
+  "completed": "2026-12-21T01:13:02.894Z"
 }

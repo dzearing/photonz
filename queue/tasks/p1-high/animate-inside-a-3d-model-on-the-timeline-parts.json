@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-20T23:02:45.679Z",
+  "updated": "2026-12-21T01:12:23.963Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -124,6 +124,10 @@
     {
       "t": "2026-12-20T23:02:45.678Z",
       "note": "USER intake 2026-12-20: Set Hinge on a part in the modelling window is now owned by a-person-can-find-open-and-work-a-model-s-parts; use that hinge as this task's pivot rather than building a second one."
+    },
+    {
+      "t": "2026-12-21T01:12:23.962Z",
+      "note": "From a-person-can-find-open-and-work-a-model-s-parts (2026-12-20): Set Hinge now exists in the modelling view (part row right-click, Properties > Hinge, Layer > Set Hinge…, command modeler_set_hinge). It writes the same ModelerPart.pivot key_part turns about, so the timeline's part keys should reuse it. Note Swing there turns the bodies as built (part.swing), so keys turn from where it stands."
     }
   ],
   "started": "2026-12-16T12:18:24.638Z",
