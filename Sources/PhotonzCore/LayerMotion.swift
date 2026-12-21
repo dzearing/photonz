@@ -1424,6 +1424,12 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
     /// icon is: it repeats. A video finishes, and that is why the study is
     /// explicit that the two cannot share a ruler.
     public func value(atMS ms: Int, cycleMS: Int) -> MotionValue {
+        value(atMS: ms, cycleMS: cycleMS, keys: nil)
+    }
+
+    /// The same, with this motion's own `keys` already in hand, for a walk
+    /// along many moments that would otherwise gather them once a moment.
+    func value(atMS ms: Int, cycleMS: Int, keys gathered: [MotionStop]?) -> MotionValue {
         guard isOn else { return from }
         let elapsed = max(0, ms)
         if repeats.keepsItsOwnPace {
@@ -1434,7 +1440,7 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             guard elapsed > timing.startMS else { return from }
             let turn = max(1, timing.durationMS)
             let local = (elapsed - timing.startMS) % turn
-            return value(atProgress: Double(local) / Double(turn))
+            return value(atProgress: Double(local) / Double(turn), keys: gathered)
         }
         let cycle = max(1, cycleMS)
         let iteration = elapsed / cycle
@@ -1455,7 +1461,7 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
             // seam to see.
             progress = progress < 0.5 ? progress * 2 : (1 - progress) * 2
         }
-        return value(atProgress: progress)
+        return value(atProgress: progress, keys: gathered)
     }
 
     /// Every key on this motion, first to last: From at the start, whatever was
@@ -1468,7 +1474,12 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
     public var keys: [MotionStop] {
         var list = [MotionStop(atMS: timing.startMS, value: from, ease: fromEase, handles: fromHandles,
                                bend: fromBend, curve: fromCurve)]
-        for stop in (stops ?? []).sorted(by: { $0.atMS < $1.atMS })
+        let between = stops ?? []
+        list.reserveCapacity(between.count + 2)
+        // They are kept in order, and a motion can hold thousands read many
+        // times a second: only a file that says otherwise is sorted.
+        let inOrder = zip(between, between.dropFirst()).allSatisfy { $0.atMS <= $1.atMS }
+        for stop in inOrder ? between : between.sorted(by: { $0.atMS < $1.atMS })
         where stop.atMS > timing.startMS && stop.atMS < timing.endMS {
             list.append(stop)
         }
@@ -1506,26 +1517,29 @@ public struct LayerMotion: Identifiable, Hashable, Codable, Sendable {
     /// one leans in and settles at every key rather than only at the ends. Two
     /// keys holding the same value make a segment that does not move, which is
     /// the HOLD, and it costs nothing to draw.
-    func value(atProgress progress: Double) -> MotionValue {
-        let list = keys
+    func value(atProgress progress: Double, keys gathered: [MotionStop]? = nil) -> MotionValue {
+        let list = gathered ?? keys
         guard list.count > 2 else {
             if let glided = autoBezierValue(keys: list, segment: 0, local: progress) { return glided }
             let shaped = segmentCurve(leaving: list[0], arriving: list[list.count - 1])
             return travelled(from: list[0], to: list[list.count - 1], progress: shaped.value(at: progress)) ?? from
         }
         let at = Double(timing.startMS) + progress * Double(timing.durationMS)
-        for index in 0..<(list.count - 1) {
-            let left = list[index]
-            let right = list[index + 1]
-            guard at < Double(right.atMS) || index == list.count - 2 else { continue }
-            let span = Double(right.atMS - left.atMS)
-            guard span > 0 else { return right.value }
-            let local = min(max((at - Double(left.atMS)) / span, 0), 1)
-            if let glided = autoBezierValue(keys: list, segment: index, local: local) { return glided }
-            let shaped = segmentCurve(leaving: left, arriving: right)
-            return travelled(from: left, to: right, progress: shaped.value(at: local)) ?? left.value
+        // The first stretch that ends after this moment, or the last: found by
+        // halving, so a motion of thousands of keys costs what one of ten does.
+        var index = 0, last = list.count - 2
+        while index < last {
+            let middle = (index + last) / 2
+            if at < Double(list[middle + 1].atMS) { last = middle } else { index = middle + 1 }
         }
-        return to
+        let left = list[index]
+        let right = list[index + 1]
+        let span = Double(right.atMS - left.atMS)
+        guard span > 0 else { return right.value }
+        let local = min(max((at - Double(left.atMS)) / span, 0), 1)
+        if let glided = autoBezierValue(keys: list, segment: index, local: local) { return glided }
+        let shaped = segmentCurve(leaving: left, arriving: right)
+        return travelled(from: left, to: right, progress: shaped.value(at: local)) ?? left.value
     }
 
     /// The curve the stretch between two keys runs on: the motion's own where

@@ -26,6 +26,8 @@ public struct ClipKeyMark: Hashable, Sendable {
     /// Every key it stands for, which a click on it picks and Backspace then
     /// deletes.
     public var refs: Set<KeyRef> = []
+    /// How the keys there move, where they all agree (`clipKeyEase`).
+    public var ease: KeyEase?
 
     /// A moment Add Key made with nothing keyed in it yet, drawn hollow
     /// (`KeyMoments.swift`).
@@ -78,24 +80,27 @@ extension PhotonzDocument {
     }
 
     private func clipKeyMarks(of layer: Layer) -> [ClipKeyMark] {
-        var found: [(ms: Int, property: MotionProperty, ref: KeyRef)] = []
+        var found: [(ms: Int, property: MotionProperty, ref: KeyRef, ease: KeyEase)] = []
         for motion in keyedMotions(of: layer) {
+            let fallback = KeyEase(following: motion.curve)
             for key in motion.keyframes {
                 if let ms = clipKeyDocumentMS(layer, clock: key.atMS) {
-                    found.append((ms, motion.property, KeyRef(motionID: motion.id, clockMS: key.atMS)))
+                    found.append((ms, motion.property, KeyRef(motionID: motion.id, clockMS: key.atMS),
+                                  key.ease ?? fallback))
                 }
             }
         }
         found.sort { $0.ms < $1.ms }
         let order = MotionProperty.allCases
         var marks: [ClipKeyMark] = []
-        var group: [(ms: Int, property: MotionProperty, ref: KeyRef)] = []
+        var group: [(ms: Int, property: MotionProperty, ref: KeyRef, ease: KeyEase)] = []
         func close() {
             guard let first = group.first else { return }
             let properties = Set(group.map(\.property)).sorted {
                 (order.firstIndex(of: $0) ?? 0) < (order.firstIndex(of: $1) ?? 0)
             }
-            marks.append(ClipKeyMark(documentMS: first.ms, properties: properties, refs: Set(group.map(\.ref))))
+            marks.append(ClipKeyMark(documentMS: first.ms, properties: properties, refs: Set(group.map(\.ref)),
+                                     ease: group.allSatisfy { $0.ease == first.ease } ? first.ease : nil))
             group = []
         }
         for item in found {

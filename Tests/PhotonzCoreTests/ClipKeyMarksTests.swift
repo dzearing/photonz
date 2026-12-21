@@ -122,6 +122,16 @@ struct ClipKeyMarksTests {
         #expect(marks[1].properties == [.scale])
     }
 
+    /// Every mark says how the keys under it move, the answer a right click's
+    /// menu ticks, so the clip need not ask the document once a diamond.
+    @Test func aMarkSaysHowItsKeysMove() {
+        var (doc, id) = Self.keyed()
+        doc.easeClipKeys(layerID: id, atMS: 6000, .hold)
+        let marks = doc.clipKeyMarks(layerID: id)
+        #expect(marks[1].ease == .hold)
+        for mark in marks { #expect(mark.ease == doc.clipKeyEase(layerID: id, atMS: mark.documentMS)) }
+    }
+
     /// A mark stands for every key at its moment, so a click on it picks
     /// exactly those keys and Backspace deletes exactly those (task
     /// `every-key-dot-can-be-clicked-to-pick-it-and-back`).

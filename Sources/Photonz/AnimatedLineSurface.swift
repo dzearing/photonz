@@ -48,8 +48,11 @@ struct AnimatedLineSurface<Drag: Gesture, BeyondMenu: View, SegmentMenu: View>: 
                     let _ = editorState.timelineRightPresses
                     BuiltAsItOpens { beyondMenu() }
                 }
-            ForEach(Array(line.segments.enumerated()), id: \.offset) { index, segment in
-                strip([segment])
+            // Only the segments on screen: the rest cannot be pressed.
+            ForEach(line.segments.indices.filter { index in
+                (line.segments[index].last?.x ?? 0) >= -reach && (line.segments[index].first?.x ?? 0) <= width + reach
+            }, id: \.self) { index in
+                strip([line.segments[index]])
                     .contextMenu {
                         // Read so a right click builds the menu again, and the
                         // build after it picks the segment it landed on.

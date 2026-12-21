@@ -1,0 +1,41 @@
+{
+ "feature": "Editing stays instant with thousands of keys",
+ "epic": "modeler-3d",
+ "summary": "On a 30 second film with one model of 35 parts and 16,000 keys, setting one more key took about a third of a second, and about 2 seconds on a real ad. It now takes about 20 thousandths of a second, about what it takes on a film with a handful of keys. The timeline used to build a button, menu and tooltip for every key on every edit. Now a row with more than 24 keys on screen is drawn as one picture and answers presses itself, keys closer than a point apart draw as one, and nothing off screen is drawn. Zoom in and the separate diamonds come back.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. Any video or picture with a layer holding a few hundred keys. Checked in the probe on the film Scripts/perf/many-keys-film.mjs builds.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Open a video with hundreds of keys on one layer and show its key rows: the keys read as one solid bar.",
+   "shot": "2026-12-20-many-keys-picked-sc.png"
+  },
+  { "do": "Click anywhere on the bar: the key under the pointer turns white and its value opens." },
+  {
+   "do": "Command-click a second spot, then drag it sideways: both keys move together.",
+   "shot": "2026-12-20-many-keys-two-dragged-sc.png"
+  },
+  { "do": "Right-click the bar: the menu is that key's own menu, with its easing ticked." },
+  {
+   "do": "Right-click the row's name, choose Show Graph, and click the curve: the picked key sits clear on it.",
+   "shot": "2026-12-20-many-keys-graph-sc.png"
+  },
+  {
+   "do": "Zoom the timeline in until the bar breaks into separate diamonds.",
+   "shot": "2026-12-20-many-keys-zoomed-sc.png"
+  },
+  {
+   "do": "On a video with a few hundred camera keys, click the Camera row: it picks one key the same way.",
+   "shot": "2026-12-20-many-keys-camera-sc.png"
+  }
+ ],
+ "evaluate": [
+  "Does a solid bar read as many keys, or does it look like a clip?",
+  "Is the picked key easy to spot on the bar?",
+  "When you click the bar, do you get the key you meant, or do you zoom in first?",
+  "Does the change from bar to separate diamonds feel natural as you zoom?"
+ ],
+ "rough": [
+  "On a graph with keys only a point or two apart, the picked key's curve handles are left out, because they would lie on top of the key. Zoom in to shape the curve.",
+  "The first call after the app starts can be slower: one in 60 took 101 thousandths of a second, the rest were 65 or under."
+ ]
+}

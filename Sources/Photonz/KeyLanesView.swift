@@ -48,7 +48,8 @@ struct KeyLanesView: View {
                     KeyLaneLabel(layerID: layerID, lane: lane, indent: indent)
                     KeyLaneView(layerID: layerID, layerName: layerName, lane: lane,
                                 laneWidth: laneWidth, space: space,
-                                isLocked: isLocked, isLifted: isLifted) { rect, done in
+                                isLocked: isLocked, isLifted: isLifted,
+                                top: { top(of: lane.motionID, in: lanes) }) { rect, done in
                         drawBox(rect, done: done, lanes: lanes)
                     }
                 }
@@ -78,6 +79,13 @@ struct KeyLanesView: View {
                     .offset(x: box.minX + TimelineDock.lanesLeading, y: box.minY)
                     .allowsHitTesting(false)
             }
+        }
+    }
+
+    /// Where a lane starts down the lanes' own space.
+    private func top(of motionID: UUID, in lanes: [KeyLane]) -> CGFloat {
+        lanes.prefix { $0.motionID != motionID }.reduce(0) { down, lane in
+            down + (editorState.isKeyLaneGraphed(lane.motionID) ? Self.graphHeight : Self.laneHeight) + Self.spacing
         }
     }
 
@@ -165,7 +173,10 @@ private struct KeyLaneLabel: View {
         .contentShape(Rectangle())
         .onTapGesture { editorState.pickKeyRow(layerID: layerID, motionID: lane.motionID) }
         .playtestHover("Key lane \(lane.title)") { isHovered = $0 }
-        .contextMenu { MenuRowsView(rows: editorState.keyLaneMenuRows(layerID: layerID, motionID: lane.motionID)) }
+        // Its rows read every key on the lane, so they wait for the menu.
+        .contextMenu {
+            BuiltAsItOpens { MenuRowsView(rows: editorState.keyLaneMenuRows(layerID: layerID, motionID: lane.motionID)) }
+        }
         .playtestControl("Row \(lane.title)", detail: "Timeline")
         .panelReadout("lane \(lane.title): \(lane.keys.count) key\(lane.keys.count == 1 ? "" : "s")"
                       + (graphed ? ", curve open" : "") + (picked ? ", picked" : ""))
@@ -186,6 +197,8 @@ private struct KeyLaneView: View {
     let space: String
     let isLocked: Bool
     let isLifted: Bool
+    /// How far down the lanes' own space this one starts.
+    let top: () -> CGFloat
     /// A box being drawn from this lane, in the lanes' own space; nil when
     /// it is called off, and `done` when the hand lets go.
     let onBox: (CGRect?, _ done: Bool) -> Void
@@ -200,6 +213,19 @@ private struct KeyLaneView: View {
     /// What the pointer rests on along the line, brightened a little so the
     /// hand sees what a click will take.
     @State private var hovered: AnimatedLineHit?
+    /// The key in the hand, where it is a view of its own: it is drawn
+    /// wherever it has gone, and the lane is not painted under it.
+    @State private var held: KeyRef?
+    /// What a press on a painted lane took: a key, or a box round several.
+    @State private var crowdGrab: CrowdGrab?
+
+    struct CrowdGrab: Equatable {
+        /// The key taken, or nil for a box.
+        var key: Int?
+        /// The press that took it, so one called off is never taken for the
+        /// next.
+        var start: CGPoint
+    }
 
     struct HandleDrag {
         var ref: KeyRef
@@ -241,6 +267,11 @@ private struct KeyLaneView: View {
         // click picks a dot or the segment between two, ⌘-click adds.
         let line = graph.map { animatedLine($0, ruler: ruler) } ?? closedLine(ruler)
         let keys = lineKeys(graph)
+        let picked = self.picked
+        let crowd = crowd(line, graph: graph, ruler: ruler, picked: picked)
+        // Hundreds of keys are one picture and one thing to press
+        // (`CrowdedKeys.swift`); a drag ends in whichever it began in.
+        let crowded = crowdGrab != nil || (held == nil && crowd.isCrowded)
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 5)
                 .fill(VideoKit.Palette.panel2)
@@ -249,20 +280,36 @@ private struct KeyLaneView: View {
                 .contentShape(Rectangle())
                 .gesture(bareLane(ruler: ruler))
                 .contextMenu {
-                    MenuRowsView(rows: editorState.keyLaneMenuRows(layerID: layerID, motionID: lane.motionID))
+                    BuiltAsItOpens {
+                        MenuRowsView(rows: editorState.keyLaneMenuRows(layerID: layerID, motionID: lane.motionID))
+                    }
                 }
-            if let graph {
+            if crowded {
+                if let graph {
+                    curve(graph, line: line, ruler: ruler)
+                        .frame(width: laneWidth, height: height)
+                        .playtestControl("Value graph \(lane.title)", detail: layerName)
+                } else {
+                    segments(line, keys: keys)
+                }
+                paintedKeys(crowd, graph: graph, ruler: ruler, picked: picked)
+                crowdSurface(crowd, keys: keys, line: line, graph: graph, ruler: ruler)
+                // One lying on its own key would hide it and take its press.
+                if let graph {
+                    handles(graph, ruler: ruler, picked: picked, clearOfKey: KeyCrowd.halfKey)
+                }
+            } else if let graph {
                 curve(graph, line: line, ruler: ruler)
                     .frame(width: laneWidth, height: height)
                     // The whole graph, for a walk to turn the wheel over.
                     .playtestControl("Value graph \(lane.title)", detail: layerName)
                 lineSurface(keys, line: line, ruler: ruler)
-                handles(graph, ruler: ruler)
+                handles(graph, ruler: ruler, picked: picked)
             } else {
                 segments(line, keys: keys)
                 lineSurface(keys, line: line, ruler: ruler)
             }
-            self.keys(graph: graph, ruler: ruler)
+            if !crowded { self.keys(crowd.drawn, graph: graph, ruler: ruler, picked: picked) }
         }
         .frame(width: laneWidth, height: height, alignment: .topLeading)
         // The value popover hanging from a point here keeps off the curve.
@@ -287,7 +334,9 @@ private struct KeyLaneView: View {
         }
         .onContinuousHover(coordinateSpace: .local) { phase in
             switch phase {
-            case .active(let at): hovered = line.hit(at)
+            case .active(let at):
+                let under = line.hit(at)
+                if hovered != under { hovered = under }
             case .ended: hovered = nil
             }
         }
@@ -389,23 +438,35 @@ private struct KeyLaneView: View {
     /// brightens.
     private func segments(_ line: AnimatedLine, keys: [LineKey]) -> some View {
         let pickedSegments = editorState.pickedSegments(layerID: layerID)
-        let picked = keys.indices.filter { pickedSegments.contains(keys[$0].ref) }
+        let picked = Set(pickedSegments.isEmpty ? [] : keys.indices.filter { pickedSegments.contains(keys[$0].ref) })
         let hoveredSegment: Int? = if case let .segment(index) = hovered { index } else { nil }
         let accent = Color.accentColor
-        return Canvas { context, _ in
+        return Canvas { context, size in
+            // The plain ones are one path, under the lit ones, and one off
+            // screen is not drawn.
+            var plain = Path()
+            var lit: [(path: Path, isPicked: Bool)] = []
             for (index, segment) in line.segments.enumerated() {
-                guard let a = segment.first, let b = segment.last else { continue }
+                guard let a = segment.first, let b = segment.last, b.x >= -4, a.x <= size.width + 4 else { continue }
                 var stretch = Path()
                 stretch.move(to: a)
                 stretch.addLine(to: b)
                 if picked.contains(index) {
+                    lit.append((stretch, true))
+                } else if index == hoveredSegment {
+                    lit.append((stretch, false))
+                } else {
+                    plain.addPath(stretch)
+                }
+            }
+            context.stroke(plain, with: .color(accent.opacity(0.45)), lineWidth: 2)
+            for (stretch, isPicked) in lit {
+                if isPicked {
                     context.stroke(stretch, with: .color(accent), style: StrokeStyle(lineWidth: 5, lineCap: .round))
                     context.stroke(stretch, with: .color(.white), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-                } else if index == hoveredSegment {
+                } else {
                     context.stroke(stretch, with: .color(accent.mix(with: .white, by: 0.3)),
                                    style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                } else {
-                    context.stroke(stretch, with: .color(accent.opacity(0.45)), lineWidth: 2)
                 }
             }
         }
@@ -422,7 +483,8 @@ private struct KeyLaneView: View {
         let ink = VideoKit.Palette.faint.color(colorScheme)
         let accent = Color.accentColor
         let pickedSegments = editorState.pickedSegments(layerID: layerID)
-        let picked = graph.keys.dropLast().indices.filter { pickedSegments.contains(graph.keys[$0].ref) }
+        let picked = Set(pickedSegments.isEmpty ? []
+            : graph.keys.dropLast().indices.filter { pickedSegments.contains(graph.keys[$0].ref) })
         let hoveredSegment: Int? = if case let .segment(index) = hovered { index } else { nil }
         return ZStack(alignment: .topLeading) {
             Canvas { context, size in
@@ -449,6 +511,7 @@ private struct KeyLaneView: View {
                                    style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
                 }
                 for (index, segment) in line.segments.enumerated() {
+                    guard (segment.last?.x ?? 0) >= -4, (segment.first?.x ?? 0) <= size.width + 4 else { continue }
                     let stretch = Self.path(segment)
                     if picked.contains(index) {
                         // Picked: white, on an accent edge so it reads on a
@@ -507,10 +570,12 @@ private struct KeyLaneView: View {
     /// The handles: both of a picked key's, and the two that shape a picked
     /// segment (the mock: "a picked segment turns blue and shows its
     /// handles"), since dragging one is how a stretch takes a drawn curve.
+    /// `clearOfKey` leaves out one closer to its key than that.
     @ViewBuilder
-    private func handles(_ graph: KeyGraph, ruler: MotionStripRuler) -> some View {
+    private func handles(_ graph: KeyGraph, ruler: MotionStripRuler, picked: Set<KeyRef>,
+                         clearOfKey: Double = 0) -> some View {
         let (low, high) = range(graph)
-        let sides = handleSides(graph)
+        let sides = handleSides(graph, picked: picked)
         let shown = graph.keys.filter { sides[$0.ref] != nil }
         ForEach(shown, id: \.ref) { key in
             let at = CGPoint(x: x(key.documentMS, ruler), y: y(key.value, low: low, high: high))
@@ -518,28 +583,30 @@ private struct KeyLaneView: View {
                 if sides[key.ref]?.contains(side) == true, let point = side == .arriving ? key.arriving : key.leaving {
                     let spot = CGPoint(x: x(Int(Double(point.x).rounded()), ruler),
                                        y: y(Double(point.y), low: low, high: high))
-                    Path { path in
-                        path.move(to: at)
-                        path.addLine(to: spot)
+                    if handleDrag != nil || hypot(spot.x - at.x, spot.y - at.y) >= clearOfKey {
+                        Path { path in
+                            path.move(to: at)
+                            path.addLine(to: spot)
+                        }
+                        .stroke(VideoKit.Palette.accent.opacity(0.7), lineWidth: 1)
+                        .allowsHitTesting(false)
+                        Circle()
+                            .fill(VideoKit.Palette.panel)
+                            .overlay(Circle().strokeBorder(VideoKit.Palette.accent, lineWidth: 1.5))
+                            .frame(width: 8, height: 8)
+                            .frame(width: 14, height: 14)
+                            .contentShape(Rectangle())
+                            .gesture(handleGesture(key.ref, side, at: spot, graph: graph, ruler: ruler))
+                            .offset(x: spot.x - 7, y: spot.y - 7)
+                            .help(side == .arriving ? "How it arrives at this key" : "How it leaves this key")
                     }
-                    .stroke(VideoKit.Palette.accent.opacity(0.7), lineWidth: 1)
-                    .allowsHitTesting(false)
-                    Circle()
-                        .fill(VideoKit.Palette.panel)
-                        .overlay(Circle().strokeBorder(VideoKit.Palette.accent, lineWidth: 1.5))
-                        .frame(width: 8, height: 8)
-                        .frame(width: 14, height: 14)
-                        .contentShape(Rectangle())
-                        .gesture(handleGesture(key.ref, side, at: spot, graph: graph, ruler: ruler))
-                        .offset(x: spot.x - 7, y: spot.y - 7)
-                        .help(side == .arriving ? "How it arrives at this key" : "How it leaves this key")
                 }
             }
         }
     }
 
     /// Which handles each key shows.
-    private func handleSides(_ graph: KeyGraph) -> [KeyRef: Set<KeyHandleSide>] {
+    private func handleSides(_ graph: KeyGraph, picked: Set<KeyRef>) -> [KeyRef: Set<KeyHandleSide>] {
         let segments = editorState.pickedSegments(layerID: layerID)
         return graph.keys.indices.reduce(into: [:]) { sides, index in
             let key = graph.keys[index]
@@ -567,7 +634,7 @@ private struct KeyLaneView: View {
         let keyY = keyY(key, heights, low, high)
         let middle = CGPoint(x: at, y: min(max(keyY, Self.grab / 2), height - Self.grab / 2))
         var lines = line.segments + [line.before, line.after]
-        let sides = handleSides(graph)
+        let sides = handleSides(graph, picked: picked)
         for graphKey in graph.keys {
             let from = CGPoint(x: x(graphKey.documentMS, ruler), y: y(graphKey.value, low: low, high: high))
             for side in sides[graphKey.ref] ?? [] {
@@ -611,8 +678,159 @@ private struct KeyLaneView: View {
 
     // MARK: The keys
 
+    /// The lane's keys as they are laid out: which are drawn, and which a press
+    /// takes.
+    private func crowd(_ line: AnimatedLine, graph: KeyGraph?, ruler: MotionStripRuler,
+                       picked: Set<KeyRef>) -> KeyCrowd {
+        let (low, high) = graph.map(range) ?? (0, 0)
+        let heights = graph.map { Dictionary($0.keys.map { ($0.ref, $0.value) }, uniquingKeysWith: { a, _ in a }) } ?? [:]
+        var always = Set<Int>()
+        if let held, let index = lane.keys.firstIndex(where: { $0.ref == held }) { always.insert(index) }
+        if let index = crowdGrab?.key { always.insert(index) }
+        return KeyCrowd(points: lane.keys.map { key in
+            CGPoint(x: keyX(key, ruler), y: keyY(key, heights, low, high))
+        }, across: 0...max(0, laneWidth), always: always,
+                        picked: picked.isEmpty ? [] : Set(lane.keys.indices.filter { picked.contains(lane.keys[$0].ref) }))
+    }
+
+    /// Where a key is drawn across the lane, a point of the graph in the hand
+    /// included.
+    private func keyX(_ key: LaneKey, _ ruler: MotionStripRuler) -> CGFloat {
+        if let pointDrag, pointDrag.ref == key.ref { return x(key.documentMS + pointDrag.byMS, ruler) }
+        return x(shownMS(key), ruler)
+    }
+
+    private struct KeyLook: Hashable {
+        var ease: KeyEase
+        var isPicked = false, isHovered = false, isHeld = false, isLeftBehind = false, isEdged = true
+    }
+
+    private func paintedKeys(_ crowd: KeyCrowd, graph: KeyGraph?, ruler: MotionStripRuler,
+                             picked: Set<KeyRef>) -> some View {
+        let (low, high) = graph.map(range) ?? (0, 0)
+        let heights = graph.map { Dictionary($0.keys.map { ($0.ref, $0.value) }, uniquingKeysWith: { a, _ in a }) } ?? [:]
+        let inHand = drag != nil || pointDrag != nil
+        typealias Painted = PaintedKey<KeyLook>
+        var painted: [Painted] = []
+        // A copy in the air leaves the originals where they are.
+        if let drag, drag.copying {
+            for key in lane.keys where picked.contains(key.ref) {
+                painted.append(Painted(look: KeyLook(ease: key.ease, isLeftBehind: true),
+                                       at: CGPoint(x: x(key.documentMS, ruler), y: keyY(key, heights, low, high))))
+            }
+        }
+        for index in crowd.drawn {
+            let key = lane.keys[index]
+            let isPicked = picked.contains(key.ref), isHovered = hovered == .dot(index)
+            painted.append(Painted(look: KeyLook(ease: key.ease, isPicked: isPicked, isHovered: isHovered,
+                                                 isHeld: isPicked && inHand,
+                                                 isEdged: isHovered || !crowd.isPacked(index)),
+                                   at: CGPoint(x: keyX(key, ruler), y: keyY(key, heights, low, high)),
+                                   isOnTop: isPicked || isHovered))
+        }
+        return ZStack(alignment: .topLeading) {
+            PaintedKeys(keys: painted) { look in
+                KeyGlyph(ease: look.ease, isPicked: look.isPicked, isHovered: look.isHovered, isEdged: look.isEdged)
+                    .scaleEffect(look.isHeld ? 1.25 : 1)
+                    .opacity(look.isLeftBehind ? 0.5 : 1)
+            }
+            // The key the value popover hangs from says where it is.
+            if let anchor = editorState.keyValuesAnchor, anchor.layerID == layerID,
+               let key = lane.keys.first(where: { $0.ref == anchor.ref }) {
+                Color.clear
+                    .frame(width: Self.grab, height: Self.grab)
+                    .modifier(KeyValuesAnchorReport(isAnchor: true))
+                    .offset(x: keyX(key, ruler) - Self.grab / 2, y: keyY(key, heights, low, high) - Self.grab / 2)
+                    .allowsHitTesting(false)
+            }
+        }
+        .panelReadout("keys painted \(lane.title): \(lane.keys.count) as \(crowd.drawn.count)")
+    }
+
+    /// Everything a press on a painted lane can mean, read where it lands: a
+    /// key, the segment between two, or the bare lane.
+    private func crowdSurface(_ crowd: KeyCrowd, keys: [LineKey], line: AnimatedLine, graph: KeyGraph?,
+                              ruler: MotionStripRuler) -> some View {
+        Color.clear
+            .frame(width: laneWidth, height: height)
+            .contentShape(Rectangle())
+            .onTapGesture(coordinateSpace: .local) { lineClick($0, keys, line: line, ruler: ruler) }
+            .gesture(DragGesture(minimumDistance: 2, coordinateSpace: .local)
+                .onChanged { value in
+                    if crowdGrab?.start != value.startLocation {
+                        crowdGrab = CrowdGrab(key: crowd.nearest(to: value.startLocation), start: value.startLocation)
+                    }
+                    guard let index = crowdGrab?.key else {
+                        onBox(boxRect(value), false)
+                        return
+                    }
+                    guard lane.keys.indices.contains(index) else { return }
+                    let key = lane.keys[index]
+                    if let graph {
+                        let (low, high) = range(graph)
+                        carryPoint(key, by: value.translation, startValue: graph.keys.first { $0.ref == key.ref }?.value ?? 0,
+                                   ruler: ruler, low: low, high: high)
+                    } else {
+                        carryKey(key, across: value.translation.width, ruler: ruler)
+                    }
+                }
+                .onEnded { value in
+                    if crowdGrab?.key == nil {
+                        onBox(boxRect(value), true)
+                    } else if graph == nil {
+                        letGoOfKey()
+                    } else {
+                        letGoOfPoint()
+                    }
+                    crowdGrab = nil
+                })
+            .contextMenu { BuiltAsItOpens { crowdMenu(crowd, keys: keys, line: line, ruler: ruler) } }
+            .help(hoveredHelp)
+    }
+
+    /// The box a drag on a painted lane draws, in the lanes' own space.
+    private func boxRect(_ value: DragGesture.Value) -> CGRect {
+        let a = value.startLocation, b = value.location
+        return CGRect(x: min(a.x, b.x), y: top() + min(a.y, b.y), width: abs(a.x - b.x), height: abs(a.y - b.y))
+    }
+
+    private var hoveredHelp: String {
+        guard case let .dot(index)? = hovered, lane.keys.indices.contains(index) else { return "" }
+        return keyHelp(lane.keys[index])
+    }
+
+    /// The menu of whatever the right click that opened it landed on: the key,
+    /// the segment, or the lane.
     @ViewBuilder
-    private func keys(graph: KeyGraph?, ruler: MotionStripRuler) -> some View {
+    private func crowdMenu(_ crowd: KeyCrowd, keys: [LineKey], line: AnimatedLine, ruler: MotionStripRuler) -> some View {
+        let press = rightPress(ruler)
+        let under = press.map { line.hit($0) } ?? hovered
+        if let key = press.map({ crowd.nearest(to: $0) }) ?? hoveredKeyIndex {
+            keyMenu(lane.keys[key])
+        } else if case let .segment(index)? = under {
+            MenuRowsView(rows: segmentMenuRows(index, keys, landed: press != nil))
+        } else {
+            MenuRowsView(rows: editorState.keyLaneMenuRows(layerID: layerID, motionID: lane.motionID))
+        }
+    }
+
+    private var hoveredKeyIndex: Int? {
+        guard case let .dot(index)? = hovered, lane.keys.indices.contains(index) else { return nil }
+        return index
+    }
+
+    private func keyMenu(_ key: LaneKey) -> some View {
+        TimelineKeyMenu(layerID: layerID, refs: [key.ref], atMS: key.documentMS, lane: lane.motionID) {
+            editorState.keyMenuRows(layerID: layerID, key.ref, atMS: key.documentMS)
+        }
+    }
+
+    private func keyHelp(_ key: LaneKey) -> String {
+        "\(lane.title) \(key.reading) at \(MotionStripRuler.timecode(Double(key.documentMS))), \(key.ease.title)"
+    }
+
+    @ViewBuilder
+    private func keys(_ drawn: [Int], graph: KeyGraph?, ruler: MotionStripRuler, picked: Set<KeyRef>) -> some View {
         let (low, high) = graph.map(range) ?? (0, 0)
         let heights = Dictionary(graph?.keys.map { ($0.ref, $0.value) } ?? [], uniquingKeysWith: { a, _ in a })
         // A copy in the air leaves the originals where they are.
@@ -625,7 +843,7 @@ private struct KeyLaneView: View {
                     .allowsHitTesting(false)
             }
         }
-        ForEach(Array(lane.keys.enumerated()), id: \.element.ref) { index, key in
+        ForEach(drawn.map { (index: $0, key: lane.keys[$0]) }, id: \.key.ref) { index, key in
             if let graph {
                 graphKeyView(key, index: index, graph: graph, ruler: ruler,
                              y: keyY(key, heights, low, high), low: low, high: high)
@@ -703,13 +921,8 @@ private struct KeyLaneView: View {
             // so the popover follows it (`KeyValuesPopover`).
             .modifier(KeyValuesAnchorReport(isAnchor: editorState.keyValuesAnchor
                                                 == KeyValuesAnchor(layerID: layerID, ref: key.ref)))
-            .contextMenu {
-                TimelineKeyMenu(layerID: layerID, refs: [key.ref], atMS: key.documentMS, lane: lane.motionID) {
-                    editorState.keyMenuRows(layerID: layerID, key.ref, atMS: key.documentMS)
-                }
-            }
-            .help("\(lane.title) \(key.reading) at \(MotionStripRuler.timecode(Double(key.documentMS))), "
-                  + key.ease.title)
+            .contextMenu { keyMenu(key) }
+            .help(keyHelp(key))
             .playtestControl("Key \(lane.title) \(index + 1)", detail: layerName)
             .panelReadout("key \(lane.title) \(index + 1): \(key.reading) at "
                           + "\(MotionStripRuler.timecode(Double(key.documentMS))), \(key.ease.title)"
@@ -729,40 +942,51 @@ private struct KeyLaneView: View {
                               low: Double, high: Double) -> some Gesture {
         DragGesture(minimumDistance: 2, coordinateSpace: ClipPiecesBar.handSpace)
             .onChanged { value in
-                let flags = Self.clickFlags
-                let carriesSeveral = picked.count > 1 && picked.contains(key.ref)
-                if carriesSeveral || editorState.keyLaneDrag != nil {
-                    if editorState.keyLaneDrag == nil { editorState.beginKeyDrag(layerID: layerID, grabbing: key.ref) }
-                    let moved = snappedMove(key, by: value.translation.width, ruler: ruler)
-                    editorState.updateKeyDrag(byMS: moved, copying: flags.contains(.option))
-                    return
-                }
-                if pointDrag == nil {
-                    editorState.keySelection = KeySelection(layerID: layerID, refs: [key.ref])
-                }
-                var across = value.translation.width
-                var down = value.translation.height
-                if flags.contains(.shift) {
-                    if abs(across) >= abs(down) { down = 0 } else { across = 0 }
-                }
-                let fixed = pointDrag.map { ($0.low, $0.high) } ?? (low, high)
-                let span = fixed.1 - fixed.0
-                let perPoint = (span > 1e-9 ? span : 1) / Double(max(1, height - Self.graphPad * 2))
-                let number = lane.property == .position ? nil : startValue - Double(down) * perPoint
-                pointDrag = PointDrag(ref: key.ref, startValue: startValue,
-                                      byMS: across == 0 ? 0 : snappedMove(key, by: across, ruler: ruler),
-                                      value: number, low: fixed.0, high: fixed.1)
+                if held == nil { held = key.ref }
+                carryPoint(key, by: value.translation, startValue: startValue, ruler: ruler, low: low, high: high)
             }
             .onEnded { _ in
-                if editorState.keyLaneDrag != nil {
-                    editorState.commitKeyDrag()
-                    return
-                }
-                if let drag = pointDrag {
-                    pointDrag = nil
-                    editorState.moveGraphKey(layerID: layerID, drag.ref, byMS: drag.byMS, toValue: drag.value)
-                }
+                letGoOfPoint()
+                held = nil
             }
+    }
+
+    private func carryPoint(_ key: LaneKey, by moved: CGSize, startValue: Double, ruler: MotionStripRuler,
+                            low: Double, high: Double) {
+        let flags = Self.clickFlags
+        let carriesSeveral = picked.count > 1 && picked.contains(key.ref)
+        if carriesSeveral || editorState.keyLaneDrag != nil {
+            if editorState.keyLaneDrag == nil { editorState.beginKeyDrag(layerID: layerID, grabbing: key.ref) }
+            editorState.updateKeyDrag(byMS: snappedMove(key, by: moved.width, ruler: ruler),
+                                      copying: flags.contains(.option))
+            return
+        }
+        if pointDrag == nil {
+            editorState.keySelection = KeySelection(layerID: layerID, refs: [key.ref])
+        }
+        var across = moved.width
+        var down = moved.height
+        if flags.contains(.shift) {
+            if abs(across) >= abs(down) { down = 0 } else { across = 0 }
+        }
+        let fixed = pointDrag.map { ($0.low, $0.high) } ?? (low, high)
+        let span = fixed.1 - fixed.0
+        let perPoint = (span > 1e-9 ? span : 1) / Double(max(1, height - Self.graphPad * 2))
+        let number = lane.property == .position ? nil : startValue - Double(down) * perPoint
+        pointDrag = PointDrag(ref: key.ref, startValue: startValue,
+                              byMS: across == 0 ? 0 : snappedMove(key, by: across, ruler: ruler),
+                              value: number, low: fixed.0, high: fixed.1)
+    }
+
+    private func letGoOfPoint() {
+        if editorState.keyLaneDrag != nil {
+            editorState.commitKeyDrag()
+            return
+        }
+        if let drag = pointDrag {
+            pointDrag = nil
+            editorState.moveGraphKey(layerID: layerID, drag.ref, byMS: drag.byMS, toValue: drag.value)
+        }
     }
 
     /// How far a key moves for a hand `across` points along the lane: onto
@@ -822,10 +1046,11 @@ private struct KeyLaneView: View {
                     MenuRowsView(rows: segmentMenuRows(index, keys, landed: landed))
                 })
             // A name for each segment, at its middle, for a walk to aim at.
-            ForEach(Array(line.segments.enumerated()), id: \.offset) { index, segment in
-                let middle = Self.middle(of: segment)
+            let curves = editorState.document?.stretchCurves(layerID: layerID, motionID: lane.motionID) ?? []
+            ForEach(Self.onScreen(line, width: laneWidth), id: \.self) { index in
+                let middle = Self.middle(of: line.segments[index])
                 let ref = keys[index].ref
-                let curve = editorState.document?.stretchesCurve(layerID: layerID, [ref])
+                let curve = curves.indices.contains(index) ? curves[index] : nil
                 Color.clear
                     .frame(width: 6, height: 6)
                     .playtestControl("Segment \(lane.title) \(index + 1)", detail: layerName)
@@ -835,6 +1060,13 @@ private struct KeyLaneView: View {
                     .offset(x: middle.x - 3, y: middle.y - 3)
                     .allowsHitTesting(false)
             }
+        }
+    }
+
+    /// The segments with any of themselves on screen.
+    static func onScreen(_ line: AnimatedLine, width: CGFloat) -> [Int] {
+        line.segments.indices.filter { index in
+            (line.segments[index].last?.x ?? 0) >= 0 && (line.segments[index].first?.x ?? 0) <= width
         }
     }
 
@@ -891,31 +1123,41 @@ private struct KeyLaneView: View {
         // that does not move with it (`ClipPiecesBar.handSpace`).
         DragGesture(minimumDistance: 2, coordinateSpace: ClipPiecesBar.handSpace)
             .onChanged { value in
-                if editorState.keyLaneDrag == nil { editorState.beginKeyDrag(layerID: layerID, grabbing: key.ref) }
-                var moved = Int(ruler.msSpanning(fraction: Double(value.translation.width / laneWidth)).rounded())
-                // The key in the hand lands on the playhead as it comes near,
-                // the way a clip's edge does.
-                let playhead = editorState.documentTimeMS
-                let landing = key.documentMS + moved
-                if laneWidth * ruler.fraction(spanningMS: Double(abs(landing - playhead))) <= Self.keySnap {
-                    moved = playhead - key.documentMS
-                } else if editorState.isTimelineSnapping, !NSEvent.modifierFlags.contains(.command),
-                          let beats = editorState.musicGrid?.snapMoments {
-                    // And on the music's beats, as a clip's edge does
-                    // (`MusicSnap.swift`); ⌘ lets it go anywhere.
-                    let reach = Int(ruler.msSpanning(fraction: Double(Self.keySnap / laneWidth)).rounded())
-                    let caught = KeySnap.snapped(landing, to: beats, withinMS: reach)
-                    if caught != landing { moved = caught - key.documentMS }
-                }
-                editorState.updateKeyDrag(byMS: moved, copying: NSEvent.modifierFlags.contains(.option))
+                if held == nil { held = key.ref }
+                carryKey(key, across: value.translation.width, ruler: ruler)
             }
             .onEnded { _ in
-                // Where the hand was last: a box's pick it carries keeps
-                // its own reckoning rather than the lane's.
-                editorState.updateKeyDrag(byMS: editorState.keyLaneDrag?.byMS ?? editorState.boxPickDragHandMS,
-                                          copying: NSEvent.modifierFlags.contains(.option))
-                editorState.commitKeyDrag()
+                letGoOfKey()
+                held = nil
             }
+    }
+
+    private func carryKey(_ key: LaneKey, across: CGFloat, ruler: MotionStripRuler) {
+        if editorState.keyLaneDrag == nil { editorState.beginKeyDrag(layerID: layerID, grabbing: key.ref) }
+        var moved = Int(ruler.msSpanning(fraction: Double(across / laneWidth)).rounded())
+        // The key in the hand lands on the playhead as it comes near, the way
+        // a clip's edge does.
+        let playhead = editorState.documentTimeMS
+        let landing = key.documentMS + moved
+        if laneWidth * ruler.fraction(spanningMS: Double(abs(landing - playhead))) <= Self.keySnap {
+            moved = playhead - key.documentMS
+        } else if editorState.isTimelineSnapping, !NSEvent.modifierFlags.contains(.command),
+                  let beats = editorState.musicGrid?.snapMoments {
+            // And on the music's beats, as a clip's edge does
+            // (`MusicSnap.swift`); ⌘ lets it go anywhere.
+            let reach = Int(ruler.msSpanning(fraction: Double(Self.keySnap / laneWidth)).rounded())
+            let caught = KeySnap.snapped(landing, to: beats, withinMS: reach)
+            if caught != landing { moved = caught - key.documentMS }
+        }
+        editorState.updateKeyDrag(byMS: moved, copying: NSEvent.modifierFlags.contains(.option))
+    }
+
+    private func letGoOfKey() {
+        // Where the hand was last: a box's pick it carries keeps its own
+        // reckoning rather than the lane's.
+        editorState.updateKeyDrag(byMS: editorState.keyLaneDrag?.byMS ?? editorState.boxPickDragHandMS,
+                                  copying: NSEvent.modifierFlags.contains(.option))
+        editorState.commitKeyDrag()
     }
 
     // MARK: The bare lane
@@ -981,6 +1223,10 @@ struct KeyGlyph: View {
     /// The pointer resting on it: a little brighter, so the hand sees what a
     /// click will take.
     var isHovered = false
+    /// The panel-coloured edge that parts it from what it sits on. Packed in
+    /// closer than its own width it goes without: each edge would cover the
+    /// key before it, and a lane full of keys would read as empty.
+    var isEdged = true
 
     /// `.kfd{width:9px;height:9px}` turned 45°: twelve points corner to
     /// corner.
@@ -993,7 +1239,7 @@ struct KeyGlyph: View {
                   : AnyShapeStyle(VideoKit.Palette.accent))
             .overlay(KeyGlyphShape(ease: ease)
                 .stroke(isPicked ? AnyShapeStyle(VideoKit.Palette.accent) : AnyShapeStyle(VideoKit.Palette.panel),
-                        lineWidth: 1))
+                        lineWidth: isEdged || isPicked ? 1 : 0))
             .frame(width: Self.size, height: Self.size)
             .shadow(color: isPicked ? VideoKit.Palette.accent.opacity(0.6) : .clear, radius: 2)
     }

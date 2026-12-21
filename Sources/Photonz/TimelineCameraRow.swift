@@ -18,6 +18,11 @@ struct TimelineCameraRow: View {
     @Environment(EditorState.self) private var editorState
     let laneWidth: CGFloat
 
+    /// The painted diamond the pointer rests on.
+    @State private var hovered: Int?
+    /// Whether the diamond in the hand was taken from among painted ones.
+    @State private var heldInACrowd = false
+
     /// As thin as a key lane under a track (`KeyLanesView.laneHeight`).
     static let height: CGFloat = KeyLanesView.laneHeight
     /// How near the playhead a dragged diamond lands on it, as a key's does.
@@ -69,8 +74,18 @@ struct TimelineCameraRow: View {
                                         .command("Show Light Settings") { editorState.openSceneSettings(.light) }])
                 }
             segment(moments, ruler: ruler)
-            ForEach(Array(moments.enumerated()), id: \.element.ms) { index, moment in
-                diamond(moment, index: index, ruler: ruler)
+            let held = editorState.cameraKeyDrag.flatMap { drag in
+                moments.firstIndex { abs($0.ms - drag.fromMS) <= PropertyKeys.nearMS }
+            }
+            let crowd = KeyCrowd(points: moments.map { CGPoint(x: x(shownMS($0), ruler), y: Self.height / 2) },
+                                 across: 0...max(0, laneWidth), always: held.map { [$0] } ?? [])
+            // Hundreds of diamonds are one picture (`CrowdedKeys.swift`).
+            if held == nil ? crowd.isCrowded : heldInACrowd {
+                crowded(moments, crowd: crowd, held: held, ruler: ruler)
+            } else {
+                ForEach(crowd.drawn.map { (index: $0, moment: moments[$0]) }, id: \.moment.ms) { index, moment in
+                    diamond(moment, index: index, ruler: ruler)
+                }
             }
         }
         .frame(width: laneWidth, height: Self.height, alignment: .topLeading)
@@ -132,15 +147,54 @@ struct TimelineCameraRow: View {
         // (`ClipPiecesBar.handSpace`).
         DragGesture(minimumDistance: 2, coordinateSpace: ClipPiecesBar.handSpace)
             .onChanged { value in
-                if editorState.cameraKeyDrag == nil { editorState.beginCameraKeyDrag(fromMS: moment.ms) }
-                var moved = Int(ruler.msSpanning(fraction: Double(value.translation.width / laneWidth)).rounded())
-                // It lands on the playhead as it comes near, the way a key does.
-                let playhead = editorState.documentTimeMS
-                if laneWidth * ruler.fraction(spanningMS: Double(abs(moment.ms + moved - playhead))) <= Self.keySnap {
-                    moved = playhead - moment.ms
-                }
-                editorState.updateCameraKeyDrag(byMS: moved)
+                heldInACrowd = false
+                carry(moment, across: value.translation.width, ruler: ruler)
             }
             .onEnded { _ in editorState.commitCameraKeyDrag() }
+    }
+
+    private func carry(_ moment: CameraKeyMoment, across: CGFloat, ruler: MotionStripRuler) {
+        if editorState.cameraKeyDrag == nil { editorState.beginCameraKeyDrag(fromMS: moment.ms) }
+        var moved = Int(ruler.msSpanning(fraction: Double(across / laneWidth)).rounded())
+        // It lands on the playhead as it comes near, the way a key does.
+        let playhead = editorState.documentTimeMS
+        if laneWidth * ruler.fraction(spanningMS: Double(abs(moment.ms + moved - playhead))) <= Self.keySnap {
+            moved = playhead - moment.ms
+        }
+        editorState.updateCameraKeyDrag(byMS: moved)
+    }
+
+    private struct Look: Hashable {
+        var ease: KeyEase
+        var isPicked, isHovered, isHeld, isEdged: Bool
+    }
+
+    private func crowded(_ moments: [CameraKeyMoment], crowd: KeyCrowd, held: Int?,
+                         ruler: MotionStripRuler) -> some View {
+        ZStack(alignment: .topLeading) {
+            PaintedKeys(keys: crowd.drawn.map { index in
+                let moment = moments[index]
+                return PaintedKey(look: Look(ease: moment.ease ?? .linear, isPicked: editorState.isCameraKeyPicked(moment.ms),
+                                        isHovered: hovered == index, isHeld: held == index,
+                                        isEdged: hovered == index || !crowd.isPacked(index)),
+                             at: CGPoint(x: x(shownMS(moment), ruler), y: Self.height / 2),
+                             isOnTop: hovered == index || held == index || editorState.isCameraKeyPicked(moment.ms))
+            }) { look in
+                KeyGlyph(ease: look.ease, isPicked: look.isPicked, isHovered: look.isHovered, isEdged: look.isEdged)
+                    .scaleEffect(look.isHeld ? 1.25 : 1)
+            }
+            CrowdedKeySurface(crowd: crowd, width: laneWidth, height: Self.height, hovered: $hovered,
+                              help: { "\(moments[$0].reading) at \(MotionStripRuler.timecode(Double(moments[$0].ms)))" },
+                              rightPressX: { editorState.timelineLastRightPressMS.map { x($0, ruler) } },
+                              click: { editorState.pickCameraKey(atMS: moments[$0].ms) },
+                              carry: { index, across in
+                                  heldInACrowd = true
+                                  carry(moments[index], across: across, ruler: ruler)
+                              },
+                              letGo: { editorState.commitCameraKeyDrag() }) { index in
+                MenuRowsView(rows: editorState.cameraKeyMenuRows(atMS: moments[index].ms))
+            }
+        }
+        .panelReadout("camera keys painted: \(moments.count) as \(crowd.drawn.count)")
     }
 }

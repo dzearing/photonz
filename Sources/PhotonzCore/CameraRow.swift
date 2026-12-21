@@ -166,9 +166,12 @@ extension PhotonzDocument {
         guard !motions.isEmpty else { return [] }
         let order = MotionProperty.cameraProperties + MotionProperty.lightProperties
         let keys = motions.flatMap { motion in
-            motion.keyframes.map { (ms: $0.atMS, property: motion.property, value: $0.value) }
+            let fallback = KeyEase(following: motion.curve)
+            return motion.keyframes.map {
+                (ms: $0.atMS, property: motion.property, value: $0.value, ease: $0.ease ?? fallback)
+            }
         }.sorted { $0.ms < $1.ms }
-        var groups: [[(ms: Int, property: MotionProperty, value: MotionValue)]] = []
+        var groups: [[(ms: Int, property: MotionProperty, value: MotionValue, ease: KeyEase)]] = []
         for key in keys {
             if let first = groups.last?.first, key.ms - first.ms <= PropertyKeys.nearMS {
                 groups[groups.count - 1].append(key)
@@ -184,7 +187,7 @@ extension PhotonzDocument {
             let reading = sorted.map { "\($0.property.title) \(Self.cameraReading($0.property, $0.value))" }
                 .joined(separator: ", ")
             return CameraKeyMoment(ms: first.ms, properties: sorted.map(\.property), reading: reading,
-                                   ease: cameraKeysEase(atMS: first.ms))
+                                   ease: group.allSatisfy { $0.ease == first.ease } ? first.ease : nil)
         }
     }
 

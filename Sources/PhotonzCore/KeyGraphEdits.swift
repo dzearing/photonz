@@ -108,10 +108,21 @@ extension PhotonzDocument {
     public func stretchesCurve(layerID: UUID, _ segments: Set<KeyRef>) -> EasingCurve? {
         guard let layer = layer(id: layerID) else { return nil }
         let curves = stretchStarts(segments, on: layer).flatMap { motion, starts in
-            starts.map { motion.stretchCurve($0) }
+            let list = motion.keyframes
+            return starts.map { motion.stretchCurve($0, of: list) }
         }
         guard let first = curves.first, let shared = first, curves.allSatisfy({ $0 == shared }) else { return nil }
         return shared
+    }
+
+    /// The curve each segment of one keyed value runs on, first to last: what
+    /// a lane reads for all of its segments in one pass, where asking for each
+    /// read every key on the layer once a segment.
+    public func stretchCurves(layerID: UUID, motionID: UUID) -> [EasingCurve?] {
+        guard let layer = layer(id: layerID),
+              let motion = keyedMotions(of: layer).first(where: { $0.id == motionID }) else { return [] }
+        let list = motion.keyframes
+        return list.indices.dropLast().map { motion.stretchCurve($0, of: list) }
     }
 
     // MARK: - A point dragged

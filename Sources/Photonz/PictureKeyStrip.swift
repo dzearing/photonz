@@ -296,7 +296,7 @@ private struct PictureKeyLine: View {
     let laneWidth: CGFloat
     let height: CGFloat
 
-    private struct Drag { var fromMS: Int; var toMS: Int }
+    private struct Drag { var fromMS: Int; var toMS: Int; var fromACrowd = false }
     @State private var drag: Drag?
     @State private var hoveredMS: Int?
 
@@ -328,11 +328,18 @@ private struct PictureKeyLine: View {
                     .offset(x: laneWidth * ruler.fraction(ofMS: Double(first.documentMS)), y: height / 2 - 1)
                     .allowsHitTesting(false)
             }
-            ForEach(Array(marks.enumerated()), id: \.element.documentMS) { index, mark in
-                diamond(mark, index: index, ruler: ruler)
-                    // The change landing: the small pop the mock gives it.
-                    .scaleEffect(mark.isHollow ? 1 : 1.0001)
-                    .transition(.scale(scale: 1.7).combined(with: .opacity))
+            let crowd = KeyCrowd(points: marks.map {
+                CGPoint(x: laneWidth * ruler.fraction(ofMS: Double(shownMS($0))), y: height / 2)
+            }, across: 0...max(0, laneWidth), always: drag.map { held in Set(marks.indices.filter { marks[$0].documentMS == held.fromMS }) } ?? [])
+            if drag?.fromACrowd ?? crowd.isCrowded {
+                crowded(marks, crowd: crowd, ruler: ruler)
+            } else {
+                ForEach(crowd.drawn.map { (index: $0, mark: marks[$0]) }, id: \.mark.documentMS) { index, mark in
+                    diamond(mark, index: index, ruler: ruler)
+                        // The change landing: the small pop the mock gives it.
+                        .scaleEffect(mark.isHollow ? 1 : 1.0001)
+                        .transition(.scale(scale: 1.7).combined(with: .opacity))
+                }
             }
             PictureKeyGhost(layerID: layerID, laneWidth: laneWidth, height: height)
                 .allowsHitTesting(false)
@@ -342,12 +349,84 @@ private struct PictureKeyLine: View {
         .coordinateSpace(.named(Self.handSpace))
     }
 
+    /// Hundreds of diamonds, drawn as one picture (`CrowdedKeys.swift`).
+    private func crowded(_ marks: [ClipKeyMark], crowd: KeyCrowd, ruler: MotionStripRuler) -> some View {
+        ZStack(alignment: .topLeading) {
+            PaintedKeys(keys: crowd.drawn.map { index in
+                let mark = marks[index]
+                return PaintedKey(look: MarkLook(isEased: mark.ease.map { $0 != .linear } ?? true, isPicked: isPicked(mark),
+                                            isHovered: hoveredMS == mark.documentMS, isHollow: mark.isHollow,
+                                            isHeld: drag?.fromMS == mark.documentMS),
+                             at: CGPoint(x: laneWidth * ruler.fraction(ofMS: Double(shownMS(mark))), y: height / 2),
+                             isOnTop: isPicked(mark) || hoveredMS == mark.documentMS || drag?.fromMS == mark.documentMS)
+            }) { look in
+                VideoKit.KeyMark(isEased: look.isEased, isPicked: look.isPicked, isHovered: look.isHovered,
+                                 isHollow: look.isHollow)
+                    .scaleEffect(look.isHeld ? 1.35 : 1)
+                    .frame(width: Self.keySize, height: Self.keySize)
+            }
+            .frame(width: laneWidth, height: height)
+            CrowdedKeySurface(crowd: crowd, width: laneWidth, height: height,
+                              hovered: Binding(get: { hoveredMS.flatMap { ms in marks.firstIndex { $0.documentMS == ms } } },
+                                               set: { hoveredMS = $0.map { marks[$0].documentMS } }),
+                              help: { KeyLap.timecode(ms: marks[$0].documentMS) },
+                              click: { click(marks[$0]) },
+                              carry: { index, across in
+                                  let from = marks[index].documentMS
+                                  let moved = Int(ruler.msSpanning(fraction: Double(across / max(1, laneWidth))).rounded())
+                                  carry(marks[index], toMS: from + moved, fromACrowd: true)
+                              },
+                              letGo: letGo) { index in menu(marks[index]) }
+        }
+        .panelReadout("clip keys painted: \(marks.count) as \(crowd.drawn.count)")
+    }
+
+    private struct MarkLook: Hashable {
+        var isEased, isPicked, isHovered, isHollow, isHeld: Bool
+    }
+
+    private func shownMS(_ mark: ClipKeyMark) -> Int {
+        guard let drag, drag.fromMS == mark.documentMS else { return mark.documentMS }
+        return drag.toMS
+    }
+
+    private func isPicked(_ mark: ClipKeyMark) -> Bool {
+        !mark.refs.isEmpty && mark.refs.isSubset(of: editorState.pickedKeys(layerID: layerID))
+    }
+
+    private func carry(_ mark: ClipKeyMark, toMS landing: Int, fromACrowd: Bool = false) {
+        drag = Drag(fromMS: mark.documentMS, toMS: min(max(0, landing), max(1, editorState.lastDocumentTimeMS)),
+                    fromACrowd: fromACrowd)
+    }
+
+    private func letGo() {
+        if let drag { editorState.moveClipKeys(layerID: layerID, fromMS: drag.fromMS, toMS: drag.toMS) }
+        drag = nil
+    }
+
+    private func click(_ mark: ClipKeyMark) {
+        let flags = KeyClick.flags
+        guard !flags.contains(.control) else { return }
+        guard !mark.isHollow else {
+            editorState.clearKeySelection()
+            editorState.pickClipKey(layerID: layerID, atMS: mark.documentMS)
+            return
+        }
+        editorState.pickClipKeys(layerID: layerID, mark.refs, atMS: mark.documentMS,
+                                 extending: flags.contains(.shift) || flags.contains(.command))
+    }
+
+    private func menu(_ mark: ClipKeyMark) -> some View {
+        TimelineKeyMenu(layerID: layerID, refs: mark.refs, atMS: mark.documentMS, lane: nil) {
+            editorState.clipKeyMenuRows(layerID: layerID, atMS: mark.documentMS)
+        }
+    }
+
     private func diamond(_ mark: ClipKeyMark, index: Int, ruler: MotionStripRuler) -> some View {
         let dragging = drag?.fromMS == mark.documentMS
-        let ms = dragging ? (drag?.toMS ?? mark.documentMS) : mark.documentMS
-        let x = laneWidth * ruler.fraction(ofMS: Double(ms))
-        let eased = editorState.document?.clipKeyEase(layerID: layerID, atMS: mark.documentMS).map { $0 != .linear } ?? true
-        let isPicked = !mark.refs.isEmpty && mark.refs.isSubset(of: editorState.pickedKeys(layerID: layerID))
+        let x = laneWidth * ruler.fraction(ofMS: Double(shownMS(mark)))
+        let eased = mark.ease.map { $0 != .linear } ?? true
+        let isPicked = isPicked(mark)
         return VideoKit.KeyMark(isEased: eased, isPicked: isPicked, isHovered: hoveredMS == mark.documentMS,
                                 isHollow: mark.isHollow)
             .scaleEffect(dragging ? 1.35 : 1)
@@ -355,34 +434,15 @@ private struct PictureKeyLine: View {
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 2, coordinateSpace: .named(Self.handSpace))
                 .onChanged { value in
-                    let lapMS = max(1, editorState.lastDocumentTimeMS)
                     let fraction = max(0, value.location.x / max(1, laneWidth))
-                    let landing = Int(editorState.motionStripRuler.ms(atFraction: Double(fraction)).rounded())
-                    drag = Drag(fromMS: mark.documentMS, toMS: min(max(0, landing), lapMS))
+                    carry(mark, toMS: Int(editorState.motionStripRuler.ms(atFraction: Double(fraction)).rounded()))
                 }
-                .onEnded { _ in
-                    if let drag { editorState.moveClipKeys(layerID: layerID, fromMS: drag.fromMS, toMS: drag.toMS) }
-                    drag = nil
-                })
-            .onTapGesture {
-                let flags = KeyClick.flags
-                guard !flags.contains(.control) else { return }
-                guard !mark.isHollow else {
-                    editorState.clearKeySelection()
-                    editorState.pickClipKey(layerID: layerID, atMS: mark.documentMS)
-                    return
-                }
-                editorState.pickClipKeys(layerID: layerID, mark.refs, atMS: mark.documentMS,
-                                         extending: flags.contains(.shift) || flags.contains(.command))
-            }
+                .onEnded { _ in letGo() })
+            .onTapGesture { click(mark) }
             .playtestHover("Key \(index + 1) \(layerName)") { inside in
                 if inside { hoveredMS = mark.documentMS } else if hoveredMS == mark.documentMS { hoveredMS = nil }
             }
-            .contextMenu {
-                TimelineKeyMenu(layerID: layerID, refs: mark.refs, atMS: mark.documentMS, lane: nil) {
-                    editorState.clipKeyMenuRows(layerID: layerID, atMS: mark.documentMS)
-                }
-            }
+            .contextMenu { menu(mark) }
             .playtestControl("Key \(index + 1)", detail: layerName)
             .panelReadout("key \(index + 1) at \(KeyLap.timecode(ms: mark.documentMS))"
                           + (mark.isHollow ? ", hollow" : "") + (isPicked ? ", picked" : ""))

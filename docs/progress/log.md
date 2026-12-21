@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-20: editing stays instant with thousands of keys (go loop)
+
+- One more key on a 30 s film with 16,000 keys took 331 to 355 ms, timeline open; now 12 to 26 ms (medians). On a real ad, about 2 s; now 47 to 101 ms. Repro and budget: `node Scripts/perf/many-keys-film.mjs` with the probe running.
+- Cause: the timeline built a view, menu and tooltip for every key on every edit, and each one asked the whole document, which sorted every key again.
+- `KeyCrowd` (Core) decides which keys are drawn: on screen only, one per point. Past 24 on screen a row is one painted picture and one press surface (`CrowdedKeys.swift`): key lanes, clips, the Camera row, a still picture's key line. At 24 or fewer it is a view each, as before, so walks still find keys by name.
+- Gotcha: keys packed under 7 pt lose their dark edge, or each covers its neighbour and the row looks empty. A crowded graph leaves out a handle lying on its own key.
+- Budgets: two new tests in `ManyKeysPerfTests`. Perf: no change to the composite path; timeline scroll 8.3 ms a frame in the middle, p95 10.6; scrub's longest refresh 17 ms.
+- Not tried by hand: Option-drag to copy a key on a painted row (same code reads the key).
+- Audit: `queue/audits/2026-12-20-editing-stays-instant-when-a-layer-or-the-camera.json`.
+
 ## 2026-12-20: four new 3D films, each a small story
 
 Four short films on fresh subjects, made with the app's own modelling tools

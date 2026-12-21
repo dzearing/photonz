@@ -501,15 +501,26 @@ extension PhotonzDocument {
     /// What a key on a lane reads: its value, or on a recording's Centre lane
     /// the point in the middle of the frame at that key, so the lane and the
     /// row say the same numbers.
-    func laneReading(of layer: Layer, _ motion: LayerMotion, _ key: MotionStop) -> MotionValue {
+    ///
+    /// `scale` is the layer's keyed scale with its keys gathered, which a lane
+    /// asks once for all of its keys (`centreScale`).
+    func laneReading(of layer: Layer, _ motion: LayerMotion, _ key: MotionStop,
+                     scale gathered: (motion: LayerMotion, keys: [MotionStop])? = nil) -> MotionValue {
         guard motion.property == .position, motion.effectOrdinal == 0, layer.positionReadsAsCentre,
               case let .point(origin) = key.value else { return key.value }
         var percent: Double = 100
         let cycle = layer.motionCycleMS(documentCycleMS: max(1, timelineLengthMS))
-        if let scale = layer.keyedMotion(.scale),
-           case let .number(number) = scale.value(atMS: key.atMS, cycleMS: cycle), number > 0 {
+        if let scale = gathered ?? centreScale(of: layer, motion),
+           case let .number(number) = scale.motion.value(atMS: key.atMS, cycleMS: cycle, keys: scale.keys), number > 0 {
             percent = number
         }
         return .point(ClipReframe.centred(originAt: origin, in: layer.frame, atScalePercent: percent))
+    }
+
+    /// The scale a Centre lane's readings are worked out against, or nil on
+    /// any other lane, or where the scale is not keyed.
+    func centreScale(of layer: Layer, _ motion: LayerMotion) -> (motion: LayerMotion, keys: [MotionStop])? {
+        guard motion.property == .position, motion.effectOrdinal == 0, layer.positionReadsAsCentre else { return nil }
+        return layer.keyedMotion(.scale).map { ($0, $0.keys) }
     }
 }

@@ -149,7 +149,8 @@ extension LayerMotion {
     /// land. A run nobody said anything about keeps the curve it had, also
     /// where the run before it now glides through the key they share.
     func sayingRuns(_ said: [(atMS: Int, curve: EasingCurve?)]) -> LayerMotion {
-        let kept = keyframes.indices.map { stretchCurve($0) }
+        let list = keyframes
+        let kept = list.indices.map { stretchCurve($0, of: list) }
         let asked = said.compactMap { key -> (Int, EasingCurve)? in
             guard let curve = key.curve, let index = keyIndex(near: key.atMS) else { return nil }
             return (index, curve)

@@ -181,11 +181,12 @@ extension PhotonzDocument {
         guard let layer = layer(id: layerID) else { return [] }
         return laneMotions(of: layer).map { motion in
             let fallback = KeyEase(following: motion.curve)
+            let scale = centreScale(of: layer, motion)
             let keys = motion.keyframes.compactMap { key -> LaneKey? in
                 guard let at = clipKeyDocumentMS(layer, clock: key.atMS) else { return nil }
                 return LaneKey(ref: KeyRef(motionID: motion.id, clockMS: key.atMS), documentMS: at,
                                ease: key.ease ?? fallback,
-                               reading: motion.property.format(laneReading(of: layer, motion, key)))
+                               reading: motion.property.format(laneReading(of: layer, motion, key, scale: scale)))
             }
             return KeyLane(motionID: motion.id, property: motion.property, keys: keys,
                            effect: motion.effectOrdinal, title: KeyedProperty.motion(motion.property, effect: motion.effectOrdinal)

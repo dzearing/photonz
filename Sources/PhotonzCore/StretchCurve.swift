@@ -63,7 +63,7 @@ extension LayerMotion {
 
     /// The same, read off `list`, this motion's own `keyframes`, so a walk
     /// along every stretch sorts them once rather than once a stretch.
-    private func stretchCurve(_ index: Int, of list: [MotionStop]) -> EasingCurve? {
+    func stretchCurve(_ index: Int, of list: [MotionStop]) -> EasingCurve? {
         guard index >= 0, index + 1 < list.count else { return nil }
         if list[index].curve == nil, list[index].ease == .autoBezier { return .autoBezier }
         let curve = segmentCurve(leaving: list[index], arriving: list[index + 1])

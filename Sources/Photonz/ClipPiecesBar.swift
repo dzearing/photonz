@@ -105,6 +105,9 @@ struct ClipPiecesBar: View {
     private struct KeyDrag: Equatable {
         let fromMS: Int
         var toMS: Int
+        /// Taken hold of among painted keys (`CrowdedKeySurface`), which stay
+        /// painted until it is let go.
+        var fromACrowd = false
     }
 
     /// How tall the bar is drawn. A sound's is taller, because a waveform
@@ -248,16 +251,7 @@ struct ClipPiecesBar: View {
             // A diamond for every moment something on the layer is keyed
             // (`ClipKeys.swift`): drag it in time, right-click it to ease it.
             if kind != nil, !isLinkedSound {
-                let marks = editorState.clipKeyMarks(onBarOf: layerID)
-                ForEach(Array(marks.enumerated()), id: \.element.documentMS) { index, mark in
-                    // Only the diamonds in the stretch drawn: the rest are
-                    // scrolled well off, and padding cannot place one before
-                    // the bar's start.
-                    let x = laneWidth * ruler.fraction(ofMS: Double(mark.documentMS))
-                    if x >= 0, x >= drawn.lowerBound - 6, x <= drawn.upperBound + 6 {
-                        keyDiamond(mark, index: index, ruler: ruler)
-                    }
-                }
+                keyDiamonds(editorState.clipKeyMarks(onBarOf: layerID), ruler: ruler, drawn: drawn)
             }
             if isSound {
                 // Always there, as the mock draws them on every lane: a handle
@@ -1222,19 +1216,127 @@ struct ClipPiecesBar: View {
     /// How near the playhead, in points, a dragged key has to come to land on it.
     private static let keySnap: CGFloat = 6
 
+    /// The diamonds in the stretch drawn: a view each while there are few, one
+    /// picture once there are more than a hand can tell apart (`KeyCrowd`).
+    @ViewBuilder
+    private func keyDiamonds(_ marks: [ClipKeyMark], ruler: MotionStripRuler, drawn: ClosedRange<CGFloat>) -> some View {
+        // Nothing before the bar's start: padding cannot place one there.
+        let left = max(0, drawn.lowerBound)
+        let width = max(0, drawn.upperBound - left)
+        let picked = editorState.pickedKeys(layerID: layerID)
+        let held = keyDrag.flatMap { drag in marks.firstIndex { $0.documentMS == drag.fromMS } }
+        let lit = picked.isEmpty ? [] : Set(marks.indices.filter {
+            !marks[$0].isHollow && marks[$0].refs.isSubset(of: picked)
+        })
+        let crowd = KeyCrowd(points: marks.map {
+            CGPoint(x: laneWidth * ruler.fraction(ofMS: Double(shownKeyMS($0))) - left, y: barHeight / 2)
+        }, across: 0...width, always: held.map { [$0] } ?? [], picked: lit)
+        if keyDrag?.fromACrowd ?? crowd.isCrowded {
+            crowdedKeys(marks, crowd: crowd, lit: lit, ruler: ruler, left: left, width: width)
+        } else {
+            ForEach(crowd.drawn.map { (index: $0, mark: marks[$0]) }, id: \.mark.documentMS) { index, mark in
+                keyDiamond(mark, index: index, isPicked: lit.contains(index), ruler: ruler)
+            }
+        }
+    }
+
+    private func crowdedKeys(_ marks: [ClipKeyMark], crowd: KeyCrowd, lit: Set<Int>, ruler: MotionStripRuler,
+                             left: CGFloat, width: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            PaintedKeys(keys: crowd.drawn.map { index in
+                let mark = marks[index]
+                return PaintedKey(look: MarkLook(isEased: mark.ease.map { $0 != .linear } ?? true, isPicked: lit.contains(index),
+                                            isHovered: hoveredKeyMS == mark.documentMS, isHollow: mark.isHollow,
+                                            isHeld: keyDrag?.fromMS == mark.documentMS),
+                             at: CGPoint(x: laneWidth * ruler.fraction(ofMS: Double(shownKeyMS(mark))) - left,
+                                         y: barHeight / 2),
+                             isOnTop: lit.contains(index) || hoveredKeyMS == mark.documentMS
+                                 || keyDrag?.fromMS == mark.documentMS)
+            }) { look in
+                VideoKit.KeyMark(isEased: look.isEased, isPicked: look.isPicked, isHovered: look.isHovered,
+                                 isHollow: look.isHollow)
+                    .scaleEffect(look.isHeld ? 1.35 : 1)
+                    .frame(width: 12, height: 12)
+            }
+            .frame(width: width, height: barHeight)
+            CrowdedKeySurface(crowd: crowd, width: width, height: barHeight, slides: true,
+                              hovered: Binding(get: { hoveredKeyMS.flatMap { ms in marks.firstIndex { $0.documentMS == ms } } },
+                                               set: { hoveredKeyMS = $0.map { marks[$0].documentMS } }),
+                              help: { keyHelp(marks[$0]) },
+                              rightPressX: { editorState.timelineLastRightPressMS.map {
+                                  laneWidth * ruler.fraction(ofMS: Double($0)) - left
+                              } },
+                              click: { clickKey(marks[$0]) },
+                              carry: { carryKey(marks[$0], across: $1, ruler: ruler, fromACrowd: true) },
+                              letGo: letGoOfKey) { index in keyMenu(marks[index]) }
+        }
+        .panelReadout("clip keys painted: \(marks.count) as \(crowd.drawn.count)")
+        .padding(.leading, left)
+    }
+
+    /// What a painted diamond looks like: one is drawn and stamped for all
+    /// that look the same.
+    private struct MarkLook: Hashable {
+        var isEased, isPicked, isHovered, isHollow, isHeld: Bool
+    }
+
+    /// Where a diamond is drawn: carried by the hand that has it.
+    private func shownKeyMS(_ mark: ClipKeyMark) -> Int {
+        guard let keyDrag, keyDrag.fromMS == mark.documentMS else { return mark.documentMS }
+        return keyDrag.toMS
+    }
+
+    private func keyHelp(_ mark: ClipKeyMark) -> String {
+        let names = mark.properties.map(\.title).joined(separator: ", ")
+        return "\(MotionStripRuler.timecode(Double(mark.documentMS))): \(mark.isHollow ? "Key" : names)"
+    }
+
+    private func carryKey(_ mark: ClipKeyMark, across: CGFloat, ruler: MotionStripRuler, fromACrowd: Bool = false) {
+        var landing = mark.documentMS + Self.ms(across, laneWidth: laneWidth, ruler: ruler)
+        // It lands on the playhead when it comes near, the way a clip's edge
+        // does.
+        let playhead = editorState.documentTimeMS
+        let gap = laneWidth * ruler.fraction(spanningMS: Double(abs(landing - playhead)))
+        if gap <= Self.keySnap { landing = playhead }
+        keyDrag = KeyDrag(fromMS: mark.documentMS, toMS: landing, fromACrowd: fromACrowd)
+    }
+
+    private func letGoOfKey() {
+        if let drag = keyDrag {
+            editorState.moveClipKeys(layerID: layerID, fromMS: drag.fromMS, toMS: drag.toMS)
+        }
+        keyDrag = nil
+    }
+
+    private func clickKey(_ mark: ClipKeyMark) {
+        let flags = KeyClick.flags
+        guard !flags.contains(.control) else { return }
+        // A hollow moment has no keys to pick: the playhead goes to it, ready
+        // for the change that keys there.
+        guard !mark.isHollow else {
+            editorState.clearKeySelection()
+            editorState.pickClipKey(layerID: layerID, atMS: mark.documentMS)
+            return
+        }
+        editorState.pickClipKeys(layerID: layerID, mark.refs, atMS: mark.documentMS,
+                                 extending: flags.contains(.shift) || flags.contains(.command))
+    }
+
+    private func keyMenu(_ mark: ClipKeyMark) -> some View {
+        TimelineKeyMenu(layerID: layerID, refs: mark.refs, atMS: mark.documentMS, lane: nil) {
+            editorState.clipKeyMenuRows(layerID: layerID, atMS: mark.documentMS)
+        }
+    }
+
     /// One key diamond on the clip, standing for every key at its moment.
     /// Click it to pick those keys (Shift or Command adds them), so Backspace
     /// deletes them; drag it along to move them; right-click it for how they
     /// ease, Copy, Paste and Delete (task
     /// `every-key-dot-can-be-clicked-to-pick-it-and-back`).
-    private func keyDiamond(_ mark: ClipKeyMark, index: Int, ruler: MotionStripRuler) -> some View {
+    private func keyDiamond(_ mark: ClipKeyMark, index: Int, isPicked: Bool, ruler: MotionStripRuler) -> some View {
         let dragging = keyDrag?.fromMS == mark.documentMS
-        let ms = dragging ? (keyDrag?.toMS ?? mark.documentMS) : mark.documentMS
-        let x = laneWidth * ruler.fraction(ofMS: Double(ms))
-        let ease = editorState.document?.clipKeyEase(layerID: layerID, atMS: mark.documentMS)
-        let eased = ease.map { $0 != .linear } ?? true
-        let names = mark.properties.map(\.title).joined(separator: ", ")
-        let isPicked = !mark.refs.isEmpty && mark.refs.isSubset(of: editorState.pickedKeys(layerID: layerID))
+        let x = laneWidth * ruler.fraction(ofMS: Double(shownKeyMS(mark)))
+        let eased = mark.ease.map { $0 != .linear } ?? true
         return VideoKit.KeyMark(isEased: eased, isPicked: isPicked, isHovered: hoveredKeyMS == mark.documentMS,
                                 isHollow: mark.isHollow)
             .scaleEffect(dragging ? 1.35 : 1)
@@ -1244,47 +1346,17 @@ struct ClipPiecesBar: View {
             .frame(width: 12, height: 12)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 2, coordinateSpace: Self.handSpace)
-                .onChanged { value in
-                    let moved = Self.ms(value.translation.width, laneWidth: laneWidth, ruler: ruler)
-                    var landing = mark.documentMS + moved
-                    // It lands on the playhead when it comes near, the way a
-                    // clip's edge does.
-                    let playhead = editorState.documentTimeMS
-                    let gap = laneWidth * ruler.fraction(spanningMS: Double(abs(landing - playhead)))
-                    if gap <= Self.keySnap { landing = playhead }
-                    keyDrag = KeyDrag(fromMS: mark.documentMS, toMS: landing)
-                }
-                .onEnded { _ in
-                    if let drag = keyDrag {
-                        editorState.moveClipKeys(layerID: layerID, fromMS: drag.fromMS, toMS: drag.toMS)
-                    }
-                    keyDrag = nil
-                })
-            .onTapGesture {
-                let flags = KeyClick.flags
-                guard !flags.contains(.control) else { return }
-                // A hollow moment has no keys to pick: the playhead goes to it,
-                // ready for the change that keys there.
-                guard !mark.isHollow else {
-                    editorState.clearKeySelection()
-                    editorState.pickClipKey(layerID: layerID, atMS: mark.documentMS)
-                    return
-                }
-                editorState.pickClipKeys(layerID: layerID, mark.refs, atMS: mark.documentMS,
-                                         extending: flags.contains(.shift) || flags.contains(.command))
-            }
+                .onChanged { carryKey(mark, across: $0.translation.width, ruler: ruler) }
+                .onEnded { _ in letGoOfKey() })
+            .onTapGesture { clickKey(mark) }
             .playtestHover("Key \(index + 1) \(layerName)") { inside in
                 if inside { hoveredKeyMS = mark.documentMS } else if hoveredKeyMS == mark.documentMS { hoveredKeyMS = nil }
             }
-            .contextMenu {
-                TimelineKeyMenu(layerID: layerID, refs: mark.refs, atMS: mark.documentMS, lane: nil) {
-                    editorState.clipKeyMenuRows(layerID: layerID, atMS: mark.documentMS)
-                }
-            }
+            .contextMenu { keyMenu(mark) }
             .playtestControl("Key \(index + 1)", detail: layerName)
             .panelReadout("clip key \(index + 1) at \(MotionStripRuler.timecode(Double(mark.documentMS)))"
                           + (isPicked ? ", picked" : ""))
-            .panelHelp("\(MotionStripRuler.timecode(Double(mark.documentMS))): \(mark.isHollow ? "Key" : names)")
+            .panelHelp(keyHelp(mark))
             // Placed by padding rather than an offset, so the diamond's frame
             // is where it is drawn and a walk's right click lands on it.
             .padding(.leading, max(0, x - 6))
