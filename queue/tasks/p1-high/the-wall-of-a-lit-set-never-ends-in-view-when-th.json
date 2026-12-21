@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 60,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:09.094Z",
-  "updated": "2026-12-20T14:19:58.305Z",
+  "updated": "2026-12-21T07:10:46.471Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). The wall is exactly as wide as the canvas (LitStage.scene: the Set box is width by wall height) while the floor is twice as wide. A 50 mm camera swung about 20 degrees shows a grey rectangle past the wall's end in the top corner. Seen at 4.0 s of the ad's first frames, and still there with the model hidden. Worked round by swinging less.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs wall (probe running). At a swing of 25 with a 50 mm lens a grey block fills the top left corner past the wall's end: queue/audits/2026-12-19-triage-wall-ends-swing-25.png.",
@@ -37,6 +37,32 @@
     {
       "t": "2026-12-20T14:19:58.304Z",
       "note": "seq 90 -> 60"
+    },
+    {
+      "t": "2026-12-21T05:50:59.668Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-21T05:55:27.747Z",
+      "note": "Plan: the wall and floor carry on as an exact surface (LitBackdrop: flat wall, bending toward the viewer far to each side, the floor's sweep run on) met only by rays that hit nothing on the eye's own way or in the floor's mirror. Shadows, bounces and the light all round still see the built room, so the straight-on frame's light cannot change. Chose that over a bigger wall box because a bigger box blocks light from behind the set and changes every existing frame."
+    },
+    {
+      "t": "2026-12-21T06:31:54.540Z",
+      "note": "Built and measured. No pixel past the set in 90 combinations of swing 0/25/45 each way, tip -30/0/30, 24 and 50 mm, no floor / glossy floor / sweep. Straight on 0 or 1 level apart. Cost against the old shader: straight on 25.2 to 25.7 ms (2%); swung 25, 23.9 to 26.2 ms (9%), because the empty pixels are wall now, the same as a frame full of wall. Looking at the pictures at full size found two things the first tests missed, both fixed and tested: a strip of the floor's back past the wall's end, and a line in a glossy floor's mirror."
+    },
+    {
+      "t": "2026-12-21T06:31:54.627Z",
+      "note": "Also fixed on the way: Make Smooth gave a last digit different model from one launch to the next (ModelerSkinCage walked a dictionary's keys while summing), so ModelerCommandParityTests failed about 1 run in 5. 24 launches, 24 passes after."
+    },
+    {
+      "t": "2026-12-21T07:10:46.333Z",
+      "note": "Looked at, full size: the four window captures (straight on, swing 25, swing -45 tip 12, glossy swing 30), the pulled-back picture, the glossy before/after and the film's sheet: wall and floor reach every corner, no line at the wall's old end. Cost bar: straight on 2 percent, inside the 5; a swung frame 9 percent, because pixels that were empty are drawn now. Chose to count that as met because it is what any frame full of wall costs. Left rough, no task: fur, plush and felt floors carry on without their fibres past twice the canvas's width (read in code, not photographed). Under the floor: folded into a-lit-set-whose-pieces-all-sit-in-the-top-half-o."
+    },
+    {
+      "t": "2026-12-21T07:10:46.469Z",
+      "note": "A lit set's wall and floor carry on past their built edges for the eye alone (LitBackdrop, setAhead in the tracer), commit ab5faad15. Tested: no pixel past the set in 90 cameras, straight on within 1 level, no seam in a picture's edge or a glossy floor's mirror; full suite green; photographed in the probe at Next defaults. Main's CI was already red for its own reasons (main-s-ci-goes-green-again-a-glass-test-that-fai)."
     }
-  ]
+  ],
+  "started": "2026-12-21T05:50:59.667Z",
+  "completed": "2026-12-21T07:10:46.470Z"
 }

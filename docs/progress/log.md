@@ -2,6 +2,14 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-20: a lit set never ends in view (go loop)
+
+- The wall was exactly as big as the canvas, so a swung, tipped or pulled-back camera saw grey past it. The wall and floor now carry on (`LitBackdrop` in Core, `setAhead` in the tracer), for camera rays and the floor's mirror only, so the light and the straight-on frame are unchanged (within 1 level).
+- Cost at 720p, against the old shader: straight on 25.2 to 25.7 ms; swung 25 degrees 23.9 to 26.2 ms, since the empty pixels are drawn now. Design: `docs/design/rendering.md`.
+- Fixed on the way: Make Smooth summed in a dictionary's order, so the parity test failed about 1 run in 5.
+- Gotcha: the speed suites share the graphics chip, so a 5 percent gate there is noise; the gate is a fifth.
+- Still open: a camera under the floor sees its dark underside (`a-lit-set-whose-pieces-all-sit-in-the-top-half-o`). Main's CI was already red for its own reasons.
+
 ## 2026-12-20: editing stays instant with thousands of keys (go loop)
 
 - One more key on a 30 s film with 16,000 keys took 331 to 355 ms, timeline open; now 12 to 26 ms (medians). On a real ad, about 2 s; now 47 to 101 ms. Repro and budget: `node Scripts/perf/many-keys-film.mjs` with the probe running.

@@ -1,0 +1,44 @@
+{
+ "feature": "A lit set never ends in view",
+ "epic": "modeler-3d",
+ "summary": "Swing, tip or pull the camera back in a lit set and the wall and floor carry on as an endless backdrop, where a grey block used to show past the wall's end. A frame seen straight on is unchanged.",
+ "setup": "Photonz Dev, release Next, no flag changed from its default. A picture with one full-canvas coloured rectangle, a ball on it, the Light on with Kind Window, a matte Floor and some Sweep. How it was measured: LitBackdropRenderTests (90 cameras, no pixel past the set; straight on within 1 level) and LitBackdropPerfTests.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Open a lit set with a floor and look at it straight on: it looks as it always did.",
+   "shot": "2026-12-20-set-never-ends-1-sc.png"
+  },
+  {
+   "do": "Set the camera's Swing to 25 with a 50 mm lens: wall fills the frame to its corners.",
+   "shot": "2026-12-20-set-never-ends-2-sc.png"
+  },
+  {
+   "do": "Set Swing to -45 and Tip to 12: still wall and floor, darkening as it leaves the light.",
+   "shot": "2026-12-20-set-never-ends-3-sc.png"
+  },
+  {
+   "do": "Make the Floor glossy, Swing 30: the floor mirrors the wall right across.",
+   "shot": "2026-12-20-set-never-ends-4-sc.png"
+  },
+  {
+   "do": "Compare the same glossy camera before (left) and after (right).",
+   "shot": "2026-12-20-set-never-ends-glossy.png"
+  },
+  {
+   "do": "Watch the before and after swing on the Reels page: A lit set never ends.",
+   "shot": "2026-12-20-set-never-ends-sheet.png"
+  }
+ ],
+ "evaluate": [
+  "Does the set read as one endless backdrop from every side you try?",
+  "Does the way the wall darkens far from the light look natural to you?",
+  "With a photo on the wall, is its edge washing out sideways the right thing to see past it?"
+ ],
+ "rough": [
+  "Far from the light the wall falls into shadow, quickly with a wide lens swung all the way: that is the light's own reach, not an end to the wall.",
+  "A camera tipped below the floor still sees the floor's dark underside. Added to a-lit-set-whose-pieces-all-sit-in-the-top-half-o.",
+  "A fur, plush or felt floor carries on in its colour but without its fibres past twice the canvas's width.",
+  "A swung frame takes about 9 percent longer to draw than when part of it was empty (23.9 to 26.2 ms at 720p); straight on it is 2 percent."
+ ]
+}
