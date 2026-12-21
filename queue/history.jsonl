@@ -26409,3 +26409,12 @@
 {"t":"2026-12-21T22:17:35.643Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T22:17:35.719Z","ev":"task_walks","id":"foliage-and-water-in-a-model-trees-shrubs-grass","walks":[]}
 {"t":"2026-12-21T22:18:37.755Z","ev":"task_pending","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Slice 1 (water) landed in 64e03afc6: Water material with Wind, moving ripples, refraction, Fresnel and pool-floor caustics, tested and taught (model-eval brief passes). Left: trees, shrubs, hedges, grass and potted plants by rules; instancing and the 16 ms preview bar; shoreline; app size; blind pick; the garden, interior and leaf reel audits."}
+{"t":"2026-12-21T22:19:07.116Z","ev":"task_started","id":"foliage-and-water-in-a-model-trees-shrubs-grass","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples","priority":"p1-high"}
+{"t":"2026-12-21T22:19:38.598Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T23:04:45.070Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T23:04:45.162Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T23:04:45.248Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T23:04:45.332Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T23:39:22.785Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T23:39:22.858Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-21T23:39:22.932Z","ev":"task_pending","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Slice 2 (plants) landed; sway, instancing at 16 ms, shoreline, blind pick, reel and plants in the modelling view remain"}
