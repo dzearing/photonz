@@ -5,11 +5,11 @@
   "epic": "modeling",
   "priority": "p1-high",
   "seq": 0.058,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T23:02:35.245Z",
-  "updated": "2026-12-21T04:31:37.801Z",
+  "updated": "2026-12-21T04:32:33.359Z",
   "deps": [],
   "blockedBy": [],
   "notes": "From the user, answering my review of the modelling experience. Item 5 there was: every agent modelling tool gets a reachable place in the window, starting with cut panel, hinge and follow path. They said \"5 yes please\". The person-facing command list is in plugin/skills/photonz/recipes/modeling.md under The modelling view a person sees (modeler_cut_panel, modeler_soften_edge, modeler_put_panels_back, modeler_shell, modeler_bridge, modeler_crease, modeler_meet and more exist as run_command commands); not confirmed which of these have a menu row or button today, that is the inventory's job. The right-click menu seen on 2026-12-18 offered Divide, Follow Path U, Reverse Faces, Make Smooth, Delete (queue/audits/2026-12-18-modeler-delete-line-menu-sc.png). Hinge on a part overlaps the parts task filed alongside this one: that task owns Set Hinge; this one only checks it is reachable. Trap: memory modeler-ux-bar asks for far fewer buttons than SketchUp, so reach most of these through menus and the pick's right-click, not new tool bar icons.",
@@ -70,6 +70,10 @@
     {
       "t": "2026-12-21T04:31:37.800Z",
       "note": "owns these walks: modeler-panel-cut-by-hand-walk, modeler-surfaces-by-hand-walk, modeler-follow-path-blend-walk, modeler-parts-find-hinge-walk, modeler-house-walk, every-command-in-the-menu-bar-walk"
+    },
+    {
+      "t": "2026-12-21T04:32:33.357Z",
+      "note": "Every step an agent has for a model now has a place in the window: a Model menu by family while modelling, with keys and a reason on each grey row. 79 checked, 10 had no visible place, none now. Tests hold the list and compare each command with the agent's step."
     }
   ],
   "started": "2026-12-21T02:51:31.002Z",
@@ -80,5 +84,6 @@
     "modeler-parts-find-hinge-walk",
     "modeler-house-walk",
     "every-command-in-the-menu-bar-walk"
-  ]
+  ],
+  "completed": "2026-12-21T04:32:33.358Z"
 }
