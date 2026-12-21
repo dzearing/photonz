@@ -26142,3 +26142,17 @@
 {"t":"2026-12-21T02:44:59.417Z","ev":"task_walks","id":"the-modelling-properties-pane-speaks-plainly-wha","walks":["modeler-parts-find-hinge-walk"]}
 {"t":"2026-12-21T02:44:59.496Z","ev":"task_note","id":"the-modelling-properties-pane-speaks-plainly-wha"}
 {"t":"2026-12-21T02:50:59.104Z","ev":"task_done","id":"the-modelling-properties-pane-speaks-plainly-wha","from":"in_progress","note":"Shipped in Next, commit 3374a03f8. Properties names the pick (Edge, Face, Part: Left Door, Smooth body, Model), shows only the values that matter, takes typed sizes and places with one undo each (plain text where the model cannot change), and has two or three buttons matching the right-click menu. Details holds end points, profile and an unset thickness; Finish is folded until set. Rules in PhotonzCore/ModelerPickPanel.swift, 29 tests, also on rounded, bevelled, pushed and blended bodies. Checked: full test suite green on this Mac, the five modelling walks in the set, pointer clicks on the buttons, dark and light, the sports car. GitHub's CI is still red for reasons owned by main-s-ci-goes-green-again. Opening the car to model still takes 41 s as before; added to cutting-a-panel-and-letting-go-of-a-drag-on-a-cu."}
+{"t":"2026-12-21T02:51:31.010Z","ev":"task_started","id":"everything-an-agent-can-do-to-a-model-a-person-c","title":"Everything an agent can do to a model, a person can do from the modelling window","priority":"p1-high"}
+{"t":"2026-12-21T03:34:53.389Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T03:34:53.483Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T03:34:53.579Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T03:34:53.678Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T03:34:53.773Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T03:34:53.892Z","ev":"task_note","id":"the-modelling-tool-bar-holds-every-tool-in-a-few"}
+{"t":"2026-12-21T03:34:53.984Z","ev":"task_note","id":"the-modelling-mock-plans-the-car-toolset-before"}
+{"t":"2026-12-21T03:34:54.079Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-21T04:31:37.555Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T04:31:37.640Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T04:31:37.717Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
+{"t":"2026-12-21T04:31:37.802Z","ev":"task_walks","id":"everything-an-agent-can-do-to-a-model-a-person-c","walks":["modeler-panel-cut-by-hand-walk","modeler-surfaces-by-hand-walk","modeler-follow-path-blend-walk","modeler-parts-find-hinge-walk","modeler-house-walk","every-command-in-the-menu-bar-walk"]}
+{"t":"2026-12-21T04:32:33.360Z","ev":"task_done","id":"everything-an-agent-can-do-to-a-model-a-person-c","from":"in_progress","note":"Every step an agent has for a model now has a place in the window: a Model menu by family while modelling, with keys and a reason on each grey row. 79 checked, 10 had no visible place, none now. Tests hold the list and compare each command with the agent's step."}
