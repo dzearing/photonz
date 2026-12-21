@@ -1,89 +1,89 @@
 {
-  "id": "everything-an-agent-can-do-to-a-model-a-person-c",
-  "title": "Everything an agent can do to a model, a person can do from the modelling window",
-  "goal": "Agents build models with many modelling steps (cut a panel with an even gap, hinge a door, follow a path, shell, crease, bridge, join surfaces). A person in the modelling view should be able to reach every one of them from a tool, a right-click menu or the menu bar, with a name they can find. Today several exist only as agent steps or as commands with no button or menu.",
-  "epic": "modeling",
-  "priority": "p1-high",
-  "seq": 0.058,
-  "status": "done",
-  "release": "next",
-  "area": "app",
-  "created": "2026-12-20T23:02:35.245Z",
-  "updated": "2026-12-21T04:32:33.359Z",
-  "deps": [],
-  "blockedBy": [],
-  "notes": "From the user, answering my review of the modelling experience. Item 5 there was: every agent modelling tool gets a reachable place in the window, starting with cut panel, hinge and follow path. They said \"5 yes please\". The person-facing command list is in plugin/skills/photonz/recipes/modeling.md under The modelling view a person sees (modeler_cut_panel, modeler_soften_edge, modeler_put_panels_back, modeler_shell, modeler_bridge, modeler_crease, modeler_meet and more exist as run_command commands); not confirmed which of these have a menu row or button today, that is the inventory's job. The right-click menu seen on 2026-12-18 offered Divide, Follow Path U, Reverse Faces, Make Smooth, Delete (queue/audits/2026-12-18-modeler-delete-line-menu-sc.png). Hinge on a part overlaps the parts task filed alongside this one: that task owns Set Hinge; this one only checks it is reachable. Trap: memory modeler-ux-bar asks for far fewer buttons than SketchUp, so reach most of these through menus and the pick's right-click, not new tool bar icons.",
-  "acceptance": [
-    "Inventory first, measured: list every model_solid step and every modeler_* command an agent can call (plugin/skills/photonz/recipes/modeling*.md and the MCP tool schema) against where a person reaches each one in the window (tool bar, right-click menu, menu bar, key, Properties pane, or nowhere). Write the table into the audit with a count of how many have no place a person can find.",
-    "Every one marked nowhere gets a reachable place: a right-click menu row on the pick it acts on, a menu bar row under a Model menu, and its key when it has one, each named in plain words. Start with cut panel, soften edge, put panels back, follow path, hinge, shell, bridge, crease and meet.",
-    "Each command a person reaches asks for what it needs in place (a distance, a count, a gap) with a sensible default, never a hidden value, and lands as one undo step that matches what the agent step produces on the same pick. A unit test per command compares the two.",
-    "A Model menu in the menu bar lists every modelling command by family (Draw, Shape, Smooth, Surfaces, Parts), each greyed out with a reason when the pick does not fit it, so a person can browse what exists.",
-    "The inventory table is kept as a unit test that fails when a new agent modelling step lands with no place in the window, so this does not drift again.",
-    "Placement follows the modelling mock (the-modelling-mock-plans-the-car-toolset-before decides where each family lives); built in Next.",
-    "Audit under queue/audits/ with the before and after inventory table and screenshots of the new menus. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
-  ],
-  "log": [
-    {
-      "t": "2026-12-20T23:02:35.247Z",
-      "note": "created (user)"
-    },
-    {
-      "t": "2026-12-20T23:02:45.931Z",
-      "note": "seq 4140 -> 0.058"
-    },
-    {
-      "t": "2026-12-21T02:51:31.003Z",
-      "note": "claimed by go loop"
-    },
-    {
-      "t": "2026-12-21T03:34:53.387Z",
-      "note": "Chose a Model menu holding the tools with their keys over leaving them in Edit > Tools, because one key may print on one row only and a person browsing has to see it; Edit > Tools steps aside while modelling."
-    },
-    {
-      "t": "2026-12-21T03:34:53.481Z",
-      "note": "Chose show the number, then Return (Cut Panel, Soften Edge, Thicken) over landing at once with the values only in Properties, because a value nobody saw is a hidden value. An agent that gives the number lands at once."
-    },
-    {
-      "t": "2026-12-21T03:34:53.577Z",
-      "note": "Chose Blend in the menu bar for the only blended sweep over asking which, because a sweep cannot be picked by click yet; with more than one, its tooltip says right-click the blend."
-    },
-    {
-      "t": "2026-12-21T03:34:53.676Z",
-      "note": "Chose a Leave the Outline row over leaving it to Option alone, because it was the last thing with no place but a hidden key. It ends when another tool is taken up."
-    },
-    {
-      "t": "2026-12-21T03:34:53.771Z",
-      "note": "Before: 79 steps, values and arrange words; 5 had no place at all (keep only a panel, take a trim or cut off, fill a loft's ends, keep a section's height, turn a surface's seam) and 5 only a hidden key or three clicks (copies, copies between, copy a part, new face, whole solid). After: 0."
-    },
-    {
-      "t": "2026-12-21T04:31:37.553Z",
-      "note": "Review before and after. Found and fixed: Edit > Tools still showed the picture's tools while modelling; menu rows worked out whole surfaces each time the bar was read (suits is cheap now); 'Gap 20' had no unit while typed; 'Type a gap' stayed up after Return; the Blend tooltip told a model with no blend to right-click one; the agent skill went over its size limit."
-    },
-    {
-      "t": "2026-12-21T04:31:37.638Z",
-      "note": "Left, below the bar for a task: a swept solid cannot be picked by a click, so Blend and Thicken on one of several go by right-click; the number chip can cover a corner of a small panel (Extrude's does the same)."
-    },
-    {
-      "t": "2026-12-21T04:31:37.715Z",
-      "note": "Checks: Scripts/test.sh green (20,052 tests, one earlier run missed Box pick speed at 16.7 ms against 16 under load, passed alone and in the full rerun). Walks: panel-cut (default flags), surfaces, follow-path-blend, parts-find-hinge, house, every-command-in-the-menu-bar, divide, offset, all ok. The last three words changes were seen in a final build."
-    },
-    {
-      "t": "2026-12-21T04:31:37.800Z",
-      "note": "owns these walks: modeler-panel-cut-by-hand-walk, modeler-surfaces-by-hand-walk, modeler-follow-path-blend-walk, modeler-parts-find-hinge-walk, modeler-house-walk, every-command-in-the-menu-bar-walk"
-    },
-    {
-      "t": "2026-12-21T04:32:33.357Z",
-      "note": "Every step an agent has for a model now has a place in the window: a Model menu by family while modelling, with keys and a reason on each grey row. 79 checked, 10 had no visible place, none now. Tests hold the list and compare each command with the agent's step."
-    }
-  ],
-  "started": "2026-12-21T02:51:31.002Z",
-  "walks": [
-    "modeler-panel-cut-by-hand-walk",
-    "modeler-surfaces-by-hand-walk",
-    "modeler-follow-path-blend-walk",
-    "modeler-parts-find-hinge-walk",
-    "modeler-house-walk",
-    "every-command-in-the-menu-bar-walk"
-  ],
-  "completed": "2026-12-21T04:32:33.358Z"
+ "id": "everything-an-agent-can-do-to-a-model-a-person-c",
+ "title": "Everything an agent can do to a model, a person can do from the modelling window",
+ "goal": "Agents build models with many modelling steps (cut a panel with an even gap, hinge a door, follow a path, shell, crease, bridge, join surfaces). A person in the modelling view should be able to reach every one of them from a tool, a right-click menu or the menu bar, with a name they can find. Today several exist only as agent steps or as commands with no button or menu.",
+ "epic": "modeler-3d",
+ "priority": "p1-high",
+ "seq": 0.058,
+ "status": "done",
+ "release": "next",
+ "area": "app",
+ "created": "2026-12-20T23:02:35.245Z",
+ "updated": "2026-12-21T04:32:33.359Z",
+ "deps": [],
+ "blockedBy": [],
+ "notes": "From the user, answering my review of the modelling experience. Item 5 there was: every agent modelling tool gets a reachable place in the window, starting with cut panel, hinge and follow path. They said \"5 yes please\". The person-facing command list is in plugin/skills/photonz/recipes/modeling.md under The modelling view a person sees (modeler_cut_panel, modeler_soften_edge, modeler_put_panels_back, modeler_shell, modeler_bridge, modeler_crease, modeler_meet and more exist as run_command commands); not confirmed which of these have a menu row or button today, that is the inventory's job. The right-click menu seen on 2026-12-18 offered Divide, Follow Path U, Reverse Faces, Make Smooth, Delete (queue/audits/2026-12-18-modeler-delete-line-menu-sc.png). Hinge on a part overlaps the parts task filed alongside this one: that task owns Set Hinge; this one only checks it is reachable. Trap: memory modeler-ux-bar asks for far fewer buttons than SketchUp, so reach most of these through menus and the pick's right-click, not new tool bar icons.",
+ "acceptance": [
+  "Inventory first, measured: list every model_solid step and every modeler_* command an agent can call (plugin/skills/photonz/recipes/modeling*.md and the MCP tool schema) against where a person reaches each one in the window (tool bar, right-click menu, menu bar, key, Properties pane, or nowhere). Write the table into the audit with a count of how many have no place a person can find.",
+  "Every one marked nowhere gets a reachable place: a right-click menu row on the pick it acts on, a menu bar row under a Model menu, and its key when it has one, each named in plain words. Start with cut panel, soften edge, put panels back, follow path, hinge, shell, bridge, crease and meet.",
+  "Each command a person reaches asks for what it needs in place (a distance, a count, a gap) with a sensible default, never a hidden value, and lands as one undo step that matches what the agent step produces on the same pick. A unit test per command compares the two.",
+  "A Model menu in the menu bar lists every modelling command by family (Draw, Shape, Smooth, Surfaces, Parts), each greyed out with a reason when the pick does not fit it, so a person can browse what exists.",
+  "The inventory table is kept as a unit test that fails when a new agent modelling step lands with no place in the window, so this does not drift again.",
+  "Placement follows the modelling mock (the-modelling-mock-plans-the-car-toolset-before decides where each family lives); built in Next.",
+  "Audit under queue/audits/ with the before and after inventory table and screenshots of the new menus. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+ ],
+ "log": [
+  {
+   "t": "2026-12-20T23:02:35.247Z",
+   "note": "created (user)"
+  },
+  {
+   "t": "2026-12-20T23:02:45.931Z",
+   "note": "seq 4140 -> 0.058"
+  },
+  {
+   "t": "2026-12-21T02:51:31.003Z",
+   "note": "claimed by go loop"
+  },
+  {
+   "t": "2026-12-21T03:34:53.387Z",
+   "note": "Chose a Model menu holding the tools with their keys over leaving them in Edit > Tools, because one key may print on one row only and a person browsing has to see it; Edit > Tools steps aside while modelling."
+  },
+  {
+   "t": "2026-12-21T03:34:53.481Z",
+   "note": "Chose show the number, then Return (Cut Panel, Soften Edge, Thicken) over landing at once with the values only in Properties, because a value nobody saw is a hidden value. An agent that gives the number lands at once."
+  },
+  {
+   "t": "2026-12-21T03:34:53.577Z",
+   "note": "Chose Blend in the menu bar for the only blended sweep over asking which, because a sweep cannot be picked by click yet; with more than one, its tooltip says right-click the blend."
+  },
+  {
+   "t": "2026-12-21T03:34:53.676Z",
+   "note": "Chose a Leave the Outline row over leaving it to Option alone, because it was the last thing with no place but a hidden key. It ends when another tool is taken up."
+  },
+  {
+   "t": "2026-12-21T03:34:53.771Z",
+   "note": "Before: 79 steps, values and arrange words; 5 had no place at all (keep only a panel, take a trim or cut off, fill a loft's ends, keep a section's height, turn a surface's seam) and 5 only a hidden key or three clicks (copies, copies between, copy a part, new face, whole solid). After: 0."
+  },
+  {
+   "t": "2026-12-21T04:31:37.553Z",
+   "note": "Review before and after. Found and fixed: Edit > Tools still showed the picture's tools while modelling; menu rows worked out whole surfaces each time the bar was read (suits is cheap now); 'Gap 20' had no unit while typed; 'Type a gap' stayed up after Return; the Blend tooltip told a model with no blend to right-click one; the agent skill went over its size limit."
+  },
+  {
+   "t": "2026-12-21T04:31:37.638Z",
+   "note": "Left, below the bar for a task: a swept solid cannot be picked by a click, so Blend and Thicken on one of several go by right-click; the number chip can cover a corner of a small panel (Extrude's does the same)."
+  },
+  {
+   "t": "2026-12-21T04:31:37.715Z",
+   "note": "Checks: Scripts/test.sh green (20,052 tests, one earlier run missed Box pick speed at 16.7 ms against 16 under load, passed alone and in the full rerun). Walks: panel-cut (default flags), surfaces, follow-path-blend, parts-find-hinge, house, every-command-in-the-menu-bar, divide, offset, all ok. The last three words changes were seen in a final build."
+  },
+  {
+   "t": "2026-12-21T04:31:37.800Z",
+   "note": "owns these walks: modeler-panel-cut-by-hand-walk, modeler-surfaces-by-hand-walk, modeler-follow-path-blend-walk, modeler-parts-find-hinge-walk, modeler-house-walk, every-command-in-the-menu-bar-walk"
+  },
+  {
+   "t": "2026-12-21T04:32:33.357Z",
+   "note": "Every step an agent has for a model now has a place in the window: a Model menu by family while modelling, with keys and a reason on each grey row. 79 checked, 10 had no visible place, none now. Tests hold the list and compare each command with the agent's step."
+  }
+ ],
+ "started": "2026-12-21T02:51:31.002Z",
+ "walks": [
+  "modeler-panel-cut-by-hand-walk",
+  "modeler-surfaces-by-hand-walk",
+  "modeler-follow-path-blend-walk",
+  "modeler-parts-find-hinge-walk",
+  "modeler-house-walk",
+  "every-command-in-the-menu-bar-walk"
+ ],
+ "completed": "2026-12-21T04:32:33.358Z"
 }

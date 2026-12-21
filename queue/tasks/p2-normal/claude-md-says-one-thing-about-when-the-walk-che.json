@@ -4,12 +4,12 @@
   "goal": "The repo rules say in one place that the loop no longer runs the walk check between tasks (the user asked on 2026-12-16 to just go) and, a few lines on, that it still runs it after every task that lands code. A runner or a person reading the rules cannot tell which is true. Make every rule document say what the loop actually does.",
   "epic": "unmanned-loop",
   "priority": "p2-normal",
-  "seq": 830,
+  "seq": 820,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-17T13:25:02.893Z",
-  "updated": "2026-12-20T14:20:04.181Z",
+  "updated": "2026-12-21T16:53:12.945Z",
   "deps": [],
   "blockedBy": [],
   "notes": "CLAUDE.md line 38 (build table, Walk check row) says the loop does not run it since 2026-12-16 and PHOTONZ_WALK_CHECK=1 turns it back on; the section The walk check: a lean set, not a whole set (around line 52 to 60) still says The loop runs it between tasks after any task that lands code. Commit 99efd5c2a (loop: no walk check between tasks, just go) changed the behaviour. Also check queue/README.md and queue/bin/runner-prompt.md for the same claim.",
@@ -39,6 +39,10 @@
     {
       "t": "2026-12-20T14:20:04.180Z",
       "note": "seq 790 -> 830"
+    },
+    {
+      "t": "2026-12-21T16:53:12.944Z",
+      "note": "seq 830 -> 820"
     }
   ]
 }

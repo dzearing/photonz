@@ -4,12 +4,12 @@
   "goal": "A person cuts shut lines into a smooth body and asks for parts. Each panel between the lines becomes its own closed part with a wall and rolled edges, named and grouped, ready to lift, swing or colour, while the gaps stay exactly as cut.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 140,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-20T02:15:12.266Z",
-  "updated": "2026-12-20T14:20:00.966Z",
+  "updated": "2026-12-21T16:53:06.654Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found building the sports car (a-reel-of-a-highly-detailed-sports-car-being-bui, 2026-12-19). The only way today is a copy of the whole body per panel, each cut along its own lines, then {panel: id, only: true} and thicken (Scripts/sports-car/fit.mjs). Keeping one panel with `only` is there for agents, not in any menu.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-20T14:20:00.965Z",
       "note": "seq 145 -> 140"
+    },
+    {
+      "t": "2026-12-21T16:53:06.653Z",
+      "note": "seq 140 -> 130"
     }
   ]
 }

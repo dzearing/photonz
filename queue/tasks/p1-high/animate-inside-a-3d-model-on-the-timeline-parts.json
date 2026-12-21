@@ -1,15 +1,15 @@
 {
   "id": "animate-inside-a-3d-model-on-the-timeline-parts",
   "title": "Animate inside a 3D model on the timeline: parts that move, turn and fade on their own, and shape values (a push-pull, a blend, a bevel) that change over time",
-  "goal": "On a video, a person can key the parts of a model separately (a door swings open on its hinge, a roof lifts off, a drawer slides out) and key the numbers that made its shape (how far a face is pulled, how far a blend has grown, how round an edge is), so a model can build itself or come apart on screen. Materials and colours of a part can be keyed too.",
+  "goal": "An agent can already make a model's door swing, its roof lift, a face pull out and a part change colour or material on the timeline. A person cannot: there are no rows for a model's parts, and no way to key one by hand. After this a person opens a model's parts on the timeline and keys them like any other layer, and the numbers that shaped a blend, a bevel or a crease can be keyed too.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 130,
+  "seq": 60,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-16T02:52:05.538Z",
-  "updated": "2026-12-21T01:12:23.963Z",
+  "updated": "2026-12-21T16:53:02.671Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"can you use the 3d objects in videos? can you animate them, or animate properties aobut them?\" then, on the proposal to animate parts and shape values: \"yes, file it\".\n\nToday (code read, not reproduced): Sources/PhotonzCore/LayerMotion.swift MotionProperty keys whole layers only (position, scale, rotation, rotationX, rotationY, depth, opacity, glow, shadow, crop, camera perspective and depth); PropertyKeys.swift KeyedProperty is .motion or .volume; nothing addresses a part or a model step. Known bug on the way: solid opacity keys ignored (audit queue/audits/2026-12-12-solid-opacity-keys-ignored.png; task a-3d-pane-fades-in-and-out-when-its-opacity-is-k), fix or depend on it.\n\nTraps: shape values must rebuild from the model's step history per frame (cache by value, or playback dies); a pivot for a part is a new thing the parts task may not give, add it here if not; the timeline rows must not explode for a 500 part model (folded, search by name).",
@@ -128,6 +128,14 @@
     {
       "t": "2026-12-21T01:12:23.962Z",
       "note": "From a-person-can-find-open-and-work-a-model-s-parts (2026-12-20): Set Hinge now exists in the modelling view (part row right-click, Properties > Hinge, Layer > Set Hinge…, command modeler_set_hinge). It writes the same ModelerPart.pivot key_part turns about, so the timeline's part keys should reuse it. Note Swing there turns the bodies as built (part.swing), so keys turn from where it stands."
+    },
+    {
+      "t": "2026-12-21T16:52:47.058Z",
+      "note": "triage 2026-12-21: goal rewritten to what is left. Done on 2026-12-16 for agents: part place, turn, size, opacity, push-pull distance, colour, material. Done 2026-12-20: Set Hinge by hand. A model on a video now opens in the modelling view (Layer > Model a Solid on the sports car video, seen 2026-12-21); double click to step in and coming back to the same moment were not checked. Do the timeline rows first."
+    },
+    {
+      "t": "2026-12-21T16:53:02.670Z",
+      "note": "seq 130 -> 60"
     }
   ],
   "started": "2026-12-16T12:18:24.638Z",

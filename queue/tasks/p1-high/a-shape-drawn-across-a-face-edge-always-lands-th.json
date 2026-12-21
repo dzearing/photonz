@@ -4,19 +4,20 @@
   "goal": "Drawing a circle or rectangle that runs over a face edge sometimes refuses with a broken solid, depending only on the order the kernel happens to walk its tables, so the same drawing lands one time and fails the next. Make it land every time, and the random modelling test that catches it pass every run.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 170,
+  "seq": 120,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-18T03:24:47.964Z",
-  "updated": "2026-12-20T14:19:58.819Z",
+  "updated": "2026-12-21T16:53:03.217Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced on unchanged main (c3f91275e) on 2026-12-17 by the runner of edges-that-close-an-area-make-a-face-sketchup-st: `for i in 1..8; Scripts/test.sh --filter ModelerFuzzTests` failed 3 of 8: slice 2 `shape across face 71 failed: wouldBreak(\"face 71 has a loop that crosses itself\")` (twice), slice 6 `shape across face 43 failed: wouldBreak(\"edge 46 is an arc whose corner is off its circle\")`. Other runs also showed slice 7 `shape across face 128 failed: wouldBreak(\"the lines cross over each other\")`. The fuzz seeds are fixed but Dictionary order is per process, so the same slice differs run to run (ModelerFuzzTests.swift says so at line ~341). Path: ModelerBody.draw(on: .face) -> outsideFace -> imprintOutline -> imprintUnchecked (ModelerImprint.swift). To reproduce one deterministically, iterate faces/edges sorted in the fuzz or log the op list (tally.replays only records wouldBreak/volume misses, not facesThatFailed: add those).",
   "acceptance": [
     "Scripts/test.sh --filter ModelerFuzzTests passes 10 runs in a row",
     "The three refusals seen (an arc corner off its circle, a loop that crosses itself, the lines cross over each other) are each kept as a named regression test that replays the failing step",
-    "Every slice still reports 0 faces that failed to form"
+    "Every slice still reports 0 faces that failed to form",
+    "The repeat miss is replayed from its own steps and fixed: slice 6, push-pull of face 8 by -0.3308 moves the volume -0.581 where about -0.525 is right"
   ],
   "log": [
     {
@@ -58,6 +59,14 @@
     {
       "t": "2026-12-20T14:19:58.818Z",
       "note": "seq 200 -> 170"
+    },
+    {
+      "t": "2026-12-21T16:52:46.872Z",
+      "note": "triage 2026-12-21: the same miss, to the digit, was seen on 2026-12-18 (triage) and 2026-12-21 (materials runner, full run): slice 6, face 8 by -0.3308. A slice 6 volume miss also failed CI run 50817675788 on 2026-12-21. So it is one repeatable wrong solid, a tenth too much removed, not noise. Pin it first."
+    },
+    {
+      "t": "2026-12-21T16:53:03.216Z",
+      "note": "seq 170 -> 120"
     }
   ]
 }

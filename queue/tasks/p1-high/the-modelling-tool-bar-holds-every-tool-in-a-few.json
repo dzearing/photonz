@@ -4,12 +4,12 @@
   "goal": "The modelling tool bar has grown to 16 buttons in one flat row, and the car tools on the way will add more; the user said SketchUp's wall of buttons is what they do not want. After this the tool bar shows a short row of groups (drawing, shaping, measuring), each showing the tool last used in it, so a person sees fewer buttons and still reaches every tool in one click or by its key.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 190,
+  "seq": 140,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:26.604Z",
-  "updated": "2026-12-21T03:34:53.891Z",
+  "updated": "2026-12-21T16:53:03.410Z",
   "deps": [
     "the-modelling-mock-plans-the-car-toolset-before"
   ],
@@ -51,6 +51,10 @@
     {
       "t": "2026-12-21T03:34:53.890Z",
       "note": "Since 2026-12-20 every tool with its key is in the Model menu (ModelerMenu.swift), not Edit > Tools, which steps aside while modelling. Read 'from Edit > Tools' in this task as 'from the Model menu'."
+    },
+    {
+      "t": "2026-12-21T16:53:03.409Z",
+      "note": "seq 190 -> 140"
     }
   ]
 }

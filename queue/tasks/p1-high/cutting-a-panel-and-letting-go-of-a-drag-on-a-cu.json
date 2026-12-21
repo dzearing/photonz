@@ -1,0 +1,63 @@
+{
+  "id": "cutting-a-panel-and-letting-go-of-a-drag-on-a-cu",
+  "title": "A model with many cut panels opens in the modelling view in two seconds, not forty five, and shaping it never stalls",
+  "goal": "Opening the finished sports car to model it freezes the app for about 45 seconds, and the first change after that freezes it again. The parts list, hinges and plain Properties built on 2026-12-20 are for exactly this kind of model, so nobody can use them on it without that wait. Dragging a body with a door cut in it also stutters. All of it should feel as quick as a model with no cuts.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 100,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-19T09:53:07.422Z",
+  "updated": "2026-12-21T16:53:03.034Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found while building panels and soft edges, 2026-12-19. A 2 m smooth body with one 4 mm door cut: while its top face is dragged a pass reaches 145 ms, and letting go holds the main thread for 0.46 s while the cut is worked out again at full detail (release probe). The time is ModelerFinisher.run on the main thread: thin, clip and refine in ModelerSheet, then measure. Ideas: keep the coarse pieces on screen and work the fine ones out off the main thread, swapping them in when ready; only redo the cuts whose stretch of surface moved. A several-door car body will be several times worse.\n\nReproduced by triage 2026-12-21 on the built probe: car.photonz from the film build (rebuild with Scripts/sports-car-reel.mjs if /private/tmp/car3/film is gone), walk open > selectRow \"Sports car\" > agentTool run_command model_a_solid > wait 1 s, run with Scripts/playtest.sh <walk> --no-build. log.json said: \"mainBusy 45524.4ms over 431 passes, longest 44683.7ms\". One run.",
+  "acceptance": [
+    "The sports car (347 part rows, about 15 of its bodies cut) opens in the modelling view in under 2 s with no main-thread hold over 100 ms; 44.7 s in one hold on 2026-12-21",
+    "The first edit after opening it (type a door's X) lands in under 1 s with no main-thread hold over 100 ms; 47 s on 2026-12-20",
+    "While it opens, the window shows the model or says it is getting ready, never an empty view with the picture's tool bar",
+    "What is shown matches what cutting it again would give, tested on a body with several cuts",
+    "On the same body no main-thread pass over 16 ms from a cut while dragging, and none over 50 ms on letting go or on Shift P, measured in the release probe before and after",
+    "The gap still measures within 0.1 mm once settled",
+    "Undo, picking and the Measures row never read a half-finished cut"
+  ],
+  "log": [
+    {
+      "t": "2026-12-19T09:53:07.464Z",
+      "note": "created (runner)"
+    },
+    {
+      "t": "2026-12-19T14:57:25.248Z",
+      "note": "seq 137.5 -> 130"
+    },
+    {
+      "t": "2026-12-20T02:15:12.889Z",
+      "note": "Measured on the sports car body (2026-12-19): 38 cut calls, median 1.2 s, 114 s in all; the front bumper (9 lines round lamps and grilles) took 13.0 s, the engine cover with five slots 10.4 s, the roof with three window openings 9.0 s. Copying the body was another 0.9 s each time."
+    },
+    {
+      "t": "2026-12-20T14:20:00.872Z",
+      "note": "seq 130 -> 120"
+    },
+    {
+      "t": "2026-12-21T02:15:14.151Z",
+      "note": "Also: Layer > Model a Solid on the sports car (277 pieces, 15 or so of them cut) holds the main thread for 41 s before the view appears (release probe, 2026-12-20, sampled: ModelerStage.drawSurroundings > ModelerBody.mesh > finishedPieces > ModelerFinisher.run, nearly all in ModelerSheet.refine and halve). The drawn model file already holds those cut pieces, so the view could show them from the file and never cut a part nobody opened. Done means the car opens to model in under 2 s with no main-thread hold over 100 ms."
+    },
+    {
+      "t": "2026-12-21T02:29:13.715Z",
+      "note": "And the first edit after opening it (a door's X typed, one part of 277) lands 47 s later: settleModel measures and meshes the whole model at full detail, cutting everything again. The undo after it is quick."
+    },
+    {
+      "t": "2026-12-21T16:52:46.257Z",
+      "note": "triage 2026-12-21: reproduced (44.7 s in one main-thread hold, command and output in the notes) and retitled so opening the model leads; p2 to p1. The first edit after opening, also logged on big-models-stay-workable, is owned here."
+    },
+    {
+      "t": "2026-12-21T16:52:46.358Z",
+      "note": "priority p2-normal -> p1-high"
+    },
+    {
+      "t": "2026-12-21T16:53:03.033Z",
+      "note": "seq 120 -> 100"
+    }
+  ]
+}

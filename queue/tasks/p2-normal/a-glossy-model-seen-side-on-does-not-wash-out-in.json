@@ -4,12 +4,12 @@
   "goal": "Paint, chrome and wheels keep their colour and shape from every side under real light. The glow a lit set adds is a control a person can see and turn down to nothing.",
   "epic": "modeler-3d",
   "priority": "p2-normal",
-  "seq": 160,
+  "seq": 150,
   "status": "pending",
   "release": "next",
   "area": "render",
   "created": "2026-12-20T02:15:12.574Z",
-  "updated": "2026-12-20T14:20:01.059Z",
+  "updated": "2026-12-21T16:53:06.855Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found on the sports car reel 2026-12-19. The film works round it: the car passes side on only while it is in primer, and the doors open 42 degrees, not 55, because an open door mirrored the soft box and glowed.",
@@ -33,6 +33,10 @@
     {
       "t": "2026-12-20T14:20:01.058Z",
       "note": "seq 148.75 -> 160"
+    },
+    {
+      "t": "2026-12-21T16:53:06.854Z",
+      "note": "seq 160 -> 150"
     }
   ]
 }

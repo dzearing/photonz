@@ -4,12 +4,12 @@
   "goal": "Settle whether a different open model, or the same model run differently, makes clearer and more musical cues than what ships today, by measurement and by the user's ear, so the app uses the best one it may legally ship.",
   "epic": "video-audio",
   "priority": "p1-high",
-  "seq": 460,
+  "seq": 410,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-10T13:59:40.670Z",
-  "updated": "2026-12-20T14:20:00.206Z",
+  "updated": "2026-12-21T16:53:05.882Z",
   "deps": [
     "music-sounds-crisp-and-open-our-processing-stops"
   ],
@@ -79,6 +79,10 @@
     {
       "t": "2026-12-20T14:20:00.205Z",
       "note": "seq 490 -> 460"
+    },
+    {
+      "t": "2026-12-21T16:53:05.881Z",
+      "note": "seq 460 -> 410"
     }
   ]
 }

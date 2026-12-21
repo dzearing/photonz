@@ -5,11 +5,11 @@
   "epic": "unmanned-loop",
   "priority": "p3-low",
   "seq": 390,
-  "status": "pending",
+  "status": "dropped",
   "release": "next",
   "area": "app",
   "created": "2026-12-09T12:32:13.184Z",
-  "updated": "2026-12-19T14:57:36.821Z",
+  "updated": "2026-12-21T16:52:46.658Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Seen 2026-12-09 by task a-lit-set-in-a-document-gets-a-key-and-a-rim-lig. Full run (Scripts/test.sh, PhotonzMedia stage): BusyVideoSizeTests.swift:191 \"An easy recording's weigh is what lands\": near(landed 149988, weighed 119402) failed. The run before it, same code but for a test table, passed it. Scripts/test.sh --filter BusyVideoSizeTests right after: 8 tests passed. Not reproduced on demand, hence p2.",
@@ -61,6 +61,10 @@
     {
       "t": "2026-12-19T14:57:36.819Z",
       "note": "seq 380 -> 390"
+    },
+    {
+      "t": "2026-12-21T16:52:46.657Z",
+      "note": "folded into main-s-ci-goes-green-again-a-glass-test-that-fai: BusyVideoSizeTests now fails on the runner too; its checklist moved there"
     }
   ]
 }
