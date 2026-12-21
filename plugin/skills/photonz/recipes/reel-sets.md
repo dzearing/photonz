@@ -162,32 +162,32 @@ real light). The clip plays on its screen (`fit` auto, fill or fit); feed it
 screen shots keyed from the side, `blur` 0.5 at most. Key a turn with
 `set_keys` `rotationY` over 3 to 4 s; look down with the camera's `tip`.
 Words, a shape or a logo become a real block with `extrude`: `look` satin,
-brushed, glass or graphite sizes the depth and a thin chamfer in one call
-(`depth`, `bevel`, `edge`, `finish` adjust it; `look` flat or `depth` 0 undoes
-it; words stay editable). Read "3D type, rarely" in `recipes/reel-type.md`
-first. `material` makes it real under a real light, one or two a film; fur,
-plush or felt grow strands that glow lit from behind (a rim light; `fibres`
-tunes them).
+brushed, glass or graphite sizes the depth and a thin chamfer
+(`depth`, `bevel`, `edge`, `finish` adjust it; `look` flat undoes it; words
+stay editable). Read "3D type, rarely" in `recipes/reel-type.md`
+first. In a lit room solid words keep the size and gaps they were laid flat
+with, on the floor by their baseline, sharp; `run_command group` turns a
+line as one. `run_command turn_into_path` turns words to a path.
+`material` makes it real, one or two a film; fur, plush or felt glow lit from
+behind (`fibres`).
 
 ## A demo of an app's features, taken apart
 
-The app's REAL interface moved in 3D: the part in question lifts off the
+The app's REAL interface in 3D: the part in question lifts off the
 screen and reacts as a real thing would. Pieces come from
 `rebuild_as_pieces` (a part of a recording: `lift_out`), lit by `set_light`
 under `set_camera`.
 1. **Screens first.** One screenshot per feature, in its most telling state
    (the menu open, the picker showing, the dialog up), all at one size.
-   **Remaking someone's video?** Take its frames apart first
-   (`contact_sheet`, then key frames close up), list every element and what
-   it says, and rebuild each as a real piece; keep their words and order,
-   change only how it moves. A series keeps its opening
+   **Remaking someone's video?** Take its frames apart
+   (`contact_sheet`, then close up), rebuild each element as a piece;
+   keep their words and order, change only how it moves. A series keeps its opening
    and closing lines word for word, each on its own slide, then each logo on its own.
 2. **A motion per feature, never the same twice**, as the real thing
    would move: cards dealt, a drawer sliding out, a door on its hinge, tiles
    flipping, a menu springing up from its button. Each is one `move_piece` call (`layer`,
-   `move`; `fly-to` takes `toDepth`, `lift` `hold`, the seconds it stays up). Where a person's press is what the feature is about,
-   `click: true` has the `pointer` press it at its start, and the piece
-   answers; elsewhere the piece moves on its own.
+   `move`; `fly-to` takes `toDepth`, `lift` `hold`, the seconds it stays up). Where a person's press is the point,
+   `click: true` has the `pointer` press it at its start.
 3. **A lifted piece never leaves a copy of itself behind**: the spot it leaves
    is empty until it comes back, and the piece keeps the real control's
    corner radius, or its square crop shows when it lifts.

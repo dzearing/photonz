@@ -45,7 +45,7 @@ public struct SilenceableQuestion: Hashable, Sendable, Identifiable {
     public static let turnIntoPath = SilenceableQuestion(
         id: "turnIntoPath",
         command: "Turn Into Path",
-        warns: "Warns you that a shape is about to stop being a rectangle, an ellipse or a line.",
+        warns: "Warns you that a shape is about to stop being a rectangle, an ellipse, a line or text.",
         storageKey: "photonz.turnIntoPath.dontAsk")
 
     /// Every question the app can ask, in the order a list should show them.

@@ -477,7 +477,7 @@ extension AgentTools {
 
     static let extrudeTool = AgentTool(
         name: "extrude",
-        description: "Push words, a shape, a path or a still picture back into a solid, lit by the scene light (set_light), turned with set_layer's tip and swing. Words keep their font's letter shapes. Use 3D type rarely: most launch film end cards are a flat wordmark. When you do, pick a look on one solid colour, never a gradient, and let light and a slow turn do the work. depth 0 or look flat makes it flat again.",
+        description: "Push words, a shape, a path or a still picture back into a solid, lit by set_light, turned with set_layer's tip and swing. Words stay editable and, in a lit room, stand on the floor by their baseline where they were laid flat; group a line's words to turn them as one. Use 3D type rarely, on one solid colour, and let light and a slow turn do the work. depth 0 or look flat makes it flat again.",
         inputSchema: schema([
             "document": ["type": "string", "description": "The document's id from list_documents, such as d2. Leave it out to use the document in front."],
             "layer": ["type": "string", "description": "The layer's id from read_document."],

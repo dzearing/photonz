@@ -1440,7 +1440,7 @@ public enum FeatureCatalog {
                 flag: FeatureFlag(
                     name: turnIntoPathFlag,
                     title: "Turn a rectangle into a path",
-                    description: "Turn Into Path makes a rectangle, ellipse, line or wash an outline you can reshape, and welds shapes whose ends meet into one path, with Join Paths and Close Path for Pen outlines. Off means shapes stay shapes.",
+                    description: "Turn Into Path makes a rectangle, ellipse, line, wash or words an outline you can reshape, and welds shapes whose ends meet into one path, with Join Paths and Close Path for Pen outlines. Off means shapes stay shapes.",
                     area: .drawing,
                     isEnabled: false,
                     parameters: []),

@@ -217,7 +217,7 @@ extension DocumentRenderer {
                 // Its picture covers the canvas; it stands on its own bottom edge.
                 pieces.append(LitStagePiece(name: name, frame: frame, lift: layer.turn3D?.depth ?? 0, shines: shines,
                                             foot: layer.frame.maxY, top: layer.frame.minY, moves: moves,
-                                            carried: member.carried))
+                                            carried: member.carried, reads: layer.readsAsWords))
             }
         }
 
@@ -256,7 +256,7 @@ extension DocumentRenderer {
                 // the floor or sinking into it leaves the floor still.
                 let frame = member.carried.isEmpty ? layer.restingFrame : layer.frame
                 return LitStagePiece(name: "", frame: frame, lift: layer.turn3D?.depth ?? 0, solid: solid,
-                                     carried: member.carried)
+                                     moves: layer.keysCarryItAbout, carried: member.carried)
             }
         }
         var scene = LitStage.scene(canvas: canvas, light: light, setPicture: setName, pieces: pieces,
@@ -442,18 +442,21 @@ extension DocumentRenderer {
             solid: LitStageSolid(mesh: name, extent: Vec3(Double(e.x), Double(e.y), Double(e.z)),
                                  tip: pose.rotationX, swing: pose.rotationY, roll: layer.flatTurnDegrees,
                                  outlinePoints: screen,
-                                 primitive: layer.model?.primitive, turns: layer.turnsItPassesThrough),
+                                 primitive: layer.model?.primitive, turns: layer.turnsItPassesThrough,
+                                 laid: device == nil && layer.model == nil ? layer.laidSolid : nil),
             moves: moves, carried: carried,
             // A solid's Glow is light it gives off from within; a device's
             // screen already shines with its own picture.
             glow: device == nil ? layer.solidGlow : nil,
-            hold: carried.isEmpty ? layer.floorHold : .asLaid)
+            hold: carried.isEmpty ? layer.floorHold : .asLaid,
+            reads: layer.readsAsWords)
     }
 
     /// How big each 3D model's shape is at rest, in its own units, by layer:
     /// what the document does not hold and needs to say where a model stands
     /// in a lit room (`StageFloors.litRoom`, `PhotonzDocument.flyCamera`).
     public static func modelSizes(in document: PhotonzDocument, store: ImageStore) -> [UUID: Vec3] {
+        WordShapeReader.lend()
         var sizes: [UUID: Vec3] = [:]
         for layer in document.flattenedLayers {
             guard let model = layer.model, let data = store.modelData(for: model.asset),

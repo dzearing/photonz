@@ -538,7 +538,9 @@ extension PhotonzDocument {
         } else {
             light.floor = nil
         }
+        let stood = hasLitFloor
         self.light = light
+        if !stood, hasLitFloor { standBlocksSquare() }
     }
 
     /// One of the floor's values changed, putting it down first.
@@ -624,7 +626,9 @@ extension PhotonzDocument {
         // it: the painted light draws haze its own way, and had none.
         if kind == nil, light.real != nil, light.haze == SceneLight.realHaze { light.haze = 0 }
         light.real = kind
+        let stood = hasLitFloor
         self.light = light
+        if !stood, hasLitFloor { standBlocksSquare() }
     }
 
     public mutating func turnLight(on: Bool) {

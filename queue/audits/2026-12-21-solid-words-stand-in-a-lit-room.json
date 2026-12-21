@@ -1,0 +1,48 @@
+{
+ "feature": "Solid words stand in a lit room like one line of type",
+ "epic": "modeler-3d",
+ "summary": "Words made solid and stood in a lit room keep the size, spacing and place you gave them flat, with their letters on the floor and in focus. Text can now be turned into a path too.",
+ "setup": "Photonz, release Next, no flag changed from its default. A video with a full-canvas coloured rectangle and three text layers, It, all and clicks., side by side in the lower half, 40 pt apart. Turn the Light on with Kind Window, a matte Floor and some Sweep, and give the camera a 50 mm lens. No mock covers how words stand in a room; the menu rows are those of mocks/pages/scene-controls.html.",
+ "switched": {},
+ "try": [
+  {
+   "do": "Pick the three words and choose Layer > New 3D Extrusion from Selected Layer: one size, even gaps, on the floor. Top is before, bottom is now.",
+   "shot": "2026-12-21-solid-words-before-after.png"
+  },
+  {
+   "do": "Look at the whole frame.",
+   "shot": "2026-12-21-solid-words-after.png"
+  },
+  {
+   "do": "Drag the words to the left edge, the bottom, then the top: still one line. High up they hang over the floor, where the picture used to go black.",
+   "shot": "2026-12-21-solid-words-places.png"
+  },
+  {
+   "do": "Pick the words and choose Layer > Turn Into Path: same look, same place (top right). One undo brings the text back.",
+   "shot": "2026-12-21-solid-words-path-descender-group.png"
+  },
+  {
+   "do": "Retype all as plays: the whole line stands on the p and the y (bottom left)."
+  },
+  {
+   "do": "Group the words and give the group a Swing of -25: the line turns as one (bottom right)."
+  },
+  {
+   "do": "Open the camera's lens to 1.4: the words stay sharp."
+  }
+ ],
+ "evaluate": [
+  "Do the three solid words read as one line of type?",
+  "Do they look planted on the floor, not hanging over it?",
+  "Is square to the camera the right way for new solid words to start on a floor, instead of leaning?",
+  "When a word has a p or y, is it right that the whole line stands on its tail?"
+ ],
+ "rough": [
+  "Off centre you see a little of each block's inner side, so a 70 pixel gap measures 65 to 73 in the picture. The front faces match flat text exactly.",
+  "Flat words still stand on the bottom of their box, a little above the floor; only solid ones stand on their letters.",
+  "Laid above the middle of the canvas, words hang over the floor: a floor that high would be seen from underneath.",
+  "As a path, letters come out up to 8 percent lighter in weight than live text, because macOS thickens live text slightly.",
+  "Turn Into Path is not offered for text with a plate, a gradient, several colours, a reveal or text on a path.",
+  "Each word swung on its own turns about its own middle, so a line should be grouped first."
+ ]
+}

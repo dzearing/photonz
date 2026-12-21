@@ -25126,3 +25126,13 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Harness: `menuShot` takes a submenu's path ("Model > Surfaces"), and a `menus` step reads tooltips.
 - Gotcha: `suits(...)` answers for every row each time the menu bar is read. Keep it cheap: work the steps out only when the command runs.
 - Perf: no change to the composite path. Audit: `queue/audits/2026-12-20-everything-an-agent-can-do-to-a-model-a-person-c.json`.
+
+## 2026-12-21: solid words stand in a lit room like flat ones (go loop)
+
+- An extruded layer is stood by its front face in its flat card's own plane and size (`LitStageLaid.swift`), not fitted into its frame as a 3D object is. Words, shapes and logos keep their laid out size, gaps and place through any lens, stand on their letters' baseline (words in one line share the deepest descender), and hold the focus by their face.
+- New solids start square on a lit floor; the leaning default turn is kept everywhere else and hand-set turns are never touched.
+- The model asks for letter shapes through `WordShapeBook`; `WordShapeReader` (CoreText) is lent by every `DocumentRenderer` as it is made. Gotcha: a core test's answer changes once a render test has lent it.
+- Turn Into Path works on text, alone or several at once, one undo (`WordsToPath.swift`).
+- A floor never stands over eye level any more, so a set laid out in the top half of the canvas is lit instead of black.
+- Checks: `SolidWordsLineTests`, `WordShapeReaderTests`, and `node queue/audits/2026-12-21-solid-words-in-a-lit-room.mjs` on the probe.
+- Perf: no change to the composite path. `Scripts/test.sh` took over 8 minutes; already filed as `scripts-test-sh-takes-about-2-minutes-again-not`.

@@ -1034,7 +1034,7 @@ public enum AppCommandTable {
                  picks: .layers),
             make(.straightenArrows, ArrowBend.straightenTitle, layer, .layers, needs: "a bent arrow picked",
                  picks: .layers),
-            make(.turnIntoPath, TurnIntoPathPrompt.menuItem, layer, .layers, needs: "shapes or outlines picked",
+            make(.turnIntoPath, TurnIntoPathPrompt.menuItem, layer, .layers, needs: "shapes, words or outlines picked",
                  picks: .layers, also: [PathJoin.menuItem, PathClose.menuItem]),
             make(.putTextOnPath, "Put Text on a Path", layer, .layers, needs: "a text layer and a path picked",
                  picks: .layers),

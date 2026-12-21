@@ -237,6 +237,8 @@ public enum StageFloors {
         guard let room = litRoom(of: shown),
               let floor = room.scene.solids.first(where: { $0.name == LitStage.floorName }) else { return nil }
         var feet: [UUID: (String, Double, Double)] = [:]
+        let solids = Dictionary(room.pieces.compactMap { piece in piece.solid.map { (piece.name, $0) } },
+                                uniquingKeysWith: { a, _ in a })
         for solid in room.scene.solids {
             guard let id = UUID(uuidString: solid.name), let layer = shown.layer(id: id) else { continue }
             // A model brought from a file stands by its mesh, which the
@@ -244,7 +246,8 @@ public enum StageFloors {
             if layer.model != nil, layer.model?.primitive == nil { continue }
             let primitive = layer.model?.primitive
             let points = primitive.map { LitRest.points(of: solid, .primitive($0)) } ?? []
-            let low = points.map(\.y).min() ?? LitStage.lowest(of: solid)
+            // Words stand on their baseline: the room under it is empty.
+            let low = points.map(\.y).min() ?? LitStage.foot(of: solid, as: solids[solid.name])
             let high = points.map(\.y).max() ?? (2 * solid.position.y - LitStage.lowest(of: solid))
             feet[id] = (layer.name, low, high)
         }
@@ -306,7 +309,8 @@ public enum StageFloors {
                                             lift: layer.turn3D?.depth ?? 0, solid: solid(layer),
                                             foot: layer.frame.maxY, top: layer.frame.minY, moves: moves,
                                             carried: member.carried,
-                                            hold: member.carried.isEmpty ? layer.floorHold : .asLaid))
+                                            hold: member.carried.isEmpty ? layer.floorHold : .asLaid,
+                                            reads: layer.readsAsWords))
             }
         }
         var floorPieces: [LitStagePiece]?
@@ -322,7 +326,7 @@ public enum StageFloors {
                     else { return nil }
                     let frame = member.carried.isEmpty ? layer.restingFrame : layer.frame
                     return LitStagePiece(name: "", frame: frame, lift: layer.turn3D?.depth ?? 0, solid: solid(layer),
-                                         carried: member.carried)
+                                         moves: layer.keysCarryItAbout, carried: member.carried)
                 }
         }
         let scene = LitStage.scene(canvas: canvas, light: light, setPicture: "set", pieces: pieces,

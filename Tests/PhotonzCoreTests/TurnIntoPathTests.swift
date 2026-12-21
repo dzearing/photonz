@@ -84,12 +84,12 @@ struct TurnIntoPathTests {
         #expect(arrowLayer.turnedIntoPath() == nil)
     }
 
-    @Test("Nor does a picture, a label, a group or a path that already is one")
+    @Test("Nor does a picture, blank words, a group or a path that already is one")
     func everythingElseRefuses() {
         let picture = Layer(name: "Shot", content: .image(ImageRef(pixelSize: CGSize(width: 10, height: 10))),
                             frame: CGRect(x: 0, y: 0, width: 10, height: 10))
         #expect(!picture.canTurnIntoPath)
-        let words = Layer(name: "Words", content: .text(TextContent(string: "hi")),
+        let words = Layer(name: "Words", content: .text(TextContent(string: " ")),
                           frame: CGRect(x: 0, y: 0, width: 10, height: 10))
         #expect(!words.canTurnIntoPath)
         let group = Layer(name: "Group", content: .group(GroupContent(children: [])),

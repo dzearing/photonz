@@ -637,6 +637,18 @@ struct PathJoinOfferTests {
         #expect(mixed.message.contains("stop being shapes"))
     }
 
+    @Test("Words among them are never called shapes, and it says they can no longer be retyped")
+    func wordsInTheSelectionAreNamedForWhatTheyLose() {
+        var plan = TurnIntoPathPlan(takes: 2, leaves: 2, converted: 2)
+        plan.words = 2
+        let both = TurnIntoPathQuestion(plan: plan)
+        #expect(both.title == "Turn both layers into 2 paths?")
+        #expect(!both.message.contains("shapes") && both.message.contains("no longer be retyped"))
+        plan.words = 1
+        let one = TurnIntoPathQuestion(plan: plan).message
+        #expect(one.contains("stop being shapes") && one.contains("no longer be retyped"))
+    }
+
     @Test("A path that comes back to its own start is offered as a close, not a join")
     func aSelfClosingPathAsksToClose() {
         let alone = TurnIntoPathQuestion(plan: TurnIntoPathPlan(takes: 1, leaves: 1, closed: 1,

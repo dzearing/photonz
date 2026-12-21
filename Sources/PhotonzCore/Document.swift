@@ -1511,10 +1511,13 @@ public struct PhotonzDocument: Hashable, Codable, Sendable {
     /// (`LayerNaming.isAutoName`).
     public mutating func turnLayerIntoPath(id: UUID) {
         guard let current = layer(id: id), current.canTurnIntoPath else { return }
-        let fresh = LayerNaming.isAutoName(current.name)
-            ? freshLayerName(base: PathBuilder.defaultName) : nil
+        // Words the app named go on being called what they say: "Path 3"
+        // is a poor name for a headline.
+        let said = LayerNaming.name(fromWords: current.text?.string ?? "")
+        let fresh = !LayerNaming.isAutoName(current.name) ? nil
+            : said.isEmpty ? freshLayerName(base: PathBuilder.defaultName) : said
         updateLayer(id: id) { layer in
-            guard let turned = layer.turnedIntoPath() else { return }
+            guard let turned = layer.turnedIntoPath() ?? layer.wordsTurnedIntoPath() else { return }
             layer = turned
             if let fresh { layer.name = fresh }
         }

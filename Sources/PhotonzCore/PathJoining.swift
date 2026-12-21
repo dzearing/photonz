@@ -334,6 +334,8 @@ public struct TurnIntoPathPlan: Hashable, Sendable {
     /// being a rectangle, so nothing invisible is taken away and every sentence
     /// about shapes is false.
     public var converted: Int = 0
+    /// How many of those were words, which stop being text instead.
+    public var words: Int = 0
     /// How many picked layers were swallowed by another. Working detail; the
     /// question reads `takes` and `leaves`.
     var absorbed: Int = 0
@@ -444,6 +446,7 @@ extension PhotonzDocument {
             (path(of: $0) ?? []).lexicographicallyPrecedes(path(of: $1) ?? [])
         }
         for id in inOrder where layer(id: id)?.canTurnIntoPath == true {
+            if layer(id: id)?.text != nil { plan.words += 1 }
             next.turnLayerIntoPath(id: id)
             plan.takes += 1
             plan.converted += 1
@@ -586,7 +589,7 @@ public struct TurnIntoPathQuestion: Hashable, Sendable {
     /// had to be turned, because calling an outline a shape is how somebody
     /// working with the Pen learns not to trust the sentence.
     private var subject: String {
-        let noun = plan.isJoinOnly ? "paths" : "shapes"
+        let noun = plan.isJoinOnly ? "paths" : plan.words > 0 ? "layers" : "shapes"
         return plan.takes == 2 ? "both \(noun)" : "these \(plan.takes) \(noun)"
     }
 
@@ -635,7 +638,10 @@ public struct TurnIntoPathQuestion: Hashable, Sendable {
             parts.append("They are not all painted alike, so the joined outline takes "
                 + "\u{201C}\(plan.keeper)\u{201D}\u{2019}s colour and line.")
         }
-        parts.append("They stop being shapes, so the controls only a shape has go.")
+        if plan.words < plan.converted {
+            parts.append("They stop being shapes, so the controls only a shape has go.")
+        }
+        if plan.words > 0 { parts.append("Words stop being text, so they can no longer be retyped.") }
         parts.append("Undo puts it back.")
         return parts.joined(separator: " ")
     }

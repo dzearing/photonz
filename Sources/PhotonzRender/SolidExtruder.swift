@@ -63,6 +63,13 @@ public struct SolidShape: @unchecked Sendable {
     /// draws a t's bar over its stem as two loops), in the layer's points
     /// with the origin top left. Nil where the layer draws more than letters.
     static func letterOutline(of layer: Layer, size: CGSize) -> CGPath? {
+        // Words turned into points, or any filled outline with no line round
+        // it, is its own exact edge: traced from its picture it would lose it.
+        if let path = layer.path, path.isClosed, path.fill != nil, path.strokeWidth <= 0, path.brush == nil,
+           path.trim == nil {
+            let box = path.cgPath.normalized(using: path.fillRule == .evenOdd ? .evenOdd : .winding)
+            return box.isEmpty ? nil : box
+        }
         guard case .text(let text) = layer.content, text.platePaint == nil, text.onPath == nil,
               text.reveal == nil, (text.hollow ?? 0) <= 0, (text.stretch ?? 1) == 1,
               let letters = TextRasterizer.outlinePath(text, size: size) else { return nil }

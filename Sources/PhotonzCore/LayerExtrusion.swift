@@ -302,15 +302,18 @@ extension PhotonzDocument {
 
     /// Extrudes the layer `id` into a solid, or makes it flat again with nil,
     /// as one change. A layer square on to the camera is given the standard
-    /// tip and swing so the block reads as one, and a document with no light
+    /// tip and swing so the block reads as one, unless there is a floor for
+    /// it to stand on (`hasLitFloor`), where the camera and the light show it
+    /// is a block and a tipped one would lean; and a document with no light
     /// is given the standard one (a solid with no light on it reads as flat).
     /// False where the layer cannot be extruded.
     @discardableResult
     public mutating func extrude(_ id: UUID, _ extrusion: Extrusion?) -> Bool {
         guard let layer = layer(id: id), layer.canExtrude else { return false }
+        let onFloor = hasLitFloor
         updateLayer(id: id) { layer in
             layer.extrusion = extrusion
-            guard extrusion != nil else { return }
+            guard extrusion != nil, !onFloor else { return }
             var turn = layer.turn3D ?? LayerTurn3D()
             if abs(turn.rotationX) < 1e-9 && abs(turn.rotationY) < 1e-9 {
                 turn.rotationX = Extrusion.standardTip

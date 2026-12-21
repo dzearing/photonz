@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 70,
-  "status": "pending",
+  "status": "in_progress",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T05:18:09.241Z",
-  "updated": "2026-12-20T14:19:58.349Z",
+  "updated": "2026-12-21T08:33:25.043Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Gap found while building the 3D ad the user asked for (a-3d-sizzle-ad-for-an-ai-assistant-natural-piece, 2026-12-18: \"looking at what tools are missing, but also looking for extra sizzle\"). Extruded words laid in a row on the floor come out different sizes with uneven gaps the further they stand from the middle of the frame, hang over the floor by the space under their baseline, and go soft because the lens only holds flat words sharp (read: true did not help). Words also cannot be turned into outlines (turn_into_path refuses text). Already fixed from this task: solid words no longer sink the floor (LitStageFloorStandTests). The ad fell back to flat words.\n\nReproduced by triage 2026-12-19: node queue/audits/2026-12-19-triage-ad-gaps-repro.mjs words. Three words laid out flat on one line with even 40 point gaps stand at three heights with uneven gaps, hang over their shadows, and lean: queue/audits/2026-12-19-triage-solid-words-uneven.png.",
@@ -34,6 +34,32 @@
     {
       "t": "2026-12-20T14:19:58.348Z",
       "note": "seq 100 -> 70"
+    },
+    {
+      "t": "2026-12-21T07:12:50.730Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-21T08:33:24.626Z",
+      "note": "Chose standing a solid by its front face in the flat card's plane over fitting its outline into its frame because fitting gave each word its own size. Chose square as the start on a lit floor over the leaning default because each word leaned about its own middle. Chose standing a line on its deepest descender over sinking the tail through the floor because words are solid there. Chose a floor capped under eye level over the lowest foot always because a high line drew black. Chose a deep block's back 10 cm off the wall over flush because its shadow looked glued on."
+    },
+    {
+      "t": "2026-12-21T08:33:24.708Z",
+      "note": "Checked: 50 mm lens, five places on the canvas, tops within 1 px in every solid line; front faces match flat widths and gaps within 0.4 px, baseline under 1 mm off the floor (SolidWordsLineTests). In the picture gaps read 65 to 73 px against 70 to 74 because the blocks' sides show off centre, more than 3 percent at the far left. Focus: reel-sharpness 1.58 px at f/1.4 against 1.58 at f/22. Turn Into Path run in the app: three words to paths, one undo back to text."
+    },
+    {
+      "t": "2026-12-21T08:33:24.790Z",
+      "note": "Opened every audit picture: before-after (uneven, hanging, against one planted line), after (whole frame, clean), places (high, left, low all level), path-descender-group (path same as text, tail on the floor, group turned as one), high-sets (glass boxes and words lit, not black)."
+    },
+    {
+      "t": "2026-12-21T08:33:24.874Z",
+      "note": "Left rough, not filed (below the follow-up bar): flat words stand on their box's bottom; path letters up to 8 percent lighter than live text; plated, gradient, multi-colour and revealed text not offered Turn Into Path."
+    },
+    {
+      "t": "2026-12-21T08:33:25.042Z",
+      "note": "owns no walks; the ones it names are examples"
     }
-  ]
+  ],
+  "started": "2026-12-21T07:12:50.729Z",
+  "walks": []
 }

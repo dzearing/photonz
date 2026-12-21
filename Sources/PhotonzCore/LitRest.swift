@@ -33,6 +33,23 @@ enum LitRest {
         case box
         /// `drawn` is how tall what it draws is, in metres: its picture covers the canvas.
         case card(footInset: Double, drawn: Double)
+        /// Words, a shape or a picture pushed back into a block: the edges of
+        /// its underside, `foot` of its height up from its box's bottom
+        /// (`LaidSolid`).
+        case laid(foot: Double)
+
+        /// What a solid piece rests as. A line of words settles on the floor
+        /// too, as an object does; any other block stays where it was laid
+        /// unless something holds it.
+        init(_ solid: LitStageSolid) {
+            if let primitive = solid.primitive {
+                self = .primitive(primitive)
+            } else if let laid = solid.laid {
+                self = .laid(foot: laid.foot)
+            } else {
+                self = .box
+            }
+        }
 
         var primitive: SolidPrimitive? {
             if case let .primitive(p) = self { return p }
@@ -101,6 +118,14 @@ enum LitRest {
                 out.append(solid.toWorld(Vec3(h.x * (Double(i) - 1), h.y * sy, h.z * (Double(j) - 1))))
             } } }
             return out
+        case let .laid(foot):
+            guard case let .mesh(_, size) = solid.shape else { return [] }
+            let h = size * 0.5, low = -h.y + min(max(foot, 0), 1) * size.y
+            var out: [Vec3] = []
+            for y in [low, h.y] { for i in 0...2 { for z in [-h.z, h.z] {
+                out.append(solid.toWorld(Vec3(h.x * (Double(i) - 1), y, z)))
+            } } }
+            return out
         case let .card(inset, _):
             guard case let .cutout(w, h) = solid.shape else { return [] }
             return (0...4).map { solid.toWorld(Vec3(w * (Double($0) / 4 - 0.5), -h / 2 + min(max(inset, 0), h), 0)) }
@@ -125,6 +150,7 @@ enum LitRest {
     static func size(of solid: LitSolid, _ mover: Mover, points: [Vec3]) -> Double {
         let tall = height(of: solid, mover, points: points)
         if case .cutout = solid.shape { return tall }
+        if case .laid = mover { return tall }
         guard let left = points.map(\.x).min(), let right = points.map(\.x).max() else { return tall }
         return max(tall, right - left)
     }
@@ -233,6 +259,8 @@ extension LitStage {
         for entry in order {
             let grounded = entry.mover.primitive?.standsOnFloor == true || entry.piece.hold == .stands
             guard !entry.piece.moves || grounded || entry.piece.hold == .rests else { continue }
+            let laid = entry.piece.solid?.laid
+            guard laid?.settles != false else { continue }
             var mover = solids[entry.index]
             var points = LitRest.points(of: mover, entry.mover)
             let height = LitRest.height(of: mover, entry.mover, points: points)
@@ -247,14 +275,14 @@ extension LitStage {
             let fall = grounded ? Double.infinity : reach
             let rise = grounded ? Double.infinity : sink
             // What can hold it: the other solids made from numbers. Only a
-            // solid made from numbers stands on the floor.
+            // solid made from numbers, or a line of words, stands on the floor.
             let others = entry.piece.moves ? [] : resting.filter {
                 $0.index != entry.index && $0.mover.primitive != nil && !$0.piece.moves
             }
             let grounds = others.compactMap { other in
                 other.mover.primitive.map { (entry: other, ground: LitRest.Ground(solids[other.index], $0)) }
             }
-            let floorTop = entry.mover.primitive == nil && entry.piece.hold == .asLaid ? nil : floorTop
+            let floorTop = entry.mover.primitive == nil && entry.piece.hold == .asLaid && laid?.baseline == nil ? nil : floorTop
 
             // What it would stand on: the highest other solid whose top is
             // under its foot (or a little over it) and that it is over.

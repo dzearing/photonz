@@ -344,6 +344,7 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// picture an agent looks at): one that is drawn once and kept, rather
     /// than a frame of the live canvas (`stillWebContext`).
     public init(following setting: CompositingSetting, forStills: Bool = false) {
+        WordShapeReader.lend()
         self.source = .following(setting)
         self.forStills = forStills
     }
@@ -356,6 +357,7 @@ public final class DocumentRenderer: @unchecked Sendable {
 
     /// A renderer that always mixes in `space`, whatever the app is set to.
     public init(compositing space: CompositingSpace, forStills: Bool = false) {
+        WordShapeReader.lend()
         self.source = .pinned(space)
         self.forStills = forStills
     }
@@ -369,6 +371,7 @@ public final class DocumentRenderer: @unchecked Sendable {
     /// `space` is how it mixes: give it a context made for that space
     /// (`makeContext(for:)`).
     init(privateContext context: CIContext, compositing space: CompositingSpace = .standard) {
+        WordShapeReader.lend()
         self.source = .own(context, space)
         self.forStills = false
     }

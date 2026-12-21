@@ -231,12 +231,13 @@ extension AnnotationContent {
 extension Layer {
 
     /// Whether "Turn Into Path" applies: this layer is a box, an oval or a
-    /// line, so it has an outline a path could be.
+    /// line, so it has an outline a path could be, or words whose letters do
+    /// (`WordsToPath.swift`).
     ///
     /// Everything else is unavailable rather than silently doing nothing. A
     /// path already IS one, a picture has no outline to find, and an arrow and
     /// a highlight are marks rather than shapes (`turnsIntoAPath`).
-    public var canTurnIntoPath: Bool { annotation?.turnsIntoAPath ?? false }
+    public var canTurnIntoPath: Bool { annotation?.turnsIntoAPath ?? wordsTurnIntoPath }
 
     /// The same layer with its shape written out as a path, or nil where there
     /// is nothing to turn.
@@ -301,6 +302,7 @@ public struct TurnIntoPathPrompt: Hashable, Sendable {
         case ellipse
         case line
         case highlight
+        case words
     }
 
     /// The name the layer wears in the layers panel, so the question is about
@@ -318,7 +320,11 @@ public struct TurnIntoPathPrompt: Hashable, Sendable {
     /// turn. The yes/no half is `Layer.canTurnIntoPath` and nothing else, so
     /// the question can never appear over a layer the command would refuse.
     public init?(layer: Layer) {
-        guard layer.canTurnIntoPath, let shape = layer.annotation?.shape else { return nil }
+        guard layer.canTurnIntoPath else { return nil }
+        guard let shape = layer.annotation?.shape else {
+            self.init(name: layer.displayName, subject: .words)
+            return
+        }
         switch shape {
         case .rectangle: self.init(name: layer.name, subject: .rectangle)
         case .ellipse: self.init(name: layer.name, subject: .ellipse)
@@ -342,6 +348,7 @@ public struct TurnIntoPathPrompt: Hashable, Sendable {
         case .ellipse: return "ellipse"
         case .line: return "line"
         case .highlight: return "highlight"
+        case .words: return "text"
         }
     }
 
@@ -367,6 +374,8 @@ public struct TurnIntoPathPrompt: Hashable, Sendable {
         case .highlight:
             lost = "It goes on mixing with what is under it, but as a setting "
                 + "under Blending rather than a rule, so it can be turned off"
+        case .words:
+            lost = "It stops being text, so the words can no longer be retyped"
         }
         return "Every point on it becomes yours to move, curve or delete. "
             + "\(lost). Undo puts it back."

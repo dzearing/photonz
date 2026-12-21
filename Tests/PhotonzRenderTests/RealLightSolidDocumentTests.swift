@@ -68,6 +68,8 @@ struct RealLightSolidDocumentTests {
                                                                    colorHex: "#F4F6F8")),
                           frame: CGRect(x: 300, y: 160, width: 320, height: 180))
         if let finish { words.extrusion = Extrusion(depth: 60, bevel: 8, finish: finish, edge: .round) }
+        // Hung well off the wall, so its shadow falls clear of it.
+        words.turn3D = LayerTurn3D(depth: 150)
         var d = RealLightDocumentTests.document(kind: .spot, angle: 210, altitude: 40, piece: words, haze: 0)
         d.light?.softness = 0.05
         if finish == nil { d.layers.removeAll { $0.name == "Words" } }

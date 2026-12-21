@@ -58,10 +58,14 @@ public struct LitStagePiece: Hashable, Sendable {
     public var glow: LitGlow?
     /// How a floor holds it (`LitFloorHold`).
     public var hold: LitFloorHold
+    /// Whether it carries words meant to be read (`Layer.readsAsWords`):
+    /// where the focus lands on its depth, it lands on it
+    /// (`LitStage.focusDepth`).
+    public var reads: Bool
 
     public init(name: String, frame: CGRect, lift: Double, solid: LitStageSolid? = nil, shines: String? = nil,
                 foot: CGFloat? = nil, top: CGFloat? = nil, moves: Bool = false, carried: [LitStageCarry] = [],
-                glow: LitGlow? = nil, hold: LitFloorHold = .asLaid) {
+                glow: LitGlow? = nil, hold: LitFloorHold = .asLaid, reads: Bool = false) {
         self.name = name
         self.frame = frame
         self.lift = lift
@@ -73,6 +77,7 @@ public struct LitStagePiece: Hashable, Sendable {
         self.carried = carried
         self.glow = glow
         self.hold = hold
+        self.reads = reads
     }
 }
 
@@ -115,10 +120,14 @@ public struct LitStageSolid: Hashable, Sendable {
     /// it turned, and the floor under it rose and fell (the sports car reel,
     /// 2026-12-17: its size ran from 0.32 to 0.38 and back).
     public var turns: [ModelPose]
+    /// Set for words, a shape or a picture pushed back into a block: it is
+    /// stood as it was laid out (`LitStage.standLaid`), not fitted to its
+    /// frame as an object is.
+    public var laid: LaidSolid?
 
     public init(mesh: String, extent: Vec3, tip: Double = 0, swing: Double = 0, roll: Double = 0,
                 outlinePoints: [Vec3]? = nil,
-                primitive: SolidPrimitive? = nil, turns: [ModelPose] = []) {
+                primitive: SolidPrimitive? = nil, turns: [ModelPose] = [], laid: LaidSolid? = nil) {
         self.mesh = mesh
         self.extent = extent
         self.tip = tip
@@ -127,6 +136,7 @@ public struct LitStageSolid: Hashable, Sendable {
         self.outlinePoints = outlinePoints
         self.primitive = primitive
         self.turns = turns
+        self.laid = laid
     }
 }
 
@@ -274,6 +284,10 @@ public enum LitStage {
             // Paper, not plaster: the sweep carries no mottling either.
             if wall.surface == nil { wall.surface = LitSurface(coatRoughness: sheetPolish) }
         }
+        // Words in one line stand on one foot.
+        let everyPiece = floorPieces ?? []
+        let pieces = linedUp(pieces, among: everyPiece)
+        let floorPieces = floorPieces.map { linedUp($0, among: pieces) }
         var solids: [LitSolid] = []
         solids.append(.box(size: Vec3(width, height, 0.1), at: Vec3(0, 0, -0.05),
                            material: wall,
@@ -297,13 +311,13 @@ public enum LitStage {
                                        standing: standing, eye: eye) {
                     if piece.carried.isEmpty {
                         resting.append(LitRest.Resting(index: solids.count, piece: piece,
-                                                       mover: solid.primitive.map { .primitive($0) } ?? .box))
+                                                       mover: LitRest.Mover(solid)))
                         // One its keys move stands the floor where it rests
                         // (`floorPieces`, `Layer.restingFrame`), never where
                         // the move has it now: a pane rising out of the floor
                         // lifted the floor with it.
                         if !(piece.moves && floorPieces != nil) {
-                            lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                            lowestFoot = min(lowestFoot, foot(of: made, as: solid))
                         }
                     } else {
                         carried.append((solids.count, piece.carried))
@@ -332,13 +346,13 @@ public enum LitStage {
         // A group's members, carried by its move as one.
         carryGroups(carried, in: &solids, canvas: canvas, unit: unit, standing: standing, eye: eye)
         for entry in carried {
-            lowestFoot = min(lowestFoot, lowest(of: solids[entry.index],
-                                                primitive: pieces.first { $0.name == solids[entry.index].name }?
-                                                    .solid?.primitive))
+            lowestFoot = min(lowestFoot, foot(of: solids[entry.index],
+                                              as: pieces.first { $0.name == solids[entry.index].name }?.solid))
         }
         // Every piece the set holds at any moment, a group's members carried
         // as they are.
         var floorStood: [LitSolid] = []
+        var floorSolids: [LitStageSolid?] = []
         var floorCarried: [(index: Int, moves: [LitStageCarry])] = []
         for piece in floorPieces ?? [] {
             // A solid stands on its own real foot, which is higher on the
@@ -347,10 +361,11 @@ public enum LitStage {
             if let solid = piece.solid, let made = standSolid(solid, piece: piece, frame: piece.frame.standardized,
                                                               canvas: canvas, unit: unit, standing: standing, eye: eye) {
                 if piece.carried.isEmpty {
-                    lowestFoot = min(lowestFoot, lowest(of: made, primitive: solid.primitive))
+                    lowestFoot = min(lowestFoot, foot(of: made, as: solid))
                 } else {
                     floorCarried.append((floorStood.count, piece.carried))
                     floorStood.append(made)
+                    floorSolids.append(solid)
                 }
                 continue
             }
@@ -358,12 +373,14 @@ public enum LitStage {
                 floorCarried.append((floorStood.count, piece.carried))
                 floorStood.append(standCard(piece, frame: piece.frame.standardized, canvas: canvas, unit: unit,
                                             standing: standing, eye: eye).card)
+                floorSolids.append(nil)
                 continue
             }
             lowestFoot = min(lowestFoot, cardFoot(piece, canvas: canvas, unit: unit, standing: standing, eye: eye))
         }
         carryGroups(floorCarried, in: &floorStood, canvas: canvas, unit: unit, standing: standing, eye: eye)
-        for entry in floorCarried { lowestFoot = min(lowestFoot, lowest(of: floorStood[entry.index])) }
+        for entry in floorCarried { lowestFoot = min(lowestFoot, foot(of: floorStood[entry.index],
+                                                                                as: floorSolids[entry.index])) }
 
         var floorTop: Double?
         if let floor = light.floor {
@@ -421,6 +438,9 @@ public enum LitStage {
     /// to the eye, so a turned solid is not let grow past its frame.
     static func standSolid(_ solid: LitStageSolid, piece: LitStagePiece, frame: CGRect, canvas: CGSize,
                            unit: Double, standing: Double, eye: Double) -> LitSolid? {
+        if solid.laid != nil {
+            return standLaid(solid, piece: piece, frame: frame, canvas: canvas, unit: unit, standing: standing, eye: eye)
+        }
         let e = solid.extent
         guard e.x > 0 || e.y > 0, e.x.isFinite, e.y.isFinite, e.z.isFinite else { return nil }
         let across = Double(frame.width) * unit, down = Double(frame.height) * unit
@@ -615,6 +635,9 @@ public enum LitStage {
     /// How far up the wall a floor with nothing on it stands, as a share of
     /// the wall's height below the middle.
     static let bareFloorDrop = 0.3
+    /// How far under eye level the highest floor is, as a share of the wall's
+    /// height: any nearer and it is seen edge on.
+    static let edgeOnFloorDrop = 0.02
 
     /// The floor: a slab from inside the wall out past the eye, wider than
     /// the set, its top at the foot of the lowest piece so every piece rests
@@ -624,14 +647,19 @@ public enum LitStage {
         let floor = floor.bounded
         var top = lowestFoot
         if !top.isFinite { top = -height * bareFloorDrop }
-        top = min(max(top, -height / 2), height / 2)
+        // A floor over eye level is seen from below and hides all that stands
+        // on it, so a set hung high keeps its floor below the eye, easing down
+        // to where a bare one stands the higher it hangs.
+        let edgeOn = -height * edgeOnFloorDrop
+        if top > edgeOn { top = max(2 * edgeOn - top, -height * bareFloorDrop) }
+        top = max(top, -height / 2)
         let thickness = 0.05
         let back = -0.1, front = eye * 1.2
         let material = floorMaterial(floor)
         // A sweep: the floor curving up into the wall by its radius, its
         // back at the wall's face, as a mesh built to the room's size
         // (`sweepMesh(for:)`): nothing of a corner for the eye to find.
-        if let sweep = floor.sweep, top < height / 2 - 0.05 {
+        if let sweep = floor.sweep {
             let radius = min(sweep * wallHeight, height / 2 - top)
             let depth = front
             let size = Vec3(width * 2, radius + sweepThickness, depth + sweepThickness)
@@ -764,7 +792,7 @@ extension Layer {
         return LitStageSolid(mesh: mesh, extent: Vec3(Double(frame.width), Double(frame.height),
                                                       max(extrusion.depth, 0) * pointsPerDepth),
                              tip: pose.rotationX, swing: pose.rotationY, roll: flatTurnDegrees,
-                             turns: turnsItPassesThrough)
+                             turns: turnsItPassesThrough, laid: laidSolid)
     }
 }
 
@@ -784,14 +812,18 @@ extension LitStage {
         var stood: [String: LitSolid] = [:]
         for solid in scene.solids { stood[solid.name] = solid }
         // How far out of its depth each depth stands, pieces at one depth
-        // taken together. A solid is read where the eye is drawn: the
+        // taken together, unless words to be read stand among them: then
+        // they are what the focus is for, and a laptop as deep as it is wide
+        // at the same depth does not pull it off them. A solid is read where
+        // the eye is drawn: the front face of a block, the
         // middle of the outline it was fitted by (a device's screen, which
         // stands at the back of a laptop as deep as it is wide), or else
         // its middle.
         var offsets: [Double: [Double]] = [:]
-        for piece in pieces where piece.lift.isFinite && !piece.name.isEmpty {
+        let read = Set(pieces.filter { $0.reads && stood[$0.name] != nil }.map(\.lift))
+        for piece in pieces where piece.lift.isFinite && !piece.name.isEmpty && (piece.reads || !read.contains(piece.lift)) {
             guard let solid = stood[piece.name] else { continue }
-            var z = solid.position.z
+            var z = piece.solid?.laid == nil ? solid.position.z : faceMiddle(of: solid).z
             if let outline = piece.solid?.outlinePoints, !outline.isEmpty, let extent = piece.solid?.extent,
                case let .mesh(_, size) = solid.shape {
                 let k = extent.x > 0 ? size.x / extent.x : extent.y > 0 ? size.y / extent.y : 0

@@ -114,10 +114,17 @@ struct LitStageFloorStandTests {
             return LitStage.scene(canvas: Self.canvas, light: light, setPicture: "set", pieces: [stood], seconds: 0,
                                   view: view, floorPieces: [listed])
         }
+        // Where the words themselves end: their letters' own baseline once a
+        // renderer has lent the model its reader, their box's bottom before.
+        func gap(_ scene: LitScene) throws -> Double {
+            let made = try #require(scene.solids.first { $0.name == "words" })
+            return LitStage.foot(of: made, as: solid) - (try #require(StageFloors.floorTop(of: scene)))
+        }
         let stands = scene(listed)
-        #expect(abs(try Self.gap("words", in: stands)) < 0.003)
-        // The weak version: the list says it is a card, and the floor sinks.
-        let sunk = scene(LitStagePiece(name: "", frame: words.frame, lift: 500))
-        #expect(try Self.gap("words", in: sunk) > 0.03)
+        #expect(abs(try gap(stands)) < 0.003)
+        // A block stands in its flat card's own plane, so a list that says
+        // it is a card sinks nothing either.
+        let card = scene(LitStagePiece(name: "", frame: words.frame, lift: 500))
+        #expect(abs(try gap(card)) < 0.003)
     }
 }
