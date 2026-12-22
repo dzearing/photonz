@@ -130,6 +130,37 @@ public struct SculptMesh: Sendable {
         }
     }
 
+    /// Which points stand on a hard edge (`SculptHardEdge`), such as the rim
+    /// of a cut.
+    public var hardPoints: [Bool] {
+        var out = [Bool](repeating: false, count: positions.count)
+        for (p, sides) in sides(normals) where sides.count > 1 { out[p] = true }
+        return out
+    }
+
+    /// The triangles round each point that may stand on a hard edge, in the
+    /// sides the edge parts them into (one where it parts nothing), and each
+    /// side's own normal.
+    func sides(_ normals: [SIMD3<Float>]) -> [Int: [SculptHardEdge.Side]] {
+        var maybe = [Bool](repeating: false, count: positions.count), any = false
+        for t in triangles {
+            let p0 = positions[Int(t.x)], n = sculptCross(positions[Int(t.y)] - p0, positions[Int(t.z)] - p0)
+            let l = sculptLength(n) * SculptHardEdge.near
+            for v in [t.x, t.y, t.z] where sculptDot(n, normals[Int(v)]) < l {
+                maybe[Int(v)] = true
+                any = true
+            }
+        }
+        guard any else { return [:] }
+        var round: [Int: [Int]] = [:]
+        for (i, t) in triangles.enumerated() {
+            for v in [t.x, t.y, t.z] where maybe[Int(v)] { round[Int(v), default: []].append(i) }
+        }
+        return Dictionary(uniqueKeysWithValues: round.map { p, around in
+            (p, SculptHardEdge.sides(of: UInt32(p), around: around, triangles: triangles, positions: positions))
+        })
+    }
+
     /// The smallest box holding every point; nil for an empty mesh.
     public var bounds: (Vec3, Vec3)? {
         guard var lo = positions.first else { return nil }
@@ -225,4 +256,57 @@ extension SculptMesh: Codable {
     let la = sculptLength(a), lb = sculptLength(b)
     guard la > 0, lb > 0 else { return 0 }
     return Double(acos(max(-1, min(1, sculptDot(a, b) / (la * lb)))))
+}
+
+/// Where a surface turns too sharply to be shaded as if it were round: the rim
+/// of a cut, the edge of a shell. A point is hard when edges that sharp part
+/// the triangles round it into two sides or more; a sharp edge that ends at the
+/// point parts nothing, so a fold fades out smoothly.
+enum SculptHardEdge {
+    /// Two triangles turned this far from each other meet in a hard edge:
+    /// the cosine of 50 degrees.
+    static let turn: Float = 0.6428
+    /// A point with a hard edge has a triangle turned at least half of that
+    /// from its normal; a little less is asked, so none is missed.
+    static let near: Float = 0.94
+
+    struct Side {
+        var triangles: [Int]
+        var normal: SIMD3<Float>
+    }
+
+    static func sides(of p: UInt32, around: [Int], triangles: [SIMD3<UInt32>], positions: [SIMD3<Float>]) -> [Side] {
+        let facing = around.map { t -> SIMD3<Float> in
+            let c = triangles[t], a = positions[Int(c.x)]
+            return sculptCross(positions[Int(c.y)] - a, positions[Int(c.z)] - a)
+        }
+        // The corner after `p` and the one before it, going round.
+        let ends = around.map { t -> (next: UInt32, last: UInt32) in
+            let c = triangles[t]
+            return c.x == p ? (c.y, c.z) : c.y == p ? (c.z, c.x) : (c.x, c.y)
+        }
+        var side = Array(around.indices)
+        for i in around.indices {
+            for j in around.indices where ends[j].next == ends[i].last {
+                guard sculptDot(facing[i], facing[j]) >= turn * sculptLength(facing[i]) * sculptLength(facing[j]) else { continue }
+                let a = side[i], b = side[j]
+                if a != b { for k in side.indices where side[k] == b { side[k] = a } }
+            }
+        }
+        var out: [Side] = [], place: [Int: Int] = [:]
+        for i in around.indices {
+            if let k = place[side[i]] {
+                out[k].triangles.append(around[i])
+                out[k].normal += facing[i]
+            } else {
+                place[side[i]] = out.count
+                out.append(Side(triangles: [around[i]], normal: facing[i]))
+            }
+        }
+        for k in out.indices {
+            let l = sculptLength(out[k].normal)
+            out[k].normal = l > 0 ? out[k].normal / l : SIMD3(0, 1, 0)
+        }
+        return out
+    }
 }

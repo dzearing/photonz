@@ -101,6 +101,16 @@ async function measureOne(id, dir, seconds, exit) {
       const all = texts.join('\n');
       parts = parts.filter(p => all.includes(p.layer));
     }
+    // A shell Extract lifts off is a part the agent may never work in, so no
+    // answer says what it is made of: ask. Clearing its mask changes no
+    // shape; a part with no sculpt refuses, and is measured by its bounds.
+    for (const p of parts) for (const one of p.list || []) {
+      if (one.hidden || p.partBodies.has(one.name)) continue;
+      const args = p.document ? { document: p.document } : {};
+      const told = await mcp.call('model_solid', { ...args, layer: p.layer, part: one.name, steps: [{ mask: 'clear' }] });
+      const a = told.error ? null : parseJSON(told.text);
+      if (a?.body) p.partBodies.set(one.name, a.body);
+    }
     // Four views of each part, turned on the canvas (front, top, right, iso).
     const views = [['front', 0, 0], ['top', -90, 0], ['right', 0, -90], ['iso', -30, -40]];
     for (const [i, p] of parts.entries()) {

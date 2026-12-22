@@ -1,0 +1,61 @@
+{
+  "feature": "Sculpt organic forms, slice 6: masks, Extract and slicing",
+  "epic": "modeler-3d",
+  "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "summary": "Three new tools on the sculpting bar. Mask (M) paints a part of the sculpt dark, and no brush moves what is dark. Extract lifts the masked area off as a closed plate or helmet, a part of its own in Layers. Slice (L) cuts with a lasso, a line or a curve: what will go is shown red before you let go. Cut edges are drawn crisp, both while you model and in the picture. An agent can do all of it.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures and films come from an optimized probe build, driven by scripted pointer drags in the real window. Film plan: for you, to see one owl go from bare clay to wearing a breastplate, then have its ears and base cut flat; two real recordings with the pointer, no music or titles, played 1.5 times faster than drawn. The owl itself was made beforehand from a skeleton and strokes. Speed at 650,000 triangles: brushes as before, a mask stroke 0.26 s in all, Extract 0.13 s, a line cut 0.6 s, a lasso cut 0.9 s; cuts run beside the window, which stays live.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Model a Solid, press K and sculpt something. Press M and paint over the chest: it goes dark, on both sides at once.",
+      "shot": "2026-12-22-sculpt-mask-slice-1-masked-sc.png"
+    },
+    {
+      "do": "Pick another brush and draw strokes that run onto the dark area. They stop at its edge.",
+      "shot": "2026-12-22-sculpt-mask-slice-2-kept-sc.png"
+    },
+    {
+      "do": "Press M again, set Thickness and press Extract. A Shell appears in Layers; press Clear and turn the model.",
+      "shot": "2026-12-22-sculpt-mask-slice-3-plate-sc.png"
+    },
+    {
+      "do": "Press L and draw a loop round one ear. The red is what goes; the other ear goes with it.",
+      "shot": "2026-12-22-sculpt-mask-slice-4-lasso-sc.png"
+    },
+    {
+      "do": "Press Shift L twice for Curve Slice and draw across the base. Hold Option to keep the other side, Shift to level a line.",
+      "shot": "2026-12-22-sculpt-mask-slice-5-curve-sc.png"
+    },
+    {
+      "do": "Turn the model: both ears and the base are cut clean.",
+      "shot": "2026-12-22-sculpt-mask-slice-6-cut-sc.png"
+    },
+    {
+      "do": "Watch the two films on the Reels page: Sculpt mask and slice 1 and 2.",
+      "shot": "2026-12-22-sculpt-mask-slice-film-1-sheet.png"
+    },
+    {
+      "do": "See what an agent made from one sentence: a guard's bust with a helmet 8 mm thick that fits its head.",
+      "shot": "2026-12-22-sculpt-mask-slice-7-agent-bust.png"
+    },
+    {
+      "do": "Compare with the mock: figures and both panels.",
+      "shot": "2026-12-22-sculpt-mask-slice-8-beside-the-mock.png"
+    }
+  ],
+  "evaluate": [
+    "Is the dark of the mask easy to see without hiding the shape under it?",
+    "Does Extract give the plate you expected, as thick as you expected?",
+    "Is it clear from the red which side a cut takes?",
+    "Is Shift L a natural way from the lasso to the line and the curve?"
+  ],
+  "rough": [
+    "A slice cuts only the sculpt in hand, as the brushes do, though the red is drawn over the whole view: the breastplate under the red stays. Said in docs/design/modeler.md; to be looked at again with Insert in slice 7 of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "In 1,800 random cuts drawn as the app draws them, one was refused, none was left open, and seven left a corner under 15 degrees, all jagged lassos over earlier cuts.",
+    "Extract and Remesh still run where the window waits for them: up to 0.13 s and 0.8 s at 650,000 triangles.",
+    "Where the edge of a plate meets grooves cut under it, its rim follows them slightly, so it is not perfectly even.",
+    "Mock difference: Falloff opens on Flat where the mock's Mask panel shows Smooth. Settled by the mock's own figure, whose mask has a clean edge, and by Blur beside it for a soft one.",
+    "Mock difference: Invert, Blur and Clear stand in one row where the mock wraps Clear onto a second. Settled by the mock's own order, which reads as one row; its drawn panel is only too narrow for three.",
+    "Not built yet: regions, stamps, Insert, the showcase creature with its films, and the fresh judge of the brush marks, all in slice 7 of sculpt-organic-forms-sketch-a-creature-from-a-sk."
+  ]
+}

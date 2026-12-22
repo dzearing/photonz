@@ -483,6 +483,32 @@ public enum ModelerViewport {
         ]
     }
 
+    /// Lights a material `seenFromEitherSide` made by the corners' normals as
+    /// they were given, long or short. SceneKit makes each as long as the next
+    /// before it mixes them across a triangle; a sculpt gives the points of a
+    /// hard edge next to none, so the edge's two sides do not run together.
+    /// A pixel whose corners are smoothed is read a little past the edge of
+    /// its triangle, where a mix with next to nothing points backwards: it is
+    /// turned round by the even mix, which also says which side is seen.
+    static func litByNormalsAsGiven(_ material: SCNMaterial) {
+        let facing = "out.photonzFaceNormal = (scn_node.normalTransform * float4(_geometry.normal, 0.0)).xyz;"
+        guard var modifiers = material.shaderModifiers, let surface = modifiers[.surface],
+              let geometry = modifiers[.geometry], geometry.contains(facing),
+              let body = surface.range(of: "#pragma body") else { return }
+        modifiers[.geometry] = geometry
+            .replacingOccurrences(of: "float3 photonzFaceNormal;", with: "float3 photonzFaceNormal;\nfloat3 photonzGivenNormal;")
+            .replacingOccurrences(of: facing, with: """
+            out.photonzGivenNormal = (scn_node.normalTransform * float4(_geometry.normal, 0.0)).xyz;
+            out.photonzFaceNormal = normalize(out.photonzGivenNormal);
+            """)
+        modifiers[.surface] = surface.replacingCharacters(in: body, with: """
+        #pragma body
+        float3 photonzGiven = in.photonzGivenNormal;
+        _surface.normal = normalize(dot(photonzGiven, in.photonzFaceNormal) < 0.0 ? -photonzGiven : photonzGiven);
+        """)
+        material.shaderModifiers = modifiers
+    }
+
     /// Moves a face's corners `nudge` metres away from the eye, so the edges
     /// that bound it are never half hidden by it, from whichever side it is
     /// seen. Until 2026-12-15 the faces were moved in along their own

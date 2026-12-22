@@ -236,7 +236,8 @@ extension ModelerBody {
 // MARK: Drawing
 
 extension PrimitiveMesh {
-    /// A whole sculpt as one named surface, shaded smooth.
+    /// A whole sculpt as one named surface, shaded smooth but for its hard
+    /// edges (`SculptHardEdge`): a point there is given once for each side.
     mutating func append(_ name: String, _ m: SculptMesh) {
         guard !m.triangles.isEmpty else { return }
         let base = UInt32(positions.count)
@@ -247,6 +248,23 @@ extension PrimitiveMesh {
         var indices: [UInt32] = []
         indices.reserveCapacity(m.triangles.count * 3)
         for t in m.triangles { indices += [base + t.x, base + t.y, base + t.z] }
+        for (p, sides) in m.sides(n).sorted(by: { $0.key < $1.key }) where sides.count > 1 {
+            for (k, side) in sides.enumerated() {
+                var own = base + UInt32(p)
+                if k == 0 {
+                    normals[Int(own)] = side.normal
+                } else {
+                    own = UInt32(positions.count)
+                    positions.append(m.positions[p])
+                    normals.append(side.normal)
+                    uvs.append(uvs[Int(base) + p])
+                }
+                for t in side.triangles {
+                    let c = m.triangles[t]
+                    indices[3 * t + (Int(c.x) == p ? 0 : Int(c.y) == p ? 1 : 2)] = own
+                }
+            }
+        }
         if let i = surfaces.firstIndex(where: { $0.name == name }) {
             surfaces[i].indices += indices
         } else {

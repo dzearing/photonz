@@ -32,6 +32,8 @@ public struct SculptChange: Sendable {
         public var normal: SIMD3<Float>
         /// How masked it is, 0 to 255.
         public var mask: UInt8 = 0
+        /// On a hard edge, such as the rim of a cut.
+        public var hard = false
     }
 
     public struct Triangle: Sendable {
@@ -245,8 +247,9 @@ public final class SculptLive {
         var out = SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count)
         out.points.reserveCapacity(points.count)
         for p in points where !edit.deadPoint[p] {
-            out.points.append(.init(index: UInt32(p), position: edit.positions[p], normal: edit.normal(at: p),
-                                    mask: edit.mask.isEmpty ? 0 : edit.mask[p]))
+            let normal = edit.normal(at: p)
+            out.points.append(.init(index: UInt32(p), position: edit.positions[p], normal: normal,
+                                    mask: edit.mask.isEmpty ? 0 : edit.mask[p], hard: edit.isHard(p, normal)))
         }
         out.triangles.reserveCapacity(triangles.count)
         for t in triangles {

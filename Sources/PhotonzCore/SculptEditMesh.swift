@@ -248,6 +248,15 @@ struct SculptEditMesh {
         return l > 0 ? n / l : SIMD3(0, 1, 0)
     }
 
+    /// Whether it stands on a hard edge, as `SculptMesh.hardPoints` has it.
+    func isHard(_ p: Int, _ normal: SIMD3<Float>) -> Bool {
+        guard around[p].contains(where: { t in
+            let n = self.normal(ofTriangle: Int(t))
+            return sculptDot(n, normal) < sculptLength(n) * SculptHardEdge.near
+        }) else { return false }
+        return SculptHardEdge.sides(of: UInt32(p), around: around[p].map(Int.init), triangles: triangles, positions: positions).count > 1
+    }
+
     /// The point nearest `q`, every point read.
     func nearest(to q: SIMD3<Float>) -> Int? {
         var best: Int?, bestD = Float.infinity

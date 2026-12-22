@@ -26,6 +26,17 @@ struct ModelerSculptDrawingTests {
     }
 
     static func shot(_ scene: SCNScene) throws -> [UInt8] {
+        let picture = try photograph(scene, .none)
+        var out = [UInt8](repeating: 0, count: 160 * 160)
+        let context = try #require(CGContext(data: &out, width: 160, height: 160, bitsPerComponent: 8, bytesPerRow: 160,
+                                             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.setFillColor(gray: 0, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 160, height: 160))
+        context.draw(picture, in: CGRect(x: 0, y: 0, width: 160, height: 160))
+        return out
+    }
+
+    static func photograph(_ scene: SCNScene, _ smoothing: SCNAntialiasingMode) throws -> CGImage {
         let device = try #require(MTLCreateSystemDefaultDevice())
         let light = SCNNode()
         light.light = SCNLight()
@@ -40,15 +51,8 @@ struct ModelerSculptDrawingTests {
         let renderer = SCNRenderer(device: device, options: nil)
         renderer.scene = scene
         renderer.pointOfView = eye
-        let image = renderer.snapshot(atTime: 0, with: CGSize(width: 160, height: 160), antialiasingMode: .none)
-        let picture = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
-        var out = [UInt8](repeating: 0, count: 160 * 160)
-        let context = try #require(CGContext(data: &out, width: 160, height: 160, bitsPerComponent: 8, bytesPerRow: 160,
-                                             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
-        context.setFillColor(gray: 0, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: 160, height: 160))
-        context.draw(picture, in: CGRect(x: 0, y: 0, width: 160, height: 160))
-        return out
+        let image = renderer.snapshot(atTime: 0, with: CGSize(width: 160, height: 160), antialiasingMode: smoothing)
+        return try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
     }
 
     static func differing(_ a: [UInt8], _ b: [UInt8], by: Int = 24) -> Int {
@@ -119,6 +123,44 @@ struct ModelerSculptDrawingTests {
         drawing.settled(live.mesh)
         _ = drawing.show(live.mesh.masked(.clear))
         #expect(Int(try Self.picture(drawing, .shaded)[80 * 160 + 80]) > bare * 9 / 10)
+    }
+
+    @Test("A cut's edge is drawn crisp while it is modelled: the wall under it is lit evenly along the edge")
+    func hardEdge() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let cut = SculptCut(path: [Vec3(-1, 0.3, 0), Vec3(1, 0.3, 0)], through: Vec3(0, 0, -1), closed: false, away: Vec3(0, 1, 0))
+        let half = try Self.ball().sliced(cut, detail: 0.03)
+        let picture = try Self.picture(#require(ModelerSculptDrawing(id: 1, mesh: half, device: device)), .shaded)
+        // The wall faces the eye at the cut, so it is as bright in its first
+        // row of pixels as well below it, all along the middle.
+        let first = try #require((70..<90).first { picture[$0 * 160 + 80] > 40 })
+        let edge = (60..<100).map { Int(picture[first * 160 + $0]) }, below = (60..<100).map { Int(picture[(first + 9) * 160 + $0]) }
+        let off = zip(edge, below).map { abs($0 - $1) }.max() ?? 255
+        #expect(off <= 8, "\(off) apart: \(edge) over \(below)")
+    }
+
+    @Test("No pixel of a cut's edge, its corners smoothed, is taken for the inside of the surface and tinted")
+    func hardEdgeSmoothed() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        // The flat face leans toward the eye, so both sides of the edge show.
+        let cut = SculptCut(path: [Vec3(-1, 0.3, 0), Vec3(1, 0.3, 0)], through: Vec3(0, 0.3, -1), closed: false, away: Vec3(0, 1, 0))
+        let half = try Self.ball().sliced(cut, detail: 0.03)
+        let scene = SCNScene()
+        let made = try #require(ModelerSculptDrawing(id: 1, mesh: half, device: device)).nodes(look: Self.look(.shaded))
+        for node in [made.faces, made.depth].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
+        let picture = try Self.photograph(scene, .multisampling4X)
+        var out = [UInt8](repeating: 0, count: 160 * 160 * 4)
+        let context = try #require(CGContext(data: &out, width: 160, height: 160, bitsPerComponent: 8, bytesPerRow: 640,
+                                             space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(picture, in: CGRect(x: 0, y: 0, width: 160, height: 160))
+        // The clay is warm, the inside's tint is cool.
+        var clay = 0, cool = 0
+        for i in 0..<25_600 where out[4 * i + 3] == 255 {
+            let warmth = Int(out[4 * i]) - Int(out[4 * i + 2])
+            if warmth > 0 { clay += 1 }
+            if warmth < -3 { cool += 1 }
+        }
+        #expect(clay > 2_000 && cool == 0, "\(cool) cool pixels beside \(clay) of clay")
     }
 
     @Test("A sculpt in another part draws its triangles in Wireframe too, never an empty shape that hides what is behind")

@@ -116,6 +116,24 @@ struct SculptSliceTests {
         #expect(m.quality.volume < Self.ball.quality.volume * 0.95)
     }
 
+    @Test("A hard part made a sculpt takes a mask, Extract and a slice, each closed")
+    func onHardParts() throws {
+        var b = ModelerBody()
+        try b.run([.draw(.rectangle(center: .zero, width: 1, height: 1), on: nil), .pushPull(.last, by: 0.5, newFace: false),
+                   .sculpt(.remesh(detail: 0.04)),
+                   .sculpt(.stroke(SculptStroke(brush: .mask, path: [Vec3(0, 0.5, 0)], radius: 0.3, strength: 1, symmetry: []), on: .last)),
+                   .sculpt(.extract(thickness: 0.08, name: "Lid", on: .last))])
+        let lid = b.takeExtracted()
+        #expect(lid.map(\.name) == ["Lid"])
+        let shell = try #require(lid.first?.body.sculpts?.values.first)
+        Self.sound(shell.mesh, "lid")
+        // Through the middle, as seen from the front: a flat side to a half.
+        try b.run([.sculpt(.slice(SculptCut(path: [Vec3(0, -1, 0), Vec3(0, 1, 0)], through: Vec3(0, 0, -1), away: Vec3(1, 0, 0)), mirror: false, on: .last))])
+        let half = try #require(b.sculpts?.values.first)
+        Self.sound(half.mesh, "half a box")
+        #expect(abs(half.mesh.quality.volume - 0.25) < 0.01)
+    }
+
     @Test("The mirror cuts the other side the same, and a cut across the middle once")
     func mirrored() throws {
         let slant = Self.cut([Vec3(0.05, 0.1, 0), Vec3(0.1, 0.03, 0)], away: Vec3(0.2, 0.2, 0))
@@ -218,6 +236,35 @@ struct SculptSliceTests {
         _ = try body.run([step])
         #expect(abs((body.sculpts?[id]?.mesh.bounds?.1.y ?? 0) - 0.03) < 1e-5)
         guard case .failure? = AgentTools.sculptStep(["slice": .array([at(0, 0, 0)])]) else { Issue.record("one point is no line"); return }
+    }
+
+    @Test("A cut's edge is drawn hard: its flat face lit as flat right up to the edge, and a smooth ball keeps one normal a point")
+    func hardEdge() throws {
+        var whole = PrimitiveMesh()
+        whole.append("Sculpt1", Self.ball)
+        #expect(whole.positions.count == Self.ball.positions.count)
+        #expect(!Self.ball.hardPoints.contains(true))
+        let m = try Self.ball.sliced(Self.cut([Vec3(-0.02, 0.03, 0), Vec3(0.02, 0.03, 0)], away: Vec3(0, 0.1, 0)), detail: 0.008)
+        var cut = PrimitiveMesh()
+        cut.append("Sculpt1", m)
+        let ix = cut.surfaces[0].indices
+        #expect(ix.count == m.triangles.count * 3 && cut.positions.count == cut.normals.count && cut.uvs.count == cut.positions.count)
+        var face = 0, worst: Float = 1
+        for t in stride(from: 0, to: ix.count, by: 3) {
+            let c = (0..<3).map { Int(ix[t + $0]) }
+            let p = c.map { cut.positions[$0] }
+            let n = sculptCross(p[1] - p[0], p[2] - p[0]), flat = n / sculptLength(n)
+            if p.allSatisfy({ abs($0.y - 0.03) < 1e-5 }) { face += 1 }
+            for k in c { worst = min(worst, sculptDot(cut.normals[k], flat)) }
+        }
+        #expect(face > 300 && worst > 0.9, "\(face) on the face, lit up to \(acos(worst) * 180 / .pi) degrees off")
+        // The points that are hard are the ones on the rim, and a sculpt open
+        // under a brush says the same of each.
+        let hard = m.hardPoints
+        let rim = m.positions.indices.filter { abs(m.positions[$0].y - 0.03) < 1e-5 && hypot(m.positions[$0].x, m.positions[$0].z) > 0.0945 }
+        #expect(rim.count > 40 && rim.allSatisfy { hard[$0] } && hard.filter { $0 }.count == rim.count)
+        let live = SculptLive(m, detail: 0.008).everything()
+        #expect(live.points.allSatisfy { $0.hard == hard[Int($0.index)] })
     }
 
     @Test("A drag draws the line, levelled with Shift; a freehand one is smoothed and thinned")

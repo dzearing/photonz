@@ -591,6 +591,16 @@ renderer and the modelling view take it with no code of their own.
     stroke.
   - It cuts the sculpt in hand only, as the brushes do; other parts under the
     red stay.
+- **Hard edges** (`SculptHardEdge`, slice 6): the rim of a cut or a shell is
+  shaded crisp. A point is hard when edges of 50 degrees or more part the
+  triangles round it into two sides; one that merely ends there parts nothing,
+  so a crease fades out smoothly. The picture and every export get a point for
+  each side (`PrimitiveMesh.append`). The live view keeps one point a corner
+  for speed, gives a hard one next to no normal and lights the sculpt by its
+  normals as given (`ModelerViewport.litByNormalsAsGiven`): SceneKit evens out
+  their lengths otherwise and the hint is lost. **Gotcha.** A multisampled
+  pixel is read a little past its triangle, where that mix points backwards:
+  it drew blue slivers of the inside's tint until turned round.
 - **Next slices**: regions, stamps, insert; then the showcase creature and
   its films.
 

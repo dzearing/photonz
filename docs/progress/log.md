@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-22: sculpting slice 6, masks, Extract and slicing (go loop)
+
+- Mask (M) paints what no brush may move; Invert, Blur and Clear beside it. Extract lifts the masked area off as a closed shell, a part of its own in Layers. Slice (L, Shift L for the next) cuts with a lasso, a line or a curve, on both sides at once under Mirror.
+- Agents have all of it (`mask`, `extract` and `slice` steps, `modeler_mask`, `modeler_extract`); a fresh one made a guard's bust with a fitted 8 mm helmet from the skill alone.
+- The eval's pictures showed small dark teeth along every cut edge: normals averaged round a hard edge. Hard edges are now shaded crisp in the picture and in the live view (`SculptHardEdge`).
+- Gotcha: SceneKit makes every normal the same length before mixing them across a triangle, so a hint carried in a normal's length needs the raw normal passed on by the shader.
+- `Scripts/model-eval/measure.mjs` now asks the app about parts the agent never worked in; it called a correct model wrong before.
+- Walks: a pointer `drag` takes `through`, so a scripted lasso is a real curve; Undo in a walk is a `shortcut` step with `menuItem`.
+- Next: slice 7, the showcase creature and its films; regions, stamps and Insert; the brush mark judge. Audit: `queue/audits/2026-12-22-sculpt-mask-slice.json`.
+
 ## 2026-12-22: sculpting slice 5, the wider brush set (go loop)
 
 - Eight more brushes, in the bar's five groups rather than eight more buttons: Clay Layers, Clay Strips, Groove, Chisel, Rake, Polish, Trim, Grab Connected. A button wears the brush last used, press and hold lists the rest, Shift and the group's letter steps through. Each has its own drawn mark. Agents get all of them in `stroke`; recipe and a new brief (`garden-idol-carved`).

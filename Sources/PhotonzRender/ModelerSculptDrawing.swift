@@ -20,7 +20,12 @@ public final class ModelerSculptDrawing {
     private struct Corner {
         var x, y, z, nx, ny, nz, u, v, r, g, b: Float
 
-        init(_ p: SIMD3<Float>, _ n: SIMD3<Float>, _ mask: UInt8) {
+        /// A point on a hard edge is given next to no normal of its own, so
+        /// a triangle that ends there is lit as its other corners are, right
+        /// up to the edge, and never by a mix of the edge's two sides
+        /// (`ModelerViewport.litByNormalsAsGiven`).
+        init(_ p: SIMD3<Float>, _ whole: SIMD3<Float>, _ mask: UInt8, hard: Bool) {
+            let n = hard ? whole * 0.001 : whole
             let shade = 1 - 0.78 * Float(mask) / 255
             (r, g, b) = (shade, shade, shade)
             (x, y, z, nx, ny, nz) = (p.x, p.y, p.z, n.x, n.y, n.z)
@@ -73,11 +78,11 @@ public final class ModelerSculptDrawing {
     }
 
     private func write(_ mesh: SculptMesh) {
-        let normals = mesh.normals, mask = mesh.mask
+        let normals = mesh.normals, mask = mesh.mask, hard = mesh.hardPoints
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         (lo, hi) = (SIMD3(repeating: .infinity), SIMD3(repeating: -.infinity))
         for (i, p) in mesh.positions.enumerated() {
-            to[i] = Corner(p, normals[i], mask?[i] ?? 0)
+            to[i] = Corner(p, normals[i], mask?[i] ?? 0, hard: hard[i])
             lo = pointwiseMin(lo, p)
             hi = pointwiseMax(hi, p)
         }
@@ -137,7 +142,7 @@ public final class ModelerSculptDrawing {
         }
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         for p in change.points where Int(p.index) < pointRoom {
-            to[Int(p.index)] = Corner(p.position, p.normal, p.mask)
+            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard)
             lo = pointwiseMin(lo, p.position)
             hi = pointwiseMax(hi, p.position)
         }
@@ -231,6 +236,7 @@ public final class ModelerSculptDrawing {
         var shown: [SCNGeometry] = []
         for node in [made.faces, made.depth].compactMap({ $0 }) {
             let (materials, order) = ModelerCageDrawing.worn(by: node)
+            materials.forEach(ModelerViewport.litByNormalsAsGiven)
             let whole = geometry(materials, masked: true)
             node.renderingOrder = order
             node.childNodes.forEach { $0.removeFromParentNode() }
