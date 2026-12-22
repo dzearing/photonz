@@ -443,6 +443,11 @@ extension ModelerBody {
             for (id, cage) in s { list[id + shift] = cage }
             out.cages = list
         }
+        if let s = other.sculpts, !s.isEmpty {
+            var list = out.sculpts ?? [:]
+            for (id, sculpt) in s { list[id + shift] = sculpt }
+            out.sculpts = list
+        }
         if let s = other.skins, !s.isEmpty {
             var list = out.skins ?? [:]
             for (id, skin) in s { list[id + shift] = skin.shifted(by: shift) }
@@ -482,6 +487,7 @@ extension ModelerBody {
     /// smooth object.
     public var isEmpty: Bool {
         faces.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty && edges.isEmpty
+            && (sculpts ?? [:]).isEmpty
     }
 
     /// The pieces `picks` belong to, taken out: what is left, and what was
@@ -504,6 +510,7 @@ extension ModelerBody {
         taken.sweeps = nil
         taken.paths = nil
         taken.cages = nil
+        taken.sculpts = nil
         taken.skins = nil
         taken.skinJoins = nil
         taken.finishes = nil
@@ -532,6 +539,7 @@ extension ModelerBody {
         out.paths = curves.paths
         out.cages = curves.cages
         out.skins = skins?.mapValues { $0.moved(motion) }
+        out.sculpts = sculpts?.mapValues { $0.moved(motion) }
         out.finishes = finishes?.mapValues { $0.moved(motion) }
         self = out
     }

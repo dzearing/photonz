@@ -25196,3 +25196,11 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 
 - Landed 56f60f606: plants sway in the wind as the scene plays (model_solid plant `wind`), and the modelling view draws plants as plants from shared grown shapes (50 trees + lawn at 1.1 to 4.6 ms a frame). Brief windbreak-in-a-gale passes.
 - The user stopped foliage and water work mid-run; the task is dropped with no follow-ups. Shoreline, blind pick, app size and a panel control were never built.
+
+## 2026-12-21: sculpting slice 1, a skeleton of balls skinned into one even surface (go loop)
+
+- An agent roughs out an organic body as balls in a tree (`model_solid` step `skeleton`, mirrored across x = 0 by default) and gets one closed, evenly meshed skin, kept in the body as `Sculpt<id>` beside hard parts: parts, materials, the real-light renderer and the modelling view take it with no code of their own. Design: `docs/design/modeler.md`, "Sculpts".
+- Measured: no corner under 20 degrees on any test skeleton (8 seeded random ones included), always closed and in one piece; stored as packed bytes. Fresh-agent brief `toy-bear-cub-sculpted` passes from the skill alone (`recipes/modeling-sculpt.md`).
+- Gotcha: surface nets share one point between two sheets where a cell face's corners are a checkerboard, giving an edge four triangles use. Found by the eval's first run (a 1 cm nose at 5 mm detail); now one point per sheet, settled by the face's mean.
+- `ModelerReach.owed` lets an agent step wait for its place in the window only while it names an open task; the four sculpt keys name this task.
+- Next: slice 2, brushes with dynamic detail; then Remesh and part to sculpt; then the skeleton tool and brushes in the modelling view, mock first. Audit: `queue/audits/2026-12-21-sculpt-skeleton-skin.json`.

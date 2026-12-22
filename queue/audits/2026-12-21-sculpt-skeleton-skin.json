@@ -1,0 +1,45 @@
+{
+  "feature": "Sculpt organic forms, slice 1: a skeleton of balls skinned into one even surface",
+  "epic": "modeler-3d",
+  "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "summary": "An agent can now rough out a creature (or a hand, a gourd) as balls joined in a tree, mirrored left to right, and get one closed, evenly meshed skin at once. The sculpt is a part like any other, so it sits beside pushed and drawn parts in the same model and is lit by the real renderer.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures come from a throwaway walk (twelve balls skinned as part Creature, a pushed box as part Plinth, then Layer > Model a Solid) and from the model eval brief toy-bear-cub-sculpted, which a fresh agent built from the skill alone (PASS, 30.0 x 40.0 cm, 46,864 triangles, smallest corner 27.6 degrees, 19 calls, $0.68).",
+  "switched": {},
+  "try": [
+    {
+      "do": "Ask an agent for a small creature sculpted from a skeleton of balls, standing on all fours, about 30 cm tall.",
+      "shot": "2026-12-21-sculpt-skeleton-3-agent-cub-iso.png"
+    },
+    {
+      "do": "Look at the canvas: the skin is one smooth surface with no creases where legs meet the body.",
+      "shot": "2026-12-21-sculpt-skeleton-1-canvas-sc.png"
+    },
+    {
+      "do": "Ask it to add a plinth under the creature as another part of the same model.",
+      "shot": "2026-12-21-sculpt-skeleton-2-modeler-sc.png"
+    },
+    {
+      "do": "Choose Layer > Model a Solid: the creature and the plinth are two rows in Layers, and orbiting turns both."
+    },
+    {
+      "do": "Ask the agent to make the head bigger and the legs longer: it changes the balls and the skin is made again in place."
+    },
+    {
+      "do": "Give it a material (Plush or Ceramic) and render it under real light."
+    }
+  ],
+  "evaluate": [
+    "Does the skin read as one soft body, with the legs and neck blending in rather than looking stuck on?",
+    "Is the blend at the joins about right, or should elbows and hips fill more (or less)?",
+    "Would you want to place and drag these balls yourself in the modelling view before brushes arrive, or brushes first?",
+    "Is a sculpt sitting beside a pushed box in one model what you meant by organic and geometric together?"
+  ],
+  "rough": [
+    "No mock covers this surface yet: sculpting is planned in the modelling mock as slice 4 of this task.",
+    "A person cannot place or drag balls by hand yet, only an agent can: slice 4 of sculpt-organic-forms-sketch-a-creature-from-a-sk builds it.",
+    "No brushes, dynamic detail, Remesh or turning a part into a sculpt yet: slices 2 and 3 of this task.",
+    "The modelling view cannot pick a point on a sculpt, so the move, push-pull and bevel tools do nothing on it; it is picked as a part from Layers.",
+    "Detail is one size over the whole skin: a 1 cm nose forces 4 mm triangles everywhere (47k on the cub). Dynamic detail in slice 2 is what lets detail vary.",
+    "Joins bulge slightly on the outside of a straight run (about an eighth of the thinner ball), the cost of the blend that fills the inside of a bend."
+  ]
+}

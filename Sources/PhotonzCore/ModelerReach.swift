@@ -122,6 +122,20 @@ public enum ModelerReach {
         "density": "Make Smooth lays 8 faces along each edge of a surface; Smoothness rounds them",
     ]
 
+    /// Steps and values an agent has before a person does, each naming the
+    /// OPEN queue task that gives it a place in the window. Allowed only while
+    /// that task is open: `ModelerReachTests` fails the moment it is done or
+    /// dropped with the step still here, so this is a debt with a name on it,
+    /// never a way round the rule.
+    public static let owed: [String: String] = [
+        // Sculpting slice 1 is agent steps; slice 4 of the same task builds the
+        // skeleton tool and brushes in the modelling view, planned in the mock.
+        "skeleton": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "sculpt": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "mirror": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "detail": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+    ]
+
     /// arrange's words, on parts and groups.
     public static let arrange: [String: [ModelerPlace]] = [
         "hide": [.layers("Visible")],

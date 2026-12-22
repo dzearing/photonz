@@ -74,7 +74,8 @@ async function measureOne(id, dir, seconds, exit) {
 
   // One entry per thing measured: a layer's loose body, and each shown part
   // where it stands (its own last body when it has not moved since, else
-  // its bounds and volume from the parts list).
+  // its bounds and volume from the parts list, and what its sculpts last
+  // said about their skin, which a move does not change).
   const near = (b, c) => b && c && [0, 1, 2].every(i => Math.abs(b.min[i] - c.min[i]) < 1e-6 && Math.abs(b.max[i] - c.max[i]) < 1e-6);
   const measuredParts = layers => layers.flatMap(l => {
     if (!l.list) return [l];
@@ -83,7 +84,7 @@ async function measureOne(id, dir, seconds, exit) {
       if (p.hidden || !p.bounds) continue;
       const own = l.partBodies.get(p.name);
       out.push({ layer: l.layer, name: `${l.name}/${p.name}`, component: p.component, group: p.group, plant: p.plant,
-                 body: near(own?.bounds, p.bounds) ? own : { bounds: p.bounds, volume: p.volume, faces: [] } });
+                 body: near(own?.bounds, p.bounds) ? own : { bounds: p.bounds, volume: p.volume, faces: [], sculpts: own?.sculpts } });
     }
     return out;
   });

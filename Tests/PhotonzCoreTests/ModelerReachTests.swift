@@ -30,6 +30,7 @@ struct ModelerReachTests {
         let keys = try Self.stepKeys()
         #expect(keys.count > 60, "the schema was not read")
         let known = Set(ModelerReach.choices.keys).union(ModelerReach.given).union(ModelerReach.workedOut.keys)
+            .union(ModelerReach.owed.keys)
         for (key, json) in keys.sorted(by: { $0.key < $1.key }) {
             if let family = Self.spread[key] {
                 let words = Self.enumWords(json)
@@ -55,6 +56,28 @@ struct ModelerReachTests {
         "holes": "a face with holes in it carries them", "path": "the path clicked",
         "hold": "Keep Level", "open": "a drawn face is always capped",
     ]
+
+    /// The repository's root, from this file's place in it.
+    static var root: URL {
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    }
+
+    @Test("A step owed a place names a task that is still open, and is a step model_solid takes")
+    func owedStepsNameOpenTasks() throws {
+        let keys = try Self.stepKeys()
+        let tasks = Self.root.appendingPathComponent("queue/tasks")
+        let folders = (try? FileManager.default.contentsOfDirectory(atPath: tasks.path)) ?? []
+        for (step, task) in ModelerReach.owed.sorted(by: { $0.key < $1.key }) {
+            #expect(keys[step] != nil, "\(step) is owed a place but model_solid no longer takes it")
+            let file = folders.lazy.map { tasks.appendingPathComponent($0).appendingPathComponent(task + ".json") }
+                .first { FileManager.default.fileExists(atPath: $0.path) }
+            let found = try #require(file, "\(step) is owed a place by \(task), which is not in the queue")
+            let json = try JSONSerialization.jsonObject(with: Data(contentsOf: found)) as? [String: Any]
+            let status = json?["status"] as? String ?? ""
+            #expect(!["done", "dropped"].contains(status),
+                    "\(task) is \(status) but \(step) still has no place in the modelling window: give it one in ModelerReach")
+        }
+    }
 
     @Test("Nothing in the inventory is a step that is gone")
     func nothingIsStale() throws {

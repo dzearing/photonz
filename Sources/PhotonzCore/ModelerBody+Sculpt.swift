@@ -1,0 +1,205 @@
+import Foundation
+
+// MARK: - Sculpts in a body
+//
+// A body keeps its sculpts beside its faces, sweeps and smooth objects
+// (`ModelerBody.sculpts`, nil when none, so an older body stores the same
+// bytes). A sculpt is drawn as one surface `Sculpt<id>`, shaded smooth, and
+// is a part like any other: it takes a material, sits in a group, moves with
+// its part, is keyed on a video and lit by the real-light renderer, because
+// every one of those reads the body's mesh.
+//
+// A sculpt made from a skeleton keeps the skeleton, so the balls can be
+// moved, added or resized and the skin made again before any sculpting.
+
+/// A sculpted surface and what it was made from.
+public struct ModelerSculpt: Hashable, Codable, Sendable {
+    /// The balls it was skinned from; nil for one made another way.
+    public var skeleton: SculptSkeleton?
+    /// The edge length it is meshed to, metres.
+    public var detail: Double
+    public var mesh: SculptMesh
+
+    public init(skeleton: SculptSkeleton?, detail: Double, mesh: SculptMesh) {
+        self.skeleton = skeleton
+        self.detail = detail
+        self.mesh = mesh
+    }
+
+    /// The sculpt moved, turned or sized as a whole, its skeleton with it.
+    /// A ball's radius grows by the scale's average factor.
+    public func moved(_ motion: ModelerMotion) -> ModelerSculpt {
+        var out = self
+        out.mesh = mesh.moved(motion)
+        var grow = 1.0
+        if case .scale(_, let f) = motion { grow = pow(abs(f.x * f.y * f.z), 1.0 / 3) }
+        out.detail = detail * grow
+        if var s = skeleton {
+            s.balls = s.balls.map { b in
+                var m = b
+                m.center = motion.apply(b.center)
+                m.radius = b.radius * grow
+                return m
+            }
+            out.skeleton = s
+        }
+        return out
+    }
+}
+
+/// A sculpt step of model_solid.
+public enum ModelerSculptStep: Hashable, Sendable {
+    /// A skeleton of balls skinned into a new sculpt, or, on a sculpt, its
+    /// skeleton replaced and the skin made again. Nil mirror and detail keep
+    /// the sculpt's own (a new one mirrors, at the skeleton's suggested
+    /// detail).
+    case skeleton([SculptBall], mirror: Bool?, detail: Double?, on: ModelerSculptTarget?)
+}
+
+/// Which sculpt a step works on.
+public enum ModelerSculptTarget: Hashable, Sendable {
+    case id(Int)
+    /// The one the step before made or changed, or the body's only one.
+    case last
+}
+
+extension ModelerBody {
+
+    /// Adds a sculpt skinned from `skeleton`; returns its id.
+    public mutating func addSculpt(skeleton: SculptSkeleton, detail: Double? = nil) throws -> Int {
+        let s = try skeleton.validated()
+        let (mesh, d) = try s.skinned(detail: detail ?? s.suggestedDetail)
+        let id = newID()
+        sculpts = (sculpts ?? [:]).merging([id: ModelerSculpt(skeleton: s, detail: d, mesh: mesh)]) { $1 }
+        return id
+    }
+
+    /// The sculpt's skeleton replaced by `skeleton` and its skin made again
+    /// at `detail` (nil keeps its own).
+    public mutating func reskin(_ id: Int, skeleton: SculptSkeleton, detail: Double?) throws {
+        guard let was = sculpts?[id] else { throw SculptError("there is no sculpt \(id)") }
+        let s = try skeleton.validated()
+        let (mesh, d) = try s.skinned(detail: detail ?? was.detail)
+        sculpts?[id] = ModelerSculpt(skeleton: s, detail: d, mesh: mesh)
+    }
+
+    /// Takes a sculpt away.
+    public mutating func removeSculpt(_ id: Int) throws {
+        guard sculpts?[id] != nil else { throw SculptError("there is no sculpt \(id)") }
+        sculpts?[id] = nil
+        if sculpts?.isEmpty == true { sculpts = nil }
+    }
+
+    /// The volume inside every sculpt.
+    var sculptVolume: Double {
+        (sculpts ?? [:]).values.reduce(0) { $0 + max(0, $1.mesh.quality.volume) }
+    }
+
+    /// Two corners of each sculpt's box: enough for the body's bounds
+    /// without reading every point twice.
+    var sculptCorners: [Vec3] {
+        (sculpts ?? [:]).values.flatMap { s -> [Vec3] in
+            guard let (lo, hi) = s.mesh.bounds else { return [] }
+            return [lo, hi]
+        }
+    }
+
+    mutating func runSculpt(_ step: ModelerSculptStep, last: Int?) throws -> Int {
+        do {
+            switch step {
+            case .skeleton(let balls, let mirror, let detail, let on):
+                guard let on else {
+                    return try addSculpt(skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? true), detail: detail)
+                }
+                let id = try sculptID(on, last: last)
+                guard let was = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
+                try reskin(id, skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? was.skeleton?.mirror ?? true), detail: detail)
+                return id
+            }
+        } catch let e as SculptError {
+            throw ModelerStepFailure(step: 0, words: e.description + ".")
+        }
+    }
+
+    private func sculptID(_ target: ModelerSculptTarget, last: Int?) throws -> Int {
+        switch target {
+        case .id(let id):
+            guard sculpts?[id] != nil else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
+            return id
+        case .last:
+            if let last, sculpts?[last] != nil { return last }
+            let all = (sculpts ?? [:]).keys
+            guard all.count == 1, let only = all.first else {
+                throw SculptError("say which sculpt by its id: \"last\" works when a step before made one or the body has only one")
+            }
+            return only
+        }
+    }
+}
+
+// MARK: Drawing
+
+extension PrimitiveMesh {
+    /// A whole sculpt as one named surface, shaded smooth.
+    mutating func append(_ name: String, _ m: SculptMesh) {
+        guard !m.triangles.isEmpty else { return }
+        let base = UInt32(positions.count)
+        let n = m.normals
+        positions += m.positions
+        normals += n
+        uvs += m.positions.map { SIMD2($0.x + $0.z, $0.y) }
+        var indices: [UInt32] = []
+        indices.reserveCapacity(m.triangles.count * 3)
+        for t in m.triangles { indices += [base + t.x, base + t.y, base + t.z] }
+        if let i = surfaces.firstIndex(where: { $0.name == name }) {
+            surfaces[i].indices += indices
+        } else {
+            surfaces.append(Surface(name: name, indices: indices))
+        }
+    }
+}
+
+// MARK: What an agent is told
+
+extension ModelerRead {
+    /// A sculpt as an agent reads it.
+    public struct Sculpt: Encodable, Hashable, Sendable {
+        public var id: Int
+        /// How many balls its skeleton was given (before the mirror); nil
+        /// for one made without a skeleton.
+        public var balls: Int?
+        public var mirror: Bool?
+        /// The balls as given, while there are few enough to list.
+        public var skeleton: [Ball]?
+        public var detail: Double
+        public var triangles: Int
+        public var points: Int
+        public var closed: Bool
+        /// The smallest corner of any triangle, degrees.
+        public var smallestAngle: Double
+        public var volume: Double
+        public var bounds: Bounds
+
+        public struct Ball: Encodable, Hashable, Sendable {
+            public var at: [Double]
+            public var radius: Double
+            public var from: Int?
+        }
+    }
+
+    static func sculpts(_ body: ModelerBody) -> [Sculpt]? {
+        let ids = (body.sculpts ?? [:]).keys.sorted()
+        guard !ids.isEmpty else { return nil }
+        return ids.compactMap { id in
+            guard let s = body.sculpts?[id] else { return nil }
+            let q = s.mesh.quality
+            let (lo, hi) = s.mesh.bounds ?? (.zero, .zero)
+            let few = (s.skeleton?.balls.count ?? 0) <= 60
+            return Sculpt(id: id, balls: s.skeleton?.balls.count, mirror: s.skeleton?.mirror,
+                          skeleton: few ? s.skeleton?.balls.map { Sculpt.Ball(at: triple($0.center), radius: rounded($0.radius), from: $0.parent) } : nil,
+                          detail: rounded(s.detail), triangles: s.mesh.triangles.count, points: s.mesh.positions.count,
+                          closed: q.closed, smallestAngle: (q.smallestAngle * 10).rounded() / 10, volume: rounded(q.volume),
+                          bounds: Bounds(min: triple(lo), max: triple(hi)))
+        }
+    }
+}

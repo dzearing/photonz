@@ -337,6 +337,11 @@ extension ModelerBody {
             }
             for t in m.triangles { mesh.triangle("Cage\(id)", ids[t.0], ids[t.1], ids[t.2]) }
         }
+        // Sculpts, one named surface each ("Sculpt<id>"), shaded smooth.
+        for id in (sculpts ?? [:]).keys.sorted() {
+            guard let m = sculpts?[id]?.mesh else { continue }
+            mesh.append("Sculpt\(id)", m)
+        }
         // Surfaces made from curves, one named surface each ("Surface<id>"),
         // lit by the surface's own facing.
         for (id, m) in skinMeshes(detail: sweepDetail ?? detail) where !apart.contains(id) {

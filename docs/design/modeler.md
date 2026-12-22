@@ -475,6 +475,35 @@ body's own. `ModelerFinish*.swift`, `ModelerSheet.swift`,
 * **Gotcha, wear.** Smudges fade by how many pixels they cover; a 14 mm smudge
   seven pixels wide tears every highlight on a thing as big as a car.
 
+## Sculpts: a skeleton of balls skinned into a mesh (slice 1 built 2026-12-21)
+
+The organic half of the modeler (task `sculpt-organic-forms-sketch-a-creature-from-a-sk`).
+A sculpt is a plain closed triangle mesh kept in the body beside faces, sweeps
+and cages (`ModelerBody.sculpts`, `ModelerBody+Sculpt.swift`), drawn as one
+surface `Sculpt<id>` with smooth normals, so parts, materials, the real-light
+renderer and the modelling view take it with no code of their own.
+
+- **Skeleton** (`SculptSkeleton.swift`): balls in a tree, each grown from an
+  earlier one; mirrored across x = 0 by default (a ball on the middle is
+  shared). The skin is the union of tapered capsules (Quilez's round cone,
+  exact) blended with a polynomial smooth minimum whose reach is half the
+  thinner end, so a thin limb gets a small fillet and never swells.
+- **Meshing** (`SculptSkinMesher.swift`): the field sampled on a grid one
+  detail apart, only near each capsule; surface nets with one point per
+  sheet of skin in a cell (a checkerboard face settled by its mean, the same
+  number from both sides), so the mesh is always manifold; then flips, area
+  weighted tangential relaxing and projection back onto the field. Measured:
+  closed, no corner under 15 degrees (20 to 37 in the tests), edges within
+  0.2x to 2x the detail. A skin that will not close is retried finer, then
+  refused in a sentence.
+- **Storage** (`SculptMesh.swift`): packed float and index bytes in base64
+  inside the body's JSON; hashing reads counts and a sample, equality is
+  exact.
+- **Next slices**: brushes with dynamic detail (split and collapse inside the
+  brush), whole-object Remesh and turning any part into a sculpt, Metal for
+  500k triangles at 60 fps, then the modelling view's skeleton tool and
+  brushes, planned in the mock first.
+
 ## Not yet (in order)
 
 1. ~~Store + layer, agent tool~~ (done, above). Still to add there: the

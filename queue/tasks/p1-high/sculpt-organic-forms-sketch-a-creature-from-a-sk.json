@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T01:04:06.401Z",
+  "updated": "2026-12-22T02:55:09.620Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults.",
@@ -33,6 +33,48 @@
     {
       "t": "2026-12-22T01:04:06.399Z",
       "note": "seq 105 -> 0.002"
+    },
+    {
+      "t": "2026-12-22T01:21:29.569Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-22T01:23:44.447Z",
+      "note": "Plan: split into slices, each shipped on its own. Slice 1 (this run): ball skeleton (balls with a parent each, mirrored across x=0 by default) turned into one closed even skin (smooth union of tapered capsules as a distance field, meshed by surface nets, then edge flips, tangential relaxing and projection back onto the field, measured smallest angle), kept in the model's body beside smooth cages as a 'Sculpt<id>' surface so it is a part like any other (parts, material, real light, parts list), agent steps skeleton/reskin in model_solid, the answer reports triangles, bounds, volume, smallest angle; skill recipes/modeling-sculpt.md + model-eval brief. Slice 2: brushes (draw, clay, inflate, smooth, flatten, pinch, crease, grab, snake hook) as agent stroke steps + dynamic detail (split/collapse in the brush). Slice 3: whole Remesh + turning any part into a sculpt + Metal speed to 500k. Slice 4: the modelling view's skeleton tool and brushes, planned in the mock first, the walk, the creature showcase."
+    },
+    {
+      "t": "2026-12-22T01:23:44.526Z",
+      "note": "Adversarial review before building: (1) a first-time person has no idea what a 'skeleton of balls' is: the view must show the skin live while balls are placed (slice 4), and the agent answer must say what was made in plain numbers. (2) A ZBrush/Nomad user expects Shift to smooth, X symmetry on by default, a stroke as one undo, and a reskin to be possible only before sculpting (Nomad warns, ZBrush's adaptive skin is a preview until made): reskinning a sculpted skin will discard strokes, so it is refused once strokes exist unless asked to. (3) The body is stored as JSON: a 500k triangle mesh as JSON numbers would be tens of MB, so the sculpt mesh is stored as packed float and index bytes in base64. (4) ModelerBody is Hashable and compared on every edit: hashing 500k points each time is too slow, so the sculpt mesh hashes counts and a sample (equality stays exact). (5) Mirror: a ball on the middle plane is shared, not doubled, or the join pinches."
+    },
+    {
+      "t": "2026-12-22T02:54:56.086Z",
+      "note": "Slice 1 landed: skeleton of balls (SculptSkeleton.swift) skinned into one closed even mesh (SculptSkinMesher.swift: blended tapered capsules, surface nets with one point per sheet, flips, relaxing, projection), kept in the body as Sculpt<id> (ModelerBody+Sculpt.swift, packed bytes in SculptMesh.swift), model_solid steps skeleton/sculpt/mirror/detail (SculptAgent.swift), answer's sculpts (balls, triangles, closed, smallestAngle, volume, bounds). Measured in tests: sphere 37 deg smallest corner, bent limb 31, mirrored creature 26, 8 seeded random skeletons >= 20.9, all closed and one piece; edges 0.2x to 2x detail."
+    },
+    {
+      "t": "2026-12-22T02:54:56.168Z",
+      "note": "Found by the eval and fixed: the first fresh-agent run skinned a cub whose 1 cm nose at 5 mm detail came out with 2 tangled edges and a 4 deg corner (surface nets share one point between two sheets where a cell face is a checkerboard). Now one point per sheet, settled by the face's mean from both sides; a skin that still will not close is retried finer, then refused in a sentence. Regression test thinBallStaysClosed uses the agent's own skeleton."
+    },
+    {
+      "t": "2026-12-22T02:54:56.252Z",
+      "note": "Skill: recipes/modeling-sculpt.md, linked from modeling.md and SKILL.md; whole-skill budget raised 124,000 -> 126,500 for this new kind of work (AgentSkillCoverage.swift says why). Brief toy-bear-cub-sculpted PASSES from the skill alone: 30.0 x 40.0 cm, 46,864 triangles, smallest corner 27.6, 19 calls, $0.68 (.model-eval/sculpt). measure.mjs keeps a moved part's sculpt facts."
+    },
+    {
+      "t": "2026-12-22T02:54:56.331Z",
+      "note": "Chose a blend reach of half the thinner ball over a fixed one because a thin limb then gets a small fillet and never swells; cost: a slight bulge on the outside of straight runs (in the audit's rough). Chose mirror across x = 0 on by default, as sculpting apps do. Chose to list the four new step keys in ModelerReach.owed (naming this task) over hiding ModelerReachTests: a new test fails the moment this task is closed while a person still cannot reach skeletons in the window."
+    },
+    {
+      "t": "2026-12-22T02:54:56.413Z",
+      "note": "Left rough, all owed by later slices of THIS task, not filed separately: no hand skeleton tool (slice 4, mock first); no brushes, dynamic detail, Remesh, part-to-sculpt (slices 2, 3); modelling view cannot pick points on a sculpt; one detail size for the whole skin (a small nose makes the whole cub fine). Audit: queue/audits/2026-12-21-sculpt-skeleton-skin.json."
+    },
+    {
+      "t": "2026-12-22T02:54:56.496Z",
+      "note": "owns no walks; the ones it names are examples"
+    },
+    {
+      "t": "2026-12-22T02:55:09.619Z",
+      "note": "Slice 1 of 4 shipped (ball skeleton skinned into one even surface, agent steps, skill, eval brief passing); brushes with dynamic detail, Remesh and part-to-sculpt, the 500k speed bar, and the modelling view's skeleton tool and brushes (mock first) are still open, so the task stays open."
     }
-  ]
+  ],
+  "started": "2026-12-22T01:21:29.568Z",
+  "walks": []
 }

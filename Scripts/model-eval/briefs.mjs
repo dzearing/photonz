@@ -927,4 +927,27 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'toy-bear-cub-sculpted',
+    nouns: ['bear'],
+    ask: 'Sculpt a soft toy bear cub standing on all fours as one organic piece, not built from boxes: about 30 cm tall to the top of its head, about 40 cm long from nose to tail along z, facing +z, with four legs whose paws stand on the ground, a round head, two round ears and a stub of a tail. It should be the same on its left and right.',
+    measure(parts) {
+      // The skin's facts from the sculpt, its size from its part's box
+      // (a part moved after it was sculpted keeps its skin).
+      const holder = parts.find(p => (p.body.sculpts || []).length) || null;
+      const s = holder ? { ...holder.body.sculpts[0], bounds: holder.body.bounds } : null;
+      const ext = s ? [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]) : null;
+      return {
+        error: ext ? Math.max(rel(ext[1], 0.3), rel(ext[2], 0.4)) : null,
+        checks: [
+          { name: 'sculpted from a skeleton of balls', pass: !!s && (s.balls || 0) >= 6, detail: s ? `${s.balls} balls, ${s.triangles} triangles` : 'no sculpt' },
+          { name: 'one closed, even skin', pass: !!s && s.closed && s.smallestAngle >= 15 && s.volume > 0, detail: s ? `closed ${s.closed}, smallest angle ${s.smallestAngle}, volume ${s.volume}` : 'no sculpt' },
+          { name: 'about 30 cm tall', pass: !!ext && rel(ext[1], 0.3) <= 0.12, detail: ext ? `${(ext[1] * 100).toFixed(1)} cm` : '-' },
+          { name: 'about 40 cm nose to tail along z', pass: !!ext && rel(ext[2], 0.4) <= 0.15, detail: ext ? `${(ext[2] * 100).toFixed(1)} cm` : '-' },
+          { name: 'stands on the ground', pass: !!s && Math.abs(s.bounds.min[1]) <= 0.01, detail: s ? `lowest y ${s.bounds.min[1]}` : '-' },
+          { name: 'the same left and right', pass: !!s && s.mirror !== false && Math.abs(s.bounds.min[0] + s.bounds.max[0]) <= 0.01, detail: s ? `x ${s.bounds.min[0]} to ${s.bounds.max[0]}` : '-' },
+        ],
+      };
+    },
+  },
 ];

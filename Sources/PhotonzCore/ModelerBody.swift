@@ -59,6 +59,9 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// Surfaces made from drawn curves (`ModelerSkin`), kept as the curves
     /// they were made from; nil is none.
     public internal(set) var skins: [Int: ModelerSkin]?
+    /// Sculpted surfaces: plain closed meshes, each with the skeleton of
+    /// balls it was skinned from (`ModelerBody+Sculpt.swift`); nil is none.
+    public internal(set) var sculpts: [Int: ModelerSculpt]?
     /// Surfaces sewn together along the curves they share, by the join's id;
     /// nil is none.
     public internal(set) var skinJoins: [Int: [Int]]?
@@ -90,12 +93,14 @@ public struct ModelerBody: Hashable, Codable, Sendable {
     /// model the view holds until its first face, since there is nothing to
     /// draw on the picture yet.
     public var holdsOnlyLines: Bool {
-        faces.isEmpty && (sweeps ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty && (paths != nil || !wires.isEmpty)
+        faces.isEmpty && (sweeps ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty && (sculpts ?? [:]).isEmpty
+            && (paths != nil || !wires.isEmpty)
     }
 
     /// Nothing at all in it, every line deleted included.
     public var isBlank: Bool {
         faces.isEmpty && edges.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty
+            && (sculpts ?? [:]).isEmpty
     }
 
     /// Two points closer than this are the same point (metres).
@@ -1404,7 +1409,7 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             guard !finished.contains(entry.0) else { return sum }
             guard m.closed || (sweeps?[entry.0]?.capped ?? true) else { return sum }
             return sum + m.triangles.reduce(0) { $0 + m.positions[$1.0].dot(m.positions[$1.1].cross(m.positions[$1.2])) / 6 }
-        } + cageVolume(leavingOut: finished) + skinVolume(detail: detail, leavingOut: finished)
+        } + cageVolume(leavingOut: finished) + skinVolume(detail: detail, leavingOut: finished) + sculptVolume
     }
 
     /// A face's area.

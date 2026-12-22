@@ -7,6 +7,7 @@ Read this page first, then only the one deeper file the object needs.
 | --- | --- |
 | Flat faces and straight edges: boxes, walls, openings cut through, rows of copies, roofs, rounded or bevelled edges | `recipes/modeling-hard-surface.md` |
 | One soft rounded body you shape by pulling points: a handheld device, a pebble, a bottle | `recipes/modeling-smooth.md` |
+| Organic, grown forms: a creature, a hand, a gourd, roughed out as a skeleton of balls | `recipes/modeling-sculpt.md` |
 | Panels that follow lines you draw: a vehicle's body, a fairing, a moulded shell, a patch between curves | `recipes/modeling-surfaces.md` |
 | A profile carried along a line: trims round an opening, rails, pipes, coils, a lathe-turned body, one shape turning into another | `recipes/modeling-sweeps.md` |
 | A real object you have drawings or photos of | `recipes/modeling-reference.md` |
