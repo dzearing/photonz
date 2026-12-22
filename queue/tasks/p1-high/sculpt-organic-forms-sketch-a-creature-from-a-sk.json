@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T15:27:39.622Z",
+  "updated": "2026-12-22T16:29:37.126Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -221,6 +221,26 @@
     {
       "t": "2026-12-22T15:27:39.621Z",
       "note": "USER intake 2026-12-22: a follow-on task, sculpt-a-dragon-that-holds-up-beside-professiona, takes sculpting to professional ZBrush dragon detail and starts when this one lands. Nothing here changes: finish masks, slicing, stamps, regions and insert, and keep this task's showcase small and charming. Stamps will be used there to lay thousands of overlapping scales, so build them to run along a stroke with size and angle variation."
+    },
+    {
+      "t": "2026-12-22T16:29:36.714Z",
+      "note": "Films of slice 6, on the Reels page: 'Sculpt mask and slice 1: a breastplate lifted off an owl (draft 1)' and 'Sculpt mask and slice 2: ears lassoed off, the base cut with a curve (draft 1)'. Sheets: queue/audits/2026-12-22-sculpt-mask-slice-film-1-sheet.png and -film-2-sheet.png. Audit: queue/audits/2026-12-22-sculpt-mask-slice.json."
+    },
+    {
+      "t": "2026-12-22T16:29:36.793Z",
+      "note": "Chose keys M for Mask and L for Lasso Slice (Shift L for Line, then Curve) over new letters because Blender and Photoshop hands know them. Chose a mask that never adds up and stays after Extract over a building one because its edge is what Extract cuts along. Chose the smaller side as the one a slice takes, shown red, Option for the other, over asking because it is right most of the time. Chose a slice that cuts only the sculpt in hand over every part under the red because the brushes work that way."
+    },
+    {
+      "t": "2026-12-22T16:29:36.889Z",
+      "note": "Chose crisp shading at edges of 50 degrees or more over one smooth shade because cut rims showed dark teeth in the agent's picture and looked melted in the view. Chose to have the model eval ask the app about untouched parts over loosening the brief because a correct helmet was scored wrong. Skill budget 128,500 to 129,800 for the new steps."
+    },
+    {
+      "t": "2026-12-22T16:29:36.973Z",
+      "note": "Checks for slice 6: Scripts/test.sh green locally before 27c327576 (20,346 tests, 3 known issues) on the third run of the same code; the first run lost two graphics tests (a part seen through under a spot light, a moving model's memory) while films were being encoded, both green alone and in the next two runs; the second lost ModelerFuzzTests slice 6, the known random miss. Agent brief guard-bust-with-helmet passes. Walk modeler-sculpt-by-hand-walk passes on the final build. Not checked by GitHub: main's CI was already red."
+    },
+    {
+      "t": "2026-12-22T16:29:37.125Z",
+      "note": "Slice 6 of 7 shipped (e9979c6b9, 27c327576): Mask with Invert, Blur and Clear, Extract, Lasso, Line and Curve Slice, for a person and an agent, two films, audit 2026-12-22-sculpt-mask-slice. Open for slice 7: the showcase creature and its films; regions, stamps and Insert; a fresh judge matching the brush marks (4 groups, 13 of 17 marks) and redrawing failures; the layer thumbnail cutting off a creature's head; the view angle after Done; Grab going lumpy past 3.5 radii."
     }
   ],
   "started": "2026-12-22T13:22:10.466Z",

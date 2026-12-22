@@ -26597,3 +26597,14 @@
 {"t":"2026-12-22T13:21:55.391Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T13:21:55.442Z","ev":"triage","summary":"0 merged, 1 moved p1 to p2, 1 narrowed, 2 given a new check, 2 given findings, 0 filed, 0 reset; 168 open before and after; two thirds of cancelled GitHub runs traced to record-only pushes"}
 {"t":"2026-12-22T13:21:55.469Z","ev":"digest","file":"2026-12-22.md"}
+{"t":"2026-12-22T13:22:10.472Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
+{"t":"2026-12-22T13:26:22.984Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T15:27:39.388Z","ev":"task_created","id":"sculpt-a-dragon-that-holds-up-beside-professiona","priority":"p1-high","title":"Sculpt a dragon that holds up beside professional ZBrush work, and close every gap that stops us getting there"}
+{"t":"2026-12-22T15:27:39.527Z","ev":"task_resequenced","id":"sculpt-a-dragon-that-holds-up-beside-professiona","from":85,"to":10.5}
+{"t":"2026-12-22T15:27:39.623Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T16:29:36.716Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T16:29:36.795Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T16:29:36.891Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T16:29:36.975Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T16:29:37.053Z","ev":"task_note","id":"a-shape-drawn-across-a-face-edge-always-lands-th"}
+{"t":"2026-12-22T16:29:37.127Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Slice 6 of 7 shipped (e9979c6b9, 27c327576): Mask with Invert, Blur and Clear, Extract, Lasso, Line and Curve Slice, for a person and an agent, two films, audit 2026-12-22-sculpt-mask-slice. Open for slice 7: the showcase creature and its films; regions, stamps and Insert; a fresh judge matching the brush marks (4 groups, 13 of 17 marks) and redrawing failures; the layer thumbnail cutting off a creature's head; the view angle after Done; Grab going lumpy past 3.5 radii."}
