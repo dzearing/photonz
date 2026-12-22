@@ -97,6 +97,13 @@ public struct ModelerBody: Hashable, Codable, Sendable {
             && (paths != nil || !wires.isEmpty)
     }
 
+    /// Whether it holds anything drawn as a surface: a face, a sweep, a
+    /// smooth object, a surface through curves or a sculpt. A part that is
+    /// only a sculpt has no face and is drawn all the same.
+    public var holdsSurfaces: Bool {
+        !faces.isEmpty || !(sweeps ?? [:]).isEmpty || !(cages ?? [:]).isEmpty || !(skins ?? [:]).isEmpty || !(sculpts ?? [:]).isEmpty
+    }
+
     /// Nothing at all in it, every line deleted included.
     public var isBlank: Bool {
         faces.isEmpty && edges.isEmpty && (sweeps ?? [:]).isEmpty && (paths ?? [:]).isEmpty && (cages ?? [:]).isEmpty && (skins ?? [:]).isEmpty

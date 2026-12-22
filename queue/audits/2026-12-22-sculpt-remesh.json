@@ -1,0 +1,30 @@
+{
+  "feature": "Sculpt organic forms, slice 3: Remesh, any part into a sculpt, speed",
+  "epic": "modeler-3d",
+  "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "summary": "An agent can now make a whole part into one even sculpt in one step: a pushed box, a smooth object, overlapping balls, or a hard block pushed into a soft body all come out as one closed surface to keep sculpting, with what was buried inside gone. A model that is only a sculpt now shows in the modelling view (it showed nothing before).",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures and the film come from a throwaway walk on the probe (a block and a ball in one part, Remesh, four snake hook strokes, a crease, the view turned). Film plan: for you, to see Remesh join a hard and a soft piece and the result take brushes at once; a real recording of the modelling view, no pointer because an agent drives it (the hand tools are slice 4). Speed read with Scripts/perf/sculpt-bench.sh on an optimized build of the sculpt files: Remesh of 499,848 triangles to 652,112 in 0.75 s (bar 2 s); a brush dab on that sculpt 2.7 ms (a frame is 16 ms). The agent picture is from model eval brief toy-mushroom-remeshed, built by a fresh agent from the skill alone (PASS: 16.0 cm, one closed sculpt, smallest corner 18.5 degrees, 17 calls, $0.69).",
+  "switched": {},
+  "try": [
+    { "do": "Ask an agent for a box with a ball sitting half sunk into its top, both in one part.", "shot": "2026-12-22-sculpt-remesh-1-two-pieces-sc.png" },
+    { "do": "Ask it to remesh the part into one sculpt, then pull two horns out of the ball and crease a mouth.", "shot": "2026-12-22-sculpt-remesh-2-horned-sc.png" },
+    { "do": "Watch the film on the Reels page: Sculpt: a hard block and a soft ball remeshed into one, then horns pulled out.", "shot": "2026-12-22-sculpt-remesh-film-sheet.png" },
+    { "do": "Ask for a toy mushroom with a straight round stem and a soft cap joined as one piece, with a groove under the cap.", "shot": "2026-12-22-sculpt-remesh-3-agent-mushroom-iso.png" },
+    { "do": "Choose Layer > Model a Solid on a model that is only a sculpt: it is drawn in the modelling view.", "shot": "2026-12-22-sculpt-only-part-drawn-sc.png" },
+    { "do": "Open the model panel's Surface menu on a sculpted model: it reads Sculpt, not a long number." }
+  ],
+  "evaluate": [
+    "Is rounding a box's sharp edges to about the detail size what you expect from Remesh, or should hard edges stay sharp?",
+    "Should Remesh keep the ball skeleton so the balls can still be moved, or is losing it (as ZBrush does) right?",
+    "Does the film show what Remesh does clearly enough, or does it need the triangles drawn (wireframe) to see the join?",
+    "Next: the brushes and the skeleton tool in the modelling view by hand (slice 4), or more brushes first?"
+  ],
+  "rough": [
+    "No mock covers this surface yet: Remesh as a command and the sculpt brushes in the modelling view are planned in the mock in slice 4 of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "A person cannot remesh by hand yet, only an agent can: slice 4 of sculpt-organic-forms-sketch-a-creature-from-a-sk gives it a command.",
+    "Wireframe shows nothing of a sculpt (it draws a model's edges, and a sculpt has none), so the film cannot show the triangles being remade: owed by the task's own video 4 (wireframe on), sculpt-organic-forms-sketch-a-creature-from-a-sk slice 4.",
+    "Speed is measured on the sculpt code alone, not yet as frame times of a live stroke in the window, and opening a stroke on 650,000 triangles costs about 0.2 s once a stroke: slice 4 of sculpt-organic-forms-sketch-a-creature-from-a-sk keeps the sculpt open between strokes and measures frames in the view.",
+    "A part cannot yet be merged into a sculpt that lives in another part: build both in one part, then remesh.",
+    "A sculpt in the modelling view cannot be clicked to pick it (only its part, through the layers list)."
+  ]
+}

@@ -60,6 +60,10 @@ public enum ModelerSculptStep: Hashable, Sendable {
     case skeleton([SculptBall], mirror: Bool?, detail: Double?, on: ModelerSculptTarget?)
     /// A brush stroke laid on a sculpt.
     case stroke(SculptStroke, on: ModelerSculptTarget)
+    /// Everything solid in the part (faces, smooth objects, sculpts) made
+    /// into one evenly meshed sculpt at `detail` (nil: the finest sculpt's
+    /// own, or about 40,000 triangles' worth).
+    case remesh(detail: Double?)
 }
 
 /// Which sculpt a step works on.
@@ -134,6 +138,8 @@ extension ModelerBody {
                 s.strokes = (s.strokes ?? 0) + 1
                 sculpts?[id] = s
                 return id
+            case .remesh(let detail):
+                return try remesh(detail: detail)
             }
         } catch let e as SculptError {
             throw ModelerStepFailure(step: 0, words: e.description + ".")

@@ -143,6 +143,8 @@ public enum ModelerReach {
         "falloff": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
         "symmetry": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
         "pressure": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        // Slice 3: Remesh; slice 4 gives it a command in the modelling view.
+        "remesh": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
     ]
 
     /// arrange's words, on parts and groups.

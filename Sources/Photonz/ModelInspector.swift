@@ -29,12 +29,12 @@ struct ModelInspector: View {
             VStack(alignment: .leading, spacing: 2) {
                 if !model.materials.isEmpty {
                     VideoKit.DropdownRow(
-                        label: "Surface", value: surface ?? Self.allSurfaces,
+                        label: "Surface", value: surface.map { ModelSurfaceLabel.label($0, in: model.materials) } ?? Self.allSurfaces,
                         choices: (Experiments.shared.naturalMaterialsEnabled
                                   ? [.item(Self.allSurfaces, isOn: surface == nil) { chosenSurface = Self.allSurfaces },
                                      .divider] : [])
                             + model.materials.map { name in
-                                .item(name, isOn: name == surface) { chosenSurface = name }
+                                .item(ModelSurfaceLabel.label(name, in: model.materials), isOn: name == surface) { chosenSurface = name }
                             }
                             // A solid box's faces, which take words as well.
                             + (model.faceNames.isEmpty ? [] : [.divider])

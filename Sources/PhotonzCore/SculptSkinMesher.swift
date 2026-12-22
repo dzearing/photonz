@@ -251,79 +251,123 @@ struct SculptEvenMesh {
     /// never folds the surface, never makes an edge that is already there and
     /// never leaves a point with fewer than three triangles.
     mutating func flipThin() {
-        var edgeTris: [UInt64: SIMD2<Int32>] = [:]
-        edgeTris.reserveCapacity(triangles.count * 3 / 2)
-        var valence = [Int32](repeating: 0, count: positions.count)
-        func note(_ t: Int) {
+        let nt = triangles.count, nv = positions.count
+        @inline(__always) func corner(_ t: Int, _ k: Int) -> UInt32 {
             let tri = triangles[t]
-            for (a, b) in [(tri.x, tri.y), (tri.y, tri.z), (tri.z, tri.x)] {
-                let k = Self.key(a, b)
-                if var two = edgeTris[k] {
-                    if two.x == Int32(t) || two.y == Int32(t) { continue }
-                    two.y = Int32(t)
-                    edgeTris[k] = two
-                } else {
-                    edgeTris[k] = SIMD2(Int32(t), -1)
+            return k == 0 ? tri.x : k == 1 ? tri.y : tri.z
+        }
+        // Half-edge h = 3t + k runs from corner k of triangle t to corner
+        // k + 1; its twin runs the other way in the triangle across. Found
+        // through the half-edges leaving each point.
+        var first = [Int32](repeating: 0, count: nv + 1)
+        for t in triangles {
+            first[Int(t.x) + 1] += 1
+            first[Int(t.y) + 1] += 1
+            first[Int(t.z) + 1] += 1
+        }
+        for v in 0..<nv { first[v + 1] += first[v] }
+        var fill = first
+        var leaving = [Int32](repeating: 0, count: nt * 3)
+        for h in 0..<(nt * 3) {
+            let a = Int(corner(h / 3, h % 3))
+            leaving[Int(fill[a])] = Int32(h)
+            fill[a] += 1
+        }
+        var valence = [Int32](repeating: 0, count: nv)
+        for v in 0..<nv { valence[v] = first[v + 1] - first[v] }
+        var twin = [Int32](repeating: -1, count: nt * 3)
+        for h in 0..<(nt * 3) {
+            let a = corner(h / 3, h % 3), b = corner(h / 3, (h % 3 + 1) % 3)
+            var found: Int32 = -1, many = false
+            for m in Int(first[Int(b)])..<Int(first[Int(b) + 1]) {
+                let g = Int(leaving[m])
+                if corner(g / 3, (g % 3 + 1) % 3) == a {
+                    if found >= 0 { many = true }
+                    found = Int32(g)
                 }
             }
+            // An edge walked twice the same way, or by more than two
+            // triangles, is left alone.
+            if !many { twin[h] = found }
         }
-        for t in triangles.indices { note(t) }
-        for t in triangles { valence[Int(t.x)] += 1; valence[Int(t.y)] += 1; valence[Int(t.z)] += 1 }
-
+        @inline(__always) func next(_ h: Int) -> Int { h - h % 3 + (h % 3 + 1) % 3 }
+        /// Whether a and b are already joined by an edge: the half-edges
+        /// round a, turned through, starting from `h`, one that leaves a.
+        func joined(_ h: Int, _ b: UInt32) -> Bool {
+            var g = h
+            for _ in 0..<64 {
+                if corner(g / 3, (g % 3 + 1) % 3) == b { return true }
+                // The half-edge coming into a in g's triangle, then across.
+                let into = next(next(g))
+                let across = twin[into]
+                guard across >= 0 else { break }
+                g = Int(across)
+                if g == h { return false }
+            }
+            // An open or tangled ring: look the slow way.
+            for t in 0..<nt {
+                let tri = triangles[t]
+                let a = corner(h / 3, h % 3)
+                if (tri.x == a || tri.y == a || tri.z == a) && (tri.x == b || tri.y == b || tri.z == b) { return true }
+            }
+            return false
+        }
+        /// The largest cosine of any corner of a, b, c (the smallest corner
+        /// has the largest cosine).
+        func worst(_ a: UInt32, _ b: UInt32, _ c: UInt32) -> Double {
+            let pa = positions[Int(a)], pb = positions[Int(b)], pc = positions[Int(c)]
+            let ab = pb - pa, ac = pc - pa, bc = pc - pb
+            let lab = ab.length, lac = ac.length, lbc = bc.length
+            guard lab > 0, lac > 0, lbc > 0 else { return 1 }
+            let ca = ab.dot(ac) / (lab * lac)
+            let cb = -ab.dot(bc) / (lab * lbc)
+            let cc = ac.dot(bc) / (lac * lbc)
+            return max(ca, cb, cc)
+        }
         for _ in 0..<4 {
             var flipped = 0
-            for k in Array(edgeTris.keys) {
-                guard let two = edgeTris[k], two.y >= 0 else { continue }
-                let a = UInt32(k >> 32), b = UInt32(k & 0xFFFF_FFFF)
-                let t0 = Int(two.x), t1 = Int(two.y)
-                guard let c = other(triangles[t0], a, b), let d = other(triangles[t1], a, b) else { continue }
-                guard c != d, edgeTris[Self.key(c, d)] == nil, valence[Int(a)] > 3, valence[Int(b)] > 3 else { continue }
-                let before = min(smallestCorner(a, b, c), smallestCorner(a, b, d))
-                let after = min(smallestCorner(c, d, a), smallestCorner(c, d, b))
-                guard after > before + 1e-3 else { continue }
-                // Which way round each triangle walks: keep the old sense.
-                let n0 = normal(triangles[t0].x, triangles[t0].y, triangles[t0].z)
-                let n1 = normal(triangles[t1].x, triangles[t1].y, triangles[t1].z)
+            for h in 0..<(nt * 3) {
+                let g = Int(twin[h])
+                guard g > h else { continue }
+                let t0 = h / 3, t1 = g / 3
+                let p = corner(t0, h % 3), q = corner(t0, (h % 3 + 1) % 3), c = corner(t0, (h % 3 + 2) % 3)
+                let d = corner(t1, (g % 3 + 2) % 3)
+                guard c != d, valence[Int(p)] > 3, valence[Int(q)] > 3 else { continue }
+                let before = max(worst(p, q, c), worst(q, p, d))
+                let after = max(worst(c, p, d), worst(d, q, c))
+                guard after < before - 1e-6 else { continue }
+                let n0 = normal(p, q, c), n1 = normal(q, p, d)
                 guard n0.dot(n1) > 0.5 * n0.length * n1.length else { continue }
-                // Triangle t0 walks a to b (rotated so it reads a, b, c) or b to a.
-                let forward = walks(triangles[t0], a, b)
-                let (p, q) = forward ? (a, b) : (b, a)
-                // t0 = (p, q, c), t1 = (q, p, d); after: (c, p, d) and (d, q, c).
-                let new0 = SIMD3(c, p, d), new1 = SIMD3(d, q, c)
-                let m0 = normal(new0.x, new0.y, new0.z), m1 = normal(new1.x, new1.y, new1.z)
+                let m0 = normal(c, p, d), m1 = normal(d, q, c)
                 let avg = n0 + n1
                 guard m0.dot(avg) > 0, m1.dot(avg) > 0 else { continue }
-                triangles[t0] = new0
-                triangles[t1] = new1
-                edgeTris[k] = nil
-                edgeTris[Self.key(c, d)] = SIMD2(Int32(t0), Int32(t1))
-                // p-d moved from t1 to t0; q-c moved from t0 to t1.
-                replace(&edgeTris, Self.key(p, d), Int32(t1), Int32(t0))
-                replace(&edgeTris, Self.key(q, c), Int32(t0), Int32(t1))
-                valence[Int(a)] -= 1
-                valence[Int(b)] -= 1
+                // c -> p leaves c in t0: turn round c from there.
+                let cp = 3 * t0 + (h % 3 + 2) % 3
+                guard !joined(cp, d) else { continue }
+                let qc = 3 * t0 + (h % 3 + 1) % 3
+                let pd = 3 * t1 + (g % 3 + 1) % 3, dq = 3 * t1 + (g % 3 + 2) % 3
+                let tcp = twin[cp], tpd = twin[pd], tdq = twin[dq], tqc = twin[qc]
+                // After: t0 = (c, p, d), t1 = (d, q, c).
+                triangles[t0] = SIMD3(c, p, d)
+                triangles[t1] = SIMD3(d, q, c)
+                func link(_ a: Int, _ b: Int32) {
+                    twin[a] = b
+                    if b >= 0 { twin[Int(b)] = Int32(a) }
+                }
+                link(3 * t0, tcp)
+                link(3 * t0 + 1, tpd)
+                link(3 * t1, tdq)
+                link(3 * t1 + 1, tqc)
+                twin[3 * t0 + 2] = Int32(3 * t1 + 2)
+                twin[3 * t1 + 2] = Int32(3 * t0 + 2)
+                valence[Int(p)] -= 1
+                valence[Int(q)] -= 1
                 valence[Int(c)] += 1
                 valence[Int(d)] += 1
                 flipped += 1
             }
             if flipped == 0 { break }
         }
-    }
-
-    private func replace(_ map: inout [UInt64: SIMD2<Int32>], _ k: UInt64, _ from: Int32, _ to: Int32) {
-        guard var two = map[k] else { return }
-        if two.x == from { two.x = to } else if two.y == from { two.y = to }
-        map[k] = two
-    }
-
-    private func other(_ t: SIMD3<UInt32>, _ a: UInt32, _ b: UInt32) -> UInt32? {
-        for v in [t.x, t.y, t.z] where v != a && v != b { return v }
-        return nil
-    }
-
-    /// Whether the triangle walks from a straight to b.
-    private func walks(_ t: SIMD3<UInt32>, _ a: UInt32, _ b: UInt32) -> Bool {
-        (t.x == a && t.y == b) || (t.y == a && t.z == b) || (t.z == a && t.x == b)
     }
 
     /// Each point slid half way toward the middle of its neighbours, along

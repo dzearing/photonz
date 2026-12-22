@@ -72,3 +72,16 @@ Once the skin is right, stroke brushes along it, one step each:
   strokes away): get the balls right first.
 
 The answer's sculpts add `strokes` and `edges` [shortest, middle, longest].
+
+## Remesh
+
+`{"remesh": true, "detail": 0.005}` makes EVERYTHING in the part one
+closed, evenly meshed sculpt, as a voxel remesh does:
+
+- **Any part becomes a sculpt** (a pushed box, a smooth object); sharp
+  edges round to about the detail. Then stroke it.
+- **Pieces join**: overlapping sculpts, or a hard box pushed into a soft
+  body in the same part, become one surface; buried parts go.
+- **Evens a worn sculpt** after many strokes (the skeleton goes).
+- `detail` unsaid: the finest sculpt's, else about 40,000 triangles.
+  Closed solids only.

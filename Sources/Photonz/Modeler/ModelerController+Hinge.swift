@@ -40,7 +40,7 @@ extension ModelerController {
         let assembly = ModelerAssembly(loose: nil, tree: ModelerPartTree([node]), leaving: []) { ref in
             editor.storedModelerBody(ref)
         }
-        guard !assembly.body.faces.isEmpty || !(assembly.body.cages ?? [:]).isEmpty else {
+        guard assembly.body.holdsSurfaces else {
             say("\(node.name) has nothing to hinge on")
             return
         }

@@ -754,7 +754,7 @@ final class ModelerStage {
     private func drawSurroundings(_ look: ModelerViewport.Look, slot: Int, into holder: SCNNode) {
         guard let wanted = drawn[slot] else { return }
         drawPlants(wanted, look: look, slot: slot, into: holder)
-        guard let round = wanted.round, !round.faces.isEmpty || round.sweeps != nil else { return }
+        guard let round = wanted.round, round.holdsSurfaces else { return }
         if roundShape?.body != round { roundShape = (round, ModelerViewport.Shape(round)) }
         guard let cut = roundShape?.shape else { return }
         var roundLook = look

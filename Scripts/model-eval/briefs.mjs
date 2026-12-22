@@ -971,4 +971,26 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'toy-mushroom-remeshed',
+    nouns: ['mushroom'],
+    ask: 'Make a toy mushroom as ONE piece I can keep sculpting: a straight round stem 6 cm across and 10 cm tall with a flat bottom standing on the ground, and a soft domed cap about 16 cm across sitting on top of it, the stem and the cap joined into one surface with nothing left buried inside. Then press a groove all the way round the stem just under the cap.',
+    measure(parts) {
+      const holders = parts.filter(p => (p.body.sculpts || []).length);
+      const holder = holders[0] || null;
+      const s = holder ? { ...holder.body.sculpts[0], bounds: holder.body.bounds } : null;
+      const ext = s ? [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]) : null;
+      const left = faces(parts).length;
+      return {
+        error: ext ? rel(ext[0], 0.16) : null,
+        checks: [
+          { name: 'one sculpt holds the whole mushroom', pass: holders.length === 1 && (holder.body.sculpts || []).length === 1 && left === 0, detail: `${holders.length} parts with sculpts, ${left} hard faces left` },
+          { name: 'remeshed into one even, closed piece', pass: !!s && !s.balls && s.closed && s.smallestAngle >= 15 && s.volume > 0, detail: s ? `balls ${s.balls ?? 'none'}, closed ${s.closed}, smallest angle ${s.smallestAngle}` : 'no sculpt' },
+          { name: 'a groove pressed in after', pass: !!s && (s.strokes || 0) >= 1, detail: s ? `${s.strokes || 0} strokes` : '-' },
+          { name: 'about 16 cm across', pass: !!ext && rel(ext[0], 0.16) <= 0.15, detail: ext ? `${(ext[0] * 100).toFixed(1)} cm` : '-' },
+          { name: 'stands on the ground', pass: !!s && Math.abs(s.bounds.min[1]) <= 0.01, detail: s ? `lowest y ${s.bounds.min[1]}` : '-' },
+        ],
+      };
+    },
+  },
 ];

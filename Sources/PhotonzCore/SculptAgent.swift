@@ -21,6 +21,7 @@ extension AgentTools {
         ], "description": "Rough out an organic body (a creature, a hand, a vase, a gourd) as balls joined in a tree, metres, y up: each ball grows from an earlier one and the skin runs between them as a tapered tube, blended where tubes meet. One closed, evenly meshed skin is made at once (a sculpt). Mirrored across x = 0 unless \"mirror\": false, so give the middle and one side (x > 0): a ball at x = 0 is shared. \"detail\": the triangle size in metres (a quarter of the smallest ball unsaid). With \"sculpt\": a sculpt's id or last, its skeleton is replaced by this one and the skin made again. The answer's sculpts list each one's balls, triangles, smallest angle, bounds and volume."],
         "sculpt": ["type": ["integer", "string"], "description": "With skeleton: the sculpt (id or last) whose skin is made again from the new balls. With stroke: the sculpt it works on (last unsaid)."],
         "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres: draw raises a ridge (invert cuts a groove), clay builds flat layers, inflate swells, smooth evens bumps, flatten levels, pinch sharpens a line, crease cuts a sharp groove (invert a ridge), grab carries the surface at the first point along the rest, snakeHook pulls a horn or limb out along the path. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
+        "remesh": ["type": "boolean", "description": "true: everything in the part (boxes, pushed and smooth solids, sculpts) made into ONE closed, evenly meshed sculpt at \"detail\" (the finest sculpt's unsaid), as a voxel remesh does: overlapping pieces join, buried parts go, sharp edges round to about the detail. Turns any part into a sculpt to stroke, evens a sculpt whose strokes left long triangles, or merges a hard part into a soft one. Closed solids only."],
         "path": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3], "minItems": 1],
         "radius": ["type": "number", "exclusiveMinimum": 0],
         "strength": ["type": "number", "minimum": 0, "maximum": 1, "description": "0 to 1, 0.5 unsaid; grab and snakeHook always follow the path."],
@@ -35,6 +36,15 @@ extension AgentTools {
     /// A sculpt step; nil when `step` is some other step.
     static func sculptStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError>? {
         if step["stroke"] != nil { return strokeStep(step) }
+        if let raw = step["remesh"] {
+            guard raw.boolValue == true else { return .failure(AgentToolError("remesh is true: the whole part made into one even sculpt.")) }
+            var detail: Double?
+            if let d = step["detail"] {
+                guard let v = d.doubleValue, v > 0, v.isFinite else { return .failure(AgentToolError("detail is the triangle size in metres, above 0.")) }
+                detail = v
+            }
+            return .success(.sculpt(.remesh(detail: detail)))
+        }
         guard let raw = step["skeleton"] else { return nil }
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
         guard let list = raw.arrayValue, !list.isEmpty else {
