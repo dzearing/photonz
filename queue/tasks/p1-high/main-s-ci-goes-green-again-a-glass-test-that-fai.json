@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-21T22:19:38.597Z",
+  "updated": "2026-12-21T23:46:10.148Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).\n\nFolded 2026-12-21 from scripts-test-sh-takes-about-2-minutes-again-not: The full suite runs before every commit and CLAUDE.md promises about 2 minutes, but on 2026-12-16 a warm run took 622 s (89 s of build, then about 8.9 minutes of tests: 17,141 in the main run, 1,687, 419, 113 and 54 in the others). Dozens of suites each report about 455 s because they wait on the same contended pool the whole run. Find where the time went since 2026-10-30 (123 to 128 s for 14,756 tests) and bring a warm run back to about 2 minutes without dropping coverage. Found while timing the lean walk set (walk-testing-takes-minutes-not-hours-a-lean-set). The walk work added four quick tests; it did not cause this. Log of the run: suite phases print 'Test run with N tests ... passed after S seconds'.",
@@ -480,6 +480,10 @@
     {
       "t": "2026-12-21T22:19:38.596Z",
       "note": "run 50902256550 (f94783ebf): slice 1 failed LitStageFloorStandTests.swift:128 solidWordsStandTheFloorAtTheirOwnFoot (abs(gap(card)) < 0.003) after 302 s; slices 2 and 3 hit the 30 minute 'Run tests' timeout (slice 3 last in perf suites, slice 2 had tests taking 1149 s). Seen by the foliage-and-water runner, 2026-12-21."
+    },
+    {
+      "t": "2026-12-21T23:46:10.147Z",
+      "note": "Run 50912844750 (d540e620c), slice 3 of 3: 'Run tests' hit the 30 minute action timeout at 23:13:36, not a test failure. Tests were running 400-585 s each on the runner (aPhotoKeepsItsColourContrastAndSharpness 585 s, a sped-up clip 466 s), i.e. the slice was massively oversubscribed or the runner slow. Seen by the foliage runner, not chased."
     }
   ]
 }

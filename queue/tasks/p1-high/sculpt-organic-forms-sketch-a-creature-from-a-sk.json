@@ -1,0 +1,38 @@
+{
+  "id": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "title": "Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts",
+  "goal": "A person (or an agent) should be able to build organic things as easily as boxes: drop a chain of joined balls to rough out a body, limbs and head, turn that skeleton into one smooth skin in a click, then sculpt it with brushes. As a brush pulls the surface, the mesh adds and evens out points under the brush by itself, so detail never stretches into long thin triangles and there is no limit on how fine it gets. A sculpted part lives in the same model as drawn and pushed parts, so a creature can hold a machined sword.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 0.002,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-22T01:04:06.042Z",
+  "updated": "2026-12-22T01:04:06.401Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults.",
+  "acceptance": [
+    "Plan in the modelling mock first (docs/design/mocks, the modelling view page, coordinated with the-modelling-mock-plans-the-car-toolset-before): where the skeleton tool and the sculpt brushes live, kept to the modeler UX bar of few buttons. Study ZBrush (ZSpheres, DynaMesh, Sculptris Pro), Blender (skin modifier, dyntopo, voxel remesh) and Nomad Sculpt for how they behave, and copy no one's look or names.",
+    "Skeleton sketching: click to place a ball, drag from a ball to grow a child joint, drag a ball's edge to resize it, mirror across the middle by default. Preview shows the skin live. One command turns it into a closed, evenly meshed skin (no pinches at joints, measured: no triangle with an angle under 15 degrees at the joins). The skeleton is kept, so it can be edited again and reskinned before sculpting.",
+    "Brushes: draw (push or pull), clay, inflate, smooth, flatten, pinch, crease, grab or move, and snake hook (pulls out a horn or tentacle from the surface). Each has size, strength and falloff, symmetry on any axis, tablet pressure when present, and each stroke is one undo. Shift smooths, as in other sculpting apps.",
+    "Dynamic detail: as a stroke moves, the surface under the brush splits long edges and joins short ones to a detail size tied to brush size and zoom, so a snake hook pulled three body lengths keeps evenly sized triangles along its length (measured: edge length within 2x of target everywhere after the stroke). A whole-object Remesh (even voxel-style) evens everything and joins overlapping pieces into one.",
+    "Speed, measured on this Mac with frame times in the audit: a stroke holds 60 fps on a 500k triangle sculpt with dynamic detail on, and a Remesh of 500k triangles finishes under 2 seconds. Deformation and remeshing run on the GPU (Metal) where needed.",
+    "One model, both kinds: a sculpted part is a part like any other (parts list, move, hinge, component, material, keyed on a video, rendered by the real-light renderer with smooth shading). A sculpt can be started from any existing part (a box, a smooth cage) by turning it into sculpt mesh, and a hard part can be merged into a sculpt by Remesh.",
+    "Agents can do all of it, like model_solid: steps to place and join skeleton balls, skin, remesh, and stroke a brush along a path of points on the surface with size, strength and symmetry; the answer reports triangle count, bounds and volume. Added to the shipped skill as recipes/modeling-sculpt.md, linked from recipes/modeling.md's table.",
+    "Showcase, judged at the agency bar and the whimsical bar (memory reels-whimsical-like-music-box): a small creature, sculpted from a skeleton by an agent, reasonable anatomy with no glaring mistakes, rendered under real light; plus a short reel of the skeleton turning into a skin and a stroke pulling out detail in real time. Pictures and reel under queue/audits/.",
+    "A walk in the set covers the journey (sketch skeleton, skin, three brush strokes, undo), in place of a retired walk under the ceiling of 60.",
+    "Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+  ],
+  "log": [
+    {
+      "t": "2026-12-22T01:04:06.044Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-22T01:04:06.399Z",
+      "note": "seq 105 -> 0.002"
+    }
+  ]
+}
