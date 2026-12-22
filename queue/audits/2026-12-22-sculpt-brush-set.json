@@ -1,0 +1,56 @@
+{
+  "feature": "Sculpt organic forms, slice 5: the wider brush set",
+  "epic": "modeler-3d",
+  "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "summary": "The sculpting bar now holds seventeen brushes in four groups: Build, Move, Carve and Even. New are Clay Layers, Clay Strips, Groove, Chisel, Rake, Polish, Trim and Grab Connected. Pull ends in a round tip and keeps up with your hand. A wide brush no longer wipes out fine carving under it, and Smooth works as well on fine detail as on coarse.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures and films come from an optimized probe build, driven by scripted pointer drags in the real window. Film plan: for you, to see each new brush earn its place on one creature, a grumpy dragon; three real recordings with the pointer, no music or titles. Film 1 plays 2.1 times faster than it was drawn, film 2 1.6 times, film 3 at real speed. Speed in the window at 500,000 triangles: 120 pictures a second with each of the seven brushes timed (Draw, Clay Layers, Crease, Smooth, Rake, Grab, Pull); the slowest catch-up was 20 ms for Pull (281 before) and 47 ms for Grab.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Model a Solid, press K, put down a ball and press Return. Press and hold a brush button on the bar to see its group; pick Clay Layers from the first.",
+      "shot": "2026-12-22-sculpt-brush-set-7-groups-sc.png"
+    },
+    {
+      "do": "Draw one stroke with each brush, one under the other. From the top here: Draw, Clay, Clay Layers, Clay Strips, Crease, Groove, Chisel, Rake.",
+      "shot": "2026-12-22-sculpt-brush-set-1-marks-sc.png"
+    },
+    {
+      "do": "Go back and forth over one place with Clay Layers. Each pass lays another flat layer.",
+      "shot": "2026-12-22-sculpt-brush-set-2-layers-sc.png"
+    },
+    {
+      "do": "Cut a mouth with Groove, then an eye with Crease (R) and scales with Chisel.",
+      "shot": "2026-12-22-sculpt-brush-set-3-carved-sc.png"
+    },
+    {
+      "do": "Choose Wireframe, press K for Pull and drag a horn out of the head. The triangles stay even.",
+      "shot": "2026-12-22-sculpt-brush-set-4-horns-wire-sc.png"
+    },
+    {
+      "do": "Go back to Shaded and turn the head. Then drag a wide Grab over the carving: the fine lines stay.",
+      "shot": "2026-12-22-sculpt-brush-set-5-dragon-sc.png"
+    },
+    {
+      "do": "Watch the three films on the Reels page: Sculpt brushes 1, 2 and 3.",
+      "shot": "2026-12-22-sculpt-brush-set-film-3-sheet.png"
+    },
+    {
+      "do": "See what an agent made with the same brushes from one sentence: a garden idol, 30 cm tall.",
+      "shot": "2026-12-22-sculpt-brush-set-6-agent-idol.png"
+    }
+  ],
+  "evaluate": [
+    "Can you tell the brushes apart by their marks on the bar alone, without the tooltip?",
+    "Does each brush do what you expect from the one you know: Clay Buildup, Clay Tubes, Dam Standard, Move Topological, Snake Hook?",
+    "Is Smooth strong enough now, or too strong, at 50 percent?",
+    "Are the chips from Chisel bold enough at 50 percent?"
+  ],
+  "rough": [
+    "Grab with a small brush dragged more than about three and a half times its own radius comes out lumpy; Pull is the brush for that. To be looked at again in slice 7 of sculpt-organic-forms-sketch-a-creature-from-a-sk, when the showcase creature is made.",
+    "The open group menu was read by a walk row by row, not photographed: it opens on press and hold, which the walks cannot do. Its rows, marks and the Shift hint follow the picture's Shapes button.",
+    "Letting go of a very wide Grab on a 500,000 triangle sculpt takes up to 0.15 s to settle; switching tools in that moment waits for it.",
+    "In the films, Grab's snout and crest show a slightly stepped outline: the test head's skin is coarse there (30 mm). A finer Detail before brushing avoids it.",
+    "Mock difference: the marks on the buttons are our own drawings of what each brush does, where the mock's bar uses placeholder symbols. Settled by the mock's own table (one group per button) and UX-PATTERNS section 7 for the keys.",
+    "Not built yet: Mask, Slice and Stamp, the last three rows of the mock's table (slice 6), and the finished showcase creature (slice 7), all in sculpt-organic-forms-sketch-a-creature-from-a-sk."
+  ]
+}

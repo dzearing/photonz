@@ -554,8 +554,9 @@ renderer and the modelling view take it with no code of their own.
   - A skin whose grid would pass 4 million cells is made coarser and says its
     real detail; the Detail field shows that and points to Remesh.
   - Speed a step on 652,000 triangles, optimised, brush 0.03 of a 0.4 ball:
-    0.6 ms Grab, 1.3 Pull, 1.5 Clay Layers, 1.6 Crease, 2.8 Rake; twice as
-    wide, 3.2 Grab and 6.9 Clay Layers (`Scripts/perf/sculpt-bench.sh`).
+    0.6 ms Grab, 1.2 Pull, 1.5 Clay Layers, 1.6 Crease, 1.9 Rake; twice as
+    wide, 3.2 Grab, 6.8 Clay Layers and 14.6 Smooth, which repeats its passes
+    on fine triangles (`Scripts/perf/sculpt-bench.sh`).
 - **Next slices**: masks, extract, curve cut, stamps, insert; then the
   showcase creature and its films.
 
