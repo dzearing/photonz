@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T06:10:36.889Z",
+  "updated": "2026-12-22T08:12:31.337Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -116,8 +116,44 @@
     {
       "t": "2026-12-22T06:10:36.888Z",
       "note": "Slice 2 of 4 shipped (nine brushes with dynamic detail as agent stroke steps, skill, eval brief passing from the skill alone; commit 979e6276a). Still open: slice 3 (whole-object Remesh, turning any part into a sculpt, GPU speed to 500k triangles at 60 fps) and slice 4 (skeleton tool and brushes in the modelling view, mock first, the walk, the creature showcase and reel)."
+    },
+    {
+      "t": "2026-12-22T06:11:05.775Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-22T07:08:25.230Z",
+      "note": "Slice 3 (this run): whole-part Remesh, any part into a sculpt, speed. Adversarial review before building: (1) a ZBrush user expects DynaMesh to join overlapping pieces and drop what is buried, so inside is 'inside any closed piece' (winding along rays), never an XOR; (2) a box's faces land exactly on round coordinates, so the grid sits a fraction of a cell off round numbers or rays graze faces; (3) an open sheet has no inside: refused in a sentence rather than guessed; (4) a remesh replaces the part's skeleton and strokes for good, as DynaMesh does, so it is one undo step and the answer says balls are gone; (5) a person's merge of a hard part into a soft one happens within one part (the part's steps work on its own body), so the skill says build both in one part, then remesh."
+    },
+    {
+      "t": "2026-12-22T07:08:25.317Z",
+      "note": "Chose exact ray crossings on x, y and z grid lines over a sampled distance field for Remesh because a sharp box face lands exactly where it was (width within a detail) and only the rays that hit anything are kept, so cost follows the surface, not the box. Chose inside-connected for a cell face with two inside corners across from each other, so touching pieces join. Chose remesh detail unsaid = the finest sculpt's own, else about 40,000 triangles."
+    },
+    {
+      "t": "2026-12-22T07:08:25.412Z",
+      "note": "Speed, measured on an optimized build of the sculpt files (Scripts/perf/sculpt-bench.sh, new): Remesh of a 499,848 triangle input to 652,112 triangles in 0.73-0.75 s (bar 2 s); a draw dab on that 652k sculpt 2.6-2.8 ms (bar 16 ms for 60 fps), on the CPU, so the GPU is not needed for either; opening and packing a stroke costs ~200 ms once a stroke (slice 4 keeps the mesh open between strokes). Edge flips were 90% of Remesh (a dictionary of a million edges): rewritten over a half-edge twin array, 3.5 s -> 0.75 s, and the skin mesher's flips now go in a fixed order (they followed dictionary order, which changes every run)."
+    },
+    {
+      "t": "2026-12-22T07:29:47.090Z",
+      "note": "Found while filming and fixed: a model that holds only a sculpt (any skeleton creature on its own, or any part after Remesh) drew NOTHING in the modelling view, while the canvas and the layer thumbnail drew it. Reproduced in the probe (throwaway walk: one ball skeleton, Model a Solid, snapshot: empty grid) and on film (the block and ball vanish the frame Remesh lands). Cause: the view draws the parts round the body being worked on only when they have a face or a sweep. Now any surface counts (ModelerBody.holdsSurfaces), also for Set Hinge. Tests: SculptHoldsSurfacesTests, SculptViewportTests. Present since slice 1; its modeller picture had a plinth part with faces beside the creature, which hid it."
+    },
+    {
+      "t": "2026-12-22T08:11:51.422Z",
+      "note": "Slice 3 landed: Remesh (SculptRemesh.swift: rays along x, y and z through the grid lines, inside = inside any closed piece, surface nets only in crossed cells by a 256-entry table, flips and easing snapped back onto the original), model_solid {\"remesh\": true, \"detail\"} turns a whole part into one sculpt, joining overlapping pieces. Tests SculptRemeshTests (two balls join to the union's volume within 3%, a box keeps its size within a detail and stands on the ground, box+ball one piece with nothing inside the box, a cage keeps its volume, a horned sculpt remeshes and strokes again, open sheet refused, too fine refused, the agent step), SculptPerfTests (30k in the test build on the CPU ruler). Film: queue/reels/2026-12-22-sculpt-a-hard-block-and-a-soft-ball-remeshed-into-one-then-h.mp4 (on the Reels page). Eval brief toy-mushroom-remeshed PASSES from the skill alone (16.0 cm, smallest corner 18.5, 17 calls, $0.69). Also: the Surface menu reads Sculpt / Sculpt 2 (ModelSurfaceLabel). Audit queue/audits/2026-12-22-sculpt-remesh.json."
+    },
+    {
+      "t": "2026-12-22T08:11:51.500Z",
+      "note": "Left rough, all owed by slice 4 of THIS task, not filed: no hand command for Remesh; wireframe draws nothing of a sculpt (needed for the task's video 4); speed not yet read as live frame times in the window, stroke opening ~0.2 s at 650k; a sculpt cannot be clicked in the view. Not filed (no person hits it until slice 4): merging a part from ANOTHER part into a sculpt needs both in one part. Seen in the full suite, not mine, each passed alone: AnimatedChartRenderTests Donut 21.3 vs 14.6 ms and ModelerViewportPerfTests blueprints 1.15 vs 1.0 ms under load (load average 35), third full run green."
+    },
+    {
+      "t": "2026-12-22T08:11:51.575Z",
+      "note": "walks none -> none"
+    },
+    {
+      "t": "2026-12-22T08:12:31.336Z",
+      "note": "Slice 3 of 4 shipped (Remesh turns any part into one sculpt, joins pieces; 500k triangles in 0.75 s and a dab on 650k in 2.7 ms on an optimized build; the modelling view now draws a sculpt-only part; Surface menu says Sculpt; skill and eval brief passing; film on the Reels page; commit 0f3c99880). Still open: slice 4 (skeleton tool, brushes and Remesh in the modelling view by hand, mock first; live frame times; wireframe of a sculpt; the walk; the creature showcase and the videos per acceptance)."
     }
   ],
-  "started": "2026-12-22T03:06:57.681Z",
+  "started": "2026-12-22T06:11:05.774Z",
   "walks": []
 }

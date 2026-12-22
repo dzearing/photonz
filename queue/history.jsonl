@@ -26448,3 +26448,13 @@
 {"t":"2026-12-22T06:10:12.112Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T06:10:12.185Z","ev":"task_walks","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","walks":[]}
 {"t":"2026-12-22T06:10:36.890Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Slice 2 of 4 shipped (nine brushes with dynamic detail as agent stroke steps, skill, eval brief passing from the skill alone; commit 979e6276a). Still open: slice 3 (whole-object Remesh, turning any part into a sculpt, GPU speed to 500k triangles at 60 fps) and slice 4 (skeleton tool and brushes in the modelling view, mock first, the walk, the creature showcase and reel)."}
+{"t":"2026-12-22T06:11:05.780Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
+{"t":"2026-12-22T06:11:34.234Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-22T07:08:25.232Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T07:08:25.319Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T07:08:25.414Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T07:29:47.092Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T08:11:51.424Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T08:11:51.502Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T08:11:51.577Z","ev":"task_walks","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","walks":[]}
+{"t":"2026-12-22T08:12:31.338Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Slice 3 of 4 shipped (Remesh turns any part into one sculpt, joins pieces; 500k triangles in 0.75 s and a dab on 650k in 2.7 ms on an optimized build; the modelling view now draws a sculpt-only part; Surface menu says Sculpt; skill and eval brief passing; film on the Reels page; commit 0f3c99880). Still open: slice 4 (skeleton tool, brushes and Remesh in the modelling view by hand, mock first; live frame times; wireframe of a sculpt; the walk; the creature showcase and the videos per acceptance)."}
