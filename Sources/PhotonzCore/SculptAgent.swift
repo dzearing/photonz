@@ -20,7 +20,7 @@ extension AgentTools {
             "required": ["at", "radius"],
         ], "description": "Rough out an organic body (a creature, a hand, a vase, a gourd) as balls joined in a tree, metres, y up: each ball grows from an earlier one and the skin runs between them as a tapered tube, blended where tubes meet. One closed, evenly meshed skin is made at once (a sculpt). Mirrored across x = 0 unless \"mirror\": false, so give the middle and one side (x > 0): a ball at x = 0 is shared. \"detail\": the triangle size in metres (a quarter of the smallest ball unsaid). With \"sculpt\": a sculpt's id or last, its skeleton is replaced by this one and the skin made again. The answer's sculpts list each one's balls, triangles, smallest angle, bounds and volume."],
         "sculpt": ["type": ["integer", "string"], "description": "With skeleton: the sculpt (id or last) whose skin is made again from the new balls. With stroke: the sculpt it works on (last unsaid)."],
-        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: draw raises a ridge, clay fills and builds softly, clayLayers lays thick flat layers that stack each pass, clayStrips thin square strips, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines. Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
+        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: draw raises a ridge, clay fills and builds softly, clayLayers lays thick flat layers that stack each pass, clayStrips thin square strips, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines. Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. Skin over the whole width: scales lays overlapping scales whose free ends point the way the stroke goes, pebbles rounded plates parted by grooves, wrinkles folds along the stroke, grain fine noise. Grow, crisp pieces of their own: horn one tapered horn along the path through space, spikes a row of teeth, claws or spines along it. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
         "remesh": ["type": "boolean", "description": "true: everything in the part (boxes, pushed and smooth solids, sculpts) made into ONE closed, evenly meshed sculpt at \"detail\" (the finest sculpt's unsaid), as a voxel remesh does: overlapping pieces join, buried parts go, sharp edges round to about the detail. Turns any part into a sculpt to stroke, evens a sculpt whose strokes left long triangles, or merges a hard part into a soft one. Closed solids only."],
         "mask": ["type": "string", "enum": .array(SculptMaskChange.allCases.map { .string($0.rawValue) }), "description": "The sculpt's whole mask (painted with stroke mask): invert it, blur its edge, or clear it. Clear it when done."],
         "extract": ["type": "number", "exclusiveMinimum": 0, "description": "Lift the masked area off as a closed shell this many metres thick, in a new part of its own called \"name\": armour, a sleeve, a shell. The sculpt and its mask stay."],
@@ -29,6 +29,17 @@ extension AgentTools {
         "away": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
         "path": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3], "minItems": 1],
         "radius": ["type": "number", "exclusiveMinimum": 0],
+        "paths": ["type": "array", "items": ["type": "array", "items": ["type": "array", "items": ["type": "number"]]], "description": "Instead of path: several, laid as one stroke with the same brush. Rows beside each other a radius and a half apart cover one area of skin."],
+        "size": ["type": ["number", "array"], "items": ["type": "number"], "description": "Skin: how long one scale, pebble or fold is, metres (a third of the radius unsaid), or a list from the stroke's start to its end. Pebbles about as long as the brush is wide make one row of plates; a one-point path makes one round plate."],
+        "wide": ["type": "number", "description": "Scales: how many times wider than usual, 1 unsaid; 3 lays a belly's plates down a stroke as wide as they are."],
+        "length": ["type": ["number", "array"], "items": ["type": "number"], "description": "Spikes: how long each is, metres (3 times the radius, which is its root's, unsaid), or a list along the stroke, their width with it."],
+        "spacing": ["type": "number", "description": "Spikes: metres from one to the next."],
+        "lean": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3, "description": "Spikes: the way their tips point; they curve to it. Out and along the stroke unsaid."],
+        "flat": ["type": "number", "description": "Horn, spikes: 0 round to 1 a blade."],
+        "ridges": ["type": "integer", "description": "Horn, spikes: how many growth rings."],
+        "flutes": ["type": "integer", "description": "Horn, spikes: how many lines cut along the length, deep at the root."],
+        "vary": ["type": "number", "description": "Skin, spikes: 0 all alike to 1 unruly."],
+        "seed": ["type": "integer", "description": "Another arrangement of the same."],
         "strength": ["type": "number", "minimum": 0, "maximum": 1, "description": "0 to 1, 0.5 unsaid; grab and snakeHook always follow the path."],
         "invert": ["type": "boolean"],
         "falloff": ["type": "string", "enum": .array(SculptFalloff.allCases.map { .string($0.rawValue) })],
@@ -115,10 +126,6 @@ extension AgentTools {
     /// A slice step.
     private static func sliceStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError> {
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
-        func triple(_ raw: AgentJSON?) -> Vec3? {
-            guard let xs = raw?.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else { return nil }
-            return Vec3(xs[0], xs[1], xs[2])
-        }
         let list = step["slice"]?.arrayValue ?? [], path = list.compactMap { triple($0) }
         guard path.count == list.count, path.count >= 2 else { return fail("slice is two points or more, [[x,y,z], ...] in metres: the line to cut along.") }
         var cut = SculptCut(path: path, through: Vec3(0, 0, -1))
@@ -147,12 +154,64 @@ extension AgentTools {
         return .success(.sculpt(.slice(cut, mirror: mirror, on: target ?? .last)))
     }
 
+    private static func triple(_ raw: AgentJSON?) -> Vec3? {
+        guard let xs = raw?.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else { return nil }
+        return Vec3(xs[0], xs[1], xs[2])
+    }
+
+    /// What skin and spikes are told besides, read into `stroke`; the words
+    /// of a refusal if it cannot be.
+    private static func shape(_ step: [String: AgentJSON], _ stroke: inout SculptStroke) -> String? {
+        /// A number, or several along the stroke.
+        func along(_ key: String) -> (Double, [Double]?)?? {
+            guard let raw = step[key] else { return .some(nil) }
+            if let v = raw.doubleValue, v > 0, v.isFinite { return .some((v, nil)) }
+            guard let vs = raw.arrayValue?.compactMap(\.doubleValue), vs.count == raw.arrayValue?.count,
+                  let most = vs.max(), vs.allSatisfy({ $0 > 0 && $0.isFinite }) else { return nil }
+            return .some((most, vs.map { $0 / most }))
+        }
+        guard let size = along("size"), let length = along("length") else {
+            return "size and length are metres above 0, or a list of them from the stroke's start to its end."
+        }
+        if let (v, list) = size { (stroke.shape.size, stroke.shape.along) = (v, list) }
+        if let (v, list) = length { (stroke.shape.length, stroke.shape.along) = (v, list ?? stroke.shape.along) }
+        if let raw = step["spacing"] {
+            guard let v = raw.doubleValue, v > 0, v.isFinite else { return "spacing is metres above 0." }
+            stroke.shape.spacing = v
+        }
+        if let raw = step["lean"] {
+            guard let v = triple(raw), v.length > 0 else { return "lean is [x,y,z], the way the spikes point." }
+            stroke.shape.lean = v
+        }
+        if let raw = step["wide"] {
+            guard let v = raw.doubleValue, (0.2...8).contains(v) else { return "wide is 0.2 to 8." }
+            stroke.shape.wide = v
+        }
+        for (key, path) in [("flat", \SculptShape.flat), ("vary", \SculptShape.vary)] {
+            guard let raw = step[key] else { continue }
+            guard let v = raw.doubleValue, (0...1).contains(v) else { return "\(key) is 0 to 1." }
+            stroke.shape[keyPath: path] = v
+        }
+        for (key, path, most) in [("ridges", \SculptShape.ridges, 80), ("flutes", \SculptShape.flutes, 60), ("seed", \SculptShape.seed, Int.max)] {
+            guard let raw = step[key] else { continue }
+            guard let v = raw.intValue, v >= 0, v <= most else { return "\(key) is a whole number from 0\(most < Int.max ? " to \(most)" : "")." }
+            stroke.shape[keyPath: path] = v
+        }
+        return nil
+    }
+
     /// A brush stroke step.
     static func strokeStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError> {
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
         let names = SculptBrush.allCases.map(\.rawValue).joined(separator: ", ")
         guard let name = step["stroke"]?.stringValue, let brush = SculptBrush(rawValue: name) else {
             return fail("stroke is a brush: one of \(names).")
+        }
+        // Many paths, the first the stroke's own.
+        var step = step
+        if step["path"] == nil, let rows = step["paths"]?.arrayValue, let first = rows.first {
+            step["path"] = first
+            step["paths"] = rows.count > 1 ? .array(Array(rows.dropFirst())) : nil
         }
         guard let list = step["path"]?.arrayValue, !list.isEmpty else {
             return fail("a stroke needs \"path\": points [[x,y,z], ...] on the sculpt's surface, metres.")
@@ -210,6 +269,19 @@ extension AgentTools {
             guard let v = d.doubleValue, v > 0, v.isFinite else { return fail("detail is the triangle size in metres, above 0.") }
             stroke.detail = v
         }
+        if let raw = step["paths"] {
+            guard let lists = raw.arrayValue, !lists.isEmpty else { return fail("paths is a list of paths: [[[x,y,z], ...], ...].") }
+            for (i, item) in lists.enumerated() {
+                let points = item.arrayValue ?? [], row = points.compactMap { triple($0) }
+                guard row.count == points.count, !row.isEmpty else { return fail("path \(i) of paths is points [[x,y,z], ...] in metres.") }
+                stroke.more.append(row)
+            }
+        }
+        if let raw = step["through"] {
+            guard let v = triple(raw), v.length > 0 else { return fail("through is [x,y,z], the way you look at the sculpt: [0,0,-1] from the front.") }
+            stroke.through = v
+        }
+        if let words = shape(step, &stroke) { return fail(words) }
         guard let target = sculptTarget(step["sculpt"]) else { return fail("sculpt is a sculpt's id or last.") }
         return .success(.sculpt(.stroke(stroke, on: target ?? .last)))
     }

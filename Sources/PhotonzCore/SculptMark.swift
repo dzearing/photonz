@@ -2,7 +2,7 @@ import CoreGraphics
 
 // MARK: - The sculpting tools' pictures
 //
-// Seventeen brushes cannot be told apart by system symbols, so each wears a
+// Two dozen brushes cannot be told apart by system symbols, so each wears a
 // small drawing of the mark it leaves, seen from the side: a bump, a stack of
 // slabs, a narrow cut. One line, on an 18 point square, drawn by the bar and
 // the menus alike.
@@ -34,6 +34,21 @@ extension SculptTool {
             m(5, 7.5); l(13, 7.5); m(5, 4); l(13, 4)
         case .inflate:
             m(1, 15); l(5.8, 15); c(1.5, 11, 3.5, 3.5, 9, 3.5); c(14.5, 3.5, 16.5, 11, 12.2, 15); l(17, 15)
+        case .horn:
+            m(1, 15.5); l(5, 15.5); c(5, 9, 7.5, 4, 15.5, 2); c(12.5, 5.5, 11.5, 10, 12, 15.5); l(17, 15.5)
+            m(6.2, 10.4); l(11.6, 12); m(8.3, 6.4); l(12.4, 8.2)
+        case .spikes:
+            m(1, 15); l(3, 15, 4.6, 5.5, 6.4, 15, 8.2, 3, 10.2, 15, 12.2, 5.5, 14.2, 15, 17, 15)
+        case .scales:
+            for (x, y) in [(1.0, 3.5), (6.4, 3.5), (11.8, 3.5), (3.7, 8.6), (9.1, 8.6), (6.4, 13.2)] {
+                m(x, y); c(x, y + 3.4, x + 1.8, y + 4, x + 2.6, y + 4); c(x + 3.4, y + 4, x + 5.2, y + 3.4, x + 5.2, y)
+            }
+        case .pebbles:
+            for (x, y, r) in [(4.6, 5.0, 3.2), (12.4, 4.6, 3.0), (8.6, 11.0, 3.0), (3.4, 13.4, 2.0), (14.4, 12.2, 2.4)] { p.addEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r)) }
+        case .wrinkles:
+            for y in [4.0, 9.0, 14.0] { m(1.5, y + 1); c(5, y - 3, 7, y + 3.4, 10, y); c(12.4, y - 2.4, 14, y + 0.6, 16.5, y - 1) }
+        case .grain:
+            for (x, y) in [(3.0, 4.0), (8.0, 2.8), (13.4, 4.4), (5.6, 8.2), (10.8, 8.6), (15.4, 9.4), (2.6, 12.6), (8.0, 13.6), (13.0, 14.0)] { p.addEllipse(in: CGRect(x: x - 0.8, y: y - 0.8, width: 1.6, height: 1.6)) }
         case .grab:
             m(1, 14.5); c(6, 14.5, 5, 4, 12.5, 4); c(9.5, 7.5, 11.5, 14.5, 17, 14.5)
         case .grabConnected:

@@ -357,6 +357,17 @@ extension ModelerBody {
         let saved = self
         var made: [Int] = []
         for (i, given) in steps.enumerated() {
+            // Laid already, with the strokes before it.
+            if i < made.count { continue }
+            do {
+                if let laid = try runStrokes(steps, from: i, last: made.last) {
+                    made += [Int](repeating: laid.id, count: laid.steps)
+                    continue
+                }
+            } catch let failure as ModelerStepFailure {
+                self = saved
+                throw failure
+            }
             // What a named step is refused for is the step's own.
             let step = if case .finish(.made(let inner, _)) = given { inner } else { given }
             do {
@@ -735,6 +746,14 @@ public struct ModelerRead: Encodable, Hashable, Sendable {
     public struct Bounds: Encodable, Hashable, Sendable {
         public var min: [Double]
         public var max: [Double]
+
+        public init(min: [Double], max: [Double]) { (self.min, self.max) = (min, max) }
+
+        /// The box round a body.
+        public init(of body: ModelerBody) {
+            let (lo, hi) = body.bounds() ?? (.zero, .zero)
+            self.init(min: ModelerRead.triple(lo), max: ModelerRead.triple(hi))
+        }
     }
 
     /// A profile swept along a path.
@@ -1147,7 +1166,7 @@ extension AgentTools {
         "reverse": ["type": ["string", "integer"], "description": "A face's id or last: turns over the open surface it is part of (a flat face on the ground), its back made its front. A closed solid's faces already face out and refuse."],
         "soften": ["type": ["array", "object", "string"], "description": "Round or bevel edges: points on the edges [[x,y,z], ...] (each the edge within 5 cm), {\"face\": id} (its edges), {\"solid\": id} (every edge of the solid with that face), \"all\", or {\"curve\": the curve two surfaces share, \"between\": [both, only when more lie on it]}, which joins the two; with shape round (the default), bevel or sharp (takes it off), size (a round's radius, a bevel's cut back along each face, metres), segments (a bevel's flat steps; a round's facets, unsaid a true curve) and profile (0.5 a true round, toward 0 flatter, toward 1 fuller); \"radii\" changes a round along its edge, \"meet\": \"curvature\" has it leave each side with no kink in a reflection. A solid's straight edges between flat faces; a later soften of an edge changes it. The answer's softened lists each softened edge and says when a size was clamped to fit."],
         "shape": ["type": "string", "enum": ["round", "bevel", "sharp"]],
-        "size": ["type": "number"],
+        "size": ["type": ["number", "array"], "items": ["type": "number"]],
         "segments": ["type": "integer", "minimum": 1, "maximum": 64],
         "profile": ["type": "number", "minimum": 0, "maximum": 1],
         "smooth": ["type": ["string", "integer", "array"], "description": "Surfaces (a list of ids or names, or a join's id; \"density\" 4 to 32 faces along each edge, 8 unsaid) become one smooth object lying on them, uncut ones only. Or a face's id or last: the solid joined to it (flat faces, straight edges, no holes) becomes a smooth object, a cage of points, edges and faces drawn as the rounded surface it describes (Catmull-Clark subdivision; a box becomes a pebble). Shape it with cage steps; the answer's cages list its points and faces by number."],

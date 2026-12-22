@@ -53,40 +53,102 @@ public struct SculptMesh: Sendable {
 
     /// Measures the mesh. Linear in its size; run it once per change.
     public var quality: Quality {
-        var uses: [UInt64: Int32] = [:]
-        uses.reserveCapacity(triangles.count * 3 / 2)
-        var smallest = Double.pi
-        var lengths: [Float] = []
-        lengths.reserveCapacity(triangles.count * 3 / 2)
-        var volume = 0.0
+        // Each edge is kept with the lower of its two points, a bucket for
+        // every point, so its uses are found side by side: a table of every
+        // edge took nine tenths of the time on a sculpt of millions.
+        let n = positions.count
+        var starts = [Int32](repeating: 0, count: n + 1)
         for t in triangles {
-            let ids = [t.x, t.y, t.z]
-            for k in 0..<3 {
-                let a = ids[k], b = ids[(k + 1) % 3]
-                let key = a < b ? (UInt64(a) << 32 | UInt64(b)) : (UInt64(b) << 32 | UInt64(a))
-                // Forward walks count +1, backward walks +1000: a sound edge
-                // reads 1001 exactly.
-                let add: Int32 = a < b ? 1 : 1000
-                if let was = uses[key] {
-                    uses[key] = was + add
-                } else {
-                    uses[key] = add
-                    lengths.append(sculptLength(positions[Int(b)] - positions[Int(a)]))
-                }
+            starts[Int(min(t.x, t.y)) + 1] += 1
+            starts[Int(min(t.y, t.z)) + 1] += 1
+            starts[Int(min(t.z, t.x)) + 1] += 1
+        }
+        for i in 0..<n { starts[i + 1] += starts[i] }
+        // The other point, doubled, and one more when walked downward.
+        var others = [UInt64](repeating: 0, count: triangles.count * 3)
+        var next = starts
+        var sharpest: Float = -1, isFlat = false
+        for t in triangles {
+            for (a, b) in [(t.x, t.y), (t.y, t.z), (t.z, t.x)] {
+                let low = Int(min(a, b)), at = Int(next[low])
+                others[at] = UInt64(max(a, b)) * 2 + (a < b ? 0 : 1)
+                next[low] += 1
             }
             let p0 = positions[Int(t.x)], p1 = positions[Int(t.y)], p2 = positions[Int(t.z)]
-            smallest = min(smallest, sculptAngle(p1 - p0, p2 - p0), sculptAngle(p0 - p1, p2 - p1), sculptAngle(p0 - p2, p1 - p2))
-            volume += Double(sculptDot(p0, sculptCross(p1, p2))) / 6
+            let e0 = p1 - p0, e1 = p2 - p1, e2 = p0 - p2
+            let l0 = sculptLength(e0), l1 = sculptLength(e1), l2 = sculptLength(e2)
+            guard l0 > 0, l1 > 0, l2 > 0 else {
+                isFlat = true
+                continue
+            }
+            sharpest = max(sharpest, -sculptDot(e0, e2) / (l0 * l2), -sculptDot(e1, e0) / (l1 * l0), -sculptDot(e2, e1) / (l2 * l1))
         }
         var open = 0, tangled = 0
-        for (_, n) in uses where n != 1001 {
-            if n == 1 || n == 1000 { open += 1 } else { tangled += 1 }
+        var lengths: [Float] = []
+        lengths.reserveCapacity(triangles.count * 3 / 2)
+        others.withUnsafeMutableBufferPointer { all in
+            for p in 0..<n {
+                let lo = Int(starts[p]), hi = Int(starts[p + 1])
+                guard hi > lo else { continue }
+                var i = lo + 1
+                while i < hi {
+                    let v = all[i]
+                    var j = i
+                    while j > lo, all[j - 1] > v {
+                        all[j] = all[j - 1]
+                        j -= 1
+                    }
+                    all[j] = v
+                    i += 1
+                }
+                var k = lo
+                while k < hi {
+                    let other = all[k] / 2
+                    var up = 0, down = 0
+                    while k < hi, all[k] / 2 == other {
+                        if all[k] % 2 == 0 { up += 1 } else { down += 1 }
+                        k += 1
+                    }
+                    lengths.append(sculptLength(positions[Int(other)] - positions[p]))
+                    // A sound edge is walked once each way.
+                    if up + down == 1 { open += 1 } else if up != 1 || down != 1 { tangled += 1 }
+                }
+            }
         }
-        lengths.sort()
-        return Quality(openEdges: open, tangledEdges: tangled, smallestAngle: smallest * 180 / .pi,
-                       shortestEdge: Double(lengths.first ?? 0), longestEdge: Double(lengths.last ?? 0),
-                       typicalEdge: Double(lengths.isEmpty ? 0 : lengths[lengths.count / 2]),
-                       volume: volume, pieces: pieces)
+        let smallest = isFlat ? 0 : Double(acos(max(-1, min(1, sharpest)))) * 180 / .pi
+        return Quality(openEdges: open, tangledEdges: tangled, smallestAngle: triangles.isEmpty ? 180 : smallest,
+                       shortestEdge: Double(lengths.min() ?? 0), longestEdge: Double(lengths.max() ?? 0),
+                       typicalEdge: Double(Self.middle(of: &lengths)), volume: volume, pieces: pieces)
+    }
+
+    /// What a closed mesh holds, cubic metres.
+    public var volume: Double {
+        triangles.reduce(0.0) { sum, t in
+            sum + Double(sculptDot(positions[Int(t.x)], sculptCross(positions[Int(t.y)], positions[Int(t.z)]))) / 6
+        }
+    }
+
+    /// The one that would stand halfway if they were sorted; they are left
+    /// partly so.
+    private static func middle(of all: inout [Float]) -> Float {
+        guard !all.isEmpty else { return 0 }
+        let k = all.count / 2
+        var lo = 0, hi = all.count - 1
+        while lo < hi {
+            let pivot = all[(lo + hi) / 2]
+            var i = lo, j = hi
+            while i <= j {
+                while all[i] < pivot { i += 1 }
+                while all[j] > pivot { j -= 1 }
+                if i <= j {
+                    all.swapAt(i, j)
+                    i += 1
+                    j -= 1
+                }
+            }
+            if k <= j { hi = j } else if k >= i { lo = i } else { break }
+        }
+        return all[k]
     }
 
     /// How many separate pieces the triangles make.

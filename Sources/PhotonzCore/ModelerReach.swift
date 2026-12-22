@@ -115,6 +115,13 @@ public enum ModelerReach {
         "detail": [.panel("Detail")],
         "strength": [.panel("Strength")],
         "falloff": [.panel("Falloff")],
+        "wide": [.panel("Scale Width")],
+        "length": [.panel("Length")],
+        "spacing": [.panel("Spacing")],
+        "ridges": [.panel("Rings")],
+        "flutes": [.panel("Lines")],
+        "flat": [.panel("Flatness")],
+        "vary": [.panel("Variety")],
     ]
 
     /// Values the pointer or a typed number gives while the tool or command
@@ -135,6 +142,9 @@ public enum ModelerReach {
         "as": "a person picks a thing instead of naming it for a later step",
         "along": "a curve is cast square to the plane it was drawn in",
         "through": "Cut Panel goes through both sides when one parts nothing; a slice goes the way it is looked at",
+        "paths": "a person lays one stroke beside another",
+        "lean": "spikes lean the way the stroke goes",
+        "seed": "each stroke by hand takes its own from where it begins",
         "density": "Make Smooth lays 8 faces along each edge of a surface; Smoothness rounds them",
     ]
 

@@ -293,7 +293,7 @@ struct SculptBrushMarksTests {
     @Test("A group's button wears the brush last used from it; Shift and a letter steps through")
     func groups() {
         var d = SculptDesk()
-        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Mask", "Slice"])
+        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Skin", "Mask", "Slice"])
         #expect(d.worn(by: .build) == .draw && d.worn(by: .carve) == .crease)
         d.take(.clayLayers)
         #expect(d.worn(by: .build) == .clayLayers && d.tool.group == .build)

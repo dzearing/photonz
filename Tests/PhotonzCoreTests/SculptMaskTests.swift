@@ -70,7 +70,11 @@ struct SculptMaskTests {
             let a = Double(i) / 12 * 2 - 1
             return Vec3(0, 0.1 * sin(a), 0.1 * cos(a))
         }
-        let after = try m.stroked(SculptStroke(brush: brush, path: path, radius: 0.04, strength: 1, symmetry: []), detail: 0.008)
+        var stroke = SculptStroke(brush: brush, path: path, radius: 0.04, strength: 1, symmetry: [])
+        // Skin is far finer than this sculpt left to itself; masked triangles
+        // are never remade to meet it.
+        if brush.isSkin { stroke.detail = 0.006 }
+        let after = try m.stroked(stroke, detail: 0.008)
         // Every point wholly masked is where it was.
         let was = Set(zip(m.positions, m.mask ?? []).filter { $0.1 == 255 }.map(\.0))
         let now = Set(after.positions)

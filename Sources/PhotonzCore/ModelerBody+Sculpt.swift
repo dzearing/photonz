@@ -129,7 +129,7 @@ extension ModelerBody {
 
     /// The volume inside every sculpt.
     var sculptVolume: Double {
-        (sculpts ?? [:]).values.reduce(0) { $0 + max(0, $1.mesh.quality.volume) }
+        (sculpts ?? [:]).values.reduce(0) { $0 + max(0, $1.mesh.volume) }
     }
 
     /// Two corners of each sculpt's box: enough for the body's bounds
@@ -194,6 +194,30 @@ extension ModelerBody {
         } catch let e as SculptError {
             throw ModelerStepFailure(step: 0, words: e.description + ".")
         }
+    }
+
+    /// The strokes from step `first` on that are laid on the same sculpt,
+    /// laid as one: how many steps they were and the sculpt's id. Nil when
+    /// there are not two to gain by it. A refusal names its own step.
+    mutating func runStrokes(_ steps: [ModelerStep], from first: Int, last: Int?) throws -> (steps: Int, id: Int)? {
+        var strokes: [SculptStroke] = [], on: ModelerSculptTarget?
+        for step in steps[first...] {
+            guard case .sculpt(.stroke(let stroke, let target)) = step else { break }
+            guard on == nil || on == target || target == .last else { break }
+            on = on ?? target
+            strokes.append(stroke)
+        }
+        guard strokes.count > 1, let on, sculpts?.isEmpty == false else { return nil }
+        func failure(_ i: Int, _ error: SculptError) -> ModelerStepFailure {
+            ModelerStepFailure(step: first + i + 1, words: error.description + ".")
+        }
+        let id: Int
+        do { id = try sculptID(on, last: last) } catch let error as SculptError { throw failure(0, error) }
+        guard var s = sculpts?[id] else { return nil }
+        s.mesh = try s.mesh.stroked(strokes, detail: s.detail, said: failure)
+        s.strokes = (s.strokes ?? 0) + strokes.count
+        sculpts?[id] = s
+        return (strokes.count, id)
     }
 
     private func sculpt(_ target: ModelerSculptTarget, last: Int?) throws -> (Int, ModelerSculpt) {

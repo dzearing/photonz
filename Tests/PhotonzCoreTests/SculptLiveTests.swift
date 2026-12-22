@@ -104,10 +104,11 @@ struct SculptLiveTests {
         #expect(drawn.shown == Self.shown(live.mesh))
         #expect(live.takeChanges().isEmpty)
         // Every normal is the one the packed mesh would have.
-        for (i, t) in live.mesh.triangles.enumerated() where i % 97 == 0 {
-            let m = live.mesh, n = m.normals[Int(t.x)], at = m.positions[Int(t.x)]
-            let k = try #require(drawn.points.indices.first { drawn.points[$0] == at && drawn.normals[$0] != .zero })
-            #expect(sculptDot(drawn.normals[k], n) > 0.999)
+        let m = live.mesh, normals = m.normals
+        let at = Dictionary(grouping: drawn.points.indices.filter { drawn.normals[$0] != .zero }, by: { drawn.points[$0] })
+        for (i, t) in m.triangles.enumerated() where i % 97 == 0 {
+            let same = try #require(at[m.positions[Int(t.x)]])
+            #expect(same.contains { sculptDot(drawn.normals[$0], normals[Int(t.x)]) > 0.999 })
         }
     }
 

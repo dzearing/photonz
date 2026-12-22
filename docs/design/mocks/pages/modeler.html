@@ -426,10 +426,11 @@
     <div class="cnv md-doorcv md-dark"><div class="tbar"><span class="tstrip"><button class="tool" title="Select (Space)"><i class="ic sm ic-cursor"></i></button><span class="tsep"></span><button class="tool" title="Balls (B)"><i class="ic sm ic-layers"></i></button><span class="tsep"></span><button class="tool on" title="Draw (X)"><i class="ic sm ic-brush"></i></button><button class="tool" title="Clay (C)"><i class="ic sm ic-fill"></i></button><button class="tool" title="Inflate (I)"><i class="ic sm ic-circle"></i></button><span class="tsep"></span><button class="tool" title="Grab (G)"><i class="ic sm ic-hand"></i></button><button class="tool" title="Pull (K)"><i class="ic sm ic-bezier"></i></button><span class="tsep"></span><button class="tool" title="Smooth (S)"><i class="ic sm ic-sliders"></i></button><button class="tool" title="Flatten (T)"><i class="ic sm ic-line"></i></button><button class="tool" title="Pinch (P)"><i class="ic sm ic-move"></i></button><button class="tool" title="Crease (R)"><i class="ic sm ic-pen"></i></button><span class="tsep"></span><button class="btn primary sm" title="Back to the picture (Esc)">Done</button></span></div></div></div>
   <div class="md-door" style="margin-top:12px"><div class="md-dl"><b>With every brush</b>Later slices add brushes, never buttons: each button becomes a group showing the one last used, as the picture's Shapes tool does.</div>
     <table class="md-tab" style="margin:0"><thead><tr><th>Button</th><th>In its group</th><th>What a ZBrush sculptor knows it as</th></tr></thead><tbody>
-      <tr><td>Build</td><td class="md-key">Draw · Clay · Clay Layers · Clay Strips · Inflate</td><td class="md-why">Standard, Clay, Clay Buildup, Clay Tubes, Inflate</td></tr>
+      <tr><td>Build</td><td class="md-key">Draw · Clay · Clay Layers · Clay Strips · Inflate · Horn · Spikes</td><td class="md-why">Standard, Clay, Clay Buildup, Clay Tubes, Inflate; Horn and Spikes stand in for Curve Tube and Insert teeth, each a closed piece of its own</td></tr>
       <tr><td>Move</td><td class="md-key">Grab · Grab Connected · Pull</td><td class="md-why">Move, Move Topological, Snake Hook</td></tr>
       <tr><td>Carve</td><td class="md-key">Crease · Groove · Chisel · Rake</td><td class="md-why">Dam Standard, Orb Cracks, Mallet, Rake</td></tr>
       <tr><td>Even</td><td class="md-key">Smooth · Flatten · Polish · Trim · Pinch</td><td class="md-why">Smooth, Flatten, hPolish, TrimDynamic, Pinch</td></tr>
+      <tr><td>Skin</td><td class="md-key">Scales · Pebbles · Wrinkles · Grain</td><td class="md-why">Scale and skin alphas, Drag Rect, Surface Noise. The skin is grown over the form, so no picture repeats. Properties adds only what the brush in hand has: Scale Size, Scale Width and Variety for scales; Length, Spacing, Flatness and Variety for spikes; Rings, Flatness and Variety for a horn</td></tr>
       <tr><td>Mask</td><td class="md-key">Mask · Regions</td><td class="md-why">Masking, Polygroups. Invert, Blur, Clear and Extract are on its right-click menu</td></tr>
       <tr><td>Slice</td><td class="md-key">Lasso · Line · Curve</td><td class="md-why">TrimCurve, ClipCurve. Takes away everything on one side</td></tr>
       <tr><td>Stamp</td><td class="md-key">a texture on any brush · a part (an eye, a bolt)</td><td class="md-why">Alphas (a Properties row, Texture), Insert</td></tr>
@@ -1041,6 +1042,20 @@
         ${row('Size', num('40', 'pt', 'Size'))}${row('Strength', num('50', '%', 'Strength'))}${row('Falloff', select('Smooth'))}
         ${row('Mirror', select('Left and Right'))}${row('Steady', num('0', '%', 'Steady'))}</div>
       <div class="section"><div class="sec-h">Sculpt</div>${row('Detail', num('1', 'cm', 'Detail'))}${acts('Make Sculpt')}</div>`],
+    ['Scales in hand', 'Scales', `<div class="section"><div class="sec-h">Brush<span class="mut">Scales</span></div>
+        ${row('Size', num('100', 'pt', 'Size'))}${row('Strength', num('60', '%', 'Strength'))}
+        ${row('Scale Size', num('17', '%', 'Scale Size'))}${row('Scale Width', num('100', '%', 'Scale Width'))}${row('Variety', num('50', '%', 'Variety'))}
+        ${row('Falloff', select('Smooth'))}${row('Mirror', select('Left and Right'))}
+        ${row('Steady', num('0', '%', 'Steady'))}</div>
+      <div class="section"><div class="sec-h">Sculpt<span class="mut">1,204,118 triangles</span></div>
+        ${row('Detail', num('5', 'mm', 'Detail'))}${acts('Remesh')}</div>`],
+    ['Horn in hand', 'Horn', `<div class="section"><div class="sec-h">Brush<span class="mut">Horn</span></div>
+        ${row('Size', num('44', 'pt', 'Size'))}${row('Strength', num('50', '%', 'Strength'))}
+        ${row('Lines', num('12', '', 'Lines'))}${row('Rings', num('0', '', 'Rings'))}${row('Flatness', num('0', '%', 'Flatness'))}${row('Variety', num('50', '%', 'Variety'))}
+        ${row('Falloff', select('Smooth'))}${row('Mirror', select('Left and Right'))}
+        ${row('Steady', num('0', '%', 'Steady'))}</div>
+      <div class="section"><div class="sec-h">Sculpt<span class="mut">1,204,118 triangles</span></div>
+        ${row('Detail', num('5', 'mm', 'Detail'))}${acts('Remesh')}</div>`],
     ['Mask in hand', 'Mask', `<div class="section"><div class="sec-h">Brush<span class="mut">Mask</span></div>
         ${row('Size', num('60', 'pt', 'Size'))}${row('Strength', num('100', '%', 'Strength'))}
         ${row('Falloff', select('Smooth'))}${row('Mirror', select('Left and Right'))}

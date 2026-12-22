@@ -3,7 +3,7 @@ import Foundation
 // MARK: - What a person has in hand while sculpting
 //
 // The modelling view's Sculpt tool (K) swaps the tool bar for these: the
-// balls a creature is roughed out with, then the brushes, in four groups
+// balls a creature is roughed out with, then the brushes, in groups
 // (`modeler.html`, "With every brush"). A group is one button that wears the
 // brush last used from it, as the picture's Shapes button does. The letters
 // are Blender's sculpting ones, live only while the sculpting bar is up; a
@@ -13,10 +13,11 @@ import Foundation
 
 public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case balls
-    case draw, clay, clayLayers, clayStrips, inflate
+    case draw, clay, clayLayers, clayStrips, inflate, horn, spikes
     case grab, grabConnected, pull
     case crease, groove, chisel, rake
     case smooth, flatten, polish, trim, pinch
+    case scales, pebbles, wrinkles, grain
     case mask
     case sliceLasso, sliceLine, sliceCurve
 
@@ -42,6 +43,12 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .polish: .polish
         case .trim: .trim
         case .pinch: .pinch
+        case .scales: .scales
+        case .pebbles: .pebbles
+        case .wrinkles: .wrinkles
+        case .grain: .grain
+        case .horn: .horn
+        case .spikes: .spikes
         }
     }
 
@@ -75,9 +82,11 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .flatten: "t"
         case .pinch: "p"
         case .crease: "r"
+        case .scales: "e"
         case .mask: "m"
         case .sliceLasso: "l"
-        case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .polish, .trim, .sliceLine, .sliceCurve: nil
+        case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .polish, .trim, .sliceLine, .sliceCurve,
+             .pebbles, .wrinkles, .grain, .horn, .spikes: nil
         }
     }
 
@@ -108,6 +117,12 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .polish: "Hard, smooth planes"
         case .trim: "Shaves off what stands up"
         case .pinch: "Sharpens a ridge"
+        case .scales: "Overlapping, free ends the way you drag"
+        case .pebbles: "Rounded plates, like lizard skin"
+        case .wrinkles: "Folds along the stroke"
+        case .grain: "Fine, uneven roughness"
+        case .horn: "Drag draws a horn out of the surface"
+        case .spikes: "Teeth, claws or spines along a line"
         case .mask: "Covers what stays put. \u{2325} uncovers"
         case .sliceLasso: "Cuts away what you circle"
         case .sliceLine: "Cuts one side off flat. \u{21E7} level"
@@ -118,17 +133,18 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
 
 /// One button on the sculpting bar and what it holds.
 public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
-    case balls, build, move, carve, even, mask, slice
+    case balls, build, move, carve, even, skin, mask, slice
 
     public var title: String { rawValue.capitalized }
 
     public var tools: [SculptTool] {
         switch self {
         case .balls: [.balls]
-        case .build: [.draw, .clay, .clayLayers, .clayStrips, .inflate]
+        case .build: [.draw, .clay, .clayLayers, .clayStrips, .inflate, .horn, .spikes]
         case .move: [.grab, .grabConnected, .pull]
         case .carve: [.crease, .groove, .chisel, .rake]
         case .even: [.smooth, .flatten, .polish, .trim, .pinch]
+        case .skin: [.scales, .pebbles, .wrinkles, .grain]
         case .mask: [.mask]
         case .slice: [.sliceLasso, .sliceLine, .sliceCurve]
         }
@@ -147,6 +163,76 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
     }
 }
 
+/// A value only the brushes that lay skin or grow pieces have, shown in
+/// Properties while one of them is in hand.
+public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
+    /// How long one scale, pebble or fold is, a spike is, and how far apart
+    /// spikes stand: shares of the ring's width, so they zoom with it.
+    case size, length, spacing
+    /// How many times wider than usual a scale is.
+    case width
+    /// Growth rings round a horn, lines cut along it, how much of a blade it
+    /// is, and how unlike each other things are.
+    case rings, lines, flat, vary
+
+    public static func of(_ tool: SculptTool) -> [SculptExtra] {
+        switch tool {
+        case .scales: [.size, .width, .vary]
+        case .pebbles, .wrinkles: [.size, .vary]
+        case .grain: [.size]
+        case .horn: [.lines, .rings, .flat, .vary]
+        case .spikes: [.length, .spacing, .lines, .flat, .vary]
+        default: []
+        }
+    }
+
+    public func title(for tool: SculptTool) -> String {
+        switch self {
+        case .size:
+            switch tool {
+            case .scales: "Scale Size"
+            case .pebbles: "Pebble Size"
+            case .wrinkles: "Fold Size"
+            default: "Grain Size"
+            }
+        case .length: "Length"
+        case .spacing: "Spacing"
+        case .width: "Scale Width"
+        case .rings: "Rings"
+        case .lines: "Lines"
+        case .flat: "Flatness"
+        case .vary: "Variety"
+        }
+    }
+
+    public var range: ClosedRange<Double> {
+        switch self {
+        case .size: 0.03...1.5
+        case .length: 0.3...8
+        case .spacing: 0.5...5
+        case .width: 0.5...4
+        case .rings, .lines: 0...60
+        case .flat, .vary: 0...1
+        }
+    }
+
+    /// Whether the panel shows it as a percentage.
+    public var isPercent: Bool { self != .rings && self != .lines }
+
+    public func standard(for tool: SculptTool) -> Double {
+        switch self {
+        case .size: tool.brush.map { SculptHide.size($0, radius: 0.5) } ?? 0.15
+        case .length: 1.5
+        case .spacing: 1.2
+        case .width: 1
+        case .rings: 0
+        case .lines: tool == .horn ? 12 : 0
+        case .flat: 0
+        case .vary: tool == .spikes ? 0.25 : 0.5
+        }
+    }
+}
+
 /// How a brush is set. Each brush keeps its own.
 public struct SculptBrushSettings: Hashable, Codable, Sendable {
     /// The ring's width on the screen, in points: zoomed in, the same brush
@@ -155,6 +241,9 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
     /// 0 to 1.
     public var strength: Double
     public var falloff: SculptFalloff
+    /// What skin, horns and spikes are told besides; nil where each is still
+    /// the brush's own.
+    private var extras: [String: Double]?
 
     public init(size: Double = 40, strength: Double = 0.5, falloff: SculptFalloff = .smooth) {
         self.size = size
@@ -163,6 +252,12 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
     }
 
     public static let sizes: ClosedRange<Double> = 4...600
+
+    /// One of the values only some brushes have.
+    public subscript(_ extra: SculptExtra, _ tool: SculptTool) -> Double {
+        get { extras?[extra.rawValue] ?? extra.standard(for: tool) }
+        set { extras = (extras ?? [:]).merging([extra.rawValue: min(max(newValue, extra.range.lowerBound), extra.range.upperBound)]) { $1 } }
+    }
 
     /// What a brush starts as: the ones that move the surface are wide, the
     /// ones that cut a line narrow.
@@ -174,6 +269,9 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .mask: SculptBrushSettings(size: 60, strength: 1)
         case .crease, .groove: SculptBrushSettings(size: 36, strength: 0.6)
         case .pinch: SculptBrushSettings(size: 40, strength: 0.6)
+        case .scales, .pebbles, .wrinkles, .grain: SculptBrushSettings(size: 100, strength: 0.6)
+        case .horn: SculptBrushSettings(size: 44, strength: 0.5)
+        case .spikes: SculptBrushSettings(size: 20, strength: 0.5)
         case .clayLayers, .clayStrips, .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
         case .balls, .draw, .clay, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
         }
@@ -253,8 +351,24 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         guard let laid = brush(shift: shift), let brush = laid.brush else { return nil }
         let own = settings, with = settings(for: laid)
         let radius = max(own.size / 2 * metresPerPoint, 1e-5)
-        return SculptStroke(brush: brush, path: [], radius: radius, strength: with.strength, invert: option, falloff: with.falloff,
-                            symmetry: mirror ? .x : [], detail: min(detail ?? .infinity, radius / brush.fineness))
+        var stroke = SculptStroke(brush: brush, path: [], radius: radius, strength: with.strength, invert: option, falloff: with.falloff,
+                                  symmetry: mirror ? .x : [])
+        for extra in SculptExtra.of(laid) {
+            let v = with[extra, laid]
+            switch extra {
+            case .size: stroke.shape.size = v * radius * 2
+            case .length: stroke.shape.length = v * radius * 2
+            case .spacing: stroke.shape.spacing = v * radius * 2
+            case .width: stroke.shape.wide = v
+            case .rings: stroke.shape.ridges = Int(v.rounded())
+            case .lines: stroke.shape.flutes = Int(v.rounded())
+            case .flat: stroke.shape.flat = v
+            case .vary: stroke.shape.vary = v
+            }
+        }
+        // Skin is as fine as its scales, whatever the brush.
+        stroke.detail = brush.isSkin || brush.grows ? stroke.target(detail: detail) : min(detail ?? .infinity, radius / brush.fineness)
+        return stroke
     }
 
     /// The line the brush is towed on, metres.

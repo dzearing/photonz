@@ -38,6 +38,9 @@ struct SculptEditMesh {
     /// How masked each point is; empty with no mask. What is wholly masked
     /// never moves and its triangles are left as they are.
     private(set) var mask: [UInt8]
+    /// Points under skin an earlier stroke of the same call laid: skin laid
+    /// after it fills in round them. Empty until there is any.
+    private(set) var skinned: [Bool] = []
     /// Whether the mask holds: not while the mask itself is painted.
     var minds = true
     /// Points that stay exactly where they are whatever is mended round them:
@@ -51,6 +54,8 @@ struct SculptEditMesh {
     /// No join makes an edge longer than this, however long the edges
     /// round it already were: half again the sculpt's coarsest detail.
     var ceiling = Float.infinity
+    /// Places pieces taken away left, to be used again.
+    private var spare: (points: [Int], triangles: [Int]) = ([], [])
 
     init(_ m: SculptMesh) {
         positions = m.positions
@@ -99,6 +104,74 @@ struct SculptEditMesh {
         return out
     }
 
+    // MARK: Pieces of their own
+
+    /// A closed piece added to the sculpt: its points and triangles.
+    struct Piece {
+        var points: [Int]
+        var triangles: [Int]
+    }
+
+    /// Adds `m`, a closed piece touching nothing else, in the places of
+    /// pieces taken away first: a horn is grown again at every move of the
+    /// hand, and the sculpt must not grow with it.
+    @discardableResult
+    mutating func append(_ m: SculptMesh) -> Piece {
+        var piece = Piece(points: [], triangles: [])
+        piece.points.reserveCapacity(m.positions.count)
+        for q in m.positions {
+            if let p = spare.points.popLast() {
+                (positions[p], deadPoint[p], grain[p]) = (q, false, 0)
+                if !mask.isEmpty { mask[p] = 0 }
+                if !skinned.isEmpty { skinned[p] = false }
+                piece.points.append(p)
+            } else {
+                piece.points.append(positions.count)
+                positions.append(q)
+                deadPoint.append(false)
+                around.append([])
+                if !mask.isEmpty { mask.append(0) }
+        if !skinned.isEmpty { skinned.append(false) }
+                if !skinned.isEmpty { skinned.append(false) }
+            }
+        }
+        isTouched += [Bool](repeating: false, count: max(0, positions.count - isTouched.count))
+        grain += [Float](repeating: 0, count: max(0, positions.count - grain.count))
+        piece.triangles.reserveCapacity(m.triangles.count)
+        for t in m.triangles {
+            let own = SIMD3(UInt32(piece.points[Int(t.x)]), UInt32(piece.points[Int(t.y)]), UInt32(piece.points[Int(t.z)]))
+            let i: Int
+            if let k = spare.triangles.popLast() {
+                (triangles[k], deadTriangle[k], i) = (own, false, k)
+            } else {
+                i = triangles.count
+                triangles.append(own)
+                deadTriangle.append(false)
+            }
+            around[Int(own.x)].append(Int32(i))
+            around[Int(own.y)].append(Int32(i))
+            around[Int(own.z)].append(Int32(i))
+            piece.triangles.append(i)
+            log?.triangle(i)
+        }
+        if log != nil { for p in piece.points { log?.point(p) } }
+        return piece
+    }
+
+    /// Takes a piece nothing else has touched away again.
+    mutating func remove(_ piece: Piece) {
+        for t in piece.triangles where !deadTriangle[t] {
+            deadTriangle[t] = true
+            log?.triangle(t)
+        }
+        for p in piece.points {
+            deadPoint[p] = true
+            around[p] = []
+        }
+        spare.points += piece.points.reversed()
+        spare.triangles += piece.triangles.reversed()
+    }
+
     // MARK: Watching
 
     /// The point goes to `to`, and whoever draws it is told.
@@ -114,6 +187,13 @@ struct SculptEditMesh {
     mutating func place(_ p: Int, at: SIMD3<Float>) {
         positions[p] = at
         log?.point(p)
+    }
+
+    func isSkinned(_ p: Int) -> Bool { !skinned.isEmpty && skinned[p] }
+
+    mutating func keepSkin(_ points: [Int]) {
+        if skinned.isEmpty { skinned = [Bool](repeating: false, count: positions.count) }
+        for p in points { skinned[p] = true }
     }
 
     // MARK: The mask
@@ -354,6 +434,7 @@ struct SculptEditMesh {
         let m = positions.count
         positions.append(place ?? (positions[a] + positions[b]) * 0.5)
         if !mask.isEmpty { mask.append(UInt8((Int(mask[a]) + Int(mask[b]) + 1) / 2)) }
+        if !skinned.isEmpty { skinned.append(skinned[a] && skinned[b]) }
         deadPoint.append(false)
         around.append([])
         let ga = grain[a], gb = grain[b]
@@ -506,10 +587,12 @@ struct SculptEditMesh {
         readGrain(patch)
         // Every edge with an end in the patch, once: a closed surface walks
         // each edge once each way, so the way that climbs in number is taken.
-        func edges(where wanted: (Float) -> Bool) -> [(Int, Int, Float)] {
+        // Only those round `some`: after the first look, what a round changed
+        // is all that can need another.
+        func edges(_ some: [Int], where wanted: (Float) -> Bool) -> [(Int, Int, Float)] {
             var out: [(Int, Int, Float)] = []
             scratch.triangles.start(triangles.count)
-            for p in patch where !deadPoint[p] {
+            for p in some where !deadPoint[p] {
                 for t in around[p] where scratch.triangles.mark(Int(t)) {
                     let tri = triangles[Int(t)]
                     let x = Int(tri.x), y = Int(tri.y), z = Int(tri.z)
@@ -523,47 +606,61 @@ struct SculptEditMesh {
             return out
         }
         // Split what is too long, longest first, until nothing is.
+        var fresh = patch
         for _ in 0..<12 {
-            let todo = edges { $0 > long * long }.sorted { $0.2 > $1.2 }
+            let todo = edges(fresh) { $0 > long * long }.sorted { $0.2 > $1.2 }
             if todo.isEmpty { break }
+            fresh = []
             for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
                 guard sculptLength(positions[b] - positions[a]) > long, !(isCovered(a) && isCovered(b)) else { continue }
                 // The long edge of a flat triangle (its far corner nearly on
                 // the edge) is flipped, never split: its middle would land
                 // on that corner.
                 if widestOpposite(a, b) > 150 * Double.pi / 180 {
-                    _ = flipBetter(a, b)
+                    if flipBetter(a, b) { fresh += [a, b] }
                     continue
                 }
                 if let m = split(a, b) {
                     patch.append(m)
+                    fresh.append(m)
                     scratch.patch.grow(positions.count)
                     _ = scratch.patch.mark(m)
                 }
             }
         }
         // Join what is too short, shortest first.
+        fresh = patch
         for _ in 0..<3 {
-            let todo = edges { $0 < short * short }.sorted { $0.2 < $1.2 }
+            let todo = edges(fresh) { $0 < short * short }.sorted { $0.2 < $1.2 }
             if todo.isEmpty { break }
+            fresh = []
             var joined = false
             for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
                 guard sculptLength(positions[b] - positions[a]) < joins(a, b, short: short), !sharing(a, b).isEmpty else { continue }
                 if let keeps {
                     let (stays, goes) = keeps(positions[a]) <= keeps(positions[b]) ? (a, b) : (b, a)
-                    if !pinned.contains(goes), collapse(goes, into: stays, to: positions[stays], longest: long) { joined = true }
+                    if !pinned.contains(goes), collapse(goes, into: stays, to: positions[stays], longest: long) {
+                        joined = true
+                        fresh.append(stays)
+                    }
                     continue
                 }
-                if join(a, b, pinned: pinned, longest: long) != nil { joined = true }
+                if let stays = join(a, b, pinned: pinned, longest: long) {
+                    joined = true
+                    fresh.append(stays)
+                }
             }
             if !joined { break }
         }
         // Flip any edge whose two triangles are nearly flat to each other
         // and would be fuller turned the other way (the opposite corners'
         // angles add to more than a half turn).
+        fresh = patch
         for _ in 0..<3 {
             var flipped = false
-            for (a, b, _) in edges(where: { _ in true }) where !deadPoint[a] && !deadPoint[b] {
+            let todo = edges(fresh) { _ in true }
+            fresh = []
+            for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
                 if isCovered(a) && isCovered(b) { continue }
                 guard let both = pair(a, b) else { continue }
                 let t1 = both.0, t2 = both.1
@@ -582,7 +679,10 @@ struct SculptEditMesh {
                 // The flipped pair must still face the same way.
                 let m1 = sculptCross(pd - pa, pc - pa), m2 = sculptCross(pb - pd, pc - pd)
                 guard sculptDot(m1, n1) > 0, sculptDot(m2, n1) > 0, sculptDot(m1, n2) > 0, sculptDot(m2, n2) > 0 else { continue }
-                if flip(a, b) { flipped = true }
+                if flip(a, b) {
+                    flipped = true
+                    fresh += [a, b, c, d]
+                }
             }
             if !flipped { break }
         }
@@ -795,6 +895,7 @@ struct SculptEditMesh {
         let tri = triangles[t], m = positions.count, t2 = triangles.count, t3 = t2 + 1
         positions.append(place)
         if !mask.isEmpty { mask.append(0) }
+        if !skinned.isEmpty { skinned.append(false) }
         deadPoint.append(false)
         grain.append(0)
         triangles[t] = SIMD3(tri.x, tri.y, UInt32(m))

@@ -230,5 +230,8 @@ struct LitMeshTests {
         #expect(mesh.triangleCount == 60)
         let wide = (0..<60).filter { mesh.positions[$0 * 3 + 1].x == 1 }
         #expect(wide.count == 50)
+        // A creature sculpted down to its scales is four million, and the scales
+        // are the smallest of them.
+        #expect(LitMesh.mostTriangles >= 5_000_000)
     }
 }

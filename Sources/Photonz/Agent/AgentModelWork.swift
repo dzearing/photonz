@@ -229,11 +229,13 @@ enum AgentModelWork {
         @MainActor
         static func list(_ tree: ModelerPartTree, editor: EditorState) -> [PartRead] {
             tree.parts.map { p in
-                let read = editor.partBody(p).map(ModelerRead.init)
+                // Only these two of each: the whole read measures every face,
+                // and every edge of a sculpt of millions.
+                let body = editor.partBody(p)
                 return PartRead(id: p.id.uuidString, name: p.name, group: tree.parent(of: p.id)?.name,
                                 hidden: tree.isShown(p.id) ? nil : true, component: p.component?.uuidString,
                                 plant: p.plant.map(PlantRead.init),
-                                bounds: read?.bounds, volume: read.map { ($0.volume * 1e9).rounded() / 1e9 })
+                                bounds: body.map(ModelerRead.Bounds.init(of:)), volume: body.map { ($0.volume() * 1e9).rounded() / 1e9 })
             }
         }
     }

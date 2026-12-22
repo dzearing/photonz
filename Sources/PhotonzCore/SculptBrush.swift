@@ -64,12 +64,26 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     /// Pulls the surface out along the path, a horn or a limb, adding
     /// triangles as it stretches.
     case snakeHook
+    /// Covers the area with overlapping scales, their free ends the way the
+    /// stroke goes (`SculptHide.swift`).
+    case scales
+    /// Covers it with rounded plates parted by grooves, like lizard skin.
+    case pebbles
+    /// Covers it with folds that run along the stroke.
+    case wrinkles
+    /// Roughens it with fine uneven grain.
+    case grain
+    /// Grows one tapered horn along the path, a piece of its own
+    /// (`SculptGrowth.swift`).
+    case horn
+    /// Grows a row of spikes along the path: teeth, claws, spines.
+    case spikes
     /// Covers the surface so no other brush moves it (inverted, uncovers).
     case mask
 
     /// Brushes whose path is a pull through space after its first point,
     /// not a line on the surface.
-    public var drags: Bool { carries || self == .snakeHook }
+    public var drags: Bool { carries || self == .snakeHook || self == .horn }
 
     /// Brushes that pick the surface up once and carry the same points along.
     public var carries: Bool { self == .grab || self == .grabConnected }
@@ -78,7 +92,9 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     public var standardFalloff: SculptFalloff {
         switch self {
         case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove, .mask: .flat
-        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook: .smooth
+        // Fading over its outer half, so an area of skin ends softly.
+        case .scales, .pebbles, .wrinkles, .grain: .smooth
+        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook, .horn, .spikes: .smooth
         }
     }
 
@@ -88,7 +104,9 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
         switch self {
         case .rake: 16
         case .clayLayers, .clayStrips, .groove, .chisel, .crease: 12
-        case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask: 8
+        case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask, .horn, .spikes: 8
+        // Skin is as fine as its scales are, whatever the brush (`SculptHide`).
+        case .scales, .pebbles, .wrinkles, .grain: 8
         }
     }
 }
@@ -129,6 +147,55 @@ public struct SculptSymmetry: OptionSet, Hashable, Codable, Sendable {
     public static let z = SculptSymmetry(rawValue: 4)
 }
 
+/// What the brushes that lay skin and grow pieces are told besides.
+public struct SculptShape: Hashable, Codable, Sendable {
+    /// How long one scale, pebble or fold is, metres.
+    public var size: Double?
+    /// How long a spike is, metres.
+    public var length: Double?
+    /// How big they are along the stroke, each a share of `size` or
+    /// `length`, evenly spaced from its start to its end.
+    public var along: [Double]?
+    /// How far apart spikes stand, metres.
+    public var spacing: Double?
+    /// Which way spikes point.
+    public var lean: Vec3?
+    /// 0 round to 1 a blade.
+    public var flat: Double?
+    /// Growth rings round a horn or spike.
+    public var ridges: Int?
+    /// Lines cut along the length of a horn or spike, deep at its root.
+    public var flutes: Int?
+    /// Scales: how many times wider than long, for a belly's plates.
+    public var wide: Double?
+    /// How unlike each other they are, 0 to 1.
+    public var vary: Double?
+    /// Another arrangement of the same.
+    public var seed: Int?
+
+    public init(size: Double? = nil, length: Double? = nil, along: [Double]? = nil, spacing: Double? = nil, lean: Vec3? = nil,
+                flat: Double? = nil, ridges: Int? = nil, flutes: Int? = nil, vary: Double? = nil, seed: Int? = nil) {
+        self.size = size
+        self.length = length
+        self.along = along
+        self.spacing = spacing
+        self.lean = lean
+        self.flat = flat
+        self.ridges = ridges
+        self.flutes = flutes
+        self.vary = vary
+        self.seed = seed
+    }
+
+    /// The share `t` of the way along the stroke.
+    func scale(at t: Double) -> Double {
+        guard let along, let first = along.first else { return 1 }
+        guard along.count > 1 else { return first }
+        let at = max(0, min(1, t)) * Double(along.count - 1), i = min(Int(at), along.count - 2)
+        return along[i] + (along[i + 1] - along[i]) * (at - Double(i))
+    }
+}
+
 /// One brush stroke.
 public struct SculptStroke: Hashable, Sendable {
     public var brush: SculptBrush
@@ -149,6 +216,14 @@ public struct SculptStroke: Hashable, Sendable {
     /// picks the sculpt's detail or a quarter of the radius, whichever is
     /// finer.
     public var detail: Double?
+    /// The same brush lifted and set down again along each of these too, as
+    /// part of the one stroke: rows beside each other cover one area of skin.
+    public var more: [[Vec3]] = []
+    /// Looking this way, the path is where it is seen: each point is put on
+    /// the first surface met. Nil: the path is on the surface already.
+    public var through: Vec3?
+    /// For the brushes that lay skin and grow pieces.
+    public var shape = SculptShape()
 
     public init(brush: SculptBrush, path: [Vec3], radius: Double, strength: Double = 0.5, invert: Bool = false,
                 falloff: SculptFalloff? = nil, symmetry: SculptSymmetry = .x, pressure: [Double]? = nil, detail: Double? = nil) {
@@ -169,45 +244,233 @@ extension SculptMesh {
     /// The mesh with `stroke` laid on it. `detail` is the sculpt's own
     /// triangle size, used when the stroke names none.
     public func stroked(_ stroke: SculptStroke, detail sculptDetail: Double? = nil) throws -> SculptMesh {
-        guard !triangles.isEmpty else { throw SculptError("the sculpt has no surface to stroke") }
-        guard let first = stroke.path.first else { throw SculptError("a stroke needs a path of at least one point") }
+        try stroked([stroke], detail: sculptDetail) { _, error in error }
+    }
+
+    /// The mesh with every one of `strokes` laid on it in turn. The mesh is
+    /// opened once: on a big sculpt opening and packing it costs far more
+    /// than a stroke does. A refusal is handed to `said` with the stroke's
+    /// number, to be thrown.
+    public func stroked(_ strokes: [SculptStroke], detail sculptDetail: Double? = nil,
+                        said: (Int, SculptError) -> Error) throws -> SculptMesh {
+        guard !triangles.isEmpty else { throw said(0, SculptError("the sculpt has no surface to stroke")) }
+        var edit = SculptEditMesh(self)
+        for (i, stroke) in strokes.enumerated() {
+            do {
+                try edit.lay(stroke, detail: sculptDetail, last: i == strokes.count - 1)
+            } catch let error as SculptError {
+                throw said(i, error)
+            }
+        }
+        let out = edit.mesh
+        guard out.quality.closed else {
+            throw said(strokes.count - 1, SculptError("the stroke tore the surface; try a smaller radius or a shorter pull"))
+        }
+        return out
+    }
+}
+
+extension SculptStroke {
+    /// The triangle size it works at on a sculpt of `detail`.
+    func target(detail: Double?) -> Double {
+        if let own = self.detail { return own }
+        if brush.isSkin {
+            let least = shape.along?.min() ?? 1
+            if isRow { return min(detail ?? .infinity, (path.count == 1 ? radius * 2 : min(skinSize * max(least, 0.05), radius * 2)) / SculptHide.rowFineness) }
+            return min(detail ?? .infinity, skinSize * max(least, 0.05) / SculptHide.fineness(brush))
+        }
+        if brush.grows { return min(detail ?? .infinity, radius / 5) }
+        return min(detail ?? .infinity, radius / (brush.fineness / 2))
+    }
+
+    /// Every path the brush is laid along. Skin fills the area between one
+    /// path and the next, however far apart they are drawn.
+    var rows: [[Vec3]] {
+        let given = [path] + more
+        guard brush.isSkin, more.count > 0 else { return given }
+        func even(_ p: [Vec3], _ n: Int) -> [Vec3] {
+            guard p.count > 1 else { return [Vec3](repeating: p.first ?? .zero, count: n) }
+            var far = [0.0]
+            for i in 1..<p.count { far.append(far[i - 1] + (p[i] - p[i - 1]).length) }
+            let all = max(far[p.count - 1], 1e-9)
+            var i = 0
+            return (0..<n).map { k in
+                let at = all * Double(k) / Double(n - 1)
+                while i < p.count - 2, far[i + 1] < at { i += 1 }
+                return p[i] + (p[i + 1] - p[i]) * min(1, (at - far[i]) / max(far[i + 1] - far[i], 1e-9))
+            }
+        }
+        let rows = given.filter { !$0.isEmpty }.map { even(Self.curved($0).path, 24) }
+        var out: [[Vec3]] = []
+        for (a, b) in zip(rows, rows.dropFirst()) {
+            let apart = zip(a, b).map { flat($0 - $1) }.max() ?? 0
+            let n = min(40, max(1, Int((apart / (radius * 0.95)).rounded(.up))))
+            for k in 0..<n { out.append(zip(a, b).map { $0 + ($1 - $0) * (Double(k) / Double(n)) }) }
+        }
+        return out + [rows[rows.count - 1]]
+    }
+
+    /// The path as one flowing line through its points, `each` steps to a
+    /// span: a curve drawn with a handful of points is a curve and not a
+    /// polygon. A sharp turn stays a corner. `at` says how far along the
+    /// points given each new one lies.
+    static func curved(_ p: [Vec3], each: Int = 8) -> (path: [Vec3], at: [Double]) {
+        guard p.count > 2 else { return (p, p.indices.map(Double.init)) }
+        func isCorner(_ i: Int) -> Bool {
+            let a = p[i] - p[i - 1], b = p[i + 1] - p[i], l = a.length * b.length
+            return l < 1e-18 || a.dot(b) / l < 0.2
+        }
+        // The way it goes at each point: from the one before to the one
+        // after, the nearer weighing more, so a long span beside a short one
+        // does not bulge.
+        func way(_ i: Int, out: Bool) -> Vec3 {
+            if i == 0 || i == p.count - 1 || isCorner(i) { return .zero }
+            let a = p[i] - p[i - 1], b = p[i + 1] - p[i], la = a.length, lb = b.length
+            let t = (a * (lb / la) + b * (la / lb)) * (1 / (la + lb))
+            return t * (out ? lb : la)
+        }
+        var path = [p[0]], at = [0.0]
+        for i in 0..<(p.count - 1) {
+            let a = p[i], b = p[i + 1]
+            var u = way(i, out: true), v = way(i + 1, out: false)
+            // An end that has no way of its own bends toward the other's.
+            if u.length == 0 { u = (b - a) * 1.5 - v * 0.5 }
+            if v.length == 0 { v = (b - a) * 1.5 - u * 0.5 }
+            for k in 1...each {
+                let t = Double(k) / Double(each), t2 = t * t, t3 = t2 * t
+                path.append(k == each ? b : a * (2 * t3 - 3 * t2 + 1) + u * (t3 - 2 * t2 + t) + b * (3 * t2 - 2 * t3) + v * (t3 - t2))
+                at.append(Double(i) + t)
+            }
+        }
+        return (path, at)
+    }
+
+    /// How far apart two points are as they are seen.
+    private func flat(_ d: Vec3) -> Double {
+        guard let through, through.length > 0 else { return d.length }
+        let w = through.normalized
+        return (d - w * d.dot(w)).length
+    }
+
+    /// Pebbles under a brush about as wide as one of them: a single row of
+    /// plates, or with one touch one round plate, and not an area.
+    var isRow: Bool {
+        guard brush == .pebbles, more.isEmpty else { return false }
+        return path.count == 1 || radius * 2 <= skinSize * (shape.along?.min() ?? 1) * 1.6
+    }
+
+    /// How long one scale is.
+    var skinSize: Double { shape.size ?? SculptHide.size(brush, radius: radius) }
+}
+
+extension SculptEditMesh {
+
+    /// Lays one whole stroke. `last` reads the whole sculpt for thin
+    /// triangles after it; before others only what it came near is read.
+    mutating func lay(_ stroke: SculptStroke, detail sculptDetail: Double?, last: Bool) throws {
+        guard !stroke.path.isEmpty else { throw SculptError("a stroke needs a path of at least one point") }
         guard stroke.radius > 0, stroke.radius.isFinite else { throw SculptError("a brush's radius is above 0") }
         guard (0...1).contains(stroke.strength) else { throw SculptError("strength is 0 to 1") }
         if stroke.brush.drags, stroke.path.count < 2 {
             throw SculptError("\(stroke.brush.rawValue) needs two points or more: where it picks up the surface and where it pulls it to")
         }
-        let target = Float(stroke.detail ?? min(sculptDetail ?? .infinity, stroke.radius / (stroke.brush.fineness / 2)))
+        let target = Float(stroke.target(detail: sculptDetail))
         guard target > 0, target.isFinite else { throw SculptError("detail is above 0") }
-
-        var edit = SculptEditMesh(self)
-        edit.ceiling = max(Float(sculptDetail ?? 0), target) * 1.5
-        let start = SIMD3(Float(first.x), Float(first.y), Float(first.z))
-        guard let seed = edit.nearest(to: start) else { throw SculptError("the sculpt has no surface to stroke") }
-        let gap = sculptLength(edit.positions[seed] - start)
-        let reach = max(Float(stroke.radius), target * 3)
-        guard gap <= reach else {
-            throw SculptError(String(format: "the stroke starts %.3f m from the sculpt's surface; start its path on the surface (the answer's bounds say where it is)", gap))
-        }
+        ceiling = max(Float(sculptDetail ?? 0), target) * 1.5
+        startStroke()
+        let began = positions.count
         var brush = SculptBrushRun(stroke: stroke, target: target)
-        brush.setFrames(edit, at: start, reach: reach)
-        if stroke.brush.carries {
-            brush.grab(&edit)
-        } else {
-            brush.dabs(&edit)
+        for (k, given) in stroke.rows.enumerated() where !given.isEmpty {
+            brush.stroke.path = try seen(given, stroke)
+            if !stroke.brush.drags {
+                let (path, at) = SculptStroke.curved(brush.stroke.path)
+                brush.stroke.path = path
+                if let p = stroke.pressure, !p.isEmpty {
+                    brush.stroke.pressure = at.map { t in
+                        let i = min(Int(t), p.count - 1), j = min(i + 1, p.count - 1)
+                        return p[i] + (p[j] - p[i]) * (t - t.rounded(.down))
+                    }
+                }
+            }
+            let first = brush.stroke.path[0]
+            let start = SIMD3(Float(first.x), Float(first.y), Float(first.z))
+            guard let seed = nearest(to: start) else { throw SculptError("the sculpt has no surface to stroke") }
+            let gap = sculptLength(positions[seed] - start)
+            // An agent's points are read off its own plan, a little in or out
+            // of the surface: they are taken to the surface nearest them.
+            let reach = max(Float(stroke.radius), target * 3, span * 0.03)
+            guard gap <= reach else {
+                throw SculptError(String(format: "the stroke\(k > 0 ? "'s path \(k + 1)" : "") starts %.3f m from the sculpt's surface; start its path on the surface (the answer's bounds say where it is), or say \"through\", the way you look at it", gap))
+            }
+            brush.setFrames(self, at: start, reach: reach)
+            if stroke.brush.carries {
+                brush.grab(&self)
+            } else {
+                brush.dabs(&self)
+            }
         }
-        if stroke.brush.drags { edit.settle(newerThan: positions.count, tip: brush.tip) }
-        edit.minds = stroke.brush != .mask
-        edit.mendTouched(detail: target)
-        let out = edit.mesh
-        guard out.quality.closed else { throw SculptError("the stroke tore the surface; try a smaller radius or a shorter pull") }
-        return out
+        brush.finish(&self)
+        if stroke.brush.drags, !stroke.brush.grows { settle(newerThan: began, tip: brush.tip) }
+        minds = stroke.brush != .mask
+        defer { minds = true }
+        mendTouched(detail: target, everywhere: last)
+        guard isSoundWhereTouched else { throw SculptError("the stroke tore the surface; try a smaller radius or a shorter pull") }
+    }
+
+    /// How far it is across the whole sculpt.
+    private var span: Float {
+        guard var lo = positions.first else { return 0 }
+        var hi = lo
+        for p in positions {
+            lo = pointwiseMin(lo, p)
+            hi = pointwiseMax(hi, p)
+        }
+        return sculptLength(hi - lo)
+    }
+
+    /// The path put on the surface as it is seen looking `through`. A brush
+    /// that drags is put down there and carried as given.
+    private func seen(_ path: [Vec3], _ stroke: SculptStroke) throws -> [Vec3] {
+        guard let through = stroke.through else { return path }
+        guard through.length > 0 else { throw SculptError("through is a direction, such as [0, 0, -1] from the front") }
+        let span = span, way = through.normalized, far = Double(span) * 4 + 1
+        func land(_ p: Vec3) -> Vec3? {
+            let ray = ModelerRay(origin: p - way * far, direction: way)
+            if let hit = SculptRayCast.first(ray, triangles: triangles, positions: positions, dead: deadTriangle) { return ray.point(at: Double(hit.t)) }
+            // Just past its outline: the outline there.
+            let from = SIMD3(Float(p.x), Float(p.y), Float(p.z)), w = SIMD3(Float(way.x), Float(way.y), Float(way.z))
+            var best = max(Float(stroke.radius) * 1.5, span * 0.04), at: Int?
+            for i in positions.indices where !deadPoint[i] {
+                let d = positions[i] - from, off = sculptLength(d - w * sculptDot(d, w))
+                if off < best { (best, at) = (off, i) }
+            }
+            return at.map { Vec3(Double(positions[$0].x), Double(positions[$0].y), Double(positions[$0].z)) }
+        }
+        func missed(_ i: Int) -> SculptError {
+            SculptError(String(format: "point \(i) of the path, (%.3f, %.3f, %.3f), misses the sculpt looking that way", path[i].x, path[i].y, path[i].z))
+        }
+        guard let first = land(path[0]) else { throw missed(0) }
+        if stroke.brush.drags { return [first] + path.dropFirst().map { $0 + (first - path[0]) } }
+        return try [first] + path.indices.dropFirst().map { i in
+            guard let p = land(path[i]) else { throw missed(i) }
+            return p
+        }
     }
 }
 
 /// One stroke being laid down.
 struct SculptBrushRun {
-    let stroke: SculptStroke
+    var stroke: SculptStroke
     let target: Float
+    /// The skin laid so far, for the brushes that lay it.
+    var hide: SculptHide?
+    /// How many spikes the stroke has grown, how far it has gone since the
+    /// last, and the pieces of a horn still being drawn.
+    var grown = 0
+    private var sinceSpike = Float.infinity
+    var horns: [SculptEditMesh.Piece] = []
+    /// What a hand has drawn of a horn.
+    private var drawn: [SIMD3<Float>] = []
     var frames: [Frame] = []
     /// What grab picked up: each point, whose frame it follows, its share.
     var carried: [(Int, Int, Float)] = []
@@ -238,6 +501,10 @@ struct SculptBrushRun {
     init(stroke: SculptStroke, target: Float) {
         self.stroke = stroke
         self.target = target
+        if stroke.brush.isSkin {
+            hide = SculptHide(stroke)
+            hide?.sizeForGrain = Float(stroke.skinSize)
+        }
     }
 
     static func mirrors(_ s: SculptSymmetry) -> [SIMD3<Float>] {
@@ -299,10 +566,29 @@ struct SculptBrushRun {
     /// split keeps up at any detail.
     /// A grab fades over the whole radius, so it can step twice as far, and a
     /// chisel knocks out its chips side by side.
-    var spacing: Float { radius * (stroke.brush == .snakeHook ? 0.1 : stroke.brush == .chisel ? 1.15 : 0.2) }
+    var spacing: Float {
+        switch stroke.brush {
+        case .snakeHook: radius * 0.1
+        case .chisel: radius * 1.15
+        case .scales, .pebbles, .wrinkles, .grain: radius * 0.4
+        case .horn: radius * 0.35
+        case .spikes: gap / 4
+        default: radius * 0.2
+        }
+    }
+
+    /// How far apart spikes stand.
+    private var gap: Float { Float(stroke.shape.spacing ?? stroke.radius * 2.3) }
 
     mutating func dabs(_ edit: inout SculptEditMesh) {
+        if stroke.brush == .horn {
+            horn(&edit, stroke.path.map { SIMD3(Float($0.x), Float($0.y), Float($0.z)) })
+            horns = []
+            return
+        }
         let points = samples(spacing: spacing)
+        sinceSpike = .infinity
+        hide?.waits = true
         // Each dab does its share of a pass: a one-point stroke is one
         // whole dab.
         let share = points.count == 1 ? 1 : spacing / radius
@@ -315,24 +601,52 @@ struct SculptBrushRun {
                 pull(&edit, by: move)
                 continue
             }
-            dab(&edit, at: at, ahead: k + 1 < points.count ? points[k + 1].0 - at : move, pressure: pressure, share: share)
+            dab(&edit, at: at, ahead: k + 1 < points.count ? points[k + 1].0 - at : move, pressure: pressure, share: share,
+                t: points.count > 1 ? Float(k) / Float(points.count - 1) : 0)
         }
     }
 
     /// One dab at `at`, the stroke going `ahead` from there, doing `share`
     /// of a whole pass.
-    mutating func dab(_ edit: inout SculptEditMesh, at: SIMD3<Float>, ahead: SIMD3<Float>, pressure: Float, share: Float) {
+    mutating func dab(_ edit: inout SculptEditMesh, at: SIMD3<Float>, ahead: SIMD3<Float>, pressure: Float, share: Float, t: Float = 0) {
         let sign: Float = stroke.invert ? -1 : 1
         // Find each frame's centre on the surface as it now is.
         for f in frames.indices {
             let q = at * frames[f].sign
-            let s = edit.walk(from: frames[f].seed, toward: q)
+            var s = edit.walk(from: frames[f].seed, toward: q)
+            // Over skin the walk stops at the first scale's lip: what lies
+            // near is looked through.
+            if let hide, !hide.waits {
+                let found = edit.within(radius * 1.6, of: edit.positions[s], from: s).min { sculptLength(edit.positions[$0] - q) < sculptLength(edit.positions[$1] - q) }
+                if let found { s = found }
+            }
             frames[f].seed = s
             // Straight down onto the surface as it lay under the last dab:
             // down the normal of the one point it meets, a second pass along
             // a groove would slide to one of its walls.
             let n = frames[f].facing == .zero ? edit.normal(at: s) : frames[f].facing
             frames[f].center = q - n * sculptDot(q - edit.positions[s], n)
+        }
+        if stroke.brush == .spikes {
+            sinceSpike += share * radius
+            // The gap shrinks with the spikes.
+            let next = gap * max(0.15, Float(stroke.shape.scale(at: Double(t))))
+            guard sinceSpike >= next * 0.98 else { return }
+            sinceSpike = sinceSpike.isFinite ? sinceSpike - next : 0
+            spike(&edit, t: t, ahead: ahead)
+            return
+        }
+        if var skin = hide {
+            // Taken out while it works, never copied.
+            hide = nil
+            defer { hide = skin }
+            let way = sculptLength(ahead) > 0 ? ahead / sculptLength(ahead) : SIMD3<Float>.zero
+            let big = Float(stroke.shape.scale(at: Double(t)))
+            let fine = stroke.detail == nil ? target * max(1, big / Float(max(stroke.shape.along?.min() ?? 1, 0.05))) : target
+            skin.dab(&edit, frames.map { ($0.center, $0.seed, way * $0.sign) }, radius: radius, falloff: stroke.falloff,
+                      size: Float(stroke.skinSize) * big, target: fine)
+            for f in frames.indices where edit.deadPoint[frames[f].seed] { frames[f].seed = edit.nearest(to: frames[f].center) ?? frames[f].seed }
+            return
         }
         let w0 = Float(stroke.strength) * pressure
         if stroke.brush == .mask {
@@ -407,7 +721,7 @@ struct SculptBrushRun {
                 d = n * (-sign * 0.75 * radius * w * fall * fall * share) + gather(toCentre, w * share * 0.6)
             case .clayLayers, .clayStrips, .groove, .chisel, .rake, .polish, .trim:
                 d = blade(at: pos, frames[f], height: height, share: share, strength: w0)
-            case .grab, .grabConnected, .snakeHook, .mask:
+            case .grab, .grabConnected, .snakeHook, .mask, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes:
                 break
             }
             if stroke.brush == .polish, let mid = edit.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }
@@ -433,6 +747,13 @@ struct SculptBrushRun {
                         }
                     } : nil)
         reseed(edit, near: owned.map(\.0))
+    }
+
+    /// The brush is lifted for good.
+    mutating func finish(_ edit: inout SculptEditMesh) {
+        hide?.raiseAll(&edit)
+        hide?.finish(&edit, target: target)
+        hide = nil
     }
 
     /// The rest of a dab of smoothing. Going toward its neighbours takes a
@@ -461,6 +782,12 @@ struct SculptBrushRun {
 
     /// The snake hook: the surface round each frame's tip moves with it.
     mutating func pull(_ edit: inout SculptEditMesh, by move: SIMD3<Float>) {
+        if stroke.brush == .horn {
+            if drawn.isEmpty { drawn = [frames.first.map { $0.center * $0.sign } ?? .zero] }
+            drawn.append(drawn[drawn.count - 1] + move)
+            horn(&edit, drawn)
+            return
+        }
         for f in frames.indices {
             let s = edit.walk(from: frames[f].seed, toward: frames[f].center)
             frames[f].seed = s

@@ -4,6 +4,28 @@ Anything soft and grown rather than built. Rough it out as a **skeleton of
 balls**, then sculpt the skin with **brushes**. A sculpt sits in a `part`
 beside hard parts and takes `material` like any other.
 
+## Work from pictures, never from memory
+
+A sculpt made from imagination comes out a lumpy toy; the same brushes with a
+picture to measure come out right.
+
+1. **Gather** before the first ball: ask the person for their references, or
+   find them. The subject from the side and the front, and a close photo of
+   every hard part (eye, teeth, horn, skin). An invented creature: take each
+   part's proportions from a real animal's photo, then draw your own side and
+   front outline as one sheet, with the same numbers in both.
+2. **Read numbers off it.** Pick one scale (say 1 pixel = 0.5 mm) and turn
+   every place on the side picture into metres: x 0 at the middle, y from the
+   pixel's height, z from its column. Widths come from the front or top
+   picture. Balls, `path`s and horns are then the picture's own points.
+3. **Stand it up**: `set_blueprint` side and front at that scale
+   (`recipes/modeling-reference.md`), so the person sees both line up.
+4. **Compare after each stage** (balls; middle shapes; skin): the same view
+   and crop, sculpt and picture side by side and one outline over the other.
+   Write down what differs, fix it, look again. Go on only when the outlines
+   overlap by nine tenths and the eye, nostril, mouth corner and horn roots sit
+   where the picture has them.
+
 ## Skeleton to skin
 
 One step makes the skin:
@@ -49,8 +71,11 @@ Then stroke brushes along the skin, one step each:
  "radius": 0.02, "strength": 0.6}
 ```
 
-- **`path`**: points ON the surface (a ball's middle plus its radius
-  toward you), metres; dabs fill between them.
+- **`path`**: points near the surface, metres, joined as a smooth curve.
+  Easier: draw it in a view with **`"through"`**, the way you look
+  (`[-1, 0, 0]` from the right, `[0, 0, -1]` from the front): each point
+  lands on the nearest surface seen there, so only the two numbers you see
+  matter. `"paths"` (a list) is several in one stroke.
   **`radius`** the brush, `strength` 0 to 1 (0.5 unsaid; draw at 1 raises
   half the radius a pass), `"invert": true` the opposite.
 - **Build**: `draw` a ridge or bump, `clay` soft low layers, `clayLayers`
@@ -74,6 +99,55 @@ Then stroke brushes along the skin, one step each:
 - `falloff` `smooth`, `sharp` or `flat` (the brush's own unsaid);
   `pressure` one 0 to 1 a path point.
 - After a stroke the skeleton cannot be reskinned: get the balls right first.
+
+## Skin and grown pieces
+
+These carry most of the detail; lay them last, over finished forms.
+
+- **`scales`** overlap, free ends the way the stroke goes; **`pebbles`** are
+  rounded plates parted by grooves; **`wrinkles`** folds along the stroke;
+  **`grain`** fine noise. Each covers the brush's whole width, following the
+  form. `size` is one scale's length, or a list from the stroke's start to
+  its end. `wide` 3 makes belly plates; `vary` 0 to 1, how unlike.
+- **Cover an area with `paths`**: guide lines side by side, all going the way
+  the scales should lie. Everything between them is filled:
+
+```json
+{"stroke": "scales", "through": [-1, 0, 0], "radius": 0.03, "strength": 0.75,
+ "size": [0.010, 0.022], "paths": [
+  [[0, 0.42, -0.16], [0, 0.22, -0.19]], [[0, 0.42, -0.08], [0, 0.22, -0.09]]]}
+```
+
+- **A row of plates** (a lip, a snout, a brow): `pebbles` whose `size` is
+  about the brush's width. One point is one round plate. Lay these first.
+- **Then fill**: in one call, skin goes round skin already laid, so sweep small
+  pebbles over the whole area after and no bare strip is left. `strength` 0.4
+  to 0.5: skin is shallow, with thin grooves.
+- **`horn`** grows one tapered piece along `path` through space, its root
+  `radius` wide; `ridges` its growth rings, `flutes` lines down its length. **`spikes`** a row along a line:
+  teeth, claws, spines. `length` (a list swells and shrinks the row),
+  `spacing`, `lean` the way the tips point, `flat` toward a blade. Each is a
+  closed piece with a crisp foot: leave them unmerged.
+- Skin laid over skin in a later call turns lumpy.
+
+## Finished, not lumpy
+
+1. **Big**: the bare skeleton against the picture. If the outline is dull or
+   off, no detail saves it: fix balls, not strokes.
+2. **Middle**: what sits under the skin. `clayLayers` for muscle and bone,
+   `flatten` for planes, `groove` between them, then `smooth` at 0.3. Every
+   part should turn from light to shadow at least once.
+3. **Edges and openings**: an eye is its own ball, sunk by half,
+   between two `clayLayers` rims with a `crease` outside each; lips and nostrils
+   as a `groove` with a raised rim.
+4. **Skin**: small where the form is small or bends (round eyes and mouth),
+   growing with distance from there; leave some calm places.
+5. **Grown pieces**: vary `length`, big ones where the eye should go.
+6. Render close, a tenth of the head filling the picture. Smooth clay there is
+   a place still to do; noise on a weak form goes back to step 2.
+
+Put all the strokes of a pass in one call's `steps`: they are laid
+together, many times quicker than one call each.
 
 ## Mask, extract, slice
 

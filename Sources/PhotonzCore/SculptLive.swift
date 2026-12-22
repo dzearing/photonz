@@ -117,7 +117,12 @@ public final class SculptLive {
         guard stroke.radius > 0, stroke.radius.isFinite else { throw SculptError("a brush's radius is above 0") }
         var stroke = stroke
         stroke.path = [at]
-        let target = Float(stroke.detail ?? min(detail, stroke.radius / (stroke.brush.fineness / 2)))
+        // Two strokes of skin side by side are never the same scales.
+        if stroke.shape.seed == nil {
+            let p = Self.float(at) * 1_000
+            stroke.shape.seed = Int(SculptNoise.mix(p.x.bitPattern ^ SculptNoise.mix(p.y.bitPattern ^ SculptNoise.mix(p.z.bitPattern))))
+        }
+        let target = Float(stroke.target(detail: detail))
         guard target > 0, target.isFinite else { throw SculptError("detail is above 0") }
         edit.ceiling = max(Float(detail), target) * 1.5
         edit.startStroke()
@@ -210,7 +215,8 @@ public final class SculptLive {
         }
         guard dabs > 0 else { return false }
         if brush.stroke.brush.carries { brush.remake(&edit) }
-        if brush.stroke.brush.drags { edit.settle(newerThan: began, tip: brush.tip) }
+        brush.finish(&edit)
+        if brush.stroke.brush.drags, !brush.stroke.brush.grows { edit.settle(newerThan: began, tip: brush.tip) }
         edit.minds = brush.stroke.brush != .mask
         defer { edit.minds = true }
         edit.mendTouched(detail: brush.target, everywhere: false)

@@ -1,0 +1,364 @@
+import Foundation
+@testable import PhotonzCore
+import Testing
+
+/// Skin laid over a sculpt, and the horns and spikes grown out of it: what
+/// makes a creature read up close.
+@Suite("Skin, horns and spikes")
+struct SculptHideTests {
+
+    static let ball = SculptBrushTests.ball
+    static let over = SculptBrushTests.overTheTop
+
+    static func stroke(_ brush: SculptBrush, size: Double = 0.012, radius: Double = 0.03) -> SculptStroke {
+        var s = SculptBrushTests.stroke(brush, over, radius: radius, strength: 0.8, detail: nil)
+        s.shape.size = size
+        return s
+    }
+
+    /// How high each point near the top of the ball stands over it.
+    static func heights(_ m: SculptMesh, within reach: Float = 0.015) -> [Float] {
+        m.positions.filter { $0.y > 0 && abs($0.x) < reach && abs($0.z) < 0.025 }.map { sculptLength($0) - 0.1 }
+    }
+
+    @Test("Skin covers its area with raised forms, closed, with full triangles", arguments: [SculptBrush.scales, .pebbles, .wrinkles, .grain])
+    func covers(brush: SculptBrush) throws {
+        let m = try Self.ball.stroked(Self.stroke(brush), detail: 0.015)
+        let q = m.quality
+        #expect(q.closed && q.pieces == 1)
+        #expect(q.smallestAngle >= 14.9, "a corner of \(q.smallestAngle)")
+        let h = Self.heights(m), high = h.max() ?? 0, low = h.min() ?? 0
+        #expect(high > 0.001, "stands \(high)")
+        #expect(high < 0.012, "stands \(high)")
+        // Between scales there is skin, never a pit into the ball (the ball's
+        // own facets lie up to half a millimetre in).
+        #expect(low > (brush == .grain ? -0.006 : -0.0015), "sinks \(low)")
+        // Nothing past the brush is moved.
+        #expect(m.positions.contains { $0.y < -0.09 } && (m.positions.map(\.y).min() ?? 0) == (Self.ball.positions.map(\.y).min() ?? 1))
+    }
+
+    @Test("Scales are as many as their size says, and no two alike")
+    func seats() throws {
+        func seats(_ size: Double, vary: Double = 0.5) throws -> [SculptHide.Seat] {
+            var stroke = Self.stroke(.scales, size: size)
+            stroke.shape.vary = vary
+            var edit = SculptEditMesh(Self.ball)
+            var run = SculptBrushRun(stroke: stroke, target: Float(stroke.target(detail: 0.015)))
+            run.setFrames(edit, at: SIMD3(0, 0.09, -0.045), reach: 0.1)
+            run.dabs(&edit)
+            return run.hide?.seats ?? []
+        }
+        let few = try seats(0.02), many = try seats(0.01)
+        #expect(many.count > few.count * 2 && few.count > 6, "\(few.count) and \(many.count)")
+        #expect(Set(many.map(\.size)).count > many.count / 2)
+        #expect(Set(try seats(0.02, vary: 0).map(\.size)).count == 1)
+        // None sits on another.
+        for (i, a) in many.enumerated() {
+            for b in many[(i + 1)...] { #expect(sculptLength(a.at - b.at) > 0.0035) }
+        }
+        // Their free ends go the way the stroke does.
+        #expect(many.allSatisfy { $0.along.z > 0.5 })
+    }
+
+    @Test("No slots along the brush's rim, laid whole or by hand")
+    func noSlots() throws {
+        let stroke = Self.stroke(.scales)
+        let whole = try Self.ball.stroked(stroke, detail: 0.015)
+        let live = SculptLive(Self.ball, detail: 0.015)
+        var byHand = stroke
+        byHand.path = []
+        try live.begin(byHand, at: Self.over[0])
+        for p in Self.over.dropFirst() { live.move(to: p) }
+        #expect(try live.end())
+        for m in [whole, live.mesh] {
+            #expect(m.quality.closed)
+            // Well inside the area even the seams stand proud of the ball.
+            let low = Self.heights(m, within: 0.008).sorted()
+            #expect(low[low.count / 50] > 0, "a fiftieth lie at \(low[low.count / 50])")
+        }
+    }
+
+    @Test("The same stroke lays the same skin every run, another seed another")
+    func repeats() throws {
+        var s = Self.stroke(.pebbles)
+        let a = try Self.ball.stroked(s, detail: 0.015)
+        #expect(try Self.ball.stroked(s, detail: 0.015) == a)
+        s.shape.seed = 9
+        #expect(try Self.ball.stroked(s, detail: 0.015) != a)
+    }
+
+    @Test("Rows drawn beside each other are one area, filled between")
+    func rows() throws {
+        func row(_ x: Double) -> [Vec3] { (0...4).map { k in
+            let z = Double(k) * 0.02 - 0.04
+            return Vec3(x, (0.01 - x * x - z * z).squareRoot(), z)
+        } }
+        var s = Self.stroke(.scales, radius: 0.012)
+        s.path = row(-0.04)
+        s.more = [row(0.04)]
+        let m = try Self.ball.stroked(s, detail: 0.015)
+        #expect(m.quality.closed)
+        // Halfway between the two, 4 cm from either, there is skin.
+        #expect((Self.heights(m, within: 0.004).max() ?? 0) > 0.001)
+    }
+
+    @Test("Drawn from the side, a stroke lands on what is seen there; past the outline it takes the edge")
+    func through() throws {
+        var s = SculptBrushTests.stroke(.draw, [Vec3(1, 0, -0.02), Vec3(1, 0, 0.02)])
+        s.through = Vec3(-1, 0, 0)
+        let m = try Self.ball.stroked(s)
+        #expect((m.positions.map(\.x).max() ?? 0) > 0.105)
+        #expect((m.positions.map(\.x).min() ?? 0) > -0.1005, "the far side is left")
+        s.path = [Vec3(1, 0.1, 0), Vec3(1, 0.102, 0.01)]
+        #expect(try Self.ball.stroked(s).quality.closed)
+        s.path = [Vec3(1, 0.3, 0)]
+        #expect(throws: SculptError.self) { try Self.ball.stroked(s) }
+    }
+
+    @Test("Many strokes laid as one are the strokes laid one after another")
+    func batch() throws {
+        let all = [Self.stroke(.scales), SculptBrushTests.stroke(.draw, [Vec3(0.1, 0, 0), Vec3(0.09, 0.04, 0)])]
+        let together = try Self.ball.stroked(all, detail: 0.015, said: { _, error in error })
+        let apart = try all.reduce(Self.ball) { try $0.stroked($1, detail: 0.015) }
+        #expect(together.quality.closed && apart.quality.closed)
+        #expect(abs(together.quality.volume - apart.quality.volume) < 0.01 * apart.quality.volume)
+        #expect(abs(together.triangles.count - apart.triangles.count) < apart.triangles.count / 20)
+    }
+
+    @Test("In a model, a refused stroke names its own step and leaves the sculpt alone")
+    func batchRefusal() throws {
+        var body = ModelerBody()
+        let id = try body.addSculpt(skeleton: SculptSkeleton(balls: [SculptBall(center: .zero, radius: 0.1)], mirror: false), detail: 0.015)
+        let was = body.sculpts?[id]?.mesh
+        let good = SculptBrushTests.stroke(.draw, Self.over), bad = SculptBrushTests.stroke(.draw, [Vec3(3, 3, 3)])
+        do {
+            try body.run([.sculpt(.stroke(good, on: .last)), .sculpt(.stroke(good, on: .last)), .sculpt(.stroke(bad, on: .last))])
+            Issue.record("the third should have been refused")
+        } catch let failure as ModelerStepFailure {
+            #expect(failure.step == 3)
+        }
+        #expect(body.sculpts?[id]?.mesh == was)
+        try body.run([.sculpt(.stroke(good, on: .last)), .sculpt(.stroke(good, on: .last))])
+        #expect(body.sculpts?[id]?.strokes == 2)
+    }
+
+    // MARK: Pieces of their own
+
+    @Test("A horn goes where it is drawn and ends in a point, mirrored on the other side")
+    func horn() throws {
+        var s = SculptBrushTests.stroke(.horn, [Vec3(0.05, 0.085, 0), Vec3(0.09, 0.16, -0.01), Vec3(0.16, 0.2, -0.04)], radius: 0.02, symmetry: .x)
+        s.shape.ridges = 12
+        let m = try Self.ball.stroked(s, detail: 0.015)
+        let q = m.quality
+        #expect(q.closed && q.pieces == 3 && q.smallestAngle >= 14.9, "\(q.pieces) pieces, a corner of \(q.smallestAngle)")
+        for x in [Float(0.16), -0.16] {
+            #expect(m.positions.contains { sculptLength($0 - SIMD3(x, 0.2, -0.04)) < 0.004 })
+        }
+        // Thick at its root, a point at its end.
+        func width(at y: Float) -> Float {
+            let ring = m.positions.filter { $0.x > 0 && abs($0.y - y) < 0.004 }.map(\.z)
+            return (ring.max() ?? 0) - (ring.min() ?? 0)
+        }
+        #expect(width(at: 0.12) > 0.025 && width(at: 0.195) < 0.02)
+    }
+
+    @Test("Spikes stand along the line, as long as asked, one down the middle and not two")
+    func spikes() throws {
+        var s = SculptBrushTests.stroke(.spikes, Self.over, radius: 0.005, symmetry: .x)
+        s.shape.spacing = 0.02
+        s.shape.length = 0.03
+        s.shape.lean = Vec3(0, 1, 0)
+        s.shape.vary = 0
+        let middle = try Self.ball.stroked(s, detail: 0.015)
+        let n = middle.quality.pieces - 1
+        #expect((4...6).contains(n), "\(n) spikes along 9 cm")
+        #expect(middle.quality.closed)
+        #expect(abs((middle.positions.map(\.y).max() ?? 0) - 0.13) < 0.006)
+        s.path = Self.over.map { Vec3(0.05, ($0.y * $0.y - 0.0025).squareRoot(), $0.z) }
+        #expect(try Self.ball.stroked(s, detail: 0.015).quality.pieces > n + 4, "a row each side")
+    }
+
+    @Test("A horn drawn from off the skin starts on it and still ends where it was drawn")
+    func hornTip() throws {
+        // The first point is 3 cm above the ball: the root comes down to the
+        // skin and the tip stays.
+        let tip = Vec3(0.12, 0.17, 0.02)
+        let m = try Self.ball.stroked(SculptBrushTests.stroke(.horn, [Vec3(0, 0.13, 0), Vec3(0.07, 0.17, 0.01), tip], radius: 0.015), detail: 0.015)
+        let near = m.positions.map { sculptLength($0 - SIMD3(Float(tip.x), Float(tip.y), Float(tip.z))) }.min() ?? 1
+        #expect(near < 0.004, "\(near) m from where the tip was drawn")
+        #expect(m.quality.closed && m.quality.pieces == 2)
+    }
+
+    /// The heights of `m` over the ball along its top, front to back.
+    static func ridge(_ m: SculptMesh, from: Float, to: Float, at x: Float = 0) -> [Float] {
+        stride(from: from, through: to, by: 0.001).map { z in
+            m.positions.filter { $0.y > 0 && abs($0.z - z) < 0.0012 && abs($0.x - x) < 0.0015 }.map { sculptLength($0) }.max() ?? 0
+        }
+    }
+
+    @Test("Pebbles as long as the brush is wide are one row of plates, parted by grooves")
+    func rowOfPlates() throws {
+        // Laid over the top of a ball of 10 cm, x 0 down its middle.
+        let path = [Vec3(0, 0.0866, -0.05), Vec3(0, 0.1, 0), Vec3(0, 0.0866, 0.05)]
+        var s = SculptStroke(brush: .pebbles, path: path, radius: 0.01, strength: 0.6, symmetry: [])
+        s.shape.size = 0.02
+        s.shape.vary = 0
+        let m = try Self.ball.stroked(s, detail: 0.015)
+        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
+        // About five plates in 10 cm: every groove goes down to the skin.
+        let up = stride(from: Float(-0.045), through: 0.045, by: 0.0005).map { z in
+            (m.positions.filter { $0.y > 0 && abs($0.z - z) < 0.001 && abs($0.x) < 0.002 }.map { sculptLength($0) }.min() ?? 0.2) > 0.1015
+        }
+        let plates = zip(up, up.dropFirst()).filter { !$0 && $1 }.count + (up[0] ? 1 : 0)
+        #expect((4...6).contains(plates), "\(plates) plates")
+        // One plate wide: nothing beside it.
+        #expect(Self.ridge(m, from: -0.03, to: 0.03, at: 0.014).allSatisfy { $0 < 0.1006 })
+    }
+
+    @Test("One touch of pebbles is one round plate as wide as the brush")
+    func onePlate() throws {
+        let m = try Self.ball.stroked(SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.012, strength: 0.6, symmetry: []), detail: 0.015)
+        #expect(m.quality.closed)
+        for a in stride(from: 0.0, to: 2 * .pi, by: .pi / 4) {
+            func height(_ r: Double) -> Float {
+                let x = Float(cos(a) * r), z = Float(sin(a) * r)
+                return m.positions.filter { $0.y > 0 && abs($0.x - x) < 0.0012 && abs($0.z - z) < 0.0012 }.map { sculptLength($0) }.max() ?? 0
+            }
+            #expect(height(0.008) > 0.1015 && height(0.0145) < 0.1006, "at \(a): \(height(0.008)), \(height(0.0145))")
+        }
+    }
+
+    @Test("Skin laid after other skin in one go fills in round it and leaves it as it was")
+    func skinRoundSkin() throws {
+        let plate = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.012, strength: 0.6, symmetry: [])
+        let round = Self.stroke(.pebbles, size: 0.012, radius: 0.026)
+        let alone = try Self.ball.stroked(plate, detail: 0.015)
+        let both = try Self.ball.stroked([plate, round], detail: 0.015) { _, e in e }
+        #expect(both.quality.closed && both.quality.smallestAngle >= 14.9, "a corner of \(both.quality.smallestAngle)")
+        func top(_ m: SculptMesh) -> Float { m.positions.filter { $0.y > 0 && abs($0.x) < 0.006 && abs($0.z) < 0.006 }.map { sculptLength($0) }.max() ?? 0 }
+        #expect(abs(top(alone) - top(both)) < 0.0002)
+        // The rest is covered.
+        #expect(both.positions.filter { $0.y > 0 && abs($0.x) < 0.004 && $0.z > 0.018 && $0.z < 0.03 }.contains { sculptLength($0) > 0.1007 })
+    }
+
+    @Test("A curve drawn with a handful of points is a curve, and a sharp turn a corner")
+    func curves() {
+        let ring = (0..<7).map { Vec3(cos(Double($0) * .pi / 6), sin(Double($0) * .pi / 6), 0) }
+        let (path, at) = SculptStroke.curved(ring)
+        #expect(path.allSatisfy { abs($0.length - 1) < 0.02 }, "\(path.map(\.length).min() ?? 0)")
+        #expect(path.first == ring.first && path.last == ring.last && at.last == 6 && at.count == path.count)
+        let square = SculptStroke.curved([Vec3(0, 0, 0), Vec3(1, 0, 0), Vec3(1, 1, 0)]).path
+        #expect(square.allSatisfy { abs($0.y) < 1e-9 || abs($0.x - 1) < 1e-9 })
+        #expect(SculptStroke.curved([Vec3(0, 0, 0), Vec3(1, 0, 0)]).path.count == 2)
+    }
+
+    @Test("Lines along a horn are deep at its root and gone at its tip")
+    func flutes() throws {
+        var spike = SculptSpike(line: [SIMD3(0, 0, 0), SIMD3(0, 0.1, 0)], radius: 0.02)
+        spike.flutes = 10
+        let m = try #require(spike.mesh(detail: 0.004))
+        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
+        spike.flutes = 0
+        let plain = try #require(spike.mesh(detail: 0.004))
+        func spread(_ m: SculptMesh, _ y: Float) -> Float {
+            // One ring of it: every point of it lies as far along.
+            let at = m.positions.map(\.y).min { abs($0 - y) < abs($1 - y) } ?? y
+            let ring = m.positions.filter { abs($0.y - at) < 1e-5 }.map { sculptLength(SIMD3($0.x, 0, $0.z)) }
+            return ((ring.max() ?? 0) - (ring.min() ?? 0)) / max(ring.max() ?? 1, 1e-6)
+        }
+        #expect(spread(m, 0.02) - spread(plain, 0.02) > 0.05)
+        #expect(spread(m, 0.093) - spread(plain, 0.093) < 0.03)
+    }
+
+    @Test("A horn drawn by hand is one piece however many moves drew it")
+    func hornByHand() throws {
+        let live = SculptLive(Self.ball, detail: 0.015)
+        try live.begin(SculptBrushTests.stroke(.horn, [], radius: 0.015, detail: nil), at: Vec3(0, 0.1, 0))
+        for k in 1...12 { live.move(to: Vec3(0, 0.1 + 0.008 * Double(k), 0.004 * Double(k))) }
+        #expect(try live.end())
+        #expect(live.mesh.quality.closed && live.mesh.quality.pieces == 2)
+        #expect((live.mesh.positions.map(\.y).max() ?? 0) > 0.185)
+    }
+
+    // MARK: Told by an agent, and by hand
+
+    @Test("An agent's step says it all, and a wrong value is refused in words")
+    func steps() throws {
+        func read(_ json: String) throws -> Result<ModelerStep, AgentToolError> {
+            AgentTools.strokeStep(try #require(JSONDecoder().decode(AgentJSON.self, from: Data(json.utf8)).objectValue))
+        }
+        let whole = #"{"stroke":"scales","paths":[[[0,1,0],[0,2,0]],[[1,1,0],[1,2,0]]],"through":[0,0,-1],"radius":0.1,"size":[0.02,0.04],"wide":2,"vary":0.3,"seed":4}"#
+        guard case .success(.sculpt(.stroke(let s, _))) = try read(whole) else { Issue.record("refused"); return }
+        #expect(s.path.count == 2 && s.more.count == 1 && s.through == Vec3(0, 0, -1))
+        #expect(s.shape.size == 0.04 && s.shape.along == [0.5, 1] && s.shape.wide == 2 && s.shape.vary == 0.3 && s.shape.seed == 4)
+        for bad in [#""size":0"#, #""wide":20"#, #""vary":2"#, #""lean":[0,0,0]"#, #""ridges":-1"#, #""through":[1]"#, #""spacing":0"#] {
+            guard case .failure = try read(#"{"stroke":"spikes","path":[[0,1,0]],"radius":0.1,\#(bad)}"#) else { Issue.record("\(bad) was let through"); continue }
+        }
+    }
+
+    @Test("In hand, scales are a share of the ring and as fine as they are small")
+    func desk() throws {
+        var d = SculptDesk()
+        d.take(.scales)
+        #expect(SculptExtra.of(.scales).map { $0.title(for: .scales) } == ["Scale Size", "Scale Width", "Variety"] && SculptExtra.of(.draw).isEmpty)
+        let s = try #require(d.stroke(metresPerPoint: 0.001, detail: 0.02))
+        #expect(abs((s.shape.size ?? 0) - s.radius / 3) < 1e-9)
+        #expect((s.detail ?? 1) < 0.0012)
+        d.settings[.size, .scales] = 0.3
+        d.settings[.vary, .scales] = 4
+        d.settings[.width, .scales] = 3
+        let big = try #require(d.stroke(metresPerPoint: 0.001, detail: 0.02))
+        #expect(abs((big.shape.size ?? 0) - 0.03) < 1e-9 && big.shape.vary == 1 && big.shape.wide == 3)
+        d.take(.spikes)
+        #expect(abs((d.stroke(metresPerPoint: 0.001)?.shape.length ?? 0) - 0.03) < 1e-9)
+        d.take(.horn)
+        #expect(d.stroke(metresPerPoint: 0.001)?.shape.flutes == 12)
+        for tool in SculptTool.allCases {
+            for extra in SculptExtra.of(tool) {
+                #expect(extra.range.contains(extra.standard(for: tool)) && extra.title(for: tool).count <= 30)
+            }
+        }
+        // Settings saved before these were there still open.
+        let old = try JSONDecoder().decode(SculptBrushSettings.self, from: Data(#"{"size":40,"strength":0.5,"falloff":"smooth"}"#.utf8))
+        #expect(old[.lines, .horn] == 12)
+    }
+}
+
+/// What a sculpt's own numbers say, however big it is.
+@Suite("A sculpt measured")
+struct SculptQualityTests {
+
+    /// The plain way: a table of every edge.
+    static func slowly(_ m: SculptMesh) -> (open: Int, tangled: Int, smallest: Double, lengths: [Float]) {
+        var uses: [SIMD2<UInt32>: (up: Int, down: Int)] = [:]
+        var smallest = Double.pi
+        for t in m.triangles {
+            for (a, b) in [(t.x, t.y), (t.y, t.z), (t.z, t.x)] {
+                if a < b { uses[SIMD2(a, b), default: (0, 0)].up += 1 } else { uses[SIMD2(b, a), default: (0, 0)].down += 1 }
+            }
+            smallest = min(smallest, SculptEditMesh.smallestCorner(m.positions[Int(t.x)], m.positions[Int(t.y)], m.positions[Int(t.z)]))
+        }
+        return (uses.values.filter { $0.up + $0.down == 1 }.count, uses.values.filter { $0.up + $0.down != 1 && ($0.up != 1 || $0.down != 1) }.count,
+                smallest * 180 / .pi, uses.keys.map { sculptLength(m.positions[Int($0.x)] - m.positions[Int($0.y)]) }.sorted())
+    }
+
+    @Test("Measured quickly, it is what counting every edge says, sound or torn")
+    func asCounted() {
+        let sound = SculptBrushTests.ball
+        var torn = sound
+        torn.triangles.removeSubrange(10..<14)
+        torn.triangles.append(torn.triangles[0])
+        let last = torn.triangles[40]
+        torn.triangles[40] = SIMD3(last.y, last.x, last.z)
+        for m in [sound, torn] {
+            let q = m.quality, slow = Self.slowly(m)
+            #expect(q.openEdges == slow.open && q.tangledEdges == slow.tangled)
+            #expect(abs(q.smallestAngle - slow.smallest) < 1e-3)
+            #expect(q.shortestEdge == Double(slow.lengths[0]) && q.longestEdge == Double(slow.lengths.last ?? 0))
+            #expect(q.typicalEdge == Double(slow.lengths[slow.lengths.count / 2]))
+            #expect(q.volume == m.volume)
+        }
+        #expect(sound.quality.closed && !torn.quality.closed)
+        #expect(SculptMesh().quality.volume == 0)
+    }
+}

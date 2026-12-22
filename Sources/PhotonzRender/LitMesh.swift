@@ -180,9 +180,11 @@ public struct LitMesh: @unchecked Sendable {
 
     /// The most triangles one mesh brings; a bigger one leaves out its
     /// smallest. A car of 200 modelled parts with rolled panel edges is about
-    /// a million: at 400,000 (until 2026-12-19) it came out full of holes.
+    /// a million: at 400,000 (until 2026-12-19) it came out full of holes. A
+    /// creature sculpted down to its scales is four million, all the smallest
+    /// of them the scales: at 1,600,000 (until 2026-12-22) its face was gone.
     /// About 120 bytes each while the mesh is kept.
-    public static let mostTriangles = 1_600_000
+    public static let mostTriangles = 10_000_000
 
     /// The mesh with the named surfaces wearing `screens` and glowing as a
     /// screen does.
