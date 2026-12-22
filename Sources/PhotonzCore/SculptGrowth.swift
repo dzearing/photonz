@@ -610,7 +610,7 @@ extension SculptBrushRun {
             // A mirrored bend turns the other way round; which side is thin
             // is the same either way.
             spike.side = bend
-            spike.tip = 0.055
+            spike.tip = 0.022
             spike.foot = root > 0 ? under + radius * (0.3 + 1.1 * root) : 0
             spike.flare = 0.14
             guard let m = spike.mesh(detail: target) else { continue }
