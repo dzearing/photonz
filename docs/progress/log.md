@@ -25191,3 +25191,8 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Meta's 12-part music separator is CC BY-NC 4.0, code and weights, read at Meta's repository and model card. Not adopted, and never run: the task stopped at the licence. Music keeps its four parts.
 - What would change the answer, and the alternatives looked at: `queue/audits/2026-12-21-deformer-stems-licence.json`; short version in `docs/design/music-model.md`, "Stems".
 - No code changed.
+
+## 2026-12-21 (foliage slice 3, then stopped)
+
+- Landed 56f60f606: plants sway in the wind as the scene plays (model_solid plant `wind`), and the modelling view draws plants as plants from shared grown shapes (50 trees + lawn at 1.1 to 4.6 ms a frame). Brief windbreak-in-a-gale passes.
+- The user stopped foliage and water work mid-run; the task is dropped with no follow-ups. Shoreline, blind pick, app size and a panel control were never built.
