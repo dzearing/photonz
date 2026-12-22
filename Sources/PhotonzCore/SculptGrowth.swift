@@ -102,7 +102,7 @@ struct SculptSpike {
         guard let length = far.last, length > radius * 0.05, radius > 0 else { return nil }
         var edge = max(min(detail, radius / 3), radius * 2 * .pi / 72)
         if flutes > 0 { edge = max(min(edge, radius * 2 * .pi / Float(flutes) / 7), radius * 2 * .pi / 260) }
-        if ridges > 0 { edge = max(min(edge, length / Float(ridges) / 8), radius * 2 * .pi / 200) }
+        if ridges > 0 { edge = max(min(edge, length / Float(ridges) / 13), radius * 2 * .pi / 260) }
         func width(_ s: Float) -> Float { wide(s, of: length) }
         /// The rings of growth: each starts proud and sinks to the next,
         /// wandering round the horn, some deeper than others, with fine
@@ -124,12 +124,16 @@ struct SculptSpike {
             let t = s / length, about = SIMD3(cos(a), sin(a), 0)
             let sway = vary * (0.55 * SculptNoise.smooth(about * 1.3 + SIMD3(0, 0, t * Float(ridges) * 0.35), seed) + 0.12 * SculptNoise.smooth(about * 4 + SIMD3(0, 0, t * Float(ridges)), seed &+ 1))
             let at = t * Float(ridges) * (1 + 0.35 * t) + sway, whole = at.rounded(.down), f = at - whole
-            let groove = f < 0.2 ? whole : whole + 1
+            let lip: Float = 0.3, groove = f < lip ? whole : whole + 1
             let deep = 0.1 * (1 + vary * SculptNoise.luck(UInt32(bitPattern: Int32(groove)), seed)) * (1 - t * t)
-            let up = 1 - f / 0.2, down = (f - 0.2) / 0.8, fall = f < 0.2 ? up * up * (3 - 2 * up) : down * down * down
+            let up = 1 - f / lip, down = (f - lip) / (1 - lip), fall = f < lip ? up * up * (3 - 2 * up) : down * down * (3 - 2 * down) * down
             let lines = 0.012 * vary * SculptNoise.smooth(about * 9 + SIMD3(0, 0, t * 2), seed &+ 2)
-            let begun = foot > 0 ? max(0, min(1, (s - foot * 0.6) / (radius * 1.6))) : 1
-            return 1 + (lines - deep * fall) * begun - fluted(s, a)
+            // They come on slowly out of the root, first as wrinkles.
+            let t1 = foot > 0 ? max(0, min(1, (s - foot * 0.8) / (radius * 4.5))) : 1, begun = t1 * (2 - t1)
+            // Early ones are as shallow going up as coming down, so none stands out like a collar.
+            let soft = 0.5 - 0.5 * cos(f * 2 * .pi)
+            let drop = fall * begun + (1 - soft) * (1 - begun)
+            return 1 + lines * begun - deep * drop * (0.25 + 0.75 * begun) * min(1, max(0, (s - foot * 0.8) / (radius * 2.5))) - fluted(s, a)
         }
         // How far along, and how wide, each ring is: a round root under the
         // surface, then the horn, then its point.
@@ -369,7 +373,12 @@ struct SculptRoot {
                     let q = edit.positions[points[i]]
                     return edit.neighbourMean(points[i]).map { q + ($0 - q) * (0.7 * share[i]) } ?? q
                 }
-                for i in points.indices { edit.move(points[i], to: to[i]) }
+                for i in points.indices {
+                    // Easing draws a tube in: it is let out again, most at the seam.
+                    let near = nearest(to[i]), side = to[i] - near.at, l = sculptLength(side), d = l - near.radius
+                    let out = d < 0 && d > -near.radius * 0.5 && l > 1e-9 ? side / l * (-d * 0.35 * share[i]) : .zero
+                    edit.move(points[i], to: to[i] + out)
+                }
             }
             edit.refine(edit.withRing(points), detail: fine)
             points = patch()
@@ -527,7 +536,7 @@ extension SculptBrushRun {
             spike.vary = Float(shape.vary ?? 0.5)
             spike.seed = number &+ UInt32(f)
             spike.flare = 0.14
-            spike.foot = root > 0 ? radius * size * (0.3 + 1.35 * root) : 0
+            spike.foot = root > 0 ? radius * size * (0.3 + 1.1 * root) : 0
             guard let m = spike.mesh(detail: target) else { continue }
             let piece = edit.append(m)
             if root > 0 { roots.append(SculptRoot(center: on, facing: n, along: out, radius: radius * size, core: spike.core(), height: root, vary: spike.vary, seed: frame.seed, sign: frame.sign, luck: spike.seed, piece: piece)) }
@@ -601,8 +610,8 @@ extension SculptBrushRun {
             // A mirrored bend turns the other way round; which side is thin
             // is the same either way.
             spike.side = bend
-            spike.tip = 0.09
-            spike.foot = root > 0 ? under + radius * (0.3 + 1.35 * root) : 0
+            spike.tip = 0.055
+            spike.foot = root > 0 ? under + radius * (0.3 + 1.1 * root) : 0
             spike.flare = 0.14
             guard let m = spike.mesh(detail: target) else { continue }
             let piece = edit.append(m)
