@@ -3411,7 +3411,8 @@ public enum PlaytestStep: Sendable, Equatable {
               modifiers: [PlaytestModifier], halfway: [PlaytestModifier]?,
               hold: String?, readout: String?, wobble: CGFloat, cancel: Bool,
               showsBox: Bool?, expectFresh: Double? = nil, landsAsHeld: Bool = false,
-              pause: PlaytestDragPause? = nil, placeTag: String? = nil)
+              pause: PlaytestDragPause? = nil, placeTag: String? = nil,
+              through: [PlaytestPoint] = [])
     /// Insert text into whatever field has the keyboard.
     case type(String)
     /// Give the keyboard to a named text field in the inspector (its label, as
@@ -5662,7 +5663,8 @@ public enum PlaytestStep: Sendable, Equatable {
                          expectFresh: try f.optionalNumber("expectFresh"),
                          landsAsHeld: try f.optionalFlag("landsAsHeld") ?? false,
                          pause: try Self.dragPause(f),
-                         placeTag: try f.optionalString("placeTag"))
+                         placeTag: try f.optionalString("placeTag"),
+                         through: try f.modelPoints("through"))
         case "expectFresh":
             self = .expectFresh(percent: try f.optionalNumber("percent") ?? 0.5)
         case "expectBrushResponsive":
@@ -7762,6 +7764,15 @@ public enum PlaytestStep: Sendable, Equatable {
             case "right edge": return .rightEdge
             default: throw invalid(field, "must be seconds on the ruler, \"left edge\" or \"right edge\"")
             }
+        }
+
+        /// A list of points of the model, a curve a drag is drawn along.
+        func modelPoints(_ field: String) throws -> [PlaytestPoint] {
+            guard let raw = fields[field] else { return [] }
+            guard let all = raw as? [[NSNumber]], all.allSatisfy({ $0.count == 3 }), fields["space"] as? String == "model" else {
+                throw invalid(field, "must be points of the model, [[x, y, z], ...], with \"space\": \"model\"")
+            }
+            return all.map { PlaytestPoint(world: Vec3($0[0].doubleValue, $0[1].doubleValue, $0[2].doubleValue)) }
         }
 
         func point(_ field: String) throws -> PlaytestPoint {

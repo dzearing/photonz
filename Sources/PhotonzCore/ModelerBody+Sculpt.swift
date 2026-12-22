@@ -22,6 +22,9 @@ public struct ModelerSculpt: Hashable, Codable, Sendable {
     /// How many brush strokes have been laid on it since its skin was
     /// made; nil for none, so a sculpt never stroked stores as before.
     public var strokes: Int?
+    /// The name of the part it is to be, for one just lifted off another
+    /// sculpt (`ModelerBody.takeExtracted`); nil for every sculpt at rest.
+    public var leavesFor: String?
 
     public init(skeleton: SculptSkeleton?, detail: Double, mesh: SculptMesh, strokes: Int? = nil) {
         self.skeleton = skeleton
@@ -67,12 +70,23 @@ public enum ModelerSculptStep: Hashable, Sendable {
     /// into one evenly meshed sculpt at `detail` (nil: the finest sculpt's
     /// own, or about 40,000 triangles' worth).
     case remesh(detail: Double?)
+    /// A sculpt's whole mask inverted, blurred or cleared.
+    case mask(SculptMaskChange, on: ModelerSculptTarget)
+    /// The masked area lifted off as a shell this thick, a sculpt that goes
+    /// to a part of its own.
+    case extract(thickness: Double, name: String?, on: ModelerSculptTarget)
+    /// Everything on one side of a cut taken away.
+    case slice(SculptCut, mirror: Bool, on: ModelerSculptTarget)
 }
 
 extension ModelerStep {
-    /// A stroke a person drew, already laid.
+    /// A stroke a person drew, already laid, or a mask, which is not seen
+    /// outside the modelling view.
     public var isBrushed: Bool {
-        if case .sculpt(.brushed) = self { true } else { false }
+        switch self {
+        case .sculpt(.brushed), .sculpt(.mask): true
+        default: false
+        }
     }
 }
 
@@ -156,9 +170,50 @@ extension ModelerBody {
                 return id
             case .remesh(let detail):
                 return try remesh(detail: detail)
+            case .mask(let change, let on):
+                let (id, s) = try sculpt(on, last: last)
+                sculpts?[id]?.mesh = s.mesh.masked(change)
+                return id
+            case .extract(let thickness, let name, let on):
+                let (id, s) = try sculpt(on, last: last)
+                let mesh = try s.mesh.extracted(thickness: thickness, detail: s.detail)
+                var made = ModelerSculpt(skeleton: nil, detail: min(s.detail, thickness / 2.5), mesh: mesh)
+                made.leavesFor = name ?? "Shell"
+                let new = newID()
+                sculpts?[new] = made
+                // The next step is still about the one it came from.
+                return id
+            case .slice(let cut, let mirror, let on):
+                var (id, s) = try sculpt(on, last: last)
+                s.mesh = try s.mesh.sliced(cut, detail: s.detail, mirror: mirror)
+                // Its balls no longer say what it is.
+                s.strokes = (s.strokes ?? 0) + 1
+                sculpts?[id] = s
+                return id
             }
         } catch let e as SculptError {
             throw ModelerStepFailure(step: 0, words: e.description + ".")
+        }
+    }
+
+    private func sculpt(_ target: ModelerSculptTarget, last: Int?) throws -> (Int, ModelerSculpt) {
+        guard sculpts?.isEmpty == false else { throw SculptError("there is no sculpt yet; make one first with a skeleton or remesh step") }
+        let id = try sculptID(target, last: last)
+        guard let s = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
+        return (id, s)
+    }
+
+    /// The shells lifted off its sculpts, taken out of it, each in a body of
+    /// its own, for whoever keeps the parts to make parts of.
+    public mutating func takeExtracted() -> [(name: String, body: ModelerBody)] {
+        let leaving = (sculpts ?? [:]).filter { $0.value.leavesFor != nil }.sorted { $0.key < $1.key }
+        guard !leaving.isEmpty else { return [] }
+        return leaving.map { id, s in
+            sculpts?[id] = nil
+            var body = ModelerBody(), own = s
+            own.leavesFor = nil
+            body.sculpts = [body.newID(): own]
+            return (s.leavesFor ?? "Shell", body)
         }
     }
 
@@ -222,6 +277,8 @@ extension ModelerRead {
         public var bounds: Bounds
         /// Brush strokes laid on it; nil for none.
         public var strokes: Int?
+        /// How much of its surface is masked, 0 to 1; nil for no mask.
+        public var masked: Double?
         /// The shortest, middle and longest edge, metres: dynamic detail
         /// keeps the triangles under a brush near the detail size.
         public var edges: [Double]
@@ -245,7 +302,7 @@ extension ModelerRead {
                           skeleton: few ? s.skeleton?.balls.map { Sculpt.Ball(at: triple($0.center), radius: rounded($0.radius), from: $0.parent) } : nil,
                           detail: rounded(s.detail), triangles: s.mesh.triangles.count, points: s.mesh.positions.count,
                           closed: q.closed, smallestAngle: (q.smallestAngle * 10).rounded() / 10, volume: rounded(q.volume),
-                          bounds: Bounds(min: triple(lo), max: triple(hi)), strokes: s.strokes,
+                          bounds: Bounds(min: triple(lo), max: triple(hi)), strokes: s.strokes, masked: s.mesh.mask.map { m in rounded(Double(m.filter { $0 >= 128 }.count) / Double(max(m.count, 1))) },
                           edges: [rounded(q.shortestEdge), rounded(q.typicalEdge), rounded(q.longestEdge)])
         }
     }

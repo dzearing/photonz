@@ -311,6 +311,10 @@ public enum ModelerViewport {
             node.renderingOrder = Order.edges
             made.edges = node
         }
+        // A sculpt has no edges of its own: in Wireframe its triangles are.
+        if look.display == .wireframe, let node = sculptLines(shape, look: look) {
+            if let edges = made.edges { edges.addChildNode(node) } else { made.edges = node }
+        }
         if let node = lines(shape.looseRuns, colour: look.looseColour, width: look.looseWidth * look.scale) {
             node.renderingOrder = Order.edges
             made.loose = node
@@ -326,6 +330,18 @@ public enum ModelerViewport {
             made.cage = node
         }
         return made
+    }
+
+    /// The lines of the triangles of every sculpt in `shape`; nil with none.
+    private static func sculptLines(_ shape: Shape, look: Look) -> SCNNode? {
+        let indices = shape.mesh.surfaces.filter { $0.name.hasPrefix("Sculpt") }.flatMap(\.indices)
+        guard !indices.isEmpty else { return nil }
+        let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: shape.mesh.positions.map { SCNVector3($0.x, $0.y, $0.z) })],
+                                   elements: [SCNGeometryElement(indices: indices, primitiveType: .triangles)])
+        geometry.materials = [ModelerSculptDrawing.triangleLines(look)]
+        let node = SCNNode(geometry: geometry)
+        node.renderingOrder = Order.edges
+        return node
     }
 
     /// The ground's grid, a line every `spacing` 40 out each way, and the

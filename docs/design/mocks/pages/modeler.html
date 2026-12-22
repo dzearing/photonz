@@ -434,6 +434,12 @@
       <tr><td>Slice</td><td class="md-key">Lasso · Line · Curve</td><td class="md-why">TrimCurve, ClipCurve. Takes away everything on one side</td></tr>
       <tr><td>Stamp</td><td class="md-key">a texture on any brush · a part (an eye, a bolt)</td><td class="md-why">Alphas (a Properties row, Texture), Insert</td></tr>
     </tbody></table></div>
+  <div class="md-sculpt" id="mdMaskSlice">
+    <figure><div class="md-sv"><svg viewBox="0 0 400 300" aria-label="A clay ball with its upper part masked dark and a brush pulling only the bare part"><defs><radialGradient id="mdmk" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#f0efec"/><stop offset="1" stop-color="#6e6f74"/></radialGradient></defs>
+      <path d="M200 40c62 0 106 46 106 106 0 14 34 20 62 44-34 14-66 8-88 18-18 30-46 48-80 48-60 0-106-50-106-110S138 40 200 40z" fill="url(#mdmk)"/><path d="M200 40c62 0 106 46 106 106-60 26-152 26-212 0C94 86 138 40 200 40z" fill="#17181c" fill-opacity=".62"/></svg></div><figcaption><b>Mask</b>: what is covered is dark and no brush moves it. &#8997; uncovers. It stays until cleared, whichever brush is in hand.</figcaption></figure>
+    <figure><div class="md-sv"><svg viewBox="0 0 400 300" aria-label="A thin plate lifted off the masked part of a ball"><path d="M200 60c62 0 106 46 106 106s-46 106-106 106S94 226 94 166 138 60 200 60z" fill="url(#mdmk)"/><path d="M90 150C92 86 138 34 200 34s108 52 110 116c-8 6-16 9-24 11-6-46-42-83-86-83s-80 37-86 83c-8-2-16-5-24-11z" fill="#dfe1e6" stroke="#8d9099"/></svg></div><figcaption><b>Extract</b>: the masked area lifted off as a plate of the thickness set, closed all round, a part of its own in Layers.</figcaption></figure>
+    <figure><div class="md-sv"><svg viewBox="0 0 400 300" aria-label="A line drawn across a head, the side that goes shaded red"><path d="M200 40c62 0 96 40 92 96-2 30-10 40-16 62-8 34-38 62-76 62s-68-28-76-62c-6-22-14-32-16-62-4-56 30-96 92-96z" fill="url(#mdmk)"/><path d="M0 70L400 118V0H0z" fill="#ff453a" fill-opacity=".28"/><path d="M0 70L400 118" stroke="#fff" stroke-width="2"/></svg></div><figcaption><b>Slice</b>: draw across the model; what goes is shaded red before the button comes up. The smaller side goes, &#8997; takes the other. Lasso takes what is circled. The cut face is flat and closed.</figcaption></figure>
+  </div>
   <div class="md-spanels" id="mdSculptPanels"></div>
   <table class="md-tab">
     <thead><tr><th>Key, while sculpting</th><th></th><th>Why</th></tr></thead>
@@ -441,6 +447,7 @@
       <tr><td>Sculpt, from the modelling tools</td><td class="md-key">K</td><td class="md-why">Free in SketchUp and in the view.</td></tr>
       <tr><td>Balls · Draw · Clay · Inflate · Grab · Pull</td><td class="md-key">B · X · C · I · G · K</td><td class="md-why">Blender's sculpting letters (X, C, I, G, K); live only while the sculpting bar is up, so SketchUp keeps them on the modelling bar.</td></tr>
       <tr><td>Smooth · Flatten · Pinch · Crease</td><td class="md-key">S · T · P · R</td><td class="md-why">Blender's S, &#8679;T, P and &#8679;C, without the Shift: Shift smooths here.</td></tr>
+      <tr><td>Mask · Lasso Slice</td><td class="md-key">M · L</td><td class="md-why">Blender's M, and Photoshop's L for the lasso. &#8679;L steps to Line and Curve. While slicing, &#8679; levels a line and &#8963; drag turns the view.</td></tr>
       <tr><td>Smaller · Larger brush</td><td class="md-key">[ · ]</td><td class="md-why">Photoshop's, and Photonz's own on a picture.</td></tr>
     </tbody>
   </table>
@@ -1034,6 +1041,18 @@
         ${row('Size', num('40', 'pt', 'Size'))}${row('Strength', num('50', '%', 'Strength'))}${row('Falloff', select('Smooth'))}
         ${row('Mirror', select('Left and Right'))}${row('Steady', num('0', '%', 'Steady'))}</div>
       <div class="section"><div class="sec-h">Sculpt</div>${row('Detail', num('1', 'cm', 'Detail'))}${acts('Make Sculpt')}</div>`],
+    ['Mask in hand', 'Mask', `<div class="section"><div class="sec-h">Brush<span class="mut">Mask</span></div>
+        ${row('Size', num('60', 'pt', 'Size'))}${row('Strength', num('100', '%', 'Strength'))}
+        ${row('Falloff', select('Smooth'))}${row('Mirror', select('Left and Right'))}
+        ${row('Steady', num('0', '%', 'Steady'))}</div>
+      <div class="section"><div class="sec-h">Mask<span class="mut">24% covered</span></div>
+        ${acts('Invert', 'Blur', 'Clear')}${row('Thickness', num('6', 'mm', 'Thickness'))}${acts('Extract')}</div>
+      <div class="section"><div class="sec-h">Sculpt<span class="mut">46,864 triangles</span></div>
+        ${row('Detail', num('5', 'mm', 'Detail'))}${acts('Remesh')}</div>`],
+    ['A slice in hand', 'Line Slice', `<div class="section"><div class="sec-h">Slice<span class="mut">Line Slice</span></div>
+        ${row('Mirror', select('Left and Right'))}</div>
+      <div class="section"><div class="sec-h">Sculpt<span class="mut">46,864 triangles</span></div>
+        ${row('Detail', num('5', 'mm', 'Detail'))}${acts('Remesh')}</div>`],
   ].map(([t, k, h]) => `<figure class="md-pick"><figcaption>${t}</figcaption><div class="dgrp"><div class="dgrp-h"><span class="ttl">Properties</span><span class="cnt">${k}</span></div><div class="dgrp-b" style="padding:0">${h}</div></div></figure>`).join('');
 
   /* ---------- state ---------- */

@@ -20,10 +20,14 @@ public struct SculptMesh: Sendable {
     public var positions: [SIMD3<Float>]
     /// Every triangle, its corners walked anticlockwise seen from outside.
     public var triangles: [SIMD3<UInt32>]
+    /// How masked each point is, 0 to 255 (`SculptMask.swift`): strokes leave
+    /// what is masked alone. Nil is no mask at all.
+    public var mask: [UInt8]?
 
-    public init(positions: [SIMD3<Float>] = [], triangles: [SIMD3<UInt32>] = []) {
+    public init(positions: [SIMD3<Float>] = [], triangles: [SIMD3<UInt32>] = [], mask: [UInt8]? = nil) {
         self.positions = positions
         self.triangles = triangles
+        self.mask = mask
     }
 
     /// How a mesh measures up: whether it is closed and sound, how even
@@ -157,7 +161,7 @@ public struct SculptMesh: Sendable {
 
 extension SculptMesh: Equatable, Hashable {
     public static func == (a: SculptMesh, b: SculptMesh) -> Bool {
-        a.positions == b.positions && a.triangles == b.triangles
+        a.positions == b.positions && a.triangles == b.triangles && a.mask == b.mask
     }
 
     /// Counts and a fixed sample of 32 points and triangles: equal meshes
@@ -168,11 +172,12 @@ extension SculptMesh: Equatable, Hashable {
         let n = positions.count, m = triangles.count
         for k in 0..<min(32, n) { hasher.combine(positions[k * n / min(32, n)]) }
         for k in 0..<min(32, m) { hasher.combine(triangles[k * m / min(32, m)]) }
+        hasher.combine(mask != nil)
     }
 }
 
 extension SculptMesh: Codable {
-    enum CodingKeys: String, CodingKey { case points, triangles }
+    enum CodingKeys: String, CodingKey { case points, triangles, mask }
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -184,6 +189,7 @@ extension SculptMesh: Codable {
         for t in triangles { tris += [t.x, t.y, t.z] }
         try c.encode(points.withUnsafeBytes { Data($0) }.base64EncodedString(), forKey: .points)
         try c.encode(tris.withUnsafeBytes { Data($0) }.base64EncodedString(), forKey: .triangles)
+        if let mask { try c.encode(Data(mask).base64EncodedString(), forKey: .mask) }
     }
 
     public init(from decoder: Decoder) throws {
@@ -201,6 +207,9 @@ extension SculptMesh: Codable {
         guard triangles.allSatisfy({ $0.x < n && $0.y < n && $0.z < n }) else {
             throw DecodingError.dataCorruptedError(forKey: .triangles, in: c, debugDescription: "a sculpt's triangle names a point it does not have")
         }
+        mask = try c.decodeIfPresent(String.self, forKey: .mask).flatMap { Data(base64Encoded: $0) }.map { [UInt8]($0) }
+        // A mask that does not fit its points is dropped, not trusted.
+        if mask?.count != positions.count { mask = nil }
     }
 }
 

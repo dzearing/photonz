@@ -972,6 +972,31 @@ export const briefs = [
     },
   },
   {
+    id: 'guard-bust-with-helmet',
+    nouns: ['helmet', 'bust'],
+    ask: 'Sculpt a guard\'s bust: a head and neck as one organic piece, about 30 cm tall and 20 cm across the head (x), the bottom of the neck cut off dead flat so it stands on the ground. Then lift a helmet off it, 8 mm thick, covering the top, sides and back of the head and leaving the face (+z) open, as a part of its own that fits the head exactly. The same on its left and right.',
+    measure(parts) {
+      const all = parts.flatMap(p => (p.body.sculpts || []).map(s => ({ ...s, bounds: p.body.bounds })));
+      const size = s => [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]);
+      const held = parts.filter(p => (p.body.sculpts || []).length).length;
+      const shells = all.filter(s => s.volume < 0.25 * Math.max(...all.map(o => o.volume)));
+      const s = [...all].sort((a, b) => b.volume - a.volume)[0] || null, cap = shells[0] || null;
+      const ext = s ? size(s) : null, wide = cap ? size(cap) : null;
+      return {
+        error: ext ? rel(ext[1], 0.3) : null,
+        checks: [
+          { name: 'two sculpts, each a part', pass: all.length >= 2 && held >= 2, detail: `${all.length} sculpts in ${held} parts` },
+          { name: 'every one closed and even', pass: all.length > 0 && all.every(o => o.closed && o.volume > 0 && o.smallestAngle >= 10), detail: all.map(o => `closed ${o.closed} ${o.smallestAngle}`).join(', ') },
+          { name: 'a thin shell, not a second head', pass: !!cap, detail: all.map(o => o.volume).join(', ') },
+          { name: 'the shell fits over the head', pass: !!wide && wide[0] >= 0.16 && wide[0] <= 0.26 && Math.abs(cap.bounds.max[1] - s.bounds.max[1]) <= 0.03, detail: wide ? `${(wide[0] * 100).toFixed(1)} cm wide, top ${cap.bounds.max[1]} over ${s.bounds.max[1]}` : '-' },
+          { name: 'about 30 cm tall', pass: !!ext && rel(ext[1], 0.3) <= 0.15, detail: ext ? `${(ext[1] * 100).toFixed(1)} cm` : '-' },
+          { name: 'stands on the ground', pass: !!s && Math.abs(s.bounds.min[1]) <= 0.005, detail: s ? `lowest y ${s.bounds.min[1]}` : '-' },
+          { name: 'the same left and right', pass: !!s && Math.abs(s.bounds.min[0] + s.bounds.max[0]) <= 0.01, detail: s ? `x ${s.bounds.min[0]} to ${s.bounds.max[0]}` : '-' },
+        ],
+      };
+    },
+  },
+  {
     id: 'garden-idol-carved',
     nouns: ['idol'],
     ask: 'Sculpt a garden idol: one solid stone head about 30 cm tall and 20 cm across (x), standing on the ground on a neck. Lay thick flat slabs of clay on it for a heavy brow and two cheeks, cut a wide mouth as a flat floored channel across the front (+z), a fine sharp line under each brow for the eyes, and comb the top and back of the head with side by side lines for hair. The same on its left and right.',

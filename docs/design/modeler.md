@@ -475,7 +475,7 @@ body's own. `ModelerFinish*.swift`, `ModelerSheet.swift`,
 * **Gotcha, wear.** Smudges fade by how many pixels they cover; a 14 mm smudge
   seven pixels wide tears every highlight on a thing as big as a car.
 
-## Sculpts: a skeleton of balls skinned into a mesh (slices 1 to 5 built 2026-12-22)
+## Sculpts: a skeleton of balls skinned into a mesh (slices 1 to 6 built 2026-12-22)
 
 The organic half of the modeler (task `sculpt-organic-forms-sketch-a-creature-from-a-sk`).
 A sculpt is a plain closed triangle mesh kept in the body beside faces, sweeps
@@ -557,8 +557,42 @@ renderer and the modelling view take it with no code of their own.
     0.6 ms Grab, 1.2 Pull, 1.5 Clay Layers, 1.6 Crease, 1.9 Rake; twice as
     wide, 3.2 Grab, 6.8 Clay Layers and 14.6 Smooth, which repeats its passes
     on fine triangles (`Scripts/perf/sculpt-bench.sh`).
-- **Next slices**: masks, extract, curve cut, stamps, insert; then the
-  showcase creature and its films.
+- **Masks** (`SculptMask.swift`, slice 6): a number a point (`SculptMesh.mask`,
+  0 to 255), heeded in the one place points are moved
+  (`SculptEditMesh.move`), so every brush there is or will be leaves a masked
+  point where it is; half masked, it goes half as far. Drawn as a vertex
+  colour in the sculpt's own buffers; never in the picture or an export.
+  - The mask brush paints the most of what is there and what it lays, never
+    adding up, and splits triangles only along its rim where they are coarse.
+    **Gotcha.** Remaking that rim at every dab, or a join keeping the darker
+    of its two points, frays the edge into teeth; a join takes the mask as it
+    was at the place it lands.
+  - **Extract** cuts along the half masked line, not along triangles, evens
+    that rim, stands it off by the thickness and sinks its underside 15
+    percent so no gap shows, then remeshes. The shell leaves the body with
+    `ModelerBody.takeExtracted()`, which every caller that runs steps and
+    keeps parts must ask for; `modelSolid` and `modelSolidPart` do.
+- **Slices** (`SculptSlice.swift`): the drawn line is swept along the view
+  into a wall (through the eye in perspective) and everything on one side of
+  it goes. Points within a quarter edge of the wall slide onto it, the rest
+  of the edges crossing it are split, so carving away from the cut is
+  untouched; a remesh would have worn it all down.
+  - The wall is unrolled flat, the openings on it are found as outlines and
+    holes and filled with evenly spaced points (`fullest(placing:)`,
+    Delaunay), then rolled back. A lasso wholly inside the outline drills a
+    hole, its wall opened down a seam.
+  - A line that crosses itself (a lasso past its start) loses the loop
+    (`SculptCutLine.untangled`). A cut that leaves an opening nothing fits is
+    tried again a hundredth of a triangle away. In 1,800 random cuts drawn as
+    the app draws them one was refused, none was left open, and seven, all
+    jagged lassos over earlier cuts, left a corner under 15 degrees.
+  - Speed, optimised: 10 ms on 6,000 triangles, 0.6 s on 260,000. The view
+    cuts on a queue of its own (`ModelerSculpting.slice`) and lands it as a
+    stroke.
+  - It cuts the sculpt in hand only, as the brushes do; other parts under the
+    red stay.
+- **Next slices**: regions, stamps, insert; then the showcase creature and
+  its films.
 
 ## Not yet (in order)
 

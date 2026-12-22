@@ -35,6 +35,19 @@ struct SculptEditMesh {
     var log: SculptChangeLog?
     /// Marks used while reading, kept so a dab makes no sets of its own.
     let scratch = SculptScratch()
+    /// How masked each point is; empty with no mask. What is wholly masked
+    /// never moves and its triangles are left as they are.
+    private(set) var mask: [UInt8]
+    /// Whether the mask holds: not while the mask itself is painted.
+    var minds = true
+    /// Points that stay exactly where they are whatever is mended round them:
+    /// the edge a slice left.
+    var fixed: Set<Int> = []
+    /// How many triangles a turned edge may not leave its ends with fewer
+    /// than; a flat patch's outline can have one.
+    var fewest = 3
+    /// Whether finer triangles than asked for are kept (`grain`).
+    var keepsFiner = true
     /// No join makes an edge longer than this, however long the edges
     /// round it already were: half again the sculpt's coarsest detail.
     var ceiling = Float.infinity
@@ -45,6 +58,7 @@ struct SculptEditMesh {
         deadTriangle = [Bool](repeating: false, count: m.triangles.count)
         deadPoint = [Bool](repeating: false, count: m.positions.count)
         isTouched = deadPoint
+        mask = m.mask ?? []
         grain = [Float](repeating: 0, count: m.positions.count)
         var counts = [Int](repeating: 0, count: m.positions.count)
         for t in m.triangles {
@@ -69,10 +83,15 @@ struct SculptEditMesh {
         var newID = [UInt32](repeating: .max, count: positions.count)
         var out = SculptMesh()
         out.positions.reserveCapacity(positions.count)
+        // A mask with nothing left in it is no mask.
+        let isMasked = mask.contains { $0 > 0 }
+        var kept: [UInt8] = []
         for i in positions.indices where !deadPoint[i] && !around[i].isEmpty {
             newID[i] = UInt32(out.positions.count)
             out.positions.append(positions[i])
+            if isMasked { kept.append(mask[i]) }
         }
+        if kept.contains(where: { $0 > 0 }) { out.mask = kept }
         out.triangles.reserveCapacity(triangles.count)
         for (i, t) in triangles.enumerated() where !deadTriangle[i] {
             out.triangles.append(SIMD3(newID[Int(t.x)], newID[Int(t.y)], newID[Int(t.z)]))
@@ -85,7 +104,43 @@ struct SculptEditMesh {
     /// The point goes to `to`, and whoever draws it is told.
     @inline(__always)
     mutating func move(_ p: Int, to: SIMD3<Float>) {
-        positions[p] = to
+        let g = give(p)
+        if g <= 0 { return }
+        place(p, at: g >= 1 ? to : positions[p] + (to - positions[p]) * g)
+    }
+
+    /// The point goes to `at`, masked or not.
+    @inline(__always)
+    mutating func place(_ p: Int, at: SIMD3<Float>) {
+        positions[p] = at
+        log?.point(p)
+    }
+
+    // MARK: The mask
+
+    /// How far a point follows what is done to it: 1 free, 0 not at all.
+    @inline(__always)
+    func give(_ p: Int) -> Float {
+        if !fixed.isEmpty, fixed.contains(p) { return 0 }
+        return mask.isEmpty || !minds ? 1 : 1 - Float(mask[p]) / 255
+    }
+
+    /// Whether the triangles round it are mended round it, never it to them.
+    @inline(__always)
+    func isHeld(_ p: Int) -> Bool { give(p) < 0.5 }
+
+    /// Whether the mask covers it, so the triangles there stay as they are.
+    @inline(__always)
+    private func isCovered(_ p: Int) -> Bool { !mask.isEmpty && minds && mask[p] >= 128 }
+
+    /// How masked `p` is now, 0 to 255.
+    mutating func setMask(_ p: Int, _ to: UInt8) {
+        if mask.isEmpty {
+            guard to > 0 else { return }
+            mask = [UInt8](repeating: 0, count: positions.count)
+        }
+        guard mask[p] != to else { return }
+        mask[p] = to
         log?.point(p)
     }
 
@@ -138,7 +193,7 @@ struct SculptEditMesh {
 
     /// Whether the surface at `p` was already clearly finer than `detail`.
     @inline(__always)
-    private func isFiner(_ p: Int, than detail: Float) -> Bool { grain[p] > 0 && grain[p] < detail * 0.75 }
+    private func isFiner(_ p: Int, than detail: Float) -> Bool { keepsFiner && grain[p] > 0 && grain[p] < detail * 0.75 }
 
     /// The length under which the edge is joined: `short`, but on a surface
     /// this fine or finer already only what the stroke itself crowded. Its
@@ -146,6 +201,7 @@ struct SculptEditMesh {
     /// begin by joining thousands that were well as they were.
     @inline(__always)
     private func joins(_ a: Int, _ b: Int, short: Float) -> Float {
+        guard keepsFiner else { return short }
         let ga = grain[a] > 0 ? grain[a] : .infinity, gb = grain[b] > 0 ? grain[b] : .infinity
         return min(short, min(ga, gb) * 0.55)
     }
@@ -283,11 +339,12 @@ struct SculptEditMesh {
     /// Splits the edge at its middle; returns the new point. Nil when the
     /// edge is not between exactly two triangles.
     @discardableResult
-    mutating func split(_ a: Int, _ b: Int) -> Int? {
+    mutating func split(_ a: Int, _ b: Int, at place: SIMD3<Float>? = nil) -> Int? {
         let both = sharing(a, b)
         guard both.count == 2 else { return nil }
         let m = positions.count
-        positions.append((positions[a] + positions[b]) * 0.5)
+        positions.append(place ?? (positions[a] + positions[b]) * 0.5)
+        if !mask.isEmpty { mask.append(UInt8((Int(mask[a]) + Int(mask[b]) + 1) / 2)) }
         deadPoint.append(false)
         around.append([])
         let ga = grain[a], gb = grain[b]
@@ -323,7 +380,7 @@ struct SculptEditMesh {
         let t1: Int, t2: Int
         if reading(both[0], from: a, to: b) != nil { (t1, t2) = (both[0], both[1]) } else { (t1, t2) = (both[1], both[0]) }
         guard let c = reading(t1, from: a, to: b), let d = reading(t2, from: b, to: a), c != d else { return false }
-        guard around[a].count > 3, around[b].count > 3, !neighbours(c).contains(d) else { return false }
+        guard around[a].count > fewest, around[b].count > fewest, !neighbours(c).contains(d) else { return false }
         triangles[t1] = SIMD3(UInt32(a), UInt32(d), UInt32(c))
         triangles[t2] = SIMD3(UInt32(d), UInt32(b), UInt32(c))
         remove(t2, from: a)
@@ -340,6 +397,8 @@ struct SculptEditMesh {
     /// fewer than three edges, or make an edge longer than `longest`.
     @discardableResult
     mutating func collapse(_ a: Int, into b: Int, to: SIMD3<Float>, longest: Float) -> Bool {
+        // What is held neither goes nor moves.
+        if isHeld(a) || (isHeld(b) && to != positions[b]) { return false }
         let both = sharing(a, b)
         guard both.count == 2 else { return false }
         var opposite: [Int] = []
@@ -354,6 +413,7 @@ struct SculptEditMesh {
         guard opposite.allSatisfy({ around[$0].count > 3 }), around[a].count + around[b].count - 4 >= 3 else { return false }
         let l2 = longest * longest
         let give = sculptLength(positions[a] - positions[b]) / 2
+        let apart = positions[a] - positions[b], share = max(0, min(1, sculptDot(to - positions[b], apart) / max(sculptDot(apart, apart), 1e-20)))
         // No triangle that stays may fold over or grow an edge too long.
         for p in [a, b] {
             for t in around[p] where !both.contains(Int(t)) {
@@ -406,7 +466,10 @@ struct SculptEditMesh {
         }
         around[a] = []
         deadPoint[a] = true
-        move(b, to: to)
+        // As masked as the surface was where it now is: the darker of the two
+        // would creep outward each time the rim is remade.
+        if !mask.isEmpty { mask[b] = UInt8((Float(mask[b]) + (Float(mask[a]) - Float(mask[b])) * share).rounded()) }
+        place(b, at: to)
         return true
     }
 
@@ -455,7 +518,7 @@ struct SculptEditMesh {
             let todo = edges { $0 > long * long }.sorted { $0.2 > $1.2 }
             if todo.isEmpty { break }
             for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
-                guard sculptLength(positions[b] - positions[a]) > long else { continue }
+                guard sculptLength(positions[b] - positions[a]) > long, !(isCovered(a) && isCovered(b)) else { continue }
                 // The long edge of a flat triangle (its far corner nearly on
                 // the edge) is flipped, never split: its middle would land
                 // on that corner.
@@ -492,6 +555,7 @@ struct SculptEditMesh {
         for _ in 0..<3 {
             var flipped = false
             for (a, b, _) in edges(where: { _ in true }) where !deadPoint[a] && !deadPoint[b] {
+                if isCovered(a) && isCovered(b) { continue }
                 guard let both = pair(a, b) else { continue }
                 let t1 = both.0, t2 = both.1
                 guard let c = reading(t1, from: a, to: b), let d = reading(t2, from: b, to: a) else { continue }
@@ -517,7 +581,7 @@ struct SculptEditMesh {
         // surface only, so the shape stays and the spacing evens out.
         for _ in 0..<(ease || easeAlong != nil ? 2 : 0) {
             var moves: [(Int, SIMD3<Float>)] = []
-            for p in patch where !deadPoint[p] && !pinned.contains(p) && !isFiner(p, than: detail) {
+            for p in patch where !deadPoint[p] && !pinned.contains(p) && !isFiner(p, than: detail) && !isHeld(p) {
                 guard let mid = neighbourMean(p) else { continue }
                 let n = normal(at: p)
                 var step = mid - positions[p]
@@ -536,7 +600,7 @@ struct SculptEditMesh {
     /// the point that stays; nil when refused or both are pinned.
     @discardableResult
     mutating func join(_ a: Int, _ b: Int, pinned: Set<Int>, longest: Float) -> Int? {
-        let pa = pinned.contains(a), pb = pinned.contains(b)
+        let pa = pinned.contains(a) || isHeld(a), pb = pinned.contains(b) || isHeld(b)
         if pa && pb { return nil }
         if pa { return collapse(b, into: a, to: positions[a], longest: longest) ? a : nil }
         if pb { return collapse(a, into: b, to: positions[b], longest: longest) ? b : nil }
@@ -614,6 +678,132 @@ struct SculptEditMesh {
                 }
             }
         }
+    }
+
+    /// A flat patch (every z alike, facing up) turned edge by edge until no
+    /// triangle's circle holds the point across from it: the fullest
+    /// triangles its points allow (Lawson's flips). `placing` are points
+    /// still to go in, each in the triangle it lies in.
+    mutating func fullest(placing: [SIMD3<Float>] = []) {
+        func turn(_ u: SIMD3<Float>, _ v: SIMD3<Float>, _ w: SIMD3<Float>) -> Double {
+            (Double(v.x) - Double(u.x)) * (Double(w.y) - Double(u.y)) - (Double(v.y) - Double(u.y)) * (Double(w.x) - Double(u.x))
+        }
+        func dot(_ u: SIMD3<Float>, _ v: SIMD3<Float>, _ w: SIMD3<Float>) -> Double {
+            (Double(v.x) - Double(u.x)) * (Double(w.x) - Double(u.x)) + (Double(v.y) - Double(u.y)) * (Double(w.y) - Double(u.y))
+        }
+        // The points waiting in each triangle.
+        var waiting: [[Int32]] = []
+        func holds(_ t: Int, _ q: SIMD3<Float>) -> Bool {
+            let tri = triangles[t]
+            let a = positions[Int(tri.x)], b = positions[Int(tri.y)], c = positions[Int(tri.z)]
+            return turn(a, b, q) >= 0 && turn(b, c, q) >= 0 && turn(c, a, q) >= 0
+        }
+        // Every edge once, then those round each edge turned.
+        var todo: [(Int, Int)] = []
+        func turnAll() {
+            // Each turn makes the whole fuller, so it ends; the count is for
+            // the rounding that could have two take turns.
+            var left = todo.count * 40 + 1_000
+            while let (a, b) = todo.popLast(), left > 0 {
+                left -= 1
+                guard let (t1, t2) = pair(a, b), let c = reading(t1, from: a, to: b), let d = reading(t2, from: b, to: a) else { continue }
+                let pa = positions[a], pb = positions[b], pc = positions[c], pd = positions[d]
+                // Both new triangles must face up.
+                let all = abs(turn(pa, pb, pc)) + abs(turn(pb, pa, pd))
+                guard turn(pa, pd, pc) > all * 1e-6, turn(pd, pb, pc) > all * 1e-6 else { continue }
+                // The angles facing the edge add to more than a half turn.
+                let c1 = dot(pc, pa, pb), s1 = turn(pc, pa, pb), c2 = dot(pd, pb, pa), s2 = turn(pd, pb, pa)
+                guard s1 * c2 + c1 * s2 < -1e-9 * all * all, flip(a, b) else { continue }
+                if !waiting.isEmpty, !waiting[t1].isEmpty || !waiting[t2].isEmpty {
+                    let both = waiting[t1] + waiting[t2]
+                    waiting[t1] = []
+                    waiting[t2] = []
+                    for q in both { waiting[holds(t1, placing[Int(q)]) ? t1 : t2].append(q) }
+                }
+                todo += [(a, c), (c, b), (b, d), (d, a)]
+            }
+            todo = []
+        }
+        for (t, tri) in triangles.enumerated() where !deadTriangle[t] {
+            for (a, b) in [(Int(tri.x), Int(tri.y)), (Int(tri.y), Int(tri.z)), (Int(tri.z), Int(tri.x))] where a < b { todo.append((a, b)) }
+        }
+        turnAll()
+        guard !placing.isEmpty else { return }
+
+        // Rows of the points by height, so each triangle reads only its own.
+        let order = placing.indices.sorted { placing[$0].y < placing[$1].y }
+        var isTaken = [Bool](repeating: false, count: placing.count)
+        waiting = [[Int32]](repeating: [], count: triangles.count)
+        for (t, tri) in triangles.enumerated() where !deadTriangle[t] {
+            let ys = [positions[Int(tri.x)].y, positions[Int(tri.y)].y, positions[Int(tri.z)].y]
+            let xs = [positions[Int(tri.x)].x, positions[Int(tri.y)].x, positions[Int(tri.z)].x]
+            let low = min(ys[0], ys[1], ys[2]), high = max(ys[0], ys[1], ys[2])
+            let left = min(xs[0], xs[1], xs[2]), right = max(xs[0], xs[1], xs[2])
+            var from = 0, to = order.count
+            while from < to {
+                let mid = (from + to) / 2
+                if placing[order[mid]].y < low { from = mid + 1 } else { to = mid }
+            }
+            while from < order.count, placing[order[from]].y <= high {
+                let q = order[from]
+                from += 1
+                guard !isTaken[q], placing[q].x >= left, placing[q].x <= right, holds(t, placing[q]) else { continue }
+                isTaken[q] = true
+                waiting[t].append(Int32(q))
+            }
+        }
+        // The one nearest a triangle's middle goes in first, so the rest
+        // are shared out evenly.
+        var open = waiting.indices.filter { !waiting[$0].isEmpty }
+        while let t = open.popLast() {
+            guard !waiting[t].isEmpty else { continue }
+            let tri = triangles[t]
+            let a = Int(tri.x), b = Int(tri.y), c = Int(tri.z)
+            let middle = (positions[a] + positions[b] + positions[c]) / 3
+            var best = 0, least = Float.infinity
+            for (k, q) in waiting[t].enumerated() {
+                let d = placing[Int(q)] - middle, l = sculptDot(d, d)
+                if l < least { (best, least) = (k, l) }
+            }
+            let q = Int(waiting[t].remove(at: best)), rest = waiting[t]
+            waiting[t] = []
+            let made = poke(t, at: placing[q])
+            waiting += [[], []]
+            for r in rest {
+                let home = made.first { holds($0, placing[Int(r)]) } ?? t
+                waiting[home].append(r)
+            }
+            todo = [(a, b), (b, c), (c, a)]
+            let before = made + [a, b, c].flatMap { p in around[p].map(Int.init) }
+            turnAll()
+            for m in Set(before + around[positions.count - 1].map(Int.init)).sorted() where !waiting[m].isEmpty { open.append(m) }
+        }
+    }
+
+    /// A point put inside a triangle, joined to its three corners. Returns
+    /// the three triangles there now.
+    private mutating func poke(_ t: Int, at place: SIMD3<Float>) -> [Int] {
+        let tri = triangles[t], m = positions.count, t2 = triangles.count, t3 = t2 + 1
+        positions.append(place)
+        if !mask.isEmpty { mask.append(0) }
+        deadPoint.append(false)
+        grain.append(0)
+        triangles[t] = SIMD3(tri.x, tri.y, UInt32(m))
+        triangles.append(SIMD3(tri.y, tri.z, UInt32(m)))
+        triangles.append(SIMD3(tri.z, tri.x, UInt32(m)))
+        deadTriangle += [false, false]
+        around.append([Int32(t), Int32(t2), Int32(t3)])
+        remove(t, from: Int(tri.z))
+        around[Int(tri.x)].append(Int32(t3))
+        around[Int(tri.y)].append(Int32(t2))
+        around[Int(tri.z)] += [Int32(t2), Int32(t3)]
+        return [t, t2, t3]
+    }
+
+    /// `mendTouched` round `points` only.
+    mutating func mendRound(_ points: [Int], detail: Float) {
+        touch(points)
+        mendTouched(detail: detail, everywhere: false)
     }
 
     /// Evens the lumps a pull leaves in the surface it made. The points past

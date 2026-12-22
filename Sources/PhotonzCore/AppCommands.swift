@@ -345,6 +345,8 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerBrush = "modeler_brush"
     case modelerMakeSkin = "modeler_make_skin"
     case modelerRemesh = "modeler_remesh"
+    case modelerMask = "modeler_mask"
+    case modelerExtract = "modeler_extract"
     case modelerSolidFromSections = "modeler_solid_from_sections"
     case modelerKeepSectionHeight = "modeler_keep_section_height"
     case modelerRemoveTrim = "modeler_remove_trim"
@@ -1327,6 +1329,14 @@ public enum AppCommandTable {
                  options: [.init("detail", .amount(minimum: 0, maximum: 1000),
                                  "The new triangles' size, metres. Left out, the sculpt's own.")],
                  also: ["Make Sculpt", "Dynamesh", "Voxel Remesh", "Even Triangles"]),
+            make(.modelerMask, "Mask", "Model > Sculpt", .edit, needs: "a sculpt with a mask painted on it",
+                 options: [.init("change", .choice(SculptMaskChange.allCases.map(\.rawValue)),
+                                 "invert covers what was bare, blur softens its edge, clear takes it off.", required: true)],
+                 also: SculptMaskChange.allCases.map(\.title) + ["Unmask", "Soften Mask", "Mask All"]),
+            make(.modelerExtract, "Extract", "Model > Sculpt", .edit, needs: "a sculpt with a mask painted on it",
+                 options: [.init("thickness", .amount(minimum: 0, maximum: 1000),
+                                 "How thick the plate is, metres. Left out, the one Properties shows.")],
+                 also: ["Extract Mask", "Shell from Mask", "Armour Plate"]),
             make(.modelerSolidFromSections, "Solid from Sections", "Model > Surfaces", .edit,
                  needs: "two or more closed drawn curves picked in order",
                  also: ["Solid Loft", "Loft with Ends", "Cap Ends", "Fill Ends"]),

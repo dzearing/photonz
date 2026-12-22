@@ -1745,7 +1745,7 @@ private final class Run {
 
         case .drag(let from, let to, let steps, let modifiers, let halfway, let hold,
                    let readout, let wobble, let cancel, let showsBox, let expectFresh, let landsAsHeld,
-                   let pause, let placeTag):
+                   let pause, let placeTag, let through):
             if let (scene, a) = modelerTarget(from) {
                 // The drag stays with the viewport it started in, as a
                 // real one does.
@@ -1778,7 +1778,10 @@ private final class Run {
                 var moveMS: [Double] = []
                 // At a hand's pace the travel is one move a frame along a
                 // gentle curve (`HandGlide`); otherwise the walk's own steps.
-                let path: [CGPoint] = paced
+                let curve = through.map { modelerPoint($0, in: scene) }
+                let path: [CGPoint] = !curve.isEmpty
+                    ? HandGlide.along([a] + curve + [b], seconds: pace ?? 1)
+                    : paced
                     ? HandGlide.points(from: a, to: b, seconds: pace ?? max(0.7, HandGlide.travelSeconds(
                         distance: hypot(b.x - a.x, b.y - a.y)) * 1.4))
                     : (1...max(steps, 1)).map { i in

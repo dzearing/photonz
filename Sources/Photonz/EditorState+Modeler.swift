@@ -82,6 +82,7 @@ extension EditorState {
         let colour = colorHex ?? modeled?.colorHex ?? ModeledSolid.defaultColor
         var next = modeled ?? ModeledSolid(body: ModelRef(fileExtension: ModeledSolid.fileExtension), colorHex: colour)
         next.colorHex = colour
+        let shells = body.takeExtracted()
         if let editing {
             let kept = try body.unplaced(from: editing.place)
             let ref = keepModelerBody(kept)
@@ -92,6 +93,7 @@ extension EditorState {
         } else {
             next.body = keepModelerBody(body)
         }
+        if !shells.isEmpty { next.partTree = adding(shells, to: next.partTree) }
         // A brush stroke changes no surface's name and no other part: its
         // picture and file wait until someone looks.
         if let existing, let was = existing.model?.modeled, steps.allSatisfy(\.isBrushed), !next.hasShapeKeys, dress == nil {
@@ -100,6 +102,16 @@ extension EditorState {
         }
         let layer = try settleModel(existing, next, frame: frame, name: name, material: material, dress: dress)
         return (layer, body)
+    }
+
+    /// `tree` with what Extract lifted off a sculpt, each a part of its own.
+    func adding(_ shells: [(name: String, body: ModelerBody)], to tree: ModelerPartTree) -> ModelerPartTree {
+        var tree = tree
+        for shell in shells {
+            let name = tree.node(named: shell.name) == nil ? shell.name : tree.freshName(shell.name)
+            tree.insert(ModelerPart(name: name, body: keepModelerBody(shell.body)))
+        }
+        return tree
     }
 
     /// The exact body kept in the store, by a new ref.

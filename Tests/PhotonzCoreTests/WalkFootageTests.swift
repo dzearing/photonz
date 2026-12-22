@@ -17,6 +17,15 @@ struct WalkFootageTests {
         try PlaytestScript.decode(Data(json.utf8))
     }
 
+    @Test("A drag along a curve passes every point it is given and never jumps")
+    func alongACurve() {
+        let points = [CGPoint(x: 0, y: 0), CGPoint(x: 200, y: 40), CGPoint(x: 260, y: 200), CGPoint(x: 60, y: 260)]
+        let path = HandGlide.along(points, seconds: 1)
+        #expect(path.count >= 60 && path.last == points.last)
+        for p in points.dropFirst() { #expect(path.contains { hypot($0.x - p.x, $0.y - p.y) < 8 }) }
+        for (a, b) in zip(path, path.dropFirst()) { #expect(hypot(a.x - b.x, a.y - b.y) <= HandGlide.longestStep) }
+    }
+
     @Test("filmStart names a take and its rate, size, part of the window and pointer; filmStop ends it")
     func parses() throws {
         let script = try decode("""

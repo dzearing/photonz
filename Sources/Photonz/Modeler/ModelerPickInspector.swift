@@ -93,7 +93,7 @@ struct ModelerPickInspector: View {
     /// The heading over the values: a part by its name.
     @MainActor static func heading(_ modeler: ModelerController) -> String {
         if case .parts(let parts) = subject(modeler) { return parts.heading.title }
-        if case .sculpting(let s) = subject(modeler) { return s.isDrawingBalls ? "Ball" : "Brush" }
+        if case .sculpting(let s) = subject(modeler) { return s.isDrawingBalls ? "Ball" : s.isSlicing ? "Slice" : "Brush" }
         if !hasPick(modeler), let open = modeler.openPartNode { return "Part: \(open.name)" }
         return title(modeler)
     }
@@ -124,6 +124,11 @@ struct ModelerPickInspector: View {
                     PropertiesSubsection(id: "modelerPick", title: Self.heading(modeler), note: Self.headerName(modeler),
                                          help: nil, isFirst: true) {
                         rows(modeler)
+                    }
+                    if case .sculpting(let s) = Self.subject(modeler), s.desk.tool == .mask {
+                        PropertiesSubsection(id: "modelerMask", title: "Mask", note: s.coveredText, help: nil, isFirst: false) {
+                            maskRows(s, modeler)
+                        }
                     }
                     if case .sculpting(let s) = Self.subject(modeler), !s.isDrawingBalls {
                         PropertiesSubsection(id: "modelerSculpt", title: "Sculpt", note: Self.triangles(s), help: nil, isFirst: false) {
@@ -166,7 +171,7 @@ struct ModelerPickInspector: View {
         return VStack(alignment: .leading, spacing: 2) {
             switch Self.subject(modeler) {
             case .sculpting(let s):
-                if s.isDrawingBalls { ballRows(s, modeler) } else { brushRows(s) }
+                if s.isDrawingBalls { ballRows(s, modeler) } else if s.isSlicing { mirrorRow(s) } else { brushRows(s) }
             case .parts(let parts):
                 partRows(parts, modeler)
             case .smooth(let smooth):
@@ -289,6 +294,26 @@ struct ModelerPickInspector: View {
         mirrorRow(s)
         percent("Steady", s.desk.steady) { v in s.change { $0.steady = v } }
             .panelHelp("Tows the brush on a line, for smooth curves.")
+    }
+
+    /// The mask as a whole, and the plate lifted off where it lies.
+    @ViewBuilder
+    private func maskRows(_ s: ModelerSculpting, _ modeler: ModelerController) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                sculptButton("Invert", live: s.isMasked) { s.changeMask(.invert) }
+                sculptButton("Blur", live: s.isMasked) { s.changeMask(.blur) }
+                sculptButton("Clear", live: s.isMasked) { s.changeMask(.clear) }
+            }
+            .padding(.bottom, 6)
+            if let thick = s.shownThickness {
+                fineNumber("Thickness", thick, modeler.view.units, floor: 0.0001) { s.setThickness($0) }
+                    .panelHelp("How thick Extract makes the part it lifts off.")
+            }
+            sculptButton("Extract", live: s.isMasked) { s.extract() }
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
     }
 
     /// The sculpt itself: how fine, and everything in the part made one.

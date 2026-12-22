@@ -241,7 +241,7 @@ extension AgentTools {
         "gap": ["type": "number", "minimum": 0],
         "roll": ["type": "number", "minimum": 0],
         "depth": ["type": "number", "minimum": 0],
-        "through": ["type": "boolean"],
+        "through": ["type": ["boolean", "array"], "items": ["type": "number"]],
         "panel": ["type": ["string", "integer"], "description": "A panel's id or name: \"open\": true takes it out and leaves the opening (a window, a wheel arch), false puts it back; \"only\": true keeps it and takes out all the rest (of a copy of the body: a door as its own part); \"as\" names it. set_model's surface Panel<id> gives one its own material."],
         "open": ["type": "boolean"],
         "only": ["type": "boolean"],

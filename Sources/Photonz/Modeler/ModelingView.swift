@@ -495,6 +495,25 @@ struct ModelerCageDotsCanvas: View, Equatable {
 /// what a click would pick is drawn fainter on the pointer's way, and in
 /// point mode every corner the camera sees is a small dot.
 struct ModelerPickMarks: View {
+    private static func draw(_ slice: ModelerSculpting.Cutting, in size: CGSize, _ ctx: GraphicsContext) {
+        func outline(_ points: [CGPoint], closed: Bool) -> Path {
+            Path { p in
+                p.addLines(points)
+                if closed { p.closeSubpath() }
+            }
+        }
+        let closed = slice.drag.closed
+        if slice.drag.isCut {
+            var gone = outline(slice.drag.shade(left: slice.takesLeft), closed: true)
+            // Outside a lasso: the view less what is circled.
+            if closed && !slice.takesLeft { gone.addRect(CGRect(origin: .zero, size: size)) }
+            ctx.fill(gone, with: .color(Color(nsColor: .systemRed).opacity(0.26)), style: FillStyle(eoFill: closed))
+        }
+        let line = outline(slice.drag.isCut ? slice.drag.stroke : slice.drag.points, closed: closed && slice.drag.isCut)
+        ctx.stroke(line, with: .color(.black.opacity(0.45)), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
+        ctx.stroke(line, with: .color(.white), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+    }
+
     let controller: ModelerController
     let pane: Int
     let size: CGSize
@@ -539,11 +558,15 @@ struct ModelerPickMarks: View {
             through ? false : picker.isHidden($0, from: eye) || cagePicker.isHidden($0, from: eye) || skinPicker.isHidden($0, from: eye)
         }
         let box = controller.pickBox.flatMap { $0.pane == pane ? $0 : nil }
+        let slice = controller.sculpting.cutting.flatMap { $0.pane == pane ? $0 : nil }
         // Divide's points: the ones it left, and the ones it would leave.
         let divisions = session.body.liveDivisions
         let dividing = session.divisionPreview
         Canvas { ctx, _ in
             let accent = GraphicsContext.Shading.color(.accentColor)
+            // A slice being drawn: what goes washed red, the line white on a
+            // dark edge.
+            if let slice { Self.draw(slice, in: size, ctx) }
             // Select's box, under everything it picks so the picks and the
             // pointer's hint read on top: the canvas's rubber band (a blue
             // line on a white one, washed faintly blue), unbroken left to

@@ -75,6 +75,27 @@ Then stroke brushes along the skin, one step each:
   `pressure` one 0 to 1 a path point.
 - After a stroke the skeleton cannot be reskinned: get the balls right first.
 
+## Mask, extract, slice
+
+- **`stroke` `mask`** covers what every later brush, `grab` too, leaves
+  alone; inverted it uncovers. Then `{"mask": "invert"}`, `blur` (a soft
+  edge) or `clear`, when done with it.
+- **`{"extract": 0.006, "name": "Plate"}`** lifts the masked area off as a
+  closed shell that thick, standing on the surface, a new `part` of that
+  name: armour, a sleeve, a shell. Mask wide strokes with no gaps first, clear
+  after; give the part its own `material`.
+- **`slice`** cuts one side clean off and closes the face flat:
+
+```json
+{"slice": [[-1, 0.02, 0], [1, 0.02, 0]], "away": [0, -1, 0]}
+```
+
+  Two points a straight cut, more a curve, `"closed": true` a lasso that
+  takes the inside. It goes along `"through"` (`[0, 0, -1]`, from the front,
+  unsaid; `[-1, 0, 0]` from the right). `away` a point on the side that goes.
+  `"symmetry": "x"` cuts both sides. `masked` in the answer is the share
+  covered.
+
 ## Remesh
 
 `{"remesh": true, "detail": 0.005}` makes EVERYTHING in the part one
@@ -91,4 +112,5 @@ closed, even sculpt:
 
 Leave a tool in their hand (modelling view open): `modeler_brush` `brush`
 `balls`, or a brush above (`pull` is `snakeHook`). `modeler_make_skin`
-skins their balls, `modeler_remesh` `detail` remeshes.
+skins their balls, `modeler_remesh` `detail` remeshes, `modeler_mask`
+`change` works their mask, `modeler_extract` `thickness` lifts it off.

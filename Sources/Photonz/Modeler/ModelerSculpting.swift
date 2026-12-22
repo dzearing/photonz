@@ -109,9 +109,32 @@ final class ModelerSculpting {
 
     var isActive: Bool { controller.session.tool == .sculpt }
     var isDrawingBalls: Bool { isActive && desk.tool == .balls }
+    var isSlicing: Bool { isActive && desk.tool.slices }
     var isBrushing: Bool { drag == .stroke }
     private var body: ModelerBody { controller.session.body }
     var sculpt: ModelerSculpt? { sculptID.flatMap { body.sculpts?[$0] } }
+
+    /// The cut being drawn (`ModelerPickMarks` draws it).
+    fileprivate(set) var cutting: Cutting?
+    @ObservationIgnored fileprivate var slicing: SliceWork?
+    @ObservationIgnored fileprivate let slicer = DispatchQueue(label: "photonz.sculpt.slice", qos: .userInitiated)
+
+    /// How thick Extract makes a plate; nil follows the sculpt's size.
+    private var thickness: Double?
+    func setThickness(_ metres: Double) { if metres > 0, metres.isFinite { thickness = metres } }
+    /// A thirtieth of its longest side until one is typed.
+    var shownThickness: Double? {
+        thickness ?? sculpt?.mesh.bounds.map { lo, hi in
+            let long = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) / 30, step = pow(10, floor(log10(max(long, 1e-6))))
+            return max(1, (long / step).rounded()) * step
+        }
+    }
+
+    /// Takes up another sculpt of the part.
+    fileprivate func take(sculpt id: Int) {
+        sculptID = id
+        openForBrushing()
+    }
 
     // MARK: Taking tools up
 
@@ -129,6 +152,7 @@ final class ModelerSculpting {
     func ended() {
         cancel()
         finish()
+        cutting = nil
         (ring, hover, startsNew) = (nil, nil, false)
         worker?.close()
         open = nil
@@ -277,6 +301,7 @@ final class ModelerSculpting {
     /// Lands a stroke let go of but still being laid, before anything that
     /// would leave it behind: another tool, another part, an undo, Done.
     func finish() {
+        landSlice(waiting: true)
         guard landing > 0 else { return }
         worker?.wait()
         hearAll()
@@ -336,7 +361,8 @@ final class ModelerSculpting {
             guard next != hover else { return }
             hover = next
         } else {
-            guard let hit = sculpt?.mesh.hit(ray) else {
+            // A slice is drawn over the view, with no ring on the surface.
+            guard !isSlicing, let hit = sculpt?.mesh.hit(ray) else {
                 guard ring != nil else { return }
                 ring = nil
                 controller.stage?.drawSculpting()
@@ -404,6 +430,7 @@ final class ModelerSculpting {
         // A locked or hidden part never gets here: it is not the open one.
         let scale = camera.metresPerPoint(at: hit.point, height: height)
         guard let stroke = desk.stroke(metresPerPoint: scale, detail: sculpt?.detail, shift: flags.contains(.shift), option: flags.contains(.option)) else { return false }
+        if desk.tool != .mask, sculpt?.mesh.isCovered(at: hit.point) == true { controller.say("Masked here") }
         openForBrushing()
         drag = .stroke
         strokeRadius = stroke.radius
@@ -431,6 +458,10 @@ final class ModelerSculpting {
     }
 
     func released() {
+        if cutting != nil {
+            slice()
+            return
+        }
         switch drag {
         case .stroke:
             drag = nil
@@ -449,6 +480,10 @@ final class ModelerSculpting {
     /// Gives up what is under way. False with nothing to give up.
     @discardableResult
     func cancel() -> Bool {
+        if cutting != nil {
+            cutting = nil
+            return true
+        }
         guard let drag else { return false }
         self.drag = nil
         switch drag {
@@ -566,6 +601,129 @@ final class ModelerSculpting {
                     if self.skinWanted != nil { self.wantSkin() }
                 }
             }
+        }
+    }
+}
+
+// MARK: - Masks
+
+extension ModelerSculpting {
+
+    var isMasked: Bool { isActive && sculpt?.mesh.mask != nil }
+
+    /// How much of the surface is covered, for the panel's note.
+    var coveredText: String? {
+        guard let mask = sculpt?.mesh.mask, !mask.isEmpty else { return nil }
+        let share = Double(mask.reduce(0) { $0 + ($1 >= 128 ? 1 : 0) }) / Double(mask.count) * 100
+        return share < 1 ? "Under 1% covered" : "\(Int(share.rounded()))% covered"
+    }
+
+    func changeMask(_ change: SculptMaskChange) {
+        guard isMasked, let id = sculptID else { return }
+        cancel()
+        finish()
+        controller.apply([.sculpt(.mask(change, on: .id(id)))])
+    }
+
+    /// The masked area lifted off as a part of its own.
+    func extract(thickness: Double? = nil) {
+        guard isMasked, let id = sculptID, let thick = thickness ?? shownThickness else { return }
+        cancel()
+        finish()
+        let before = controller.partTree.parts.count
+        controller.apply([.sculpt(.extract(thickness: thick, name: nil, on: .id(id)))])
+        if controller.partTree.parts.count > before { controller.say("A part of its own, in Layers") }
+    }
+}
+
+// MARK: - Slices
+
+extension ModelerSculpting {
+
+    /// A cut being drawn over one viewport.
+    struct Cutting {
+        let pane: Int
+        let size: CGSize
+        var drag: SculptSliceDrag
+        var option: Bool
+        var at: CGPoint
+        /// What is on the line's left (inside a lasso) is what goes.
+        var takesLeft = true
+    }
+
+    func pressSlice(at p: CGPoint, ray: ModelerRay, pane: Int, size: CGSize, flags: NSEvent.ModifierFlags) {
+        finish()
+        if let under = controller.session.body.sculpt(along: ray), under.id != sculptID { take(sculpt: under.id) }
+        guard sculpt != nil else {
+            controller.say(isHard ? "Not a sculpt yet. Make Sculpt first" : "Draw balls first")
+            return
+        }
+        cutting = Cutting(pane: pane, size: size, drag: SculptSliceDrag(tool: desk.tool, from: p), option: flags.contains(.option), at: p)
+    }
+
+    /// The pointer moved, or Option or Shift changed under a still one.
+    /// False when no slice is being drawn.
+    @discardableResult
+    func dragSlice(to p: CGPoint?, flags: NSEvent.ModifierFlags) -> Bool {
+        guard var c = cutting else { return isSlicing }
+        c.at = p ?? c.at
+        c.option = flags.contains(.option)
+        c.drag.move(to: c.at, shift: flags.contains(.shift))
+        if c.drag.isCut, let mesh = sculpt?.mesh {
+            c.takesLeft = mesh.takesLeft(c.drag.cut(camera: controller.camera(of: c.pane), size: c.size, option: c.option))
+        }
+        cutting = c
+        return true
+    }
+
+    /// The button came up: cut off the main thread, landing as a stroke does.
+    private func slice() {
+        guard let c = cutting else { return }
+        cutting = nil
+        guard c.drag.isCut, let id = sculptID, let s = sculpt else { return }
+        let cut = c.drag.cut(camera: controller.camera(of: c.pane), size: c.size, option: c.option), mirror = desk.mirror
+        let work = SliceWork(id: id) { try s.mesh.sliced(cut, detail: s.detail, mirror: mirror) }
+        slicing = work
+        slicer.async { [weak self] in
+            work.run()
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.landSlice(waiting: false) } }
+        }
+    }
+
+    /// Lands the slice being worked out: when it is done, or now.
+    private func landSlice(waiting: Bool) {
+        guard let work = slicing, let result = work.take(waiting: waiting) else { return }
+        slicing = nil
+        switch result {
+        case .success(let mesh): controller.apply([.sculpt(.brushed(mesh, on: work.id))])
+        case .failure(let error):
+            let words = (error as? SculptError)?.description ?? ""
+            controller.say(words.contains("meet") ? "The cut missed it" : words.contains("whole") ? "That would take all of it" : "Can't cut there. Move it a little")
+        }
+    }
+
+    /// One slice, worked out on a queue of its own and taken once.
+    final class SliceWork: @unchecked Sendable {
+        let id: Int
+        private let make: @Sendable () throws -> SculptMesh
+        private let done = NSCondition()
+        private var result: Result<SculptMesh, any Error>?
+
+        init(id: Int, make: @escaping @Sendable () throws -> SculptMesh) { (self.id, self.make) = (id, make) }
+
+        func run() {
+            let made = Result { try make() }
+            done.lock()
+            result = made
+            done.broadcast()
+            done.unlock()
+        }
+
+        func take(waiting: Bool) -> Result<SculptMesh, any Error>? {
+            done.lock()
+            defer { done.unlock() }
+            while waiting, result == nil { done.wait() }
+            return result
         }
     }
 }

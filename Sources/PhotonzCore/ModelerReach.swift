@@ -85,6 +85,9 @@ public enum ModelerReach {
         "skeleton": [.menu("Balls"), .menu("Make Skin")],
         "stroke": [.menu("Draw"), .tool(.sculpt)],
         "remesh": [.menu("Remesh"), .rightClick("Remesh"), .panel("Remesh")],
+        "mask": [.menu("Invert Mask"), .menu("Blur Mask"), .menu("Clear Mask"), .rightClick("Clear Mask"), .panel("Mask")],
+        "extract": [.menu("Extract"), .rightClick("Extract"), .panel("Extract")],
+        "slice": [.menu("Lasso Slice"), .menu("Line Slice"), .menu("Curve Slice")],
     ]
 
     /// Values that change what a step makes, more than where or how big.
@@ -123,13 +126,15 @@ public enum ModelerReach {
         // Sculpting: the sculpt under the brush, the drag itself, Option held
         // and how hard a pen presses.
         "sculpt", "path", "invert", "pressure",
+        // A slice: Option takes the other side; Layers names what Extract made.
+        "away", "name",
     ]
 
     /// Values a person is not asked for, and what stands in for each.
     public static let workedOut: [String: String] = [
         "as": "a person picks a thing instead of naming it for a later step",
         "along": "a curve is cast square to the plane it was drawn in",
-        "through": "Cut Panel goes through both sides when one parts nothing",
+        "through": "Cut Panel goes through both sides when one parts nothing; a slice goes the way it is looked at",
         "density": "Make Smooth lays 8 faces along each edge of a surface; Smoothness rounds them",
     ]
 

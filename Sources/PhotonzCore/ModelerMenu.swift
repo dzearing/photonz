@@ -194,7 +194,7 @@ public enum ModelerMenu {
         case .sculpt: [
             [tool(.sculpt)],
             [brush(.balls), row("Make Skin", .modelerMakeSkin, need: "Draw balls first", tip: "Hides the balls and takes up a brush")]
-        ] + SculptGroup.allCases.dropFirst().map { $0.tools.map(brush) } + [
+        ] + SculptGroup.allCases.dropFirst().map { $0.tools.map(brush) + ($0 == .mask ? maskRows : []) } + [
             [row("Remesh", .modelerRemesh, need: "Draw something first", tip: "Even triangles, everything joined in one")],
         ]
         case .parts: [
@@ -207,6 +207,11 @@ public enum ModelerMenu {
         ]
         }
     }
+
+    /// What is done to a whole mask, under the brush that paints it.
+    private static let maskRows: [ModelerMenuItem] = SculptMaskChange.allCases.map {
+        row($0.title, .modelerMask, ["change": .string($0.rawValue)], need: "Paint a mask first")
+    } + [row("Extract", .modelerExtract, need: "Paint a mask first", tip: "The masked area as a part of its own")]
 
     /// A sculpting tool. Its key works only while the sculpting bar is up,
     /// so its tooltip says it and the row does not.

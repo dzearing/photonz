@@ -1096,6 +1096,7 @@ final class ModelerSceneNSView: SCNView {
         super.flagsChanged(with: event)
         controller.shift(event.modifierFlags.contains(.shift))
         controller.option(event.modifierFlags.contains(.option))
+        controller.sculpting.dragSlice(to: nil, flags: event.modifierFlags)
     }
 
     override func mouseEntered(with event: NSEvent) {
@@ -1169,6 +1170,11 @@ final class ModelerSceneNSView: SCNView {
         // Sculpt: balls and brushes take a press on the sculpt; off it the
         // drag turns the view. Control still orbits.
         if controller.session.tool == .sculpt, !event.modifierFlags.contains(.control) {
+            if controller.sculpting.isSlicing {
+                isSculpting = true
+                controller.sculpting.pressSlice(at: p, ray: ray(p), pane: pane, size: bounds.size, flags: event.modifierFlags)
+                return
+            }
             isSculpting = controller.sculpting.press(ray(p), camera: controller.camera(of: pane), height: Double(bounds.height),
                                                      flags: event.modifierFlags, pressure: Self.pressure(event))
             if !isSculpting {
@@ -1242,7 +1248,9 @@ final class ModelerSceneNSView: SCNView {
             return
         }
         if isSculpting {
-            controller.sculpting.dragged(ray(p), pressure: Self.pressure(event))
+            if !controller.sculpting.dragSlice(to: p, flags: event.modifierFlags) {
+                controller.sculpting.dragged(ray(p), pressure: Self.pressure(event))
+            }
             return
         }
         if orbiting != nil {
@@ -1606,7 +1614,11 @@ final class ModelerSceneNSView: SCNView {
         }
         let balls = modelRow(.modelerBrush, ["brush": .string(SculptTool.balls.rawValue)])
         let brushes = [SculptTool.draw, .clayLayers, .crease, .smooth, .grab].compactMap { modelRow(.modelerBrush, ["brush": .string($0.rawValue)]) }
-        return brushes + [.separator()] + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
+        // A mask's rows are there once there is one.
+        let masks = sculpting.isMasked
+            ? SculptMaskChange.allCases.compactMap { modelRow(.modelerMask, ["change": .string($0.rawValue)]) } + [modelRow(.modelerExtract)].compactMap { $0 } + [.separator()]
+            : []
+        return masks + brushes + [.separator()] + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
     }
 
     @objc private func deleteBallFromMenu(_ sender: NSMenuItem) { controller.sculpting.deleteBall() }

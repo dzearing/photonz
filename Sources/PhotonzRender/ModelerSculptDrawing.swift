@@ -15,11 +15,14 @@ import SceneKit
 
 public final class ModelerSculptDrawing {
 
-    /// A corner as the GPU reads it: a place, a normal, a texture place.
+    /// A corner as the GPU reads it: a place, a normal, a texture place and
+    /// how much of its own colour it keeps (`shade`, darker where masked).
     private struct Corner {
-        var x, y, z, nx, ny, nz, u, v: Float
+        var x, y, z, nx, ny, nz, u, v, r, g, b: Float
 
-        init(_ p: SIMD3<Float>, _ n: SIMD3<Float>) {
+        init(_ p: SIMD3<Float>, _ n: SIMD3<Float>, _ mask: UInt8) {
+            let shade = 1 - 0.78 * Float(mask) / 255
+            (r, g, b) = (shade, shade, shade)
             (x, y, z, nx, ny, nz) = (p.x, p.y, p.z, n.x, n.y, n.z)
             // What `PrimitiveMesh.append` gives a sculpt, turned over as
             // SceneKit reads it.
@@ -70,11 +73,11 @@ public final class ModelerSculptDrawing {
     }
 
     private func write(_ mesh: SculptMesh) {
-        let normals = mesh.normals
+        let normals = mesh.normals, mask = mesh.mask
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         (lo, hi) = (SIMD3(repeating: .infinity), SIMD3(repeating: -.infinity))
         for (i, p) in mesh.positions.enumerated() {
-            to[i] = Corner(p, normals[i])
+            to[i] = Corner(p, normals[i], mask?[i] ?? 0)
             lo = pointwiseMin(lo, p)
             hi = pointwiseMax(hi, p)
         }
@@ -134,7 +137,7 @@ public final class ModelerSculptDrawing {
         }
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         for p in change.points where Int(p.index) < pointRoom {
-            to[Int(p.index)] = Corner(p.position, p.normal)
+            to[Int(p.index)] = Corner(p.position, p.normal, p.mask)
             lo = pointwiseMin(lo, p.position)
             hi = pointwiseMax(hi, p.position)
         }
@@ -153,12 +156,14 @@ public final class ModelerSculptDrawing {
         for g in geometries.values.joined() { g.boundingBox = box }
     }
 
-    private func geometry(_ materials: [SCNMaterial]) -> SCNGeometry {
+    private func geometry(_ materials: [SCNMaterial], masked: Bool = false) -> SCNGeometry {
         func source(_ semantic: SCNGeometrySource.Semantic, _ format: MTLVertexFormat, _ offset: Int) -> SCNGeometrySource {
             SCNGeometrySource(buffer: points, vertexFormat: format, semantic: semantic, vertexCount: pointRoom,
                               dataOffset: offset, dataStride: MemoryLayout<Corner>.stride)
         }
-        let made = SCNGeometry(sources: [source(.vertex, .float3, 0), source(.normal, .float3, 12), source(.texcoord, .float2, 24)],
+        var sources = [source(.vertex, .float3, 0), source(.normal, .float3, 12), source(.texcoord, .float2, 24)]
+        if masked { sources.append(source(.color, .float3, 32)) }
+        let made = SCNGeometry(sources: sources,
                                elements: [SCNGeometryElement(buffer: corners, primitiveType: .triangles,
                                                              primitiveCount: triangleRoom, bytesPerIndex: 4)])
         made.materials = materials
@@ -226,7 +231,7 @@ public final class ModelerSculptDrawing {
         var shown: [SCNGeometry] = []
         for node in [made.faces, made.depth].compactMap({ $0 }) {
             let (materials, order) = ModelerCageDrawing.worn(by: node)
-            let whole = geometry(materials)
+            let whole = geometry(materials, masked: true)
             node.renderingOrder = order
             node.childNodes.forEach { $0.removeFromParentNode() }
             node.geometry = whole

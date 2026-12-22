@@ -38,6 +38,14 @@ struct ModelerCommandParityTests {
         return b
     }
 
+    /// A sculpted ball with its front masked.
+    static func masked() throws -> ModelerBody {
+        var b = ModelerBody()
+        try b.run([.sculpt(.skeleton([SculptBall(center: .zero, radius: 0.5, parent: nil)], mirror: false, detail: 0.06, on: nil)),
+                   .sculpt(.stroke(SculptStroke(brush: .mask, path: [Vec3(0, 0, 0.5)], radius: 0.3, strength: 1, symmetry: []), on: .last))])
+        return b
+    }
+
     static func top(_ b: ModelerBody) throws -> Int {
         try #require(b.faces.first { if case .plane(let p) = $0.value.surface { p.normal.y > 0.9 } else { false } }?.key)
     }
@@ -350,6 +358,14 @@ struct ModelerCommandParityTests {
             let b = try box()
             return [Pair(body: b, steps: [.sculpt(.remesh(detail: nil))], agent: #"{"remesh": true}"#),
                     Pair(body: b, steps: [.sculpt(.remesh(detail: 0.05))], agent: #"{"remesh": true, "detail": 0.05}"#)]
+        },
+        .modelerMask: {
+            let b = try masked()
+            return SculptMaskChange.allCases.map { Pair(body: b, steps: [.sculpt(.mask($0, on: .last))], agent: #"{"mask": "\#($0.rawValue)"}"#) }
+        },
+        .modelerExtract: {
+            let b = try masked()
+            return [Pair(body: b, steps: [.sculpt(.extract(thickness: 0.05, name: nil, on: .last))], agent: #"{"extract": 0.05}"#)]
         },
         .modelerThicken: {
             let (b, surface, _, _) = try sheet()

@@ -385,6 +385,7 @@ extension EditorState {
         let colour = colorHex ?? modeled?.colorHex ?? ModeledSolid.defaultColor
         var next = modeled ?? ModeledSolid(body: keepModelerBody(ModelerBody()), colorHex: colour)
         next.colorHex = colour
+        let shells = body.takeExtracted()
         var parts = next.partTree
         let made = ModelerPart(name: said, body: keepModelerBody(body))
         var into: UUID?
@@ -398,7 +399,7 @@ extension EditorState {
             }
         }
         parts.insert(made, into: into)
-        next.partTree = parts
+        next.partTree = adding(shells, to: parts)
         let id = try settleModel(existing, next, frame: frame, name: name, material: material, dress: dress)
         return (id, made.id, body)
     }

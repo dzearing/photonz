@@ -63,5 +63,18 @@ func ms(_ w: () throws -> Void) rethrows -> Double {
             let dabs = Double(SculptBrushRun(stroke: SculptStroke(brush: .draw, path: path, radius: 0.02), target: Float(detail)).samples(spacing: 0.004).count)
             print("stroke open+close \(Int(one)) ms; \(Int(dabs)) dabs \(Int(many)) ms; \(String(format: "%.2f", (many - one) / (dabs - 1))) ms a dab")
         }
+        // Masks and slices on the same sculpt, whole operations.
+        var masked = out
+        let paint = try ms { masked = try out.stroked(SculptStroke(brush: .mask, path: path, radius: 0.06, strength: 1, symmetry: []), detail: detail) }
+        let lift = try ms { _ = try masked.extracted(thickness: 0.008, detail: detail) }
+        let blur = ms { _ = masked.masked(.blur) }
+        print("mask stroke \(Int(paint)) ms, blur \(Int(blur)) ms, extract \(Int(lift)) ms")
+        let line = SculptCut(path: [Vec3(-1, 0.1, 0), Vec3(1, 0.12, 0)], through: Vec3(0, 0, -1))
+        let ring = SculptCut(path: (0..<48).map { let a = Double($0) / 48 * 2 * .pi; return Vec3(0.05 * cos(a), 0.25 + 0.05 * sin(a), 0) }, through: Vec3(0, 0, -1), closed: true)
+        for (name, cut) in [("line", line), ("lasso", ring)] {
+            var left = SculptMesh()
+            let t = try ms { left = try out.sliced(cut, detail: detail) }
+            print("\(name) slice \(Int(t)) ms, closed \(left.quality.closed) smallest \(left.quality.smallestAngle)")
+        }
     }
 }

@@ -61,6 +61,39 @@ public enum HandGlide {
         return min(1.0, 0.25 + Double(distance) / 2000)
     }
 
+    /// The pointer's places along a smooth curve through `points`, from just
+    /// after the first to exactly the last, over at least `seconds`.
+    public static func along(_ points: [CGPoint], seconds: Double, fps: Double = HandGlide.fps) -> [CGPoint] {
+        guard points.count > 1, let last = points.last else { return points }
+        // Catmull and Rom's curve, walked finely, then spaced by length.
+        var fine = [points[0]]
+        for i in 0..<(points.count - 1) {
+            let a = points[max(i - 1, 0)], b = points[i], c = points[i + 1], d = points[min(i + 2, points.count - 1)]
+            for k in 1...24 {
+                let t = CGFloat(k) / 24, t2 = t * t, t3 = t2 * t
+                func mix(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat) -> CGFloat {
+                    let bend = (2 * a - 5 * b + 4 * c - d) * t2
+                    let twist = (3 * b - a - 3 * c + d) * t3
+                    return (2 * b + (c - a) * t + bend + twist) / 2
+                }
+                fine.append(CGPoint(x: mix(a.x, b.x, c.x, d.x), y: mix(a.y, b.y, c.y, d.y)))
+            }
+        }
+        var ends: [CGFloat] = [0]
+        for i in 1..<fine.count { ends.append(ends[i - 1] + hypot(fine[i].x - fine[i - 1].x, fine[i].y - fine[i - 1].y)) }
+        let whole = ends[ends.count - 1]
+        let count = max(1, Int((max(seconds, 0) * fps).rounded(.up)), Int((1.875 * Double(whole) / Double(longestStep)).rounded(.up)))
+        var i = 1
+        var out = (1...count).map { index -> CGPoint in
+            let at = whole * CGFloat(ease(Double(index) / Double(count)))
+            while i < fine.count - 1, ends[i] < at { i += 1 }
+            let run = ends[i] - ends[i - 1], t = run > 0 ? (at - ends[i - 1]) / run : 1
+            return CGPoint(x: fine[i - 1].x + (fine[i].x - fine[i - 1].x) * t, y: fine[i - 1].y + (fine[i].y - fine[i - 1].y) * t)
+        }
+        out[count - 1] = last
+        return out
+    }
+
     /// The pointer's places from just after `from` to exactly `to`, one per
     /// frame at `fps`, over at least `seconds`. A glide too fast for
     /// `longestStep` is given more frames rather than allowed to jump.

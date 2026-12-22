@@ -64,6 +64,8 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     /// Pulls the surface out along the path, a horn or a limb, adding
     /// triangles as it stretches.
     case snakeHook
+    /// Covers the surface so no other brush moves it (inverted, uncovers).
+    case mask
 
     /// Brushes whose path is a pull through space after its first point,
     /// not a line on the surface.
@@ -75,7 +77,7 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     /// How its pull fades when a stroke does not say.
     public var standardFalloff: SculptFalloff {
         switch self {
-        case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove: .flat
+        case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove, .mask: .flat
         case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook: .smooth
         }
     }
@@ -86,7 +88,7 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
         switch self {
         case .rake: 16
         case .clayLayers, .clayStrips, .groove, .chisel, .crease: 12
-        case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook: 8
+        case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask: 8
         }
     }
 }
@@ -194,6 +196,7 @@ extension SculptMesh {
             brush.dabs(&edit)
         }
         if stroke.brush.drags { edit.settle(newerThan: positions.count, tip: brush.tip) }
+        edit.minds = stroke.brush != .mask
         edit.mendTouched(detail: target)
         let out = edit.mesh
         guard out.quality.closed else { throw SculptError("the stroke tore the surface; try a smaller radius or a shorter pull") }
@@ -331,9 +334,13 @@ struct SculptBrushRun {
             let n = frames[f].facing == .zero ? edit.normal(at: s) : frames[f].facing
             frames[f].center = q - n * sculptDot(q - edit.positions[s], n)
         }
+        let w0 = Float(stroke.strength) * pressure
+        if stroke.brush == .mask {
+            cover(&edit, w0)
+            return
+        }
         let owned = regions(edit)
         guard !owned.isEmpty else { return }
-        let w0 = Float(stroke.strength) * pressure
         // Which way the stroke is going here: pinch and crease pull
         // across it, toward its line, never along it (that bunches
         // points into slivers at each dab).
@@ -400,7 +407,7 @@ struct SculptBrushRun {
                 d = n * (-sign * 0.75 * radius * w * fall * fall * share) + gather(toCentre, w * share * 0.6)
             case .clayLayers, .clayStrips, .groove, .chisel, .rake, .polish, .trim:
                 d = blade(at: pos, frames[f], height: height, share: share, strength: w0)
-            case .grab, .grabConnected, .snakeHook:
+            case .grab, .grabConnected, .snakeHook, .mask:
                 break
             }
             if stroke.brush == .polish, let mid = edit.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }
@@ -573,11 +580,18 @@ struct SculptBrushRun {
             let (points, long) = alongTheSurface(edit)
             (carried, byTheSurface) = (points, long)
         }
+        // What is masked comes along by that much less, and its share no
+        // longer follows from where it lay.
+        carried = carried.compactMap { p, f, w in
+            let give = edit.give(p)
+            if give < 1 { byTheSurface.insert(p) }
+            return give > 0 ? (p, f, w * give) : nil
+        }
     }
 
     /// The points picked up, moved on by `move`.
     mutating func carry(_ edit: inout SculptEditMesh, by move: SIMD3<Float>) {
-        for (p, f, w) in carried { edit.move(p, to: edit.positions[p] + move * frames[f].sign * w) }
+        for (p, f, w) in carried { edit.place(p, at: edit.positions[p] + move * frames[f].sign * w) }
         carriedBy += move
         unmade += sculptLength(move)
         // A little way stretches no triangle enough to matter, and remaking

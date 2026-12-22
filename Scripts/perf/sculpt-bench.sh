@@ -10,7 +10,7 @@ root=${0:A:h:h:h}
 work=$(mktemp -d /tmp/sculpt-bench.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/src"
-for f in SculptRemesh SculptSkinMesher SculptSkeleton SculptMesh SculptEditMesh SculptBrush SculptBrushMarks; do
+for f in SculptRemesh SculptSkinMesher SculptSkeleton SculptMesh SculptEditMesh SculptBrush SculptBrushMarks SculptMask SculptSlice ModelerTriangulate; do
   cp "$root/Sources/PhotonzCore/$f.swift" "$work/src/"
 done
 python3 - "$root" "$work" <<'PY'
@@ -28,6 +28,8 @@ p = f"{work}/src/SculptRemesh.swift"; s = open(p).read()
 a = s.index("extension ModelerBody {"); s = s[:a] + s[cut_block(s, a):]; open(p, "w").write(s)
 p = f"{work}/src/SculptMesh.swift"; s = open(p).read()
 a = s.index("    public func moved(_ motion: ModelerMotion)"); s = s[:a] + s[cut_block(s, a):]; open(p, "w").write(s)
+p = f"{work}/src/SculptSlice.swift"; s = open(p).read()
+s = s[:s.index("// MARK: - Drawing a cut on the screen")]; open(p, "w").write(s)
 src = open(f"{root}/Sources/PhotonzCore/LitScene.swift").read()
 a = src.index("public struct Vec3")
 open(f"{work}/src/Vec3.swift", "w").write("import Foundation\n" + src[a:cut_block(src, a)] +

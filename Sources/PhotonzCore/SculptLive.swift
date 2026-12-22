@@ -30,6 +30,8 @@ public struct SculptChange: Sendable {
         public var index: UInt32
         public var position: SIMD3<Float>
         public var normal: SIMD3<Float>
+        /// How masked it is, 0 to 255.
+        public var mask: UInt8 = 0
     }
 
     public struct Triangle: Sendable {
@@ -207,6 +209,8 @@ public final class SculptLive {
         guard dabs > 0 else { return false }
         if brush.stroke.brush.carries { brush.remake(&edit) }
         if brush.stroke.brush.drags { edit.settle(newerThan: began, tip: brush.tip) }
+        edit.minds = brush.stroke.brush != .mask
+        defer { edit.minds = true }
         edit.mendTouched(detail: brush.target, everywhere: false)
         guard edit.isSoundWhereTouched else { throw SculptError("the stroke tore the surface; try a smaller brush or a shorter pull") }
         return true
@@ -241,7 +245,8 @@ public final class SculptLive {
         var out = SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count)
         out.points.reserveCapacity(points.count)
         for p in points where !edit.deadPoint[p] {
-            out.points.append(.init(index: UInt32(p), position: edit.positions[p], normal: edit.normal(at: p)))
+            out.points.append(.init(index: UInt32(p), position: edit.positions[p], normal: edit.normal(at: p),
+                                    mask: edit.mask.isEmpty ? 0 : edit.mask[p]))
         }
         out.triangles.reserveCapacity(triangles.count)
         for t in triangles {

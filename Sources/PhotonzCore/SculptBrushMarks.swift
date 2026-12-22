@@ -13,7 +13,7 @@ extension SculptBrush {
     var isBlade: Bool {
         switch self {
         case .clayLayers, .clayStrips, .groove, .chisel, .rake, .polish, .trim: true
-        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook: false
+        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook, .mask: false
         }
     }
 }
@@ -84,7 +84,7 @@ extension SculptBrushRun {
         case .trim:
             let over = height * sign + 0.03 * radius
             return over > 0 ? n * (-sign * over * min(1, fade(round) * strength * share * 5)) : .zero
-        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook:
+        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook, .mask:
             return .zero
         }
     }

@@ -102,6 +102,37 @@ struct ModelerSculptDrawingTests {
         #expect(same < 40)
     }
 
+    @Test("What is masked is drawn dark, live and afresh, and light again when cleared")
+    func masked() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let start = try Self.ball()
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: start, device: device))
+        let bare = Int(try Self.picture(drawing, .shaded)[80 * 160 + 80])
+        let live = SculptLive(start, detail: 0.03)
+        try live.begin(SculptStroke(brush: .mask, path: [], radius: 0.12, strength: 1, symmetry: []), at: Vec3(0, 0.3, 0.3))
+        _ = try live.end()
+        _ = drawing.apply(live.takeChanges())
+        let dark = try Self.picture(drawing, .shaded)
+        #expect(Int(dark[80 * 160 + 80]) < bare * 3 / 4, "masked \(dark[80 * 160 + 80]) of \(bare)")
+        let fresh = try Self.picture(#require(ModelerSculptDrawing(id: 1, mesh: live.mesh, device: device)), .shaded)
+        #expect(Self.differing(dark, fresh) < 40)
+        drawing.settled(live.mesh)
+        _ = drawing.show(live.mesh.masked(.clear))
+        #expect(Int(try Self.picture(drawing, .shaded)[80 * 160 + 80]) > bare * 9 / 10)
+    }
+
+    @Test("A sculpt in another part draws its triangles in Wireframe too, never an empty shape that hides what is behind")
+    func otherPart() throws {
+        var body = ModelerBody()
+        try body.run([.sculpt(.skeleton([SculptBall(center: Vec3(0, 0.3, 0), radius: 0.3)], mirror: false, detail: 0.03, on: nil))])
+        let made = ModelerViewport.model(ModelerViewport.Shape(body), look: Self.look(.wireframe))
+        let scene = SCNScene()
+        for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
+        let wires = try Self.shot(scene)
+        let middle = (60..<100).flatMap { y in (60..<100).map { wires[y * 160 + $0] } }
+        #expect(middle.filter { $0 > 60 }.count > 100 && middle.filter { $0 < 20 }.count > 100)
+    }
+
     @Test("Wireframe draws its own triangles, only the near side's; the skin over balls is clear")
     func looks() throws {
         let device = try #require(MTLCreateSystemDefaultDevice())

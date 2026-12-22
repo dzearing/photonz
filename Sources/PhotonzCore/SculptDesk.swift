@@ -17,11 +17,14 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case grab, grabConnected, pull
     case crease, groove, chisel, rake
     case smooth, flatten, polish, trim, pinch
+    case mask
+    case sliceLasso, sliceLine, sliceCurve
 
-    /// The brush it lays; nil for the balls.
+    /// The brush it lays; nil for the balls and for the slicing tools.
     public var brush: SculptBrush? {
         switch self {
-        case .balls: nil
+        case .balls, .sliceLasso, .sliceLine, .sliceCurve: nil
+        case .mask: .mask
         case .draw: .draw
         case .clay: .clay
         case .clayLayers: .clayLayers
@@ -47,9 +50,15 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .clayLayers: "Clay Layers"
         case .clayStrips: "Clay Strips"
         case .grabConnected: "Grab Connected"
+        case .sliceLasso: "Lasso Slice"
+        case .sliceLine: "Line Slice"
+        case .sliceCurve: "Curve Slice"
         default: rawValue.capitalized
         }
     }
+
+    /// Draws a cut over the model instead of stroking it.
+    public var slices: Bool { group == .slice }
 
     public var group: SculptGroup { SculptGroup.allCases.first { $0.tools.contains(self) } ?? .build }
 
@@ -66,7 +75,9 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .flatten: "t"
         case .pinch: "p"
         case .crease: "r"
-        case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .polish, .trim: nil
+        case .mask: "m"
+        case .sliceLasso: "l"
+        case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .polish, .trim, .sliceLine, .sliceCurve: nil
         }
     }
 
@@ -97,13 +108,17 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .polish: "Hard, smooth planes"
         case .trim: "Shaves off what stands up"
         case .pinch: "Sharpens a ridge"
+        case .mask: "Covers what stays put. \u{2325} uncovers"
+        case .sliceLasso: "Cuts away what you circle"
+        case .sliceLine: "Cuts one side off flat. \u{21E7} level"
+        case .sliceCurve: "Cuts one side off along a curve"
         }
     }
 }
 
 /// One button on the sculpting bar and what it holds.
 public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
-    case balls, build, move, carve, even
+    case balls, build, move, carve, even, mask, slice
 
     public var title: String { rawValue.capitalized }
 
@@ -114,6 +129,8 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
         case .move: [.grab, .grabConnected, .pull]
         case .carve: [.crease, .groove, .chisel, .rake]
         case .even: [.smooth, .flatten, .polish, .trim, .pinch]
+        case .mask: [.mask]
+        case .slice: [.sliceLasso, .sliceLine, .sliceCurve]
         }
     }
 
@@ -154,10 +171,11 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .grab, .grabConnected: SculptBrushSettings(size: 110, strength: 1)
         case .pull: SculptBrushSettings(size: 80, strength: 1)
         case .smooth: SculptBrushSettings(size: 80, strength: 0.5)
+        case .mask: SculptBrushSettings(size: 60, strength: 1)
         case .crease, .groove: SculptBrushSettings(size: 36, strength: 0.6)
         case .pinch: SculptBrushSettings(size: 40, strength: 0.6)
         case .clayLayers, .clayStrips, .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
-        case .balls, .draw, .clay, .inflate, .flatten: SculptBrushSettings()
+        case .balls, .draw, .clay, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
         }
         set.falloff = tool.brush?.standardFalloff ?? .smooth
         return set
@@ -214,7 +232,7 @@ public struct SculptDesk: Hashable, Codable, Sendable {
     public mutating func take(_ next: SculptTool) {
         tool = next
         worn[next.group] = next
-        if next != .balls { lastBrush = next }
+        if next.brush != nil { lastBrush = next }
     }
 
     /// Make Skin: the balls put down, the last brush used taken up.
@@ -222,7 +240,7 @@ public struct SculptDesk: Hashable, Codable, Sendable {
 
     /// Which brush a press lays: Shift smooths with any brush in hand.
     public func brush(shift: Bool) -> SculptTool? {
-        guard tool != .balls else { return nil }
+        guard tool.brush != nil else { return nil }
         return shift ? .smooth : tool
     }
 
