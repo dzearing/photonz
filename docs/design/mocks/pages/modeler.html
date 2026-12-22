@@ -154,6 +154,17 @@
   .md-fold { all:unset; display:flex; align-items:center; justify-content:space-between; width:100%; box-sizing:border-box; font-size:11px; font-weight:600; color:var(--ink); cursor:default; }
   .md-picks { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:16px; align-items:start; margin-top:12px; }
   .md-pick { margin:0; } .md-pick .dgrp, .md-pick .dgrp-b { max-height:none; overflow:visible; } .md-pick figcaption { font-size:11.5px; color:var(--dim); margin-bottom:6px; }
+
+/* SCULPTING (2026-12-22, task sculpt-organic-forms-sketch-a-creature-from-a-sk). One Sculpt
+   button on the modelling bar swaps the bar for the sculpting tools, as 3D
+   Model swaps the picture's; Select puts it back. How big and how strong a
+   brush is sits in Properties, never on the bar. */
+#modeler .md-sculpt{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin:var(--s3) 0 var(--s4)}
+#modeler .md-sculpt figure{margin:0}
+#modeler .md-sculpt figcaption{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.4}
+#modeler .md-sv{position:relative;height:300px;border-radius:10px;overflow:hidden;background:#1f2023}
+#modeler .md-sv svg{position:absolute;inset:0;width:100%;height:100%}
+#modeler .md-spanels{display:grid;grid-template-columns:repeat(3,250px);gap:16px;align-items:start;margin:var(--s3) 0 var(--s5)}
 </style>
 </head>
 <body class="page">
@@ -208,6 +219,8 @@
             <button class="tool" title="Move (M)"><i class="ic sm ic-move"></i></button>
             <button class="tool" title="Rotate (Q)"><i class="ic sm ic-rotate-right"></i></button>
             <button class="tool" title="Scale (S)"><i class="ic sm ic-scale"></i></button>
+            <span class="tsep"></span>
+            <button class="tool" title="Sculpt (K)"><i class="ic sm ic-brush"></i></button>
             <span class="tsep"></span>
             <button class="tool" title="Eraser (E)"><i class="ic sm ic-eraser"></i></button>
             <span class="tsep"></span>
@@ -388,6 +401,49 @@
       <div class="md-pnote" style="margin-top:14px"><b>Controls on screen, default state</b>: none added on a small model. The find field and the Hinge section appear only when there is something for them (a long list, a part picked).</div>
     </div>
   </div>
+
+
+  <div class="md-h3" id="mdSculpt">Sculpting: soft forms by hand, in the same model</div>
+  <div class="caption">
+    <div class="c"><div class="lab">One button</div><p><b>Sculpt</b> (K) is one tool at the end of the modelling bar's shaping tools. It swaps the bar for the sculpting tools, the same glass reshaping as 3D Model does on a picture. <b>Select</b> is still first and puts the modelling tools back; <b>Done</b> is still last. The default modelling bar grows by one button, never nine.</p></div>
+    <div class="c"><div class="lab g2">Start with balls</div><p>On an empty model <b>Balls</b> is in hand. Click to place one. Drag from a ball to grow the next, drag its rim to size it, &#8984; drag to move it, click a link to add one between. The other side mirrors by itself, and the skin shows live over the balls. <b>Make Skin</b> (Return) hides the balls and takes up a brush.</p></div>
+    <div class="c"><div class="lab g2">Then brush</div><p>A ring on the surface shows the brush and its mirror. Drag to stroke. <b>&#8679;</b> smooths with any brush, <b>&#8997;</b> turns it round, <b>[</b> and <b>]</b> size it, a drag that starts off the model turns the view. Size is in screen points, so zooming in gives finer work and finer triangles. One stroke is one undo.</p></div>
+    <div class="c"><div class="lab g2">Hard and soft together</div><p>A sculpt is a part like any other. A box or a smooth body offers <b>Make Sculpt</b> in Properties; <b>Remesh</b> evens a sculpt and joins every piece in the part into one.</p></div>
+  </div>
+  <div class="md-sculpt">
+    <figure><div class="md-sv"><svg viewBox="0 0 400 300" aria-label="Balls joined into a small body under a clear skin"><defs><radialGradient id="mdsb" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#b5512c"/></radialGradient></defs>
+      <g fill="#cfd3da" fill-opacity=".22" stroke="#cfd3da" stroke-opacity=".5"><path d="M200 52c34 0 50 24 46 48 26 8 58 26 84 46 14 12-2 30-18 22-22-12-46-20-60-22 6 26 8 40 4 56 6 20 10 34 8 48-4 14-28 14-32 0-4-16-12-30-32-30s-28 14-32 30c-4 14-28 14-32 0-2-14 2-28 8-48-4-16-2-30 4-56-14 2-38 10-60 22-16 8-32-10-18-22 26-20 58-38 84-46-4-24 12-48 46-48z"/></g>
+      <g stroke="#ffb08a" stroke-width="2" stroke-opacity=".7"><path d="M200 92V170M200 128L150 134 92 158M200 128L250 134 308 158M200 170L174 204 170 246M200 170L226 204 230 246" fill="none"/></g>
+      <g fill="url(#mdsb)"><circle cx="200" cy="92" r="32"/><circle cx="200" cy="128" r="22"/><circle cx="200" cy="170" r="30"/><circle cx="150" cy="134" r="11"/><circle cx="92" cy="158" r="9"/><circle cx="250" cy="134" r="11"/><circle cx="308" cy="158" r="9"/><circle cx="174" cy="204" r="13"/><circle cx="170" cy="246" r="10"/><circle cx="226" cy="204" r="13"/><circle cx="230" cy="246" r="10"/></g>
+      <circle cx="308" cy="158" r="13" fill="none" stroke="#4aa3ff" stroke-width="2"/></svg></div><figcaption><b>Balls</b>: the picked ball ringed in the accent, links between them, the skin clear over the top. The left arm grew by itself.</figcaption></figure>
+    <figure><div class="md-sv"><svg viewBox="0 0 400 300" aria-label="A clay head with a brush ring on each side"><defs><radialGradient id="mdsc" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#f0efec"/><stop offset="1" stop-color="#6e6f74"/></radialGradient></defs>
+      <path d="M200 40c62 0 96 40 92 96-2 30-10 40-16 62-8 34-38 62-76 62s-68-28-76-62c-6-22-14-32-16-62-4-56 30-96 92-96z" fill="url(#mdsc)"/><path d="M150 148c12-14 34-12 42 0M208 148c8-12 30-14 42 0M172 214c18 12 38 12 56 0" fill="none" stroke="#4a4b50" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="248" cy="112" rx="26" ry="20" transform="rotate(18 248 112)" fill="none" stroke="#fff" stroke-width="1.75"/><circle cx="248" cy="112" r="2" fill="#fff"/><ellipse cx="152" cy="112" rx="26" ry="20" transform="rotate(-18 152 112)" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/></svg></div><figcaption><b>A brush</b>: the ring lies on the surface where the stroke would go, its mirror fainter. No readout beside it.</figcaption></figure>
+    <figure><div class="md-sv"><svg viewBox="0 0 400 300" aria-label="A horn pulled from a head, drawn as even triangles"><defs><pattern id="mdst" width="14" height="12" patternUnits="userSpaceOnUse"><path d="M0 0H14M0 12H14M0 0L7 12L14 0" fill="none" stroke="#e8ebf1" stroke-width=".8"/></pattern></defs>
+      <path d="M60 300c0-90 60-130 130-130 10-60 60-110 140-128-30 36-46 74-48 140 40 24 60 64 60 118z" fill="url(#mdst)" stroke="#e8ebf1"/></svg></div><figcaption><b>Wireframe</b> draws a sculpt's own triangles, so a pull can be seen keeping them even.</figcaption></figure>
+  </div>
+  <div class="md-door"><div class="md-dl"><b>The sculpting bar</b>Balls, then what adds, what moves, what evens and cuts. Select first, Done last.</div>
+    <div class="cnv md-doorcv md-dark"><div class="tbar"><span class="tstrip"><button class="tool" title="Select (Space)"><i class="ic sm ic-cursor"></i></button><span class="tsep"></span><button class="tool" title="Balls (B)"><i class="ic sm ic-layers"></i></button><span class="tsep"></span><button class="tool on" title="Draw (X)"><i class="ic sm ic-brush"></i></button><button class="tool" title="Clay (C)"><i class="ic sm ic-fill"></i></button><button class="tool" title="Inflate (I)"><i class="ic sm ic-circle"></i></button><span class="tsep"></span><button class="tool" title="Grab (G)"><i class="ic sm ic-hand"></i></button><button class="tool" title="Pull (K)"><i class="ic sm ic-bezier"></i></button><span class="tsep"></span><button class="tool" title="Smooth (S)"><i class="ic sm ic-sliders"></i></button><button class="tool" title="Flatten (T)"><i class="ic sm ic-line"></i></button><button class="tool" title="Pinch (P)"><i class="ic sm ic-move"></i></button><button class="tool" title="Crease (R)"><i class="ic sm ic-pen"></i></button><span class="tsep"></span><button class="btn primary sm" title="Back to the picture (Esc)">Done</button></span></div></div></div>
+  <div class="md-door" style="margin-top:12px"><div class="md-dl"><b>With every brush</b>Later slices add brushes, never buttons: each button becomes a group showing the one last used, as the picture's Shapes tool does.</div>
+    <table class="md-tab" style="margin:0"><thead><tr><th>Button</th><th>In its group</th><th>What a ZBrush sculptor knows it as</th></tr></thead><tbody>
+      <tr><td>Build</td><td class="md-key">Draw · Clay · Clay Layers · Clay Strips · Inflate</td><td class="md-why">Standard, Clay, Clay Buildup, Clay Tubes, Inflate</td></tr>
+      <tr><td>Move</td><td class="md-key">Grab · Grab Connected · Pull</td><td class="md-why">Move, Move Topological, Snake Hook</td></tr>
+      <tr><td>Carve</td><td class="md-key">Crease · Groove · Chisel · Rake</td><td class="md-why">Dam Standard, Orb Cracks, Mallet, Rake</td></tr>
+      <tr><td>Even</td><td class="md-key">Smooth · Flatten · Polish · Trim · Pinch</td><td class="md-why">Smooth, Flatten, hPolish, TrimDynamic, Pinch</td></tr>
+      <tr><td>Mask</td><td class="md-key">Mask · Regions</td><td class="md-why">Masking, Polygroups. Invert, Blur, Clear and Extract are on its right-click menu</td></tr>
+      <tr><td>Slice</td><td class="md-key">Lasso · Line · Curve</td><td class="md-why">TrimCurve, ClipCurve. Takes away everything on one side</td></tr>
+      <tr><td>Stamp</td><td class="md-key">a texture on any brush · a part (an eye, a bolt)</td><td class="md-why">Alphas (a Properties row, Texture), Insert</td></tr>
+    </tbody></table></div>
+  <div class="md-spanels" id="mdSculptPanels"></div>
+  <table class="md-tab">
+    <thead><tr><th>Key, while sculpting</th><th></th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Sculpt, from the modelling tools</td><td class="md-key">K</td><td class="md-why">Free in SketchUp and in the view.</td></tr>
+      <tr><td>Balls · Draw · Clay · Inflate · Grab · Pull</td><td class="md-key">B · X · C · I · G · K</td><td class="md-why">Blender's sculpting letters (X, C, I, G, K); live only while the sculpting bar is up, so SketchUp keeps them on the modelling bar.</td></tr>
+      <tr><td>Smooth · Flatten · Pinch · Crease</td><td class="md-key">S · T · P · R</td><td class="md-why">Blender's S, &#8679;T, P and &#8679;C, without the Shift: Shift smooths here.</td></tr>
+      <tr><td>Smaller · Larger brush</td><td class="md-key">[ · ]</td><td class="md-why">Photoshop's, and Photonz's own on a picture.</td></tr>
+    </tbody>
+  </table>
 
   <div class="md-h3">Properties, one panel per pick</div>
   <div class="caption">
@@ -961,6 +1017,24 @@
   if (gallery) gallery.innerHTML = [['edge', 'An edge'], ['round', 'An edge made round'], ['plain', 'A face, no finish set'], ['tiled', 'A tiled face'], ['part', 'A part'],
       ['smooth', 'A smooth body'], ['none', 'Nothing']].map(([k, t]) =>
     `<figure class="md-pick"><figcaption>${t}</figcaption><div class="dgrp"><div class="dgrp-h"><span class="ttl">Properties</span><span class="cnt">${PANELS[k].kind}</span></div><div class="dgrp-b" style="padding:0">${PANELS[k].html}</div></div></figure>`).join('');
+
+  /* The sculpting panels: the brush in hand, the balls, a hard part. */
+  const sculptPanels = document.getElementById('mdSculptPanels');
+  if (sculptPanels) sculptPanels.innerHTML = [
+    ['A brush in hand', 'Draw', `<div class="section"><div class="sec-h">Brush<span class="mut">Draw</span></div>
+        ${row('Size', num('40', 'pt', 'Size'))}${row('Strength', num('50', '%', 'Strength'))}
+        ${row('Falloff', select('Smooth'))}${row('Mirror', select('Left and Right'))}
+        ${row('Steady', num('0', '%', 'Steady'))}</div>
+      <div class="section"><div class="sec-h">Sculpt<span class="mut">46,864 triangles</span></div>
+        ${row('Detail', num('5', 'mm', 'Detail'))}${acts('Remesh')}</div>`],
+    ['Balls in hand', 'Balls', `<div class="section"><div class="sec-h">Ball<span class="mut">11 balls</span></div>
+        ${row('Radius', num('9', 'cm', 'Radius'))}${row('Mirror', select('Left and Right'))}
+        ${row('Detail', num('2', 'cm', 'Detail'))}${acts('Make Skin')}</div>`],
+    ['A brush over a hard part', 'Draw', `<div class="section"><div class="sec-h">Brush<span class="mut">Draw</span></div>
+        ${row('Size', num('40', 'pt', 'Size'))}${row('Strength', num('50', '%', 'Strength'))}${row('Falloff', select('Smooth'))}
+        ${row('Mirror', select('Left and Right'))}${row('Steady', num('0', '%', 'Steady'))}</div>
+      <div class="section"><div class="sec-h">Sculpt</div>${row('Detail', num('1', 'cm', 'Detail'))}${acts('Make Sculpt')}</div>`],
+  ].map(([t, k, h]) => `<figure class="md-pick"><figcaption>${t}</figcaption><div class="dgrp"><div class="dgrp-h"><span class="ttl">Properties</span><span class="cnt">${k}</span></div><div class="dgrp-b" style="padding:0">${h}</div></div></figure>`).join('');
 
   /* ---------- state ---------- */
   const STATES = {

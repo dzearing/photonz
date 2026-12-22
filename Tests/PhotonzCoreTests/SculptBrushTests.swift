@@ -118,13 +118,34 @@ struct SculptBrushTests {
         // Pinch along a ridge makes it narrower: the raised band (points
         // more than half the ridge's height above the ball) is thinner.
         let ridge = try Self.ball.stroked(Self.stroke(.draw, Self.overTheTop, radius: 0.05, strength: 1))
-        let pinched = try ridge.stroked(Self.stroke(.pinch, Self.overTheTop, radius: 0.05, strength: 1))
+        // Laid along the ridge's crest, as a hand does it: a path under the
+        // ridge finds its side walls instead.
+        func rise(_ m: SculptMesh) -> Float {
+            (m.positions.filter { $0.y > 0.05 && abs($0.z) < 0.02 }.map { sculptLength($0) }.max() ?? 0.1) - 0.1
+        }
+        let crest = Self.overTheTop.map { $0 * (1 + Double(rise(ridge)) / 0.1) }
+        let pinched = try ridge.stroked(Self.stroke(.pinch, crest, radius: 0.05, strength: 1))
+        // The crest keeps its height: joining points along it never lowers it.
+        #expect(rise(pinched) > rise(ridge) * 0.85, "pinch: the crest went from \(rise(ridge)) to \(rise(pinched))")
         func band(_ m: SculptMesh) -> Float {
-            let rise = (m.positions.filter { $0.y > 0.05 && abs($0.z) < 0.02 }.map { sculptLength($0) }.max() ?? 0.1) - 0.1
+            let rise = rise(m)
             let raised = m.positions.filter { $0.y > 0.05 && abs($0.z) < 0.02 && sculptLength($0) > 0.1 + rise / 2 }
             return raised.map { abs($0.x) }.max() ?? 0
         }
         #expect(band(pinched) < band(ridge) * 0.85, "pinch: the ridge's band \(band(ridge)) -> \(band(pinched))")
+    }
+
+    @Test("A path drawn with many points raises what the same path with few does")
+    func pointsDoNotCount() throws {
+        func ridge(_ n: Int) throws -> Double {
+            let path = (0...n).map { i -> Vec3 in
+                let a = Double(i) / Double(n) * 0.9 - 0.45
+                return Vec3(0, 0.1 * cos(a), 0.1 * sin(a))
+            }
+            return Self.highest(try Self.ball.stroked(Self.stroke(.draw, path, strength: 1))) - 0.1
+        }
+        let few = try ridge(6), many = try ridge(80)
+        #expect(abs(few - many) < 0.25 * few, "\(few) against \(many)")
     }
 
     @Test("Grab pulls the surface to where the path ends")

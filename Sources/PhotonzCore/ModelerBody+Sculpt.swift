@@ -60,6 +60,9 @@ public enum ModelerSculptStep: Hashable, Sendable {
     case skeleton([SculptBall], mirror: Bool?, detail: Double?, on: ModelerSculptTarget?)
     /// A brush stroke laid on a sculpt.
     case stroke(SculptStroke, on: ModelerSculptTarget)
+    /// A stroke a person drew, already laid on the open sculpt
+    /// (`SculptLive`): the surface it left, counted as one stroke.
+    case brushed(SculptMesh, on: Int)
     /// Everything solid in the part (faces, smooth objects, sculpts) made
     /// into one evenly meshed sculpt at `detail` (nil: the finest sculpt's
     /// own, or about 40,000 triangles' worth).
@@ -135,6 +138,12 @@ extension ModelerBody {
                 let id = try sculptID(on, last: last)
                 guard var s = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
                 s.mesh = try s.mesh.stroked(stroke, detail: s.detail)
+                s.strokes = (s.strokes ?? 0) + 1
+                sculpts?[id] = s
+                return id
+            case .brushed(let mesh, let id):
+                guard var s = sculpts?[id] else { throw SculptError("there is no sculpt \(id)") }
+                s.mesh = mesh
                 s.strokes = (s.strokes ?? 0) + 1
                 sculpts?[id] = s
                 return id
