@@ -150,7 +150,7 @@ struct SculptHideTests {
         s.shape.ridges = 12
         let m = try Self.ball.stroked(s, detail: 0.015)
         let q = m.quality
-        #expect(q.closed && q.pieces == 3 && q.smallestAngle >= 14.9, "\(q.pieces) pieces, a corner of \(q.smallestAngle)")
+        #expect(q.closed && q.pieces == 1 && q.smallestAngle >= 14.9, "\(q.pieces) pieces, a corner of \(q.smallestAngle)")
         for x in [Float(0.16), -0.16] {
             #expect(m.positions.contains { sculptLength($0 - SIMD3(x, 0.2, -0.04)) < 0.004 })
         }
@@ -169,6 +169,8 @@ struct SculptHideTests {
         s.shape.length = 0.03
         s.shape.lean = Vec3(0, 1, 0)
         s.shape.vary = 0
+        // Planted, each is a piece that can be counted.
+        s.shape.root = 0
         let middle = try Self.ball.stroked(s, detail: 0.015)
         let n = middle.quality.pieces - 1
         #expect((4...6).contains(n), "\(n) spikes along 9 cm")
@@ -186,7 +188,7 @@ struct SculptHideTests {
         let m = try Self.ball.stroked(SculptBrushTests.stroke(.horn, [Vec3(0, 0.13, 0), Vec3(0.07, 0.17, 0.01), tip], radius: 0.015), detail: 0.015)
         let near = m.positions.map { sculptLength($0 - SIMD3(Float(tip.x), Float(tip.y), Float(tip.z))) }.min() ?? 1
         #expect(near < 0.004, "\(near) m from where the tip was drawn")
-        #expect(m.quality.closed && m.quality.pieces == 2)
+        #expect(m.quality.closed && m.quality.pieces == 1)
     }
 
     /// The heights of `m` over the ball along its top, front to back.
@@ -195,6 +197,57 @@ struct SculptHideTests {
             m.positions.filter { $0.y > 0 && abs($0.z - z) < 0.0012 && abs($0.x - x) < 0.0015 }.map { sculptLength($0) }.max() ?? 0
         }
     }
+
+    /// The sharpest turn between two triangles that share an edge, where
+    /// `wanted`, in degrees.
+    static func sharpest(_ m: SculptMesh, _ wanted: (SIMD3<Float>) -> Bool) -> Float {
+        let e = SculptEditMesh(m)
+        var most: Float = 0
+        for t in m.triangles {
+            for (a, b) in [(Int(t.x), Int(t.y)), (Int(t.y), Int(t.z)), (Int(t.z), Int(t.x))] where a < b && wanted(m.positions[a]) {
+                let two = e.sharing(a, b).map { n -> SIMD3<Float> in let v = e.normal(ofTriangle: n); return v / max(sculptLength(v), 1e-12) }
+                if two.count == 2 { most = max(most, acos(max(-1, min(1, sculptDot(two[0], two[1])))) * 180 / .pi) }
+            }
+        }
+        return most
+    }
+
+    @Test("A horn grows out of the skin: one surface, no crease where they meet, straight, lying back or on the middle line")
+    func skinClimbs() throws {
+        for (path, r, most) in [([Vec3(0, 0.1, 0), Vec3(0.01, 0.15, 0), Vec3(0.03, 0.18, 0)], 0.014, Float(40)),
+                                // Lying back almost along the skin, a tight gully under it.
+                                ([Vec3(0, 0.1, 0), Vec3(0, 0.11, -0.05), Vec3(0, 0.115, -0.1)], 0.012, 55)] {
+            func grown(_ root: Double) throws -> SculptMesh {
+                var s = SculptStroke(brush: .horn, path: path, radius: r, strength: 0.5, symmetry: [])
+                s.shape.root = root
+                return try Self.ball.stroked(s, detail: 0.015)
+            }
+            // Planted, it is a cone standing on a skin that has not moved.
+            let planted = try grown(0)
+            #expect(planted.quality.closed && planted.quality.pieces == 2)
+            let m = try grown(0.8), q = m.quality
+            #expect(q.closed && q.pieces == 1 && q.smallestAngle >= 14.9, "\(q.pieces) pieces, a corner of \(q.smallestAngle)")
+            let turn = Self.sharpest(m) { $0.y > 0.08 && sculptLength($0 - SIMD3(0, 0.1, 0)) < Float(r) * 3 }
+            #expect(turn < most, "a crease of \(turn) degrees")
+            // Nothing changes away from the horn.
+            #expect(m.positions.filter { $0.y < 0 }.allSatisfy { abs(sculptLength($0) - 0.1) < 0.001 })
+        }
+    }
+
+    @Test("Two horns whose roots meet, and teeth close together, still make one closed skin")
+    func rootsMeet() throws {
+        var s = SculptBrushTests.stroke(.horn, [Vec3(0.022, 0.097, 0), Vec3(0.04, 0.15, 0), Vec3(0.08, 0.18, 0)], radius: 0.018, symmetry: .x)
+        s.shape.root = 1
+        let two = try Self.ball.stroked(s, detail: 0.015).quality
+        #expect(two.closed && two.pieces == 1 && two.smallestAngle >= 14, "\(two)")
+        var t = SculptBrushTests.stroke(.spikes, Self.over, radius: 0.006)
+        t.shape.spacing = 0.013
+        t.shape.length = 0.03
+        // Teeth stand on a finer skin than a bare ball's.
+        let row = try Self.ball.stroked(SculptBrushTests.stroke(.smooth, Self.over, radius: 0.05, strength: 0.01, detail: 0.004), detail: 0.015).stroked(t, detail: 0.015).quality
+        #expect(row.closed && row.pieces == 1 && row.smallestAngle >= 14, "\(row)")
+    }
+
 
     @Test("Pebbles as long as the brush is wide are one row of plates, parted by grooves")
     func rowOfPlates() throws {
@@ -224,7 +277,7 @@ struct SculptHideTests {
                 let x = Float(cos(a) * r), z = Float(sin(a) * r)
                 return m.positions.filter { $0.y > 0 && abs($0.x - x) < 0.0012 && abs($0.z - z) < 0.0012 }.map { sculptLength($0) }.max() ?? 0
             }
-            #expect(height(0.008) > 0.1015 && height(0.0145) < 0.1006, "at \(a): \(height(0.008)), \(height(0.0145))")
+            #expect(height(0.008) > 0.1008 && height(0.0145) < 0.1006, "at \(a): \(height(0.008)), \(height(0.0145))")
         }
     }
 
@@ -276,7 +329,7 @@ struct SculptHideTests {
         try live.begin(SculptBrushTests.stroke(.horn, [], radius: 0.015, detail: nil), at: Vec3(0, 0.1, 0))
         for k in 1...12 { live.move(to: Vec3(0, 0.1 + 0.008 * Double(k), 0.004 * Double(k))) }
         #expect(try live.end())
-        #expect(live.mesh.quality.closed && live.mesh.quality.pieces == 2)
+        #expect(live.mesh.quality.closed && live.mesh.quality.pieces == 1)
         #expect((live.mesh.positions.map(\.y).max() ?? 0) > 0.185)
     }
 

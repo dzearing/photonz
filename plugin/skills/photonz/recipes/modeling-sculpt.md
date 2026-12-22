@@ -6,8 +6,7 @@ beside hard parts and takes `material` like any other.
 
 ## Work from pictures, never from memory
 
-A sculpt made from imagination comes out a lumpy toy; the same brushes with a
-picture to measure come out right.
+From imagination it comes out a lumpy toy; with a picture to measure, right.
 
 1. **Gather** before the first ball: ask the person for their references, or
    find them. The subject from the side and the front, and a close photo of
@@ -47,7 +46,7 @@ One step makes the skin:
   (x 0) and ONE side (x above 0). A limb's root grows from a middle ball.
 - **Proportions first.** Lay the spine (hips, shoulders, neck, head) at x 0,
   then each limb as two or three balls getting thinner, one a joint. Feet at
-  y equal to their radius stand on the ground.
+  y equal to their radius stand.
 - **`detail`**: triangle size in metres, a quarter of the smallest ball
   unsaid. Halving it is about 4x the triangles.
 - **Change it**: the whole list again with `"sculpt": id` (or `last`): the
@@ -79,7 +78,7 @@ Then stroke brushes along the skin, one step each:
   **`radius`** the brush, `strength` 0 to 1 (0.5 unsaid; draw at 1 raises
   half the radius a pass), `"invert": true` the opposite.
 - **Build**: `draw` a ridge or bump, `clay` soft low layers, `clayLayers`
-  thick flat slabs that stack each pass (muscle, bulk), `clayStrips` thin
+  thick flat slabs that stack (muscle, bulk), `clayStrips` thin
   square strips, `inflate` swell (a cheek).
 - **Move**: `grab` carry ALL within the radius of the first point to the
   last (a jaw, both sides of an ear), `grabConnected` only the joined
@@ -91,7 +90,6 @@ Then stroke brushes along the skin, one step each:
   (hair, bark).
 - **Even**: `smooth`, `flatten` level, `polish` hard flat planes, `trim`
   shave only what sticks up, `pinch` sharpen a ridge.
-- **In order**: bulk (`clayLayers`, `grab`), `smooth`, then fine lines.
 - **Mirrored across x = 0** unless `"symmetry"` says `none` (or `y`, `z`,
   a list); stroke one side.
 - The surface adds triangles under the brush as it stretches (`detail`, by
@@ -102,7 +100,7 @@ Then stroke brushes along the skin, one step each:
 
 ## Skin and grown pieces
 
-These carry most of the detail; lay them last, over finished forms.
+Lay them last, over finished forms.
 
 - **`scales`** overlap, free ends the way the stroke goes; **`pebbles`** are
   rounded plates parted by grooves; **`wrinkles`** folds along the stroke;
@@ -126,8 +124,9 @@ These carry most of the detail; lay them last, over finished forms.
 - **`horn`** grows one tapered piece along `path` through space, its root
   `radius` wide; `ridges` its growth rings, `flutes` lines down its length. **`spikes`** a row along a line:
   teeth, claws, spines. `length` (a list swells and shrinks the row),
-  `spacing`, `lean` the way the tips point, `flat` toward a blade. Each is a
-  closed piece with a crisp foot: leave them unmerged.
+  `spacing`, `lean` the way the tips point, `flat` toward a blade. Each grows
+  out of the skin as one surface with it: `root` 0 to 1 (0.6) is how far the
+  skin climbs it, 0 a stud stood on top. Teeth 0.4, a skull's horn 0.8.
 - Skin laid over skin in a later call turns lumpy.
 
 ## Finished, not lumpy
@@ -137,14 +136,18 @@ These carry most of the detail; lay them last, over finished forms.
 2. **Middle**: what sits under the skin. `clayLayers` for muscle and bone,
    `flatten` for planes, `groove` between them, then `smooth` at 0.3. Every
    part should turn from light to shadow at least once.
-3. **Edges and openings**: an eye is its own ball, sunk by half,
-   between two `clayLayers` rims with a `crease` outside each; lips and nostrils
-   as a `groove` with a raised rim.
-4. **Skin**: small where the form is small or bends (round eyes and mouth),
+3. **An eye** starts shut: a ball in the skeleton is the closed eyelid. `mask` it,
+   dig the socket round it with inverted `draw`, lay the brow bar over it, then
+   cut a slit through it until the eyeball, its own part, shows. A brow low
+   and straight across it, falling to the nose, is anger; an even ring stares.
+4. **Nothing stuck on**: in plain clay ask of each part, from three sides, "grown
+   or attached?" A chin is the jaw's own end, not a ball; a lip runs out into
+   the cheek. Fix all of it before any skin.
+5. **Skin**: small where the form is small or bends (round eyes and mouth),
    growing with distance from there; leave some calm places.
-5. **Grown pieces**: vary `length`, big ones where the eye should go.
-6. Render close, a tenth of the head filling the picture. Smooth clay there is
-   a place still to do; noise on a weak form goes back to step 2.
+6. **Grown pieces**: vary `length`, big ones where the eye should go.
+7. Render close, a tenth of the head filling the picture. Smooth clay there is
+   still to do; noise on a weak form goes back to step 2.
 
 Put all the strokes of a pass in one call's `steps`: they are laid
 together, many times quicker than one call each.

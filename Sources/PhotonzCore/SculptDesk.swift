@@ -172,16 +172,17 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
     /// How many times wider than usual a scale is.
     case width
     /// Growth rings round a horn, lines cut along it, how much of a blade it
-    /// is, and how unlike each other things are.
-    case rings, lines, flat, vary
+    /// is, how far the skin climbs its root, and how unlike each other things
+    /// are.
+    case rings, lines, flat, root, vary
 
     public static func of(_ tool: SculptTool) -> [SculptExtra] {
         switch tool {
         case .scales: [.size, .width, .vary]
         case .pebbles, .wrinkles: [.size, .vary]
         case .grain: [.size]
-        case .horn: [.lines, .rings, .flat, .vary]
-        case .spikes: [.length, .spacing, .lines, .flat, .vary]
+        case .horn: [.root, .lines, .rings, .flat, .vary]
+        case .spikes: [.length, .spacing, .root, .lines, .flat, .vary]
         default: []
         }
     }
@@ -201,6 +202,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .rings: "Rings"
         case .lines: "Lines"
         case .flat: "Flatness"
+        case .root: "Root"
         case .vary: "Variety"
         }
     }
@@ -212,7 +214,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .spacing: 0.5...5
         case .width: 0.5...4
         case .rings, .lines: 0...60
-        case .flat, .vary: 0...1
+        case .flat, .root, .vary: 0...1
         }
     }
 
@@ -228,6 +230,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .rings: 0
         case .lines: tool == .horn ? 12 : 0
         case .flat: 0
+        case .root: SculptShape.root
         case .vary: tool == .spikes ? 0.25 : 0.5
         }
     }
@@ -363,6 +366,7 @@ public struct SculptDesk: Hashable, Codable, Sendable {
             case .rings: stroke.shape.ridges = Int(v.rounded())
             case .lines: stroke.shape.flutes = Int(v.rounded())
             case .flat: stroke.shape.flat = v
+            case .root: stroke.shape.root = v
             case .vary: stroke.shape.vary = v
             }
         }

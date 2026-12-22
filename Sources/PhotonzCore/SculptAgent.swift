@@ -37,6 +37,7 @@ extension AgentTools {
         "lean": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3, "description": "Spikes: the way their tips point; they curve to it. Out and along the stroke unsaid."],
         "flat": ["type": "number", "description": "Horn, spikes: 0 round to 1 a blade."],
         "ridges": ["type": "integer", "description": "Horn, spikes: how many growth rings."],
+        "root": ["type": "number", "description": "Horn, spikes: 0 to 1, how far the skin climbs it, one surface with it (0.6); 0 stands it on top."],
         "flutes": ["type": "integer", "description": "Horn, spikes: how many lines cut along the length, deep at the root."],
         "vary": ["type": "number", "description": "Skin, spikes: 0 all alike to 1 unruly."],
         "seed": ["type": "integer", "description": "Another arrangement of the same."],
@@ -187,7 +188,7 @@ extension AgentTools {
             guard let v = raw.doubleValue, (0.2...8).contains(v) else { return "wide is 0.2 to 8." }
             stroke.shape.wide = v
         }
-        for (key, path) in [("flat", \SculptShape.flat), ("vary", \SculptShape.vary)] {
+        for (key, path) in [("flat", \SculptShape.flat), ("root", \SculptShape.root), ("vary", \SculptShape.vary)] {
             guard let raw = step[key] else { continue }
             guard let v = raw.doubleValue, (0...1).contains(v) else { return "\(key) is 0 to 1." }
             stroke.shape[keyPath: path] = v

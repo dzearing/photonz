@@ -131,7 +131,6 @@ struct SculptEditMesh {
                 deadPoint.append(false)
                 around.append([])
                 if !mask.isEmpty { mask.append(0) }
-        if !skinned.isEmpty { skinned.append(false) }
                 if !skinned.isEmpty { skinned.append(false) }
             }
         }
@@ -170,6 +169,30 @@ struct SculptEditMesh {
         }
         spare.points += piece.points.reversed()
         spare.triangles += piece.triangles.reversed()
+    }
+
+    // MARK: Opening and sewing
+
+    /// Takes one triangle out; its corners go with it when nothing else holds
+    /// them. The surface is open there until it is sewn up.
+    mutating func takeOut(_ t: Int) {
+        guard !deadTriangle[t] else { return }
+        deadTriangle[t] = true
+        log?.triangle(t)
+        let tri = triangles[t]
+        for q in [Int(tri.x), Int(tri.y), Int(tri.z)] {
+            remove(t, from: q)
+            if around[q].isEmpty { deadPoint[q] = true }
+        }
+    }
+
+    /// Puts a triangle between three points that are there.
+    mutating func sew(_ a: Int, _ b: Int, _ c: Int) {
+        let t = triangles.count
+        triangles.append(SIMD3(UInt32(a), UInt32(b), UInt32(c)))
+        deadTriangle.append(false)
+        for q in [a, b, c] { around[q].append(Int32(t)) }
+        log?.triangle(t)
     }
 
     // MARK: Watching

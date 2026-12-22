@@ -57,6 +57,12 @@ struct SculptHide {
     private var way: [SIMD3<Float>] = []
     private var cover: [Float] = []
     private(set) var laid: [Int] = []
+    /// Points found with no room for another seat: seats are only ever added,
+    /// so they are not asked again at every dab.
+    private var full: [Bool] = []
+    /// How fine the triangles were asked to be where each point lies: small
+    /// scales need finer ones than large.
+    private var fine: [Float] = []
     /// A stroke laid in one go is raised once, at its end: nobody sees it
     /// between dabs, and flat ground is quicker to work on.
     var waits = false
@@ -128,6 +134,8 @@ struct SculptHide {
                 rest += [SIMD3<Float>](repeating: .zero, count: count - rest.count)
                 way += [SIMD3<Float>](repeating: .zero, count: count - way.count)
                 cover += [Float](repeating: 0, count: count - cover.count)
+                full += [Bool](repeating: false, count: count - full.count)
+                fine += [Float](repeating: .infinity, count: count - fine.count)
             }
             guard let hub = edit.deadPoint[spot.seed] ? edit.nearest(to: spot.center) : spot.seed else { continue }
             let now = edit.within(margin, of: spot.center, from: hub)
@@ -143,6 +151,7 @@ struct SculptHide {
                 cover[p] = sum / n
                 rest[p] = edit.positions[p]
                 way[p] = facing(edit, p)
+                fine[p] = target
                 laid.append(p)
             }
             for p in now where !edit.isSkinned(p) {
@@ -158,6 +167,7 @@ struct SculptHide {
                     way[p] = facing(edit, p)
                 }
                 cover[p] = max(was, w)
+                if w > 0 { fine[p] = min(fine[p], target) }
             }
             for i in seats.indices where seats[i].cover < 1 {
                 let out = sculptLength(seats[i].at - spot.center) / radius
@@ -224,7 +234,9 @@ struct SculptHide {
             let luck = SculptNoise.luck(UInt32(truncatingIfNeeded: seats.count), seed), other = SculptNoise.luck(UInt32(truncatingIfNeeded: seats.count), seed &+ 77)
             let turn = other * vary * (brush == .wrinkles ? 0.35 : 0.16)
             let side = sculptCross(up, u), way = u * cos(turn) + side * sin(turn)
-            let own = size * (1 + luck * vary * (brush == .pebbles ? 0.5 : 0.16))
+            // Pebbles come in patches, some small and some large.
+            let patch = brush == .pebbles ? SculptNoise.smooth(q / (size * 7), seed &+ 13) * vary * 0.45 : 0
+            let own = size * (1 + luck * vary * (brush == .pebbles ? 0.45 : 0.16) + patch)
             // On the surface, not on the nearest of its points.
             let on = q - up * sculptDot(q - rest[p], up)
             seats.append(Seat(at: on, up: up, along: way, across: sculptCross(up, way), size: own, luck: luck))
@@ -254,7 +266,9 @@ struct SculptHide {
             waiting = later.filter { sculptLength(seats[$0].at - spot.center) < size * 40 }
         }
         grow()
-        for p in points where cover[p] > 0.3 && isClear(rest[p], size, least: 1.12) {
+        for p in points where cover[p] > 0.3 && !full[p] {
+            full[p] = true
+            guard isClear(rest[p], size, least: 1.12) else { continue }
             add(p, spot.along, at: rest[p])
             grow()
         }
@@ -365,12 +379,13 @@ struct SculptHide {
                 end = min(end, l * s.size / (s.size + seats[i].size) - sculptDot(d, apart) / l)
             }
             func side(_ out: Float) -> Float { row * 0.97 - out }
-            let soft = least * 0.2
+            // A round plate is a low dome, a plate of a row flat on top.
+            let soft = isDisc ? row * 0.97 : least * 0.2
             if isDisc { end = side(sculptLength(d)) }
             let a = 1 - max(0, min(1, end / soft)), b = 1 - max(0, min(1, side(abs(sculptDot(d, s.across))) / soft)), corner = (a * a + b * b).squareRoot()
             guard corner < 1 else { return 0 }
             let wall = (1 - corner * corner).squareRoot(), in2 = (x * x) / (s.size * s.size) + pow(sculptDot(d, s.across) / (row * 2), 2)
-            return least * wall * (0.78 + 0.22 * max(0, 1 - in2 * 4) + 0.18 * vary * s.luck) * depth
+            return least * wall * (isDisc ? 0.7 : 1) * (0.78 + 0.22 * max(0, 1 - in2 * 4) + 0.18 * vary * s.luck) * depth
         case .pebbles:
             var one = Float.infinity, two = Float.infinity, who = -1
             bins.each(near: p) { i in
@@ -402,15 +417,21 @@ struct SculptHide {
     /// Once the brush is lifted: walls the skin stretched get triangles of
     /// their own, with nothing moved. The tops lie as they did and are left.
     func finish(_ edit: inout SculptEditMesh, target: Float) {
-        let long = target * 1.3, most = long * long
-        let steep = laid.filter { p in
-            !edit.deadPoint[p] && edit.around[p].contains { t in
+        // The coarsest first, each area to its own fineness, in steps.
+        var steps: [Int: [Int]] = [:]
+        for p in laid where !edit.deadPoint[p] {
+            let own = max(fine[p], target), long = own * 1.3, most = long * long
+            let isLong = edit.around[p].contains { t in
                 let tri = edit.triangles[Int(t)]
                 let a = edit.positions[Int(tri.x)], b = edit.positions[Int(tri.y)], c = edit.positions[Int(tri.z)]
                 return max(sculptDot(b - a, b - a), sculptDot(c - b, c - b), sculptDot(a - c, a - c)) > most
             }
+            if isLong, own.isFinite { steps[Int(log2(own / target) * 3), default: []].append(p) }
         }
-        edit.refine(edit.withRing(steep.sorted()), detail: target, ease: false)
+        for step in steps.keys.sorted(by: >) {
+            let steep = (steps[step] ?? []).filter { !edit.deadPoint[$0] }
+            edit.refine(edit.withRing(steep.sorted()), detail: target * pow(2, Float(step) / 3), ease: false)
+        }
     }
 }
 

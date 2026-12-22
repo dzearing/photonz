@@ -120,6 +120,7 @@ public enum ModelerReach {
         "spacing": [.panel("Spacing")],
         "ridges": [.panel("Rings")],
         "flutes": [.panel("Lines")],
+        "root": [.panel("Root")],
         "flat": [.panel("Flatness")],
         "vary": [.panel("Variety")],
     ]

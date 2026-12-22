@@ -77,7 +77,7 @@ struct SculptBrushTests {
         for brush in SculptBrush.allCases {
             let path: [Vec3] = brush.drags ? [Vec3(0, 0.1, 0), Vec3(0, 0.16, 0.02)] : Self.overTheTop
             let m = try Self.ball.stroked(Self.stroke(brush, path))
-            Self.expectSound(m, brush.rawValue, pieces: brush.grows ? 2...20 : 1...1)
+            Self.expectSound(m, brush.rawValue)
             let e = Self.edges(m) { $0.y > 0.04 }
             #expect(e.longest <= 0.015 * 2, "\(brush): an edge of \(e.longest) under the brush")
             #expect(m.quality.smallestAngle >= 10, "\(brush): a corner of \(m.quality.smallestAngle) degrees")
@@ -211,7 +211,8 @@ struct SculptBrushTests {
     func randomStrokes(seed: UInt64) throws {
         var m = try SculptSkinTests.creature.skin(detail: 0.012)
         var rng = BrushRandom(seed: seed)
-        // Horns and spikes stand as pieces of their own.
+        // A horn is as thick as asked: planted on something thinner it is
+        // no part of it. They have tests of their own.
         let brushes = SculptBrush.allCases.filter { !$0.grows }
         for k in 0..<9 {
             let brush = brushes[Int.random(in: 0..<brushes.count, using: &rng)]

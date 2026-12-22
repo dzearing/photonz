@@ -73,7 +73,7 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     case wrinkles
     /// Roughens it with fine uneven grain.
     case grain
-    /// Grows one tapered horn along the path, a piece of its own
+    /// Grows one tapered horn along the path, out of the skin
     /// (`SculptGrowth.swift`).
     case horn
     /// Grows a row of spikes along the path: teeth, claws, spines.
@@ -166,6 +166,11 @@ public struct SculptShape: Hashable, Codable, Sendable {
     public var ridges: Int?
     /// Lines cut along the length of a horn or spike, deep at its root.
     public var flutes: Int?
+    /// Horns and spikes: how far the skin climbs round the root, 0 planted
+    /// on it to 1 a deep collar.
+    public var root: Double?
+    /// How far it climbs when nobody says.
+    static let root = 0.6
     /// Scales: how many times wider than long, for a belly's plates.
     public var wide: Double?
     /// How unlike each other they are, 0 to 1.
@@ -174,7 +179,7 @@ public struct SculptShape: Hashable, Codable, Sendable {
     public var seed: Int?
 
     public init(size: Double? = nil, length: Double? = nil, along: [Double]? = nil, spacing: Double? = nil, lean: Vec3? = nil,
-                flat: Double? = nil, ridges: Int? = nil, flutes: Int? = nil, vary: Double? = nil, seed: Int? = nil) {
+                flat: Double? = nil, ridges: Int? = nil, flutes: Int? = nil, root: Double? = nil, vary: Double? = nil, seed: Int? = nil) {
         self.size = size
         self.length = length
         self.along = along
@@ -183,6 +188,7 @@ public struct SculptShape: Hashable, Codable, Sendable {
         self.flat = flat
         self.ridges = ridges
         self.flutes = flutes
+        self.root = root
         self.vary = vary
         self.seed = seed
     }
@@ -469,6 +475,8 @@ struct SculptBrushRun {
     var grown = 0
     private var sinceSpike = Float.infinity
     var horns: [SculptEditMesh.Piece] = []
+    /// Where the skin is still to climb round what was grown.
+    var roots: [SculptRoot] = []
     /// What a hand has drawn of a horn.
     private var drawn: [SIMD3<Float>] = []
     var frames: [Frame] = []
@@ -751,6 +759,18 @@ struct SculptBrushRun {
 
     /// The brush is lifted for good.
     mutating func finish(_ edit: inout SculptEditMesh) {
+        horns = []
+        if !roots.isEmpty {
+            // Horns that are no part of the skin yet.
+            var loose = [Bool](repeating: false, count: edit.positions.count)
+            for root in roots { for p in root.piece.points { loose[p] = true } }
+            for root in roots { root.raise(&edit, detail: target, loose: loose) }
+            for root in roots {
+                root.weld(&edit, detail: target, loose: loose)
+                for p in root.piece.points { loose[p] = false }
+            }
+        }
+        roots = []
         hide?.raiseAll(&edit)
         hide?.finish(&edit, target: target)
         hide = nil
