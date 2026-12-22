@@ -26418,3 +26418,11 @@
 {"t":"2026-12-21T23:39:22.785Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T23:39:22.858Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
 {"t":"2026-12-21T23:39:22.932Z","ev":"task_pending","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Slice 2 (plants) landed; sway, instancing at 16 ms, shoreline, blind pick, reel and plants in the modelling view remain"}
+{"t":"2026-12-21T23:45:45.633Z","ev":"task_started","id":"foliage-and-water-in-a-model-trees-shrubs-grass","title":"Foliage and water in a model: trees, shrubs, grass and potted plants made by generator, and water that refracts, reflects and ripples","priority":"p1-high"}
+{"t":"2026-12-21T23:46:10.149Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-22T01:03:30.972Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-22T01:04:06.046Z","ev":"task_created","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","priority":"p1-high","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts"}
+{"t":"2026-12-22T01:04:06.402Z","ev":"task_resequenced","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":105,"to":0.002}
+{"t":"2026-12-22T01:08:54.745Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-22T01:08:54.817Z","ev":"task_note","id":"foliage-and-water-in-a-model-trees-shrubs-grass"}
+{"t":"2026-12-22T01:08:54.891Z","ev":"task_dropped","id":"foliage-and-water-in-a-model-trees-shrubs-grass","from":"in_progress","note":"Stopped by the user on 2026-12-21 ('no more foliage and water work'). Landed: water with wind, refraction and pool caustics (64e03afc6); plants grown by rules with seasons and backlit leaves (126385206); sway in the wind and plants drawn in the modelling view with shared shapes, 50 trees + lawn at 1.1 to 4.6 ms a frame (56f60f606). Not done and not filed, per the user: shoreline, blind pick, app size, a panel control."}
