@@ -25204,3 +25204,10 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Gotcha: surface nets share one point between two sheets where a cell face's corners are a checkerboard, giving an edge four triangles use. Found by the eval's first run (a 1 cm nose at 5 mm detail); now one point per sheet, settled by the face's mean.
 - `ModelerReach.owed` lets an agent step wait for its place in the window only while it names an open task; the four sculpt keys name this task.
 - Next: slice 2, brushes with dynamic detail; then Remesh and part to sculpt; then the skeleton tool and brushes in the modelling view, mock first. Audit: `queue/audits/2026-12-21-sculpt-skeleton-skin.json`.
+
+## 2026-12-21 — sculpting slice 2: brushes with dynamic detail
+
+- Nine sculpt brushes as `model_solid` stroke steps (draw, clay, inflate, smooth, flatten, pinch, crease, grab, snakeHook), mirrored across x by default, strength as a share of a whole pass, pen pressure per path point.
+- Dynamic detail under the brush (`SculptEditMesh`): split, join, flip, ease, and a final mend of thin triangles; every corner stays at 15 degrees or more after every stroke in seeded random runs. Deterministic per run (sorted walks).
+- Skill teaches it (recipes/modeling-sculpt.md); eval brief `sea-creature-brushed` passes from the skill alone.
+- Next: slice 3 (Remesh, part to sculpt, GPU speed to 500k at 60 fps), slice 4 (skeleton tool and brushes in the modelling view, mock first, walk, showcase).

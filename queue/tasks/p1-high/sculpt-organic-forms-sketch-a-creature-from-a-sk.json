@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T05:15:18.742Z",
+  "updated": "2026-12-22T06:10:12.184Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -25,7 +25,8 @@
     "Agents can do all of it, like model_solid: steps to place and join skeleton balls, skin, remesh, and stroke a brush along a path of points on the surface with size, strength and symmetry; the answer reports triangle count, bounds and volume. Added to the shipped skill as recipes/modeling-sculpt.md, linked from recipes/modeling.md's table.",
     "Showcase, judged at the agency bar and the whimsical bar (memory reels-whimsical-like-music-box): a small creature, sculpted from a skeleton by an agent, reasonable anatomy with no glaring mistakes, rendered under real light; plus a short reel of the skeleton turning into a skin and a stroke pulling out detail in real time. Pictures and reel under queue/audits/.",
     "A walk in the set covers the journey (sketch skeleton, skin, three brush strokes, undo), in place of a retired walk under the ceiling of 60.",
-    "Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not."
+    "Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
+    "The model panel names a sculpt's surface in words (Sculpt, Sculpt 2), never by its stored id (it showed Sculpt10000001 on 2026-12-21)."
   ],
   "log": [
     {
@@ -91,6 +92,26 @@
     {
       "t": "2026-12-22T05:15:18.741Z",
       "note": "USER 2026-12-21: quick videos of sculpting in action (skeleton to skin, then carving) are a deliverable of every slice; brush set widened to the popular ZBrush tools (Clay Buildup, Dam Standard, Move Topological, masking, extract, curve cuts, stamps). See acceptance."
+    },
+    {
+      "t": "2026-12-22T06:10:11.887Z",
+      "note": "Slice 2 landed: nine brushes as model_solid stroke steps (SculptBrush.swift) with dynamic detail (SculptEditMesh.swift: split long, join short, Delaunay flips that must grow the smallest corner, easing along the surface, a mend of every thin triangle and three-edge point after each stroke). Measured: snake hook pulled 60 cm out of a 20 cm ball holds a 2.3 cm tube, edges 0.57x-1.5x detail, corner 28 deg; random strokes of every brush at mixed details keep every corner >= 15 deg after every stroke on 12 seeds; a stroke gives the same mesh every run (sorted walks, Swift's hashing is seeded per process). Fresh-agent eval sea-creature-brushed PASSES from the skill alone (19 strokes, 15.5 deg, 49.9 cm); bear cub brief still passes."
+    },
+    {
+      "t": "2026-12-22T06:10:11.961Z",
+      "note": "Found by the eval and fixed: the agent's fine crease over a coarser skin left a 1.4 deg corner. Causes, each reproduced in a test first: joins refused whenever a neighbour edge was already longer than the fine detail; pinch and crease pulled toward the dab's centre instead of across the stroke and with no floor, so points from both sides landed on one line; splitting the long edge of such a flat triangle put the new point on top of the middle one. Regression test fineCreasesStayEven uses the agent's own strokes."
+    },
+    {
+      "t": "2026-12-22T06:10:12.035Z",
+      "note": "Speed (CPU, test build) on an 85k triangle ball: draw stroke ~6 s, snake hook ~17 s (was 39 s before steps were tied to the radius instead of the detail). The 500k / 60 fps bar is slice 3 (GPU), not claimed here. Skill: brushes section in recipes/modeling-sculpt.md; whole-skill budget 126,500 -> 128,500 for it. ModelerReach.owed lists stroke, path, strength, invert, falloff, symmetry, pressure against this task (slice 4 puts the brushes in the view)."
+    },
+    {
+      "t": "2026-12-22T06:10:12.110Z",
+      "note": "Left rough, not filed: a model whose strokes make it taller grows its frame upward past the top of the picture (any growing model does this; not brush-specific, seen once). Folded into this task's checklist: the Surface menu shows a sculpt's stored id (Sculpt10000001). Audit: queue/audits/2026-12-21-sculpt-brushes.json. Owns no walks."
+    },
+    {
+      "t": "2026-12-22T06:10:12.183Z",
+      "note": "walks none -> none"
     }
   ],
   "started": "2026-12-22T03:06:57.681Z",

@@ -1,8 +1,8 @@
 # Sculpting organic forms
 
 Creatures, hands, gourds, a vase with a belly: anything soft and grown
-rather than built. Rough it out as a **skeleton of balls**, then (as brushes
-arrive) sculpt detail into the skin. A sculpt is one more thing in the body,
+rather than built. Rough it out as a **skeleton of balls**, then sculpt
+detail into the skin with **brushes**. A sculpt is one more thing in the body,
 so it sits in a `part` beside hard parts and takes `material` like any other.
 
 ## Skeleton to skin
@@ -41,3 +41,34 @@ The answer's `sculpts` give each one's `skeleton` (the balls as given),
 and `bounds` [min, max]. Read `bounds` against the size asked for, then
 `render_picture` from the front and the side: a limb too thin, a neck too
 long or a head too small is a ball to move or resize, not a new sculpt.
+
+## Brushes
+
+Once the skin is right, stroke brushes along it, one step each:
+
+```json
+{"stroke": "draw", "path": [[0, 0.55, 0.12], [0, 0.57, 0.2], [0, 0.54, 0.27]],
+ "radius": 0.02, "strength": 0.6}
+```
+
+- **`path`**: points ON the surface (read them off `bounds`, or a ball's
+  middle plus its radius toward you), metres; dabs fill between them.
+  **`radius`** the brush, `strength` 0 to 1 (0.5 unsaid; one pass of draw
+  at 1 raises about half the radius), `"invert": true` the opposite.
+- **Which brush**: `draw` a ridge or bump (inverted a groove), `clay` flat
+  built-up layers, `inflate` swell (a cheek, a belly), `smooth` even out,
+  `flatten` level a patch, `pinch` sharpen a ridge, `crease` a sharp groove
+  (eyelids, lips, toes; inverted a sharp ridge), `grab` carry the surface
+  at the first point to the last, `snakeHook` pull a horn, ear or limb
+  out along the path (its width is about the radius).
+- **Mirrored across x = 0** unless `"symmetry"` says `none` (or `y`, `z`,
+  a list); stroke one side.
+- The surface adds triangles under the brush as it stretches (`detail`,
+  the sculpt's or a quarter of the radius unsaid), so pull as far as you
+  like. Smaller brushes make finer triangles.
+- `falloff` `smooth` (unsaid), `sharp` or `flat`; `pressure` one 0 to 1 a
+  path point, to taper a stroke.
+- After a stroke the skeleton cannot be reskinned (it would throw the
+  strokes away): get the balls right first.
+
+The answer's sculpts add `strokes` and `edges` [shortest, middle, longest].

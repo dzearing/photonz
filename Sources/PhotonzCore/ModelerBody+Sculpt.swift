@@ -19,11 +19,15 @@ public struct ModelerSculpt: Hashable, Codable, Sendable {
     /// The edge length it is meshed to, metres.
     public var detail: Double
     public var mesh: SculptMesh
+    /// How many brush strokes have been laid on it since its skin was
+    /// made; nil for none, so a sculpt never stroked stores as before.
+    public var strokes: Int?
 
-    public init(skeleton: SculptSkeleton?, detail: Double, mesh: SculptMesh) {
+    public init(skeleton: SculptSkeleton?, detail: Double, mesh: SculptMesh, strokes: Int? = nil) {
         self.skeleton = skeleton
         self.detail = detail
         self.mesh = mesh
+        self.strokes = strokes
     }
 
     /// The sculpt moved, turned or sized as a whole, its skeleton with it.
@@ -54,6 +58,8 @@ public enum ModelerSculptStep: Hashable, Sendable {
     /// the sculpt's own (a new one mirrors, at the skeleton's suggested
     /// detail).
     case skeleton([SculptBall], mirror: Bool?, detail: Double?, on: ModelerSculptTarget?)
+    /// A brush stroke laid on a sculpt.
+    case stroke(SculptStroke, on: ModelerSculptTarget)
 }
 
 /// Which sculpt a step works on.
@@ -78,6 +84,9 @@ extension ModelerBody {
     /// at `detail` (nil keeps its own).
     public mutating func reskin(_ id: Int, skeleton: SculptSkeleton, detail: Double?) throws {
         guard let was = sculpts?[id] else { throw SculptError("there is no sculpt \(id)") }
+        if let n = was.strokes, n > 0 {
+            throw SculptError("sculpt \(id) has \(n) brush stroke\(n == 1 ? "" : "s"); a new skin would throw them away. Undo the strokes first, or start a new sculpt")
+        }
         let s = try skeleton.validated()
         let (mesh, d) = try s.skinned(detail: detail ?? was.detail)
         sculpts?[id] = ModelerSculpt(skeleton: s, detail: d, mesh: mesh)
@@ -114,6 +123,16 @@ extension ModelerBody {
                 let id = try sculptID(on, last: last)
                 guard let was = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
                 try reskin(id, skeleton: SculptSkeleton(balls: balls, mirror: mirror ?? was.skeleton?.mirror ?? true), detail: detail)
+                return id
+            case .stroke(let stroke, let on):
+                guard sculpts?.isEmpty == false else {
+                    throw SculptError("there is no sculpt to stroke; make one first with a skeleton step")
+                }
+                let id = try sculptID(on, last: last)
+                guard var s = sculpts?[id] else { throw SculptError("there is no sculpt \(id); the answer's sculpts list them") }
+                s.mesh = try s.mesh.stroked(stroke, detail: s.detail)
+                s.strokes = (s.strokes ?? 0) + 1
+                sculpts?[id] = s
                 return id
             }
         } catch let e as SculptError {
@@ -179,6 +198,11 @@ extension ModelerRead {
         public var smallestAngle: Double
         public var volume: Double
         public var bounds: Bounds
+        /// Brush strokes laid on it; nil for none.
+        public var strokes: Int?
+        /// The shortest, middle and longest edge, metres: dynamic detail
+        /// keeps the triangles under a brush near the detail size.
+        public var edges: [Double]
 
         public struct Ball: Encodable, Hashable, Sendable {
             public var at: [Double]
@@ -199,7 +223,8 @@ extension ModelerRead {
                           skeleton: few ? s.skeleton?.balls.map { Sculpt.Ball(at: triple($0.center), radius: rounded($0.radius), from: $0.parent) } : nil,
                           detail: rounded(s.detail), triangles: s.mesh.triangles.count, points: s.mesh.positions.count,
                           closed: q.closed, smallestAngle: (q.smallestAngle * 10).rounded() / 10, volume: rounded(q.volume),
-                          bounds: Bounds(min: triple(lo), max: triple(hi)))
+                          bounds: Bounds(min: triple(lo), max: triple(hi)), strokes: s.strokes,
+                          edges: [rounded(q.shortestEdge), rounded(q.typicalEdge), rounded(q.longestEdge)])
         }
     }
 }

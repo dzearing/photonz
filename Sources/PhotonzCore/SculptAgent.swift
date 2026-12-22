@@ -19,13 +19,22 @@ extension AgentTools {
             ],
             "required": ["at", "radius"],
         ], "description": "Rough out an organic body (a creature, a hand, a vase, a gourd) as balls joined in a tree, metres, y up: each ball grows from an earlier one and the skin runs between them as a tapered tube, blended where tubes meet. One closed, evenly meshed skin is made at once (a sculpt). Mirrored across x = 0 unless \"mirror\": false, so give the middle and one side (x > 0): a ball at x = 0 is shared. \"detail\": the triangle size in metres (a quarter of the smallest ball unsaid). With \"sculpt\": a sculpt's id or last, its skeleton is replaced by this one and the skin made again. The answer's sculpts list each one's balls, triangles, smallest angle, bounds and volume."],
-        "sculpt": ["type": ["integer", "string"], "description": "With skeleton: the sculpt (id or last) whose skin is made again from the new balls."],
+        "sculpt": ["type": ["integer", "string"], "description": "With skeleton: the sculpt (id or last) whose skin is made again from the new balls. With stroke: the sculpt it works on (last unsaid)."],
+        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres: draw raises a ridge (invert cuts a groove), clay builds flat layers, inflate swells, smooth evens bumps, flatten levels, pinch sharpens a line, crease cuts a sharp groove (invert a ridge), grab carries the surface at the first point along the rest, snakeHook pulls a horn or limb out along the path. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
+        "path": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3], "minItems": 1],
+        "radius": ["type": "number", "exclusiveMinimum": 0],
+        "strength": ["type": "number", "minimum": 0, "maximum": 1, "description": "0 to 1, 0.5 unsaid; grab and snakeHook always follow the path."],
+        "invert": ["type": "boolean"],
+        "falloff": ["type": "string", "enum": .array(SculptFalloff.allCases.map { .string($0.rawValue) })],
+        "symmetry": ["type": ["string", "array"], "description": "x (unsaid), y, z, none, or a list such as [\"x\", \"z\"]: the planes through 0 the stroke is mirrored across."],
+        "pressure": ["type": "array", "items": ["type": "number", "minimum": 0, "maximum": 1], "description": "A pen's pressure at each path point, scaling the strength."],
         "mirror": ["type": "boolean"],
         "detail": ["type": "number", "exclusiveMinimum": 0],
     ]
 
     /// A sculpt step; nil when `step` is some other step.
     static func sculptStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError>? {
+        if step["stroke"] != nil { return strokeStep(step) }
         guard let raw = step["skeleton"] else { return nil }
         func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
         guard let list = raw.arrayValue, !list.isEmpty else {
@@ -65,5 +74,80 @@ extension AgentTools {
             detail = v
         }
         return .success(.sculpt(.skeleton(balls, mirror: step["mirror"]?.boolValue, detail: detail, on: target)))
+    }
+
+    private static func sculptTarget(_ raw: AgentJSON?) -> ModelerSculptTarget?? {
+        guard let s = raw else { return .some(nil) }
+        if let n = s.intValue { return .some(.id(n)) }
+        if let w = s.stringValue, w.lowercased() == "last" { return .some(.last) }
+        if let w = s.stringValue, let n = Int(w) { return .some(.id(n)) }
+        return nil
+    }
+
+    /// A brush stroke step.
+    static func strokeStep(_ step: [String: AgentJSON]) -> Result<ModelerStep, AgentToolError> {
+        func fail(_ words: String) -> Result<ModelerStep, AgentToolError> { .failure(AgentToolError(words)) }
+        let names = SculptBrush.allCases.map(\.rawValue).joined(separator: ", ")
+        guard let name = step["stroke"]?.stringValue, let brush = SculptBrush(rawValue: name) else {
+            return fail("stroke is a brush: one of \(names).")
+        }
+        guard let list = step["path"]?.arrayValue, !list.isEmpty else {
+            return fail("a stroke needs \"path\": points [[x,y,z], ...] on the sculpt's surface, metres.")
+        }
+        var path: [Vec3] = []
+        for (i, item) in list.enumerated() {
+            guard let xs = item.arrayValue?.compactMap(\.doubleValue), xs.count == 3, xs.allSatisfy(\.isFinite) else {
+                return fail("path point \(i) is [x,y,z] in metres.")
+            }
+            path.append(Vec3(xs[0], xs[1], xs[2]))
+        }
+        if brush.drags, path.count < 2 {
+            return fail("\(name) needs two points or more in its path: where it picks up the surface and where it pulls it to.")
+        }
+        guard let radius = step["radius"]?.doubleValue, radius > 0, radius.isFinite else {
+            return fail("a stroke needs \"radius\": the brush's size in metres, above 0.")
+        }
+        var stroke = SculptStroke(brush: brush, path: path, radius: radius)
+        if let raw = step["strength"] {
+            guard let v = raw.doubleValue, (0...1).contains(v) else { return fail("strength is 0 to 1.") }
+            stroke.strength = v
+        }
+        if let raw = step["invert"] {
+            guard let v = raw.boolValue else { return fail("invert is true or false.") }
+            stroke.invert = v
+        }
+        if let raw = step["falloff"] {
+            guard let w = raw.stringValue, let f = SculptFalloff(rawValue: w) else {
+                return fail("falloff is one of \(SculptFalloff.allCases.map(\.rawValue).joined(separator: ", ")).")
+            }
+            stroke.falloff = f
+        }
+        if let raw = step["symmetry"] {
+            let words = raw.arrayValue?.compactMap(\.stringValue) ?? raw.stringValue.map { [$0] } ?? []
+            var sym: SculptSymmetry = []
+            for w in words {
+                switch w.lowercased() {
+                case "x": sym.insert(.x)
+                case "y": sym.insert(.y)
+                case "z": sym.insert(.z)
+                case "none": break
+                default: return fail("symmetry is x, y, z, none, or a list of them, not \(w).")
+                }
+            }
+            if words.isEmpty { return fail("symmetry is x, y, z, none, or a list of them.") }
+            stroke.symmetry = sym
+        }
+        if let raw = step["pressure"] {
+            guard let ps = raw.arrayValue?.compactMap(\.doubleValue), !ps.isEmpty, ps.allSatisfy({ (0...1).contains($0) }) else {
+                return fail("pressure is a list of 0 to 1, one for each path point.")
+            }
+            stroke.pressure = ps
+        }
+        if let d = step["detail"] {
+            guard let v = d.doubleValue, v > 0, v.isFinite else { return fail("detail is the triangle size in metres, above 0.") }
+            stroke.detail = v
+        }
+        guard let target = sculptTarget(step["sculpt"]) else { return fail("sculpt is a sculpt's id or last.") }
+        return .success(.sculpt(.stroke(stroke, on: target ?? .last)))
     }
 }

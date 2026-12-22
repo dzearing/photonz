@@ -1464,7 +1464,7 @@ extension AgentTools {
             guard let chosen = face(step["reverse"]), let f = chosen else { return fail("reverse is a face's id or last.") }
             return .success(.reverse(f))
         }
-        return fail("a step is a draw, a line, an erase, a delete, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a surface, a trim, a join, a movePoint, a cutPanel, a panel, a thicken, a shell, a reverse, a smooth, a cage or a skeleton.")
+        return fail("a step is a draw, a line, an erase, a delete, a split, a pushPull, an offset, a move, a rotate, a scale, a followPath, a drawPath, an erasePath, a surface, a trim, a join, a movePoint, a cutPanel, a panel, a thicken, a shell, a reverse, a smooth, a cage, a skeleton or a stroke.")
     }
 
     /// {"cage": id or "last", "do": what, ...}: one change to a smooth

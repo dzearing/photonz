@@ -134,6 +134,15 @@ public enum ModelerReach {
         "sculpt": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
         "mirror": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
         "detail": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        // Slice 2: brush strokes, the same task's slice 4 puts the brushes
+        // in the modelling view.
+        "stroke": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "path": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "strength": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "invert": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "falloff": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "symmetry": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+        "pressure": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
     ]
 
     /// arrange's words, on parts and groups.

@@ -1,0 +1,30 @@
+{
+  "feature": "Sculpt organic forms, slice 2: brushes with dynamic detail",
+  "epic": "modeler-3d",
+  "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "summary": "An agent can now sculpt a skin with nine brushes (draw, clay, inflate, smooth, flatten, pinch, crease, grab, snake hook), mirrored left to right, and the surface adds and evens out triangles under the brush as it goes, so a horn or a limb can be pulled out as far as wanted without stretching.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures come from a throwaway walk (a creature skinned from ten balls, then four strokes in one call, then Edit > Undo) and from the model eval brief sea-creature-brushed, which a fresh agent built from the skill alone (PASS: 19 strokes, 64,928 triangles, closed, smallest corner 15.5 degrees, 49.9 cm tip to tip, 29 calls, $1.93). Measured in tests: a snake hook pulled 60 cm out of a 20 cm ball keeps every edge along it between 0.57 and 1.5 times the detail, smallest corner 28 degrees; random strokes of every brush at mixed details keep every corner at 15 degrees or more after every stroke (12 seeds).",
+  "switched": {},
+  "try": [
+    { "do": "Ask an agent for a small four-legged creature sculpted from a skeleton of balls.", "shot": "2026-12-21-sculpt-brushes-1-skin-sc.png" },
+    { "do": "Ask it to pull two horns out of the head, crease a mouth, raise a ridge down the back and puff out the cheeks.", "shot": "2026-12-21-sculpt-brushes-2-brushed-sc.png" },
+    { "do": "Choose Edit > Undo: the strokes it laid in that one request go back together.", "shot": "2026-12-21-sculpt-brushes-3-undone-sc.png" },
+    { "do": "Ask for a little round sea creature with tentacles pulled out along the ground, a mouth and a ridge over its head.", "shot": "2026-12-21-sculpt-brushes-3-agent-sea-creature-iso.png" },
+    { "do": "Ask it to smooth one tentacle and sharpen the mouth again, and look at the shading where they meet the body." }
+  ],
+  "evaluate": [
+    "Do the pulled horns and tentacles read as part of the body, or as tubes stuck on?",
+    "Is the crease for a mouth sharp enough, or should crease cut deeper at the same strength?",
+    "Is one stroke per undo right for an agent, or should a whole request of strokes always undo together (as it does now)?",
+    "Would you rather see the brushes in the modelling view next, or the whole-object Remesh and turning any part into a sculpt?"
+  ],
+  "rough": [
+    "No mock covers this surface yet: the brushes in the modelling view are planned in the mock as slice 4 of this task (sculpt-organic-forms-sketch-a-creature-from-a-sk).",
+    "A person cannot stroke a brush by hand yet, only an agent can, and Shift to smooth and tablet pressure from a real pen come with that: slice 4 of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "Speed is not there yet: on an 85,000 triangle sculpt a draw stroke takes about 6 seconds and a snake hook about 17 on the CPU. The 60 frames a second on 500,000 triangles bar, on the GPU, is slice 3 of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "The model panel's Surface menu names a sculpt by its stored id (Sculpt10000001): added to the checklist of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "When strokes make a model taller its frame grows upward and can run off the top of the picture, as with any model that grows (the horns in the second picture).",
+    "Once a sculpt has strokes its skeleton cannot be reskinned (it would throw the strokes away); the agent is told to undo first.",
+    "A crease or pinch along the very middle with mirroring on is done once, not twice; a stroke that wanders across the middle blends the two halves where they meet."
+  ]
+}
