@@ -194,7 +194,7 @@ public enum ModelerMenu {
         case .sculpt: [
             [tool(.sculpt)],
             [brush(.balls), row("Make Skin", .modelerMakeSkin, need: "Draw balls first", tip: "Hides the balls and takes up a brush")]
-        ] + SculptTool.groups.dropFirst().map { $0.map(brush) } + [
+        ] + SculptGroup.allCases.dropFirst().map { $0.tools.map(brush) } + [
             [row("Remesh", .modelerRemesh, need: "Draw something first", tip: "Even triangles, everything joined in one")],
         ]
         case .parts: [
@@ -211,7 +211,7 @@ public enum ModelerMenu {
     /// A sculpting tool. Its key works only while the sculpting bar is up,
     /// so its tooltip says it and the row does not.
     private static func brush(_ tool: SculptTool) -> ModelerMenuItem {
-        row(tool.title, .modelerBrush, ["brush": .string(tool.rawValue)], tip: "\(tool.keyName) while sculpting", toggle: true)
+        row(tool.title, .modelerBrush, ["brush": .string(tool.rawValue)], tip: tool.keyName.map { "\($0) while sculpting" } ?? tool.detail, toggle: true)
     }
 
     private static let partNeed = "Pick one part in Layers first"

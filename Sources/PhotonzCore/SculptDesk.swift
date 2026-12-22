@@ -3,20 +3,20 @@ import Foundation
 // MARK: - What a person has in hand while sculpting
 //
 // The modelling view's Sculpt tool (K) swaps the tool bar for these: the
-// balls a creature is roughed out with, then the brushes. Their letters are
-// Blender's sculpting ones, live only while the sculpting bar is up. Shift
-// smooths and Option turns a brush round whichever is in hand, so neither
-// needs a button.
+// balls a creature is roughed out with, then the brushes, in four groups
+// (`modeler.html`, "With every brush"). A group is one button that wears the
+// brush last used from it, as the picture's Shapes button does. The letters
+// are Blender's sculpting ones, live only while the sculpting bar is up; a
+// brush without one is a Shift and a letter away, which steps through the
+// group. Shift smooths and Option turns a brush round whichever is in hand,
+// so neither needs a button.
 
 public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case balls
-    case draw, clay, inflate
-    case grab, pull
-    case smooth, flatten, pinch, crease
-
-    /// The bar's runs of buttons, a line between each: balls, what adds,
-    /// what moves, what evens and cuts.
-    public static let groups: [[SculptTool]] = [[.balls], [.draw, .clay, .inflate], [.grab, .pull], [.smooth, .flatten, .pinch, .crease]]
+    case draw, clay, clayLayers, clayStrips, inflate
+    case grab, grabConnected, pull
+    case crease, groove, chisel, rake
+    case smooth, flatten, polish, trim, pinch
 
     /// The brush it lays; nil for the balls.
     public var brush: SculptBrush? {
@@ -24,19 +24,37 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .balls: nil
         case .draw: .draw
         case .clay: .clay
+        case .clayLayers: .clayLayers
+        case .clayStrips: .clayStrips
         case .inflate: .inflate
         case .grab: .grab
+        case .grabConnected: .grabConnected
         case .pull: .snakeHook
+        case .crease: .crease
+        case .groove: .groove
+        case .chisel: .chisel
+        case .rake: .rake
         case .smooth: .smooth
         case .flatten: .flatten
+        case .polish: .polish
+        case .trim: .trim
         case .pinch: .pinch
-        case .crease: .crease
         }
     }
 
-    public var title: String { rawValue.capitalized }
+    public var title: String {
+        switch self {
+        case .clayLayers: "Clay Layers"
+        case .clayStrips: "Clay Strips"
+        case .grabConnected: "Grab Connected"
+        default: rawValue.capitalized
+        }
+    }
 
-    public var letter: Character {
+    public var group: SculptGroup { SculptGroup.allCases.first { $0.tools.contains(self) } ?? .build }
+
+    /// Its own letter; nil for one reached through its group.
+    public var letter: Character? {
         switch self {
         case .balls: "b"
         case .draw: "x"
@@ -48,13 +66,14 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .flatten: "t"
         case .pinch: "p"
         case .crease: "r"
+        case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .polish, .trim: nil
         }
     }
 
-    public var keyName: String { String(letter).uppercased() }
+    public var keyName: String? { letter.map { String($0).uppercased() } }
 
     public static func tool(forLetter letter: Character) -> SculptTool? {
-        allCases.first { String($0.letter) == letter.lowercased() }
+        allCases.first { $0.letter.map(String.init) == letter.lowercased() }
     }
 
     /// The tooltip's second line.
@@ -62,30 +81,52 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         switch self {
         case .balls: "Drag a ball to grow the next"
         case .draw: "Raises. \u{2325} cuts in, \u{21E7} smooths"
-        case .clay: "Builds up flat. \u{2325} scrapes"
+        case .clay: "Fills and builds up. \u{2325} scrapes"
+        case .clayLayers: "Thick flat layers. \u{2325} digs"
+        case .clayStrips: "Thin square strips. \u{2325} digs"
         case .inflate: "Swells. \u{2325} shrinks"
-        case .grab: "Drag moves the surface"
+        case .grab: "Drag moves everything in the ring"
+        case .grabConnected: "Moves one lip, not the other"
         case .pull: "Drag pulls out a horn or a limb"
+        case .crease: "Cuts a fine line. \u{2325} raises one"
+        case .groove: "Cuts a channel. \u{2325} raises a rib"
+        case .chisel: "Knocks out flat chips. \u{2325} adds"
+        case .rake: "Scores fine lines"
         case .smooth: "Evens out bumps"
         case .flatten: "Levels the surface"
+        case .polish: "Hard, smooth planes"
+        case .trim: "Shaves off what stands up"
         case .pinch: "Sharpens a ridge"
-        case .crease: "Cuts a line. \u{2325} raises one"
+        }
+    }
+}
+
+/// One button on the sculpting bar and what it holds.
+public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
+    case balls, build, move, carve, even
+
+    public var title: String { rawValue.capitalized }
+
+    public var tools: [SculptTool] {
+        switch self {
+        case .balls: [.balls]
+        case .build: [.draw, .clay, .clayLayers, .clayStrips, .inflate]
+        case .move: [.grab, .grabConnected, .pull]
+        case .carve: [.crease, .groove, .chisel, .rake]
+        case .even: [.smooth, .flatten, .polish, .trim, .pinch]
         }
     }
 
-    public var symbol: String {
-        switch self {
-        case .balls: "point.3.connected.trianglepath.dotted"
-        case .draw: "paintbrush.pointed"
-        case .clay: "square.3.layers.3d.down.right"
-        case .inflate: "circle.dashed.inset.filled"
-        case .grab: "hand.draw"
-        case .pull: "arrow.up.right.and.arrow.down.left"
-        case .smooth: "drop"
-        case .flatten: "rectangle.compress.vertical"
-        case .pinch: "arrow.right.and.line.vertical.and.arrow.left"
-        case .crease: "scribble.variable"
-        }
+    /// The tool after `tool` in the group, round to the first again.
+    public func next(after tool: SculptTool) -> SculptTool {
+        guard let i = tools.firstIndex(of: tool) else { return tools[0] }
+        return tools[(i + 1) % tools.count]
+    }
+
+    /// How the keys walk it: "\u{21E7}X cycles".
+    public var cycleLine: String? {
+        guard tools.count > 1, let key = tools.compactMap(\.keyName).first else { return nil }
+        return "\u{21E7}\(key) cycles"
     }
 }
 
@@ -109,14 +150,17 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
     /// What a brush starts as: the ones that move the surface are wide, the
     /// ones that cut a line narrow.
     public static func standard(for tool: SculptTool) -> SculptBrushSettings {
-        switch tool {
-        case .grab: SculptBrushSettings(size: 110, strength: 1)
+        var set = switch tool {
+        case .grab, .grabConnected: SculptBrushSettings(size: 110, strength: 1)
         case .pull: SculptBrushSettings(size: 80, strength: 1)
         case .smooth: SculptBrushSettings(size: 80, strength: 0.5)
-        case .crease: SculptBrushSettings(size: 36, strength: 0.6)
+        case .crease, .groove: SculptBrushSettings(size: 36, strength: 0.6)
         case .pinch: SculptBrushSettings(size: 40, strength: 0.6)
+        case .clayLayers, .clayStrips, .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
         case .balls, .draw, .clay, .inflate, .flatten: SculptBrushSettings()
         }
+        set.falloff = tool.brush?.standardFalloff ?? .smooth
+        return set
     }
 
     /// `[` and `]`: the picture's own steps, a point at a time when small
@@ -137,6 +181,8 @@ public struct SculptDesk: Hashable, Codable, Sendable {
     public var steady: Double
     /// The brush taken up when the skin is made.
     private var lastBrush: SculptTool
+    /// The brush each group's button wears: the one last used from it.
+    private var worn: [SculptGroup: SculptTool]
 
     public init() {
         tool = .balls
@@ -144,6 +190,17 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         mirror = true
         steady = 0
         lastBrush = .draw
+        worn = [:]
+    }
+
+    /// The tool a group's button wears, and takes up when clicked.
+    public func worn(by group: SculptGroup) -> SculptTool { worn[group] ?? group.tools[0] }
+
+    /// Shift and a letter: the next tool of that letter's group. From
+    /// another group, the one its button wears first.
+    public func cycled(forLetter letter: Character) -> SculptTool? {
+        guard let group = SculptTool.tool(forLetter: letter)?.group else { return nil }
+        return tool.group == group ? group.next(after: tool) : worn(by: group)
     }
 
     /// The tool in hand's settings.
@@ -156,6 +213,7 @@ public struct SculptDesk: Hashable, Codable, Sendable {
 
     public mutating func take(_ next: SculptTool) {
         tool = next
+        worn[next.group] = next
         if next != .balls { lastBrush = next }
     }
 
@@ -170,14 +228,15 @@ public struct SculptDesk: Hashable, Codable, Sendable {
 
     /// The stroke a press at `metresPerPoint` begins. Shift smooths at the
     /// hand's own size with Smooth's strength; Option turns the brush round.
-    /// Its triangles are an eighth of its radius, never coarser than the
-    /// sculpt's own `detail`: a smaller brush cuts finer.
+    /// Its triangles are an eighth of its radius or finer
+    /// (`SculptBrush.fineness`), never coarser than the sculpt's own
+    /// `detail`: a smaller brush cuts finer.
     public func stroke(metresPerPoint: Double, detail: Double? = nil, shift: Bool = false, option: Bool = false) -> SculptStroke? {
         guard let laid = brush(shift: shift), let brush = laid.brush else { return nil }
         let own = settings, with = settings(for: laid)
         let radius = max(own.size / 2 * metresPerPoint, 1e-5)
         return SculptStroke(brush: brush, path: [], radius: radius, strength: with.strength, invert: option, falloff: with.falloff,
-                            symmetry: mirror ? .x : [], detail: min(detail ?? .infinity, radius / 8))
+                            symmetry: mirror ? .x : [], detail: min(detail ?? .infinity, radius / brush.fineness))
     }
 
     /// The line the brush is towed on, metres.

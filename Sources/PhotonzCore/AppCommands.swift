@@ -1320,7 +1320,7 @@ public enum AppCommandTable {
                  options: [.init("brush", .choice(SculptTool.allCases.map(\.rawValue)),
                                  "What to take up: balls draws a skeleton, the rest are brushes. To make strokes without a pointer, use model_solid's stroke.",
                                  required: true)],
-                 also: SculptTool.allCases.map(\.title) + ["Sculpting Brush", "Clay Brush", "Snake Hook", "ZSpheres", "Skeleton"]),
+                 also: SculptTool.allCases.map(\.title) + ["Sculpting Brush", "Clay Brush", "Clay Buildup", "Clay Tubes", "Dam Standard", "Move Topological", "Snake Hook", "Mallet", "ZSpheres", "Skeleton"]),
             make(.modelerMakeSkin, "Make Skin", "Model > Sculpt", .edit, needs: "balls drawn with the Balls tool",
                  also: ["Skin the Balls", "Adaptive Skin"]),
             make(.modelerRemesh, "Remesh", "Model > Sculpt", .edit, needs: "something solid in the part being worked on",

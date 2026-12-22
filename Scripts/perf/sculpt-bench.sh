@@ -10,7 +10,7 @@ root=${0:A:h:h:h}
 work=$(mktemp -d /tmp/sculpt-bench.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/src"
-for f in SculptRemesh SculptSkinMesher SculptSkeleton SculptMesh SculptEditMesh SculptBrush; do
+for f in SculptRemesh SculptSkinMesher SculptSkeleton SculptMesh SculptEditMesh SculptBrush SculptBrushMarks; do
   cp "$root/Sources/PhotonzCore/$f.swift" "$work/src/"
 done
 python3 - "$root" "$work" <<'PY'

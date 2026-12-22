@@ -56,6 +56,7 @@ public final class SculptWorker: @unchecked Sendable {
     private var laying = 0
     private var steady = SculptSteady(length: 0)
     private var drags = false
+    private var carries = false
     /// What a brush that drags is pulled over: the plane through where it
     /// took hold, facing the eye.
     private var plane = ModelerPlane(origin: .zero, normal: Vec3(0, 0, 1))
@@ -96,6 +97,7 @@ public final class SculptWorker: @unchecked Sendable {
                 return
             }
             drags = stroke.brush.drags
+            carries = stroke.brush.carries
             plane = ModelerPlane(origin: hit.point, normal: forward)
             self.forward = forward
             radius = stroke.radius
@@ -148,12 +150,30 @@ public final class SculptWorker: @unchecked Sendable {
             return Array(mine)
         }
         guard let live, live.isStroking, !samples.isEmpty else { return }
-        let start = DispatchTime.now().uptimeNanoseconds
-        for sample in samples {
+        var start = DispatchTime.now().uptimeNanoseconds
+        // A long way to go on a fine sculpt takes many times a frame: what is
+        // done so far is shown each frame's worth, so the surface follows the
+        // hand instead of standing still and then jumping.
+        func go(to: Vec3, pressure: Double) {
+            while true {
+                live.move(to: to, pressure: pressure, until: start + Self.slice)
+                guard live.isBehind else { return }
+                show(live, since: start)
+                start = DispatchTime.now().uptimeNanoseconds
+            }
+        }
+        // What a grab holds goes where the pointer is now, by whatever way: only
+        // the newest place counts. A pull draws its way, so each does.
+        for sample in carries ? samples.suffix(1) : samples[...] {
+            // Moves that waited are shown as they are caught up with.
+            if DispatchTime.now().uptimeNanoseconds >= start + Self.slice {
+                show(live, since: start)
+                start = DispatchTime.now().uptimeNanoseconds
+            }
             if drags {
                 guard let t = sample.ray.hit(plane) else { continue }
                 let to = steady.follow(sample.ray.point(at: t))
-                live.move(to: to, pressure: sample.pressure)
+                go(to: to, pressure: sample.pressure)
                 lastHit = SculptHit(point: to, normal: forward * -1, distance: t)
             } else {
                 guard let hit = live.hit(sample.ray) else {
@@ -172,9 +192,16 @@ public final class SculptWorker: @unchecked Sendable {
                     live.jump(to: steady.follow(hit.point))
                     continue
                 }
-                live.move(to: steady.follow(hit.point), pressure: sample.pressure)
+                go(to: steady.follow(hit.point), pressure: sample.pressure)
             }
         }
+        show(live, since: start)
+    }
+
+    /// How long the brush works before what it did is shown.
+    private static let slice: UInt64 = 10_000_000
+
+    private func show(_ live: SculptLive, since start: UInt64) {
         let change = live.takeChanges()
         report(.progress(Progress(generation: generation, change: change, at: lastHit,
                                   milliseconds: Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)))

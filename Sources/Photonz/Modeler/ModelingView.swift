@@ -277,17 +277,9 @@ struct ModelingView: View {
                  fallback: ModelerTool.select.help)
         .accessibilityLabel(ModelerTool.select.title)
         .playtestControl(ModelerTool.select.title, detail: "Modeler tool bar")
-        ForEach(SculptTool.groups, id: \.self) { group in
-            Divider().frame(height: 18).padding(.horizontal, 4)
-            ForEach(group, id: \.self) { tool in
-                Button { controller.sculpting.take(tool) } label: {
-                    Image(systemName: tool.symbol).font(.system(size: 15, weight: .medium))
-                }
-                .buttonStyle(.tool(isActive: controller.sculpting.desk.tool == tool, in: toolNamespace))
-                .toolTip(tool.title, key: tool.keyName, detail: tool.detail, fallback: "\(tool.title) (\(tool.keyName))")
-                .accessibilityLabel(tool.title)
-                .playtestControl(tool.title, detail: "Modeler tool bar")
-            }
+        ForEach(SculptGroup.allCases, id: \.self) { group in
+            if group == .balls || group == .build { Divider().frame(height: 18).padding(.horizontal, 4) }
+            SculptGroupButton(group: group, sculpting: controller.sculpting, namespace: toolNamespace)
         }
     }
 

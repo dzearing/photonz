@@ -29,7 +29,9 @@ struct SculptSkinMesher {
         self.detail = detail
     }
 
-    func mesh() throws -> SculptMesh {
+    /// The skin, and how big its triangles really are: bigger than asked
+    /// where the grid would have too many points.
+    func mesh() throws -> (mesh: SculptMesh, detail: Double) {
         var h = detail
         let pad = 2.5 * h + (field.pieces.map(\.blend).max() ?? 0)
         let lo = field.lo - Vec3(pad, pad, pad), hi = field.hi + Vec3(pad, pad, pad)
@@ -199,7 +201,7 @@ struct SculptSkinMesher {
             mesh.relax(normal: normal, snap: snap)
         }
         mesh.flipThin()
-        return mesh.sculptMesh
+        return (mesh.sculptMesh, h)
     }
 }
 

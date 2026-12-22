@@ -1605,7 +1605,7 @@ final class ModelerSceneNSView: SCNView {
             return [modelRow(.modelerMakeSkin), .separator(), delete].compactMap { $0 }
         }
         let balls = modelRow(.modelerBrush, ["brush": .string(SculptTool.balls.rawValue)])
-        let brushes = [SculptTool.draw, .smooth, .grab].compactMap { modelRow(.modelerBrush, ["brush": .string($0.rawValue)]) }
+        let brushes = [SculptTool.draw, .clayLayers, .crease, .smooth, .grab].compactMap { modelRow(.modelerBrush, ["brush": .string($0.rawValue)]) }
         return brushes + [.separator()] + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
     }
 

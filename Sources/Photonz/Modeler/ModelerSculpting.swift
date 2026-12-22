@@ -201,7 +201,14 @@ final class ModelerSculpting {
     func setDetail(_ metres: Double) {
         guard metres > 0, metres.isFinite else { return }
         detail = metres
-        if isDrawingBalls, sculptID != nil { landBalls() }
+        guard isDrawingBalls, sculptID != nil else { return }
+        landBalls()
+        // Balls are skinned only so fine: the field goes to what they got,
+        // and says where finer is.
+        if let made = sculpt?.detail, made > metres * 1.02 {
+            detail = made
+            controller.say("Remesh goes finer")
+        }
     }
 
     /// The triangle size as the panel shows it.
@@ -477,6 +484,8 @@ final class ModelerSculpting {
             return true
         default:
             if flags.isEmpty, let letter = event.charactersIgnoringModifiers?.first, let tool = SculptTool.tool(forLetter: letter) {
+                take(tool)
+            } else if flags == .shift, let letter = event.charactersIgnoringModifiers?.first, let tool = desk.cycled(forLetter: letter) {
                 take(tool)
             }
             return true

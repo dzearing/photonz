@@ -475,7 +475,7 @@ body's own. `ModelerFinish*.swift`, `ModelerSheet.swift`,
 * **Gotcha, wear.** Smudges fade by how many pixels they cover; a 14 mm smudge
   seven pixels wide tears every highlight on a thing as big as a car.
 
-## Sculpts: a skeleton of balls skinned into a mesh (slices 1 to 4 built 2026-12-22)
+## Sculpts: a skeleton of balls skinned into a mesh (slices 1 to 5 built 2026-12-22)
 
 The organic half of the modeler (task `sculpt-organic-forms-sketch-a-creature-from-a-sk`).
 A sculpt is a plain closed triangle mesh kept in the body beside faces, sweeps
@@ -523,9 +523,41 @@ renderer and the modelling view take it with no code of their own.
     stroke is on screen and not in the document.
   - **Gotcha.** A SceneKit material that is clear only through its shader
     needs `#pragma transparent`, or it is drawn solid.
-- **Next slices**: the wider brush set (Clay Buildup, Clay Tubes, Dam
-  Standard, Move Topological, Polish, Trim, Rake, a chisel); masks, extract,
-  curve cut, stamps, insert; then the showcase creature and its films.
+- **Every brush** (slice 5): five groups on the bar, never more buttons
+  (`SculptGroup`, `SculptGroupButton`; the mock's "With every brush"). A
+  button wears the brush last used; a letter takes a brush, Shift and the
+  group's letter steps through the rest. Glyphs are our own side views of the
+  mark each leaves (`SculptMark.swift`), as no system symbol says "crease".
+  - The brushes with a shape of their own are **blades**
+    (`SculptBrushMarks.swift`): a dab works in a frame with a heading, so it
+    has a front and a side. `SculptBrush.fineness` is how many triangles lie
+    along its radius (8, 12 for the ones with edges, 16 for Rake).
+  - A dab's centre lands along the way the brush was facing, not along the
+    normal of the point it hit, or a second pass along a groove climbs a wall.
+  - **Grab** takes everything in the ring, both sides of an ear;
+    **Grab Connected** measures along the surface, so one lip.
+  - **Pull** narrows to a round tip and settles its outline as the button
+    comes up (Taubin, then `mendTouched`; the other way round leaves thin
+    corners). The worker lays a long fast move in 10 ms pieces.
+  - **A brush never coarsens.** Its triangles are a share of its size, and
+    until slice 5 a wide Grab over fine creases joined them down to that
+    share: 62,890 triangles became 23,602 and the lines faded. The first time
+    a stroke comes to a point it reads how fine the surface was there
+    (`grain`), and where that was finer it joins only what it crowds itself.
+  - A wide Grab on a fine sculpt moves tens of thousands of points: only the
+    newest pointer place is followed, and its triangles are remade each 0.04
+    of its radius. Moves gathered behind a slow step are shown as they are
+    caught up with, never all at the end (they once stood still for 300 ms).
+  - The last mend lets the few corners no flip or join will take give way
+    toward their neighbours (a groove's wall), so 15 degrees holds however
+    strokes cross.
+  - A skin whose grid would pass 4 million cells is made coarser and says its
+    real detail; the Detail field shows that and points to Remesh.
+  - Speed a step on 652,000 triangles, optimised, brush 0.03 of a 0.4 ball:
+    0.6 ms Grab, 1.3 Pull, 1.5 Clay Layers, 1.6 Crease, 2.8 Rake; twice as
+    wide, 3.2 Grab and 6.9 Clay Layers (`Scripts/perf/sculpt-bench.sh`).
+- **Next slices**: masks, extract, curve cut, stamps, insert; then the
+  showcase creature and its films.
 
 ## Not yet (in order)
 

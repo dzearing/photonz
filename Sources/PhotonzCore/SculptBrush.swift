@@ -21,27 +21,74 @@ import Foundation
 public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     /// Raises the surface along the path (inverted, cuts in).
     case draw
-    /// Builds up flat layers, like clay pressed on (inverted, scrapes).
+    /// Fills hollows and lays a soft layer over them, like clay smeared on
+    /// (inverted, scrapes).
     case clay
+    /// Lays clay in thick layers with a flat top and steep sides, one more
+    /// on each pass (inverted, digs the same).
+    case clayLayers
+    /// Lays thin square-edged strips, turned the way the stroke goes, that
+    /// fill the hollows they cross (inverted, digs).
+    case clayStrips
     /// Swells the surface outward along its own normals (inverted, shrinks).
     case inflate
     /// Evens out bumps.
     case smooth
     /// Levels the surface to its average plane.
     case flatten
+    /// Planes the surface hard and shiny smooth, with an edge where the
+    /// plane ends.
+    case polish
+    /// Shaves off what stands up, never raising anything (inverted, fills
+    /// what lies low).
+    case trim
     /// Draws the surface in toward the path, sharpening a line.
     case pinch
     /// Cuts a sharp groove (inverted, a sharp ridge).
     case crease
-    /// Picks up the surface at the path's first point and carries it along.
+    /// Cuts a channel with steep sides, a flat floor and a small raised lip,
+    /// like a crack (inverted, a flat rib).
+    case groove
+    /// Knocks out one flat chip after another along the path, each with a
+    /// hard edge (inverted, raises them).
+    case chisel
+    /// Drags a row of teeth, cutting fine lines side by side (inverted,
+    /// raises them).
+    case rake
+    /// Picks up everything inside the brush at the path's first point, both
+    /// sides of a thin part, and carries it along.
     case grab
+    /// Grab, but only the surface joined to the first point, by how far it
+    /// is along the surface: one lip and not the other.
+    case grabConnected
     /// Pulls the surface out along the path, a horn or a limb, adding
     /// triangles as it stretches.
     case snakeHook
 
     /// Brushes whose path is a pull through space after its first point,
     /// not a line on the surface.
-    public var drags: Bool { self == .grab || self == .snakeHook }
+    public var drags: Bool { carries || self == .snakeHook }
+
+    /// Brushes that pick the surface up once and carry the same points along.
+    public var carries: Bool { self == .grab || self == .grabConnected }
+
+    /// How its pull fades when a stroke does not say.
+    public var standardFalloff: SculptFalloff {
+        switch self {
+        case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove: .flat
+        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook: .smooth
+        }
+    }
+
+    /// How many of its triangles stand side by side across its radius: the
+    /// brushes that leave a hard edge or a fine line need more of them.
+    public var fineness: Double {
+        switch self {
+        case .rake: 16
+        case .clayLayers, .clayStrips, .groove, .chisel, .crease: 12
+        case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook: 8
+        }
+    }
 }
 
 /// How a brush's pull fades from its middle to its edge.
@@ -102,13 +149,13 @@ public struct SculptStroke: Hashable, Sendable {
     public var detail: Double?
 
     public init(brush: SculptBrush, path: [Vec3], radius: Double, strength: Double = 0.5, invert: Bool = false,
-                falloff: SculptFalloff = .smooth, symmetry: SculptSymmetry = .x, pressure: [Double]? = nil, detail: Double? = nil) {
+                falloff: SculptFalloff? = nil, symmetry: SculptSymmetry = .x, pressure: [Double]? = nil, detail: Double? = nil) {
         self.brush = brush
         self.path = path
         self.radius = radius
         self.strength = strength
         self.invert = invert
-        self.falloff = falloff
+        self.falloff = falloff ?? brush.standardFalloff
         self.symmetry = symmetry
         self.pressure = pressure
         self.detail = detail
@@ -127,7 +174,7 @@ extension SculptMesh {
         if stroke.brush.drags, stroke.path.count < 2 {
             throw SculptError("\(stroke.brush.rawValue) needs two points or more: where it picks up the surface and where it pulls it to")
         }
-        let target = Float(stroke.detail ?? min(sculptDetail ?? .infinity, stroke.radius / 4))
+        let target = Float(stroke.detail ?? min(sculptDetail ?? .infinity, stroke.radius / (stroke.brush.fineness / 2)))
         guard target > 0, target.isFinite else { throw SculptError("detail is above 0") }
 
         var edit = SculptEditMesh(self)
@@ -141,11 +188,12 @@ extension SculptMesh {
         }
         var brush = SculptBrushRun(stroke: stroke, target: target)
         brush.setFrames(edit, at: start, reach: reach)
-        if stroke.brush == .grab {
+        if stroke.brush.carries {
             brush.grab(&edit)
         } else {
             brush.dabs(&edit)
         }
+        if stroke.brush.drags { edit.settle(newerThan: positions.count, tip: brush.tip) }
         edit.mendTouched(detail: target)
         let out = edit.mesh
         guard out.quality.closed else { throw SculptError("the stroke tore the surface; try a smaller radius or a shorter pull") }
@@ -160,12 +208,28 @@ struct SculptBrushRun {
     var frames: [Frame] = []
     /// What grab picked up: each point, whose frame it follows, its share.
     var carried: [(Int, Int, Float)] = []
+    /// How far it has been carried, and the points whose share does not
+    /// follow from how far they lay from the brush's middle (Grab Connected,
+    /// where the way there by the surface is a long one).
+    var carriedBy = SIMD3<Float>.zero
+    /// How far a grab has gone since its triangles were last remade.
+    private var unmade: Float = 0
+    var byTheSurface: Set<Int> = []
+    /// The points a pull moved last: its tip.
+    var tip: [Int] = []
+    private var steps = 0
+    /// How much narrower a pull has become than it began.
+    var narrowed: Float = 1
 
     struct Frame {
         /// Multiplies a point to mirror it: (1, 1, 1) for the stroke as drawn.
         var sign: SIMD3<Float>
         var seed: Int
         var center: SIMD3<Float>
+        /// Which way the surface faces under a brush with a shape of its own
+        /// (`SculptBrushMarks.swift`), and which way the stroke goes there.
+        var facing = SIMD3<Float>.zero
+        var heading = SIMD3<Float>.zero
     }
 
     init(stroke: SculptStroke, target: Float) {
@@ -230,7 +294,9 @@ struct SculptBrushRun {
     /// a tenth of the radius, so an edge in the fading band stretches by at
     /// most about a third a step (the fade runs over half the radius) and a
     /// split keeps up at any detail.
-    var spacing: Float { stroke.brush.drags ? radius * 0.1 : radius * 0.2 }
+    /// A grab fades over the whole radius, so it can step twice as far, and a
+    /// chisel knocks out its chips side by side.
+    var spacing: Float { radius * (stroke.brush == .snakeHook ? 0.1 : stroke.brush == .chisel ? 1.15 : 0.2) }
 
     mutating func dabs(_ edit: inout SculptEditMesh) {
         let points = samples(spacing: spacing)
@@ -259,7 +325,10 @@ struct SculptBrushRun {
             let q = at * frames[f].sign
             let s = edit.walk(from: frames[f].seed, toward: q)
             frames[f].seed = s
-            let n = edit.normal(at: s)
+            // Straight down onto the surface as it lay under the last dab:
+            // down the normal of the one point it meets, a second pass along
+            // a groove would slide to one of its walls.
+            let n = frames[f].facing == .zero ? edit.normal(at: s) : frames[f].facing
             frames[f].center = q - n * sculptDot(q - edit.positions[s], n)
         }
         let owned = regions(edit)
@@ -291,6 +360,7 @@ struct SculptBrushRun {
             guard dist > floor, k > 0 else { return k < 0 ? toward * k : .zero }
             return toward / dist * min(dist * k, dist - floor)
         }
+        for f in frames.indices where totals[f] > 0 { frames[f].take(plane: planes[f].n, stroke.brush, along: travel * frames[f].sign) }
         var moves: [(Int, SIMD3<Float>)] = []
         moves.reserveCapacity(owned.count)
         for (p, f, fall) in owned {
@@ -326,10 +396,14 @@ struct SculptBrushRun {
             case .pinch:
                 d = gather(toCentre, sign * w * share * 0.8)
             case .crease:
-                d = n * (-sign * 0.3 * radius * w * share) + gather(toCentre, w * share * 0.6)
-            case .grab, .snakeHook:
+                // A narrow V: deep only near the line, its sides drawn in.
+                d = n * (-sign * 0.75 * radius * w * fall * fall * share) + gather(toCentre, w * share * 0.6)
+            case .clayLayers, .clayStrips, .groove, .chisel, .rake, .polish, .trim:
+                d = blade(at: pos, frames[f], height: height, share: share, strength: w0)
+            case .grab, .grabConnected, .snakeHook:
                 break
             }
+            if stroke.brush == .polish, let mid = edit.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }
             // Clay and flatten press points onto a plane, which squashes
             // the walls of any finer detail under them into slivers:
             // they smooth a little as they go, as sculpting apps do.
@@ -339,6 +413,7 @@ struct SculptBrushRun {
             moves.append((p, pos + d))
         }
         for (p, to) in moves { edit.move(p, to: to) }
+        if stroke.brush == .smooth { smoothOn(&edit, owned, w0 * share) }
         let gathers = stroke.brush == .pinch || stroke.brush == .crease
         let lines = frames.map { ($0.center, travel * $0.sign) }
         edit.refine(edit.withRing(owned.map(\.0)), detail: target, ease: !gathers, easeAlong: gathers && frames.count == 1 ? travel : nil,
@@ -351,6 +426,30 @@ struct SculptBrushRun {
                         }
                     } : nil)
         reseed(edit, near: owned.map(\.0))
+    }
+
+    /// The rest of a dab of smoothing. Going toward its neighbours takes a
+    /// point only as far as they are, so where the surface is finer than the
+    /// brush's own triangles it takes more goes to smooth the same bump:
+    /// four times as many over triangles half as long.
+    private func smoothOn(_ edit: inout SculptEditMesh, _ owned: [(Int, Int, Float)], _ w: Float) {
+        var sum: Float = 0, count: Float = 0
+        for i in stride(from: 0, to: owned.count, by: max(1, owned.count / 64)) {
+            for q in edit.neighbours(owned[i].0) {
+                sum += sculptLength(edit.positions[q] - edit.positions[owned[i].0])
+                count += 1
+            }
+        }
+        guard sum > 0 else { return }
+        let finer = target * count / sum
+        let goes = Int(min(12, max(1, finer * finer) * 2.5).rounded())
+        guard goes > 1 else { return }
+        for _ in 1..<goes {
+            let moves = owned.compactMap { p, _, fall in
+                edit.neighbourMean(p).map { (p, edit.positions[p] + ($0 - edit.positions[p]) * min(1, fall * w * 5)) }
+            }
+            for (p, to) in moves { edit.move(p, to: to) }
+        }
     }
 
     /// The snake hook: the surface round each frame's tip moves with it.
@@ -390,14 +489,33 @@ struct SculptBrushRun {
             }
         }
         let owned = best.map { ($0.key, $0.value.0, $0.value.1) }.filter { $0.2 > 0 }.sorted { $0.0 < $1.0 }
+        // It narrows as it goes, as a horn does, but never to where its
+        // triangles would no longer go round it.
+        let least = min(1, max(0.35, 3.5 * target / radius))
+        let narrow: Float = narrowed > least ? exp(-0.07 * length / radius) : 1
+        narrowed *= narrow
         for (p, f, fall) in owned {
-            edit.move(p, to: edit.positions[p] + move * frames[f].sign * fall)
+            let along = move * frames[f].sign / length
+            let from = edit.positions[p] - frames[f].center
+            let deep = sculptDot(from, along)
+            let side = from - along * deep
+            // A round tip: what stands further forward than a dome over the
+            // brush's middle hangs back until it does not.
+            let out = min(1, sculptLength(side) / (0.75 * radius * narrowed))
+            let over = deep + 0.57 * radius * narrowed * (1 - (1 - out * out).squareRoot())
+            let hold = min(1, max(0, over / (0.15 * radius)))
+            edit.move(p, to: edit.positions[p] + move * frames[f].sign * (fall * (1 - 0.6 * hold)) - side * ((1 - narrow) * fall))
         }
+        tip = owned.map(\.0)
         for f in frames.indices { frames[f].center += move * frames[f].sign }
         // The very tip holds still while the triangles behind it are
         // remade, or joining and easing would drag it back.
         let lead = Set(owned.filter { $0.2 >= 0.95 }.map(\.0))
-        edit.refine(edit.withRing(owned.map(\.0)), detail: target, pinned: lead)
+        // Inside the tip everything goes along together and its triangles
+        // hardly change: they are looked at every fourth step.
+        steps += 1
+        let all = steps % 4 == 0 || owned.count < 400
+        edit.refine(edit.withRing(owned.filter { all || $0.2 < 0.98 }.map(\.0)), detail: target, pinned: lead)
         reseed(edit, near: owned.map(\.0))
     }
 
@@ -442,25 +560,42 @@ struct SculptBrushRun {
             carry(&edit, by: at - previous)
             previous = at
         }
+        remake(&edit)
     }
 
     /// What each point under the brushes will carry: its share of the pull
     /// and whose frame it follows.
     mutating func pickUp(_ edit: SculptEditMesh) {
-        carried = regions(edit).map { ($0.0, $0.1, $0.2) }
+        (carriedBy, byTheSurface) = (.zero, [])
+        if stroke.brush == .grab {
+            carried = everythingInside(edit)
+        } else {
+            let (points, long) = alongTheSurface(edit)
+            (carried, byTheSurface) = (points, long)
+        }
     }
 
     /// The points picked up, moved on by `move`.
     mutating func carry(_ edit: inout SculptEditMesh, by move: SIMD3<Float>) {
         for (p, f, w) in carried { edit.move(p, to: edit.positions[p] + move * frames[f].sign * w) }
+        carriedBy += move
+        unmade += sculptLength(move)
+        // A little way stretches no triangle enough to matter, and remaking
+        // those under a wide ring takes most of a step's time.
+        if unmade >= 0.04 * radius { remake(&edit) }
+    }
+
+    /// Remakes the triangles under a grab, and what is left to at its end.
+    mutating func remake(_ edit: inout SculptEditMesh) {
+        guard unmade > 0 else { return }
+        unmade = 0
         let before = edit.positions.count
-        let lead = Set(carried.filter { $0.2 >= 0.5 }.map(\.0))
+        let lead = Set(carried.filter { $0.2 >= 0.6 }.map(\.0))
         let patch = edit.refine(edit.withRing(carried.map(\.0)), detail: target, pinned: lead)
-        guard edit.positions.count > before || carried.contains(where: { edit.deadPoint[$0.0] }) else { return }
-        // New points carry the share of the points round them.
         var share: [Int: (Int, Float)] = [:]
         share.reserveCapacity(carried.count)
         for (p, f, w) in carried where !edit.deadPoint[p] { share[p] = (f, w) }
+        // New points carry the share of the points round them.
         for p in patch where p >= before {
             let ns = edit.neighbours(p).filter { $0 < before }
             guard !ns.isEmpty else { continue }
@@ -468,7 +603,29 @@ struct SculptBrushRun {
             guard w > 0 else { continue }
             let most = ns.max { (share[$0]?.1 ?? 0) < (share[$1]?.1 ?? 0) }.flatMap { share[$0]?.0 } ?? 0
             share[p] = (most, w)
+            if ns.contains(where: byTheSurface.contains) { byTheSurface.insert(p) }
         }
-        carried = share.map { ($0.key, $0.value.0, $0.value.1) }.sorted { $0.0 < $1.0 }
+        carried = share.map { p, v in
+            (p, v.0, byTheSurface.contains(p) ? v.1 : settled(v.1, at: edit.positions[p], frames[v.0]))
+        }.filter { $0.2 > 0 }.sorted { $0.0 < $1.0 }
+    }
+
+    /// The share a point now at `at` must have had to be there. Remaking the
+    /// triangles moves points a little, and a point left with the share of
+    /// where it was goes on too fast or too slow from then on, which grows
+    /// into a lump the further it is pulled. `was` is near enough to begin
+    /// from; it is kept where the answer is not clear.
+    private func settled(_ was: Float, at: SIMD3<Float>, _ frame: Frame) -> Float {
+        let pull = carriedBy * frame.sign
+        func off(_ w: Float) -> Float { w - stroke.falloff.weight(sculptLength(at - pull * w - frame.center) / radius) }
+        var w = was
+        for _ in 0..<3 {
+            let here = off(w)
+            if abs(here) < 1e-4 { break }
+            let slope = (off(w + 0.01) - here) / 0.01
+            guard slope > 0.3 else { return was }
+            w = max(0, min(1, w - here / slope))
+        }
+        return abs(w - was) < 0.15 ? w : was
     }
 }

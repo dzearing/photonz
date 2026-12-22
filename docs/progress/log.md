@@ -2,6 +2,16 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-22: sculpting slice 5, the wider brush set (go loop)
+
+- Eight more brushes, in the bar's five groups rather than eight more buttons: Clay Layers, Clay Strips, Groove, Chisel, Rake, Polish, Trim, Grab Connected. A button wears the brush last used, press and hold lists the rest, Shift and the group's letter steps through. Each has its own drawn mark. Agents get all of them in `stroke`; recipe and a new brief (`garden-idol-carved`).
+- **A brush no longer coarsens a surface.** A wide brush over fine carving used to join its triangles down to its own size and wipe the lines out (62,890 to 23,602 in one Grab, since slice 2). Smooth had been leaning on that, so it now goes further on fine triangles.
+- Pull narrows to a round tip and settles its outline; Grab takes both sides of a thin part. No corner under 15 degrees however strokes cross (3 before).
+- Perf, release build, real window, 500k triangles: 120 pictures a second with every brush; slowest catch-up Pull 20 ms (was 281), Grab 47 (was 330: queued moves were laid back to back with nothing shown between). The 2D composite path is not touched.
+- Balls skinned finer than their grid allows now say the detail they got, and point to Remesh.
+- Gotcha: `swift build` and a release build share one lock on `.build`, so tests queue behind the probe build.
+- Next: slice 6, masks, extract, cut, stamp, insert; 7, the showcase. Audit: `queue/audits/2026-12-22-sculpt-brush-set.json`.
+
 ## 2026-12-22: sculpting slice 4, by hand in the modelling view (go loop)
 
 - K opens a sculpting bar in place of the modelling one: Balls, nine brushes, Done. Balls are dragged out of balls and mirrored, Return makes the skin, Shift smooths, Option inverts, [ and ] size the brush. Mock first: `pages/modeler.html`, "Sculpting". Design and gotchas: `docs/design/modeler.md`, "Sculpts".

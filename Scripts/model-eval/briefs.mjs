@@ -972,6 +972,28 @@ export const briefs = [
     },
   },
   {
+    id: 'garden-idol-carved',
+    nouns: ['idol'],
+    ask: 'Sculpt a garden idol: one solid stone head about 30 cm tall and 20 cm across (x), standing on the ground on a neck. Lay thick flat slabs of clay on it for a heavy brow and two cheeks, cut a wide mouth as a flat floored channel across the front (+z), a fine sharp line under each brow for the eyes, and comb the top and back of the head with side by side lines for hair. The same on its left and right.',
+    measure(parts) {
+      const holder = parts.find(p => (p.body.sculpts || []).length) || null;
+      const s = holder ? { ...holder.body.sculpts[0], bounds: holder.body.bounds } : null;
+      const ext = s ? [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]) : null;
+      return {
+        error: ext ? rel(ext[1], 0.3) : null,
+        checks: [
+          { name: 'worked with a brush for each thing asked', pass: !!s && (s.strokes || 0) >= 5, detail: s ? `${s.strokes || 0} strokes, ${s.triangles} triangles` : 'no sculpt' },
+          { name: 'one closed skin', pass: !!s && s.closed && s.volume > 0, detail: s ? `closed ${s.closed}` : 'no sculpt' },
+          { name: 'even triangles after the strokes', pass: !!s && (s.smallestAngle ?? 0) >= 10, detail: s ? `smallest angle ${s.smallestAngle}, edges ${(s.edges || []).join(' / ')}` : '-' },
+          { name: 'about 30 cm tall', pass: !!ext && rel(ext[1], 0.3) <= 0.12, detail: ext ? `${(ext[1] * 100).toFixed(1)} cm` : '-' },
+          { name: 'about 20 cm across', pass: !!ext && rel(ext[0], 0.2) <= 0.2, detail: ext ? `${(ext[0] * 100).toFixed(1)} cm` : '-' },
+          { name: 'stands on the ground', pass: !!s && Math.abs(s.bounds.min[1]) <= 0.015, detail: s ? `lowest y ${s.bounds.min[1]}` : '-' },
+          { name: 'the same left and right', pass: !!s && Math.abs(s.bounds.min[0] + s.bounds.max[0]) <= 0.02, detail: s ? `x ${s.bounds.min[0]} to ${s.bounds.max[0]}` : '-' },
+        ],
+      };
+    },
+  },
+  {
     id: 'toy-mushroom-remeshed',
     nouns: ['mushroom'],
     ask: 'Make a toy mushroom as ONE piece I can keep sculpting: a straight round stem 6 cm across and 10 cm tall with a flat bottom standing on the ground, and a soft domed cap about 16 cm across sitting on top of it, the stem and the cap joined into one surface with nothing left buried inside. Then press a groove all the way round the stem just under the cap.',

@@ -24,6 +24,12 @@ struct SculptEditMesh {
     /// Every point a refine has worked on this stroke, for the last mend.
     var touched: [Int] = []
     private var isTouched: [Bool]
+    /// How long the edges round each point were when this stroke first came
+    /// to it; 0 where it has not been. A brush adds triangles where it needs
+    /// them and never takes away finer ones: a wide brush over fine carving
+    /// would wipe it out.
+    private var grain: [Float]
+    private var grained: [Int] = []
     /// What has moved or been remade since a view last took it; nil when
     /// nobody is watching (an agent's stroke).
     var log: SculptChangeLog?
@@ -39,6 +45,7 @@ struct SculptEditMesh {
         deadTriangle = [Bool](repeating: false, count: m.triangles.count)
         deadPoint = [Bool](repeating: false, count: m.positions.count)
         isTouched = deadPoint
+        grain = [Float](repeating: 0, count: m.positions.count)
         var counts = [Int](repeating: 0, count: m.positions.count)
         for t in m.triangles {
             counts[Int(t.x)] += 1
@@ -111,6 +118,36 @@ struct SculptEditMesh {
     mutating func startStroke() {
         for p in touched { isTouched[p] = false }
         touched = []
+        for p in grained { grain[p] = 0 }
+        grained = []
+    }
+
+    /// Reads how fine the surface is at the points the stroke is new to.
+    private mutating func readGrain(_ points: [Int]) {
+        for p in points where grain[p] == 0 && !deadPoint[p] {
+            var sum: Float = 0
+            // Each neighbour stands in two of the triangles round the point.
+            for t in around[p] {
+                let tri = triangles[Int(t)]
+                for q in [Int(tri.x), Int(tri.y), Int(tri.z)] where q != p { sum += sculptLength(positions[q] - positions[p]) }
+            }
+            grain[p] = max(sum / Float(max(2 * around[p].count, 1)), .leastNormalMagnitude)
+            grained.append(p)
+        }
+    }
+
+    /// Whether the surface at `p` was already clearly finer than `detail`.
+    @inline(__always)
+    private func isFiner(_ p: Int, than detail: Float) -> Bool { grain[p] > 0 && grain[p] < detail * 0.75 }
+
+    /// The length under which the edge is joined: `short`, but on a surface
+    /// this fine or finer already only what the stroke itself crowded. Its
+    /// triangles are never all alike, and a wide brush set down on them would
+    /// begin by joining thousands that were well as they were.
+    @inline(__always)
+    private func joins(_ a: Int, _ b: Int, short: Float) -> Float {
+        let ga = grain[a] > 0 ? grain[a] : .infinity, gb = grain[b] > 0 ? grain[b] : .infinity
+        return min(short, min(ga, gb) * 0.55)
     }
 
     // MARK: Reading
@@ -253,6 +290,9 @@ struct SculptEditMesh {
         positions.append((positions[a] + positions[b]) * 0.5)
         deadPoint.append(false)
         around.append([])
+        let ga = grain[a], gb = grain[b]
+        grain.append(ga == 0 ? gb : gb == 0 ? ga : min(ga, gb))
+        if grain[m] > 0 { grained.append(m) }
         for t in both {
             // Read the triangle as u -> v -> w with {u, v} = {a, b}.
             let (u, v): (Int, Int) = reading(t, from: a, to: b) != nil ? (a, b) : (b, a)
@@ -391,6 +431,7 @@ struct SculptEditMesh {
         var patch = points.filter { !deadPoint[$0] }
         scratch.patch.start(positions.count)
         for p in patch { _ = scratch.patch.mark(p) }
+        readGrain(patch)
         // Every edge with an end in the patch, once: a closed surface walks
         // each edge once each way, so the way that climbs in number is taken.
         func edges(where wanted: (Float) -> Bool) -> [(Int, Int, Float)] {
@@ -435,7 +476,7 @@ struct SculptEditMesh {
             if todo.isEmpty { break }
             var joined = false
             for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
-                guard sculptLength(positions[b] - positions[a]) < short, !sharing(a, b).isEmpty else { continue }
+                guard sculptLength(positions[b] - positions[a]) < joins(a, b, short: short), !sharing(a, b).isEmpty else { continue }
                 if let keeps {
                     let (stays, goes) = keeps(positions[a]) <= keeps(positions[b]) ? (a, b) : (b, a)
                     if !pinned.contains(goes), collapse(goes, into: stays, to: positions[stays], longest: long) { joined = true }
@@ -476,7 +517,7 @@ struct SculptEditMesh {
         // surface only, so the shape stays and the spacing evens out.
         for _ in 0..<(ease || easeAlong != nil ? 2 : 0) {
             var moves: [(Int, SIMD3<Float>)] = []
-            for p in patch where !deadPoint[p] && !pinned.contains(p) {
+            for p in patch where !deadPoint[p] && !pinned.contains(p) && !isFiner(p, than: detail) {
                 guard let mid = neighbourMean(p) else { continue }
                 let n = normal(at: p)
                 var step = mid - positions[p]
@@ -519,14 +560,14 @@ struct SculptEditMesh {
             var joined = false
             for p in near.sorted() where !deadPoint[p] {
                 for q in neighbours(p) where !deadPoint[q] && !deadPoint[p] {
-                    if sculptLength(positions[q] - positions[p]) < half, join(p, q, pinned: [], longest: detail * 4 / 3) != nil {
+                    if sculptLength(positions[q] - positions[p]) < joins(p, q, short: half), join(p, q, pinned: [], longest: detail * 4 / 3) != nil {
                         joined = true
                     }
                 }
             }
             if !joined { break }
         }
-        for _ in 0..<8 {
+        for round in 0..<14 {
             var mended = false
             for p in near.sorted() where !deadPoint[p] && around[p].count == 3 {
                 let ns = neighbours(p).sorted { sculptLength(positions[$0] - positions[p]) < sculptLength(positions[$1] - positions[p]) }
@@ -551,8 +592,46 @@ struct SculptEditMesh {
             // A thin triangle is worse than a long edge: the last mend may
             // join up to the ceiling.
             let reach = ceiling.isFinite ? max(detail * 2, ceiling * 1.4) : detail * 2
-            if !tidy(bad.sorted(), detail: detail, pinned: [], rounds: 1, longest: reach) && !mended { break }
+            let tidied = tidy(bad.sorted(), detail: detail, pinned: [], rounds: 1, longest: reach)
+            // On the wall of a deep groove every flip and join can be
+            // refused, each folding the surface over. Those few corners give
+            // way toward their neighbours until one is allowed.
+            if (!tidied && !mended) || round >= 2 {
+                // Joining at either end can be allowed where the middle is not.
+                for p in bad.sorted() where !deadPoint[p] {
+                    for t in around[p] where !deadTriangle[Int(t)] && isThin(Int(t), 15) {
+                        let c = corners(Int(t))
+                        let edges = [c[0].opposite, c[1].opposite]
+                        if edges.contains(where: { a, b in
+                            collapse(a, into: b, to: positions[b], longest: reach) || collapse(b, into: a, to: positions[a], longest: reach)
+                        }) { break }
+                    }
+                }
+                for p in bad.sorted() where !deadPoint[p] {
+                    let ns = neighbours(p)
+                    let middle = ns.reduce(SIMD3<Float>.zero) { $0 + positions[$1] } / Float(max(ns.count, 1))
+                    move(p, to: positions[p] + (middle - positions[p]) * 0.4)
+                }
+            }
         }
+    }
+
+    /// Evens the lumps a pull leaves in the surface it made. The points past
+    /// `count` are the ones this stroke added; each split puts one on a
+    /// straight edge and each join on a middle, a little under the curve they
+    /// stand for, which shows as facets. They and the points joined to them
+    /// (and the pull's `tip`) are eased in, then out by as much (Taubin's
+    /// way), so the lumps go and the shape neither thins nor shrinks.
+    mutating func settle(newerThan count: Int, tip: [Int] = [], rounds: Int = 10) {
+        let made = Array(Set(touched.filter { $0 >= count } + tip)).filter { !deadPoint[$0] }
+        guard !made.isEmpty else { return }
+        let patch = withRing(withRing(made))
+        for k in 0..<(rounds * 2) {
+            let by: Float = k % 2 == 0 ? 0.5 : -0.52
+            let moves = patch.compactMap { p in neighbourMean(p).map { (p, positions[p] + ($0 - positions[p]) * by) } }
+            for (p, to) in moves { move(p, to: to) }
+        }
+        touch(patch)
     }
 
     /// The wider of the two corners facing the edge a b.

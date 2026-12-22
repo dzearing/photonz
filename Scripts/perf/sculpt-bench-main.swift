@@ -42,6 +42,21 @@ func ms(_ w: () throws -> Void) rethrows -> Double {
         let q = out.quality
         print("quality: closed \(q.closed) smallest \(q.smallestAngle) edges \(q.shortestEdge / detail)..\(q.longestEdge / detail) x detail")
         let path = (0..<40).map { k -> Vec3 in let a = Double(k) * 0.01; return Vec3(0.2 * sin(a), 0.25, 0.2 * cos(a)) }
+        for (r, b) in [(0.02, SculptBrush.snakeHook), (0.03, .snakeHook), (0.03, .grab), (0.03, .clayLayers), (0.03, .rake), (0.03, .crease), (0.06, .grab), (0.06, .clayLayers), (0.06, .smooth)] {
+            let start = b.drags ? [path[0], path[0] + Vec3(0, 0, r * 0.1)] : [path[0]]
+            let whole = b.drags ? (0...20).map { path[0] + Vec3(0, 0, r * 0.1 * Double($0)) } : Array(path[0...20])
+            func go(_ p: [Vec3]) throws -> Double {
+                var edit = SculptEditMesh(out)
+                edit.ceiling = Float(detail) * 1.5
+                let stroke = SculptStroke(brush: b, path: p, radius: r, strength: 0.6, symmetry: [])
+                var run = SculptBrushRun(stroke: stroke, target: Float(r / b.fineness))
+                run.setFrames(edit, at: SIMD3(Float(p[0].x), Float(p[0].y), Float(p[0].z)), reach: Float(r))
+                return ms { if b.carries { run.grab(&edit) } else { run.dabs(&edit) } }
+            }
+            let one = try go(start), many = try go(whole)
+            let n = Double(SculptBrushRun(stroke: SculptStroke(brush: b, path: whole, radius: r), target: Float(detail)).samples(spacing: Float(r) * (b.drags ? 0.1 : 0.2)).count)
+            print("\(b.rawValue) r \(r): first \(String(format: "%.1f", one)) ms, then \(String(format: "%.2f", (many - one) / (n - (b.drags ? 2 : 1)))) ms a step")
+        }
         for _ in 0..<2 {
             let one = try ms { _ = try out.stroked(SculptStroke(brush: .draw, path: [path[0]], radius: 0.02, symmetry: []), detail: detail) }
             let many = try ms { _ = try out.stroked(SculptStroke(brush: .draw, path: path, radius: 0.02, symmetry: []), detail: detail) }

@@ -75,6 +75,8 @@ public final class SculptLive {
     private var pointer: SIMD3<Float> = .zero
     private var pressure: Float = 1
     private var dabs = 0
+    /// How many points there were when the stroke began.
+    private var began = 0
 
     public init(_ mesh: SculptMesh, detail: Double) {
         edit = SculptEditMesh(mesh)
@@ -111,7 +113,7 @@ public final class SculptLive {
         guard stroke.radius > 0, stroke.radius.isFinite else { throw SculptError("a brush's radius is above 0") }
         var stroke = stroke
         stroke.path = [at]
-        let target = Float(stroke.detail ?? min(detail, stroke.radius / 4))
+        let target = Float(stroke.detail ?? min(detail, stroke.radius / (stroke.brush.fineness / 2)))
         guard target > 0, target.isFinite else { throw SculptError("detail is above 0") }
         edit.ceiling = max(Float(detail), target) * 1.5
         edit.startStroke()
@@ -119,7 +121,8 @@ public final class SculptLive {
         var brush = SculptBrushRun(stroke: stroke, target: target)
         brush.setFrames(edit, at: start, reach: max(Float(stroke.radius), target * 3))
         guard !brush.frames.isEmpty else { throw SculptError("the brush is off the sculpt") }
-        if stroke.brush == .grab { brush.pickUp(edit) }
+        if stroke.brush.carries { brush.pickUp(edit) }
+        began = edit.positions.count
         run = brush
         (last, pointer) = (start, start)
         self.pressure = Float(max(0, min(1, pressure)))
@@ -128,25 +131,35 @@ public final class SculptLive {
 
     /// The pointer is at `to` now: a point on the surface, or for a brush
     /// that drags, where the surface it holds is pulled to. Lays the dabs
-    /// between, and says how many.
+    /// between, and says how many. With `until` (a `DispatchTime` in
+    /// nanoseconds) it stops there, part of the way: `isBehind` then, and
+    /// the same move again goes on from where it got to.
     @discardableResult
-    public func move(to: Vec3, pressure said: Double = 1) -> Int {
+    public func move(to: Vec3, pressure said: Double = 1, until: UInt64 = .max) -> Int {
         guard var brush = run else { return 0 }
         run = nil
         defer { run = brush }
         let to = Self.float(to), pen = Float(max(0, min(1, said)))
         let spacing = brush.spacing
         pointer = to
+        isBehind = false
         var laid = 0
+        func isLate() -> Bool { until != .max && DispatchTime.now().uptimeNanoseconds >= until }
         // A brush that drags follows the pointer all the way; one that
         // paints lays a dab each time it has gone a spacing further.
         if brush.stroke.brush.drags {
             let total = to - last
             let n = Int((sculptLength(total) / spacing).rounded(.up))
             guard n > 0 else { return 0 }
-            for _ in 0..<n {
-                if brush.stroke.brush == .grab { brush.carry(&edit, by: total / Float(n)) } else { brush.pull(&edit, by: total / Float(n)) }
+            for k in 1...n {
+                if brush.stroke.brush.carries { brush.carry(&edit, by: total / Float(n)) } else { brush.pull(&edit, by: total / Float(n)) }
                 laid += 1
+                if k < n, isLate() {
+                    isBehind = true
+                    last += total * (Float(k) / Float(n))
+                    dabs += laid
+                    return laid
+                }
             }
             last = to
         } else {
@@ -159,11 +172,18 @@ public final class SculptLive {
                 brush.dab(&edit, at: last, ahead: step, pressure: pressure, share: spacing / brush.radius)
                 last += step
                 laid += 1
+                if far >= spacing * 2, isLate() {
+                    isBehind = true
+                    break
+                }
             }
         }
         dabs += laid
         return laid
     }
+
+    /// The last move ran out of time before it got there.
+    public private(set) var isBehind = false
 
     /// The brush is lifted and set down at `to` in the same stroke: nothing
     /// is laid between.
@@ -185,6 +205,8 @@ public final class SculptLive {
             dabs += 1
         }
         guard dabs > 0 else { return false }
+        if brush.stroke.brush.carries { brush.remake(&edit) }
+        if brush.stroke.brush.drags { edit.settle(newerThan: began, tip: brush.tip) }
         edit.mendTouched(detail: brush.target, everywhere: false)
         guard edit.isSoundWhereTouched else { throw SculptError("the stroke tore the surface; try a smaller brush or a shorter pull") }
         return true

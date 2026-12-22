@@ -134,13 +134,15 @@ struct SculptSketchTests {
 
     // MARK: The tools
 
-    @Test("Every tool is in one group, with a letter of its own")
+    @Test("Every tool is in one group, and every group is a letter away")
     func letters() {
-        #expect(SculptTool.groups.flatMap { $0 } == SculptTool.allCases)
-        #expect(Set(SculptTool.allCases.map(\.letter)).count == SculptTool.allCases.count)
+        #expect(SculptGroup.allCases.flatMap(\.tools) == SculptTool.allCases)
+        let letters = SculptTool.allCases.compactMap(\.letter)
+        #expect(Set(letters).count == letters.count)
+        #expect(SculptGroup.allCases.allSatisfy { $0.tools.contains { $0.letter != nil } })
         #expect(Set(SculptTool.allCases.compactMap(\.brush)) == Set(SculptBrush.allCases))
         #expect(SculptTool.tool(forLetter: "K") == .pull && SculptTool.tool(forLetter: "z") == nil)
-        for tool in SculptTool.allCases { #expect(tool.title.count <= 12 && tool.detail.count <= 40, "\(tool)") }
+        for tool in SculptTool.allCases { #expect(tool.title.count <= 14 && tool.detail.count <= 40, "\(tool)") }
     }
 
     @Test("Each brush keeps its own size; Shift smooths at the hand's size; Option turns it round")

@@ -117,7 +117,8 @@ public struct SculptSkeleton: Hashable, Codable, Sendable {
     /// `suggestedDetail`).
     public func skin(detail: Double? = nil) throws -> SculptMesh { try skinned(detail: detail).mesh }
 
-    /// The skin and the detail it was made at: finer than asked when the
+    /// The skin and the detail it was made at: coarser than asked past the
+    /// most points a skin is worked out from, and finer when the
     /// skin did not close at that detail (a ball barely bigger than a
     /// triangle), up to three times, and refused in a sentence after that.
     public func skinned(detail: Double? = nil) throws -> (mesh: SculptMesh, detail: Double) {
@@ -126,8 +127,8 @@ public struct SculptSkeleton: Hashable, Codable, Sendable {
         guard d > 0, d.isFinite else { throw SculptError("detail needs to be above 0") }
         let field = SculptField(pieces: checked.pieces)
         for _ in 0..<4 {
-            let m = try SculptSkinMesher(field: field, detail: d).mesh()
-            if m.quality.closed { return (m, d) }
+            let (m, made) = try SculptSkinMesher(field: field, detail: d).mesh()
+            if m.quality.closed { return (m, made) }
             d *= 0.75
         }
         throw SculptError("the skin would not close: a ball is too small for this detail; make it bigger or say a finer detail")
