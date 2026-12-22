@@ -375,8 +375,9 @@ struct SparksEffectTests {
 
     @Test func aPieceInAFlatGroupShedsFromWhereItStands() throws {
         let trail = LayerEffect.sparks(SparksEffect(kind: .burst, fires: .times, timesMS: [1000]))
-        let (document, _, _) = Self.grouped { $1.style.effects = [trail] }
-        var alone = Layer(name: "card", content: .annotation(AnnotationContent(shape: .rectangle, colorHex: "#FFFFFF")),
+        let (document, _, child) = Self.grouped { $1.style.effects = [trail] }
+        // The same id, as a piece's id picks which way its sparks fly.
+        var alone = Layer(id: child, name: "card", content: .annotation(AnnotationContent(shape: .rectangle, colorHex: "#FFFFFF")),
                           frame: CGRect(x: 500, y: 400, width: 100, height: 100))
         alone.time = LayerTime(inMS: 0, outMS: 10_000)
         alone.style.effects = [trail]
