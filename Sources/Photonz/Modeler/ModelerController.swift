@@ -72,6 +72,8 @@ final class ModelerController {
     /// Set Hinge under way on a part or group: the next two clicks in the
     /// viewport on its edges hinge it (`ModelerController+Hinge.swift`).
     var hingeSetting: ModelerHingeSetting?
+    /// The Sculpt tool's balls and brushes (`ModelerSculpting.swift`).
+    @ObservationIgnored private(set) lazy var sculpting = ModelerSculpting(controller: self)
 
     init(editor: EditorState, layerID: UUID?, body: ModelerBody, guides: [ModelerGuide] = [], colorHex: String,
          settings: ModelerViewSettings) {
@@ -124,6 +126,7 @@ final class ModelerController {
         }
         if session.guides != keptGuides { keepGuides() }
         syncSurroundings()
+        sculpting.follow()
         revision &+= 1
         refreshTitles()
         refreshPickFacts()
@@ -705,12 +708,16 @@ final class ModelerController {
 
     func setTool(_ tool: ModelerTool) {
         if positioningPattern, tool != .select { setPositioningPattern(false) }
+        let was = session.tool
+        if was == .sculpt, tool != .sculpt { sculpting.ended() }
         change { $0.setTool(tool) }
+        if was != .sculpt, tool == .sculpt { sculpting.began() }
     }
 
     /// Keys 1, 2, 3, the viewport header and Model ▸ Pick:
     /// Select in hand, picking only `mode` (nil: an edge, else a face).
     func setPickMode(_ mode: ModelerPickKind?) {
+        if session.tool == .sculpt { setTool(.select) }
         change {
             if $0.tool != .select { $0.setTool(.select) }
             $0.setPickMode(mode)
@@ -984,6 +991,10 @@ final class ModelerController {
     var canRedoHeld: Bool { layerID == nil && !heldRedo.isEmpty }
 
     func undoHeld() -> Bool {
+        // A stroke under the button is given up; one still landing lands, to
+        // be what is undone.
+        if sculpting.cancel() { return true }
+        sculpting.finish()
         guard canUndoHeld, let steps = heldUndo.popLast() else { return false }
         heldRedo.append(heldSteps)
         holdAgain(steps)
@@ -1148,6 +1159,8 @@ final class ModelerController {
             editor?.run(.modelerFrameAll)
             return true
         }
+        // Sculpting has letters of its own; Space goes on to Select.
+        if session.tool == .sculpt, sculpting.key(event) { return true }
         if session.draft == nil, !session.cageCommandUnderWay, session.cagePick != nil, let command = Self.cageKey(event, flags),
            session.cageCommand(command) != nil {
             runCage(command)
@@ -1307,12 +1320,14 @@ extension EditorState {
     /// Back to the canvas, with what was modelled picked.
     func closeModeler() {
         guard let modeler else { return }
+        modeler.sculpting.finish()
         modeler.keepCamera()
         let made = modeler.layerID
         pictureBarLeaving = false
         pictureBarFaded = false
         modelerBarArrival = nil
         self.modeler = nil
+        modelBegunHere = nil
         if let made, document?.layer(id: made) != nil { selectedLayerID = made }
     }
 }

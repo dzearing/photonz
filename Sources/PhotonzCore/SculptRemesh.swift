@@ -19,6 +19,10 @@ import Foundation
 // 3. Even it out: flips that grow the thinnest corners, points slid toward
 //    the middle of their neighbours along the surface and put back on the
 //    triangles it was made from.
+// 4. Round what was sharp. A point near a hard edge goes back onto one face
+//    or the other, never onto the edge, so the edge zigzags between them:
+//    the points beside a sharp bend are smoothed until it runs even, which
+//    rounds it by about a triangle.
 //
 // The grid is never stored whole: only the rays that hit something and the
 // cells the surface passes through, so its cost follows the surface's area.
@@ -98,6 +102,9 @@ enum SculptRemesher {
             lap("relax")
         }
         mesh.flipThin()
+        mesh.roundSharp()
+        mesh.flipThin()
+        lap("round")
         return mesh.sculptMesh
     }
 
@@ -634,6 +641,54 @@ enum SculptRemesher {
 }
 
 extension SculptEvenMesh {
+    /// Smooths the points beside a sharp bend, and only those.
+    mutating func roundSharp() {
+        let n = positions.count
+        var normals = [Vec3](repeating: .zero, count: n)
+        var faces: [Vec3] = []
+        faces.reserveCapacity(triangles.count)
+        for t in triangles {
+            let cross = normal(t.x, t.y, t.z)
+            faces.append(cross * (1 / max(cross.length, 1e-30)))
+            for v in [t.x, t.y, t.z] { normals[Int(v)] = normals[Int(v)] + cross }
+        }
+        for v in 0..<n { normals[v] = normals[v] * (1 / max(normals[v].length, 1e-30)) }
+        // About 23 degrees off the point's own way: more than any ball the
+        // detail suits bends across one triangle.
+        var sharp = [Bool](repeating: false, count: n)
+        for (k, t) in triangles.enumerated() {
+            for v in [t.x, t.y, t.z] where faces[k].dot(normals[Int(v)]) < 0.92 { sharp[Int(v)] = true }
+        }
+        // And the points round them, so the rounding fades into the face.
+        var near = sharp
+        for t in triangles where sharp[Int(t.x)] || sharp[Int(t.y)] || sharp[Int(t.z)] {
+            (near[Int(t.x)], near[Int(t.y)], near[Int(t.z)]) = (true, true, true)
+        }
+        let touched = triangles.filter { near[Int($0.x)] || near[Int($0.y)] || near[Int($0.z)] }
+        guard !touched.isEmpty else { return }
+        // In and then most of the way out again, so what is thin (a horn's
+        // tip) is evened without shrinking. More passes than this start to
+        // grow slow waves along a long edge instead.
+        for pass in 0..<12 {
+            let step = pass % 2 == 0 ? 0.6 : -0.5
+            var sum = [Vec3](repeating: .zero, count: n)
+            var count = [Double](repeating: 0, count: n)
+            for t in touched {
+                let a = Int(t.x), b = Int(t.y), c = Int(t.z)
+                let pa = positions[a], pb = positions[b], pc = positions[c]
+                sum[a] = sum[a] + pb + pc
+                sum[b] = sum[b] + pc + pa
+                sum[c] = sum[c] + pa + pb
+                count[a] += 2
+                count[b] += 2
+                count[c] += 2
+            }
+            for v in 0..<n where near[v] && count[v] > 0 {
+                positions[v] = positions[v] * (1 - step) + sum[v] * (step / count[v])
+            }
+        }
+    }
+
     /// Each point slid toward the middle of its neighbours along the surface
     /// the mesh itself makes there, then put back on the triangles `near`
     /// holds. The points are put back in parallel.

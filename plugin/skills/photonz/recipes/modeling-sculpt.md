@@ -1,13 +1,12 @@
 # Sculpting organic forms
 
-Creatures, hands, gourds, a vase with a belly: anything soft and grown
-rather than built. Rough it out as a **skeleton of balls**, then sculpt
+Creatures, hands, gourds: anything soft and grown rather than built. Rough it out as a **skeleton of balls**, then sculpt
 detail into the skin with **brushes**. A sculpt is one more thing in the body,
 so it sits in a `part` beside hard parts and takes `material` like any other.
 
 ## Skeleton to skin
 
-One step makes the skin, closed and evenly meshed, at once:
+One step makes the skin:
 
 ```json
 {"layer": "L", "part": "Creature", "steps": [{"skeleton": [
@@ -44,7 +43,7 @@ long or a head too small is a ball to move or resize, not a new sculpt.
 
 ## Brushes
 
-Once the skin is right, stroke brushes along it, one step each:
+Then stroke brushes along the skin, one step each:
 
 ```json
 {"stroke": "draw", "path": [[0, 0.55, 0.12], [0, 0.57, 0.2], [0, 0.54, 0.27]],
@@ -64,8 +63,7 @@ Once the skin is right, stroke brushes along it, one step each:
 - **Mirrored across x = 0** unless `"symmetry"` says `none` (or `y`, `z`,
   a list); stroke one side.
 - The surface adds triangles under the brush as it stretches (`detail`,
-  the sculpt's or a quarter of the radius unsaid), so pull as far as you
-  like. Smaller brushes make finer triangles.
+  the sculpt's or a quarter of the radius unsaid): pull as far as you like.
 - `falloff` `smooth` (unsaid), `sharp` or `flat`; `pressure` one 0 to 1 a
   path point, to taper a stroke.
 - After a stroke the skeleton cannot be reskinned (it would throw the
@@ -83,5 +81,10 @@ closed, evenly meshed sculpt, as a voxel remesh does:
 - **Pieces join**: overlapping sculpts, or a hard box pushed into a soft
   body in the same part, become one surface; buried parts go.
 - **Evens a worn sculpt** after many strokes (the skeleton goes).
-- `detail` unsaid: the finest sculpt's, else about 40,000 triangles.
-  Closed solids only.
+- `detail` unsaid: the finest sculpt's. Closed solids only.
+
+## In the person's view
+
+Leave a tool in their hand (modelling view open): `modeler_brush` `brush`
+`balls`, or a brush above (`pull` is `snakeHook`). `modeler_make_skin`
+skins their balls, `modeler_remesh` `detail` remeshes.

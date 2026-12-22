@@ -342,6 +342,9 @@ public enum AppCommandID: String, CaseIterable, Hashable, Sendable {
     case modelerSoftenEdge = "modeler_soften_edge"
     case modelerShell = "modeler_shell"
     case modelerThicken = "modeler_thicken"
+    case modelerBrush = "modeler_brush"
+    case modelerMakeSkin = "modeler_make_skin"
+    case modelerRemesh = "modeler_remesh"
     case modelerSolidFromSections = "modeler_solid_from_sections"
     case modelerKeepSectionHeight = "modeler_keep_section_height"
     case modelerRemoveTrim = "modeler_remove_trim"
@@ -1311,6 +1314,19 @@ public enum AppCommandTable {
                  options: [.init("thickness", .amount(minimum: -1000, maximum: 1000),
                                  "Metres, inward, or outward when below 0; 0 takes it off. Left out, one that fits shows until another is typed, or Return or a click lands it.")],
                  also: ["Thickness", "Give Thickness", "Solidify", "Sheet Thickness"]),
+            // Sculpting (`SculptDesk.swift`): the balls or a brush taken up,
+            // the balls put down for a brush, and everything made one skin.
+            make(.modelerBrush, "Brush", "Model > Sculpt", .edit, needs: modelingView,
+                 options: [.init("brush", .choice(SculptTool.allCases.map(\.rawValue)),
+                                 "What to take up: balls draws a skeleton, the rest are brushes. To make strokes without a pointer, use model_solid's stroke.",
+                                 required: true)],
+                 also: SculptTool.allCases.map(\.title) + ["Sculpting Brush", "Clay Brush", "Snake Hook", "ZSpheres", "Skeleton"]),
+            make(.modelerMakeSkin, "Make Skin", "Model > Sculpt", .edit, needs: "balls drawn with the Balls tool",
+                 also: ["Skin the Balls", "Adaptive Skin"]),
+            make(.modelerRemesh, "Remesh", "Model > Sculpt", .edit, needs: "something solid in the part being worked on",
+                 options: [.init("detail", .amount(minimum: 0, maximum: 1000),
+                                 "The new triangles' size, metres. Left out, the sculpt's own.")],
+                 also: ["Make Sculpt", "Dynamesh", "Voxel Remesh", "Even Triangles"]),
             make(.modelerSolidFromSections, "Solid from Sections", "Model > Surfaces", .edit,
                  needs: "two or more closed drawn curves picked in order",
                  also: ["Solid Loft", "Loft with Ends", "Cap Ends", "Fill Ends"]),

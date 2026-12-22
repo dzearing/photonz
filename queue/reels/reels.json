@@ -1,5 +1,50 @@
 [
   {
+    "file": "2026-12-22-sculpt-by-hand-2-pull-the-ears-carve-the-face-draft-1.mp4",
+    "title": "Sculpt by hand 2: pull the ears, carve the face (draft 1)",
+    "added": "2026-12-22T10:29:35.586Z",
+    "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+    "madeOn": "0.x Next, probe release build 2026-12-22",
+    "kind": "sample",
+    "notes": "Real recording, played 2.15 times as fast. Pull for ears, Draw with Option digs the eye sockets, Inflate for eyes and nose, Crease for nostrils, mouth and toes, Clay on the body, Shift smooths. Known: pulled ears show small facets close up."
+  },
+  {
+    "file": "2026-12-22-sculpt-by-hand-1-a-lamb-from-fifteen-balls-then-make-skin-dr.mp4",
+    "title": "Sculpt by hand 1: a lamb from fifteen balls, then Make Skin (draft 1)",
+    "added": "2026-12-22T10:29:33.896Z",
+    "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+    "madeOn": "0.x Next, probe release build 2026-12-22",
+    "kind": "sample",
+    "notes": "Real recording of the modelling view with the pointer, played 1.7 times as fast. Balls dragged out of balls, legs mirrored, rims dragged to size, Return makes the skin."
+  },
+  {
+    "file": "2026-12-22-sculpt-a-hard-block-and-a-soft-ball-remeshed-into-one-then-h.mp4",
+    "title": "Sculpt: a hard block and a soft ball remeshed into one, then horns pulled out",
+    "added": "2026-12-22T07:42:27.026Z",
+    "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+    "madeOn": "working tree on main 73052d239 + slice 3, Photonz Probe",
+    "kind": "sample",
+    "notes": "Real modelling view, 9.6 s, driven by an agent: at 1.7 s Remesh makes the box and ball one surface (the box's hard edges soften), then four snake hook strokes grow the horns and a crease makes the mouth"
+  },
+  {
+    "file": "2026-12-22-leaves-in-a-breeze-draft-1.mp4",
+    "title": "Leaves in a breeze (draft 1)",
+    "added": "2026-12-22T00:55:26.328Z",
+    "task": "foliage-and-water-in-a-model-trees-shrubs-grass",
+    "madeOn": "main + uncommitted sway, real-light tracer test render",
+    "kind": "sample",
+    "notes": "Held shot, 4 s: oak and birch against a low sun with tall grass in front; watch crowns lean with gusts, leaves flutter, the lawn roll, feet planted"
+  },
+  {
+    "file": "2026-12-21-water-a-breeze-over-a-pool-draft-1.mp4",
+    "title": "Water: a breeze over a pool (draft 1)",
+    "added": "2026-12-21T22:16:56.945Z",
+    "task": "foliage-and-water-in-a-model-trees-shrubs-grass",
+    "madeOn": "64e03afc6, real-light trace (render test)",
+    "kind": "sample",
+    "notes": "Three seconds at wind 0.3: watch the net of sunlight on the floor move and the lane line wobble"
+  },
+  {
     "file": "2026-12-21-the-ball-gets-out.mp4",
     "title": "The ball gets out",
     "added": "2026-12-21T20:57:25.938Z",

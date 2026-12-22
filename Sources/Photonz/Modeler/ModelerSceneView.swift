@@ -82,6 +82,29 @@ final class ModelerStage {
     /// are all drawn from, which a dragged cage changes where they lie.
     private let cageNodes = (0..<ModelerViewSettings.paneCount).map { _ in SCNNode() }
     private var cageDrawings: [ModelerCageDrawing] = []
+    /// Each sculpt of the body being worked on, drawn from buffers of its
+    /// own that a brush writes into (`ModelerSculptDrawing`).
+    private let sculptNodes = (0..<ModelerViewSettings.paneCount).map { _ in SCNNode() }
+    private var sculptDrawings: [Int: ModelerSculptDrawing] = [:]
+    private var sculptsDrawn: [SculptsKey?] = Array(repeating: nil, count: ModelerViewSettings.paneCount)
+    /// Counts up each time a sculpt's buffers are made anew.
+    private var sculptsMade = 0
+    /// The balls, the brush's ring and the mirror's (`drawSculpting`).
+    let sculptMarks = SCNNode()
+    var ballsDrawn: BallsKey?
+    let ballsNode = SCNNode()
+    let ringNode = SCNNode()
+
+    private struct SculptsKey: Equatable {
+        var look: ModelerViewport.Look
+        var made: Int
+        /// The sculpt drawn clear, over its balls.
+        var clear: Int?
+    }
+
+    /// The number a sculpt not made yet is drawn under: the skin of the
+    /// first balls while they are dragged.
+    static let newSculpt = -1
     private var cagesDrawn: [(look: ModelerViewport.Look, made: Int)?] = Array(repeating: nil, count: ModelerViewSettings.paneCount)
     /// Counts up each time a smooth object's buffers are made anew.
     private var cagesMade = 0
@@ -105,9 +128,11 @@ final class ModelerStage {
     init(controller: ModelerController) {
         self.controller = controller
         scene.rootNode.addChildNode(world)
-        for node in [blueprintNode, gridNode] + drawingNodes + cageNodes + [hiddenNode, blueprintMarks, draftNode, pointNode] {
+        for node in [blueprintNode, gridNode] + drawingNodes + cageNodes + sculptNodes + [sculptMarks, hiddenNode, blueprintMarks, draftNode, pointNode] {
             world.addChildNode(node)
         }
+        sculptMarks.addChildNode(ballsNode)
+        sculptMarks.addChildNode(ringNode)
         addLights(to: scene.rootNode)
         addShadowFloor()
         layGround(controller.view.units.unit.groundLine)
@@ -155,6 +180,7 @@ final class ModelerStage {
     func appearanceChanged() {
         drawn = Array(repeating: nil, count: drawn.count)
         cagesDrawn = Array(repeating: nil, count: cagesDrawn.count)
+        sculptsDrawn = Array(repeating: nil, count: sculptsDrawn.count)
         redraw()
     }
 
@@ -251,7 +277,7 @@ final class ModelerStage {
         // Smooth objects are drawn on their own (`drawCages`), so a drag of a
         // cage never cuts the rest of the model again.
         let whole = session.preview ?? session.body
-        let shown = whole.withoutCages
+        let shown = whole.withoutCages.withoutSculpts
         let hover = [.pushPull, .offset].contains(session.tool) && session.draft == nil ? session.hover?.face : nil
         let pulling: Int? = switch session.draft {
         case .pull(let face, _, _, _)?, .offset(let face, _, _, _, _, _)?: face
@@ -276,6 +302,8 @@ final class ModelerStage {
         let sweepDetail: ModelerDetail? = session.reshapingASweep || session.movingSkin != nil || (cutCage && session.preview != nil) ? .coarse : nil
         // One cut into panels is drawn as its pieces, with the body.
         let cageNudge = updateCages((whole.cages ?? [:]).filter { whole.finishes?[$0.key] == nil })
+        let sculptNudge = updateSculpts(whole)
+        let clear = controller.sculpting.isDrawingBalls ? controller.sculpting.sculptID ?? Self.newSculpt : nil
         let stale = shape?.body != shown || shape?.sweepDetail != sweepDetail
         if stale {
             hiddenNode.childNodes.forEach { $0.removeFromParentNode() }
@@ -286,7 +314,7 @@ final class ModelerStage {
         }
         // The ground a hair under the faces nudged behind their edges, so a
         // face drawn on the ground is never under it.
-        let y = min(ModelerViewport.groundHeight(below: shape?.shape), -2 * cageNudge)
+        let y = min(ModelerViewport.groundHeight(below: shape?.shape), -2 * max(cageNudge, sculptNudge))
         if y != groundY {
             groundY = y
             gridNode.position = SCNVector3(0, y, 0)
@@ -301,6 +329,11 @@ final class ModelerStage {
                 if cagesDrawn[slot] != nil {
                     cageNodes[slot].childNodes.forEach { $0.removeFromParentNode() }
                     cagesDrawn[slot] = nil
+                }
+                if sculptsDrawn[slot] != nil {
+                    sculptNodes[slot].childNodes.forEach { $0.removeFromParentNode() }
+                    sculptDrawings.values.forEach { $0.forget(slot: slot) }
+                    sculptsDrawn[slot] = nil
                 }
                 continue
             }
@@ -321,7 +354,13 @@ final class ModelerStage {
                 cagesDrawn[slot] = (look, cagesMade)
                 drawCages(look, slot: slot)
             }
+            let sculpts = SculptsKey(look: look, made: sculptsMade, clear: clear)
+            if sculptsDrawn[slot] != sculpts {
+                sculptsDrawn[slot] = sculpts
+                drawSculpts(look, clear: clear, slot: slot)
+            }
         }
+        drawSculpting()
         // Hidden edges are dots one size on the screen wherever the camera
         // stands (`ModelerViewport.hiddenEdges`): drawn again only for a new
         // body, ground or screen, and one drawing serves every viewport.
@@ -711,6 +750,53 @@ final class ModelerStage {
         return cageDrawings.map(\.nudge).max() ?? 0
     }
 
+    /// Each sculpt's buffers brought up to the body's, made or let go; how far
+    /// back the furthest is drawn. The skin of balls under a drag stands in
+    /// for the one it will replace.
+    private func updateSculpts(_ body: ModelerBody) -> Float {
+        var wanted = (body.sculpts ?? [:]).mapValues(\.mesh)
+        if let skin = controller.sculpting.skin { wanted[controller.sculpting.sculptID ?? Self.newSculpt] = skin }
+        guard !wanted.isEmpty || !sculptDrawings.isEmpty else { return 0 }
+        for id in sculptDrawings.keys where wanted[id] == nil {
+            sculptDrawings[id] = nil
+            sculptsMade += 1
+        }
+        for (id, mesh) in wanted { showSculpt(id, mesh) }
+        return sculptDrawings.values.map(\.nudge).max() ?? 0
+    }
+
+    /// Draws `mesh` as sculpt `id` from now on; `again` even when it is the
+    /// one shown last.
+    func showSculpt(_ id: Int, _ mesh: SculptMesh, again: Bool = false) {
+        if let there = sculptDrawings[id] {
+            if !there.show(mesh, again: again) { sculptsMade += 1 }
+        } else if let device, let new = ModelerSculptDrawing(id: id, mesh: mesh, device: device) {
+            sculptDrawings[id] = new
+            sculptsMade += 1
+        }
+    }
+
+    /// What a brush changed of sculpt `id`, drawn at the next refresh.
+    func brushed(_ id: Int, _ change: SculptChange) {
+        guard let drawing = sculptDrawings[id], !change.isEmpty else { return }
+        if !drawing.apply(change) {
+            sculptsMade += 1
+            redraw()
+        }
+        for view in liveViews { view.needsDisplay = true }
+    }
+
+    /// The stroke on `id` left `mesh`, which is what is drawn already.
+    func settled(_ id: Int, _ mesh: SculptMesh) { sculptDrawings[id]?.settled(mesh) }
+
+    private func drawSculpts(_ look: ModelerViewport.Look, clear: Int?, slot: Int) {
+        let holder = sculptNodes[slot]
+        holder.childNodes.forEach { $0.removeFromParentNode() }
+        for (id, drawing) in sculptDrawings {
+            show(drawing.nodes(look: look, style: id == clear ? .skin : .model, slot: slot), in: holder, slot: slot)
+        }
+    }
+
     private func drawCages(_ look: ModelerViewport.Look, slot: Int) {
         let holder = cageNodes[slot]
         holder.childNodes.forEach { $0.removeFromParentNode() }
@@ -832,6 +918,8 @@ final class ModelerSceneNSView: SCNView {
     /// Where a drag moving the picked blueprint last was.
     private var movingBlueprintFrom: CGPoint?
     private var tracking: NSTrackingArea?
+    /// The Sculpt tool has the left button.
+    private var isSculpting = false
 
     var controller: ModelerController { stage.controller }
 
@@ -848,6 +936,9 @@ final class ModelerSceneNSView: SCNView {
         autoenablesDefaultLighting = false
         antialiasingMode = .multisampling4X
         rendersContinuously = false
+        #if PHOTONZ_PLAYTEST
+        delegate = ModelerFrameClock.shared
+        #endif
         // As many frames as the display shows: 120 a second on a ProMotion
         // screen (SceneKit's own default is 60).
         preferredFramesPerSecond = 120
@@ -1011,8 +1102,22 @@ final class ModelerSceneNSView: SCNView {
         controller.pointer(in: pane)
     }
 
+    override func mouseExited(with event: NSEvent) {
+        if controller.session.tool == .sculpt { controller.sculpting.left() }
+    }
+
+    /// How hard a pen presses; a mouse always presses whole.
+    private static func pressure(_ event: NSEvent) -> Double {
+        event.subtype == .tabletPoint ? Double(event.pressure) : 1
+    }
+
     override func mouseMoved(with event: NSEvent) {
         controller.pointer(in: pane)
+        if controller.session.tool == .sculpt {
+            let r = ray(viewPoint(event))
+            controller.sculpting.hover(r, camera: controller.camera(of: pane), height: Double(bounds.height))
+            return
+        }
         controller.shift(event.modifierFlags.contains(.shift))
         let p = viewPoint(event)
         // The ray is read before the change: the session cannot be read
@@ -1059,6 +1164,16 @@ final class ModelerSceneNSView: SCNView {
         if controller.session.tool == .select, !event.modifierFlags.contains(.control),
            !controller.session.pressesSomething, controller.pressesPickedBlueprint(ray(p), pane: pane) {
             movingBlueprintFrom = p
+            return
+        }
+        // Sculpt: balls and brushes take a press on the sculpt; off it the
+        // drag turns the view. Control still orbits.
+        if controller.session.tool == .sculpt, !event.modifierFlags.contains(.control) {
+            isSculpting = controller.sculpting.press(ray(p), camera: controller.camera(of: pane), height: Double(bounds.height),
+                                                     flags: event.modifierFlags, pressure: Self.pressure(event))
+            if !isSculpting {
+                orbiting = (p, event.modifierFlags.contains(.shift), controller.session.orbitPivot(along: ray(p)))
+            }
             return
         }
         // Option double click: the view centres on the point clicked.
@@ -1126,6 +1241,10 @@ final class ModelerSceneNSView: SCNView {
             movingBlueprintFrom = p
             return
         }
+        if isSculpting {
+            controller.sculpting.dragged(ray(p), pressure: Self.pressure(event))
+            return
+        }
         if orbiting != nil {
             orbit(to: p)
             return
@@ -1162,6 +1281,11 @@ final class ModelerSceneNSView: SCNView {
         if movingBlueprintFrom != nil {
             movingBlueprintFrom = nil
             controller.endBlueprintMove()
+            return
+        }
+        if isSculpting {
+            isSculpting = false
+            controller.sculpting.released()
             return
         }
         if orbiting != nil || zooming != nil {
@@ -1210,6 +1334,13 @@ final class ModelerSceneNSView: SCNView {
         let r = ray(viewPoint(event))
         let session = controller.session
         let menu = NSMenu()
+        // Sculpting: the ball under the pointer, or the sculpt's own rows.
+        if session.tool == .sculpt || session.body.sculpt(along: r) != nil, let rows = sculptItems(r) {
+            menu.autoenablesItems = false
+            for item in rows { menu.addItem(item) }
+            controller.activate(pane)
+            return menu
+        }
         // A part standing whole: it is picked, and Delete takes it.
         if let part = controller.partUnder(r) {
             if !controller.pickedParts.contains(part.id) { controller.pickPart(part.id) }
@@ -1460,6 +1591,25 @@ final class ModelerSceneNSView: SCNView {
                 row(.crease, "E", .shift), row(.merge, "m", .option), row(.dissolve, "x", .control), row(.bridge),
                 .separator(), smoothness]
     }
+
+    /// The right-click rows while sculpting, or on a sculpt with the
+    /// modelling tools: a ball is picked, so Delete takes it.
+    private func sculptItems(_ r: ModelerRay) -> [NSMenuItem]? {
+        let sculpting = controller.sculpting
+        if sculpting.isDrawingBalls {
+            sculpting.pickBall(r, camera: controller.camera(of: pane), height: Double(bounds.height))
+            let delete = NSMenuItem(title: "Delete Ball", action: #selector(deleteBallFromMenu(_:)), keyEquivalent: "\u{8}")
+            delete.keyEquivalentModifierMask = []
+            delete.target = self
+            delete.isEnabled = sculpting.canDeleteBall
+            return [modelRow(.modelerMakeSkin), .separator(), delete].compactMap { $0 }
+        }
+        let balls = modelRow(.modelerBrush, ["brush": .string(SculptTool.balls.rawValue)])
+        let brushes = [SculptTool.draw, .smooth, .grab].compactMap { modelRow(.modelerBrush, ["brush": .string($0.rawValue)]) }
+        return brushes + [.separator()] + [balls, modelRow(.modelerRemesh)].compactMap { $0 }
+    }
+
+    @objc private func deleteBallFromMenu(_ sender: NSMenuItem) { controller.sculpting.deleteBall() }
 
     /// The right-click rows on picked curves and surfaces, live when the
     /// pick suits them, with their keys.

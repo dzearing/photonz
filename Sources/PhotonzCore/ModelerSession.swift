@@ -584,7 +584,7 @@ public enum ModelerTyped {
 /// The modelling view's tools. Each but Select has one letter, live only
 /// in the modelling view; Space returns to Select.
 public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
-    case select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, bevel, followPath, eraser,
+    case select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, bevel, followPath, sculpt, eraser,
          tape, protractor, orbit, pan, zoom
 
     /// Shown on the tool bar. Orbit, Pan and Zoom are tools (O, H, Z, Edit >
@@ -606,6 +606,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .pan: "Drag slides the view"
         case .zoom: "Drag up moves in"
         case .bevel: "Drag an edge. \u{2325} Round or Bevel"
+        case .sculpt: "Soft forms: balls and brushes"
         default: nil
         }
     }
@@ -626,6 +627,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .scale: "Scale"
         case .offset: "Offset"
         case .bevel: "Bevel"
+        case .sculpt: "Sculpt"
         case .eraser: "Eraser"
         case .tape: "Tape Measure"
         case .protractor: "Protractor"
@@ -661,6 +663,9 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         // view; Blender's bevel is Ctrl-B. Photoshop's B (Brush) keeps it on
         // the picture (UX-PATTERNS §7).
         case .bevel: "b"
+        // Free in SketchUp and in the view; it swaps the bar for the
+        // sculpting tools (`SculptTool`).
+        case .sculpt: "k"
         case .eraser: "e"
         case .tape: "t"
         // SketchUp gives the protractor no key; D (degrees) is free in the
@@ -696,6 +701,7 @@ public enum ModelerTool: String, CaseIterable, Hashable, Codable, Sendable {
         case .scale: "arrow.up.left.and.arrow.down.right"
         case .offset: "square.dashed.inset.filled"
         case .bevel: "rectangle.roundedtop"
+        case .sculpt: "hand.point.up.braille"
         case .eraser: "eraser"
         case .tape: "ruler"
         case .protractor: "angle"
@@ -1803,7 +1809,7 @@ public struct ModelerSession: Sendable {
         if pressToMove(ray, hit: hit) { return nil }
         airPlane = hoverOnSurroundings ? hit.plane : nil
         switch tool {
-        case .select, .line, .move, .rotate, .scale, .orbit, .pan, .zoom, .bevel:
+        case .select, .line, .move, .rotate, .scale, .orbit, .pan, .zoom, .bevel, .sculpt:
             return nil
         case .eraser:
             if let path = picker.path(along: ray) { return [.erasePath(path)] }

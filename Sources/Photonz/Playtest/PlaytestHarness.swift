@@ -23926,6 +23926,7 @@ private final class Run {
         return [
             "tool": editor.activeTool.rawValue,
             "tree": tree,
+            "sculpting": editor.modeler?.sculpting.report ?? [:],
             // The floating bar's measured width, so a walk can prove a
             // change made it narrower rather than eyeballing a snapshot.
             "toolBarWidth": editor.toolBarWidth,

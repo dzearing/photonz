@@ -478,6 +478,9 @@ extension EditorState {
         case .modelerCutPanel: modeler?.ask(.cutPanel, call.amount("gap"))
         case .modelerSoftenEdge: modeler?.ask(.soften, call.amount("radius"))
         case .modelerThicken: modeler?.ask(.thicken, call.amount("thickness"))
+        case .modelerBrush: if let tool = call.word("brush").flatMap(SculptTool.init(rawValue:)) { modeler?.sculpting.take(tool) }
+        case .modelerMakeSkin: modeler?.sculpting.makeSkin()
+        case .modelerRemesh: modeler?.sculpting.remesh(detail: call.amount("detail"))
         case .modelerBlend: modeler?.blendCommand(ease: call.word("ease").flatMap(ModelerBlendEase.init(rawValue:)), turn: call.word("turn"))
         case .modelerLeaveOutline: modeler?.toggleLeaveOutline()
         case .modelerLeaveCopy: modeler?.toggleLeaveCopy()
@@ -856,6 +859,9 @@ extension EditorState {
         case .modelerCutPanel: return modeler?.session.canAsk(.cutPanel) ?? false
         case .modelerSoftenEdge: return modeler?.session.canAsk(.soften) ?? false
         case .modelerThicken: return modeler?.session.canAsk(.thicken) ?? false
+        case .modelerBrush: return modeler != nil && (call.options.isEmpty || call.word("brush").flatMap(SculptTool.init(rawValue:)) != nil)
+        case .modelerMakeSkin: return modeler?.sculpting.canMakeSkin ?? false
+        case .modelerRemesh: return modeler?.sculpting.canRemesh ?? false
         case .modelerBlend: return modeler?.canBlend(turning: call.word("turn") != nil) ?? false
         case .modelerLeaveCopy, .modelerLeaveOutline: return modeler != nil
         case .modelerReverseFaces: return modeler?.reversibleFace != nil

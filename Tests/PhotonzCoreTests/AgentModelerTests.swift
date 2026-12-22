@@ -272,6 +272,30 @@ struct AgentModelerTests {
         #expect(old.modeled == nil)
     }
 
+    @Test("A model still being made stays on the picture as it grows, its near end too")
+    func newModelStaysOnThePicture() {
+        let canvas = CGSize(width: 1920, height: 1080)
+        // A sheet as wide and tall as `box` at 100 points a metre, `depth` deep.
+        func bounds(_ box: CGRect, depth: Double) -> (Vec3, Vec3) {
+            (Vec3(0, 0, 0), Vec3(Double(box.width) / 100, Double(box.height) / 100, depth))
+        }
+        func fitted(_ box: CGRect, depth: Double = 0) -> CGRect { ModelerPlacement.fitted(box, bounds: bounds(box, depth: depth), in: canvas) }
+        let inside = CGRect(x: 400, y: 100, width: 800, height: 900)
+        #expect(fitted(inside) == inside)
+        // Four times too tall: four fifths of the picture's height, in the
+        // middle, the same shape.
+        #expect(fitted(CGRect(x: -700, y: -1500, width: 3240, height: 4320)) == CGRect(x: 636, y: 108, width: 648, height: 864))
+        // Small enough but off the edge: moved, not shrunk.
+        #expect(fitted(CGRect(x: 1700, y: 100, width: 400, height: 300)) == CGRect(x: 760, y: 390, width: 400, height: 300))
+        // Its box fits, but its near end is drawn past the top.
+        let deep = fitted(inside, depth: 14)
+        let k = Double(deep.height / inside.height), eye = Projection3D(camera: nil, canvas: canvas).eyeDistance
+        let drawn = Double(deep.height) * eye / (eye - 700 * k)
+        #expect(k < 1 && abs(drawn - 864) < 2, "the near end is drawn \(drawn) tall")
+        #expect(abs(deep.midX - 960) <= 1 && abs(deep.midY - 540) <= 1)
+        #expect(ModelerPlacement.fitted(inside, bounds: bounds(inside, depth: 1), in: .zero) == inside)
+    }
+
     @Test("A body that grows keeps its size on the canvas and its place")
     func theBoxFollowsTheBody() {
         // 4 wide, 2.5 tall at 100 points a metre, sitting on y = 350.

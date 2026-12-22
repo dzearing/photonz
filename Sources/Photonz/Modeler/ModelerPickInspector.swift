@@ -29,6 +29,7 @@ struct ModelerPickInspector: View {
 
     /// What the panel is about.
     private enum Subject {
+        case sculpting(ModelerSculpting)
         case parts(ModelerPartFacts)
         case smooth(ModelerSmoothFacts)
         case skin(ModelerSkinFacts)
@@ -36,6 +37,7 @@ struct ModelerPickInspector: View {
     }
 
     @MainActor private static func subject(_ modeler: ModelerController) -> Subject {
+        if modeler.session.tool == .sculpt { return .sculpting(modeler.sculpting) }
         if let parts = modeler.partFacts { return .parts(parts) }
         if let smooth = modeler.smoothFacts { return .smooth(smooth) }
         if let skin = modeler.skinFacts { return .skin(skin) }
@@ -44,7 +46,7 @@ struct ModelerPickInspector: View {
 
     @MainActor private static func hasPick(_ modeler: ModelerController) -> Bool {
         switch subject(modeler) {
-        case .parts, .skin: true
+        case .parts, .skin, .sculpting: true
         case .smooth(let s): s.picked != nil
         case .pick(.model): false
         case .pick: true
@@ -65,6 +67,7 @@ struct ModelerPickInspector: View {
     @MainActor static func hasFinish(_ modeler: ModelerController) -> Bool {
         guard modeler.layerID != nil else { return false }
         switch subject(modeler) {
+        case .sculpting: return false
         case .parts, .smooth: return true
         case .skin(let skin): return (skin.surface ?? skin.panel) != nil
         case .pick(.face), .pick(.model): return true
@@ -75,6 +78,7 @@ struct ModelerPickInspector: View {
     /// The chip on the Properties header.
     @MainActor static func title(_ modeler: ModelerController) -> String {
         switch subject(modeler) {
+        case .sculpting(let s): s.desk.tool.title
         case .parts(let parts): parts.heading.kind
         case .smooth: "Smooth body"
         case .skin(let skin): skin.title
@@ -89,6 +93,7 @@ struct ModelerPickInspector: View {
     /// The heading over the values: a part by its name.
     @MainActor static func heading(_ modeler: ModelerController) -> String {
         if case .parts(let parts) = subject(modeler) { return parts.heading.title }
+        if case .sculpting(let s) = subject(modeler) { return s.isDrawingBalls ? "Ball" : "Brush" }
         if !hasPick(modeler), let open = modeler.openPartNode { return "Part: \(open.name)" }
         return title(modeler)
     }
@@ -96,6 +101,7 @@ struct ModelerPickInspector: View {
     /// The muted name at the right of the header.
     @MainActor static func headerName(_ modeler: ModelerController) -> String? {
         switch subject(modeler) {
+        case .sculpting(let s): return s.isDrawingBalls ? ballCount(s) : s.desk.tool.title
         case .parts(let parts): return parts.heading.note
         case .smooth(let s): return s.picked
         case .skin(let skin): return skin.note
@@ -118,6 +124,11 @@ struct ModelerPickInspector: View {
                     PropertiesSubsection(id: "modelerPick", title: Self.heading(modeler), note: Self.headerName(modeler),
                                          help: nil, isFirst: true) {
                         rows(modeler)
+                    }
+                    if case .sculpting(let s) = Self.subject(modeler), !s.isDrawingBalls {
+                        PropertiesSubsection(id: "modelerSculpt", title: "Sculpt", note: Self.triangles(s), help: nil, isFirst: false) {
+                            sculptRows(s, modeler)
+                        }
                     }
                     if hasDetails(modeler) {
                         PropertiesFold(title: "Details", isOpen: $detailsOpen) { details(modeler) }
@@ -154,6 +165,8 @@ struct ModelerPickInspector: View {
         let units = modeler.view.units
         return VStack(alignment: .leading, spacing: 2) {
             switch Self.subject(modeler) {
+            case .sculpting(let s):
+                if s.isDrawingBalls { ballRows(s, modeler) } else { brushRows(s) }
             case .parts(let parts):
                 partRows(parts, modeler)
             case .smooth(let smooth):
@@ -198,7 +211,7 @@ struct ModelerPickInspector: View {
                     size("Height", m.height, .height, modeler)
                 }
             }
-            if modeler.partFacts == nil, let finish = modeler.finishFacts { finishRows(finish, modeler) }
+            if modeler.partFacts == nil, modeler.session.tool != .sculpt, let finish = modeler.finishFacts { finishRows(finish, modeler) }
         }
         .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
         .padding(.vertical, 6)
@@ -246,11 +259,95 @@ struct ModelerPickInspector: View {
         }
     }
 
+    // MARK: Sculpting (`modeler.html`, the sculpting panels)
+
+    @MainActor private static func ballCount(_ s: ModelerSculpting) -> String? {
+        let n = s.sketch.skeleton.mirroredBalls.count
+        return n == 0 ? nil : n == 1 ? "1 ball" : "\(n) balls"
+    }
+
+    @MainActor private static func triangles(_ s: ModelerSculpting) -> String? {
+        s.sculpt.map { "\($0.mesh.triangles.count.formatted()) triangles" }
+    }
+
+    /// The brush in hand: how wide, how hard, how it fades, both sides at
+    /// once, and how steady a line it is towed on.
+    @ViewBuilder
+    private func brushRows(_ s: ModelerSculpting) -> some View {
+        let set = s.desk.settings
+        softNumber("Size", set.size.rounded(), suffix: "pt", step: 1, floor: SculptBrushSettings.sizes.lowerBound,
+                   ceiling: SculptBrushSettings.sizes.upperBound, whole: true, shown: "\(Int(set.size.rounded()))", read: nil) { v in
+            s.change { $0.settings.size = v }
+        }
+        .panelHelp("How wide on screen. Zoom in to work finer.")
+        percent("Strength", set.strength) { v in s.change { $0.settings.strength = v } }
+        VideoKit.DropdownRow(label: "Falloff", value: set.falloff.title, choices: SculptFalloff.allCases.map { f in
+            .item(f.title, isOn: f == set.falloff) { s.change { $0.settings.falloff = f } }
+        })
+        .panelReadout(set.falloff.title)
+        .playtestField("Modeler Falloff")
+        mirrorRow(s)
+        percent("Steady", s.desk.steady) { v in s.change { $0.steady = v } }
+            .panelHelp("Tows the brush on a line, for smooth curves.")
+    }
+
+    /// The sculpt itself: how fine, and everything in the part made one.
+    @ViewBuilder
+    private func sculptRows(_ s: ModelerSculpting, _ modeler: ModelerController) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            detailRow(s, modeler)
+            sculptButton(s.isHard ? "Make Sculpt" : "Remesh", live: s.canRemesh) { s.remesh() }
+        }
+        .padding(.horizontal, EditorChromeLayout.panelEdgeInset)
+        .padding(.vertical, 6)
+    }
+
+    /// The picked ball, and the skin made of them all.
+    @ViewBuilder
+    private func ballRows(_ s: ModelerSculpting, _ modeler: ModelerController) -> some View {
+        if let i = s.sketch.picked, s.sketch.skeleton.balls.indices.contains(i) {
+            length("Radius", s.sketch.skeleton.balls[i].radius, typeable: true, floor: 0.001, modeler) { s.setRadius($0) }
+        }
+        mirrorRow(s)
+        detailRow(s, modeler)
+        sculptButton("Make Skin", live: s.canMakeSkin) { s.makeSkin() }
+    }
+
+    private func mirrorRow(_ s: ModelerSculpting) -> some View {
+        VideoKit.DropdownRow(label: "Mirror", value: s.desk.mirror ? "Left and Right" : "Off", choices: [
+            .item("Off", isOn: !s.desk.mirror) { s.change { $0.mirror = false } },
+            .item("Left and Right", isOn: s.desk.mirror) { s.change { $0.mirror = true } },
+        ])
+        .panelReadout(s.desk.mirror ? "Left and Right" : "Off")
+        .playtestField("Modeler Mirror")
+    }
+
+    @ViewBuilder
+    private func detailRow(_ s: ModelerSculpting, _ modeler: ModelerController) -> some View {
+        if let detail = s.shownDetail {
+            fineNumber("Detail", detail, modeler.view.units, floor: 0.0001) { s.setDetail($0) }
+                .panelHelp("How big its triangles are. Smaller is finer.")
+        }
+    }
+
+    private func percent(_ label: String, _ value: Double, land: @escaping (Double) -> Void) -> some View {
+        softNumber(label, (value * 100).rounded(), suffix: "%", step: 5, floor: 0, ceiling: 100, whole: true,
+                   shown: "\(Int((value * 100).rounded()))", read: nil) { land($0 / 100) }
+    }
+
+    private func sculptButton(_ title: String, live: Bool, act: @escaping () -> Void) -> some View {
+        Button(action: act) { Text(title).lineLimit(1).frame(maxWidth: .infinity) }
+            .controlSize(.small)
+            .disabled(!live)
+            .playtestControl(title, detail: "Properties")
+            .padding(.top, 6)
+    }
+
     // MARK: Details
 
     private func hasDetails(_ modeler: ModelerController) -> Bool {
         switch Self.subject(modeler) {
-        case .parts: false
+        case .parts, .sculpting: false
         case .smooth: true
         case .skin(let skin): skin.angle != nil || skin.softened != nil || unsetThickness(modeler)
         case .pick(.edge): true

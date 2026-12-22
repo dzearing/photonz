@@ -222,18 +222,10 @@ struct ModelingView: View {
 
     private var toolBar: some View {
         HStack(spacing: 6) {
-            ForEach(ModelerTool.allCases.filter(\.inToolBar), id: \.self) { tool in
-                Button {
-                    controller.setTool(tool)
-                } label: {
-                    Image(systemName: tool.symbol).font(.system(size: 15, weight: .medium))
-                }
-                .buttonStyle(.tool(isActive: controller.session.tool == tool, in: toolNamespace))
-                // Until each of orbit, pan and zoom has been used once, every
-                // tool's tip ends by naming them.
-                .toolTip(tool.title, key: tool.keyName, detail: toolDetail(tool), fallback: tool.help)
-                .accessibilityLabel(tool.title)
-                .playtestControl(tool.title, detail: "Modeler tool bar")
+            if controller.session.tool == .sculpt {
+                sculptTools
+            } else {
+                modelTools
             }
             Divider().frame(height: 18).padding(.horizontal, 4)
             Button("Done") { editorState.closeModeler() }
@@ -245,9 +237,12 @@ struct ModelingView: View {
         .fixedSize()
         .opacity(barToolsShown ? 1 : 0)
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width in
+            let was = barNaturalWidth
             barNaturalWidth = width
             if barArrivalPending, barWidth != nil, editorState.pictureBarFaded {
                 withAnimation(.spring(duration: 0.3, bounce: 0)) { barWidth = width }
+            } else if was > 0, abs(was - width) > 1, barWidth == nil {
+                swapTools(from: was, to: width)
             }
         }
         // The picture's bar height, so stepping in and out never moves the
@@ -256,6 +251,60 @@ struct ModelingView: View {
         .glassEffect(.regular, in: .capsule)
         .contentShape(.capsule)
         .onAppear { arriveFromThePictureBar() }
+    }
+
+    /// The sculpting tools in place of the modelling ones, or back: the
+    /// glass goes from one bar's width to the other's and the new tools fade
+    /// in on it, as they do coming in from a picture.
+    private func swapTools(from: CGFloat, to: CGFloat) {
+        barWidth = from
+        barToolsShown = false
+        Task { @MainActor in
+            withAnimation(.spring(duration: 0.3, bounce: 0)) { barWidth = to }
+            withAnimation(.linear(duration: 0.12).delay(0.08)) { barToolsShown = true }
+            try? await Task.sleep(for: .milliseconds(340))
+            barWidth = nil
+        }
+    }
+
+    /// Balls and brushes, Select first (`modeler.html`, "The sculpting bar").
+    @ViewBuilder private var sculptTools: some View {
+        Button { controller.setTool(.select) } label: {
+            Image(systemName: ModelerTool.select.symbol).font(.system(size: 15, weight: .medium))
+        }
+        .buttonStyle(.tool(isActive: false, in: toolNamespace))
+        .toolTip(ModelerTool.select.title, key: ModelerTool.select.keyName, detail: "Back to the modelling tools",
+                 fallback: ModelerTool.select.help)
+        .accessibilityLabel(ModelerTool.select.title)
+        .playtestControl(ModelerTool.select.title, detail: "Modeler tool bar")
+        ForEach(SculptTool.groups, id: \.self) { group in
+            Divider().frame(height: 18).padding(.horizontal, 4)
+            ForEach(group, id: \.self) { tool in
+                Button { controller.sculpting.take(tool) } label: {
+                    Image(systemName: tool.symbol).font(.system(size: 15, weight: .medium))
+                }
+                .buttonStyle(.tool(isActive: controller.sculpting.desk.tool == tool, in: toolNamespace))
+                .toolTip(tool.title, key: tool.keyName, detail: tool.detail, fallback: "\(tool.title) (\(tool.keyName))")
+                .accessibilityLabel(tool.title)
+                .playtestControl(tool.title, detail: "Modeler tool bar")
+            }
+        }
+    }
+
+    private var modelTools: some View {
+        ForEach(ModelerTool.allCases.filter(\.inToolBar), id: \.self) { tool in
+            Button {
+                controller.setTool(tool)
+            } label: {
+                Image(systemName: tool.symbol).font(.system(size: 15, weight: .medium))
+            }
+            .buttonStyle(.tool(isActive: controller.session.tool == tool, in: toolNamespace))
+            // Until each of orbit, pan and zoom has been used once, every
+            // tool's tip ends by naming them.
+            .toolTip(tool.title, key: tool.keyName, detail: toolDetail(tool), fallback: tool.help)
+            .accessibilityLabel(tool.title)
+            .playtestControl(tool.title, detail: "Modeler tool bar")
+        }
     }
 
     static var barHeight: CGFloat { max(Experiments.shared.toolBar.height, 38) }
@@ -470,7 +519,7 @@ struct ModelerPickMarks: View {
         // sharp corner it replaced (`ModelerPickMarks`).
         let marks = session.pickMarks()
         let hover = session.hoverMarks()
-        let pickedText = session.cagePick?.countText ?? session.skinPick?.countText ?? ModelerPickFacts.countText(session.picks)
+        let pickedText = controller.sculpting.pickedText ?? session.cagePick?.countText ?? session.skinPick?.countText ?? ModelerPickFacts.countText(session.picks)
         // A smooth object's cage: its pick (riding along while it is
         // dragged), the part a press would take, its creases, the points in
         // point mode, and a loop cut's new ring.

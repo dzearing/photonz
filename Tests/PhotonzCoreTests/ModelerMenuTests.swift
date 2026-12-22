@@ -7,9 +7,9 @@ import Testing
 @Suite("The Model menu")
 struct ModelerMenuTests {
 
-    @Test("Draw, Shape, Smooth, Surfaces, Parts, in that order")
+    @Test("Draw, Shape, Smooth, Surfaces, Sculpt, Parts, in that order")
     func families() {
-        #expect(ModelerMenuFamily.allCases.map(\.title) == ["Draw", "Shape", "Smooth", "Surfaces", "Parts"])
+        #expect(ModelerMenuFamily.allCases.map(\.title) == ["Draw", "Shape", "Smooth", "Surfaces", "Sculpt", "Parts"])
         #expect(MenuBarOrder.documentMenus.contains(ModelerMenu.title))
     }
 
@@ -54,7 +54,7 @@ struct ModelerMenuTests {
     func everyGreyRowSaysWhy() {
         // Live whenever the view is up.
         let always: Set<AppCommandID> = [.modelerPickMode, .modelerRoundCorners, .modelerKeepLevel, .modelerLeaveCopy,
-                                           .modelerLeaveOutline]
+                                           .modelerLeaveOutline, .modelerBrush]
         for row in ModelerMenu.rows {
             guard let id = row.command else { continue }
             #expect((row.need != nil) != always.contains(id), "\(row.title)")

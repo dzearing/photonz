@@ -20,8 +20,7 @@ extension EditorState {
 
     /// The exact body behind a modelled layer, read from the store.
     func modeledBody(of layer: Layer) -> ModelerBody? {
-        guard let ref = layer.model?.modeled?.body, let data = store.modelData(for: ref) else { return nil }
-        return ModelerBody(stored: data)
+        (layer.model?.modeled?.body).flatMap(storedModelerBody)
     }
 
     /// The way a face of the modelled `layer` looks, a part's face too, for a
@@ -93,6 +92,12 @@ extension EditorState {
         } else {
             next.body = keepModelerBody(body)
         }
+        // A brush stroke changes no surface's name and no other part: its
+        // picture and file wait until someone looks.
+        if let existing, let was = existing.model?.modeled, steps.allSatisfy(\.isBrushed), !next.hasShapeKeys, dress == nil {
+            landStroke(existing, from: was, to: next)
+            return (existing.id, body)
+        }
         let layer = try settleModel(existing, next, frame: frame, name: name, material: material, dress: dress)
         return (layer, body)
     }
@@ -100,19 +105,84 @@ extension EditorState {
     /// The exact body kept in the store, by a new ref.
     func keepModelerBody(_ body: ModelerBody) -> ModelRef {
         let ref = ModelRef(fileExtension: ModeledSolid.fileExtension)
-        store.register(model: body.stored(), as: ref)
+        // A sculpt of hundreds of thousands of triangles takes a tenth of a
+        // second and more to pack: written behind the view, not before it.
+        if body.sculpts != nil {
+            store.register(model: ref, soon: true) { body.stored() }
+        } else {
+            store.register(model: body.stored(), as: ref)
+        }
+        modelerBodies.keep(body, as: ref)
         return ref
+    }
+
+    /// A stroke laid on a sculpt of `layer`, one undo step. The model's file
+    /// is made when something first draws, saves or renders it, and its
+    /// picture a moment after the last stroke: neither is seen while the
+    /// modelling view is up, and on a big sculpt they take a second a stroke.
+    private func landStroke(_ layer: Layer, from was: ModeledSolid, to modeled: ModeledSolid) {
+        guard var model = layer.model else { return }
+        var modeled = modeled
+        let split = !modeled.partTree.isEmpty
+        modeled.partNodes = split ? true : nil
+        let kept = modeled, store = store
+        let asset = ModelRef(fileExtension: model.asset.fileExtension)
+        store.register(model: asset, soon: false) { [weak store] in
+            guard let store else { return nil }
+            let read: (ModelRef) -> ModelerBody? = { store.modelData(for: $0).flatMap(ModelerBody.init(stored:)) }
+            let assembly = ModelerAssembly(loose: read(kept.body), tree: kept.partTree, leaving: [], bodies: read)
+            let made = split ? PrimitiveModel.make(assembly, colorHex: kept.colorHex)
+                : PrimitiveModel.make(assembly.body, colorHex: kept.colorHex)
+            return (made ?? PrimitiveModel.empty())?.data
+        }
+        var box = layer.frame
+        if let old = assembledModel(was).body.bounds(), let new = assembledModel(kept).body.bounds() {
+            box = ModelerPlacement.frame(layer.frame, from: old, to: new)
+            if modelBegunHere == layer.id { box = ModelerPlacement.fitted(box, bounds: new, in: document?.canvasSize ?? .zero) }
+        }
+        model.asset = asset
+        model.modeled = kept
+        let settled = model, placed = box
+        // The picture it had stands in until its own is drawn.
+        var poster: ImageRef?
+        if case .image(let ref) = layer.content, let picture = store.image(for: ref) { poster = store.register(picture) }
+        perform { doc in
+            doc.updateLayer(id: layer.id) {
+                $0.model = settled
+                if let poster { $0.content = .image(poster) }
+                $0.frame = placed
+            }
+        }
+        if let poster { modelerBodies.drawPoster(after: .seconds(1.2)) { [weak self] in self?.drawStrokePoster(asset, as: poster, box: placed) } }
+    }
+
+    /// The picture of a stroked sculpt, drawn off the main thread into the
+    /// one standing in for it.
+    private func drawStrokePoster(_ asset: ModelRef, as poster: ImageRef, box: CGRect) {
+        guard let document else { return }
+        let store = store, canvas = document.canvasSize, light = document.light ?? SceneLight()
+        Task.detached(priority: .utility) {
+            guard let data = store.modelData(for: asset) else { return }
+            let shot = ModelRenderer.Shot(region: box, box: box, pixelSize: box.size, pose: ModelPose(),
+                                          view: ModelView(projection: Projection3D(camera: nil, canvas: canvas), depth: 0),
+                                          light: light, screens: [:])
+            guard let drawn = ModelRenderer.shared.draw(asset, data: data, shot: shot),
+                  let picture = CIContext().createCGImage(drawn, from: drawn.extent) else { return }
+            store.register(picture, as: poster)
+        }
     }
 
     /// A part's body where it stands (a component's copy placed).
     func partBody(_ part: ModelerPart) -> ModelerBody? {
-        guard let ref = part.body, let data = store.modelData(for: ref), let body = ModelerBody(stored: data) else { return nil }
-        return try? body.placed(at: part.place)
+        part.body.flatMap(storedModelerBody).flatMap { try? $0.placed(at: part.place) }
     }
 
     /// A stored body by ref.
     func storedModelerBody(_ ref: ModelRef) -> ModelerBody? {
-        store.modelData(for: ref).flatMap(ModelerBody.init(stored:))
+        if let kept = modelerBodies.body(ref) { return kept }
+        let read = store.modelData(for: ref).flatMap(ModelerBody.init(stored:))
+        if let read { modelerBodies.keep(read, as: ref) }
+        return read
     }
 
     /// The whole model as drawn: its loose body and every shown part.
@@ -167,6 +237,9 @@ extension EditorState {
                                         centre: CGPoint(x: layer.frame.midX, y: layer.frame.midY))
                 }
             }
+            if modelBegunHere == layer.id, let new = whole.bounds() {
+                box = ModelerPlacement.fitted(box, bounds: new, in: document.canvasSize)
+            }
             let poster = Self.modelPoster(asset, data: made.data, box: box, canvas: document.canvasSize,
                                           light: light, store: store)
             model.asset = asset
@@ -207,6 +280,37 @@ extension EditorState {
             $0.addLayer(layer)
         }
         selectedLayerID = layer.id
+        if modeler != nil { modelBegunHere = layer.id }
         return layer.id
+    }
+}
+
+/// The bodies read or written last, so a stroke on one big sculpt does not
+/// read every part back from its bytes; and the wait before a stroked
+/// sculpt's picture is drawn again.
+@MainActor
+final class ModelerBodyMemo {
+    private var kept: [(ref: UUID, body: ModelerBody)] = []
+    private var poster: Task<Void, Never>?
+    private static let most = 24
+
+    func body(_ ref: ModelRef) -> ModelerBody? { kept.last { $0.ref == ref.id }?.body }
+
+    func keep(_ body: ModelerBody, as ref: ModelRef) {
+        kept.append((ref.id, body))
+        if kept.count > Self.most { kept.removeFirst(kept.count - Self.most) }
+    }
+
+    func forget() {
+        kept = []
+        poster?.cancel()
+    }
+
+    func drawPoster(after wait: Duration, _ draw: @escaping @MainActor () -> Void) {
+        poster?.cancel()
+        poster = Task { @MainActor in
+            try? await Task.sleep(for: wait)
+            if !Task.isCancelled { draw() }
+        }
     }
 }

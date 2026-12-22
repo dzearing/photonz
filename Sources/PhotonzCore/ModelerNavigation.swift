@@ -57,7 +57,7 @@ extension ModelerSession {
     /// of the model; nil (the camera's target) with no model at all. With no
     /// ray (the view cube's drag) the pick's middle, else the model's.
     public func orbitPivot(along ray: ModelerRay?) -> Vec3? {
-        if let ray, let hit = picker.surface(along: ray), hit.face != nil { return hit.point }
+        if let ray, let point = modelPoint(along: ray) { return point }
         if let (lo, hi) = pickedBounds() { return (lo + hi) * 0.5 }
         if let (lo, hi) = body.framingBounds() { return (lo + hi) * 0.5 }
         return nil
@@ -66,7 +66,14 @@ extension ModelerSession {
     /// Where a double click to centre lands: the model under the pointer,
     /// else the ground.
     public func centrePoint(along ray: ModelerRay) -> Vec3? {
-        picker.surface(along: ray)?.point
+        modelPoint(along: ray) ?? picker.surface(along: ray)?.point
+    }
+
+    /// The nearest point of the model under `ray`, a face's or a sculpt's.
+    private func modelPoint(along ray: ModelerRay) -> Vec3? {
+        let hard = picker.surface(along: ray).flatMap { $0.face == nil ? nil : $0.point }
+        guard let soft = body.sculpt(along: ray)?.hit else { return hard }
+        return hard.map { ($0 - ray.origin).length < soft.distance } == true ? hard : soft.point
     }
 }
 

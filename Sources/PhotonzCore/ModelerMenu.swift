@@ -13,7 +13,7 @@ import Foundation
 
 /// A family of modelling commands: a submenu of the Model menu.
 public enum ModelerMenuFamily: String, CaseIterable, Hashable, Sendable {
-    case draw, shape, smooth, surfaces, parts
+    case draw, shape, smooth, surfaces, sculpt, parts
 
     public var title: String { rawValue.capitalized }
 }
@@ -191,6 +191,12 @@ public enum ModelerMenu {
             [row("Thicken", .modelerThicken, need: "Pick a surface or a smooth object",
                  tip: "Type a thickness, then Return")],
         ]
+        case .sculpt: [
+            [tool(.sculpt)],
+            [brush(.balls), row("Make Skin", .modelerMakeSkin, need: "Draw balls first", tip: "Hides the balls and takes up a brush")]
+        ] + SculptTool.groups.dropFirst().map { $0.map(brush) } + [
+            [row("Remesh", .modelerRemesh, need: "Draw something first", tip: "Even triangles, everything joined in one")],
+        ]
         case .parts: [
             [row("Edit Part", .modelerEditPart, need: partNeed), row("Show Only This", .modelerShowOnlyThis, need: partNeed)],
             [row("Set Hinge\u{2026}", .modelerSetHinge, need: partNeed, tip: "Swing it in Properties")],
@@ -200,6 +206,12 @@ public enum ModelerMenu {
              row("Make Unique", .makeUnique, need: "Pick a component copy first", tip: "It stops following")],
         ]
         }
+    }
+
+    /// A sculpting tool. Its key works only while the sculpting bar is up,
+    /// so its tooltip says it and the row does not.
+    private static func brush(_ tool: SculptTool) -> ModelerMenuItem {
+        row(tool.title, .modelerBrush, ["brush": .string(tool.rawValue)], tip: "\(tool.keyName) while sculpting", toggle: true)
     }
 
     private static let partNeed = "Pick one part in Layers first"

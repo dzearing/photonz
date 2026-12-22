@@ -1,0 +1,149 @@
+import Foundation
+import Metal
+@testable import PhotonzCore
+@testable import PhotonzRender
+import SceneKit
+import Testing
+
+/// A sculpt drawn from buffers a brush writes into where they lie.
+@Suite("A sculpt drawn while it is brushed", .enabled(if: MTLCreateSystemDefaultDevice() != nil))
+struct ModelerSculptDrawingTests {
+
+    static func ball() throws -> SculptMesh {
+        try SculptSkeleton(balls: [SculptBall(center: Vec3(0, 0.3, 0), radius: 0.3)]).skin(detail: 0.03)
+    }
+
+    static func look(_ display: ModelerDisplay) -> ModelerViewport.Look {
+        ModelerViewport.Look(display: display, colourHex: "#C8B8A8", dark: true)
+    }
+
+    /// The sculpt photographed from the front, 160 pixels across.
+    static func picture(_ drawing: ModelerSculptDrawing, _ display: ModelerDisplay, style: ModelerSculptDrawing.Style = .model) throws -> [UInt8] {
+        let scene = SCNScene()
+        let made = drawing.nodes(look: look(display), style: style)
+        for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
+        return try shot(scene)
+    }
+
+    static func shot(_ scene: SCNScene) throws -> [UInt8] {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let light = SCNNode()
+        light.light = SCNLight()
+        light.light?.type = .directional
+        scene.rootNode.addChildNode(light)
+        let eye = SCNNode()
+        eye.camera = SCNCamera()
+        eye.camera?.usesOrthographicProjection = true
+        eye.camera?.orthographicScale = 0.6
+        eye.position = SCNVector3(0, 0.3, 3)
+        scene.rootNode.addChildNode(eye)
+        let renderer = SCNRenderer(device: device, options: nil)
+        renderer.scene = scene
+        renderer.pointOfView = eye
+        let image = renderer.snapshot(atTime: 0, with: CGSize(width: 160, height: 160), antialiasingMode: .none)
+        let picture = try #require(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+        var out = [UInt8](repeating: 0, count: 160 * 160)
+        let context = try #require(CGContext(data: &out, width: 160, height: 160, bitsPerComponent: 8, bytesPerRow: 160,
+                                             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.setFillColor(gray: 0, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 160, height: 160))
+        context.draw(picture, in: CGRect(x: 0, y: 0, width: 160, height: 160))
+        return out
+    }
+
+    static func differing(_ a: [UInt8], _ b: [UInt8], by: Int = 24) -> Int {
+        zip(a, b).filter { abs(Int($0) - Int($1)) > by }.count
+    }
+
+    @Test("Strokes written into the buffers draw what the sculpt they leave draws when made afresh")
+    func liveIsWhole() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let start = try Self.ball()
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: start, device: device))
+        let live = SculptLive(start, detail: 0.03)
+        let before = try Self.picture(drawing, .shaded)
+        try live.begin(SculptStroke(brush: .snakeHook, path: [], radius: 0.12, strength: 1, symmetry: .x), at: Vec3(0.2, 0.5, 0.1))
+        var small = true
+        for k in 1...12 {
+            live.move(to: Vec3(0.2 + 0.02 * Double(k), 0.5 + 0.02 * Double(k), 0.1))
+            let change = live.takeChanges()
+            _ = drawing.apply(change)
+            if change.points.count > start.positions.count / 2 { small = false }
+        }
+        _ = try live.end()
+        _ = drawing.apply(live.takeChanges())
+        #expect(small, "a dab wrote most of the sculpt again")
+        let after = try Self.picture(drawing, .shaded)
+        let fresh = try Self.picture(#require(ModelerSculptDrawing(id: 1, mesh: live.mesh, device: device)), .shaded)
+        #expect(Self.differing(before, after) > 300, "the pull does not show")
+        #expect(Self.differing(after, fresh) < 40, "what is drawn live is not the sculpt")
+    }
+
+    @Test("More triangles than there is room for makes bigger buffers and says so")
+    func outgrows() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let start = try Self.ball()
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: start, device: device))
+        _ = drawing.nodes(look: Self.look(.shaded))
+        let live = SculptLive(start, detail: 0.03)
+        var fits = drawing.apply(live.everything())
+        #expect(fits)
+        for k in 0..<3 {
+            let a = Double(k)
+            try live.begin(SculptStroke(brush: .draw, path: [], radius: 0.15, strength: 0.5, symmetry: .x, detail: 0.008),
+                           at: Vec3(0.3 * cos(a), 0.3, 0.3 * sin(a)))
+            live.move(to: Vec3(0.3 * cos(a + 0.3), 0.35, 0.3 * sin(a + 0.3)))
+            _ = try live.end()
+            fits = drawing.apply(live.takeChanges()) && fits
+        }
+        #expect(!fits)
+        let same = try Self.differing(Self.picture(drawing, .shaded),
+                                      Self.picture(#require(ModelerSculptDrawing(id: 1, mesh: live.mesh, device: device)), .shaded))
+        #expect(same < 40)
+    }
+
+    @Test("Wireframe draws its own triangles, only the near side's; the skin over balls is clear")
+    func looks() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice())
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: Self.ball(), device: device))
+        let wires = try Self.picture(drawing, .wireframe)
+        let middle = (60..<100).flatMap { y in (60..<100).map { wires[y * 160 + $0] } }
+        #expect(middle.filter { $0 > 60 }.count > 100 && middle.filter { $0 < 20 }.count > 100)
+        let clear = try Self.picture(drawing, .shaded, style: .skin)
+        let solid = try Self.picture(drawing, .shaded)
+        #expect(clear[80 * 160 + 80] < solid[80 * 160 + 80] / 2 && clear[80 * 160 + 80] > 2)
+        // Something white inside it shows through.
+        let scene = SCNScene()
+        let inside = SCNNode(geometry: SCNSphere(radius: 0.15))
+        inside.geometry?.firstMaterial?.lightingModel = .constant
+        inside.geometry?.firstMaterial?.diffuse.contents = NSColor.white
+        inside.position = SCNVector3(0, 0.3, 0)
+        scene.rootNode.addChildNode(inside)
+        let bare = try Self.shot(scene)[80 * 160 + 80]
+        let made = drawing.nodes(look: Self.look(.shaded), style: .skin)
+        for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
+        let through = try Self.shot(scene)[80 * 160 + 80]
+        #expect(bare > 240 && through > 200, "the balls do not show through the skin: \(through) of \(bare)")
+    }
+
+    @Test("A model promised is made once, when it is first asked for or soon after")
+    func promises() async throws {
+        let store = ImageStore()
+        let counted = Counter()
+        let ref = ModelRef(fileExtension: "x"), soon = ModelRef(fileExtension: "x")
+        store.register(model: ref, soon: false) { counted.add(); return Data([1, 2]) }
+        let copy = store.snapshot()
+        #expect(counted.count == 0)
+        #expect(store.modelData(for: ref) == Data([1, 2]) && copy.modelData(for: ref) == Data([1, 2]) && counted.count == 1)
+        store.register(model: soon, soon: true) { counted.add(); return Data(repeating: 7, count: 2 << 20) }
+        for _ in 0..<200 where counted.count < 2 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(counted.count == 2 && store.modelData(for: soon)?.count == 2 << 20 && counted.count == 2)
+    }
+
+    final class Counter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var n = 0
+        var count: Int { lock.withLock { n } }
+        func add() { lock.withLock { n += 1 } }
+    }
+}

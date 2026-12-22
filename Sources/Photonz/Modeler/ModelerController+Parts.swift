@@ -110,11 +110,14 @@ extension ModelerController {
     /// The part under `ray` in the surroundings, when it is nearer than
     /// anything of the worked body.
     func partUnder(_ ray: ModelerRay) -> ModelerPart? {
-        guard let round = surroundings, !round.body.faces.isEmpty else { return nil }
-        let picker = ModelerPicker(round.body)
-        guard let hit = picker.face(along: ray) else { return nil }
-        if let own = session.picker.face(along: ray), own.t <= hit.t { return nil }
-        guard let part = round.part(owning: hit.face) else { return nil }
+        guard let round = surroundings, !round.body.faces.isEmpty || round.body.sculpts != nil else { return nil }
+        // A face or a sculpt, whichever is nearer.
+        let face = ModelerPicker(round.body).face(along: ray)
+        let soft = round.body.sculpt(along: ray)
+        guard let t = [face?.t, soft?.hit.distance].compactMap({ $0 }).min() else { return nil }
+        if let own = session.picker.face(along: ray), own.t <= t { return nil }
+        if let own = session.body.sculpt(along: ray), own.hit.distance <= t { return nil }
+        guard let owner = soft?.hit.distance == t ? soft?.id : face?.face, let part = round.part(owning: owner) else { return nil }
         // At the top level a click on a part in a group picks the group
         // round it, outermost first (Layers' rule: a group is one thing
         // until you step in).
@@ -124,8 +127,9 @@ extension ModelerController {
 
     /// Whether anything of the model is under `ray`.
     func anythingUnder(_ ray: ModelerRay) -> Bool {
-        if session.picker.face(along: ray) != nil || session.under(ray) != nil { return true }
+        if session.picker.face(along: ray) != nil || session.under(ray) != nil || session.body.sculpt(along: ray) != nil { return true }
         guard let round = surroundings else { return false }
+        if round.body.sculpt(along: ray) != nil { return true }
         return ModelerPicker(round.body).face(along: ray) != nil
     }
 
@@ -146,6 +150,12 @@ extension ModelerController {
         if !pickedParts.isEmpty, change == .replace {
             pickedParts = []
             bump()
+        }
+        // A double click on a sculpt takes up the brushes on it.
+        if clicks == 2, change == .replace, let soft = session.body.sculpt(along: ray),
+           session.picker.face(along: ray).map({ $0.t > soft.hit.distance }) ?? true {
+            setTool(.sculpt)
+            return true
         }
         if openPart != nil, clicks == 1, change == .replace, !anythingUnder(ray) {
             leavePart()
@@ -174,6 +184,7 @@ extension ModelerController {
 
     /// Enters a part to work on it alone, or a group to pick inside it.
     func enter(_ id: UUID) {
+        sculpting.finish()
         guard let layerID, let editor, let layer = editor.document?.layer(id: layerID),
               let node = partTree.node(id) else { return }
         guard partTree.isEditable(id) else {
@@ -197,6 +208,7 @@ extension ModelerController {
 
     /// Back to the top level: the loose body worked on, every part whole.
     func leavePart() {
+        sculpting.finish()
         guard let left = openPart, let layerID, let editor, let layer = editor.document?.layer(id: layerID) else { return }
         openPart = nil
         pickedParts = [left]

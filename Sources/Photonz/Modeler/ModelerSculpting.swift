@@ -1,0 +1,600 @@
+import AppKit
+import Observation
+import PhotonzCore
+import PhotonzRender
+
+// MARK: - Sculpting by hand in the modelling view
+//
+// `modeler.html`, "Sculpting: soft forms by hand, in the same model". The
+// Sculpt tool (K) swaps the bar for balls and brushes. This holds what is in
+// hand (`SculptDesk`), the balls being drawn (`SculptSketch`) and the sculpt
+// being brushed, which a queue of its own keeps open (`SculptWorker`): a
+// stroke is drawn as it is laid, and lands in the document as one undo step
+// when the button comes up. All the deciding is in PhotonzCore, tested.
+
+@MainActor
+@Observable
+final class ModelerSculpting {
+    @ObservationIgnored unowned let controller: ModelerController
+    /// The tool in hand and how each brush is set.
+    private(set) var desk = SculptDesk()
+    /// The balls, while Balls is in hand.
+    private(set) var sketch = SculptSketch()
+    /// The sculpt being worked on; nil before there is one, and while balls
+    /// for a new one are drawn.
+    private(set) var sculptID: Int?
+    /// The triangle size new skins and remeshes are made at; nil follows the
+    /// balls, or the sculpt's own.
+    private(set) var detail: Double?
+
+    /// Where the brush would go, how wide, and whether the mirror's shows.
+    @ObservationIgnored private(set) var ring: (hit: SculptHit, radius: Double)?
+    /// The pointer as last seen, to put the ring back after an undo.
+    @ObservationIgnored private var seen: (ray: ModelerRay, camera: ModelerCamera, height: Double)?
+    /// The ball, rim or link under the pointer.
+    @ObservationIgnored private(set) var hover: SculptSketch.Hit?
+    /// A skin made of the balls as they are dragged, before they land.
+    @ObservationIgnored private(set) var skin: SculptMesh?
+
+    private enum Drag { case stroke, balls }
+    @ObservationIgnored private var drag: Drag?
+    @ObservationIgnored private var strokeRadius = 0.0
+    /// New balls were asked for beside a sculpt already brushed.
+    @ObservationIgnored private var startsNew = false
+
+    /// What the worker said, in order, until the main thread takes it.
+    private final class Inbox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var events: [SculptWorker.Event] = []
+        func put(_ event: SculptWorker.Event) { lock.withLock { events.append(event) } }
+        func take() -> [SculptWorker.Event] {
+            lock.withLock {
+                defer { events = [] }
+                return events
+            }
+        }
+    }
+
+    /// Strokes let go of that have not landed yet.
+    @ObservationIgnored private var landing = 0
+
+    // The worker, and what it holds open.
+    @ObservationIgnored private let inbox = Inbox()
+    @ObservationIgnored private var worker: SculptWorker?
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var open: (id: Int, mesh: SculptMesh)?
+
+    // The skin worked out as balls are dragged: the newest wins.
+    @ObservationIgnored private let skinner = DispatchQueue(label: "photonz.sculpt.skin", qos: .userInitiated)
+    @ObservationIgnored private var skinning = false
+    @ObservationIgnored private var skinWanted: SculptSkeleton?
+
+    /// How the last stroke went, for a walk's log and the speed reading:
+    /// dabs' own time and the time from a move to its picture, milliseconds.
+    @ObservationIgnored private(set) var pace = Pace()
+    struct Pace {
+        var laid: [Double] = []
+        var applied: [Double] = []
+        var landed = 0.0
+        var triangles = 0
+    }
+
+    init(controller: ModelerController) { self.controller = controller }
+
+    /// What is in hand, for a walk's "Picked": the balls drawn, or how many
+    /// strokes the sculpt has taken.
+    var pickedText: String? {
+        guard isActive else { return nil }
+        if isDrawingBalls {
+            let n = sketch.skeleton.balls.count
+            return n == 1 ? "1 ball" : "\(n) balls"
+        }
+        guard let n = sculpt?.strokes else { return nil }
+        return n == 1 ? "1 stroke" : "\(n) strokes"
+    }
+
+    #if PHOTONZ_PLAYTEST
+    /// What a scripted walk reads after each step.
+    var report: [String: Any] {
+        func ms(_ all: [Double]) -> String {
+            let s = all.sorted()
+            guard let most = s.last else { return "none" }
+            return String(format: "median %.1f, slowest %.1f, of %d", s[s.count / 2], most, s.count)
+        }
+        return ["tool": desk.tool.rawValue, "balls": sketch.skeleton.balls.count, "pickedBall": sketch.picked ?? -1,
+                "sculpt": sculptID ?? -1, "triangles": sculpt?.mesh.triangles.count ?? 0, "strokes": sculpt?.strokes ?? 0,
+                "framesMS": ms(ModelerFrameClock.shared.take()), "layingMS": ms(pace.laid), "drawingMS": ms(pace.applied), "landedMS": (pace.landed * 10).rounded() / 10]
+    }
+    #endif
+
+    var isActive: Bool { controller.session.tool == .sculpt }
+    var isDrawingBalls: Bool { isActive && desk.tool == .balls }
+    var isBrushing: Bool { drag == .stroke }
+    private var body: ModelerBody { controller.session.body }
+    var sculpt: ModelerSculpt? { sculptID.flatMap { body.sculpts?[$0] } }
+
+    // MARK: Taking tools up
+
+    /// The Sculpt tool was taken up: Balls with nothing to sculpt or a
+    /// skeleton never brushed, else the last brush.
+    func began() {
+        settle()
+        controller.change { $0.clearPick() }
+        if body.sculpts == nil, !controller.hasAnything { desk.take(.balls) } else { desk.takeBrush() }
+        reset()
+        controller.bump()
+    }
+
+    /// Another tool was taken up.
+    func ended() {
+        cancel()
+        finish()
+        (ring, hover, startsNew) = (nil, nil, false)
+        worker?.close()
+        open = nil
+    }
+
+    func take(_ tool: SculptTool) {
+        if !isActive { controller.setTool(.sculpt) }
+        cancel()
+        finish()
+        desk.take(tool)
+        startsNew = false
+        reset()
+        controller.bump()
+        if tool == .balls, (sculpt?.strokes ?? 0) > 0 || (sculpt != nil && sculpt?.skeleton == nil) {
+            // Its balls are gone under the strokes: new ones start another.
+            startsNew = true
+            sculptID = nil
+            sketch = SculptSketch()
+            controller.bump()
+            controller.say("Click to start new balls")
+        }
+    }
+
+    func change(_ work: (inout SculptDesk) -> Void) {
+        let mirrored = desk.mirror
+        work(&desk)
+        if mirrored != desk.mirror, isDrawingBalls, !sketch.isEmpty {
+            sketch.setMirror(desk.mirror)
+            landBalls()
+        }
+        controller.stage?.drawSculpting()
+    }
+
+    /// Return, or its button: the balls put down, a brush taken up.
+    func makeSkin() {
+        guard isDrawingBalls, sculpt != nil else {
+            controller.say("Draw balls first")
+            return
+        }
+        desk.takeBrush()
+        reset()
+        controller.bump()
+        controller.say(desk.tool.title)
+    }
+
+    var canMakeSkin: Bool { isDrawingBalls && sculpt != nil }
+
+    /// Remesh: everything solid in the part one even skin.
+    func remesh(detail: Double? = nil) {
+        guard canRemesh else { return }
+        cancel()
+        finish()
+        let before = Set((body.sculpts ?? [:]).keys)
+        let was = body
+        controller.apply([.sculpt(.remesh(detail: detail ?? shownDetail))])
+        guard body != was else { return }
+        sculptID = (body.sculpts ?? [:]).keys.first { !before.contains($0) } ?? (body.sculpts ?? [:]).keys.max()
+        self.detail = nil
+        if isDrawingBalls { desk.takeBrush() }
+        reset()
+        controller.bump()
+        controller.say("One even skin")
+    }
+
+    var canRemesh: Bool { body.holdsSurfaces }
+
+    /// Whether what is worked on is hard, so the button reads Make Sculpt.
+    var isHard: Bool { body.sculpts == nil && body.holdsSurfaces }
+
+    func setDetail(_ metres: Double) {
+        guard metres > 0, metres.isFinite else { return }
+        detail = metres
+        if isDrawingBalls, sculptID != nil { landBalls() }
+    }
+
+    /// The triangle size as the panel shows it.
+    var shownDetail: Double? {
+        detail ?? sculpt?.detail ?? (body.isBlank ? nil : body.bounds().map { lo, hi in max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z) / 100 })
+    }
+
+    // MARK: Following the body
+
+    /// The body changed under it (a stroke landed, an undo, another part).
+    func follow() {
+        guard isActive else { return }
+        settle()
+        if drag == nil {
+            reset()
+            // The ring lies on the surface as it is now.
+            if let seen, !isDrawingBalls { hover(seen.ray, camera: seen.camera, height: seen.height) }
+        }
+    }
+
+    /// The sculpt in hand, if it is still there; else the newest one.
+    private func settle() {
+        if startsNew { return }
+        if sculptID.map({ body.sculpts?[$0] == nil }) ?? true { sculptID = body.sculpts?.keys.max() }
+    }
+
+    /// The balls, or the open mesh, brought up to the body.
+    private func reset() {
+        if isDrawingBalls {
+            let kept = sculpt?.skeleton ?? SculptSkeleton(balls: [], mirror: desk.mirror)
+            if sketch.skeleton != kept {
+                let picked = sketch.picked
+                sketch = SculptSketch(kept)
+                sketch.pick(picked)
+            }
+            if !kept.balls.isEmpty { desk.mirror = kept.mirror }
+            skin = nil
+        } else {
+            openForBrushing()
+        }
+    }
+
+    /// Hands the sculpt to the worker, unless it holds it already.
+    private func openForBrushing(again: Bool = false) {
+        guard let id = sculptID, let s = sculpt else {
+            open = nil
+            return
+        }
+        if !again, let open, open.id == id, open.mesh == s.mesh { return }
+        landing = 0
+        let worker = worker ?? SculptWorker { [weak self, inbox] event in
+            inbox.put(event)
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.hearAll() } }
+        }
+        self.worker = worker
+        generation += 1
+        open = (id, s.mesh)
+        worker.open(s.mesh, detail: s.detail, generation: generation)
+        if again { controller.stage?.showSculpt(id, s.mesh, again: true) }
+    }
+
+    // MARK: What the worker says
+
+    private func hearAll() { for event in inbox.take() { hear(event) } }
+
+    /// Lands a stroke let go of but still being laid, before anything that
+    /// would leave it behind: another tool, another part, an undo, Done.
+    func finish() {
+        guard landing > 0 else { return }
+        worker?.wait()
+        hearAll()
+        landing = 0
+    }
+
+    private func hear(_ event: SculptWorker.Event) {
+        switch event {
+        case .progress(let p):
+            guard p.generation == generation, let open else { return }
+            let start = DispatchTime.now().uptimeNanoseconds
+            controller.stage?.brushed(open.id, p.change)
+            if let at = p.at, isBrushing { ring = (at, strokeRadius) }
+            controller.stage?.drawSculpting()
+            if p.milliseconds > 0 {
+                pace.laid.append(p.milliseconds)
+                pace.applied.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)
+            }
+        case .landed(let mesh, let g, let mostlyGone):
+            guard g == generation, let open else { return }
+            landing = max(landing - 1, 0)
+            let start = DispatchTime.now().uptimeNanoseconds
+            self.open = (open.id, mesh)
+            controller.stage?.settled(open.id, mesh)
+            controller.apply([.sculpt(.brushed(mesh, on: open.id))])
+            // Never under a stroke already begun: the next landing says so.
+            if drag != .stroke, landing == 0, sculpt?.mesh != mesh || mostlyGone { openForBrushing(again: true) }
+            pace.landed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6
+            pace.triangles = mesh.triangles.count
+        case .nothing(let g):
+            guard g == generation else { return }
+            landing = max(landing - 1, 0)
+        case .refused(let words, let g):
+            guard g == generation else { return }
+            drag = nil
+            openForBrushing(again: true)
+            controller.say(words.contains("tore") ? "Too far for this brush" : "The brush is off the sculpt")
+        }
+    }
+
+    // MARK: The pointer
+
+    private func eye(_ camera: ModelerCamera, at point: Vec3, height: Double) -> SculptSketch.Eye {
+        .init(forward: camera.forward, metresPerPoint: camera.metresPerPoint(at: point, height: height))
+    }
+
+    /// How big a point on the screen is among the balls: at the first one.
+    private func eye(_ camera: ModelerCamera, height: Double) -> SculptSketch.Eye {
+        eye(camera, at: sketch.skeleton.balls.first?.center ?? camera.target, height: height)
+    }
+
+    /// The pointer moved with no button down.
+    func hover(_ ray: ModelerRay, camera: ModelerCamera, height: Double) {
+        seen = (ray, camera, height)
+        if isDrawingBalls {
+            let next = sketch.hit(ray, eye: eye(camera, height: height))
+            guard next != hover else { return }
+            hover = next
+        } else {
+            guard let hit = sculpt?.mesh.hit(ray) else {
+                guard ring != nil else { return }
+                ring = nil
+                controller.stage?.drawSculpting()
+                return
+            }
+            ring = (hit, desk.settings.size / 2 * camera.metresPerPoint(at: hit.point, height: height))
+        }
+        controller.stage?.drawSculpting()
+    }
+
+    /// The pointer left the view.
+    func left() {
+        seen = nil
+        guard ring != nil || hover != nil else { return }
+        (ring, hover) = (nil, nil)
+        controller.stage?.drawSculpting()
+    }
+
+    /// The button went down. False when it is not the sculpt's: the drag
+    /// turns the view.
+    func press(_ ray: ModelerRay, camera: ModelerCamera, height: Double, flags: NSEvent.ModifierFlags, pressure: Double) -> Bool {
+        isDrawingBalls ? pressBalls(ray, camera, height, flags) : pressBrush(ray, camera, height, flags, pressure)
+    }
+
+    private func pressBalls(_ ray: ModelerRay, _ camera: ModelerCamera, _ height: Double, _ flags: NSEvent.ModifierFlags) -> Bool {
+        if sketch.isEmpty {
+            // On something already there, the first ball sits on it.
+            let under = body.sculpt(along: ray)?.hit.point ?? controller.session.picker.face(along: ray).map { ray.point(at: $0.t) }
+            let target = under ?? camera.target
+            sketch = SculptSketch(SculptSkeleton(balls: [], mirror: desk.mirror))
+            guard sketch.placeFirst(ray, target: target, eye: eye(camera, at: target, height: height)) else { return true }
+            landBalls()
+            return true
+        }
+        let eye = eye(camera, height: height)
+        guard let hit = sketch.hit(ray, eye: eye) else {
+            sketch.pick(nil)
+            controller.stage?.drawSculpting()
+            return false
+        }
+        drag = .balls
+        sketch.press(hit, ray: ray, eye: eye, moving: flags.contains(.command))
+        hover = nil
+        controller.stage?.drawSculpting()
+        return true
+    }
+
+    private func pressBrush(_ ray: ModelerRay, _ camera: ModelerCamera, _ height: Double, _ flags: NSEvent.ModifierFlags,
+                            _ pressure: Double) -> Bool {
+        // Another sculpt nearer than the one in hand is taken up instead.
+        if let under = body.sculpt(along: ray), under.id != sculptID {
+            finish()
+            sculptID = under.id
+            openForBrushing()
+        }
+        guard let hit = sculpt?.mesh.hit(ray) else {
+            if let part = controller.sculptPartUnder(ray) {
+                controller.enter(part)
+                return pressBrush(ray, camera, height, flags, pressure)
+            }
+            guard controller.anythingUnder(ray) else { return false }
+            controller.say("Not a sculpt yet. Make Sculpt first")
+            return true
+        }
+        // A locked or hidden part never gets here: it is not the open one.
+        let scale = camera.metresPerPoint(at: hit.point, height: height)
+        guard let stroke = desk.stroke(metresPerPoint: scale, detail: sculpt?.detail, shift: flags.contains(.shift), option: flags.contains(.option)) else { return false }
+        openForBrushing()
+        drag = .stroke
+        strokeRadius = stroke.radius
+        ring = (hit, stroke.radius)
+        pace = Pace()
+        #if PHOTONZ_PLAYTEST
+        ModelerFrameClock.shared.start()
+        #endif
+        worker?.begin(stroke, along: ray, forward: camera.forward, line: desk.line(radius: stroke.radius), pressure: pressure)
+        controller.stage?.drawSculpting()
+        return true
+    }
+
+    func dragged(_ ray: ModelerRay, pressure: Double) {
+        seen?.ray = ray
+        switch drag {
+        case .stroke: worker?.move(ray, pressure: pressure)
+        case .balls:
+            let was = sketch.skeleton
+            sketch.move(ray)
+            if sketch.skeleton != was { wantSkin() }
+            controller.stage?.drawSculpting()
+        case nil: break
+        }
+    }
+
+    func released() {
+        switch drag {
+        case .stroke:
+            drag = nil
+            #if PHOTONZ_PLAYTEST
+            ModelerFrameClock.shared.stop()
+            #endif
+            landing += 1
+            worker?.end()
+        case .balls:
+            drag = nil
+            if sketch.release() { landBalls() } else { controller.stage?.drawSculpting() }
+        case nil: break
+        }
+    }
+
+    /// Gives up what is under way. False with nothing to give up.
+    @discardableResult
+    func cancel() -> Bool {
+        guard let drag else { return false }
+        self.drag = nil
+        switch drag {
+        case .stroke: openForBrushing(again: true)
+        case .balls:
+            sketch.cancel()
+            skin = nil
+            controller.bump()
+        }
+        return true
+    }
+
+    // MARK: Keys
+
+    /// A key while sculpting. Every plain one is taken: a letter that is no
+    /// sculpting tool's does nothing rather than leaving for a hard tool.
+    func key(_ event: NSEvent) -> Bool {
+        let flags = event.modifierFlags.intersection([.option, .shift])
+        switch event.keyCode {
+        case 53:
+            if !cancel() { controller.setTool(.select) }
+            return true
+        case 36, 76:
+            if isDrawingBalls { makeSkin() }
+            return true
+        case 51, 117:
+            if isDrawingBalls { deleteBall() }
+            return true
+        case 49:
+            return false
+        case 33, 30:
+            resize(up: event.keyCode == 30)
+            return true
+        default:
+            if flags.isEmpty, let letter = event.charactersIgnoringModifiers?.first, let tool = SculptTool.tool(forLetter: letter) {
+                take(tool)
+            }
+            return true
+        }
+    }
+
+    /// `[` and `]`: the brush, or the picked ball.
+    func resize(up: Bool) {
+        if isDrawingBalls {
+            guard let i = sketch.picked else { return }
+            setRadius(sketch.skeleton.balls[i].radius * (up ? 1.1 : 1 / 1.1))
+        } else {
+            let was = desk.settings.size
+            change { $0.settings.grow(up) }
+            if let now = ring { ring = (now.hit, now.radius * desk.settings.size / was) }
+            controller.stage?.drawSculpting()
+        }
+    }
+
+    // MARK: Balls
+
+    func setRadius(_ metres: Double) {
+        if sketch.setRadius(metres) { landBalls() }
+    }
+
+    var canDeleteBall: Bool { isDrawingBalls && sketch.picked != nil && sketch.descendants(of: sketch.picked ?? 0).count < sketch.skeleton.balls.count }
+
+    /// Picks the ball under `ray` (a right click on it).
+    func pickBall(_ ray: ModelerRay, camera: ModelerCamera, height: Double) {
+        guard let hit = sketch.hit(ray, eye: eye(camera, height: height)) else { return }
+        sketch.pick(hit.spot.ball)
+        controller.stage?.drawSculpting()
+    }
+
+    func deleteBall() {
+        guard isDrawingBalls, sketch.picked != nil else { return }
+        if sketch.deletePicked() { landBalls() } else { controller.say("The first ball holds the rest") }
+    }
+
+    /// The balls as they are now into the document, one undo step.
+    private func landBalls() {
+        let balls = sketch.skeleton, on = sculptID, picked = sketch.picked
+        let had = Set((body.sculpts ?? [:]).keys)
+        let was = body
+        // Off first, so the body's follow takes up the sculpt just made.
+        startsNew = false
+        controller.apply([.sculpt(.skeleton(balls.balls, mirror: balls.mirror, detail: detail ?? balls.suggestedDetail * 0.6,
+                                            on: on.map { .id($0) }))])
+        if body == was {
+            // Refused: as the document has them.
+            reset()
+        } else if on == nil, let made = (body.sculpts ?? [:]).keys.first(where: { !had.contains($0) }), sculptID != made {
+            sculptID = made
+            reset()
+        }
+        sketch.pick(picked)
+        skin = nil
+        controller.bump()
+    }
+
+    /// The skin over the balls as they are dragged, worked out off the main
+    /// thread at a coarser cut.
+    private func wantSkin() {
+        skinWanted = sketch.skeleton
+        guard !skinning, let next = skinWanted else { return }
+        (skinning, skinWanted) = (true, nil)
+        skinner.async { [weak self] in
+            let mesh = try? next.skin(detail: next.suggestedDetail * 1.6)
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.skinning = false
+                    guard self.drag == .balls else { return }
+                    if let mesh {
+                        self.skin = mesh
+                        self.controller.stage?.redraw()
+                    }
+                    if self.skinWanted != nil { self.wantSkin() }
+                }
+            }
+        }
+    }
+}
+
+extension ModelerController {
+
+    /// Anything drawn at all, here or in another part.
+    var hasAnything: Bool { session.body.holdsSurfaces || surroundings?.body.holdsSurfaces == true }
+
+    /// The part whose sculpt `ray` meets first, in front of anything hard.
+    func sculptPartUnder(_ ray: ModelerRay) -> UUID? {
+        guard let round = surroundings, let hit = round.body.sculpt(along: ray), let part = round.part(owning: hit.id),
+              partTree.isEditable(part.id) else { return nil }
+        if let hard = ModelerPicker(round.body).face(along: ray), hard.t < hit.hit.distance { return nil }
+        return part.id
+    }
+}
+
+#if PHOTONZ_PLAYTEST
+import SceneKit
+
+/// When each picture of the modelling view was drawn while a stroke was
+/// under the button: the frame times a scripted walk reports.
+final class ModelerFrameClock: NSObject, SCNSceneRendererDelegate, @unchecked Sendable {
+    static let shared = ModelerFrameClock()
+    private let lock = NSLock()
+    private var drawn: [UInt64] = []
+    private var isOn = false
+
+    func start() { lock.withLock { (drawn, isOn) = ([], true) } }
+    func stop() { lock.withLock { isOn = false } }
+    /// Milliseconds between one picture and the next.
+    func take() -> [Double] {
+        lock.withLock { zip(drawn.dropFirst(), drawn).map { Double($0 - $1) / 1e6 } }
+    }
+
+    func renderer(_ renderer: any SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        lock.withLock { if isOn { drawn.append(DispatchTime.now().uptimeNanoseconds) } }
+    }
+}
+#endif

@@ -1,0 +1,182 @@
+import Foundation
+
+// MARK: - Strokes laid off the main thread
+//
+// A dab on a big sculpt costs a millisecond or more and the pointer sends
+// moves faster than a frame, so the brush works on a queue of its own: the
+// view hands it rays, it finds the surface, lays the dabs and hands back what
+// to draw. Moves that arrive while it is busy are taken together, so it never
+// falls behind the hand and the view never waits for it.
+//
+// Every open sculpt has a number (`generation`). An undo opens it again under
+// the next, and whatever the old one still sends is let go.
+
+public final class SculptWorker: @unchecked Sendable {
+
+    public struct Progress: Sendable {
+        public var generation: Int
+        public var change: SculptChange
+        /// Where the brush is on the surface now; nil off it.
+        public var at: SculptHit?
+        /// How long the dabs took, milliseconds.
+        public var milliseconds: Double
+    }
+
+    public enum Event: Sendable {
+        case progress(Progress)
+        /// The stroke is done and left `mesh`. `mostlyGone`: so much of what
+        /// is held is gone that it is worth opening afresh.
+        case landed(SculptMesh, generation: Int, mostlyGone: Bool)
+        /// The stroke left no mark.
+        case nothing(generation: Int)
+        /// The stroke cannot be kept, in a few words.
+        case refused(String, generation: Int)
+    }
+
+    private struct Sample {
+        var ray: ModelerRay
+        var pressure: Double
+        /// The stroke it was made in.
+        var stroke: Int
+    }
+
+    private let queue = DispatchQueue(label: "photonz.sculpt", qos: .userInteractive)
+    private let report: @Sendable (Event) -> Void
+    private let lock = NSLock()
+    /// Moves not laid yet, the stroke they are made in, and the last stroke
+    /// the queue was told has some. Strokes made faster than they are laid
+    /// wait here together, so each move says whose it is.
+    private var waiting: [Sample] = []
+    private var stroke = 0
+    private var told: Int?
+
+    // Only on the queue.
+    private var live: SculptLive?
+    private var generation = 0
+    private var laying = 0
+    private var steady = SculptSteady(length: 0)
+    private var drags = false
+    /// What a brush that drags is pulled over: the plane through where it
+    /// took hold, facing the eye.
+    private var plane = ModelerPlane(origin: .zero, normal: Vec3(0, 0, 1))
+    private var forward = Vec3(0, 0, -1)
+    private var radius = 0.0
+    private var lastHit: SculptHit?
+    private var isOff = false
+
+    /// `report` is called on the worker's own queue.
+    public init(report: @escaping @Sendable (Event) -> Void) { self.report = report }
+
+    /// Opens `mesh` to be brushed, in place of what was open.
+    public func open(_ mesh: SculptMesh, detail: Double, generation: Int) {
+        drop()
+        queue.async { [self] in
+            live = SculptLive(mesh, detail: detail)
+            self.generation = generation
+        }
+    }
+
+    public func close() {
+        drop()
+        queue.async { [self] in live = nil }
+    }
+
+    /// Puts the brush down where `ray` meets the sculpt. `line` is how long
+    /// a line it is towed on; `forward` which way the eye looks.
+    public func begin(_ stroke: SculptStroke, along ray: ModelerRay, forward: Vec3, line: Double, pressure: Double) {
+        let number = lock.withLock {
+            self.stroke += 1
+            return self.stroke
+        }
+        queue.async { [self] in
+            laying = number
+            guard let live else { return }
+            guard let hit = live.hit(ray) else {
+                report(.nothing(generation: generation))
+                return
+            }
+            drags = stroke.brush.drags
+            plane = ModelerPlane(origin: hit.point, normal: forward)
+            self.forward = forward
+            radius = stroke.radius
+            steady = SculptSteady(length: line)
+            _ = steady.follow(hit.point)
+            (lastHit, isOff) = (hit, false)
+            do { try live.begin(stroke, at: hit.point, pressure: pressure) } catch {
+                report(.refused("\(error)", generation: generation))
+            }
+        }
+    }
+
+    public func move(_ ray: ModelerRay, pressure: Double) {
+        let tell = lock.withLock {
+            waiting.append(Sample(ray: ray, pressure: pressure, stroke: stroke))
+            defer { told = stroke }
+            return told != stroke
+        }
+        if tell { queue.async { [self] in lay() } }
+    }
+
+    /// Lifts the brush; what it left comes back as `landed`.
+    public func end() {
+        queue.async { [self] in
+            lay()
+            guard let live, live.isStroking else { return }
+            do {
+                let marked = try live.end()
+                let change = live.takeChanges()
+                report(.progress(Progress(generation: generation, change: change, at: lastHit, milliseconds: 0)))
+                report(marked ? .landed(live.mesh, generation: generation, mostlyGone: live.isMostlyGone) : .nothing(generation: generation))
+            } catch {
+                report(.refused("\(error)", generation: generation))
+            }
+        }
+    }
+
+    /// Waits for everything asked so far (a test's).
+    public func wait() { queue.sync {} }
+
+    private func drop() {
+        lock.withLock { waiting = [] }
+    }
+
+    private func lay() {
+        let samples = lock.withLock {
+            if told == laying { told = nil }
+            let mine = waiting.prefix { $0.stroke <= laying }
+            waiting.removeFirst(mine.count)
+            return Array(mine)
+        }
+        guard let live, live.isStroking, !samples.isEmpty else { return }
+        let start = DispatchTime.now().uptimeNanoseconds
+        for sample in samples {
+            if drags {
+                guard let t = sample.ray.hit(plane) else { continue }
+                let to = steady.follow(sample.ray.point(at: t))
+                live.move(to: to, pressure: sample.pressure)
+                lastHit = SculptHit(point: to, normal: forward * -1, distance: t)
+            } else {
+                guard let hit = live.hit(sample.ray) else {
+                    // Off the edge: nothing is laid until it is back on.
+                    isOff = true
+                    continue
+                }
+                let far = lastHit.map { hit.point - $0.point } ?? .zero
+                let across = (far - forward * far.dot(forward)).length
+                lastHit = hit
+                // Back on after leaving, or onto something standing in front:
+                // the brush is set down there, not drawn through the air.
+                if isOff || far.length > max(radius, 4 * across) {
+                    isOff = false
+                    steady = SculptSteady(length: steady.length)
+                    live.jump(to: steady.follow(hit.point))
+                    continue
+                }
+                live.move(to: steady.follow(hit.point), pressure: sample.pressure)
+            }
+        }
+        let change = live.takeChanges()
+        report(.progress(Progress(generation: generation, change: change, at: lastHit,
+                                  milliseconds: Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)))
+    }
+}

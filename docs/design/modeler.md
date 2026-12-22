@@ -475,7 +475,7 @@ body's own. `ModelerFinish*.swift`, `ModelerSheet.swift`,
 * **Gotcha, wear.** Smudges fade by how many pixels they cover; a 14 mm smudge
   seven pixels wide tears every highlight on a thing as big as a car.
 
-## Sculpts: a skeleton of balls skinned into a mesh (slice 1 built 2026-12-21)
+## Sculpts: a skeleton of balls skinned into a mesh (slices 1 to 4 built 2026-12-22)
 
 The organic half of the modeler (task `sculpt-organic-forms-sketch-a-creature-from-a-sk`).
 A sculpt is a plain closed triangle mesh kept in the body beside faces, sweeps
@@ -499,10 +499,33 @@ renderer and the modelling view take it with no code of their own.
 - **Storage** (`SculptMesh.swift`): packed float and index bytes in base64
   inside the body's JSON; hashing reads counts and a sample, equality is
   exact.
-- **Next slices**: brushes with dynamic detail (split and collapse inside the
-  brush), whole-object Remesh and turning any part into a sculpt, Metal for
-  500k triangles at 60 fps, then the modelling view's skeleton tool and
-  brushes, planned in the mock first.
+- **Brushes** (`SculptBrush.swift`, `SculptEditMesh.swift`, slice 2): dabs
+  laid evenly along a stroke, triangles split and joined under the brush.
+- **Remesh** (`SculptRemesh.swift`, slice 3): rays through a grid say what is
+  inside, surface nets skin it, then the points beside a sharp bend are
+  smoothed (`roundSharp`), or a box's edges zigzag by a quarter triangle.
+- **By hand** (slice 4, `modeler.html` "Sculpting"): the Sculpt tool (K) swaps
+  the bar for Balls and the brushes. Core decides, the app draws:
+  `SculptDesk` (what is in hand and how each brush is set; a brush's size is
+  in screen points and its triangles an eighth of its radius, so zooming in
+  works finer), `SculptSketch` (what a press, drag and release do to the
+  balls; the mirror's copies are worked by reflecting the ray),
+  `SculptWorker` (strokes laid on a queue of its own, moves gathered so it
+  never falls behind the hand), `ModelerSculpting` (the view's controller).
+  - The mesh is drawn from Metal buffers a dab writes into where they lie
+    (`ModelerSculptDrawing`), so a stroke costs what the brush covers.
+  - A stroke lands as one undo step when the button comes up. The model's
+    file is made in the background and the layer's picture 1.2 s after the
+    last stroke (`landStroke`): neither is seen while the view is up.
+  - **Gotcha.** The worker can still be laying a stroke after the button is
+    up. Anything that would leave it behind (another tool, another part,
+    undo, Done, Remesh) calls `ModelerSculpting.finish()` first, or the
+    stroke is on screen and not in the document.
+  - **Gotcha.** A SceneKit material that is clear only through its shader
+    needs `#pragma transparent`, or it is drawn solid.
+- **Next slices**: the wider brush set (Clay Buildup, Clay Tubes, Dam
+  Standard, Move Topological, Polish, Trim, Rake, a chisel); masks, extract,
+  curve cut, stamps, insert; then the showcase creature and its films.
 
 ## Not yet (in order)
 

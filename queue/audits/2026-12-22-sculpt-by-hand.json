@@ -1,0 +1,56 @@
+{
+  "feature": "Sculpt organic forms, slice 4: sculpting by hand in the modelling view",
+  "epic": "modeler-3d",
+  "task": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
+  "summary": "You can now sculpt a creature yourself in the modelling view. Press K, drag balls out of balls to rough it out (legs grow on both sides), press Return for one smooth skin, then pull, draw, inflate, crease and smooth it with nine brushes. Remesh is a button, and Wireframe shows the sculpt's triangles.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Pictures and films come from an optimized probe build, driven by scripted pointer drags in the real window. Film plan: for you, to see balls become a skin and the skin get a face; two real recordings with the pointer, no music or titles, sped up 1.7 and 2.15 times. Speed in the window at 498,000 triangles: pictures 8.3 ms apart (120 a second) with Draw, Clay and Pull; Draw's surface answers in 5.5 ms, slowest 11; Pull's in 14 ms, slowest 281. At 927,000 triangles Draw and Clay still draw 120 pictures a second.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Make a new picture, choose Layer > Model a Solid, press K, and click to put a ball down. Drag from it to grow another; drag its rim to resize it.",
+      "shot": "2026-12-22-sculpt-by-hand-1-balls-sc.png"
+    },
+    {
+      "do": "Press Return (or Make Skin). The balls become one smooth clay skin with Draw in hand.",
+      "shot": "2026-12-22-sculpt-by-hand-2-skin-sc.png"
+    },
+    {
+      "do": "Press K for Pull and drag two ears out. Zoom in, hold Option with Draw (X) to dig eye sockets, then use Crease (R) for the nose and mouth.",
+      "shot": "2026-12-22-sculpt-by-hand-3-face-sc.png"
+    },
+    {
+      "do": "Hold Shift with any brush to smooth. Command Z takes back one stroke.",
+      "shot": "2026-12-22-sculpt-by-hand-4-lamb-sc.png"
+    },
+    {
+      "do": "Choose Wireframe from the Shaded menu: triangles are finest where you brushed.",
+      "shot": "2026-12-22-sculpt-by-hand-5-wire-sc.png"
+    },
+    {
+      "do": "Click Done. The creature is on the picture, whole.",
+      "shot": "2026-12-22-sculpt-by-hand-6-canvas-sc.png"
+    },
+    {
+      "do": "Watch both films on the Reels page: Sculpt by hand 1 and 2.",
+      "shot": "2026-12-22-sculpt-by-hand-film-brushes-sheet.png"
+    },
+    {
+      "do": "Compare with the mock, Sculpting section of the modelling view page.",
+      "shot": "2026-12-22-sculpt-by-hand-beside-the-mock.png"
+    }
+  ],
+  "evaluate": [
+    "Do drag from a ball to grow one, and drag its rim to size it, feel natural, or should size have its own handle?",
+    "Are brushes strong enough at 50 percent and 40 points, or do they feel timid?",
+    "Next slice: more brushes (Clay Buildup, Dam Standard, Polish, Trim) or masks and cutting first?"
+  ],
+  "rough": [
+    "Pull falls behind on a very fine sculpt: at 500,000 triangles its surface once took 281 ms to catch up. Slice 5 of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "An ear pulled while zoomed out shows small facets close up. Shift smooths them; Pull should settle its own outline: slice 5 of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "On the test body the balls' skin stopped at 114,000 triangles however small Detail was, and nothing says so. Remesh goes finer: slice 5 of sculpt-organic-forms-sketch-a-creature-from-a-sk.",
+    "Mock difference: the bar's icons are the system's symbols, as on the modelling bar, where the mock page draws its own. Settled in slice 5 of sculpt-organic-forms-sketch-a-creature-from-a-sk, when the buttons become groups.",
+    "In the films and the pictures the paint brushes start at 60 points; the app was then set to the mock's 40. The speeds were read at 60 too.",
+    "Mock difference: brush keys show in the tooltip, not in the menu, because the same letters mean modelling tools there (UX-PATTERNS section 7).",
+    "Not built yet: the wider brush set (slice 5), masks, extract, cutting, stamps and inserts (slice 6), the finished showcase creature (slice 7), all in sculpt-organic-forms-sketch-a-creature-from-a-sk."
+  ]
+}

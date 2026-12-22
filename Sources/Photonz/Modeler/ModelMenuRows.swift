@@ -109,6 +109,7 @@ extension EditorState {
         case .modelerPickMode:
             return session.pickMode?.rawValue == options["mode"]?.stringValue
         case .modelerPositionPattern: return modeler.positioningPattern
+        case .modelerBrush: return modeler.sculpting.isActive && modeler.sculpting.desk.tool.rawValue == options["brush"]?.stringValue
         case .modelerMeet:
             guard let facts = modeler.skinFacts, facts.angle != nil else { return false }
             return facts.meeting?.word == options["how"]?.stringValue

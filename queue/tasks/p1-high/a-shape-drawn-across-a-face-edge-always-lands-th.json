@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-18T03:24:47.964Z",
-  "updated": "2026-12-21T16:53:03.217Z",
+  "updated": "2026-12-22T10:42:12.936Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Reproduced on unchanged main (c3f91275e) on 2026-12-17 by the runner of edges-that-close-an-area-make-a-face-sketchup-st: `for i in 1..8; Scripts/test.sh --filter ModelerFuzzTests` failed 3 of 8: slice 2 `shape across face 71 failed: wouldBreak(\"face 71 has a loop that crosses itself\")` (twice), slice 6 `shape across face 43 failed: wouldBreak(\"edge 46 is an arc whose corner is off its circle\")`. Other runs also showed slice 7 `shape across face 128 failed: wouldBreak(\"the lines cross over each other\")`. The fuzz seeds are fixed but Dictionary order is per process, so the same slice differs run to run (ModelerFuzzTests.swift says so at line ~341). Path: ModelerBody.draw(on: .face) -> outsideFace -> imprintOutline -> imprintUnchecked (ModelerImprint.swift). To reproduce one deterministically, iterate faces/edges sorted in the fuzz or log the op list (tally.replays only records wouldBreak/volume misses, not facesThatFailed: add those).",
@@ -67,6 +67,10 @@
     {
       "t": "2026-12-21T16:53:03.216Z",
       "note": "seq 170 -> 120"
+    },
+    {
+      "t": "2026-12-22T10:42:12.935Z",
+      "note": "Seen 2026-12-22 during a loaded full test run by the sculpting task: ModelerFuzzTests slice 6 gave volume misses 1 (1,250 steps, seed 20261213 + 6 x 7919). The same slice passed alone minutes later; the steps differ from run to run. Not looked into further."
     }
   ]
 }

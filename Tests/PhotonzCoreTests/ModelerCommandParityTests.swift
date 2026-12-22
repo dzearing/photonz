@@ -346,6 +346,11 @@ struct ModelerCommandParityTests {
             skins(&t, curves: [curve])
             return [Pair(body: b, steps: s.skinCommand(.removeCut), agent: agent), Pair(body: b, steps: t.skinCommand(.removeCut), agent: agent)]
         },
+        .modelerRemesh: {
+            let b = try box()
+            return [Pair(body: b, steps: [.sculpt(.remesh(detail: nil))], agent: #"{"remesh": true}"#),
+                    Pair(body: b, steps: [.sculpt(.remesh(detail: 0.05))], agent: #"{"remesh": true, "detail": 0.05}"#)]
+        },
         .modelerThicken: {
             let (b, surface, _, _) = try sheet()
             var s = session(b)
@@ -363,6 +368,7 @@ struct ModelerCommandParityTests {
 
     /// Rows that make no step of their own.
     static let noStep: [AppCommandID: String] = [
+        .modelerBrush: "takes up a brush", .modelerMakeSkin: "puts the balls down for a brush; drawing them made the step",
         .modelerPickMode: "chooses what a click picks", .modelerPickWholeSolid: "changes the pick",
         .modelerRoundCorners: "a choice Offset is made with", .modelerKeepLevel: "a choice Follow Path is made with",
         .modelerLeaveOutline: "a choice Push Pull is made with",

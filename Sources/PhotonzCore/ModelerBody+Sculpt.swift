@@ -69,6 +69,13 @@ public enum ModelerSculptStep: Hashable, Sendable {
     case remesh(detail: Double?)
 }
 
+extension ModelerStep {
+    /// A stroke a person drew, already laid.
+    public var isBrushed: Bool {
+        if case .sculpt(.brushed) = self { true } else { false }
+    }
+}
+
 /// Which sculpt a step works on.
 public enum ModelerSculptTarget: Hashable, Sendable {
     case id(Int)

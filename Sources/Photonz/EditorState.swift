@@ -466,6 +466,11 @@ final class EditorState {
     /// and a new window starts a picture in Image. See `EditorState+WindowMode`.
     var windowModeSession = WindowModeSession()
     let store = ImageStore()
+    /// The modelled bodies read last (`EditorState+Modeler.swift`).
+    let modelerBodies = ModelerBodyMemo()
+    /// The model this modelling view began: until the view closes its layer
+    /// is kept on the picture as it grows (`ModelerPlacement.fitted`).
+    @ObservationIgnored var modelBegunHere: UUID?
     /// Per-image detected UI edges, computed lazily on first use and reused for
     /// every measure-corner snap. Keyed by `ImageRef`, so it survives undo/redo.
     @ObservationIgnored let edgeMapCache = EdgeMapCache()
@@ -3928,6 +3933,7 @@ final class EditorState {
         previewRenderer.letGo()
         movieFramesStorage?.stop()
         store.removeAll()
+        modelerBodies.forget()
         MemoryRelief.giveBackSoon()
     }
 

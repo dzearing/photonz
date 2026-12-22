@@ -53,6 +53,8 @@ public enum SculptFalloff: String, CaseIterable, Codable, Sendable {
     /// Even across most of the brush, fading only at its rim.
     case flat
 
+    public var title: String { rawValue.capitalized }
+
     /// The share of the pull at `t` of the radius out from the middle.
     func weight(_ t: Float) -> Float {
         guard t < 1 else { return 0 }

@@ -82,6 +82,9 @@ public enum ModelerReach {
         "cage.crease": [.menu("Crease"), .rightClick("Crease")],
         "cage.levels": [.menu("View 2"), .menu("Render 2"), .panel("Smoothness")],
         "cage.delete": [.rightClick("Delete")],
+        "skeleton": [.menu("Balls"), .menu("Make Skin")],
+        "stroke": [.menu("Draw"), .tool(.sculpt)],
+        "remesh": [.menu("Remesh"), .rightClick("Remesh"), .panel("Remesh")],
     ]
 
     /// Values that change what a step makes, more than where or how big.
@@ -104,6 +107,11 @@ public enum ModelerReach {
         "radii": [.panel("Radius")],
         "open": [.rightClick("Delete"), .menu("Put Panels Back")],
         "only": [.menu("Keep Only This Panel")],
+        "mirror": [.panel("Mirror")],
+        "symmetry": [.panel("Mirror")],
+        "detail": [.panel("Detail")],
+        "strength": [.panel("Strength")],
+        "falloff": [.panel("Falloff")],
     ]
 
     /// Values the pointer or a typed number gives while the tool or command
@@ -112,6 +120,9 @@ public enum ModelerReach {
         "on", "center", "width", "height", "radius", "points", "point", "to", "from", "by", "axis", "angle", "factor",
         "distance", "into", "hole", "size", "segments", "profile", "shape", "count", "weight", "view", "render",
         "edges", "edge", "corners", "faces", "curves", "rails", "keep", "closed", "reshape", "do",
+        // Sculpting: the sculpt under the brush, the drag itself, Option held
+        // and how hard a pen presses.
+        "sculpt", "path", "invert", "pressure",
     ]
 
     /// Values a person is not asked for, and what stands in for each.
@@ -127,25 +138,7 @@ public enum ModelerReach {
     /// that task is open: `ModelerReachTests` fails the moment it is done or
     /// dropped with the step still here, so this is a debt with a name on it,
     /// never a way round the rule.
-    public static let owed: [String: String] = [
-        // Sculpting slice 1 is agent steps; slice 4 of the same task builds the
-        // skeleton tool and brushes in the modelling view, planned in the mock.
-        "skeleton": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "sculpt": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "mirror": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "detail": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        // Slice 2: brush strokes, the same task's slice 4 puts the brushes
-        // in the modelling view.
-        "stroke": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "path": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "strength": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "invert": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "falloff": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "symmetry": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        "pressure": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-        // Slice 3: Remesh; slice 4 gives it a command in the modelling view.
-        "remesh": "sculpt-organic-forms-sketch-a-creature-from-a-sk",
-    ]
+    public static let owed: [String: String] = [:]
 
     /// arrange's words, on parts and groups.
     public static let arrange: [String: [ModelerPlace]] = [

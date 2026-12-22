@@ -1,0 +1,562 @@
+{
+ "out": "/tmp/photonz-playtest/modeler-sculpt-by-hand-walk",
+ "seed": "Sculpting by hand at Next defaults with no flag changed (task sculpt-organic-forms-sketch-a-creature-from-a-sk): a creature drawn as balls with mirrored legs, its skin made with Return, brushed with Draw, Inflate and Pull, seen in wireframe, the last stroke undone, left with Escape and taken up again with a double click.",
+ "setup": {
+  "forget": [
+   "all"
+  ]
+ },
+ "steps": [
+  {
+   "do": "blank",
+   "canvasWidth": 1920,
+   "canvasHeight": 1080,
+   "width": 1600,
+   "height": 1000
+  },
+  {
+   "do": "wait",
+   "seconds": 1
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"model_a_solid\"}"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"right\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "key",
+   "key": "k"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Make Skin",
+   "present": true
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "0 balls"
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    1.4,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 ball"
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    1.4,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "drag",
+   "from": [
+    0,
+    1.4,
+    0
+   ],
+   "to": [
+    0,
+    1.45,
+    -1.1
+   ],
+   "space": "model",
+   "steps": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    1.4,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "drag",
+   "from": [
+    0,
+    1.4,
+    0
+   ],
+   "to": [
+    0,
+    2.1,
+    1.0
+   ],
+   "space": "model",
+   "steps": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "3 balls"
+  },
+  {
+   "do": "describe",
+   "stage": "1-spine",
+   "note": "K on an empty model opens the sculpting bar with Balls in hand: a click put the body down, two drags from it grew the rump and the head. The skin shows clear over them."
+  },
+  {
+   "do": "snapshot",
+   "name": "1-spine"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "move",
+   "at": [
+    0,
+    1.4,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "drag",
+   "from": [
+    0,
+    1.4,
+    0
+   ],
+   "to": [
+    0.6,
+    0.6,
+    0
+   ],
+   "space": "model",
+   "steps": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "move",
+   "at": [
+    0.6,
+    0.6,
+    0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.6,
+    0.6,
+    0
+   ],
+   "to": [
+    0.62,
+    0.15,
+    0
+   ],
+   "space": "model",
+   "steps": 16
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "5 balls"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "2-legs",
+   "note": "One leg drawn in the front view grew on both sides: the ball picked is ringed in the accent, its mirror fainter"
+  },
+  {
+   "do": "snapshot",
+   "name": "2-legs"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "nothing"
+  },
+  {
+   "do": "describe",
+   "stage": "3-skin",
+   "note": "Return: the balls are put down, the skin is clay, Draw is in hand and Properties shows Size, Strength, Falloff, Mirror and Steady"
+  },
+  {
+   "do": "snapshot",
+   "name": "3-skin"
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Falloff",
+   "at": [
+    "centre",
+    "start",
+    "end"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Mirror",
+   "at": [
+    "centre",
+    "start",
+    "end"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"right\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "move",
+   "at": [
+    0.2,
+    1.6,
+    -0.6
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.2,
+    1.6,
+    -0.6
+   ],
+   "to": [
+    0.2,
+    1.6,
+    0.1
+   ],
+   "space": "model",
+   "steps": 24,
+   "seconds": 1
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "1 stroke"
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "key",
+   "key": "]"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "move",
+   "at": [
+    0.2,
+    2.1,
+    1.0
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.2,
+    2.1,
+    1.0
+   ],
+   "to": [
+    0.2,
+    2.15,
+    1.05
+   ],
+   "space": "model",
+   "steps": 8,
+   "seconds": 0.6
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "2 strokes"
+  },
+  {
+   "do": "key",
+   "key": "k"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"front\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "move",
+   "at": [
+    0.15,
+    2.25,
+    1.2
+   ],
+   "space": "model"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.1
+  },
+  {
+   "do": "drag",
+   "from": [
+    0.15,
+    2.25,
+    1.2
+   ],
+   "to": [
+    0.7,
+    3.0,
+    1.2
+   ],
+   "space": "model",
+   "steps": 30,
+   "seconds": 1.2,
+   "hold": "4-pull-held"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "3 strokes"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "5-horns",
+   "note": "Draw along the back, Inflate on the cheek and Pull from the crown: one drag pulled a horn on both sides, its triangles kept even"
+  },
+  {
+   "do": "snapshot",
+   "name": "5-horns"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"wireframe\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "describe",
+   "stage": "6-wireframe",
+   "note": "Wireframe draws the sculpt's own triangles"
+  },
+  {
+   "do": "snapshot",
+   "name": "6-wireframe"
+  },
+  {
+   "do": "agentTool",
+   "tool": "run_command",
+   "arguments": "{\"command\": \"modeler_display\", \"arguments\": {\"mode\": \"shaded\"}}"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "shortcut",
+   "key": "z",
+   "modifiers": [
+    "command"
+   ],
+   "menuItem": "Undo"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "2 strokes"
+  },
+  {
+   "do": "describe",
+   "stage": "7-undone",
+   "note": "Command Z took back the pull alone"
+  },
+  {
+   "do": "snapshot",
+   "name": "7-undone"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "click",
+   "at": [
+    0,
+    1.4,
+    0.3
+   ],
+   "space": "model",
+   "count": 2
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Picked",
+   "reads": "2 strokes"
+  },
+  {
+   "do": "describe",
+   "stage": "8-back",
+   "note": "Escape goes back to Select and the modelling bar; a double click on the sculpt takes up the brush again"
+  },
+  {
+   "do": "snapshot",
+   "name": "8-back"
+  }
+ ]
+}

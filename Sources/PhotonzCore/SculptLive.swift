@@ -95,56 +95,12 @@ public final class SculptLive {
 
     // MARK: Finding the surface
 
-    /// The nearest place `ray` meets the surface from outside. Every triangle
-    /// is read, on every core: about half a millisecond for 500,000.
+    /// The nearest place `ray` meets the surface from outside.
     public func hit(_ ray: ModelerRay) -> SculptHit? {
-        let o = SIMD3(Float(ray.origin.x), Float(ray.origin.y), Float(ray.origin.z))
-        let d = SIMD3(Float(ray.direction.x), Float(ray.direction.y), Float(ray.direction.z))
-        let n = edit.triangles.count
-        guard n > 0 else { return nil }
-        let chunk = max(8_192, (n + 15) / 16)
-        let chunks = (n + chunk - 1) / chunk
-        var best = [(t: Float, triangle: Int)](repeating: (.infinity, -1), count: chunks)
-        edit.triangles.withUnsafeBufferPointer { triangles in
-            edit.positions.withUnsafeBufferPointer { positions in
-                edit.deadTriangle.withUnsafeBufferPointer { dead in
-                    best.withUnsafeMutableBufferPointer { best in
-                        // Each pass writes its own slot and reads arrays
-                        // nothing changes meanwhile.
-                        nonisolated(unsafe) let best = best
-                        nonisolated(unsafe) let triangles = triangles, positions = positions, dead = dead
-                        DispatchQueue.concurrentPerform(iterations: chunks) { c in
-                            var near = Float.infinity, which = -1
-                            for i in (c * chunk)..<min(n, (c + 1) * chunk) where !dead[i] {
-                                let tri = triangles[i]
-                                let a = positions[Int(tri.x)]
-                                let e1 = positions[Int(tri.y)] - a, e2 = positions[Int(tri.z)] - a
-                                let p = sculptCross(d, e2)
-                                let det = sculptDot(e1, p)
-                                // Facing the eye only.
-                                guard det > 1e-20 else { continue }
-                                let s = o - a
-                                let u = sculptDot(s, p)
-                                guard u >= 0, u <= det else { continue }
-                                let q = sculptCross(s, e1)
-                                let v = sculptDot(d, q)
-                                guard v >= 0, u + v <= det else { continue }
-                                let t = sculptDot(e2, q) / det
-                                if t > 0, t < near { (near, which) = (t, i) }
-                            }
-                            best[c] = (near, which)
-                        }
-                    }
-                }
-            }
-        }
-        guard let first = best.min(by: { $0.t < $1.t }), first.triangle >= 0 else { return nil }
+        guard let first = SculptRayCast.first(ray, triangles: edit.triangles, positions: edit.positions, dead: edit.deadTriangle)
+        else { return nil }
         let tri = edit.triangles[first.triangle]
-        let at = o + d * first.t
-        var normal = edit.normal(at: Int(tri.x)) + edit.normal(at: Int(tri.y)) + edit.normal(at: Int(tri.z))
-        let l = sculptLength(normal)
-        normal = l > 0 ? normal / l : -d
-        return SculptHit(point: Self.vec(at), normal: Self.vec(normal), distance: Double(first.t))
+        return SculptRayCast.hit(ray, first.t, edit.normal(at: Int(tri.x)) + edit.normal(at: Int(tri.y)) + edit.normal(at: Int(tri.z)))
     }
 
     // MARK: A stroke
@@ -209,6 +165,13 @@ public final class SculptLive {
         return laid
     }
 
+    /// The brush is lifted and set down at `to` in the same stroke: nothing
+    /// is laid between.
+    public func jump(to: Vec3) {
+        guard isStroking else { return }
+        (last, pointer) = (Self.float(to), Self.float(to))
+    }
+
     /// Lifts the brush. False when it left no mark (a grab that never
     /// moved). Throws when the surface tore: the sculpt is then not to be
     /// kept, and is opened again from the one before.
@@ -267,4 +230,90 @@ public final class SculptLive {
 
     private static func float(_ v: Vec3) -> SIMD3<Float> { SIMD3(Float(v.x), Float(v.y), Float(v.z)) }
     private static func vec(_ v: SIMD3<Float>) -> Vec3 { Vec3(Double(v.x), Double(v.y), Double(v.z)) }
+}
+
+// MARK: A ray and a mesh
+
+enum SculptRayCast {
+    /// The nearest triangle `ray` meets from outside, and how far along.
+    /// Every triangle is read, on every core: about half a millisecond for
+    /// 500,000.
+    static func first(_ ray: ModelerRay, triangles: [SIMD3<UInt32>], positions: [SIMD3<Float>],
+                      dead: [Bool] = []) -> (t: Float, triangle: Int)? {
+        let o = SIMD3(Float(ray.origin.x), Float(ray.origin.y), Float(ray.origin.z))
+        let d = SIMD3(Float(ray.direction.x), Float(ray.direction.y), Float(ray.direction.z))
+        let n = triangles.count
+        guard n > 0 else { return nil }
+        let chunk = max(8_192, (n + 15) / 16)
+        let chunks = (n + chunk - 1) / chunk
+        var best = [(t: Float, triangle: Int)](repeating: (.infinity, -1), count: chunks)
+        triangles.withUnsafeBufferPointer { triangles in
+            positions.withUnsafeBufferPointer { positions in
+                dead.withUnsafeBufferPointer { dead in
+                    best.withUnsafeMutableBufferPointer { best in
+                        // Each pass writes its own slot and reads arrays
+                        // nothing changes meanwhile.
+                        nonisolated(unsafe) let best = best
+                        nonisolated(unsafe) let triangles = triangles, positions = positions, dead = dead
+                        DispatchQueue.concurrentPerform(iterations: chunks) { c in
+                            var near = Float.infinity, which = -1
+                            for i in (c * chunk)..<min(n, (c + 1) * chunk) where dead.isEmpty || !dead[i] {
+                                let tri = triangles[i]
+                                let a = positions[Int(tri.x)]
+                                let e1 = positions[Int(tri.y)] - a, e2 = positions[Int(tri.z)] - a
+                                let p = sculptCross(d, e2)
+                                let det = sculptDot(e1, p)
+                                // Facing the eye only.
+                                guard det > 1e-20 else { continue }
+                                let s = o - a
+                                let u = sculptDot(s, p)
+                                guard u >= 0, u <= det else { continue }
+                                let q = sculptCross(s, e1)
+                                let v = sculptDot(d, q)
+                                guard v >= 0, u + v <= det else { continue }
+                                let t = sculptDot(e2, q) / det
+                                if t > 0, t < near { (near, which) = (t, i) }
+                            }
+                            best[c] = (near, which)
+                        }
+                    }
+                }
+            }
+        }
+        guard let first = best.min(by: { $0.t < $1.t }), first.triangle >= 0 else { return nil }
+        return first
+    }
+
+    static func hit(_ ray: ModelerRay, _ t: Float, _ normal: SIMD3<Float>) -> SculptHit {
+        let l = sculptLength(normal)
+        let n = Vec3(Double(normal.x), Double(normal.y), Double(normal.z))
+        return SculptHit(point: ray.point(at: Double(t)), normal: l > 0 ? n * (1 / Double(l)) : ray.direction * -1, distance: Double(t))
+    }
+}
+
+extension SculptMesh {
+    /// The nearest place `ray` meets the surface from outside.
+    public func hit(_ ray: ModelerRay) -> SculptHit? {
+        guard let first = SculptRayCast.first(ray, triangles: triangles, positions: positions) else { return nil }
+        let t = triangles[first.triangle]
+        let a = positions[Int(t.x)]
+        return SculptRayCast.hit(ray, first.t, sculptCross(positions[Int(t.y)] - a, positions[Int(t.z)] - a))
+    }
+}
+
+extension ModelerBody {
+    /// The sculpt `ray` meets first.
+    public func sculpt(along ray: ModelerRay) -> (id: Int, hit: SculptHit)? {
+        (sculpts ?? [:]).compactMap { id, s in s.mesh.hit(ray).map { (id: id, hit: $0) } }
+            .min { $0.hit.distance < $1.hit.distance }
+    }
+
+    /// The body with its sculpts left out: the modelling view draws each
+    /// from buffers of its own.
+    public var withoutSculpts: ModelerBody {
+        guard sculpts != nil else { return self }
+        var out = self
+        out.sculpts = nil
+        return out
+    }
 }

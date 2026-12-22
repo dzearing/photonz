@@ -118,6 +118,15 @@ struct ModelerNavigationTests {
         session.pickFace(top)
         let picked = try #require(session.orbitPivot(along: camera.ray(at: sky, in: Self.view)))
         #expect((picked - Vec3(0, 2, 0)).length < 1e-6)
+        // A sculpt under the pointer: the point on it.
+        var soft = ModelerSession(body: ModelerBody())
+        var body = ModelerBody()
+        try body.run([.sculpt(.skeleton([SculptBall(center: Vec3(0, 1, 0), radius: 0.5)], mirror: false, detail: 0.1, on: nil))])
+        soft.replaceBody(body)
+        soft.camera = camera
+        let ball = camera.project(Vec3(0, 1, 0), in: Self.view) ?? .zero
+        let onBall = try #require(soft.orbitPivot(along: camera.ray(at: ball, in: Self.view)))
+        #expect(Self.near((onBall - Vec3(0, 1, 0)).length, 0.5, 0.03))
         // No model at all: the camera's own target.
         let empty = ModelerSession(body: ModelerBody())
         #expect(empty.orbitPivot(along: camera.ray(at: sky, in: Self.view)) == nil)

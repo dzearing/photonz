@@ -54,6 +54,40 @@ struct SculptRemeshTests {
         #expect(abs(Double(lo.y)) < detail, "it still stands on the ground: \(lo.y)")
     }
 
+    /// How far a box's upright edge strays from straight: the reach of the
+    /// sculpt toward the corner, window by window up the edge.
+    static func wobble(_ mesh: SculptMesh, toward d: SIMD3<Float>, from: Float, to: Float, detail: Float) -> Float {
+        var most: [Int: Float] = [:]
+        // Points along every side of a triangle too: that is what is seen.
+        for t in mesh.triangles {
+            let p = [t.x, t.y, t.z].map { mesh.positions[Int($0)] }
+            for (a, b) in [(p[0], p[1]), (p[1], p[2]), (p[2], p[0])] {
+                for k in 0...8 {
+                    let q = a + (b - a) * Float(k) / 8
+                    guard q.y > from, q.y < to else { continue }
+                    let w = Int(((q.y - from) / (detail / 2)).rounded(.down))
+                    most[w] = max(most[w] ?? -.infinity, (q * d).sum())
+                }
+            }
+        }
+        // The last window may be a sliver.
+        let reach = most.keys.sorted().dropLast().compactMap { most[$0] }
+        return (reach.max() ?? 0) - (reach.min() ?? 0)
+    }
+
+    @Test("A box's edges stay straight when it becomes a sculpt")
+    func edgesStayStraight() throws {
+        var body = try Self.box(0.4, 0.3, 0.2)
+        let detail = 0.01
+        let id = try body.remesh(detail: detail)
+        let mesh = try #require(body.sculpts?[id]).mesh
+        let r = Float(0.5).squareRoot()
+        for d in [SIMD3<Float>(r, 0, r), SIMD3(-r, 0, r), SIMD3(r, 0, -r)] {
+            let off = Self.wobble(mesh, toward: d, from: 0.04, to: 0.26, detail: Float(detail))
+            #expect(off < Float(detail) * 0.12, "the edge toward \(d) strays by \(off / Float(detail)) of a triangle")
+        }
+    }
+
     @Test("A box and a ball overlapping in one part remesh into one sculpt")
     func hardAndSoftJoin() throws {
         var body = try Self.box(0.2, 0.2, 0.2)

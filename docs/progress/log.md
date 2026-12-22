@@ -2,6 +2,17 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-22: sculpting slice 4, by hand in the modelling view (go loop)
+
+- K opens a sculpting bar in place of the modelling one: Balls, nine brushes, Done. Balls are dragged out of balls and mirrored, Return makes the skin, Shift smooths, Option inverts, [ and ] size the brush. Mock first: `pages/modeler.html`, "Sculpting". Design and gotchas: `docs/design/modeler.md`, "Sculpts".
+- A sculpt stays open between strokes (`SculptLive`), brushed on its own queue (`SculptWorker`), and only what changed is written into Metal buffers in place (`ModelerSculptDrawing`). `ModelerSculpting` is the app side.
+- Perf, release build, real window: 498k triangles at 120 pictures a second; Draw dabs 5.5 ms median, 11 slowest; landing a stroke 15 ms. Pull is the slow one: 14 ms median, one 281 ms catch-up. The 2D composite path is not touched.
+- Fixed on the way: Remesh left zigzag box edges; a model begun in the view could land far bigger than the picture; Wireframe drew nothing of a sculpt.
+- Gotchas: a see-through SceneKit shader needs `#pragma transparent`; moves waiting on the worker must carry their stroke's number or quick strokes merge; editing `Sources` during a release build spoils it.
+- Walk `modeler-sculpt-by-hand-walk` joined the set; the retired `modeler-follow-path-wedge-walk` was deleted for it.
+- Not ours, seen once under load and passing alone: `ModelerFuzzTests` slice 6 (one volume miss) and `theGlowLightsTheHazeInFrontOfIt` (no light in the haze).
+- Next: slice 5, the wider brush set and a faster, smoother Pull; 6, masks, extract, cut, stamp, insert; 7, the showcase. Audit: `queue/audits/2026-12-22-sculpt-by-hand.json`.
+
 ## 2026-12-21: the surfaces a building is made of (go loop)
 
 - Thirty six surfaces grown by code (`BuiltSurface.swift`, `BuiltSurfaceShader.swift`): eight wall textures, eleven stones, five tiles, brick, concretes, stucco, terrazzo, carpets, patina; and five rail metals (`NaturalMaterial`).

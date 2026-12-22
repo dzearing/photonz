@@ -19,7 +19,12 @@ public final class ImageStore: @unchecked Sendable {
     /// The 3D model files the document's model layers draw (`ModelLayer.swift`),
     /// as the bytes of the file: a mesh is only read from them while its layer
     /// is being drawn (`ModelRenderer`).
-    private var models: [UUID: Data] = [:]
+    private var models: [UUID: HeldModel] = [:]
+
+    private enum HeldModel {
+        case bytes(Data)
+        case promised(ModelPromise)
+    }
     private let lock = NSLock()
 
     public init() {}
@@ -100,9 +105,24 @@ public final class ImageStore: @unchecked Sendable {
     public func register(model data: Data, as ref: ModelRef) {
         let data = data.count > Self.modelBytesInMemory ? Self.onDisk(data) ?? data : data
         lock.lock()
-        models[ref.id] = data
+        models[ref.id] = .bytes(data)
         lock.unlock()
     }
+
+    /// Keeps a model file's bytes under its ref before they are made: `make`
+    /// runs the first time somebody asks for them, or at once in the
+    /// background with `soon`. A brush stroke on a sculpt lands without
+    /// waiting for its file to be written; whoever saves, draws or renders
+    /// it gets the bytes, waiting for them if they are not ready.
+    public func register(model ref: ModelRef, soon: Bool, making make: @escaping @Sendable () -> Data?) {
+        let promise = ModelPromise { make().map { $0.count > Self.modelBytesInMemory ? Self.onDisk($0) ?? $0 : $0 } }
+        lock.lock()
+        models[ref.id] = .promised(promise)
+        lock.unlock()
+        if soon { Self.making.async { _ = promise.bytes } }
+    }
+
+    private static let making = DispatchQueue(label: "photonz.model-bytes", qos: .utility)
 
     private static let modelBytesInMemory = 1 << 20
 
@@ -133,8 +153,13 @@ public final class ImageStore: @unchecked Sendable {
     /// The bytes of a model file, or nil where the store does not hold it.
     public func modelData(for ref: ModelRef) -> Data? {
         lock.lock()
-        defer { lock.unlock() }
-        return models[ref.id]
+        let held = models[ref.id]
+        lock.unlock()
+        return switch held {
+        case .bytes(let data): data
+        case .promised(let promise): promise.bytes
+        case nil: nil
+        }
     }
 
     public func image(for ref: ImageRef) -> CGImage? {
@@ -192,5 +217,24 @@ public final class ImageStore: @unchecked Sendable {
         vectors[ref.id] = nil
         surfaces[ref.id] = nil
         lock.unlock()
+    }
+}
+
+/// A model file's bytes, made once, when they are first wanted.
+final class ModelPromise: @unchecked Sendable {
+    private let lock = NSLock()
+    private var make: (@Sendable () -> Data?)?
+    private var made: Data?
+
+    init(_ make: @escaping @Sendable () -> Data?) { self.make = make }
+
+    var bytes: Data? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let make {
+            made = make()
+            self.make = nil
+        }
+        return made
     }
 }

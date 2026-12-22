@@ -970,6 +970,28 @@ public enum ModelerPlacement {
         return k.isFinite ? k : 0
     }
 
+    /// Where a model begun in the modelling view goes as it grows past the
+    /// first small shape its scale was taken from: as it is while the picture
+    /// holds it, else in the middle, four fifths of the picture at most. A
+    /// deep model's near end looms toward the eye, so what counts is how big
+    /// it is drawn: `bounds` is the body `box` holds.
+    public static func fitted(_ box: CGRect, bounds: (Vec3, Vec3), in canvas: CGSize) -> CGRect {
+        guard canvas.width > 0, canvas.height > 0, box.width > 0, box.height > 0 else { return box }
+        let eye = Projection3D(camera: nil, canvas: canvas).eyeDistance
+        // How far its near end stands in front of its middle, in points.
+        let near = max(0, (bounds.1.z - bounds.0.z) / 2 * pointsPerUnit(box, bounds: bounds))
+        func scale(_ side: CGFloat, _ room: CGFloat) -> Double {
+            // side k eye / (eye - near k) = room, for k.
+            eye.isFinite ? Double(room) * eye / (Double(side) * eye + Double(room) * near) : Double(room / side)
+        }
+        let picture = CGRect(origin: .zero, size: canvas)
+        let fits = min(scale(box.width, canvas.width), scale(box.height, canvas.height)) >= 1
+        if fits, picture.contains(box) { return box }
+        let k = fits ? 1 : min(scale(box.width, 0.8 * canvas.width), scale(box.height, 0.8 * canvas.height))
+        let width = max(1, (box.width * k).rounded()), height = max(1, (box.height * k).rounded())
+        return CGRect(x: ((canvas.width - width) / 2).rounded(), y: ((canvas.height - height) / 2).rounded(), width: width, height: height)
+    }
+
     /// The box for a body that was `old` in `frame` and is now `new`.
     public static func frame(_ frame: CGRect, from old: (Vec3, Vec3), to new: (Vec3, Vec3)) -> CGRect {
         let k = pointsPerUnit(frame, bounds: old)

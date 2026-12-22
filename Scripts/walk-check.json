@@ -234,6 +234,11 @@
       "why": "Caught a real bug in the last 30 days: closed windows kept their editors alive (75f8a3456)."
     },
     {
+      "walk": "modeler-sculpt-by-hand-walk",
+      "surface": "Modeler",
+      "why": "Sculpting a creature by hand: balls drawn and mirrored, the skin made, three brushes, wireframe, the last stroke undone."
+    },
+    {
       "walk": "ask-makes-an-icon-walk",
       "surface": "Ask",
       "why": "Ask makes something real with the model on this Mac."

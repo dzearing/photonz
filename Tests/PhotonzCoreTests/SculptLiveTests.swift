@@ -171,3 +171,119 @@ struct SculptLiveTests {
         #expect(throws: ModelerStepFailure.self) { try body.run([.sculpt(.brushed(live.mesh, on: 999))]) }
     }
 }
+
+/// Strokes laid on the worker's own queue from rays, as the view hands them.
+@Suite("Strokes laid off the main thread")
+struct SculptWorkerTests {
+
+    final class Heard: @unchecked Sendable {
+        private let lock = NSLock()
+        private var events: [SculptWorker.Event] = []
+        func hear(_ e: SculptWorker.Event) { lock.withLock { events.append(e) } }
+        var landed: [(SculptMesh, Int)] {
+            lock.withLock { events.compactMap { if case .landed(let m, let g, _) = $0 { (m, g) } else { nil } } }
+        }
+        var progress: [SculptWorker.Progress] {
+            lock.withLock { events.compactMap { if case .progress(let p) = $0 { p } else { nil } } }
+        }
+        var nothings: Int { lock.withLock { events.filter { if case .nothing = $0 { true } else { false } }.count } }
+    }
+
+    static func ray(_ x: Double, _ y: Double) -> ModelerRay {
+        ModelerRay(origin: Vec3(x, y, 3), direction: Vec3(0, 0, -1))
+    }
+
+    static func ball() throws -> SculptMesh {
+        try SculptSkeleton(balls: [SculptBall(center: Vec3(0, 0.3, 0), radius: 0.3)]).skin(detail: 0.03)
+    }
+
+    @Test("Rays across the surface make a stroke; the changes add up to the sculpt it lands")
+    func strokes() throws {
+        let heard = Heard()
+        let worker = SculptWorker { heard.hear($0) }
+        let mesh = try Self.ball()
+        worker.open(mesh, detail: 0.03, generation: 4)
+        worker.begin(SculptStroke(brush: .draw, path: [], radius: 0.08, strength: 1), along: Self.ray(0.05, 0.3),
+                     forward: Vec3(0, 0, -1), line: 0, pressure: 1)
+        for k in 1...12 { worker.move(Self.ray(0.05, 0.3 + 0.012 * Double(k)), pressure: 1) }
+        worker.end()
+        worker.wait()
+        let (after, generation) = try #require(heard.landed.first)
+        #expect(generation == 4 && after.quality.closed && after != mesh)
+        #expect(after.quality.volume > mesh.quality.volume)
+        let last = try #require(heard.progress.last?.at)
+        #expect(abs(last.point.y - 0.444) < 0.01 && last.normal.z > 0.5)
+        var shown = mesh.positions
+        for p in heard.progress {
+            for q in p.change.points {
+                while shown.count <= Int(q.index) { shown.append(.zero) }
+                shown[Int(q.index)] = q.position
+            }
+        }
+        let kept = Set(after.positions)
+        #expect(kept.isSubset(of: Set(shown)))
+    }
+
+    @Test("Strokes made faster than they are laid are the strokes made one at a time")
+    func queuedStrokes() throws {
+        let mesh = try Self.ball()
+        // Each stroke with its own brush, size and place.
+        let strokes: [(SculptStroke, Double)] = [
+            (SculptStroke(brush: .crease, path: [], radius: 0.03, strength: 1, symmetry: [], detail: 0.008), 0.38),
+            (SculptStroke(brush: .draw, path: [], radius: 0.08, strength: 1, symmetry: []), 0.30),
+            (SculptStroke(brush: .inflate, path: [], radius: 0.05, strength: 1, symmetry: []), 0.20),
+        ]
+        func work(waiting: Bool) -> [SculptMesh] {
+            let heard = Heard()
+            let worker = SculptWorker { heard.hear($0) }
+            worker.open(mesh, detail: 0.03, generation: 1)
+            for (stroke, y) in strokes {
+                worker.begin(stroke, along: Self.ray(-0.1, y), forward: Vec3(0, 0, -1), line: 0, pressure: 1)
+                for k in 1...16 { worker.move(Self.ray(-0.1 + 0.0125 * Double(k), y), pressure: 1) }
+                worker.end()
+                if waiting { worker.wait() }
+            }
+            worker.wait()
+            return heard.landed.map(\.0)
+        }
+        let slow = work(waiting: true)
+        #expect(slow.count == 3)
+        for _ in 0..<4 { #expect(work(waiting: false) == slow) }
+    }
+
+    @Test("Off the edge and back lays nothing between; a press beside the sculpt leaves no mark")
+    func leaves() throws {
+        let heard = Heard()
+        let worker = SculptWorker { heard.hear($0) }
+        let mesh = try SculptSkeleton(balls: [SculptBall(center: Vec3(0.4, 0.3, 0), radius: 0.2)]).skin(detail: 0.03)
+        worker.open(mesh, detail: 0.03, generation: 1)
+        let stroke = SculptStroke(brush: .draw, path: [], radius: 0.05, strength: 1, symmetry: [])
+        worker.begin(stroke, along: Self.ray(0, 0.3), forward: Vec3(0, 0, -1), line: 0, pressure: 1)
+        worker.move(Self.ray(0.1, 0.3), pressure: 1)
+        worker.end()
+        worker.wait()
+        #expect(heard.nothings == 1 && heard.landed.isEmpty)
+        // From one ball to its mirror, across the gap between them.
+        worker.begin(stroke, along: Self.ray(0.4, 0.3), forward: Vec3(0, 0, -1), line: 0, pressure: 1)
+        for k in 1...40 { worker.move(Self.ray(0.4 - 0.02 * Double(k), 0.3), pressure: 1) }
+        worker.end()
+        worker.wait()
+        let after = try #require(heard.landed.first?.0)
+        #expect(after.quality.closed && !after.positions.contains { abs($0.x) < 0.15 })
+        #expect(after.positions.map(\.z).max() ?? 0 > 0.21)
+    }
+
+    @Test("A pull goes over the plane it was taken hold of on")
+    func pulls() throws {
+        let heard = Heard()
+        let worker = SculptWorker { heard.hear($0) }
+        worker.open(try Self.ball(), detail: 0.03, generation: 1)
+        worker.begin(SculptStroke(brush: .snakeHook, path: [], radius: 0.1, strength: 1, symmetry: []), along: Self.ray(0.1, 0.55),
+                     forward: Vec3(0, 0, -1), line: 0, pressure: 1)
+        for k in 1...10 { worker.move(Self.ray(0.1, 0.55 + 0.04 * Double(k)), pressure: 1) }
+        worker.end()
+        worker.wait()
+        let after = try #require(heard.landed.first?.0)
+        #expect(after.quality.closed && (after.bounds?.1.y ?? 0) > 0.85)
+    }
+}

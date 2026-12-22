@@ -238,7 +238,7 @@ public final class ModelerCageDrawing {
 
     /// The materials of `node`'s faces; glass is drawn on a node of its own
     /// under it, over what stands behind.
-    private static func worn(by node: SCNNode) -> (materials: [SCNMaterial], order: Int) {
+    static func worn(by node: SCNNode) -> (materials: [SCNMaterial], order: Int) {
         if let own = node.geometry?.materials { return (own, node.renderingOrder) }
         let pane = node.childNodes.first
         return (pane?.geometry?.materials ?? [], pane?.renderingOrder ?? node.renderingOrder)
