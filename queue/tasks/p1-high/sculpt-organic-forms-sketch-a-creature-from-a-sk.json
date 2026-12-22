@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T16:29:37.126Z",
+  "updated": "2026-12-22T16:32:50.443Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -23,7 +23,7 @@
     "Speed, measured on this Mac with frame times in the audit: a stroke holds 60 fps on a 500k triangle sculpt with dynamic detail on, and a Remesh of 500k triangles finishes under 2 seconds. Deformation and remeshing run on the GPU (Metal) where needed.",
     "One model, both kinds: a sculpted part is a part like any other (parts list, move, hinge, component, material, keyed on a video, rendered by the real-light renderer with smooth shading). A sculpt can be started from any existing part (a box, a smooth cage) by turning it into sculpt mesh, and a hard part can be merged into a sculpt by Remesh.",
     "Agents can do all of it, like model_solid: steps to place and join skeleton balls, skin, remesh, and stroke a brush along a path of points on the surface with size, strength and symmetry; the answer reports triangle count, bounds and volume. Added to the shipped skill as recipes/modeling-sculpt.md, linked from recipes/modeling.md's table.",
-    "Showcase, judged at the agency bar and the whimsical bar (memory reels-whimsical-like-music-box): a small creature, sculpted from a skeleton by an agent, reasonable anatomy with no glaring mistakes, rendered under real light; plus a short reel of the skeleton turning into a skin and a stroke pulling out detail in real time. Pictures and reel under queue/audits/.",
+    "Showcase, judged at the agency bar and the whimsical bar (memory reels-whimsical-like-music-box): a small creature, sculpted from a skeleton by an agent, reasonable anatomy with no glaring mistakes, rendered under real light; plus a short reel of the skeleton turning into a skin and a stroke pulling out detail in real time. Pictures and reel under queue/audits/. Sculpted from references, never from imagination: a front and side drawing of the creature stood behind it as blueprints, plus photographs of the real animals it borrows from, compared side by side after each stage.",
     "A walk in the set covers the journey (sketch skeleton, skin, three brush strokes, undo), in place of a retired walk under the ceiling of 60.",
     "Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
     "The model panel names a sculpt's surface in words (Sculpt, Sculpt 2), never by its stored id (it showed Sculpt10000001 on 2026-12-21).",
@@ -241,6 +241,10 @@
     {
       "t": "2026-12-22T16:29:37.125Z",
       "note": "Slice 6 of 7 shipped (e9979c6b9, 27c327576): Mask with Invert, Blur and Clear, Extract, Lasso, Line and Curve Slice, for a person and an agent, two films, audit 2026-12-22-sculpt-mask-slice. Open for slice 7: the showcase creature and its films; regions, stamps and Insert; a fresh judge matching the brush marks (4 groups, 13 of 17 marks) and redrawing failures; the layer thumbnail cutting off a creature's head; the view angle after Done; Grab going lumpy past 3.5 radii."
+    },
+    {
+      "t": "2026-12-22T16:32:50.442Z",
+      "note": "USER 2026-12-22: sculpts made from imagination look bad. The showcase creature must be sculpted from references (see the checklist)."
     }
   ],
   "started": "2026-12-22T13:22:10.466Z",
