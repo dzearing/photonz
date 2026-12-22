@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T10:57:25.679Z",
+  "updated": "2026-12-22T13:17:25.812Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -180,9 +180,25 @@
     {
       "t": "2026-12-22T10:57:25.603Z",
       "note": "Slice 4 of 7 shipped (sculpting by hand: balls, Make Skin, nine brushes, Remesh and Wireframe in the modelling view; two films on the Reels page; commit 564697a37). Eval briefs toy-mushroom-remeshed and toy-bear-cub-sculpted both pass from the skill alone ($1.56). Still open: slice 5, the wider brush set (Clay Buildup, Clay Tubes, Dam Standard, Move Topological, Polish, Trim, Rake, chisel), a faster Pull that settles its own outline, saying so when a skin cannot be as fine as asked, the bar's icons against the mock; slice 6, masks, extract, curve cut, stamps, regions, insert; slice 7, the showcase creature and the rest of videos 1 to 5."
+    },
+    {
+      "t": "2026-12-22T11:08:57.070Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-22T11:11:42.139Z",
+      "note": "Slice 5 (this run): the wider brush set, groups on the bar, a faster and smoother Pull. Adversarial review before building: (1) eight more buttons would break the bar, so the bar becomes the mock's groups (Build, Move, Carve, Even), each showing the brush last used, the way the picture's Shapes button works; a click takes that brush, a press and hold lists the rest, Shift and a letter steps through the group. (2) A sculptor who knows ZBrush looks for the behaviour, not the name, so each brush is judged on its cross section (flat top and steep sides for the clay ones, a narrow V for the crease, flat facets for the chisel), measured, with today's nearest brush failing the bar. (3) System symbols cannot tell seventeen brushes apart, so each brush gets a small drawing of what it does to a surface. (4) Grab today only ever takes the connected surface; ZBrush's Move takes everything inside the ring, both sides of a thin ear, and Move Topological only the connected surface: Grab becomes the first, Grab Connected the second. (5) A flat clay layer on the coarse triangles a smooth brush uses would have mushy edges, so these brushes cut finer triangles. (6) A fast Pull on a fine sculpt froze the picture for 281 ms: the surface must follow in steps instead of all at once."
+    },
+    {
+      "t": "2026-12-22T13:16:44.713Z",
+      "note": "Slice 5 decisions. Chose five bar buttons wearing the last used brush over eight more buttons because the mock says one button per group. Chose our own side-view marks over system symbols because no symbol tells seventeen brushes apart. Chose Shift+letter stepping over eight new letters because the keys are nearly full. Chose Grab taking everything in the ring, with Grab Connected for one lip. Chose brushes that never coarsen over even triangles everywhere because a wide brush wiped out carving. Rough edges: Grab dragged past about 3.5 of its own radii is lumpy (look again in slice 7), a very wide Grab takes up to 0.15 s to settle on release, the open group menu was read by a walk but not photographed."
+    },
+    {
+      "t": "2026-12-22T13:17:25.811Z",
+      "note": "Slice 5 of 7 shipped and pushed (5c9d6a731, a41677c42): seventeen brushes in four groups, Pull and Grab that keep up at 500k triangles, brushes that never coarsen carving. Full test suite green here; not CI verified, main's CI is still red (owned by main-s-ci-goes-green-again-a-glass-test-that-fai). Open: slice 6 masks, extract, curve and lasso cut, stamps, insert; slice 7 the showcase creature and last films. Next runner: start at slice 6; docs/design/modeler.md and queue/audits/2026-12-22-sculpt-brush-set.json say where things stand."
     }
   ],
-  "started": "2026-12-22T08:13:02.665Z",
+  "started": "2026-12-22T11:08:57.069Z",
   "walks": [
     "modeler-sculpt-by-hand-walk"
   ]

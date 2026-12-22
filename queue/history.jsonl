@@ -26471,3 +26471,8 @@
 {"t":"2026-12-22T10:55:01.339Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T10:57:25.605Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-22T10:57:25.680Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress"}
+{"t":"2026-12-22T11:08:57.083Z","ev":"task_started","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","title":"Sculpt organic forms: sketch a creature from a skeleton of balls, then push, pull, smooth and crease detail into it while the surface keeps adding points wherever it is needed, in the same model as hard parts","priority":"p1-high"}
+{"t":"2026-12-22T11:11:42.141Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T11:11:42.233Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-22T13:16:44.715Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
+{"t":"2026-12-22T13:17:25.813Z","ev":"task_pending","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":"in_progress","note":"Slice 5 of 7 shipped and pushed (5c9d6a731, a41677c42): seventeen brushes in four groups, Pull and Grab that keep up at 500k triangles, brushes that never coarsen carving. Full test suite green here; not CI verified, main's CI is still red (owned by main-s-ci-goes-green-again-a-glass-test-that-fai). Open: slice 6 masks, extract, curve and lasso cut, stamps, insert; slice 7 the showcase creature and last films. Next runner: start at slice 6; docs/design/modeler.md and queue/audits/2026-12-22-sculpt-brush-set.json say where things stand."}
