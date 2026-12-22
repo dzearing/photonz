@@ -4,12 +4,12 @@
   "goal": "A person (or an agent) should be able to build organic things as easily as boxes: drop a chain of joined balls to rough out a body, limbs and head, turn that skeleton into one smooth skin in a click, then sculpt it with brushes. As a brush pulls the surface, the mesh adds and evens out points under the brush by itself, so detail never stretches into long thin triangles and there is no limit on how fine it gets. A sculpted part lives in the same model as drawn and pushed parts, so a creature can hold a machined sword.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 0.002,
+  "seq": 10,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T13:17:25.812Z",
+  "updated": "2026-12-22T13:21:55.390Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -26,7 +26,8 @@
     "Showcase, judged at the agency bar and the whimsical bar (memory reels-whimsical-like-music-box): a small creature, sculpted from a skeleton by an agent, reasonable anatomy with no glaring mistakes, rendered under real light; plus a short reel of the skeleton turning into a skin and a stroke pulling out detail in real time. Pictures and reel under queue/audits/.",
     "A walk in the set covers the journey (sketch skeleton, skin, three brush strokes, undo), in place of a retired walk under the ceiling of 60.",
     "Audit under queue/audits/. Anything left rough is filed as a follow-up task if it clears the follow-up bar (queue/bin/follow-up-bar.md), and written into this task's log if it does not.",
-    "The model panel names a sculpt's surface in words (Sculpt, Sculpt 2), never by its stored id (it showed Sculpt10000001 on 2026-12-21)."
+    "The model panel names a sculpt's surface in words (Sculpt, Sculpt 2), never by its stored id (it showed Sculpt10000001 on 2026-12-21).",
+    "The marks on the sculpting bar can be told apart without a tooltip: shown the bar at its real size, a fresh judge matches the four group buttons to Build, Move, Carve and Even, and at least 13 of the 17 brush marks to their names; the score is in the audit and marks that fail are redrawn"
   ],
   "log": [
     {
@@ -196,6 +197,18 @@
     {
       "t": "2026-12-22T13:17:25.811Z",
       "note": "Slice 5 of 7 shipped and pushed (5c9d6a731, a41677c42): seventeen brushes in four groups, Pull and Grab that keep up at 500k triangles, brushes that never coarsen carving. Full test suite green here; not CI verified, main's CI is still red (owned by main-s-ci-goes-green-again-a-glass-test-that-fai). Open: slice 6 masks, extract, curve and lasso cut, stamps, insert; slice 7 the showcase creature and last films. Next runner: start at slice 6; docs/design/modeler.md and queue/audits/2026-12-22-sculpt-brush-set.json say where things stand."
+    },
+    {
+      "t": "2026-12-22T13:21:00.292Z",
+      "note": "digest review 2026-12-22: modeler-sculpt-by-hand-walk run again on the built probe, passes in 29 s. Two findings from its pictures and the audits. (1) At real size several brush marks read as letters: Inflate is an omega, Rake a W, Groove and Crease two notches (2026-12-22-sculpt-brush-set-7-groups-sc.png). Nobody has checked that they can be told apart, so a check joined the checklist. (2) The layer's little picture cuts the top off the creature: the lamb's row shows legs and no head (2026-12-22-sculpt-by-hand-4-lamb-sc.png). Not looked into further."
+    },
+    {
+      "t": "2026-12-22T13:21:00.644Z",
+      "note": "seq 0.002 -> 10"
+    },
+    {
+      "t": "2026-12-22T13:21:55.389Z",
+      "note": "digest review 2026-12-22: after Done the lamb stands on the picture square on from the front, so a creature shaped from the Iso view reads as a two legged figure (2026-12-22-sculpt-by-hand-6-canvas-sc.png). Seen in that one picture, not tried in the app. Look at it with the showcase in slice 7: landing at the angle it was left at may be what a person expects."
     }
   ],
   "started": "2026-12-22T11:08:57.069Z",

@@ -4,12 +4,12 @@
   "goal": "A person can put a dimension on any edge, between two points, or as a radius or diameter, and it stays attached to the model: extension lines in 3D, a label chip that always turns to face the camera and stays readable at any zoom, and a length that updates when the model changes. The number reads in the model's units, with options for how it is written.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 90,
+  "seq": 70,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T17:05:33.417Z",
-  "updated": "2026-12-21T16:53:02.941Z",
+  "updated": "2026-12-22T13:21:01.052Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-15: \"when we're working in 3d, I want the measure labels to attach to things in 3d (where the chips face the camera correctly. We can use this to show the length of something in appropriate units (we might need options for changing the display format)\"\n\nToday (grep only, not reproduced): the only measurement text is the live readout while measuring or sizing, Sources/Photonz/Modeler/ModelingView.swift:107 readout(in:pane:), fed by session.readout/readoutAnchor; ModelerMeasure in Sources/PhotonzCore/ModelerGuides.swift:186 is the tape measure. Units and precision exist in Sources/PhotonzCore/ModelerUnits.swift (mm, cm, m, in, ftin; precisions per unit) and are set by modeler_units: reuse that, extend it with the format options rather than a second unit system. SketchUp's Dimension tool is the reference behaviour.\n\nLook: chips match the 2D redline measurement chips (same material and type) so a measure reads the same in 2D and 3D. Traps: billboarding must use the viewport's own camera, not the active one, in the four-viewport layout; in parallel views size by pixels not depth; associativity needs stable point ids across edits (cage numbers change between edits, see the smooth cage task), so attach to topology that survives or re-resolve and flag. Agent tools speak metres; formatting is display only.",
@@ -57,6 +57,10 @@
     {
       "t": "2026-12-21T16:53:02.940Z",
       "note": "seq 160 -> 90"
+    },
+    {
+      "t": "2026-12-22T13:21:01.051Z",
+      "note": "seq 90 -> 70"
     }
   ]
 }

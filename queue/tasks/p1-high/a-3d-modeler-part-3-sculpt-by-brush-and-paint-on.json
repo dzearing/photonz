@@ -1,15 +1,15 @@
 {
   "id": "a-3d-modeler-part-3-sculpt-by-brush-and-paint-on",
-  "title": "A 3D modeler, part 3: sculpt by brush and paint on the surface",
-  "goal": "Finish the modeler with the organic side: sculpt an object with brushes (push, pull, smooth, pinch, flatten, crease, with symmetry), unwrap its surface automatically, and paint colour, roughness and glow straight onto it with Photonz's brushes, so a person or an agent can make a prop no simple shape can.",
+  "title": "A 3D modeler, part 3: paint colour, roughness and glow straight onto a model's surface",
+  "goal": "A person or an agent should be able to paint a model the way they paint a picture: unwrap its surface in one step, then brush colour, roughness, metal and glow straight onto it, on hard parts and sculpted ones alike. Sculpting itself is already being built in its own task.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 330,
+  "seq": 310,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-12T16:06:24.870Z",
-  "updated": "2026-12-21T16:53:05.162Z",
+  "updated": "2026-12-22T13:21:03.062Z",
   "deps": [
     "a-3d-modeler-part-1-open-any-solid-and-edit-its"
   ],
@@ -78,6 +78,14 @@
     {
       "t": "2026-12-21T16:53:05.161Z",
       "note": "seq 380 -> 330"
+    },
+    {
+      "t": "2026-12-22T13:21:00.129Z",
+      "note": "triage 2026-12-22: title and goal narrowed to unwrapping and painting. Sculpting by brush moved to sculpt-organic-forms-sketch-a-creature-from-a-sk on 2026-12-21 and five of its seven slices have shipped."
+    },
+    {
+      "t": "2026-12-22T13:21:03.061Z",
+      "note": "seq 330 -> 310"
     }
   ]
 }

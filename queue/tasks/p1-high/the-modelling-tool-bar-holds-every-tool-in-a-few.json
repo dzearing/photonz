@@ -1,15 +1,15 @@
 {
   "id": "the-modelling-tool-bar-holds-every-tool-in-a-few",
   "title": "The modelling tool bar holds every tool in a few calm groups, the way the mock draws it, instead of one long row",
-  "goal": "The modelling tool bar has grown to 16 buttons in one flat row, and the car tools on the way will add more; the user said SketchUp's wall of buttons is what they do not want. After this the tool bar shows a short row of groups (drawing, shaping, measuring), each showing the tool last used in it, so a person sees fewer buttons and still reaches every tool in one click or by its key.",
+  "goal": "The modelling tool bar has grown to 18 buttons in one flat row, and the car tools on the way will add more; the user said SketchUp's wall of buttons is what they do not want. After this the tool bar shows a short row of groups (drawing, shaping, measuring), each showing the tool last used in it, so a person sees fewer buttons and still reaches every tool in one click or by its key.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 140,
+  "seq": 120,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-15T23:13:26.604Z",
-  "updated": "2026-12-21T16:53:03.410Z",
+  "updated": "2026-12-22T13:21:01.451Z",
   "deps": [
     "the-modelling-mock-plans-the-car-toolset-before"
   ],
@@ -17,7 +17,7 @@
   "notes": "Manager pass 2026-12-15. The user, 2026-12-15 (objectives modeler-3d note): 'I feel that sketchup is often confusing with so many buttons. i want it to feel more powerful ... but way better ux'. Evidence: queue/audits/2026-12-15-follow-blend-8-mixed-hover-sc.png shows 16 tools then Done in one row; the mock's tool bar (docs/design/mocks/pages/modeler.html, .tbar, around line 95) draws 10. ModelerTool in Sources/PhotonzCore/ModelerSession.swift (select, line, rectangle, circle, pen, path, helix, pushPull, move, rotate, scale, offset, followPath, eraser, tape, protractor, orbit; inToolBar hides only orbit). Push grouping data (which group a tool sits in, which one is showing) down into PhotonzCore with tests; the view is thin.\n\nDepends on the-modelling-mock-plans-the-car-toolset-before, which draws the grouped bar. Ordered ahead of the car toolset tasks so the tools they add land into a group rather than lengthening the row. Keys follow UX-PATTERNS section 7; no key moves in this task.",
   "acceptance": [
     "Built to the grouped tool bar state in docs/design/mocks/pages/modeler.html (drawn by the-modelling-mock-plans-the-car-toolset-before): the same groups, order, icons and spacing, put side by side with the mock in one marked picture in the audit",
-    "Measured: buttons on the tool bar in its default state, before (16 today) and after, written in the audit; after is no more than the mock's count, and the bar fits a 1280 point wide window with the panel open and nothing clipped",
+    "Measured: buttons on the tool bar in its default state, before (18 on 2026-12-22) and after, written in the audit; after is no more than the mock's count, and the bar fits a 1280 point wide window with the panel open and nothing clipped",
     "Every tool is still reachable by its single key (unchanged), from Edit > Tools, and in at most two clicks on the bar; a group's button shows the tool last picked from it and its key, as Photoshop and SketchUp flyouts do; pressing a key lights the right group",
     "The flyout is built once with our own glass and filmed beside the Mac's own menu for the same job on one card in the audit before any second variant is made (UX-PATTERNS, rule under the placement contract); the choice and why goes in the task log",
     "A walk under Scripts/playtest/ at Next defaults opens the modelling view, photographs the tool bar, opens each group, picks a tool from it by click and another by key, and photographs the result; the existing modeler walks that click tool bar buttons still pass (update their steps if a button moved into a group)",
@@ -55,6 +55,14 @@
     {
       "t": "2026-12-21T16:53:03.409Z",
       "note": "seq 190 -> 140"
+    },
+    {
+      "t": "2026-12-22T13:21:00.211Z",
+      "note": "triage 2026-12-22: 18 tools now (Bevel and Sculpt since this was filed; ModelerTool.inToolBar hides only Orbit, Pan and Zoom). The sculpting bar already has the button this task needs: one button per group, wearing the tool last used, press and hold for the rest, Shift and a letter to step through (5c9d6a731, queue/audits/2026-12-22-sculpt-brush-set.json). Reuse that one here instead of building a second."
+    },
+    {
+      "t": "2026-12-22T13:21:01.450Z",
+      "note": "seq 140 -> 120"
     }
   ]
 }
