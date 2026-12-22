@@ -234,6 +234,26 @@ struct SculptHideTests {
         }
     }
 
+    @Test("A flattened horn's skin climbs as thin as the horn is: no round collar where the blade starts")
+    func bladeHasNoCollar() throws {
+        var s = SculptStroke(brush: .horn, path: [Vec3(0, 0.1, 0), Vec3(0, 0.14, 0), Vec3(0.02, 0.18, 0)], radius: 0.014, strength: 0.5, symmetry: [])
+        s.shape.root = 1
+        s.shape.flat = 0.7
+        let m = try Self.ball.stroked(s, detail: 0.015), q = m.quality
+        #expect(q.closed && q.pieces == 1 && q.smallestAngle >= 14.9, "\(q)")
+        // How thick it is the thin way, going up it from just over its foot.
+        func thick(_ y: Float) -> Float {
+            let ring = m.positions.filter { abs($0.y - y) < 0.0015 }
+            return (ring.map(\.z).max() ?? 0) - (ring.map(\.z).min() ?? 0)
+        }
+        let up = stride(from: Float(0.108), through: 0.14, by: 0.002).map(thick)
+        // Its own blade is half as thick as it is wide, 14 mm; skin round it
+        // stands no further out than it must to turn the corner.
+        #expect(up[5] < 0.0175, "\(up.map { ($0 * 10_000).rounded() / 10 }) mm")
+        // It only narrows, a little at a time: nowhere a step.
+        for (a, b) in zip(up.dropFirst(4), up.dropFirst(5)) { #expect(b < a * 1.03 && b > a * 0.86, "\(up)") }
+    }
+
     @Test("Two horns whose roots meet, and teeth close together, still make one closed skin")
     func rootsMeet() throws {
         var s = SculptBrushTests.stroke(.horn, [Vec3(0.022, 0.097, 0), Vec3(0.04, 0.15, 0), Vec3(0.08, 0.18, 0)], radius: 0.018, symmetry: .x)

@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T15:27:39.384Z",
-  "updated": "2026-12-22T21:49:53.826Z",
+  "updated": "2026-12-22T22:20:10.022Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-22: \"consider sculpts which have been built in zbrush ... i want you to target one or more examples, try and build that level of detail, and find gaps in the feature set to enable our ability to build highly detailed professional level artwork\". Their reference is an image search for \"zbrush sculpt examples dragon\"; the crop named above is a later screenshot of theirs (07.26.03), because the one they linked (07.24.08) could not be read. One reference on it is labelled \"148M polygons\", against the 500k triangles we have measured, so raw triangle count is a suspect from the start. Several are credited to 80 Level articles and ZBrushCentral threads: read those for METHOD (how scales, teeth and horns were made).\n\nBUILDS ON sculpt-organic-forms-sketch-a-creature-from-a-sk: let its remaining slices land first (masks, extract, slicing, then stamps, regions and insert). Do not rebuild them here. Its own showcase is a small charming creature; this task is the professional detail test.\n\nSUSPECTED gaps, from reading the recipe and the pictures only. None tried, so the first attempt confirms or drops each: (1) detail levels: working on the big shapes of a finely detailed sculpt without losing the detail, as ZBrush subdivision levels do; (2) far more triangles, or fine detail kept as displacement that the renderer draws; (3) stamps laid in a pattern along a stroke, so scales overlap, follow the form and change size; (4) repeating pieces along a curve (spikes down a spine, a row of teeth, whiskers), tapered and slightly varied; (5) detail in layers that can be turned down or off; (6) surface noise over an area, held to a mask; (7) brushes that build only in the recesses or only on the peaks, and masks made from them; (8) posing a finished sculpt; (9) a view with clay shading and darkened recesses, since the present pale shading hides form; (10) agent stroke lists: thousands of strokes need a compact way to say them (scatter within an area, along rows, with variation) or the agent runs out of room; (11) the agent judging its own sculpt from close pictures and correcting it. Colour is not part of this: a-3d-modeler-part-3-sculpt-by-brush-and-paint-on owns painting.\n\nTrap: a runner can pass by covering a weak shape in noise. Big and middle shapes are scored apart from fine detail for that reason: get the plain shape right, judged, before adding any scales. Trap: no generated 3D model, downloaded sculpt or stored scan stands in for the sculpting (objectives: tools yes, content no). Large: split into slices and log where each one ends.\n\nUSER 2026-12-22, second message: \"i think you might need a reference because you winging it really sucks bad\". This is the main lesson of the task: every sculpt so far was made from the agent's imagination. Work from pictures at every stage. Blueprints exist already (set_blueprint, plugin/skills/photonz/recipes/modeling-reference.md, Sources/Photonz/Modeler/ModelerController+Blueprints.swift) but the sculpting recipe never mentions them, and nobody has confirmed they work with a sculpt. Fix the recipe so any agent asked to sculpt gathers or asks for a reference first, stands it up, and compares after each stage.",
@@ -110,6 +110,22 @@
     {
       "t": "2026-12-22T21:49:53.825Z",
       "note": "Plain clay round 8 (fresh judge, unlabelled). Our own: 6.5 6 5.5 5 5.5; eye cold, disdainful, but weary and drowsy from the plain side and hidden from the front; attached: back spines (collar with a step), last lower teeth on the lip's edge. Study A: 5.5 5 4.5 4.5 4.5; eye tired, smug, sullen; attached: neck flank spikes, cord at the mouth's corner, small lower teeth on a flat shelf. Ear disc, jaw seam and horn collar of round 7 no longer named. NOT passed. Read of it: the hollow dug under the lower lid makes a tired eye's bag; next the cheek is pushed UP against a flat lower lid and the upper edge is cut straight."
+    },
+    {
+      "t": "2026-12-22T22:10:48.571Z",
+      "note": "Plain clay round 9 (fresh judge, unlabelled; a27, b25). Our own: 7 6 6 5 6, eye menacing (front), calculating, cold, haughty, drowsy close up from the side; attached: back spines with a lumpy collar, mild jaw plate. Study A: 5 5 5 4 4, eye sleepy, disdainful, wary; attached: neck thorns, a lump at the mouth's corner."
+    },
+    {
+      "t": "2026-12-22T22:10:48.649Z",
+      "note": "The collar was the tool's: skin climbed round every horn as if it were round, so a flat blade stood in a round sleeve with a step. Skin now climbs a flattened horn as thin as the horn is, lines stop at a blade's edge, folds are shallower round one, tips no longer tear. New test fails on the old code (thickness drops by more than 14 percent in 2 mm) and passes now."
+    },
+    {
+      "t": "2026-12-22T22:10:48.728Z",
+      "note": "Plain clay round 10 (fresh judge, unlabelled; a28, b27). Our own: 7 6 6 5 6, eye menacing, cunning, cold, disdainful; attached: the long groove beside the crest (from three-quarter only), mildly the eyeball's ragged lower edge. No collar, jaw plate or horn named. Study A: 5 4 4 4 4, eye sullen, blank, weary; attached: eyeball with a square back corner, neck thorns. Three rounds level for ours. Change of direction: ours goes first now (crest groove, lower lid, neck muscles), and is then sculpted in the real app and filmed so there is something to watch; A's head needs its front view rebuilt wider at the cheeks, which comes after."
+    },
+    {
+      "t": "2026-12-22T22:20:10.021Z",
+      "note": "Plain clay round 11 (fresh judge, ours alone, b29: horn opened with a straight point, crest groove filled, clean lower lid, two neck muscles instead of folds). 6 5 5 4 5, eye menacing (front), cold, wary, drowsy and vacant close from the side; attached: crest where it meets the neck behind the horn, eyeball's blunt back end. Judges alone drift about a point, so from the next round a professional target stands in the same round, unlabelled, as the yardstick."
     }
   ],
   "started": "2026-12-22T16:30:01.646Z"
