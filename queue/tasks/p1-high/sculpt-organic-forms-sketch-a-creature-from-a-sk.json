@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 0.002,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-22T10:55:01.338Z",
+  "updated": "2026-12-22T10:57:25.679Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -176,6 +176,10 @@
     {
       "t": "2026-12-22T10:55:01.337Z",
       "note": "Correction to the line above: the reasons given there for the eighth-of-a-brush triangles, the 0.6 skeleton detail and the 60 pt brush were not checked against anything measured, so do not lean on them. The brush now starts at the mock's 40 pt. The fit-to-picture and walk-swap reasons stand. Speed in the window on the release build, brush at 60 pt: 498k triangles, pictures 8.3 ms median (slowest 10.7 for Draw and Clay, 36 for Pull); dabs 5.5 ms Draw, 0.5 Clay, 14.3 Pull with one of 281."
+    },
+    {
+      "t": "2026-12-22T10:57:25.603Z",
+      "note": "Slice 4 of 7 shipped (sculpting by hand: balls, Make Skin, nine brushes, Remesh and Wireframe in the modelling view; two films on the Reels page; commit 564697a37). Eval briefs toy-mushroom-remeshed and toy-bear-cub-sculpted both pass from the skill alone ($1.56). Still open: slice 5, the wider brush set (Clay Buildup, Clay Tubes, Dam Standard, Move Topological, Polish, Trim, Rake, chisel), a faster Pull that settles its own outline, saying so when a skin cannot be as fine as asked, the bar's icons against the mock; slice 6, masks, extract, curve cut, stamps, regions, insert; slice 7, the showcase creature and the rest of videos 1 to 5."
     }
   ],
   "started": "2026-12-22T08:13:02.665Z",
