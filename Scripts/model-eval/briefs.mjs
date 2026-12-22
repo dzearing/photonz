@@ -898,4 +898,33 @@ export const briefs = [
       };
     },
   },
+  {
+    id: 'windbreak-in-a-gale',
+    nouns: ['windbreak'],
+    ask: 'Model a windbreak for an animation of a stormy afternoon. Six conifers about 7 m tall in a row along x, 3 m apart, centred on x = 0, standing on the ground at z = 0, tossing hard in a strong wind. In front of them, a clipped hedge 6 m long, 1 m tall and 0.8 m deep, its middle at x = 0, z = 3, that holds perfectly still when the animation plays.',
+    measure(parts) {
+      const ext = p => [0, 1, 2].map(i => p.body.bounds.max[i] - p.body.bounds.min[i]);
+      const mid = (p, i) => (p.body.bounds.max[i] + p.body.bounds.min[i]) / 2;
+      const plants = parts.filter(p => p.plant);
+      const trees = plants.filter(p => p.plant.kind === 'conifer');
+      const hedge = plants.find(p => p.plant.kind === 'hedge') || null;
+      const xs = trees.map(p => mid(p, 0)).sort((a, b) => a - b);
+      const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+      const he = hedge ? ext(hedge) : null;
+      return {
+        error: null,
+        checks: [
+          { name: 'six conifers about 7 m tall', pass: trees.length === 6 && trees.every(p => Math.abs(ext(p)[1] - 7) < 0.5),
+            detail: trees.map(p => ext(p)[1].toFixed(2)).join(', ') || 'no conifers' },
+          { name: 'in a row 3 m apart, centred, at z 0', pass: gaps.length === 5 && gaps.every(g => Math.abs(g - 3) < 0.05) && Math.abs(xs[0] + xs[5]) < 0.1 && trees.every(p => Math.abs(mid(p, 2)) < 0.1),
+            detail: xs.map(x => x.toFixed(2)).join(', ') },
+          { name: 'the trees in a strong wind', pass: trees.length > 0 && trees.every(p => (p.plant.wind ?? 0) >= 0.6),
+            detail: trees.map(p => p.plant.wind).join(', ') },
+          { name: 'the hedge 6 x 1 x 0.8 m at z 3', pass: !!he && rel(he[0], 6) < 0.03 && rel(he[1], 1) < 0.03 && rel(he[2], 0.8) < 0.05 && Math.abs(mid(hedge, 2) - 3) < 0.1,
+            detail: he ? `${he.map(v => v.toFixed(2)).join(' x ')} at z ${mid(hedge, 2).toFixed(2)}` : 'no hedge' },
+          { name: 'the hedge holds still', pass: !!hedge && hedge.plant.wind === 0, detail: hedge ? String(hedge.plant.wind) : 'no hedge' },
+        ],
+      };
+    },
+  },
 ];

@@ -1,0 +1,30 @@
+{
+  "out": "/tmp/photonz-playtest/plants-in-modelling-view",
+  "seed": "Throwaway: a garden of plant parts opened in the modelling view at Next defaults; Shaded and Textured draw the plants, a picked plant shows its box.",
+  "setup": { "forget": ["all"] },
+  "steps": [
+    { "do": "blank", "canvasWidth": 1200, "canvasHeight": 800, "width": 1280, "height": 900 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "agentTool", "tool": "model_solid", "arguments": "{\"name\": \"Garden\", \"part\": \"Lawn\", \"plant\": {\"kind\": \"lawn\", \"at\": [0, 0, 0], \"size\": [24, 0.06, 14]}}" },
+    { "do": "agentTool", "tool": "model_solid", "arguments": "{\"layer\": \"$picked\", \"part\": \"Oak\", \"plant\": {\"kind\": \"broadleaf\", \"at\": [-9, 0, -3], \"height\": 7, \"seed\": 3}}" },
+    { "do": "agentTool", "tool": "model_solid", "arguments": "{\"layer\": \"$picked\", \"arrange\": [{\"do\": \"copy\", \"part\": \"Oak\", \"by\": [6, 0, 0], \"copies\": 3}]}" },
+    { "do": "agentTool", "tool": "model_solid", "arguments": "{\"layer\": \"$picked\", \"part\": \"Hedge\", \"plant\": {\"kind\": \"hedge\", \"at\": [0, 0, 3], \"size\": [16, 1.2, 0.8]}}" },
+    { "do": "agentTool", "tool": "model_solid", "arguments": "{\"layer\": \"$picked\", \"part\": \"Birch\", \"plant\": {\"kind\": \"birch\", \"at\": [8, 0, 5], \"height\": 8, \"season\": \"autumn\"}}" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"model_a_solid\"}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"iso\"}}" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\": \"modeler_frame_all\"}" },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "snapshot", "name": "1-shaded" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\":\"modeler_display\",\"arguments\":{\"mode\":\"textured\"}}" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "snapshot", "name": "2-textured" },
+    { "do": "press", "control": "Birch" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "snapshot", "name": "3-birch-picked" },
+    { "do": "agentTool", "tool": "run_command", "arguments": "{\"command\":\"modeler_display\",\"arguments\":{\"mode\":\"wireframe\"}}" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "snapshot", "name": "4-wireframe" }
+  ]
+}

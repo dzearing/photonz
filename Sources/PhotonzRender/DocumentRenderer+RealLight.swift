@@ -190,6 +190,7 @@ extension DocumentRenderer {
                 fades[name] = member.fade
                 if document.shownSparks != nil { stoodMembers.append((name, member)) }
                 if let piece = solidPiece(layer, named: name, carried: member.carried, moves: moves,
+                                          seconds: Double(light.clockMS) / 1000,
                                           meshes: &meshes, in: document, store: store,
                                           contentScale: contentScale, size: size,
                                           detail: detail, picture: { picture(of: [$0], detail: $1, within: $2) }) {
@@ -402,11 +403,15 @@ extension DocumentRenderer {
     /// `meshes`; nil for a layer that is not a solid (or whose mesh cannot be
     /// read), which stands as a card instead. `layer` stands where it is
     /// drawn on the canvas; `carried` are the moves of the groups round it.
-    func solidPiece(_ layer: Layer, named name: String, carried: [LitStageCarry], moves: Bool,
+    func solidPiece(_ layer: Layer, named name: String, carried: [LitStageCarry], moves: Bool, seconds: Double = 0,
                     meshes: inout [String: LitMesh], in document: PhotonzDocument, store: ImageStore,
                     contentScale: CGFloat, size: CGSize, detail: (Layer, CGSize) -> CGFloat,
                     picture: (Layer, CGFloat, CGRect?) -> (CGImage, CGRect)?) -> LitStagePiece? {
         guard var mesh = litMesh(for: layer, in: document, store: store, contentScale: contentScale) else { return nil }
+        // A model's plants move in the wind as the scene plays (`PlantSway`).
+        if seconds != 0, let plants = layer.model?.modeled?.plants, !plants.isEmpty {
+            mesh = mesh.swaying(plants, seconds: seconds)
+        }
         // Words, a picture or a clip put on a face are part of the
         // solid: a sheet of its mesh, so they move, turn, light and
         // blur with it and never slide off it under a real lens.

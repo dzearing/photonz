@@ -244,12 +244,15 @@ enum AgentModelWork {
         var season: String
         var seed: Int
         var clip: String?
+        /// How hard the wind blows on it when the scene plays.
+        var wind: Double
 
         init(_ spec: PlantSpec) {
             kind = spec.kind.rawValue
             season = spec.seasonNow.rawValue
             seed = spec.seed
             clip = spec.clip?.rawValue
+            wind = spec.windNow
         }
     }
 

@@ -59,6 +59,9 @@ final class ModelerController {
     /// What is drawn round the body being worked on: every other shown part
     /// (and, inside a part, the loose body), dimmed inside a part.
     @ObservationIgnored var surroundingsCache: (key: SurroundingsKey, assembly: ModelerAssembly)?
+    /// What the view draws round the worked body, plants apart
+    /// (`ModelerController+Parts.swift`, `drawnSurroundings`).
+    @ObservationIgnored var drawnSurroundingsCache: (key: SurroundingsKey, drawn: DrawnSurroundings)?
     /// Parts picked whole and being carried by Move, Rotate or Scale: drawn
     /// with the worked body while the move is under way, landed through the
     /// parts tree (`ModelerController+Parts.swift`).

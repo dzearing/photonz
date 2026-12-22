@@ -138,12 +138,17 @@ public struct PlantSpec: Hashable, Codable, Sendable {
     /// What a hedge or shrub is clipped to; nil is the kind's own (a hedge
     /// square, a shrub left natural).
     public var clip: PlantClip?
+    /// How hard the wind blows on it when the scene plays, 0 still to 1 a
+    /// gale (`PlantSway.swift`); nil is the kind's own (`windNow`).
+    public var wind: Double?
 
-    public init(kind: PlantKind, seed: Int = 1, season: PlantSeason? = nil, clip: PlantClip? = nil) {
+    public init(kind: PlantKind, seed: Int = 1, season: PlantSeason? = nil, clip: PlantClip? = nil,
+                wind: Double? = nil) {
         self.kind = kind
         self.seed = seed
         self.season = season
         self.clip = clip
+        self.wind = wind
     }
 
     public var seasonNow: PlantSeason { season ?? .summer }

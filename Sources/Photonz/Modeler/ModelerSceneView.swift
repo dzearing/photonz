@@ -226,10 +226,23 @@ final class ModelerStage {
         var round: ModelerBody?
         var roundLit: Set<Int> = []
         var dimmed = false
+        /// The plants round it, drawn as plants (`ModelerViewport.plants`),
+        /// and those picked.
+        var plants: [ModelerViewport.PlantCopy] = []
+        var pickedPlants: Set<UUID> = []
     }
 
     /// The surroundings cut into triangles, kept while they stay the same.
     private var roundShape: (body: ModelerBody, shape: ModelerViewport.Shape)?
+    /// The plants drawn for each viewport's drawing, kept while they and the
+    /// look stay the same: a hover lighting a face draws the model again,
+    /// and fifty grown trees are not built again for it.
+    private var plantsDrawn: [Int: (key: PlantsKey, node: SCNNode)] = [:]
+    struct PlantsKey: Equatable {
+        var plants: [ModelerViewport.PlantCopy]
+        var picked: Set<UUID>
+        var look: ModelerViewport.Look
+    }
 
     func redraw() {
         let session = controller.session
@@ -296,9 +309,10 @@ final class ModelerStage {
                                             colourHex: controller.colorHex, lit: lit,
                                             dress: paneLook.display.wearsMaterials ? dress : ModelerViewport.Dress(),
                                             dark: dark, scale: scale)
-            let round = controller.surroundings?.body
-            let wanted = Drawn(body: shown, sweepDetail: sweepDetail, look: look, round: round,
-                               roundLit: controller.pickedPartFaces, dimmed: controller.openPart != nil)
+            let round = controller.drawnSurroundings
+            let wanted = Drawn(body: shown, sweepDetail: sweepDetail, look: look, round: round.body,
+                               roundLit: controller.pickedPartFaces, dimmed: controller.openPart != nil,
+                               plants: round.plants, pickedPlants: controller.pickedPlants)
             if wanted != drawn[slot] {
                 drawn[slot] = wanted
                 drawModel(look, slot: slot)
@@ -738,7 +752,9 @@ final class ModelerStage {
     /// drawn at the top level (the picked ones lit), faint inside a part,
     /// SketchUp's Edit Group look.
     private func drawSurroundings(_ look: ModelerViewport.Look, slot: Int, into holder: SCNNode) {
-        guard let wanted = drawn[slot], let round = wanted.round, !round.faces.isEmpty || round.sweeps != nil else { return }
+        guard let wanted = drawn[slot] else { return }
+        drawPlants(wanted, look: look, slot: slot, into: holder)
+        guard let round = wanted.round, !round.faces.isEmpty || round.sweeps != nil else { return }
         if roundShape?.body != round { roundShape = (round, ModelerViewport.Shape(round)) }
         guard let cut = roundShape?.shape else { return }
         var roundLook = look
@@ -751,6 +767,35 @@ final class ModelerStage {
             node.addChildNode(part)
         }
         if wanted.dimmed { node.opacity = 0.28 }
+        holder.addChildNode(node)
+    }
+
+    /// The plants round the body, grown in their boxes; their outlines cast
+    /// no shadow. Faint, as the rest is, inside a part.
+    private func drawPlants(_ wanted: Drawn, look: ModelerViewport.Look, slot: Int, into holder: SCNNode) {
+        guard !wanted.plants.isEmpty else {
+            plantsDrawn[slot] = nil
+            return
+        }
+        var plain = look
+        plain.lit = []
+        let key = PlantsKey(plants: wanted.plants, picked: wanted.pickedPlants, look: plain)
+        let node: SCNNode
+        if let kept = plantsDrawn[slot], kept.key == key {
+            node = kept.node
+        } else {
+            node = ModelerViewport.plants(wanted.plants, look: plain, picked: wanted.pickedPlants)
+            let bit = ModelerViewport.Category.drawing(slot)
+            ModelerViewport.setCategory(node, bit | ModelerViewport.Category.castsShadow)
+            node.enumerateHierarchy { child, _ in
+                if child.name == ModelerViewport.plantBoxName {
+                    ModelerViewport.setCategory(child, bit)
+                    Self.castNoShadow(child)
+                }
+            }
+            plantsDrawn[slot] = (key, node)
+        }
+        node.opacity = wanted.dimmed ? 0.28 : 1
         holder.addChildNode(node)
     }
 

@@ -20,9 +20,11 @@ public struct AgentPlantCall: Hashable, Sendable {
     public var seed: Int?
     public var season: PlantSeason?
     public var clip: PlantClip?
+    /// How hard the wind blows on it when the scene plays, 0 to 1.
+    public var wind: Double?
 
     public init(kind: PlantKind? = nil, at: Vec3? = nil, size: Vec3? = nil, height: Double? = nil, seed: Int? = nil,
-                season: PlantSeason? = nil, clip: PlantClip? = nil) {
+                season: PlantSeason? = nil, clip: PlantClip? = nil, wind: Double? = nil) {
         self.kind = kind
         self.at = at
         self.size = size
@@ -30,6 +32,7 @@ public struct AgentPlantCall: Hashable, Sendable {
         self.seed = seed
         self.season = season
         self.clip = clip
+        self.wind = wind
     }
 
     /// The plant it asks for, over `start` (a plant said again) or new. Nil
@@ -40,6 +43,7 @@ public struct AgentPlantCall: Hashable, Sendable {
         if let seed { made.seed = seed }
         if let season { made.season = season }
         if let clip { made.clip = clip }
+        if let wind { made.wind = wind }
         return made
     }
 
@@ -102,13 +106,19 @@ public struct AgentPlantCall: Hashable, Sendable {
             }
             call.clip = clip
         }
+        if let w = o["wind"] {
+            guard let wind = w.doubleValue, wind.isFinite, (0...1).contains(wind) else {
+                return fail("wind is 0 (still) to 1 (a gale): how hard it blows on the plant when the scene plays.")
+            }
+            call.wind = wind
+        }
         return .success(call)
     }
 
     /// model_solid's `plant`, in its schema.
     static let property: AgentJSON = [
         "type": "object",
-        "description": "Grow a plant as a part (part names it; a part already a plant changes what is said): {\"kind\", \"at\": [x,y,z] its foot, \"height\" or \"size\": [w,h,d] metres, \"seed\", \"season\", \"clip\"}. Leave steps out.",
+        "description": "Grow a plant as a part (part names it; a part already a plant changes what is said): {\"kind\", \"at\": [x,y,z] its foot, \"height\" or \"size\": [w,h,d] metres, \"seed\", \"season\", \"clip\", \"wind\" 0-1}. Leave steps out.",
         "properties": .object([
             "kind": .object(["type": "string", "enum": .array(PlantKind.allCases.map { .string($0.rawValue) })]),
             "at": .object(["type": "array", "items": .object(["type": "number"])]),
@@ -117,6 +127,7 @@ public struct AgentPlantCall: Hashable, Sendable {
             "seed": .object(["type": "integer"]),
             "season": .object(["type": "string", "enum": .array(PlantSeason.allCases.map { .string($0.rawValue) })]),
             "clip": .object(["type": "string", "enum": .array(PlantClip.allCases.map { .string($0.rawValue) })]),
+            "wind": .object(["type": "number", "minimum": 0, "maximum": 1]),
         ]),
     ]
 }

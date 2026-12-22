@@ -19,12 +19,14 @@ the garden's or room's layer. Its body is the box it fills.
 - **`season`**: `summer` unsaid; `autumn` turns each tree its own warm
   shade; `winter` bares broadleaf, birch and shrub. **`clip`** (hedge,
   shrub): `box`, `rounded`, `ball`, `cone`.
-- **Change one**: its `part` and only what changes, `{"part": "Oak",
-  "plant": {"season": "winter"}}`; `at` or `height` regrow its box.
-- The answer's `parts` give each plant's `kind`, `season`, `seed` and box
-  `bounds`. Leaves glow with the sun behind them. They wear the box's top
+- **`wind`** 0 still to 1 a gale: sway as it plays. Unsaid, a
+  breeze outdoors, still in a pot.
+- **Change one**: its `part` and what changes, `{"part": "Oak",
+  "plant": {"season": "winter"}}`.
+- The answer's `parts` give each plant's `kind`, `season`, `seed`, `wind` and box
+  `bounds`. Leaves wear the box's top
   face, bark its bottom, pot and soil its sides (`set_model` `surface`
-  recolours). The modelling view shows the box.
+  recolours).
 
 ## Water
 

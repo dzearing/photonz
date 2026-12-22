@@ -1,0 +1,35 @@
+{
+  "feature": "Plants sway in the wind, and the modelling view draws them",
+  "epic": "modeler-3d",
+  "summary": "Trees, hedges, grass and lawns in a model now move in the wind when the scene plays: crowns lean with travelling gusts, leaves flutter, a lawn rolls, and the foot stays planted. The modelling view draws each plant as a plant instead of a grey box, and fifty trees with a lawn still orbit far inside a 60 fps frame.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The pictures come from a throwaway walk (queue/audits/2026-12-21-plants-in-modelling-view-walk.txt) that builds a garden with model_solid plant parts and opens it with Layer > Model a Solid.",
+  "switched": {},
+  "try": [
+    { "do": "Ask an agent for a garden: a lawn, a row of four oaks made with copies, a hedge and an autumn birch (or build it with model_solid plant parts).", "shot": "2026-12-21-plants-modelling-view-1-shaded-sc.png" },
+    { "do": "Choose Layer > Model a Solid, then Textured in the viewport header.", "shot": "2026-12-21-plants-modelling-view-2-textured-sc.png" },
+    { "do": "Click the birch in the Layers list: its box is outlined in the accent around the tree.", "shot": "2026-12-21-plants-modelling-view-3-picked-sc.png" },
+    { "do": "Choose Wireframe in the viewport header: each plant shows as its box.", "shot": "2026-12-21-plants-modelling-view-4-wireframe-sc.png" },
+    { "do": "Orbit with two fingers: the garden turns without a hitch." },
+    { "do": "Watch the reel 'Leaves in a breeze (draft 1)' on the Reels page: a held shot of an oak, a birch and tall grass against a low sun.", "shot": "2026-12-21-leaves-in-a-breeze-sheet.png" }
+  ],
+  "evaluate": [
+    "In the reel, does the movement read as a breeze through leaves, or as jitter?",
+    "Is the crowns' lean big enough at the default breeze, or should the unsaid wind be stronger?",
+    "In the modelling view, do the plants look enough like the final picture to arrange a garden by?",
+    "Is a picked plant's box outline the right way to show it is picked, rather than tinting its leaves?"
+  ],
+  "rough": [
+    "No mock covers plants in the modelling view; the box outline when picked follows SketchUp's component box.",
+    "The modelling view draws each copy as one of four shared grown shapes (so fifty trees are four meshes drawn fifty times); the real-light picture grows every copy its own, so a copy can differ in detail between the two.",
+    "The first switch to Textured in a fresh launch took over 2 seconds to show the plants in colour (a 4 second wait showed them); every switch after that is immediate.",
+    "Sway shows only in the real-light picture and video export, not in the plain (unlit) model picture.",
+    "An agent that set wind on plants in a picture document tried to watch the sway with video_frame and was refused: a still picture has no clock, so sway is seen only in a video.",
+    "The conifer's tufted leading shoot and the sparse lawn up close are still as rough as slice 2 left them.",
+    "Still owed on this task: water meeting a solid at a shoreline, the blind pick against photographs, the app size measurement, and a person-facing plant control in the panel."
+  ],
+  "measured": {
+    "sway": "Two real-light frames of a played document half a second apart now differ by 0.0035 mean (linear) where before they were the same picture (trace grain 0.0); the reel's frames half a second apart differ by 4.8 levels of 255.",
+    "modelling view": "50 oaks and an 84 x 44 m lawn, 788,072 triangles, 2030 x 1736 at 4x multisampling: Shaded frame median 1.1 ms, Textured 4.6 ms; 60 fps is 16.7 ms (ModelerPlantsPerfTests). Fifty trees grow 4 shapes, not 50.",
+    "agent": "Model-eval brief windbreak-in-a-gale passes from the skill alone: six conifers at wind 1, the hedge at wind 0, 48 calls, $1.16."
+  }
+}

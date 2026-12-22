@@ -1,5 +1,6 @@
 import Foundation
 import PhotonzCore
+import PhotonzRender
 
 // MARK: - Parts in the modelling view
 //
@@ -66,6 +67,35 @@ extension ModelerController {
         let made = editor.assembledModel(modeled, leavingOut: openPart, loose: openPart != nil, leaving: carried)
         surroundingsCache = (key, made)
         return made
+    }
+
+    /// What the view draws round the worked body: the parts but the
+    /// plants, and the plants apart, each where its box stands, to be drawn
+    /// as plants (`ModelerViewport.plants`). The box is still what is picked
+    /// and snapped to (`surroundings`).
+    var drawnSurroundings: DrawnSurroundings {
+        guard let editor, let layerID, let modeled = editor.document?.layer(id: layerID)?.model?.modeled,
+              modeled.parts != nil else { return DrawnSurroundings() }
+        if openPart != nil, view.hidesRestOfModel { return DrawnSurroundings() }
+        let all = modeled.partTree.parts
+        let plants = Set(all.filter { $0.plant != nil }.map(\.id))
+        guard !plants.isEmpty else { return DrawnSurroundings(body: surroundings?.body) }
+        let carried = carrying?.parts ?? []
+        let key = SurroundingsKey(modeled: modeled, openPart: openPart, carried: carried)
+        if let kept = drawnSurroundingsCache, kept.key == key { return kept.drawn }
+        let rest = editor.assembledModel(modeled, leavingOut: openPart, loose: openPart != nil,
+                                         leaving: carried.union(plants))
+        let others = Set(all.map(\.id)).subtracting(plants)
+        let grown = editor.assembledModel(modeled, leavingOut: openPart, loose: false, leaving: carried.union(others))
+        let made = DrawnSurroundings(body: rest.body, plants: ModelerViewport.plantCopies(grown))
+        drawnSurroundingsCache = (key, made)
+        return made
+    }
+
+    /// The plant parts picked whole, or inside a group picked whole.
+    var pickedPlants: Set<UUID> {
+        guard !pickedParts.isEmpty else { return [] }
+        return Set(pickedParts.flatMap { partTree.parts(in: $0) }.filter { $0.plant != nil }.map(\.id))
     }
 
     /// Hands the session the parts round the body, so a shape drawn on one
@@ -353,4 +383,11 @@ extension ModelerController {
         bump()
         return true
     }
+}
+
+/// What the modelling view draws round the worked body: every part but the
+/// plants as one body, and the plants to be grown in their boxes.
+struct DrawnSurroundings: Equatable {
+    var body: ModelerBody?
+    var plants: [ModelerViewport.PlantCopy] = []
 }
