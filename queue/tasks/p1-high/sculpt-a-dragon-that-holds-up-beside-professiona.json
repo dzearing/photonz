@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T15:27:39.384Z",
-  "updated": "2026-12-22T22:28:42.389Z",
+  "updated": "2026-12-23T00:15:50.544Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-22: \"consider sculpts which have been built in zbrush ... i want you to target one or more examples, try and build that level of detail, and find gaps in the feature set to enable our ability to build highly detailed professional level artwork\". Their reference is an image search for \"zbrush sculpt examples dragon\"; the crop named above is a later screenshot of theirs (07.26.03), because the one they linked (07.24.08) could not be read. One reference on it is labelled \"148M polygons\", against the 500k triangles we have measured, so raw triangle count is a suspect from the start. Several are credited to 80 Level articles and ZBrushCentral threads: read those for METHOD (how scales, teeth and horns were made).\n\nBUILDS ON sculpt-organic-forms-sketch-a-creature-from-a-sk: let its remaining slices land first (masks, extract, slicing, then stamps, regions and insert). Do not rebuild them here. Its own showcase is a small charming creature; this task is the professional detail test.\n\nSUSPECTED gaps, from reading the recipe and the pictures only. None tried, so the first attempt confirms or drops each: (1) detail levels: working on the big shapes of a finely detailed sculpt without losing the detail, as ZBrush subdivision levels do; (2) far more triangles, or fine detail kept as displacement that the renderer draws; (3) stamps laid in a pattern along a stroke, so scales overlap, follow the form and change size; (4) repeating pieces along a curve (spikes down a spine, a row of teeth, whiskers), tapered and slightly varied; (5) detail in layers that can be turned down or off; (6) surface noise over an area, held to a mask; (7) brushes that build only in the recesses or only on the peaks, and masks made from them; (8) posing a finished sculpt; (9) a view with clay shading and darkened recesses, since the present pale shading hides form; (10) agent stroke lists: thousands of strokes need a compact way to say them (scatter within an area, along rows, with variation) or the agent runs out of room; (11) the agent judging its own sculpt from close pictures and correcting it. Colour is not part of this: a-3d-modeler-part-3-sculpt-by-brush-and-paint-on owns painting.\n\nTrap: a runner can pass by covering a weak shape in noise. Big and middle shapes are scored apart from fine detail for that reason: get the plain shape right, judged, before adding any scales. Trap: no generated 3D model, downloaded sculpt or stored scan stands in for the sculpting (objectives: tools yes, content no). Large: split into slices and log where each one ends.\n\nUSER 2026-12-22, second message: \"i think you might need a reference because you winging it really sucks bad\". This is the main lesson of the task: every sculpt so far was made from the agent's imagination. Work from pictures at every stage. Blueprints exist already (set_blueprint, plugin/skills/photonz/recipes/modeling-reference.md, Sources/Photonz/Modeler/ModelerController+Blueprints.swift) but the sculpting recipe never mentions them, and nobody has confirmed they work with a sculpt. Fix the recipe so any agent asked to sculpt gathers or asks for a reference first, stands it up, and compares after each stage.",
@@ -138,6 +138,58 @@
     {
       "t": "2026-12-22T22:28:42.388Z",
       "note": "USER 2026-12-22, pointing at round a7 (study A, 10:32): \"this was the closest thing to enough detail, though it still looked off\". So a7 is the FLOOR for how much detail the patch carries, not the target look. Kept with its script in queue/reels/private/dragon-progress/keep/. Why it reads as off, from the intake window comparing it with the reference (not the user): one cobblestone pattern at nearly one size and depth over everything, with no flow; the reference changes by area (big plates along brow and lips, ringed lids, small pebbles on the cheek, fine leathery wrinkles and long folds down the neck) and its plates vary in shape, wear and height. Also: horns and spikes sit on the skin with a rim, a round staring eye, needle teeth, flat light with no cast shadow. So the patch joins two things: the better form of a27 and later (grown horns, sunk eye), with at least the detail of a7, laid by area, following the form, in three sizes (plates, pebbles, then wrinkles and pores across both). Do not just turn the a7 scales back on over the new form."
+    },
+    {
+      "t": "2026-12-22T22:29:19.517Z",
+      "note": "Direction changed on the user's word: our own dragon B is paused at b33, whole-head clay rounds stop. From p101 one patch of study A (eye, brow, cheek, big horn root, nearest plates) is worked at the reference's own crop, lit with one strong light and cast shadows, with an even-light picture beside it."
+    },
+    {
+      "t": "2026-12-22T22:44:48.058Z",
+      "note": "Patch rounds p101 and p102: same crop as the reference, sculpted from our tools only, lit by a new preview tracer with cast shadows. New in the tools for it: plates with outlines that wander, studs drawn to a point, worn lines across plates, cracked flat skin, fine skin laid over plates, skin that stops at a horn, deeper horn lines, and bands round curved horns gone. Weakest now: relief is too shallow round the eye, ball too round, bare spots on the neck."
+    },
+    {
+      "t": "2026-12-22T22:52:06.674Z",
+      "note": "Patch judge 1 (fresh judge, two unlabelled crops; p105). Reference: form 8, detail 8, finish 7.5, eye wary, predatory. Ours: 5, 6, 5, eye startled, blank. Gap 2.5, the bar allows 1.5. Why: parts look placed, not grown: brow and under-eye knobs, forehead studs lying on the skin, every horn in the same smooth collar with the same thin groove, a round eyeball with no weight of lid, cheek scales stopping at a seam. Next: lid across the ball with a sharp front corner, one bony brow with overlapping studs, studs seated in raised skin, no two collars alike."
+    },
+    {
+      "t": "2026-12-22T23:01:04.152Z",
+      "note": "Patch judge 2 (fresh judge, unlabelled; p110). Reference 8.5 8 7.5. Ours 6.5 7 6.5 (form, detail, finish). Average gap 1.3, down from 2.5, but form alone is 2.0 behind, so the bar is not met. Named: lid not pressed across the ball, horns still look plugged into their collars, big horn straight with lines that start abruptly, forehead studs not seated, cheek zones meet abruptly. p111 takes those five."
+    },
+    {
+      "t": "2026-12-22T23:12:06.072Z",
+      "note": "Patch judge 3 (fresh judge, unlabelled; p114). Reference 8.5 8 8. Ours 6 6.5 5.5, gap 2.2: worse than p110's 1.3. Named: horn roots now soft blurred pads where a swollen skin collar should overlap crisply with folds; eye round with a notch and a sliver at the back corner; crown bumps sit on the skin; horn lines too even. p115 draws the eye from two lid lines and gives the collars back as skin that overlaps the horn."
+    },
+    {
+      "t": "2026-12-22T23:20:40.251Z",
+      "note": "p117: the eye finally sits right. What stopped it was a missing tool, not clay: a sculptor sets the ball first and lays the lids over it, and we could only dig a hole and guess the ball's place. Built it: brush 'opening' (draw the slit's edge, name the ball; skin rests on the ball a lid thick, rolls over at the line, passes under inside). The ball now fills the slit into both corners. p116 kept as the failed round before it (ball out, eye round and startled). Judge on p117 next."
+    },
+    {
+      "t": "2026-12-22T23:21:21.514Z",
+      "note": "Judge 4 on p117 (fresh, unlabelled, form/detail/finish): reference 8.5 8 8, ours 6 6.5 5.5. NOT MET (behind by 2.5, 1.5, 2.5). Named: bare even horn collars where scales stop dead (scales should bunch, shrink and climb the root); crown studs smooth and sat on the surface (want a keel, a direction, small scales crowding the base); lid beads too even, upper lid should overlap the ball; cheek plates like dried mud with no jaw muscle under them; horn grooves few, deep and soft (want fine layered lines, growth rings at the root)."
+    },
+    {
+      "t": "2026-12-22T23:32:38.133Z",
+      "note": "p118, p119: change of direction on the horns. Beside the reference at full size the fault was form, not detail: its horns are full, narrow at the skin and swelling out over it with a dark seam, and fine skin runs right up to the rim; ours were straight cones in bare rings. The horn brush could not do that, so it now can ('swell', 0 a straight taper to 1 full), and the rings are gone. p119 also gives the whole forehead skin (no smooth ground left), finer shallower cheek scales, worn studs, and a stronger key with dark recesses."
+    },
+    {
+      "t": "2026-12-22T23:35:38.271Z",
+      "note": "Judge 5 on p119 (fresh, unlabelled, form/detail/finish): reference 8.5 8 8, ours 6 6 5. NOT MET (behind by 2.5, 2, 3). Eye 'blank, mildly sleepy' (no longer startled). Same cause named by judges 3, 4 and 5: parts read as separate objects set on an evenly textured surface: hard seams, torn plate edges, a ruler-cut groove round the great horn, lids like beaded rope, cheek scales with no jaw muscle under them. Next, p120: bone and muscle first (cheekbone, jaw muscle, brow ridge running into its plates), plates seated with soft edges, scale size graded along the form, lids as folds rather than beads."
+    },
+    {
+      "t": "2026-12-22T23:42:38.745Z",
+      "note": "p120 to p122: plates seated as pillows instead of cut tiles (brush change), cheek as cracked skin over swollen blocks, lids as folds, no cut ring on the horn. p120 overshot (mushy plates, slot-like folds), p122 is the best of these. Judge 6 on p122 (fresh, unlabelled, form/detail/finish): reference 8.5 8 8, ours 6 6 5. NOT MET and NOT MOVING: judges 4, 5 and 6 gave 6 6.5 5.5, 6 6 5, 6 6 5. What all three name, and what no brush of ours does yet: (1) skin does not gather into a socket round a horn, with scales shrinking and turning toward its root; (2) scales do not flow: one size and no direction inside an area, so texture lies over the form instead of describing it; (3) crumbs where two areas of skin meet."
+    },
+    {
+      "t": "2026-12-23T00:09:37.872Z",
+      "note": "Landed: Opening brush (lids that fit their ball), Swell for horns and spikes, Over Skin, pebbles that gather at a horn, fast horn weld. Full suite green. Patch rounds p123 to p129: the eye now has the reference's lid, wrinkle fan and bead ring; horn roots have sockets; brow light softened to match (light fit error 33.6 to 32.0). Judge J7 on p128, fresh and unlabelled: ours form 5.5, detail 6, finish 5; reference 8.5 8.5 8. NOT within 1.5. Eye still reads sleepy and human (the fan reads as eyelashes); its main point: our pieces sit in the right places on a surface that is too flat, so the brow shelf, socket and cheek ridge have to be built under them. Next: middle forms first, measured against the reference's shading."
+    },
+    {
+      "t": "2026-12-23T00:15:10.720Z",
+      "note": "Patch p130 to p133: middle forms built bare first against a blurred difference of the two pictures (crown ridge, temple, brow shelf, cheek, gutter behind the ring), light refitted (key lower and softer, stronger back light; low-frequency error 28.5 to 26.2). Judge J8 on p133, fresh, unlabelled, order swapped: ours 6, 6.5, 5.5; reference 8.5, 8, 8. Best so far, not within 1.5. Eye 'blank, sleepy'. Cause it names, and earlier judges too: studs are separate lumps with a hard seam all round. In the reference they rise out of the skin at the back and stand free only at the tip, and skin climbs their feet. Building that into the plate brush next."
+    },
+    {
+      "t": "2026-12-23T00:15:50.543Z",
+      "note": "USER 2026-12-22 16:15, on the 4:14 PM round (p133): \"oh! the 4:14 version looks pretty good!\" First praise for this dragon: the patch approach, the area-by-area skin and the reference lighting are right, keep going this way and never fall below p133. Kept with its script, mesh and pictures in queue/reels/private/dragon-progress/keep/. It is not a sign-off: the bar is unchanged (J8: ours 6 6.5 5.5, reference 8.5 8 8). The open user note is still the EYE, angry or sinister: p133 reads blank and sleepy. Next: studs that rise out of the skin (already chosen), then the eye, brow shelf lower and heavier over it."
     }
   ],
   "started": "2026-12-22T16:30:01.646Z"
