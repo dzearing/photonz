@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 40,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T04:04:12.330Z",
-  "updated": "2026-12-23T15:13:46.873Z",
+  "updated": "2026-12-23T23:57:53.059Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-22, on the dragon: 'also seems like it has a bottom mouth that is only visible if the camera is below the y = 0 axis'.\nCause, reproduced outside the app with the dragon's mesh and the same kind of floor (shadowOnly plane at y about 0): floor on, the lower jaw and neck are gone; floor off, or eye below, all there. About 13 percent of its points are below zero.\nModelerSceneView.addShadowFloor (about line 212): a 400 by 400 shadowOnly plane, renderingOrder -10, that writes depth because the shadows are deferred. ModelerViewport.cameraCategories drops it only when the eye is below the ground. updateSceneView places it at groundY, which allows for the nudge but not for a model below zero.\nTrap: just turning off its depth writing loses the shadow (deferred shadows are read off depth, as the comment there says). Dropping the floor to the model's lowest point is an option, but the grid stays at zero, and the shadow would then lie away from the grid. Do not move the user's model.\nWorkaround given: View > Show > Ground Shadow off.",
@@ -33,6 +33,28 @@
     {
       "t": "2026-12-23T15:13:46.872Z",
       "note": "seq 3 -> 40"
+    },
+    {
+      "t": "2026-12-23T23:22:37.774Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-23T23:25:47.434Z",
+      "note": "reproduced in the probe before any change: a box and a sculpted ball each half below zero are cut off at the ground in Iso with Ground Shadow on, whole with it off"
+    },
+    {
+      "t": "2026-12-23T23:57:32.237Z",
+      "note": "Chose a second floor that writes no depth, shadowed by a forward light of its own, only while something reaches below the ground, over (a) forward shadows everywhere, which changed the tone of every face, and (b) dropping the floor to the model's lowest point, which puts the shadow away from the grid. The shadow stays at height zero and the model is drawn over it."
+    },
+    {
+      "t": "2026-12-23T23:57:32.320Z",
+      "note": "Looked at all seven audit pictures: whole in Shaded, Textured, X-ray, Wireframe, four-up, level and under; face picked and sculpt brushed below the ground from Iso; standing box the same before and after. Blueprints, parts, plants and skeleton balls below the ground open the floor too (wired, not each photographed). Left rough: a sculpt in X-ray draws solid white, as before; not looked into."
+    },
+    {
+      "t": "2026-12-23T23:57:53.057Z",
+      "note": "A model reaching below the ground is seen whole from above, level and below, in one view and four, in every display mode, with Ground Shadow on; its shadow stays on the grid and standing models are drawn as before. Verified by ModelerGroundShadowTests (6, one proving the old floor fails), probe walks with before and after pictures, and picking and brushing below the ground. Full suite green but for one unrelated focus-blur test that failed under load and passes alone 4 of 4 (noted on the CI task)."
     }
-  ]
+  ],
+  "started": "2026-12-23T23:22:37.773Z",
+  "completed": "2026-12-23T23:57:53.058Z"
 }
