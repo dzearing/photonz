@@ -1,0 +1,35 @@
+{
+  "id": "every-sculpting-brush-is-in-plain-sight-and-the",
+  "title": "Every sculpting brush is in plain sight, and the first ones feel like clay",
+  "goal": "A person who starts sculpting sees at once that there are clay, layering, carving and skin brushes, picks one by its look and name, and the first strokes build form like real clay instead of a soft smooth bump.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 1.5,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-23T13:49:35.807Z",
+  "updated": "2026-12-23T13:49:35.971Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-23: 'there are no brushes it seems. like there's no clay build up, there's just \"draw\". which is smooth and weird and kind of useless'.\nWhat is there: SculptGroup.build holds draw, clay, clayLayers, clayStrips, inflate, horn, spikes (SculptDesk.swift about line 145), but SculptGroupButton shows only the one last used; a click takes that one, and the rest need press and hold on a tiny corner triangle. The user had been told of new brushes and still did not find them. Draw comes first and starts at size 40, strength .5, smooth falloff.\nNames: Clay Layers is our Clay Buildup and Clay Strips our Clay Tubes by intent (sculpt-organic-forms). Consider also finding them by those words in Ask and command search; no other maker's names on the buttons.\nNot confirmed: whether press and hold worked for the user; whether the clay brushes feel right by hand. The audit picture 2026-12-22-sculpt-brush-set-2-layers-sc.png shows Clay Layers as soft-edged slabs, so check them critically.\nWeigh against the-modelling-tool-bar-holds-every-tool-in-a-few: fewer buttons stays, but hidden brushes failed here; for the sculpting bar this task wins.",
+  "acceptance": [
+    "A person new to it can see every brush by name, with a small picture of the mark it makes, from one obvious click. No press and hold is needed to learn that brushes exist.",
+    "The tool bar stays calm: no more buttons than today. The layout is drawn in the modeler mock first, beside how ZBrush, Blender and Nomad show their brushes, and the audit says why this one was picked.",
+    "The brush taken up first when sculpting starts builds form, as clay does. The choice between Clay, Clay Layers and Clay Strips is made from pictures of the same strokes and written in the audit.",
+    "Clay, Clay Layers and Clay Strips are put beside pictures of ZBrush's Clay, Clay Buildup and Clay Tubes: crossing strokes stack, edges stay readable, and strokes do not melt together at default settings. Any that reads as a smooth bump is retuned.",
+    "Draw at its default settings has a clear use and does not read as a vague swelling, or it gives up its first place.",
+    "Measured: how many clicks from starting to sculpt to a Clay Layers stroke, before and after; after is two at most. The letters keep working and are shown beside the names.",
+    "Unit tests cover the first brush and the groups. An audit with full size before and after pictures and a short recording is under queue/audits/ and on the Reels page. Anything left rough is filed as a follow-up if it clears the follow-up bar."
+  ],
+  "log": [
+    {
+      "t": "2026-12-23T13:49:35.809Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-23T13:49:35.970Z",
+      "note": "seq 85 -> 1.5"
+    }
+  ]
+}
