@@ -80,8 +80,10 @@ struct SculptSpike {
     private func wide(_ s: Float, of length: Float) -> Float {
         let t = max(0, min(1, s / length))
         var r = radius * (pow(1 - t, taper - 0.1 * swell) * (1 - tip) + tip)
-        let neck = max(0, 1 - max(0, s - under) / (radius * 0.75))
-        r *= (1 - 0.34 * swell * neck * neck) * (1 + 0.1 * swell * max(0, 1 - abs(t - 0.25) / 0.25))
+        // A full one rolls under close to the skin as a ball does, over a dark
+        // crease: narrowed over any length it would stand on a neck.
+        let neck = max(0, 1 - max(0, s - under) / (radius * 0.45)), lip = 1 - (1 - neck * neck).squareRoot()
+        r *= (1 - 0.38 * swell * lip) * (1 + 0.1 * swell * max(0, 1 - abs(t - 0.25) / 0.25))
         // Narrower where it turns in under the skin; from there the root
         // spreads a little, as gum round a tooth.
         if under > radius * 0.1, s < under { r *= 0.5 + 0.5 * sin(max(0, s) / under * .pi / 2) }
@@ -714,6 +716,8 @@ extension SculptBrushRun {
             spike.foot = root > 0 ? radius * size * (0.3 + 1.1 * root) : 0
             guard let m = spike.mesh(detail: target) else { continue }
             let piece = edit.append(m)
+            // One with a root is made firm where its skin ends.
+            if root == 0 { edit.keepSkin(piece.points, firm: true) }
             if root > 0 { roots.append(SculptRoot(center: on, facing: n, along: out, radius: radius * size, core: spike.core(), height: root, vary: spike.vary, seed: frame.seed, sign: frame.sign, luck: spike.seed, piece: piece)) }
         }
         grown += 1
@@ -793,6 +797,7 @@ extension SculptBrushRun {
             guard let m = spike.mesh(detail: target) else { continue }
             let piece = edit.append(m)
             horns.append(piece)
+            if root == 0 { edit.keepSkin(piece.points, firm: true) }
             if root > 0 { roots.append(SculptRoot(center: frame.center, facing: n, along: up, radius: radius, core: spike.core(), height: root, vary: spike.vary, seed: frame.seed, sign: frame.sign, luck: spike.seed, piece: piece)) }
         }
     }

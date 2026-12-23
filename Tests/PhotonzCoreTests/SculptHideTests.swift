@@ -516,6 +516,21 @@ struct SculptHideTests {
         #expect(both.positions.contains { $0.y > 0.08 && $0.y < 0.1 && sculptLength($0) > 0.1007 && abs($0.x) < 0.045 })
     }
 
+    @Test("Skin stops at a horn or a tooth with no root as well: what stands on its own foot is as firm", arguments: [SculptBrush.horn, .spikes])
+    func skinStopsAtRootless(brush: SculptBrush) throws {
+        var horn = SculptStroke(brush: brush, path: brush == .horn ? [Vec3(0, 0.1, 0), Vec3(0, 0.15, 0), Vec3(0, 0.2, 0)] : [Vec3(0, 0.1, 0)], radius: 0.012, strength: 0.5, symmetry: [])
+        (horn.shape.vary, horn.shape.root, horn.shape.swell) = (0, 0, 1)
+        if brush == .spikes { horn.shape.length = 0.05 }
+        // An area laid by eye from the side: the horn stands in front of some of it.
+        var skin = SculptStroke(brush: .pebbles, path: [Vec3(-0.03, 0.08, 0.05), Vec3(0.03, 0.08, 0.05)], radius: 0.02, symmetry: [])
+        (skin.shape.size, skin.through, skin.more) = (0.006, Vec3(0, 0, -1), [[Vec3(-0.02, 0.15, 0), Vec3(0.02, 0.15, 0)]])
+        let bare = try Self.ball.stroked(horn, detail: 0.004), both = try bare.stroked(skin, detail: 0.004)
+        let after = SculptBins(both.positions, cell: 0.002), tall = bare.positions.filter { $0.y > 0.106 }
+        #expect(tall.count > 100, "\(tall.count)")
+        let moved = tall.filter { p in !after.any(near: p) { sculptLength(both.positions[$0] - p) < 0.0002 } }.count
+        #expect(moved < tall.count / 50, "\(moved) of \(tall.count) points moved")
+    }
+
     @Test("Beside a horn pebbles gather smaller and longer along it; beside soft skin they take no notice")
     func gathersAtHorn() throws {
         func seats(after first: SculptStroke) throws -> [SculptHide.Seat] {
@@ -973,6 +988,25 @@ struct SculptHideTests {
         #expect(seen.isEmpty, "\(seen.count) of \(m.positions.count) points moved, from \(seen.map(\.y).min() ?? 0) to \(seen.map(\.y).max() ?? 0); \(moved.count) in all")
     }
 
+    @Test("A swollen horn rolls under close to the skin: a round lip over a narrow foot, never a long neck")
+    func swellRollsUnder() throws {
+        var spike = SculptSpike(line: [SIMD3(0, 0, 0), SIMD3(0, 0.12, 0)], radius: 0.02, vary: 0)
+        spike.swell = 1
+        let m = try #require(spike.mesh(detail: 0.0004))
+        // The widths at heights told in its own radius.
+        func wide(_ at: Float) -> Float { 
+            let r = m.positions.filter { abs($0.y - at * 0.02) < 0.0012 }.map { sculptLength(SIMD3($0.x, 0, $0.z)) }
+            return r.reduce(0, +) / Float(max(r.count, 1)) / 0.02
+        }
+        // Narrow where it meets the skin, nearly full a third of its radius up, fullest soon after.
+        #expect(wide(0) < 0.72, "\(wide(0))")
+        #expect(wide(0.33) > 0.92, "\(wide(0.33))")
+        // The lip turns in ever faster, as a ball does: most of it lowest down.
+        #expect(wide(0.12) - wide(0) > wide(0.33) - wide(0.12))
+        spike.swell = 0
+        #expect(try #require(spike.core().first).radius >= 0.02)
+    }
+
     @Test("A horn drawn by hand is one piece however many moves drew it")
     func hornByHand() throws {
         let live = SculptLive(Self.ball, detail: 0.015)
@@ -1005,7 +1039,7 @@ struct SculptHideTests {
             var spike = SculptSpike(line: [.zero, SIMD3(0, 0.03, 0), SIMD3(0, 0.06, 0)], radius: 0.02, vary: 0)
             spike.swell = swell
             let m = try #require(spike.mesh(detail: 0.0015))
-            return [Float(0.001), 0.015, 0.057].map { y in m.positions.filter { abs($0.y - y) < 0.0012 }.map { sculptLength(SIMD3($0.x, 0, $0.z)) }.max() ?? 0 }
+            return [Float(0), 0.015, 0.057].map { y in m.positions.filter { abs($0.y - y) < 0.0012 }.map { sculptLength(SIMD3($0.x, 0, $0.z)) }.max() ?? 0 }
         }
         let plain = try widths(0), full = try widths(1)
         #expect(plain[0] > plain[1], "\(plain)")

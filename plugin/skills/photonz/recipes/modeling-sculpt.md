@@ -122,13 +122,13 @@ Lay them last, over finished forms.
 - **Then fill**: skin goes round skin and horns already laid, so sweep small
   pebbles over it all after, no strip left bare. `strength` 0.35, `wide` 1.3,
   a graded `size` list: deep even cells are dried mud.
-- **`horn`** grows one tapered piece along `path` through space, its root
-  `radius` wide; `ridges` its growth rings, `flutes` lines down its length. **`spikes`** a row along a line:
+- **`horn`** grows one piece along `path` through space, its root `radius`
+  wide; `ridges` growth rings, `flutes` lines down it. **`spikes`** a row:
   teeth, claws, spines. `length` (a list swells and shrinks the row),
-  `spacing`, `lean` the way the tips point, `flat` toward a blade. Each is
-  one surface with the skin: `root` 0 to 1 (0.6) is how far the
-  skin climbs it, 0 a stud stood on top. Teeth 0.4, a skull's horn 0.8.
-  `swell` 1 is full over a narrow foot; push a roll of skin up round it.
+  `spacing`, `lean` the way the tips point, `flat` toward a blade.
+  `root` 0 to 1 (0.6) is how far the skin climbs it, 0 a stud stood on top. Teeth 0.4, a skull's horn 0.8.
+  A fat horn is widest just over the skin: `swell` 1, `root` 0.1. After the
+  scales, `draw` an arc hugging it, a `crease`, a wider arc: flesh.
 - `"over": true` wears fine folds and `grain` into skin; no `grain` on horn or studs.
 
 ## Finished, not lumpy
