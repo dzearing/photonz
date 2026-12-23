@@ -64,6 +64,8 @@ struct SculptHide {
     /// it pressed, and of how near they were.
     private var pressed: [SIMD2<Float>] = []
     private(set) var laid: [Int] = []
+    /// Of a row, what lay under the brush itself.
+    private var inside = Set<Int>()
     /// The edges of what it goes round, thinned for how big and which way
     /// the skin lies near them, and whole for where it stops.
     private var rims: Set<Int> = []
@@ -145,6 +147,16 @@ struct SculptHide {
         }
     }
 
+    /// How far past the brush one of a row reaches, in the brush's own radii:
+    /// a stud's point and its skirt, and an outline that wanders out.
+    private var over: Float {
+        guard row > 0 else { return 1 }
+        return (point > 0 ? max(1 + 0.32 * point, 1 + Self.skirt * root) : 1) + 0.12 * vary
+    }
+
+    /// How far a grown stud's foot runs out past it, in its own sizes.
+    private static let skirt: Float = 0.4
+
     /// Skin laid before, which this goes round.
     private func isTaken(_ edit: SculptEditMesh, _ p: Int) -> Bool { !isOver && edit.isSkinned(p) }
 
@@ -153,6 +165,7 @@ struct SculptHide {
     /// The skin put down round each of `spots`, `size` big there.
     mutating func dab(_ edit: inout SculptEditMesh, _ spots: [(center: SIMD3<Float>, seed: Int, along: SIMD3<Float>)], radius: Float,
                       falloff: SculptFalloff, size: Float, pressure: Float = 1, target: Float) {
+        let radius = radius * over
         let margin = radius + size * 1.6
         for spot in spots {
             let near = edit.within(margin, of: spot.center, from: spot.seed)
@@ -208,6 +221,7 @@ struct SculptHide {
                 }
                 cover[p] = max(was, w)
                 if w > 0 {
+                    if row > 0, out * over < 1 { inside.insert(p) }
                     fine[p] = min(fine[p], target)
                     let near = max(0.02, 1 - out * out)
                     pressed[p] += SIMD2(pressure * near, near)
@@ -234,10 +248,13 @@ struct SculptHide {
         raise(&edit, laid)
         // What is laid next goes round this. Grain lies over anything.
         guard brush != .grain, !isOver else { return }
-        guard point > 0, row > 0, root > 0 else { return edit.keepSkin(laid.filter { cover[$0] > 0.35 }, firm: row > 0) }
-        // It climbs the foot of a stud, as skin does round a claw.
         func stands(_ p: Int) -> Float { sculptLength(edit.positions[p] - rest[p]) }
-        let foot = (laid.map(stands).max() ?? 0) * 0.32 * root
+        let most = row > 0 ? laid.map(stands).max() ?? 0 : 0
+        guard point > 0, row > 0, root > 0 else {
+            return edit.keepSkin(laid.filter { row > 0 ? inside.contains($0) || stands($0) > most * 0.02 : cover[$0] > 0.35 }, firm: row > 0)
+        }
+        // It climbs the foot of a stud, as skin does round a claw.
+        let foot = most * 0.32 * root
         edit.keepSkin(laid.filter { stands($0) > foot }, firm: true, climbed: true)
     }
 
@@ -452,12 +469,13 @@ struct SculptHide {
         var bins = SculptBins([], cell: reach)
         for (i, s) in seats.enumerated() where !any(s.at .< (lo - reach)) && !any(s.at .> (hi + reach)) { bins.add(i, at: s.at) }
         // The sums are the slow part, and each point's is its own.
+        let near = bins
         var heights = [Float](repeating: 0, count: points.count)
         let runs = max(1, min(8, points.count / 2000)), each = (points.count + runs - 1) / runs
         heights.withUnsafeMutableBufferPointer { out in
             nonisolated(unsafe) let out = out
             DispatchQueue.concurrentPerform(iterations: runs) { r in
-                for i in (r * each)..<min(points.count, (r + 1) * each) { out[i] = height(at: rest[points[i]], bins) }
+                for i in (r * each)..<min(points.count, (r + 1) * each) { out[i] = height(at: rest[points[i]], near) }
             }
         }
         for (i, p) in points.enumerated() {
@@ -599,8 +617,8 @@ struct SculptHide {
     /// highest and hangs over what lies beyond it.
     private func stud(at p: SIMD3<Float>, _ bins: SculptBins) -> Float {
         let on = p, p = warped(p, min(seats.first?.size ?? row, row * 2) * 1.2)
-        var best: Float = 0
-        let tip = 1 + 0.32 * point
+        var best: Float = 0, foot: Float = 0
+        let tip = 1 + 0.32 * point, out = 1 + Self.skirt * root
         bins.each(near: p) { i in
             let s = seats[i], d = p - s.at
             guard abs(sculptDot(d, s.up)) < s.size + row else { return }
@@ -614,19 +632,25 @@ struct SculptHide {
             let b = sculptCross(s.up, t), c = abs(sculptDot(t, s.along)), e = (max(0, 1 - c * c)).squareRoot()
             let half = s.size * 0.5
             let long = (isDisc ? row : c * half + e * row) * 0.97, broad = (isDisc ? row * 0.88 : e * half + c * row) * 0.92
-            let x = sculptDot(d, t) / long, y = abs(sculptDot(d, b)) / broad
+            let x = sculptDot(d, t) / long, y = abs(sculptDot(d, b)) / broad, tall = min(long, broad) * 2.3 * (1 + 0.3 * vary * s.luck)
+            if root > 0 {
+                // The skin swells up to it all round, so those of a row
+                // stand on one ridge.
+                let k = max(0, min(1, (out - (x * x + y * y).squareRoot()) / (out - 0.3)))
+                foot = max(foot, tall * 0.3 * root * k * k * (3 - 2 * k))
+            }
             guard x > -1, x < tip, y < 1 else { return }
             // Round behind, drawn in to the point ahead.
             let w = x < 0 ? (1 - x * x).squareRoot() : max(0, 1 - pow(x / tip, 2.1)) * point + max(0, 1 - x * x).squareRoot() * (1 - point)
             guard w > 0, y < w else { return }
             // Grown out of the skin behind, standing free of it only ahead.
-            let side = y / w, out = min(1, (x < 0 ? x * x + y * y : side * side).squareRoot())
-            let steep = (1 - out * out).squareRoot(), up = 1 - out, eased = up * up * (3 - 2 * up)
-            let held = root * max(0, min(1, (0.75 - x) / 0.9)), top = steep + (eased - steep) * held
+            let side = y / w, off = min(1, (x < 0 ? x * x + y * y : side * side).squareRoot())
+            let steep = (1 - off * off).squareRoot(), up = 1 - off, eased = up * up * (3 - 2 * up)
+            let held = root * max(0, min(1, (0.95 - x) / 0.75)), top = steep + (eased - steep) * held
             let ridge = max(0, 1 - side * 1.6), rise = 0.74 + 0.14 * x, nose = x > 0.8 ? 1 - pow((x - 0.8) / 0.65, 2) * 0.75 : 1
-            best = max(best, min(long, broad) * 2.3 * top * (rise + 0.1 * ridge * ridge * max(0, x + 0.3)) * nose * (1 + 0.3 * vary * s.luck) * worn(on - s.at, s, i))
+            best = max(best, tall * top * (rise + 0.1 * ridge * ridge * max(0, x + 0.3)) * nose * worn(on - s.at, s, i))
         }
-        return best * depth
+        return (best * best + foot * foot).squareRoot() * depth
     }
 
     /// Once the brush is lifted: walls the skin stretched get triangles of

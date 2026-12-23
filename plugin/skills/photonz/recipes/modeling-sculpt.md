@@ -91,10 +91,10 @@ Then stroke brushes along the skin, one step each:
 - **Mirrored across x = 0** unless `"symmetry"` says `none` (or `y`, `z`,
   a list); stroke one side.
 - The surface adds triangles under the brush as it stretches (`detail`, by
-  the radius unsaid): pull as far as you like.
+  the radius unsaid): pull freely.
 - `falloff` `smooth`, `sharp` or `flat` (the brush's own unsaid);
   `pressure` one 0 to 1 a path point.
-- After a stroke the skeleton cannot be reskinned: get the balls right first.
+- After a stroke the balls are fixed: get them right first.
 
 ## Skin and grown pieces
 
@@ -105,8 +105,8 @@ Lay them last, over finished forms.
   **`grain`** fine noise. Each covers the brush's whole width, following the
   form. `size` is one scale's length, or a list from the stroke's start to
   its end. `wide` 3 makes belly plates; `vary` 0 to 1, how unlike.
-- **Cover an area with `paths`**: guide lines side by side, all going the way
-  the scales should lie. Everything between them is filled:
+- **Cover an area with `paths`**: guide lines side by side, the way the scales
+  lie; all between is filled:
 
 ```json
 {"stroke": "scales", "through": [-1, 0, 0], "radius": 0.03, "strength": 0.75,
@@ -116,8 +116,8 @@ Lay them last, over finished forms.
 
 - **A row of plates** (a lip, a snout, a brow): `pebbles` whose `size` is
   about the brush's width (`wide` 1.6: taller beads). One point is one
-  round plate. `lean` makes them studs, free at the tip, that small pebbles
-  laid after climb. Lay these first.
+  round plate. `lean` makes them studs, free at the tip; with `root` 0.6 to 0.8
+  the skin swells under a row into one ridge. Lay these first.
 - **Then fill**: skin goes round skin and horns already laid, so sweep small
   pebbles over the whole area after and no bare strip is left. `strength` 0.4
   to 0.5: skin is shallow.
@@ -147,20 +147,21 @@ Lay them last, over finished forms.
    (`groove`) gives it a gaze.
 4. **Nothing stuck on**: in plain clay ask of each part, from three sides, "grown
    or attached?" A chin is the jaw's own end, not a ball; a lip runs out into
-   the cheek. Fix all of it before any skin.
+   the cheek. Fix it before any skin.
 5. **Skin**: small where the form is small or bends (round eyes and mouth),
-   growing with distance from there; leave some calm places.
+   growing from there; leave calm places.
 6. **Grown pieces**: vary `length`, big ones where the eye should go.
-7. Render close, a tenth of the head filling the picture. Smooth clay there is
-   still to do; noise on a weak form goes back to step 2.
+7. Render close, a tenth of the head in frame, matte, under one
+   `window` light (`angle` 140, `altitude` 32), `environment` dim: soft light
+   hides faults. Smooth clay is still to do; a weak form is step 2.
 
-Put all the strokes of a pass in one call's `steps`: many times quicker.
+Put a pass's strokes in one call's `steps`: many times quicker.
 
 ## Mask, extract, slice
 
 - **`stroke` `mask`** covers what every later brush, `grab` too, leaves
   alone; inverted it uncovers. Then `{"mask": "invert"}`, `blur` (a soft
-  edge) or `clear`, when done with it.
+  edge) or `clear`, when done.
 - **`{"extract": 0.006, "name": "Plate"}`** lifts the masked area off as a
   closed shell that thick, standing on the surface, a new `part` of that
   name: armour, a sleeve, a shell. Mask wide strokes with no gaps first, clear

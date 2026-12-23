@@ -565,6 +565,20 @@ struct SculptHideTests {
         #expect(marked > 0.0004 && left < 0.0002, "\(marked) and \(left)")
     }
 
+    @Test("A plate much finer than the skin it stands on has full triangles all the way out", arguments: [0.004, 0.006, 0.008, 0.012])
+    func finePlate(radius: Double) throws {
+        let m = try Self.ball.stroked(SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: radius, strength: 0.8, symmetry: []), detail: 0.015)
+        if let t = m.triangles.min(by: { corner(m, $0) < corner(m, $1) }) {
+            let at = [t.x, t.y, t.z].map { m.positions[Int($0)] }
+            print("[fine] radius \(radius): \(corner(m, t)) at \(at.map { sculptLength($0 - SIMD3(0, 0.1, 0)) }), sides \(sculptLength(at[0] - at[1])) \(sculptLength(at[1] - at[2])) \(sculptLength(at[2] - at[0]))")
+        }
+        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9, "a corner of \(m.quality.smallestAngle)")
+    }
+
+    private func corner(_ m: SculptMesh, _ t: SIMD3<UInt32>) -> Double {
+        SculptEditMesh.smallestCorner(m.positions[Int(t.x)], m.positions[Int(t.y)], m.positions[Int(t.z)])
+    }
+
     @Test("Plates told which way to lean are studs: round behind, drawn to a point ahead")
     func studs() throws {
         var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.014, strength: 0.8, symmetry: [])
@@ -578,6 +592,36 @@ struct SculptHideTests {
         func across(_ x: Float) -> Float { let r = raised.filter { abs($0.x - x) < 0.0012 }.map { abs($0.z) }; return r.max() ?? 0 }
         #expect(across(-0.006) > across(0.012) * 1.35, "\(across(-0.006)) and \(across(0.012))")
         #expect((raised.map(\.x).max() ?? 0) > -(raised.map(\.x).min() ?? 0) * 1.05)
+    }
+
+    @Test("A stud's point and a bead that wanders are whole, not cut off where the brush ends")
+    func notCutOff() throws {
+        /// The tallest wall there is right along the brush's rim.
+        func step(_ change: (inout SculptStroke) -> Void) throws -> (rim: Float, high: Float, ahead: Float) {
+            var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.014, strength: 0.8, symmetry: [])
+            change(&s)
+            let m = try Self.ball.stroked(s, detail: 0.015)
+            #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
+            var tall: Float = 0
+            for t in m.triangles {
+                for (i, j) in [(t.x, t.y), (t.y, t.z), (t.z, t.x)] {
+                    let a = m.positions[Int(i)], b = m.positions[Int(j)]
+                    guard a.y > 0.05, b.y > 0.05 else { continue }
+                    let out = [a, b].map { sculptLength($0 / sculptLength($0) * 0.1 - SIMD3(0, 0.1, 0)) }
+                    guard abs(out[0] - 0.014) < 0.0012, abs(out[1] - 0.014) < 0.0012 else { continue }
+                    tall = max(tall, abs(sculptLength(a) - sculptLength(b)))
+                }
+            }
+            let up = m.positions.filter { $0.y > 0 }
+            return (tall, up.map { sculptLength($0) - 0.1 }.max() ?? 0, up.filter { sculptLength($0) > 0.1006 }.map(\.x).max() ?? 0)
+        }
+        let stud = try step { $0.shape.lean = Vec3(1, 0, 0); $0.shape.vary = 0; $0.shape.root = 0.7 }
+        #expect(stud.ahead > 0.0155, "its point ends \(stud.ahead) ahead")
+        #expect(stud.rim < stud.high * 0.25, "a wall of \(stud.rim) on a stud \(stud.high) tall")
+        for seed in [1, 2, 3] {
+            let bead = try step { $0.shape.vary = 1; $0.shape.seed = seed }
+            #expect(bead.rim < bead.high * 0.25, "a wall of \(bead.rim) on a bead \(bead.high) tall")
+        }
     }
 
     @Test("A stud grows out of the skin behind and stands free ahead; later skin climbs its foot")

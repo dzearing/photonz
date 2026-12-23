@@ -779,7 +779,7 @@ struct SculptEditMesh {
             }
             if !joined { break }
         }
-        for round in 0..<14 {
+        for round in 0..<40 {
             var mended = false
             for p in near.sorted() where !deadPoint[p] && around[p].count == 3 {
                 let ns = neighbours(p).sorted { sculptLength(positions[$0] - positions[p]) < sculptLength(positions[$1] - positions[p]) }
