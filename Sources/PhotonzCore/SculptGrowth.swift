@@ -391,8 +391,15 @@ struct SculptRoot {
         func away(_ i: Int) -> Float { sculptLength(edit.positions[skin[i]] - middle) }
         guard let under = skin.indices.filter({ skinDepth[$0] < gone }).min(by: { away($0) < away($1) }), away(under) < radius else { return }
         func eaten(_ points: [Int], _ depth: [Float]) -> Set<Int> { Set(points.indices.filter { depth[$0] < gone }.map { points[$0] }) }
-        guard let a = Self.opening(edit, eaten(skin, skinDepth), from: skin[under], most: skin.count),
-              let b = Self.opening(edit, eaten(horn, hornDepth), from: foot, most: horn.count),
+        // Of the skin goes what the horn covers where it stands. Of the horn
+        // goes all that is cut off from its tip: on a limb no thicker than
+        // the root its foot comes out again below, and must go with the rest.
+        guard let tip = piece.points.last, !edit.deadPoint[tip] else { return }
+        let buried = eaten(horn, hornDepth)
+        guard !buried.contains(tip) else { return }
+        let above = Self.joined(edit, to: tip, but: buried)
+        guard let a = Self.opening(edit, Self.joined(edit, to: skin[under], within: eaten(skin, skinDepth)), most: skin.count),
+              let b = Self.opening(edit, Set(horn).subtracting(above), most: horn.count),
               !a.triangles.contains(where: { t in
                   let c = edit.triangles[t]
                   return edit.isHeld(Int(c.x)) || edit.isHeld(Int(c.y)) || edit.isHeld(Int(c.z))
@@ -593,14 +600,22 @@ struct SculptRoot {
         return out
     }
 
-    /// The triangles to take out so that `eaten`, where it is joined to
-    /// `from`, goes, and the one ring round them, in the order the triangles
-    /// that stay read it. Nil when no one ring can be had.
-    private static func opening(_ edit: SculptEditMesh, _ eaten: Set<Int>, from: Int, most: Int) -> (triangles: [Int], ring: [Int])? {
-        var gone: Set<Int> = [from], open = [from]
+    /// Every point joined to `from`: through points of `within` when that is
+    /// given, and never through one of `but`.
+    private static func joined(_ edit: SculptEditMesh, to from: Int, within: Set<Int>? = nil, but: Set<Int> = []) -> Set<Int> {
+        var out: Set<Int> = [from], open = [from]
         while let p = open.popLast() {
-            for q in edit.neighbours(p) where eaten.contains(q) && gone.insert(q).inserted { open.append(q) }
+            for q in edit.neighbours(p) where within?.contains(q) != false && !but.contains(q) && out.insert(q).inserted { open.append(q) }
         }
+        return out
+    }
+
+    /// The triangles to take out so that all of `eaten` goes, and the one
+    /// ring round them, in the order the triangles that stay read it. Nil
+    /// when no one ring can be had.
+    private static func opening(_ edit: SculptEditMesh, _ eaten: Set<Int>, most: Int) -> (triangles: [Int], ring: [Int])? {
+        guard !eaten.isEmpty else { return nil }
+        var gone = eaten
         for _ in 0..<60 {
             guard gone.count < most else { return nil }
             var out: Set<Int> = []
