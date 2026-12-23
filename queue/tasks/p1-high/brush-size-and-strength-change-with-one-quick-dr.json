@@ -1,0 +1,35 @@
+{
+  "id": "brush-size-and-strength-change-with-one-quick-dr",
+  "title": "Brush size and strength change with one quick drag, seen on the model",
+  "goal": "While sculpting, hold a modifier and drag to change the brush without going to a control: sideways for size, up and down for strength. The change shows on the model at the pointer as it happens.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 2,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-23T03:56:24.785Z",
+  "updated": "2026-12-23T03:56:32.940Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-22: 'it was annoying that I could not adjust the brush size or strength visually like with a modifier and slide up/down kind of thing to quickly adjust'.\nToday: [ and ] step size only (ModelerSculpting.resize) and there is no drag. Keys chosen by intake to follow Photoshop on the Mac (Control-Option-drag, sideways for size, up and down for its second value); the user named no keys. Option alone turns a brush round and Shift smooths (SculptDesk.stroke), so neither is free.\nTrap: ModelerSceneView.swift:1174 sends any press with Control away from sculpting, and Control-click is the right-click menu, so catch Control and Option before both. Shift-Smooth uses the hand's size with Smooth's strength, so the drag changes the brush in hand. Check whether the paint Brush has this drag; if not, note it as a follow-up rather than growing this task.",
+  "acceptance": [
+    "With any brush in hand, holding Control and Option and dragging changes size sideways (right is bigger) and strength up and down (up is stronger). Nothing is sculpted, the view does not turn and no menu opens.",
+    "The brush ring stays where the drag began, grows and shrinks live, and shows strength visibly as well, with both values readable beside it but never over the ring.",
+    "A small wobble does not change the other value: the drag settles on one direction until the hand clearly goes the other way.",
+    "Letting go keeps the values, and the tool bar shows the same ones. Escape puts back the old ones. It adds no undo step.",
+    "It works with mouse, trackpad and pen, off the sculpt as well as on it, and stays at 60 fps on the dragon. The [ and ] keys still work.",
+    "People can find it: it is in the brush's hint and the shortcuts list.",
+    "Limits, direction choice and value mapping are unit tested. An audit with pictures of both directions and a short recording is under queue/audits/ and on the Reels page. Anything left rough is filed as a follow-up if it clears the follow-up bar."
+  ],
+  "log": [
+    {
+      "t": "2026-12-23T03:56:24.791Z",
+      "note": "created (user)"
+    },
+    {
+      "t": "2026-12-23T03:56:32.939Z",
+      "note": "seq 87.5 -> 2"
+    }
+  ]
+}
