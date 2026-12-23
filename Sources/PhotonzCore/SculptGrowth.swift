@@ -22,11 +22,16 @@ struct SculptSpike {
     var ridges = 0
     /// Lines running its length, deep at the root and gone near the tip.
     var flutes = 0
+    /// How deep they are cut, 1 as a rule.
+    var cut: Float = 1
     /// How uneven its rings are, 0 to 1, and its own chance.
     var vary: Float = 0.5
     var seed: UInt32 = 1
     /// How it narrows: 1 a straight cone, less keeps it full for longer.
     var taper: Float = 0.8
+    /// How full it is, 0 to 1: it leaves the skin narrow, swells out over it
+    /// and keeps its width well up its length, as a claw or a boss does.
+    var swell: Float = 0
     /// How wide its rounded point is, and how much its foot spreads, each a
     /// share of the radius.
     var tip: Float = 0.045
@@ -74,12 +79,14 @@ struct SculptSpike {
     /// How thick it is `s` along its line, `length` long.
     private func wide(_ s: Float, of length: Float) -> Float {
         let t = max(0, min(1, s / length))
-        var r = radius * (pow(1 - t, taper) * (1 - tip) + tip)
+        var r = radius * (pow(1 - t, taper - 0.1 * swell) * (1 - tip) + tip)
+        let neck = max(0, 1 - max(0, s - under) / (radius * 0.75))
+        r *= (1 - 0.34 * swell * neck * neck) * (1 + 0.1 * swell * max(0, 1 - abs(t - 0.25) / 0.25))
         // Narrower where it turns in under the skin; from there the root
         // spreads a little, as gum round a tooth.
         if under > radius * 0.1, s < under { r *= 0.5 + 0.5 * sin(max(0, s) / under * .pi / 2) }
         let spread = max(0, 1 - max(0, s - under) / (radius * 1.2))
-        return r * (1 + flare * spread * spread * (3 - 2 * spread))
+        return r * (1 + flare * (1 - swell) * spread * spread * (3 - 2 * spread))
     }
 
     /// How thick a flattened one is the thin way, a share of the other.
@@ -121,20 +128,20 @@ struct SculptSpike {
         /// wandering round the horn, some deeper than others, with fine
         /// lines running its length.
         func fluted(_ s: Float, _ a: Float) -> Float {
-            let s1 = s - foot
+            let s1 = s - foot * 0.55
             guard flutes > 0, s1 > 0 else { return 0 }
             let t = s / length, about = SIMD3(cos(a), sin(a), 0)
             // They wander, part and run out at lengths of their own.
             let turn = a / (2 * .pi) * Float(flutes) + vary * 0.8 * SculptNoise.smooth(about * 2.2 + SIMD3(0, 0, t * 2.4), seed &+ 4)
             let which = turn.rounded(.down), f = turn - which - 0.5
             let own = SculptNoise.luck(UInt32(bitPattern: Int32(which) % Int32(flutes)), seed &+ 6)
-            let end = 0.62 + 0.2 * own * vary, fade = max(0, 1 - t / end)
+            let end = 0.72 + 0.24 * own * vary, fade = max(0, 1 - t / end)
             // None runs over the thin edge of a flattened one, where it would be a nick.
             let blade = abs(sin(a)), edge = 1 - min(1, flat * 2) * blade * blade * blade * blade
             // Each begins at a height of its own and comes on slowly, so together they draw no collar.
-            let begun = max(0, min(1, (s1 / radius - 0.55 * vary * (1 + SculptNoise.luck(UInt32(bitPattern: Int32(which) % Int32(flutes)), seed &+ 8))) / 1.5))
-            let cut = max(0, 1 - abs(f) / 0.3)
-            return 0.075 * (1 + 0.6 * own * vary) * cut * cut * (3 - 2 * cut) * min(1, fade * 2.2) * begun * begun * (3 - 2 * begun) * edge
+            let begun = max(0, min(1, (s1 / radius - 0.55 * vary * (1 + SculptNoise.luck(UInt32(bitPattern: Int32(which) % Int32(flutes)), seed &+ 8))) / 1.3))
+            let line = max(0, 1 - abs(f) / 0.36)
+            return 0.075 * cut * (1 + 0.6 * own * vary) * line * line * (3 - 2 * line) * min(1, fade * 2.2) * begun * begun * (3 - 2 * begun) * edge
         }
         func bark(_ s: Float, _ a: Float) -> Float {
             guard ridges > 0, s > 0 else { return 1 - fluted(s, a) }
@@ -195,8 +202,15 @@ struct SculptSpike {
                 return (path[0] + way * s, way)
             }
             while seen < far.count - 2, far[seen + 1] < s { seen += 1 }
-            let run = far[seen + 1] - far[seen], d = path[seen + 1] - path[seen]
-            return (path[seen] + d * (run > 0 ? (s - far[seen]) / run : 0), d / max(sculptLength(d), 1e-9))
+            let run = far[seen + 1] - far[seen], d = path[seen + 1] - path[seen], t = run > 0 ? (s - far[seen]) / run : 0
+            // Turning evenly from one bend of the line to the next: rings
+            // turned a step at a time stand out as bands round the horn.
+            func way(_ i: Int) -> SIMD3<Float> {
+                let e = path[min(i + 1, path.count - 1)] - path[max(i - 1, 0)]
+                return e / max(sculptLength(e), 1e-9)
+            }
+            let turn = way(seen) * (1 - t) + way(seen + 1) * t
+            return (path[seen] + d * t, turn / max(sculptLength(turn), 1e-9))
         }
         let (root, first) = place(-deep)
         var u = Self.square(side, to: first)
@@ -317,7 +331,7 @@ struct SculptRoot {
         let reach = radius * (0.5 + 0.9 * height), high = radius * (0.15 + 0.9 * height)
         let fine = min(detail, radius / 9), steps = 9
         func patch(_ from: Int) -> [Int] {
-            edit.within(from: from) { gap($0) < reach * 1.1 && sculptLength($0 - center) < radius * 4.5 }.filter { sculptDot(edit.normal(at: $0), facing) > -0.3 }
+            edit.within(from: from) { gap($0) < reach * 1.1 && sculptLength($0 - center) < radius * 4.5 }.filter { sculptDot(edit.normal(at: $0), facing) > -0.3 && !edit.isSkinned($0) }
         }
         var points = patch(start)
         guard !points.isEmpty else { return }
@@ -373,7 +387,7 @@ struct SculptRoot {
         for t in a.triangles { edit.takeOut(t) }
         for t in b.triangles { edit.takeOut(t) }
         Self.sew(&edit, a.ring, b.ring.reversed())
-        let seam = (a.ring + b.ring).map { edit.positions[$0] }
+        let seam = (a.ring + b.ring).map { edit.positions[$0] }, rim = loop(b.ring.map { edit.positions[$0] })
         // Ease it, less and less away from it.
         var open = loose
         for p in piece.points { open[p] = false }
@@ -413,6 +427,74 @@ struct SculptRoot {
             points = patch()
         }
         fold(&edit, points: patch(), fine: fine)
+        cuticle(&edit, loop: rim, open: open, fine: fine)
+    }
+
+    /// A ring of the mesh as one even, smooth loop on the horn's side: the
+    /// ring itself goes in and out by whole triangles.
+    private func loop(_ ring: [SIMD3<Float>]) -> [SIMD3<Float>] {
+        guard ring.count > 2 else { return [] }
+        var far: [Float] = [0]
+        for i in ring.indices { far.append(far[i] + sculptLength(ring[(i + 1) % ring.count] - ring[i])) }
+        guard let whole = far.last, whole > 0 else { return [] }
+        let count = 48
+        var at = 0, out: [SIMD3<Float>] = (0..<count).map { k in
+            let want = whole * Float(k) / Float(count)
+            while at < ring.count - 1, far[at + 1] < want { at += 1 }
+            let run = far[at + 1] - far[at]
+            return ring[at] + (ring[(at + 1) % ring.count] - ring[at]) * (run > 0 ? (want - far[at]) / run : 0)
+        }
+        for _ in 0..<24 {
+            out = out.indices.map { out[$0] * 0.5 + (out[($0 + 1) % count] + out[($0 + count - 1) % count]) * 0.25 }
+        }
+        // Easing a loop draws it in: back out to the horn's side.
+        return out.map { p in
+            // It wanders up and down the horn as it goes round.
+            let at = (p * sign) / radius, up = SculptNoise.smooth(at * 0.9, luck &+ 22) + 0.4 * SculptNoise.smooth(at * 2.6, luck &+ 23)
+            let q = p + nearest(p).way * (radius * 0.42 * vary * up), near = nearest(q), side = q - near.at, l = sculptLength(side)
+            return l > 1e-9 ? near.at + side / l * near.radius : q
+        }
+    }
+
+    /// Where the skin ends on the horn: it swells a little, then dips into a
+    /// narrow crease the harder horn comes out of, as a nail does from its
+    /// bed. It wanders, and closes here and there.
+    private func cuticle(_ edit: inout SculptEditMesh, loop: [SIMD3<Float>], open: [Bool], fine: Float) {
+        guard loop.count > 2 else { return }
+        let deep = radius * 0.085 * core[0].thin, half = radius * 0.13, reach = radius * 0.5
+        func off(_ q: SIMD3<Float>) -> Float {
+            var least = Float.infinity
+            for i in loop.indices {
+                let a = loop[i], d = loop[(i + 1) % loop.count] - a, l = sculptDot(d, d)
+                let t = l > 0 ? max(0, min(1, sculptDot(q - a, d) / l)) : 0, e = q - a - d * t
+                least = min(least, sculptDot(e, e))
+            }
+            return least.squareRoot()
+        }
+        func patch(_ wide: Float) -> [Int] {
+            guard let one = Self.nearest(edit, to: loop[0], open) else { return [] }
+            return edit.within(from: one) { off($0) < wide }
+        }
+        edit.refine(edit.withRing(patch(half * 1.8)), detail: min(fine, radius / 16))
+        let to: [(Int, SIMD3<Float>)] = patch(reach).map { p in
+            let q = edit.positions[p], d = off(q), near = nearest(q), at = (q * sign) / radius
+            let own = SculptNoise.smooth(at * 1.7, luck &+ 21), t = max(0, 1 - d / (half * (1 + 0.35 * own)))
+            // Open most of the way round, and gone where the skin runs on.
+            let cut = t * t * (3 - 2 * t) * max(0, min(1, 0.7 + 1.5 * vary * own))
+            // The skin below it stands a little proud of it.
+            let outside = max(0, min(1, near.off / (radius * 0.12))), s = max(0, 1 - abs(d - half * 1.6) / (half * 1.6))
+            let lip = s * s * (3 - 2 * s) * 0.6 * outside
+            return (p, q + edit.normal(at: p) * (deep * (lip - cut) * edit.give(p)))
+        }
+        for (p, q) in to { edit.move(p, to: q) }
+        // Skin laid later runs up to this line and stops: a horn has none.
+        edit.keepSkin(piece.points.filter { !edit.deadPoint[$0] && sculptDot(edit.positions[$0] - center, along) > radius * 0.2 && nearest(edit.positions[$0]).off < radius * 0.25 } + patch(radius * 1.2).filter { p in
+            let q = edit.positions[p]
+            guard let near = loop.min(by: { sculptLength($0 - q) < sculptLength($1 - q) }) else { return false }
+            let on = nearest(q)
+            return on.off < radius * 0.2 && sculptDot(q - near, on.way) > 0
+        }, firm: true)
+        edit.keepSkin(piece.points.filter { !edit.deadPoint[$0] && sculptDot(edit.positions[$0] - center, along) > radius * 2.5 }, firm: true)
     }
 
     /// Folds round it where it was drawn up, parted here and there.
@@ -432,19 +514,45 @@ struct SculptRoot {
     /// How far each of `points` is outside the surface round `others`; below
     /// 0 inside it.
     private static func depths(_ edit: SculptEditMesh, of points: [Int], in others: [Int]) -> [Float] {
-        let at = others.map { edit.positions[$0] }, facing = others.map { edit.normal(at: $0) }
-        return points.map { p in
-            let q = edit.positions[p]
-            var least = Float.infinity, best = 0
-            for i in at.indices {
-                let d = q - at[i], l = sculptDot(d, d)
-                if l < least { (least, best) = (l, i) }
+        // In order along x, so only those as near that way as the nearest
+        // found are looked at.
+        let order = others.indices.sorted { (edit.positions[others[$0]].x, $0) < (edit.positions[others[$1]].x, $1) }
+        let at = order.map { edit.positions[others[$0]] }, facing = order.map { edit.normal(at: others[$0]) }
+        guard !at.isEmpty else { return points.map { _ in .infinity } }
+        let asked = points.map { edit.positions[$0] }
+        var out = [Float](repeating: 0, count: points.count)
+        let runs = max(1, min(8, points.count / 500)), each = (points.count + runs - 1) / runs
+        out.withUnsafeMutableBufferPointer { out in
+            nonisolated(unsafe) let out = out
+            DispatchQueue.concurrentPerform(iterations: runs) { r in
+                for k in (r * each)..<min(asked.count, (r + 1) * each) {
+                    let q = asked[k]
+                    var least = Float.infinity, best = 0
+                    func look(_ i: Int) -> Bool {
+                        let d = q - at[i]
+                        guard d.x * d.x <= least else { return false }
+                        let l = sculptDot(d, d)
+                        if l < least || (l == least && order[i] < order[best]) { (least, best) = (l, i) }
+                        return true
+                    }
+                    var lo = 0, hi = at.count
+                    while lo < hi {
+                        let mid = (lo + hi) / 2
+                        if at[mid].x < q.x { lo = mid + 1 } else { hi = mid }
+                    }
+                    var up = lo, down = lo - 1
+                    while up < at.count || down >= 0 {
+                        if up < at.count { up = look(up) ? up + 1 : at.count }
+                        if down >= 0 { down = look(down) ? down - 1 : -1 }
+                    }
+                    let d = q - at[best], side = sculptDot(d, facing[best])
+                    // Far off to one side, the way it faces says little: how far
+                    // away it is does.
+                    out[k] = side < 0 ? -least.squareRoot() : max(side, least.squareRoot() * 0.5)
+                }
             }
-            let d = q - at[best], side = sculptDot(d, facing[best])
-            // Far off to one side, the way it faces says little: how far
-            // away it is does.
-            return side < 0 ? -least.squareRoot() : max(side, least.squareRoot() * 0.5)
         }
+        return out
     }
 
     /// The triangles to take out so that `eaten`, where it is joined to
@@ -559,6 +667,7 @@ extension SculptBrushRun {
             let on = edit.positions[frame.seed]
             let line = [on, on + out * (l * 0.34), on + out * (l * 0.55) + to * (l * 0.14), on + out * (l * 0.6) + to * (l * 0.42)]
             var spike = SculptSpike(line: line, radius: radius * size)
+            spike.swell = Float(shape.swell ?? 0)
             spike.flat = Float(shape.flat ?? 0)
             spike.side = sculptCross(n, travel)
             spike.ridges = shape.ridges ?? 0
@@ -634,6 +743,8 @@ extension SculptBrushRun {
             spike.flat = Float(stroke.shape.flat ?? 0)
             spike.ridges = stroke.shape.ridges ?? 0
             spike.flutes = stroke.shape.flutes ?? 0
+            spike.cut = Float(stroke.strength) * 2
+            spike.swell = Float(stroke.shape.swell ?? 0)
             spike.vary = Float(stroke.shape.vary ?? 0.5)
             spike.seed = UInt32(truncatingIfNeeded: stroke.shape.seed ?? 1)
             let bend = sculptCross(path[1] - path[0], path[path.count - 1] - path[0]) * frame.sign

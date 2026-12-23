@@ -29,6 +29,8 @@ final class ModelerSculpting {
 
     /// Where the brush would go, how wide, and whether the mirror's shows.
     @ObservationIgnored private(set) var ring: (hit: SculptHit, radius: Double)?
+    /// An opening's line as far as it is drawn.
+    @ObservationIgnored private(set) var edge: [Vec3] = []
     /// The pointer as last seen, to put the ring back after an undo.
     @ObservationIgnored private var seen: (ray: ModelerRay, camera: ModelerCamera, height: Double)?
     /// The ball, rim or link under the pointer.
@@ -315,6 +317,7 @@ final class ModelerSculpting {
             let start = DispatchTime.now().uptimeNanoseconds
             controller.stage?.brushed(open.id, p.change)
             if let at = p.at, isBrushing { ring = (at, strokeRadius) }
+            if let at = p.at, !edge.isEmpty { edge.append(at.point) }
             controller.stage?.drawSculpting()
             if p.milliseconds > 0 {
                 pace.laid.append(p.milliseconds)
@@ -413,7 +416,8 @@ final class ModelerSculpting {
     private func pressBrush(_ ray: ModelerRay, _ camera: ModelerCamera, _ height: Double, _ flags: NSEvent.ModifierFlags,
                             _ pressure: Double) -> Bool {
         // Another sculpt nearer than the one in hand is taken up instead.
-        if let under = body.sculpt(along: ray), under.id != sculptID {
+        // An eye standing out of the face is not: its lids are the face's.
+        if desk.tool != .opening || sculptID == nil, let under = body.sculpt(along: ray), under.id != sculptID {
             finish()
             sculptID = under.id
             openForBrushing()
@@ -429,7 +433,16 @@ final class ModelerSculpting {
         }
         // A locked or hidden part never gets here: it is not the open one.
         let scale = camera.metresPerPoint(at: hit.point, height: height)
-        guard let stroke = desk.stroke(metresPerPoint: scale, detail: sculpt?.detail, shift: flags.contains(.shift), option: flags.contains(.option)) else { return false }
+        guard var stroke = desk.stroke(metresPerPoint: scale, detail: sculpt?.detail, shift: flags.contains(.shift), option: flags.contains(.option)) else { return false }
+        if stroke.brush == .opening {
+            guard let ball = body.ball(near: ray, besides: sculptID) ?? controller.surroundings?.body.ball(near: ray, besides: nil) else {
+                controller.say("Set a ball there first")
+                return true
+            }
+            stroke.shape.ball = ball
+            stroke.through = camera.forward
+            edge = [hit.point]
+        }
         if desk.tool != .mask, sculpt?.mesh.isCovered(at: hit.point) == true { controller.say("Masked here") }
         openForBrushing()
         drag = .stroke
@@ -465,6 +478,7 @@ final class ModelerSculpting {
         switch drag {
         case .stroke:
             drag = nil
+            edge = []
             #if PHOTONZ_PLAYTEST
             ModelerFrameClock.shared.stop()
             #endif
@@ -487,7 +501,9 @@ final class ModelerSculpting {
         guard let drag else { return false }
         self.drag = nil
         switch drag {
-        case .stroke: openForBrushing(again: true)
+        case .stroke:
+            edge = []
+            openForBrushing(again: true)
         case .balls:
             sketch.cancel()
             skin = nil

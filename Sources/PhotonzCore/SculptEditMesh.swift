@@ -40,7 +40,7 @@ struct SculptEditMesh {
     private(set) var mask: [UInt8]
     /// Points under skin an earlier stroke of the same call laid: skin laid
     /// after it fills in round them. Empty until there is any.
-    private(set) var skinned: [Bool] = []
+    private(set) var skinned: [UInt8] = []
     /// Whether the mask holds: not while the mask itself is painted.
     var minds = true
     /// Points that stay exactly where they are whatever is mended round them:
@@ -123,7 +123,7 @@ struct SculptEditMesh {
             if let p = spare.points.popLast() {
                 (positions[p], deadPoint[p], grain[p]) = (q, false, 0)
                 if !mask.isEmpty { mask[p] = 0 }
-                if !skinned.isEmpty { skinned[p] = false }
+                if !skinned.isEmpty { skinned[p] = 0 }
                 piece.points.append(p)
             } else {
                 piece.points.append(positions.count)
@@ -131,7 +131,7 @@ struct SculptEditMesh {
                 deadPoint.append(false)
                 around.append([])
                 if !mask.isEmpty { mask.append(0) }
-                if !skinned.isEmpty { skinned.append(false) }
+                if !skinned.isEmpty { skinned.append(0) }
             }
         }
         isTouched += [Bool](repeating: false, count: max(0, positions.count - isTouched.count))
@@ -212,11 +212,14 @@ struct SculptEditMesh {
         log?.point(p)
     }
 
-    func isSkinned(_ p: Int) -> Bool { !skinned.isEmpty && skinned[p] }
+    func isSkinned(_ p: Int) -> Bool { !skinned.isEmpty && skinned[p] > 0 }
 
-    mutating func keepSkin(_ points: [Int]) {
-        if skinned.isEmpty { skinned = [Bool](repeating: false, count: positions.count) }
-        for p in points { skinned[p] = true }
+    /// A horn, a plate or a lid, that softer skin gathers against.
+    func isFirm(_ p: Int) -> Bool { !skinned.isEmpty && skinned[p] > 1 }
+
+    mutating func keepSkin(_ points: [Int], firm: Bool) {
+        if skinned.isEmpty { skinned = [UInt8](repeating: 0, count: positions.count) }
+        for p in points { skinned[p] = max(skinned[p], firm ? 2 : 1) }
     }
 
     // MARK: The mask
@@ -457,7 +460,7 @@ struct SculptEditMesh {
         let m = positions.count
         positions.append(place ?? (positions[a] + positions[b]) * 0.5)
         if !mask.isEmpty { mask.append(UInt8((Int(mask[a]) + Int(mask[b]) + 1) / 2)) }
-        if !skinned.isEmpty { skinned.append(skinned[a] && skinned[b]) }
+        if !skinned.isEmpty { skinned.append(min(skinned[a], skinned[b])) }
         deadPoint.append(false)
         around.append([])
         let ga = grain[a], gb = grain[b]
@@ -918,7 +921,7 @@ struct SculptEditMesh {
         let tri = triangles[t], m = positions.count, t2 = triangles.count, t3 = t2 + 1
         positions.append(place)
         if !mask.isEmpty { mask.append(0) }
-        if !skinned.isEmpty { skinned.append(false) }
+        if !skinned.isEmpty { skinned.append(0) }
         deadPoint.append(false)
         grain.append(0)
         triangles[t] = SIMD3(tri.x, tri.y, UInt32(m))

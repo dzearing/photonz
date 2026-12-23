@@ -94,6 +94,7 @@ final class ModelerStage {
     var ballsDrawn: BallsKey?
     let ballsNode = SCNNode()
     let ringNode = SCNNode()
+    let openingNode = SCNNode()
 
     private struct SculptsKey: Equatable {
         var look: ModelerViewport.Look
@@ -133,6 +134,7 @@ final class ModelerStage {
         }
         sculptMarks.addChildNode(ballsNode)
         sculptMarks.addChildNode(ringNode)
+        sculptMarks.addChildNode(openingNode)
         addLights(to: scene.rootNode)
         addShadowFloor()
         layGround(controller.view.units.unit.groundLine)

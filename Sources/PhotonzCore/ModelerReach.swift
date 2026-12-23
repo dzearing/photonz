@@ -123,6 +123,8 @@ public enum ModelerReach {
         "root": [.panel("Root")],
         "flat": [.panel("Flatness")],
         "vary": [.panel("Variety")],
+        "over": [.panel("Over Skin")],
+        "swell": [.panel("Swell")],
     ]
 
     /// Values the pointer or a typed number gives while the tool or command
@@ -145,6 +147,7 @@ public enum ModelerReach {
         "through": "Cut Panel goes through both sides when one parts nothing; a slice goes the way it is looked at",
         "paths": "a person lays one stroke beside another",
         "lean": "spikes lean the way the stroke goes",
+        "ball": "the ball under the line drawn is the one the lids go over",
         "seed": "each stroke by hand takes its own from where it begins",
         "density": "Make Smooth lays 8 faces along each edge of a surface; Smoothness rounds them",
     ]

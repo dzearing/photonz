@@ -288,10 +288,18 @@ struct ModelerPickInspector: View {
         percent("Strength", set.strength) { v in s.change { $0.settings.strength = v } }
         ForEach(SculptExtra.of(s.desk.tool), id: \.self) { extra in
             let tool = s.desk.tool, by: Double = extra.isPercent ? 100 : 1, shown = (set[extra, tool] * by).rounded()
-            softNumber(extra.title(for: tool), shown, suffix: extra.isPercent ? "%" : nil, step: 1, floor: extra.range.lowerBound * by,
+            if extra.isSwitch {
+                let isOn = shown > 0
+                VideoKit.DropdownRow(label: extra.title(for: tool), value: isOn ? "On" : "Off", choices: [
+                    .item("Off", isOn: !isOn) { s.change { $0.settings[extra, tool] = 0 } },
+                    .item("On", isOn: isOn) { s.change { $0.settings[extra, tool] = 1 } },
+                ])
+                .panelReadout(isOn ? "On" : "Off")
+                .playtestField("Modeler Over Skin")
+            } else { softNumber(extra.title(for: tool), shown, suffix: extra.isPercent ? "%" : nil, step: 1, floor: extra.range.lowerBound * by,
                        ceiling: extra.range.upperBound * by, whole: true, shown: "\(Int(shown))", read: nil) { v in
                 s.change { $0.settings[extra, tool] = v / by }
-            }
+            } }
         }
         VideoKit.DropdownRow(label: "Falloff", value: set.falloff.title, choices: SculptFalloff.allCases.map { f in
             .item(f.title, isOn: f == set.falloff) { s.change { $0.settings.falloff = f } }

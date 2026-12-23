@@ -87,7 +87,23 @@ extension ModelerStage {
         ballsNode.enumerateHierarchy { node, _ in node.castsShadow = false }
     }
 
+    /// The line of an opening as far as it is drawn, and back to its start.
+    private func drawEdge(_ sculpting: ModelerSculpting) {
+        guard sculpting.edge.count > 1 else {
+            openingNode.childNodes.forEach { $0.removeFromParentNode() }
+            return
+        }
+        openingNode.childNodes.forEach { $0.removeFromParentNode() }
+        let run = sculpting.edge + [sculpting.edge[0]]
+        for (colour, width) in [(NSColor(white: 0, alpha: 0.45), 5.0), (NSColor(white: 1, alpha: 1), 2.5)] {
+            guard let line = ModelerViewport.lines([run], colour: colour, onTop: true, width: width) else { continue }
+            line.castsShadow = false
+            openingNode.addChildNode(line)
+        }
+    }
+
     private func drawRing(_ sculpting: ModelerSculpting) {
+        drawEdge(sculpting)
         guard sculpting.isActive, !sculpting.isDrawingBalls, let ring = sculpting.ring else {
             ringNode.isHidden = true
             return

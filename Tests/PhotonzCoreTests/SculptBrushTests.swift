@@ -74,7 +74,8 @@ struct SculptBrushTests {
 
     @Test("Every brush leaves the skin closed, in one piece, with even triangles under it")
     func everyBrushIsSound() throws {
-        for brush in SculptBrush.allCases {
+        // An opening needs a ball: `SculptOpeningTests`.
+        for brush in SculptBrush.allCases where brush != .opening {
             let path: [Vec3] = brush.drags ? [Vec3(0, 0.1, 0), Vec3(0, 0.16, 0.02)] : Self.overTheTop
             let m = try Self.ball.stroked(Self.stroke(brush, path))
             Self.expectSound(m, brush.rawValue)
@@ -213,7 +214,7 @@ struct SculptBrushTests {
         var rng = BrushRandom(seed: seed)
         // A horn is as thick as asked: planted on something thinner it is
         // no part of it. They have tests of their own.
-        let brushes = SculptBrush.allCases.filter { !$0.grows }
+        let brushes = SculptBrush.allCases.filter { !$0.grows && $0 != .opening }
         for k in 0..<9 {
             let brush = brushes[Int.random(in: 0..<brushes.count, using: &rng)]
             let p = m.positions[Int.random(in: 0..<m.positions.count, using: &rng)]

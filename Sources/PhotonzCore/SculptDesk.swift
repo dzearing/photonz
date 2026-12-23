@@ -15,7 +15,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case balls
     case draw, clay, clayLayers, clayStrips, inflate, horn, spikes
     case grab, grabConnected, pull
-    case crease, groove, chisel, rake
+    case crease, groove, chisel, rake, opening
     case smooth, flatten, polish, trim, pinch
     case scales, pebbles, wrinkles, grain
     case mask
@@ -38,6 +38,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .groove: .groove
         case .chisel: .chisel
         case .rake: .rake
+        case .opening: .opening
         case .smooth: .smooth
         case .flatten: .flatten
         case .polish: .polish
@@ -85,7 +86,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .scales: "e"
         case .mask: "m"
         case .sliceLasso: "l"
-        case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .polish, .trim, .sliceLine, .sliceCurve,
+        case .clayLayers, .clayStrips, .grabConnected, .groove, .chisel, .rake, .opening, .polish, .trim, .sliceLine, .sliceCurve,
              .pebbles, .wrinkles, .grain, .horn, .spikes: nil
         }
     }
@@ -112,6 +113,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
         case .groove: "Cuts a channel. \u{2325} raises a rib"
         case .chisel: "Knocks out flat chips. \u{2325} adds"
         case .rake: "Scores fine lines"
+        case .opening: "Circle the slit over an eye's ball"
         case .smooth: "Evens out bumps"
         case .flatten: "Levels the surface"
         case .polish: "Hard, smooth planes"
@@ -142,7 +144,7 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
         case .balls: [.balls]
         case .build: [.draw, .clay, .clayLayers, .clayStrips, .inflate, .horn, .spikes]
         case .move: [.grab, .grabConnected, .pull]
-        case .carve: [.crease, .groove, .chisel, .rake]
+        case .carve: [.crease, .groove, .chisel, .rake, .opening]
         case .even: [.smooth, .flatten, .polish, .trim, .pinch]
         case .skin: [.scales, .pebbles, .wrinkles, .grain]
         case .mask: [.mask]
@@ -175,14 +177,20 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
     /// is, how far the skin climbs its root, and how unlike each other things
     /// are.
     case rings, lines, flat, root, vary
+    /// Laid across skin already there, 1, or round it, 0.
+    case over
+    /// How far a horn or spike swells out over the skin it leaves.
+    case swell
 
     public static func of(_ tool: SculptTool) -> [SculptExtra] {
         switch tool {
-        case .scales: [.size, .width, .vary]
-        case .pebbles, .wrinkles: [.size, .vary]
-        case .grain: [.size]
-        case .horn: [.root, .lines, .rings, .flat, .vary]
-        case .spikes: [.length, .spacing, .root, .lines, .flat, .vary]
+        case .scales: [.size, .width, .vary, .over]
+        case .pebbles: [.size, .flat, .lines, .vary, .over]
+        case .wrinkles: [.size, .vary, .over]
+        case .grain: [.size, .over]
+        case .opening: [.size]
+        case .horn: [.root, .swell, .lines, .rings, .flat, .vary]
+        case .spikes: [.length, .spacing, .root, .swell, .lines, .flat, .vary]
         default: []
         }
     }
@@ -194,6 +202,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
             case .scales: "Scale Size"
             case .pebbles: "Pebble Size"
             case .wrinkles: "Fold Size"
+            case .opening: "Lid"
             default: "Grain Size"
             }
         case .length: "Length"
@@ -204,6 +213,8 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .flat: "Flatness"
         case .root: "Root"
         case .vary: "Variety"
+        case .over: "Over Skin"
+        case .swell: "Swell"
         }
     }
 
@@ -214,22 +225,25 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .spacing: 0.5...5
         case .width: 0.5...4
         case .rings, .lines: 0...60
-        case .flat, .root, .vary: 0...1
+        case .flat, .root, .vary, .over, .swell: 0...1
         }
     }
 
     /// Whether the panel shows it as a percentage.
     public var isPercent: Bool { self != .rings && self != .lines }
 
+    /// On or off.
+    public var isSwitch: Bool { self == .over }
+
     public func standard(for tool: SculptTool) -> Double {
         switch self {
-        case .size: tool.brush.map { SculptHide.size($0, radius: 0.5) } ?? 0.15
+        case .size: tool == .opening ? 0.1 : tool.brush.map { SculptHide.size($0, radius: 0.5) } ?? 0.15
         case .length: 1.5
         case .spacing: 1.2
         case .width: 1
         case .rings: 0
         case .lines: tool == .horn ? 12 : 0
-        case .flat: 0
+        case .flat, .over, .swell: 0
         case .root: SculptShape.root
         case .vary: tool == .spikes ? 0.25 : 0.5
         }
@@ -270,6 +284,7 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .pull: SculptBrushSettings(size: 80, strength: 1)
         case .smooth: SculptBrushSettings(size: 80, strength: 0.5)
         case .mask: SculptBrushSettings(size: 60, strength: 1)
+        case .opening: SculptBrushSettings(size: 60, strength: 1)
         case .crease, .groove: SculptBrushSettings(size: 36, strength: 0.6)
         case .pinch: SculptBrushSettings(size: 40, strength: 0.6)
         case .scales, .pebbles, .wrinkles, .grain: SculptBrushSettings(size: 100, strength: 0.6)
@@ -368,6 +383,8 @@ public struct SculptDesk: Hashable, Codable, Sendable {
             case .flat: stroke.shape.flat = v
             case .root: stroke.shape.root = v
             case .vary: stroke.shape.vary = v
+            case .over: stroke.shape.over = v > 0.5
+            case .swell: stroke.shape.swell = v
             }
         }
         // Skin is as fine as its scales, whatever the brush.

@@ -78,6 +78,9 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     case horn
     /// Grows a row of spikes along the path: teeth, claws, spines.
     case spikes
+    /// Lids laid over a ball: the line is the opening's edge
+    /// (`SculptOpening.swift`).
+    case opening
     /// Covers the surface so no other brush moves it (inverted, uncovers).
     case mask
 
@@ -94,7 +97,7 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
         case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove, .mask: .flat
         // Fading over its outer half, so an area of skin ends softly.
         case .scales, .pebbles, .wrinkles, .grain: .smooth
-        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook, .horn, .spikes: .smooth
+        case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook, .horn, .spikes, .opening: .smooth
         }
     }
 
@@ -104,7 +107,7 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
         switch self {
         case .rake: 16
         case .clayLayers, .clayStrips, .groove, .chisel, .crease: 12
-        case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask, .horn, .spikes: 8
+        case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask, .horn, .spikes, .opening: 8
         // Skin is as fine as its scales are, whatever the brush (`SculptHide`).
         case .scales, .pebbles, .wrinkles, .grain: 8
         }
@@ -162,6 +165,8 @@ public struct SculptShape: Hashable, Codable, Sendable {
     public var lean: Vec3?
     /// 0 round to 1 a blade.
     public var flat: Double?
+    /// 0 a straight taper to 1 full: narrow at the skin and swelling over it.
+    public var swell: Double?
     /// Growth rings round a horn or spike.
     public var ridges: Int?
     /// Lines cut along the length of a horn or spike, deep at its root.
@@ -177,9 +182,14 @@ public struct SculptShape: Hashable, Codable, Sendable {
     public var vary: Double?
     /// Another arrangement of the same.
     public var seed: Int?
+    /// Skin laid over the skin already there, and not round it: fine folds
+    /// and pores across finished plates.
+    public var over: Bool?
+    /// An opening: the ball its lids are laid on.
+    public var ball: SculptBall?
 
     public init(size: Double? = nil, length: Double? = nil, along: [Double]? = nil, spacing: Double? = nil, lean: Vec3? = nil,
-                flat: Double? = nil, ridges: Int? = nil, flutes: Int? = nil, root: Double? = nil, vary: Double? = nil, seed: Int? = nil) {
+                flat: Double? = nil, ridges: Int? = nil, flutes: Int? = nil, root: Double? = nil, vary: Double? = nil, seed: Int? = nil, over: Bool? = nil) {
         self.size = size
         self.length = length
         self.along = along
@@ -191,6 +201,7 @@ public struct SculptShape: Hashable, Codable, Sendable {
         self.root = root
         self.vary = vary
         self.seed = seed
+        self.over = over
     }
 
     /// The share `t` of the way along the stroke.
@@ -380,6 +391,10 @@ extension SculptEditMesh {
         if stroke.brush.drags, stroke.path.count < 2 {
             throw SculptError("\(stroke.brush.rawValue) needs two points or more: where it picks up the surface and where it pulls it to")
         }
+        if stroke.brush == .opening {
+            guard let ball = stroke.shape.ball, ball.radius > 0 else { throw SculptError("an opening needs its \"ball\", [x, y, z, radius]: the eye its lids are laid on") }
+            guard stroke.path.count > 2 else { throw SculptError("an opening's path goes round its edge: three points or more") }
+        }
         let target = Float(stroke.target(detail: sculptDetail))
         guard target > 0, target.isFinite else { throw SculptError("detail is above 0") }
         ceiling = max(Float(sculptDetail ?? 0), target) * 1.5
@@ -477,6 +492,9 @@ struct SculptBrushRun {
     var horns: [SculptEditMesh.Piece] = []
     /// Where the skin is still to climb round what was grown.
     var roots: [SculptRoot] = []
+    /// An opening's edge as far as it is drawn; it is cut when the stroke
+    /// ends.
+    private var edge: [SIMD3<Float>] = []
     /// What a hand has drawn of a horn.
     private var drawn: [SIMD3<Float>] = []
     var frames: [Frame] = []
@@ -594,6 +612,10 @@ struct SculptBrushRun {
             horns = []
             return
         }
+        if stroke.brush == .opening {
+            edge = stroke.path.map { SIMD3(Float($0.x), Float($0.y), Float($0.z)) }
+            return
+        }
         let points = samples(spacing: spacing)
         sinceSpike = .infinity
         hide?.waits = true
@@ -617,6 +639,10 @@ struct SculptBrushRun {
     /// One dab at `at`, the stroke going `ahead` from there, doing `share`
     /// of a whole pass.
     mutating func dab(_ edit: inout SculptEditMesh, at: SIMD3<Float>, ahead: SIMD3<Float>, pressure: Float, share: Float, t: Float = 0) {
+        guard stroke.brush != .opening else {
+            edge.append(at)
+            return
+        }
         let sign: Float = stroke.invert ? -1 : 1
         // Find each frame's centre on the surface as it now is.
         for f in frames.indices {
@@ -729,7 +755,7 @@ struct SculptBrushRun {
                 d = n * (-sign * 0.75 * radius * w * fall * fall * share) + gather(toCentre, w * share * 0.6)
             case .clayLayers, .clayStrips, .groove, .chisel, .rake, .polish, .trim:
                 d = blade(at: pos, frames[f], height: height, share: share, strength: w0)
-            case .grab, .grabConnected, .snakeHook, .mask, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes:
+            case .grab, .grabConnected, .snakeHook, .mask, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes, .opening:
                 break
             }
             if stroke.brush == .polish, let mid = edit.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }
@@ -771,6 +797,10 @@ struct SculptBrushRun {
             }
         }
         roots = []
+        if stroke.brush == .opening, let ball = stroke.shape.ball {
+            for frame in frames { SculptOpening(stroke, ball, edge: edge, sign: frame.sign)?.cut(&edit, detail: target) }
+        }
+        edge = []
         hide?.raiseAll(&edit)
         hide?.finish(&edit, target: target)
         hide = nil

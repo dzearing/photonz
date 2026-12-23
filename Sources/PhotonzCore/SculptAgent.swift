@@ -20,7 +20,7 @@ extension AgentTools {
             "required": ["at", "radius"],
         ], "description": "Rough out an organic body (a creature, a hand, a vase, a gourd) as balls joined in a tree, metres, y up: each ball grows from an earlier one and the skin runs between them as a tapered tube, blended where tubes meet. One closed, evenly meshed skin is made at once (a sculpt). Mirrored across x = 0 unless \"mirror\": false, so give the middle and one side (x > 0): a ball at x = 0 is shared. \"detail\": the triangle size in metres (a quarter of the smallest ball unsaid). With \"sculpt\": a sculpt's id or last, its skeleton is replaced by this one and the skin made again. The answer's sculpts list each one's balls, triangles, smallest angle, bounds and volume."],
         "sculpt": ["type": ["integer", "string"], "description": "With skeleton: the sculpt (id or last) whose skin is made again from the new balls. With stroke: the sculpt it works on (last unsaid)."],
-        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: draw raises a ridge, clay fills and builds softly, clayLayers lays thick flat layers that stack each pass, clayStrips thin square strips, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines. Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. Skin over the whole width: scales lays overlapping scales whose free ends point the way the stroke goes, pebbles rounded plates parted by grooves, wrinkles folds along the stroke, grain fine noise. Grow, crisp pieces of their own: horn one tapered horn along the path through space, spikes a row of teeth, claws or spines along it. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
+        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: draw raises a ridge, clay fills and builds softly, clayLayers lays thick flat layers that stack each pass, clayStrips thin square strips, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines, opening lays lids over an eye: path round the slit, \"ball\" the eye already set (its size how thick a lid is, radius how far out the lids blend). Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. Skin over the whole width: scales lays overlapping scales whose free ends point the way the stroke goes, pebbles rounded plates parted by grooves, wrinkles folds along the stroke, grain fine noise. Grow, crisp pieces of their own: horn one tapered horn along the path through space, spikes a row of teeth, claws or spines along it. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
         "remesh": ["type": "boolean", "description": "true: everything in the part (boxes, pushed and smooth solids, sculpts) made into ONE closed, evenly meshed sculpt at \"detail\" (the finest sculpt's unsaid), as a voxel remesh does: overlapping pieces join, buried parts go, sharp edges round to about the detail. Turns any part into a sculpt to stroke, evens a sculpt whose strokes left long triangles, or merges a hard part into a soft one. Closed solids only."],
         "mask": ["type": "string", "enum": .array(SculptMaskChange.allCases.map { .string($0.rawValue) }), "description": "The sculpt's whole mask (painted with stroke mask): invert it, blur its edge, or clear it. Clear it when done."],
         "extract": ["type": "number", "exclusiveMinimum": 0, "description": "Lift the masked area off as a closed shell this many metres thick, in a new part of its own called \"name\": armour, a sleeve, a shell. The sculpt and its mask stay."],
@@ -31,16 +31,19 @@ extension AgentTools {
         "radius": ["type": "number", "exclusiveMinimum": 0],
         "paths": ["type": "array", "items": ["type": "array", "items": ["type": "array", "items": ["type": "number"]]], "description": "Instead of path: several, laid as one stroke with the same brush. Rows beside each other a radius and a half apart cover one area of skin."],
         "size": ["type": ["number", "array"], "items": ["type": "number"], "description": "Skin: how long one scale, pebble or fold is, metres (a third of the radius unsaid), or a list from the stroke's start to its end. Pebbles about as long as the brush is wide make one row of plates; a one-point path makes one round plate."],
-        "wide": ["type": "number", "description": "Scales: how many times wider than usual, 1 unsaid; 3 lays a belly's plates down a stroke as wide as they are."],
+        "wide": ["type": "number", "description": "Scales, pebbles: how many times wider than usual, 1 unsaid; 3 lays a belly's plates down a stroke as wide as they are."],
         "length": ["type": ["number", "array"], "items": ["type": "number"], "description": "Spikes: how long each is, metres (3 times the radius, which is its root's, unsaid), or a list along the stroke, their width with it."],
         "spacing": ["type": "number", "description": "Spikes: metres from one to the next."],
-        "lean": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3, "description": "Spikes: the way their tips point; they curve to it. Out and along the stroke unsaid."],
-        "flat": ["type": "number", "description": "Horn, spikes: 0 round to 1 a blade."],
+        "lean": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3, "description": "Spikes: the way their tips point; they curve to it. Out and along the stroke unsaid. Pebbles in a row or a single plate: drawn to a point this way, as studs."],
+        "flat": ["type": "number", "description": "Horn, spikes: 0 round to 1 a blade. Pebbles: 0 beads to 1 flat plates, cracked apart."],
+        "swell": ["type": "number", "description": "Horn, spikes: 0 a straight taper to 1 full, narrow at the skin and swelling out over it, as a claw or a cheek spike does."],
         "ridges": ["type": "integer", "description": "Horn, spikes: how many growth rings."],
         "root": ["type": "number", "description": "Horn, spikes: 0 to 1, how far the skin climbs it, one surface with it (0.6); 0 stands it on top."],
-        "flutes": ["type": "integer", "description": "Horn, spikes: how many lines cut along the length, deep at the root."],
+        "flutes": ["type": "integer", "description": "Horn, spikes: how many lines cut along the length, deep at the root (a horn's strength sets how deep). A row of pebbles: lines worn across each plate."],
         "vary": ["type": "number", "description": "Skin, spikes: 0 all alike to 1 unruly."],
         "seed": ["type": "integer", "description": "Another arrangement of the same."],
+        "ball": ["type": "array", "items": ["type": "number"], "minItems": 4, "maxItems": 4, "description": "Opening: [x, y, z, radius] of the eye the lids go over."],
+        "over": ["type": "boolean", "description": "Skin: true lays it across skin already there (fine folds and grain on plates); unsaid it goes round it."],
         "strength": ["type": "number", "minimum": 0, "maximum": 1, "description": "0 to 1, 0.5 unsaid; grab and snakeHook always follow the path."],
         "invert": ["type": "boolean"],
         "falloff": ["type": "string", "enum": .array(SculptFalloff.allCases.map { .string($0.rawValue) })],
@@ -188,10 +191,18 @@ extension AgentTools {
             guard let v = raw.doubleValue, (0.2...8).contains(v) else { return "wide is 0.2 to 8." }
             stroke.shape.wide = v
         }
-        for (key, path) in [("flat", \SculptShape.flat), ("root", \SculptShape.root), ("vary", \SculptShape.vary)] {
+        for (key, path) in [("flat", \SculptShape.flat), ("root", \SculptShape.root), ("vary", \SculptShape.vary), ("swell", \SculptShape.swell)] {
             guard let raw = step[key] else { continue }
             guard let v = raw.doubleValue, (0...1).contains(v) else { return "\(key) is 0 to 1." }
             stroke.shape[keyPath: path] = v
+        }
+        if let raw = step["ball"] {
+            guard let xs = raw.arrayValue?.compactMap(\.doubleValue), xs.count == 4, xs.allSatisfy(\.isFinite), xs[3] > 0 else { return "ball is [x, y, z, radius] in metres." }
+            stroke.shape.ball = SculptBall(center: Vec3(xs[0], xs[1], xs[2]), radius: xs[3])
+        }
+        if let raw = step["over"] {
+            guard let v = raw.boolValue else { return "over is true or false." }
+            stroke.shape.over = v
         }
         for (key, path, most) in [("ridges", \SculptShape.ridges, 80), ("flutes", \SculptShape.flutes, 60), ("seed", \SculptShape.seed, Int.max)] {
             guard let raw = step[key] else { continue }

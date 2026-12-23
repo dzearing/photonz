@@ -295,6 +295,35 @@
    "seconds": 0.3
   },
   {
+   "do": "key",
+   "key": "e"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "panelMenu",
+   "menu": "Modeler Over Skin",
+   "at": [
+    "centre",
+    "start",
+    "end"
+   ]
+  },
+  {
+   "do": "wait",
+   "seconds": 0.3
+  },
+  {
+   "do": "key",
+   "key": "x"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.2
+  },
+  {
    "do": "agentTool",
    "tool": "run_command",
    "arguments": "{\"command\": \"modeler_view\", \"arguments\": {\"view\": \"right\"}}"
