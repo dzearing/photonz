@@ -26875,3 +26875,11 @@
 {"t":"2026-12-23T15:16:08.426Z","ev":"task_note","id":"the-modelling-tool-bar-holds-every-tool-in-a-few"}
 {"t":"2026-12-23T15:16:32.885Z","ev":"triage","summary":"filed 2, merged 1, moved 0, reset 0, findings added to 5 more, renumbered; open 173 -> 174"}
 {"t":"2026-12-23T15:16:32.914Z","ev":"digest","file":"2026-12-23.md"}
+{"t":"2026-12-23T15:16:49.245Z","ev":"task_started","id":"sculpting-a-two-million-triangle-model-keeps-up","title":"Sculpting a two million triangle model keeps up with the hand","priority":"p1-high"}
+{"t":"2026-12-23T16:17:47.628Z","ev":"task_resequenced","id":"sculpt-a-dragon-that-holds-up-beside-professiona","from":60,"to":345}
+{"t":"2026-12-23T16:17:47.718Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
+{"t":"2026-12-23T18:55:33.111Z","ev":"task_note","id":"sculpting-a-two-million-triangle-model-keeps-up"}
+{"t":"2026-12-23T18:55:33.211Z","ev":"task_note","id":"cutting-a-panel-and-letting-go-of-a-drag-on-a-cu"}
+{"t":"2026-12-23T20:06:13.938Z","ev":"task_walks","id":"sculpting-a-two-million-triangle-model-keeps-up","walks":["modeler-sculpt-by-hand-walk"]}
+{"t":"2026-12-23T20:06:14.038Z","ev":"task_note","id":"cutting-a-panel-and-letting-go-of-a-drag-on-a-cu"}
+{"t":"2026-12-23T20:16:58.909Z","ev":"task_done","id":"sculpting-a-two-million-triangle-model-keeps-up","from":"in_progress","note":"Shipped in 15174c3db: every brush keeps up on the 2,121,732 triangle dragon, Shaded and Textured. Smooth 639 to 11 ms behind at 95%, Scales 624 to 33, landing holds the app under 1 ms (was 47), switching to Textured leaves 17 to 21 ms (was 383). Strokes, undo and save bit for bit or triangle for triangle as before. Verified in the window of an optimized probe, by the speed bench and the full test suite. Short of the bar: single frames of 35 to 50 ms in a few strokes and zooms (a tiny model shows long singles too), one 42 ms gap on letting go in Textured, and Scales up to 82 ms behind at worst. Audit queue/audits/2026-12-23-sculpt-keeps-up.json; before and after films private on the Reels page."}
