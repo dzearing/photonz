@@ -159,6 +159,9 @@ struct SculptEditMesh {
             log?.triangle(i)
         }
         if log != nil { for p in piece.points { log?.point(p) } }
+        // It is as fine as it was made on purpose: the last mend would take
+        // its short edges for crowding, and joining them presses hollows in it.
+        readGrain(piece.points)
         return piece
     }
 

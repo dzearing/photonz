@@ -472,7 +472,7 @@ struct SculptRoot {
     /// bed. It wanders, and closes here and there.
     private func cuticle(_ edit: inout SculptEditMesh, loop: [SIMD3<Float>], open: [Bool], fine: Float) {
         guard loop.count > 2 else { return }
-        let deep = radius * 0.085 * core[0].thin, half = radius * 0.13, reach = radius * 0.5
+        let deep = radius * 0.055 * core[0].thin, half = radius * 0.13, reach = radius * 0.5
         func off(_ q: SIMD3<Float>) -> Float {
             var least = Float.infinity
             for i in loop.indices {
@@ -482,12 +482,12 @@ struct SculptRoot {
             }
             return least.squareRoot()
         }
-        func patch(_ wide: Float) -> [Int] {
+        func patch(_ edit: SculptEditMesh, _ wide: Float) -> [Int] {
             guard let one = Self.nearest(edit, to: loop[0], open) else { return [] }
             return edit.within(from: one) { off($0) < wide }
         }
-        edit.refine(edit.withRing(patch(half * 1.8)), detail: min(fine, radius / 16))
-        let to: [(Int, SIMD3<Float>)] = patch(reach).map { p in
+        edit.refine(edit.withRing(patch(edit, half * 1.8)), detail: min(fine, radius / 16))
+        let to: [(Int, SIMD3<Float>)] = patch(edit, reach).map { p in
             let q = edit.positions[p], d = off(q), near = nearest(q), at = (q * sign) / radius
             let own = SculptNoise.smooth(at * 1.7, luck &+ 21), t = max(0, 1 - d / (half * (1 + 0.35 * own)))
             // Open most of the way round, and gone where the skin runs on.
@@ -498,14 +498,39 @@ struct SculptRoot {
             return (p, q + edit.normal(at: p) * (deep * (lip - cut) * edit.give(p)))
         }
         for (p, q) in to { edit.move(p, to: q) }
+        cuff(&edit, loop: loop, patch: patch, fine: fine)
         // Skin laid later runs up to this line and stops: a horn has none.
-        edit.keepSkin(piece.points.filter { !edit.deadPoint[$0] && sculptDot(edit.positions[$0] - center, along) > radius * 0.2 && nearest(edit.positions[$0]).off < radius * 0.25 } + patch(radius * 1.2).filter { p in
+        edit.keepSkin(piece.points.filter { !edit.deadPoint[$0] && sculptDot(edit.positions[$0] - center, along) > radius * 0.2 && nearest(edit.positions[$0]).off < radius * 0.25 } + patch(edit, radius * 1.2).filter { p in
             let q = edit.positions[p]
             guard let near = loop.min(by: { sculptLength($0 - q) < sculptLength($1 - q) }) else { return false }
             let on = nearest(q)
             return on.off < radius * 0.2 && sculptDot(q - near, on.way) > 0
         }, firm: true)
         edit.keepSkin(piece.points.filter { !edit.deadPoint[$0] && sculptDot(edit.positions[$0] - center, along) > radius * 2.5 }, firm: true)
+    }
+
+    /// The skin below that crease heaped up in a thick, uneven roll that hugs
+    /// the horn, as flesh does round a real one. Drawn up without it the skin
+    /// ends as wide as the horn is, and the horn looks set in a hole.
+    private func cuff(_ edit: inout SculptEditMesh, loop: [SIMD3<Float>], patch: (SculptEditMesh, Float) -> [Int], fine: Float) {
+        let thin = core[0].thin, thick = radius * 0.23 * height * thin * thin * thin, wide = radius * 0.8, steps = 3
+        guard thick > radius * 0.01 else { return }
+        for _ in 0..<steps {
+            edit.refine(edit.withRing(patch(edit, wide)), detail: min(fine, radius / 14))
+            let to: [(Int, SIMD3<Float>)] = patch(edit, wide).compactMap { p in
+                let q = edit.positions[p], near = nearest(q), side = q - near.at, l = sculptLength(side)
+                guard l > 1e-9, let edge = loop.min(by: { sculptLength($0 - q) < sculptLength($1 - q) }) else { return nil }
+                // How far below the horn's edge it lies.
+                let below = -sculptDot(q - edge, near.way) / wide
+                guard below > 0, below < 1 else { return nil }
+                // Steep up beside the horn, and long down into the skin.
+                let t = below < 0.38 ? below / 0.38 : 1 - (below - 0.38) / 0.62, w = t * t * (3 - 2 * t)
+                let own = SculptNoise.smooth((q * sign) / (radius * 0.55), luck &+ 31) * vary
+                let out = side / l + near.way * 0.15
+                return (p, q + out * (thick * (1 + 0.55 * own) * w / Float(steps) * edit.give(p)))
+            }
+            for (p, q) in to { edit.move(p, to: q) }
+        }
     }
 
     /// Folds round it where it was drawn up, parted here and there.

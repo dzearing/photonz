@@ -438,6 +438,52 @@ struct SculptHideTests {
         #expect(most < 0.0025, "\(most * 1000) mm is a step, not a crease")
     }
 
+    @Test("The skin stands in a thick roll round a horn's foot and hugs it, thicker the further it climbs, with no trench between them")
+    func cuff() throws {
+        let r: Float = 0.014
+        // How far out it stands all the way up, and from that how thick the
+        // skin is a little below the horn, past the horn a little above.
+        func roll(_ root: Double) throws -> (thick: Float, hugs: Bool) {
+            var s = SculptStroke(brush: .horn, path: [Vec3(0, 0.1, 0), Vec3(0, 0.15, 0), Vec3(0, 0.2, 0)], radius: Double(r), strength: 0.5, symmetry: [])
+            (s.shape.root, s.shape.flutes, s.shape.vary) = (root, 0, 0)
+            let m = try Self.ball.stroked(s, detail: 0.015)
+            #expect(m.quality.closed && m.quality.pieces == 1 && m.quality.smallestAngle >= 14.9)
+            let out = stride(from: Float(0.103), through: 0.13, by: 0.0005).compactMap { y -> Float? in
+                let ring = m.positions.filter { abs($0.y - y) < 0.0005 }.map { ($0.x * $0.x + $0.z * $0.z).squareRoot() }
+                return ring.isEmpty ? nil : ring.reduce(0, +) / Float(ring.count)
+            }
+            // Where it falls in the most is the horn's edge.
+            var drop = 4, least = Float.infinity
+            for i in 4..<(out.count - 8) {
+                let fall = out[i + 2] - out[i - 2]
+                if fall < least { (drop, least) = (i, fall) }
+            }
+            let horn = out[drop + 8], skin = out[max(0, drop - 8)..<drop].max() ?? 0
+            let above = out[drop..<(drop + 8)].min() ?? 0
+            return (skin - horn, above > horn - r * 0.05)
+        }
+        let some = try roll(0.4), most = try roll(0.9)
+        #expect(most.thick > r * 0.24 && most.thick < r * 0.5, "\(most)")
+        #expect(some.thick < most.thick * 0.9, "\(some) \(most)")
+        #expect(some.hugs && most.hugs)
+    }
+
+    @Test("The roll round one horn's foot never pushes the horn beside it")
+    func cuffLeavesHorns() throws {
+        // The first lies over the place the second grows from.
+        var first = SculptStroke(brush: .horn, path: [Vec3(-0.03, 0.095, 0), Vec3(-0.012, 0.116, 0), Vec3(0.016, 0.127, 0)], radius: 0.012, strength: 0.5, symmetry: [])
+        var second = SculptStroke(brush: .horn, path: [Vec3(0.018, 0.098, 0), Vec3(0.036, 0.13, 0), Vec3(0.06, 0.16, 0)], radius: 0.014, strength: 0.5, symmetry: [])
+        (first.shape.root, second.shape.root) = (0.4, 0.8)
+        let one = try Self.ball.stroked(first, detail: 0.004), two = try one.stroked(second, detail: 0.004)
+        #expect(two.quality.closed)
+        let grown = try #require(one.grown), after = SculptBins(two.positions, cell: 0.002)
+        // The outer half of the first horn: every point of it is still there.
+        let tip = one.positions.indices.filter { grown[$0] == 2 && one.positions[$0].x > -0.01 }.map { one.positions[$0] }
+        #expect(tip.count > 50, "\(tip.count)")
+        let moved = tip.filter { p in !after.any(near: p) { sculptLength(two.positions[$0] - p) < 0.0004 } }.count
+        #expect(moved == 0, "\(moved) of \(tip.count) points of the first horn moved")
+    }
+
     @Test("A bent horn's rings turn evenly: no bands round it")
     func bentHornIsSmooth() throws {
         let line = (0...3).map { k -> SIMD3<Float> in let a = Float(k) / 3 * .pi / 2; return SIMD3(0.1 * sin(a), 0.1 * (1 - cos(a)), 0) }
@@ -911,6 +957,20 @@ struct SculptHideTests {
         }
         #expect(all > 200)
         #expect(Double(kept) > Double(all) * 0.985, "\(kept) of \(all)")
+    }
+
+    @Test("The last mend leaves a horn as fine as it grew: no edge joined, no hollow pressed where its lines run out")
+    func mendLeavesTheHorn() throws {
+        var spike = SculptSpike(line: [SIMD3(0, 0.097, 0), SIMD3(0.008, 0.118, 0), SIMD3(0.013, 0.141, 0)], radius: 0.0197)
+        (spike.flutes, spike.vary, spike.seed) = (24, 0.8, 3)
+        let m = try #require(spike.mesh(detail: 0.003))
+        var edit = SculptEditMesh(Self.ball)
+        let piece = edit.append(m)
+        edit.mendRound(piece.points, detail: 0.003)
+        let moved = zip(piece.points, m.positions).filter { p, q in edit.deadPoint[p] || sculptLength(edit.positions[p] - q) > 1e-7 }.map(\.1)
+        // Its buried end and its very tip close to a point, and may be mended there.
+        let seen = moved.filter { $0.y > 0.097 && $0.y < 0.139 }
+        #expect(seen.isEmpty, "\(seen.count) of \(m.positions.count) points moved, from \(seen.map(\.y).min() ?? 0) to \(seen.map(\.y).max() ?? 0); \(moved.count) in all")
     }
 
     @Test("A horn drawn by hand is one piece however many moves drew it")
