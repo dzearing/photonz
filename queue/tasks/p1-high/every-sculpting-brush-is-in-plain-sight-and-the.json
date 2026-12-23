@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 20,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T13:49:35.807Z",
-  "updated": "2026-12-23T15:13:46.697Z",
+  "updated": "2026-12-23T22:04:58.823Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-23: 'there are no brushes it seems. like there's no clay build up, there's just \"draw\". which is smooth and weird and kind of useless'.\nWhat is there: SculptGroup.build holds draw, clay, clayLayers, clayStrips, inflate, horn, spikes (SculptDesk.swift about line 145), but SculptGroupButton shows only the one last used; a click takes that one, and the rest need press and hold on a tiny corner triangle. The user had been told of new brushes and still did not find them. Draw comes first and starts at size 40, strength .5, smooth falloff.\nNames: Clay Layers is our Clay Buildup and Clay Strips our Clay Tubes by intent (sculpt-organic-forms). Consider also finding them by those words in Ask and command search; no other maker's names on the buttons.\nNot confirmed: whether press and hold worked for the user; whether the clay brushes feel right by hand. The audit picture 2026-12-22-sculpt-brush-set-2-layers-sc.png shows Clay Layers as soft-edged slabs, so check them critically.\nWeigh against the-modelling-tool-bar-holds-every-tool-in-a-few: fewer buttons stays, but hidden brushes failed here; for the sculpting bar this task wins.",
@@ -38,6 +38,39 @@
     {
       "t": "2026-12-23T15:13:46.696Z",
       "note": "seq 1.5 -> 20"
+    },
+    {
+      "t": "2026-12-23T20:17:27.010Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-23T22:03:57.752Z",
+      "note": "owns these walks: modeler-sculpt-by-hand-walk"
+    },
+    {
+      "t": "2026-12-23T22:03:57.832Z",
+      "note": "Chose Clay Layers as the first brush over Clay Strips (choppy fans where a scrub turns) and Clay (joins into one soft mass), from pictures of the same strokes: queue/audits/2026-12-23-brushes-before-after-strokes.png. Heights in radii, before to after: Layers 0.25 to 0.44, Strips 0.15 to 0.37, Clay 0.22 to 0.42, Draw 0.24 to 0.38 and half as wide."
+    },
+    {
+      "t": "2026-12-23T22:03:57.911Z",
+      "note": "Chose one Brushes button plus the four last used over seven group buttons, because a word says brushes exist and nothing moves. Bar 10 to 8 things. Clicks to a Clay Layers stroke 2 (one a press and hold) to 0; any other brush 2 plain clicks or its letter. Blind judge matched 26 of 28 brush pictures (Trim and Polish swapped)."
+    },
+    {
+      "t": "2026-12-23T22:03:57.986Z",
+      "note": "Found and fixed on the way: with the window shown, keys went to the modelling view before the open chooser, so Escape left sculpting. ModelerController.keyDown now offers the chooser its keys first; failed before and passes after, and modeler-sculpt-by-hand-walk checks it."
+    },
+    {
+      "t": "2026-12-23T22:03:58.059Z",
+      "note": "Checks: sculpt-bench within every limit; model-eval sea-creature-brushed passed (0.2 percent size error); full Scripts/test.sh 20,443 of 20,444, the one failure ModelerFuzzTests slice 6, the known random miss logged on main-s-ci-goes-green-again (same face, same numbers as 2026-12-21), which passed alone right after. Looked at: chooser dark and light, first strokes, Strips, Horn, before and after sheet, film frame by frame."
+    },
+    {
+      "t": "2026-12-23T22:04:58.821Z",
+      "note": "Landed on main. Brushes opens every brush by name and picture; Clay Layers is first in hand; the clay brushes stack and keep their edges. Audit 2026-12-23-every-sculpting-brush-is-in-plain-sight-and-the.json, film on the Reels page. Full run had one known random miss, passed alone."
     }
-  ]
+  ],
+  "started": "2026-12-23T20:17:27.009Z",
+  "walks": [
+    "modeler-sculpt-by-hand-walk"
+  ],
+  "completed": "2026-12-23T22:04:58.822Z"
 }

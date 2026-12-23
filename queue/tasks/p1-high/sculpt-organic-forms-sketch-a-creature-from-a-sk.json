@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-23T15:13:46.956Z",
+  "updated": "2026-12-23T22:03:58.133Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -253,6 +253,10 @@
     {
       "t": "2026-12-23T15:13:46.955Z",
       "note": "seq 10 -> 50"
+    },
+    {
+      "t": "2026-12-23T22:03:58.132Z",
+      "note": "The marks check (tell the brush marks apart) is done by every-sculpting-brush-is-in-plain-sight-and-the, 2026-12-23: the group buttons are gone, so a fresh judge matched the chooser's 28 brush pictures to their names, 26 right, past the 13 of 17 asked for. Sheet: queue/audits/2026-12-23-brushes-judge-sheet.png. Count that acceptance item as met."
     }
   ],
   "started": "2026-12-22T13:22:10.466Z",

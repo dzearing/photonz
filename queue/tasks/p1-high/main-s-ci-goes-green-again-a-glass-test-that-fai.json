@@ -9,7 +9,7 @@
   "release": "next",
   "area": "app",
   "created": "2026-12-12T11:22:57.912Z",
-  "updated": "2026-12-23T15:13:47.753Z",
+  "updated": "2026-12-23T22:01:19.713Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Run https://github.com/dzearing/photonz/actions/runs/48959602419 (commit 7de8797d0). `git log b9ab22e08..7de8797d0 -- Sources Package.swift` is empty: no source change since the green run 48749348970, where the same test passed in 100 s.\n\nSlice 2: `gh run view 48959602419 --log-failed | grep -A3 SolidFaceRenderTests.swift:149` ->\nglassBesideTheLettersOnTheSheetStaysGlass: glass at (812.0, 280.0) on the sheet's clear part: (0.247, 0.276, 0.263) against (0.714, 0.736, 0.686); glass at (790.0, 230.0): (0.255, 0.285, 0.270) against (0.737, 0.757, 0.708). That is the dark box behind a pane's words the test was written for (1d4c48af9, 2026-12-10). Locally on 2026-12-12 `Scripts/test.sh --filter glassBesideTheLettersOnTheSheetStaysGlass` passes in 6 s. Took 125 s on the runner; suspect a GPU or ray-intersection path that differs on the paravirt GPU (log shows 'IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver') or under load.\n\nSlice 1: last line before silence 10:06:28 '◇ Test \"An export at twice the size draws the same block at twice the size\" started.' (beside dumpTurntable()), then nothing until '##[error]The action Run tests has timed out after 30 minutes.' at 10:22:32. Many tests in the slice took 500-600 s each (the runner was heavily loaded).\n\nFolded 2026-12-21 from scripts-test-sh-takes-about-2-minutes-again-not: The full suite runs before every commit and CLAUDE.md promises about 2 minutes, but on 2026-12-16 a warm run took 622 s (89 s of build, then about 8.9 minutes of tests: 17,141 in the main run, 1,687, 419, 113 and 54 in the others). Dozens of suites each report about 455 s because they wait on the same contended pool the whole run. Find where the time went since 2026-10-30 (123 to 128 s for 14,756 tests) and bring a warm run back to about 2 minutes without dropping coverage. Found while timing the lean walk set (walk-testing-takes-minutes-not-hours-a-lean-set). The walk work added four quick tests; it did not cause this. Log of the run: suite phases print 'Test run with N tests ... passed after S seconds'.",
@@ -111,13 +111,9 @@
       "note": "Run 49201768825 (d5e9d738b, slice 3): aLitGlassExportFrameAt720pStaysInsideItsBudget failed at LightTransportPerfTests.swift:86 with the paravirt GPU reporting 'Insufficient Memory (kIOGPUCommandBufferCallbackErrorOutOfMemory)' on every command buffer; the timing itself was inside budget (2.6ms calibrated vs 427ms). The runner's GPU runs out of memory on the lit glass export, so the test should skip or shrink when the device reports OOM."
     },
     {
-      "t": "2026-12-23T15:13:47.752Z",
-      "note": "... 9 earlier entries elided",
-      "elided": 9
-    },
-    {
-      "t": "2026-12-15T00:09:40.124Z",
-      "note": "2026-12-15: run 49414110248 (commit 179b1e3f7) slice 2 of 3 timed out at 30 minutes again; last tests seen were the real-light/glass and 3D-words suites, each suite reporting ~1500 s, the step hit the 30 min action timeout with no test failing."
+      "t": "2026-12-23T22:01:19.712Z",
+      "note": "... 10 earlier entries elided",
+      "elided": 10
     },
     {
       "t": "2026-12-15T03:08:37.735Z",
@@ -510,6 +506,10 @@
     {
       "t": "2026-12-23T15:13:47.751Z",
       "note": "seq 90 -> 140"
+    },
+    {
+      "t": "2026-12-23T22:01:19.711Z",
+      "note": "Seen 2026-12-23 by the brush chooser runner: full Scripts/test.sh took 12 min 20 s (load 48); the only failure was ModelerFuzzTests slice 6, push-pull of face 8 by -0.3308, volume -0.581 where -0.525 was expected, the same numbers as 2026-12-21. Passed alone right after (21.8 s)."
     }
   ]
 }
