@@ -1,0 +1,32 @@
+[modeler-fuzz] slice 6: steps 1250: ground shapes 230, shapes inside faces 104, splits 72, push-pulls 231; shapes across edges 89, lines past edges 88, erased 47; faces that failed to form 0, inside out 0, broken solids 0, volume misses 1; refused: blocked 115, erase would open 52, divided nothing 0, would cut a line beside it 26, line outside face 4, would break 0
+[modeler-fuzz] slice 6 clock ["op12": 0.4935328960418701, "op10": 2.0654698610305786, "op5": 0.3273395299911499, "op2": 1.0763444900512695, "op11": 2.402273416519165, "op0": 0.8244227170944214, "op9": 45.47983694076538, "check": 3.6613346338272095]
+[modeler-fuzz] push-pull of face 8 by -0.3307990087438944: volume moved -0.5810054974645098, expected -0.5246445397431551; finely -0.5840811593574653 against -0.5280040728870649
+[modeler-fuzz] replay:
+  ground circle(centre: PhotonzCore.Vec3(x: 2.0, y: 0.0, z: 2.0), radius: 0.7128080977255438) -> 3
+  push 3 -0.2535063954723951
+  line 3 [PhotonzCore.Vec3(x: -0.8801110184841439, y: -0.2535063954723951, z: 1.272180770379094), PhotonzCore.Vec3(x: 5.140832894538347, y: -0.2535063954723951, z: 1.847595453387124)]
+  push 3 0.4169996981049454
+  push 3 0.7923033871203954
+  ground circle(centre: PhotonzCore.Vec3(x: 7.0, y: 0.0, z: 2.0), radius: 0.8071885926569131) -> 41
+  ground polygon([PhotonzCore.Vec3(x: 10.0, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 12.436837623516253, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 12.436837623516253, y: 0.0, z: 1.3125265875091223), PhotonzCore.Vec3(x: 10.0, y: 0.0, z: 1.3125265875091223)]) -> 50
+  inside 50 polygon([PhotonzCore.Vec3(x: 11.313393165484335, y: 0.0, z: 1.1123910268423862), PhotonzCore.Vec3(x: 11.292106733944664, y: 0.0, z: 0.8863683184666956), PhotonzCore.Vec3(x: 11.047070113590934, y: 0.0, z: 0.9094454476691408), PhotonzCore.Vec3(x: 11.068356545130605, y: 0.0, z: 1.1354681560448312)]) -> 59
+  push 41 1.4083415506011143
+  ground circle(centre: PhotonzCore.Vec3(x: 17.0, y: 0.0, z: 2.0), radius: 0.7997412481397035) -> 67
+  ground polygon([PhotonzCore.Vec3(x: 20.0, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 20.472990339235263, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 20.472990339235263, y: 0.0, z: 1.893658945456068), PhotonzCore.Vec3(x: 20.0, y: 0.0, z: 1.893658945456068)]) -> 76
+  split 25 Vec3(x: 1.4929805399781024, y: -1.0130476765170093, z: 1.4989744005120977) Vec3(x: 2.592739793632009, y: -1.0124444655741311, z: 1.6040771271722338)
+  erase 10
+  across 41 circle(centre: PhotonzCore.Vec3(x: 7.798306310275668, y: 1.4083415506011143, z: 1.9098166735523576), radius: 0.6807831575318659)
+  ground polygon([PhotonzCore.Vec3(x: 25.0, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 27.958472278432932, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 27.958472278432932, y: 0.0, z: 1.7847565529447584), PhotonzCore.Vec3(x: 25.0, y: 0.0, z: 1.7847565529447584)]) -> 97
+  push 97 0.16800340842082273
+  ground circle(centre: PhotonzCore.Vec3(x: 32.0, y: 0.0, z: 2.0), radius: 0.7427080537101163) -> 117
+  across 117 polygon([PhotonzCore.Vec3(x: 32.652205979870615, y: 0.0, z: 2.2621995600342943), PhotonzCore.Vec3(x: 33.06936285710883, y: 0.0, z: 1.9377306265663197), PhotonzCore.Vec3(x: 32.82151777644067, y: 0.0, z: 1.6190860069248376), PhotonzCore.Vec3(x: 32.40436089920246, y: 0.0, z: 1.9435549403928123)])
+  ground polygon([PhotonzCore.Vec3(x: 35.0, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 36.88086600407628, y: 0.0, z: 0.0), PhotonzCore.Vec3(x: 36.88086600407628, y: 0.0, z: 0.8205147486886677), PhotonzCore.Vec3(x: 35.0, y: 0.0, z: 0.8205147486886677)]) -> 136
+  push 3 -1.3781448161398715
+  erase 13
+  erase 66
+  push 114 0.39395999589376307
+  ground circle(centre: PhotonzCore.Vec3(x: 42.0, y: 0.0, z: 2.0), radius: 1.3519528969730983) -> 155
+  line 127 [PhotonzCore.Vec3(x: 32.67050172105392, y: 0.0, z: 2.864466283418475), PhotonzCore.Vec3(x: 32.575233476357546, y: 0.0, z: 0.9553399391770131)]
+  split 127 Vec3(x: 32.555258088773975, y: 0.0, z: 2.137557490075703) Vec3(x: 32.62582283080167, y: 0.0, z: 1.9691244338452383)
+  inside 88 polygon([PhotonzCore.Vec3(x: 7.5029863283308895, y: 1.4083415506011143, z: 2.373283343025648), PhotonzCore.Vec3(x: 7.598940262259548, y: 1.4083415506011143, z: 2.2050334910249307), PhotonzCore.Vec3(x: 7.518598716236863, y: 1.4083415506011143, z: 2.159214209122952), PhotonzCore.Vec3(x: 7.422644782308204, y: 1.4083415506011143, z: 2.327464061123669)]) -> 176
+  push 8 -0.3307990087438944

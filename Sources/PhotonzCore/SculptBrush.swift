@@ -730,6 +730,8 @@ struct SculptBrushRun {
         for f in frames.indices where totals[f] > 0 { frames[f].take(plane: planes[f].n, stroke.brush, along: travel * frames[f].sign) }
         var moves: [(Int, SIMD3<Float>)] = []
         moves.reserveCapacity(owned.count)
+        // What evens a surface takes the skin on it away.
+        let wears = [.smooth, .flatten, .polish, .trim].contains(stroke.brush)
         for (p, f, fall) in owned {
             let w = fall * w0
             let pos = edit.positions[p]
@@ -778,6 +780,7 @@ struct SculptBrushRun {
                 if let mid = edit.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 2) }
             }
             moves.append((p, pos + d))
+            if wears, w > 0.4 { edit.wearSkin(p) }
         }
         for (p, to) in moves { edit.move(p, to: to) }
         if stroke.brush == .smooth { smoothOn(&edit, owned, w0 * share) }

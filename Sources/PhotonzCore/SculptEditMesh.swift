@@ -38,8 +38,9 @@ struct SculptEditMesh {
     /// How masked each point is; empty with no mask. What is wholly masked
     /// never moves and its triangles are left as they are.
     private(set) var mask: [UInt8]
-    /// Points under skin an earlier stroke of the same call laid: skin laid
-    /// after it fills in round them. Empty until there is any.
+    /// Points under skin or horns an earlier stroke laid, in this call or
+    /// one long before (`SculptMesh.grown`): skin laid after it fills in
+    /// round them. Empty until there is any.
     private(set) var skinned: [UInt8] = []
     /// Whether the mask holds: not while the mask itself is painted.
     var minds = true
@@ -64,6 +65,7 @@ struct SculptEditMesh {
         deadPoint = [Bool](repeating: false, count: m.positions.count)
         isTouched = deadPoint
         mask = m.mask ?? []
+        skinned = m.grown ?? []
         grain = [Float](repeating: 0, count: m.positions.count)
         var counts = [Int](repeating: 0, count: m.positions.count)
         for t in m.triangles {
@@ -90,13 +92,16 @@ struct SculptEditMesh {
         out.positions.reserveCapacity(positions.count)
         // A mask with nothing left in it is no mask.
         let isMasked = mask.contains { $0 > 0 }
-        var kept: [UInt8] = []
+        let isGrown = skinned.contains { $0 > 0 }
+        var kept: [UInt8] = [], grown: [UInt8] = []
         for i in positions.indices where !deadPoint[i] && !around[i].isEmpty {
             newID[i] = UInt32(out.positions.count)
             out.positions.append(positions[i])
             if isMasked { kept.append(mask[i]) }
+            if isGrown { grown.append(skinned[i]) }
         }
         if kept.contains(where: { $0 > 0 }) { out.mask = kept }
+        if grown.contains(where: { $0 > 0 }) { out.grown = grown }
         out.triangles.reserveCapacity(triangles.count)
         for (i, t) in triangles.enumerated() where !deadTriangle[i] {
             out.triangles.append(SIMD3(newID[Int(t.x)], newID[Int(t.y)], newID[Int(t.z)]))
@@ -225,6 +230,10 @@ struct SculptEditMesh {
         if skinned.isEmpty { skinned = [UInt8](repeating: 0, count: positions.count) }
         for p in points { skinned[p] = max(skinned[p], climbed ? 3 : firm ? 2 : 1) }
     }
+
+    /// Skin smoothed or flattened away is gone, and can be laid again. A
+    /// horn or a plate is still one, however worn.
+    mutating func wearSkin(_ p: Int) { if !skinned.isEmpty, skinned[p] == 1 { skinned[p] = 0 } }
 
     // MARK: The mask
 

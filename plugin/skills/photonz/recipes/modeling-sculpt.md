@@ -118,7 +118,7 @@ Lay them last, over finished forms.
   about the brush's width (`wide` 1.6: taller beads). One point is one
   round plate. `lean` makes them studs, free at the tip, that small pebbles
   laid after climb. Lay these first.
-- **Then fill**: in one call, skin goes round skin already laid, so sweep small
+- **Then fill**: skin goes round skin and horns already laid, so sweep small
   pebbles over the whole area after and no bare strip is left. `strength` 0.4
   to 0.5: skin is shallow.
 - **`horn`** grows one tapered piece along `path` through space, its root

@@ -409,12 +409,16 @@ extension SculptMesh {
 
         // 3. The face left open is closed.
         var made = SculptMesh(positions: edit.positions, triangles: staying)
-        var masks = edit.mask
+        var masks = edit.mask, grown = edit.skinned
         let rim = try made.close(plan, detail: detail)
         if !masks.isEmpty {
             // A point the opening passed through twice was made two.
             masks += [UInt8](repeating: 0, count: made.positions.count - masks.count)
             made.mask = masks
+        }
+        if !grown.isEmpty {
+            grown += [UInt8](repeating: 0, count: made.positions.count - grown.count)
+            made.grown = grown
         }
 
         // 4. The rim is mended without moving.

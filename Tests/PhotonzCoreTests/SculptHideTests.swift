@@ -69,6 +69,68 @@ struct SculptHideTests {
         #expect(min(front, back) < max(front, back) * 0.6, "\(front) \(top) \(back)")
     }
 
+    /// A horn on the ball's front, and pebbles drawn right across its foot.
+    static func hornThenPebbles(between: (SculptMesh) throws -> SculptMesh) throws -> (horned: SculptMesh, after: SculptMesh) {
+        var horn = SculptBrushTests.stroke(.horn, [Vec3(0, 0.09, 0), Vec3(0, 0.13, 0), Vec3(0, 0.17, 0)], radius: 0.03, strength: 0.4, detail: 0.005)
+        horn.shape.flutes = 0
+        let horned = try ball.stroked(horn, detail: 0.015)
+        var s = stroke(.pebbles, size: 0.012, radius: 0.03)
+        s.symmetry = []
+        return (horned, try between(horned).stroked(s, detail: 0.015))
+    }
+
+    /// How many of the horn's own points, above the skin that climbs its
+    /// root, are where they were.
+    static func untouched(_ horned: SculptMesh, _ after: SculptMesh) -> Double {
+        let up = horned.positions.filter { $0.y > 0.13 }, kept = Set(after.positions)
+        return Double(up.filter(kept.contains).count) / Double(max(up.count, 1))
+    }
+
+    @Test("A horn drawn in one stroke stays clean of the pebbles drawn in the next, saved and opened between them or not")
+    func hornKeepsClean() throws {
+        let (horned, after) = try Self.hornThenPebbles { $0 }
+        #expect(horned.positions.filter { $0.y > 0.13 }.count > 50)
+        #expect(Self.untouched(horned, after) > 0.99, "\(Self.untouched(horned, after))")
+        let (h2, a2) = try Self.hornThenPebbles { try JSONDecoder().decode(SculptMesh.self, from: JSONEncoder().encode($0)) }
+        #expect(Self.untouched(h2, a2) > 0.99, "\(Self.untouched(h2, a2))")
+        #expect(a2 == after)
+        // Two calls make what one makes.
+        var horn = SculptBrushTests.stroke(.horn, [Vec3(0, 0.09, 0), Vec3(0, 0.13, 0), Vec3(0, 0.17, 0)], radius: 0.03, strength: 0.4, detail: 0.005)
+        horn.shape.flutes = 0
+        var pebbles = Self.stroke(.pebbles, size: 0.012, radius: 0.03)
+        pebbles.symmetry = []
+        var edit = SculptEditMesh(Self.ball)
+        try edit.lay(horn, detail: 0.015, last: false)
+        try edit.lay(pebbles, detail: 0.015, last: true)
+        let once = edit.mesh
+        #expect(abs(once.triangles.count - after.triangles.count) < once.triangles.count / 50)
+        let levels = { (m: SculptMesh) in (m.grown ?? []).filter { $0 > 1 }.count }
+        #expect(abs(levels(once) - levels(after)) <= levels(once) / 20, "\(levels(once)) in one, \(levels(after)) in two")
+    }
+
+    @Test("What was grown is stored with the sculpt, kept through a cut, and a sculpt with none stores as it did")
+    func grownIsStored() throws {
+        let (horned, _) = try Self.hornThenPebbles { $0 }
+        #expect(horned.grown?.count == horned.positions.count)
+        let plain = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Self.ball)) as? [String: Any]
+        #expect(plain?.keys.sorted() == ["points", "triangles"])
+        #expect(Self.ball.grown == nil)
+        let cut = try horned.sliced(SculptCut(path: [Vec3(-0.2, -0.05, 0), Vec3(0.2, -0.05, 0)], through: Vec3(0, 0, -1)), detail: 0.015)
+        #expect(cut.grown?.count == cut.positions.count)
+        #expect((cut.grown ?? []).filter { $0 > 1 }.count == (horned.grown ?? []).filter { $0 > 1 }.count)
+    }
+
+    @Test("Skin smoothed away is gone: skin can be laid there again")
+    func smoothedSkinIsGone() throws {
+        let laid = try Self.ball.stroked(Self.stroke(.pebbles), detail: 0.015)
+        func skinned(_ m: SculptMesh) -> Int { (m.grown ?? []).filter { $0 == 1 }.count }
+        #expect(skinned(laid) > 50)
+        let worn = try laid.stroked(SculptBrushTests.stroke(.smooth, Self.over, radius: 0.05, strength: 1, detail: nil), detail: 0.015)
+        #expect(skinned(worn) < skinned(laid) / 4, "\(skinned(worn)) of \(skinned(laid))")
+        let again = try worn.stroked(Self.stroke(.pebbles), detail: 0.015)
+        #expect(skinned(again) > skinned(laid) / 2)
+    }
+
     @Test("Scales are as many as their size says, and no two alike")
     func seats() throws {
         func seats(_ size: Double, vary: Double = 0.5) throws -> [SculptHide.Seat] {
