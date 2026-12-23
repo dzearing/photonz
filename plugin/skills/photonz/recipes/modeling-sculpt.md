@@ -1,12 +1,10 @@
 # Sculpting organic forms
 
-Anything soft and grown rather than built. Rough it out as a **skeleton of
+Anything soft and grown. Rough it out as a **skeleton of
 balls**, then sculpt the skin with **brushes**. A sculpt sits in a `part`
 beside hard parts and takes `material` like any other.
 
 ## Work from pictures, never from memory
-
-From imagination it comes out a lumpy toy; with a picture to measure, right.
 
 1. **Gather** before the first ball: ask the person for their references, or
    find them. The subject from the side and the front, and a close photo of
@@ -117,29 +115,35 @@ Lay them last, over finished forms.
 ```
 
 - **A row of plates** (a lip, a snout, a brow): `pebbles` whose `size` is
-  about the brush's width. One point is one round plate. Lay these first.
+  about the brush's width (`wide` 1.6: taller beads). One point is one
+  round plate. `lean` makes them studs, free at the tip, that small pebbles
+  laid after climb. Lay these first.
 - **Then fill**: in one call, skin goes round skin already laid, so sweep small
   pebbles over the whole area after and no bare strip is left. `strength` 0.4
-  to 0.5: skin is shallow, with thin grooves.
+  to 0.5: skin is shallow.
 - **`horn`** grows one tapered piece along `path` through space, its root
   `radius` wide; `ridges` its growth rings, `flutes` lines down its length. **`spikes`** a row along a line:
   teeth, claws, spines. `length` (a list swells and shrinks the row),
   `spacing`, `lean` the way the tips point, `flat` toward a blade. Each grows
   out of the skin as one surface with it: `root` 0 to 1 (0.6) is how far the
   skin climbs it, 0 a stud stood on top. Teeth 0.4, a skull's horn 0.8.
-- Skin laid over skin in a later call turns lumpy.
+  `swell` 1 is full over a narrow foot; push a roll of skin up round it.
+- Skin over skin turns lumpy; `"over": true` wears fine folds and `grain` into it.
 
 ## Finished, not lumpy
 
 1. **Big**: the bare skeleton against the picture. If the outline is dull or
    off, no detail saves it: fix balls, not strokes.
 2. **Middle**: what sits under the skin. `clayLayers` for muscle and bone,
-   `flatten` for planes, `groove` between them, then `smooth` at 0.3. Every
-   part should turn from light to shadow at least once.
-3. **An eye** starts shut: a ball in the skeleton is the closed eyelid. `mask` it,
-   dig the socket round it with inverted `draw`, lay the brow bar over it, then
-   cut a slit through it until the eyeball, its own part, shows. A brow low
-   and straight across it, falling to the nose, is anger; an even ring stares.
+   `flatten` for planes, inverted `draw` between them, `smooth` at 0.3. Blur
+   render and picture alike: where light and dark still differ, a form is
+   missing. Scales on a flat surface read as stuck on.
+3. **An eye**: set the eyeball first, a ball as its own part, and dig the
+   socket round it with inverted `draw`. Then `opening`: `path` round the slit,
+   `ball` `[x, y, z, radius]` that eyeball, `size` the thickness of the skin
+   laid on it. An upper edge straight and heavy, falling to the nose under a
+   low brow, glares; an arched one is sleepy, an even ring stares. A slit pupil
+   (`groove`) gives it a gaze.
 4. **Nothing stuck on**: in plain clay ask of each part, from three sides, "grown
    or attached?" A chin is the jaw's own end, not a ball; a lip runs out into
    the cheek. Fix all of it before any skin.
@@ -149,8 +153,7 @@ Lay them last, over finished forms.
 7. Render close, a tenth of the head filling the picture. Smooth clay there is
    still to do; noise on a weak form goes back to step 2.
 
-Put all the strokes of a pass in one call's `steps`: they are laid
-together, many times quicker than one call each.
+Put all the strokes of a pass in one call's `steps`: many times quicker.
 
 ## Mask, extract, slice
 

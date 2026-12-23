@@ -217,9 +217,13 @@ struct SculptEditMesh {
     /// A horn, a plate or a lid, that softer skin gathers against.
     func isFirm(_ p: Int) -> Bool { !skinned.isEmpty && skinned[p] > 1 }
 
-    mutating func keepSkin(_ points: [Int], firm: Bool) {
+    /// Whether it is the foot of something later skin climbs, and does not
+    /// part from by a groove.
+    func isClimbed(_ p: Int) -> Bool { !skinned.isEmpty && skinned[p] == 3 }
+
+    mutating func keepSkin(_ points: [Int], firm: Bool, climbed: Bool = false) {
         if skinned.isEmpty { skinned = [UInt8](repeating: 0, count: positions.count) }
-        for p in points { skinned[p] = max(skinned[p], firm ? 2 : 1) }
+        for p in points { skinned[p] = max(skinned[p], climbed ? 3 : firm ? 2 : 1) }
     }
 
     // MARK: The mask

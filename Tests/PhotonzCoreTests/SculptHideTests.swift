@@ -37,6 +37,38 @@ struct SculptHideTests {
         #expect(m.positions.contains { $0.y < -0.09 } && (m.positions.map(\.y).min() ?? 0) == (Self.ball.positions.map(\.y).min() ?? 1))
     }
 
+    @Test("Pressed lightly, skin stands lower, and it fades from one to the other along a stroke", arguments: [SculptBrush.scales, .pebbles, .wrinkles, .grain])
+    func pressedSkin(brush: SculptBrush) throws {
+        var s = Self.stroke(brush)
+        let full = try Self.ball.stroked(s, detail: 0.015)
+        s.pressure = [Double](repeating: 0.3, count: Self.over.count)
+        let light = try Self.ball.stroked(s, detail: 0.015)
+        s.pressure = Self.over.indices.map { Double($0) / Double(Self.over.count - 1) }
+        let graded = try Self.ball.stroked(s, detail: 0.015)
+        func stands(_ m: SculptMesh, _ z: ClosedRange<Float>) -> Float { m.positions.filter { $0.y > 0 && abs($0.x) < 0.015 && z.contains($0.z) }.map { sculptLength($0) - 0.1 }.max() ?? 0 }
+        let all: ClosedRange<Float> = -0.03...0.03
+        #expect(stands(light, all) < stands(full, all) * 0.5, "\(stands(light, all)) of \(stands(full, all))")
+        #expect(stands(light, all) > 0.0002)
+        // The stroke runs from the front, unpressed, to the back.
+        let ends = (stands(graded, 0.025...0.04), stands(graded, -0.04 ... -0.025))
+        #expect(min(ends.0, ends.1) < max(ends.0, ends.1) * 0.6, "\(ends)")
+        #expect(graded.quality.closed && graded.quality.smallestAngle >= 14.9)
+    }
+
+    @Test("An area's pressure runs the length of its paths, not the first few points of them")
+    func pressedArea() throws {
+        var s = Self.stroke(.pebbles, radius: 0.025)
+        s.path = Self.over.map { Vec3($0.x - 0.02, $0.y, $0.z) }
+        s.more = [Self.over.map { Vec3($0.x + 0.02, $0.y, $0.z) }]
+        s.pressure = [1, 1, 0.1]
+        let m = try Self.ball.stroked(s, detail: 0.015)
+        func stands(_ z: ClosedRange<Float>) -> Float { m.positions.filter { $0.y > 0 && abs($0.x) < 0.02 && z.contains($0.z) }.map { sculptLength($0) - 0.1 }.max() ?? 0 }
+        // Full to half way, the top of the ball, and only then lighter.
+        let front = max(stands(0.02...0.035), 0), top = stands(-0.008...0.008), back = stands(-0.04 ... -0.03)
+        #expect(top > max(front, back) * 0.7, "\(front) \(top) \(back)")
+        #expect(min(front, back) < max(front, back) * 0.6, "\(front) \(top) \(back)")
+    }
+
     @Test("Scales are as many as their size says, and no two alike")
     func seats() throws {
         func seats(_ size: Double, vary: Double = 0.5) throws -> [SculptHide.Seat] {
@@ -436,6 +468,7 @@ struct SculptHideTests {
         var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.014, strength: 0.8, symmetry: [])
         s.shape.lean = Vec3(1, 0, 0)
         s.shape.vary = 0
+        s.shape.root = 0
         let m = try Self.ball.stroked(s, detail: 0.015)
         #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
         let raised = m.positions.filter { $0.y > 0 && sculptLength($0) > 0.101 }
@@ -443,6 +476,76 @@ struct SculptHideTests {
         func across(_ x: Float) -> Float { let r = raised.filter { abs($0.x - x) < 0.0012 }.map { abs($0.z) }; return r.max() ?? 0 }
         #expect(across(-0.006) > across(0.012) * 1.35, "\(across(-0.006)) and \(across(0.012))")
         #expect((raised.map(\.x).max() ?? 0) > -(raised.map(\.x).min() ?? 0) * 1.05)
+    }
+
+    @Test("A stud grows out of the skin behind and stands free ahead; later skin climbs its foot")
+    func studGrowsOut() throws {
+        func laid(_ root: Double) throws -> SculptMesh {
+            var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.014, strength: 0.8, symmetry: [])
+            s.shape.lean = Vec3(1, 0, 0)
+            s.shape.vary = 0
+            s.shape.root = root
+            return try Self.ball.stroked(s, detail: 0.015)
+        }
+        func height(_ m: SculptMesh, _ x: Float) -> Float {
+            m.positions.filter { $0.y > 0 && abs($0.x - x) < 0.0008 && abs($0.z) < 0.002 }.map { sculptLength($0) - 0.1 }.max() ?? 0
+        }
+        let grown = try laid(1), set = try laid(0)
+        #expect(grown.quality.closed && grown.quality.smallestAngle >= 14.9)
+        #expect(height(grown, -0.0115) < height(set, -0.0115) * 0.6, "\(height(grown, -0.0115)) and \(height(set, -0.0115))")
+        #expect(abs(height(grown, 0.012) - height(set, 0.012)) < 0.0008)
+        #expect(height(grown, 0.006) > height(grown, -0.008) * 1.5)
+        // Pebbles laid next run up onto it, with no groove down to the skin
+        // between; a stud set on the skin is parted from them by one.
+        func lowest(_ root: Double) throws -> Float {
+            var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.014, strength: 0.8, symmetry: [])
+            s.shape.lean = Vec3(1, 0, 0)
+            s.shape.vary = 0
+            s.shape.root = root
+            var skin = Self.stroke(.pebbles, size: 0.004, radius: 0.03)
+            skin.symmetry = []
+            let m = try Self.ball.stroked([s, skin], detail: 0.015) { _, e in e }
+            #expect(m.quality.closed)
+            return stride(from: Float(-0.013), through: -0.007, by: 0.0005).map { height(m, $0) }.min() ?? 0
+        }
+        let climbed = try lowest(1), parted = try lowest(0)
+        #expect(climbed > 0.0003, "\(climbed) beside \(parted)")
+    }
+
+    @Test("Beads told to be taller than they are long still stand in one row")
+    func tallBeads() throws {
+        let path = [Vec3(0, 0.0866, -0.05), Vec3(0, 0.1, 0), Vec3(0, 0.0866, 0.05)]
+        var s = SculptStroke(brush: .pebbles, path: path, radius: 0.012, strength: 0.6, symmetry: [])
+        s.shape.size = 0.012
+        s.shape.vary = 0
+        #expect(!s.isRow)
+        s.shape.wide = 1.6
+        #expect(s.isRow)
+        let m = try Self.ball.stroked(s, detail: 0.015)
+        #expect(m.quality.closed)
+        // Across the row there is one plate and no groove.
+        let top = Self.ridge(m, from: -0.004, to: 0.004, at: 0)
+        #expect(!top.isEmpty)
+        let across = m.positions.filter { $0.y > 0 && abs($0.z) < 0.03 && sculptLength($0) > 0.1015 }.map { abs($0.x) }.max() ?? 0
+        #expect(across > 0.008, "\(across)")
+    }
+
+    @Test("Pebbles drawn by hand with a point are studs that follow the stroke")
+    func studsByHand() throws {
+        var desk = SculptDesk()
+        desk.tool = .pebbles
+        desk.settings[.point, .pebbles] = 1
+        desk.settings[.width, .pebbles] = 1.4
+        #expect(SculptExtra.of(.pebbles).contains(.point) && SculptExtra.of(.pebbles).contains(.width))
+        func laid(_ point: Double) throws -> SculptMesh {
+            var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.0866, -0.05), Vec3(0, 0.1, 0), Vec3(0, 0.0866, 0.05)], radius: 0.01, strength: 0.8, symmetry: [])
+            s.shape.size = 0.02
+            s.shape.vary = 0
+            s.shape.point = point
+            return try Self.ball.stroked(s, detail: 0.015)
+        }
+        let studs = try laid(1), plates = try laid(0)
+        #expect(studs.quality.closed && Self.apart(studs, plates) > 0.001)
     }
 
     @Test("Flat pebbles are plates with a fine crack between, round ones beads with a wide gully")

@@ -181,11 +181,13 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
     case over
     /// How far a horn or spike swells out over the skin it leaves.
     case swell
+    /// How far a pebble is drawn to a point, as a stud is.
+    case point
 
     public static func of(_ tool: SculptTool) -> [SculptExtra] {
         switch tool {
         case .scales: [.size, .width, .vary, .over]
-        case .pebbles: [.size, .flat, .lines, .vary, .over]
+        case .pebbles: [.size, .width, .point, .flat, .lines, .vary, .over]
         case .wrinkles: [.size, .vary, .over]
         case .grain: [.size, .over]
         case .opening: [.size]
@@ -207,7 +209,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
             }
         case .length: "Length"
         case .spacing: "Spacing"
-        case .width: "Scale Width"
+        case .width: tool == .pebbles ? "Pebble Width" : "Scale Width"
         case .rings: "Rings"
         case .lines: "Lines"
         case .flat: "Flatness"
@@ -215,6 +217,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .vary: "Variety"
         case .over: "Over Skin"
         case .swell: "Swell"
+        case .point: "Point"
         }
     }
 
@@ -225,7 +228,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .spacing: 0.5...5
         case .width: 0.5...4
         case .rings, .lines: 0...60
-        case .flat, .root, .vary, .over, .swell: 0...1
+        case .flat, .root, .vary, .over, .swell, .point: 0...1
         }
     }
 
@@ -243,7 +246,7 @@ public enum SculptExtra: String, CaseIterable, Codable, Hashable, Sendable {
         case .width: 1
         case .rings: 0
         case .lines: tool == .horn ? 12 : 0
-        case .flat, .over, .swell: 0
+        case .flat, .over, .swell, .point: 0
         case .root: SculptShape.root
         case .vary: tool == .spikes ? 0.25 : 0.5
         }
@@ -385,6 +388,7 @@ public struct SculptDesk: Hashable, Codable, Sendable {
             case .vary: stroke.shape.vary = v
             case .over: stroke.shape.over = v > 0.5
             case .swell: stroke.shape.swell = v
+            case .point: stroke.shape.point = v
             }
         }
         // Skin is as fine as its scales, whatever the brush.

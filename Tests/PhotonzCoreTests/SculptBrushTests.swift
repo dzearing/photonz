@@ -341,4 +341,19 @@ struct SculptStrokeAgentTests {
         var empty = ModelerBody()
         #expect(refusal(&empty, #"[{"stroke": "draw", "path": [[0, 0.1, 0]], "radius": 0.04}]"#).contains("sculpt"))
     }
+
+    /// Two posts on one bar: a stroke drawn straight from the one to the
+    /// other, as a lip is drawn over an open mouth.
+    @Test("A stroke across a gap comes down on the far side") func acrossAGap() throws {
+        let s = SculptSkeleton(balls: [
+            SculptBall(center: Vec3(-0.1, 0.2, 0), radius: 0.05, parent: nil), SculptBall(center: Vec3(-0.1, 0, 0), radius: 0.05, parent: 0),
+            SculptBall(center: Vec3(0.1, 0, 0), radius: 0.05, parent: 1), SculptBall(center: Vec3(0.1, 0.2, 0), radius: 0.05, parent: 2),
+        ], mirror: false)
+        let m = try s.skin(detail: 0.01)
+        func stands(_ m: SculptMesh, _ x: Float) -> Float { m.positions.filter { abs($0.x - x) < 0.02 && abs($0.y - 0.2) < 0.02 }.map(\.z).max() ?? 0 }
+        let after = try m.stroked(SculptBrushTests.stroke(.draw, [Vec3(-0.1, 0.2, 0.05), Vec3(0.1, 0.2, 0.05)], radius: 0.03, strength: 1, detail: 0.008), detail: 0.01)
+        SculptBrushTests.expectSound(after, "across a gap")
+        #expect(stands(after, -0.1) > stands(m, -0.1) + 0.003)
+        #expect(stands(after, 0.1) > stands(m, 0.1) + 0.003, "\(stands(m, 0.1)) before, \(stands(after, 0.1)) after")
+    }
 }

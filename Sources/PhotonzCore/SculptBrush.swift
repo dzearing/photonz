@@ -176,8 +176,12 @@ public struct SculptShape: Hashable, Codable, Sendable {
     public var root: Double?
     /// How far it climbs when nobody says.
     static let root = 0.6
-    /// Scales: how many times wider than long, for a belly's plates.
+    /// Scales and pebbles: how many times wider than long, for a belly's
+    /// plates or the tall beads under an eye.
     public var wide: Double?
+    /// Pebbles: 0 round plates to 1 studs drawn to a point along the stroke,
+    /// or the way they `lean`.
+    public var point: Double?
     /// How unlike each other they are, 0 to 1.
     public var vary: Double?
     /// Another arrangement of the same.
@@ -370,10 +374,11 @@ extension SculptStroke {
     }
 
     /// Pebbles under a brush about as wide as one of them: a single row of
-    /// plates, or with one touch one round plate, and not an area.
+    /// plates, or with one touch one round plate, and not an area. A plate
+    /// told to be wider than long stands that much taller across the row.
     var isRow: Bool {
         guard brush == .pebbles, more.isEmpty else { return false }
-        return path.count == 1 || radius * 2 <= skinSize * (shape.along?.min() ?? 1) * 1.6
+        return path.count == 1 || radius * 2 <= skinSize * (shape.along?.min() ?? 1) * 1.6 * max(1, shape.wide ?? 1)
     }
 
     /// How long one scale is.
@@ -407,8 +412,11 @@ extension SculptEditMesh {
                 let (path, at) = SculptStroke.curved(brush.stroke.path)
                 brush.stroke.path = path
                 if let p = stroke.pressure, !p.isEmpty {
+                    // An area's paths are drawn anew with points of their own,
+                    // its pressures spread evenly along them as its sizes are.
+                    let spread = stroke.more.isEmpty ? 1 : Double(p.count - 1) / Double(max(given.count - 1, 1))
                     brush.stroke.pressure = at.map { t in
-                        let i = min(Int(t), p.count - 1), j = min(i + 1, p.count - 1)
+                        let t = t * spread, i = min(Int(t), p.count - 1), j = min(i + 1, p.count - 1)
                         return p[i] + (p[j] - p[i]) * (t - t.rounded(.down))
                     }
                 }
@@ -648,6 +656,10 @@ struct SculptBrushRun {
         for f in frames.indices {
             let q = at * frames[f].sign
             var s = edit.walk(from: frames[f].seed, toward: q)
+            // A path that crosses a gap, as over an open mouth: the walk can
+            // only stop at the near edge, so it is put down on the far side.
+            let off = sculptLength(edit.positions[s] - q)
+            if stroke.brush != .snakeHook, off > radius * 1.5, let far = edit.nearest(to: q), sculptLength(edit.positions[far] - q) < off * 0.5 { s = far }
             // Over skin the walk stops at the first scale's lip: what lies
             // near is looked through.
             if let hide, !hide.waits {
@@ -678,7 +690,7 @@ struct SculptBrushRun {
             let big = Float(stroke.shape.scale(at: Double(t)))
             let fine = stroke.detail == nil ? target * max(1, big / Float(max(stroke.shape.along?.min() ?? 1, 0.05))) : target
             skin.dab(&edit, frames.map { ($0.center, $0.seed, way * $0.sign) }, radius: radius, falloff: stroke.falloff,
-                      size: Float(stroke.skinSize) * big, target: fine)
+                      size: Float(stroke.skinSize) * big, pressure: pressure, target: fine)
             for f in frames.indices where edit.deadPoint[frames[f].seed] { frames[f].seed = edit.nearest(to: frames[f].center) ?? frames[f].seed }
             return
         }

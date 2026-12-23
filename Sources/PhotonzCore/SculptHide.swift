@@ -60,13 +60,16 @@ struct SculptHide {
     private var rest: [SIMD3<Float>] = []
     private var way: [SIMD3<Float>] = []
     private var cover: [Float] = []
+    /// How hard it was pressed there: the sum of what each dab that reached
+    /// it pressed, and of how near they were.
+    private var pressed: [SIMD2<Float>] = []
     private(set) var laid: [Int] = []
     /// The edges of what it goes round, thinned for how big and which way
     /// the skin lies near them, and whole for where it stops.
     private var rims: Set<Int> = []
     private var rimAt: [SIMD3<Float>] = []
     private var rimSize: Float = 0
-    private var rimBins: SculptBins?, rimWhole: SculptBins?
+    private var rimBins: SculptBins?, rimWhole: SculptBins?, rimClimbed: SculptBins?
     /// Points found with no room for another seat: seats are only ever added,
     /// so they are not asked again at every dab.
     private var full: [Bool] = []
@@ -88,21 +91,27 @@ struct SculptHide {
     private let flat: Float
     /// A row's plates drawn to a point this way, like the studs on a brow.
     private let lean: SIMD3<Float>?
+    /// How far they are drawn to it, 0 plates to 1 a point.
+    private let point: Float
     /// Lines worn across each plate of a row.
     private let flutes: Float
+    /// How far a stud's back runs out into the skin it grows from.
+    private let root: Float
 
     init(_ stroke: SculptStroke) {
         brush = stroke.brush
         vary = Float(stroke.shape.vary ?? 0.5)
         seed = UInt32(truncatingIfNeeded: stroke.shape.seed ?? 1)
         let sign: Float = stroke.invert ? -1 : 1
-        wide = max(0.2, Float(stroke.shape.wide ?? 1))
+        wide = stroke.isRow ? 1 : max(0.2, Float(stroke.shape.wide ?? 1))
         isDisc = stroke.path.count == 1
         row = stroke.isRow ? Float(stroke.radius) : 0
         isOver = stroke.shape.over ?? false
         flat = Float(max(0, min(1, stroke.shape.flat ?? 0)))
         lean = stroke.shape.lean.map { SIMD3<Float>(Float($0.x), Float($0.y), Float($0.z)) }.flatMap { sculptLength($0) > 0 ? $0 / sculptLength($0) : nil }
+        point = Float(max(0, min(1, stroke.shape.point ?? (lean == nil ? 0 : 1))))
         flutes = Float(stroke.shape.flutes ?? 0)
+        root = Float(max(0, min(1, stroke.shape.root ?? SculptShape.root)))
         switch stroke.brush {
         case .scales: (depth, pitch) = (sign * 0.62 * Float(stroke.strength), SIMD2(0.6, 0.86 * wide))
         case .pebbles: (depth, pitch) = (sign * 0.42 * Float(stroke.strength), SIMD2(0.87, wide))
@@ -140,7 +149,7 @@ struct SculptHide {
 
     /// The skin put down round each of `spots`, `size` big there.
     mutating func dab(_ edit: inout SculptEditMesh, _ spots: [(center: SIMD3<Float>, seed: Int, along: SIMD3<Float>)], radius: Float,
-                      falloff: SculptFalloff, size: Float, target: Float) {
+                      falloff: SculptFalloff, size: Float, pressure: Float = 1, target: Float) {
         let margin = radius + size * 1.6
         for spot in spots {
             let near = edit.within(margin, of: spot.center, from: spot.seed)
@@ -159,6 +168,7 @@ struct SculptHide {
                 rest += [SIMD3<Float>](repeating: .zero, count: count - rest.count)
                 way += [SIMD3<Float>](repeating: .zero, count: count - way.count)
                 cover += [Float](repeating: 0, count: count - cover.count)
+                pressed += [SIMD2<Float>](repeating: .zero, count: count - pressed.count)
                 full += [Bool](repeating: false, count: count - full.count)
                 fine += [Float](repeating: .infinity, count: count - fine.count)
             }
@@ -167,13 +177,15 @@ struct SculptHide {
             // A point made on an edge of what is covered already is covered
             // as its ends are, or it would be left behind as a pit.
             for p in before..<count where !edit.deadPoint[p] && !isTaken(edit, p) {
-                var sum: Float = 0, n: Float = 0
+                var sum: Float = 0, n: Float = 0, press = SIMD2<Float>.zero
                 for q in edit.neighbours(p) where q < before {
                     sum += cover[q]
+                    press += pressed[q]
                     n += 1
                 }
                 guard sum > 0 else { continue }
                 cover[p] = sum / n
+                pressed[p] = press / n
                 rest[p] = edit.positions[p]
                 way[p] = facing(edit, p)
                 fine[p] = target
@@ -192,7 +204,11 @@ struct SculptHide {
                     way[p] = facing(edit, p)
                 }
                 cover[p] = max(was, w)
-                if w > 0 { fine[p] = min(fine[p], target) }
+                if w > 0 {
+                    fine[p] = min(fine[p], target)
+                    let near = max(0.02, 1 - out * out)
+                    pressed[p] += SIMD2(pressure * near, near)
+                }
             }
             for i in seats.indices where seats[i].cover < 1 {
                 let out = sculptLength(seats[i].at - spot.center) / radius
@@ -214,7 +230,12 @@ struct SculptHide {
         laid = laid.filter { !edit.deadPoint[$0] }.sorted()
         raise(&edit, laid)
         // What is laid next goes round this. Grain lies over anything.
-        if brush != .grain, !isOver { edit.keepSkin(laid.filter { cover[$0] > 0.35 }, firm: row > 0) }
+        guard brush != .grain, !isOver else { return }
+        guard point > 0, row > 0, root > 0 else { return edit.keepSkin(laid.filter { cover[$0] > 0.35 }, firm: row > 0) }
+        // It climbs the foot of a stud, as skin does round a claw.
+        func stands(_ p: Int) -> Float { sculptLength(edit.positions[p] - rest[p]) }
+        let foot = (laid.map(stands).max() ?? 0) * 0.32 * root
+        edit.keepSkin(laid.filter { stands($0) > foot }, firm: true, climbed: true)
     }
 
     /// The way a point faces, evened with its neighbours', so skin over a
@@ -237,13 +258,14 @@ struct SculptHide {
         guard !edit.skinned.isEmpty else { return }
         if rimBins == nil {
             (rimBins, rimWhole) = (SculptBins([], cell: size * Self.crowding), SculptBins([], cell: size * Self.sinks))
+            rimClimbed = SculptBins([], cell: size)
             rimSize = size
         }
         for p in points where edit.isFirm(p) && !rims.contains(p) && edit.neighbours(p).contains(where: { !isTaken(edit, $0) }) {
             rims.insert(p)
             let at = edit.positions[p], i = rimAt.count
             rimAt.append(at)
-            rimWhole?.add(i, at: at)
+            if edit.isClimbed(p) { rimClimbed?.add(i, at: at) } else { rimWhole?.add(i, at: at) }
             if rimBins?.any(near: at, { sculptLength(rimAt[$0] - at) < size * 0.2 }) == false { rimBins?.add(i, at: at) }
         }
     }
@@ -253,13 +275,16 @@ struct SculptHide {
     /// And how near it sinks into the groove along it.
     private static let sinks: Float = 0.3
 
-    /// How far up it stands at `p`, 0 in the groove along an edge.
+    /// How far up it stands at `p`, 0 in the groove along an edge. Up the
+    /// foot of a stud it thins out and is never quite gone.
     private func rising(_ p: SIMD3<Float>, _ size: Float) -> Float {
         guard let rimWhole else { return 1 }
         var best = size * Self.sinks
         rimWhole.each(near: p) { i in best = min(best, sculptLength(rimAt[i] - p)) }
         let t = best / (size * Self.sinks)
-        return t * (2 - t)
+        var up = size
+        rimClimbed?.each(near: p) { i in up = min(up, sculptLength(rimAt[i] - p)) }
+        return t * (2 - t) * (0.25 + 0.75 * up / size)
     }
 
     /// How near the edge of what it goes round `q` is, 1 at it to 0 where it
@@ -398,7 +423,7 @@ struct SculptHide {
     private func raise(_ edit: inout SculptEditMesh, _ points: [Int]) {
         guard let first = points.first else { return }
         if brush == .grain {
-            for p in points { edit.place(p, at: rest[p] + way[p] * (grain(rest[p]) * cover[p] * edit.give(p))) }
+            for p in points { edit.place(p, at: rest[p] + way[p] * (grain(rest[p]) * cover[p] * press(p) * edit.give(p))) }
             return
         }
         var lo = rest[first], hi = lo, widest: Float = 0
@@ -421,12 +446,15 @@ struct SculptHide {
         }
         for (i, p) in points.enumerated() {
             // Beside skin laid before, a clean groove and not half a pebble.
-            if !isOver, !edit.skinned.isEmpty, edit.neighbours(p).contains(where: { isTaken(edit, $0) }) { continue }
+            if !isOver, !edit.skinned.isEmpty, edit.neighbours(p).contains(where: { isTaken(edit, $0) && !edit.isClimbed($0) }) { continue }
             // It sinks to that groove, and is not cut off at it.
             let sunk = rimSize > 0 ? rising(rest[p], rimSize) : 1
-            edit.place(p, at: rest[p] + way[p] * (heights[i] * cover[p] * sunk * edit.give(p)))
+            edit.place(p, at: rest[p] + way[p] * (heights[i] * cover[p] * press(p) * sunk * edit.give(p)))
         }
     }
+
+    /// How hard it was pressed at a point, evened over the dabs there.
+    private func press(_ p: Int) -> Float { pressed[p].y > 0 ? pressed[p].x / pressed[p].y : 1 }
 
     private var grainSize: Float { seats.first?.size ?? sizeForGrain }
     var sizeForGrain: Float = 0.01
@@ -461,7 +489,7 @@ struct SculptHide {
             }
             // Where three corners meet there is skin, not a pit.
             return max(best, under) * depth
-        case .pebbles where row > 0 && lean != nil:
+        case .pebbles where row > 0 && point > 0:
             return stud(at: p, bins)
         case .pebbles where row > 0:
             return plate(at: p, bins)
@@ -551,13 +579,13 @@ struct SculptHide {
     /// A row of studs: each a dome drawn out to a point, which stands
     /// highest and hangs over what lies beyond it.
     private func stud(at p: SIMD3<Float>, _ bins: SculptBins) -> Float {
-        guard let lean else { return 0 }
         let on = p, p = warped(p, min(seats.first?.size ?? row, row * 2) * 1.2)
         var best: Float = 0
+        let tip = 1 + 0.32 * point
         bins.each(near: p) { i in
             let s = seats[i], d = p - s.at
             guard abs(sculptDot(d, s.up)) < s.size + row else { return }
-            var t = lean - s.up * sculptDot(lean, s.up)
+            var t = (lean ?? s.along) - s.up * sculptDot(lean ?? s.along, s.up)
             let l = sculptLength(t)
             t = l > 1e-3 ? t / l : s.along
             // Along a row they also follow the row, as scales overlap.
@@ -568,11 +596,14 @@ struct SculptHide {
             let half = s.size * 0.5
             let long = (isDisc ? row : c * half + e * row) * 0.97, broad = (isDisc ? row * 0.88 : e * half + c * row) * 0.92
             let x = sculptDot(d, t) / long, y = abs(sculptDot(d, b)) / broad
-            guard x > -1, x < 1.32, y < 1 else { return }
+            guard x > -1, x < tip, y < 1 else { return }
             // Round behind, drawn in to the point ahead.
-            let w = x < 0 ? (1 - x * x).squareRoot() : max(0, 1 - pow(x / 1.32, 2.1))
+            let w = x < 0 ? (1 - x * x).squareRoot() : max(0, 1 - pow(x / tip, 2.1)) * point + max(0, 1 - x * x).squareRoot() * (1 - point)
             guard w > 0, y < w else { return }
-            let side = y / w, back = x < 0 ? (1 - x * x).squareRoot() : 1, top = (1 - side * side).squareRoot() * back
+            // Grown out of the skin behind, standing free of it only ahead.
+            let side = y / w, out = min(1, (x < 0 ? x * x + y * y : side * side).squareRoot())
+            let steep = (1 - out * out).squareRoot(), up = 1 - out, eased = up * up * (3 - 2 * up)
+            let held = root * max(0, min(1, (0.75 - x) / 0.9)), top = steep + (eased - steep) * held
             let ridge = max(0, 1 - side * 1.6), rise = 0.74 + 0.14 * x, nose = x > 0.8 ? 1 - pow((x - 0.8) / 0.65, 2) * 0.75 : 1
             best = max(best, min(long, broad) * 2.3 * top * (rise + 0.1 * ridge * ridge * max(0, x + 0.3)) * nose * (1 + 0.3 * vary * s.luck) * worn(on - s.at, s, i))
         }
