@@ -70,6 +70,9 @@ struct SculptHide {
     private var rimAt: [SIMD3<Float>] = []
     private var rimSize: Float = 0
     private var rimBins: SculptBins?, rimWhole: SculptBins?, rimClimbed: SculptBins?
+    /// The edges of everything it goes round, soft skin too, which no seat
+    /// may crowd: half a pebble looks broken off.
+    private var rimAny: SculptBins?
     /// Points found with no room for another seat: seats are only ever added,
     /// so they are not asked again at every dab.
     private var full: [Bool] = []
@@ -259,12 +262,15 @@ struct SculptHide {
         if rimBins == nil {
             (rimBins, rimWhole) = (SculptBins([], cell: size * Self.crowding), SculptBins([], cell: size * Self.sinks))
             rimClimbed = SculptBins([], cell: size)
+            rimAny = SculptBins([], cell: size * Self.room * 1.6)
             rimSize = size
         }
-        for p in points where edit.isFirm(p) && !rims.contains(p) && edit.neighbours(p).contains(where: { !isTaken(edit, $0) }) {
+        for p in points where isTaken(edit, p) && !rims.contains(p) && edit.neighbours(p).contains(where: { !isTaken(edit, $0) }) {
             rims.insert(p)
             let at = edit.positions[p], i = rimAt.count
             rimAt.append(at)
+            if !edit.isClimbed(p) { rimAny?.add(i, at: at) }
+            guard edit.isFirm(p) else { continue }
             if edit.isClimbed(p) { rimClimbed?.add(i, at: at) } else { rimWhole?.add(i, at: at) }
             if rimBins?.any(near: at, { sculptLength(rimAt[$0] - at) < size * 0.2 }) == false { rimBins?.add(i, at: at) }
         }
@@ -274,6 +280,16 @@ struct SculptHide {
     private static let crowding: Float = 3.5
     /// And how near it sinks into the groove along it.
     private static let sinks: Float = 0.3
+
+    /// How far in from an edge one sits at least, in its own sizes: its
+    /// neighbours grow over a place too narrow for one.
+    private static let room: Float = 0.36
+
+    /// Whether one `size` big has the room to sit at `q`.
+    private func fits(_ q: SIMD3<Float>, _ size: Float) -> Bool {
+        let least = size * Self.room
+        return !(rimAny?.any(near: q) { sculptLength(rimAt[$0] - q) < least } ?? false)
+    }
 
     /// How far up it stands at `p`, 0 in the groove along an edge. Up the
     /// foot of a stud it thins out and is never quite gone.
@@ -330,7 +346,9 @@ struct SculptHide {
             return which
         }
         func add(_ p: Int, _ along: SIMD3<Float>, at q: SIMD3<Float>) {
-            let up = way[p]
+            // On the surface, not on the nearest of its points.
+            let up = way[p], on = q - up * sculptDot(q - rest[p], up)
+            guard fits(on, local(q)) else { return }
             var u = along - up * sculptDot(along, up)
             if sculptLength(u) < 1e-4 { u = sculptCross(abs(up.y) < 0.9 ? SIMD3(0, 1, 0) : SIMD3(1, 0, 0), up) }
             u /= max(sculptLength(u), 1e-9)
@@ -340,8 +358,6 @@ struct SculptHide {
             // Pebbles come in patches, some small and some large.
             let patch = brush == .pebbles ? SculptNoise.smooth(q / (size * 7), seed &+ 13) * vary * 0.45 : 0
             let near = crowd(q, size), own = local(q) * (1 + luck * vary * (brush == .pebbles ? 0.45 : 0.16) + patch)
-            // On the surface, not on the nearest of its points.
-            let on = q - up * sculptDot(q - rest[p], up)
             seats.append(Seat(at: on, up: up, along: way, across: sculptCross(up, way), size: own, luck: luck))
             seats[seats.count - 1].cover = min(1, 0.3 + cover[p])
             seats[seats.count - 1].tilt = tilt(seats.count - 1)

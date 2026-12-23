@@ -500,6 +500,29 @@ struct SculptHideTests {
         #expect(!beside.isEmpty && beside.allSatisfy { $0.long == 1 })
     }
 
+    @Test("No pebble sits half under what was there before: beside a plate, a horn or skin they leave no slivers", arguments: [0.007, 0.01])
+    func noSlivers(size: Double) throws {
+        var horn = SculptStroke(brush: .horn, path: [Vec3(0, 0.1, 0), Vec3(0, 0.15, 0), Vec3(0, 0.2, 0)], radius: 0.012, strength: 0.5, symmetry: [])
+        horn.shape.flutes = 0
+        var soft = Self.stroke(.pebbles, size: 0.006, radius: 0.016)
+        soft.symmetry = []
+        let plate = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.1, 0)], radius: 0.014, strength: 0.6, symmetry: [])
+        for first in [horn, soft, plate] {
+            var skin = Self.stroke(.pebbles, size: size, radius: 0.03)
+            skin.symmetry = []
+            var edit = SculptEditMesh(Self.ball)
+            try edit.lay(first, detail: 0.015, last: false)
+            let taken = edit.positions.indices.filter { !edit.deadPoint[$0] && edit.isSkinned($0) && !edit.isClimbed($0) && edit.neighbours($0).contains { !edit.isSkinned($0) } }.map { edit.positions[$0] }
+            var run = SculptBrushRun(stroke: skin, target: Float(skin.target(detail: 0.015)))
+            run.setFrames(edit, at: SIMD3(0, 0.09, -0.045), reach: 0.1)
+            run.dabs(&edit)
+            let seats = run.hide?.seats ?? []
+            #expect(seats.count > 8, "\(first.brush): \(seats.count)")
+            let slivers = seats.filter { s in taken.contains { sculptLength($0 - s.at) < s.size * 0.24 } }
+            #expect(slivers.isEmpty, "\(first.brush): \(slivers.count) of \(seats.count), sizes \(slivers.map(\.size)), off \(slivers.map { s in taken.map { sculptLength($0 - s.at) }.min() ?? 0 })")
+        }
+    }
+
     @Test("Skin with nowhere left to lie changes nothing, and the next stroke still works")
     func noRoom() throws {
         let first = Self.stroke(.pebbles, size: 0.01, radius: 0.05), again = Self.stroke(.pebbles, size: 0.01, radius: 0.02)

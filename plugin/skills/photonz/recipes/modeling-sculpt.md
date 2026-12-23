@@ -129,6 +129,7 @@ Lay them last, over finished forms.
   skin climbs it, 0 a stud stood on top. Teeth 0.4, a skull's horn 0.8.
   `swell` 1 is full over a narrow foot; push a roll of skin up round it.
 - Skin over skin turns lumpy; `"over": true` wears fine folds and `grain` into it.
+  No `grain` on horn or studs: clean.
 
 ## Finished, not lumpy
 
