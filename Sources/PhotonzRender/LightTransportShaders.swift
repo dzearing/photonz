@@ -2468,6 +2468,13 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 continue;
             }
             float3 n, nOut;
+            // How far off the surface the rays that leave it start, and the
+            // nearest they may meet anything: a share of the triangle left
+            // (`placeMeshes`), so light reaches into the crack between two
+            // scales and is stopped there, and never more than EPS. A trace
+            // counts nothing nearer than EPS, so a ray starts `back` further
+            // behind to be told of what is nearer.
+            float gap = EPS;
             Surface m;
             int hitNature = -1;
             if (h.id >= 0) {
@@ -2486,7 +2493,11 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
 #if HAS_MESH
                 constant MeshTri &tri = tris[h.prim];
                 float w0 = 1 - h.bary.x - h.bary.y;
-                float3 face = normalize(float3(tri.n0.w, tri.n1.w, tri.n2.w));
+                float3 face = float3(tri.n0.w, tri.n1.w, tri.n2.w);
+                // Glass, water and a sheet on a face keep the one gap their
+                // own steps are measured by.
+                if (tri.mat.w <= 0 && tri.uv2.w <= 0.5) gap = clamp(length(face), 2e-5, EPS);
+                face = normalize(face);
                 n = normalize(tri.n0.xyz * w0 + tri.n1.xyz * h.bary.x + tri.n2.xyz * h.bary.y);
                 // Out of the solid: the corners' normal, or the face's own
                 // (wound outward) where they disagree.
@@ -2537,7 +2548,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     continue;
                 }
                 // Offsets off the surface go along its true face.
-                p += face * 1e-3;
+                p += face * gap;
                 int ni = int(tri.uv2.z + 0.5) - 1;
                 hitNature = ni >= 0 ? ni : 200000;
                 if (ni >= 0) natureAt(m, natures, ni, p, n, length(p - u.camPos.xyz) * pixelAngle, photoAtlas, lift, u.air.w);
@@ -2676,6 +2687,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
             wDiff /= wSum; wSpec /= wSum; wCoat /= wSum;
             bool bounces = bounce < (soft ? u.quality.z : mirrorReach);
             // Light from each light, from a sample on it, through the scene.
+            const float back = EPS - gap;
             float3 direct = float3(0);
             for (uint li = 0; li < u.counts.y; li++) {
                 constant Light &l = lights[li];
@@ -2703,7 +2715,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (keep <= 0) continue;
                 // Light through a sheet is looked for from its far side, so
                 // the sheet itself does not stand in its way.
-                float3 vis = passes(fromBehind ? p - n * 4e-3 : p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                float3 vis = passes(fromBehind ? p - n * 4e-3 : p + n * (2 * gap) - ls.wi * back, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
                 if (max(vis.r, max(vis.g, vis.b)) <= 0) continue;
                 float toLight = int(l.pos.w) == 2 ? 0.0 : ls.dist;
                 // Weighed against the next bounce finding the same light.
@@ -2735,7 +2747,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                 if (es.pdf > 0 && (nl > 0 || skyBehind || (m.subsurface > 0 && nl > -0.5 * m.subsurface))) {
                     float3 lit = envLook(envMap, es.wi, u) * shade(n, v, es.wi, m) / es.pdf;
                     float keep = draft ? worthLooking(T * lit, u.lens.z, rnd(rng)) : 1.0;
-                    float3 vis = keep <= 0 ? float3(0) : passes(skyBehind ? p - n * 4e-3 : p + n * 2e-3, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                    float3 vis = keep <= 0 ? float3(0) : passes(skyBehind ? p - n * 4e-3 : p + n * (2 * gap) - es.wi * back, es.wi, far, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     if (max(vis.r, max(vis.g, vis.b)) > 0) {
                         float wl = 1.0;
                         if (bounces && nl > 0) {
@@ -2768,7 +2780,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     broad.rough = max(broad.rough, 0.85);
                     broad.coat = 0;
                     float3 lit = ls.li * shade(n, v, ls.wi, broad);
-                    float3 vis = passes(p + n * 2e-3, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
+                    float3 vis = passes(p + n * (2 * gap) - ls.wi * back, ls.wi, ls.dist - 4e-3, solids, u.counts.x, fields, true, natures MESH_ARGS);
                     lit *= vis * exp(-u.air.x * ls.dist);
                     float mx = max(lit.r, max(lit.g, lit.b));
                     if (mx > clampMax) lit *= clampMax / mx;
@@ -2846,7 +2858,7 @@ kernel void trace(texture2d<float, access::write> outColor [[texture(0)]],
                     if (abs(far_.x) > u.set1.x || far_.y > u.set1.y + max(2 * u.set1.z, 0.0)) setWay = 1;
                 } else if (onFloor) setWay = 1;
             }
-            o = p + n * 2e-3;
+            o = p + n * (2 * gap) - l * back;
             d = l;
             // Under a canopy modelled as one solid window, a bounce is still
             // in the glass; out of any other it starts in the air.
@@ -3646,6 +3658,8 @@ kernel void placeMeshes(constant LocalTri *local [[buffer(0)]],
     float3 f = cross(b - a, c - a);
     float fl = length(f);
     f = fl > 0 ? f / fl : float3(0, 0, 1);
+    // As long as the gap a ray leaving it starts at (`gap` in the trace).
+    f *= clamp(0.1 * max(length(b - a), max(length(c - b), length(a - c))), 2e-5, 1e-3);
     uint si = min(uint(t.uv2.z), max(place.info.w, 1u) - 1u) + place.info.z;
     MeshTri m;
     // A corner's facing longer than one by how far relief sank it, in the

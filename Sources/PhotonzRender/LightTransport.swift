@@ -107,7 +107,7 @@ public final class LightTransport {
                             sparks: MTLComputePipelineState)?
     private var triedMeshPipes = false
     /// The trace's shaders and the sparks', one library.
-    private static let source = LightTransportShaders.source + SparksShaders.source
+    static let source = LightTransportShaders.source + SparksShaders.source
     private let placeSparksPipe: MTLComputePipelineState
     private let sparkPipes: SparkPipes
     /// Meshes are found by walking `LitMeshBVH` in the shader, not by the
