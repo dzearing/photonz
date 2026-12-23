@@ -256,7 +256,16 @@ struct SculptHide {
         func stands(_ p: Int) -> Float { sculptLength(edit.positions[p] - rest[p]) }
         let most = row > 0 ? laid.map(stands).max() ?? 0 : 0
         guard point > 0, row > 0, root > 0 else {
-            return edit.keepSkin(laid.filter { row > 0 ? inside.contains($0) || stands($0) > most * 0.02 : cover[$0] > 0.35 }, firm: row > 0)
+            guard row > 0 else { return edit.keepSkin(laid.filter { cover[$0] > 0.35 }, firm: false) }
+            // A row takes its plates and the cracks between them. Ground the
+            // brush crossed with no plate on it is bare still.
+            func rises(_ p: Int) -> Bool { sculptDot(edit.positions[p] - rest[p], way[p]) > most * 0.04 }
+            let up = laid.filter(rises), near = max(step * 2, row * 0.12)
+            let plates = SculptBins(up.map { rest[$0] }, cell: near)
+            let cracks = laid.filter { p in
+                inside.contains(p) && !rises(p) && plates.any(near: rest[p]) { sculptLength(rest[up[$0]] - rest[p]) < near }
+            }
+            return edit.keepSkin(up + cracks, firm: true)
         }
         // It climbs the foot of a stud, as skin does round a claw.
         let foot = most * 0.32 * root

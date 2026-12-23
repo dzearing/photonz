@@ -139,9 +139,12 @@ struct SculptSpike {
             // None runs over the thin edge of a flattened one, where it would be a nick.
             let blade = abs(sin(a)), edge = 1 - min(1, flat * 2) * blade * blade * blade * blade
             // Each begins at a height of its own and comes on slowly, so together they draw no collar.
-            let begun = max(0, min(1, (s1 / radius - 0.55 * vary * (1 + SculptNoise.luck(UInt32(bitPattern: Int32(which) % Int32(flutes)), seed &+ 8))) / 1.3))
-            let line = max(0, 1 - abs(f) / 0.36)
-            return 0.075 * cut * (1 + 0.6 * own * vary) * line * line * (3 - 2 * line) * min(1, fade * 2.2) * begun * begun * (3 - 2 * begun) * edge
+            let begun = max(0, min(1, (s1 / radius - 0.55 * vary * (1 + SculptNoise.luck(UInt32(bitPattern: Int32(which) % Int32(flutes)), seed &+ 8))) / 0.8))
+            // Finer ones between, some hardly there.
+            let twice = turn * 2 + 0.5, small = twice.rounded(.down), g = twice - small - 0.5
+            let faint = max(0, SculptNoise.luck(UInt32(bitPattern: Int32(small) % Int32(flutes * 2)), seed &+ 12)) * 0.45 * vary
+            let line = max(0, 1 - abs(f) / 0.36), hair = max(0, 1 - abs(g) / 0.4)
+            return 0.075 * cut * ((1 + 0.6 * own * vary) * line * line * (3 - 2 * line) + faint * hair * hair * (3 - 2 * hair)) * min(1, fade * 2.2) * begun * begun * (3 - 2 * begun) * edge
         }
         /// `a` is where round the horn it lies, `own` where it began.
         func bark(_ s: Float, _ a: Float, _ own: Float) -> Float {
@@ -164,7 +167,7 @@ struct SculptSpike {
         /// the edge of a line is one clean run of triangles and not steps.
         func wandered(_ s: Float, _ a: Float) -> Float {
             guard flutes > 0 else { return a }
-            let most = min(2 * .pi / Float(flutes) * 0.8 * vary, 0.25)
+            let most = min(2 * .pi / Float(flutes) * 1.4 * vary, 0.25)
             return a - most * SculptNoise.smooth(SIMD3(cos(a), sin(a), 0) * 1.2 + SIMD3(0, 0, max(0, s) / length * 2.4), seed &+ 4)
         }
         // How far along, and how wide, each ring is: a round root under the

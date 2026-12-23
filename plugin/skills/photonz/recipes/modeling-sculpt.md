@@ -117,19 +117,19 @@ Lay them last, over finished forms.
 - **A row of plates** (a lip, a snout, a brow): `pebbles` whose `size` is
   about the brush's width (`wide` 1.6: taller beads). One point is one
   round plate. `lean` makes them studs, free at the tip; with `root` 0.6 to 0.8
-  the skin swells under a row into one ridge. Lay these first.
+  the skin swells under a row into one ridge. One stroke a row, never one a
+  stud, on a ridge drawn first. Lay these before skin.
 - **Then fill**: skin goes round skin and horns already laid, so sweep small
-  pebbles over the whole area after and no bare strip is left. `strength` 0.4
-  to 0.5: skin is shallow.
+  pebbles over it all after, no strip left bare. `strength` 0.35, `wide` 1.3,
+  a graded `size` list: deep even cells are dried mud.
 - **`horn`** grows one tapered piece along `path` through space, its root
   `radius` wide; `ridges` its growth rings, `flutes` lines down its length. **`spikes`** a row along a line:
   teeth, claws, spines. `length` (a list swells and shrinks the row),
-  `spacing`, `lean` the way the tips point, `flat` toward a blade. Each grows
-  out of the skin as one surface with it: `root` 0 to 1 (0.6) is how far the
+  `spacing`, `lean` the way the tips point, `flat` toward a blade. Each is
+  one surface with the skin: `root` 0 to 1 (0.6) is how far the
   skin climbs it, 0 a stud stood on top. Teeth 0.4, a skull's horn 0.8.
   `swell` 1 is full over a narrow foot; push a roll of skin up round it.
-- Skin over skin turns lumpy; `"over": true` wears fine folds and `grain` into it.
-  No `grain` on horn or studs: clean.
+- `"over": true` wears fine folds and `grain` into skin; no `grain` on horn or studs.
 
 ## Finished, not lumpy
 
@@ -138,7 +138,7 @@ Lay them last, over finished forms.
 2. **Middle**: what sits under the skin. `clayLayers` for muscle and bone,
    `flatten` for planes, inverted `draw` between them, `smooth` at 0.3. Blur
    render and picture alike: where light and dark still differ, a form is
-   missing. Scales on a flat surface read as stuck on.
+   missing. Scales on a flat form look stuck on.
 3. **An eye**: set the eyeball first, a ball as its own part, and dig the
    socket round it with inverted `draw`. Then `opening`: `path` round the slit,
    `ball` `[x, y, z, radius]` that eyeball, `size` the thickness of the skin
@@ -149,13 +149,13 @@ Lay them last, over finished forms.
    or attached?" A chin is the jaw's own end, not a ball; a lip runs out into
    the cheek. Fix it before any skin.
 5. **Skin**: small where the form is small or bends (round eyes and mouth),
-   growing from there; leave calm places.
-6. **Grown pieces**: vary `length`, big ones where the eye should go.
-7. Render close, a tenth of the head in frame, matte, under one
+   growing from there; leave some calm.
+6. **Grown pieces**: vary `length`, big ones where the eye goes.
+7. Render close, a tenth of the head in frame, matte, one
    `window` light (`angle` 140, `altitude` 32), `environment` dim: soft light
-   hides faults. Smooth clay is still to do; a weak form is step 2.
+   hides faults. Smooth clay is to do; a weak form is step 2.
 
-Put a pass's strokes in one call's `steps`: many times quicker.
+Put a pass's strokes in one call's `steps`: far quicker.
 
 ## Mask, extract, slice
 

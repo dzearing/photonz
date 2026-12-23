@@ -698,6 +698,30 @@ struct SculptHideTests {
         #expect(worst < high * 0.06, "\(worst) of \(high)")
     }
 
+    @Test("Bare ground the brush crossed but no plate stands on is still bare: small scales fill in right up to the plates")
+    func bareRoundPlates() throws {
+        let rowed = try Self.ball.stroked(Self.plates(), detail: 0.002)
+        let grown = try #require(rowed.grown)
+        let up = rowed.positions.map { sculptLength($0) - 0.1 }, high = up.max() ?? 0
+        let plates = rowed.positions.indices.filter { up[$0] > high * 0.1 }.map { rowed.positions[$0] }
+        let bins = SculptBins(plates, cell: 0.003)
+        func isBeside(_ p: SIMD3<Float>) -> Bool { bins.any(near: p) { sculptLength(plates[$0] - p) < 0.003 } }
+        let taken = rowed.positions.indices.filter { grown[$0] > 0 && up[$0] < high * 0.02 && !isBeside(rowed.positions[$0]) }.count
+        #expect(taken == 0, "\(taken) points of ground away from any plate are taken")
+        // Beside the last plate, where the row's line runs on past it.
+        let bare = rowed.positions.filter { $0.y > 0 && abs($0.z) < 0.01 && abs($0.x) < 0.05 && !isBeside($0) }
+        #expect(bare.count > 10, "\(bare.count) points of bare ground")
+        var small = Self.stroke(.pebbles, size: 0.003, radius: 0.02)
+        small.path = Self.plates().path
+        small.symmetry = []
+        let filled = try rowed.stroked(small, detail: 0.002)
+        #expect(filled.quality.closed)
+        let scales = filled.positions.filter { $0.y > 0.08 && sculptLength($0) - 0.1 > 0.0002 }
+        let over = SculptBins(scales, cell: 0.002)
+        let share = Float(bare.filter { p in over.any(near: p) { sculptLength(scales[$0] - p) < 0.002 } }.count) / Float(max(bare.count, 1))
+        #expect(share > 0.8, "\(share) of it filled")
+    }
+
     @Test("A plate laid against another row sinks to it, and is not sliced off along it")
     func plateAgainstPlates() throws {
         let both = try Self.ball.stroked(Self.plates(-0.008, vary: 0), detail: 0.002).stroked(Self.plates(0.009, vary: 0), detail: 0.002)
@@ -839,12 +863,35 @@ struct SculptHideTests {
         #expect(spread(m, 0.093) - spread(plain, 0.093) < 0.03)
     }
 
+    @Test("Lines on a horn are there a width up from its root, with finer ones between them")
+    func linesFromTheRoot() throws {
+        var spike = SculptSpike(line: [SIMD3(0, 0, 0), SIMD3(0, 0.12, 0)], radius: 0.02)
+        (spike.flutes, spike.vary) = (10, 1)
+        let m = try #require(spike.mesh(detail: 0.001))
+        #expect(m.quality.closed)
+        func ring(_ y: Float) -> [Float] {
+            let at = m.positions.map(\.y).min { abs($0 - y) < abs($1 - y) } ?? y
+            return m.positions.filter { abs($0.y - at) < 1e-6 }.map { sculptLength(SIMD3($0.x, 0, $0.z)) }
+        }
+        /// How much is cut away all round, a share of its thickness.
+        func cut(_ r: [Float]) -> Float { let most = r.max() ?? 1; return r.reduce(0) { $0 + most - $1 } / Float(max(r.count, 1)) / most }
+        #expect(cut(ring(0.02)) > cut(ring(0.05)) * 0.6, "\(cut(ring(0.02))) of \(cut(ring(0.05)))")
+        let r = ring(0.05), n = r.count, most = r.max() ?? 0
+        let lines = r.indices.filter { r[$0] < most * 0.996 && r[$0] < r[($0 + 1) % n] && r[$0] <= r[($0 + n - 1) % n] }.count
+        #expect(lines > 12, "\(lines) lines")
+    }
+
     @Test("The points of a horn wander with its lines, so no line steps from one column of triangles to the next")
     func linesKeepToTheirPoints() throws {
         var spike = SculptSpike(line: [SIMD3(0, 0, 0), SIMD3(0, 0.12, 0)], radius: 0.02)
         (spike.flutes, spike.vary) = (24, 1)
         let m = try #require(spike.mesh(detail: 0.001))
-        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
+        #expect(m.quality.closed && m.quality.smallestAngle > 8, "\(m.quality.smallestAngle)")
+        // Grown on a sculpt, what is thin of it is mended with the rest.
+        var grown = SculptStroke(brush: .horn, path: [Vec3(0, 0.1, 0), Vec3(0.01, 0.15, 0), Vec3(0.03, 0.2, 0)], radius: 0.02, strength: 0.4, symmetry: [])
+        (grown.shape.flutes, grown.shape.vary) = (24, 1)
+        let q = try Self.ball.stroked(grown, detail: 0.002).quality
+        #expect(q.closed && q.smallestAngle >= 14.9, "\(q.smallestAngle)")
         // Its rings, one after another as they were laid.
         var rings: [[Float]] = [[]], y = Float.infinity
         for p in m.positions {
