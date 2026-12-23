@@ -75,9 +75,9 @@ Then stroke brushes along the skin, one step each:
   matter. `"paths"` (a list) is several in one stroke.
   **`radius`** the brush, `strength` 0 to 1 (0.5 unsaid; draw at 1 raises
   half the radius a pass), `"invert": true` the opposite.
-- **Build**: `draw` a ridge or bump, `clay` soft low layers, `clayLayers`
-  thick flat slabs that stack (muscle, bulk), `clayStrips` thin
-  square strips, `inflate` swell (a cheek).
+- **Build**: `clayLayers` stacking flat slabs (muscle, bulk; 0.4 radius a
+  pass at 0.6), `clayStrips` square strips, `clay` fills and joins, `draw`
+  narrow ridges, `inflate` swell (a cheek).
 - **Move**: `grab` carry ALL within the radius of the first point to the
   last (a jaw, both sides of an ear), `grabConnected` only the joined
   surface (one lip), `snakeHook` pull a horn or limb out along the path,

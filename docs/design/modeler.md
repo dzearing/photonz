@@ -559,11 +559,21 @@ renderer and the modelling view take it with no code of their own.
     stroke is on screen and not in the document.
   - **Gotcha.** A SceneKit material that is clear only through its shader
     needs `#pragma transparent`, or it is drawn solid.
-- **Every brush** (slice 5): five groups on the bar, never more buttons
-  (`SculptGroup`, `SculptGroupButton`; the mock's "With every brush"). A
-  button wears the brush last used; a letter takes a brush, Shift and the
-  group's letter steps through the rest. Glyphs are our own side views of the
-  mark each leaves (`SculptMark.swift`), as no system symbol says "crease".
+- **Every brush in one click** (2026-12-23, `modeler.html` `#mdBrushes`): the
+  bar holds Balls, **Brushes** and the four last used (`SculptDesk.spots`,
+  whose places never move). Brushes opens `SculptBrushChooser`: all 28 by
+  name, letter and a picture `SculptSample` lays with the brush itself and
+  `SculptMesh.picture` shades, so a retuned brush shows its new mark. They are
+  made off the main thread when sculpting first starts (`SculptSamples`). The
+  groups (`SculptGroup`) are its headings; a letter takes a brush, Shift and
+  the letter steps through its group. Until then they were seven buttons with
+  the brushes behind press and hold, and nobody found them.
+  - **Clay Layers is first in hand.** Its pad presses harder toward its sides
+    (a round pad passes over its middle for longer, which made a dome) and
+    lays less on what already stands above the brush's plane, or scrubbing
+    over one place grows a leaning tower. Clay does the same against a plane.
+    `SculptBrushMarksTests` holds heights, edges and crossings at the first
+    settings.
   - The brushes with a shape of their own are **blades**
     (`SculptBrushMarks.swift`): a dab works in a frame with a heading, so it
     has a front and a side. `SculptBrush.fineness` is how many triangles lie

@@ -290,20 +290,128 @@ struct SculptBrushMarksTests {
 
     // MARK: The bar
 
-    @Test("A group's button wears the brush last used from it; Shift and a letter steps through")
+    @Test("Shift and a letter steps through a letter's group, from the brush last used there")
     func groups() {
         var d = SculptDesk()
         #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Skin", "Mask", "Slice"])
-        #expect(d.worn(by: .build) == .draw && d.worn(by: .carve) == .crease)
-        d.take(.clayLayers)
-        #expect(d.worn(by: .build) == .clayLayers && d.tool.group == .build)
-        #expect(d.cycled(forLetter: "X") == .clayStrips)
+        #expect(SculptGroup.build.tools == [.clayLayers, .clayStrips, .clay, .draw, .inflate, .horn, .spikes], "clay first")
+        #expect(d.worn(by: .build) == .clayLayers && d.worn(by: .carve) == .crease)
+        d.take(.clayStrips)
+        #expect(d.worn(by: .build) == .clayStrips && d.tool.group == .build)
+        #expect(d.cycled(forLetter: "X") == .clay)
         d.take(.pinch)
-        #expect(d.worn(by: .build) == .clayLayers, "another group's brush leaves it")
+        #expect(d.worn(by: .build) == .clayStrips, "another group's brush leaves it")
         #expect(d.cycled(forLetter: "s") == .smooth, "round to the first")
-        #expect(d.cycled(forLetter: "c") == .clayLayers, "from another group, the one the button wears")
+        #expect(d.cycled(forLetter: "c") == .clayStrips, "from another group, the one last used there")
         #expect(d.cycled(forLetter: "z") == nil)
         #expect(SculptGroup.even.cycleLine == "\u{21E7}S cycles" && SculptGroup.balls.cycleLine == nil)
+    }
+
+    @Test("Sculpting starts with Clay Layers in hand: no click between starting and laying clay")
+    func firstBrush() {
+        var d = SculptDesk()
+        d.takeBrush()
+        #expect(d.tool == .clayLayers && d.spots.first == .clayLayers)
+        #expect(d.settings.size == 60 && d.settings.strength == 0.6)
+    }
+
+    @Test("Every tool but the balls is in the chooser once, eight across, so an arrow key goes straight up and down")
+    func chooser() {
+        let shown = SculptSample.tools
+        #expect(Set(shown) == Set(SculptTool.allCases.filter { $0 != .balls }) && shown.count == SculptTool.allCases.count - 1)
+        #expect(shown.first == .clayLayers)
+        for row in SculptGroup.chooserRows.dropLast() { #expect(row.flatMap(\.tools).count == SculptGroup.chooserColumns, "\(row)") }
+        #expect(SculptTool.allCases.compactMap(\.letter).count == 13, "the letters keep working")
+    }
+
+    @Test("The bar keeps the four brushes last used; one taken from the chooser stands in for the longest unused, in its place")
+    func spots() {
+        var d = SculptDesk()
+        #expect(d.spots == [.clayLayers, .grab, .crease, .smooth])
+        d.take(.clayLayers)
+        d.take(.smooth)
+        #expect(d.spots == [.clayLayers, .grab, .crease, .smooth], "one that is there moves nothing")
+        d.take(.scales)
+        #expect(d.spots == [.clayLayers, .grab, .scales, .smooth])
+        d.take(.balls)
+        #expect(d.spots == [.clayLayers, .grab, .scales, .smooth], "the balls have a button of their own")
+        d.take(.clay)
+        #expect(d.spots == [.clayLayers, .clay, .scales, .smooth])
+        #expect(d.spots.contains(d.tool), "what is in hand is always lit on the bar")
+    }
+
+    @Test("Each brush's picture is its own mark: none empty, and no two alike", arguments: [0, 1, 2, 3])
+    func samples(_ part: Int) throws {
+        // A quarter of the size they are shown at and of coarser clay: what is
+        // asked is whether they differ, and the suite runs unoptimized.
+        let row = SculptGroup.chooserRows[part].flatMap(\.tools)
+        let pictures = try row.map { try #require(SculptSample.picture($0, width: 39, height: 26, coarse: 2.2), "\($0) has no picture") }
+        func apart(_ a: SculptPicture, _ b: SculptPicture) -> Double {
+            Double(zip(a.bytes, b.bytes).reduce(0) { $0 + abs(Int($1.0) - Int($1.1)) }) / Double(a.bytes.count)
+        }
+        for i in pictures.indices {
+            #expect(pictures[i].bytes.contains { $0 > 100 }, "\(row[i]) is blank")
+            for j in 0..<i { #expect(apart(pictures[i], pictures[j]) > 2, "\(row[i]) and \(row[j]): \(apart(pictures[i], pictures[j]))") }
+        }
+    }
+
+    // MARK: Clay as it comes
+
+    /// One stroke of each, laid as the brush first comes: laid once, asked
+    /// about by several tests.
+    static let firsts: [SculptTool: SculptMesh] = {
+        var out: [SculptTool: SculptMesh] = [:]
+        for tool in [SculptTool.clayLayers, .clayStrips, .clay, .draw] {
+            out[tool] = tool.brush.flatMap { try? laid($0, strength: SculptBrushSettings.standard(for: tool).strength) }
+        }
+        return out
+    }()
+
+    static func first(_ tool: SculptTool) throws -> [Double] { section(try #require(firsts[tool])) }
+
+    /// How far it takes to go from a fifth of the height to four fifths, on
+    /// the way up, in radii.
+    static func climb(_ s: [Double]) -> Double { (width(s, at: 0.2) - width(s, at: 0.8)) / 2 }
+
+    @Test("At its first settings one stroke of clay stands well up",
+          arguments: [(SculptTool.clayLayers, 0.42), (.clayStrips, 0.3), (.clay, 0.34), (.draw, 0.33)])
+    func standsUp(_ tool: SculptTool, _ least: Double) throws {
+        // Until 2026-12-23: 0.25, 0.15, 0.22 and 0.24 of the brush's radius, a
+        // faint swelling, whichever was in hand.
+        let s = try Self.first(tool)
+        print("[marks] first \(tool) \(Self.words(s))")
+        #expect((s.max() ?? 0) >= least, "\(tool) stands \(s.max() ?? 0)")
+    }
+
+    @Test("Clay Layers and Clay Strips keep a readable edge: the side climbs in a sixth of the brush's radius")
+    func edgesRead() throws {
+        let layers = Self.climb(try Self.first(.clayLayers)), strips = Self.climb(try Self.first(.clayStrips))
+        // It climbed in 0.3 until 2026-12-23, as Draw does.
+        #expect(layers < 0.17, "\(layers)")
+        #expect(strips < 0.13, "\(strips)")
+        // Draw's is a round ridge.
+        let ridge = Self.climb(try Self.first(.draw))
+        #expect(ridge > 0.2, "\(ridge)")
+    }
+
+    @Test("Crossing strokes stack: where one goes over another it stands well above either alone", arguments: [SculptTool.clayLayers, .clayStrips, .clay])
+    func crossingStacks(_ tool: SculptTool) throws {
+        let up: [Vec3] = Self.path.map { Vec3(0, $0.x, $0.z) }
+        let brush = try #require(tool.brush), strength = SculptBrushSettings.standard(for: tool).strength
+        let one = try #require(Self.firsts[tool]), both = try Self.laid(brush, on: one, strength: strength, path: up)
+        func high(_ m: SculptMesh) -> Double { Self.section(m)[12] }
+        #expect(high(both) > high(one) * 1.4, "\(tool): \(high(one)) then \(high(both))")
+    }
+
+    @Test("Clay going back and forth over one place stays a mass that grows evenly, and never runs away")
+    func clayDoesNotRunAway() throws {
+        var m = try #require(Self.firsts[.clay]), heights = [Self.section(m).max() ?? 0]
+        for _ in 0..<2 {
+            m = try Self.laid(.clay, on: m, strength: 0.6)
+            heights.append(Self.section(m).max() ?? 0)
+        }
+        print("[marks] clay by passes \(heights)")
+        for (a, b) in zip(heights, heights.dropFirst()) { #expect(b > a && b - a < 0.6, "\(heights)") }
     }
 
     @Test("Each tool's mark fits its square and is like no other's")

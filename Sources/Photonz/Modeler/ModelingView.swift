@@ -267,7 +267,8 @@ struct ModelingView: View {
         }
     }
 
-    /// Balls and brushes, Select first (`modeler.html`, "The sculpting bar").
+    /// Balls, every brush in one button and the four last used, Select first
+    /// (`modeler.html`, "Every brush in one click").
     @ViewBuilder private var sculptTools: some View {
         Button { controller.setTool(.select) } label: {
             Image(systemName: ModelerTool.select.symbol).font(.system(size: 15, weight: .medium))
@@ -277,9 +278,13 @@ struct ModelingView: View {
                  fallback: ModelerTool.select.help)
         .accessibilityLabel(ModelerTool.select.title)
         .playtestControl(ModelerTool.select.title, detail: "Modeler tool bar")
-        ForEach(SculptGroup.allCases, id: \.self) { group in
-            if group == .balls || group == .build { Divider().frame(height: 18).padding(.horizontal, 4) }
-            SculptGroupButton(group: group, sculpting: controller.sculpting, namespace: toolNamespace)
+        Divider().frame(height: 18).padding(.horizontal, 4)
+        SculptToolButton(tool: .balls, sculpting: controller.sculpting, namespace: toolNamespace)
+        Divider().frame(height: 18).padding(.horizontal, 4)
+        SculptBrushesButton(sculpting: controller.sculpting)
+        // By place, not by brush: a new brush in a spot is the same button.
+        ForEach(Array(controller.sculpting.desk.spots.enumerated()), id: \.offset) { _, tool in
+            SculptToolButton(tool: tool, sculpting: controller.sculpting, namespace: toolNamespace)
         }
     }
 

@@ -18,6 +18,8 @@ final class ModelerSculpting {
     @ObservationIgnored unowned let controller: ModelerController
     /// The tool in hand and how each brush is set.
     private(set) var desk = SculptDesk()
+    /// Every brush at once, opened from the bar.
+    let chooser = SculptChooser()
     /// The balls, while Balls is in hand.
     private(set) var sketch = SculptSketch()
     /// The sculpt being worked on; nil before there is one, and while balls
@@ -168,6 +170,7 @@ final class ModelerSculpting {
     /// The Sculpt tool was taken up: Balls with nothing to sculpt or a
     /// skeleton never brushed, else the last brush.
     func began() {
+        SculptSamples.shared.start()
         settle()
         controller.change { $0.clearPick() }
         if body.sculpts == nil, !controller.hasAnything { desk.take(.balls) } else { desk.takeBrush() }
@@ -177,6 +180,7 @@ final class ModelerSculpting {
 
     /// Another tool was taken up.
     func ended() {
+        chooser.set(open: false, for: self)
         cancel()
         finish()
         cutting = nil

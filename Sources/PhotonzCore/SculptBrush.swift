@@ -21,8 +21,8 @@ import Foundation
 public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     /// Raises the surface along the path (inverted, cuts in).
     case draw
-    /// Fills hollows and lays a soft layer over them, like clay smeared on
-    /// (inverted, scrapes).
+    /// Fills hollows and builds a smooth mass over them, like clay smeared
+    /// on with a thumb: passes side by side join (inverted, scrapes).
     case clay
     /// Lays clay in thick layers with a flat top and steep sides, one more
     /// on each pass (inverted, digs the same).
@@ -106,7 +106,8 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     public var fineness: Double {
         switch self {
         case .rake: 16
-        case .clayLayers, .clayStrips, .groove, .chisel, .crease: 12
+        case .clayLayers, .clayStrips: 14
+        case .groove, .chisel, .crease: 12
         case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask, .horn, .spikes, .opening: 8
         // Skin is as fine as its scales are, whatever the brush (`SculptHide`).
         case .scales, .pebbles, .wrinkles, .grain: 8
@@ -755,10 +756,12 @@ struct SculptBrushRun {
             case .inflate:
                 d = normals[i] * (sign * 0.4 * radius * w * share)
             case .clay:
-                // Press toward a plane a little above (or below) the
-                // average, only where the surface has not reached it.
-                let level = sign * 0.15 * radius
-                if (level - height) * sign > 0 { d = n * ((level - height) * min(1, w * share * 4)) }
+                // Hollows fill at once; above that it is laid on slowly and
+                // less the higher it stands, so passes side by side join
+                // into one smooth mass. Flat across its middle.
+                let up = height * sign, u = min(1, fall / 0.6) * w0, thick = 0.6 * radius
+                let lays = max(0, min(1.3, 1 - up / thick))
+                d = n * (sign * (thick * u * share * lays + max(0, -up) * min(1, u * share * 3)))
             case .smooth:
                 guard let mid = r.neighbourMean(p) else { return pos }
                 d = (mid - pos) * min(1, w * share * 5)
@@ -779,7 +782,7 @@ struct SculptBrushRun {
             // the walls of any finer detail under them into slivers:
             // they smooth a little as they go, as sculpting apps do.
             if stroke.brush == .clay || stroke.brush == .flatten {
-                if let mid = r.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 2) }
+                if let mid = r.neighbourMean(p) { d += (mid - pos) * min(1, w * share * (stroke.brush == .clay ? 1 : 2)) }
             }
             return pos + d
         } }

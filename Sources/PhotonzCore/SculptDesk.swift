@@ -3,17 +3,16 @@ import Foundation
 // MARK: - What a person has in hand while sculpting
 //
 // The modelling view's Sculpt tool (K) swaps the tool bar for these: the
-// balls a creature is roughed out with, then the brushes, in groups
-// (`modeler.html`, "With every brush"). A group is one button that wears the
-// brush last used from it, as the picture's Shapes button does. The letters
-// are Blender's sculpting ones, live only while the sculpting bar is up; a
-// brush without one is a Shift and a letter away, which steps through the
-// group. Shift smooths and Option turns a brush round whichever is in hand,
+// balls a creature is roughed out with, then Brushes, which opens every
+// brush at once by its picture and name (`modeler.html`, "Every brush in one
+// click"), and the four last used, a click each. The letters are Blender's
+// sculpting ones, live only while the sculpting bar is up; a brush without
+// one is a Shift and a letter away, which steps through its group. Shift smooths and Option turns a brush round whichever is in hand,
 // so neither needs a button.
 
 public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     case balls
-    case draw, clay, clayLayers, clayStrips, inflate, horn, spikes
+    case clayLayers, clayStrips, clay, draw, inflate, horn, spikes
     case grab, grabConnected, pull
     case crease, groove, chisel, rake, opening
     case smooth, flatten, polish, trim, pinch
@@ -101,10 +100,10 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     public var detail: String {
         switch self {
         case .balls: "Drag a ball to grow the next"
-        case .draw: "Raises. \u{2325} cuts in, \u{21E7} smooths"
-        case .clay: "Fills and builds up. \u{2325} scrapes"
-        case .clayLayers: "Thick flat layers. \u{2325} digs"
-        case .clayStrips: "Thin square strips. \u{2325} digs"
+        case .draw: "Raises a smooth ridge. \u{2325} cuts in"
+        case .clay: "Fills and joins. \u{2325} scrapes"
+        case .clayLayers: "Slabs that stack. \u{2325} digs, \u{21E7} smooths"
+        case .clayStrips: "Square strips with crisp edges. \u{2325} digs"
         case .inflate: "Swells. \u{2325} shrinks"
         case .grab: "Drag moves everything in the ring"
         case .grabConnected: "Moves one lip, not the other"
@@ -133,7 +132,7 @@ public enum SculptTool: String, CaseIterable, Codable, Hashable, Sendable {
     }
 }
 
-/// One button on the sculpting bar and what it holds.
+/// Brushes that do one kind of thing, a heading in the chooser.
 public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
     case balls, build, move, carve, even, skin, mask, slice
 
@@ -142,7 +141,7 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
     public var tools: [SculptTool] {
         switch self {
         case .balls: [.balls]
-        case .build: [.draw, .clay, .clayLayers, .clayStrips, .inflate, .horn, .spikes]
+        case .build: [.clayLayers, .clayStrips, .clay, .draw, .inflate, .horn, .spikes]
         case .move: [.grab, .grabConnected, .pull]
         case .carve: [.crease, .groove, .chisel, .rake, .opening]
         case .even: [.smooth, .flatten, .polish, .trim, .pinch]
@@ -157,6 +156,13 @@ public enum SculptGroup: String, CaseIterable, Codable, Hashable, Sendable {
         guard let i = tools.firstIndex(of: tool) else { return tools[0] }
         return tools[(i + 1) % tools.count]
     }
+
+    /// The chooser's rows: two groups to a row where they fit, eight brushes
+    /// across, what builds first.
+    public static let chooserRows: [[SculptGroup]] = [[.build, .mask], [.move, .carve], [.even, .slice], [.skin]]
+    /// Every full row is this many brushes, so the arrow keys go straight up
+    /// and down.
+    public static let chooserColumns = 8
 
     /// How the keys walk it: "\u{21E7}X cycles".
     public var cycleLine: String? {
@@ -293,8 +299,11 @@ public struct SculptBrushSettings: Hashable, Codable, Sendable {
         case .scales, .pebbles, .wrinkles, .grain: SculptBrushSettings(size: 100, strength: 0.6)
         case .horn: SculptBrushSettings(size: 44, strength: 0.5)
         case .spikes: SculptBrushSettings(size: 20, strength: 0.5)
-        case .clayLayers, .clayStrips, .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
-        case .balls, .draw, .clay, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
+        // Clay is there after one stroke; Draw is a narrow ridge, not a swelling.
+        case .clayLayers, .clayStrips, .clay: SculptBrushSettings(size: 60, strength: 0.6)
+        case .draw: SculptBrushSettings(size: 30, strength: 0.8)
+        case .chisel, .rake, .polish, .trim: SculptBrushSettings(size: 60, strength: 0.5)
+        case .balls, .inflate, .flatten, .sliceLasso, .sliceLine, .sliceCurve: SculptBrushSettings()
         }
         set.falloff = tool.brush?.standardFalloff ?? .smooth
         return set
@@ -318,23 +327,32 @@ public struct SculptDesk: Hashable, Codable, Sendable {
     public var steady: Double
     /// The brush taken up when the skin is made.
     private var lastBrush: SculptTool
-    /// The brush each group's button wears: the one last used from it.
+    /// The brush last used from each group, which its letter goes back to.
     private var worn: [SculptGroup: SculptTool]
+    /// The brushes one click away on the bar, beside the button that shows
+    /// them all. They start as the ones a sculpt is roughed out with. A brush
+    /// taken from the chooser stands in for the one longest unused, in its
+    /// place: a button never moves under the hand.
+    public private(set) var spots: [SculptTool]
+    /// The spots' brushes, the last used last.
+    private var used: [SculptTool]
 
     public init() {
         tool = .balls
         kept = [:]
         mirror = true
         steady = 0
-        lastBrush = .draw
+        lastBrush = .clayLayers
         worn = [:]
+        spots = [.clayLayers, .grab, .crease, .smooth]
+        used = [.smooth, .crease, .grab, .clayLayers]
     }
 
-    /// The tool a group's button wears, and takes up when clicked.
+    /// The tool last used from a group.
     public func worn(by group: SculptGroup) -> SculptTool { worn[group] ?? group.tools[0] }
 
     /// Shift and a letter: the next tool of that letter's group. From
-    /// another group, the one its button wears first.
+    /// another group, the one last used from it first.
     public func cycled(forLetter letter: Character) -> SculptTool? {
         guard let group = SculptTool.tool(forLetter: letter)?.group else { return nil }
         return tool.group == group ? group.next(after: tool) : worn(by: group)
@@ -352,6 +370,13 @@ public struct SculptDesk: Hashable, Codable, Sendable {
         tool = next
         worn[next.group] = next
         if next.brush != nil { lastBrush = next }
+        guard next != .balls else { return }
+        if !spots.contains(next), let gone = used.first, let i = spots.firstIndex(of: gone) {
+            spots[i] = next
+            used.removeFirst()
+        }
+        used.removeAll { $0 == next }
+        used.append(next)
     }
 
     /// Make Skin: the balls put down, the last brush used taken up.

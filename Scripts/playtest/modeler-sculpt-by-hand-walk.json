@@ -262,7 +262,7 @@
   {
    "do": "describe",
    "stage": "3-skin",
-   "note": "Return: the balls are put down, the skin is clay, Draw is in hand and Properties shows Size, Strength, Falloff, Mirror and Steady"
+   "note": "Return: the balls are put down, the skin is clay, Clay Layers is in hand and Properties shows Size, Strength, Falloff, Mirror and Steady"
   },
   {
    "do": "snapshot",
@@ -295,8 +295,69 @@
    "seconds": 0.3
   },
   {
+   "do": "press",
+   "control": "Brushes"
+  },
+  {
+   "do": "wait",
+   "seconds": 1.2
+  },
+  {
+   "do": "expect",
+   "control": "Clay Strips",
+   "present": true
+  },
+  {
    "do": "key",
-   "key": "e"
+   "key": "right"
+  },
+  {
+   "do": "key",
+   "key": "escape"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "control": "Pebbles",
+   "present": false
+  },
+  {
+   "do": "press",
+   "control": "Brushes"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.8
+  },
+  {
+   "do": "expect",
+   "control": "Pebbles",
+   "present": true
+  },
+  {
+   "do": "describe",
+   "stage": "3b-brushes",
+   "note": "Brushes opens every brush at once, each by its name and a picture of its mark"
+  },
+  {
+   "do": "snapshot",
+   "name": "3b-brushes"
+  },
+  {
+   "do": "press",
+   "control": "Scales"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.4
+  },
+  {
+   "do": "expect",
+   "control": "Pebbles",
+   "present": false
   },
   {
    "do": "wait",

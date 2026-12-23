@@ -2,6 +2,14 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-23: every sculpting brush in plain sight, and clay that feels like clay (go loop)
+
+- The sculpting bar is Select, Balls, Brushes, the four last used and Done (8, was 10). Brushes opens all 28 by name, letter and a picture of the real mark (`SculptBrushChooser.swift`, `SculptSample.swift`, `SculptPicture.swift`: made on the CPU, off the main thread, from the brushes themselves, so a retuned brush shows its new mark).
+- Clay Layers is first in hand. Clay Layers, Clay Strips and Clay were retuned to stand up, keep their edges and stack; Draw is a narrow ridge. Before and after: `queue/audits/2026-12-23-brushes-before-after-strokes.png`.
+- Gotcha: a brush that lays the same on what already stands above its plane runs away into towers; lay less with height. Gotcha: `TimelineKeyRouter` offers a window's keys to the modelling view before any later key watch, so a popover over the view must be offered its keys from `ModelerController.keyDown`. It shows only with the window really shown (`"setup": {"shown": true}`).
+- Full run took 12 minutes and drew the known random miss in ModelerFuzzTests slice 6, which passed alone; logged on the CI task.
+- Next: brush size and strength with one quick drag.
+
 ## 2026-12-23: a two million triangle sculpt keeps up with the hand (go loop)
 
 - On the dragon (2,121,732 triangles, optimized build, view fitted to the head) Smooth ran 356 ms behind the pointer, 639 at the 95th; now 2 to 3 and 10 to 11. Skin brushes 624 to 33 at the 95th. Landing a stroke holds main under 1 ms (was 47); switching to Textured leaves a gap of 17 to 21 ms (was 383). Strokes come out bit for bit as before.

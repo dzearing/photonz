@@ -53,17 +53,26 @@ extension SculptBrushRun {
         // How far out in the brush's own shape, 1 at its edge.
         let round = (x * x + y * y).squareRoot(), square = max(abs(x), abs(y)) / 0.78
         func fade(_ t: Float) -> Float { stroke.falloff.weight(t) }
+        // Clay pressed on with a hard pad keeps the pad's edge, a triangle or
+        // two wide: a softer one and crossing strokes melt into each other.
+        func pad(_ t: Float, _ edge: Float) -> Float { stroke.falloff == .flat ? 1 - Self.step(edge, 1, t) : fade(t) }
         switch stroke.brush {
         case .clayLayers:
             // A slab laid on: everything under it up by the same, and what
-            // lies under its plane filled.
-            let w = fade(round)
+            // lies under its plane filled. A round pad drawn along passes
+            // over its middle for longer than over its sides: they are
+            // pressed that much harder, or the top is a dome.
+            let even = share < 1 ? 1 / max((1 - y * y).squareRoot(), 0.5) : 1
+            let w = pad(round, 0.82) * (stroke.falloff == .flat ? even : 1)
             let fill = max(0, -height * sign) * min(1, w * share * 1.5)
-            return n * (sign * (0.3 * radius * w * share + fill) * strength)
+            // Less goes on what already stands up under it, so scrubbing
+            // over one place builds a mass and not a tower.
+            let lays = max(0, 1 - max(0, height * sign) / (0.4 * radius))
+            return n * (sign * (0.42 * radius * w * share * lays + fill) * strength)
         case .clayStrips:
-            let w = fade(square)
-            let fill = max(0, -height * sign) * min(1, w * share * 4)
-            return n * (sign * (0.2 * radius * w * share + fill) * strength)
+            let w = pad(square, 0.86)
+            let fill = max(0, -height * sign) * min(1, w * share * 3)
+            return n * (sign * (0.4 * radius * w * share + fill) * strength)
         case .groove:
             let far = abs(y)
             let floor = 1 - Self.step(0.22, 0.4, far)

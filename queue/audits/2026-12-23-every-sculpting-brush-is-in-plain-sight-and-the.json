@@ -1,0 +1,115 @@
+{
+  "feature": "Every sculpting brush is in plain sight, and the first ones feel like clay",
+  "epic": "modeler-3d",
+  "task": "every-sculpting-brush-is-in-plain-sight-and-the",
+  "summary": "Sculpting now starts with Clay Layers in hand, so the first drag lays a slab of clay that keeps its edges and stacks where strokes cross. A Brushes button on the bar opens all 28 brushes at once, each by its name, its letter and a picture of the mark it really makes. You were right about Draw: the clay brushes were there, hidden behind a press and hold, and at their usual settings they all left the same faint bump.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Start with any picture open.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > Model a Solid, press K, click once in the middle of the view, then press Return. The bar has eight things on it, where it had ten.",
+      "shot": "2026-12-23-brushes-1-ready-sc.png"
+    },
+    {
+      "do": "Drag across the ball twice so the strokes cross. The second slab lies over the first and both keep their edges.",
+      "shot": "2026-12-23-brushes-2-clay-layers-sc.png"
+    },
+    {
+      "do": "Click Brushes. Every brush is there by name and picture.",
+      "shot": "2026-12-23-brushes-3-brushes-sc.png"
+    },
+    {
+      "do": "Click Clay Strips and make a few strokes side by side.",
+      "shot": "2026-12-23-brushes-4-clay-strips-sc.png"
+    },
+    {
+      "do": "Click Brushes, press the right arrow until Horn is ringed, press Return, then drag up off the ball.",
+      "shot": "2026-12-23-brushes-5-horn-sc.png"
+    },
+    {
+      "do": "Compare the same strokes with the old brushes (top) and the new (bottom).",
+      "shot": "2026-12-23-brushes-before-after-strokes.png"
+    },
+    {
+      "do": "Turn on Light in System Settings and click Brushes again.",
+      "shot": "2026-12-23-brushes-7-light-sc.png"
+    }
+  ],
+  "measured": {
+    "columns": [
+      "What",
+      "Before",
+      "After"
+    ],
+    "rows": [
+      [
+        "Clicks from starting to sculpt to a Clay Layers stroke",
+        "2, one of them a press and hold; a plain click gave Draw",
+        "0, it is in hand"
+      ],
+      [
+        "Clicks to any other brush",
+        "2, one a press and hold",
+        "2 plain clicks, or its letter"
+      ],
+      [
+        "Buttons on the sculpting bar",
+        "10",
+        "8"
+      ],
+      [
+        "Clay Layers: height of one stroke, in brush radii",
+        "0.25, sides sloping over 0.30",
+        "0.44, flat on top"
+      ],
+      [
+        "Clay Strips: height",
+        "0.15",
+        "0.37, sides climbing in 0.05"
+      ],
+      [
+        "Clay: height",
+        "0.22",
+        "0.42"
+      ],
+      [
+        "Draw: height",
+        "0.24, as wide as Clay",
+        "0.38, half as wide"
+      ]
+    ]
+  },
+  "choices": [
+    "One Brushes button and the last four used, over seven group buttons: a word on the bar says brushes exist, all of them are seen at once, and no button moves. ZBrush opens a sheet of about 180 by picture and name with recent ones on top; Blender keeps a shelf of lit marks along the bottom; Nomad keeps a column of icons with names. We took the sheet, the lit marks and the recent ones, and left out anything that takes view space all day. The mock was drawn first (modeler page, mdBrushes).",
+    "Clay Layers first, over Clay Strips and Clay, from pictures of the same strokes: Strips leaves choppy fans where a scrub turns, and Clay joins into one soft mass. Layers keeps a flat top and a readable edge and still scrubs smooth.",
+    "Draw gave up first place and is now a narrow ridge for brows, lips and veins.",
+    "Beside ZBrush: Clay Layers stands for Clay Buildup, Clay Strips for Clay Tubes, Clay for Clay. The three were set against ZBrush's own brush sheet and a buildup stroke on its sphere (sonho.fr/2022/12/26/sculpted-head.html, youtube.com/watch?v=xTp4Td05nkQ) and its maker's descriptions (help.maxon.net). Those pictures are not ours, so they are not kept here."
+  ],
+  "judge": {
+    "what": "A fresh judge saw the 28 brush pictures at twice their size, shuffled and unnamed, and matched them to the names.",
+    "score": "26 of 28; Trim and Polish were swapped, which are near twins.",
+    "shot": "2026-12-23-brushes-judge-sheet.png",
+    "note": "The four group buttons the older check asks about are gone, so the pictures were judged in their place."
+  },
+  "film": {
+    "who": "You, and anyone who opens the sculpting bar and sees just Draw.",
+    "message": "Every brush is one click away, and the first strokes build clay.",
+    "format": "One unbroken take of the real app, no titles, no music.",
+    "gaps": [
+      "The brushes are picked with the arrow keys, since a filmed pointer cannot travel into the open chooser yet.",
+      "No sound."
+    ]
+  },
+  "evaluate": [
+    "Do the first strokes feel like laying clay now, or still too smooth, too thick or too thin?",
+    "Is Clay Layers the right brush to have in hand at the start?",
+    "Can you find the brush you want from its picture without reading every name?",
+    "Are the four beside Brushes useful, or would you rather they never changed?"
+  ],
+  "rough": [
+    "I had one picture of a real ZBrush buildup stroke and its brush sheet to compare with, and no copy of the app, so the match is by eye. You know the feel of the real ones better than any picture shows.",
+    "Fine ripples from the brush stepping along show on top of Clay Strips, and faintly on Clay Layers. Real clay tubes have some too, so they were kept low, not removed.",
+    "Pictures of Trim and Polish look alike. So do the two brushes.",
+    "The open chooser covers the lower half of the view until you pick or press Escape."
+  ]
+}
