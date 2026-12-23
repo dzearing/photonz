@@ -80,6 +80,8 @@ struct SculptHide {
     /// Points found with no room for another seat: seats are only ever added,
     /// so they are not asked again at every dab.
     private var full: [Bool] = []
+    /// Points a dab laid flat, while it is at work.
+    private var lowered: [Bool] = []
     /// How fine the triangles were asked to be where each point lies: small
     /// scales need finer ones than large.
     private var fine: [Float] = []
@@ -166,31 +168,28 @@ struct SculptHide {
 
     /// The skin put down round each of `spots`, `size` big there.
     mutating func dab(_ edit: inout SculptEditMesh, _ spots: [(center: SIMD3<Float>, seed: Int, along: SIMD3<Float>)], radius: Float,
-                      falloff: SculptFalloff, size: Float, pressure: Float = 1, target: Float) {
+                      falloff: SculptFalloff, size: Float, pressure: Float = 1, target: Float,
+                      between: ((inout SculptEditMesh) -> Void)? = nil) {
         let radius = radius * over
         let margin = radius + size * 1.6
         step = target
-        for spot in spots {
+        for (i, spot) in spots.enumerated() {
+            if i > 0 { between?(&edit) }
             let near = edit.within(margin, of: spot.center, from: spot.seed)
             let fresh = near.filter { !isLaid($0) && !isTaken(edit, $0) && sculptLength(edit.positions[$0] - spot.center) < radius }
             // Flat again, so triangles are remade and faced on the surface
             // itself and never on the skin.
-            var lowered = Set<Int>()
+            var down: [Int] = []
             for p in near where !waits && isLaid(p) {
                 edit.place(p, at: rest[p])
-                lowered.insert(p)
+                lowered[p] = true
+                down.append(p)
             }
+            defer { for p in down { lowered[p] = false } }
             let before = edit.positions.count
             if !fresh.isEmpty { edit.refine(edit.withRing(fresh), detail: target, curved: true) }
             let count = edit.positions.count
-            if rest.count < count {
-                rest += [SIMD3<Float>](repeating: .zero, count: count - rest.count)
-                way += [SIMD3<Float>](repeating: .zero, count: count - way.count)
-                cover += [Float](repeating: 0, count: count - cover.count)
-                pressed += [SIMD2<Float>](repeating: .zero, count: count - pressed.count)
-                full += [Bool](repeating: false, count: count - full.count)
-                fine += [Float](repeating: .infinity, count: count - fine.count)
-            }
+            makeRoom(count)
             guard let hub = edit.deadPoint[spot.seed] ? edit.nearest(to: spot.center) : spot.seed else { continue }
             let now = edit.within(margin, of: spot.center, from: hub)
             // A point made on an edge of what is covered already is covered
@@ -206,10 +205,11 @@ struct SculptHide {
                 cover[p] = sum / n
                 pressed[p] = press / n
                 rest[p] = edit.positions[p]
-                way[p] = facing(edit, p)
+                way[p] = edit.reading { Self.facing($0, p) }
                 fine[p] = target
                 laid.append(p)
             }
+            var newly: [Int] = []
             for p in now where !isTaken(edit, p) {
                 let out = sculptLength(edit.positions[p] - spot.center) / radius
                 let w = row > 0 ? (out < 1 ? 1 : 0) : falloff.weight(max(0, out - 0.55) / 0.45)
@@ -217,11 +217,8 @@ struct SculptHide {
                 guard w > 0 || was > 0 else { continue }
                 // One that came into reach only when the others were lowered
                 // still stands raised: where it rests is known already.
-                if waits || was == 0 || p >= before || lowered.contains(p) { rest[p] = edit.positions[p] }
-                if was == 0 {
-                    laid.append(p)
-                    way[p] = facing(edit, p)
-                }
+                if waits || was == 0 || p >= before || lowered[p] { rest[p] = edit.positions[p] }
+                if was == 0 { newly.append(p) }
                 cover[p] = max(was, w)
                 if w > 0 {
                     if row > 0, out * over < 1 { inside.insert(p) }
@@ -230,6 +227,9 @@ struct SculptHide {
                     pressed[p] += SIMD2(pressure * near, near)
                 }
             }
+            laid += newly
+            let ways = edit.reading { r in sculptMap(newly.count, least: 256) { Self.facing(r, newly[$0]) } }
+            for (i, p) in newly.enumerated() { way[p] = ways[i] }
             for i in seats.indices where seats[i].cover < 1 {
                 let out = sculptLength(seats[i].at - spot.center) / radius
                 if out < 1 { seats[i].cover = max(seats[i].cover, min(1, 0.3 + falloff.weight(max(0, out - 0.55) / 0.45))) }
@@ -241,9 +241,22 @@ struct SculptHide {
             // What was lowered at the rim may rest a little out of reach:
             // left out, it would stay down as a slot along the brush's rim.
             if waits { continue }
-            for p in now { lowered.remove(p) }
-            raise(&edit, now.filter { cover[$0] > 0 } + lowered.filter { !edit.deadPoint[$0] }.sorted())
+            for p in now { lowered[p] = false }
+            raise(&edit, now.filter { cover[$0] > 0 } + down.filter { lowered[$0] && !edit.deadPoint[$0] }.sorted())
         }
+    }
+
+    /// Room for what is kept of each of `count` points. Asked for as the brush
+    /// is put down: on a million points it is most of a frame.
+    mutating func makeRoom(_ count: Int) {
+        guard rest.count < count else { return }
+        rest += [SIMD3<Float>](repeating: .zero, count: count - rest.count)
+        way += [SIMD3<Float>](repeating: .zero, count: count - way.count)
+        cover += [Float](repeating: 0, count: count - cover.count)
+        pressed += [SIMD2<Float>](repeating: .zero, count: count - pressed.count)
+        full += [Bool](repeating: false, count: count - full.count)
+        lowered += [Bool](repeating: false, count: count - lowered.count)
+        fine += [Float](repeating: .infinity, count: count - fine.count)
     }
 
     /// Raises everything laid flat so far.
@@ -274,9 +287,9 @@ struct SculptHide {
 
     /// The way a point faces, evened with its neighbours', so skin over a
     /// crease does not fan apart.
-    private func facing(_ edit: SculptEditMesh, _ p: Int) -> SIMD3<Float> {
-        var n = edit.normal(at: p) * 2
-        for q in edit.neighbours(p) { n += edit.normal(at: q) }
+    private static func facing(_ r: SculptReader, _ p: Int) -> SIMD3<Float> {
+        var n = r.normal(at: p) * 2
+        r.eachNeighbour(p) { q in n += r.normal(at: q) }
         let l = sculptLength(n)
         return l > 0 ? n / l : SIMD3(0, 1, 0)
     }
@@ -480,7 +493,11 @@ struct SculptHide {
     private func raise(_ edit: inout SculptEditMesh, _ points: [Int]) {
         guard let first = points.first else { return }
         if brush == .grain {
-            for p in points { edit.place(p, at: rest[p] + way[p] * (grain(rest[p]) * cover[p] * press(p) * edit.give(p))) }
+            let to = sculptMap(points.count) { i in
+                let p = points[i]
+                return rest[p] + way[p] * (grain(rest[p]) * cover[p] * press(p) * edit.give(p))
+            }
+            for (i, p) in points.enumerated() { edit.place(p, at: to[i]) }
             return
         }
         var lo = rest[first], hi = lo, widest: Float = 0
@@ -494,22 +511,18 @@ struct SculptHide {
         for (i, s) in seats.enumerated() where !any(s.at .< (lo - reach)) && !any(s.at .> (hi + reach)) { bins.add(i, at: s.at) }
         // The sums are the slow part, and each point's is its own.
         let near = bins
-        var heights = [Float](repeating: 0, count: points.count)
-        let runs = max(1, min(8, points.count / 2000)), each = (points.count + runs - 1) / runs
-        heights.withUnsafeMutableBufferPointer { out in
-            nonisolated(unsafe) let out = out
-            DispatchQueue.concurrentPerform(iterations: runs) { r in
-                for i in (r * each)..<min(points.count, (r + 1) * each) { out[i] = height(at: rest[points[i]], near) }
+        let to = edit.reading { r in
+            sculptMap(points.count, least: 128) { i -> SIMD3<Float>? in
+                let p = points[i]
+                // Beside skin laid before, a clean groove and not half a pebble.
+                if !isOver, !edit.skinned.isEmpty, r.anyNeighbour(p, { isTaken(edit, $0) && !edit.isClimbed($0) }) { return nil }
+                // It sinks to that groove, and is not cut off at it.
+                let sunk = rimSize > 0 ? rising(rest[p], rimSize) : 1
+                let way = row > 0 && point == 0 ? lifted(rest[p], way[p], near) : way[p]
+                return rest[p] + way * (height(at: rest[p], near) * cover[p] * press(p) * sunk * edit.give(p))
             }
         }
-        for (i, p) in points.enumerated() {
-            // Beside skin laid before, a clean groove and not half a pebble.
-            if !isOver, !edit.skinned.isEmpty, edit.neighbours(p).contains(where: { isTaken(edit, $0) && !edit.isClimbed($0) }) { continue }
-            // It sinks to that groove, and is not cut off at it.
-            let sunk = rimSize > 0 ? rising(rest[p], rimSize) : 1
-            let way = row > 0 && point == 0 ? lifted(rest[p], way[p], near) : way[p]
-            edit.place(p, at: rest[p] + way * (heights[i] * cover[p] * press(p) * sunk * edit.give(p)))
-        }
+        for (i, p) in points.enumerated() { if let to = to[i] { edit.place(p, at: to) } }
     }
 
     /// Which way a plate rises at `p` (a stud swells along the skin): whole, the way it faces, passing
@@ -707,8 +720,8 @@ struct SculptHide {
         var steps: [Int: [Int]] = [:]
         for p in laid where !edit.deadPoint[p] {
             let own = max(fine[p], target), long = own * 1.3, most = long * long
-            let isLong = edit.around[p].contains { t in
-                let tri = edit.triangles[Int(t)]
+            let isLong = edit.around.range(p).contains { k in
+                let tri = edit.triangles[Int(edit.around.list[k])]
                 let a = edit.positions[Int(tri.x)], b = edit.positions[Int(tri.y)], c = edit.positions[Int(tri.z)]
                 return max(sculptDot(b - a, b - a), sculptDot(c - b, c - b), sculptDot(a - c, a - c)) > most
             }
@@ -726,32 +739,68 @@ struct SculptHide {
 /// Things kept by the cell of space they lie in.
 struct SculptBins {
     private let cell: Float
-    private var bins: [SIMD3<Int32>: [Int32]] = [:]
+    /// The cells there are, found by a number made of where they lie, and
+    /// each cell's things in the order they came, one naming the next.
+    private var cells: [(key: SIMD3<Int32>, first: Int32, last: Int32)]
+    private var things: [(thing: Int32, next: Int32)] = []
+    private var used = 0
 
     init(_ points: [SIMD3<Float>], cell: Float) {
         self.cell = max(cell, 1e-7)
+        cells = Self.empty(max(16, points.count / 2))
+        things.reserveCapacity(points.count)
         for (i, p) in points.enumerated() { add(i, at: p) }
+    }
+
+    private static func empty(_ least: Int) -> [(key: SIMD3<Int32>, first: Int32, last: Int32)] {
+        var n = 16
+        while n < least { n *= 2 }
+        return Array(repeating: (.zero, -1, -1), count: n)
     }
 
     @inline(__always)
     private func key(_ p: SIMD3<Float>) -> SIMD3<Int32> { SIMD3<Int32>(p / cell, rounding: .down) }
 
-    mutating func add(_ i: Int, at p: SIMD3<Float>) { bins[key(p), default: []].append(Int32(i)) }
+    /// Where the cell is, or the empty place it would go.
+    @inline(__always)
+    private func place(_ k: SIMD3<Int32>) -> Int {
+        let h = UInt32(bitPattern: k.x) &* 73_856_093 ^ UInt32(bitPattern: k.y) &* 19_349_663 ^ UInt32(bitPattern: k.z) &* 83_492_791
+        var i = Int((h ^ (h >> 15)) &* 0x9e37_79b1 >> 4) & (cells.count - 1)
+        while cells[i].first >= 0, cells[i].key != k { i = (i + 1) & (cells.count - 1) }
+        return i
+    }
+
+    mutating func add(_ i: Int, at p: SIMD3<Float>) {
+        if used * 2 >= cells.count {
+            let was = cells
+            cells = Self.empty(was.count * 2)
+            for one in was where one.first >= 0 { cells[place(one.key)] = one }
+        }
+        let k = key(p), at = place(k), n = Int32(things.count)
+        things.append((Int32(i), -1))
+        if cells[at].first < 0 {
+            cells[at] = (k, n, n)
+            used += 1
+        } else {
+            things[Int(cells[at].last)].next = n
+            cells[at].last = n
+        }
+    }
 
     /// Everything in the cell `p` lies in and those round it.
     @inline(__always)
-    func each(near p: SIMD3<Float>, _ body: (Int) -> Void) {
-        let k = key(p)
-        for x in -1...1 { for y in -1...1 { for z in -1...1 {
-            guard let all = bins[k &+ SIMD3(Int32(x), Int32(y), Int32(z))] else { continue }
-            for i in all { body(Int(i)) }
-        } } }
-    }
+    func each(near p: SIMD3<Float>, _ body: (Int) -> Void) { _ = any(near: p) { body($0); return false } }
 
+    @inline(__always)
     func any(near p: SIMD3<Float>, _ test: (Int) -> Bool) -> Bool {
         let k = key(p)
         for x in -1...1 { for y in -1...1 { for z in -1...1 {
-            if let all = bins[k &+ SIMD3(Int32(x), Int32(y), Int32(z))], all.contains(where: { test(Int($0)) }) { return true }
+            var i = cells[place(k &+ SIMD3(Int32(x), Int32(y), Int32(z)))].first
+            while i >= 0 {
+                let one = things[Int(i)]
+                if test(Int(one.thing)) { return true }
+                i = one.next
+            }
         } } }
         return false
     }

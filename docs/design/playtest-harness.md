@@ -1672,6 +1672,28 @@ selection latency (numbers from 2026-09-03 in its commit).
   anyway, and rebuilding it ends someone's session.
 
 
+## Reading how a modelling gesture feels: `modelerGesture` with `measureFrames`
+
+`measureFrames: true` moves the pointer once per display refresh for `seconds`
+and logs what the view delivered: the time from frame to frame (middle, 95%,
+99%, worst, dropped), the longest gap between two moves reaching the app, and
+how long each move held the main thread. Two gestures exist only for this:
+
+- `leftDrag`, the tool in hand's own drag. With a sculpting brush in hand the
+  line goes on: how long picking up and letting go took, how long after letting
+  go the stroke landed and the longest gap between refreshes meanwhile, how
+  long dabs took to lay and to draw, how far the mark ran behind the hand, and
+  how long landing held the main thread.
+- `hover`, the pointer moved with no button down.
+
+Take such numbers on a release build with nothing else running. A rare single
+frame of 30 to 50 ms is the Mac's: a model of 6,240 triangles shows it as often
+as one of two million when the two are measured in turn, with every thread
+waiting for the window server. So measure a small model in turn with yours
+before chasing one. `Scripts/perf/pass-profile.sh <walk>` says what a long pass
+in a gesture did or waited for (its `--waits`). The speed of
+the brushes alone, with limits, is `Scripts/perf/sculpt-bench.sh`.
+
 ## A hand's pace: `seconds` on pointer steps
 
 `drag`, `move`, `click`, `pinch` and `modelerGesture` take `seconds`: how long

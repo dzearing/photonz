@@ -430,7 +430,7 @@ final class ModelerStage {
         Self.castNoShadow(pointNode)
         Self.castNoShadow(blueprintMarks)
 
-        for viewport in liveViews { viewport.place(drawings.slot[viewport.pane] ?? 0) }
+        placeViewports(drawings.slot)
     }
 
     /// A camera moved and nothing else did: each viewport takes its camera
@@ -439,13 +439,26 @@ final class ModelerStage {
     /// from where the camera stands (the marks of a line being drawn, the
     /// snap point, guides, blueprints) is drawn again whole.
     func cameraMoved() {
+        controller.lastWorked = .now
         let sized = [draftNode, pointNode, blueprintNode, blueprintMarks].contains { !$0.childNodes.isEmpty }
         if sized {
             redraw()
             return
         }
         let drawings = controller.view.drawings
-        for viewport in liveViews { viewport.place(drawings.slot[viewport.pane] ?? 0) }
+        placeViewports(drawings.slot)
+    }
+
+    /// Every viewport's camera where it stands, and each sculpt drawn for
+    /// what they can see of it.
+    private func placeViewports(_ slots: [Int: Int]) {
+        var eyes: [Int: [SculptEye]] = [:]
+        for viewport in liveViews {
+            let slot = slots[viewport.pane] ?? 0
+            viewport.place(slot)
+            eyes[slot, default: []].append(viewport.eye)
+        }
+        for drawing in sculptDrawings.values { for (slot, eyes) in eyes { drawing.reveal(to: eyes, slot: slot) } }
     }
 
     /// The size of viewport `pane` on screen, when it is.
@@ -771,7 +784,8 @@ final class ModelerStage {
     /// one shown last.
     func showSculpt(_ id: Int, _ mesh: SculptMesh, again: Bool = false) {
         if let there = sculptDrawings[id] {
-            if !there.show(mesh, again: again) { sculptsMade += 1 }
+            there.show(mesh, again: again)
+            if there.hasOutgrown { sculptsMade += 1 }
         } else if let device, let new = ModelerSculptDrawing(id: id, mesh: mesh, device: device) {
             sculptDrawings[id] = new
             sculptsMade += 1
@@ -781,15 +795,34 @@ final class ModelerStage {
     /// What a brush changed of sculpt `id`, drawn at the next refresh.
     func brushed(_ id: Int, _ change: SculptChange) {
         guard let drawing = sculptDrawings[id], !change.isEmpty else { return }
-        if !drawing.apply(change) {
-            sculptsMade += 1
-            redraw()
-        }
+        drawing.apply(change)
+        controller.lastWorked = .now
         for view in liveViews { view.needsDisplay = true }
     }
 
+    /// The sculpt `ray` meets first as they are drawn: among millions of
+    /// triangles in a tenth of a millisecond.
+    func sculpt(along ray: ModelerRay) -> (id: Int, hit: SculptHit)? {
+        sculptDrawings.compactMap { id, drawing in id == Self.newSculpt ? nil : drawing.hit(ray).map { (id: id, hit: $0) } }
+            .min { $0.hit.distance < $1.hit.distance }
+    }
+
+    /// Where `ray` meets sculpt `id` as it is drawn.
+    func hit(_ ray: ModelerRay, sculpt id: Int) -> SculptHit? { sculptDrawings[id]?.hit(ray) }
+
     /// The stroke on `id` left `mesh`, which is what is drawn already.
-    func settled(_ id: Int, _ mesh: SculptMesh) { sculptDrawings[id]?.settled(mesh) }
+    func settled(_ id: Int, _ mesh: SculptMesh) {
+        sculptDrawings[id]?.settled(mesh)
+        // Its shade on the floor is of what it was half as big ago.
+        if sculptDrawings[id]?.hasOutgrown == true { sculptsMade += 1 }
+    }
+
+    /// Several changes of a brush, drawn once.
+    func takingBrushing(_ work: () -> Void) {
+        for drawing in sculptDrawings.values { drawing.isHeld = true }
+        work()
+        for drawing in sculptDrawings.values { drawing.isHeld = false }
+    }
 
     private func drawSculpts(_ look: ModelerViewport.Look, clear: Int?, slot: Int) {
         let holder = sculptNodes[slot]
@@ -818,6 +851,7 @@ final class ModelerStage {
     private func show(_ made: ModelerViewport.Model, in holder: SCNNode, slot: Int) {
         ModelerViewport.categorize(made, slot: slot)
         if let faces = made.faces { holder.addChildNode(faces) }
+        if let shadow = made.shadow { holder.addChildNode(shadow) }
         if let depth = made.depth {
             Self.castNoShadow(depth)
             holder.addChildNode(depth)
@@ -1038,6 +1072,11 @@ final class ModelerSceneNSView: SCNView {
         controller.camera(of: pane).ray(at: point, in: bounds.size)
     }
 
+    /// Where it looks from, for what of a sculpt it can see.
+    var eye: SculptEye {
+        SculptEye(controller.camera(of: pane), size: bounds.size, scale: Double(window?.backingScaleFactor ?? 2))
+    }
+
     /// Puts this viewport's camera where its camera stands, drawing the
     /// model's drawing `slot` and what its Show rows ask for.
     func place(_ slot: Int) {
@@ -1180,7 +1219,7 @@ final class ModelerSceneNSView: SCNView {
             isSculpting = controller.sculpting.press(ray(p), camera: controller.camera(of: pane), height: Double(bounds.height),
                                                      flags: event.modifierFlags, pressure: Self.pressure(event))
             if !isSculpting {
-                orbiting = (p, event.modifierFlags.contains(.shift), controller.session.orbitPivot(along: ray(p)))
+                orbiting = (p, event.modifierFlags.contains(.shift), pivot(at: p))
             }
             return
         }
@@ -1194,7 +1233,7 @@ final class ModelerSceneNSView: SCNView {
         let tool = controller.session.tool
         if event.modifierFlags.contains(.control) || tool == .orbit || tool == .pan {
             let pan = tool == .pan || event.modifierFlags.contains(.shift)
-            orbiting = (p, pan, pan ? nil : controller.session.orbitPivot(along: ray(p)))
+            orbiting = (p, pan, pan ? nil : pivot(at: p))
             return
         }
         if tool == .zoom {
@@ -1907,7 +1946,7 @@ final class ModelerSceneNSView: SCNView {
         }
         middleIsDown = true
         let pan = event.modifierFlags.contains(.shift)
-        orbiting = (p, pan, pan ? nil : controller.session.orbitPivot(along: ray(p)))
+        orbiting = (p, pan, pan ? nil : pivot(at: p))
     }
 
     override func otherMouseDragged(with event: NSEvent) {
@@ -1922,9 +1961,19 @@ final class ModelerSceneNSView: SCNView {
     /// Centres the view on the point of the model, or the ground, at `p`.
     private func centre(at p: CGPoint) {
         controller.activate(pane)
-        guard let point = controller.session.centrePoint(along: ray(p)) else { return }
+        guard let point = controller.session.centrePoint(along: ray(p), sculpt: drawnSculpt) else { return }
         controller.centre(on: point)
         controller.moved(.pan, with: middleIsDown ? .mouse : nil)
+    }
+
+    /// What an orbit begun at `p` turns about, asked of the sculpts as they
+    /// are drawn: a fine one's every triangle is never read for it.
+    private func pivot(at p: CGPoint) -> Vec3? {
+        controller.session.orbitPivot(along: ray(p), sculpt: drawnSculpt)
+    }
+
+    private var drawnSculpt: ((ModelerRay) -> SculptHit?)? {
+        controller.stage.map { stage in { stage.sculpt(along: $0)?.hit } }
     }
 
     private func orbit(to p: CGPoint) {
@@ -1970,7 +2019,7 @@ final class ModelerSceneNSView: SCNView {
             controller.moved(.pan, with: .trackpad)
         } else {
             if began || scrollPivot == nil {
-                scrollPivot = (controller.session.orbitPivot(along: ray(p)), time)
+                scrollPivot = (pivot(at: p), time)
             } else if let kept = scrollPivot {
                 scrollPivot = (kept.pivot, time)
             }

@@ -137,6 +137,10 @@ final class ModelerController {
         for cube in cubes.compactMap(\.view) { cube.needsDisplay = true }
     }
 
+    /// When a brush, a camera or the pointer over a sculpt last did anything:
+    /// slow work nobody sees waits for a rest (`EditorState.landStroke`).
+    @ObservationIgnored var lastWorked = ContinuousClock.now
+
     // MARK: Moving around (`ModelerNavigation.swift`)
 
     /// The view cubes on screen, drawn again whenever a camera moves.
@@ -1327,6 +1331,8 @@ extension EditorState {
         pictureBarFaded = false
         modelerBarArrival = nil
         self.modeler = nil
+        modelerBodies.drawPosterNow()
+        SculptMesh.forgetBounds()
         modelBegunHere = nil
         if let made, document?.layer(id: made) != nil { selectedLayerID = made }
     }

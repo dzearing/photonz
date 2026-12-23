@@ -2,6 +2,15 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-23: a two million triangle sculpt keeps up with the hand (go loop)
+
+- On the dragon (2,121,732 triangles, optimized build, view fitted to the head) Smooth ran 356 ms behind the pointer, 639 at the 95th; now 2 to 3 and 10 to 11. Skin brushes 624 to 33 at the 95th. Landing a stroke holds main under 1 ms (was 47); switching to Textured leaves a gap of 17 to 21 ms (was 383). Strokes come out bit for bit as before.
+- How: the sculpt is drawn in clumps of 128 places (`SculptClumps`), and `SculptSight` leaves out clumps out of view or facing away and thins those under a pixel, with no cracks. The brush looks up only what it touches (`SculptFans`), the worker sends dabs as they are done, and landing work is split over passes. Design: `docs/design/modeler.md`.
+- Perf: the whole GPU cost was only about 2 ms a frame, so the lag was brush and landing work, not drawing.
+- `Scripts/perf/sculpt-bench.sh` lays every brush at its default size on a made-up 2.1M sculpt and fails when one is slow.
+- Gotcha: rare single frames of 30 to 60 ms are the Mac's. A 6,240 triangle model measured in turn with the dragon shows them too, so measure a small control beside any big one (`docs/design/playtest-harness.md`).
+- Open, both with `cutting-a-panel-and-letting-go-of-a-drag-on-a-cu`: 4 s to open the dragon in the modelling view, and 3 to 6 s before the canvas catches up after Done. Audit: `queue/audits/2026-12-23-sculpt-keeps-up.json`.
+
 ## 2026-12-22: sculpting slice 6, masks, Extract and slicing (go loop)
 
 - Mask (M) paints what no brush may move; Invert, Blur and Clear beside it. Extract lifts the masked area off as a closed shell, a part of its own in Layers. Slice (L, Shift L for the next) cuts with a lasso, a line or a curve, on both sides at once under Mirror.

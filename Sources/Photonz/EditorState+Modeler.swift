@@ -130,8 +130,8 @@ extension EditorState {
 
     /// A stroke laid on a sculpt of `layer`, one undo step. The model's file
     /// is made when something first draws, saves or renders it, and its
-    /// picture a moment after the last stroke: neither is seen while the
-    /// modelling view is up, and on a big sculpt they take a second a stroke.
+    /// picture once the modelling view has rested, or closed: neither is seen
+    /// while that is up, and on a big sculpt they take a second a stroke.
     private func landStroke(_ layer: Layer, from was: ModeledSolid, to modeled: ModeledSolid) {
         guard var model = layer.model else { return }
         var modeled = modeled
@@ -158,6 +158,10 @@ extension EditorState {
         // The picture it had stands in until its own is drawn.
         var poster: ImageRef?
         if case .image(let ref) = layer.content, let picture = store.image(for: ref) { poster = store.register(picture) }
+        canvasRests = poster != nil && modeler != nil
+        // The sculpt and its view in this pass, the panel in the next: in one
+        // they held the window 14 ms as each stroke came to rest.
+        catchUpOnTheNextPass()
         perform { doc in
             doc.updateLayer(id: layer.id) {
                 $0.model = settled
@@ -165,7 +169,21 @@ extension EditorState {
                 $0.frame = placed
             }
         }
-        if let poster { modelerBodies.drawPoster(after: .seconds(1.2)) { [weak self] in self?.drawStrokePoster(asset, as: poster, box: placed) } }
+        if let poster {
+            modelerBodies.drawPoster(after: .seconds(1.2)) { [weak self] in
+                guard let modeler = self?.modeler else { return true }
+                return modeler.lastWorked.duration(to: .now) > .seconds(3)
+            } draw: { [weak self] in
+                guard let self else { return }
+                // The canvas first: SceneKit draws one at a time, and it is
+                // what is looked at once the modelling view has closed.
+                if canvasRests {
+                    canvasRests = false
+                    rerender()
+                }
+                drawStrokePoster(asset, as: poster, box: placed)
+            }
+        }
     }
 
     /// The picture of a stroked sculpt, drawn off the main thread into the
@@ -304,6 +322,7 @@ extension EditorState {
 final class ModelerBodyMemo {
     private var kept: [(ref: UUID, body: ModelerBody)] = []
     private var poster: Task<Void, Never>?
+    private var draw: (@MainActor () -> Void)?
     private static let most = 24
 
     func body(_ ref: ModelRef) -> ModelerBody? { kept.last { $0.ref == ref.id }?.body }
@@ -316,13 +335,27 @@ final class ModelerBodyMemo {
     func forget() {
         kept = []
         poster?.cancel()
+        draw = nil
     }
 
-    func drawPoster(after wait: Duration, _ draw: @escaping @MainActor () -> Void) {
+    /// `draw`, `wait` from now or as soon after as `isResting`. SceneKit holds
+    /// one lock over every scene: a picture of millions of triangles drawn on
+    /// any thread stops the view under the hand for some frames.
+    func drawPoster(after wait: Duration, when isResting: @escaping @MainActor () -> Bool, draw: @escaping @MainActor () -> Void) {
         poster?.cancel()
+        self.draw = draw
         poster = Task { @MainActor in
             try? await Task.sleep(for: wait)
-            if !Task.isCancelled { draw() }
+            while !Task.isCancelled, !isResting() { try? await Task.sleep(for: .seconds(0.5)) }
+            if !Task.isCancelled { self.drawPosterNow() }
         }
+    }
+
+    /// The rest is over: the modelling view closed.
+    func drawPosterNow() {
+        poster?.cancel()
+        let draw = draw
+        self.draw = nil
+        draw?()
     }
 }

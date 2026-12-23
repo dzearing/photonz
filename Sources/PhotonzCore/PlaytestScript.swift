@@ -780,6 +780,8 @@ public struct PlaytestModelerGesture: Hashable, Sendable {
         /// smooth object's cage, the picked part. `by` is the points it
         /// travels; only with `measureFrames`.
         case leftDrag
+        /// The pointer moved with no button down; only with `measureFrames`.
+        case hover
     }
 
     /// What the camera must have done by the end.
@@ -7524,8 +7526,8 @@ public enum PlaytestStep: Sendable, Equatable {
                 throw f.invalid("expect", "must be one of turned, slid, closer, further, centred")
             }
             let gesture = try f.enumValue("gesture", PlaytestModelerGesture.Kind.self)
-            if gesture == .leftDrag, try f.optionalFlag("measureFrames") != true {
-                throw f.invalid("gesture", "leftDrag only measures frames (\"measureFrames\": true); use drag for the rest")
+            if gesture == .leftDrag || gesture == .hover, try f.optionalFlag("measureFrames") != true {
+                throw f.invalid("gesture", "\(gesture.rawValue) only measures frames (\"measureFrames\": true); use drag for the rest")
             }
             self = .modelerGesture(PlaytestModelerGesture(
                 kind: gesture,

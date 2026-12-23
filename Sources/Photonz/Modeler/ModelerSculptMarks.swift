@@ -104,11 +104,9 @@ extension ModelerStage {
 
     private func drawRing(_ sculpting: ModelerSculpting) {
         drawEdge(sculpting)
-        guard sculpting.isActive, !sculpting.isDrawingBalls, let ring = sculpting.ring else {
-            ringNode.isHidden = true
-            return
-        }
-        if ringNode.childNodes.isEmpty {
+        // Made as the brush is taken up, so the first move over the surface has
+        // only to put it in its place.
+        if sculpting.isActive, !sculpting.isDrawingBalls, ringNode.childNodes.isEmpty {
             for alpha in [1.0, 0.4] {
                 let side = SCNNode()
                 let run = Self.circle(at: .zero, Vec3(1, 0, 0), Vec3(0, 1, 0), 1)
@@ -119,6 +117,10 @@ extension ModelerStage {
                 ringNode.addChildNode(side)
             }
             ringNode.enumerateHierarchy { node, _ in node.castsShadow = false }
+        }
+        guard sculpting.isActive, !sculpting.isDrawingBalls, let ring = sculpting.ring else {
+            ringNode.isHidden = true
+            return
         }
         ringNode.isHidden = false
         func place(_ node: SCNNode, _ at: Vec3, _ normal: Vec3) {

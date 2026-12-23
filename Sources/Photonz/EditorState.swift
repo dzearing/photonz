@@ -468,6 +468,12 @@ final class EditorState {
     let store = ImageStore()
     /// The modelled bodies read last (`EditorState+Modeler.swift`).
     let modelerBodies = ModelerBodyMemo()
+    /// A stroke landed on a sculpt and the hand has not rested since: the
+    /// canvas, which the modelling view stands in front of, its sharp tile and
+    /// the model's thumbnails wait (`landStroke`). Drawing two million
+    /// triangles for each took every core for seconds after each stroke.
+    var canvasRests = false
+    var isCanvasResting: Bool { canvasRests && modeler != nil }
     /// The model this modelling view began: until the view closes its layer
     /// is kept on the picture as it grows (`ModelerPlacement.fitted`).
     @ObservationIgnored var modelBegunHere: UUID?
@@ -3934,6 +3940,7 @@ final class EditorState {
         movieFramesStorage?.stop()
         store.removeAll()
         modelerBodies.forget()
+        canvasRests = false
         MemoryRelief.giveBackSoon()
     }
 
@@ -6785,7 +6792,7 @@ final class EditorState {
         // moment out twice, and the first time in the edit's own pass: 2.5 to
         // 4 ms of every trim, move, blade, undo and transition made while an
         // hour long edit played (2026-11-25).
-        if clockDrawsTheNextMoment { return }
+        if clockDrawsTheNextMoment || isCanvasResting { return }
         submit(document)
     }
 
@@ -7080,6 +7087,7 @@ final class EditorState {
     private func refreshCrispTile(showing preview: PhotonzDocument? = nil,
                                   displayed: PhotonzDocument? = nil,
                                   withTheNextFrame: Bool = false) {
+        guard !isCanvasResting else { return }
         crispTileTask?.cancel()
         crispTileTask = nil
         // A playing frame's tile is held like a landing stroke's: up until the

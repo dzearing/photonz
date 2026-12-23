@@ -199,6 +199,112 @@ struct ModelerSculptDrawingTests {
         #expect(bare > 240 && through > 200, "the balls do not show through the skin: \(through) of \(bare)")
     }
 
+    /// The camera `photograph` looks through, as the clumps are asked about it.
+    static let front: SculptEye = {
+        // 0.6 metres from the middle of the view to its top, from 3 metres off.
+        let half = 0.6, view = 40.0
+        let camera = ModelerCamera(target: Vec3(0, 0.3, 0), yaw: 0, pitch: 0, distance: half / tan(view * .pi / 360), fieldOfView: view, parallel: true)
+        return SculptEye(camera, size: CGSize(width: 160, height: 160), scale: 1)
+    }()
+
+    /// A finely made ball, enough triangles that it is worth reducing.
+    static let fine: SculptMesh = {
+        var m = SculptMesh()
+        let rings = 128, around = 256
+        func on(_ i: Int, _ j: Int) -> SIMD3<Float> {
+            let a = Float.pi * Float(i) / Float(rings), b = 2 * Float.pi * Float(j) / Float(around)
+            return SIMD3(0.3 * sin(a) * sin(b), 0.3 + 0.3 * cos(a), 0.3 * sin(a) * cos(b))
+        }
+        func at(_ i: Int, _ j: Int) -> UInt32 { i == 0 ? 0 : i == rings ? UInt32(1 + (rings - 1) * around) : UInt32(1 + (i - 1) * around + j % around) }
+        m.positions = [on(0, 0)] + (1..<rings).flatMap { i in (0..<around).map { on(i, $0) } } + [on(rings, 0)]
+        for i in 0..<rings {
+            for j in 0..<around {
+                if i > 0 { m.triangles.append(SIMD3(at(i, j), at(i + 1, j), at(i, j + 1))) }
+                if i < rings - 1 { m.triangles.append(SIMD3(at(i, j + 1), at(i + 1, j), at(i + 1, j + 1))) }
+            }
+        }
+        return m
+    }()
+
+    static func photographed(_ made: ModelerViewport.Model) throws -> [UInt8] {
+        let scene = SCNScene()
+        for node in [made.faces, made.depth, made.edges].compactMap({ $0 }) { scene.rootNode.addChildNode(node) }
+        return try shot(scene)
+    }
+
+    @Test("Drawn for the eye that looks at it, it is the same picture from fewer triangles", arguments: [ModelerDisplay.shaded, .textured])
+    func revealed(display: ModelerDisplay) throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), mesh = Self.fine
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: mesh, device: device))
+        drawing.waitForLevels()
+        let made = drawing.nodes(look: Self.look(display))
+        let whole = try Self.photographed(made), all = drawing.drawnTriangles()
+        #expect(all >= mesh.triangles.count)
+        drawing.reveal(to: [Self.front], slot: 0)
+        #expect(drawing.drawnTriangles() < all * 3 / 4, "\(drawing.drawnTriangles()) of \(all)")
+        let seen = try Self.photographed(made)
+        #expect(Self.differing(whole, seen, by: 6) < 12, "\(Self.differing(whole, seen, by: 6)) pixels differ")
+        // From the other side, and far off: what was left out is drawn, with
+        // far fewer triangles.
+        var behind = ModelerCamera(target: Vec3(0, 0.3, 0), yaw: .pi, pitch: 0, distance: 1.65, parallel: true)
+        behind.fieldOfView = 40
+        drawing.reveal(to: [SculptEye(behind, size: CGSize(width: 160, height: 160), scale: 0.1)], slot: 0)
+        #expect(drawing.drawnTriangles() < all / 6, "\(drawing.drawnTriangles()) of \(all)")
+        #expect(try Self.photographed(made) != seen, "the near side is still drawn")
+    }
+
+    @Test("Wireframe and the clear skin draw the far side too, whoever looks")
+    func seeThroughIsWhole() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), mesh = Self.fine
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: mesh, device: device))
+        drawing.waitForLevels()
+        for (display, style) in [(ModelerDisplay.wireframe, ModelerSculptDrawing.Style.model), (.shaded, .skin)] {
+            _ = drawing.nodes(look: Self.look(display), style: style)
+            drawing.reveal(to: [Self.front], slot: 0)
+            #expect(drawing.drawnTriangles() >= mesh.triangles.count)
+        }
+    }
+
+    @Test("A brush at work on a sculpt drawn for one eye draws what the sculpt it leaves draws whole")
+    func brushedWhileRevealed() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), start = Self.fine
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: start, device: device))
+        let made = drawing.nodes(look: Self.look(.shaded))
+        drawing.reveal(to: [Self.front], slot: 0)
+        let before = try Self.photographed(made)
+        let live = SculptLive(start, detail: 0.008)
+        for brush in [SculptBrush.draw, .scales, .snakeHook] {
+            var stroke = SculptStroke(brush: brush, path: [], radius: 0.05, strength: 1, symmetry: .x)
+            // Broad scales: a few thousand triangles, not a hundred thousand.
+            if brush.isSkin { stroke.shape.size = 0.05 }
+            let on = try #require(live.hit(ModelerRay(origin: Vec3(0.1, 0.3, 2), direction: Vec3(0, 0, -1))))
+            try live.begin(stroke, at: on.point)
+            for k in 1...4 {
+                live.move(to: on.point + Vec3(0.012 * Double(k), 0.01 * Double(k), brush.drags ? 0.02 * Double(k) : 0))
+                drawing.apply(live.takeChanges())
+            }
+            _ = try live.end()
+            drawing.apply(live.takeChanges())
+            let ray = ModelerRay(origin: Vec3(0.12, 0.33, 2), direction: Vec3(0, 0, -1))
+            #expect(drawing.hit(ray)?.distance == live.mesh.hit(ray)?.distance)
+        }
+        let after = try Self.photographed(made)
+        let fresh = try Self.picture(#require(ModelerSculptDrawing(id: 1, mesh: live.mesh, device: device)), .shaded)
+        #expect(Self.differing(before, after) > 60, "the strokes do not show")
+        #expect(Self.differing(after, fresh) < 40, "\(Self.differing(after, fresh)) pixels are not the sculpt's")
+    }
+
+    @Test("Its shadow is cast by all of it, however little of it is drawn")
+    func shadowIsWhole() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), mesh = Self.fine
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: mesh, device: device))
+        let made = drawing.nodes(look: Self.look(.shaded))
+        drawing.reveal(to: [Self.front], slot: 0)
+        let caster = try #require(made.shadow?.geometry?.elements.first)
+        #expect(caster.primitiveCount >= mesh.triangles.count)
+        #expect(made.shadow?.castsShadow == true && made.faces?.castsShadow == false)
+    }
+
     @Test("A model promised is made once, when it is first asked for or soon after")
     func promises() async throws {
         let store = ImageStore()
@@ -218,5 +324,39 @@ struct ModelerSculptDrawingTests {
         private var n = 0
         var count: Int { lock.withLock { n } }
         func add() { lock.withLock { n += 1 } }
+    }
+
+    @Test("An eye that has gone in through the skin sees the inside of it")
+    func fromInside() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), mesh = Self.fine
+        let drawing = try #require(ModelerSculptDrawing(id: 1, mesh: mesh, device: device))
+        _ = drawing.nodes(look: Self.look(.shaded))
+        func eye(_ far: Double) -> SculptEye {
+            SculptEye(ModelerCamera(target: Vec3(0, 0.3, 0), yaw: 0, pitch: 0, distance: far, fieldOfView: 40), size: CGSize(width: 160, height: 160), scale: 1)
+        }
+        drawing.reveal(to: [eye(0.1)], slot: 0)
+        #expect(drawing.drawnTriangles() > 1_000, "\(drawing.drawnTriangles()) triangles of the wall in front of it")
+        drawing.reveal(to: [eye(2)], slot: 0)
+        #expect(drawing.drawnTriangles() < mesh.triangles.count * 3 / 4)
+    }
+
+    @Test("Changes taken in together are drawn as they are one after another")
+    func together() throws {
+        let device = try #require(MTLCreateSystemDefaultDevice()), mesh = Self.fine
+        let live = SculptLive(mesh, detail: 0.01)
+        let each = try #require(ModelerSculptDrawing(id: 1, mesh: mesh, device: device))
+        let held = try #require(ModelerSculptDrawing(id: 1, mesh: mesh, device: device))
+        let a = each.nodes(look: Self.look(.shaded)), b = held.nodes(look: Self.look(.shaded))
+        for d in [each, held] { d.reveal(to: [Self.front], slot: 0) }
+        try live.begin(SculptStroke(brush: .draw, path: [], radius: 0.08, strength: 1), at: Vec3(0, 0.3, 0.3))
+        held.isHeld = true
+        for k in 1...6 {
+            live.move(to: Vec3(0.02 * Double(k), 0.3, 0.29))
+            let change = live.takeChanges()
+            each.apply(change)
+            held.apply(change)
+        }
+        held.isHeld = false
+        #expect(try Self.differing(Self.photographed(a), Self.photographed(b), by: 2) == 0)
     }
 }

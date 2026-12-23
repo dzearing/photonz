@@ -94,7 +94,7 @@ for p in passes:
 # Edit kind -> pass position -> passes.
 kinds = collections.defaultdict(lambda: collections.defaultdict(list))
 for label, ps in by_edit.items():
-    kind = label.split(" ", 1)[1]
+    kind = label.split(" ", 1)[-1]
     if match and match not in kind:
         continue
     ps.sort(key=lambda p: p["start"])

@@ -49,12 +49,18 @@ final class ModelerSculpting {
         private let lock = NSLock()
         private var events: [SculptWorker.Event] = []
         func put(_ event: SculptWorker.Event) { lock.withLock { events.append(event) } }
+        /// The dabs said so far, or what a stroke came to when that is next:
+        /// a stroke that lands rebuilds the panels, and is never in one pass
+        /// with drawing its last dab.
         func take() -> [SculptWorker.Event] {
             lock.withLock {
-                defer { events = [] }
-                return events
+                let dabs = events.prefix { if case .progress = $0 { true } else { false } }
+                let next = dabs.isEmpty ? events.prefix(1) : dabs
+                events.removeFirst(next.count)
+                return Array(next)
             }
         }
+        var isEmpty: Bool { lock.withLock { events.isEmpty } }
     }
 
     /// Strokes let go of that have not landed yet.
@@ -77,6 +83,8 @@ final class ModelerSculpting {
     struct Pace {
         var laid: [Double] = []
         var applied: [Double] = []
+        /// From a move of the hand to its mark handed to the screen.
+        var behind: [Double] = []
         var landed = 0.0
         var triangles = 0
     }
@@ -96,16 +104,23 @@ final class ModelerSculpting {
     }
 
     #if PHOTONZ_PLAYTEST
+    private func ms(_ all: [Double]) -> String {
+        let s = all.sorted()
+        guard let most = s.last else { return "none" }
+        return String(format: "median %.1f, 95%% %.1f, slowest %.1f, of %d", s[s.count / 2], s[min(s.count - 1, s.count * 95 / 100)], most, s.count)
+    }
+
+    var isLanding: Bool { landing > 0 }
+    /// The last stroke's own numbers, milliseconds.
+    var paceText: String {
+        "laying \(ms(pace.laid)); drawing it \(ms(pace.applied)); the mark behind the hand \(ms(pace.behind)); landing held the main thread \(String(format: "%.1f", pace.landed))"
+    }
+
     /// What a scripted walk reads after each step.
     var report: [String: Any] {
-        func ms(_ all: [Double]) -> String {
-            let s = all.sorted()
-            guard let most = s.last else { return "none" }
-            return String(format: "median %.1f, slowest %.1f, of %d", s[s.count / 2], most, s.count)
-        }
         return ["tool": desk.tool.rawValue, "balls": sketch.skeleton.balls.count, "pickedBall": sketch.picked ?? -1,
                 "sculpt": sculptID ?? -1, "triangles": sculpt?.mesh.triangles.count ?? 0, "strokes": sculpt?.strokes ?? 0,
-                "framesMS": ms(ModelerFrameClock.shared.take()), "layingMS": ms(pace.laid), "drawingMS": ms(pace.applied), "landedMS": (pace.landed * 10).rounded() / 10]
+                "framesMS": ms(ModelerFrameClock.shared.take()), "layingMS": ms(pace.laid), "drawingMS": ms(pace.applied), "behindMS": ms(pace.behind), "landing": landing, "landedMS": (pace.landed * 10).rounded() / 10]
     }
     #endif
 
@@ -114,6 +129,16 @@ final class ModelerSculpting {
     var isSlicing: Bool { isActive && desk.tool.slices }
     var isBrushing: Bool { drag == .stroke }
     private var body: ModelerBody { controller.session.body }
+    /// Where `ray` meets the sculpt in hand, and the sculpt it meets first:
+    /// asked of what is drawn, which finds its place at once however fine the
+    /// sculpt is.
+    private func hit(_ ray: ModelerRay) -> SculptHit? {
+        guard let id = sculptID, let stage = controller.stage else { return sculpt?.mesh.hit(ray) }
+        return stage.hit(ray, sculpt: id)
+    }
+    private func first(_ ray: ModelerRay) -> (id: Int, hit: SculptHit)? {
+        controller.stage.map { $0.sculpt(along: ray) } ?? body.sculpt(along: ray)
+    }
     var sculpt: ModelerSculpt? { sculptID.flatMap { body.sculpts?[$0] } }
 
     /// The cut being drawn (`ModelerPickMarks` draws it).
@@ -287,7 +312,7 @@ final class ModelerSculpting {
         landing = 0
         let worker = worker ?? SculptWorker { [weak self, inbox] event in
             inbox.put(event)
-            DispatchQueue.main.async { MainActor.assumeIsolated { self?.hearAll() } }
+            DispatchQueue.main.async { MainActor.assumeIsolated { self?.hearSoon() } }
         }
         self.worker = worker
         generation += 1
@@ -298,7 +323,40 @@ final class ModelerSculpting {
 
     // MARK: What the worker says
 
-    private func hearAll() { for event in inbox.take() { hear(event) } }
+    /// When it was last heard, and whether it is about to be again.
+    private var heardAt: UInt64 = 0
+    private var isHearing = false
+    /// No more often than a display can show: every dab makes up what is
+    /// drawn, and a frame may still be reading the last few.
+    private static let between: UInt64 = 6_000_000
+
+    private func hearSoon() {
+        guard !isHearing else { return }
+        let now = DispatchTime.now().uptimeNanoseconds, next = heardAt + Self.between
+        guard now < next else { return hearNext() }
+        isHearing = true
+        DispatchQueue.main.asyncAfter(deadline: DispatchTime(uptimeNanoseconds: next)) { [weak self] in
+            MainActor.assumeIsolated {
+                self?.isHearing = false
+                self?.hearNext()
+            }
+        }
+    }
+
+    private func hearNext() {
+        hearSome()
+        if !inbox.isEmpty { hearSoon() }
+    }
+
+    private func hearAll() { while !inbox.isEmpty { hearSome() } }
+
+    private func hearSome() {
+        let events = inbox.take()
+        guard !events.isEmpty else { return }
+        heardAt = DispatchTime.now().uptimeNanoseconds
+        guard let stage = controller.stage else { return events.forEach(hear) }
+        stage.takingBrushing { events.forEach(hear) }
+    }
 
     /// Lands a stroke let go of but still being laid, before anything that
     /// would leave it behind: another tool, another part, an undo, Done.
@@ -321,7 +379,9 @@ final class ModelerSculpting {
             controller.stage?.drawSculpting()
             if p.milliseconds > 0 {
                 pace.laid.append(p.milliseconds)
-                pace.applied.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)
+                let now = DispatchTime.now().uptimeNanoseconds
+                pace.applied.append(Double(now - start) / 1e6)
+                if p.sent > 0, now > p.sent { pace.behind.append(Double(now - p.sent) / 1e6) }
             }
         case .landed(let mesh, let g, let mostlyGone):
             guard g == generation, let open else { return }
@@ -359,13 +419,14 @@ final class ModelerSculpting {
     /// The pointer moved with no button down.
     func hover(_ ray: ModelerRay, camera: ModelerCamera, height: Double) {
         seen = (ray, camera, height)
+        controller.lastWorked = .now
         if isDrawingBalls {
             let next = sketch.hit(ray, eye: eye(camera, height: height))
             guard next != hover else { return }
             hover = next
         } else {
             // A slice is drawn over the view, with no ring on the surface.
-            guard !isSlicing, let hit = sculpt?.mesh.hit(ray) else {
+            guard !isSlicing, let hit = hit(ray) else {
                 guard ring != nil else { return }
                 ring = nil
                 controller.stage?.drawSculpting()
@@ -417,12 +478,12 @@ final class ModelerSculpting {
                             _ pressure: Double) -> Bool {
         // Another sculpt nearer than the one in hand is taken up instead.
         // An eye standing out of the face is not: its lids are the face's.
-        if desk.tool != .opening || sculptID == nil, let under = body.sculpt(along: ray), under.id != sculptID {
+        if desk.tool != .opening || sculptID == nil, let under = first(ray), under.id != sculptID {
             finish()
             sculptID = under.id
             openForBrushing()
         }
-        guard let hit = sculpt?.mesh.hit(ray) else {
+        guard let hit = hit(ray) else {
             if let part = controller.sculptPartUnder(ray) {
                 controller.enter(part)
                 return pressBrush(ray, camera, height, flags, pressure)
@@ -503,6 +564,11 @@ final class ModelerSculpting {
         switch drag {
         case .stroke:
             edge = []
+            // One let go of before it may still be on its way: that is kept.
+            if landing > 0 {
+                worker?.wait()
+                hearAll()
+            }
             openForBrushing(again: true)
         case .balls:
             sketch.cancel()

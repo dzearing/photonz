@@ -29,8 +29,93 @@ func sphere(rings: Int, radius: Float = 0.2, at c: SIMD3<Float> = SIMD3(0, 0.25,
 func ms(_ w: () throws -> Void) rethrows -> Double {
     let t0 = DispatchTime.now().uptimeNanoseconds; try w(); return Double(DispatchTime.now().uptimeNanoseconds - t0) / 1e6
 }
+/// A closed sculpt of the size and fineness of a finished dragon, made up:
+/// 2.1 million triangles, half a millimetre apart on the side brushed and
+/// coarser behind, lumpy, with skin over the lumps.
+func finished() -> SculptMesh {
+    var m = sphere(rings: 727, radius: 1, at: .zero)
+    for i in m.positions.indices {
+        // Seen from a point inside the ball, off toward its back, so the
+        // front is crowded together.
+        let from = m.positions[i] + SIMD3(0, 0, 0.8), n = from / sculptLength(from)
+        let lump = 1 + 0.05 * sin(n.x * 9) * sin(n.y * 8) + 0.003 * sin(n.x * 160) * sin(n.y * 150)
+        m.positions[i] = n * (0.22 * lump) + SIMD3(0, 0.4, 0)
+    }
+    return m
+}
+
+/// What a person's stroke costs, move by move, as the view asks for it: the
+/// ray, the dabs, and what changed handed out. The limits are what keeps the
+/// mark within two frames of the hand (95% of moves in one frame, 16.7 ms).
+func live() throws -> [String] {
+    var over: [String] = []
+    func limit(_ what: String, _ ms: Double, _ most: Double) {
+        print("  \(what) \(String(format: "%.1f", ms)) ms (at most \(most))\(ms > most ? "  OVER" : "")")
+        if ms > most { over.append("\(what): \(String(format: "%.1f", ms)) ms, at most \(most)") }
+    }
+    let mesh = finished()
+    var held: SculptLive?
+    print("\(mesh.triangles.count) triangles, no holes \(mesh.hasNoHoles)")
+    limit("opening it", ms { held = SculptLive(mesh, detail: 0.004) }, 300)
+    func ray(_ x: Double, _ y: Double) -> ModelerRay { ModelerRay(origin: Vec3(x, y, 2), direction: Vec3(0, 0, -1)) }
+    if let held { limit("a hover's ray", ms { for k in 0..<50 { _ = held.hit(ray(-0.1 + 0.004 * Double(k), 0.4)) } } / 50, 1) }
+    // The sizes brushes start at, the view fitted to a head.
+    let brushes: [(SculptBrush, Double)] = [(.smooth, 0.017), (.draw, 0.0085), (.clayLayers, 0.01275), (.inflate, 0.0085), (.crease, 0.0077),
+                                            (.grab, 0.0234), (.scales, 0.02125), (.pebbles, 0.02125), (.wrinkles, 0.02125), (.grain, 0.02125)]
+    for (b, r) in brushes {
+        let live = SculptLive(mesh, detail: 0.004)
+        var s = SculptStroke(brush: b, path: [], radius: r, strength: 0.5, symmetry: .x)
+        if b.isSkin { s.shape.size = SculptHide.size(b, radius: r) }
+        s.detail = b.isSkin ? s.target(detail: 0.004) : min(0.004, r / b.fineness)
+        guard let on = live.hit(ray(0.02, 0.36)) else { throw SculptError("missed") }
+        try live.begin(s, at: on.point)
+        var moves: [Double] = []
+        for k in 1...60 {
+            let t = Double(k)
+            moves.append(ms {
+                let to = live.hit(ray(0.02 + 0.0014 * t, 0.36 + 0.0014 * t))?.point ?? on.point
+                live.move(to: b.drags ? on.point + Vec3(0.0004 * t, 0, 0.0006 * t) : to)
+                _ = live.takeChanges()
+            })
+        }
+        let lift = try ms { _ = try live.end(); _ = live.takeChanges() }
+        moves.sort()
+        print("\(b.rawValue), \(String(format: "%.1f", r * 1_000)) mm: middle \(String(format: "%.1f", moves[30])) ms, \(live.triangleCount - mesh.triangles.count) triangles more")
+        limit("95% of its moves", moves[56], 16.7)
+        limit("its slowest move", moves[59], 33)
+        limit("letting go", lift, b.isSkin ? 300 : 50)
+        if b == .scales || b == .draw {
+            let q = live.mesh.quality
+            print("  closed \(q.closed), smallest corner \(String(format: "%.1f", q.smallestAngle)) degrees")
+            if !q.closed { over.append("\(b.rawValue) left it open") }
+        }
+    }
+    // What there is to draw of it.
+    let clumps = SculptClumps(mesh)
+    let levels = SculptLevels(clumps, triangles: mesh.triangles, positions: mesh.positions)
+    for (name, far) in [("a head filling the view", Float(0.5)), ("all of it small", 6)] {
+        let eye = SculptEye(looking: SIMD3(0, 0, -1), at: SIMD3(0, 0.4, 0.22), far: far)
+        var sight = clumps.sight(from: [eye], seesBacks: false, loose: 0.0003, levels: levels)
+        limit("choosing what to draw, \(name)", ms { sight = clumps.sight(from: [eye], seesBacks: false, loose: 0.0003, levels: levels, roomy: true) }, 3)
+        print("  \(sight.triangles / 1_000) thousand triangles in sight, reduced \(!sight.levels.isEmpty)")
+    }
+    return over
+}
+
 @main struct Bench {
     static func main() throws {
+        let over = try live()
+        if CommandLine.arguments.contains("--all") { try whole() }
+        guard over.isEmpty else {
+            print("\nSculpting no longer keeps up:")
+            over.forEach { print("  \($0)") }
+            exit(1)
+        }
+        print("\nSculpting keeps up.")
+    }
+
+    /// Whole operations on 500,000 triangles.
+    static func whole() throws {
         let input = sphere(rings: 354)
         let detail = (4 * Double.pi * 0.04 * 2.3 / 500_000).squareRoot()
         let flat = input.triangles.flatMap { [$0.x, $0.y, $0.z] }

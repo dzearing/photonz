@@ -1,0 +1,176 @@
+{
+  "feature": "Sculpting a two million triangle model keeps up with the hand",
+  "epic": "modeler-3d",
+  "task": "sculpting-a-two-million-triangle-model-keeps-up",
+  "summary": "Brushes now follow the pointer on a finished, detailed sculpt, in Shaded and Textured, and switching to Textured no longer stalls the view. On your dragon, Smooth used to run up to two thirds of a second behind the hand; it is now about one refresh behind. The marks a brush leaves are exactly the same as before.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Measured on your dragon (round p133, 2,121,732 triangles) in the modelling view of an optimized build, view fitted to the head, default brush sizes, pointer moved 120 times a second. How far the brush runs behind the pointer, middle / 95% / worst, before and then after: Smooth 356 / 639 / 667 ms, now 2 to 3 / 11 / 32. Draw 9 / 15 / 30, now 3 / 6 / 10. Clay 6 / 8 / 29, now 3 / 5 / 9. Grab 24 / 84 / 152, now 9 / 16 / 31. Scales 283 / 624 / 671, now 2 / 33 / 82. Grain 18 / 169 / 177, now 1 / 21 / 34. Smooth in Textured 404 / 764 / 824, now 3 to 6 / 11 / 27. Landing a Smooth stroke: 825 ms, now 27. Switching to Textured: a 383 ms stall, now 17 to 21. Two private films on the Reels page, for you, to see the ring trail the hand and then stay with it: 'Smooth on the dragon, before' and 'Smooth on the dragon, after'. The pictures below are of a made-up sculpt of the same size, since the dragon stays private.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Open the dragon, choose Layer > Model a Solid, and wait about 4 seconds for the view to open.",
+      "shot": "2026-12-23-sculpt-keeps-up-1-open-sc.png"
+    },
+    {
+      "do": "Click Study in the row above the view, press K, choose Smooth, and stroke quickly across the head.",
+      "shot": "2026-12-23-sculpt-keeps-up-2-smooth-sc.png"
+    },
+    {
+      "do": "Choose Scales from the skin brushes and lay a patch.",
+      "shot": "2026-12-23-sculpt-keeps-up-3-scales-sc.png"
+    },
+    {
+      "do": "Choose Textured from the Shaded menu, then turn the view and stroke with Draw.",
+      "shot": "2026-12-23-sculpt-keeps-up-4-textured-sc.png"
+    },
+    {
+      "do": "Hold the middle button and drag to turn the whole model: it stays fluid, with no change in detail as it stops.",
+      "shot": "2026-12-23-sculpt-keeps-up-5-turned-sc.png"
+    },
+    {
+      "do": "Compare the same view drawn in full (left) and with only what shows (middle). The right side marks every pixel that differs.",
+      "shot": "2026-12-23-sculpt-keeps-up-full-and-reduced.png"
+    },
+    {
+      "do": "Click Done. The picture on the canvas catches up a few seconds later.",
+      "shot": "2026-12-23-sculpt-keeps-up-6-canvas-sc.png"
+    }
+  ],
+  "measured": {
+    "columns": [
+      "What",
+      "Before",
+      "After"
+    ],
+    "rows": [
+      [
+        "Smooth: brush behind the pointer (middle / 95% / worst)",
+        "356 / 639 / 667 ms",
+        "2 to 3 / 10 to 11 / 25 to 32 ms"
+      ],
+      [
+        "Draw: same",
+        "9 / 15 / 30 ms",
+        "3 / 6 / 10 ms"
+      ],
+      [
+        "Clay: same",
+        "6 / 8 / 29 ms",
+        "2 to 3 / 5 to 6 / 9 ms"
+      ],
+      [
+        "Grab: same",
+        "24 / 84 / 152 ms",
+        "9 / 16 / 31 ms"
+      ],
+      [
+        "Crease: same",
+        "not measured",
+        "3 / 5 / 15 ms"
+      ],
+      [
+        "Scales: same",
+        "283 / 624 / 671 ms",
+        "2 / 33 / 82 ms"
+      ],
+      [
+        "Pebbles: same",
+        "not measured",
+        "1 / 33 / 52 ms"
+      ],
+      [
+        "Wrinkles: same",
+        "not measured",
+        "2 / 21 / 38 ms"
+      ],
+      [
+        "Grain: same",
+        "18 / 169 / 177 ms",
+        "1 / 21 / 34 ms"
+      ],
+      [
+        "Smooth in Textured: same",
+        "404 / 764 / 824 ms",
+        "3 to 6 / 11 / 27 ms"
+      ],
+      [
+        "Scales in Textured: same",
+        "585 / 1256 / 1315 ms",
+        "1 to 2 / 33 / 72 ms"
+      ],
+      [
+        "Smooth: time to land after letting go",
+        "825 ms",
+        "27 ms"
+      ],
+      [
+        "Scales: time to land after letting go",
+        "1300 ms",
+        "67 ms"
+      ],
+      [
+        "Worst single frame during a stroke",
+        "10 to 48 ms",
+        "10 to 24 ms mostly; single frames of 30, 33, 35, 37 and 44 ms in 5 of 26 strokes"
+      ],
+      [
+        "Landing a stroke holds the app for",
+        "47 ms",
+        "under 1 ms, then panels in passes of 14 ms or less"
+      ],
+      [
+        "Longest gap between refreshes after letting go",
+        "63 to 78 ms",
+        "18 to 34 ms in 25 of 26 strokes, 42 ms once (Scales in Textured)"
+      ],
+      [
+        "Frames during a stroke, 95%",
+        "9 to 10 ms",
+        "9 to 10 ms, every brush"
+      ],
+      [
+        "Hover: longest one move holds the app",
+        "11.2 ms",
+        "0.8 ms"
+      ],
+      [
+        "Orbit, pan, zoom: frames, 95%",
+        "8.5 to 10.2 ms",
+        "8.6 to 10.2 ms (already fluid before)"
+      ],
+      [
+        "Switching to Textured: longest gap",
+        "383 ms",
+        "17 to 21 ms"
+      ],
+      [
+        "Worst single frame while zooming",
+        "13 ms",
+        "10 to 50 ms, the Mac's (see the note)"
+      ],
+      [
+        "Orbit: one move holds the app, 95% / worst",
+        "0.2 / 0.8 ms",
+        "2.4 to 6.4 / 3.6 to 8.8 ms: the app now picks what to draw"
+      ]
+    ],
+    "note": "Single frames of 30 to 60 ms still turn up now and then, before and after. They are the Mac's: a model of 6,240 triangles, measured in turn with the dragon, shows them too (one gesture in 20 against two in 20), with every thread waiting for the window server. The gap of exactly 34 ms after letting go is the screen slowing its refresh once nothing moves: a trace of seven strokes shows no pass of the app over 14 ms.",
+    "again": "Scripts/perf/sculpt-bench.sh lays every brush at its default size on a made-up sculpt of 2.1 million triangles and fails when one is slow. A modelerGesture step with measureFrames measures it in the window."
+  },
+  "films": [
+    "Reels page, private: Smooth on the dragon, before",
+    "Reels page, private: Smooth on the dragon, after"
+  ],
+  "evaluate": [
+    "Does Smooth now feel attached to the pointer, at the sizes and speeds you really use?",
+    "Do the skin brushes keep up well enough? A patch of scales is worked out a little at a time, up to 80 ms behind at worst.",
+    "With Textured on, does turning and brushing feel the same as in Shaded?",
+    "Do you ever see detail pop in, or a gap, as the view turns or stops?"
+  ],
+  "rough": [
+    "The bar was no frame over 33 ms and no gap over 33 ms on letting go. 95% of frames are well inside it, but a single frame of 35 to 50 ms still turns up in a few strokes and zooms, and one Textured stroke left a 42 ms gap. A tiny model measured in turn shows single long frames too, so they look like the Mac's.",
+    "Scales and Pebbles run about 33 ms behind at the 95% mark, and up to 82 and 52 at worst, while a heavy patch is worked out. The view keeps drawing meanwhile.",
+    "Opening the dragon in the modelling view still takes 4 seconds, as before. It is with the task about opening heavy models: cutting-a-panel-and-letting-go-of-a-drag-on-a-cu.",
+    "After Done, the canvas shows the old picture for 3 to 6 seconds on a model this heavy, as before. Same task.",
+    "If a thin wing is dented until its front pokes out through its back, only the edges of that poke show from behind. Before, all of it showed in blue."
+  ]
+}

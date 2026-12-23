@@ -74,16 +74,17 @@ struct ModelerGestureMeasureTests {
         #expect(!plain.measureFrames)
     }
 
-    @Test("A left drag, a cage point's, is only ever a measured one")
-    func leftDrag() throws {
+    @Test("A left drag, a cage point's, and a hover are only ever measured ones",
+          arguments: [PlaytestModelerGesture.Kind.leftDrag, .hover])
+    func onlyMeasured(kind: PlaytestModelerGesture.Kind) throws {
         func script(_ more: String) -> Data {
-            Data("{ \"steps\": [ { \"do\": \"modelerGesture\", \"gesture\": \"leftDrag\", \"at\": [10, 10], \"by\": [60, 0]\(more) } ] }".utf8)
+            Data("{ \"steps\": [ { \"do\": \"modelerGesture\", \"gesture\": \"\(kind.rawValue)\", \"at\": [10, 10], \"by\": [60, 0]\(more) } ] }".utf8)
         }
         guard case .modelerGesture(let g) = try PlaytestScript.decode(script(", \"measureFrames\": true")).steps[0] else {
             Issue.record("not a modelling gesture")
             return
         }
-        #expect(g.kind == .leftDrag)
+        #expect(g.kind == kind)
         #expect(throws: (any Error).self) { try PlaytestScript.decode(script("")) }
     }
 }

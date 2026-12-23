@@ -205,6 +205,18 @@ public struct SculptMesh: Sendable {
         return out
     }
 
+    /// Every point as a view draws it, worked out on every core: `normals`,
+    /// `hardPoints` and `mask` in one.
+    public var drawn: [SculptChange.Point] {
+        let fans = SculptFans(points: positions.count, triangles: triangles)
+        return SculptReader.reading(positions, triangles, fans) { r in
+            sculptMap(positions.count, least: 4_096) { p in
+                let normal = r.normal(at: p)
+                return .init(index: UInt32(p), position: r.positions[p], normal: normal, mask: mask?[p] ?? 0, hard: r.isHard(p, normal))
+            }
+        }
+    }
+
     /// The triangles round each point that may stand on a hard edge, in the
     /// sides the edge parts them into (one where it parts nothing), and each
     /// side's own normal.
@@ -228,14 +240,31 @@ public struct SculptMesh: Sendable {
         })
     }
 
-    /// The smallest box holding every point; nil for an empty mesh.
+    /// The smallest box holding every point; nil for an empty mesh. The
+    /// panels ask several times a stroke, so a big sculpt's is worked out
+    /// once (`SculptBox`).
     public var bounds: (Vec3, Vec3)? {
-        guard var lo = positions.first else { return nil }
-        var hi = lo
-        for p in positions {
-            lo = pointwiseMin(lo, p)
-            hi = pointwiseMax(hi, p)
+        positions.count < SculptBox.worthKeeping ? measuredBounds : SculptBox.shared.of(positions) { measuredBounds }
+    }
+
+    /// Lets go of the boxes kept, and of the points they are of: nobody is
+    /// modelling any more.
+    public static func forgetBounds() { SculptBox.shared.forget() }
+
+    private var measuredBounds: (Vec3, Vec3)? {
+        guard let first = positions.first else { return nil }
+        let parts: [(SIMD3<Float>, SIMD3<Float>)] = positions.withUnsafeBufferPointer { positions in
+            sculptGather(positions.count, least: 16_384) { part, out in
+                var lo = positions[part.lowerBound], hi = lo
+                for i in part {
+                    let p = positions[i]
+                    lo = SIMD3(p.x < lo.x ? p.x : lo.x, p.y < lo.y ? p.y : lo.y, p.z < lo.z ? p.z : lo.z)
+                    hi = SIMD3(p.x > hi.x ? p.x : hi.x, p.y > hi.y ? p.y : hi.y, p.z > hi.z ? p.z : hi.z)
+                }
+                out.append((lo, hi))
+            }
         }
+        let (lo, hi) = parts.reduce((first, first)) { (pointwiseMin($0.0, $1.0), pointwiseMax($0.1, $1.1)) }
         return (Vec3(Double(lo.x), Double(lo.y), Double(lo.z)), Vec3(Double(hi.x), Double(hi.y), Double(hi.z)))
     }
 
@@ -379,5 +408,35 @@ enum SculptHardEdge {
             out[k].normal = l > 0 ? out[k].normal / l : SIMD3(0, 1, 0)
         }
         return out
+    }
+}
+
+/// The boxes of the big sculpts last asked about. It holds on to the points
+/// each was worked out from, so they can neither change where they lie nor
+/// give up their place to others: the same place is the same points.
+final class SculptBox: @unchecked Sendable {
+    static let shared = SculptBox()
+    static let worthKeeping = 50_000
+    /// The sculpt as a stroke found it and as it left it.
+    private static let most = 2
+
+    private let lock = NSLock()
+    private var kept: [(points: [SIMD3<Float>], box: (Vec3, Vec3)?)] = []
+
+    func forget() { lock.withLock { kept = [] } }
+
+    func of(_ points: [SIMD3<Float>], _ measure: () -> (Vec3, Vec3)?) -> (Vec3, Vec3)? {
+        func isSame(_ other: [SIMD3<Float>]) -> Bool {
+            points.count == other.count && points.withUnsafeBufferPointer { a in
+                other.withUnsafeBufferPointer { a.baseAddress == $0.baseAddress }
+            }
+        }
+        if let had = lock.withLock({ kept.first { isSame($0.points) } }) { return had.box }
+        let box = measure()
+        lock.withLock {
+            kept.insert((points, box), at: 0)
+            if kept.count > Self.most { kept.removeLast() }
+        }
+        return box
     }
 }

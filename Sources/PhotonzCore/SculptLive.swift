@@ -39,13 +39,19 @@ public struct SculptChange: Sendable {
     public struct Triangle: Sendable {
         public var index: UInt32
         public var corners: SIMD3<UInt32>
+        /// Where it stands among the clumps (`SculptClumps`).
+        public var place: UInt32
     }
 
     public var points: [Point] = []
     public var triangles: [Triangle] = []
+    /// The clumps those are in, as they are now (`SculptClumps`).
+    public var clumps: [(index: Int, bounds: SculptClumps.Bounds)] = []
     /// How many numbers there are now, gone ones included.
     public var pointCount = 0
     public var triangleCount = 0
+    /// How many places the clumps have.
+    public var placeCount = 0
 
     public var isEmpty: Bool { points.isEmpty && triangles.isEmpty }
 }
@@ -72,6 +78,12 @@ public struct SculptSteady: Hashable, Sendable {
 
 public final class SculptLive {
     private var edit: SculptEditMesh
+    /// Its triangles in clumps, for a ray and for the view, and whether it
+    /// has changed since they were read.
+    private var clumps: SculptClumps
+    private var isAhead = false
+    /// The clumps read again since the last change was handed out.
+    private var touched: [Int] = []
     public let detail: Double
     private var run: SculptBrushRun?
     /// Where the last dab was laid, and where the pointer was last.
@@ -84,6 +96,7 @@ public final class SculptLive {
 
     public init(_ mesh: SculptMesh, detail: Double) {
         edit = SculptEditMesh(mesh)
+        clumps = SculptClumps(mesh)
         edit.log = SculptChangeLog()
         self.detail = detail
     }
@@ -103,10 +116,23 @@ public final class SculptLive {
 
     /// The nearest place `ray` meets the surface from outside.
     public func hit(_ ray: ModelerRay) -> SculptHit? {
-        guard let first = SculptRayCast.first(ray, triangles: edit.triangles, positions: edit.positions, dead: edit.deadTriangle)
+        follow()
+        guard let first = clumps.first(ray, triangles: edit.triangles, positions: edit.positions, dead: edit.deadTriangle)
         else { return nil }
         let tri = edit.triangles[first.triangle]
         return SculptRayCast.hit(ray, first.t, edit.normal(at: Int(tri.x)) + edit.normal(at: Int(tri.y)) + edit.normal(at: Int(tri.z)))
+    }
+
+    /// Tells the clumps what the brush did since they last heard: before the
+    /// log is cleared, and before a ray is cast.
+    private func follow() {
+        follow(edit)
+    }
+
+    private func follow(_ edit: SculptEditMesh) {
+        guard isAhead, let log = edit.log else { return }
+        isAhead = false
+        touched += clumps.follow(edit, log, edit.scratch.near)
     }
 
     // MARK: A stroke
@@ -131,6 +157,8 @@ public final class SculptLive {
         brush.setFrames(edit, at: start, reach: max(Float(stroke.radius), target * 3))
         guard !brush.frames.isEmpty else { throw SculptError("the brush is off the sculpt") }
         if stroke.brush.carries { brush.pickUp(edit) }
+        brush.hide?.makeRoom(edit.positions.count)
+        isAhead = true
         began = edit.positions.count
         run = brush
         (last, pointer) = (start, start)
@@ -143,16 +171,26 @@ public final class SculptLive {
     /// between, and says how many. With `until` (a `DispatchTime` in
     /// nanoseconds) it stops there, part of the way: `isBehind` then, and
     /// the same move again goes on from where it got to.
+    /// `shown` is given what a dab of skin did on one side of a mirror before
+    /// it is laid on the other: on fine skin each side takes half a frame, and
+    /// the hand sees its own first.
     @discardableResult
-    public func move(to: Vec3, pressure said: Double = 1, until: UInt64 = .max) -> Int {
+    public func move(to: Vec3, pressure said: Double = 1, until: UInt64 = .max, shown: ((SculptChange) -> Void)? = nil) -> Int {
         guard var brush = run else { return 0 }
         run = nil
+        isAhead = true
         defer { run = brush }
         let to = Self.float(to), pen = Float(max(0, min(1, said)))
         let spacing = brush.spacing
         pointer = to
         isBehind = false
         var laid = 0
+        let between = shown.map { shown in
+            { (edit: inout SculptEditMesh) in
+                shown(self.takeChanges(&edit))
+                self.isAhead = true
+            }
+        }
         func isLate() -> Bool { until != .max && DispatchTime.now().uptimeNanoseconds >= until }
         // A brush that drags follows the pointer all the way; one that
         // paints lays a dab each time it has gone a spacing further.
@@ -178,7 +216,7 @@ public final class SculptLive {
                 guard far >= spacing else { break }
                 let step = left * (spacing / far)
                 pressure += (pen - pressure) * min(1, spacing / far)
-                brush.dab(&edit, at: last, ahead: step, pressure: pressure, share: spacing / brush.radius)
+                brush.dab(&edit, at: last, ahead: step, pressure: pressure, share: spacing / brush.radius, between: between)
                 last += step
                 laid += 1
                 if far >= spacing * 2, isLate() {
@@ -207,6 +245,7 @@ public final class SculptLive {
     public func end() throws -> Bool {
         guard var brush = run else { return false }
         run = nil
+        isAhead = true
         if !brush.stroke.brush.drags {
             // The last dab of a stroke, or the one whole dab of a click.
             brush.dab(&edit, at: last, ahead: dabs == 0 ? .zero : pointer - last, pressure: pressure,
@@ -228,39 +267,51 @@ public final class SculptLive {
 
     /// Everything, for a view that has drawn none of it.
     public func everything() -> SculptChange {
+        follow()
         edit.log?.clear()
-        return change(points: Array(edit.positions.indices), triangles: Array(edit.triangles.indices))
+        return change(edit, points: Array(edit.positions.indices), triangles: Array(edit.triangles.indices))
     }
 
     /// What changed since this was last asked.
-    public func takeChanges() -> SculptChange {
+    public func takeChanges() -> SculptChange { takeChanges(&edit) }
+
+    private func takeChanges(_ edit: inout SculptEditMesh) -> SculptChange {
         guard let log = edit.log, !(log.points.isEmpty && log.triangles.isEmpty) else {
-            return SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count)
+            return SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count, placeCount: clumps.placeCount)
         }
+        follow(edit)
         edit.log?.clear()
         // A point that moved turns the normals of the points round it, and a
         // triangle that went leaves its old corners' turned too.
-        var turned = log.points.filter { !edit.deadPoint[$0] }
-        turned += log.triangles.lazy.flatMap { t -> [Int] in
-            let tri = self.edit.triangles[t]
-            return [Int(tri.x), Int(tri.y), Int(tri.z)]
-        }.filter { !self.edit.deadPoint[$0] }
-        let unique = Array(Set(turned)).sorted()
-        return change(points: edit.withRing(unique), triangles: log.triangles)
+        let isTurned = edit.scratch.seen
+        isTurned.start(edit.positions.count)
+        var turned: [Int] = []
+        turned.reserveCapacity(log.points.count)
+        for p in log.points where !edit.deadPoint[p] && isTurned.mark(p) { turned.append(p) }
+        for t in log.triangles {
+            let tri = edit.triangles[t]
+            for c in 0..<3 where !edit.deadPoint[Int(tri[c])] && isTurned.mark(Int(tri[c])) { turned.append(Int(tri[c])) }
+        }
+        return change(edit, points: edit.withRing(turned), triangles: log.triangles)
     }
 
-    private func change(points: [Int], triangles: [Int]) -> SculptChange {
-        var out = SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count)
-        out.points.reserveCapacity(points.count)
-        for p in points where !edit.deadPoint[p] {
-            let normal = edit.normal(at: p)
-            out.points.append(.init(index: UInt32(p), position: edit.positions[p], normal: normal,
-                                    mask: edit.mask.isEmpty ? 0 : edit.mask[p], hard: edit.isHard(p, normal)))
+    private func change(_ edit: SculptEditMesh, points: [Int], triangles: [Int]) -> SculptChange {
+        var out = SculptChange(pointCount: edit.positions.count, triangleCount: edit.triangles.count, placeCount: clumps.placeCount)
+        let points = points.filter { !edit.deadPoint[$0] }
+        let mask = edit.mask
+        out.points = edit.reading { r in
+            sculptMap(points.count) { i in
+                let p = points[i], normal = r.normal(at: p)
+                return .init(index: UInt32(p), position: r.positions[p], normal: normal,
+                             mask: mask.isEmpty ? 0 : mask[p], hard: r.isHard(p, normal))
+            }
         }
-        out.triangles.reserveCapacity(triangles.count)
-        for t in triangles {
-            out.triangles.append(.init(index: UInt32(t), corners: edit.deadTriangle[t] ? .zero : edit.triangles[t]))
-        }
+        let mark = edit.scratch.near
+        mark.start(clumps.bounds.count)
+        out.clumps = touched.filter { mark.mark($0) }.map { ($0, clumps.bounds[$0]) }
+        touched = []
+        out.triangles = triangles.map { t in .init(index: UInt32(t), corners: edit.deadTriangle[t] ? .zero : edit.triangles[t],
+                                                  place: UInt32(clumps.place(of: t))) }
         return out
     }
 
@@ -271,47 +322,68 @@ public final class SculptLive {
 // MARK: A ray and a mesh
 
 enum SculptRayCast {
+    /// A ray as the triangles are asked about it.
+    struct Ray {
+        let o: SIMD3<Float>
+        let d: SIMD3<Float>
+        /// 1 over `d`, for boxes. Never of nothing: a ray that keeps to a
+        /// plane would be neither in nor out of a box that touches it.
+        let over: SIMD3<Float>
+
+        init(_ ray: ModelerRay) {
+            o = SIMD3(Float(ray.origin.x), Float(ray.origin.y), Float(ray.origin.z))
+            d = SIMD3(Float(ray.direction.x), Float(ray.direction.y), Float(ray.direction.z))
+            let least = SIMD3<Float>(repeating: 1e-12)
+            over = 1 / d.replacing(with: least, where: d .< least .& d .> -least)
+        }
+
+        /// How far along it meets the triangle, if it does and that faces it.
+        @inline(__always)
+        func meets(_ tri: SIMD3<UInt32>, _ positions: UnsafeBufferPointer<SIMD3<Float>>) -> Float? {
+            meets(positions[Int(tri.x)], positions[Int(tri.y)], positions[Int(tri.z)])
+        }
+
+        @inline(__always)
+        func meets(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>) -> Float? {
+            let e1 = b - a, e2 = c - a
+            let p = sculptCross(d, e2)
+            let det = sculptDot(e1, p)
+            guard det > 1e-20 else { return nil }
+            let s = o - a
+            let u = sculptDot(s, p)
+            guard u >= 0, u <= det else { return nil }
+            let q = sculptCross(s, e1)
+            let v = sculptDot(d, q)
+            guard v >= 0, u + v <= det else { return nil }
+            let t = sculptDot(e2, q) / det
+            return t > 0 ? t : nil
+        }
+    }
+
+    /// How much wider than its box a clump is read, for what a sum of
+    /// `Float`s this far from the eye may be out by.
+    static func slack(_ ray: Ray) -> SIMD3<Float> {
+        SIMD3(repeating: max(1e-6, max(abs(ray.o.x), abs(ray.o.y), abs(ray.o.z)) * 4e-6))
+    }
+
     /// The nearest triangle `ray` meets from outside, and how far along.
     /// Every triangle is read, on every core: about half a millisecond for
-    /// 500,000.
+    /// 500,000. A sculpt held open asks `SculptClumps` instead.
     static func first(_ ray: ModelerRay, triangles: [SIMD3<UInt32>], positions: [SIMD3<Float>],
                       dead: [Bool] = []) -> (t: Float, triangle: Int)? {
-        let o = SIMD3(Float(ray.origin.x), Float(ray.origin.y), Float(ray.origin.z))
-        let d = SIMD3(Float(ray.direction.x), Float(ray.direction.y), Float(ray.direction.z))
+        let cast = Ray(ray)
         let n = triangles.count
         guard n > 0 else { return nil }
         let chunk = max(8_192, (n + 15) / 16)
-        let chunks = (n + chunk - 1) / chunk
-        var best = [(t: Float, triangle: Int)](repeating: (.infinity, -1), count: chunks)
-        triangles.withUnsafeBufferPointer { triangles in
+        let best = triangles.withUnsafeBufferPointer { triangles in
             positions.withUnsafeBufferPointer { positions in
                 dead.withUnsafeBufferPointer { dead in
-                    best.withUnsafeMutableBufferPointer { best in
-                        // Each pass writes its own slot and reads arrays
-                        // nothing changes meanwhile.
-                        nonisolated(unsafe) let best = best
-                        nonisolated(unsafe) let triangles = triangles, positions = positions, dead = dead
-                        DispatchQueue.concurrentPerform(iterations: chunks) { c in
-                            var near = Float.infinity, which = -1
-                            for i in (c * chunk)..<min(n, (c + 1) * chunk) where dead.isEmpty || !dead[i] {
-                                let tri = triangles[i]
-                                let a = positions[Int(tri.x)]
-                                let e1 = positions[Int(tri.y)] - a, e2 = positions[Int(tri.z)] - a
-                                let p = sculptCross(d, e2)
-                                let det = sculptDot(e1, p)
-                                // Facing the eye only.
-                                guard det > 1e-20 else { continue }
-                                let s = o - a
-                                let u = sculptDot(s, p)
-                                guard u >= 0, u <= det else { continue }
-                                let q = sculptCross(s, e1)
-                                let v = sculptDot(d, q)
-                                guard v >= 0, u + v <= det else { continue }
-                                let t = sculptDot(e2, q) / det
-                                if t > 0, t < near { (near, which) = (t, i) }
-                            }
-                            best[c] = (near, which)
+                    sculptMap((n + chunk - 1) / chunk, least: 1) { c -> (t: Float, triangle: Int) in
+                        var near = Float.infinity, which = -1
+                        for i in (c * chunk)..<min(n, (c + 1) * chunk) where dead.isEmpty || !dead[i] {
+                            if let t = cast.meets(triangles[i], positions), t < near { (near, which) = (t, i) }
                         }
+                        return (near, which)
                     }
                 }
             }

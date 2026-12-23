@@ -20,7 +20,7 @@ struct SculptEditMesh {
     var deadTriangle: [Bool]
     var deadPoint: [Bool]
     /// The live triangles round each point.
-    var around: [[Int32]]
+    var around: SculptFans
     /// Every point a refine has worked on this stroke, for the last mend.
     var touched: [Int] = []
     private var isTouched: [Bool]
@@ -28,7 +28,7 @@ struct SculptEditMesh {
     /// to it; 0 where it has not been. A brush adds triangles where it needs
     /// them and never takes away finer ones: a wide brush over fine carving
     /// would wipe it out.
-    private var grain: [Float]
+    private(set) var grain: [Float]
     private var grained: [Int] = []
     /// What has moved or been remade since a view last took it; nil when
     /// nobody is watching (an agent's stroke).
@@ -67,46 +67,61 @@ struct SculptEditMesh {
         mask = m.mask ?? []
         skinned = m.grown ?? []
         grain = [Float](repeating: 0, count: m.positions.count)
-        var counts = [Int](repeating: 0, count: m.positions.count)
-        for t in m.triangles {
-            counts[Int(t.x)] += 1
-            counts[Int(t.y)] += 1
-            counts[Int(t.z)] += 1
-        }
-        around = counts.map { c in
-            var a: [Int32] = []
-            a.reserveCapacity(c)
-            return a
-        }
-        for (i, t) in m.triangles.enumerated() {
-            around[Int(t.x)].append(Int32(i))
-            around[Int(t.y)].append(Int32(i))
-            around[Int(t.z)].append(Int32(i))
-        }
+        around = SculptFans(points: m.positions.count, triangles: m.triangles)
     }
 
     /// The live points and triangles, renumbered.
     var mesh: SculptMesh {
+        // Numbered first, then every core packs its own stretch: the hand
+        // waits for this at the end of a stroke.
         var newID = [UInt32](repeating: .max, count: positions.count)
-        var out = SculptMesh()
-        out.positions.reserveCapacity(positions.count)
+        var points: UInt32 = 0
+        for i in positions.indices where !deadPoint[i] && around.count(i) > 0 {
+            newID[i] = points
+            points += 1
+        }
         // A mask with nothing left in it is no mask.
         let isMasked = mask.contains { $0 > 0 }
         let isGrown = skinned.contains { $0 > 0 }
-        var kept: [UInt8] = [], grown: [UInt8] = []
-        for i in positions.indices where !deadPoint[i] && !around[i].isEmpty {
-            newID[i] = UInt32(out.positions.count)
-            out.positions.append(positions[i])
-            if isMasked { kept.append(mask[i]) }
-            if isGrown { grown.append(skinned[i]) }
+        var out = SculptMesh()
+        out.positions = Self.packed(positions, newID, Int(points))
+        if isMasked {
+            let kept = Self.packed(mask, newID, Int(points))
+            if kept.contains(where: { $0 > 0 }) { out.mask = kept }
         }
-        if kept.contains(where: { $0 > 0 }) { out.mask = kept }
-        if grown.contains(where: { $0 > 0 }) { out.grown = grown }
-        out.triangles.reserveCapacity(triangles.count)
-        for (i, t) in triangles.enumerated() where !deadTriangle[i] {
-            out.triangles.append(SIMD3(newID[Int(t.x)], newID[Int(t.y)], newID[Int(t.z)]))
+        if isGrown {
+            let grown = Self.packed(skinned, newID, Int(points))
+            if grown.contains(where: { $0 > 0 }) { out.grown = grown }
+        }
+        out.triangles = triangles.withUnsafeBufferPointer { triangles in
+            deadTriangle.withUnsafeBufferPointer { dead in
+                newID.withUnsafeBufferPointer { newID in
+                    sculptGather(triangles.count, least: 65_536) { part, own in
+                        own.reserveCapacity(part.count)
+                        for i in part where !dead[i] {
+                            let t = triangles[i]
+                            own.append(SIMD3(newID[Int(t.x)], newID[Int(t.y)], newID[Int(t.z)]))
+                        }
+                    }
+                }
+            }
         }
         return out
+    }
+
+    /// The values of the points that are kept, each at its new number.
+    private static func packed<T>(_ all: [T], _ newID: [UInt32], _ count: Int) -> [T] {
+        [T](unsafeUninitializedCapacity: count) { out, made in
+            let to = out
+            all.withUnsafeBufferPointer { all in
+                newID.withUnsafeBufferPointer { newID in
+                    sculptSpread(all.count, least: 65_536) { part in
+                        for i in part where newID[i] != .max { to.initializeElement(at: Int(newID[i]), to: all[i]) }
+                    }
+                }
+            }
+            made = count
+        }
     }
 
     // MARK: Pieces of their own
@@ -134,7 +149,7 @@ struct SculptEditMesh {
                 piece.points.append(positions.count)
                 positions.append(q)
                 deadPoint.append(false)
-                around.append([])
+                around.add()
                 if !mask.isEmpty { mask.append(0) }
                 if !skinned.isEmpty { skinned.append(0) }
             }
@@ -152,9 +167,9 @@ struct SculptEditMesh {
                 triangles.append(own)
                 deadTriangle.append(false)
             }
-            around[Int(own.x)].append(Int32(i))
-            around[Int(own.y)].append(Int32(i))
-            around[Int(own.z)].append(Int32(i))
+            around.append(Int32(i), to: Int(own.x))
+            around.append(Int32(i), to: Int(own.y))
+            around.append(Int32(i), to: Int(own.z))
             piece.triangles.append(i)
             log?.triangle(i)
         }
@@ -173,7 +188,7 @@ struct SculptEditMesh {
         }
         for p in piece.points {
             deadPoint[p] = true
-            around[p] = []
+            around.clear(p)
         }
         spare.points += piece.points.reversed()
         spare.triangles += piece.triangles.reversed()
@@ -190,7 +205,7 @@ struct SculptEditMesh {
         let tri = triangles[t]
         for q in [Int(tri.x), Int(tri.y), Int(tri.z)] {
             remove(t, from: q)
-            if around[q].isEmpty { deadPoint[q] = true }
+            if around.count(q) == 0 { deadPoint[q] = true }
         }
     }
 
@@ -199,7 +214,9 @@ struct SculptEditMesh {
         let t = triangles.count
         triangles.append(SIMD3(UInt32(a), UInt32(b), UInt32(c)))
         deadTriangle.append(false)
-        for q in [a, b, c] { around[q].append(Int32(t)) }
+        around.append(Int32(t), to: a)
+        around.append(Int32(t), to: b)
+        around.append(Int32(t), to: c)
         log?.triangle(t)
     }
 
@@ -270,15 +287,20 @@ struct SculptEditMesh {
     func withRing(_ points: [Int]) -> [Int] {
         var out = points
         out.reserveCapacity(points.count * 5 / 4)
-        scratch.ring.start(positions.count)
-        for p in points { _ = scratch.ring.mark(p) }
-        for p in points {
-            for t in around[p] {
-                let tri = triangles[Int(t)]
-                for q in [Int(tri.x), Int(tri.y), Int(tri.z)] where scratch.ring.mark(q) { out.append(q) }
+        let ring = scratch.ring
+        ring.start(positions.count)
+        for p in points { _ = ring.mark(p) }
+        reading { r in
+            for p in points {
+                for k in r.range(p) {
+                    let tri = r.corners(k)
+                    if ring.mark(Int(tri.x)) { out.append(Int(tri.x)) }
+                    if ring.mark(Int(tri.y)) { out.append(Int(tri.y)) }
+                    if ring.mark(Int(tri.z)) { out.append(Int(tri.z)) }
+                }
             }
         }
-        return out.sorted()
+        return sculptSorted(out)
     }
 
     private mutating func touch(_ points: [Int]) {
@@ -301,16 +323,24 @@ struct SculptEditMesh {
 
     /// Reads how fine the surface is at the points the stroke is new to.
     private mutating func readGrain(_ points: [Int]) {
-        for p in points where grain[p] == 0 && !deadPoint[p] {
-            var sum: Float = 0
-            // Each neighbour stands in two of the triangles round the point.
-            for t in around[p] {
-                let tri = triangles[Int(t)]
-                for q in [Int(tri.x), Int(tri.y), Int(tri.z)] where q != p { sum += sculptLength(positions[q] - positions[p]) }
+        let new = points.filter { grain[$0] == 0 && !deadPoint[$0] }
+        guard !new.isEmpty else { return }
+        let long = reading { r in
+            sculptMap(new.count) { i -> Float in
+                let p = new[i], at = r.positions[p]
+                var sum: Float = 0
+                // Each neighbour stands in two of the triangles round the point.
+                for k in r.range(p) {
+                    let tri = r.corners(k)
+                    if Int(tri.x) != p { sum += sculptLength(r.positions[Int(tri.x)] - at) }
+                    if Int(tri.y) != p { sum += sculptLength(r.positions[Int(tri.y)] - at) }
+                    if Int(tri.z) != p { sum += sculptLength(r.positions[Int(tri.z)] - at) }
+                }
+                return max(sum / Float(max(2 * r.range(p).count, 1)), .leastNormalMagnitude)
             }
-            grain[p] = max(sum / Float(max(2 * around[p].count, 1)), .leastNormalMagnitude)
-            grained.append(p)
         }
+        for (i, p) in new.enumerated() { grain[p] = long[i] }
+        grained += new
     }
 
     /// Whether the surface at `p` was already clearly finer than `detail`.
@@ -323,9 +353,12 @@ struct SculptEditMesh {
     /// begin by joining thousands that were well as they were.
     @inline(__always)
     private func joins(_ a: Int, _ b: Int, short: Float) -> Float {
-        guard keepsFiner else { return short }
-        let ga = grain[a] > 0 ? grain[a] : .infinity, gb = grain[b] > 0 ? grain[b] : .infinity
-        return min(short, min(ga, gb) * 0.55)
+        keepsFiner ? Self.joins(grain[a], grain[b], short: short) : short
+    }
+
+    @inline(__always)
+    private static func joins(_ a: Float, _ b: Float, short: Float) -> Float {
+        min(short, min(a > 0 ? a : .infinity, b > 0 ? b : .infinity) * 0.55)
     }
 
     // MARK: Reading
@@ -334,24 +367,27 @@ struct SculptEditMesh {
     /// neighbour stands in two of the triangles round it.
     @inline(__always)
     func neighbourMean(_ p: Int) -> SIMD3<Float>? {
-        let ts = around[p]
-        guard !ts.isEmpty else { return nil }
+        let all = around.range(p)
+        guard !all.isEmpty else { return nil }
         var sum = SIMD3<Float>.zero
-        for t in ts {
-            let tri = triangles[Int(t)]
+        for k in all {
+            let tri = triangles[Int(around.list[k])]
             sum += positions[Int(tri.x)] + positions[Int(tri.y)] + positions[Int(tri.z)]
         }
-        let n = Float(ts.count)
+        let n = Float(all.count)
         return (sum - positions[p] * n) / (2 * n)
     }
 
     /// The points joined to `p` by an edge.
     func neighbours(_ p: Int) -> [Int] {
         var out: [Int] = []
-        out.reserveCapacity(around[p].count + 1)
-        for t in around[p] {
-            let tri = triangles[Int(t)]
-            for q in [Int(tri.x), Int(tri.y), Int(tri.z)] where q != p && !out.contains(q) { out.append(q) }
+        out.reserveCapacity(around.count(p) + 1)
+        for k in around.range(p) {
+            let tri = triangles[Int(around.list[k])]
+            for c in 0..<3 {
+                let q = Int(tri[c])
+                if q != p, !out.contains(q) { out.append(q) }
+            }
         }
         return out
     }
@@ -365,31 +401,26 @@ struct SculptEditMesh {
     /// The point's normal, from the triangles round it weighted by area.
     func normal(at p: Int) -> SIMD3<Float> {
         var n = SIMD3<Float>.zero
-        for t in around[p] { n += normal(ofTriangle: Int(t)) }
+        for k in around.range(p) { n += normal(ofTriangle: Int(around.list[k])) }
         let l = sculptLength(n)
         return l > 0 ? n / l : SIMD3(0, 1, 0)
     }
 
-    /// Whether it stands on a hard edge, as `SculptMesh.hardPoints` has it.
-    func isHard(_ p: Int, _ normal: SIMD3<Float>) -> Bool {
-        guard around[p].contains(where: { t in
-            let n = self.normal(ofTriangle: Int(t))
-            return sculptDot(n, normal) < sculptLength(n) * SculptHardEdge.near
-        }) else { return false }
-        return SculptHardEdge.sides(of: UInt32(p), around: around[p].map(Int.init), triangles: triangles, positions: positions).count > 1
-    }
-
     /// The point nearest `q`, every point read.
     func nearest(to q: SIMD3<Float>) -> Int? {
-        var best: Int?, bestD = Float.infinity
-        for i in positions.indices where !deadPoint[i] && !around[i].isEmpty {
-            let d = sculptDot(positions[i] - q, positions[i] - q)
-            if d < bestD {
-                bestD = d
-                best = i
+        let found = reading { r in
+            deadPoint.withUnsafeBufferPointer { dead in
+                sculptGather(r.positions.count, least: 65_536) { part, own in
+                    var best = -1, bestD = Float.infinity
+                    for i in part where !dead[i] {
+                        let v = r.positions[i] - q, d = sculptDot(v, v)
+                        if d < bestD, r.slots[i].count > 0 { (best, bestD) = (i, d) }
+                    }
+                    if best >= 0 { own.append((best, bestD)) }
+                }
             }
         }
-        return best
+        return found.min { $0.1 < $1.1 }?.0
     }
 
     /// The point nearest `q` found by walking edges from `start`: quick
@@ -399,12 +430,15 @@ struct SculptEditMesh {
         var d = sculptDot(positions[at] - q, positions[at] - q)
         for _ in 0..<10_000 {
             var moved = false
-            for n in neighbours(at) {
-                let dn = sculptDot(positions[n] - q, positions[n] - q)
-                if dn < d {
-                    d = dn
-                    at = n
-                    moved = true
+            for k in around.range(at) {
+                let tri = triangles[Int(around.list[k])]
+                for c in 0..<3 {
+                    let n = Int(tri[c]), dn = sculptDot(positions[n] - q, positions[n] - q)
+                    if dn < d {
+                        d = dn
+                        at = n
+                        moved = true
+                    }
                 }
             }
             if !moved { break }
@@ -425,20 +459,24 @@ struct SculptEditMesh {
 
     /// Every point `inside` says yes to, joined to `seed` through points it
     /// says yes to as well.
+    @inline(__always)
     func within(from seed: Int, _ inside: (SIMD3<Float>) -> Bool) -> [Int] {
-        scratch.seen.start(positions.count)
-        _ = scratch.seen.mark(seed)
+        let seen = scratch.seen
+        seen.start(positions.count)
+        _ = seen.mark(seed)
         var out = [seed]
-        var k = 0
-        while k < out.count {
-            let p = out[k]
-            k += 1
-            for t in around[p] {
-                let tri = triangles[Int(t)]
-                let a = Int(tri.x), b = Int(tri.y), c = Int(tri.z)
-                if scratch.seen.mark(a), inside(positions[a]) { out.append(a) }
-                if scratch.seen.mark(b), inside(positions[b]) { out.append(b) }
-                if scratch.seen.mark(c), inside(positions[c]) { out.append(c) }
+        reading { r in
+            var next = 0
+            while next < out.count {
+                let p = out[next]
+                next += 1
+                for k in r.range(p) {
+                    let tri = r.corners(k)
+                    let a = Int(tri.x), b = Int(tri.y), c = Int(tri.z)
+                    if seen.mark(a), inside(r.positions[a]) { out.append(a) }
+                    if seen.mark(b), inside(r.positions[b]) { out.append(b) }
+                    if seen.mark(c), inside(r.positions[c]) { out.append(c) }
+                }
             }
         }
         return out
@@ -448,41 +486,78 @@ struct SculptEditMesh {
 
     /// The triangles that have both `a` and `b`.
     func sharing(_ a: Int, _ b: Int) -> [Int] {
-        around[a].compactMap { t in
-            let tri = triangles[Int(t)]
-            return (Int(tri.x) == b || Int(tri.y) == b || Int(tri.z) == b) ? Int(t) : nil
+        var out: [Int] = []
+        for k in around.range(a) {
+            let t = Int(around.list[k])
+            if holds(t, b) { out.append(t) }
         }
+        return out
+    }
+
+    /// Whether `p` is a corner of the triangle.
+    @inline(__always)
+    private func holds(_ t: Int, _ p: Int) -> Bool {
+        let tri = triangles[t], u = UInt32(truncatingIfNeeded: p)
+        return tri.x == u || tri.y == u || tri.z == u
+    }
+
+    /// The two triangles that have both ends, in the order they stand round
+    /// `a`; nil when there are not exactly two.
+    @inline(__always)
+    private func both(_ a: Int, _ b: Int) -> (Int, Int)? {
+        var one = -1, two = -1
+        for k in around.range(a) {
+            let t = Int(around.list[k])
+            guard holds(t, b) else { continue }
+            if one < 0 { one = t } else if two < 0 { two = t } else { return nil }
+        }
+        return two >= 0 ? (one, two) : nil
+    }
+
+    /// Whether an edge joins the two.
+    @inline(__always)
+    private func isJoined(_ a: Int, _ b: Int) -> Bool {
+        guard a != b else { return false }
+        for k in around.range(a) where holds(Int(around.list[k]), b) { return true }
+        return false
     }
 
     /// The triangle's corners turned so they read `(a, b, other)`, or nil
     /// when it does not walk from `a` to `b`.
+    @inline(__always)
     func reading(_ t: Int, from a: Int, to b: Int) -> Int? {
-        let tri = triangles[t]
-        let c = [Int(tri.x), Int(tri.y), Int(tri.z)]
-        for k in 0..<3 where c[k] == a && c[(k + 1) % 3] == b { return c[(k + 2) % 3] }
+        let tri = triangles[t], ua = UInt32(truncatingIfNeeded: a), ub = UInt32(truncatingIfNeeded: b)
+        if tri.x == ua && tri.y == ub { return Int(tri.z) }
+        if tri.y == ua && tri.z == ub { return Int(tri.x) }
+        if tri.z == ua && tri.x == ub { return Int(tri.y) }
         return nil
     }
 
-    private mutating func remove(_ t: Int, from p: Int) {
-        if let i = around[p].firstIndex(of: Int32(t)) { around[p].remove(at: i) }
+    /// The corner of the triangle that is neither.
+    @inline(__always)
+    private func across(_ t: Int, _ a: Int, _ b: Int) -> Int {
+        let tri = triangles[t], x = Int(tri.x), y = Int(tri.y)
+        return x != a && x != b ? x : y != a && y != b ? y : Int(tri.z)
     }
+
+    @inline(__always)
+    private mutating func remove(_ t: Int, from p: Int) { around.remove(Int32(t), from: p) }
 
     /// Splits the edge at its middle; returns the new point. Nil when the
     /// edge is not between exactly two triangles.
     @discardableResult
     mutating func split(_ a: Int, _ b: Int, at place: SIMD3<Float>? = nil) -> Int? {
-        let both = sharing(a, b)
-        guard both.count == 2 else { return nil }
+        guard let both = both(a, b) else { return nil }
         let m = positions.count
         positions.append(place ?? (positions[a] + positions[b]) * 0.5)
         if !mask.isEmpty { mask.append(UInt8((Int(mask[a]) + Int(mask[b]) + 1) / 2)) }
         if !skinned.isEmpty { skinned.append(min(skinned[a], skinned[b])) }
         deadPoint.append(false)
-        around.append([])
+        around.add()
         let ga = grain[a], gb = grain[b]
         grain.append(ga == 0 ? gb : gb == 0 ? ga : min(ga, gb))
         if grain[m] > 0 { grained.append(m) }
-        for t in both {
+        for t in [both.0, both.1] {
             // Read the triangle as u -> v -> w with {u, v} = {a, b}.
             let (u, v): (Int, Int) = reading(t, from: a, to: b) != nil ? (a, b) : (b, a)
             guard let w = reading(t, from: u, to: v) else { return nil }
@@ -491,10 +566,10 @@ struct SculptEditMesh {
             triangles.append(SIMD3(UInt32(m), UInt32(v), UInt32(w)))
             deadTriangle.append(false)
             remove(t, from: v)
-            around[v].append(Int32(added))
-            around[w].append(Int32(added))
-            around[m].append(Int32(t))
-            around[m].append(Int32(added))
+            around.append(Int32(added), to: v)
+            around.append(Int32(added), to: w)
+            around.append(Int32(t), to: m)
+            around.append(Int32(added), to: m)
             log?.triangle(t)
             log?.triangle(added)
         }
@@ -507,18 +582,17 @@ struct SculptEditMesh {
     /// left with fewer than three edges.
     @discardableResult
     mutating func flip(_ a: Int, _ b: Int) -> Bool {
-        let both = sharing(a, b)
-        guard both.count == 2 else { return false }
+        guard let both = both(a, b) else { return false }
         let t1: Int, t2: Int
-        if reading(both[0], from: a, to: b) != nil { (t1, t2) = (both[0], both[1]) } else { (t1, t2) = (both[1], both[0]) }
+        if reading(both.0, from: a, to: b) != nil { (t1, t2) = both } else { (t2, t1) = both }
         guard let c = reading(t1, from: a, to: b), let d = reading(t2, from: b, to: a), c != d else { return false }
-        guard around[a].count > fewest, around[b].count > fewest, !neighbours(c).contains(d) else { return false }
+        guard around.count(a) > fewest, around.count(b) > fewest, !isJoined(c, d) else { return false }
         triangles[t1] = SIMD3(UInt32(a), UInt32(d), UInt32(c))
         triangles[t2] = SIMD3(UInt32(d), UInt32(b), UInt32(c))
         remove(t2, from: a)
         remove(t1, from: b)
-        around[c].append(Int32(t2))
-        around[d].append(Int32(t1))
+        around.append(Int32(t2), to: c)
+        around.append(Int32(t1), to: d)
         log?.triangle(t1)
         log?.triangle(t2)
         return true
@@ -531,34 +605,44 @@ struct SculptEditMesh {
     mutating func collapse(_ a: Int, into b: Int, to: SIMD3<Float>, longest: Float) -> Bool {
         // What is held neither goes nor moves.
         if isHeld(a) || (isHeld(b) && to != positions[b]) { return false }
-        let both = sharing(a, b)
-        guard both.count == 2 else { return false }
-        var opposite: [Int] = []
-        for t in both {
-            let tri = triangles[t]
-            for q in [Int(tri.x), Int(tri.y), Int(tri.z)] where q != a && q != b { opposite.append(q) }
-        }
+        guard let both = both(a, b) else { return false }
+        let one = across(both.0, a, b), two = across(both.1, a, b)
         // The two ends share exactly the two opposite corners: otherwise
         // joining them pinches the surface.
-        let na = Set(neighbours(a)), nb = Set(neighbours(b))
-        guard na.intersection(nb) == Set(opposite), opposite.count == 2 else { return false }
-        guard opposite.allSatisfy({ around[$0].count > 3 }), around[a].count + around[b].count - 4 >= 3 else { return false }
+        let near = scratch.near
+        near.start(positions.count)
+        for k in around.range(a) {
+            let tri = triangles[Int(around.list[k])]
+            for c in 0..<3 where Int(tri[c]) != a { _ = near.mark(Int(tri[c])) }
+        }
+        var sharesOne = false, sharesTwo = false
+        for k in around.range(b) {
+            let tri = triangles[Int(around.list[k])]
+            for c in 0..<3 {
+                let q = Int(tri[c])
+                guard q != b, near.has(q) else { continue }
+                if q == one { sharesOne = true }
+                if q == two { sharesTwo = true }
+                if q != one && q != two { return false }
+            }
+        }
+        guard sharesOne, sharesTwo else { return false }
+        guard around.count(one) > 3, around.count(two) > 3, around.count(a) + around.count(b) - 4 >= 3 else { return false }
         let l2 = longest * longest
         let give = sculptLength(positions[a] - positions[b]) / 2
         let apart = positions[a] - positions[b], share = max(0, min(1, sculptDot(to - positions[b], apart) / max(sculptDot(apart, apart), 1e-20)))
         // No triangle that stays may fold over or grow an edge too long.
         for p in [a, b] {
-            for t in around[p] where !both.contains(Int(t)) {
-                let tri = triangles[Int(t)]
-                var c = [Int(tri.x), Int(tri.y), Int(tri.z)]
-                let before = normal(ofTriangle: Int(t))
-                let was = c.map { positions[$0] }
-                var pts = was
-                for k in 0..<3 where c[k] == a || c[k] == b {
-                    pts[k] = to
-                    c[k] = b
-                }
-                let after = sculptCross(pts[1] - pts[0], pts[2] - pts[0])
+            for k in around.range(p) {
+                let t = Int(around.list[k])
+                if t == both.0 || t == both.1 { continue }
+                let tri = triangles[t]
+                // Its corners from the one that moves on.
+                let turn = Int(tri.x) == p ? 0 : Int(tri.y) == p ? 1 : 2
+                let q = positions[Int(tri[(turn + 1) % 3])], r = positions[Int(tri[(turn + 2) % 3])], was = positions[p]
+                let before = normal(ofTriangle: t)
+                let new = (turn == 0 ? to : turn == 1 ? r : q, turn == 1 ? to : turn == 2 ? r : q, turn == 2 ? to : turn == 0 ? r : q)
+                let after = sculptCross(new.1 - new.0, new.2 - new.0)
                 let lb = sculptLength(before), la = sculptLength(after)
                 guard la > 0 else { return false }
                 // A triangle with no area has no way it faces: judge it by
@@ -567,36 +651,39 @@ struct SculptEditMesh {
                 guard sculptDot(facing, after) / la > 0.2 else { return false }
                 // Never leave a triangle nearly flat (a corner under 3
                 // degrees) unless it was already that thin.
-                let was0 = SculptEditMesh.smallestCorner(was[0], was[1], was[2])
-                guard SculptEditMesh.smallestCorner(pts[0], pts[1], pts[2]) >= min(was0, 0.05) else { return false }
+                if !Self.isFull(new.0, new.1, new.2) {
+                    let old = (turn == 0 ? was : turn == 1 ? r : q, turn == 1 ? was : turn == 2 ? r : q, turn == 2 ? was : turn == 0 ? r : q)
+                    guard Self.smallestCorner(new.0, new.1, new.2) >= min(Self.smallestCorner(old.0, old.1, old.2), 0.05) else { return false }
+                }
                 // An edge may not grow past `longest`, unless it was already
                 // longer (the coarser surface round a finer patch): then by
                 // no more than half the edge being joined.
-                for k in 0..<3 where c[k] == b {
-                    for j in 0..<3 where j != k {
-                        let e = pts[j] - to
-                        let old = min(sculptLength(was[j] - was[k]) + give, ceiling)
-                        if sculptDot(e, e) > max(l2, old * old) { return false }
-                    }
+                for far in [q, r] {
+                    let e = far - to
+                    let old = min(sculptLength(far - was) + give, ceiling)
+                    if sculptDot(e, e) > max(l2, old * old) { return false }
                 }
             }
         }
-        for t in both {
+        for t in [both.0, both.1] {
             deadTriangle[t] = true
             log?.triangle(t)
             let tri = triangles[t]
-            for q in [Int(tri.x), Int(tri.y), Int(tri.z)] { remove(t, from: q) }
+            remove(t, from: Int(tri.x))
+            remove(t, from: Int(tri.y))
+            remove(t, from: Int(tri.z))
         }
-        for t in around[a] {
-            var tri = triangles[Int(t)]
+        for k in around.range(a) {
+            let t = Int(around.list[k])
+            var tri = triangles[t]
             if Int(tri.x) == a { tri.x = UInt32(b) }
             if Int(tri.y) == a { tri.y = UInt32(b) }
             if Int(tri.z) == a { tri.z = UInt32(b) }
-            triangles[Int(t)] = tri
-            around[b].append(t)
-            log?.triangle(Int(t))
+            triangles[t] = tri
+            around.append(Int32(t), to: b)
+            log?.triangle(t)
         }
-        around[a] = []
+        around.clear(a)
         deadPoint[a] = true
         // As masked as the surface was where it now is: the darker of the two
         // would creep outward each time the rim is remade.
@@ -626,33 +713,58 @@ struct SculptEditMesh {
         // In order, so the work goes the same way every run; a new point's
         // number is past every other, so the list stays in order as it grows.
         var patch = points.filter { !deadPoint[$0] }
-        scratch.patch.start(positions.count)
-        for p in patch { _ = scratch.patch.mark(p) }
+        let inPatch = scratch.patch
+        inPatch.start(positions.count)
+        for p in patch { _ = inPatch.mark(p) }
         readGrain(patch)
         // Every edge with an end in the patch, once: a closed surface walks
         // each edge once each way, so the way that climbs in number is taken.
         // Only those round `some`: after the first look, what a round changed
         // is all that can need another.
-        func edges(_ some: [Int], where wanted: (Float) -> Bool) -> [(Int, Int, Float)] {
-            var out: [(Int, Int, Float)] = []
-            scratch.triangles.start(triangles.count)
-            for p in some where !deadPoint[p] {
-                for t in around[p] where scratch.triangles.mark(Int(t)) {
-                    let tri = triangles[Int(t)]
-                    let x = Int(tri.x), y = Int(tri.y), z = Int(tri.z)
-                    for (a, b) in [(x, y), (y, z), (z, x)] where a < b && (scratch.patch.has(a) || scratch.patch.has(b)) {
-                        let d = positions[b] - positions[a]
+        // The lengths wanted, squared: over `over`, or under `under`.
+        func edges(_ some: [Int], over: Float = .infinity, under: Float = -1) -> [(Int, Int, Float)] {
+            reading { r in
+                @inline(__always)
+                func look(_ tri: SIMD3<UInt32>, _ out: inout [(Int, Int, Float)]) {
+                    for c in 0..<3 {
+                        let a = Int(tri[c]), b = Int(tri[c == 2 ? 0 : c + 1])
+                        guard a < b, inPatch.has(a) || inPatch.has(b) else { continue }
+                        let d = r.positions[b] - r.positions[a]
                         let l2 = sculptDot(d, d)
-                        if wanted(l2) { out.append((a, b, l2)) }
+                        if l2 > over || l2 < under { out.append((a, b, l2)) }
                     }
                 }
+                // The whole patch, in order: each triangle is read with the
+                // lowest of its corners there, which is where it would first
+                // be come to, so the pieces can be read at once.
+                // Only then: an opening's patch comes in the order it was
+                // walked, and which of two equal edges goes first shows.
+                if some.count > 1_024, some == patch, zip(some, some.dropFirst()).allSatisfy(<) {
+                    return sculptGather(some.count) { part, out in
+                        for i in part where !deadPoint[some[i]] {
+                            let p = some[i]
+                            for k in r.range(p) {
+                                let tri = r.corners(k)
+                                let isFirst = !(Int(tri.x) < p && inPatch.has(Int(tri.x))) && !(Int(tri.y) < p && inPatch.has(Int(tri.y)))
+                                    && !(Int(tri.z) < p && inPatch.has(Int(tri.z)))
+                                if isFirst { look(tri, &out) }
+                            }
+                        }
+                    }
+                }
+                var out: [(Int, Int, Float)] = []
+                let seen = scratch.triangles
+                seen.start(triangles.count)
+                for p in some where !deadPoint[p] {
+                    for k in r.range(p) where seen.mark(Int(r.list[k])) { look(r.corners(k), &out) }
+                }
+                return out
             }
-            return out
         }
         // Split what is too long, longest first, until nothing is.
         var fresh = patch
         for _ in 0..<12 {
-            let todo = edges(fresh) { $0 > long * long }.sorted { $0.2 > $1.2 }
+            let todo = sculptSorted(edges(fresh, over: long * long), longestFirst: true)
             if todo.isEmpty { break }
             fresh = []
             for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
@@ -660,27 +772,38 @@ struct SculptEditMesh {
                 // The long edge of a flat triangle (its far corner nearly on
                 // the edge) is flipped, never split: its middle would land
                 // on that corner.
-                if widestOpposite(a, b) > 150 * Double.pi / 180 {
+                if isWideOpposite(a, b) {
                     if flipBetter(a, b) { fresh += [a, b] }
                     continue
                 }
                 if let m = split(a, b, at: curved ? bowed(a, b) : nil) {
                     patch.append(m)
                     fresh.append(m)
-                    scratch.patch.grow(positions.count)
-                    _ = scratch.patch.mark(m)
+                    inPatch.grow(positions.count)
+                    _ = inPatch.mark(m)
                 }
             }
         }
         // Join what is too short, shortest first.
         fresh = patch
         for _ in 0..<3 {
-            let todo = edges(fresh) { $0 < short * short }.sorted { $0.2 < $1.2 }
-            if todo.isEmpty { break }
+            var todo = edges(fresh, under: short * short)
+            // On a surface this fine already they are all short and hardly any
+            // is to be joined: with none at all there is nothing to put in order.
+            let isAny = !reading { r in
+                sculptGather(todo.count) { part, out in
+                    for i in part where todo[i].2.squareRoot() < (keepsFiner ? Self.joins(r.grain[todo[i].0], r.grain[todo[i].1], short: short) : short) * 1.0001 {
+                        out.append(i)
+                        return
+                    }
+                }
+            }.isEmpty
+            guard isAny else { break }
+            todo = sculptSorted(todo, longestFirst: false)
             fresh = []
             var joined = false
             for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
-                guard sculptLength(positions[b] - positions[a]) < joins(a, b, short: short), !sharing(a, b).isEmpty else { continue }
+                guard sculptLength(positions[b] - positions[a]) < joins(a, b, short: short), isJoined(a, b) else { continue }
                 if let keeps {
                     let (stays, goes) = keeps(positions[a]) <= keeps(positions[b]) ? (a, b) : (b, a)
                     if !pinned.contains(goes), collapse(goes, into: stays, to: positions[stays], longest: long) {
@@ -700,32 +823,25 @@ struct SculptEditMesh {
         // and would be fuller turned the other way (the opposite corners'
         // angles add to more than a half turn).
         fresh = patch
+        let turned = scratch.near
         for _ in 0..<3 {
             var flipped = false
-            let todo = edges(fresh) { _ in true }
+            let todo = edges(fresh, over: -1)
             fresh = []
-            for (a, b, _) in todo where !deadPoint[a] && !deadPoint[b] {
-                if isCovered(a) && isCovered(b) { continue }
-                guard let both = pair(a, b) else { continue }
-                let t1 = both.0, t2 = both.1
-                guard let c = reading(t1, from: a, to: b), let d = reading(t2, from: b, to: a) else { continue }
-                let n1 = normal(ofTriangle: t1), n2 = normal(ofTriangle: t2)
-                let l1 = sculptLength(n1), l2 = sculptLength(n2)
-                guard l1 > 0, l2 > 0, sculptDot(n1, n2) / (l1 * l2) > 0.94 else { continue }
-                let pa = positions[a], pb = positions[b], pc = positions[c], pd = positions[d]
-                // The two corners' cotangents add to less than nothing just
-                // when the angles add to more than a half turn.
-                guard sculptDot(pa - pc, pb - pc) / l1 + sculptDot(pa - pd, pb - pd) / l2 < -0.01 else { continue }
-                // On a curved surface that is not always fuller: the pair's
-                // smallest corner must grow.
-                let before = min(Self.smallestCorner(pa, pb, pc), Self.smallestCorner(pb, pa, pd))
-                guard min(Self.smallestCorner(pa, pd, pc), Self.smallestCorner(pd, pb, pc)) > before else { continue }
-                // The flipped pair must still face the same way.
-                let m1 = sculptCross(pd - pa, pc - pa), m2 = sculptCross(pb - pd, pc - pd)
-                guard sculptDot(m1, n1) > 0, sculptDot(m2, n1) > 0, sculptDot(m1, n2) > 0, sculptDot(m2, n2) > 0 else { continue }
+            // Hardly any edge wants turning: which do is read on every core,
+            // and an edge is read again in its turn only when one of its
+            // triangles was turned meanwhile.
+            let wants = reading { r in sculptMap(todo.count) { i in Self.wantsTurn(r, todo[i].0, todo[i].1) } }
+            turned.start(positions.count)
+            for (i, (a, b, _)) in todo.enumerated() {
+                if !wants[i], !(turned.has(a) && turned.has(b)) { continue }
+                if deadPoint[a] || deadPoint[b] || (isCovered(a) && isCovered(b)) { continue }
+                guard reading({ r in Self.wantsTurn(r, a, b) }), let (t1, t2) = pair(a, b),
+                      let c = reading(t1, from: a, to: b), let d = reading(t2, from: b, to: a) else { continue }
                 if flip(a, b) {
                     flipped = true
                     fresh += [a, b, c, d]
+                    for q in [a, b, c, d] { _ = turned.mark(q) }
                 }
             }
             if !flipped { break }
@@ -733,20 +849,48 @@ struct SculptEditMesh {
         // Ease each point toward the middle of its neighbours, along the
         // surface only, so the shape stays and the spacing evens out.
         for _ in 0..<(ease || easeAlong != nil ? 2 : 0) {
-            var moves: [(Int, SIMD3<Float>)] = []
-            for p in patch where !deadPoint[p] && !pinned.contains(p) && !isFiner(p, than: detail) && !isHeld(p) {
-                guard let mid = neighbourMean(p) else { continue }
-                let n = normal(at: p)
-                var step = mid - positions[p]
-                step -= n * sculptDot(step, n)
-                if !ease, let along = easeAlong { step = along * sculptDot(step, along) }
-                moves.append((p, positions[p] + step * 0.5))
+            let loose = patch.filter { !deadPoint[$0] && (pinned.isEmpty || !pinned.contains($0)) && !isFiner($0, than: detail) && !isHeld($0) }
+            let moves = reading { r in
+                sculptMap(loose.count) { i -> SIMD3<Float> in
+                    let p = loose[i], at = r.positions[p]
+                    guard let mid = r.neighbourMean(p) else { return at }
+                    let n = r.normal(at: p)
+                    var step = mid - at
+                    step -= n * sculptDot(step, n)
+                    if !ease, let along = easeAlong { step = along * sculptDot(step, along) }
+                    return at + step * 0.5
+                }
             }
-            for (p, to) in moves { move(p, to: to) }
+            for (i, p) in loose.enumerated() { move(p, to: moves[i]) }
         }
         tidy(patch, detail: detail, pinned: pinned)
         touch(patch)
         return patch.filter { !deadPoint[$0] }
+    }
+
+    /// Whether the edge's two triangles lie nearly flat to each other and
+    /// would be fuller with the edge turned to join their other corners.
+    @inline(__always)
+    private static func wantsTurn(_ r: SculptReader, _ a: Int, _ b: Int) -> Bool {
+        guard let (t1, t2) = r.pair(a, b) else { return false }
+        let one = r.triangles[t1], two = r.triangles[t2]
+        // The corner of each across from the edge.
+        let c = Int(one.x) == a ? Int(one.z) : Int(one.y) == a ? Int(one.x) : Int(one.y)
+        let d = Int(two.x) == b ? Int(two.z) : Int(two.y) == b ? Int(two.x) : Int(two.y)
+        let n1 = r.normal(one), n2 = r.normal(two)
+        let l1 = sculptLength(n1), l2 = sculptLength(n2)
+        guard l1 > 0, l2 > 0, sculptDot(n1, n2) / (l1 * l2) > 0.94 else { return false }
+        let pa = r.positions[a], pb = r.positions[b], pc = r.positions[c], pd = r.positions[d]
+        // The two corners' cotangents add to less than nothing just when the
+        // angles add to more than a half turn.
+        guard sculptDot(pa - pc, pb - pc) / l1 + sculptDot(pa - pd, pb - pd) / l2 < -0.01 else { return false }
+        // On a curved surface that is not always fuller: the pair's smallest
+        // corner must grow.
+        let before = min(smallestCorner(pa, pb, pc), smallestCorner(pb, pa, pd))
+        guard min(smallestCorner(pa, pd, pc), smallestCorner(pd, pb, pc)) > before else { return false }
+        // The turned pair must still face the same way.
+        let m1 = sculptCross(pd - pa, pc - pa), m2 = sculptCross(pb - pd, pc - pd)
+        return sculptDot(m1, n1) > 0 && sculptDot(m2, n1) > 0 && sculptDot(m1, n2) > 0 && sculptDot(m2, n2) > 0
     }
 
     /// Where the middle of an edge lies on the curve its ends lie on: half
@@ -782,14 +926,31 @@ struct SculptEditMesh {
     /// what the stroke came near is read: a big sculpt is not read whole
     /// each time the button comes up.
     mutating func mendTouched(detail: Float, everywhere: Bool = true) {
-        var near = Set(withRing(withRing(touched.filter { !deadPoint[$0] })))
+        // In order, and which they are.
+        var near = withRing(withRing(touched.filter { !deadPoint[$0] }))
+        let isNear = scratch.mend
+        isNear.start(positions.count)
+        for p in near { _ = isNear.mark(p) }
         let half = detail / 2
         for _ in 0..<3 {
             var joined = false
-            for p in near.sorted() where !deadPoint[p] {
+            // Which points have so short an edge is read on every core; one
+            // beside a join made meanwhile is read again in its turn.
+            let short = reading { r in
+                sculptMap(near.count) { i -> Bool in
+                    let p = near[i], at = r.positions[p]
+                    return r.anyNeighbour(p) { q in
+                        sculptLength(r.positions[q] - at) < (keepsFiner ? Self.joins(r.grain[p], r.grain[q], short: half) : half)
+                    }
+                }
+            }
+            scratch.joined.start(positions.count)
+            for (i, p) in near.enumerated() where !deadPoint[p] && (short[i] || scratch.joined.has(p)) {
                 for q in neighbours(p) where !deadPoint[q] && !deadPoint[p] {
-                    if sculptLength(positions[q] - positions[p]) < joins(p, q, short: half), join(p, q, pinned: [], longest: detail * 4 / 3) != nil {
+                    if sculptLength(positions[q] - positions[p]) < joins(p, q, short: half), let stays = join(p, q, pinned: [], longest: detail * 4 / 3) {
                         joined = true
+                        _ = scratch.joined.mark(stays)
+                        for n in neighbours(stays) { _ = scratch.joined.mark(n) }
                     }
                 }
             }
@@ -797,26 +958,35 @@ struct SculptEditMesh {
         }
         for round in 0..<40 {
             var mended = false
-            for p in near.sorted() where !deadPoint[p] && around[p].count == 3 {
+            for p in near where !deadPoint[p] && around.count(p) == 3 {
                 let ns = neighbours(p).sorted { sculptLength(positions[$0] - positions[p]) < sculptLength(positions[$1] - positions[p]) }
                 for q in ns where collapse(p, into: q, to: positions[q], longest: ceiling) {
                     mended = true
                     break
                 }
             }
-            var bad = Set<Int>()
-            func look(_ t: Int) {
-                guard !deadTriangle[t], isThin(t, 15) else { return }
-                let tri = triangles[t]
-                bad.formUnion([Int(tri.x), Int(tri.y), Int(tri.z)])
+            let k2 = Self.squaredCosine(15)
+            let thin = reading { r in
+                everywhere
+                    ? sculptGather(r.triangles.count, least: 65_536) { part, out in
+                        for t in part where !deadTriangle[t] && r.isThin(r.triangles[t], k2) { out.append(t) }
+                    }
+                    : sculptGather(near.count) { part, out in
+                        for i in part where !deadPoint[near[i]] {
+                            for k in r.range(near[i]) where r.isThin(r.corners(k), k2) { out.append(Int(r.list[k])) }
+                        }
+                    }
             }
-            if everywhere {
-                for t in triangles.indices { look(t) }
-            } else {
-                for p in near where !deadPoint[p] { for t in around[p] { look(Int(t)) } }
+            var bad = Set<Int>()
+            for t in thin {
+                let tri = triangles[t]
+                bad.insert(Int(tri.x))
+                bad.insert(Int(tri.y))
+                bad.insert(Int(tri.z))
             }
             if bad.isEmpty && !mended { break }
-            near.formUnion(bad)
+            let more = bad.filter { isNear.mark($0) }
+            if !more.isEmpty { near = sculptSorted(near + more) }
             // A thin triangle is worse than a long edge: the last mend may
             // join up to the ceiling.
             let reach = ceiling.isFinite ? max(detail * 2, ceiling * 1.4) : detail * 2
@@ -957,11 +1127,12 @@ struct SculptEditMesh {
         triangles.append(SIMD3(tri.y, tri.z, UInt32(m)))
         triangles.append(SIMD3(tri.z, tri.x, UInt32(m)))
         deadTriangle += [false, false]
-        around.append([Int32(t), Int32(t2), Int32(t3)])
+        around.add([Int32(t), Int32(t2), Int32(t3)])
         remove(t, from: Int(tri.z))
-        around[Int(tri.x)].append(Int32(t3))
-        around[Int(tri.y)].append(Int32(t2))
-        around[Int(tri.z)] += [Int32(t2), Int32(t3)]
+        around.append(Int32(t3), to: Int(tri.x))
+        around.append(Int32(t2), to: Int(tri.y))
+        around.append(Int32(t2), to: Int(tri.z))
+        around.append(Int32(t3), to: Int(tri.z))
         return [t, t2, t3]
     }
 
@@ -983,22 +1154,49 @@ struct SculptEditMesh {
         let patch = withRing(withRing(made))
         for k in 0..<(rounds * 2) {
             let by: Float = k % 2 == 0 ? 0.5 : -0.52
-            let moves = patch.compactMap { p in neighbourMean(p).map { (p, positions[p] + ($0 - positions[p]) * by) } }
-            for (p, to) in moves { move(p, to: to) }
+            let moves = reading { r in
+                sculptMap(patch.count) { i in r.positions[patch[i]] + ((r.neighbourMean(patch[i]) ?? r.positions[patch[i]]) - r.positions[patch[i]]) * by }
+            }
+            for (i, p) in patch.enumerated() { move(p, to: moves[i]) }
         }
         touch(patch)
     }
 
-    /// The wider of the two corners facing the edge a b.
-    func widestOpposite(_ a: Int, _ b: Int) -> Double {
-        var widest = 0.0
-        for t in sharing(a, b) {
-            let tri = triangles[t]
-            for q in [Int(tri.x), Int(tri.y), Int(tri.z)] where q != a && q != b {
-                widest = max(widest, sculptAngle(positions[a] - positions[q], positions[b] - positions[q]))
+    /// Eases each point toward the middle of its neighbours by its own share,
+    /// `times` over: every one read before any moves, as one goes after
+    /// another.
+    mutating func ease(_ points: [(Int, Float)], times: Int) {
+        guard times > 0, !points.isEmpty else { return }
+        // What holds a point does not change while it is eased.
+        let give = points.map { self.give($0.0) }
+        for (p, _) in points { log?.point(p) }
+        for _ in 0..<times {
+            let to = reading { r in
+                sculptMap(points.count) { i -> SIMD3<Float> in
+                    let (p, w) = points[i], at = r.positions[p], g = give[i]
+                    guard g > 0, let mid = r.neighbourMean(p) else { return at }
+                    let next = at + (mid - at) * w
+                    return g >= 1 ? next : at + (next - at) * g
+                }
+            }
+            positions.withUnsafeMutableBufferPointer { positions in
+                for (i, (p, _)) in points.enumerated() { positions[p] = to[i] }
             }
         }
-        return widest
+    }
+
+    /// Whether either corner facing the edge a b is wider than 150 degrees.
+    private func isWideOpposite(_ a: Int, _ b: Int) -> Bool {
+        for k in around.range(a) {
+            let t = Int(around.list[k])
+            guard holds(t, b) else { continue }
+            let q = across(t, a, b), u = positions[a] - positions[q], v = positions[b] - positions[q]
+            // Far from it by the cosine alone, which is nearly always.
+            let dot = sculptDot(u, v)
+            if dot > 0 || dot * dot < 0.7 * sculptDot(u, u) * sculptDot(v, v) { continue }
+            if sculptAngle(u, v) > 150 * Double.pi / 180 { return true }
+        }
+        return false
     }
 
     /// Whether a corner of the triangle is under `degrees` (up to 60), read
@@ -1006,49 +1204,52 @@ struct SculptEditMesh {
     @inline(__always)
     func isThin(_ t: Int, _ degrees: Double) -> Bool {
         let tri = triangles[t]
-        let a = positions[Int(tri.x)], b = positions[Int(tri.y)], c = positions[Int(tri.z)]
+        return Self.isThin(positions[Int(tri.x)], positions[Int(tri.y)], positions[Int(tri.z)], Self.squaredCosine(degrees))
+    }
+
+    @inline(__always)
+    static func squaredCosine(_ degrees: Double) -> Float {
+        let k = Float(cos(degrees * .pi / 180))
+        return k * k
+    }
+
+    @inline(__always)
+    static func isThin(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>, _ k2: Float) -> Bool {
         let ab = b - a, bc = c - b, ca = a - c
         let x = sculptDot(ab, ab), y = sculptDot(bc, bc), z = sculptDot(ca, ca)
-        let k = Float(cos(degrees * .pi / 180))
-        let k2 = k * k
+        @inline(__always)
         func thin(_ dot: Float, _ la: Float, _ lb: Float) -> Bool { dot > 0 && dot * dot > k2 * la * lb }
         guard x > 0, y > 0, z > 0 else { return true }
         return thin(-sculptDot(ab, ca), x, z) || thin(-sculptDot(bc, ab), y, x) || thin(-sculptDot(ca, bc), z, y)
     }
 
+    /// Whether every corner is clearly over 3 degrees, the squared cosine of
+    /// 3.2: what is not is measured.
+    @inline(__always)
+    private static func isFull(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>) -> Bool { !isThin(a, b, c, 0.99688) }
+
     /// The edge's two triangles: the one that walks a to b, then the other.
     @inline(__always)
-    func pair(_ a: Int, _ b: Int) -> (Int, Int)? {
-        var one: Int?, two: Int?
-        for t in around[a] {
-            let tri = triangles[Int(t)]
-            let x = Int(tri.x), y = Int(tri.y), z = Int(tri.z)
-            guard x == b || y == b || z == b else { continue }
-            if (x == a && y == b) || (y == a && z == b) || (z == a && x == b) {
-                if one != nil { return nil }
-                one = Int(t)
-            } else {
-                if two != nil { return nil }
-                two = Int(t)
-            }
-        }
-        guard let one, let two else { return nil }
-        return (one, two)
-    }
+    func pair(_ a: Int, _ b: Int) -> (Int, Int)? { reading { $0.pair(a, b) } }
 
     /// Whether every edge round what the stroke touched still has a triangle
     /// each side: a stroke that tore the surface is found without reading
     /// the whole sculpt.
     var isSoundWhereTouched: Bool {
-        for p in touched where !deadPoint[p] {
-            for t in around[p] {
-                let tri = triangles[Int(t)]
-                if deadTriangle[Int(t)] { return false }
-                let a = Int(tri.x), b = Int(tri.y), c = Int(tri.z)
-                guard a != b, b != c, c != a, pair(a, b) != nil, pair(b, c) != nil, pair(c, a) != nil else { return false }
+        let torn = reading { r in
+            sculptGather(touched.count) { part, out in
+                for i in part where !deadPoint[touched[i]] {
+                    for k in r.range(touched[i]) {
+                        let tri = r.corners(k), a = Int(tri.x), b = Int(tri.y), c = Int(tri.z)
+                        guard !deadTriangle[Int(r.list[k])], a != b, b != c, c != a, r.pair(a, b) != nil, r.pair(b, c) != nil, r.pair(c, a) != nil else {
+                            out.append(i)
+                            return
+                        }
+                    }
+                }
             }
         }
-        return true
+        return torn.isEmpty
     }
 
     func smallestCorner(_ t: Int) -> Double {
@@ -1079,13 +1280,19 @@ struct SculptEditMesh {
     mutating func tidy(_ patch: [Int], detail: Float, pinned: Set<Int>, rounds: Int = 4, longest: Float? = nil) -> Bool {
         var any = false
         for _ in 0..<rounds {
-            var tris: [Int] = []
-            scratch.triangles.start(triangles.count)
-            for p in patch where !deadPoint[p] {
-                for t in around[p] where scratch.triangles.mark(Int(t)) && isThin(Int(t), 20) { tris.append(Int(t)) }
+            let k2 = Self.squaredCosine(20)
+            var tris = reading { r in
+                sculptGather(patch.count) { part, out in
+                    for i in part where !deadPoint[patch[i]] {
+                        for k in r.range(patch[i]) where r.isThin(r.corners(k), k2) { out.append(Int(r.list[k])) }
+                    }
+                }
             }
+            let seen = scratch.triangles
+            seen.start(triangles.count)
+            tris = sculptSorted(tris.filter { seen.mark($0) })
             var mended = false
-            for t in tris.sorted() where !deadTriangle[t] {
+            for t in tris where !deadTriangle[t] {
                 let cs = corners(t)
                 guard cs[0].angle < 20 * Double.pi / 180 else { continue }
                 if cs[2].angle > 110 * Double.pi / 180 {
@@ -1109,10 +1316,9 @@ struct SculptEditMesh {
     /// Flips the edge when its two triangles lie nearly flat to each other
     /// and the smallest corner of the pair grows.
     mutating func flipBetter(_ a: Int, _ b: Int) -> Bool {
-        let both = sharing(a, b)
-        guard both.count == 2 else { return false }
-        let t1 = reading(both[0], from: a, to: b) != nil ? both[0] : both[1]
-        let t2 = t1 == both[0] ? both[1] : both[0]
+        guard let both = both(a, b) else { return false }
+        let t1 = reading(both.0, from: a, to: b) != nil ? both.0 : both.1
+        let t2 = t1 == both.0 ? both.1 : both.0
         guard let c = reading(t1, from: a, to: b), let d = reading(t2, from: b, to: a) else { return false }
         let n1 = normal(ofTriangle: t1), n2 = normal(ofTriangle: t2)
         let l1 = sculptLength(n1), l2 = sculptLength(n2)
@@ -1136,28 +1342,36 @@ struct SculptEditMesh {
 // MARK: - Marks and changes
 
 /// A mark on each number, cleared at once: a dab asks "seen this one?" tens
-/// of thousands of times.
-struct SculptMarks {
-    private var at: [UInt32] = []
+/// of thousands of times. Read by many cores at once, marked by one.
+final class SculptMarks: @unchecked Sendable {
+    private var at = UnsafeMutableBufferPointer<UInt32>.allocate(capacity: 0)
     private var now: UInt32 = 0
 
+    init() {}
+    deinit { at.deallocate() }
+
     /// Clears every mark, with room for `count` numbers.
-    mutating func start(_ count: Int) {
+    func start(_ count: Int) {
         now &+= 1
         if now == 0 {
-            at = [UInt32](repeating: 0, count: max(count, at.count))
+            at.update(repeating: 0)
             now = 1
         }
         grow(count)
     }
 
-    mutating func grow(_ count: Int) {
-        if at.count < count { at += [UInt32](repeating: 0, count: max(count, at.count * 5 / 4) - at.count) }
+    func grow(_ count: Int) {
+        guard at.count < count else { return }
+        let more = UnsafeMutableBufferPointer<UInt32>.allocate(capacity: max(count, at.count * 5 / 4))
+        more.initialize(repeating: 0)
+        for i in at.indices { more[i] = at[i] }
+        at.deallocate()
+        at = more
     }
 
     /// Marks `i`; true when it was not marked yet.
     @inline(__always)
-    mutating func mark(_ i: Int) -> Bool {
+    func mark(_ i: Int) -> Bool {
         if at[i] == now { return false }
         at[i] = now
         return true
@@ -1171,16 +1385,20 @@ struct SculptMarks {
 /// nothing of the mesh) can use them; each open mesh has its own, used by
 /// whoever is working on that mesh and nobody else.
 final class SculptScratch {
-    var seen = SculptMarks()
-    var ring = SculptMarks()
-    var patch = SculptMarks()
-    var triangles = SculptMarks()
+    let seen = SculptMarks()
+    let ring = SculptMarks()
+    let patch = SculptMarks()
+    let triangles = SculptMarks()
+    /// Used within one call and gone.
+    let near = SculptMarks()
+    let joined = SculptMarks()
+    let mend = SculptMarks()
 }
 
 /// The points that moved and the triangles that were remade, each once.
 struct SculptChangeLog {
     private(set) var points: [Int] = [], triangles: [Int] = []
-    private var pointMarks = SculptMarks(), triangleMarks = SculptMarks()
+    private let pointMarks = SculptMarks(), triangleMarks = SculptMarks()
 
     init() { clear() }
 

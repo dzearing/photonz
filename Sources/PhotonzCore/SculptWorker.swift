@@ -20,6 +20,9 @@ public final class SculptWorker: @unchecked Sendable {
         public var at: SculptHit?
         /// How long the dabs took, milliseconds.
         public var milliseconds: Double
+        /// When the newest move it shows was handed over (uptime,
+        /// nanoseconds): how far the mark is behind the hand.
+        public var sent: UInt64 = 0
     }
 
     public enum Event: Sendable {
@@ -38,6 +41,7 @@ public final class SculptWorker: @unchecked Sendable {
         var pressure: Double
         /// The stroke it was made in.
         var stroke: Int
+        var sent = DispatchTime.now().uptimeNanoseconds
     }
 
     private let queue = DispatchQueue(label: "photonz.sculpt", qos: .userInteractive)
@@ -64,6 +68,8 @@ public final class SculptWorker: @unchecked Sendable {
     private var radius = 0.0
     private var lastHit: SculptHit?
     private var isOff = false
+    /// When the newest move laid was sent.
+    private var newest: UInt64 = 0
 
     /// `report` is called on the worker's own queue.
     public init(report: @escaping @Sendable (Event) -> Void) { self.report = report }
@@ -128,7 +134,10 @@ public final class SculptWorker: @unchecked Sendable {
                 let marked = try live.end()
                 let change = live.takeChanges()
                 report(.progress(Progress(generation: generation, change: change, at: lastHit, milliseconds: 0)))
-                report(marked ? .landed(live.mesh, generation: generation, mostlyGone: live.isMostlyGone) : .nothing(generation: generation))
+                let left = live.mesh
+                // Its box is asked for as it lands: worked out here, not there.
+                if marked { _ = left.bounds }
+                report(marked ? .landed(left, generation: generation, mostlyGone: live.isMostlyGone) : .nothing(generation: generation))
             } catch {
                 report(.refused("\(error)", generation: generation))
             }
@@ -156,7 +165,10 @@ public final class SculptWorker: @unchecked Sendable {
         // hand instead of standing still and then jumping.
         func go(to: Vec3, pressure: Double) {
             while true {
-                live.move(to: to, pressure: pressure, until: start + Self.slice)
+                live.move(to: to, pressure: pressure, until: start + Self.slice) { change in
+                    self.show(change, since: start)
+                    start = DispatchTime.now().uptimeNanoseconds
+                }
                 guard live.isBehind else { return }
                 show(live, since: start)
                 start = DispatchTime.now().uptimeNanoseconds
@@ -165,6 +177,7 @@ public final class SculptWorker: @unchecked Sendable {
         // What a grab holds goes where the pointer is now, by whatever way: only
         // the newest place counts. A pull draws its way, so each does.
         for sample in carries ? samples.suffix(1) : samples[...] {
+            newest = sample.sent
             // Moves that waited are shown as they are caught up with.
             if DispatchTime.now().uptimeNanoseconds >= start + Self.slice {
                 show(live, since: start)
@@ -202,8 +215,11 @@ public final class SculptWorker: @unchecked Sendable {
     private static let slice: UInt64 = 10_000_000
 
     private func show(_ live: SculptLive, since start: UInt64) {
-        let change = live.takeChanges()
+        show(live.takeChanges(), since: start)
+    }
+
+    private func show(_ change: SculptChange, since start: UInt64) {
         report(.progress(Progress(generation: generation, change: change, at: lastHit,
-                                  milliseconds: Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)))
+                                  milliseconds: Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6, sent: newest)))
     }
 }

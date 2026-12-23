@@ -514,9 +514,45 @@ renderer and the modelling view take it with no code of their own.
   never falls behind the hand), `ModelerSculpting` (the view's controller).
   - The mesh is drawn from Metal buffers a dab writes into where they lie
     (`ModelerSculptDrawing`), so a stroke costs what the brush covers.
+  - **Millions of triangles** (`SculptClumps`, `SculptSight`). The mesh is
+    read and drawn in clumps of 128 near triangles, each with a box and a cone
+    of the ways it faces. A ray reads only the clumps it passes through (0.1 ms
+    on 2.1 million, where reading every triangle took 3); the view is given
+    only those an eye can see, and far off, points under half a pixel apart
+    are drawn as one (`SculptLevels`), decided a point at a time so no crack
+    opens between levels. Triangles a brush makes join a clump of their own
+    patch of space; handed out in the order they are made, every clump would
+    span the whole brush and a ray would read them all.
+    - The list of what to draw is made a little roomier than the view, so
+      orbiting seldom rewrites it. A separate node draws the whole mesh into
+      the shadow map only, or a shadow would show what was left out.
+    - Lines, glass, the clear skin and a sculpt with a hole in it draw the far
+      side too, and so does any sculpt an eye has gone inside
+      (`SculptClumps.holds`). Dented until its front pokes out of its back, a
+      thin wing seen from behind shows only the edges of that.
+    - A clump with nothing left in it may still own points sewn to the foot of
+      a horn, so its level is 0 like any a brush touched.
+    - Four lists are drawn in turn, since a frame may still be reading the
+      last ones. So what the brush says is taken in at most every 6 ms, all of
+      it together (`hearSoon`, `isHeld`).
+  - **Laying a dab** reads the mesh on every core and writes it on one
+    (`SculptReader`, `SculptFans`): which triangles a point has are kept in one
+    flat list, not an array a point. The marks are the same bit for bit as
+    when it was all done in turn; keep it so, and check with a hash of a
+    stroke's mesh before and after.
+  - `Scripts/perf/sculpt-bench.sh` lays every brush at its default size on a
+    made-up sculpt of 2.1 million triangles and fails when one is slow.
   - A stroke lands as one undo step when the button comes up. The model's
-    file is made in the background and the layer's picture 1.2 s after the
-    last stroke (`landStroke`): neither is seen while the view is up.
+    file is made in the background. The layer's picture, the canvas under the
+    view and the panel's thumbnails wait until nobody has brushed, turned the
+    view or hovered for 3 s, or until the view closes (`landStroke`,
+    `canvasRests`): none is seen meanwhile, and SceneKit has one lock for the
+    whole app, so drawing two million triangles anywhere else holds this
+    view up.
+  - Never read the whole mesh on the main thread as a stroke lands or a drag
+    begins. The box is worked out once, on the brush's queue (`SculptBox`),
+    and what an orbit turns about is asked of the drawing
+    (`ModelerStage.sculpt(along:)`).
   - **Gotcha.** The worker can still be laying a stroke after the button is
     up. Anything that would leave it behind (another tool, another part,
     undo, Done, Remesh) calls `ModelerSculpting.finish()` first, or the

@@ -593,6 +593,7 @@ extension EditorState {
         guard !layer.hasNothingOnIt else { return nil }
         let hash = layer.hashValue
         if let cached = thumbnailCache[layer.id], cached.hash == hash { return cached.image }
+        if layer.model != nil, isCanvasResting { return thumbnailCache[layer.id]?.image }
         guard let doc = document else { return thumbnailCache[layer.id]?.image }
         if !thumbnailsInFlight.contains(hash) {
             let renderer = previewRenderer

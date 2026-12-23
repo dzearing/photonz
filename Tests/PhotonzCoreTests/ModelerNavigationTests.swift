@@ -127,6 +127,16 @@ struct ModelerNavigationTests {
         let ball = camera.project(Vec3(0, 1, 0), in: Self.view) ?? .zero
         let onBall = try #require(soft.orbitPivot(along: camera.ray(at: ball, in: Self.view)))
         #expect(Self.near((onBall - Vec3(0, 1, 0)).length, 0.5, 0.03))
+        // A view that knows where its sculpts are drawn is asked, and a miss
+        // there is a miss.
+        var asked = 0
+        let told = soft.orbitPivot(along: camera.ray(at: ball, in: Self.view)) { ray in
+            asked += 1
+            return body.sculpt(along: ray)?.hit
+        }
+        #expect(told == onBall && asked == 1)
+        let missed = try #require(soft.orbitPivot(along: camera.ray(at: ball, in: Self.view)) { _ in nil })
+        #expect((missed - Vec3(0, 1, 0)).length < 0.03, "the middle of the model, not a point on it")
         // No model at all: the camera's own target.
         let empty = ModelerSession(body: ModelerBody())
         #expect(empty.orbitPivot(along: camera.ray(at: sky, in: Self.view)) == nil)

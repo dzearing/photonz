@@ -112,6 +112,32 @@ struct SculptLiveTests {
         }
     }
 
+    @Test("Skin shown on one side of the mirror before the other is laid is the same skin, and shown whole")
+    func sideBySide() throws {
+        func laid(_ each: ((SculptChange) -> Void)?) throws -> SculptLive {
+            let live = try Self.live()
+            _ = live.everything()
+            var stroke = SculptStroke(brush: .scales, path: [], radius: 0.05, strength: 0.8, symmetry: .x)
+            stroke.shape.size = 0.04
+            try live.begin(stroke, at: Vec3(0.08, 0.3, 0.183))
+            for k in 1...4 {
+                live.move(to: Vec3(0.08, 0.3 + 0.02 * Double(k), 0.183), shown: each)
+                if let each { each(live.takeChanges()) }
+            }
+            _ = try live.end()
+            return live
+        }
+        var drawn = Drawn(try Self.live()), times = 0
+        let shown = try laid { change in
+            drawn.take(change)
+            times += 1
+        }
+        drawn.take(shown.takeChanges())
+        #expect(times > 5, "nothing was shown between the sides")
+        #expect(drawn.shown == Self.shown(shown.mesh))
+        #expect(try laid(nil).mesh == shown.mesh)
+    }
+
     @Test("Changes are only what the brush touched")
     func changesAreLocal() throws {
         let live = try Self.live(detail: 0.01)

@@ -42,6 +42,8 @@ public final class ModelerSculptDrawing {
     public let id: Int
     private let device: MTLDevice
     private var points: MTLBuffer
+    /// Every triangle's corners, each where its clumps have it stand
+    /// (`SculptClumps.place(of:)`).
     private var corners: MTLBuffer
     private var pointRoom: Int
     private var triangleRoom: Int
@@ -49,7 +51,15 @@ public final class ModelerSculptDrawing {
     private var triangleCount = 0
     private var lo = SIMD3<Float>(repeating: .infinity)
     private var hi = SIMD3<Float>(repeating: -.infinity)
-    private var geometries: [Int: [SCNGeometry]] = [:]
+    private var clumps: SculptClumps
+    /// No hole in it, so what faces away never shows.
+    private var isClosed = true
+    /// Coarser drawings of it, worked out beside; nil until they are, and it
+    /// is drawn whole meanwhile.
+    private var levels: SculptLevels?
+    private var making: Making?
+    /// Its nodes, by the drawing of the model they are in.
+    private var shown: [Int: Shown] = [:]
     /// How far its faces are drawn behind its own triangles' lines, metres.
     public private(set) var nudge: Float = 1e-4
     /// The mesh it shows, as the body has it: what tells whether the body's
@@ -57,12 +67,84 @@ public final class ModelerSculptDrawing {
     public private(set) var mesh: SculptMesh
     /// How many points the last change wrote.
     public private(set) var written = 0
+    /// Its buffers were made anew since its nodes were: it has grown by half
+    /// or more, and what is worked out once for a look (its shade on the
+    /// floor) is of the shape it had.
+    public private(set) var hasOutgrown = false
+    /// Changes are being taken in together: what is drawn is made up once,
+    /// when this ends. A list a frame may still be reading comes round again
+    /// after four, so they are not to be used up several at a time.
+    public var isHeld = false {
+        didSet {
+            guard !isHeld else { return }
+            for one in shown.values where one.isDue { fill(one, changed: true) }
+        }
+    }
+
+    /// One drawing's nodes, and the triangles given them to draw.
+    private final class Shown {
+        var nodes: [(node: SCNNode, materials: [SCNMaterial], masked: Bool)] = []
+        var shadow: (node: SCNNode, materials: [SCNMaterial])?
+        /// The far side shows through: lines, glass, the clear skin.
+        var seesBacks = true
+        /// May be drawn with fewer triangles where they are too small to see:
+        /// not where the triangles themselves are what is drawn.
+        var mayReduce = false
+        var eyes: [SculptEye] = []
+        /// What it draws: a little more than its eyes see, so a view that
+        /// turns has not to be given a new list for every move. `turn` counts
+        /// the sights it has had.
+        var sight: SculptSight?
+        var turn = 0
+        /// Where each clump of the sight stands in the list, -1 for none.
+        var starts: [Int32] = []
+        /// Used in turn: a frame still being drawn reads the last ones.
+        var lists: [List?] = Array(repeating: nil, count: 4)
+        var next = 0
+        var drawn = 0
+        /// Something of it changed while changes were held.
+        var isDue = false
+    }
+
+    /// The corners of the triangles to draw, and the geometries over them.
+    private struct List {
+        var corners: MTLBuffer
+        var room: Int
+        var element: SCNGeometryElement
+        var geometries: [SCNGeometry]
+        /// The sight it was last written for, and the clumps changed since.
+        var turn = -1
+        var old: [Int] = []
+    }
+
+    /// The coarser drawings, made on a queue of their own.
+    private final class Making: @unchecked Sendable {
+        private let lock = NSLock()
+        private var made: SculptLevels?
+        /// Clumps touched while they were being made. The main thread's.
+        var touched: [Int] = []
+        let done = DispatchGroup()
+
+        init(_ clumps: SculptClumps, _ mesh: SculptMesh) {
+            DispatchQueue.global(qos: .utility).async(group: done) { [self] in
+                let levels = SculptLevels(clumps, triangles: mesh.triangles, positions: mesh.positions)
+                lock.withLock { made = levels }
+            }
+        }
+
+        func take() -> SculptLevels? { lock.withLock { made } }
+    }
+
+    /// Fewer triangles than this are never worth reducing.
+    private static let worthReducing = 60_000
 
     public init?(id: Int, mesh: SculptMesh, device: MTLDevice) {
-        let p = Self.room(for: mesh.positions.count), t = Self.room(for: mesh.triangles.count)
+        let clumps = SculptClumps(mesh)
+        let p = Self.room(for: mesh.positions.count), t = Self.room(for: clumps.placeCount)
         guard !mesh.triangles.isEmpty, let points = Self.points(p, device), let corners = Self.corners(t, device) else { return nil }
         (self.id, self.device, self.mesh) = (id, device, mesh)
         (self.points, self.corners, pointRoom, triangleRoom) = (points, corners, p, t)
+        self.clumps = clumps
         write(mesh)
     }
 
@@ -77,22 +159,24 @@ public final class ModelerSculptDrawing {
         device.makeBuffer(length: count * 12, options: .storageModeShared)
     }
 
+    /// All of `mesh`, whose clumps are `clumps`.
     private func write(_ mesh: SculptMesh) {
-        let normals = mesh.normals, mask = mesh.mask, hard = mesh.hardPoints
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
         (lo, hi) = (SIMD3(repeating: .infinity), SIMD3(repeating: -.infinity))
-        for (i, p) in mesh.positions.enumerated() {
-            to[i] = Corner(p, normals[i], mask?[i] ?? 0, hard: hard[i])
-            lo = pointwiseMin(lo, p)
-            hi = pointwiseMax(hi, p)
+        for p in mesh.drawn {
+            to[Int(p.index)] = Corner(p.position, p.normal, p.mask, hard: p.hard)
+            lo = pointwiseMin(lo, p.position)
+            hi = pointwiseMax(hi, p.position)
         }
         let into = corners.contents().bindMemory(to: UInt32.self, capacity: triangleRoom * 3)
-        for (i, t) in mesh.triangles.enumerated() { Self.put(t, at: i, into: into) }
-        clear(from: mesh.triangles.count)
+        for (i, t) in clumps.order.enumerated() { Self.put(Int(t) < mesh.triangles.count ? mesh.triangles[Int(t)] : .zero, at: i, into: into) }
+        clear(from: clumps.placeCount)
         (pointCount, triangleCount, written) = (mesh.positions.count, mesh.triangles.count, mesh.positions.count)
         let e = hi - lo
         nudge = max(max(e.x, e.y, e.z) * 0.0008, 1e-4)
-        size()
+        isClosed = mesh.hasNoHoles
+        levels = nil
+        making = mesh.triangles.count >= Self.worthReducing ? Making(clumps, mesh) : nil
     }
 
     private static func put(_ t: SIMD3<UInt32>, at i: Int, into: UnsafeMutablePointer<UInt32>) {
@@ -106,21 +190,23 @@ public final class ModelerSculptDrawing {
         memset(corners.contents() + from * 12, 0, (triangleRoom - from) * 12)
     }
 
-    /// The sculpt as the body has it now. False when new buffers were made,
-    /// so its nodes must be made again (`nodes(look:)`). `again` writes it
-    /// even when it is the one shown last: a stroke given up left its marks.
+    /// The sculpt as the body has it now. False when new buffers were made;
+    /// its nodes draw from them already. `again` writes it even when it is
+    /// the one shown last: a stroke given up left its marks.
+    @discardableResult
     public func show(_ new: SculptMesh, again: Bool = false) -> Bool {
         guard again || new != mesh else { return true }
         mesh = new
+        clumps = SculptClumps(new)
         var fits = true
-        if new.positions.count > pointRoom || new.triangles.count > triangleRoom {
-            let p = Self.room(for: new.positions.count), t = Self.room(for: new.triangles.count)
+        if new.positions.count > pointRoom || clumps.placeCount > triangleRoom {
+            let p = Self.room(for: new.positions.count), t = Self.room(for: clumps.placeCount)
             guard let points = Self.points(p, device), let corners = Self.corners(t, device) else { return true }
             (self.points, self.corners, pointRoom, triangleRoom) = (points, corners, p, t)
-            geometries = [:]
             fits = false
         }
         write(new)
+        refresh(afresh: !fits)
         return fits
     }
 
@@ -128,16 +214,16 @@ public final class ModelerSculptDrawing {
     public func settled(_ mesh: SculptMesh) { self.mesh = mesh }
 
     /// What a dab changed. False as for `show`.
+    @discardableResult
     public func apply(_ change: SculptChange) -> Bool {
         var fits = true
-        if change.pointCount > pointRoom || change.triangleCount > triangleRoom {
-            let p = max(pointRoom, Self.room(for: change.pointCount)), t = max(triangleRoom, Self.room(for: change.triangleCount))
+        if change.pointCount > pointRoom || change.placeCount > triangleRoom {
+            let p = max(pointRoom, Self.room(for: change.pointCount)), t = max(triangleRoom, Self.room(for: change.placeCount))
             guard let points = Self.points(p, device), let corners = Self.corners(t, device) else { return true }
             memcpy(points.contents(), self.points.contents(), pointCount * MemoryLayout<Corner>.stride)
-            memcpy(corners.contents(), self.corners.contents(), triangleCount * 12)
+            memcpy(corners.contents(), self.corners.contents(), clumps.placeCount * 12)
             (self.points, self.corners, pointRoom, triangleRoom) = (points, corners, p, t)
-            clear(from: triangleCount)
-            geometries = [:]
+            clear(from: clumps.placeCount)
             fits = false
         }
         let to = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
@@ -147,32 +233,157 @@ public final class ModelerSculptDrawing {
             hi = pointwiseMax(hi, p.position)
         }
         let into = corners.contents().bindMemory(to: UInt32.self, capacity: triangleRoom * 3)
-        for t in change.triangles where Int(t.index) < triangleRoom { Self.put(t.corners, at: Int(t.index), into: into) }
+        for t in change.triangles where Int(t.place) < triangleRoom { Self.put(t.corners, at: Int(t.place), into: into) }
+        clumps.take(change)
+        for c in change.clumps { levels?.touch(c.index) }
+        let touched = change.clumps.map(\.index)
+        making?.touched += touched
         (pointCount, triangleCount, written) = (change.pointCount, change.triangleCount, change.points.count)
-        size()
+        refresh(afresh: !fits, touched: touched)
         return fits
     }
 
-    /// Tells what is drawn how big it is, which also has SceneKit draw it
-    /// again.
-    private func size() {
-        guard lo.x <= hi.x else { return }
-        let box = (min: SCNVector3(lo.x, lo.y, lo.z), max: SCNVector3(hi.x, hi.y, hi.z))
-        for g in geometries.values.joined() { g.boundingBox = box }
+    /// Where `ray` meets the sculpt from outside as it is drawn now, a stroke
+    /// still being laid included.
+    public func hit(_ ray: ModelerRay) -> SculptHit? {
+        let all = corners.contents().bindMemory(to: UInt32.self, capacity: triangleRoom * 3)
+        let at = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
+        func place(_ i: UInt32) -> SIMD3<Float> { SIMD3(at[Int(i)].x, at[Int(i)].y, at[Int(i)].z) }
+        func corner(_ k: Int) -> (SIMD3<Float>, SIMD3<Float>, SIMD3<Float>) { (place(all[3 * k]), place(all[3 * k + 1]), place(all[3 * k + 2])) }
+        return clumps.hit(ray, corners: corner) { k in
+            let (a, b, c) = corner(k), u = b - a, v = c - a
+            return SIMD3(u.y * v.z - u.z * v.y, u.z * v.x - u.x * v.z, u.x * v.y - u.y * v.x)
+        }
     }
 
-    private func geometry(_ materials: [SCNMaterial], masked: Bool = false) -> SCNGeometry {
+    // MARK: What can be seen
+
+    /// Draws drawing `slot` for the viewports looking from `eyes`: only what
+    /// one of them can see. Until it is told, all of it is drawn.
+    public func reveal(to eyes: [SculptEye], slot: Int) {
+        guard let one = shown[slot], one.eyes != eyes else { return }
+        // All of it was drawn while nobody was known to look.
+        if one.eyes.isEmpty { one.sight = nil }
+        one.eyes = eyes
+        fill(one)
+    }
+
+    /// How many triangles drawing `slot` gives to be drawn now.
+    public func drawnTriangles(slot: Int = 0) -> Int { shown[slot]?.drawn ?? 0 }
+
+    /// Waits until its coarser drawings are made (a test's).
+    func waitForLevels() { making?.done.wait() }
+
+    /// The buffers changed: every drawing of it follows. `afresh` when they
+    /// are new ones; `touched` the clumps that did, nil for all of them.
+    private func refresh(afresh: Bool, touched: [Int]? = nil) {
+        for one in shown.values {
+            if afresh {
+                hasOutgrown = true
+                one.lists = Array(repeating: nil, count: one.lists.count)
+                castShadow(one)
+            }
+            if touched == nil { one.sight = nil }
+            for k in one.lists.indices { one.lists[k]?.old += touched ?? [] }
+            if isHeld { one.isDue = true } else { fill(one, changed: true) }
+            one.shadow?.node.geometry?.boundingBox = box
+        }
+    }
+
+    private var box: (min: SCNVector3, max: SCNVector3) {
+        lo.x <= hi.x ? (SCNVector3(lo.x, lo.y, lo.z), SCNVector3(hi.x, hi.y, hi.z)) : (SCNVector3Zero, SCNVector3Zero)
+    }
+
+    /// Gives `one` the triangles its eyes see. `changed` when what it draws
+    /// already is not as it was.
+    private func fill(_ one: Shown, changed: Bool = false) {
+        if let made = making?.take() {
+            levels = made
+            for c in making?.touched ?? [] { levels?.touch(c) }
+            making = nil
+        }
+        if changed { one.isDue = false }
+        let seesBacks = one.seesBacks || !isClosed || one.eyes.contains { isInside($0.at) }
+        func look(roomy: Bool) -> SculptSight {
+            clumps.sight(from: one.eyes, seesBacks: seesBacks, loose: nudge * 2,
+                         levels: one.mayReduce ? levels : nil, roomy: roomy)
+        }
+        if one.sight?.isEnough(for: look(roomy: false)) != true {
+            let sight = look(roomy: true)
+            (one.sight, one.turn) = (sight, one.turn + 1)
+            one.starts = Array(repeating: -1, count: clumps.bounds.count)
+            for (i, c) in sight.clumps.enumerated() { one.starts[Int(c)] = Int32(i * SculptClumps.size) }
+        } else if !changed { return }
+        guard let sight = one.sight else { return }
+        let k = one.next
+        if (one.lists[k]?.room ?? 0) < sight.triangles {
+            one.lists[k] = nil
+            guard let made = list(sight.triangles + sight.triangles / 4 + 1_024, one) else { return }
+            one.lists[k] = made
+        }
+        guard var list = one.lists[k] else { return }
+        let to = list.corners.contents().bindMemory(to: UInt32.self, capacity: list.room * 3)
+        let all = corners.contents().bindMemory(to: UInt32.self, capacity: triangleRoom * 3)
+        if list.turn == one.turn, sight.levels.isEmpty {
+            // Only what a brush touched since this one was last used.
+            for c in list.old where c < one.starts.count && one.starts[c] >= 0 {
+                clumps.write(c, corners: all, to: to, at: Int(one.starts[c]))
+            }
+        } else {
+            let count = clumps.write(sight, levels: levels, corners: all, to: to)
+            if count == 0 { Self.put(.zero, at: 0, into: to) }
+            list.element.primitiveRange = NSRange(location: 0, length: max(count, 1))
+            one.drawn = count
+        }
+        list.turn = one.turn
+        list.old.removeAll(keepingCapacity: true)
+        for (i, geometry) in list.geometries.enumerated() {
+            geometry.boundingBox = box
+            one.nodes[i].node.geometry = geometry
+        }
+        one.lists[k] = list
+        one.next = (k + 1) % one.lists.count
+    }
+
+    /// Whether an eye at `p` has gone in through the skin.
+    private func isInside(_ p: SIMD3<Float>) -> Bool {
+        guard all(p .> lo), all(p .< hi) else { return false }
+        let ends = corners.contents().bindMemory(to: UInt32.self, capacity: triangleRoom * 3)
+        let at = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
+        func place(_ i: UInt32) -> SIMD3<Float> { SIMD3(at[Int(i)].x, at[Int(i)].y, at[Int(i)].z) }
+        return clumps.holds(p) { k in
+            ends[3 * k] == ends[3 * k + 1] ? nil : (place(ends[3 * k]), place(ends[3 * k + 1]), place(ends[3 * k + 2]))
+        }
+    }
+
+    private func list(_ room: Int, _ one: Shown) -> List? {
+        guard let corners = Self.corners(room, device) else { return nil }
+        let element = SCNGeometryElement(buffer: corners, primitiveType: .triangles, primitiveCount: room, bytesPerIndex: 4)
+        let plain = sources(masked: false), masked = sources(masked: true)
+        return List(corners: corners, room: room, element: element, geometries: one.nodes.map { each in
+            let made = SCNGeometry(sources: each.masked ? masked : plain, elements: [element])
+            made.materials = each.materials
+            return made
+        })
+    }
+
+    /// The whole sculpt, drawn by no viewport, for its shadow.
+    private func castShadow(_ one: Shown) {
+        guard let shadow = one.shadow else { return }
+        let whole = SCNGeometry(sources: sources(masked: false),
+                                elements: [SCNGeometryElement(buffer: corners, primitiveType: .triangles, primitiveCount: triangleRoom, bytesPerIndex: 4)])
+        whole.materials = shadow.materials
+        whole.boundingBox = box
+        shadow.node.geometry = whole
+    }
+
+    private func sources(masked: Bool) -> [SCNGeometrySource] {
         func source(_ semantic: SCNGeometrySource.Semantic, _ format: MTLVertexFormat, _ offset: Int) -> SCNGeometrySource {
             SCNGeometrySource(buffer: points, vertexFormat: format, semantic: semantic, vertexCount: pointRoom,
                               dataOffset: offset, dataStride: MemoryLayout<Corner>.stride)
         }
-        var sources = [source(.vertex, .float3, 0), source(.normal, .float3, 12), source(.texcoord, .float2, 24)]
-        if masked { sources.append(source(.color, .float3, 32)) }
-        let made = SCNGeometry(sources: sources,
-                               elements: [SCNGeometryElement(buffer: corners, primitiveType: .triangles,
-                                                             primitiveCount: triangleRoom, bytesPerIndex: 4)])
-        made.materials = materials
-        return made
+        return [source(.vertex, .float3, 0), source(.normal, .float3, 12), source(.texcoord, .float2, 24)]
+            + (masked ? [source(.color, .float3, 32)] : [])
     }
 
     /// One triangle wearing what the sculpt wears, for the materials every
@@ -183,13 +394,35 @@ public final class ModelerSculptDrawing {
         one.normals = Array(repeating: SIMD3(0, 0, 1), count: 3)
         one.uvs = Array(repeating: .zero, count: 3)
         one.surfaces = [.init(name: "Sculpt\(id)", indices: [0, 1, 2])]
-        var whole: PrimitiveMesh?
-        if look.display == .textured {
-            whole = PrimitiveMesh()
-            whole?.positions = mesh.positions
-            whole?.surfaces = [.init(name: "Sculpt\(id)", indices: mesh.triangles.flatMap { [$0.x, $0.y, $0.z] })]
-        }
+        let whole = look.display == .textured ? standing() : nil
         return ModelerViewport.Shape(mesh: one, runs: [], nudge: nudge, shade: FloorShadeMemo(standing: whole))
+    }
+
+    /// What throws the sculpt's shade on the floor (`FloorShade`), which asks
+    /// only how low and how high it goes over each of 40 by 40 places. A clump
+    /// much smaller than a place says that by its box, given as one triangle
+    /// from corner to corner; a bigger one by its own triangles.
+    private func standing() -> PrimitiveMesh {
+        var out = PrimitiveMesh(), indices: [UInt32] = []
+        let small = max(min(hi.x - lo.x, hi.z - lo.z), 0) / Float(FloorShade.columns) / 3
+        let all = corners.contents().bindMemory(to: UInt32.self, capacity: triangleRoom * 3)
+        let at = points.contents().bindMemory(to: Corner.self, capacity: pointRoom)
+        for (c, b) in clumps.bounds.enumerated() where !b.isEmpty {
+            if b.high.x - b.low.x < small, b.high.z - b.low.z < small {
+                indices += (0..<3).map { UInt32(out.positions.count + $0) }
+                out.positions += [b.low, b.high, SIMD3(b.low.x, b.high.y, b.high.z)]
+                continue
+            }
+            for k in SculptClumps.places(c) where all[3 * k] != all[3 * k + 1] {
+                for i in 0..<3 {
+                    let p = at[Int(all[3 * k + i])]
+                    indices.append(UInt32(out.positions.count))
+                    out.positions.append(SIMD3(p.x, p.y, p.z))
+                }
+            }
+        }
+        out.surfaces = [.init(name: "Sculpt\(id)", indices: indices)]
+        return out
     }
 
     /// The lines of a sculpt's own triangles, one pixel wide: Wireframe.
@@ -221,42 +454,50 @@ public final class ModelerSculptDrawing {
     }
 
     /// Nodes to draw it as `look` does in drawing `slot` of the model, over
-    /// its own buffers: they follow every change that says true.
+    /// its own buffers: they follow every change, and what `reveal` says can
+    /// be seen.
     public func nodes(look: ModelerViewport.Look, style: Style = .model, slot: Int = 0) -> ModelerViewport.Model {
+        let one = Shown()
+        one.eyes = shown[slot]?.eyes ?? []
+        shown[slot] = one
+        hasOutgrown = false
+        defer { fill(one, changed: true) }
         guard style == .model else {
-            let skin = geometry([Self.clearSkin(look)])
-            geometries[slot] = [skin]
-            size()
-            let node = SCNNode(geometry: skin)
+            let node = SCNNode()
+            one.nodes = [(node, [Self.clearSkin(look)], false)]
             node.renderingOrder = ModelerViewport.Order.seeThrough
             return ModelerViewport.Model(faces: nil, depth: nil, edges: node, runs: [], triangles: triangleCount)
         }
         var made = ModelerViewport.model(standIn(for: look), look: look)
         made.triangles = triangleCount
-        var shown: [SCNGeometry] = []
         for node in [made.faces, made.depth].compactMap({ $0 }) {
             let (materials, order) = ModelerCageDrawing.worn(by: node)
             materials.forEach(ModelerViewport.litByNormalsAsGiven)
-            let whole = geometry(materials, masked: true)
             node.renderingOrder = order
             node.childNodes.forEach { $0.removeFromParentNode() }
-            node.geometry = whole
-            shown.append(whole)
+            one.nodes.append((node, materials, true))
         }
+        if let faces = made.faces {
+            let shadow = SCNNode()
+            one.shadow = (shadow, one.nodes[0].materials)
+            made.shadow = shadow
+            castShadow(one)
+            faces.castsShadow = false
+        }
+        let isGlass = look.dress.worn.contains { $0.material == .tintedGlass || $0.material == .clearGlass }
+        let isSolid = look.display == .shaded || (look.display == .textured && !isGlass)
+        (one.seesBacks, one.mayReduce) = (!isSolid, isSolid)
         if look.display == .wireframe {
-            let wires = geometry([Self.triangleLines(look)])
-            let node = SCNNode(geometry: wires)
+            let node = SCNNode()
             node.renderingOrder = ModelerViewport.Order.edges
             made.edges = node
-            shown.append(wires)
+            one.nodes.append((node, [Self.triangleLines(look)], false))
         }
-        geometries[slot] = shown
-        size()
         return made
     }
 
     /// Lets go of drawing `slot`'s nodes.
-    public func forget(slot: Int) { geometries[slot] = nil }
+    public func forget(slot: Int) { shown[slot] = nil }
 }
 
 @inline(__always) private func pointwiseMin(_ a: SIMD3<Float>, _ b: SIMD3<Float>) -> SIMD3<Float> {

@@ -646,7 +646,8 @@ struct SculptBrushRun {
 
     /// One dab at `at`, the stroke going `ahead` from there, doing `share`
     /// of a whole pass.
-    mutating func dab(_ edit: inout SculptEditMesh, at: SIMD3<Float>, ahead: SIMD3<Float>, pressure: Float, share: Float, t: Float = 0) {
+    mutating func dab(_ edit: inout SculptEditMesh, at: SIMD3<Float>, ahead: SIMD3<Float>, pressure: Float, share: Float, t: Float = 0,
+                      between: ((inout SculptEditMesh) -> Void)? = nil) {
         guard stroke.brush != .opening else {
             edge.append(at)
             return
@@ -690,7 +691,7 @@ struct SculptBrushRun {
             let big = Float(stroke.shape.scale(at: Double(t)))
             let fine = stroke.detail == nil ? target * max(1, big / Float(max(stroke.shape.along?.min() ?? 1, 0.05))) : target
             skin.dab(&edit, frames.map { ($0.center, $0.seed, way * $0.sign) }, radius: radius, falloff: stroke.falloff,
-                      size: Float(stroke.skinSize) * big, pressure: pressure, target: fine)
+                      size: Float(stroke.skinSize) * big, pressure: pressure, target: fine, between: between)
             for f in frames.indices where edit.deadPoint[frames[f].seed] { frames[f].seed = edit.nearest(to: frames[f].center) ?? frames[f].seed }
             return
         }
@@ -708,9 +709,10 @@ struct SculptBrushRun {
         // Each frame's average plane under the brush.
         var planes: [(c: SIMD3<Float>, n: SIMD3<Float>)] = frames.map { _ in (.zero, .zero) }
         var totals = [Float](repeating: 0, count: frames.count)
-        for (p, f, w) in owned {
+        let normals = edit.reading { r in sculptMap(owned.count) { r.normal(at: owned[$0].0) } }
+        for (i, (p, f, w)) in owned.enumerated() {
             planes[f].c += edit.positions[p] * w
-            planes[f].n += edit.normal(at: p) * w
+            planes[f].n += normals[i] * w
             totals[f] += w
         }
         for f in planes.indices where totals[f] > 0 {
@@ -728,13 +730,13 @@ struct SculptBrushRun {
             return toward / dist * min(dist * k, dist - floor)
         }
         for f in frames.indices where totals[f] > 0 { frames[f].take(plane: planes[f].n, stroke.brush, along: travel * frames[f].sign) }
-        var moves: [(Int, SIMD3<Float>)] = []
-        moves.reserveCapacity(owned.count)
         // What evens a surface takes the skin on it away.
         let wears = [.smooth, .flatten, .polish, .trim].contains(stroke.brush)
-        for (p, f, fall) in owned {
+        // Where each point goes, worked out on every core before any moves.
+        let moves = edit.reading { r in sculptMap(owned.count) { i -> SIMD3<Float> in
+            let (p, f, fall) = owned[i]
             let w = fall * w0
-            let pos = edit.positions[p]
+            let pos = r.positions[p]
             let (c, n) = planes[f]
             let height = sculptDot(pos - c, n)
             var toCentre = frames[f].center - pos
@@ -751,14 +753,14 @@ struct SculptBrushRun {
             case .draw:
                 d = n * (sign * 0.5 * radius * w * share)
             case .inflate:
-                d = edit.normal(at: p) * (sign * 0.4 * radius * w * share)
+                d = normals[i] * (sign * 0.4 * radius * w * share)
             case .clay:
                 // Press toward a plane a little above (or below) the
                 // average, only where the surface has not reached it.
                 let level = sign * 0.15 * radius
                 if (level - height) * sign > 0 { d = n * ((level - height) * min(1, w * share * 4)) }
             case .smooth:
-                guard let mid = edit.neighbourMean(p) else { continue }
+                guard let mid = r.neighbourMean(p) else { return pos }
                 d = (mid - pos) * min(1, w * share * 5)
             case .flatten:
                 d = n * (-height * min(1, w * share * 3))
@@ -772,17 +774,19 @@ struct SculptBrushRun {
             case .grab, .grabConnected, .snakeHook, .mask, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes, .opening:
                 break
             }
-            if stroke.brush == .polish, let mid = edit.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }
+            if stroke.brush == .polish, let mid = r.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }
             // Clay and flatten press points onto a plane, which squashes
             // the walls of any finer detail under them into slivers:
             // they smooth a little as they go, as sculpting apps do.
             if stroke.brush == .clay || stroke.brush == .flatten {
-                if let mid = edit.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 2) }
+                if let mid = r.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 2) }
             }
-            moves.append((p, pos + d))
-            if wears, w > 0.4 { edit.wearSkin(p) }
+            return pos + d
+        } }
+        for (i, (p, _, fall)) in owned.enumerated() {
+            if wears, fall * w0 > 0.4 { edit.wearSkin(p) }
+            edit.move(p, to: moves[i])
         }
-        for (p, to) in moves { edit.move(p, to: to) }
         if stroke.brush == .smooth { smoothOn(&edit, owned, w0 * share) }
         let gathers = stroke.brush == .pinch || stroke.brush == .crease
         let lines = frames.map { ($0.center, travel * $0.sign) }
@@ -837,12 +841,7 @@ struct SculptBrushRun {
         let finer = target * count / sum
         let goes = Int(min(12, max(1, finer * finer) * 2.5).rounded())
         guard goes > 1 else { return }
-        for _ in 1..<goes {
-            let moves = owned.compactMap { p, _, fall in
-                edit.neighbourMean(p).map { (p, edit.positions[p] + ($0 - edit.positions[p]) * min(1, fall * w * 5)) }
-            }
-            for (p, to) in moves { edit.move(p, to: to) }
-        }
+        edit.ease(owned.map { ($0.0, min(1, $0.2 * w * 5)) }, times: goes - 1)
     }
 
     /// The snake hook: the surface round each frame's tip moves with it.
@@ -921,15 +920,31 @@ struct SculptBrushRun {
     /// The points under every frame's brush, each given to the frame whose
     /// centre is nearest, with its falloff there.
     func regions(_ edit: SculptEditMesh) -> [(Int, Int, Float)] {
-        var best: [Int: (Int, Float)] = [:]
+        // Under one brush: each point's place in `near`, by its number.
+        var near: [(Int, Int, Float)] = []
+        let isNear = edit.scratch.near
+        isNear.start(edit.positions.count)
+        var place: [Int: Int] = [:]
         for (f, frame) in frames.enumerated() {
+            let before = near.count
             for p in edit.within(radius, of: frame.center, from: frame.seed) {
                 let d = sculptLength(edit.positions[p] - frame.center)
-                if let was = best[p], was.1 <= d { continue }
-                best[p] = (f, d)
+                if isNear.mark(p) {
+                    near.append((p, f, d))
+                    continue
+                }
+                // Under two: the nearer has it. That is only along the seam.
+                if place.isEmpty { for i in 0..<before { place[near[i].0] = i } }
+                if let i = place[p], near[i].2 > d { near[i] = (p, f, d) }
             }
+            if !place.isEmpty { for i in before..<near.count { place[near[i].0] = i } }
         }
-        return best.map { p, v in (p, v.0, stroke.falloff.weight(v.1 / radius)) }.filter { $0.2 > 0 }.sorted { $0.0 < $1.0 }
+        let own = near
+        let shares = sculptMap(own.count) { stroke.falloff.weight(own[$0].2 / radius) }
+        var out: [(Int, Int, Float)] = []
+        out.reserveCapacity(own.count)
+        for (i, one) in own.enumerated() where shares[i] > 0 { out.append((one.0, one.1, shares[i])) }
+        return sculptSorted(out)
     }
 
     /// A frame whose point was joined away takes the nearest of those the

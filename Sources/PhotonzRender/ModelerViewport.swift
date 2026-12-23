@@ -134,6 +134,9 @@ public enum ModelerViewport {
         public var loose: SCNNode?
         /// The cages of smooth objects, as a light wireframe.
         public var cage: SCNNode?
+        /// What casts the faces' shadow, where the faces drawn are only those
+        /// that can be seen (`ModelerSculptDrawing`). No viewport draws it.
+        public var shadow: SCNNode?
         public var runs: [[Vec3]]
         /// The triangles drawn, for a reading of the cost.
         public var triangles: Int
@@ -821,6 +824,7 @@ extension ModelerViewport {
     public static func categorize(_ made: Model, slot: Int) {
         let bit = Category.drawing(slot)
         if let faces = made.faces { setCategory(faces, bit | Category.castsShadow) }
+        if let shadow = made.shadow { setCategory(shadow, Category.castsShadow) }
         if let depth = made.depth { setCategory(depth, bit) }
         if let edges = made.edges { setCategory(edges, bit) }
         if let loose = made.loose { setCategory(loose, bit) }

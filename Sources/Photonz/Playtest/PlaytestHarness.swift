@@ -22106,8 +22106,8 @@ private final class Run {
             // The view glides there.
             await sleep(ModelerCamera.moveSeconds + 0.25)
             frame()
-        case .leftDrag:
-            throw Failure(description: "a left drag here only measures frames; use the drag step")
+        case .leftDrag, .hover:
+            throw Failure(description: "\(g.kind.rawValue) here only measures frames; use the drag or move step")
         }
         await sleep(0.1)
         let after = modeler.camera(of: scene.pane)
@@ -22154,7 +22154,12 @@ private final class Run {
         // The harness's own fifty-a-second window look stays off the main
         // thread's clock while the hand moves: it is the walk's, not the app's.
         PlaytestHarness.holdWindowWatch()
+        // `Scripts/perf/pass-profile.sh` says what a long pass waited for.
+        PassSampler.shared.startIfOn()
+        PassSampler.label = g.kind.rawValue
         defer {
+            PassSampler.label = ""
+            PassSampler.shared.dump()
             frames.invalidate()
             PlaytestHarness.letWindowWatchGo()
         }
@@ -22209,6 +22214,11 @@ private final class Run {
                 if let e = mouseEvent(.leftMouseDragged, at: appKit(p), on: scene, flags: flags) {
                     scene.mouseDragged(with: e)
                 }
+            case .hover:
+                let p = CGPoint(x: a.x + now.dx, y: a.y + now.dy)
+                if let e = mouseEvent(.mouseMoved, at: appKit(p), on: scene, flags: flags, clicks: 0) {
+                    scene.mouseMoved(with: e)
+                }
             case .pinch:
                 scene.pinch(by: step.dx, at: a)
             case .wheel:
@@ -22229,12 +22239,27 @@ private final class Run {
             scene.otherMouseUp(with: e)
         }
         var letGoMS = 0.0
+        var sculpted = ""
         if g.kind == .leftDrag,
            let e = mouseEvent(.leftMouseUp, at: appKit(CGPoint(x: a.x + 12, y: a.y - 12)), on: scene, flags: flags) {
             let began = CACurrentMediaTime()
             scene.mouseUp(with: e)
             await frames.next()
             letGoMS = (CACurrentMediaTime() - began) * 1000
+            // What a stroke leaves lands a little after the button is up: the
+            // longest the main thread was held while it did.
+            if let sculpting = editor?.modeler?.sculpting, sculpting.isActive {
+                var last = CACurrentMediaTime(), held = letGoMS, landedAfter = 0.0
+                while last - began < 0.5 || (sculpting.isLanding && last - began < 5) {
+                    if sculpting.isLanding { landedAfter = (last - began) * 1000 }
+                    await frames.next()
+                    let now = CACurrentMediaTime()
+                    held = max(held, (now - last) * 1000)
+                    last = now
+                }
+                sculpted = String(format: "; after letting go it landed in %.0f ms and the longest gap between refreshes was %.1f ms; %@",
+                                  landedAfter, held, sculpting.paceText)
+            }
         }
         let first = events.first ?? 0, end = (events.last ?? 0) + refresh * 1.5
         let renders = meter.rendersAt.filter { $0 >= first && $0 <= end }
@@ -22256,11 +22281,11 @@ private final class Run {
                                            refreshMS: refresh * 1000)
         var said = String(format: "%@ for %.1f s, %d moves in %.2f s (%d came more than a refresh and a half apart, "
             + "longest %.1f ms, before move %d): %@; by the refresh each was drawn for: p50 %.2f, p95 %.2f, p99 %.2f, worst %.2f ms, "
-            + "%d dropped; each move's own main thread work p50 %.2f, p95 %.2f, worst %.2f ms",
+            + "%d dropped; each move's own main thread work p50 %.2f, p95 %.2f, worst %.2f ms (move %d)",
             g.kind.rawValue, seconds, count, took, late, moveGaps.last ?? 0, longestAt, result.summary,
             forFrames.p50MS, forFrames.p95MS, forFrames.p99MS, forFrames.worstMS, forFrames.dropped,
-            q(0.5), q(0.95), sorted.last ?? 0)
-        if g.kind == .leftDrag { said += String(format: "; picking it up took %.1f ms and letting go %.1f ms", pickedUpMS, letGoMS) }
+            q(0.5), q(0.95), sorted.last ?? 0, (costs.indices.max { costs[$0] < costs[$1] } ?? 0) + 1)
+        if g.kind == .leftDrag { said += String(format: "; picking it up took %.1f ms and letting go %.1f ms", pickedUpMS, letGoMS) + sculpted }
         print("==> Orbit frames: " + said)
         return said
     }
