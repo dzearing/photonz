@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10,
-  "status": "in_progress",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T03:56:24.344Z",
-  "updated": "2026-12-23T20:06:13.937Z",
+  "updated": "2026-12-23T20:16:58.908Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-22, sculpting the dragon in Photonz Dev: 'when i try to smooth, it is EXTREMLY laggy', then 'it's horrliby laggy. Zbrush has a very interesting optimization where they don't always render all the triangles, they seem to try and make things look rendered, but they only geometrize the area you're looking at or manipulating, I believe. not sure. but we need a really clever way to optimize drawing. I tried a few other brushes and it was horribly slow.'\n\nMEASURED (intake window, SculptLive from the release objects, dragon p133.mesh, 1,060,866 points / 2,121,732 triangles, strength 0.5, mirror on, detail min(3 mm, radius/8), one spot on the cheek. The Mac was VERY busy: load 67 to 87 with the test suite running, so treat absolutes as too high and re-measure quiet):\n  radius  points under it  Smooth ms/dab  Draw ms/dab  collect changes  lift\n  5 mm    616              3.7            5.4          1 to 2           5\n  10 mm   2,629            26             14           11               55 to 104\n  17 mm   9,421            55             182 (one 2.6 s outlier)  21   234 to 271\n  20 mm   13,826           91             109          31 to 53         272 to 333\n  34 mm   44,313           230            155          95 to 108        1,221 to 1,376\nOne pointer ray against the sculpt: 2.7 to 4.1 ms. Lift excludes packing the mesh (16 to 81 ms more). So dabs alone miss a frame at the default sizes. Smooth's default size is 80 points against 40 for most (SculptDesk.swift:288), about four times the points.\nProfile of the live path: SculptEditMesh.refine / join / collapse, then takeChanges, mendTouched, smoothOn, regions.\n\nRULED OUT as the main cause: SculptBrush.smoothOn repeating up to 30 passes where the skin is finer than the brush. Draw and Flatten cost much the same without it.\n\nNOT MEASURED: drawing. The user suspects drawing and may be right as well. The app itself was only sampled idle. Suspects from reading, each to be measured: ModelerSculptDrawing draws the whole sculpt as one geometry with triangleRoom (count plus half) triangles, once for faces and again for depth, no culling or levels of detail; every hover casts a ray at all triangles on the main thread (ModelerSculpting.hover, ring), and SculptWorker casts one per move; .landed runs mesh compares and modelSolid on the main thread (ModelerSculpting.hear); the dab is single threaded.\n\nDIRECTIONS, not orders: split the sculpt into spatial patches with bounds, used for ray casts, brush lookup, partial buffer writes and culling; draw far or sub-pixel patches coarser, chosen on the GPU; go coarser while the view moves and settle when it stops; lay the dab on screen first and even up the triangles after, off the hot path; run dabs on all cores or Metal. ZBrush, from general knowledge and unchecked: it keeps the picture's pixels and redraws only what changed, and keeps subdivision levels so it can show a coarser one. Look it up before leaning on it.\n\nTRAPS: the brush joins fine triangles up to its own size, so a large Smooth also strips skin detail and changes the count; a naive faster path must not leave that worse. Scripts/perf/sculpt-bench.sh stops at 650,000 triangles, lays SculptBrushRun directly (no ray, no collect, no lift), and its file list lacks SculptHide, SculptGrowth and SculptOpening, so it probably no longer compiles. Mesh file: queue/reels/private/dragon-progress/keep/p133.mesh (private, never commit or publish; u32 points, u32 triangles, positions as float3, 12 more bytes a point, then u32x3 triangles). Make a synthetic sculpt of the same size and fineness for committed checks.\nRelated: sculpt-organic-forms promised 60 fps at 500,000; the dragon task promises 60 fps at its final size. This task owns the speed work; those two point here.",
@@ -55,10 +55,15 @@
     {
       "t": "2026-12-23T20:06:13.936Z",
       "note": "owns these walks: modeler-sculpt-by-hand-walk"
+    },
+    {
+      "t": "2026-12-23T20:16:58.906Z",
+      "note": "Shipped in 15174c3db: every brush keeps up on the 2,121,732 triangle dragon, Shaded and Textured. Smooth 639 to 11 ms behind at 95%, Scales 624 to 33, landing holds the app under 1 ms (was 47), switching to Textured leaves 17 to 21 ms (was 383). Strokes, undo and save bit for bit or triangle for triangle as before. Verified in the window of an optimized probe, by the speed bench and the full test suite. Short of the bar: single frames of 35 to 50 ms in a few strokes and zooms (a tiny model shows long singles too), one 42 ms gap on letting go in Textured, and Scales up to 82 ms behind at worst. Audit queue/audits/2026-12-23-sculpt-keeps-up.json; before and after films private on the Reels page."
     }
   ],
   "started": "2026-12-23T15:16:49.238Z",
   "walks": [
     "modeler-sculpt-by-hand-walk"
-  ]
+  ],
+  "completed": "2026-12-23T20:16:58.907Z"
 }
