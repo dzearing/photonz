@@ -92,13 +92,13 @@ Then stroke brushes along the skin, one step each:
   a list); stroke one side.
 - The surface adds triangles under the brush as it stretches (`detail`, by
   the radius unsaid): pull freely.
-- `falloff` `smooth`, `sharp` or `flat` (the brush's own unsaid);
+- `falloff` `smooth`, `sharp` or `flat`;
   `pressure` one 0 to 1 a path point.
-- After a stroke the balls are fixed: get them right first.
+- A stroke fixes the balls: get them right first.
 
 ## Skin and grown pieces
 
-Lay them last, over finished forms.
+Last, over finished forms.
 
 - **`scales`** overlap, free ends the way the stroke goes; **`pebbles`** are
   rounded plates parted by grooves; **`wrinkles`** folds along the stroke;
@@ -117,11 +117,12 @@ Lay them last, over finished forms.
 - **A row of plates** (a lip, a snout, a brow): `pebbles` whose `size` is
   about the brush's width (`wide` 1.6: taller beads). One point is one
   round plate. `lean` makes them studs, free at the tip; with `root` 0.6 to 0.8
-  the skin swells under a row into one ridge. One stroke a row, never one a
-  stud, on a ridge drawn first. Lay these before skin.
+  the skin swells under a row into one ridge. From a picture, trace each big
+  one (place, size, tilt, gap): even rows look false. Soft ribs are
+  `draw` rolls parted by `crease`. Lay these before skin.
 - **Then fill**: skin goes round skin and horns already laid, so sweep small
-  pebbles over it all after, no strip left bare. `strength` 0.35, `wide` 1.3,
-  a graded `size` list: deep even cells are dried mud.
+  pebbles over it all, no strip bare. `strength` 0.35, `wide` 1.3,
+  a graded `size` list, `detail` a tenth of it: even cells are dried mud.
 - **`horn`** grows one piece along `path` through space, its root `radius`
   wide; `ridges` growth rings, `flutes` lines down it. **`spikes`** a row:
   teeth, claws, spines. `length` (a list swells and shrinks the row),
@@ -137,7 +138,7 @@ Lay them last, over finished forms.
    off, no detail saves it: fix balls, not strokes.
 2. **Middle**: what sits under the skin. `clayLayers` for muscle and bone,
    `flatten` for planes, inverted `draw` between them, `smooth` at 0.3. Blur
-   render and picture alike: where light and dark still differ, a form is
+   both: where light and dark still differ, a form is
    missing. Scales on a flat form look stuck on.
 3. **An eye**: set the eyeball first, a ball as its own part, and dig the
    socket round it with inverted `draw`. Then `opening`: `path` round the slit,
@@ -153,9 +154,9 @@ Lay them last, over finished forms.
 6. **Grown pieces**: vary `length`, big ones where the eye goes.
 7. Render close, a tenth of the head in frame, matte, one
    `window` light (`angle` 140, `altitude` 32), `environment` dim: soft light
-   hides faults. Smooth clay is to do; a weak form is step 2.
+   hides faults. A weak form is step 2.
 
-Put a pass's strokes in one call's `steps`: far quicker.
+A pass's strokes in one call's `steps`: far quicker.
 
 ## Mask, extract, slice
 
