@@ -1208,6 +1208,13 @@ final class ModelerSceneNSView: SCNView {
             movingBlueprintFrom = p
             return
         }
+        // Control and Option with a brush in hand: the drag sets its size and
+        // strength (`SculptBrushDrag`), on the sculpt or off it.
+        if controller.session.tool == .sculpt, event.modifierFlags.isSuperset(of: [.control, .option]),
+           controller.sculpting.beginSetting(at: p, ray: ray(p), camera: controller.camera(of: pane), size: bounds.size, pane: pane) {
+            isSculpting = true
+            return
+        }
         // Sculpt: balls and brushes take a press on the sculpt; off it the
         // drag turns the view. Control still orbits.
         if controller.session.tool == .sculpt, !event.modifierFlags.contains(.control) {
@@ -1289,6 +1296,7 @@ final class ModelerSceneNSView: SCNView {
             return
         }
         if isSculpting {
+            if controller.sculpting.set(to: p, ray: ray(p)) { return }
             if !controller.sculpting.dragSlice(to: p, flags: event.modifierFlags) {
                 controller.sculpting.dragged(ray(p), pressure: Self.pressure(event))
             }

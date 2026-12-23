@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 30,
-  "status": "pending",
+  "status": "done",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T03:56:24.785Z",
-  "updated": "2026-12-23T15:13:46.788Z",
+  "updated": "2026-12-23T23:17:34.397Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-22: 'it was annoying that I could not adjust the brush size or strength visually like with a modifier and slide up/down kind of thing to quickly adjust'.\nToday: [ and ] step size only (ModelerSculpting.resize) and there is no drag. Keys chosen by intake to follow Photoshop on the Mac (Control-Option-drag, sideways for size, up and down for its second value); the user named no keys. Option alone turns a brush round and Shift smooths (SculptDesk.stroke), so neither is free.\nTrap: ModelerSceneView.swift:1174 sends any press with Control away from sculpting, and Control-click is the right-click menu, so catch Control and Option before both. Shift-Smooth uses the hand's size with Smooth's strength, so the drag changes the brush in hand. Check whether the paint Brush has this drag; if not, note it as a follow-up rather than growing this task.",
@@ -34,6 +34,27 @@
     {
       "t": "2026-12-23T15:13:46.787Z",
       "note": "seq 2 -> 30"
+    },
+    {
+      "t": "2026-12-23T22:05:28.731Z",
+      "note": "claimed by go loop"
+    },
+    {
+      "t": "2026-12-23T23:05:29.466Z",
+      "note": "owns these walks: modeler-sculpt-by-hand-walk"
+    },
+    {
+      "t": "2026-12-23T23:05:29.648Z",
+      "note": "Chose Photoshop's Control Option drag, one value at a time, over changing both at once, because a wobble would otherwise move the value nobody meant. Chose a disc that fills the ring for strength over a fainter ring, because half full reads at a glance. Looked at the six audit pictures and the film's frames: ring stays put, values never on it, stroke as wide as set. Left rough: with size changing on the dragon some moves arrive late (76 ms once) because Properties redraws live; the picture stays at 119 to 120 fps."
+    },
+    {
+      "t": "2026-12-23T23:17:34.395Z",
+      "note": "While sculpting, Control Option and a drag set the brush in hand on the model: sideways size, up and down strength, with the ring held where it began, filled to its strength, and both values beside it. Escape restores, nothing goes to undo, the panel shows the same values. In each brush's tooltip and Help > Modelling Controls. SculptBrushDrag (tested) decides direction, limits and mapping. 119 to 120 fps on the dragon. Full tests green; two journeys and throwaway walks at defaults. Driven by scripted mouse events, not a real trackpad or pen. Paint brush drag filed as p2."
     }
-  ]
+  ],
+  "started": "2026-12-23T22:05:28.730Z",
+  "walks": [
+    "modeler-sculpt-by-hand-walk"
+  ],
+  "completed": "2026-12-23T23:17:34.396Z"
 }

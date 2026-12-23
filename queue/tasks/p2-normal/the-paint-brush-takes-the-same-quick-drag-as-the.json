@@ -1,0 +1,28 @@
+{
+  "id": "the-paint-brush-takes-the-same-quick-drag-as-the",
+  "title": "The paint brush takes the same quick drag as the sculpting brushes: sideways for size, up and down for hardness",
+  "goal": "While painting on a picture, hold Control and Option and drag to change the brush without going to a control, as Photoshop does on the Mac and as sculpting now does. The ring shows the change where the drag began.",
+  "epic": "modeler-3d",
+  "priority": "p2-normal",
+  "seq": 195,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-23T22:42:50.709Z",
+  "updated": "2026-12-23T22:42:50.712Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "Found while building brush-size-and-strength-change-with-one-quick-dr, whose notes ask for this to be filed rather than built there. Today the paint brush has only [ and ] (EditorState+Brush.swift stepBrushSize); no Control Option handling in the canvas. Reuse SculptBrushDrag (PhotonzCore): the axis choice, the travel to size mapping and labelFrame are not about sculpting. docs/design/brushes.md already reserves Control-Option on a brush drag for Photoshop.",
+  "acceptance": [
+    "With a paint brush in hand on a picture, holding Control and Option and dragging changes size sideways and hardness up and down (or the second value that brush has); nothing is painted and no menu opens",
+    "The ring stays where the drag began and shows both, with the values beside it and never on it",
+    "Letting go keeps the values and the tool bar shows them; Escape puts back the old ones; it adds no undo step",
+    "[ and ] still work"
+  ],
+  "log": [
+    {
+      "t": "2026-12-23T22:42:50.711Z",
+      "note": "created (manual)"
+    }
+  ]
+}

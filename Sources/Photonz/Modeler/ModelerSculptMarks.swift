@@ -114,6 +114,20 @@ extension ModelerStage {
                 for (colour, width) in [(NSColor(white: 0, alpha: 0.45 * alpha), 5.0), (NSColor(white: 1, alpha: alpha), 2.5)] {
                     if let line = ModelerViewport.lines([run], colour: colour, onTop: true, width: width) { side.addChildNode(line) }
                 }
+                // How strong it is, while a drag sets it: a disc that fills
+                // the ring at full strength.
+                let disc = SCNNode()
+                disc.name = Self.strengthDisc
+                disc.isHidden = true
+                let fill = SCNPlane(width: 2, height: 2)
+                fill.cornerRadius = 1
+                fill.cornerSegmentCount = 32
+                fill.firstMaterial = ModelerViewport.flat(NSColor.controlAccentColor.withAlphaComponent(0.38 * alpha), onTop: true)
+                let body = SCNNode(geometry: fill)
+                body.renderingOrder = ModelerViewport.Order.onTop - 1
+                disc.addChildNode(body)
+                if let rim = ModelerViewport.lines([run], colour: NSColor(white: 1, alpha: 0.7 * alpha), onTop: true, width: 1.5) { disc.addChildNode(rim) }
+                side.addChildNode(disc)
                 ringNode.addChildNode(side)
             }
             ringNode.enumerateHierarchy { node, _ in node.castsShadow = false }
@@ -132,9 +146,16 @@ extension ModelerStage {
         let p = ring.hit.point, n = ring.hit.normal
         place(ringNode.childNodes[0], p, n)
         let far = ringNode.childNodes[1]
-        far.isHidden = !sculpting.desk.mirror || abs(p.x) < ring.radius * 0.1
+        far.isHidden = !sculpting.desk.mirror || abs(p.x) < ring.radius * 0.1 || sculpting.setting?.onSculpt == false
+        for side in ringNode.childNodes {
+            guard let disc = side.childNode(withName: Self.strengthDisc, recursively: false) else { continue }
+            disc.isHidden = sculpting.setting == nil
+            disc.simdScale = SIMD3(repeating: Float(max(sculpting.desk.settings.strength, 0.001)))
+        }
         if !far.isHidden { place(far, Vec3(-p.x, p.y, p.z), Vec3(-n.x, n.y, n.z)) }
     }
+
+    private static let strengthDisc = "Strength"
 
     static func circle(at c: Vec3, _ right: Vec3, _ up: Vec3, _ r: Double) -> [Vec3] {
         (0...64).map { k in

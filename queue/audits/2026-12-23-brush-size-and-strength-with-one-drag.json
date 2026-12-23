@@ -1,0 +1,101 @@
+{
+  "feature": "Brush size and strength change with one quick drag, seen on the model",
+  "epic": "modeler-3d",
+  "task": "brush-size-and-strength-change-with-one-quick-dr",
+  "summary": "While sculpting, hold Control and Option and drag: sideways changes the brush's size, up and down its strength. The ring stays where you began and shows both as they change, so you never leave the model for a control.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Start with any picture open.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > Model a Solid, press K, click once in the middle of the view, then press Return. Clay Layers is in hand."
+    },
+    {
+      "do": "Hold Control and Option and drag right on the ball. The ring grows and its size reads beside it.",
+      "shot": "2026-12-23-brush-drag-1-size-sc.png"
+    },
+    {
+      "do": "Let go, then hold them again and drag up. The disc inside the ring fills as the brush gets stronger.",
+      "shot": "2026-12-23-brush-drag-2-strength-sc.png"
+    },
+    {
+      "do": "Drag left with them held, and press Escape before letting go. The brush is back as it was.",
+      "shot": "2026-12-23-brush-drag-3-escape-sc.png"
+    },
+    {
+      "do": "Do the same drag on the empty ground beside the ball.",
+      "shot": "2026-12-23-brush-drag-4-off-sc.png"
+    },
+    {
+      "do": "Let go of the keys and drag across the ball. The stroke is as wide as you set.",
+      "shot": "2026-12-23-brush-drag-5-stroke-sc.png"
+    },
+    {
+      "do": "Choose Help > Modelling Controls. The last rows name the drag and the bracket keys.",
+      "shot": "2026-12-23-brush-drag-6-controls-sc.png"
+    }
+  ],
+  "measured": {
+    "columns": [
+      "On your dragon, 2,121,732 triangles",
+      "Frames a second",
+      "Frame, 95%",
+      "Worst frame"
+    ],
+    "rows": [
+      [
+        "Setting size from narrow to widest",
+        "120",
+        "10.3 ms",
+        "10.6 ms"
+      ],
+      [
+        "Setting strength",
+        "119",
+        "10.3 ms",
+        "24.9 ms"
+      ],
+      [
+        "Setting size again",
+        "119",
+        "9.8 ms",
+        "21.3 ms"
+      ],
+      [
+        "Setting size off the model",
+        "119",
+        "10.3 ms",
+        "24.8 ms"
+      ]
+    ],
+    "note": "While size changes, some moves reach the app late, since Properties shows the numbers live: the longest gap between two moves was 76 ms, once. The picture itself kept drawing."
+  },
+  "choices": [
+    "Control Option drag, over a bare letter held down: it is Photoshop's own brush drag on the Mac. Option alone turns a brush round, Shift smooths and Control alone turns the view.",
+    "A disc that fills the ring for strength, over a fainter or bolder ring: half strength reads as half full on any surface.",
+    "From 120 points up the ring's edge goes as far as your hand; below that it is slower, so small brushes can be set finely.",
+    "The pointer hides during the drag, as in Photoshop, so it never sits on the values.",
+    "The weakest the drag sets is 1%: a brush at nothing looks broken. Properties still takes 0."
+  ],
+  "film": {
+    "who": "You, who asked for it.",
+    "message": "The brush is set on the model itself, between two strokes.",
+    "format": "One unbroken take of the real app, no titles, no music.",
+    "gaps": [
+      "The film cannot show that Control and Option are held down.",
+      "The recorder draws the pointer, sometimes over the values. In the app it hides during the drag.",
+      "No sound."
+    ]
+  },
+  "evaluate": [
+    "Does size follow your hand at the right speed, small and large?",
+    "Is 200 points of travel from weak to full right for strength, or should it be quicker?",
+    "Does the filled disc read as strength straight away?",
+    "Does it ever change the value you did not mean?"
+  ],
+  "rough": [
+    "No mock covers this drag.",
+    "Driven by scripted mouse events in the real app, not by a hand, a trackpad or a pen. They arrive the same way, but how it feels is yours to judge.",
+    "After letting go the ring moves to where the pointer now is, a little way from where you set it.",
+    "The paint brush on a picture does not have this drag yet: the-paint-brush-takes-the-same-quick-drag-as-the."
+  ]
+}

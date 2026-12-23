@@ -1117,6 +1117,7 @@ final class ModelerController {
     func keyDown(_ event: NSEvent) -> Bool {
         // The open brush chooser has its keys before the view has them.
         if sculpting.chooser.took(event) { return true }
+        if sculpting.keyWhileSetting(event) { return true }
         let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
         // Control and a digit: View ▸ Display's rows, taken here so they work
         // whatever the menu bar was last drawn with.

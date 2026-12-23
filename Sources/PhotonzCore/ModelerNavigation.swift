@@ -338,7 +338,9 @@ public struct ModelerNavigationHint: Hashable, Codable, Sendable {
                 ("Orbit with any tool", "\u{2303} drag"),
                 ("Centre on a point", pointer == .trackpad ? "\u{2325} double click" : "Middle double click"),
                 ("Frame all", "\u{21E7}Z or \u{2318}0"),
-                ("A view", "Click the cube")]
+                ("A view", "Click the cube"),
+                ("Brush size, strength", SculptBrushDrag.keys),
+                ("Brush size", "[ and ]")]
         return rows
     }
 }

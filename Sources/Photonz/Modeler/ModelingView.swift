@@ -99,6 +99,7 @@ struct ModelingView: View {
                 Color(white: colorScheme == .dark ? 0.13 : 0.93)
                 ModelerSceneRepresentable(controller: controller, editor: editorState, pane: pane)
                 ModelerPickMarks(controller: controller, pane: pane, size: geo.size)
+                SculptBrushReadout(sculpting: controller.sculpting, pane: pane, view: geo.size)
                 if !four || (controller.pointerPane ?? controller.activePane) == pane {
                     hint(in: geo.size, pane: pane)
                     readout(in: geo.size, pane: pane)

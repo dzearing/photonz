@@ -603,6 +603,22 @@ renderer and the modelling view take it with no code of their own.
     0.6 ms Grab, 1.2 Pull, 1.5 Clay Layers, 1.6 Crease, 1.9 Rake; twice as
     wide, 3.2 Grab, 6.8 Clay Layers and 14.6 Smooth, which repeats its passes
     on fine triangles (`Scripts/perf/sculpt-bench.sh`).
+- **The brush set with one drag** (2026-12-23): ⌃⌥ and a drag set the brush in
+  hand, sideways its size and up and down its strength, on the sculpt or off it
+  (`SculptBrushDrag`, pure and tested; `ModelerSculpting.beginSetting`). Balls
+  and slices have neither, so there ⌃ still turns the view.
+  - One value at a time. It settles after 4 points of travel and changes over
+    after 20 the other way with less than half that along; a first guess that
+    is not borne out puts its value back.
+  - From 120 points up the ring's edge goes as far as the hand; below, a point
+    of travel is the same share of the size, so small brushes are set finely.
+  - The ring stays where the drag began, filled to its strength
+    (`ModelerStage.drawRing`), with both values beside it
+    (`SculptBrushReadout`, placed by `SculptBrushDrag.labelFrame`), in a view of
+    its own so a move does not draw the marks over the model again.
+  - It touches only the desk, never the body, so there is nothing to undo.
+    `ModelerSculpting.keyWhileSetting` takes every key until the button is up:
+    with ⌃ held, Escape would not reach the sculpting keys.
 - **Masks** (`SculptMask.swift`, slice 6): a number a point (`SculptMesh.mask`,
   0 to 255), heeded in the one place points are moved
   (`SculptEditMesh.move`), so every brush there is or will be leaves a masked

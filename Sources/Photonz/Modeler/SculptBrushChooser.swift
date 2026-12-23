@@ -152,7 +152,7 @@ struct SculptToolButton: View {
     var body: some View {
         Button { sculpting.take(tool) } label: { SculptMarkShape(tool: tool).glyph }
             .buttonStyle(.tool(isActive: sculpting.desk.tool == tool, in: namespace))
-            .toolTip(tool.title, key: tool.keyName, detail: tool.detail, fallback: "\(tool.title). \(tool.detail)")
+            .toolTip(tool.title, key: tool.keyName, detail: tool.hint, fallback: "\(tool.title). \(tool.hint)")
             .accessibilityLabel(tool.title)
             .playtestControl(tool.title, detail: "Modeler tool bar")
     }
@@ -232,7 +232,7 @@ private struct SculptBrushTile: View {
         }
         .buttonStyle(.plain)
         .playtestHover("Brush \(tool.title)") { hover = $0 }
-        .help(tool.detail)
+        .help(tool.hint)
         .accessibilityLabel(tool.title)
         .accessibilityHint(tool.detail)
         .accessibilityAddTraits(isInHand ? .isSelected : [])

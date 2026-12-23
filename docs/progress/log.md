@@ -2,6 +2,14 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-23: brush size and strength with one quick drag (go loop)
+
+- While sculpting, Control Option and a drag set the brush in hand: sideways its size, up and down its strength. The ring stays where the drag began, filled to its strength, with both values beside it. Escape puts the old ones back; nothing is added to undo. `SculptBrushDrag` (PhotonzCore, tested) decides direction, limits and mapping; `ModelerSculpting.beginSetting` is the hand's side.
+- It is in each brush's tooltip, under Size in Properties and in Help > Modelling Controls.
+- Perf: on the dragon (2.1 million triangles) 119 to 120 fps while setting, 95th percentile frame 10.3 ms. Only the ring and two numbers are drawn again; the 2D composite path is not touched.
+- Gotcha: `Scripts/perf/sculpt-bench.sh` compiles every `Sculpt*.swift` by itself; a new one that is about the bar and not the brushes goes on its skip list. Gotcha: with Control held no plain key reaches the sculpting keys, so Escape is caught at the top of `ModelerController.keyDown`.
+- Next: the paint brush takes the same drag (filed, p2). CI is still red from its 30 minute limit and one floor test, both with `main-s-ci-goes-green-again-a-glass-test-that-fai`.
+
 ## 2026-12-23: every sculpting brush in plain sight, and clay that feels like clay (go loop)
 
 - The sculpting bar is Select, Balls, Brushes, the four last used and Done (8, was 10). Brushes opens all 28 by name, letter and a picture of the real mark (`SculptBrushChooser.swift`, `SculptSample.swift`, `SculptPicture.swift`: made on the CPU, off the main thread, from the brushes themselves, so a retuned brush shows its new mark).

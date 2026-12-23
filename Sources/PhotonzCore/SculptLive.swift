@@ -20,6 +20,10 @@ public struct SculptHit: Hashable, Sendable {
     public var normal: Vec3
     /// How far along the ray.
     public var distance: Double
+
+    public init(point: Vec3, normal: Vec3, distance: Double) {
+        (self.point, self.normal, self.distance) = (point, normal, distance)
+    }
 }
 
 /// What to draw again: points by their number, triangles by theirs. A

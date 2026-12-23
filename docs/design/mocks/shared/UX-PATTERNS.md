@@ -1992,6 +1992,13 @@ viewport** (2026-12-13, `pages/modeler.html`). Two things narrow that:
 | Frame Selection | ⇧⌘0 | Free in Photonz and Photoshop |
 | Show ▸ Grid | ⌘' | The picture's Show Grid, Photoshop's key |
 
+While sculpting (2026-12-23, the user asked for the drag and named no keys):
+
+| Row | Key | Where it comes from |
+| --- | --- | --- |
+| Brush size, sideways; strength, up and down | ⌃⌥ drag | Photoshop's brush drag on the Mac, where up and down is hardness; a sculpting brush's second value is its strength. ⌥ alone turns a brush round, ⇧ smooths and ⌃ alone turns the view |
+| Smaller, larger brush | [ and ] | Photoshop's |
+
 Drawn curves and surfaces (2026-12-18, `docs/design/modeler.md`), live only
 while one is picked, each also in Model ▸ Surfaces (Shell in Shape) and the right-click menu:
 

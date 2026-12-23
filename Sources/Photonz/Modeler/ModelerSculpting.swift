@@ -40,9 +40,23 @@ final class ModelerSculpting {
     /// A skin made of the balls as they are dragged, before they land.
     @ObservationIgnored private(set) var skin: SculptMesh?
 
-    private enum Drag { case stroke, balls }
+    private enum Drag { case stroke, balls, setting }
     @ObservationIgnored private var drag: Drag?
     @ObservationIgnored private var strokeRadius = 0.0
+    /// The brush being set by a drag, seen on the ring and beside it.
+    private(set) var setting: Setting?
+    struct Setting {
+        /// The viewport it began in, and where, points from its top left.
+        let pane: Int
+        let at: CGPoint
+        var drag: SculptBrushDrag
+        /// Metres to a point where the ring is, and whether that is on the
+        /// sculpt.
+        let scale: Double
+        let onSculpt: Bool
+        /// Where the mirror's ring stands, when it shows.
+        let mirror: CGPoint?
+    }
     /// New balls were asked for beside a sculpt already brushed.
     @ObservationIgnored private var startsNew = false
 
@@ -122,6 +136,7 @@ final class ModelerSculpting {
     var report: [String: Any] {
         return ["tool": desk.tool.rawValue, "balls": sketch.skeleton.balls.count, "pickedBall": sketch.picked ?? -1,
                 "sculpt": sculptID ?? -1, "triangles": sculpt?.mesh.triangles.count ?? 0, "strokes": sculpt?.strokes ?? 0,
+                "size": desk.settings.size, "strength": desk.settings.strength, "setting": setting != nil,
                 "framesMS": ms(ModelerFrameClock.shared.take()), "layingMS": ms(pace.laid), "drawingMS": ms(pace.applied), "behindMS": ms(pace.behind), "landing": landing, "landedMS": (pace.landed * 10).rounded() / 10]
     }
     #endif
@@ -365,6 +380,7 @@ final class ModelerSculpting {
     /// Lands a stroke let go of but still being laid, before anything that
     /// would leave it behind: another tool, another part, an undo, Done.
     func finish() {
+        endSetting()
         landSlice(waiting: true)
         guard landing > 0 else { return }
         worker?.wait()
@@ -403,7 +419,7 @@ final class ModelerSculpting {
             landing = max(landing - 1, 0)
         case .refused(let words, let g):
             guard g == generation else { return }
-            drag = nil
+            if drag != .setting { drag = nil }
             openForBrushing(again: true)
             controller.say(words.contains("tore") ? "Too far for this brush" : "The brush is off the sculpt")
         }
@@ -422,6 +438,7 @@ final class ModelerSculpting {
 
     /// The pointer moved with no button down.
     func hover(_ ray: ModelerRay, camera: ModelerCamera, height: Double) {
+        guard setting == nil else { return }
         seen = (ray, camera, height)
         controller.lastWorked = .now
         if isDrawingBalls {
@@ -443,6 +460,7 @@ final class ModelerSculpting {
 
     /// The pointer left the view.
     func left() {
+        guard setting == nil else { return }
         seen = nil
         guard ring != nil || hover != nil else { return }
         (ring, hover) = (nil, nil)
@@ -531,7 +549,7 @@ final class ModelerSculpting {
             sketch.move(ray)
             if sketch.skeleton != was { wantSkin() }
             controller.stage?.drawSculpting()
-        case nil: break
+        case .setting, nil: break
         }
     }
 
@@ -552,6 +570,7 @@ final class ModelerSculpting {
         case .balls:
             drag = nil
             if sketch.release() { landBalls() } else { controller.stage?.drawSculpting() }
+        case .setting: endSetting()
         case nil: break
         }
     }
@@ -578,11 +597,80 @@ final class ModelerSculpting {
             sketch.cancel()
             skin = nil
             controller.bump()
+        case .setting:
+            if let was = setting?.drag.start { desk.settings = was }
+            endSetting()
         }
         return true
     }
 
+    // MARK: Setting the brush with a drag
+
+    /// Control and Option went down with the button: from here the drag sets
+    /// the brush in hand, sideways its size and up and down its strength, on
+    /// the sculpt or off it. False with no brush in hand.
+    func beginSetting(at p: CGPoint, ray: ModelerRay, camera: ModelerCamera, size: CGSize, pane: Int) -> Bool {
+        guard isActive, desk.tool.brush != nil, drag == nil else { return false }
+        let under = hit(ray) ?? first(ray)?.hit
+        // Off the sculpt the ring stands facing the eye, as deep as what the
+        // view is turned about.
+        let ahead = max(ray.direction.dot(camera.forward), 1e-6)
+        let deep = max((camera.target - ray.origin).dot(camera.forward), 1e-3) / ahead
+        let at = under ?? SculptHit(point: ray.origin + ray.direction * deep, normal: camera.forward * -1, distance: deep)
+        let height = Double(size.height)
+        seen = (ray, camera, height)
+        drag = .setting
+        setting = Setting(pane: pane, at: p, drag: SculptBrushDrag(desk.settings, at: p),
+                          scale: camera.metresPerPoint(at: at.point, height: height), onSculpt: under != nil,
+                          mirror: under != nil && desk.mirror ? camera.project(Vec3(-at.point.x, at.point.y, at.point.z), in: size) : nil)
+        ring = (at, desk.settings.size / 2 * camera.metresPerPoint(at: at.point, height: height))
+        // The ring stays where the drag began, so the pointer is put away as
+        // Photoshop does: it would run over the values.
+        NSCursor.hide()
+        #if PHOTONZ_PLAYTEST
+        ModelerFrameClock.shared.start()
+        #endif
+        controller.stage?.drawSculpting()
+        return true
+    }
+
+    /// The hand moved to `p`. False when the drag is not setting the brush.
+    func set(to p: CGPoint, ray: ModelerRay) -> Bool {
+        guard var now = setting else { return false }
+        seen?.ray = ray
+        let was = now.drag
+        now.drag.move(to: p)
+        guard now.drag != was else { return true }
+        setting = now
+        guard now.drag.settings != was.settings else { return true }
+        desk.settings = now.drag.settings
+        ring?.radius = desk.settings.size / 2 * now.scale
+        controller.stage?.drawSculpting()
+        return true
+    }
+
+    /// The drag is over, its values kept or already put back; the ring goes
+    /// to where the pointer is.
+    private func endSetting() {
+        guard setting != nil else { return }
+        (drag, setting) = (nil, nil)
+        NSCursor.unhide()
+        #if PHOTONZ_PLAYTEST
+        ModelerFrameClock.shared.stop()
+        #endif
+        if let seen { hover(seen.ray, camera: seen.camera, height: seen.height) }
+        controller.stage?.drawSculpting()
+    }
+
     // MARK: Keys
+
+    /// Every key while a drag sets the brush: Escape puts it back as it was,
+    /// and the rest wait for the button to come up.
+    func keyWhileSetting(_ event: NSEvent) -> Bool {
+        guard setting != nil else { return false }
+        if event.keyCode == 53 { cancel() }
+        return true
+    }
 
     /// A key while sculpting. Every plain one is taken: a letter that is no
     /// sculpting tool's does nothing rather than leaving for a hard tool.

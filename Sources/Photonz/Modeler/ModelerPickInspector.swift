@@ -284,7 +284,7 @@ struct ModelerPickInspector: View {
                    ceiling: SculptBrushSettings.sizes.upperBound, whole: true, shown: "\(Int(set.size.rounded()))", read: nil) { v in
             s.change { $0.settings.size = v }
         }
-        .panelHelp("How wide on screen. Zoom in to work finer.")
+        .panelHelp("How wide on screen. Zoom in to work finer. \(SculptBrushDrag.keys) sets it on the model.")
         percent("Strength", set.strength) { v in s.change { $0.settings.strength = v } }
         ForEach(SculptExtra.of(s.desk.tool), id: \.self) { extra in
             let tool = s.desk.tool, by: Double = extra.isPercent ? 100 : 1, shown = (set[extra, tool] * by).rounded()

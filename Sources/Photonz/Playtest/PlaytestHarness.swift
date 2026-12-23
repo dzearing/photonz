@@ -1823,6 +1823,11 @@ private final class Run {
                     await screenCapture(window, name: hold)
                     held = ", held \(hold).png"
                 }
+                if cancel, let window = scene.window {
+                    press(PlaytestKey.escape, modifiers: modifiers, in: window)
+                    held += ", Escape pressed before letting go"
+                    await sleep(0.05)
+                }
                 if let e = mouseEvent(.leftMouseUp, at: b, on: scene, flags: later) { scene.mouseUp(with: e) }
                 PlaytestWalkHand.shared.press(false)
                 await sleep(0.05)

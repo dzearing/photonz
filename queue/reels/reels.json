@@ -1,5 +1,14 @@
 [
   {
+    "file": "2026-12-23-brush-size-and-strength-with-one-drag.mp4",
+    "title": "Brush size and strength with one drag",
+    "added": "2026-12-23T23:05:22.533Z",
+    "task": "brush-size-and-strength-change-with-one-quick-dr",
+    "madeOn": "main on 2026-12-23 plus this change, Photonz Next",
+    "kind": "sample",
+    "notes": "Watch the ring: it stays put while the drag sets size, then strength, then the next stroke uses both. The recorder draws the pointer; in the app it hides during the drag."
+  },
+  {
     "file": "2026-12-23-every-sculpting-brush-in-one-click.mp4",
     "title": "Every sculpting brush in one click",
     "added": "2026-12-23T21:47:38.195Z",
