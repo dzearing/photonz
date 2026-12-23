@@ -25267,3 +25267,18 @@ Released v0.31.0 from the intake window: the 3D modeler in Next (drawing, push-p
 - Dynamic detail under the brush (`SculptEditMesh`): split, join, flip, ease, and a final mend of thin triangles; every corner stays at 15 degrees or more after every stroke in seeded random runs. Deterministic per run (sorted walks).
 - Skill teaches it (recipes/modeling-sculpt.md); eval brief `sea-creature-brushed` passes from the skill alone.
 - Next: slice 3 (Remesh, part to sculpt, GPU speed to 500k at 60 fps), slice 4 (skeleton tool and brushes in the modelling view, mock first, walk, showcase).
+
+## 2026-12-23: the ground never hides the part of a model below it
+
+- The key light's soft shadow is deferred (read off depth), so its floor wrote
+  depth and hid whatever lay under height zero from an eye above.
+  `ModelerGroundShadow` (PhotonzRender) now owns the key light and two floors:
+  the old one for a model standing on or over the ground (pixel for pixel as it
+  was), and, only while something reaches below, one that writes no depth, is
+  drawn before the model as the grid is, and is shadowed by a forward light of
+  its own. `ModelerStage.placeGroundShadow` says how low the model, the parts
+  round it, plants, blueprints and balls go, brush strokes included.
+- Cost, only while something is below the ground: 0.6 ms to 1.2 ms of GPU a
+  frame at 2030 by 1736 for a 1.3 million triangle sculpt.
+- Tests: `ModelerGroundShadowTests`. One of them draws with the old floor and
+  checks that the lower part goes missing, so the bar is known to catch it.

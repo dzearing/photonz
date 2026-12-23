@@ -51,6 +51,8 @@ public final class ModelerSculptDrawing {
     private var triangleCount = 0
     private var lo = SIMD3<Float>(repeating: .infinity)
     private var hi = SIMD3<Float>(repeating: -.infinity)
+    /// How low it goes, or has gone while a brush is at work.
+    public var lowest: Float? { lo.y.isFinite ? lo.y : nil }
     private var clumps: SculptClumps
     /// No hole in it, so what faces away never shows.
     private var isClosed = true

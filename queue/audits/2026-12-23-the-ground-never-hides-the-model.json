@@ -1,0 +1,26 @@
+{
+  "feature": "A model below the ground is seen whole",
+  "epic": "modeler-3d",
+  "summary": "In the modelling view, a model that reaches below height zero is now seen whole from any height, with Ground Shadow left on. Before, its lower part vanished whenever you looked from above.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. The dragon, or any model with a part below the ground.",
+  "switched": {},
+  "try": [
+    { "do": "Open a model that reaches below the ground in the modelling view and look from Iso. It is whole.", "shot": "2026-12-23-ground-1-before-after.png" },
+    { "do": "Click Four Viewports at the right end of the header. It is whole in every one.", "shot": "2026-12-23-ground-2-four-sc.png" },
+    { "do": "Press O and drag up until you look from under the ground. Nothing jumps on the way.", "shot": "2026-12-23-ground-7-under-sc.png" },
+    { "do": "Look from above again and click a face below the ground.", "shot": "2026-12-23-ground-3-face-picked-sc.png" },
+    { "do": "Double click a sculpt and brush the part below the ground.", "shot": "2026-12-23-ground-4-brushed-sc.png" },
+    { "do": "Turn round to the back. The part above the ground still throws its soft shadow on it.", "shot": "2026-12-23-ground-6-shadow-sc.png" },
+    { "do": "Look at a model that stands on the ground. Its shadow is as it was.", "shot": "2026-12-23-ground-5-standing-before-after.png" }
+  ],
+  "evaluate": [
+    "Is the dragon's lower jaw there from every side now?",
+    "When a model goes through the ground, is a shadow lying at height zero, behind the model, what you expect?",
+    "Is it clear enough which part is below the ground, or would you want the ground to tint it?"
+  ],
+  "rough": [
+    "What the shadow does for a model through the ground: it stays on the grid at height zero, thrown by the part above, and the model is always drawn over it. Moving it down to the model's lowest point would have put it away from the grid.",
+    "The blue axis now shows below the ground too while something reaches under it, as it already did with Ground Shadow off.",
+    "Faces in Shaded carry faint soft bands along their edges. They were there before and are the same now; the light shadows the model too coarsely."
+  ]
+}

@@ -71,6 +71,8 @@ public final class ModelerCageDrawing {
     /// How far its faces are drawn behind its wires, in metres, from its size
     /// when its buffers were made.
     public private(set) var nudge: Float = 1e-4
+    /// How low its cage goes: its surface lies inside it.
+    public var lowest: Float? { cage.bounds.map { Float($0.0.y) } }
     /// The geometries each drawing of the model shows now, told their size
     /// as it changes.
     private var drawn: [Int: [SCNGeometry]] = [:]

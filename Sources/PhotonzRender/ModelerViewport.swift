@@ -113,6 +113,8 @@ public enum ModelerViewport {
 
     /// The order things are drawn in (`renderingOrder`).
     public enum Order {
+        /// The floor the model's shadow falls on (`ModelerGroundShadow`).
+        public static let floor = -10
         /// The ground's lines: after the shadow floor, before the model,
         /// writing no depth, so a face covers them wherever it lies.
         public static let ground = -5
@@ -159,6 +161,8 @@ public enum ModelerViewport {
         /// How far faces are drawn behind their edges, away from the eye
         /// (`behindTheEdges`), in metres: 0.08 per cent of the model's size.
         public let nudge: Float
+        /// The height of its lowest corner; nil when there is none.
+        public let lowest: Float?
         let normals: [SCNVector3]
         let uvs: [CGPoint]
         /// The shade it throws on the floor, worked out when Textured asks.
@@ -203,6 +207,10 @@ public enum ModelerViewport {
             uvs = mesh.uvs.count == mesh.positions.count
                 ? mesh.uvs.map { CGPoint(x: CGFloat($0.x), y: CGFloat(1 - $0.y)) } : []
             all = mesh.surfaces.flatMap(\.indices)
+            var low = Float.infinity
+            for p in mesh.positions { low = min(low, p.y) }
+            for p in looseRuns.joined() { low = min(low, Float(p.y)) }
+            lowest = low.isFinite ? low : nil
         }
 
         /// The round faces by surface name, for boards to be rolled round
@@ -802,6 +810,9 @@ extension ModelerViewport {
         /// What the key light lights and shadows: the model's faces and the
         /// floor its shadow falls on.
         public static let castsShadow = 2
+        /// The floor a model reaching below the ground goes through
+        /// (`ModelerGroundShadow`), and the light its shadow is cast by.
+        public static let openFloor = 4
         /// One drawing of the model (`ModelerViewSettings.drawings`), 0 to 3.
         public static func drawing(_ slot: Int) -> Int { 1 << (4 + min(max(slot, 0), 3)) }
         public static let grid = 1 << 8
@@ -833,8 +844,8 @@ extension ModelerViewport {
 
     /// What viewport `pane`'s camera draws: everything shared, its drawing
     /// of the model, and what its Show rows and display mode put round it.
-    /// The shadow's floor only with the eye above the ground, where it
-    /// would otherwise hide the model.
+    /// The shadow's floor only with the eye above the ground: from under it
+    /// there is no shadow to see.
     public static func cameraCategories(slot: Int, pane: ModelerPane, eyeAboveGround: Bool) -> Int {
         var mask = Category.shared | Category.drawing(slot)
         if pane.showsGrid { mask |= Category.grid }

@@ -72,9 +72,8 @@ final class ModelerStage {
     /// Each blueprint's two nodes (flat behind, standing) and the picture
     /// they were made with, by its id.
     private var blueprintsDrawn: [UUID: (image: ImageRef, behind: SCNNode, standing: SCNNode)] = [:]
-    /// The ground the model's soft shadow falls on: shows nothing but it.
-    private let shadowFloor = SCNNode()
-    private let keyLight = SCNNode()
+    /// The key light, and the ground the model's soft shadow falls on.
+    private let groundShadow = ModelerGroundShadow()
     /// One drawing of the model per look the viewports on screen need
     /// (`ModelerViewSettings.drawings`), and what each was drawn from.
     private let drawingNodes = (0..<ModelerViewSettings.paneCount).map { _ in SCNNode() }
@@ -136,7 +135,7 @@ final class ModelerStage {
         sculptMarks.addChildNode(ringNode)
         sculptMarks.addChildNode(openingNode)
         addLights(to: scene.rootNode)
-        addShadowFloor()
+        groundShadow.add(to: scene.rootNode)
         layGround(controller.view.units.unit.groundLine)
         ModelerRoom.prepare(for: controller.dress.light)
     }
@@ -192,47 +191,12 @@ final class ModelerStage {
         ambient.light?.type = .ambient
         ambient.light?.intensity = 420
         root.addChildNode(ambient)
-        let key = keyLight
-        key.light = SCNLight()
-        key.light?.type = .directional
-        key.light?.intensity = 750
-        key.eulerAngles = SCNVector3(-0.9, 0.55, 0)
-        root.addChildNode(key)
         let fill = SCNNode()
         fill.light = SCNLight()
         fill.light?.type = .directional
         fill.light?.intensity = 220
         fill.eulerAngles = SCNVector3(-0.3, -2.4, 0)
         root.addChildNode(fill)
-    }
-
-    /// Show ▸ Ground Shadow: the key light casts the model's shadow, soft,
-    /// onto a floor that draws nothing else. Only the model and the floor
-    /// are in the light's own category, so no line casts one.
-    private func addShadowFloor() {
-        guard let light = keyLight.light else { return }
-        light.castsShadow = true
-        light.shadowMode = .deferred
-        light.shadowRadius = 10
-        light.shadowSampleCount = 16
-        light.shadowMapSize = CGSize(width: 2048, height: 2048)
-        light.shadowColor = NSColor(white: 0, alpha: 0.45)
-        light.categoryBitMask = ModelerViewport.Category.castsShadow
-        let plane = SCNPlane(width: 400, height: 400)
-        let material = SCNMaterial()
-        material.lightingModel = .shadowOnly
-        // Deferred shadows are read off the depth buffer, so the floor
-        // writes depth; a viewport whose eye is under the ground leaves it
-        // out, where it would hide the model.
-        material.isDoubleSided = false
-        plane.materials = [material]
-        shadowFloor.geometry = plane
-        shadowFloor.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
-        shadowFloor.position = SCNVector3(0, -0.0005, 0)
-        shadowFloor.renderingOrder = -10
-        shadowFloor.castsShadow = false
-        shadowFloor.categoryBitMask = ModelerViewport.Category.floor | ModelerViewport.Category.castsShadow
-        world.addChildNode(shadowFloor)
     }
 
     /// Everything under `node` cast no shadow but the model's faces.
@@ -320,7 +284,6 @@ final class ModelerStage {
         if y != groundY {
             groundY = y
             gridNode.position = SCNVector3(0, y, 0)
-            shadowFloor.position = SCNVector3(0, y - 0.0005, 0)
         }
         for slot in drawingNodes.indices {
             guard slot < drawings.looks.count else {
@@ -393,6 +356,7 @@ final class ModelerStage {
         drawGuides(session)
         drawHinge()
         drawBlueprints()
+        placeGroundShadow()
 
         // The edge the eraser would take, in the redline red.
         if session.tool == .eraser, let edge = session.hoverEdge,
@@ -745,6 +709,22 @@ final class ModelerStage {
     /// Where the ground lies now, a hair under 0.
     private var groundY: Float = 0
 
+    /// The ground's shadow, given how low what is drawn goes: a model, the
+    /// parts round it, a blueprint or a ball reaching under the ground is
+    /// seen whole through it.
+    private func placeGroundShadow() {
+        var low = [shape?.shape.lowest].compactMap { $0 }
+        low += cageDrawings.compactMap(\.lowest)
+        low += sculptDrawings.values.compactMap(\.lowest)
+        if let round = drawn.lazy.compactMap({ $0 }).first {
+            if round.round != nil, let there = roundShape?.shape.lowest { low.append(there) }
+            low += round.plants.map(\.foot.y)
+        }
+        for b in controller.shownBlueprints { low += b.corners.map { Float($0.y) } }
+        if let balls = ballsDrawn { low += balls.skeleton.balls.map { Float($0.center.y - $0.radius) } }
+        groundShadow.place(ground: groundY, lowest: low.min())
+    }
+
     /// Each smooth object's buffers brought up to `cages`, made or let go;
     /// how far back the furthest of them is drawn behind its wires.
     private func updateCages(_ cages: [Int: ModelerCage]) -> Float {
@@ -796,6 +776,7 @@ final class ModelerStage {
     func brushed(_ id: Int, _ change: SculptChange) {
         guard let drawing = sculptDrawings[id], !change.isEmpty else { return }
         drawing.apply(change)
+        placeGroundShadow()
         controller.lastWorked = .now
         for view in liveViews { view.needsDisplay = true }
     }

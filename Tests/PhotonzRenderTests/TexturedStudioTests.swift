@@ -44,7 +44,7 @@ struct TexturedStudioTests {
             n.light?.intensity = intensity
             n.eulerAngles = SCNVector3(-0.9, 0.55, 0)
             if groundShadow, type == .directional, let light = n.light {
-                // The view's Ground Shadow (`ModelerStage.addShadowFloor`).
+                // The view's Ground Shadow (`ModelerGroundShadow`).
                 light.castsShadow = true
                 light.shadowMode = .deferred
                 light.shadowRadius = 10
