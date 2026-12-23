@@ -4,12 +4,12 @@
   "goal": "A model with hundreds of parts and millions of faces should turn as smoothly as a small one and stay light on memory, with wheels, bolts and vents sharing one original. The list to browse, find, hide and isolate parts is already built.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 240,
+  "seq": 290,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T17:54:40.707Z",
-  "updated": "2026-12-22T13:21:02.452Z",
+  "updated": "2026-12-23T15:13:49.017Z",
   "deps": [],
   "blockedBy": [],
   "notes": "The user, 2026-12-14: \"consider the tools you'd need to build a hyper detailed sports car, with the contours and bends and soft corners. How do you design this with these tools? What features are missing that we would need\", then \"yes\" to filing the gaps in this order behind Follow Path (sweep-a-curved-profile-along-any-curved-path-the), with the sports car as the showcase that proves them. Own the code: any open-source geometry (OpenSubdiv, a NURBS kernel, a mesh library) comes in as source we own in Vendor/ or ported, per modeler part 1's first acceptance line. Order: blueprints, cage, mirror and soft moves, 3D curves, surfaces from curves, surface checking, panels and blends, surface patterns, materials, big models, import and export, then the car.",
@@ -77,6 +77,10 @@
     {
       "t": "2026-12-22T13:21:02.451Z",
       "note": "seq 260 -> 240"
+    },
+    {
+      "t": "2026-12-23T15:13:49.016Z",
+      "note": "seq 240 -> 290"
     }
   ]
 }

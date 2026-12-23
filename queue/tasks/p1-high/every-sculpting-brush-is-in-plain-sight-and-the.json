@@ -4,12 +4,12 @@
   "goal": "A person who starts sculpting sees at once that there are clay, layering, carving and skin brushes, picks one by its look and name, and the first strokes build form like real clay instead of a soft smooth bump.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 1.5,
+  "seq": 20,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T13:49:35.807Z",
-  "updated": "2026-12-23T13:49:35.971Z",
+  "updated": "2026-12-23T15:13:46.697Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-23: 'there are no brushes it seems. like there's no clay build up, there's just \"draw\". which is smooth and weird and kind of useless'.\nWhat is there: SculptGroup.build holds draw, clay, clayLayers, clayStrips, inflate, horn, spikes (SculptDesk.swift about line 145), but SculptGroupButton shows only the one last used; a click takes that one, and the rest need press and hold on a tiny corner triangle. The user had been told of new brushes and still did not find them. Draw comes first and starts at size 40, strength .5, smooth falloff.\nNames: Clay Layers is our Clay Buildup and Clay Strips our Clay Tubes by intent (sculpt-organic-forms). Consider also finding them by those words in Ask and command search; no other maker's names on the buttons.\nNot confirmed: whether press and hold worked for the user; whether the clay brushes feel right by hand. The audit picture 2026-12-22-sculpt-brush-set-2-layers-sc.png shows Clay Layers as soft-edged slabs, so check them critically.\nWeigh against the-modelling-tool-bar-holds-every-tool-in-a-few: fewer buttons stays, but hidden brushes failed here; for the sculpting bar this task wins.",
@@ -30,6 +30,14 @@
     {
       "t": "2026-12-23T13:49:35.970Z",
       "note": "seq 85 -> 1.5"
+    },
+    {
+      "t": "2026-12-23T15:13:34.443Z",
+      "note": "digest 2026-12-23: the check that people can tell the brush marks apart (4 groups, 13 of 17 marks, on sculpt-organic-forms-sketch-a-creature-from-a-sk) is the same work as drawing the marks here. Whoever does this one does that check with it and ticks it there. The Build button now holds seven tools, Horn and Spikes among them, so more is hidden behind it than the day it shipped."
+    },
+    {
+      "t": "2026-12-23T15:13:46.696Z",
+      "note": "seq 1.5 -> 20"
     }
   ]
 }

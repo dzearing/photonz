@@ -4,12 +4,12 @@
   "goal": "Opening the finished sports car to model it freezes the app for about 45 seconds, and the first change after that freezes it again. The parts list, hinges and plain Properties built on 2026-12-20 are for exactly this kind of model, so nobody can use them on it without that wait. Dragging a body with a door cut in it also stutters. All of it should feel as quick as a model with no cuts.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 80,
+  "seq": 130,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-19T09:53:07.422Z",
-  "updated": "2026-12-22T13:21:01.132Z",
+  "updated": "2026-12-23T15:13:47.669Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found while building panels and soft edges, 2026-12-19. A 2 m smooth body with one 4 mm door cut: while its top face is dragged a pass reaches 145 ms, and letting go holds the main thread for 0.46 s while the cut is worked out again at full detail (release probe). The time is ModelerFinisher.run on the main thread: thin, clip and refine in ModelerSheet, then measure. Ideas: keep the coarse pieces on screen and work the fine ones out off the main thread, swapping them in when ready; only redo the cuts whose stretch of surface moved. A several-door car body will be several times worse.\n\nReproduced by triage 2026-12-21 on the built probe: car.photonz from the film build (rebuild with Scripts/sports-car-reel.mjs if /private/tmp/car3/film is gone), walk open > selectRow \"Sports car\" > agentTool run_command model_a_solid > wait 1 s, run with Scripts/playtest.sh <walk> --no-build. log.json said: \"mainBusy 45524.4ms over 431 passes, longest 44683.7ms\". One run.",
@@ -62,6 +62,10 @@
     {
       "t": "2026-12-22T13:21:01.131Z",
       "note": "seq 100 -> 80"
+    },
+    {
+      "t": "2026-12-23T15:13:47.668Z",
+      "note": "seq 80 -> 130"
     }
   ]
 }

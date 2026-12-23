@@ -4,12 +4,12 @@
   "goal": "On a long edit the timeline is where a person spends their time, and it is the part most likely to slow down as clips pile up: every clip bar, thumbnail strip and waveform drawn again when anything moves. Make the timeline of the 60 minute reference edit, several hundred clips, scroll, zoom and follow a playing playhead at the display's 120 Hz, and keep an edit on it inside one frame.",
   "epic": "video-perf",
   "priority": "p2-normal",
-  "seq": 320,
+  "seq": 330,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-11-13T04:57:39.758Z",
-  "updated": "2026-12-22T13:21:05.344Z",
+  "updated": "2026-12-23T15:13:52.020Z",
   "deps": [
     "a-speed-walk-measures-the-long-reference-edit-th"
   ],
@@ -107,13 +107,9 @@
       "note": "Pass 2 landed (f76901a22): busy lanes paint plain clips and cuts; zoom 567 -> 50 ms a frame, edits 150-245 ms. Bars of 8.3 ms and 16 ms not reached; next is painting clips that show pictures."
     },
     {
-      "t": "2026-12-22T13:21:05.343Z",
-      "note": "... 156 earlier entries elided",
-      "elided": 156
-    },
-    {
-      "t": "2026-11-23T23:07:40.763Z",
-      "note": "runner could not sign in; handed back uncharged: Failed to authenticate: OAuth session expired and could not be refreshed"
+      "t": "2026-12-23T15:13:52.019Z",
+      "note": "... 157 earlier entries elided",
+      "elided": 157
     },
     {
       "t": "2026-11-23T23:50:39.502Z",
@@ -506,6 +502,10 @@
     {
       "t": "2026-12-22T13:21:05.342Z",
       "note": "seq 310 -> 320"
+    },
+    {
+      "t": "2026-12-23T15:13:52.018Z",
+      "note": "seq 320 -> 330"
     }
   ],
   "started": "2026-11-27T15:59:05.736Z",

@@ -4,12 +4,12 @@
   "goal": "A person (or an agent) should be able to build organic things as easily as boxes: drop a chain of joined balls to rough out a body, limbs and head, turn that skeleton into one smooth skin in a click, then sculpt it with brushes. As a brush pulls the surface, the mesh adds and evens out points under the brush by itself, so detail never stretches into long thin triangles and there is no limit on how fine it gets. A sculpted part lives in the same model as drawn and pushed parts, so a creature can hold a machined sword.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 10,
+  "seq": 50,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-22T01:04:06.042Z",
-  "updated": "2026-12-23T15:09:25.131Z",
+  "updated": "2026-12-23T15:13:46.956Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-21: \"soft body sculpting. In zbrush we can create zsphere skeleton like things which let us sketch out a shape, then from there we can use sculpting tools to pull push, smooth, crease, brush, etc fine detail into a creature. In this approach it has this sort of dynamic meshing so as we pull things around it retoplogizes automatically allowing for infinite detail without thinking about stretching or weird unexpected points. It's done exceptionally efficiently. could we add that support, similar to 'modeling a solid'. I'd love to be able to build really organic things AND geometric things whenever i want\". This takes the SCULPTING half of a-3d-modeler-part-3-sculpt-by-brush-and-paint-on (which was seq 330 and is now left with unwrap and surface painting only). Objective modeler-3d already promises \"sculpting holds 60 fps on 200k triangles\"; this raises it to 500k. Existing pieces to build on: model_solid parts (plugin/skills/photonz/recipes/modeling.md), the smooth cage (recipes/modeling-smooth.md) which is subdivision, not sculpt, and the brush engine (list_brushes / set_brush / paint_stroke) for stroke input and pressure. Technique pointers, not prescriptions: skeleton skin as in Blender's skin modifier or an SDF union of spheres and tapered capsules meshed by dual contouring; dynamic topology as in Sculptris (edge split and collapse inside the brush radius); remesh as voxel SDF plus surface nets. Own forks only (own-forks rule) if any open source is ported. Large: split into slices as it goes (skeleton and skin, brushes, dynamic detail, agent steps), each shipped playtestable at Next defaults. USER 2026-12-21 follow-up: \"It is really important to make quick videos of this in action, sculpting from the z-spheres and then carving things out. consider what popular tools zbrush has (clay buildup, etc)\". Videos are a deliverable of every slice. ZBrush features to study: ZSpheres, DynaMesh, Sculptris Pro, ZRemesher, subdivision levels, Clay Buildup, Dam Standard, Move Topological, Snake Hook, hPolish, TrimDynamic, Orb Cracks, masking, Extract, ClipCurve/TrimCurve, alphas, polygroups, IMM. Copy behaviour, never names, icons or look.",
@@ -249,6 +249,10 @@
     {
       "t": "2026-12-23T15:09:25.130Z",
       "note": "Skin brushes (scales, pebbles, wrinkles, grain) and grown pieces (horn, spikes, rooted and sewn into the skin) landed under sculpt-a-dragon-that-holds-up-beside-professiona, with their skill text; latest f218fb30e."
+    },
+    {
+      "t": "2026-12-23T15:13:46.955Z",
+      "note": "seq 10 -> 50"
     }
   ],
   "started": "2026-12-22T13:22:10.466Z",

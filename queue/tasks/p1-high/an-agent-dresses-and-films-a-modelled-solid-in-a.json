@@ -4,12 +4,12 @@
   "goal": "An agent building a model can dress many faces in one call, knows which faces each step made, and can set the modelling view's camera to any angle or film a turntable, so a house is dressed and filmed in a handful of calls instead of a hundred clicks and drags.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 350,
+  "seq": 400,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-14T09:08:42.105Z",
-  "updated": "2026-12-22T13:21:03.391Z",
+  "updated": "2026-12-23T15:13:49.938Z",
   "deps": [],
   "blockedBy": [],
   "notes": "Found building the house showcase on 2026-12-14 (Scripts/playtest/modeler-house-walk.json). Dressing took 123 set_model calls, one per face; finding each window's glass meant diffing face lists between answers (no 'made' list), and 'last' did not carry across calls. modeler_view takes only named views, so the four corners were reached by 196 point orbit drags, and the turntable took 576 drags and 288 window captures stitched with ffmpeg (a drag under a few points did not orbit at all).",
@@ -63,6 +63,10 @@
     {
       "t": "2026-12-22T13:21:03.390Z",
       "note": "seq 370 -> 350"
+    },
+    {
+      "t": "2026-12-23T15:13:49.937Z",
+      "note": "seq 350 -> 400"
     }
   ],
   "walks": [

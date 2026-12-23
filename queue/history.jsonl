@@ -25883,7 +25883,7 @@
 {"t":"2026-12-19T19:48:47.876Z","ev":"task_created","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me","priority":"p1-high","title":"A long export of a lit 3D film stays light on memory, and the app goes quiet the moment it ends"}
 {"t":"2026-12-19T20:09:04.101Z","ev":"task_note","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece"}
 {"t":"2026-12-19T20:09:04.198Z","ev":"task_blocked","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","from":"in_progress","note":"Draft 4, with new music, is on the Reels page (private) and waits for your notes. Nobody has listened to it yet: the cue was chosen by measurement. Felt fuzz still waits on materials-go-on-any-part-of-a-model-and-lie-on-i.","noQuestion":true}
-{"t":"2026-12-19T20:09:40.942Z","ev":"task_started","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","title":"A reel of a highly detailed sports car being built and textured in the modeler, start to finish, with today's tools","priority":"p1-high"}
+{"t":"2026-12-19T20:09:40.942Z","ev":"task_started","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","title":"A reel of a highly detailed sports car being built and textured in the modeler, start to finish, with today's tools","priority":"p1-high","repeats":1,"until":"2026-12-19T20:09:40.942Z","rolledUp":true}
 {"t":"2026-12-19T20:22:40.894Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
 {"t":"2026-12-19T22:35:36.578Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-20T00:37:54.494Z","ev":"task_note","id":"a-long-export-of-a-lit-3d-film-stays-light-on-me"}
@@ -25908,17 +25908,17 @@
 {"t":"2026-12-20T08:26:13.501Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-20T08:27:09.893Z","ev":"task_note","id":"a-reel-of-a-highly-detailed-sports-car-being-bui"}
 {"t":"2026-12-20T08:27:09.980Z","ev":"task_done","id":"a-reel-of-a-highly-detailed-sports-car-being-bui","from":"in_progress","note":"Draft 5 at 1080p posted: queue/reels/2026-12-20-a-sports-car-built-panel-by-panel-in-the-modeler-draft-5-108.mp4. Audit: queue/audits/2026-12-19-sports-car-build-draft-5.json"}
-{"t":"2026-12-20T08:29:02.900Z","ev":"task_started","id":"a-draft-of-a-lit-scene-shows-the-same-light-on-i","title":"A draft of a lit scene shows the same light on its floor as the finished export","priority":"p1-high"}
+{"t":"2026-12-20T08:29:02.900Z","ev":"task_started","id":"a-draft-of-a-lit-scene-shows-the-same-light-on-i","title":"A draft of a lit scene shows the same light on its floor as the finished export","priority":"p1-high","repeats":1,"until":"2026-12-20T08:29:02.900Z","rolledUp":true}
 {"t":"2026-12-20T08:42:41.539Z","ev":"task_note","id":"a-draft-of-a-lit-scene-shows-the-same-light-on-i"}
 {"t":"2026-12-20T09:57:19.019Z","ev":"task_note","id":"a-draft-of-a-lit-scene-shows-the-same-light-on-i"}
 {"t":"2026-12-20T10:07:57.951Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-20T10:07:58.033Z","ev":"task_note","id":"a-draft-of-a-lit-scene-shows-the-same-light-on-i"}
 {"t":"2026-12-20T10:07:58.128Z","ev":"task_done","id":"a-draft-of-a-lit-scene-shows-the-same-light-on-i","from":"in_progress","note":"A draft and the canvas now show a glossy floor's reflections as bright as the finished export. Sports car at 44 s, floor front right / right / left: 39.3 / 51.4 / 22.9 in a draft (was 17.3 / 24.9 / 14.4) against 40.1 / 51.8 / 23.4 finished. No specks on the floor, 9% longer a draft frame, finished frames unchanged. Held by RealLightSmoothTests, which fails on the old shader; full test suite passes. Audit: queue/audits/2026-12-20-draft-light.json"}
-{"t":"2026-12-20T10:13:36.043Z","ev":"task_started","id":"the-edges-of-bright-highlights-on-glossy-paint-a","title":"The edges of bright highlights on glossy paint are clean, not ragged and blotchy","priority":"p1-high"}
+{"t":"2026-12-20T10:13:36.043Z","ev":"task_started","id":"the-edges-of-bright-highlights-on-glossy-paint-a","title":"The edges of bright highlights on glossy paint are clean, not ragged and blotchy","priority":"p1-high","repeats":1,"until":"2026-12-20T10:13:36.043Z","rolledUp":true}
 {"t":"2026-12-20T11:12:59.978Z","ev":"task_note","id":"the-edges-of-bright-highlights-on-glossy-paint-a"}
 {"t":"2026-12-20T11:13:00.063Z","ev":"task_note","id":"the-edges-of-bright-highlights-on-glossy-paint-a"}
 {"t":"2026-12-20T11:13:00.162Z","ev":"task_done","id":"the-edges-of-bright-highlights-on-glossy-paint-a","from":"in_progress","note":"Highlights on glossy paint have clean edges: the hull strays 0.71 px in the canvas picture and 0.61 in a 720p high quality export (6.55 and 6.44 before, bar 1.5), 1.36 in the canvas quick look. Cause was the paint's own smudges drawn about 14 px across, not light samples (still torn at 4,096) or the noise clean-up (still torn with it off). Export frames 0.5 to 1 percent faster. HighlightEdgeTests holds it on the hull; Scripts/test.sh green. Audit queue/audits/2026-12-20-highlight-edges.json."}
-{"t":"2026-12-20T11:14:01.467Z","ev":"task_started","id":"sparks-bursts-and-glowing-trails-belong-to-a-pie","title":"Sparks, bursts and glowing trails belong to a piece in the lit 3D room, made in one step","priority":"p1-high"}
+{"t":"2026-12-20T11:14:01.467Z","ev":"task_started","id":"sparks-bursts-and-glowing-trails-belong-to-a-pie","title":"Sparks, bursts and glowing trails belong to a piece in the lit 3D room, made in one step","priority":"p1-high","repeats":1,"until":"2026-12-20T11:14:01.467Z","rolledUp":true}
 {"t":"2026-12-20T11:15:35.693Z","ev":"task_note","id":"sparks-bursts-and-glowing-trails-belong-to-a-pie"}
 {"t":"2026-12-20T13:29:34.305Z","ev":"task_created","id":"keyed-motion-through-several-keys-flows-at-an-ev","priority":"p1-high","title":"Keyed motion through several keys flows at an even speed, never slowing at each key"}
 {"t":"2026-12-20T13:29:34.444Z","ev":"task_resequenced","id":"keyed-motion-through-several-keys-flows-at-an-ev","from":517.5,"to":0.0545}
@@ -26080,7 +26080,7 @@
 {"t":"2026-12-20T14:20:04.236Z","ev":"task_resequenced","id":"the-canvas-size-row-shows-its-whole-labels-in-a","from":800,"to":840}
 {"t":"2026-12-20T14:20:29.852Z","ev":"triage","summary":"0 merged, 0 dropped, 0 reset, 1 moved p1 to p2 (long lit export, did not reproduce on a draft), 2 rewritten, 5 logged, 131 renumbered; 177 open before and after"}
 {"t":"2026-12-20T14:20:29.880Z","ev":"digest","file":"2026-12-20.md"}
-{"t":"2026-12-20T14:20:58.802Z","ev":"task_started","id":"music-sounds-crisp-and-open-our-processing-stops","title":"Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it","priority":"p1-high"}
+{"t":"2026-12-20T14:20:58.802Z","ev":"task_started","id":"music-sounds-crisp-and-open-our-processing-stops","title":"Music sounds crisp and open: our processing stops dulling and squashing it, and exports keep it","priority":"p1-high","repeats":1,"until":"2026-12-20T14:20:58.802Z","rolledUp":true}
 {"t":"2026-12-20T14:26:55.909Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
 {"t":"2026-12-20T15:10:44.686Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
 {"t":"2026-12-20T15:10:44.785Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
@@ -26090,13 +26090,13 @@
 {"t":"2026-12-20T15:10:53.338Z","ev":"task_pending","id":"music-sounds-crisp-and-open-our-processing-stops","from":"in_progress","note":"Crackle on loud parts fixed and measured clean; waiting on your ear (Reels page: the car film with a clean score; Listen page: Clean loud parts)"}
 {"t":"2026-12-20T15:10:59.006Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":10,"to":500}
 {"t":"2026-12-20T15:10:59.086Z","ev":"task_note","id":"music-sounds-crisp-and-open-our-processing-stops"}
-{"t":"2026-12-20T15:15:55.170Z","ev":"task_started","id":"keyed-motion-through-several-keys-flows-at-an-ev","title":"Keyed motion through several keys flows at an even speed, never slowing at each key","priority":"p1-high"}
+{"t":"2026-12-20T15:15:55.170Z","ev":"task_started","id":"keyed-motion-through-several-keys-flows-at-an-ev","title":"Keyed motion through several keys flows at an even speed, never slowing at each key","priority":"p1-high","repeats":1,"until":"2026-12-20T15:15:55.170Z","rolledUp":true}
 {"t":"2026-12-20T16:35:12.329Z","ev":"task_walks","id":"keyed-motion-through-several-keys-flows-at-an-ev","walks":["camera-move-menu-walk"]}
 {"t":"2026-12-20T16:35:12.407Z","ev":"task_note","id":"keyed-motion-through-several-keys-flows-at-an-ev"}
 {"t":"2026-12-20T16:35:12.481Z","ev":"task_note","id":"keyed-motion-through-several-keys-flows-at-an-ev"}
 {"t":"2026-12-20T16:35:12.561Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-20T16:35:43.783Z","ev":"task_done","id":"keyed-motion-through-several-keys-flows-at-an-ev","from":"in_progress","note":"Long moves glide: Auto Bezier works through set_keys, key_part and key_shape, and fly_camera flies through a stop with no hold. Cause of the car's stutter: the script's curve name was refused and swallowed, so every key eased. Full suite green on the fourth run; audit 2026-12-20-glide-through-keys.json, two clips on the Reels page."}
-{"t":"2026-12-20T16:46:29.779Z","ev":"task_started","id":"new-reels-that-show-off-the-new-3d-tools-each-a","title":"New reels that show off the new 3D tools, each a different subject and format, never the same film again","priority":"p1-high"}
+{"t":"2026-12-20T16:46:29.779Z","ev":"task_started","id":"new-reels-that-show-off-the-new-3d-tools-each-a","title":"New reels that show off the new 3D tools, each a different subject and format, never the same film again","priority":"p1-high","repeats":1,"until":"2026-12-20T16:46:29.779Z","rolledUp":true}
 {"t":"2026-12-20T16:49:07.655Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
 {"t":"2026-12-20T17:10:16.313Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
 {"t":"2026-12-20T17:46:03.352Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
@@ -26111,7 +26111,7 @@
 {"t":"2026-12-20T20:27:47.206Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
 {"t":"2026-12-20T20:54:10.270Z","ev":"task_note","id":"new-reels-that-show-off-the-new-3d-tools-each-a"}
 {"t":"2026-12-20T22:00:04.509Z","ev":"task_done","id":"new-reels-that-show-off-the-new-3d-tools-each-a","from":"in_progress","note":"Four new films, all final at 1080p on the Reels page, each its own subject, story and form, modelled and filmed only through the app's tools (Scripts/new-3d-reels/): The last note (music box, one take), Keeper (lighthouse at night, lamp flares the lens through its glass, the keeper waves from a rebuilt arm), Two hundred metres (diver's watch, six hard cuts, then a lantern fish answers the tick), Night shift (tin robot, one locked shot, a cupcake and a wink). Every film: reel-steady no move pulses, reel-floors ok except link (none by choice), -14 to -17 LUFS; full-size frames and stepped transitions in queue/audits/2026-12-20-new-3d-reels.json. App fixes with tests: rounded edges kept, keyed colour shows at once (two causes), flare through clear glass. Rail sparkle in a finished export logged on rendered-light-holds-still-from-frame-to-frame-n. Commits 8a30dfe2f, 555d991fc, 6b3d2b630; full test.sh green before the last."}
-{"t":"2026-12-20T22:11:57.773Z","ev":"task_started","id":"rendered-light-holds-still-from-frame-to-frame-n","title":"Rendered light holds still from frame to frame: no sparkling pixels on thin rails, glints and edges in a moving film","priority":"p1-high"}
+{"t":"2026-12-20T22:11:57.773Z","ev":"task_started","id":"rendered-light-holds-still-from-frame-to-frame-n","title":"Rendered light holds still from frame to frame: no sparkling pixels on thin rails, glints and edges in a moving film","priority":"p1-high","repeats":1,"until":"2026-12-20T22:11:57.773Z","rolledUp":true}
 {"t":"2026-12-20T23:02:34.971Z","ev":"task_created","id":"a-person-can-find-open-and-work-a-model-s-parts","priority":"p1-high","title":"A person can find, open and work a model's parts from the window: the car's 277 pieces read as a browsable list, and a door can be hinged and swung without an agent"}
 {"t":"2026-12-20T23:02:35.104Z","ev":"task_created","id":"the-modelling-properties-pane-speaks-plainly-wha","priority":"p1-high","title":"The modelling Properties pane speaks plainly: what is picked and what you can do with it, not raw coordinates"}
 {"t":"2026-12-20T23:02:35.249Z","ev":"task_created","id":"everything-an-agent-can-do-to-a-model-a-person-c","priority":"p1-high","title":"Everything an agent can do to a model, a person can do from the modelling window"}
@@ -26124,7 +26124,7 @@
 {"t":"2026-12-20T23:51:21.303Z","ev":"task_note","id":"rendered-light-holds-still-from-frame-to-frame-n"}
 {"t":"2026-12-20T23:51:21.724Z","ev":"task_walks","id":"rendered-light-holds-still-from-frame-to-frame-n","walks":[]}
 {"t":"2026-12-21T00:00:22.554Z","ev":"task_done","id":"rendered-light-holds-still-from-frame-to-frame-n","from":"in_progress","note":"Fixed in the tracer (efbf44c32): fixed seed, evenly spread samples per pixel (placeInPixel), bounced light divided by colour once (demodulate). Locked-off shot 3.1% -> 0 pixels changing (draft 4.4% -> 0); lighthouse rail isolated blinks 0.63% -> 0.11%; detail 96-99% kept; 1.93 -> 2.01 s a 1080p frame. Floor 15 (Scripts/reel-sparkle.mjs) in reel-floors, lesson 15, skill floor 4. Before/after on the Reels page; audit queue/audits/2026-12-20-rendered-light-holds-still-from-frame-to-frame-n.json. Older lit films fail floor 15 until re-rendered (logged)."}
-{"t":"2026-12-21T00:00:51.823Z","ev":"task_started","id":"a-person-can-find-open-and-work-a-model-s-parts","title":"A person can find, open and work a model's parts from the window: the car's 277 pieces read as a browsable list, and a door can be hinged and swung without an agent","priority":"p1-high"}
+{"t":"2026-12-21T00:00:51.823Z","ev":"task_started","id":"a-person-can-find-open-and-work-a-model-s-parts","title":"A person can find, open and work a model's parts from the window: the car's 277 pieces read as a browsable list, and a door can be hinged and swung without an agent","priority":"p1-high","repeats":1,"until":"2026-12-21T00:00:51.823Z","rolledUp":true}
 {"t":"2026-12-21T00:01:24.683Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T01:12:20.144Z","ev":"task_note","id":"a-person-can-find-open-and-work-a-model-s-parts"}
 {"t":"2026-12-21T01:12:20.217Z","ev":"task_note","id":"a-person-can-find-open-and-work-a-model-s-parts"}
@@ -26133,7 +26133,7 @@
 {"t":"2026-12-21T01:12:20.436Z","ev":"task_walks","id":"a-person-can-find-open-and-work-a-model-s-parts","walks":["modeler-parts-find-hinge-walk"]}
 {"t":"2026-12-21T01:12:23.964Z","ev":"task_note","id":"animate-inside-a-3d-model-on-the-timeline-parts"}
 {"t":"2026-12-21T01:13:02.896Z","ev":"task_done","id":"a-person-can-find-open-and-work-a-model-s-parts","from":"in_progress","note":"Commit 75e14acb6. While a model with parts is modelled, Layers stays in the panel (also under an open timeline, where before the parts list was unreachable), folded to its groups past 40 rows, with Find a part (door l -> 1 of 347 on the sports car; Door L picked in 2 clicks + typing, or 3 by twists). Set Hinge from the part row menu, Properties, Layer menu or modeler_set_hinge: two viewport clicks; Swing turns it, one undo step, key_part's rule. Mock section in pages/modeler.html. Verified: 14 core tests, Scripts/test.sh green, the new walk modeler-parts-find-hinge-walk (no flags, in the set) and a throwaway walk on the real 347-part car, both ok. Audit queue/audits/2026-12-20-model-parts-find-and-hinge.json."}
-{"t":"2026-12-21T01:26:29.581Z","ev":"task_started","id":"the-modelling-properties-pane-speaks-plainly-wha","title":"The modelling Properties pane speaks plainly: what is picked and what you can do with it, not raw coordinates","priority":"p1-high"}
+{"t":"2026-12-21T01:26:29.581Z","ev":"task_started","id":"the-modelling-properties-pane-speaks-plainly-wha","title":"The modelling Properties pane speaks plainly: what is picked and what you can do with it, not raw coordinates","priority":"p1-high","repeats":1,"until":"2026-12-21T01:26:29.581Z","rolledUp":true}
 {"t":"2026-12-21T01:27:43.292Z","ev":"task_note","id":"the-modelling-properties-pane-speaks-plainly-wha"}
 {"t":"2026-12-21T01:56:53.230Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T02:15:14.153Z","ev":"task_note","id":"cutting-a-panel-and-letting-go-of-a-drag-on-a-cu"}
@@ -26141,7 +26141,7 @@
 {"t":"2026-12-21T02:44:59.417Z","ev":"task_walks","id":"the-modelling-properties-pane-speaks-plainly-wha","walks":["modeler-parts-find-hinge-walk"]}
 {"t":"2026-12-21T02:44:59.496Z","ev":"task_note","id":"the-modelling-properties-pane-speaks-plainly-wha"}
 {"t":"2026-12-21T02:50:59.104Z","ev":"task_done","id":"the-modelling-properties-pane-speaks-plainly-wha","from":"in_progress","note":"Shipped in Next, commit 3374a03f8. Properties names the pick (Edge, Face, Part: Left Door, Smooth body, Model), shows only the values that matter, takes typed sizes and places with one undo each (plain text where the model cannot change), and has two or three buttons matching the right-click menu. Details holds end points, profile and an unset thickness; Finish is folded until set. Rules in PhotonzCore/ModelerPickPanel.swift, 29 tests, also on rounded, bevelled, pushed and blended bodies. Checked: full test suite green on this Mac, the five modelling walks in the set, pointer clicks on the buttons, dark and light, the sports car. GitHub's CI is still red for reasons owned by main-s-ci-goes-green-again. Opening the car to model still takes 41 s as before; added to cutting-a-panel-and-letting-go-of-a-drag-on-a-cu."}
-{"t":"2026-12-21T02:51:31.010Z","ev":"task_started","id":"everything-an-agent-can-do-to-a-model-a-person-c","title":"Everything an agent can do to a model, a person can do from the modelling window","priority":"p1-high"}
+{"t":"2026-12-21T02:51:31.010Z","ev":"task_started","id":"everything-an-agent-can-do-to-a-model-a-person-c","title":"Everything an agent can do to a model, a person can do from the modelling window","priority":"p1-high","repeats":1,"until":"2026-12-21T02:51:31.010Z","rolledUp":true}
 {"t":"2026-12-21T03:34:53.389Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
 {"t":"2026-12-21T03:34:53.483Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
 {"t":"2026-12-21T03:34:53.579Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
@@ -26155,7 +26155,7 @@
 {"t":"2026-12-21T04:31:37.717Z","ev":"task_note","id":"everything-an-agent-can-do-to-a-model-a-person-c"}
 {"t":"2026-12-21T04:31:37.802Z","ev":"task_walks","id":"everything-an-agent-can-do-to-a-model-a-person-c","walks":["modeler-panel-cut-by-hand-walk","modeler-surfaces-by-hand-walk","modeler-follow-path-blend-walk","modeler-parts-find-hinge-walk","modeler-house-walk","every-command-in-the-menu-bar-walk"]}
 {"t":"2026-12-21T04:32:33.360Z","ev":"task_done","id":"everything-an-agent-can-do-to-a-model-a-person-c","from":"in_progress","note":"Every step an agent has for a model now has a place in the window: a Model menu by family while modelling, with keys and a reason on each grey row. 79 checked, 10 had no visible place, none now. Tests hold the list and compare each command with the agent's step."}
-{"t":"2026-12-21T04:32:59.677Z","ev":"task_started","id":"editing-stays-instant-when-a-layer-or-the-camera","title":"Editing stays instant when a layer or the camera has hundreds of keys","priority":"p1-high"}
+{"t":"2026-12-21T04:32:59.677Z","ev":"task_started","id":"editing-stays-instant-when-a-layer-or-the-camera","title":"Editing stays instant when a layer or the camera has hundreds of keys","priority":"p1-high","repeats":1,"until":"2026-12-21T04:32:59.677Z","rolledUp":true}
 {"t":"2026-12-21T05:49:20.859Z","ev":"task_note","id":"editing-stays-instant-when-a-layer-or-the-camera"}
 {"t":"2026-12-21T05:49:20.937Z","ev":"task_note","id":"editing-stays-instant-when-a-layer-or-the-camera"}
 {"t":"2026-12-21T05:49:21.014Z","ev":"task_note","id":"editing-stays-instant-when-a-layer-or-the-camera"}
@@ -26163,14 +26163,14 @@
 {"t":"2026-12-21T05:49:21.171Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T05:49:21.250Z","ev":"task_walks","id":"editing-stays-instant-when-a-layer-or-the-camera","walks":["key-lanes-walk","key-lanes-menu-walk","every-key-dot-picks-walk","key-value-popover-walk","camera-keys-row-walk","picture-keys-walk"]}
 {"t":"2026-12-21T05:50:34.854Z","ev":"task_done","id":"editing-stays-instant-when-a-layer-or-the-camera","from":"in_progress","note":"Setting a key on a film with 16,000 keys takes about 20 ms, was about 340. Timeline rows with more than 24 keys on screen are painted as one picture (KeyCrowd.swift, CrowdedKeys.swift). Verified with Scripts/perf/many-keys-film.mjs in the probe, 14 key and graph walks, two new speed budgets and the full local test suite; main's CI is still red for other reasons."}
-{"t":"2026-12-21T05:50:59.674Z","ev":"task_started","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th","title":"The wall of a lit set never ends in view when the camera swings round","priority":"p1-high"}
+{"t":"2026-12-21T05:50:59.674Z","ev":"task_started","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th","title":"The wall of a lit set never ends in view when the camera swings round","priority":"p1-high","repeats":1,"until":"2026-12-21T05:50:59.674Z","rolledUp":true}
 {"t":"2026-12-21T05:55:27.749Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
 {"t":"2026-12-21T06:31:54.542Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
 {"t":"2026-12-21T06:31:54.629Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
 {"t":"2026-12-21T06:58:27.466Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
 {"t":"2026-12-21T07:10:46.335Z","ev":"task_note","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th"}
 {"t":"2026-12-21T07:10:46.472Z","ev":"task_done","id":"the-wall-of-a-lit-set-never-ends-in-view-when-th","from":"in_progress","note":"A lit set's wall and floor carry on past their built edges for the eye alone (LitBackdrop, setAhead in the tracer), commit ab5faad15. Tested: no pixel past the set in 90 cameras, straight on within 1 level, no seam in a picture's edge or a glossy floor's mirror; full suite green; photographed in the probe at Next defaults. Main's CI was already red for its own reasons (main-s-ci-goes-green-again-a-glass-test-that-fai)."}
-{"t":"2026-12-21T07:12:50.732Z","ev":"task_started","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","title":"Solid words stand in a lit room as neatly as flat ones: one size, on their baseline, in focus","priority":"p1-high"}
+{"t":"2026-12-21T07:12:50.732Z","ev":"task_started","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","title":"Solid words stand in a lit room as neatly as flat ones: one size, on their baseline, in focus","priority":"p1-high","repeats":1,"until":"2026-12-21T07:12:50.732Z","rolledUp":true}
 {"t":"2026-12-21T08:33:24.628Z","ev":"task_note","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla"}
 {"t":"2026-12-21T08:33:24.710Z","ev":"task_note","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla"}
 {"t":"2026-12-21T08:33:24.792Z","ev":"task_note","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla"}
@@ -26178,7 +26178,7 @@
 {"t":"2026-12-21T08:33:24.958Z","ev":"task_note","id":"a-lit-set-whose-pieces-all-sit-in-the-top-half-o"}
 {"t":"2026-12-21T08:33:25.044Z","ev":"task_walks","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","walks":[]}
 {"t":"2026-12-21T08:33:46.985Z","ev":"task_done","id":"solid-words-stand-in-a-lit-room-as-neatly-as-fla","from":"in_progress","note":"Solid words stand as one line of type: one size, their own gaps, on the floor, in focus, anywhere on the canvas. Turn Into Path works on text. Sets high on the canvas no longer draw black. Full suite green but for the skill's length, trimmed after and its suite re-run green; main's CI was already red."}
-{"t":"2026-12-21T08:34:12.594Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
+{"t":"2026-12-21T08:34:12.594Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high","repeats":2,"until":"2026-12-21T10:05:42.432Z","rolledUp":true}
 {"t":"2026-12-21T08:34:46.437Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-21T09:30:40.820Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T09:30:40.901Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
@@ -26186,7 +26186,6 @@
 {"t":"2026-12-21T10:05:15.119Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-21T10:05:15.197Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-21T10:05:15.273Z","ev":"task_pending","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Slice 7 shipped (a1766feef): lit ball finish picker, boards along every side of a part, the panel says whose look it shows. Left: the blind realism score, climbing photo materials next."}
-{"t":"2026-12-21T10:05:42.432Z","ev":"task_started","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","title":"Materials go on any part of a model and lie on it correctly: pick a material, set its scale in real units, turn and shift it, and it wraps round corners without seams; surfaces carry real relief","priority":"p1-high"}
 {"t":"2026-12-21T10:18:21.282Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T10:18:26.120Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T10:30:45.526Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
@@ -26195,7 +26194,7 @@
 {"t":"2026-12-21T12:16:28.585Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
 {"t":"2026-12-21T12:16:28.668Z","ev":"task_note","id":"materials-go-on-any-part-of-a-model-and-lie-on-i"}
 {"t":"2026-12-21T12:16:28.979Z","ev":"task_done","id":"materials-go-on-any-part-of-a-model-and-lie-on-i","from":"in_progress","note":"Every item met. The last one, the blind pick against real photographs, passes on 7 of 10 surfaces at the photo's own size (bar 6); 2 of 10 with two photos across the view, written in the audit."}
-{"t":"2026-12-21T12:21:54.047Z","ev":"task_started","id":"realistic-wood-species-grain-cuts-and-finishes-p","title":"Realistic wood: species, grain, cuts and finishes, plank and parquet floors in every common pattern, beams and frames","priority":"p1-high"}
+{"t":"2026-12-21T12:21:54.047Z","ev":"task_started","id":"realistic-wood-species-grain-cuts-and-finishes-p","title":"Realistic wood: species, grain, cuts and finishes, plank and parquet floors in every common pattern, beams and frames","priority":"p1-high","repeats":1,"until":"2026-12-21T12:21:54.047Z","rolledUp":true}
 {"t":"2026-12-21T12:35:45.951Z","ev":"task_note","id":"realistic-wood-species-grain-cuts-and-finishes-p"}
 {"t":"2026-12-21T13:08:05.279Z","ev":"task_created","id":"find-out-whether-meta-s-deformer-can-split-our-m","priority":"p1-high","title":"Find out whether Meta's DeFormer can split our music into finer parts (piano, guitars, strings, winds) than today's four stems, and adopt it if it sounds better and its licence allows"}
 {"t":"2026-12-21T13:08:05.414Z","ev":"task_resequenced","id":"find-out-whether-meta-s-deformer-can-split-our-m","from":4120,"to":0.059}
@@ -26722,3 +26721,157 @@
 {"t":"2026-12-23T15:09:25.132Z","ev":"task_note","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk"}
 {"t":"2026-12-23T15:09:36.682Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
 {"t":"2026-12-23T15:09:36.791Z","ev":"task_pending","id":"sculpt-a-dragon-that-holds-up-beside-professiona","from":"in_progress","note":"Bar not met yet. Best patch p302: average gap 0.9 / 0.1 / 0.6 to the professional, two of four judges inside where three are needed; waiting on the user's eye too. Next: horn collars, horn grooves, cheek scale sizes, ribs round the socket."}
+{"t":"2026-12-23T15:13:34.074Z","ev":"task_created","id":"something-you-file-ahead-of-the-task-the-loop-is","priority":"p1-high","title":"Something you file ahead of the task the loop is on starts within the hour, however long that task runs"}
+{"t":"2026-12-23T15:13:34.223Z","ev":"task_created","id":"find-out-whether-a-picture-lit-by-real-light-can","priority":"p2-normal","title":"Find out whether a picture lit by real light can come out wrong when the Mac is busy"}
+{"t":"2026-12-23T15:13:34.359Z","ev":"task_note","id":"sculpting-a-two-million-triangle-model-keeps-up"}
+{"t":"2026-12-23T15:13:34.445Z","ev":"task_note","id":"every-sculpting-brush-is-in-plain-sight-and-the"}
+{"t":"2026-12-23T15:13:34.532Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-23T15:13:34.615Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
+{"t":"2026-12-23T15:13:34.700Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
+{"t":"2026-12-23T15:13:34.783Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
+{"t":"2026-12-23T15:13:46.249Z","ev":"task_note","id":"main-s-ci-goes-green-again-a-glass-test-that-fai"}
+{"t":"2026-12-23T15:13:46.355Z","ev":"task_note","id":"a-task-waits-on-the-user-only-when-nothing-is-le"}
+{"t":"2026-12-23T15:13:46.443Z","ev":"task_dropped","id":"a-task-waiting-only-on-the-user-s-listen-grades","from":"pending","note":"folded into a-task-waits-on-the-user-only-when-nothing-is-le, which now carries its check"}
+{"t":"2026-12-23T15:13:46.596Z","ev":"task_resequenced","id":"sculpting-a-two-million-triangle-model-keeps-up","from":1,"to":10}
+{"t":"2026-12-23T15:13:46.698Z","ev":"task_resequenced","id":"every-sculpting-brush-is-in-plain-sight-and-the","from":1.5,"to":20}
+{"t":"2026-12-23T15:13:46.789Z","ev":"task_resequenced","id":"brush-size-and-strength-change-with-one-quick-dr","from":2,"to":30}
+{"t":"2026-12-23T15:13:46.874Z","ev":"task_resequenced","id":"the-ground-never-hides-the-part-of-a-model-that","from":3,"to":40}
+{"t":"2026-12-23T15:13:46.957Z","ev":"task_resequenced","id":"sculpt-organic-forms-sketch-a-creature-from-a-sk","from":10,"to":50}
+{"t":"2026-12-23T15:13:47.042Z","ev":"task_resequenced","id":"sculpt-a-dragon-that-holds-up-beside-professiona","from":10.5,"to":60}
+{"t":"2026-12-23T15:13:47.128Z","ev":"task_resequenced","id":"a-3d-sizzle-ad-for-an-ai-assistant-natural-piece","from":20,"to":70}
+{"t":"2026-12-23T15:13:47.213Z","ev":"task_resequenced","id":"sun-and-sky-by-place-date-and-time-realistic-day","from":30,"to":80}
+{"t":"2026-12-23T15:13:47.330Z","ev":"task_resequenced","id":"animate-inside-a-3d-model-on-the-timeline-parts","from":40,"to":90}
+{"t":"2026-12-23T15:13:47.418Z","ev":"task_resequenced","id":"soften-any-edge-in-one-step-bevel-or-round-one-e","from":50,"to":100}
+{"t":"2026-12-23T15:13:47.504Z","ev":"task_resequenced","id":"a-character-line-on-a-car-door-draw-a-curve-acro","from":60,"to":110}
+{"t":"2026-12-23T15:13:47.587Z","ev":"task_resequenced","id":"dimensions-in-the-modelling-view-a-length-label","from":70,"to":120}
+{"t":"2026-12-23T15:13:47.670Z","ev":"task_resequenced","id":"cutting-a-panel-and-letting-go-of-a-drag-on-a-cu","from":80,"to":130}
+{"t":"2026-12-23T15:13:47.754Z","ev":"task_resequenced","id":"main-s-ci-goes-green-again-a-glass-test-that-fai","from":90,"to":140}
+{"t":"2026-12-23T15:13:47.835Z","ev":"task_resequenced","id":"a-shape-drawn-across-a-face-edge-always-lands-th","from":100,"to":150}
+{"t":"2026-12-23T15:13:47.920Z","ev":"task_resequenced","id":"the-modelling-mock-plans-the-car-toolset-before","from":110,"to":160}
+{"t":"2026-12-23T15:13:48.006Z","ev":"task_resequenced","id":"the-modelling-tool-bar-holds-every-tool-in-a-few","from":120,"to":170}
+{"t":"2026-12-23T15:13:48.093Z","ev":"task_resequenced","id":"a-door-a-gable-and-an-overhang-push-through-the","from":130,"to":180}
+{"t":"2026-12-23T15:13:48.180Z","ev":"task_resequenced","id":"a-shape-drawn-against-a-lower-block-pulls-up-pas","from":140,"to":190}
+{"t":"2026-12-23T15:13:48.264Z","ev":"task_resequenced","id":"offset-works-on-a-flat-face-with-curved-sides-a","from":150,"to":200}
+{"t":"2026-12-23T15:13:48.348Z","ev":"task_resequenced","id":"a-swept-or-blended-shape-takes-the-basic-tools-d","from":160,"to":210}
+{"t":"2026-12-23T15:13:48.432Z","ev":"task_resequenced","id":"rectangle-circle-tape-measure-and-protractor-sna","from":170,"to":220}
+{"t":"2026-12-23T15:13:48.517Z","ev":"task_resequenced","id":"a-small-house-built-by-hand-in-the-modelling-vie","from":180,"to":230}
+{"t":"2026-12-23T15:13:48.599Z","ev":"task_resequenced","id":"a-flat-model-with-no-thickness-shows-on-the-canv","from":190,"to":240}
+{"t":"2026-12-23T15:13:48.684Z","ev":"task_resequenced","id":"build-half-get-both-live-mirroring-and-soft-move","from":200,"to":250}
+{"t":"2026-12-23T15:13:48.768Z","ev":"task_resequenced","id":"curves-in-real-3d-combine-a-side-view-line-and-a","from":210,"to":260}
+{"t":"2026-12-23T15:13:48.849Z","ev":"task_resequenced","id":"check-a-surface-like-a-car-studio-reflection-str","from":220,"to":270}
+{"t":"2026-12-23T15:13:48.933Z","ev":"task_resequenced","id":"patterns-that-follow-a-surface-a-honeycomb-grill","from":230,"to":280}
+{"t":"2026-12-23T15:13:49.018Z","ev":"task_resequenced","id":"big-models-stay-workable-a-parts-list-to-browse","from":240,"to":290}
+{"t":"2026-12-23T15:13:49.101Z","ev":"task_resequenced","id":"bring-models-in-and-send-them-out-obj-and-usdz-i","from":250,"to":300}
+{"t":"2026-12-23T15:13:49.185Z","ev":"task_resequenced","id":"a-hyper-detailed-sports-car-built-only-with-the","from":260,"to":310}
+{"t":"2026-12-23T15:13:49.268Z","ev":"task_resequenced","id":"a-3d-modeler-part-1-open-any-solid-and-edit-its","from":270,"to":320}
+{"t":"2026-12-23T15:13:49.352Z","ev":"task_resequenced","id":"a-modelled-solid-looks-the-same-in-the-modelling","from":280,"to":330}
+{"t":"2026-12-23T15:13:49.437Z","ev":"task_resequenced","id":"three-showcase-objects-and-a-workflow-video-buil","from":290,"to":340}
+{"t":"2026-12-23T15:13:49.521Z","ev":"task_resequenced","id":"a-3d-modeler-part-2-shape-tools-that-stay-editab","from":300,"to":350}
+{"t":"2026-12-23T15:13:49.605Z","ev":"task_resequenced","id":"a-3d-modeler-part-3-sculpt-by-brush-and-paint-on","from":310,"to":360}
+{"t":"2026-12-23T15:13:49.688Z","ev":"task_resequenced","id":"the-modelling-view-draws-its-edges-at-the-mock-s","from":320,"to":370}
+{"t":"2026-12-23T15:13:49.773Z","ev":"task_resequenced","id":"each-face-of-a-modelled-solid-can-wear-its-own-c","from":330,"to":380}
+{"t":"2026-12-23T15:13:49.856Z","ev":"task_resequenced","id":"draw-a-standing-shape-off-any-face-in-the-modell","from":340,"to":390}
+{"t":"2026-12-23T15:13:49.939Z","ev":"task_resequenced","id":"an-agent-dresses-and-films-a-modelled-solid-in-a","from":350,"to":400}
+{"t":"2026-12-23T15:13:50.023Z","ev":"task_resequenced","id":"motion-that-feels-like-apple-springs-speed-ramps","from":360,"to":410}
+{"t":"2026-12-23T15:13:50.108Z","ev":"task_resequenced","id":"an-agent-can-record-the-most-credible-moments-of","from":370,"to":420}
+{"t":"2026-12-23T15:13:50.193Z","ev":"task_resequenced","id":"music-presets-that-build-a-library-of-scored-tra","from":380,"to":430}
+{"t":"2026-12-23T15:13:50.285Z","ev":"task_resequenced","id":"a-music-model-bake-off-by-ear-today-s-model-agai","from":390,"to":440}
+{"t":"2026-12-23T15:13:50.375Z","ev":"task_resequenced","id":"the-takes-one-request-returns-are-really-differe","from":400,"to":450}
+{"t":"2026-12-23T15:13:50.462Z","ev":"task_resequenced","id":"the-text-flipping-frame-budget-passes-alone-and","from":410,"to":460}
+{"t":"2026-12-23T15:13:50.547Z","ev":"task_resequenced","id":"music-sounds-crisp-and-open-our-processing-stops","from":420,"to":470}
+{"t":"2026-12-23T15:13:50.630Z","ev":"task_resequenced","id":"a-note-you-leave-on-a-finished-task-s-reel-is-tu","from":430,"to":480}
+{"t":"2026-12-23T15:13:50.714Z","ev":"task_resequenced","id":"something-you-file-ahead-of-the-task-the-loop-is","from":4120,"to":490}
+{"t":"2026-12-23T15:13:50.817Z","ev":"task_resequenced","id":"find-out-whether-a-picture-lit-by-real-light-can","from":185,"to":190}
+{"t":"2026-12-23T15:13:50.900Z","ev":"task_resequenced","id":"an-exported-video-s-sound-lines-up-with-the-pict","from":190,"to":200}
+{"t":"2026-12-23T15:13:50.983Z","ev":"task_resequenced","id":"a-keyed-scene-light-glides-between-its-keys-inst","from":200,"to":210}
+{"t":"2026-12-23T15:13:51.067Z","ev":"task_resequenced","id":"real-light-lights-a-finished-edit-turned-windows","from":210,"to":220}
+{"t":"2026-12-23T15:13:51.151Z","ev":"task_resequenced","id":"recolouring-a-part-of-a-title-page-changes-it-in","from":220,"to":230}
+{"t":"2026-12-23T15:13:51.236Z","ev":"task_resequenced","id":"a-held-frame-can-still-move-keys-inside-a-freeze","from":230,"to":240}
+{"t":"2026-12-23T15:13:51.319Z","ev":"task_resequenced","id":"an-agent-s-change-tool-never-answers-done-when-t","from":240,"to":250}
+{"t":"2026-12-23T15:13:51.402Z","ev":"task_resequenced","id":"making-text-bigger-widens-its-box-instead-of-bre","from":250,"to":260}
+{"t":"2026-12-23T15:13:51.488Z","ev":"task_resequenced","id":"a-person-sets-black-weight-width-hollow-letters","from":260,"to":270}
+{"t":"2026-12-23T15:13:51.570Z","ev":"task_resequenced","id":"a-push-between-enlarged-or-cropped-clips-slides","from":270,"to":280}
+{"t":"2026-12-23T15:13:51.669Z","ev":"task_resequenced","id":"a-turned-window-stays-on-screen-when-the-camera","from":280,"to":290}
+{"t":"2026-12-23T15:13:51.761Z","ev":"task_resequenced","id":"a-crash-in-a-runner-s-own-half-built-probe-is-lo","from":290,"to":300}
+{"t":"2026-12-23T15:13:51.847Z","ev":"task_resequenced","id":"ask-on-qwen3-8-27b-keeps-a-drawing-its-look-name","from":300,"to":310}
+{"t":"2026-12-23T15:13:51.932Z","ev":"task_resequenced","id":"the-sound-of-the-whole-reference-edit-plays-with","from":310,"to":320}
+{"t":"2026-12-23T15:13:52.021Z","ev":"task_resequenced","id":"the-timeline-of-an-hour-long-edit-scrolls-zooms","from":320,"to":330}
+{"t":"2026-12-23T15:13:52.108Z","ev":"task_resequenced","id":"labels-on-arrows-and-measurements-move-as-one-sm","from":330,"to":340}
+{"t":"2026-12-23T15:13:52.195Z","ev":"task_resequenced","id":"a-jump-on-a-wide-edit-shows-its-picture-whole-an","from":340,"to":350}
+{"t":"2026-12-23T15:13:52.312Z","ev":"task_resequenced","id":"a-60-frame-a-second-recording-edits-and-exports","from":350,"to":360}
+{"t":"2026-12-23T15:13:52.398Z","ev":"task_resequenced","id":"picking-a-caption-answers-at-once-again","from":360,"to":370}
+{"t":"2026-12-23T15:13:52.485Z","ev":"task_resequenced","id":"a-60-frame-a-second-edit-plays-every-one-of-its","from":370,"to":380}
+{"t":"2026-12-23T15:13:52.569Z","ev":"task_resequenced","id":"every-frame-the-whole-reference-edit-plays-is-th","from":380,"to":390}
+{"t":"2026-12-23T15:13:52.653Z","ev":"task_resequenced","id":"a-title-s-name-is-drawn-once-never-twice-or-not","from":390,"to":400}
+{"t":"2026-12-23T15:13:52.739Z","ev":"task_resequenced","id":"a-gif-or-heic-export-on-a-busy-mac-never-loses-a","from":400,"to":410}
+{"t":"2026-12-23T15:13:52.824Z","ev":"task_resequenced","id":"a-picked-transition-shows-its-own-settings-in-th","from":410,"to":420}
+{"t":"2026-12-23T15:13:52.908Z","ev":"task_resequenced","id":"an-edit-with-100-tracks-scrolls-plays-and-edits","from":420,"to":430}
+{"t":"2026-12-23T15:13:52.999Z","ev":"task_resequenced","id":"animate-a-property-fits-on-screen-on-a-title-wit","from":430,"to":440}
+{"t":"2026-12-23T15:13:53.085Z","ev":"task_resequenced","id":"a-clip-landing-where-another-sits-does-the-same","from":440,"to":450}
+{"t":"2026-12-23T15:13:53.171Z","ev":"task_resequenced","id":"option-delete-ripple-deletes-on-the-timeline-as","from":450,"to":460}
+{"t":"2026-12-23T15:13:53.252Z","ev":"task_resequenced","id":"wherever-you-ease-a-key-a-segment-a-row-or-the-b","from":460,"to":470}
+{"t":"2026-12-23T15:13:53.335Z","ev":"task_resequenced","id":"a-clip-or-title-held-as-an-insert-shows-what-mov","from":470,"to":480}
+{"t":"2026-12-23T15:13:53.420Z","ev":"task_resequenced","id":"the-panel-s-hold-takes-any-typed-length","from":480,"to":490}
+{"t":"2026-12-23T15:13:53.505Z","ev":"task_resequenced","id":"a-ramped-clip-s-bar-is-tinted-by-its-speed-bands","from":490,"to":500}
+{"t":"2026-12-23T15:13:53.589Z","ev":"task_resequenced","id":"a-picked-cut-opens-from-a-chevron-on-its-track-h","from":500,"to":510}
+{"t":"2026-12-23T15:13:53.673Z","ev":"task_resequenced","id":"words-on-a-curve-are-typed-on-the-curve-and-come","from":510,"to":520}
+{"t":"2026-12-23T15:13:53.756Z","ev":"task_resequenced","id":"a-title-part-row-shows-where-its-hand-dragged-mo","from":520,"to":530}
+{"t":"2026-12-23T15:13:53.839Z","ev":"task_resequenced","id":"a-picked-measurement-s-numbers-stay-readable-cle","from":530,"to":540}
+{"t":"2026-12-23T15:13:53.923Z","ev":"task_resequenced","id":"the-measuring-legend-says-something-useful-now-t","from":540,"to":550}
+{"t":"2026-12-23T15:13:54.006Z","ev":"task_resequenced","id":"words-can-be-underlined-and-the-underline-follow","from":550,"to":560}
+{"t":"2026-12-23T15:13:54.089Z","ev":"task_resequenced","id":"the-daily-renumbering-never-undoes-an-order-the","from":560,"to":570}
+{"t":"2026-12-23T15:13:54.171Z","ev":"task_resequenced","id":"folding-a-section-that-lets-the-panel-fit-again","from":570,"to":580}
+{"t":"2026-12-23T15:13:54.254Z","ev":"task_resequenced","id":"the-library-shelf-picker-keeps-its-segments-when","from":580,"to":590}
+{"t":"2026-12-23T15:13:54.338Z","ev":"task_resequenced","id":"clicking-shorten-the-cut-trims-the-clips-and-pla","from":590,"to":600}
+{"t":"2026-12-23T15:13:54.422Z","ev":"task_resequenced","id":"a-path-s-line-picks-its-brush-by-its-stroke-with","from":600,"to":610}
+{"t":"2026-12-23T15:13:54.508Z","ev":"task_resequenced","id":"brush-sizes-use-the-same-unit-word-as-every-othe","from":610,"to":620}
+{"t":"2026-12-23T15:13:54.592Z","ev":"task_resequenced","id":"a-corner-resize-that-keeps-proportions-still-sna","from":620,"to":630}
+{"t":"2026-12-23T15:13:54.676Z","ev":"task_resequenced","id":"picking-a-perspective-preset-or-sliding-it-keeps","from":630,"to":640}
+{"t":"2026-12-23T15:13:54.761Z","ev":"task_resequenced","id":"a-task-waits-on-the-user-only-when-nothing-is-le","from":640,"to":650}
+{"t":"2026-12-23T15:13:54.844Z","ev":"task_resequenced","id":"a-copy-s-own-words-stay-centred-in-their-control","from":650,"to":660}
+{"t":"2026-12-23T15:13:54.928Z","ev":"task_resequenced","id":"leaving-preview-slides-back-without-a-hitch","from":660,"to":670}
+{"t":"2026-12-23T15:13:55.011Z","ev":"task_resequenced","id":"the-agent-panel-shows-what-ask-will-work-on-as-i","from":670,"to":680}
+{"t":"2026-12-23T15:13:55.093Z","ev":"task_resequenced","id":"building-the-app-stops-running-a-second-build-an","from":680,"to":690}
+{"t":"2026-12-23T15:13:55.177Z","ev":"task_resequenced","id":"an-agent-can-change-what-it-made-fonts-captions","from":690,"to":700}
+{"t":"2026-12-23T15:13:55.262Z","ev":"task_resequenced","id":"a-colour-swatch-at-the-very-top-of-the-panel-ope","from":700,"to":710}
+{"t":"2026-12-23T15:13:55.360Z","ev":"task_resequenced","id":"a-title-tile-you-pick-on-the-video-library-stays","from":710,"to":720}
+{"t":"2026-12-23T15:13:55.445Z","ev":"task_resequenced","id":"a-picked-sound-clip-draws-no-size-badge-or-handl","from":720,"to":730}
+{"t":"2026-12-23T15:13:55.527Z","ev":"task_resequenced","id":"a-landed-component-sheet-draws-without-a-hold","from":730,"to":740}
+{"t":"2026-12-23T15:13:55.612Z","ev":"task_resequenced","id":"a-spotlight-draws-the-border-shadow-and-blur-it","from":740,"to":750}
+{"t":"2026-12-23T15:13:55.697Z","ev":"task_resequenced","id":"line-spacing-set-on-a-font-with-built-in-leading","from":750,"to":760}
+{"t":"2026-12-23T15:13:55.781Z","ev":"task_resequenced","id":"a-typed-title-caret-follows-the-letters-as-they","from":760,"to":770}
+{"t":"2026-12-23T15:13:55.865Z","ev":"task_resequenced","id":"a-colour-grade-look-can-be-saved-to-the-library","from":770,"to":780}
+{"t":"2026-12-23T15:13:55.949Z","ev":"task_resequenced","id":"the-size-badge-under-a-picked-picture-stays-read","from":780,"to":790}
+{"t":"2026-12-23T15:13:56.039Z","ev":"task_resequenced","id":"scrubbing-a-long-edit-shows-the-moment-under-the","from":790,"to":800}
+{"t":"2026-12-23T15:13:56.126Z","ev":"task_resequenced","id":"an-agent-sees-the-new-tools-the-first-time-it-st","from":800,"to":810}
+{"t":"2026-12-23T15:13:56.211Z","ev":"task_resequenced","id":"a-look-fix-is-also-measured-for-what-it-could-co","from":810,"to":820}
+{"t":"2026-12-23T15:13:56.295Z","ev":"task_resequenced","id":"the-agent-helper-exits-quietly-when-its-agent-ha","from":820,"to":830}
+{"t":"2026-12-23T15:13:56.379Z","ev":"task_resequenced","id":"claude-md-says-one-thing-about-when-the-walk-che","from":830,"to":840}
+{"t":"2026-12-23T15:13:56.465Z","ev":"task_resequenced","id":"the-canvas-size-row-shows-its-whole-labels-in-a","from":840,"to":850}
+{"t":"2026-12-23T15:13:56.548Z","ev":"task_resequenced","id":"filing-a-task-under-an-objective-that-does-not-e","from":850,"to":860}
+{"t":"2026-12-23T15:13:56.634Z","ev":"task_resequenced","id":"walks-that-fail-in-the-full-sweep-28","from":860,"to":870}
+{"t":"2026-12-23T15:13:56.746Z","ev":"task_resequenced","id":"find-out-whether-the-view-edit-switch-s-picked-c","from":190,"to":180}
+{"t":"2026-12-23T15:13:56.833Z","ev":"task_resequenced","id":"find-out-why-open-videos-vanished-from-the-probe","from":200,"to":190}
+{"t":"2026-12-23T15:13:56.915Z","ev":"task_resequenced","id":"changing-a-line-s-words-keeps-its-key-word-s-col","from":210,"to":200}
+{"t":"2026-12-23T15:13:57.002Z","ev":"task_resequenced","id":"find-out-why-moving-a-clip-onto-another-track-so","from":220,"to":210}
+{"t":"2026-12-23T15:13:57.085Z","ev":"task_resequenced","id":"find-out-whether-a-video-export-with-music-under","from":230,"to":220}
+{"t":"2026-12-23T15:13:57.171Z","ev":"task_resequenced","id":"group-works-on-a-single-layer-including-one-insi","from":240,"to":230}
+{"t":"2026-12-23T15:13:57.289Z","ev":"task_resequenced","id":"grouping-clips-from-several-tracks-keeps-the-gro","from":250,"to":240}
+{"t":"2026-12-23T15:13:57.379Z","ev":"task_resequenced","id":"a-layer-masked-by-the-shape-under-it-follows-the","from":260,"to":250}
+{"t":"2026-12-23T15:13:57.462Z","ev":"task_resequenced","id":"a-recording-whose-picture-starts-a-moment-late-n","from":270,"to":260}
+{"t":"2026-12-23T15:13:57.546Z","ev":"task_resequenced","id":"a-shape-grows-from-one-end-when-its-width-or-hei","from":280,"to":270}
+{"t":"2026-12-23T15:13:57.632Z","ev":"task_resequenced","id":"a-listen-round-whose-every-pair-is-refused-leave","from":290,"to":280}
+{"t":"2026-12-23T15:13:57.719Z","ev":"task_resequenced","id":"the-blade-cuts-a-picture-or-a-title-on-the-timel","from":300,"to":290}
+{"t":"2026-12-23T15:13:57.804Z","ev":"task_resequenced","id":"one-frame-of-the-reel-opening-at-4k-draws-withou","from":310,"to":300}
+{"t":"2026-12-23T15:13:57.890Z","ev":"task_resequenced","id":"trying-another-music-take-keeps-the-volume-and-f","from":320,"to":310}
+{"t":"2026-12-23T15:13:57.977Z","ev":"task_resequenced","id":"dragging-a-pinned-callout-moves-its-label-around","from":330,"to":320}
+{"t":"2026-12-23T15:13:58.063Z","ev":"task_resequenced","id":"add-callout-is-in-the-menu-bar-as-well-as-on-a-r","from":340,"to":330}
+{"t":"2026-12-23T15:13:58.148Z","ev":"task_resequenced","id":"generated-music-never-stumbles-a-beat-and-never","from":350,"to":340}
+{"t":"2026-12-23T15:13:58.233Z","ev":"task_resequenced","id":"find-out-why-watch-video-hears-the-tense-epic-mu","from":360,"to":350}
+{"t":"2026-12-23T15:13:58.317Z","ev":"task_resequenced","id":"a-song-the-edit-s-end-cuts-short-fades-down-inst","from":370,"to":360}
+{"t":"2026-12-23T15:13:58.403Z","ev":"task_resequenced","id":"find-out-whether-exporting-a-picture-with-groups","from":380,"to":370}
+{"t":"2026-12-23T15:13:58.488Z","ev":"task_resequenced","id":"a-video-export-an-agent-starts-shows-in-the-wind","from":390,"to":380}
+{"t":"2026-12-23T15:15:51.879Z","ev":"task_note","id":"sculpt-a-dragon-that-holds-up-beside-professiona"}
+{"t":"2026-12-23T15:16:08.426Z","ev":"task_note","id":"the-modelling-tool-bar-holds-every-tool-in-a-few"}
+{"t":"2026-12-23T15:16:32.885Z","ev":"triage","summary":"filed 2, merged 1, moved 0, reset 0, findings added to 5 more, renumbered; open 173 -> 174"}
+{"t":"2026-12-23T15:16:32.914Z","ev":"digest","file":"2026-12-23.md"}

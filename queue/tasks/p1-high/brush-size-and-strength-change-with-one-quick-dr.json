@@ -4,12 +4,12 @@
   "goal": "While sculpting, hold a modifier and drag to change the brush without going to a control: sideways for size, up and down for strength. The change shows on the model at the pointer as it happens.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 2,
+  "seq": 30,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T03:56:24.785Z",
-  "updated": "2026-12-23T03:56:32.940Z",
+  "updated": "2026-12-23T15:13:46.788Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-22: 'it was annoying that I could not adjust the brush size or strength visually like with a modifier and slide up/down kind of thing to quickly adjust'.\nToday: [ and ] step size only (ModelerSculpting.resize) and there is no drag. Keys chosen by intake to follow Photoshop on the Mac (Control-Option-drag, sideways for size, up and down for its second value); the user named no keys. Option alone turns a brush round and Shift smooths (SculptDesk.stroke), so neither is free.\nTrap: ModelerSceneView.swift:1174 sends any press with Control away from sculpting, and Control-click is the right-click menu, so catch Control and Option before both. Shift-Smooth uses the hand's size with Smooth's strength, so the drag changes the brush in hand. Check whether the paint Brush has this drag; if not, note it as a follow-up rather than growing this task.",
@@ -30,6 +30,10 @@
     {
       "t": "2026-12-23T03:56:32.939Z",
       "note": "seq 87.5 -> 2"
+    },
+    {
+      "t": "2026-12-23T15:13:46.787Z",
+      "note": "seq 2 -> 30"
     }
   ]
 }

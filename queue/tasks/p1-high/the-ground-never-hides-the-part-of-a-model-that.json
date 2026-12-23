@@ -4,12 +4,12 @@
   "goal": "In the modelling view, a model that reaches below height zero is seen whole from any camera height. Today its lower part vanishes whenever the camera is above the ground, with nothing to say why.",
   "epic": "modeler-3d",
   "priority": "p1-high",
-  "seq": 3,
+  "seq": 40,
   "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-23T04:04:12.330Z",
-  "updated": "2026-12-23T04:04:12.960Z",
+  "updated": "2026-12-23T15:13:46.873Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User, 2026-12-22, on the dragon: 'also seems like it has a bottom mouth that is only visible if the camera is below the y = 0 axis'.\nCause, reproduced outside the app with the dragon's mesh and the same kind of floor (shadowOnly plane at y about 0): floor on, the lower jaw and neck are gone; floor off, or eye below, all there. About 13 percent of its points are below zero.\nModelerSceneView.addShadowFloor (about line 212): a 400 by 400 shadowOnly plane, renderingOrder -10, that writes depth because the shadows are deferred. ModelerViewport.cameraCategories drops it only when the eye is below the ground. updateSceneView places it at groundY, which allows for the nudge but not for a model below zero.\nTrap: just turning off its depth writing loses the shadow (deferred shadows are read off depth, as the comment there says). Dropping the floor to the model's lowest point is an option, but the grid stays at zero, and the shadow would then lie away from the grid. Do not move the user's model.\nWorkaround given: View > Show > Ground Shadow off.",
@@ -29,6 +29,10 @@
     {
       "t": "2026-12-23T04:04:12.959Z",
       "note": "seq 85 -> 3"
+    },
+    {
+      "t": "2026-12-23T15:13:46.872Z",
+      "note": "seq 3 -> 40"
     }
   ]
 }
