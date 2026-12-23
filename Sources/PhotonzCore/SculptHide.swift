@@ -66,6 +66,8 @@ struct SculptHide {
     private(set) var laid: [Int] = []
     /// Of a row, what lay under the brush itself.
     private var inside = Set<Int>()
+    /// How long the triangles under it are: nothing it makes is narrower.
+    private var step: Float = 0
     /// The edges of what it goes round, thinned for how big and which way
     /// the skin lies near them, and whole for where it stops.
     private var rims: Set<Int> = []
@@ -167,6 +169,7 @@ struct SculptHide {
                       falloff: SculptFalloff, size: Float, pressure: Float = 1, target: Float) {
         let radius = radius * over
         let margin = radius + size * 1.6
+        step = target
         for spot in spots {
             let near = edit.within(margin, of: spot.center, from: spot.seed)
             let fresh = near.filter { !isLaid($0) && !isTaken(edit, $0) && sculptLength(edit.positions[$0] - spot.center) < radius }
@@ -178,7 +181,7 @@ struct SculptHide {
                 lowered.insert(p)
             }
             let before = edit.positions.count
-            if !fresh.isEmpty { edit.refine(edit.withRing(fresh), detail: target) }
+            if !fresh.isEmpty { edit.refine(edit.withRing(fresh), detail: target, curved: true) }
             let count = edit.positions.count
             if rest.count < count {
                 rest += [SIMD3<Float>](repeating: .zero, count: count - rest.count)
@@ -231,7 +234,9 @@ struct SculptHide {
                 let out = sculptLength(seats[i].at - spot.center) / radius
                 if out < 1 { seats[i].cover = max(seats[i].cover, min(1, 0.3 + falloff.weight(max(0, out - 0.55) / 0.45))) }
             }
-            if crowds { findRims(edit, now, size: size) }
+            // One of a row keeps its place and its size, and only sinks to
+            // what it stands against.
+            if crowds { findRims(edit, now, size: size) } else if row > 0, !isOver { findRims(edit, now, size: max(target * 3, row * 0.2) / Self.sinks) }
             if brush != .grain { seat(now.filter { cover[$0] > 0.02 }, spot: spot, size: size) }
             // What was lowered at the rim may rest a little out of reach:
             // left out, it would stay down as a slot along the brush's rim.
@@ -305,16 +310,26 @@ struct SculptHide {
     /// Whether one `size` big has the room to sit at `q`.
     private func fits(_ q: SIMD3<Float>, _ size: Float) -> Bool {
         let least = size * Self.room
-        return !(rimAny?.any(near: q) { sculptLength(rimAt[$0] - q) < least } ?? false)
+        return row > 0 || !(rimAny?.any(near: q) { sculptLength(rimAt[$0] - q) < least } ?? false)
     }
 
     /// How far up it stands at `p`, 0 in the groove along an edge. Up the
     /// foot of a stud it thins out and is never quite gone.
     private func rising(_ p: SIMD3<Float>, _ size: Float) -> Float {
         guard let rimWhole else { return 1 }
-        var best = size * Self.sinks
-        rimWhole.each(near: p) { i in best = min(best, sculptLength(rimAt[i] - p)) }
-        let t = best / (size * Self.sinks)
+        let sinks = size * Self.sinks
+        var best = sinks, second = Float.infinity, one = -1, two = -1
+        rimWhole.each(near: p) { i in
+            let d = sculptLength(rimAt[i] - p)
+            if d < best { (second, two, best, one) = (best, one, d, i) } else if d < second { (second, two) = (d, i) }
+        }
+        // To the line through the nearest two: from point to point the
+        // groove along it would be scalloped.
+        if two >= 0, one >= 0 {
+            let a = rimAt[one], e = rimAt[two] - a, l2 = sculptDot(e, e)
+            if l2 > 0 { best = min(best, sculptLength(p - a - e * max(0, min(1, sculptDot(p - a, e) / l2)))) }
+        }
+        let t = best / sinks
         var up = size
         rimClimbed?.each(near: p) { i in up = min(up, sculptLength(rimAt[i] - p)) }
         return t * (2 - t) * (0.25 + 0.75 * up / size)
@@ -323,7 +338,7 @@ struct SculptHide {
     /// How near the edge of what it goes round `q` is, 1 at it to 0 where it
     /// takes no notice, and which way the edge lies.
     private func crowd(_ q: SIMD3<Float>, _ size: Float) -> (share: Float, to: SIMD3<Float>)? {
-        guard let rimBins else { return nil }
+        guard row == 0, let rimBins else { return nil }
         var best = size * Self.crowding, at: SIMD3<Float>?
         rimBins.each(near: q) { i in
             let d = sculptLength(rimAt[i] - q)
@@ -483,8 +498,22 @@ struct SculptHide {
             if !isOver, !edit.skinned.isEmpty, edit.neighbours(p).contains(where: { isTaken(edit, $0) && !edit.isClimbed($0) }) { continue }
             // It sinks to that groove, and is not cut off at it.
             let sunk = rimSize > 0 ? rising(rest[p], rimSize) : 1
-            edit.place(p, at: rest[p] + way[p] * (heights[i] * cover[p] * press(p) * sunk * edit.give(p)))
+            let way = row > 0 && point == 0 ? lifted(rest[p], way[p], near) : way[p]
+            edit.place(p, at: rest[p] + way * (heights[i] * cover[p] * press(p) * sunk * edit.give(p)))
         }
+    }
+
+    /// Which way a plate rises at `p` (a stud swells along the skin): whole, the way it faces, passing
+    /// over to its neighbour's between them. Point by point along the skin
+    /// they would cross over a dent and tear it.
+    private func lifted(_ p: SIMD3<Float>, _ own: SIMD3<Float>, _ bins: SculptBins) -> SIMD3<Float> {
+        var sum = own * 0.05
+        bins.each(near: p) { i in
+            let s = seats[i], d = sculptLength(p - s.at) / max(s.size, row * 2), w = max(0, 1 - d * d)
+            sum += s.up * (w * w)
+        }
+        let l = sculptLength(sum)
+        return l > 1e-6 ? sum / l : own
     }
 
     /// How hard it was pressed at a point, evened over the dabs there.
@@ -594,13 +623,19 @@ struct SculptHide {
         // A round plate is a low dome, a plate of a row flatter on top.
         let soft = isDisc ? row * 0.97 : least * (0.2 + 0.34 * vary) * (1 - 0.65 * flat)
         if isDisc { end = edge - sculptLength(d) }
-        let a = 1 - max(0, min(1, end / soft)), b = 1 - max(0, min(1, (edge - abs(y)) / soft)), corner = (a * a + b * b).squareRoot()
+        // Two walls that meet between two triangles saw up and down along
+        // the gap, so it has a floor, and a wall takes a few to stand up.
+        let floor = isDisc ? 0 : min(step * 0.6, least * 0.06), side = edge - abs(y) - floor
+        end -= floor
+        guard end > 0, side > 0 else { return 0 }
+        let a = 1 - max(0, min(1, end / soft)), b = 1 - max(0, min(1, side / soft)), corner = (a * a + b * b).squareRoot()
         guard corner < 1 else { return 0 }
         // Its foot runs out into the skin: a pillow, not a tile set on it.
         let steep = (1 - corner * corner).squareRoot(), rise = 1 - corner, eased = rise * rise * (3 - 2 * rise)
         let wall = eased + (steep - eased) * (isDisc ? 1 : 0.6 + 0.4 * flat), in2 = (x * x) / (s.size * s.size) + y * y / (row * row * 4)
+        let up = isDisc ? 1 : min(1, min(end, side) / min(step * 3, soft * 0.6)), foot = up * (2 - up)
         let leans = 1 + (isDisc ? 0.25 : 0.5) * (x / s.size * s.tilt.x + y / row * 0.5 * s.tilt.y)
-        return least * wall * (isDisc ? 0.7 : 1) * (0.78 + 0.22 * max(0, 1 - in2 * 4) * (1 - flat) + 0.3 * vary * s.luck) * leans * depth * (1 - 0.35 * flat) * worn(on - s.at, s, who)
+        return least * wall * foot * (isDisc ? 0.7 : 1) * (0.78 + 0.22 * max(0, 1 - in2 * 4) * (1 - flat) + 0.3 * vary * s.luck) * leans * depth * (1 - 0.35 * flat) * worn(on - s.at, s, who)
     }
 
     /// Lines worn across a plate, some deep and some hardly there, fading

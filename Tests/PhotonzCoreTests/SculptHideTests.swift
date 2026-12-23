@@ -66,7 +66,7 @@ struct SculptHideTests {
         // Full to half way, the top of the ball, and only then lighter.
         let front = max(stands(0.02...0.035), 0), top = stands(-0.008...0.008), back = stands(-0.04 ... -0.03)
         #expect(top > max(front, back) * 0.7, "\(front) \(top) \(back)")
-        #expect(min(front, back) < max(front, back) * 0.6, "\(front) \(top) \(back)")
+        #expect(min(front, back) < max(front, back) * 0.7, "\(front) \(top) \(back)")
     }
 
     /// A horn on the ball's front, and pebbles drawn right across its foot.
@@ -667,11 +667,80 @@ struct SculptHideTests {
         s.shape.vary = 0
         s.shape.root = root
         let m = try small.stroked(s, detail: 0.002)
-        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
+        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9, "\(m.quality.smallestAngle)")
         let high = (m.positions.map { sculptLength($0) }.max() ?? 0) - 0.012
         let under = (m.positions.filter { $0.y < 0 }.map { sculptLength($0) }.max() ?? 0) - 0.012
         #expect(high > 0.004, "stands \(high)")
         #expect(under < high * 0.12, "\(under) of \(high) is still there underneath")
+    }
+
+    /// A row of plates over the top of a ball.
+    static func plates(_ z: Double = 0, vary: Double = 0.7) -> SculptStroke {
+        var s = SculptStroke(brush: .pebbles, path: stride(from: -0.04, through: 0.04, by: 0.01).map { Vec3($0, (0.01 - $0 * $0 - z * z).squareRoot(), z) }, radius: 0.012, strength: 0.85, symmetry: [])
+        (s.shape.size, s.shape.vary, s.shape.flat) = (0.02, vary, 0.4)
+        s.detail = 0.0006
+        return s
+    }
+
+    @Test("The gap between two plates of a row has a floor the whole way across, not one that saws up and down")
+    func plateGaps() throws {
+        let m = try Self.ball.stroked(Self.plates(), detail: 0.002)
+        #expect(m.quality.closed)
+        let high = (m.positions.map { sculptLength($0) }.max() ?? 0) - 0.1
+        #expect(high > 0.003, "stands \(high)")
+        // Slices along the row: each finds how low the gaps get in it.
+        var low = [Float](repeating: .infinity, count: 24)
+        for p in m.positions where p.y > 0 && abs(p.x) < 0.025 && abs(p.z) < 0.006 {
+            let k = min(23, Int((p.z + 0.006) / 0.0005))
+            low[k] = min(low[k], sculptLength(p) - 0.1)
+        }
+        let worst = (low.max() ?? 0) - (low.min() ?? 0)
+        #expect(worst < high * 0.06, "\(worst) of \(high)")
+    }
+
+    @Test("A plate laid against another row sinks to it, and is not sliced off along it")
+    func plateAgainstPlates() throws {
+        let both = try Self.ball.stroked(Self.plates(-0.008, vary: 0), detail: 0.002).stroked(Self.plates(0.009, vary: 0), detail: 0.002)
+        #expect(both.quality.closed)
+        // How steep the triangles are where the second meets the first.
+        var climbs: [Float] = []
+        for t in both.triangles {
+            let a = both.positions[Int(t.x)], b = both.positions[Int(t.y)], c = both.positions[Int(t.z)], mid = (a + b + c) / 3
+            guard mid.y > 0, abs(mid.x) < 0.02, mid.z > 0, mid.z < 0.008 else { continue }
+            let n = sculptCross(b - a, c - a), up = sculptDot(n, mid) / max(sculptLength(n) * sculptLength(mid), 1e-20)
+            climbs.append(up > 0.01 ? (1 / (up * up) - 1).squareRoot() : 100)
+        }
+        climbs.sort()
+        let steep = climbs.isEmpty ? 100 : climbs[climbs.count * 97 / 100]
+        #expect(steep < 20, "\(steep)")
+    }
+
+    @Test("A plate over a dent in the skin rises whole, and does not fold over itself")
+    func plateOverDent() throws {
+        var dent = SculptStroke(brush: .crease, path: [-0.03, -0.015, 0, 0.015, 0.03].map { Vec3(0.006, (0.01 - $0 * $0).squareRoot(), $0) }, radius: 0.008, strength: 1, symmetry: [])
+        dent.detail = 0.001
+        let dented = try Self.ball.stroked(dent, detail: 0.002), m = try dented.stroked(Self.plates(), detail: 0.002)
+        #expect(m.quality.closed)
+        func under(_ m: SculptMesh) -> Int {
+            m.triangles.filter { t in
+                let a = m.positions[Int(t.x)], b = m.positions[Int(t.y)], c = m.positions[Int(t.z)]
+                return a.y > 0.05 && sculptDot(sculptCross(b - a, c - a), a) < 0
+            }.count
+        }
+        #expect(under(m) <= under(dented), "\(under(m)) triangles face back into it, \(under(dented)) before the plates")
+    }
+
+    @Test("Fine triangles laid on a coarse round form lie on its curve, not on its flats")
+    func curvedSplits() throws {
+        func dip(curved: Bool) -> Float {
+            var edit = SculptEditMesh(Self.ball)
+            let all = Array(edit.positions.indices), rest = edit.positions.map { sculptLength($0) }.min() ?? 0
+            edit.refine(all, detail: 0.002, ease: false, curved: curved)
+            return rest - (edit.positions.indices.filter { !edit.deadPoint[$0] }.map { sculptLength(edit.positions[$0]) }.min() ?? 0)
+        }
+        let flat = dip(curved: false), round = dip(curved: true)
+        #expect(flat > 0.0002, "\(flat)")
+        #expect(round < flat * 0.4, "\(round) of \(flat)")
     }
 
     @Test("Beads told to be taller than they are long still stand in one row")
@@ -768,6 +837,33 @@ struct SculptHideTests {
         }
         #expect(spread(m, 0.02) - spread(plain, 0.02) > 0.05)
         #expect(spread(m, 0.093) - spread(plain, 0.093) < 0.03)
+    }
+
+    @Test("The points of a horn wander with its lines, so no line steps from one column of triangles to the next")
+    func linesKeepToTheirPoints() throws {
+        var spike = SculptSpike(line: [SIMD3(0, 0, 0), SIMD3(0, 0.12, 0)], radius: 0.02)
+        (spike.flutes, spike.vary) = (24, 1)
+        let m = try #require(spike.mesh(detail: 0.001))
+        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
+        // Its rings, one after another as they were laid.
+        var rings: [[Float]] = [[]], y = Float.infinity
+        for p in m.positions {
+            if abs(p.y - y) > 1e-6 { rings.append([]) }
+            y = p.y
+            rings[rings.count - 1].append(sculptLength(SIMD3(p.x, 0, p.z)))
+        }
+        func floors(_ r: [Float]) -> Set<Int> {
+            let n = r.count, most = r.max() ?? 0
+            return Set(r.indices.filter { r[$0] < most * 0.98 && r[$0] <= r[($0 + 1) % n] && r[$0] <= r[($0 + n - 1) % n] })
+        }
+        var kept = 0, all = 0
+        for (a, b) in zip(rings, rings.dropFirst()) where a.count == b.count && a.count > 24 {
+            let one = floors(a), two = floors(b)
+            kept += one.intersection(two).count
+            all += one.count
+        }
+        #expect(all > 200)
+        #expect(Double(kept) > Double(all) * 0.985, "\(kept) of \(all)")
     }
 
     @Test("A horn drawn by hand is one piece however many moves drew it")

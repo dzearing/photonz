@@ -127,12 +127,12 @@ struct SculptSpike {
         /// The rings of growth: each starts proud and sinks to the next,
         /// wandering round the horn, some deeper than others, with fine
         /// lines running its length.
-        func fluted(_ s: Float, _ a: Float) -> Float {
+        func fluted(_ s: Float, _ a: Float, _ own: Float) -> Float {
             let s1 = s - foot * 0.55
             guard flutes > 0, s1 > 0 else { return 0 }
-            let t = s / length, about = SIMD3(cos(a), sin(a), 0)
-            // They wander, part and run out at lengths of their own.
-            let turn = a / (2 * .pi) * Float(flutes) + vary * 0.8 * SculptNoise.smooth(about * 2.2 + SIMD3(0, 0, t * 2.4), seed &+ 4)
+            let t = s / length
+            // Each runs out at a length of its own.
+            let turn = own / (2 * .pi) * Float(flutes)
             let which = turn.rounded(.down), f = turn - which - 0.5
             let own = SculptNoise.luck(UInt32(bitPattern: Int32(which) % Int32(flutes)), seed &+ 6)
             let end = 0.72 + 0.24 * own * vary, fade = max(0, 1 - t / end)
@@ -143,8 +143,9 @@ struct SculptSpike {
             let line = max(0, 1 - abs(f) / 0.36)
             return 0.075 * cut * (1 + 0.6 * own * vary) * line * line * (3 - 2 * line) * min(1, fade * 2.2) * begun * begun * (3 - 2 * begun) * edge
         }
-        func bark(_ s: Float, _ a: Float) -> Float {
-            guard ridges > 0, s > 0 else { return 1 - fluted(s, a) }
+        /// `a` is where round the horn it lies, `own` where it began.
+        func bark(_ s: Float, _ a: Float, _ own: Float) -> Float {
+            guard ridges > 0, s > 0 else { return 1 - fluted(s, a, own) }
             let t = s / length, about = SIMD3(cos(a), sin(a), 0)
             let sway = vary * (0.55 * SculptNoise.smooth(about * 1.3 + SIMD3(0, 0, t * Float(ridges) * 0.35), seed) + 0.12 * SculptNoise.smooth(about * 4 + SIMD3(0, 0, t * Float(ridges)), seed &+ 1))
             let at = t * Float(ridges) * (1 + 0.35 * t) + sway, whole = at.rounded(.down), f = at - whole
@@ -157,7 +158,14 @@ struct SculptSpike {
             // Early ones are as shallow going up as coming down, so none stands out like a collar.
             let soft = 0.5 - 0.5 * cos(f * 2 * .pi)
             let drop = fall * begun + (1 - soft) * (1 - begun)
-            return 1 + lines * begun - deep * drop * (0.25 + 0.75 * begun) * min(1, max(0, (s - foot * 0.8) / (radius * 2.5))) - fluted(s, a)
+            return 1 + lines * begun - deep * drop * (0.25 + 0.75 * begun) * min(1, max(0, (s - foot * 0.8) / (radius * 2.5))) - fluted(s, a, own)
+        }
+        /// The lines wander round the horn, and its points go with them, so
+        /// the edge of a line is one clean run of triangles and not steps.
+        func wandered(_ s: Float, _ a: Float) -> Float {
+            guard flutes > 0 else { return a }
+            let most = min(2 * .pi / Float(flutes) * 0.8 * vary, 0.25)
+            return a - most * SculptNoise.smooth(SIMD3(cos(a), sin(a), 0) * 1.2 + SIMD3(0, 0, max(0, s) / length * 2.4), seed &+ 4)
         }
         // How far along, and how wide, each ring is: a round root under the
         // surface, then the horn, then its point.
@@ -238,8 +246,8 @@ struct SculptSpike {
             u /= max(sculptLength(u), 1e-9)
             let v = sculptCross(way, u), n = count(ring.r, ring.s <= 0 ? 1 : ring.s / length), start = out.positions.count
             for k in 0..<n {
-                let a = 2 * Float.pi * Float(k) / Float(n)
-                let r = ring.r * bark(ring.s, a)
+                let own = 2 * Float.pi * Float(k) / Float(n), a = wandered(ring.s, own)
+                let r = ring.r * bark(ring.s, a, own)
                 out.positions.append(c + u * (cos(a) * r * thin) + v * (sin(a) * r))
             }
             join(last, (start, n))

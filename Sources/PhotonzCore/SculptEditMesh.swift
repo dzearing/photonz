@@ -612,10 +612,12 @@ struct SculptEditMesh {
     /// With `keeps`, two points joined stay where the one it scores lower
     /// was, not at their middle: pinch and crease keep the points nearest
     /// their line, or every join along a crest would lower it.
+    /// `curved` puts new points on the curve the surface already has and not
+    /// on its flat triangles, which fine skin would show as facets.
     /// Returns the points now in that patch (new ones included, dead ones
     /// left out).
     @discardableResult
-    mutating func refine(_ points: [Int], detail: Float, pinned: Set<Int> = [], ease: Bool = true, easeAlong: SIMD3<Float>? = nil,
+    mutating func refine(_ points: [Int], detail: Float, pinned: Set<Int> = [], ease: Bool = true, easeAlong: SIMD3<Float>? = nil, curved: Bool = false,
                          keeps: ((SIMD3<Float>) -> Float)? = nil) -> [Int] {
         let long = detail * 4 / 3, short = detail * 4 / 5
         // In order, so the work goes the same way every run; a new point's
@@ -659,7 +661,7 @@ struct SculptEditMesh {
                     if flipBetter(a, b) { fresh += [a, b] }
                     continue
                 }
-                if let m = split(a, b) {
+                if let m = split(a, b, at: curved ? bowed(a, b) : nil) {
                     patch.append(m)
                     fresh.append(m)
                     scratch.patch.grow(positions.count)
@@ -742,6 +744,17 @@ struct SculptEditMesh {
         tidy(patch, detail: detail, pinned: pinned)
         touch(patch)
         return patch.filter { !deadPoint[$0] }
+    }
+
+    /// Where the middle of an edge lies on the curve its ends lie on: half
+    /// way between where each end's own flat would have it. A sharp fold
+    /// between them is a fold and stays one.
+    private func bowed(_ a: Int, _ b: Int) -> SIMD3<Float> {
+        let pa = positions[a], pb = positions[b], middle = (pa + pb) * 0.5, na = normal(at: a), nb = normal(at: b)
+        guard sculptDot(na, nb) > 0.6 else { return middle }
+        let off = (na * sculptDot(pa - middle, na) + nb * sculptDot(pb - middle, nb)) * 0.25
+        let l = sculptLength(off), most = sculptLength(pb - pa) * 0.12
+        return middle + (l > most ? off * (most / l) : off)
     }
 
     /// Joins the edge's ends: at its middle, or at the pinned end. Returns
