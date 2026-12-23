@@ -621,7 +621,10 @@ struct SculptHide {
         let tip = 1 + 0.32 * point, out = 1 + Self.skirt * root
         bins.each(near: p) { i in
             let s = seats[i], d = p - s.at
-            guard abs(sculptDot(d, s.up)) < s.size + row else { return }
+            // On a sharp edge it thins out down the far side, where it would
+            // else end as a cut lip.
+            let drop = max(0, min(1, (-sculptDot(d, s.up) / row - 0.3) / 0.5)), holds = 1 - drop * drop * (3 - 2 * drop)
+            guard sculptDot(d, s.up) < s.size + row, holds > 0 else { return }
             var t = (lean ?? s.along) - s.up * sculptDot(lean ?? s.along, s.up)
             let l = sculptLength(t)
             t = l > 1e-3 ? t / l : s.along
@@ -637,7 +640,7 @@ struct SculptHide {
                 // The skin swells up to it all round, so those of a row
                 // stand on one ridge.
                 let k = max(0, min(1, (out - (x * x + y * y).squareRoot()) / (out - 0.3)))
-                foot = max(foot, tall * 0.3 * root * k * k * (3 - 2 * k))
+                foot = max(foot, tall * holds * 0.3 * root * k * k * (3 - 2 * k))
             }
             guard x > -1, x < tip, y < 1 else { return }
             // Round behind, drawn in to the point ahead.
@@ -648,7 +651,7 @@ struct SculptHide {
             let steep = (1 - off * off).squareRoot(), up = 1 - off, eased = up * up * (3 - 2 * up)
             let held = root * max(0, min(1, (0.95 - x) / 0.75)), top = steep + (eased - steep) * held
             let ridge = max(0, 1 - side * 1.6), rise = 0.74 + 0.14 * x, nose = x > 0.8 ? 1 - pow((x - 0.8) / 0.65, 2) * 0.75 : 1
-            best = max(best, tall * top * (rise + 0.1 * ridge * ridge * max(0, x + 0.3)) * nose * worn(on - s.at, s, i))
+            best = max(best, tall * holds * top * (rise + 0.1 * ridge * ridge * max(0, x + 0.3)) * nose * worn(on - s.at, s, i))
         }
         return (best * best + foot * foot).squareRoot() * depth
     }

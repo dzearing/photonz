@@ -658,6 +658,22 @@ struct SculptHideTests {
         #expect(climbed > 0.0003, "\(climbed) beside \(parted)")
     }
 
+    @Test("A stud on a sharp edge fades as the surface drops away under it, and is not sliced off round the back", arguments: [0.0, 0.8])
+    func studOnAnEdge(root: Double) throws {
+        // A ball smaller than the stud: past a right angle lies its underside.
+        let small = SculptMesh(positions: Self.ball.positions.map { $0 * 0.12 }, triangles: Self.ball.triangles)
+        var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.012, 0)], radius: 0.014, strength: 0.8, symmetry: [])
+        s.shape.lean = Vec3(1, 0, 0)
+        s.shape.vary = 0
+        s.shape.root = root
+        let m = try small.stroked(s, detail: 0.002)
+        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9)
+        let high = (m.positions.map { sculptLength($0) }.max() ?? 0) - 0.012
+        let under = (m.positions.filter { $0.y < 0 }.map { sculptLength($0) }.max() ?? 0) - 0.012
+        #expect(high > 0.004, "stands \(high)")
+        #expect(under < high * 0.12, "\(under) of \(high) is still there underneath")
+    }
+
     @Test("Beads told to be taller than they are long still stand in one row")
     func tallBeads() throws {
         let path = [Vec3(0, 0.0866, -0.05), Vec3(0, 0.1, 0), Vec3(0, 0.0866, 0.05)]
