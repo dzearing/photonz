@@ -523,6 +523,23 @@ struct SculptHideTests {
         }
     }
 
+    @Test("A strip too narrow for any pebble, far from the nearest one, stays where it was")
+    func narrowStrip() throws {
+        // Two bands of plates with a slot between them.
+        func band(_ x: Double) -> SculptStroke {
+            let path = stride(from: -0.05, through: 0.05, by: 0.01).map { z in Vec3(x, (0.01 - x * x - z * z).squareRoot(), z) }
+            var s = SculptStroke(brush: .pebbles, path: path, radius: 0.013, strength: 0.4, symmetry: [])
+            s.shape.size = 0.02
+            return s
+        }
+        var skin = Self.stroke(.pebbles, size: 0.012, radius: 0.05)
+        skin.symmetry = []
+        let m = try Self.ball.stroked([band(-0.0145), band(0.0145), skin], detail: 0.015) { _, e in e }
+        #expect(m.quality.closed && m.quality.smallestAngle >= 14.9, "a corner of \(m.quality.smallestAngle)")
+        let far = m.positions.map { sculptLength($0) }
+        #expect((far.min() ?? 0) > 0.095 && (far.max() ?? 1) < 0.108, "\(far.min() ?? 0) to \(far.max() ?? 0)")
+    }
+
     @Test("Skin with nowhere left to lie changes nothing, and the next stroke still works")
     func noRoom() throws {
         let first = Self.stroke(.pebbles, size: 0.01, radius: 0.05), again = Self.stroke(.pebbles, size: 0.01, radius: 0.02)

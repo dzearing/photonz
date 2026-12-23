@@ -1040,4 +1040,28 @@ export const briefs = [
       };
     },
   },
+  {
+    // Skin and grown pieces: horns first, then skin round them, sized by place.
+    id: 'triceratops-bust-in-skin',
+    nouns: ['triceratops', 'frill'],
+    ask: 'Sculpt a triceratops bust as one grown surface in plain clay, head and neck, about 40 cm from the beak (+z) to the back of the frill, standing on the ground on its neck: two long brow horns and a short one on the nose, a row of short studs round the edge of the frill, eyes set under a heavy brow, and pebbled skin over all of it, fine round the eyes and mouth and coarse on the frill. The horns stay clean of the skin. The same on its left and right.',
+    measure(parts) {
+      const holders = parts.filter(p => (p.body.sculpts || []).length);
+      const holder = holders.sort((a, b) => (b.body.sculpts[0].triangles || 0) - (a.body.sculpts[0].triangles || 0))[0] || null;
+      const s = holder ? { ...holder.body.sculpts[0], bounds: holder.body.bounds } : null;
+      const ext = s ? [0, 1, 2].map(i => s.bounds.max[i] - s.bounds.min[i]) : null;
+      return {
+        error: ext ? rel(ext[2], 0.4) : null,
+        checks: [
+          { name: 'forms, horns and skin all sculpted', pass: !!s && (s.strokes || 0) >= 12, detail: s ? `${s.strokes || 0} strokes` : 'no sculpt' },
+          { name: 'fine enough to hold skin', pass: !!s && s.triangles >= 150000, detail: s ? `${s.triangles} triangles` : '-' },
+          { name: 'one closed skin', pass: !!s && s.closed && s.volume > 0, detail: s ? `closed ${s.closed}` : 'no sculpt' },
+          { name: 'even triangles after the strokes', pass: !!s && (s.smallestAngle ?? 0) >= 10, detail: s ? `smallest angle ${s.smallestAngle}` : '-' },
+          { name: 'about 40 cm long', pass: !!ext && rel(ext[2], 0.4) <= 0.25, detail: ext ? `${(ext[2] * 100).toFixed(1)} cm` : '-' },
+          { name: 'stands on the ground', pass: !!s && Math.abs(s.bounds.min[1]) <= 0.02, detail: s ? `lowest y ${s.bounds.min[1]}` : '-' },
+          { name: 'the same left and right', pass: !!s && Math.abs(s.bounds.min[0] + s.bounds.max[0]) <= 0.02, detail: s ? `x ${s.bounds.min[0]} to ${s.bounds.max[0]}` : '-' },
+        ],
+      };
+    },
+  },
 ];

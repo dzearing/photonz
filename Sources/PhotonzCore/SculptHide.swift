@@ -523,7 +523,10 @@ struct SculptHide {
                 if d < one { (two, one, who) = (one, d, i) } else if d < two { two = d }
             }
             guard who >= 0 else { return 0 }
-            let s = seats[who], gap = 1 - min(1, (min(two, 1.6) - one) / (0.55 - 0.43 * flat)), v = (p - s.at) / s.size
+            // Out of reach of the nearest, where none had room to sit, there
+            // is only the gully between them.
+            guard one < 1.6 else { return 0 }
+            let s = seats[who], gap = 1 - max(0, min(1, (min(two, 1.6) - one) / (0.55 - 0.43 * flat))), v = (p - s.at) / s.size
             let wall = 1 - gap * gap * gap, dome = 0.38 * (1 - 0.75 * flat)
             let leans = 1 + 0.55 * (sculptDot(v, s.along) * s.tilt.x + sculptDot(v, s.across) * s.tilt.y)
             return s.size * s.cover * wall * (1 - dome + dome * max(0, 1 - one * one * 2) + (0.22 + 0.2 * flat) * vary * s.luck) * leans * depth * (1 - 0.35 * flat)
