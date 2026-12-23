@@ -5,11 +5,11 @@
   "epic": "modeler-3d",
   "priority": "p1-high",
   "seq": 10.5,
-  "status": "in_progress",
+  "status": "pending",
   "release": "next",
   "area": "app",
   "created": "2026-12-22T15:27:39.384Z",
-  "updated": "2026-12-23T01:18:28.964Z",
+  "updated": "2026-12-23T15:09:36.790Z",
   "deps": [],
   "blockedBy": [],
   "notes": "User 2026-12-22: \"consider sculpts which have been built in zbrush ... i want you to target one or more examples, try and build that level of detail, and find gaps in the feature set to enable our ability to build highly detailed professional level artwork\". Their reference is an image search for \"zbrush sculpt examples dragon\"; the crop named above is a later screenshot of theirs (07.26.03), because the one they linked (07.24.08) could not be read. One reference on it is labelled \"148M polygons\", against the 500k triangles we have measured, so raw triangle count is a suspect from the start. Several are credited to 80 Level articles and ZBrushCentral threads: read those for METHOD (how scales, teeth and horns were made).\n\nBUILDS ON sculpt-organic-forms-sketch-a-creature-from-a-sk: let its remaining slices land first (masks, extract, slicing, then stamps, regions and insert). Do not rebuild them here. Its own showcase is a small charming creature; this task is the professional detail test.\n\nSUSPECTED gaps, from reading the recipe and the pictures only. None tried, so the first attempt confirms or drops each: (1) detail levels: working on the big shapes of a finely detailed sculpt without losing the detail, as ZBrush subdivision levels do; (2) far more triangles, or fine detail kept as displacement that the renderer draws; (3) stamps laid in a pattern along a stroke, so scales overlap, follow the form and change size; (4) repeating pieces along a curve (spikes down a spine, a row of teeth, whiskers), tapered and slightly varied; (5) detail in layers that can be turned down or off; (6) surface noise over an area, held to a mask; (7) brushes that build only in the recesses or only on the peaks, and masks made from them; (8) posing a finished sculpt; (9) a view with clay shading and darkened recesses, since the present pale shading hides form; (10) agent stroke lists: thousands of strokes need a compact way to say them (scatter within an area, along rows, with variation) or the agent runs out of room; (11) the agent judging its own sculpt from close pictures and correcting it. Colour is not part of this: a-3d-modeler-part-3-sculpt-by-brush-and-paint-on owns painting.\n\nTrap: a runner can pass by covering a weak shape in noise. Big and middle shapes are scored apart from fine detail for that reason: get the plain shape right, judged, before adding any scales. Trap: no generated 3D model, downloaded sculpt or stored scan stands in for the sculpting (objectives: tools yes, content no). Large: split into slices and log where each one ends.\n\nUSER 2026-12-22, second message: \"i think you might need a reference because you winging it really sucks bad\". This is the main lesson of the task: every sculpt so far was made from the agent's imagination. Work from pictures at every stage. Blueprints exist already (set_blueprint, plugin/skills/photonz/recipes/modeling-reference.md, Sources/Photonz/Modeler/ModelerController+Blueprints.swift) but the sculpting recipe never mentions them, and nobody has confirmed they work with a sculpt. Fix the recipe so any agent asked to sculpt gathers or asks for a reference first, stands it up, and compares after each stage.",
@@ -218,6 +218,218 @@
     {
       "t": "2026-12-23T01:18:28.963Z",
       "note": "BUG found by the intake window while rebuilding p133 in the Dev app through model_solid (uncommitted brush edits of 16:45 included): the same 242 strokes in ONE call match the test render, but sent as calls of 40 the later pebbles run over the side horns and studs laid in earlier calls. Reproduced once each way, documents d2 (one call, right) and d1 (batches, wrong). So what a grown piece covers seems to be forgotten when a call ends. Check it by hand too: there every stroke stands alone, so a person laying a horn and then pebbles may get scales on the horn, and so may a saved and reopened sculpt. Needs a unit test: horn, end the session, pebbles across it, horn stays clean. The p133 script takes 41 s in one call. Reuse: it stands lit in Photonz with a sun at angle 130, altitude 32, strength .3, softness .2, overcast at .1, swing -90."
+    },
+    {
+      "t": "2026-12-23T01:44:26.250Z",
+      "note": "The intake window's bug reproduced and fixed (not yet committed, full suite running): what was grown is now kept with the sculpt (SculptMesh.grown, stored like the mask), so a horn stays clean of pebbles laid in a later call, by hand, or after a save and reopen. Test showed 64 percent of a horn overrun before, none after, and two calls now give what one gives. Skin smoothed or flattened away can be laid again; horns and plates stay."
+    },
+    {
+      "t": "2026-12-23T02:10:07.113Z",
+      "note": "p156 rendered in the REAL app (probe): one sun, softness .2 to .45, overcast .1, layer swing -90, camera zoom 700 with a 120 mm lens. Horns throw true shadows on the neck, recesses go dark, nothing in the renderer limits us. One 300-stroke body in one model_solid call: 56 s, same 2,218,736 triangles. Seen there: horns and studs were lumpy all over. Cause: a grain pass laid over everything. p157 keeps it to the skin, p158 also clears the bump under the great horn and drops its thumbprint rings. p158 blurred error 22.7 (best)."
+    },
+    {
+      "t": "2026-12-23T02:26:47.945Z",
+      "note": "Landed 4cf475d08: skin laid in a later call goes round horns and plates already there, before and after a save. J15 on p158: 6 6 5 against 8 8 8, eye 'wary, reptilian, slightly sleepy'; named the blocks under the eye, the torn mouth corner, gouges at the horn's foot, sausage lips, bare patches. p159 answers those five: beads under the eye smaller and shrinking to the corners, mouth corner smoothed and rebuilt, lips cut lower and squarer. Blurred error 22.6 (best)."
+    },
+    {
+      "t": "2026-12-23T02:43:54.276Z",
+      "note": "Tool fix: pebbles no longer seat where less than a third of one fits beside skin, plates or horns, so no broken chips along seams (SculptHide room, test noSlivers). p160 judged twice, order swapped: J16 6.5 7 5.5 against 8 8 7.5; J17 6 6.5 5.5 against 8.5 8 8. Detail is inside the bar in both, form in one, finish about 2 off. Both name the pit behind the brow (925,625), coarse chips behind the eye, melted lumps under it, the smooth horn root. Eye: 'alert, cold, a little sleepy', the brow does not press on the lid. p161 answers these."
+    },
+    {
+      "t": "2026-12-23T02:48:17.884Z",
+      "note": "THE JUDGE HALF OF THE PATCH BAR IS MET, p163, two fresh judges, order swapped, unlabelled: J18 ours 6.5 6.5 6, reference 8 7.5 7.5; J19 ours 6.5 6.5 6, reference 8 8 7.5. Every score within 1.5. Eye: 'sleepy, wary' and 'sly, sleepy menace, a real look, better than the other's'. Still open: the user agreeing that it resembles the reference. Both still name the dark even gap round the great horn, the square blocks under the eye that stop at the corners, and even pebbles on the crown; p164 works on those for margin."
+    },
+    {
+      "t": "2026-12-23T03:08:05.909Z",
+      "note": "p164: horn grown into gathered skin, eye scales taper to both corners, crown scales vary. J20: 6.5 7 6 against 8 7.5 7.5 (inside the bar). J21: 6 6.5 5.5 against 8 8 8 (form and finish outside by .5 and 1). So the last four fresh judges on p163 and p164: three inside, one outside; it sits ON the bar, not clear of it. Shared notes: eyeball reads flat, horn grooves all start on one line beside a smooth band, studs read as pressed pebbles, our light is flat and exposes seams. Next: rounder eye, grooves starting unevenly, and judge the app's own render with real shadows."
+    },
+    {
+      "t": "2026-12-23T03:13:28.466Z",
+      "note": "p168: eye rebuilt to the reference bead by bead (granular lids, plump graded beads right round to the back corner, rounder ball, tapered slit). J22 6.5 7 6 against 8.5 8 8; J23 6 6.5 6 against 7.5 7 6.5 (inside the bar), eye 'cold, watchful, the stare reads at once'. Six fresh judges on p163, p164, p168 average ours 6.3 6.7 5.9 against 8.0 7.7 7.5: 1.7 off on form, 1.0 on detail, 1.6 on finish. Left: brow reads as knobs without a ridge under them, clean trench round the great horn, soft middle shapes in the cheek."
+    },
+    {
+      "t": "2026-12-23T03:17:47.378Z",
+      "note": "p169 PASSES THE JUDGE HALF OF THE PATCH BAR WITH BOTH JUDGES: J24 ours 6.5 7 6, reference 8 7.5 7; J25 ours 6.5 7 6, reference 8 7.5 7.5; every score within 1.5, order swapped, unlabelled. Eye: 'wary, cold, reptilian, the stronger gaze' and 'sly menace, real intent'. What did it: forms solved from the blurred pictures (78 dabs), the brow made a shelf with a hollow under it, no trench round the great horn. Blurred error 22.5, match .85 (best). It is the picture to look at on the private page: does it now resemble the reference? The rest of the head waits for that yes. Never fall below p169."
+    },
+    {
+      "t": "2026-12-23T04:11:42.864Z",
+      "note": "Fixed a fault my own 'no broken chips' change exposed: in a slot too narrow for a pebble the surface was thrown up to 41 mm out (a hidden spur behind the great horn in p164, p166, p169) and a stroke could run for minutes. Test narrowStrip ran past 9 minutes before, 10.6 s now. p170 is p169 without the spur: 384 strokes, 1,803,140 triangles, closed, smallest corner 15 degrees, error 22.5, match .85, same look; not judged separately. Correction: 27d3f2a89 claimed a brief for skin round horns; it was missing and is added now, not yet run. The first full suite run failed on a soft shadow render test and a playback budget under load 47; the shadow test passes alone and the second full run was all green."
+    },
+    {
+      "t": "2026-12-23T04:22:30.627Z",
+      "note": "CORRECTION, THE JUDGE HALF OF THE PATCH BAR IS NOT MET IN THE APP. p171 is the p170 sculpt built and drawn by Photonz itself (matte clay, one large window light at 140/32, low fill). Fresh judges: J26 ours 6 6 4.5 against 8 8 7.5; J27 ours 6 6 4.5 against 8.5 8 8. The passes on p163 to p169 were scored on my own test renderer, whose very soft light hid the seams. From here only the app's own picture is judged. Both name the same faults, in the sculpt and not the light: stud and bead edges ragged and stair-stepped; bald cap then abrupt gouges and a hole at the great horn's root; black slits round the cheek spikes; forehead scales even gravel; bare skin round the beads under the eye. The eye wins: 'wary, cold, reptilian, reads faster than the other's'."
+    },
+    {
+      "t": "2026-12-23T05:17:50.446Z",
+      "note": "ROOT CAUSE of the ragged studs: a stud's point reaches 1.28 brush radii ahead and the brush stopped at 1.0, so every point was chopped off by a circle (test: a 3.1 mm wall on an 8.2 mm stud). Fixed; a stud with a root now has a soft foot all round and a row stands on one ridge. p172 is p170 with that brush; p173 and p174 rebuild the brow from the reference: smaller grown studs, a shallow socket, long folds fanning from the lid in place of beads, bigger flatter crown scales, horn lines starting unevenly on the root, no slits round the cheek spikes. p174 is the closest yet, not judged. Also: the brief triceratops-bust-in-skin PASSED on its first run (fresh agent, skill alone: 42 strokes, 3,979,338 triangles, closed, 0.5 percent size error, 602 s); a candidate for the second subject."
+    },
+    {
+      "t": "2026-12-23T05:41:52.576Z",
+      "note": "p179 = p178 (finer triangles, 2,681,820) built and drawn by the app, window light at its largest. J28 ours 6.5 6.5 5.5 against 8.5 8 8; J29 6 6 4.5 against 8.5 8 8. Up from p171 (6 6 4.5 twice) by a little; still outside the bar. Ruled out by test: the renderer's shadow edge (a coarse smooth ball turns from the light within 2 percent of a fine one), so the steps are the sculpt's own triangles along sharp crests. Both judges name: brow studs torn underneath, horn grooves that start abruptly and are ragged, soft dents without scales under the eye, cheek and forehead scales one flat cracked pattern, the pupil a raised strip, no thick collar round the cheek horns. Next, p180: brow and ring made as ONE ridge cut into scutes with creases, not studs set on it; even broad horn ridges from the root; scale rows over the folds; domed, graded scales; a cut pupil."
+    },
+    {
+      "t": "2026-12-23T05:55:20.327Z",
+      "note": "BRUSH FAULT 2, reproduced then fixed: a stud on a sharp edge kept full height round the back and ended as a cut lip (test studOnAnEdge: 8.5 of 8.5 mm still there underneath). It now thins out as the surface drops away under it. And the way the brow was made was wrong: each stud was its own stroke, so each went round its neighbours and tore. One row stroke with lean and root over a firm drawn ridge gives one ridge cut into scutes. p180 brow, ring and horn that way; p181 rings of graded scales round the eye instead of soft folds; p182 no bare strip, single slit, lower brow. Next: p182 in the app, two fresh judges."
+    },
+    {
+      "t": "2026-12-23T06:11:23.869Z",
+      "note": "p185 = p184 (2,818,574 triangles) built and drawn by the app with the fixed brush, judged blind twice. J30 ours 6 6.5 5 against 8.5 8 8; J31 ours 6.5 7 5.5 against 8 7.5 8. Detail is inside the bar on both cards for the first time in the app's own picture; form is inside on one; finish is 2.5 and 3 behind, so the bar is not met. Both name: stair-stepped seams between plates, horn lines ragged and few, a thin scored ring where the great horn needs a thick skin cuff, the last brow stud trailing off on a stalk."
+    },
+    {
+      "t": "2026-12-23T07:09:05.814Z",
+      "note": "Five tool faults behind the finish score, each reproduced and measured, then fixed (tests in SculptHideTests): (1) the gap between two plates was narrower than a triangle, so its floor sawed 1.35 mm up and down on a 5.7 mm plate: now 0.2. (2) A plate laid against another row was sliced off sheer: it now sinks to it. (3) Points of a plate rose each along the skin's own direction and crossed over any dent: 724 triangles folded back into the sculpt, now none added. (4) New points went on the flats of coarse triangles, so facets showed through fine skin: skin now bows them onto the curve. (5) A horn's lines wandered across straight columns of triangles and stepped: the columns now wander with them. p189 (2,984,082 triangles) is the sculpt with all five; next the app draws it and two fresh judges score it."
+    },
+    {
+      "t": "2026-12-23T07:23:47.499Z",
+      "note": "p190 = p189 built and drawn by the app (2,985,242 triangles, 75 s, corner 15). J32 ours 6.5 6 5.5 against 8.5 8 8; J33 ours 6.5 6.5 5.5 against 8 8 7.5: inside the bar on form and detail on one card, 2 to 2.5 behind on finish. Bar not met, closest so far in the app's own picture. Neither names the plate seams any more. Both name: one even cracked pattern of scales, beads floating round the eye, the front half of the brow pinched, horns bald at the root with ruled grooves, the last brow stud on a stalk. p191 takes those five."
+    },
+    {
+      "t": "2026-12-23T07:53:17.746Z",
+      "note": "p196 = p195 (2,993,850 triangles, 74 s) drawn by the app. J35 ours 7 7.5 6 against 8 7.5 7.5: INSIDE the bar on form, detail and finish, the first card to pass on the app's own picture. J34 ours 6 7 5.5 against 8 7.5 8: detail inside, form 2 behind, finish 2.5 behind. So one of two; the patch bar is not claimed. Shared faults left: a torn patch under the great horn's root (made by its own grooves where they cross the skin, from the horn stroke itself), ruled grooves, even neck scales, a bare pit ahead of the eye, scraps by the crown horn."
+    },
+    {
+      "t": "2026-12-23T08:18:17.453Z",
+      "note": "Round p198 (the app's own picture of p197: 2,953,752 triangles, 71 s, corner 15). J36: ours 6.5 7 5.5 against 8.5 8 8, outside. J37: ours 6.5 7 5.5 against 8 7 7, inside by exactly 1.5. One of two, so the bar is NOT claimed. The torn seam under the great horn and the ruled base are gone from both cards. Both now name: the smooth ring at the great horn's root, black tears at the eye's inner corner, the bare hollow ahead of the eye and between the snout plates, straight horn grooves. Eye reads cold, alert, reptilian; clearer stare than the reference's. Next round p199 takes those four."
+    },
+    {
+      "t": "2026-12-23T08:50:21.592Z",
+      "note": "Found why the snout showed bald skin between plates: a row of plates claimed every bit of ground under the brush, plate or not, so no small scale could lie there (119 bare points claimed, 70 percent filled in the test). A row now claims its plates and the cracks between them only. The hollow ahead of the eye was my own script: a wide forehead stroke at a third of its pressure laid skin too faint to see, which still claimed the ground; small forms go first. Round p200 in the app next."
+    },
+    {
+      "t": "2026-12-23T09:01:20.055Z",
+      "note": "Round p200 (app, 2,968,524 triangles, 361 strokes, 76 s, corner 15). J38: ours 6.5 7 6 against 8.5 8 8, outside. J39: ours 7 7.5 6.5 against 8 7.5 7.5, inside on all three, eye cold, alert, menacing. Two rounds of cards: one in, one out, so the bar is NOT claimed. Torn patches and bare ground are off both cards. Left, named by both: horns come out of the skin as clean plugs (thin groove, smooth bulb), their lines are ruled with blank stretches, the brow is thin with a bare underside, scales equally loud everywhere, studs too clean. Next round p202 takes those."
+    },
+    {
+      "t": "2026-12-23T09:19:49.566Z",
+      "note": "Round p204 (app, 2,960,726 triangles, 373 strokes, 78 s). J40: ours 6 7 6 against 8.5 8 8, outside. J41: ours 7 7.5 6.5 against 8.5 8 8, inside by exactly 1.5. Not claimed. A plateau with one cause named every time: horns meet the skin in a thin round groove like pegs. The three crown horns, grown with a deeper root (0.35 to 0.45), are never named for it; the cheek and great horns used 0.12 to 0.2. Second: brow beads all alike. Third: our flat light flattens the big forms. p202 was not judged: growth rings read as bricks. Next: deeper roots, graded beads, a stronger single light."
+    },
+    {
+      "t": "2026-12-23T09:26:20.518Z",
+      "note": "Round p208 (app, 2,976,646 triangles, 375 strokes, 80 s; new light: one high front key, brow shades the eye). J42: ours 6 7 5 against 8.5 8 8. J43: ours 6.5 7 5.5 against 8.5 8 8. BOTH outside, a step back in score: the harder light shows every flaw. p206 not judged (graded beads broke into teeth). Named by both: ragged crumbly upper lid, shattered scales behind the eye, a lump and scrap under the great horn's root, brow studs melted together. Cause of the lid found by arithmetic: beads 8 to 13 px wide laid with triangles 3 px long, 3 or 4 a bead. Next p210: triangles a third the size round the eye, scale rows that go on round the eye instead of a loose patch, a cleaner horn foot."
+    },
+    {
+      "t": "2026-12-23T09:30:47.044Z",
+      "note": "Round p210 (app, 3,034,304 triangles, 375 strokes, 83 s; lids in triangles a third the size, rings carried round the back of the eye, horns with deep roots). J44: ours 6.5 7 5.5 against 8.5 8 8, outside. J45: ours 7 7 6 against 8 7 8, inside on form and detail, outside on finish by half a point; eye predatory, scheming, the stronger expression. Not claimed. The lids are off the worst list. Both name four broken spots: a torn flap where the cheek ridge ends, scales gone to fuzz at the temple, a crease in the third crown horn, torn scales between the horns. Next p212 repairs those four."
+    },
+    {
+      "t": "2026-12-23T09:39:04.421Z",
+      "note": "Round p214 (app, 3,055,326 triangles, 380 strokes, 87 s; p212 not judged, a smear between the back horns). J46: ours 6.5 7 5.5 against 8.5 8 8, outside. J47: ours 7.5 8 7 against 7 6 6, ours ABOVE the reference on all three, eye cold and predatory; the first card ever to prefer ours. Not claimed. Two judges disagree by more than the bar is wide, so the rule for the next picture is set before it is scored: four fresh judges, order swapped for two, every score reported; met only if the average gap is within 1.5 on form, detail and finish AND at least three of the four are inside on all three. Both name: crumbs under the great horn, its lines starting abruptly, the third crown horn's pinched root, jaw pebbles too smooth."
+    },
+    {
+      "t": "2026-12-23T09:47:52.491Z",
+      "note": "Round p218 (app, 3,056,860 triangles, 388 strokes, 89 s; p216 not judged), panel of four by the rule set beforehand. J48 (ours first): 6.5 7 5.5 against 8.5 8 8, outside. J49 (ours second): 7 7 6 against 8 7 7.5, inside. J50 (first): 6.5 7 6 against 8.5 8 8, outside. J51 (second): 7 7.5 6 against 8 7 7.5, inside. Average gap form 1.5, detail 0.4, finish 1.9. NOT met (finish, and two of four). Found over all sixteen cards: ours shown first has been outside every time, ours shown second inside in six of eight; order alone moves a card by about a point, so only an average over both orders counts and single cards from earlier rounds should be read that way. All four name: the great horn meets the skin at a straight seam with no cuff, scales sharp and equally loud, the cheek ridge ending in a ragged stub, a chip under the horn. All four call our eye the better one: menacing, stern, focused."
+    },
+    {
+      "t": "2026-12-23T09:56:31.750Z",
+      "note": "Round p222 (app, 3,025,628 triangles, 393 strokes, 93 s; p220 not judged, softening blurred the cheek). Panel of four, same rule. J52 (ours first) 6 7 5.5 against 8.5 8 8.5; J53 (second) 7 7.5 6 against 8.5 8 8; J54 (first) 7 7 6 against 9 8 8.5; J55 (second) 6.5 7 6 against 8 7.5 8. All outside. Average gap form 1.9, detail 0.75, finish 2.4: WORSE than p218 (1.5, 0.4, 1.9). p218 stays the best round and the one to go on from. I liked the new cuff; all four call it a plug in a hole, because the drawn roll leaves a dark trench at the horn."
+    },
+    {
+      "t": "2026-12-23T09:56:31.827Z",
+      "note": "THE TOOL THAT STOPS THE PATCH (plan step 5): nothing makes skin swell up round a horn and hug it. Tried at the great horn's root over ten rounds: the horn's own crease (peg in a groove), a swollen foot (bulb), scales laid over (crumbs), a drawn roll (a trench). Every one was named the worst fault, because draw moves skin along its normals and so AWAY from the horn. Building next: a horn grows with its own cuff. Second, by script: studs dented because vary was high; the upper lid's beads throw a sawtooth shadow on the eye."
+    },
+    {
+      "t": "2026-12-23T10:56:43.899Z",
+      "note": "FOUND AND FIXED: the dent in the crown horn's tip was not the neighbour's cuff, as first logged. It was the horn's own stroke: a horn with lines grows with very fine triangles, and the clean-up at the end of a stroke took those short edges for crowding, joined them where the lines run out and pressed a hollow 0.6 mm deep. A grown piece now records how fine it was made (SculptEditMesh.append). Test mendLeavesTheHorn: 24,301 points moved before, none along the horn after (only its buried end and last millimetre). Every horn, spike and tooth with lines gains from it."
+    },
+    {
+      "t": "2026-12-23T11:15:28.172Z",
+      "note": "PATCH ROUND p230 (panel of four, the rule set beforehand). J62 (ours first) 6 7 5 against 8.5 8 8. J63 (ours second) 7 7.5 6 against 8.5 8 8. J64 (ours first) 6 7 5 against 8.5 8 8. J65 (ours second) 7 7.5 6 against 8 7 7.5. Average gap 1.9 form, 0.5 detail, 2.4 finish. NOT MET, no better than p222 and below p218 (1.5, 0.4, 1.9). All four name the same cause: horns come straight through the scales, where the reference has flesh that swells and creases round every root. The shallow root I took for the great horn this round was the wrong way. Next (p231): deep fleshy cuffs on every horn first, looked at before any scale is laid; then scales that shrink and fade over them; plates with clean edges; no crumbs under the great horn (1320,690). Also: a script with fixed names drew over p224-patch.png, which no judge had seen; no score is affected and the script is mended."
+    },
+    {
+      "t": "2026-12-23T11:48:52.783Z",
+      "note": "WHAT THE JUDGES' HORN COMPLAINT REALLY WAS. Looked at the reference's horn roots at full size: the horn itself swells at its base, fattest just above the skin, and rolls under into a dark crease with loose folds of skin outside it. Ours flared out into the skin like a tree trunk, so no cuff could mend it. Two changes to the tools. (1) A swollen horn (swell) now rolls under close to the skin as a ball does, where it used to stand on a long neck (test swellRollsUnder). (2) A horn or spike with no root is now firm, so scales stop at it; before, an area of scales moved 1,064 of a horn's 1,345 points (test skinStopsAtRootless, red first). In the sculpt: the great horn and cheek horns are swollen with no root, the crown horns stay rooted as the reference's are, and folds of flesh are drawn over the finished scales round each. Picture p242 is next."
+    },
+    {
+      "t": "2026-12-23T12:00:11.528Z",
+      "note": "PATCH ROUND p242 (swollen horns with folds of flesh; panel of four). J66 (ours first) 6 7 5.5 against 8.5 8 8. J67 (second) 6.5 7.5 6 against 8 7 7. J68 (first) 6 7 5 against 8.5 8 8. J69 (second) 6.5 7.5 6 against 8 7.5 7.5. Average gap 2.0 form, 0.4 detail, 2.0 finish; two of four inside. NOT MET. DIAGNOSTIC, not counted: the same sculpt drawn by our own test tracer with a softer light, two judges: J70 6.5 7.5 6.5 against 8.5 7.5 8, J71 6.5 7.5 6.5 against 8 7 7: gap 1.75, -0.25, 1.0. So about a point of finish seems to be the app's picture and not the sculpting (two judges only). All six say the horns now read as smooth cones pushed into sockets: the lip stands over a black slot. Next: skin that grips the lip, a rough broken base on the horn, and a softer light in the app."
+    },
+    {
+      "t": "2026-12-23T12:11:17.532Z",
+      "note": "PATCH ROUND p248: THE BEST SO FAR, panel of four. J72 (ours first) 6.5 7 6 against 8.5 8 8, out. J73 (second) 7 7.5 6 against 8 7 7, inside. J74 (first) 7 7 6 against 8.5 8 8, out on finish. J75 (second) 7 7.5 6.5 against 8 7.5 7.5, inside. Average gap 1.4 form, 0.4 detail, 1.5 finish: the averages are inside 1.5 for the first time, but the rule set beforehand also asks three of four judges and two are, so NOT MET. What changed: horns swell at the base and carry a slight root (swell 1, root 0.08) so the skin seals round their belly; folds drawn over smoothed skin; a wider, softer window light (softness 1, overcast 0.22). Agreed faults left: the great horn's collar is thin and cut into tiles by my own creases; its underside is bare; cheek horns are perfect cones; forehead studs sit like pebbles; brow and cheek plates are lumpy. Next p249."
+    },
+    {
+      "t": "2026-12-23T12:29:42.873Z",
+      "note": "p252 (app, raking light 28 degrees, folded collar, bent cheek horns) judged by four fresh judges, ours vs reference on form detail finish: J76 6.5 7 5.5 vs 8.5 8 8 (out); J77 6.5 7 5.5 vs 8 7.5 7.5 (out on finish); J78 6.5 7 5.5 vs 8.5 8 8 (out); J79 7 7.5 6.5 vs 8 7.5 7 (in). Average gap 1.6 / 0.6 / 1.9, one of four inside: NOT MET, and behind p248 (1.4 / 0.4 / 1.5) although I liked it better by eye. Named by all four: forehead studs are smooth pebbles laid on the skin; great horn's root is a smooth putty cuff with grooves starting at a line; skin at the cheek horns is stretched webbing; brow and cheek plates lumpy with ragged edges; forehead scales are flat cracks. Next: those five, in that order."
+    },
+    {
+      "t": "2026-12-23T12:46:18.683Z",
+      "note": "Round p264 (app, 3.14 M triangles): forehead and cheek scales smaller, fuller and even (vary .55, no wrinkles broken across them), forehead studs made like the brow's plates (raised skin first, then a pointed plate leaning back, laid before the scales), ring's end one row of growing plates. Tried and dropped: studs drawn over the scales (read as dents), plates stamped over the scales (tore them). Light moved lower and further round (angle 130, altitude 22), chosen before any judging, because the old one faced the forehead square and hid its forms. p260 was built but not judged."
+    },
+    {
+      "t": "2026-12-23T12:46:54.191Z",
+      "note": "p264 judged by four fresh judges, ours vs reference on form detail finish: J80 6.5 7 6 vs 8.5 8 8 (out); J81 6.5 7 5.5 vs 8 8 7.5 (out); J82 6.5 7 6 vs 8.5 8 8 (out); J83 7 7.5 6 vs 8 7.5 7.5 (in). Average gap 1.6 / 0.75 / 1.9, one of four inside: NOT MET. No one calls the scales cracked mud any more; now even, like paving. All four put the horns first: a thin ruled line round each root (my own crease, to go), grooves that all start at one line, bare underside, and smeared skin between the horns. Next: horn grooves that begin at different heights and fade in, then small squeezed scales between the horns."
+    },
+    {
+      "t": "2026-12-23T12:54:06.937Z",
+      "note": "Round p272 (app, 3.29 M triangles): the four cheek horns now grow AFTER the scales, so no smoothing round the roots, no ruled ring, no wiped grooves; more, finer, shallower horn lines; forehead scales graded. Crown horns stay before the scales (after them they stood like plugs, p268, not judged). An edit slip made a p270 that was p267 again under a new name: removed, never judged. Out to four fresh judges."
+    },
+    {
+      "t": "2026-12-23T12:54:46.433Z",
+      "note": "p272 judged by four fresh judges, ours vs reference on form detail finish: J84 6.5 7 5.5 vs 8.5 8 8 (out); J85 7 7.5 6 vs 8 7.5 7.5 (in); J86 6.5 7 5.5 vs 8.5 8 8 (out); J87 7 7.5 6.5 vs 8.5 8 8 (in). Average gap 1.6 / 0.6 / 2.0, two of four inside: NOT MET. Finish has not moved over three sculpts that each look better, and all four judges mention the hard plain light or scales too crisp. Testing next whether the app's clay and light are the limit (plan point 5)."
+    },
+    {
+      "t": "2026-12-23T12:58:38.859Z",
+      "note": "FOUND A RENDER LIMIT (plan point 5). Same sculpt, app against my own tracer: fine contrast 17.2 against 15.3 (reference 9.8), and the app's scales read as flat chips. Cause read from the shader's constants: a lit point on a mesh is lifted 1 mm, its shadow ray starts 2 mm above that and ignores anything within 1 mm more, about 4 mm of a 3 m tall stage, up to 14 pixels at this picture's seven times zoom. A crack between scales can neither cast nor catch a shadow. Fix going in: the gap follows the size of the triangle lit, so big-faced models keep today's numbers. Crop showing it: /tmp/dragon/facet.png and cmp1.png (private)."
+    },
+    {
+      "t": "2026-12-23T13:07:31.401Z",
+      "note": "Render fix written test first (FineShadowTests: the same tiles drawn 3 cm and 4 m wide; furthest apart 0.39 of 0.50 before, inside a fifth after): a ray leaving a mesh starts a tenth of its triangle off it, never more than the old gap, so big faces are drawn as they were. 162 render tests green. On the way: two mesh tests failed only when run beside my new suite, because both drew with one shared renderer still making its shaders; my suite now has its own. Building the probe to see the dragon under it."
+    },
+    {
+      "t": "2026-12-23T13:17:17.268Z",
+      "note": "Round p276: the SAME sculpt as p272 (p271), drawn by the mended renderer, light chosen again before judging because shadows now hold between scales (window light, angle 112, altitude 15, strength .6, studio .5). p274 was the mended renderer under the old light, not judged. This is the cleanest test of the render limit: nothing in the sculpt changed. Out to four fresh judges."
+    },
+    {
+      "t": "2026-12-23T13:18:06.288Z",
+      "note": "p276 judged by four fresh judges, ours vs reference on form detail finish: J88 6.5 7 6 vs 8.5 8 8 (out); J89 6.5 7 6 vs 8 7.5 7 (in); J90 6.5 7 5.5 vs 8.5 8 8 (out); J91 7 7 6 vs 8 7.5 7 (in). Average gap 1.6 / 0.75 / 1.6, two of four inside: NOT MET. The same sculpt gapped 1.6 / 0.6 / 2.0 under the old renderer, so the mend is worth about 0.4 of finish (four judges each, so a rough number). All four name the horn joins first: the right horn's smooth stepped collar like a plug, the lower cheek horn's smeared socket; then forehead studs without a keel, scales too even, the flat eyeball."
+    },
+    {
+      "t": "2026-12-23T13:23:15.793Z",
+      "note": "p280 (p279 sculpt: cheek horns rooted .28 to .3 so flesh rolls up on them, a cut iris and slit, keels on the studs; mended renderer) judged by four fresh judges, ours vs reference on form detail finish: J92 6.5 7 5.5 vs 8.5 8 8 (out); J93 8 8 7.5 vs 6 6 5 (in, ours higher); J94 6.5 7 6 vs 8.5 8 8 (out); J95 8 8.5 8 vs 6.5 6 5 (in, ours higher). Average gap 0.1 / -0.6 / -0.25, inside on all three for the first time by a wide margin, but two of four inside where the rule set beforehand asks three: NOT MET. Which picture came first decides it (ours first loses, ours second wins), so read it as close, not as better than the professional. The picture will not be judged again for luck. Faults both camps name: studs sheared flat by the keels, crumbs where the ring runs out at (1040,900), a muddled gap under the great horn at (1390,720), its blank collar, scored slits at the mouth corner."
+    },
+    {
+      "t": "2026-12-23T13:36:50.323Z",
+      "note": "Landed 315a1b3bd: light reaches into the cracks between small forms. Full suite green (exit 0, five runs). Next picture p282: loose flap under the great horn, crumbs at the small horn and bare collar worked on."
+    },
+    {
+      "t": "2026-12-23T13:37:35.666Z",
+      "note": "p282 judged by four fresh judges, order swapped (form detail finish, ours vs reference): J96 6.5 7 6 vs 8.5 8 8 (out); J97 7 7 6.5 vs 8.5 8 7.5 (in); J98 6.5 7 6 vs 8.5 8 8 (out); J99 7 7 6.5 vs 8 7.5 7 (in). Average gap 1.6 / 0.9 / 1.4, two of four inside, three needed: NOT MET. The two judges who put ours above the reference on p280 look like luck, not a gain. All four name the same: forehead studs sit like pebbles, great horn root is a plug with no skin cuff, the scaly stub against the small cheek horn (added this round, worse), one even scale size."
+    },
+    {
+      "t": "2026-12-23T13:46:15.780Z",
+      "note": "p285, p287, p289 built (p283/p284 never existed as real pictures: the build failed and the script lit the old model, removed unjudged, round.sh now stops). Change: a thick lip and a wandering dark gap round each horn root, two folds round the small horn, smaller rounder studs with companions, scales worn slightly round. Sending p289 to four fresh judges; p285 and p287 not judged."
+    },
+    {
+      "t": "2026-12-23T13:47:03.200Z",
+      "note": "p289 judged by four fresh judges (form detail finish, ours vs reference): J100 6.5 7 6 vs 8.5 8 8 (out); J101 6.5 7 5.5 vs 8 8 7 (in); J102 7 7 6 vs 8.5 8 8 (out); J103 7 7.5 6.5 vs 8.5 8 7.5 (in). Average gap 1.6 / 0.9 / 1.6, two of four inside: NOT MET. Honest reading: the gap has stood at about 1.6 on form since p252, seven judged pictures; fixing named faults one by one is not moving it. CHANGE OF DIRECTION: trace every plate of the brow, ring and forehead from the reference (place, size, tilt, gap) instead of laying even rows; lay folds BEFORE the scales so scales ride over them; one sharpness of scale everywhere."
+    },
+    {
+      "t": "2026-12-23T13:55:56.408Z",
+      "note": "p291, p293, p295 built from TRACED pieces: ten brow teardrops, four lower plates, a ledge with three lumps, eight ribs under the eye drawn as soft rolls with creases (tiles from the pebbles brush read as blocks), folds behind the eye laid as form with tiny scales over them. p295 goes to four fresh judges; p291 and p293 not judged."
+    },
+    {
+      "t": "2026-12-23T13:56:49.379Z",
+      "note": "p295 judged by four fresh judges (form detail finish, ours vs reference): J104 6 6.5 5.5 vs 8 7.5 7.5 (out); J105 7 7 6 vs 8 7.5 7.5 (in); J106 6.5 6.5 5.5 vs 8.5 8 8 (out); J107 7.5 8 7 vs 7.5 7 6.5 (in, ours ahead). Average gap 1.25 / 0.5 / 1.4, two of four inside: NOT MET. Both misses had ours shown first, both hits second, as before. Named by all: folds behind the eye bare and melted (scales laid too coarse for the mesh there), forehead studs run together into one mass, great horn collar doubled and gouged, even horn grooves, crumbs between brow plates."
+    },
+    {
+      "t": "2026-12-23T14:02:40.603Z",
+      "note": "p299 judged by four fresh judges (form detail finish, ours vs reference): J108 6.5 7 5.5 vs 8.5 8 8 (out); J109 7 7.5 6.5 vs 8 7.5 7.5 (in); J110 6.5 7 6 vs 8.5 8 8 (out); J111 8 8 8 vs 6 6 5 (in, ours ahead). Average gap 0.75 / 0 / 0.6, two of four inside, three needed: NOT MET. p297 built, not judged (black gap at a horn root). Shown first ours has never been inside since p248; shown second it nearly always is, so the average over both orders is the figure to trust, and one judge well ahead pulls it. Named by all: bare patch behind the brow, torn root of the lower cheek horn, cheek scales fading."
+    },
+    {
+      "t": "2026-12-23T14:16:54.207Z",
+      "note": "TOOL FAULT found from a black pit round one horn of p301 (plan point 5), reproduced outside the app and in a small test: a rooted horn fatter than, or nearly as fat as, the limb it stands on was sewn by a ring of 10 points instead of about 200, or not sewn at all and no word said. Two of the dragon's eleven horns were hit; on a thin limb the stroke refused with 'the stroke tore the surface'. Cause: the search for the buried part of the horn began at its foot and stopped where the foot came out of the skin. Now it keeps what is joined to the tip. Test SculptRootTests, red then green. p301 not judged."
+    },
+    {
+      "t": "2026-12-23T14:31:32.327Z",
+      "note": "p302 (p300's sculpt with the horn fix) judged by four fresh judges (form detail finish, ours vs reference): J116 6.5 7 6 vs 8.5 8 8 (out); J117 7 7 6.5 vs 8 7.5 7.5 (in); J118 6 6.5 5.5 vs 8.5 8 8 (out); J119 8 8 7.5 vs 6 5.5 4.5 (in, ours well ahead). Average gap 0.9 / 0.1 / 0.6, two of four inside, three needed: NOT MET. Left, named by all four: smooth machined collars on the great and the back horn, even straight horn grooves, scales of one size on the cheek, the peg row under the eye stops short."
+    },
+    {
+      "t": "2026-12-23T15:09:36.680Z",
+      "note": "WHERE THIS STRETCH ENDS (2026-12-23). LANDED: 315a1b3bd light reaches cracks between small forms; f218fb30e fat horns sewn into the skin all round (SculptRootTests); c9d91282b skill: trace each big plate, ribs as rolls, detail a tenth of a scale. Full suite green before each commit (one run in between failed on the known loaded-run light flake, logged on the CI task, green on the next full run). By-hand sculpt walk ok, exit 0. STUDY A PATCH: best is p302 (sculpt p300.mjs), reference beside ours, dramatic light p302-patch and even light p302-even, both in queue/reels/private/dragon-progress/keep with every script needed to go on. Bar NOT met: average gap to the professional 0.9 form, 0.1 detail, 0.6 finish over four judges, but two of four inside 1.5 where three are needed; ours shown first has not passed once since p248. WHAT THE USER CAN DO: look at p302 and say whether it resembles the reference; that is the other half of the bar. NEXT, in order: 1 collars of the great and back horn (smooth rings, all four judges): skin that wrinkles and climbs unevenly; 2 horn grooves that vary and cross growth rings; 3 cheek scales graded in size; 4 the rib row under the eye carried round the socket; judge again under the same rule; 5 after the user agrees, spread to the rest of head A, then the owed list: blueprints, outline overlap and landmarks, three recorded attempts, second subject judged, speed numbers, films, our own dragon B, audit."
+    },
+    {
+      "t": "2026-12-23T15:09:36.789Z",
+      "note": "Bar not met yet. Best patch p302: average gap 0.9 / 0.1 / 0.6 to the professional, two of four judges inside where three are needed; waiting on the user's eye too. Next: horn collars, horn grooves, cheek scale sizes, ribs round the socket."
     }
   ],
   "started": "2026-12-22T16:30:01.646Z"
