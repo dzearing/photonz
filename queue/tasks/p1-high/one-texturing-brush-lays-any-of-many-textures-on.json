@@ -1,0 +1,33 @@
+{
+  "id": "one-texturing-brush-lays-any-of-many-textures-on",
+  "title": "One Texturing brush lays any of many textures on a sculpt, picked from pictures",
+  "goal": "Someone sculpting picks one tool called Texturing, chooses from a good number of interesting textures shown as pictures, and brushes the one they like onto the model. Scales is one of the textures, not the name of a tool.",
+  "epic": "modeler-3d",
+  "priority": "p1-high",
+  "seq": 55,
+  "status": "pending",
+  "release": "next",
+  "area": "app",
+  "created": "2026-12-24T00:32:46.649Z",
+  "updated": "2026-12-24T00:32:46.652Z",
+  "deps": [],
+  "blockedBy": [],
+  "notes": "User, 2026-12-23: 'i don't like that the tool is called scales. It should be called texturing and you should be able to apply a number of interesting textures'.\nToday: SculptTool has scales, pebbles, wrinkles, grain; SculptGroup.skin holds them (SculptDesk.swift).\nRuns after sculpt-organic-forms, which was adding SculptTexture (a layer or file pressed through a brush) when this was filed. Its comment says no picture is kept in the app; the user now asks for a number to choose from. Suggestion, not a rule: make the ready ones by general procedural techniques rather than stored pictures.\nIts Texture setting on other brushes and a tool called Texturing could confuse people: settle how the two relate in the mock.\nThe viewport's Textured display is a different thing with a similar name; check the two are not mixed up in labels.\nThe candidate list is mine, not the user's.",
+  "acceptance": [
+    "There is one tool named Texturing. Scales, Pebbles, Wrinkles and Grain are no longer separate brushes or a group named Skin: they are textures inside it, and each still does all it does today (follows the stroke, goes round horns, keeps its size, width, vary and over settings).",
+    "The texture is picked from a gallery of pictures, each the real mark it makes on a surface, with its name. Changing it takes one click once the gallery is open, and the tool shows which one is in hand.",
+    "The set covers clearly different surfaces, not variations of scales. Candidates to choose from: skin pores, cracked mud, bark, stone, feathers, fur, woven cloth, knit, leather, rust, hammered metal, coral, brick. The audit says which were kept and why, and any that does not read as what it is named to someone who was not told is redone or dropped.",
+    "A picture of the person's own (a layer or a file) is chosen in the same gallery, using the picture on a brush built in sculpt-organic-forms, so there is one place for textures and not two.",
+    "Size, depth and variety are set the same way for every texture; settings only one texture has appear only with it.",
+    "The layout is drawn in the modeler mock first. The tool bar gains no buttons.",
+    "The letter that picked Scales picks Texturing. Agent steps and saved sculpts that name scales, pebbles, wrinkles or grain still work, and an agent can lay every texture by name.",
+    "Every texture keeps up with the hand on the two million triangle sculpt, inside the limits of Scripts/perf/sculpt-bench.sh.",
+    "Unit tests cover the textures, their names and the old names. An audit with full size pictures of every texture on a rounded form and a short recording is under queue/audits/ and on the Reels page."
+  ],
+  "log": [
+    {
+      "t": "2026-12-24T00:32:46.651Z",
+      "note": "created (user)"
+    }
+  ]
+}
