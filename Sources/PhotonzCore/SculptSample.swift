@@ -5,7 +5,7 @@ import Foundation
 // The brush chooser shows every sculpting tool by a mark it made: the tool
 // itself, at its own settings, on a ball of clay. Nothing here is drawn by
 // hand, so a brush that is retuned shows its new mark the next time the app
-// opens.
+// opens. The textures are shown the same way, each laid over the ball.
 
 public enum SculptSample {
     /// The tools shown, in the chooser's order.
@@ -33,6 +33,51 @@ public enum SculptSample {
             SculptEyepiece(target: Vec3(0, 0.06, 0), height: 1.04)
         }
         return mesh.picture(eye, width: width, height: height)
+    }
+
+    /// How `texture` is shown: the ball covered with it, or with the person's
+    /// own picture pressed whole into its middle.
+    public static func picture(_ texture: SculptTextureChoice, width: Int, height: Int, coarse: Double = 1) -> SculptPicture? {
+        guard let ball, let mesh = try? covered(texture, ball, coarse: coarse) else { return nil }
+        return mesh.picture(SculptEyepiece(target: Vec3(0, 0.02, 0), height: 1.12), width: width, height: height)
+    }
+
+    /// The ball with `texture` laid over the side that is seen.
+    private static func covered(_ texture: SculptTextureChoice, _ ball: SculptMesh, coarse: Double) throws -> SculptMesh {
+        var desk = SculptDesk()
+        desk.take(.texturing)
+        desk.texture = texture
+        desk.mirror = false
+        desk.settings.size = 100
+        // Columns of stitches stay straight in one wide pass.
+        let isOne = texture.kind == .knit, radius = isOne ? 0.95 : 0.4
+        func laid(_ paths: [[Vec3]], _ radius: Double) -> SculptStroke? {
+            var s = desk.stroke(metresPerPoint: radius / 50, detail: 0.05)
+            s?.path = paths[0]
+            s?.more = Array(paths.dropFirst())
+            s?.through = Vec3(0, 0, -1)
+            s?.shape.seed = 3
+            return s
+        }
+        guard let kind = texture.kind else {
+            // One press is the whole picture, upright.
+            guard var s = laid([[Vec3(0, 0.02, 0)]], 0.64) else { return ball }
+            s.detail = 0.014 * coarse
+            return try ball.stroked(s, detail: 0.05)
+        }
+        desk.settings.strength = 0.75
+        desk.settings[.size] = kind.shownSize / (2 * radius)
+        let at = isOne ? [0] : [-0.44, 0, 0.44], ends = kind.grows
+        let rows: [[Vec3]] = at.map { a in
+            switch ends {
+            case .across: [Vec3(-0.85, a, 0), Vec3(0, a, 0), Vec3(0.85, a, 0)]
+            case .up: [Vec3(a * 1.5, -0.7, 0), Vec3(a * 1.5, 0, 0), Vec3(a * 1.5, 0.7, 0)]
+            case .down: [Vec3(a * 1.5, 0.7, 0), Vec3(a * 1.5, 0, 0), Vec3(a * 1.5, -0.7, 0)]
+            }
+        }
+        guard var s = laid(rows, radius) else { return ball }
+        s.detail = (s.detail ?? 0.02) * coarse
+        return try ball.stroked(s, detail: 0.05)
     }
 
     /// The ball with the tool's mark on it.
@@ -154,14 +199,7 @@ public enum SculptSample {
             let ground = try SculptSkeleton(balls: [SculptBall(center: .zero, radius: 1, parent: nil), SculptBall(center: eye.center, radius: 0.32, parent: 0)],
                                             mirror: false).skin(detail: 0.05)
             return try lay([s], on: ground)
-        case .scales, .pebbles, .wrinkles, .grain:
-            guard var s = stroke(tool, line((-0.7, -0.3), (0.7, -0.3)), 0.34, strength: 0.9) else { return ball }
-            s.more = [line((-0.7, 0.06), (0.7, 0.06)), line((-0.7, 0.42), (0.7, 0.42))].map { $0.map { Vec3($0.0, $0.1, 0) } }
-            s.shape.size = tool == .wrinkles ? 0.22 : tool == .grain ? 0.07 : 0.2
-            s.shape.seed = 3
-            s.detail = nil
-            s.detail = s.target(detail: tool == .grain ? 0.014 : nil) * coarse
-            return try lay([s])
+        case .texturing: return try covered(.made(.scales), ball, coarse: coarse)
         case .regions:
             // Two areas side by side, each its own.
             var one = stroke(tool, wave(0.3, 0.05), 0.24), two = stroke(tool, wave(-0.2, 0.05), 0.24)
@@ -201,6 +239,34 @@ public enum SculptSample {
             let seen: [Vec3] = path.map { Vec3($0.0, $0.1, 0) }
             let cut = SculptCut(path: seen, through: Vec3(0, 0, -1), closed: closed, away: closed ? nil : Vec3(0, 0.95, 0))
             return try ball.sliced(cut, detail: 0.05)
+        }
+    }
+}
+
+extension SculptTextureKind {
+    /// Which way a stroke of it goes in its picture.
+    enum Grows { case across, up, down }
+
+    var grows: Grows {
+        switch self {
+        case .bark, .knit: .up
+        case .fur, .feathers: .down
+        default: .across
+        }
+    }
+
+    /// How long one is in its picture, on a ball a metre in radius: enough
+    /// of them to be a surface, each big enough to be told.
+    var shownSize: Double {
+        switch self {
+        case .grain: 0.07
+        case .pores: 0.13
+        case .cloth: 0.15
+        case .hammered: 0.17
+        case .scales, .pebbles, .wrinkles, .bark, .knit: 0.2
+        case .rock, .coral: 0.23
+        case .mud, .brick: 0.27
+        case .feathers, .fur: 0.38
         }
     }
 }

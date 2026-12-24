@@ -130,6 +130,8 @@ extension VideoKit {
         /// A picture in front of the value in its own colours, round: the lit
         /// ball a finish is shown as (`FinishPickerRow`).
         var leadPicture: NSImage?
+        /// That picture as a small tile instead: a sculpting texture.
+        var leadIsTile = false
         /// The chevron at the end. Down for a list; right for a field that
         /// takes you somewhere, as the variants mock's main-component field does.
         var chevron = "chevron.down"
@@ -224,8 +226,8 @@ extension VideoKit {
                     }
                     if let leadPicture {
                         Image(nsImage: leadPicture).resizable().interpolation(.high)
-                            .frame(width: 14, height: 14)
-                            .clipShape(.circle)
+                            .frame(width: leadIsTile ? 20 : 14, height: leadIsTile ? 15 : 14)
+                            .clipShape(leadIsTile ? AnyShape(RoundedRectangle(cornerRadius: 3)) : AnyShape(Circle()))
                     }
                     if let leadImage {
                         Image(nsImage: leadImage)

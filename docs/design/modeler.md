@@ -619,6 +619,21 @@ renderer and the modelling view take it with no code of their own.
   - It touches only the desk, never the body, so there is nothing to undo.
     `ModelerSculpting.keyWhileSetting` takes every key until the button is up:
     with ⌃ held, Escape would not reach the sculpting keys.
+- **Texturing** (2026-12-24): one brush lays every texture. `SculptTextureKind`
+  is the list (names, sizes, how each is woven), `SculptTextureHeights` the
+  height of each, `SculptHide` seats and raises them. The gallery is
+  `SculptTextureGallery.swift`: `SculptGallery` opens from Brushes, the bar and
+  the Texture row; its pictures are laid by the brush itself (`SculptSample`).
+  - To add one: a case in `SculptTextureKind`, its `Weave`, its height. The
+    schema, the gallery, the tests and `sculpt-bench.sh` go through all cases.
+  - Scales, pebbles, wrinkles and grain were brushes and stay `SculptBrush`
+    cases, so old steps and command names work; they lay the same skin.
+  - Courses (brick, knit, cloth: `Weave.isRegular`) follow a heading kept for
+    each mirrored side. One heading for both sent the far side askew.
+  - A picture of the person's own is laid as `.draw` through `SculptTexture`,
+    its strength times its share of the ring, so it is as deep for its size.
+  - `SculptTextureKind` may not name anything in `SculptDesk`: the bench
+    compiles the brushes without it.
 - **Masks** (`SculptMask.swift`, slice 6): a number a point (`SculptMesh.mask`,
   0 to 255), heeded in the one place points are moved
   (`SculptEditMesh.move`), so every brush there is or will be leaves a masked

@@ -1320,10 +1320,10 @@ public enum AppCommandTable {
             // Sculpting (`SculptDesk.swift`): the balls or a brush taken up,
             // the balls put down for a brush, and everything made one skin.
             make(.modelerBrush, "Brush", "Model > Sculpt", .edit, needs: modelingView,
-                 options: [.init("brush", .choice(SculptTool.allCases.map(\.rawValue)),
-                                 "What to take up: balls draws a skeleton, the rest are brushes. To make strokes without a pointer, use model_solid's stroke.",
+                 options: [.init("brush", .choice(SculptTool.names),
+                                 "What to take up: balls draws a skeleton, the rest are brushes; a texture's name takes up Texturing with it in hand. To make strokes without a pointer, use model_solid's stroke.",
                                  required: true)],
-                 also: SculptTool.allCases.map(\.title) + ["Sculpting Brush", "Clay Brush", "Clay Buildup", "Clay Tubes", "Dam Standard", "Move Topological", "Snake Hook", "Mallet", "ZSpheres", "Skeleton"]),
+                 also: SculptTool.allCases.map(\.title) + SculptTextureKind.allCases.flatMap { [$0.title] + $0.also } + ["Texture Brush", "Alpha", "Sculpting Brush", "Clay Brush", "Clay Buildup", "Clay Tubes", "Dam Standard", "Move Topological", "Snake Hook", "Mallet", "ZSpheres", "Skeleton"]),
             make(.modelerMakeSkin, "Make Skin", "Model > Sculpt", .edit, needs: "balls drawn with the Balls tool",
                  also: ["Skin the Balls", "Adaptive Skin"]),
             make(.modelerRemesh, "Remesh", "Model > Sculpt", .edit, needs: "something solid in the part being worked on",

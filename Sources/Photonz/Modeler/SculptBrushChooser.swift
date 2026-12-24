@@ -11,43 +11,68 @@ import SwiftUI
 
 // MARK: - The pictures
 
-/// Every brush's picture, laid by the brush itself (`SculptSample`) off the
-/// main thread when sculpting starts, and kept: about two seconds of one
-/// core, shared out, and two megabytes.
+/// Every brush's picture, and every texture's, laid by the brush itself
+/// (`SculptSample`) off the main thread when sculpting starts, and kept:
+/// about seven seconds of one core, shared out, and three megabytes.
 @MainActor
 @Observable
 final class SculptSamples {
     static let shared = SculptSamples()
     /// How big one is in the chooser, points.
     nonisolated static let size = CGSize(width: 78, height: 52)
+    /// How big a texture is in the gallery, points.
+    nonisolated static let textureSize = CGSize(width: 96, height: 72)
 
     private(set) var pictures: [SculptTool: CGImage] = [:]
+    private(set) var textures: [SculptTextureKind: CGImage] = [:]
     @ObservationIgnored private var isStarted = false
+    private enum Shown { case tool(SculptTool), texture(SculptTextureKind) }
+    /// Those not begun yet, the next first.
+    @ObservationIgnored private var waiting: [Shown] = []
+
+    /// The textures are being looked at: they come before the brushes.
+    func startTextures() {
+        start()
+        waiting = waiting.filter { if case .texture = $0 { true } else { false } } + waiting.filter { if case .tool = $0 { true } else { false } }
+    }
 
     /// Begins them, the ones looked at first soonest.
     func start() {
         guard !isStarted else { return }
         isStarted = true
+        // Texturing's own is the texture in hand's.
+        waiting = SculptSample.tools.filter { $0 != .texturing }.map(Shown.tool) + SculptTextureKind.allCases.map(Shown.texture)
         Task(priority: .userInitiated) {
-            await withTaskGroup(of: (SculptTool, CGImage?).self) { group in
-                var waiting = SculptSample.tools[...]
-                func next() {
-                    guard let tool = waiting.popFirst() else { return }
-                    group.addTask { (tool, Self.made(tool)) }
+            await withTaskGroup(of: (Shown, CGImage?).self) { group in
+                @MainActor func next() {
+                    guard !waiting.isEmpty else { return }
+                    let one = waiting.removeFirst()
+                    group.addTask {
+                        switch one {
+                        case .tool(let tool): (one, Self.image(SculptSample.picture(tool, width: Int(Self.size.width) * 2, height: Int(Self.size.height) * 2)))
+                        case .texture(let kind): (one, Self.made(.made(kind)))
+                        }
+                    }
                 }
                 // Three at once: a hand may already be sculpting.
                 for _ in 0..<3 { next() }
-                for await (tool, picture) in group {
-                    pictures[tool] = picture
+                for await (one, picture) in group {
+                    switch one {
+                    case .tool(let tool): pictures[tool] = picture
+                    case .texture(let kind): textures[kind] = picture
+                    }
                     next()
                 }
             }
         }
     }
 
-    private nonisolated static func made(_ tool: SculptTool) -> CGImage? {
-        guard let p = SculptSample.picture(tool, width: Int(size.width) * 2, height: Int(size.height) * 2),
-              let data = CGDataProvider(data: Data(p.bytes) as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+    nonisolated static func made(_ texture: SculptTextureChoice) -> CGImage? {
+        image(SculptSample.picture(texture, width: Int(textureSize.width) * 2, height: Int(textureSize.height) * 2))
+    }
+
+    private nonisolated static func image(_ picture: SculptPicture?) -> CGImage? {
+        guard let p = picture, let data = CGDataProvider(data: Data(p.bytes) as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         return CGImage(width: p.width, height: p.height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: p.width * 4, space: space,
                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue), provider: data,
                        decode: nil, shouldInterpolate: true, intent: .defaultIntent)
@@ -82,10 +107,13 @@ final class SculptChooser {
         }
     }
 
-    func take(_ tool: SculptTool) {
+    /// `showing`: Texturing picked by its picture shows its textures next, in
+    /// the same place.
+    func take(_ tool: SculptTool, showing: Bool = false) {
         guard let sculpting else { return }
         set(open: false, for: sculpting)
         sculpting.take(tool)
+        if showing, tool == .texturing { sculpting.gallery.open(at: .brushes, for: sculpting) }
     }
 
     /// True when the open chooser had a use for the key. A key reaches it two
@@ -101,7 +129,7 @@ final class SculptChooser {
         case .arrow(let arrow):
             let from = all.firstIndex(of: highlight ?? sculpting.desk.tool)
             if let to = BrushLibrary.step(from: from, arrow, count: all.count, columns: SculptGroup.chooserColumns) { highlight = all[to] }
-        case .pick: if let highlight { take(highlight) } else { set(open: false, for: sculpting) }
+        case .pick: if let highlight { take(highlight, showing: true) } else { set(open: false, for: sculpting) }
         case .close: set(open: false, for: sculpting)
         case nil:
             guard let letter, let tool = SculptTool.tool(forLetter: letter) else { return false }
@@ -118,7 +146,10 @@ struct SculptBrushesButton: View {
     let sculpting: ModelerSculpting
 
     private var isOpen: Binding<Bool> {
-        Binding(get: { sculpting.chooser.isOpen }, set: { sculpting.chooser.set(open: $0, for: sculpting) })
+        Binding(get: { sculpting.chooser.isOpen || sculpting.gallery.place == .brushes }, set: { open in
+            sculpting.chooser.set(open: open, for: sculpting)
+            if !open { sculpting.gallery.close(.brushes) }
+        })
     }
 
     var body: some View {
@@ -138,23 +169,38 @@ struct SculptBrushesButton: View {
         .toolTip("Brushes", detail: "Every brush, by the mark it makes", fallback: "Every brush, by the mark it makes")
         .accessibilityLabel("Brushes")
         .playtestControl("Brushes", detail: "Modeler tool bar")
-        .popover(isPresented: isOpen, arrowEdge: .top) { SculptBrushGrid(sculpting: sculpting) }
+        .popover(isPresented: isOpen, arrowEdge: .top) {
+            if sculpting.gallery.place == .brushes { SculptTextureGrid(sculpting: sculpting) } else { SculptBrushGrid(sculpting: sculpting) }
+        }
         .onDisappear { isOpen.wrappedValue = false }
     }
 }
 
-/// One of the brushes last used, or the balls: a click takes it up.
+/// One of the brushes last used, or the balls: a click takes it up. A click
+/// on Texturing in hand opens its textures.
 struct SculptToolButton: View {
     let tool: SculptTool
     let sculpting: ModelerSculpting
     let namespace: Namespace.ID
 
+    private var isInHand: Bool { sculpting.desk.tool == tool }
+
     var body: some View {
-        Button { sculpting.take(tool) } label: { SculptMarkShape(tool: tool).glyph }
-            .buttonStyle(.tool(isActive: sculpting.desk.tool == tool, in: namespace))
-            .toolTip(tool.title, key: tool.keyName, detail: tool.hint, fallback: "\(tool.title). \(tool.hint)")
+        // What it lays is part of what it is: "Texturing: Bark".
+        let texture = tool == .texturing ? sculpting.desk.texture.title : nil
+        let title = texture.map { "\(tool.title): \($0)" } ?? tool.title
+        let hint = tool == .texturing ? "\(isInHand ? "Click" : "Click twice") to change the texture\n" + tool.hint : tool.hint
+        Button {
+            if tool == .texturing, isInHand { sculpting.gallery.toggle(at: .tool, for: sculpting) } else { sculpting.take(tool) }
+        } label: { SculptMarkShape(tool: tool).glyph }
+            .buttonStyle(.tool(isActive: isInHand, in: namespace))
+            .toolTip(title, key: tool.keyName, detail: hint, fallback: "\(title). \(hint)")
             .accessibilityLabel(tool.title)
+            .accessibilityValue(texture ?? "")
             .playtestControl(tool.title, detail: "Modeler tool bar")
+            .popover(isPresented: tool == .texturing ? sculpting.gallery.binding(.tool, for: sculpting) : .constant(false), arrowEdge: .top) {
+                SculptTextureGrid(sculpting: sculpting)
+            }
     }
 }
 
@@ -178,8 +224,8 @@ private struct SculptBrushGrid: View {
                                 .accessibilityAddTraits(.isHeader)
                             HStack(alignment: .top, spacing: Self.gap) {
                                 ForEach(group.tools, id: \.self) { tool in
-                                    SculptBrushTile(tool: tool, isInHand: sculpting.desk.tool == tool,
-                                                    isReached: sculpting.chooser.highlight == tool) { sculpting.chooser.take(tool) }
+                                    SculptBrushTile(tool: tool, picture: tool == .texturing ? sculpting.gallery.picture(of: sculpting.desk.texture) : nil, isInHand: sculpting.desk.tool == tool,
+                                                    isReached: sculpting.chooser.highlight == tool) { sculpting.chooser.take(tool, showing: true) }
                                 }
                             }
                         }
@@ -195,9 +241,34 @@ private struct SculptBrushGrid: View {
 
 private struct SculptBrushTile: View {
     let tool: SculptTool
+    /// Texturing's: the texture it lays.
+    let picture: CGImage?
     let isInHand: Bool
     let isReached: Bool
     let action: () -> Void
+
+    var body: some View {
+        SculptTile(title: tool.title, key: tool.keyName, picture: picture ?? SculptSamples.shared.pictures[tool], size: SculptSamples.size,
+                   isInHand: isInHand, isReached: isReached, hint: tool.hint, place: "Sculpting brushes", action: action) {
+            SculptMarkShape(tool: tool).glyph
+        }
+    }
+}
+
+/// A brush or a texture by the mark it makes, its name under it.
+struct SculptTile<Waiting: View>: View {
+    let title: String
+    var key: String?
+    let picture: CGImage?
+    let size: CGSize
+    let isInHand: Bool
+    let isReached: Bool
+    let hint: String
+    /// The chooser it is in, for a walk.
+    let place: String
+    let action: () -> Void
+    /// Shown until the picture is there.
+    @ViewBuilder let waiting: Waiting
     @State private var hover = false
 
     var body: some View {
@@ -207,36 +278,38 @@ private struct SculptBrushTile: View {
                     // The view's own ground, light or dark: the clay reads
                     // against it either way.
                     Color(white: 0.16)
-                    if let picture = SculptSamples.shared.pictures[tool] {
-                        Image(decorative: picture, scale: 2).resizable().interpolation(.high)
+                    if let picture {
+                        Image(decorative: picture, scale: 2).resizable().interpolation(.high).scaledToFill()
+                            .frame(width: size.width, height: size.height)
                     } else {
-                        SculptMarkShape(tool: tool).glyph.foregroundStyle(.white.opacity(0.7))
+                        waiting.foregroundStyle(.white.opacity(0.7))
                     }
                 }
-                .frame(width: SculptSamples.size.width, height: SculptSamples.size.height)
+                .frame(width: size.width, height: size.height)
                 .clipShape(RoundedRectangle(cornerRadius: 7))
                 .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(border, lineWidth: isInHand || isReached ? 2 : 1))
                 HStack(spacing: 3) {
-                    Text(tool.title)
+                    Text(title)
                         .font(.system(size: 11, weight: isInHand ? .semibold : .regular))
                         .lineLimit(1)
+                        .truncationMode(.middle)
                         .minimumScaleFactor(0.8)
-                    if let key = tool.keyName {
+                    if let key {
                         Spacer(minLength: 0)
                         Text(key).font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary)
                     }
                 }
-                .frame(width: SculptSamples.size.width - 4, alignment: .leading)
+                .frame(width: size.width - 4, alignment: .leading)
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .playtestHover("Brush \(tool.title)") { hover = $0 }
-        .help(tool.hint)
-        .accessibilityLabel(tool.title)
-        .accessibilityHint(tool.detail)
+        .playtestHover("Brush \(title)") { hover = $0 }
+        .help(hint)
+        .accessibilityLabel(title)
+        .accessibilityHint(hint.split(separator: "\n").first.map(String.init) ?? "")
         .accessibilityAddTraits(isInHand ? .isSelected : [])
-        .playtestControl(tool.title, detail: "Sculpting brushes")
+        .playtestControl(title, detail: place)
     }
 
     private var border: AnyShapeStyle {

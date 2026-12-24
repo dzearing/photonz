@@ -2,6 +2,15 @@
 
 Append-only. Newest entry on top. One entry per working session: what changed, what's next, open questions.
 
+## 2026-12-24: one Texturing brush lays fifteen textures (go loop)
+
+- Scales, Pebbles, Wrinkles and Grain are no longer brushes: Texturing (E) lays them and Pores, Feathers, Fur, Bark, Coral, Rock, Cracked Mud, Brick, Hammered, Woven Cloth and Knit, picked from a gallery of real marks. The person's own layers and files are in the same gallery; the Texture row left the other brushes. Depth, Texture Size and Variety are on all of them. Old names still work for agents.
+- Drawn in the modeler mock first. A fresh judge named all fifteen unlabelled balls right on the first answer; a fresh agent made a stump in bark and a knitted beanie from the skill alone.
+- Perf: on 2.1 million triangles 95% of moves are 3.7 to 14.5 ms (limit 16.7), slowest 26.6 (limit 33). The 2D composite path is not touched.
+- Fixed on the way: courses on the mirrored side were steered by the unmirrored hand and ran 80 degrees off.
+- Gotcha: editing a source while `Scripts/build-app.sh` compiles throws the whole build away. The full test run took 16.6 minutes today, `SculptTextureTests.noSpurRolled` last to finish.
+- Open: an agent's `model_solid` into an empty solid does not show in an open modelling view until it is reopened; logged on the task. Audit: `queue/audits/2026-12-24-texturing.json`.
+
 ## 2026-12-23: brush size and strength with one quick drag (go loop)
 
 - While sculpting, Control Option and a drag set the brush in hand: sideways its size, up and down its strength. The ring stays where the drag began, filled to its strength, with both values beside it. Escape puts the old ones back; nothing is added to undo. `SculptBrushDrag` (PhotonzCore, tested) decides direction, limits and mapping; `ModelerSculpting.beginSetting` is the hand's side.

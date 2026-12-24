@@ -64,14 +64,13 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
     /// Pulls the surface out along the path, a horn or a limb, adding
     /// triangles as it stretches.
     case snakeHook
-    /// Covers the area with overlapping scales, their free ends the way the
-    /// stroke goes (`SculptHide.swift`).
+    /// Covers the area with a texture (`SculptTextureKind`, laid by
+    /// `SculptHide`): scales, bark, cloth and more.
+    case texturing
+    /// Four of the textures by the names they had as brushes of their own.
     case scales
-    /// Covers it with rounded plates parted by grooves, like lizard skin.
     case pebbles
-    /// Covers it with folds that run along the stroke.
     case wrinkles
-    /// Roughens it with fine uneven grain.
     case grain
     /// Grows one tapered horn along the path, out of the skin
     /// (`SculptGrowth.swift`).
@@ -102,7 +101,7 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
         switch self {
         case .clayLayers, .clayStrips, .chisel, .polish, .trim, .rake, .groove, .mask, .region: .flat
         // Fading over its outer half, so an area of skin ends softly.
-        case .scales, .pebbles, .wrinkles, .grain: .smooth
+        case .texturing, .scales, .pebbles, .wrinkles, .grain: .smooth
         case .draw, .clay, .inflate, .smooth, .flatten, .pinch, .crease, .grab, .grabConnected, .snakeHook, .horn, .spikes, .opening: .smooth
         }
     }
@@ -117,8 +116,8 @@ public enum SculptBrush: String, CaseIterable, Codable, Sendable {
         case .draw, .clay, .inflate, .smooth, .flatten, .polish, .trim, .pinch, .grab, .grabConnected, .snakeHook, .mask, .horn, .spikes, .opening: 8
         // Its edge has no soft side to hide the triangles' own.
         case .region: 24
-        // Skin is as fine as its scales are, whatever the brush (`SculptHide`).
-        case .scales, .pebbles, .wrinkles, .grain: 8
+        // A texture is as fine as what it is made of, whatever the brush.
+        case .texturing, .scales, .pebbles, .wrinkles, .grain: 8
         }
     }
 }
@@ -161,7 +160,9 @@ public struct SculptSymmetry: OptionSet, Hashable, Codable, Sendable {
 
 /// What the brushes that lay skin and grow pieces are told besides.
 public struct SculptShape: Hashable, Codable, Sendable {
-    /// How long one scale, pebble or fold is, metres.
+    /// Texturing: which one; nil scales.
+    public var kind: SculptTextureKind?
+    /// How long one scale, pebble, fold or brick is, metres.
     public var size: Double?
     /// How long a spike is, metres.
     public var length: Double?
@@ -314,10 +315,10 @@ extension SculptStroke {
     /// The triangle size it works at on a sculpt of `detail`.
     func target(detail: Double?) -> Double {
         if let own = self.detail { return own }
-        if brush.isSkin {
+        if let texturing {
             let least = shape.along?.min() ?? 1
             if isRow { return min(detail ?? .infinity, (path.count == 1 ? radius * 2 : min(skinSize * max(least, 0.05), radius * 2)) / SculptHide.rowFineness) }
-            return min(detail ?? .infinity, skinSize * max(least, 0.05) / SculptHide.fineness(brush))
+            return min(detail ?? .infinity, skinSize * max(least, 0.05) / texturing.weave().fineness)
         }
         if brush.grows { return min(detail ?? .infinity, radius / 5) }
         return min(detail ?? .infinity, radius / (brush == .region ? brush.fineness : brush.fineness / 2), textureTarget ?? .infinity)
@@ -396,12 +397,12 @@ extension SculptStroke {
     /// plates, or with one touch one round plate, and not an area. A plate
     /// told to be wider than long stands that much taller across the row.
     var isRow: Bool {
-        guard brush == .pebbles, more.isEmpty else { return false }
+        guard texturing == .pebbles, more.isEmpty else { return false }
         return path.count == 1 || radius * 2 <= skinSize * (shape.along?.min() ?? 1) * 1.6 * max(1, shape.wide ?? 1)
     }
 
     /// How long one scale is.
-    var skinSize: Double { shape.size ?? SculptHide.size(brush, radius: radius) }
+    var skinSize: Double { shape.size ?? (texturing ?? .scales).size(radius: radius) }
 }
 
 extension SculptEditMesh {
@@ -637,7 +638,7 @@ struct SculptBrushRun {
         switch stroke.brush {
         case .snakeHook: radius * 0.1
         case .chisel: radius * 1.15
-        case .scales, .pebbles, .wrinkles, .grain: radius * 0.4
+        case .texturing, .scales, .pebbles, .wrinkles, .grain: radius * 0.4
         case .horn: radius * 0.35
         case .spikes: gap / 4
         default: radius * 0.2
@@ -821,7 +822,7 @@ struct SculptBrushRun {
                 d = n * (-sign * 0.75 * radius * w * fall * fall * share) + gather(toCentre, w * share * 0.6)
             case .clayLayers, .clayStrips, .groove, .chisel, .rake, .polish, .trim:
                 d = blade(at: pos, frames[f], height: height, share: share, strength: w0) * (prints.isEmpty ? 1 : prints[i])
-            case .grab, .grabConnected, .snakeHook, .mask, .region, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes, .opening:
+            case .grab, .grabConnected, .snakeHook, .mask, .region, .texturing, .scales, .pebbles, .wrinkles, .grain, .horn, .spikes, .opening:
                 break
             }
             if stroke.brush == .polish, let mid = r.neighbourMean(p) { d += (mid - pos) * min(1, w * share * 4) }

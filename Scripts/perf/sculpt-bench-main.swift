@@ -60,13 +60,25 @@ func live() throws -> [String] {
     func ray(_ x: Double, _ y: Double) -> ModelerRay { ModelerRay(origin: Vec3(x, y, 2), direction: Vec3(0, 0, -1)) }
     if let held { limit("a hover's ray", ms { for k in 0..<50 { _ = held.hit(ray(-0.1 + 0.004 * Double(k), 0.4)) } } / 50, 1) }
     // The sizes brushes start at, the view fitted to a head.
-    let brushes: [(SculptBrush, Double)] = [(.smooth, 0.017), (.draw, 0.0085), (.clayLayers, 0.01275), (.inflate, 0.0085), (.crease, 0.0077),
-                                            (.grab, 0.0234), (.scales, 0.02125), (.pebbles, 0.02125), (.wrinkles, 0.02125), (.grain, 0.02125)]
-    for (b, r) in brushes {
+    let plain: [(SculptBrush, Double)] = [(.smooth, 0.017), (.draw, 0.0085), (.clayLayers, 0.01275), (.inflate, 0.0085), (.crease, 0.0077), (.grab, 0.0234)]
+    // Every texture there is, and a person's own picture laid small.
+    let waves = (0..<128 * 128).map { i -> UInt8 in
+        let x = Double(i % 128) / 32 * .pi, y = Double(i / 128) / 32 * .pi
+        return UInt8(127 + 126 * sin(x) * sin(y))
+    }
+    let own = SculptTexture(name: "own", width: 128, height: 128, values: waves)
+    let only = CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("--") }
+    var brushes: [(name: String, brush: SculptBrush, radius: Double, kind: SculptTextureKind?)] = []
+    for (b, r) in plain { brushes.append((b.rawValue, b, r, nil)) }
+    for kind in SculptTextureKind.allCases { brushes.append((kind.rawValue, .texturing, 0.02125, kind)) }
+    brushes.append(("own picture", .draw, 0.02125, nil))
+    if !only.isEmpty { brushes.removeAll { !only.contains($0.name) } }
+    for (name, b, r, kind) in brushes {
         let live = SculptLive(mesh, detail: 0.004)
         var s = SculptStroke(brush: b, path: [], radius: r, strength: 0.5, symmetry: .x)
-        if b.isSkin { s.shape.size = SculptHide.size(b, radius: r) }
-        s.detail = b.isSkin ? s.target(detail: 0.004) : min(0.004, r / b.fineness)
+        s.shape.kind = kind
+        if name == "own picture" { (s.shape.texture, s.shape.textureSize, s.shape.vary, s.falloff) = (own, 0.25, 0.5, .flat); s.strength = 0.5 * 0.25 }
+        s.detail = b.isSkin ? s.target(detail: 0.004) : min(0.004, r / b.fineness, s.textureTarget ?? .infinity)
         guard let on = live.hit(ray(0.02, 0.36)) else { throw SculptError("missed") }
         try live.begin(s, at: on.point)
         var moves: [Double] = []
@@ -80,14 +92,14 @@ func live() throws -> [String] {
         }
         let lift = try ms { _ = try live.end(); _ = live.takeChanges() }
         moves.sort()
-        print("\(b.rawValue), \(String(format: "%.1f", r * 1_000)) mm: middle \(String(format: "%.1f", moves[30])) ms, \(live.triangleCount - mesh.triangles.count) triangles more")
-        limit("95% of its moves", moves[56], 16.7)
-        limit("its slowest move", moves[59], 33)
-        limit("letting go", lift, b.isSkin ? 300 : 50)
-        if b == .scales || b == .draw {
+        print("\(name), \(String(format: "%.1f", r * 1_000)) mm: middle \(String(format: "%.1f", moves[30])) ms, \(live.triangleCount - mesh.triangles.count) triangles more")
+        limit("\(name): 95% of its moves", moves[56], 16.7)
+        limit("\(name): its slowest move", moves[59], 33)
+        limit("\(name): letting go", lift, b.isSkin ? 300 : 50)
+        if b.isSkin || b == .draw {
             let q = live.mesh.quality
             print("  closed \(q.closed), smallest corner \(String(format: "%.1f", q.smallestAngle)) degrees")
-            if !q.closed { over.append("\(b.rawValue) left it open") }
+            if !q.closed { over.append("\(name) left it open") }
         }
     }
     // What there is to draw of it.

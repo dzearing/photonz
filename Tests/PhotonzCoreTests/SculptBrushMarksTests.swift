@@ -293,7 +293,7 @@ struct SculptBrushMarksTests {
     @Test("Shift and a letter steps through a letter's group, from the brush last used there")
     func groups() {
         var d = SculptDesk()
-        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Skin", "Mask", "Slice", "Stamp"])
+        #expect(SculptGroup.allCases.map(\.title) == ["Balls", "Build", "Move", "Carve", "Even", "Texture", "Mask", "Slice", "Stamp"])
         #expect(SculptGroup.build.tools == [.clayLayers, .clayStrips, .clay, .draw, .inflate, .horn, .spikes], "clay first")
         #expect(d.worn(by: .build) == .clayLayers && d.worn(by: .carve) == .crease)
         d.take(.clayStrips)
@@ -331,12 +331,12 @@ struct SculptBrushMarksTests {
         d.take(.clayLayers)
         d.take(.smooth)
         #expect(d.spots == [.clayLayers, .grab, .crease, .smooth], "one that is there moves nothing")
-        d.take(.scales)
-        #expect(d.spots == [.clayLayers, .grab, .scales, .smooth])
+        d.take(.texturing)
+        #expect(d.spots == [.clayLayers, .grab, .texturing, .smooth])
         d.take(.balls)
-        #expect(d.spots == [.clayLayers, .grab, .scales, .smooth], "the balls have a button of their own")
+        #expect(d.spots == [.clayLayers, .grab, .texturing, .smooth], "the balls have a button of their own")
         d.take(.clay)
-        #expect(d.spots == [.clayLayers, .clay, .scales, .smooth])
+        #expect(d.spots == [.clayLayers, .clay, .texturing, .smooth])
         #expect(d.spots.contains(d.tool), "what is in hand is always lit on the bar")
     }
 

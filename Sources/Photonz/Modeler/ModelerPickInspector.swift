@@ -286,28 +286,28 @@ struct ModelerPickInspector: View {
     private func brushRows(_ s: ModelerSculpting) -> some View {
         let set = s.desk.settings, tool = s.desk.tool
         if tool == .insert { insertRow(s) }
+        if tool == .texturing { SculptTextureRow(sculpting: s) }
         softNumber("Size", set.size.rounded(), suffix: "pt", step: 1, floor: SculptBrushSettings.sizes.lowerBound,
                    ceiling: SculptBrushSettings.sizes.upperBound, whole: true, shown: "\(Int(set.size.rounded()))", read: nil) { v in
             s.change { $0.settings.size = v }
         }
         .panelHelp("How wide on screen. Zoom in to work finer. \(SculptBrushDrag.keys) sets it on the model.")
         if tool != .insert, tool != .regions {
-            percent("Strength", set.strength) { v in s.change { $0.settings.strength = v } }
+            percent(tool.strengthTitle, set.strength) { v in s.change { $0.settings.strength = v } }
         }
-        if tool.takesTexture { textureRow(s) }
-        ForEach(SculptExtra.of(tool, textured: set.texture != nil), id: \.self) { extra in
-            let by: Double = extra.isPercent ? 100 : 1, shown = (set[extra, tool] * by).rounded()
+        ForEach(s.desk.extras, id: \.self) { extra in
+            let by: Double = extra.isPercent ? 100 : 1, shown = (set[extra] * by).rounded(), range = extra.range(s.desk.texture)
             if extra.isSwitch {
                 let isOn = shown > 0
                 VideoKit.DropdownRow(label: extra.title(for: tool), value: isOn ? "On" : "Off", choices: [
-                    .item("Off", isOn: !isOn) { s.change { $0.settings[extra, tool] = 0 } },
-                    .item("On", isOn: isOn) { s.change { $0.settings[extra, tool] = 1 } },
+                    .item("Off", isOn: !isOn) { s.change { $0.settings[extra] = 0 } },
+                    .item("On", isOn: isOn) { s.change { $0.settings[extra] = 1 } },
                 ])
                 .panelReadout(isOn ? "On" : "Off")
-                .playtestField("Modeler Over Skin")
-            } else { softNumber(extra.title(for: tool), shown, suffix: extra.isPercent ? "%" : extra == .turn ? "\u{00B0}" : nil, step: 1, floor: extra.range.lowerBound * by,
-                       ceiling: extra.range.upperBound * by, whole: true, shown: "\(Int(shown))", read: nil) { v in
-                s.change { $0.settings[extra, tool] = v / by }
+                .playtestField("Modeler On Top")
+            } else { softNumber(extra.title(for: tool), shown, suffix: extra.isPercent ? "%" : extra == .turn ? "\u{00B0}" : nil, step: 1, floor: (range.lowerBound * by).rounded(),
+                       ceiling: range.upperBound * by, whole: true, shown: "\(Int(shown))", read: nil) { v in
+                s.change { $0.settings[extra] = v / by }
             } }
         }
         if tool != .insert, tool != .regions {
@@ -322,19 +322,6 @@ struct ModelerPickInspector: View {
             percent("Steady", s.desk.steady) { v in s.change { $0.steady = v } }
                 .panelHelp("Tows the brush on a line, for smooth curves.")
         }
-    }
-
-    /// The picture the brush presses through: a layer of this document or a
-    /// file.
-    private func textureRow(_ s: ModelerSculpting) -> some View {
-        let now = s.texture, layers = s.textureLayers
-        return VideoKit.DropdownRow(label: "Texture", value: now?.name ?? "None", choices:
-            [.item("None", isOn: now == nil) { s.setTexture(nil) }]
-                + (layers.isEmpty ? [] : [.divider] + layers.map { layer in .item(layer.name, isOn: now?.name == layer.name) { s.setTexture(layer: layer.id) } })
-                + [.divider, .item("Choose File\u{2026}") { s.chooseTexture() }])
-            .panelReadout(now?.name ?? "None")
-            .playtestField("Modeler Texture")
-            .panelHelp("The brush presses through this picture. White presses, black does not.")
     }
 
     /// The part a click puts on the surface.

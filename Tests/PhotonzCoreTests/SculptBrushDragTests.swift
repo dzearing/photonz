@@ -157,8 +157,8 @@ struct SculptBrushDragTests {
 
     @Test("Nothing else the brush is set to changes, and the start is kept for Escape")
     func rest() {
-        var set = SculptBrushSettings.standard(for: .scales)
-        set[.width, .scales] = 2.5
+        var set = SculptBrushSettings.standard(for: .texturing)
+        set[.width] = 2.5
         set.falloff = .flat
         var d = SculptBrushDrag(set, at: start)
         move(&d, from: start, to: CGPoint(x: 500, y: 300))

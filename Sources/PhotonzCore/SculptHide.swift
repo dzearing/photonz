@@ -1,12 +1,12 @@
 import Foundation
 
-// MARK: - Skin: scales, pebbles, wrinkles and grain
+// MARK: - Texturing: scales, bark, cloth and the rest
 //
-// Four brushes that cover an area with skin instead of leaving one mark.
-// Scales, pebbles and wrinkles are made of seats: places on the surface, each
+// The brush that covers an area with a surface instead of leaving one mark
+// (`SculptTextureKind`). Most are made of seats: places on the surface, each
 // with a way it faces and a way it points, grown outward from the first in
-// staggered rows the way a reptile's scales sit, so they follow the form and
-// never repeat a picture. Grain is noise.
+// rows the way a reptile's scales sit, so they follow the form and never
+// repeat a picture. Grain is noise.
 //
 // The surface is kept as it was under the stroke (`rest`), and how high each
 // point stands is worked out from the seats near it, so dabs that overlap do
@@ -18,7 +18,7 @@ extension SculptBrush {
     /// Covers an area with skin.
     public var isSkin: Bool {
         switch self {
-        case .scales, .pebbles, .wrinkles, .grain: true
+        case .texturing, .scales, .pebbles, .wrinkles, .grain: true
         default: false
         }
     }
@@ -47,12 +47,11 @@ struct SculptHide {
         var long: Float = 1
     }
 
-    let brush: SculptBrush
+    let kind: SculptTextureKind
+    private let weave: SculptTextureKind.Weave
     let depth: Float
     let vary: Float
     let seed: UInt32
-    /// How far apart they sit, along and across, in sizes.
-    let pitch: SIMD2<Float>
     /// How many times wider than usual a scale is: a belly's plates.
     let wide: Float
     private(set) var seats: [Seat] = []
@@ -66,6 +65,9 @@ struct SculptHide {
     private(set) var laid: [Int] = []
     /// Of a row, what lay under the brush itself.
     private var inside = Set<Int>()
+    /// The way the hand has been going lately, on each mirrored side, with
+    /// where it was last and how the newest course there runs.
+    private var headings: [(way: SIMD3<Float>, at: SIMD3<Float>, course: SIMD3<Float>?)] = []
     /// How long the triangles under it are: nothing it makes is narrower.
     private var step: Float = 0
     /// The edges of what it goes round, thinned for how big and which way
@@ -108,7 +110,7 @@ struct SculptHide {
     private let root: Float
 
     init(_ stroke: SculptStroke) {
-        brush = stroke.brush
+        kind = stroke.texturing ?? .scales
         vary = Float(stroke.shape.vary ?? 0.5)
         seed = UInt32(truncatingIfNeeded: stroke.shape.seed ?? 1)
         let sign: Float = stroke.invert ? -1 : 1
@@ -121,35 +123,12 @@ struct SculptHide {
         point = Float(max(0, min(1, stroke.shape.point ?? (lean == nil ? 0 : 1))))
         flutes = Float(stroke.shape.flutes ?? 0)
         root = Float(max(0, min(1, stroke.shape.root ?? SculptShape.root)))
-        switch stroke.brush {
-        case .scales: (depth, pitch) = (sign * 0.62 * Float(stroke.strength), SIMD2(0.6, 0.86 * wide))
-        case .pebbles: (depth, pitch) = (sign * 0.42 * Float(stroke.strength), SIMD2(0.87, wide))
-        case .wrinkles: (depth, pitch) = (sign * 0.6 * Float(stroke.strength), SIMD2(2.3, 0.62))
-        default: (depth, pitch) = (sign * 0.35 * Float(stroke.strength), SIMD2(1, 1))
-        }
-    }
-
-    /// How big one is when the stroke does not say.
-    static func size(_ brush: SculptBrush, radius: Double) -> Double {
-        switch brush {
-        case .grain: radius / 6
-        case .wrinkles: radius / 5
-        default: radius / 3
-        }
+        weave = kind.weave(wide: wide)
+        depth = sign * weave.depth * Float(stroke.strength)
     }
 
     /// How many triangles stand along one of a row, or across it.
     static let rowFineness = 22.0
-
-    /// How many triangles stand along one.
-    static func fineness(_ brush: SculptBrush) -> Double {
-        switch brush {
-        case .grain: 5
-        case .wrinkles: 9
-        case .pebbles: 12
-        default: 15
-        }
-    }
 
     /// How far past the brush one of a row reaches, in the brush's own radii:
     /// a stud's point and its skirt, and an outline that wanders out.
@@ -171,8 +150,9 @@ struct SculptHide {
                       falloff: SculptFalloff, size: Float, pressure: Float = 1, target: Float,
                       between: ((inout SculptEditMesh) -> Void)? = nil) {
         let radius = radius * over
-        let margin = radius + size * 1.6
+        let margin = radius + size * (kind == .scales || kind == .pebbles ? 1.6 : weave.margin)
         step = target
+        if weave.isRegular { head(spots.map { ($0.center, $0.along) }, afresh: radius * 3) }
         for (i, spot) in spots.enumerated() {
             if i > 0 { between?(&edit) }
             let near = edit.within(margin, of: spot.center, from: spot.seed)
@@ -237,7 +217,7 @@ struct SculptHide {
             // One of a row keeps its place and its size, and only sinks to
             // what it stands against.
             if crowds { findRims(edit, now, size: size) } else if row > 0, !isOver { findRims(edit, now, size: max(target * 3, row * 0.2) / Self.sinks) }
-            if brush != .grain { seat(now.filter { cover[$0] > 0.02 }, spot: spot, size: size) }
+            if kind.isSeated { seat(now.filter { cover[$0] > 0.02 }, spot: spot, side: i, size: size) }
             // What was lowered at the rim may rest a little out of reach:
             // left out, it would stay down as a slot along the brush's rim.
             if waits { continue }
@@ -265,7 +245,7 @@ struct SculptHide {
         laid = laid.filter { !edit.deadPoint[$0] }.sorted()
         raise(&edit, laid)
         // What is laid next goes round this. Grain lies over anything.
-        guard brush != .grain, !isOver else { return }
+        guard kind != .grain, !isOver else { return }
         func stands(_ p: Int) -> Float { sculptLength(edit.positions[p] - rest[p]) }
         let most = row > 0 ? laid.map(stands).max() ?? 0 : 0
         guard point > 0, row > 0, root > 0 else {
@@ -298,7 +278,7 @@ struct SculptHide {
 
     /// Whether these gather where they meet a horn or skin laid before:
     /// smaller toward its edge and drawn out along it.
-    private var crowds: Bool { (brush == .pebbles || brush == .scales) && row == 0 && !isOver }
+    private var crowds: Bool { (kind == .pebbles || kind == .scales) && row == 0 && !isOver }
 
     /// Notes the edge of what this goes round, near the brush.
     private mutating func findRims(_ edit: SculptEditMesh, _ points: [Int], size: Float) {
@@ -373,18 +353,31 @@ struct SculptHide {
 
     // MARK: Seating
 
-    private mutating func seat(_ points: [Int], spot: (center: SIMD3<Float>, seed: Int, along: SIMD3<Float>), size: Float) {
+    /// Follows the hand on each side; one put down `afresh` far from where it
+    /// was begins its courses anew.
+    private mutating func head(_ spots: [(at: SIMD3<Float>, along: SIMD3<Float>)], afresh: Float) {
+        if headings.count != spots.count { headings = spots.map { (.zero, $0.at, nil) } }
+        for (i, spot) in spots.enumerated() {
+            if sculptLength(headings[i].at - spot.at) > afresh { headings[i] = (.zero, spot.at, nil) }
+            headings[i].way = headings[i].way * 0.6 + spot.along * 0.4
+            headings[i].at = spot.at
+        }
+    }
+
+    private mutating func seat(_ points: [Int], spot: (center: SIMD3<Float>, seed: Int, along: SIMD3<Float>), side: Int, size: Float) {
         guard !points.isEmpty else { return }
         if row > 0 { return line(points, spot: spot, size: size) }
+        let heading = weave.isRegular ? headings[side].way : .zero, began = seats.count
+        defer { if weave.isRegular, seats.count > began { headings[side].course = seats[seats.count - 1].along } }
         let ground = SculptBins(points.map { rest[$0] }, cell: size * 0.5)
-        var taken = SculptBins([], cell: size * max(pitch.x, pitch.y) * 1.2)
+        var taken = SculptBins([], cell: size * max(weave.apart.x, weave.apart.y) * 1.2)
         for (i, s) in seats.enumerated() where sculptLength(s.at - spot.center) < size * 12 + sculptLength(rest[points[0]] - spot.center) + size * 4 {
             taken.add(i, at: s.at)
         }
         func isClear(_ q: SIMD3<Float>, _ s: Float, least: Float) -> Bool {
             !taken.any(near: q) { i in
                 let o = seats[i], d = q - o.at, mean = (o.size + s) / 2
-                let x = sculptDot(d, o.along) / (pitch.x * mean * o.long), y = sculptDot(d, o.across) / (pitch.y * mean), z = sculptDot(d, o.up) / mean
+                let x = sculptDot(d, o.along) / (weave.apart.x * mean * o.long), y = sculptDot(d, o.across) / (weave.apart.y * mean), z = sculptDot(d, o.up) / mean
                 return x * x + y * y + z * z < least * least
             }
         }
@@ -407,15 +400,15 @@ struct SculptHide {
             if sculptLength(u) < 1e-4 { u = sculptCross(abs(up.y) < 0.9 ? SIMD3(0, 1, 0) : SIMD3(1, 0, 0), up) }
             u /= max(sculptLength(u), 1e-9)
             let luck = SculptNoise.luck(UInt32(truncatingIfNeeded: seats.count), seed), other = SculptNoise.luck(UInt32(truncatingIfNeeded: seats.count), seed &+ 77)
-            let turn = other * vary * (brush == .wrinkles ? 0.35 : 0.16)
+            let turn = other * vary * weave.turn
             let side = sculptCross(up, u), way = u * cos(turn) + side * sin(turn)
             // Pebbles come in patches, some small and some large.
-            let patch = brush == .pebbles ? SculptNoise.smooth(q / (size * 7), seed &+ 13) * vary * 0.45 : 0
-            let near = crowd(q, size), own = local(q) * (1 + luck * vary * (brush == .pebbles ? 0.45 : 0.16) + patch)
+            let patch = kind == .pebbles ? SculptNoise.smooth(q / (size * 7), seed &+ 13) * vary * 0.45 : 0
+            let near = crowd(q, size), own = local(q) * (1 + luck * vary * weave.luck + patch)
             seats.append(Seat(at: on, up: up, along: way, across: sculptCross(up, way), size: own, luck: luck))
             seats[seats.count - 1].cover = min(1, 0.3 + cover[p])
             seats[seats.count - 1].tilt = tilt(seats.count - 1)
-            if brush == .pebbles, wide == 1, let near {
+            if kind == .pebbles, wide == 1, let near {
                 // Drawn out along the edge, as skin pushed up against it is.
                 let run = sculptCross(up, near.to), l = sculptLength(run)
                 if l > 1e-9 {
@@ -425,8 +418,34 @@ struct SculptHide {
                 }
             }
             taken.add(seats.count - 1, at: on)
-            if wide <= 1.5 { seats[seats.count - 1].wanted = 0b11_1111 }
+            let looks = wide <= 1.5 ? min(6, weave.steps.count) : weave.steps.count
+            seats[seats.count - 1].wanted = UInt8((1 << looks) - 1)
             waiting.append(seats.count - 1)
+        }
+        /// Courses go on as the one beside them does, coming round slowly to
+        /// the way the hand goes; never back on themselves nor across.
+        func onward(_ along: SIMD3<Float>) -> SIMD3<Float> {
+            guard weave.isRegular else { return spot.along * 0.3 + along * 0.7 }
+            let with = sculptDot(heading, along), l = sculptLength(heading)
+            guard l > 0, abs(with) > 0.6 * l else { return along }
+            return along * 0.45 + heading * (0.55 * (with < 0 ? -1 : 1) / l)
+        }
+        /// Where one in a course goes: between where each of those already
+        /// there says, so that what does not fit on a round form is shared
+        /// out and no course breaks.
+        func settled(_ q: SIMD3<Float>, _ s: Float) -> SIMD3<Float> {
+            guard weave.isRegular else { return q }
+            var sum = SIMD3<Float>.zero, n: Float = 0
+            taken.each(near: q) { i in
+                let o = seats[i], d = q - o.at, x = sculptDot(d, o.along) / (weave.pace.x * o.size), y = sculptDot(d, o.across) / (weave.pace.y * o.size)
+                for step in weave.steps {
+                    let dx = x - step.x, dy = y - step.y
+                    guard dx * dx + dy * dy < 0.16 else { continue }
+                    sum += q - o.along * (dx * weave.pace.x * o.size) - o.across * (dy * weave.pace.y * o.size)
+                    n += 1
+                }
+            }
+            return n > 0 ? sum / n : q
         }
         func grow() {
             // Outward row by row: the oldest first.
@@ -434,15 +453,17 @@ struct SculptHide {
             while next < waiting.count {
                 let i = waiting[next]
                 next += 1
-                for k in Self.six.indices where seats[i].wanted & (1 << k) != 0 {
+                for k in weave.steps.indices where seats[i].wanted & (1 << k) != 0 {
                     let s = seats[i]
-                    let step = Self.six[k]
-                    let sway = brush == .scales ? 0 : vary * 0.25 * SculptNoise.luck(UInt32(truncatingIfNeeded: i * 6 + k), seed &+ 5)
+                    let step = weave.steps[k]
+                    let sway = weave.jitter == 0 ? 0 : vary * weave.jitter * SculptNoise.luck(UInt32(truncatingIfNeeded: i * 6 + k), seed &+ 5)
+                    // The first ones were only ever moved sideways.
+                    let slide = weave.jitter > 0.25 ? vary * weave.jitter * 0.7 * SculptNoise.luck(UInt32(truncatingIfNeeded: i * 6 + k), seed &+ 7) : 0
                     let next = (s.size + local(s.at)) / 2
-                    let q = s.at + s.along * (step.x * pitch.x * next * s.long) + s.across * ((step.y + sway) * pitch.y * next)
+                    let q = settled(s.at + s.along * ((step.x + slide) * weave.pace.x * next * s.long) + s.across * ((step.y + sway) * weave.pace.y * next), next)
                     guard let p = land(q, size * 0.45) else { continue }
                     seats[i].wanted &= ~(1 << k)
-                    if isClear(q, local(q), least: 0.78) { add(p, spot.along * 0.3 + s.along * 0.7, at: q) }
+                    if isClear(q, local(q), least: 0.78) { add(p, onward(s.along), at: q) }
                 }
                 if seats[i].wanted != 0 { later.append(i) }
             }
@@ -453,7 +474,8 @@ struct SculptHide {
         for p in points where cover[p] > 0.3 && !full[p] {
             full[p] = true
             guard isClear(rest[p], local(rest[p]), least: 1.12) else { continue }
-            add(p, spot.along, at: rest[p])
+            let course = seats.count > began ? seats.last?.along : weave.isRegular ? headings[side].course : nil
+            add(p, weave.isRegular ? course.map(onward) ?? spot.along : spot.along, at: rest[p])
             grow()
         }
     }
@@ -477,22 +499,17 @@ struct SculptHide {
     }
 
     /// Outlines that wander: where on the plan a point counts as lying.
-    private func warped(_ p: SIMD3<Float>, _ size: Float) -> SIMD3<Float> {
+    func warped(_ p: SIMD3<Float>, _ size: Float) -> SIMD3<Float> {
         guard vary > 0 else { return p }
         let q = p / (size * 0.6), a = size * (isDisc ? 0.08 : 0.17) * vary
         return p + SIMD3(SculptNoise.smooth(q, seed &+ 51), SculptNoise.smooth(q, seed &+ 53), SculptNoise.smooth(q, seed &+ 57)) * a
     }
 
-    /// The staggered six round each one.
-    private static let six: [SIMD2<Float>] = [SIMD2(1, 0.5), SIMD2(1, -0.5), SIMD2(0, 1), SIMD2(0, -1), SIMD2(-1, 0.5), SIMD2(-1, -0.5),
-                                              // Plates as wide as the area stand one behind another.
-                                              SIMD2(1, 0), SIMD2(-1, 0)]
-
     // MARK: How high
 
     private func raise(_ edit: inout SculptEditMesh, _ points: [Int]) {
         guard let first = points.first else { return }
-        if brush == .grain {
+        if !kind.isSeated {
             let to = sculptMap(points.count) { i in
                 let p = points[i]
                 return rest[p] + way[p] * (grain(rest[p]) * cover[p] * press(p) * edit.give(p))
@@ -506,7 +523,7 @@ struct SculptHide {
             hi = pointwiseMax(hi, rest[p])
         }
         for s in seats { widest = max(widest, s.size) }
-        let reach = max(widest * (brush == .wrinkles ? 2.6 : 1.3) * max(1, wide), row * 1.5)
+        let reach = max(widest * weave.reach, row * 1.5)
         var bins = SculptBins([], cell: reach)
         for (i, s) in seats.enumerated() where !any(s.at .< (lo - reach)) && !any(s.at .> (hi + reach)) { bins.add(i, at: s.at) }
         // The sums are the slow part, and each point's is its own.
@@ -541,17 +558,21 @@ struct SculptHide {
     /// How hard it was pressed at a point, evened over the dabs there.
     private func press(_ p: Int) -> Float { pressed[p].y > 0 ? pressed[p].x / pressed[p].y : 1 }
 
-    private var grainSize: Float { seats.first?.size ?? sizeForGrain }
+    var grainSize: Float { seats.first?.size ?? sizeForGrain }
     var sizeForGrain: Float = 0.01
 
     private func grain(_ p: SIMD3<Float>) -> Float {
         let q = p / grainSize
-        let n = SculptNoise.smooth(q, seed) * 0.6 + SculptNoise.smooth(q * 2.1, seed &+ 3) * 0.3 + SculptNoise.smooth(q * 4.3, seed &+ 9) * 0.12
-        return n * depth * grainSize
+        // Even bumps with no variety, big ones and small as it comes, and
+        // with more of it rough places and quiet ones.
+        let even = max(0, 1 - vary * 2), wild = max(0, vary * 2 - 1)
+        let n = SculptNoise.smooth(q, seed) * 0.6 * (1 - even) + SculptNoise.smooth(q * 2.1, seed &+ 3) * (0.3 + 0.55 * even) + SculptNoise.smooth(q * 4.3, seed &+ 9) * 0.12
+        let patch = wild > 0 ? 1 + wild * 0.9 * SculptNoise.smooth(q / 5, seed &+ 15) : 1
+        return n * depth * grainSize * max(0.05, patch)
     }
 
     private func height(at p: SIMD3<Float>, _ bins: SculptBins) -> Float {
-        switch brush {
+        switch kind {
         case .scales:
             var best: Float = 0, under: Float = 0
             bins.each(near: p) { i in
@@ -613,7 +634,7 @@ struct SculptHide {
             }
             return best * depth
         default:
-            return 0
+            return made(at: p, bins)
         }
     }
 
@@ -819,6 +840,17 @@ enum SculptNoise {
     /// -1 to 1.
     @inline(__always)
     static func luck(_ i: UInt32, _ seed: UInt32) -> Float { Float(mix(i &* 0x9e37_79b1 &+ mix(seed))) / Float(UInt32.max) * 2 - 1 }
+
+    /// Which way (x, y) lies, 0 to 1 round, near enough for a pattern and far
+    /// quicker than an arc tangent.
+    @inline(__always)
+    static func fan(_ x: Float, _ y: Float) -> Float {
+        let a = abs(x), b = abs(y), t = min(a, b) / max(a, b, 1e-9)
+        var turn = t * (0.7854 + 0.273 * (1 - t))
+        if b > a { turn = .pi / 2 - turn }
+        if x < 0 { turn = .pi - turn }
+        return (y < 0 ? 2 * .pi - turn : turn) / (2 * .pi)
+    }
 
     /// Smooth noise in space, about -1 to 1, one bump a unit.
     static func smooth(_ p: SIMD3<Float>, _ seed: UInt32) -> Float {

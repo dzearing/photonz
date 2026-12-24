@@ -478,7 +478,10 @@ extension EditorState {
         case .modelerCutPanel: modeler?.ask(.cutPanel, call.amount("gap"))
         case .modelerSoftenEdge: modeler?.ask(.soften, call.amount("radius"))
         case .modelerThicken: modeler?.ask(.thicken, call.amount("thickness"))
-        case .modelerBrush: if let tool = call.word("brush").flatMap(SculptTool.init(rawValue:)) { modeler?.sculpting.take(tool) }
+        case .modelerBrush: 
+            guard let sculpting = modeler?.sculpting, let named = call.word("brush").flatMap(SculptTool.named) else { break }
+            sculpting.take(named.tool)
+            if let texture = named.texture { sculpting.take(.made(texture)) }
         case .modelerMakeSkin: modeler?.sculpting.makeSkin()
         case .modelerRemesh: modeler?.sculpting.remesh(detail: call.amount("detail"))
         case .modelerMask: if let change = call.word("change").flatMap(SculptMaskChange.init(rawValue:)) { modeler?.sculpting.changeMask(change) }
@@ -863,7 +866,7 @@ extension EditorState {
         case .modelerCutPanel: return modeler?.session.canAsk(.cutPanel) ?? false
         case .modelerSoftenEdge: return modeler?.session.canAsk(.soften) ?? false
         case .modelerThicken: return modeler?.session.canAsk(.thicken) ?? false
-        case .modelerBrush: return modeler != nil && (call.options.isEmpty || call.word("brush").flatMap(SculptTool.init(rawValue:)) != nil)
+        case .modelerBrush: return modeler != nil && (call.options.isEmpty || call.word("brush").flatMap(SculptTool.named) != nil)
         case .modelerMakeSkin: return modeler?.sculpting.canMakeSkin ?? false
         case .modelerRemesh: return modeler?.sculpting.canRemesh ?? false
         case .modelerRegion:

@@ -146,6 +146,6 @@ public struct SculptBrushDrag: Hashable, Sendable {
 extension SculptTool {
     /// The tooltip under a brush's name: what it does, then how to set it.
     public var hint: String {
-        brush == nil ? detail : detail + "\n\(SculptBrushDrag.keys) sets size and strength"
+        brush == nil ? detail : detail + "\n\(SculptBrushDrag.keys) sets size and \(strengthTitle.lowercased())"
     }
 }

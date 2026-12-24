@@ -140,7 +140,9 @@ struct SculptSketchTests {
         let letters = SculptTool.allCases.compactMap(\.letter)
         #expect(Set(letters).count == letters.count)
         #expect(SculptGroup.allCases.allSatisfy { $0.tools.contains { $0.letter != nil } })
-        #expect(Set(SculptTool.allCases.compactMap(\.brush)) == Set(SculptBrush.allCases))
+        // Four of the textures were brushes: an agent may still say their names.
+        #expect(Set(SculptTool.allCases.compactMap(\.brush)) == Set(SculptBrush.allCases).subtracting([.scales, .pebbles, .wrinkles, .grain]))
+        #expect(SculptTool.tool(forLetter: "E") == .texturing, "the key Scales had")
         #expect(SculptTool.tool(forLetter: "K") == .pull && SculptTool.tool(forLetter: "z") == nil)
         for tool in SculptTool.allCases { #expect(tool.title.count <= 14 && tool.detail.count <= 40, "\(tool)") }
     }
@@ -190,40 +192,9 @@ struct SculptSketchTests {
     }
 }
 
-/// Pictures on brushes, regions and Insert as the desk hands them on.
-@Suite("Sculpt desk: textures, regions, insert")
+/// Regions and Insert as the desk hands them on.
+@Suite("Sculpt desk: regions, insert")
 struct SculptDeskExtrasTests {
-
-    private static let picture = SculptTexture(name: "a", width: 2, height: 1, values: [0, 255])
-
-    @Test("A stroke carries its brush's picture, its size and variety, in triangles fine enough to show it")
-    func texture() throws {
-        var desk = SculptDesk()
-        desk.take(.clay)
-        let plain = try #require(desk.stroke(metresPerPoint: 0.001))
-        desk.settings.setTexture(Self.picture, on: .clay)
-        desk.settings[.textureSize, .clay] = 0.25
-        desk.settings[.vary, .clay] = 0.3
-        let s = try #require(desk.stroke(metresPerPoint: 0.001))
-        #expect(s.shape.texture == Self.picture && s.shape.textureSize == 0.25 && s.shape.vary == 0.3)
-        #expect(try #require(s.detail) < #require(plain.detail) && plain.shape == SculptShape())
-        // Shift smooths, and presses nothing into it.
-        #expect(desk.stroke(metresPerPoint: 0.001, shift: true)?.shape.texture == nil)
-        #expect(SculptExtra.of(.clay).isEmpty && SculptExtra.of(.clay, textured: true) == [.textureSize, .vary])
-        #expect(SculptExtra.of(.scales, textured: true) == SculptExtra.of(.scales), "scales are their own shape")
-    }
-
-    @Test("A picture stands up to its corners: a fade nobody chose goes with it and comes back after")
-    func fade() {
-        var set = SculptBrushSettings.standard(for: .draw)
-        set.setTexture(Self.picture, on: .draw)
-        #expect(set.falloff == .flat)
-        set.setTexture(nil, on: .draw)
-        #expect(set.falloff == .smooth && set.texture == nil)
-        set.falloff = .sharp
-        set.setTexture(Self.picture, on: .draw)
-        #expect(set.falloff == .sharp, "chosen, so kept")
-    }
 
     @Test("Regions paints; Insert lays no stroke and keeps the brush that was in hand")
     func tools() {
@@ -235,6 +206,6 @@ struct SculptDeskExtrasTests {
         #expect(desk.tool == .crease)
         desk.take(.mask)
         #expect(desk.cycled(forLetter: "m") == .regions)
-        #expect(SculptTool.regions.brush == .region && !SculptTool.regions.takesTexture && !SculptTool.sliceLine.hasRing)
+        #expect(SculptTool.regions.brush == .region && !SculptTool.sliceLine.hasRing)
     }
 }

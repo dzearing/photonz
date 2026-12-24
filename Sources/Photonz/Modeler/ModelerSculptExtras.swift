@@ -2,9 +2,9 @@ import AppKit
 import PhotonzCore
 import PhotonzRender
 
-// MARK: - A picture on a brush, regions, and parts put on the surface
+// MARK: - Textures, regions, and parts put on the surface
 //
-// `modeler.html`, "A picture on any brush", "Regions" and "Insert". What each
+// `modeler.html`, "Texturing", "Regions" and "Insert". What each
 // does is decided in PhotonzCore (`SculptTexture`, `SculptRegions`,
 // `SculptInsert`); this is where the modelling view asks for it.
 
@@ -12,46 +12,39 @@ import PhotonzRender
 
 extension ModelerSculpting {
 
-    /// The picture on the brush in hand.
-    var texture: SculptTexture? { desk.settings.texture }
+    /// `texture` in hand, and Texturing with it.
+    func take(_ texture: SculptTextureChoice) {
+        if desk.tool != .texturing || !isActive { take(.texturing) }
+        change { $0.texture = texture }
+    }
 
-    /// The document's layers a texture can be made of, by name, the ones
-    /// being modelled left out.
-    var textureLayers: [(id: UUID, name: String)] {
+    /// Shift and Texturing's letter, with it in hand.
+    func nextTexture() {
+        change { $0.nextTexture() }
+        controller.say(desk.texture.title)
+    }
+
+    /// The document's layers a texture can be made of, the ones being
+    /// modelled left out.
+    var textureLayers: [Layer] {
         guard let document = controller.editor?.document else { return [] }
-        return document.allLayersTopDown.filter { layer in
+        return Array(document.allLayersTopDown.filter { layer in
             // What has a picture of its own: a photo, a shape, words, a group.
             layer.model == nil && document.canvasBounds(of: layer.id) != nil
-        }.prefix(24).map { ($0.id, $0.name) }
-    }
-
-    func setTexture(_ next: SculptTexture?) {
-        let tool = desk.tool
-        change { $0.settings.setTexture(next, on: tool) }
-    }
-
-    func setTexture(layer id: UUID) {
-        guard let made = controller.editor?.sculptTexture(layer: id) else {
-            controller.say("Nothing in it to press")
-            return
-        }
-        setTexture(made)
-    }
-
-    func setTexture(file url: URL) {
-        guard let made = EditorState.sculptTexture(file: url) else {
-            controller.say("Nothing in it to press")
-            return
-        }
-        setTexture(made)
+        }.prefix(24))
     }
 
     func chooseTexture() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]
-        panel.message = "Choose a picture to press with"
+        panel.message = "Choose a picture to lay"
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        setTexture(file: url)
+        guard let made = EditorState.sculptTexture(file: url) else {
+            controller.say("Nothing in it to press")
+            return
+        }
+        gallery.keep(file: url, made)
+        take(.own(made))
     }
 }
 
@@ -60,7 +53,11 @@ extension EditorState {
     /// Layer `id` as a brush presses through it: the box it covers of the
     /// canvas, itself alone. Nil when there is nothing in it to press.
     func sculptTexture(layer id: UUID) -> SculptTexture? {
-        guard let document, let layer = document.layer(id: id), let box = document.canvasBounds(of: id) else { return nil }
+        document.flatMap { Self.sculptTexture(layer: id, of: $0, store: store) }
+    }
+
+    nonisolated static func sculptTexture(layer id: UUID, of document: PhotonzDocument, store: ImageStore) -> SculptTexture? {
+        guard let layer = document.layer(id: id), let box = document.canvasBounds(of: id) else { return nil }
         let seen = box.intersection(CGRect(origin: .zero, size: document.canvasSize))
         guard seen.width >= 1, seen.height >= 1 else { return nil }
         let scale = min(4, max(1, CGFloat(SculptTexture.most) / max(seen.width, seen.height)))
@@ -144,7 +141,7 @@ extension ModelerSculpting {
         return all.first { $0.id == insertPart } ?? all.first
     }
 
-    fileprivate func turnAndSink() -> (Double, Double) { (desk.settings[.turn, .insert], desk.settings[.sink, .insert]) }
+    fileprivate func turnAndSink() -> (Double, Double) { (desk.settings[.turn], desk.settings[.sink]) }
 
     /// A copy of it on the surface at `hit`, and one across the mirror.
     func insert(at hit: SculptHit, scale: Double) {

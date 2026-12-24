@@ -849,10 +849,11 @@ struct SculptHideTests {
     @Test("Pebbles drawn by hand with a point are studs that follow the stroke")
     func studsByHand() throws {
         var desk = SculptDesk()
-        desk.tool = .pebbles
-        desk.settings[.point, .pebbles] = 1
-        desk.settings[.width, .pebbles] = 1.4
-        #expect(SculptExtra.of(.pebbles).contains(.point) && SculptExtra.of(.pebbles).contains(.width))
+        desk.tool = .texturing
+        desk.texture = .made(.pebbles)
+        desk.settings[.point] = 1
+        desk.settings[.width] = 1.4
+        #expect(desk.extras.contains(.point) && desk.extras.contains(.width))
         func laid(_ point: Double) throws -> SculptMesh {
             var s = SculptStroke(brush: .pebbles, path: [Vec3(0, 0.0866, -0.05), Vec3(0, 0.1, 0), Vec3(0, 0.0866, 0.05)], radius: 0.01, strength: 0.8, symmetry: [])
             s.shape.size = 0.02
@@ -1056,14 +1057,14 @@ struct SculptHideTests {
     @Test("In hand, scales are a share of the ring and as fine as they are small")
     func desk() throws {
         var d = SculptDesk()
-        d.take(.scales)
-        #expect(SculptExtra.of(.scales).map { $0.title(for: .scales) } == ["Scale Size", "Scale Width", "Variety", "Over Skin"] && SculptExtra.of(.draw).isEmpty)
+        d.take(.texturing)
+        #expect(d.extras.map { $0.title(for: .texturing) } == ["Texture Size", "Width", "Variety", "On Top"] && SculptExtra.of(.draw).isEmpty)
         let s = try #require(d.stroke(metresPerPoint: 0.001, detail: 0.02))
         #expect(abs((s.shape.size ?? 0) - s.radius / 3) < 1e-9)
         #expect((s.detail ?? 1) < 0.0012)
-        d.settings[.size, .scales] = 0.3
-        d.settings[.vary, .scales] = 4
-        d.settings[.width, .scales] = 3
+        d.settings[.size] = 0.3
+        d.settings[.vary] = 4
+        d.settings[.width] = 3
         let big = try #require(d.stroke(metresPerPoint: 0.001, detail: 0.02))
         #expect(abs((big.shape.size ?? 0) - 0.03) < 1e-9 && big.shape.vary == 1 && big.shape.wide == 3)
         d.take(.spikes)
@@ -1075,9 +1076,6 @@ struct SculptHideTests {
                 #expect(extra.range.contains(extra.standard(for: tool)) && extra.title(for: tool).count <= 30)
             }
         }
-        // Settings saved before these were there still open.
-        let old = try JSONDecoder().decode(SculptBrushSettings.self, from: Data(#"{"size":40,"strength":0.5,"falloff":"smooth"}"#.utf8))
-        #expect(old[.lines, .horn] == 12)
     }
 }
 

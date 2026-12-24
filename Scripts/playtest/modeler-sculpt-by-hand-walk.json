@@ -1,6 +1,6 @@
 {
  "out": "/tmp/photonz-playtest/modeler-sculpt-by-hand-walk",
- "seed": "Sculpting by hand at Next defaults with no flag changed (task sculpt-organic-forms-sketch-a-creature-from-a-sk): a creature drawn as balls with mirrored legs, its skin made with Return, brushed with Draw, Inflate and Pull, seen in wireframe, the last stroke undone, left with Escape and taken up again with a double click, and a stud of the same model put on with Insert.",
+ "seed": "Sculpting by hand at Next defaults with no flag changed (task sculpt-organic-forms-sketch-a-creature-from-a-sk): a creature drawn as balls with mirrored legs, its skin made with Return, a texture picked in Texturing's gallery by click and by key, brushed with Draw, Inflate and Pull, seen in wireframe, the last stroke undone, left with Escape and taken up again with a double click, and a stud of the same model put on with Insert.",
  "setup": {
   "forget": [
    "all"
@@ -321,7 +321,7 @@
   },
   {
    "do": "expect",
-   "control": "Pebbles",
+   "control": "Clay Strips",
    "present": false
   },
   {
@@ -334,7 +334,7 @@
   },
   {
    "do": "expect",
-   "control": "Pebbles",
+   "control": "Clay Strips",
    "present": true
   },
   {
@@ -348,24 +348,62 @@
   },
   {
    "do": "press",
-   "control": "Scales"
+   "control": "Texturing"
   },
   {
    "do": "wait",
-   "seconds": 0.4
+   "seconds": 6
   },
   {
    "do": "expect",
-   "control": "Pebbles",
+   "control": "Clay Strips",
    "present": false
   },
   {
+   "do": "expect",
+   "control": "Bark",
+   "present": true
+  },
+  {
+   "do": "expect",
+   "control": "Knit",
+   "present": true
+  },
+  {
+   "do": "expect",
+   "control": "Choose File…",
+   "present": true
+  },
+  {
+   "do": "describe",
+   "stage": "3c-textures",
+   "note": "Texturing picked in Brushes shows its textures next, each the mark it makes, over the person's own pictures"
+  },
+  {
+   "do": "snapshot",
+   "name": "3c-textures"
+  },
+  {
+   "do": "press",
+   "control": "Bark"
+  },
+  {
    "do": "wait",
-   "seconds": 0.3
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Knit",
+   "present": false
+  },
+  {
+   "do": "expect",
+   "control": "Texture",
+   "reads": "Bark"
   },
   {
    "do": "panelMenu",
-   "menu": "Modeler Over Skin",
+   "menu": "Modeler On Top",
    "at": [
     "centre",
     "start",
@@ -375,6 +413,40 @@
   {
    "do": "wait",
    "seconds": 0.3
+  },
+  {
+   "do": "key",
+   "key": "e"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.6
+  },
+  {
+   "do": "expect",
+   "control": "Knit",
+   "present": true
+  },
+  {
+   "do": "key",
+   "key": "right"
+  },
+  {
+   "do": "key",
+   "key": "right"
+  },
+  {
+   "do": "key",
+   "key": "return"
+  },
+  {
+   "do": "wait",
+   "seconds": 0.5
+  },
+  {
+   "do": "expect",
+   "control": "Texture",
+   "reads": "Rock"
   },
   {
    "do": "key",
@@ -659,27 +731,6 @@
   },
   {
    "do": "key",
-   "key": "c"
-  },
-  {
-   "do": "wait",
-   "seconds": 0.3
-  },
-  {
-   "do": "panelMenu",
-   "menu": "Modeler Texture",
-   "at": [
-    "centre",
-    "start",
-    "end"
-   ]
-  },
-  {
-   "do": "wait",
-   "seconds": 0.3
-  },
-  {
-   "do": "key",
    "key": "a"
   },
   {
@@ -721,7 +772,7 @@
   {
    "do": "describe",
    "stage": "9-insert",
-   "note": "Texture is a row on a brush that presses; Insert stands a copy of a part on the surface where it is clicked, and one across the mirror"
+   "note": "Insert stands a copy of a part on the surface where it is clicked, and one across the mirror"
   },
   {
    "do": "snapshot",

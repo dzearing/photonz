@@ -120,7 +120,7 @@ public enum ModelerReach {
         "detail": [.panel("Detail")],
         "strength": [.panel("Strength")],
         "falloff": [.panel("Falloff")],
-        "wide": [.panel("Scale Width")],
+        "wide": [.panel("Width")],
         "length": [.panel("Length")],
         "spacing": [.panel("Spacing")],
         "ridges": [.panel("Rings")],
@@ -128,7 +128,7 @@ public enum ModelerReach {
         "root": [.panel("Root")],
         "flat": [.panel("Flatness")],
         "vary": [.panel("Variety")],
-        "over": [.panel("Over Skin")],
+        "over": [.panel("On Top")],
         "swell": [.panel("Swell")],
     ]
 

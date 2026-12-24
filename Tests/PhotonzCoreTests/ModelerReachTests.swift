@@ -133,9 +133,14 @@ struct ModelerReachTests {
         case .menu(let title): return ModelerMenu.rows.contains { $0.title == title }
         case .rightClick(let title): return try says(title, in: ["ModelerSceneView.swift"])
         // The rows only some brushes have are written out in `SculptExtra`.
-        case .panel(let label) where SculptTool.allCases.contains { tool in SculptExtra.of(tool, textured: true).contains { $0.title(for: tool) == label } }:
-            return try MenuSource.text("Sources/Photonz/Modeler/ModelerPickInspector.swift").contains("SculptExtra.of(")
-        case .panel(let label): return try says(label, in: ["ModelerPickInspector.swift", "ModelerFinishRows.swift"])
+        case .panel(let label) where SculptTool.allCases.contains { tool in
+            ([.made(.scales), .made(.pebbles)] as [SculptTextureChoice]).contains { SculptExtra.of(tool, $0).contains { $0.title(for: tool) == label } }
+        }:
+            return try MenuSource.text("Sources/Photonz/Modeler/ModelerPickInspector.swift").contains("s.desk.extras")
+        // How hard a brush works, by what the brush in hand calls it.
+        case .panel(let label) where SculptTool.allCases.contains { $0.strengthTitle == label }:
+            return try MenuSource.text("Sources/Photonz/Modeler/ModelerPickInspector.swift").contains("tool.strengthTitle")
+        case .panel(let label): return try says(label, in: ["ModelerPickInspector.swift", "ModelerFinishRows.swift", "SculptTextureGallery.swift"])
         case .layers(let what): return try says(what, in: ["ModelPartRows.swift"])
         }
     }

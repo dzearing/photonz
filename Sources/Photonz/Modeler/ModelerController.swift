@@ -1115,8 +1115,8 @@ final class ModelerController {
     /// view's (so no picture tool's letter fires under it); a key with
     /// Command goes on to the menus (Undo, Save).
     func keyDown(_ event: NSEvent) -> Bool {
-        // The open brush chooser has its keys before the view has them.
-        if sculpting.chooser.took(event) { return true }
+        // An open chooser has its keys before the view has them.
+        if sculpting.chooser.took(event) || sculpting.gallery.took(event) { return true }
         if sculpting.keyWhileSetting(event) { return true }
         let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
         // Control and a digit: View ▸ Display's rows, taken here so they work

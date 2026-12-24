@@ -1,0 +1,205 @@
+{
+  "feature": "One Texturing brush lays fifteen textures, and your own pictures",
+  "epic": "modeler-3d",
+  "task": "one-texturing-brush-lays-any-of-many-textures-on",
+  "summary": "Scales is now called Texturing. It lays any of fifteen surfaces, picked from a gallery of the marks they really make, with your own pictures in the same gallery. Pebbles, Wrinkles and Grain moved into it, so there is one brush where there were four and the bar has no more buttons than before.",
+  "setup": "Photonz Dev, release Next, no flag changed from its default. Start with any picture open. A layer with a white shape or letter on it shows up in the gallery as a texture of your own. The pictures and the film come from the real app, driven by scripted pointer moves.",
+  "switched": {},
+  "try": [
+    {
+      "do": "Choose Layer > Model a Solid, press K, click once in the view and press Return. Press E for Texturing, then E again: every texture by its picture.",
+      "shot": "2026-12-24-texturing-1-gallery-sc.png"
+    },
+    {
+      "do": "Click one, drag across the ball, press E and click another. Both sides follow, mirrored.",
+      "shot": "2026-12-24-texturing-2-bands-sc.png"
+    },
+    {
+      "do": "Look at the bottom of the gallery: this document's layers, and Choose File.",
+      "shot": "2026-12-24-texturing-3-own-sc.png"
+    },
+    {
+      "do": "Click your layer, then click once on the ball. It stands up whole; a drag rolls it out.",
+      "shot": "2026-12-24-texturing-4-stamped-sc.png"
+    },
+    {
+      "do": "Click the Texture row in Properties. The same gallery opens beside it.",
+      "shot": "2026-12-24-texturing-5-from-properties-sc.png"
+    },
+    {
+      "do": "Rest the pointer on the brush in the bar: it names the texture in hand. Shift E steps to the next one.",
+      "shot": "2026-12-24-texturing-6-tooltip-sc.png"
+    },
+    {
+      "do": "Compare the gallery with the mock.",
+      "shot": "2026-12-24-texturing-7-beside-the-mock-sc.png"
+    },
+    {
+      "do": "See what a fresh agent made from the skill alone: a stump in bark and a knitted beanie.",
+      "shot": "2026-12-24-texturing-8-agent-stump-and-beanie-sc.png"
+    }
+  ],
+  "beside": [
+    "2026-12-24-texturing-every-texture.jpg",
+    "2026-12-24-texturing-scales.jpg",
+    "2026-12-24-texturing-pebbles.jpg",
+    "2026-12-24-texturing-wrinkles.jpg",
+    "2026-12-24-texturing-pores.jpg",
+    "2026-12-24-texturing-feathers.jpg",
+    "2026-12-24-texturing-fur.jpg",
+    "2026-12-24-texturing-bark.jpg",
+    "2026-12-24-texturing-coral.jpg",
+    "2026-12-24-texturing-rock.jpg",
+    "2026-12-24-texturing-mud.jpg",
+    "2026-12-24-texturing-grain.jpg",
+    "2026-12-24-texturing-brick.jpg",
+    "2026-12-24-texturing-hammered.jpg",
+    "2026-12-24-texturing-cloth.jpg",
+    "2026-12-24-texturing-knit.jpg"
+  ],
+  "measured": {
+    "columns": [
+      "Texture",
+      "What someone not told called it",
+      "95% of moves",
+      "Slowest move"
+    ],
+    "rows": [
+      [
+        "Scales",
+        "scales, 50 sure",
+        "13.6 ms",
+        "26.6 ms"
+      ],
+      [
+        "Pebbles",
+        "cobblestones, or reptile skin",
+        "9.4 ms",
+        "15.0 ms"
+      ],
+      [
+        "Wrinkles",
+        "wrinkled skin, only 35 sure",
+        "12.1 ms",
+        "24.0 ms"
+      ],
+      [
+        "Pores",
+        "skin with pores",
+        "12.9 ms",
+        "26.2 ms"
+      ],
+      [
+        "Feathers",
+        "feathers",
+        "13.7 ms",
+        "22.2 ms"
+      ],
+      [
+        "Fur",
+        "fur",
+        "14.5 ms",
+        "25.8 ms"
+      ],
+      [
+        "Bark",
+        "tree bark",
+        "13.1 ms",
+        "23.9 ms"
+      ],
+      [
+        "Coral",
+        "coral",
+        "13.5 ms",
+        "23.8 ms"
+      ],
+      [
+        "Rock",
+        "rock",
+        "13.3 ms",
+        "24.5 ms"
+      ],
+      [
+        "Cracked Mud",
+        "cracked mud",
+        "14.5 ms",
+        "25.3 ms"
+      ],
+      [
+        "Grain",
+        "rough plaster",
+        "3.7 ms",
+        "7.7 ms"
+      ],
+      [
+        "Brick",
+        "brick wall",
+        "13.2 ms",
+        "25.0 ms"
+      ],
+      [
+        "Hammered",
+        "hammered metal",
+        "11.6 ms",
+        "24.6 ms"
+      ],
+      [
+        "Woven Cloth",
+        "burlap",
+        "11.9 ms",
+        "24.9 ms"
+      ],
+      [
+        "Knit",
+        "knitting",
+        "11.8 ms",
+        "23.7 ms"
+      ],
+      [
+        "Your own picture",
+        "not asked",
+        "11.1 ms",
+        "21.1 ms"
+      ]
+    ],
+    "note": "Laid on a sculpt of 2.1 million triangles. Limits: 16.7 ms for 95% of moves, 33 ms for the slowest. The names are first answers from a fresh judge shown fifteen unlabelled balls: all fifteen fit.",
+    "again": "Scripts/perf/sculpt-bench.sh, under a minute."
+  },
+  "judge": {
+    "what": "Fifteen unlabelled pictures in shuffled order, named by an agent that was not told a list exists.",
+    "score": "15 of 15 on the first answer",
+    "note": "An earlier round was unsure of cloth, hammered and fur, so those three were remade. Wrinkles, grain and pores fit but were the least sure."
+  },
+  "choices": [
+    "Kept: Scales, Pebbles, Wrinkles and Grain, unchanged. Added for creatures: Pores, Feathers, Fur. For nature: Bark, Coral, Rock, Cracked Mud. For made things: Brick, Hammered, Woven Cloth, Knit.",
+    "Dropped leather, which came out as small pebbles, and rust, which nobody could tell from Grain. Stone is Rock.",
+    "The Texture row left the other brushes, over keeping two places for textures. An agent can still press any brush through a picture.",
+    "Depth, Texture Size and Variety are on every texture and each texture keeps its own. The ring stays as wide as it is when the texture changes.",
+    "Over Skin is now On Top, since most textures are not skin.",
+    "Texturing never shares a menu with View's Textured display, which shows a pattern and moves no clay."
+  ],
+  "film": {
+    "who": "You, who asked for it.",
+    "message": "One brush, and the ball turns to rock, brick, wool, feathers and coral under it.",
+    "format": "One unbroken take of the real app, no titles, no music.",
+    "gaps": [
+      "The rock band is at the top, where the view's light is flattest.",
+      "No sound."
+    ]
+  },
+  "evaluate": [
+    "Does every picture in the gallery look like its name to you?",
+    "Which texture is missing that you would reach for?",
+    "Is one brush with a gallery quicker than the four brushes were?",
+    "Are the starting depth and size right, or do you always change them?",
+    "Wrinkles and Grain are as they were. Should they be bolder?"
+  ],
+  "rough": [
+    "Where a ball curves away, courses of brick and knit have to meet, and a few bricks merge along that line.",
+    "Feathers and fur start in a fan at the end of a mirrored stroke, where the two sides turn.",
+    "Rock can leave a small dark nick between two facets.",
+    "Steep edges show small saw teeth close up, as fine as the triangles there.",
+    "Pressing any other brush through a picture is now for agents only. If you miss it by hand, say so.",
+    "If an agent sculpts into an empty solid while you are in the modelling view, the view stays empty until you reopen it. Seen while testing; not looked into."
+  ]
+}

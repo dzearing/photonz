@@ -20,21 +20,21 @@ extension AgentTools {
             "required": ["at", "radius"],
         ], "description": "Rough out an organic body (a creature, a hand, a vase, a gourd) as balls joined in a tree, metres, y up: each ball grows from an earlier one and the skin runs between them as a tapered tube, blended where tubes meet. One closed, evenly meshed skin is made at once (a sculpt). Mirrored across x = 0 unless \"mirror\": false, so give the middle and one side (x > 0): a ball at x = 0 is shared. \"detail\": the triangle size in metres (a quarter of the smallest ball unsaid). With \"sculpt\": a sculpt's id or last, its skeleton is replaced by this one and the skin made again. The answer's sculpts list each one's balls, triangles, smallest angle, bounds and volume."],
         "sculpt": ["type": ["integer", "string"], "description": "With skeleton: the sculpt (id or last) whose skin is made again from the new balls. With stroke: the sculpt it works on (last unsaid)."],
-        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: clayLayers lays flat slabs that stack each pass, clayStrips square crisp strips, clay fills hollows and joins into one mass, draw raises a ridge, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines, opening lays lids over an eye: path round the slit, \"ball\" the eye already set (its size how thick a lid is, radius how far out the lids blend). Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. Skin over the whole width: scales lays overlapping scales whose free ends point the way the stroke goes, pebbles rounded plates parted by grooves, wrinkles folds along the stroke, grain fine noise. Grow, crisp pieces of their own: horn one tapered horn along the path through space, spikes a row of teeth, claws or spines along it. region paints an area with a number of its own (\"region\", a new one unsaid) to hide, show alone or mask with regions. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
+        "stroke": ["type": "string", "enum": .array(SculptBrush.allCases.map { .string($0.rawValue) }), "description": "Sculpt with a brush along \"path\" (points on the surface, metres), \"radius\" metres. Build: clayLayers lays flat slabs that stack each pass, clayStrips square crisp strips, clay fills hollows and joins into one mass, draw raises a ridge, inflate swells. Carve: crease cuts a fine line, groove a flat-floored channel with lips, chisel knocks out flat chips, rake scores five lines, opening lays lids over an eye: path round the slit, \"ball\" the eye already set (its size how thick a lid is, radius how far out the lids blend). Even: smooth, flatten, polish (hard planes), trim (only shaves), pinch sharpens a line. Move: grab carries everything within the radius of the first point along the rest, grabConnected only the joined surface (one lip), snakeHook pulls a horn or limb out along the path. Cover: texturing lays a whole surface over the brush's width, the one \"texture\" names, turned the way the stroke goes (scales, pebbles, wrinkles and grain are the same as brushes of their own). Grow, crisp pieces of their own: horn one tapered horn along the path through space, spikes a row of teeth, claws or spines along it. region paints an area with a number of its own (\"region\", a new one unsaid) to hide, show alone or mask with regions. mask covers what every later stroke must leave alone (strength 1; invert uncovers). invert turns one round. One pass of draw at strength 1 raises about half the radius. The surface adds triangles under the brush as it stretches (\"detail\": their size, the sculpt's or a quarter to an eighth of the radius unsaid). Mirrored across x = 0 unless \"symmetry\" says otherwise. One stroke a step; the answer's sculpts count strokes."],
         "remesh": ["type": "boolean", "description": "true: everything in the part (boxes, pushed and smooth solids, sculpts) made into ONE closed, evenly meshed sculpt at \"detail\" (the finest sculpt's unsaid), as a voxel remesh does: overlapping pieces join, buried parts go, sharp edges round to about the detail. Turns any part into a sculpt to stroke, evens a sculpt whose strokes left long triangles, or merges a hard part into a soft one. Closed solids only."],
         "mask": ["type": "string", "enum": .array(SculptMaskChange.allCases.map { .string($0.rawValue) }), "description": "The sculpt's whole mask (painted with stroke mask): invert it, blur its edge, or clear it. Clear it when done."],
         "regions": ["type": "string", "enum": .array(SculptRegionWord.allCases.map { .string($0.rawValue) }), "description": "The sculpt's painted regions: only (every other hidden) or hide \"region\", showAll, mask \"region\" (covers it), fromMask (the masked area becomes one), clear. What is hidden no stroke touches; pictures and exports show it. Region 0 is what is in none."],
         "region": ["type": "integer", "minimum": 0, "maximum": 255, "description": "A region's number, from the answer's sculpts."],
-        "texture": ["type": "string", "description": "Any brush that presses (not grab, pulls, skin, horns): a picture it presses through, white in full and black not at all: a layer's id in this document (hide the layer after) or a file's path. A one-point path stamps it whole and upright; a longer one rolls it out, its top the way the stroke goes. \"vary\" turns and sizes each unlike the next."],
-        "textureSize": ["type": "number", "description": "How wide one picture is laid, a share of the brush's width: 1 unsaid, 0.25 sets four side by side (pores, bark, cloth)."],
+        "texture": ["type": "string", "description": .string("With stroke texturing, what it lays: \(SculptTextureKind.allCases.map(\.rawValue).joined(separator: ", ")); or a picture of your own, a layer's id in this document (hide the layer after) or a file's path, white standing up and black not at all. A one-point path stamps a picture whole and upright; a longer one rolls it out, its top the way the stroke goes. The brushes that press (draw, clay, crease, mask) take a picture too, and work through it.")],
+        "textureSize": ["type": "number", "description": "A picture on another brush: how wide one is laid, a share of the brush's width: 1 unsaid, 0.25 sets four side by side (pores, bark, cloth)."],
         "extract": ["type": "number", "exclusiveMinimum": 0, "description": "Lift the masked area off as a closed shell this many metres thick, in a new part of its own called \"name\": armour, a sleeve, a shell. The sculpt and its mask stay."],
         "name": ["type": "string"],
         "slice": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3], "minItems": 2, "description": "Cut everything on one side of this line off the sculpt, straight through along \"through\" ([0,0,-1] unsaid, as seen from the front), and close the cut face. Two points are a straight cut (a flat base), more a curve; it runs on past both ends. \"closed\": true makes it a lasso and takes what is inside. \"away\": a point on the side that goes (the smaller side unsaid). Cut the same on the other side of x = 0 when \"symmetry\" is x (none unsaid)."],
         "away": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3],
         "path": ["type": "array", "items": ["type": "array", "items": ["type": "number"], "minItems": 3, "maxItems": 3], "minItems": 1],
         "radius": ["type": "number", "exclusiveMinimum": 0],
-        "paths": ["type": "array", "items": ["type": "array", "items": ["type": "array", "items": ["type": "number"]]], "description": "Instead of path: several, laid as one stroke with the same brush. Rows beside each other a radius and a half apart cover one area of skin."],
-        "size": ["type": ["number", "array"], "items": ["type": "number"], "description": "Skin: how long one scale, pebble or fold is, metres (a third of the radius unsaid), or a list from the stroke's start to its end. Pebbles about as long as the brush is wide make one row of plates; a one-point path makes one round plate."],
+        "paths": ["type": "array", "items": ["type": "array", "items": ["type": "array", "items": ["type": "number"]]], "description": "Instead of path: several, laid as one stroke with the same brush. Rows beside each other a radius and a half apart cover one area with a texture."],
+        "size": ["type": ["number", "array"], "items": ["type": "number"], "description": "Textures: how long one scale, brick or stitch is, or how wide one picture is laid, metres (what suits the radius unsaid), or a list from the stroke's start to its end. Pebbles about as long as the brush is wide make one row of plates; a one-point path makes one round plate."],
         "wide": ["type": "number", "description": "Scales, pebbles: how many times wider than usual, 1 unsaid; 3 lays a belly's plates down a stroke as wide as they are, or one row of tall beads."],
         "length": ["type": ["number", "array"], "items": ["type": "number"], "description": "Spikes: how long each is, metres (3 times the radius, which is its root's, unsaid), or a list along the stroke, their width with it."],
         "spacing": ["type": "number", "description": "Spikes: metres from one to the next."],
@@ -44,10 +44,10 @@ extension AgentTools {
         "ridges": ["type": "integer", "description": "Horn, spikes: how many growth rings."],
         "root": ["type": "number", "description": "Horn, spikes, studs: 0 to 1, how far the skin climbs it, one surface with it (0.6); 0 stands it on top."],
         "flutes": ["type": "integer", "description": "Horn, spikes: how many lines cut along the length, deep at the root (a horn's strength sets how deep). A row of pebbles: lines worn across each plate."],
-        "vary": ["type": "number", "description": "Skin, spikes: 0 all alike to 1 unruly."],
+        "vary": ["type": "number", "description": "Textures, spikes: 0 all alike to 1 unruly."],
         "seed": ["type": "integer", "description": "Another arrangement of the same."],
         "ball": ["type": "array", "items": ["type": "number"], "minItems": 4, "maxItems": 4, "description": "Opening: [x, y, z, radius] of the eye the lids go over."],
-        "over": ["type": "boolean", "description": "Skin: true lays it across skin already there (fine folds and grain on plates); unsaid it goes round it."],
+        "over": ["type": "boolean", "description": "Textures: true lays it across texture already there (fine folds and grain on plates); unsaid it goes round it."],
         "strength": ["type": "number", "minimum": 0, "maximum": 1, "description": "0 to 1, 0.5 unsaid; grab and snakeHook always follow the path."],
         "invert": ["type": "boolean"],
         "falloff": ["type": "string", "enum": .array(SculptFalloff.allCases.map { .string($0.rawValue) })],
@@ -179,7 +179,7 @@ extension AgentTools {
         return Vec3(xs[0], xs[1], xs[2])
     }
 
-    /// What skin and spikes are told besides, read into `stroke`; the words
+    /// What textures and spikes are told besides, read into `stroke`; the words
     /// of a refusal if it cannot be.
     private static func shape(_ step: [String: AgentJSON], _ stroke: inout SculptStroke) -> String? {
         /// A number, or several along the stroke.
@@ -217,11 +217,34 @@ extension AgentTools {
             stroke.shape.ball = SculptBall(center: Vec3(xs[0], xs[1], xs[2]), radius: xs[3])
         }
         if let raw = step["texture"] {
-            guard let from = raw.stringValue, !from.isEmpty else { return "texture is a layer's id or a picture file's path." }
-            guard SculptTexture.fits(stroke.brush) else { return "\(stroke.brush.rawValue) takes no texture; brushes that press on the surface do, such as draw, clay or crease." }
-            stroke.shape.textureFrom = from
-            // Whole up to its corners, unless a fade is asked for.
-            if step["falloff"] == nil { stroke.falloff = .flat }
+            let names = SculptTextureKind.allCases.map(\.rawValue).joined(separator: ", ")
+            guard let from = raw.stringValue, !from.isEmpty else { return "texture is one of \(names), or a layer's id or a picture file's path." }
+            let made = SculptTextureKind.named(from)
+            if stroke.brush == .texturing, let made {
+                stroke.shape.kind = made
+            } else {
+                if let made { return "\(made.rawValue) is laid by its own brush: \"stroke\": \"texturing\", \"texture\": \"\(made.rawValue)\"." }
+                guard stroke.brush == .texturing || SculptTexture.fits(stroke.brush) else {
+                    return "\(stroke.brush.rawValue) takes no texture; texturing does, and brushes that press on the surface, such as draw, clay or crease."
+                }
+                guard UUID(uuidString: from) != nil || from.contains(where: { "./~".contains($0) }) else {
+                    return "there is no texture \(from): it is one of \(names), or a layer's id or a picture file's path."
+                }
+                stroke.shape.textureFrom = from
+                // Whole up to its corners, unless a fade is asked for.
+                if step["falloff"] == nil { stroke.falloff = .flat }
+                if stroke.brush == .texturing {
+                    // Pressed up out of the surface, as deep for its size as
+                    // any other texture.
+                    let wide = min(stroke.shape.size.map { $0 / (stroke.radius * 2) } ?? 1, 4)
+                    stroke.brush = .draw
+                    stroke.shape.textureSize = wide
+                    stroke.strength *= min(wide, 1)
+                    (stroke.shape.size, stroke.shape.along) = (nil, nil)
+                }
+            }
+        } else if stroke.brush == .texturing {
+            return "texturing needs \"texture\": one of \(SculptTextureKind.allCases.map(\.rawValue).joined(separator: ", ")), or a layer's id or a picture file's path."
         }
         if let raw = step["textureSize"] {
             guard let v = raw.doubleValue, (0.02...4).contains(v) else { return "textureSize is 0.02 to 4, a share of the brush's width." }

@@ -20,6 +20,8 @@ final class ModelerSculpting {
     private(set) var desk = SculptDesk()
     /// Every brush at once, opened from the bar.
     let chooser = SculptChooser()
+    /// Every texture at once, opened from Texturing.
+    let gallery = SculptGallery()
     /// The balls, while Balls is in hand.
     private(set) var sketch = SculptSketch()
     /// The sculpt being worked on; nil before there is one, and while balls
@@ -140,7 +142,7 @@ final class ModelerSculpting {
 
     /// What a scripted walk reads after each step.
     var report: [String: Any] {
-        return ["tool": desk.tool.rawValue, "balls": sketch.skeleton.balls.count, "pickedBall": sketch.picked ?? -1,
+        return ["tool": desk.tool.rawValue, "texture": desk.texture.title, "balls": sketch.skeleton.balls.count, "pickedBall": sketch.picked ?? -1,
                 "sculpt": sculptID ?? -1, "triangles": sculpt?.mesh.triangles.count ?? 0, "strokes": sculpt?.strokes ?? 0,
                 "size": desk.settings.size, "strength": desk.settings.strength, "setting": setting != nil,
                 "framesMS": ms(ModelerFrameClock.shared.take()), "layingMS": ms(pace.laid), "drawingMS": ms(pace.applied), "behindMS": ms(pace.behind), "landing": landing, "landedMS": (pace.landed * 10).rounded() / 10]
@@ -203,6 +205,7 @@ final class ModelerSculpting {
     /// Another tool was taken up.
     func ended() {
         chooser.set(open: false, for: self)
+        gallery.close()
         cancel()
         finish()
         cutting = nil
@@ -716,9 +719,10 @@ final class ModelerSculpting {
             return true
         default:
             if flags.isEmpty, let letter = event.charactersIgnoringModifiers?.first, let tool = SculptTool.tool(forLetter: letter) {
-                take(tool)
+                // Its letter again: the textures.
+                if tool == .texturing, desk.tool == tool { gallery.open(at: .tool, for: self) } else { take(tool) }
             } else if flags == .shift, let letter = event.charactersIgnoringModifiers?.first, let tool = desk.cycled(forLetter: letter) {
-                take(tool)
+                if tool == .texturing, desk.tool == tool { nextTexture() } else { take(tool) }
             }
             return true
         }

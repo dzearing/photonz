@@ -2,9 +2,10 @@ import Foundation
 
 // MARK: - A picture on a brush
 //
-// Any brush that presses on the surface can press through a picture: where it
-// is white the brush works in full, where it is black not at all (sculptors
-// call it an alpha). Drawn along, the picture rolls out behind the brush, its
+// Texturing lays a picture of the person's own as it lays any other texture
+// (an agent can put one on any brush that presses): where it is white the
+// brush works in full, where it is black not at all (sculptors call it an
+// alpha). Drawn along, the picture rolls out behind the brush, its
 // top the way the stroke goes, the next one beginning where the last ended;
 // pressed once, it is stamped whole and upright. Smaller than the ring, it is
 // laid side by side across it, which covers an area with pores or stone, and
@@ -63,23 +64,36 @@ public struct SculptTexture: Hashable, Codable, Sendable {
 
     /// Laid out side by side over the plane, cell by cell, each turned and
     /// sized by up to `vary` of what it can be. `a` and `b` count pictures.
-    func laid(_ a: Float, _ b: Float, vary: Float, seed: UInt32) -> Float {
-        guard vary > 0 else { return value(a, b) }
-        let tall = Float(height) / Float(width)
-        var most: Float = 0
-        let ci = Int(a.rounded(.down)), cj = Int(b.rounded(.down))
-        // One turned or grown reaches into the cells beside its own.
-        for j in (cj - 1)...(cj + 1) {
-            for i in (ci - 1)...(ci + 1) {
-                let h = SculptNoise.mix(UInt32(truncatingIfNeeded: i &* 73_856_093) ^ SculptNoise.mix(UInt32(truncatingIfNeeded: j &* 19_349_663) ^ seed))
-                func roll(_ k: UInt32) -> Float { Float(SculptNoise.mix(h &+ k) % 10_000) / 5_000 - 1 }
-                let turn = roll(1) * .pi * vary, size = 1 + roll(2) * 0.4 * vary
-                let x = (a - Float(i) - 0.5 - roll(3) * 0.2 * vary) / size, y = (b - Float(j) - 0.5 - roll(4) * 0.2 * vary) * tall / size
-                let c = cos(turn), s = sin(turn)
-                most = max(most, alone(x * c + y * s + 0.5, (y * c - x * s) / tall + 0.5))
-            }
+    /// Read at `a`, `b` and at the eight places a `step` round it, evened.
+    func laid(_ a: Float, _ b: Float, step: SIMD2<Float>, vary: Float, seed: UInt32) -> Float {
+        guard vary > 0 else {
+            var sum: Float = 0
+            for j in -1...1 { for i in -1...1 { sum += value(a + Float(i) * step.x, b + Float(j) * step.y) } }
+            return sum / 9
         }
-        return most
+        let tall = Float(height) / Float(width), reach = (0.25 + 0.25 * tall * tall).squareRoot()
+        let ci = Int(a.rounded(.down)), cj = Int(b.rounded(.down))
+        return withUnsafeTemporaryAllocation(of: Float.self, capacity: 9) { most in
+            most.initialize(repeating: 0)
+            // One turned or grown reaches into the cells beside its own.
+            for j in (cj - 1)...(cj + 1) {
+                for i in (ci - 1)...(ci + 1) {
+                    let h = SculptNoise.mix(UInt32(truncatingIfNeeded: i &* 73_856_093) ^ SculptNoise.mix(UInt32(truncatingIfNeeded: j &* 19_349_663) ^ seed))
+                    func roll(_ k: UInt32) -> Float { Float(SculptNoise.mix(h &+ k) % 10_000) / 5_000 - 1 }
+                    let size = 1 + roll(2) * 0.4 * vary
+                    let x = (a - Float(i) - 0.5 - roll(3) * 0.2 * vary) / size, y = (b - Float(j) - 0.5 - roll(4) * 0.2 * vary) * tall / size
+                    // Most lie clear of it however they are turned.
+                    let far = reach + (abs(step.x) + abs(step.y) * tall) / size
+                    guard x * x + y * y < far * far else { continue }
+                    let turn = roll(1) * .pi * vary, c = cos(turn), s = sin(turn)
+                    for k in 0..<9 {
+                        let x = x + Float(k % 3 - 1) * step.x / size, y = y + Float(k / 3 - 1) * step.y * tall / size
+                        most[k] = max(most[k], alone(x * c + y * s + 0.5, (y * c - x * s) / tall + 0.5))
+                    }
+                }
+            }
+            return most.reduce(0, +) / 9
+        }
     }
 }
 
@@ -105,7 +119,7 @@ extension SculptStroke {
     /// Triangles fine enough to show the picture, but no more of them under
     /// the ring than a hand can be kept up with.
     var textureTarget: Double? {
-        shape.texture == nil ? nil : max(textureWidth / 64, radius / 48)
+        shape.texture == nil ? nil : max(textureWidth / 64, radius / 40)
     }
 }
 
@@ -146,14 +160,11 @@ extension SculptBrushRun {
             let x = sculptDot(from, frame.side), y = sculptDot(from, frame.way)
             // Read over about a triangle, not at one spot: a hard edge in
             // the picture would come out in teeth.
-            var sum: Float = 0
-            for j in -1...1 {
-                for i in -1...1 {
-                    let x = x + Float(i) * grain, y = y + Float(j) * grain
-                    sum += stampsAlone ? texture.alone(x / w + 0.5, y / (w * tall) + 0.5)
-                        : texture.laid(x / wide + 0.5, (y + frame.gone) / (wide * tall) + 0.5, vary: vary, seed: seed)
-                }
+            guard stampsAlone else {
+                return texture.laid(x / wide + 0.5, (y + frame.gone) / (wide * tall) + 0.5, step: SIMD2(grain, grain / tall) / wide, vary: vary, seed: seed)
             }
+            var sum: Float = 0
+            for j in -1...1 { for i in -1...1 { sum += texture.alone((x + Float(i) * grain) / w + 0.5, (y + Float(j) * grain) / (w * tall) + 0.5) } }
             return sum / 9
         } }
         // Whole up to its corners: a ring would round them off.

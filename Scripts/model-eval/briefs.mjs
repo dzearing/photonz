@@ -1089,4 +1089,29 @@ export const briefs = [
       };
     },
   },
+  {
+    // One brush, two surfaces that are not animal skin, each the way it grows.
+    id: 'stump-in-bark-and-knitted-beanie',
+    nouns: ['stump', 'beanie'],
+    ask: 'Sculpt two things in plain clay, each its own part. A tree stump standing on the ground, about 30 cm tall and 24 cm across, its foot spreading into a few roots, bark all round its sides running up and down and its cut top left smooth. Beside it at x = 0.45, a knitted woolly beanie standing on its open edge, about 24 cm across and 20 cm tall, stitches running up it all the way round.',
+    measure(parts) {
+      const holders = parts.filter(p => (p.body.sculpts || []).length);
+      const all = holders.map(p => ({ ...p.body.sculpts[0], bounds: p.body.bounds, name: p.name }));
+      const tall = s => s.bounds.max[1] - s.bounds.min[1];
+      const mid = s => (s.bounds.min[0] + s.bounds.max[0]) / 2;
+      const [stump, beanie] = [...all].sort((a, b) => mid(a) - mid(b));
+      return {
+        error: stump ? rel(tall(stump), 0.3) : null,
+        checks: [
+          { name: 'two sculpts, each a part', pass: all.length >= 2, detail: `${all.length} sculpts` },
+          { name: 'each worked with brushes', pass: all.length >= 2 && all.every(s => (s.strokes || 0) >= 1), detail: all.map(s => `${s.name}: ${s.strokes || 0} strokes`).join(', ') },
+          { name: 'fine enough to hold a texture', pass: all.length >= 2 && all.every(s => s.triangles >= 60000), detail: all.map(s => s.triangles).join(', ') },
+          { name: 'each one closed skin', pass: all.length >= 2 && all.every(s => s.closed && s.volume > 0), detail: all.map(s => `closed ${s.closed}`).join(', ') },
+          { name: 'the stump about 30 cm tall', pass: !!stump && rel(tall(stump), 0.3) <= 0.2, detail: stump ? `${(tall(stump) * 100).toFixed(1)} cm` : '-' },
+          { name: 'the beanie about 20 cm tall', pass: !!beanie && rel(tall(beanie), 0.2) <= 0.3, detail: beanie ? `${(tall(beanie) * 100).toFixed(1)} cm` : '-' },
+          { name: 'both on the ground', pass: all.length >= 2 && all.every(s => Math.abs(s.bounds.min[1]) <= 0.02), detail: all.map(s => s.bounds.min[1]).join(', ') },
+        ],
+      };
+    },
+  },
 ];

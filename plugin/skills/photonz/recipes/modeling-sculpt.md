@@ -96,41 +96,47 @@ Then stroke brushes along the skin, one step each:
   `pressure` one 0 to 1 a path point.
 - A stroke fixes the balls: get them right first.
 
-## Skin and grown pieces
+## Textures and grown pieces
 
 Last, over finished forms.
 
-- **`scales`** overlap, free ends the way the stroke goes; **`pebbles`** are
-  rounded plates parted by grooves; **`wrinkles`** folds along the stroke;
-  **`grain`** fine noise. Each covers the brush's whole width, following the
-  form. `size` is one scale's length, or a list from the stroke's start to
-  its end. `wide` 3 makes belly plates; `vary` 0 to 1, how unlike.
-- **Cover an area with `paths`**: guide lines side by side, the way the scales
-  lie; all between is filled:
+- **`{"stroke": "texturing", "texture": "scales"}`** covers the brush's whole
+  width, turned the way the stroke goes. `texture`:
+  `scales`, `pebbles`, `wrinkles`, `pores`, `feathers`, `fur` (free ends that
+  way), `bark` (stroke up the trunk), `coral`, `rock`, `mud` (cracked), `grain`,
+  `brick` (courses along it), `hammered`, `cloth` or `knit` (up the garment).
+  `size` metres is one scale, brick or stitch, or a list from the stroke's
+  start to its end; feathers and fur near the radius. `strength` is how deep,
+  `vary` 0 to 1 how unlike, `wide` 3 belly plates.
+- **Your own picture**: `texture` a layer's id or a picture file. White stands
+  up, black not at all; `size` how wide one is. One point stamps it upright, a
+  longer `path` rolls it out. Draw it (white shapes on black), then hide that
+  layer.
+- **Cover an area with `paths`**: guide lines side by side, filled between:
 
 ```json
-{"stroke": "scales", "through": [-1, 0, 0], "radius": 0.03, "strength": 0.75,
+{"stroke": "texturing", "texture": "scales", "through": [-1, 0, 0], "radius": 0.03, "strength": 0.75,
  "size": [0.010, 0.022], "paths": [
   [[0, 0.42, -0.16], [0, 0.22, -0.19]], [[0, 0.42, -0.08], [0, 0.22, -0.09]]]}
 ```
 
-- **A row of plates** (a lip, a snout, a brow): `pebbles` whose `size` is
+- **A row of plates** (a lip, a snout, a brow): texture `pebbles` whose `size` is
   about the brush's width (`wide` 1.6: taller beads). One point is one
   round plate. `lean` makes them studs, free at the tip; with `root` 0.6 to 0.8
   the skin swells under a row into one ridge. From a picture, trace each big
   one (place, size, tilt, gap): even rows look false. Soft ribs are
   `draw` rolls parted by `crease`. Lay these before skin.
-- **Then fill**: skin goes round skin and horns already laid, so sweep small
-  pebbles over it all, no strip bare. `strength` 0.35, `wide` 1.3,
+- **Then fill**: textures go round what is laid, horns too, so sweep small
+  pebbles over all. `strength` 0.35, `wide` 1.3,
   a graded `size` list, `detail` a tenth of it: even cells are dried mud.
 - **`horn`** grows one piece along `path` through space, its root `radius`
   wide; `ridges` growth rings, `flutes` lines down it. **`spikes`** a row:
   teeth, claws, spines. `length` (a list swells and shrinks the row),
   `spacing`, `lean` the way the tips point, `flat` toward a blade.
-  `root` 0 to 1 (0.6) is how far the skin climbs it, 0 a stud stood on top. Teeth 0.4, a skull's horn 0.8.
+  `root` 0 to 1 (0.6) is how far the skin climbs it, 0 a stud on top. Teeth 0.4, a skull's horn 0.8.
   A fat horn is widest just over the skin: `swell` 1, `root` 0.1. After the
   scales, `draw` an arc hugging it, a `crease`, a wider arc: flesh.
-- `"over": true` wears fine folds and `grain` into skin; no `grain` on horn or studs.
+- `"over": true` wears fine `wrinkles` or `grain` into scales, never into horn.
 
 ## Finished, not lumpy
 
@@ -179,14 +185,8 @@ A pass's strokes in one call's `steps`: far quicker.
   `"symmetry": "x"` cuts both sides. `masked` in the answer is the share
   covered.
 
-## Press a picture, hide a region, insert a part
+## Hide a region, insert a part
 
-- **`"texture"`** on any brush that presses (`draw`, `clay`, `crease`): a
-  layer's id or a picture file. White presses in full, black not at all. One
-  point stamps it whole and upright; a longer `path` rolls it out. Real skin,
-  bark or cloth is a grey close-up with `"textureSize": 0.25`, `strength`
-  0.2 and `vary` 0.5. Draw your own (white `add_path` shapes on black), then hide
-  that layer.
 - **Regions** split a sculpt into areas to work one at a time (lips apart, an
   ear off its head). `{"stroke": "region", "path", "radius"}` paints one and
   numbers it (`region` adds to an old one); `sculpts` lists them. Then
