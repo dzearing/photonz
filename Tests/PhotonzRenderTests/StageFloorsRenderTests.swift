@@ -9,7 +9,7 @@ import PhotonzCore
 /// room, and the glass measure tells a clear pane (the user, 2026-12-12:
 /// "the glass surfaces are hard to understand because they are clear") from
 /// a frosted or glowing one, traced for real at the size watch_video reads.
-@Suite("Stage floors against the real light", .serialized)
+@Suite("Stage floors against the real light", .serialized, .filmFrameLight)
 struct StageFloorsRenderTests {
 
     /// The width watch_video reads glass at (`AgentWatchWork.glassWidth`).

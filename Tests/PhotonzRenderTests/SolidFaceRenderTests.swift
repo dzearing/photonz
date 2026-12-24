@@ -9,7 +9,7 @@ import PhotonzCore
 /// (`words-and-pictures-put-on-a-3d-pane-stay-on-it-t`): under a real light
 /// they shine on the face, the glass round them stays glass, and moving the
 /// solid alone carries them. `PHOTONZ_SOLID_DUMP=<folder>` writes the scenes.
-@Suite("Words on a solid's face", .serialized)
+@Suite("Words on a solid's face", .serialized, .filmFrameLight)
 struct SolidFaceRenderTests {
 
     static let canvas = SolidPrimitiveRenderTests.canvas

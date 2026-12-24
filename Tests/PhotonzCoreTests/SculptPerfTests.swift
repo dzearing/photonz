@@ -8,6 +8,7 @@ import Testing
 /// costs each frame once the sculpt is open for the stroke; the stroke's
 /// opening and closing (reading the mesh in and packing it out) happen once
 /// a stroke, not once a frame, and are read separately.
+/// Budgets from 72 and 0.1 ms, read on 2026-12-24 compiled optimised.
 @Suite("Sculpt speed", .serialized)
 struct SculptPerfTests {
 
@@ -75,8 +76,8 @@ struct SculptPerfTests {
         let perDab = (many - one) / max(1, dabs - 1)
         print("Sculpt speed: remesh \(input.triangles.count) -> \(out.triangles.count) triangles \(String(format: "%.0f", remeshMS)) ms; a stroke opened and closed \(String(format: "%.0f", one)) ms; \(String(format: "%.1f", perDab)) ms a dab")
         if PerfGate.isOn {
-            #expect(remeshMS < 5000, "remesh \(remeshMS) ms")
-            #expect(perDab < 25, "a dab \(perDab) ms")
+            #expect(remeshMS < 200, "remesh \(remeshMS) ms")
+            #expect(perDab < 0.5, "a dab \(perDab) ms")
         }
     }
 }

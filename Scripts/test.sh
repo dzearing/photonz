@@ -164,13 +164,22 @@ if [[ -z "${SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH:-}" ]]; then
   (( SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH < 1 )) && export SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=1
 fi
 
-# On a Mac with cores to spare, the whole suite (or a whole slice) is four
+# A third as many in each of the runs of serialized suites, which are three.
+# Nearly all of their tests wait for the graphics chip or the movie encoder.
+serial_width="${PHOTONZ_TEST_SERIAL_WIDTH:-$(( (SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH + 2) / 3 ))}"
+
+# On a Mac with cores to spare, the whole suite (or a whole slice) is six
 # `swift test` runs side by side on the one build made first:
 #
 #   * the suites marked `.serialized`. In one run, each next test of such a
 #     suite joined the back of a queue of fourteen thousand, so those suites
 #     crawled for the whole run and then finished alone for its last 80
-#     seconds (2026-10-27: 277 s of tests, the last five suites serialized);
+#     seconds (2026-10-27: 277 s of tests, the last five suites serialized).
+#     They are three runs: the media ones, which wait for the movie encoder,
+#     and the render ones dealt into two hands by weight. In one process every
+#     light test waits its turn at the one tracer a process has, and the
+#     graphics chip stood idle about a third of the time: 181 s in one run,
+#     131 s in three with the chip full throughout (2026-12-24);
 #   * PhotonzCoreTests. Its ten thousand small tests were dealt last and were
 #     the run's last 50 seconds, every slot busy, while for most of the two
 #     minutes before it the slots were held by render, media and text-reading
@@ -187,18 +196,17 @@ fi
 # park another.
 #
 # The serialized suites named ...PerfTests, the stopwatch suites, are held
-# back from all four and run last, on their own, three at a time, once every
-# other run and the checks beside them have finished. Read beside the rest, a
-# budget read whatever the rest was doing at that moment: 29.4 ms against 28
-# for code that reads 8 alone (2026-10-27), a brush tile at 3.7 s against 3
-# that reads 0.7 alone, the dearest chart at 64 ms against 55 that reads 9
-# (releases v0.20.0 and v0.21.0). A same-moment ruler does not rescue that:
-# the rulers slow down more than the work they are beside, so a gate that
-# divides by one passes a real doubling under that load. Quiet, the budgets
-# are tight enough that twice the work fails, and the timing run is a few
-# seconds of the whole. Three at a time and they read what they read alone:
-# the brush grid read 2060 ms four at a time, twice running, against 1490 to
-# 1610 three or two at a time and 1500 alone (2026-10-30).
+# back from all four and run last, on their own, one test at a time, once
+# every other run and the checks beside them have finished. Read beside the
+# rest, a budget read whatever the rest was doing at that moment: 29.4 ms
+# against 28 for code that reads 8 alone (2026-10-27), a brush tile at 3.7 s
+# against 3 that reads 0.7 alone, the dearest chart at 64 ms against 55 that
+# reads 9 (releases v0.20.0 and v0.21.0). A same-moment ruler does not rescue
+# that: the rulers slow down more than the work they are beside, so a gate
+# that divides by one passes a real doubling under that load. Quiet, the
+# budgets are tight enough that twice the work fails. They ran three at a time
+# until 2026-12-24, when a turning model's frame read 127 ms beside a
+# real-light budget that had the graphics chip, and 20.6 on its own.
 # Declare a new stopwatch suite `.serialized` and name it ...PerfTests and it
 # lands there by itself.
 #
@@ -209,7 +217,8 @@ fi
 split_runs=0
 (( $# == 0 )) && [[ "${PHOTONZ_TEST_ONE_RUN:-0}" != "1" ]] \
   && (( $(sysctl -n hw.activecpu 2>/dev/null || echo 4) >= 8 )) && split_runs=1
-serial_filters=()
+serial_units=()
+serial_names=(serial-media serial-one serial-two)
 timing_filters=()
 core_args=()
 heavy_args=()
@@ -230,7 +239,7 @@ if (( split_runs )); then
     # This slice's own suites, split between the runs.
     for unit in ${shard_units[@]+"${shard_units[@]}"}; do
       if is_timing "$unit"; then timing_filters+=(--filter "$(unit_pattern "$unit")")
-      elif is_serialized "$unit"; then serial_filters+=(--filter "$(unit_pattern "$unit")")
+      elif is_serialized "$unit"; then serial_units+=("$unit")
       elif [[ "$unit" == PhotonzCoreTests.* ]]; then core_args+=(--filter "$(unit_pattern "$unit")")
       elif is_heavy "$unit"; then heavy_args+=(--filter "$(unit_pattern "$unit")")
       else rest_args+=(--filter "$(unit_pattern "$unit")"); fi
@@ -241,7 +250,7 @@ if (( split_runs )); then
     rest_args=(--skip '^PhotonzCoreTests\.')
     for unit in ${serial[@]+"${serial[@]}"}; do
       if is_timing "$unit"; then timing_filters+=(--filter "$(unit_pattern "$unit")")
-      else serial_filters+=(--filter "$(unit_pattern "$unit")"); fi
+      else serial_units+=("$unit"); fi
       core_args+=(--skip "$(unit_pattern "$unit")")
       rest_args+=(--skip "$(unit_pattern "$unit")")
     done
@@ -253,18 +262,35 @@ if (( split_runs )); then
   fi
 fi
 
+# The --filter arguments of one of the three runs of serialized suites, one a
+# line: 0 for the media ones, 1 and 2 for the rest, dealt heaviest first, each
+# to the hand carrying least so far.
+serial_hand() {
+  (( ${#serial_units[@]} )) || return 0
+  printf '%s\n' "${serial_units[@]}" | awk -F'\t' '
+    FNR == NR { if ($0 !~ /^#/ && NF >= 2) weight[$1] = $2; next }
+    { printf "%s\t%s\n", ($1 in weight) ? weight[$1] : 0.3, $1 }' Scripts/test-weights.tsv - \
+    | LC_ALL=C sort -k1,1rn -k2,2 | awk -F'\t' -v want="$1" '
+      { hand = $2 ~ /^PhotonzMediaTests\./ ? 0 : (carried[1] <= carried[2] ? 1 : 2)
+        carried[hand] += $1
+        if (hand == want) print $2 }' | while IFS= read -r unit; do
+      printf '%s\n' --filter "$(unit_pattern "$unit")"
+    done
+}
+
 # The whole output is kept only so the last lines can be looked at for a crash.
 # Everything from the main run is still printed as it happens; the other
 # runs are printed when they end.
 log="$(mktemp -t photonz-test-XXXXXX)"
-serial_log="$(mktemp -t photonz-test-serial-XXXXXX)"
+serial_logs=()
+for name in "${serial_names[@]}"; do serial_logs+=("$(mktemp -t "photonz-test-$name-XXXXXX")"); done
 core_log="$(mktemp -t photonz-test-core-XXXXXX)"
 heavy_log="$(mktemp -t photonz-test-heavy-XXXXXX)"
 timing_log="$(mktemp -t photonz-test-timing-XXXXXX)"
 checks_log="$(mktemp -t photonz-test-checks-XXXXXX)"
 parked="$(mktemp -t photonz-test-parked-XXXXXX)"
-trap 'rm -f "$log" "$serial_log" "$core_log" "$heavy_log" "$timing_log" "$checks_log" "$parked"
-      for p in ${watch_pid:-} ${serial_pid:-} ${core_pid:-} ${heavy_pid:-} ${checks_pid:-}; do kill "$p" 2>/dev/null; done' EXIT
+trap 'rm -f "$log" "${serial_logs[@]}" "$core_log" "$heavy_log" "$timing_log" "$checks_log" "$parked"
+      for p in ${watch_pid:-} ${serial_pids[@]+"${serial_pids[@]}"} ${core_pid:-} ${heavy_pid:-} ${checks_pid:-}; do kill "$p" 2>/dev/null; done' EXIT
 
 # A run that goes quiet AND idle is stopped, with the tests it is parked in
 # named, rather than left to sit. From 2026-10-10 the whole run sat at 0% CPU
@@ -311,7 +337,7 @@ watch_for_a_parked_run() {
   local size=-1 quiet=0 helpers="" cpu_then=0
   while sleep 10; do
     local now_size now_helpers
-    now_size=$(cat "$log" "$serial_log" "$core_log" "$heavy_log" "$timing_log" 2>/dev/null | wc -c)
+    now_size=$(cat "$log" "${serial_logs[@]}" "$core_log" "$heavy_log" "$timing_log" 2>/dev/null | wc -c)
     now_helpers=$(our_helpers)
     if [[ "$now_size" != "$size" || "$now_helpers" != "$helpers" || -z "${now_helpers// /}" ]]; then
       size=$now_size; helpers=$now_helpers; quiet=0
@@ -393,7 +419,7 @@ after_checks() {
 }
 
 # PHOTONZ_TEST_EVENTS=<folder> keeps each run's swift-testing event stream
-# there (rest, core, heavy, serial and timing .jsonl): when every test started and ended, which
+# there (rest, core, heavy, timing and the three serial- .jsonl): when every test started and ended, which
 # is how the split runs were measured.
 events() {
   [[ -n "${PHOTONZ_TEST_EVENTS:-}" ]] || return 0
@@ -404,8 +430,9 @@ events() {
 
 # Runs the tests once, and with split runs the checks beside them. Sets status.
 run_suite() {
-  : > "$log"; : > "$serial_log"; : > "$core_log"; : > "$heavy_log"; : > "$timing_log"; : > "$checks_log"
-  serial_pid=""; core_pid=""; heavy_pid=""; checks_pid=""; checks_status=0; checks_done=0
+  : > "$log"; : > "$core_log"; : > "$heavy_log"; : > "$timing_log"; : > "$checks_log"
+  for name in "${serial_logs[@]}"; do : > "$name"; done
+  serial_pids=(); core_pid=""; heavy_pid=""; checks_pid=""; checks_status=0; checks_done=0
   if (( ! split_runs )); then
     swiftpm test ${shard_filters[@]+"${shard_filters[@]}"} "$@" 2>&1 | tee "$log"
     status=${PIPESTATUS[0]}
@@ -419,10 +446,15 @@ run_suite() {
     checks_pid=$!
   fi
   # shellcheck disable=SC2046
-  if (( ${#serial_filters[@]} )); then
-    swiftpm test --skip-build --ignore-lock $(events serial) "${serial_filters[@]}" > "$serial_log" 2>&1 &
-    serial_pid=$!
-  fi
+  for hand in 0 1 2; do
+    local hand_args=()
+    while IFS= read -r unit; do hand_args+=("$unit"); done < <(serial_hand "$hand")
+    (( ${#hand_args[@]} )) || { serial_pids+=(""); continue; }
+    SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH="$serial_width" \
+      swiftpm test --skip-build --ignore-lock $(events "${serial_names[$hand]}") "${hand_args[@]}" \
+      > "${serial_logs[$hand]}" 2>&1 &
+    serial_pids+=("$!")
+  done
   # shellcheck disable=SC2046
   if (( ${#core_args[@]} )); then
     swiftpm test --skip-build --ignore-lock $(events core) "${core_args[@]}" > "$core_log" 2>&1 &
@@ -455,22 +487,23 @@ run_suite() {
     cat "$heavy_log"
     (( status == 0 )) && status=$run_status
   fi
-  if [[ -n "$serial_pid" ]]; then
-    wait "$serial_pid"; run_status=$?
-    serial_pid=""
+  for hand in 0 1 2; do
+    [[ -n "${serial_pids[$hand]}" ]] || continue
+    wait "${serial_pids[$hand]}"; run_status=$?
+    serial_pids[$hand]=""
     echo
-    echo "==> The suites that run one test at a time, run beside the rest:"
-    cat "$serial_log"
+    echo "==> The suites that run one test at a time, run beside the rest (${serial_names[$hand]}):"
+    cat "${serial_logs[$hand]}"
     (( status == 0 )) && status=$run_status
-  fi
+  done
   if [[ -n "$checks_pid" ]]; then
     wait "$checks_pid"; checks_status=$?
     checks_pid=""; checks_done=1
   fi
-  # The stopwatch suites, last and alone: nothing else of this run is left.
+  # The stopwatch suites, last and alone, one test at a time.
   # shellcheck disable=SC2046
   if (( ${#timing_filters[@]} )); then
-    SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=$(( SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH < 3 ? SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH : 3 )) \
+    SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=1 \
       swiftpm test --skip-build --ignore-lock $(events timing) "${timing_filters[@]}" > "$timing_log" 2>&1
     run_status=$?
     echo
@@ -512,7 +545,7 @@ fi
 # A genuine crash in the app gives the same signals, and that is fine: the
 # second run finds it again and says so.
 crashed_on_memory() {
-  grep -qE 'unexpected signal code (10|11)|signal code (10|11)|Segmentation fault|Bus error' "$log" "$serial_log" "$core_log" "$heavy_log" "$timing_log"
+  grep -qE 'unexpected signal code (10|11)|signal code (10|11)|Segmentation fault|Bus error' "$log" "${serial_logs[@]}" "$core_log" "$heavy_log" "$timing_log"
 }
 
 # What macOS wrote down about the helper that died, in a few lines: the

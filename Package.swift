@@ -1,6 +1,20 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
+// The engine modules and every test target are compiled OPTIMISED in the debug
+// build too. The tests push pixels and meshes in loops of their own, and
+// unoptimised that was 11,000 CPU seconds a run on this Mac (17.6 minutes with
+// all sixteen cores full, 2026-12-24). It is also the code people get: the
+// app ships optimised, and the first optimised run found a stack overflow the
+// unoptimised one could never see. Nothing here uses `assert`, and overflow
+// and bounds checks stay on. The app target stays unoptimised, so a change to
+// a view still builds quickly. Stepping through engine code in the debugger:
+// take the flag out for the session.
+let optimised: [SwiftSetting] = [
+    .swiftLanguageMode(.v6),
+    .unsafeFlags(["-O"], .when(configuration: .debug)),
+]
+
 let package = Package(
     name: "Photonz",
     platforms: [
@@ -25,19 +39,20 @@ let package = Package(
                 // Encoding a 12 megapixel picture on one core is not a time
                 // worth waiting for; libwebp splits the work when this is on.
                 .define("WEBP_USE_THREAD"),
+                .unsafeFlags(["-O2"], .when(configuration: .debug)),
             ]
         ),
         // Pure-Swift document model: layers, geometry, commands, undo.
         // No UI imports allowed here — keep it fully unit-testable.
         .target(
             name: "PhotonzCore",
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            swiftSettings: optimised
         ),
         // Core Image / Metal compositing of a PhotonzCore document.
         .target(
             name: "PhotonzRender",
             dependencies: ["PhotonzCore", "CWebP"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            swiftSettings: optimised
         ),
         // AVFoundation / ImageIO media IO for recordings: poster frames, MP4
         // re-encode, animated GIF/HEIC, and committing a save into the stored
@@ -46,7 +61,7 @@ let package = Package(
         .target(
             name: "PhotonzMedia",
             dependencies: ["PhotonzCore"],
-            swiftSettings: [.swiftLanguageMode(.v6)]
+            swiftSettings: optimised
         ),
         // Where each build of the app listens for agents, shared by the app and
         // the MCP bridge (`docs/design/agent-mcp.md`). Its own module, Foundation
@@ -99,7 +114,8 @@ let package = Package(
         // this rule and `Scripts/stale-build-drill.sh` shows why.
         .testTarget(
             name: "PhotonzCoreTests",
-            dependencies: ["PhotonzCore", "PhotonzAgentLink"]
+            dependencies: ["PhotonzCore", "PhotonzAgentLink"],
+            swiftSettings: optimised
         ),
         .testTarget(
             name: "PhotonzRenderTests",
@@ -107,14 +123,16 @@ let package = Package(
             // A real 2x screenshot of a settings pane whose CSS geometry is
             // known, so element detection is pinned against measured truth
             // rather than against a synthetic drawing of what we expect.
-            resources: [.copy("Fixtures")]
+            resources: [.copy("Fixtures")],
+            swiftSettings: optimised
         ),
         .testTarget(
             name: "PhotonzMediaTests",
             // ...and the renderer, because the one claim a video export has to
             // make is that the frame on disk is the frame the canvas draws, and
             // the only way to check it is to draw one and then write it.
-            dependencies: ["PhotonzCore", "PhotonzMedia", "PhotonzRender"]
+            dependencies: ["PhotonzCore", "PhotonzMedia", "PhotonzRender"],
+            swiftSettings: optimised
         ),
     ]
 )

@@ -225,19 +225,23 @@ struct ElementBoundsTests {
         let luma = c.luma
         var i = 0
         let ratio = costRatio(of: "detect", rounds: 20, called: "ruler's") {
-            _ = ElementBounds.detect(at: CGPoint(x: 1000 + i % 50, y: 800), in: map, luma: luma)
-            i += 1
+            // Fifty picks a round: one is a fiftieth of the ruler, too quick
+            // to time on its own.
+            for _ in 0..<50 {
+                _ = ElementBounds.detect(at: CGPoint(x: 1000 + i % 50, y: 800), in: map, luma: luma)
+                i += 1
+            }
         } to: {
             CPUYardstick.round()
         }
-        let perCallMS = ratio * CPUYardstick.baselineMS
-        // Reads about 4.5 ms unoptimized, and stayed within a few percent of
-        // that through a 649-suite run with eight spin loops on top, so the
-        // budget can be a real one: a pick that costs two and a half times what
-        // it does today has regressed. Scanning whole rows again would read in
-        // the hundreds.
+        let perCallMS = ratio * CPUYardstick.baselineMS / 50
+        print("[perf] a hover pick: \(perCallMS) ms")
+        // The budget can be a real one, because the ruler divides a busy
+        // machine out: a pick that costs two and a half times what it does
+        // today has regressed. Scanning whole rows again would read a hundred
+        // times it.
         if PerfGate.isOn {
-            #expect(perCallMS < 12,
+            #expect(perCallMS < 0.08,
                     "a hover pick cost \(perCallMS) ms of the calibration machine's time, \(ratio) times the ruler")
         }
     }
@@ -488,13 +492,12 @@ struct ElementGapTests {
             CPUYardstick.round()
         }
         let perCallMS = ratio * CPUYardstick.baselineMS
-        // Reads about 225 ms unoptimized alone (fifty times the ruler) and
-        // 365 ms inside a full suite (eighty times: these walks are memory
-        // bound and the ruler is not, so load moves them apart). The optimized
-        // build is some fifty times quicker again. A reading that costs well
+        // Reads about 1.2 ms (2026-12-24; 225 compiled unoptimised). These
+        // walks are memory bound and the ruler is not, so a full suite beside
+        // them moves the two apart by up to half. A reading that costs well
         // over twice what it does under load has regressed.
         if PerfGate.isOn {
-            #expect(perCallMS < 900,
+            #expect(perCallMS < 4,
                     "a gap reading cost \(perCallMS) ms of the calibration machine's time, \(ratio) times the ruler")
         }
     }

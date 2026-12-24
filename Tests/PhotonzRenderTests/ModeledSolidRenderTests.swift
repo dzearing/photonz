@@ -7,7 +7,7 @@ import PhotonzCore
 /// A solid drawn and push-pulled (`ModelerBody`) as a model layer: its file
 /// names one surface per face, it stands in a lit room as a real solid, and
 /// its exact body is saved and opened with the document.
-@Suite("Modelled solids on a layer", .serialized)
+@Suite("Modelled solids on a layer", .serialized, .filmFrameLight)
 struct ModeledSolidRenderTests {
 
     /// A 4 by 3 block 2.5 high with a round hole pushed 1 into its top.

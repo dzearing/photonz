@@ -587,6 +587,7 @@ extension PhotonzDocument {
     /// own id — which is what duplicating it does — re-mints every id under it
     /// without one pixel moving. Comparing on ids would call that an update and
     /// put a notice on screen about nothing.
+    @inline(never)
     static func differsBeyondIdentity(_ a: [Layer], _ b: [Layer]) -> Bool {
         guard a.count == b.count else { return true }
         return !zip(a, b).allSatisfy(sameIgnoringIdentity)
@@ -680,113 +681,123 @@ extension PhotonzDocument {
         var report = ComponentSyncReport()
         let snapshot = self
 
+        // One copy put back in step. Apart from the walk below, and never
+        // inlined into it: a layer is a big value, and with this work's own
+        // layers in the walk's frame an optimised build spent about 100 KB of
+        // stack on every group inside a group, so five deep ran a 512 KB pool
+        // thread out of stack (2026-12-24).
+        @inline(never)
+        func follow(_ layer: Layer, _ componentID: UUID, stack: [UUID]) -> Layer {
+            var copy = layer
+            // A copy holding on to a combination nobody had drawn takes
+            // the real drawing the moment it exists, and stops asking.
+            if let drawn = snapshot.drawnCombination(askedBy: layer),
+               var group = copy.group {
+                group.instanceVersion = drawn.id
+                group.instanceAnswers = []
+                copy.content = .group(group)
+            }
+            // The version this copy asked for, while its component
+            // still has it. A version somebody deleted leaves the copy
+            // on one that exists rather than on nothing at all, and is
+            // reported so the app can say so.
+            var version = copy.instanceVersionID
+            if let asked = version,
+               snapshot.componentVersion(of: componentID, id: asked) == nil {
+                version = nil
+                if snapshot.mainComponent(componentID: componentID) != nil {
+                    report.strandedInstances += 1
+                    report.strandedOnVersion = snapshot.componentVersions(of: componentID)
+                        .first?.name
+                }
+            }
+            guard let main = snapshot.mainComponent(componentID: componentID,
+                                                    version: version),
+                  !stack.contains(componentID) else {
+                // The original is gone (or would loop): let go of the
+                // link and keep the picture.
+                var group = copy.group ?? GroupContent()
+                group.instanceOf = nil
+                group.instanceVersion = nil
+                group.instanceAnswers = []
+                group.overrides = []
+                // The type it chose for its own words is already
+                // written onto them, so letting go of the record
+                // changes nothing on screen.
+                group.pieceTextStyles = []
+                group.followedStyle = nil
+                // The size it was wearing is already in its layout, so
+                // letting go of the record changes nothing on screen.
+                group.instanceSize = nil
+                group.children = copy.children
+                copy.content = .group(group)
+                return copy
+            }
+            var group = copy.group ?? GroupContent()
+            group.isFrame = main.isFrame
+            group.clipsContentsSetting = main.group?.clipsContentsSetting
+            group.backgroundHex = main.group?.backgroundHex
+            // How the original arranges its contents follows too, so a
+            // copy of a stack closes up around a row that changed size
+            // rather than leaving a hole where the row used to end.
+            // A side this copy was given for itself is written back
+            // over the top, which is the one thing about the box that
+            // is the copy's (`InstanceSizing`).
+            group.layout = InstanceSizing.layout(main: main, own: group.instanceSize)
+            // ...and then the room this copy was given for itself, if
+            // its original offers that as a knob. Last, so the copy's
+            // own answer stands over the original's.
+            snapshot.applyRootOverrides(group.overrides, of: componentID, version: version,
+                                        to: &group.layout)
+            group.contentPlacement = main.group?.contentPlacement
+            // A copy left holding a version that is gone is put back on
+            // one that exists, in writing, so it stops asking.
+            group.instanceVersion = version
+            group.children = snapshot.resolvedChildren(
+                of: componentID, version: version, instance: layer.id,
+                overrides: group.overrides,
+                pieceTextStyles: group.pieceTextStyles, stack: stack)
+            // The look follows part by part: everything this copy has
+            // not set for itself comes from the original again, and the
+            // original's look is remembered so the next edit can tell
+            // the two apart.
+            copy.style = LayerStyle.following(main.style, own: layer.style,
+                                              lastSeen: group.followedStyle)
+            group.followedStyle = main.style
+            copy.content = .group(group)
+            if main.isFrame {
+                copy.frame.size = InstanceSizing.frameSize(main: main,
+                                                           own: group.instanceSize)
+            }
+            // The contents arrived laid out for the ORIGINAL's box, so
+            // a copy with a box of its own places them into it the way
+            // the original would have if it were that size.
+            if group.instanceSize?.isFollowing == false {
+                copy = InstanceSizing.fitted(copy, filling: main.localBounds.size)
+            }
+            // The layout counts as well as the contents: a copy given
+            // its own room has moved nothing yet, and the flow pass
+            // that moves its contents only runs again when the copy is
+            // reported as changed.
+            if Self.differsBeyondIdentity(copy.children, layer.children)
+                || copy.style != layer.style
+                || copy.group?.layout != layer.group?.layout {
+                report.updatedInstances += 1
+                report.componentIDs.insert(componentID)
+                report.updatedCopies[layer.id] = componentID
+            }
+            return copy
+        }
+
         func rewrite(_ list: [Layer], stack: [UUID]) -> [Layer] {
             list.map { layer in
-                var copy = layer
                 if let componentID = layer.instanceOf {
-                    // A copy holding on to a combination nobody had drawn takes
-                    // the real drawing the moment it exists, and stops asking.
-                    if let drawn = snapshot.drawnCombination(askedBy: layer),
-                       var group = copy.group {
-                        group.instanceVersion = drawn.id
-                        group.instanceAnswers = []
-                        copy.content = .group(group)
-                    }
-                    // The version this copy asked for, while its component
-                    // still has it. A version somebody deleted leaves the copy
-                    // on one that exists rather than on nothing at all, and is
-                    // reported so the app can say so.
-                    var version = copy.instanceVersionID
-                    if let asked = version,
-                       snapshot.componentVersion(of: componentID, id: asked) == nil {
-                        version = nil
-                        if snapshot.mainComponent(componentID: componentID) != nil {
-                            report.strandedInstances += 1
-                            report.strandedOnVersion = snapshot.componentVersions(of: componentID)
-                                .first?.name
-                        }
-                    }
-                    guard let main = snapshot.mainComponent(componentID: componentID,
-                                                            version: version),
-                          !stack.contains(componentID) else {
-                        // The original is gone (or would loop): let go of the
-                        // link and keep the picture.
-                        var group = copy.group ?? GroupContent()
-                        group.instanceOf = nil
-                        group.instanceVersion = nil
-                        group.instanceAnswers = []
-                        group.overrides = []
-                        // The type it chose for its own words is already
-                        // written onto them, so letting go of the record
-                        // changes nothing on screen.
-                        group.pieceTextStyles = []
-                        group.followedStyle = nil
-                        // The size it was wearing is already in its layout, so
-                        // letting go of the record changes nothing on screen.
-                        group.instanceSize = nil
-                        group.children = copy.children
-                        copy.content = .group(group)
-                        return copy
-                    }
-                    var group = copy.group ?? GroupContent()
-                    group.isFrame = main.isFrame
-                    group.clipsContentsSetting = main.group?.clipsContentsSetting
-                    group.backgroundHex = main.group?.backgroundHex
-                    // How the original arranges its contents follows too, so a
-                    // copy of a stack closes up around a row that changed size
-                    // rather than leaving a hole where the row used to end.
-                    // A side this copy was given for itself is written back
-                    // over the top, which is the one thing about the box that
-                    // is the copy's (`InstanceSizing`).
-                    group.layout = InstanceSizing.layout(main: main, own: group.instanceSize)
-                    // ...and then the room this copy was given for itself, if
-                    // its original offers that as a knob. Last, so the copy's
-                    // own answer stands over the original's.
-                    snapshot.applyRootOverrides(group.overrides, of: componentID, version: version,
-                                                to: &group.layout)
-                    group.contentPlacement = main.group?.contentPlacement
-                    // A copy left holding a version that is gone is put back on
-                    // one that exists, in writing, so it stops asking.
-                    group.instanceVersion = version
-                    group.children = snapshot.resolvedChildren(
-                        of: componentID, version: version, instance: layer.id,
-                        overrides: group.overrides,
-                        pieceTextStyles: group.pieceTextStyles, stack: stack)
-                    // The look follows part by part: everything this copy has
-                    // not set for itself comes from the original again, and the
-                    // original's look is remembered so the next edit can tell
-                    // the two apart.
-                    copy.style = LayerStyle.following(main.style, own: layer.style,
-                                                      lastSeen: group.followedStyle)
-                    group.followedStyle = main.style
-                    copy.content = .group(group)
-                    if main.isFrame {
-                        copy.frame.size = InstanceSizing.frameSize(main: main,
-                                                                   own: group.instanceSize)
-                    }
-                    // The contents arrived laid out for the ORIGINAL's box, so
-                    // a copy with a box of its own places them into it the way
-                    // the original would have if it were that size.
-                    if group.instanceSize?.isFollowing == false {
-                        copy = InstanceSizing.fitted(copy, filling: main.localBounds.size)
-                    }
-                    // The layout counts as well as the contents: a copy given
-                    // its own room has moved nothing yet, and the flow pass
-                    // that moves its contents only runs again when the copy is
-                    // reported as changed.
-                    if Self.differsBeyondIdentity(copy.children, layer.children)
-                        || copy.style != layer.style
-                        || copy.group?.layout != layer.group?.layout {
-                        report.updatedInstances += 1
-                        report.componentIDs.insert(componentID)
-                        report.updatedCopies[layer.id] = componentID
-                    }
-                    return copy
+                    return follow(layer, componentID, stack: stack)
                 }
-                if layer.isGroup {
-                    let inner = layer.componentID.map { stack + [$0] } ?? stack
-                    copy.children = rewrite(layer.children, stack: inner)
-                }
+                guard layer.isGroup else { return layer }
+                let inner = layer.componentID.map { stack + [$0] } ?? stack
+                var copy = layer
+                copy.children = rewrite(layer.children, stack: inner)
                 return copy
             }
         }

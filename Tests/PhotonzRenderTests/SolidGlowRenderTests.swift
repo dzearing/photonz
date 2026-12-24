@@ -10,7 +10,7 @@ import PhotonzCore
 /// lit object against the dark behind it, the glossy floor under it takes
 /// its colour, and the glow only ever adds light. `PHOTONZ_SOLID_DUMP=<folder>`
 /// writes the pictures.
-@Suite("A solid glows from within, rendered", .serialized)
+@Suite("A solid glows from within, rendered", .serialized, .filmFrameLight)
 struct SolidGlowRenderTests {
 
     static let canvas = SolidPrimitiveRenderTests.canvas
@@ -348,7 +348,7 @@ struct SolidGlowRenderTests {
 /// hall they do, so beside them under a full run its bounces-only picture
 /// read 4x to 6x off while it passed alone (2026-12-12). A `.serialized`
 /// suite runs in its own test process.
-@Suite("A glowing pane's light is counted once", .serialized)
+@Suite("A glowing pane's light is counted once", .serialized, .filmFrameLight)
 struct SolidGlowCountedOnceTests {
     @Test func aPanesLightIsCountedOnceWhetherSampledOrMetByABounce() throws {
         let store = ImageStore()

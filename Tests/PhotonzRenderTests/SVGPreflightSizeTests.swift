@@ -92,7 +92,7 @@ struct SVGPreflightSizeTests {
     /// far past any real icon.
     @Test func weighingAnIconIsFastEnoughToDoWhileTheSheetOpens() throws {
         let (document, store) = try Self.icon(shapes: 100)
-        MachineSpeed.checkInterleaved("SVG preflight, 100 shapes", baselineMS: 4) {
+        MachineSpeed.checkInterleaved("SVG preflight, 100 shapes", baselineMS: 1) {
             _ = SVGExporter.data(document, store: store)
         }
     }

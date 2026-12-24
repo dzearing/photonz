@@ -6,6 +6,7 @@ import Testing
 /// the curve is solved again, checked and cut into triangles for each frame,
 /// at the coarse detail a drag is drawn at. Read against the CPU ruler
 /// (`CPUYardstick`), so a busy machine does not turn it red.
+/// Budget from 0.7 to 1.3 ms a frame, read on 2026-12-24 compiled optimised.
 @Suite("Surface speed", .serialized)
 struct ModelerSkinPerfTests {
 
@@ -47,6 +48,6 @@ struct ModelerSkinPerfTests {
         try r.addSkin(.init(kind: .network, curves: n))
         guard case .path(let along) = n[5] else { return }
         let roof = try frame("a roof from seven crossing curves", r, along, 4)
-        if PerfGate.isOn { for ms in [fender, bonnet, roof] { #expect(ms < 33, "\(ms) ms") } }
+        if PerfGate.isOn { for ms in [fender, bonnet, roof] { #expect(ms < 3.5, "\(ms) ms") } }
     }
 }

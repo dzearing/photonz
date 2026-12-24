@@ -8,7 +8,7 @@ import PhotonzCore
 /// stands in the room as its own mesh, not as a card of its picture, so the
 /// light meets its real shape (`real-light-a-scene-rendered-by-modelled-
 /// light-wi`, slice 3).
-@Suite("Real light on models and solids", .serialized)
+@Suite("Real light on models and solids", .serialized, .filmFrameLight)
 struct RealLightSolidDocumentTests {
     static let canvas = RealLightDocumentTests.canvas
     static let box = CGRect(x: 380, y: 170, width: 200, height: 200)

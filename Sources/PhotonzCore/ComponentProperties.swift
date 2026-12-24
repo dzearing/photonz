@@ -1453,19 +1453,26 @@ extension PhotonzDocument {
             known[componentID] = ids
             return ids
         }
+        // Never inlined into the walk below: with this work's own layers in
+        // the walk's frame, every group inside a group cost an optimised build
+        // about 30 KB of stack (`ComponentSyncStackTests`).
+        @inline(never)
+        func pruned(_ layer: Layer, children: [Layer]) -> Layer {
+            var copy = layer
+            guard var group = copy.group else { return copy }
+            if let componentID = layer.instanceOf, !group.overrides.isEmpty {
+                // A copy whose original is gone keeps its picture and lets
+                // go of its answers along with the link.
+                let allowed = mainComponent(componentID: componentID) == nil ? [] : live(componentID)
+                group.overrides.removeAll { !allowed.contains($0.property) }
+            }
+            group.children = children
+            copy.content = .group(group)
+            return copy
+        }
         func strip(_ list: [Layer]) -> [Layer] {
             list.map { layer in
-                var copy = layer
-                guard var group = copy.group else { return copy }
-                if let componentID = layer.instanceOf, !group.overrides.isEmpty {
-                    // A copy whose original is gone keeps its picture and lets
-                    // go of its answers along with the link.
-                    let allowed = mainComponent(componentID: componentID) == nil ? [] : live(componentID)
-                    group.overrides.removeAll { !allowed.contains($0.property) }
-                }
-                group.children = strip(group.children)
-                copy.content = .group(group)
-                return copy
+                layer.isGroup ? pruned(layer, children: strip(layer.children)) : layer
             }
         }
         layers = strip(layers)

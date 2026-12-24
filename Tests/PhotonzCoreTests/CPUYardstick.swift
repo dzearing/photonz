@@ -40,14 +40,14 @@ import Foundation
 enum CPUYardstick {
 
     /// What one round cost on the calibration machine: the arm64 Mac this repo
-    /// is developed on, `Scripts/test.sh` (unoptimized), measured 2026-09-17
-    /// with the rest of the suite quiet. Every run prints what it reads here,
-    /// so re-record this only when the calibration machine itself changes.
-    static let baselineMS: Double = 4.5
+    /// is developed on, `Scripts/test.sh`, measured 2026-12-24 in the stopwatch
+    /// run, when the tests began to be compiled optimised (Package.swift).
+    /// Unoptimised it read 4.5. Re-record this only when the calibration
+    /// machine or how the tests are compiled changes.
+    static let baselineMS: Double = 1.2
 
-    /// Sized so a round lands near the four and a half milliseconds one pick
-    /// costs: two readings at the same scale divide cleanly, and neither is
-    /// mostly the cost of reading the clock.
+    /// Sized so a round is over a millisecond: far more than the cost of
+    /// reading the clock, and near what the dearer subjects here cost.
     private static let arrays = 24_000
     private static let width = 64
 

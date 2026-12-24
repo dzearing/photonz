@@ -10,7 +10,7 @@ import PhotonzCore
 /// pieces standing on it, and a spot's cone sets how wide its pool is. Every
 /// place measured is worked out in the stage's own 3D and projected with its
 /// camera.
-@Suite("Real light: rim, floor and cone", .serialized)
+@Suite("Real light: rim, floor and cone", .serialized, .filmFrameLight)
 struct RealLightSetTests {
     typealias Doc = RealLightDocumentTests
     static let canvas = Doc.canvas

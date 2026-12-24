@@ -7,6 +7,8 @@ import Testing
 /// and reshaping a sweep a person is dragging (one re-sweep of a room's
 /// moulding) fits a 60 fps frame. Read against the CPU ruler
 /// (`CPUYardstick`), so a busy machine does not turn it red.
+/// The budgets are two to three times what each read on 2026-12-24, when the
+/// tests began to be compiled optimised (4.4, 0.03, 3.2, 0.11 and 1.7 ms).
 @Suite("Follow Path speed", .serialized)
 struct ModelerSweepPerfTests {
 
@@ -27,7 +29,7 @@ struct ModelerSweepPerfTests {
         return ModelerSweepPath(start: .zero, segments: segs)
     }
 
-    @Test("Sweeping the moulding along a 200 stretch path takes under 100 ms; a room's moulding re-sweeps inside a 60 fps frame")
+    @Test("Sweeping the moulding along a 200 stretch path takes under 10 ms; a room's moulding re-sweeps inside a 60 fps frame")
     func speed() throws {
         let long = ModelerSweep(profile: ModelerSweepTests.moulding(side: -1), path: Self.longPath())
         #expect(long.path.segments.count == 200)
@@ -38,8 +40,8 @@ struct ModelerSweepPerfTests {
         let roomMS = CPUYardstick.calibratedMS(rounds: 7) { _ = try? room.mesh() }
         print("Follow Path speed: 200 stretch path \(String(format: "%.1f", longMS)) ms (\(check.triangles.count) triangles), room re-sweep \(String(format: "%.2f", roomMS)) ms")
         if PerfGate.isOn {
-            #expect(longMS < 100, "200 stretch sweep \(longMS) ms")
-            #expect(roomMS < 16, "room re-sweep \(roomMS) ms")
+            #expect(longMS < 10, "200 stretch sweep \(longMS) ms")
+            #expect(roomMS < 0.2, "room re-sweep \(roomMS) ms")
         }
     }
 
@@ -81,8 +83,8 @@ struct ModelerSweepPerfTests {
         print("Reshape speed: 200 stretch path \(String(format: "%.1f", checkMS)) ms to check a move against \(String(format: "%.1f", landMS)) ms for the full check, \(String(format: "%.1f", longMS)) ms a move with the view's triangles; room \(String(format: "%.2f", roomMS)) ms a move")
         if PerfGate.isOn {
             #expect(checkMS < landMS / 10, "200 stretch drag check \(checkMS) ms against \(landMS) ms for the full check")
-            #expect(longMS < 120, "200 stretch drag \(longMS) ms a move")
-            #expect(roomMS < 16, "room drag \(roomMS) ms a move")
+            #expect(longMS < 8, "200 stretch drag \(longMS) ms a move")
+            #expect(roomMS < 0.4, "room drag \(roomMS) ms a move")
         }
     }
 
@@ -118,7 +120,7 @@ struct ModelerSweepPerfTests {
         let moveMS = CPUYardstick.calibratedMS(rounds: 7) { move(draw: true) }
         print("Blend reshape speed: \(String(format: "%.2f", checkMS)) ms to check a move of the end shape, \(String(format: "%.2f", moveMS)) ms with the view's triangles")
         if PerfGate.isOn {
-            #expect(moveMS < 48, "blend end shape drag \(moveMS) ms a move")
+            #expect(moveMS < 4, "blend end shape drag \(moveMS) ms a move")
         }
     }
 }

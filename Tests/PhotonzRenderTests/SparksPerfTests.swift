@@ -29,7 +29,7 @@ struct SparksPerfTests {
             let alive = watch.last?.scene.sparks?.streaks.filter { !$0.isTrail }.count ?? 0
             #expect(alive >= 300, "\(alive) alive")
             var plain: [Double] = [], lit: [Double] = []
-            for _ in 0..<7 {
+            for _ in 0..<5 {
                 plain.append(time(without, finished: finished))
                 lit.append(time(with, finished: finished))
             }

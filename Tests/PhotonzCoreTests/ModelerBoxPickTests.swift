@@ -225,7 +225,7 @@ struct ModelerBoxPickPerfTests {
         return body
     }
 
-    @Test("A box over 10,000 faces picks inside a 60 fps frame (16 ms), either way")
+    @Test("A box over 10,000 faces picks in under 2 ms, either way")
     func speed() throws {
         let body = Self.grid(100)
         #expect(body.faces.count == 10_000)
@@ -241,8 +241,8 @@ struct ModelerBoxPickPerfTests {
         #expect(count > 1_000)
         print("Box pick over 10,000 faces: window \(String(format: "%.2f", windowMS)) ms, crossing \(String(format: "%.2f", crossingMS)) ms")
         if PerfGate.isOn {
-            #expect(windowMS < 16, "window \(windowMS) ms")
-            #expect(crossingMS < 16, "crossing \(crossingMS) ms")
+            #expect(windowMS < 2, "window \(windowMS) ms")
+            #expect(crossingMS < 2, "crossing \(crossingMS) ms")
         }
     }
 }

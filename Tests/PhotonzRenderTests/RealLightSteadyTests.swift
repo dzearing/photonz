@@ -89,15 +89,15 @@ struct RealLightSteadyTests {
 
     /// A slow pan, a pixel and a half a frame: what changes from one frame
     /// to the next is only what the move changes. Each frame is measured
-    /// against the same frame traced at 256 samples from samples of its
-    /// own, and the share of pixels whose error jumps by more than 0.1
+    /// against the same frame traced at 128 samples from samples of its
+    /// own (fewer only ever reads as more flicker, never less), and the share of pixels whose error jumps by more than 0.1
     /// (linear) from one frame to the next is the flicker.
     @Test(arguments: ["export", "draft"])
     func aSlowPanHoldsStill(kind: String) throws {
         let pan = 0.0015
         let shots = try Self.frames(4, quality: Self.quality(kind), pan: pan, name: kind)
         var deep = Self.quality(kind)
-        deep.samples = 256
+        deep.samples = 128
         deep.sampleStart = 7
         let truth = try Self.frames(4, quality: deep, pan: pan, name: "\(kind)-truth")
         let flicker = FlickerMeasure.errorFlicker(shots, against: truth, in: Self.rails)

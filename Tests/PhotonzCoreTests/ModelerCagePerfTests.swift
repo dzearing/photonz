@@ -7,6 +7,7 @@ import Testing
 /// runs only the plan's weighted sums and normals for the moved points.
 /// Read against the CPU ruler (`CPUYardstick`), so a busy machine does not
 /// turn it red.
+/// Budgets from 0.9 and 275 ms, read on 2026-12-24 compiled optimised.
 @Suite("Smooth object speed", .serialized)
 struct ModelerCagePerfTests {
 
@@ -62,8 +63,8 @@ struct ModelerCagePerfTests {
         #expect(ModelerCageLiveTests.same(m, fresh))
         print("Smooth object speed: 5k quad cage, level 3 (\(m.triangles.count) triangles): plan \(String(format: "%.1f", planMS)) ms, drag frame \(String(format: "%.2f", frameMS)) ms")
         if PerfGate.isOn {
-            #expect(frameMS < 16, "drag frame \(frameMS) ms")
-            #expect(planMS < 5000, "plan \(planMS) ms")
+            #expect(frameMS < 2.5, "drag frame \(frameMS) ms")
+            #expect(planMS < 700, "plan \(planMS) ms")
         }
     }
 }

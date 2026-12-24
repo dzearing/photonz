@@ -10,7 +10,7 @@ import Testing
 @Suite("Many keys speed", .serialized)
 struct ManyKeysPerfTests {
 
-    @Test("300 keys with a curve each land on one value in under 400 ms, every stretch on its own curve")
+    @Test("300 keys with a curve each land on one value in under 45 ms, every stretch on its own curve")
     func manyKeys() throws {
         let part = UUID()
         let curves: [EasingCurve] = [.linear, .easeIn, .easeOut, .easeInOut]
@@ -25,7 +25,7 @@ struct ManyKeysPerfTests {
         #expect(motion.keyframes.count == 300)
         for index in 0..<299 { #expect(motion.stretchCurve(index) == curves[index % 4], "stretch \(index)") }
         print("Many keys speed: 300 keys on one value \(String(format: "%.0f", ms)) ms")
-        if PerfGate.isOn { #expect(ms < 400, "300 keys \(ms) ms") }
+        if PerfGate.isOn { #expect(ms < 45, "300 keys \(ms) ms") }
     }
 
     /// A light carried a frame at a time through a 30 s film: 900 keys on each
@@ -51,7 +51,7 @@ struct ManyKeysPerfTests {
     /// the timeline asks of the layer to draw it again. Before 2026-12-21 the
     /// timeline sorted every key of the layer once for each diamond and each
     /// segment, and this read over six seconds.
-    @Test("One key on a layer with 3,600, and everything its lanes ask to draw it, in under 60 ms")
+    @Test("One key on a layer with 3,600, and everything its lanes ask to draw it, in under 7 ms")
     func oneKeyOnThousands() throws {
         let (document, light) = Self.film()
         let position = try #require(document.layer(id: light)?.motions?.first)
@@ -74,13 +74,13 @@ struct ManyKeysPerfTests {
         #expect(drawn > KeyCrowd.liveLimit)
         #expect(most <= 1_002, "\(most) keys drawn on a lane 1000 points wide")
         print("Many keys speed: one key on 3,600 \(String(format: "%.0f", ms)) ms")
-        if PerfGate.isOn { #expect(ms < 60, "one key \(ms) ms") }
+        if PerfGate.isOn { #expect(ms < 7, "one key \(ms) ms") }
     }
 
     /// The Camera row of a flight worked out a frame at a time, 900 keys on
     /// each of three values: until 2026-12-21 every diamond read every key of
     /// the row to say how it eases.
-    @Test("A camera with 2,700 keys says its diamonds in under 30 ms")
+    @Test("A camera with 2,700 keys says its diamonds in under 4 ms")
     func cameraOfThousands() {
         var document = PhotonzDocument(canvasSize: CGSize(width: 1280, height: 720))
         document.durationMS = 30_000
@@ -96,6 +96,6 @@ struct ManyKeysPerfTests {
         #expect(moments.count == 900)
         #expect(moments.allSatisfy { $0.ease == .linear })
         print("Many keys speed: 2,700 camera keys \(String(format: "%.0f", ms)) ms")
-        if PerfGate.isOn { #expect(ms < 30, "camera row \(ms) ms") }
+        if PerfGate.isOn { #expect(ms < 4, "camera row \(ms) ms") }
     }
 }

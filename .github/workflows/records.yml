@@ -1,0 +1,93 @@
+name: Records
+
+# A push that changes only the queue's records or the docs. The go loop makes
+# one within minutes of every code commit, and until 2026-12-24 each of them
+# started CI again and cancelled the checks on that commit: 66 of the 87 runs
+# cancelled from 2026-12-19 to 2026-12-22, and main stayed red for three days
+# with nobody able to see why. CI (ci.yml) now ignores such a push, and this
+# runs the few tests that read those folders (Scripts/record-suites.sh), in a
+# group of its own, so it can only ever cancel an older one of itself.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'queue/**'
+      - 'docs/**'
+
+concurrency:
+  group: records-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # A push with code in it is CI's, which runs every suite these are among.
+  # The paths here are the ones ci.yml ignores: change both together
+  # (RecordsWorkflowTests holds them to each other).
+  only-records:
+    name: Is it records alone
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      alone: ${{ steps.look.outputs.alone }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          # When GitHub cannot compare (a first push, a rewritten branch) the
+          # tests run: once too often is cheap.
+          files="$(gh api "repos/$GITHUB_REPOSITORY/compare/$BEFORE...$AFTER" --jq '.files[].filename')" || files=""
+          if printf '%s\n' "$files" | grep -vE '^(queue/|docs/|CLAUDE\.md$|README\.md$|$)' \
+              || printf '%s\n' "$files" | grep -E '^queue/bin/'; then
+            echo "alone=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "alone=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    name: Tests that read the records and docs
+    needs: only-records
+    if: needs.only-records.outputs.alone == 'true'
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/queue/audits/
+          sparse-checkout-cone-mode: false
+
+      - name: File times from file contents
+        run: Scripts/ci-stable-mtimes.sh
+
+      - name: Toolchain
+        id: toolchain
+        run: |
+          echo "id=$( (xcodebuild -version; swift --version) 2>&1 | shasum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      # CI's own kept build, read and never written: with no code changed
+      # there is next to nothing to compile.
+      - name: Restore the build
+        uses: actions/cache/restore@v4
+        with:
+          path: .build
+          key: build-debug-${{ runner.os }}-${{ steps.toolchain.outputs.id }}-${{ github.sha }}
+          restore-keys: |
+            build-debug-${{ runner.os }}-${{ steps.toolchain.outputs.id }}-
+
+      - name: Build (all targets and tests)
+        run: swift build --build-tests --disable-index-store
+
+      - name: Run them
+        run: |
+          filters=()
+          while IFS= read -r suite; do
+            filters+=(--filter "^${suite//./\\.}(/|\$)")
+          done < <(Scripts/record-suites.sh)
+          (( ${#filters[@]} )) || { echo "::error::No suite reads the records or docs any more?"; exit 1; }
+          swift test --skip-build --disable-index-store "${filters[@]}"

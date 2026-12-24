@@ -9,7 +9,7 @@ import PhotonzCore
 /// `placing-a-3d-model-on-the-canvas-has-its-own-cle`): what is drawn on the
 /// canvas, measured pixel by pixel, at every 15 degrees of tip and swing and
 /// from a quarter of its size to four times it.
-@Suite("Placing a 3D model", .serialized)
+@Suite("Placing a 3D model", .serialized, .filmFrameLight)
 struct SolidPlacementTests {
 
     static let canvas = CGSize(width: 480, height: 360)

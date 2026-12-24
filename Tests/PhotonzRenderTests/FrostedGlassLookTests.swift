@@ -119,7 +119,7 @@ struct FrostedGlassLookTests {
     static let through = 450...510
     static let above = 200...300
 
-    @Test func whatIsBehindAFrostedPaneIsASoftBlur() throws {
+    @Test(.filmFrameLight) func whatIsBehindAFrostedPaneIsASoftBlur() throws {
         let store = ImageStore()
         let renderer = DocumentRenderer(forStills: true)
         RealLightMemo.shared.letGo()

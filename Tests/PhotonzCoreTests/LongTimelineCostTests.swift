@@ -120,10 +120,9 @@ struct LongTimelineCostTests {
         // Collects without gating where PHOTONZ_PERF_GATE says report: on
         // GitHub's three core VM, two tests at a time, a stopwatch read 204 ms
         // on unchanged code (2026-10-26).
+        print("[perf] 173 bars asked for their hold drift in \(spentMS) ms")
         if PerfGate.isOn {
-            #expect(spentMS < 150, "173 bars took \(spentMS) ms of the calibration machine's time")
-        } else {
-            print("[perf] 173 bars asked for their hold drift in \(spentMS) ms")
+            #expect(spentMS < 0.1, "173 bars took \(spentMS) ms of the calibration machine's time")
         }
     }
 
@@ -140,9 +139,10 @@ struct LongTimelineCostTests {
             for _ in 0..<5 { for id in ids where doc.layer(id: id) != nil { found += 1 } }
         }
         #expect(found == ids.count * 5 * rounds)
-        // About 25ms in a debug build; the bound catches a return to copying
+        // About 0.8 ms (2026-12-24); the bound catches a return to copying
         // whole layers per step, not a millisecond here or there.
-        #expect(spentMS < 150, "865 lookups took \(spentMS) ms of the calibration machine's time")
+        print("[perf] 865 lookups: \(spentMS) ms")
+        #expect(spentMS < 3, "865 lookups took \(spentMS) ms of the calibration machine's time")
     }
 
     /// A caption bar can be drawn without asking about holds at all when no
@@ -172,7 +172,8 @@ struct LongTimelineCostTests {
             #expect(cue.words == layer.captionWords)
         }
         let spentMS = CPUYardstick.calibratedMS { for _ in 0..<5 { _ = doc.captionCues } }
-        #expect(spentMS < 150, "5 readings took \(spentMS) ms of the calibration machine's time")
+        print("[perf] 5 readings: \(spentMS) ms")
+        #expect(spentMS < 10, "5 readings took \(spentMS) ms of the calibration machine's time")
     }
 
     /// The menu bar asks whether Add Edit to All Tracks would cut anything at
@@ -208,7 +209,8 @@ struct LongTimelineCostTests {
         }
         let group = try #require(doc.layers.first { $0.isCaptionGroup })
         if let found { #expect(found.id == group.id) }
-        #expect(spentMS < 100, "10 askings took \(spentMS) ms of the calibration machine's time")
+        print("[perf] 10 askings: \(spentMS) ms")
+        #expect(spentMS < 4, "10 askings took \(spentMS) ms of the calibration machine's time")
     }
 
     @Test("Finding a layer anywhere inside another agrees with the flattened list")
@@ -234,7 +236,8 @@ struct LongTimelineCostTests {
             for _ in 0..<20 { answer = doc.canTakeOutMarkedStretch }
         }
         #expect(answer)
-        // Twenty askings, generous for a debug build.
-        #expect(spentMS < 50, "20 askings took \(spentMS) ms of the calibration machine's time")
+        // Twenty askings read 0.007 ms (2026-12-24).
+        print("[perf] 20 askings: \(spentMS) ms")
+        #expect(spentMS < 0.1, "20 askings took \(spentMS) ms of the calibration machine's time")
     }
 }

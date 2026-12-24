@@ -3,11 +3,24 @@ name: CI
 on:
   push:
     branches: [main]
+    # Not a push that changes only the queue's records or the docs: the go
+    # loop makes one within minutes of every code commit, and each cancelled
+    # the checks on that commit (66 of 87 cancelled runs, 2026-12-19 to 12-22).
+    # records.yml runs the tests that read those folders. The last pattern a
+    # file matches decides, so queue/bin, which this workflow drills, counts
+    # as code.
+    paths:
+      - '**'
+      - '!queue/**'
+      - '!docs/**'
+      - '!CLAUDE.md'
+      - '!README.md'
+      - 'queue/bin/**'
   pull_request:
     branches: [main]
 
-# A newer push makes an older run's answer moot, and macOS runners are few:
-# the older run stops so the newer one starts at once.
+# A newer push of code makes an older run's answer moot, and macOS runners are
+# few: the older run stops so the newer one starts at once.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -22,9 +35,11 @@ jobs:
     # and both at once would ask for more macOS runners than an account gets.
     if: "!startsWith(github.event.head_commit.message, 'release: v')"
     runs-on: macos-26
-    # A cold build is 19 minutes of this; a kept one is about one. 55 leaves
-    # room for a cold build AND a slice run twice (Run tests below).
-    timeout-minutes: 55
+    # A kept build is about a minute of this. A cold one was 19 before the
+    # engine and the tests were compiled optimised (Package.swift, 2026-12-24)
+    # and is longer since; 90 leaves room for one AND a slice run twice (Run
+    # tests below).
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

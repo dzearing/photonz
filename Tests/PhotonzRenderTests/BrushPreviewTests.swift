@@ -155,10 +155,10 @@ struct BrushGridPerfTests {
         let each = zip(media, reading.subject).map { "\($0.rawValue) \(Int($1))" }
         print("brush tiles, ms of CPU each: \(each.joined(separator: ", "))")
         print("brush grid of \(media.count) tiles at 148x76@2x: \(Int(reading.subject.reduce(0, +))) ms of CPU")
-        // The grid summed, alone on the calibration machine: 942 to 957 ms
-        // (2026-10-30). Twice the painting reads about 1900, so 1.6 times
-        // fails it.
+        // The grid summed, alone on the calibration machine: 28 ms
+        // compiled optimised (2026-12-24; 950 before). Twice the painting
+        // reads about 56, so 1.6 times fails it.
         PerfClock.check("brush grid of \(media.count) tiles", ms: reading.summedMS, rulerMS: reading.rulerMS,
-                        baselineMS: 950, tolerance: 1.6)
+                        baselineMS: 28.4, tolerance: 1.6)
     }
 }

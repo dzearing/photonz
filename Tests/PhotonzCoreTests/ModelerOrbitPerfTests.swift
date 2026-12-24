@@ -12,10 +12,11 @@ import Testing
 /// most of a frame: a mouse orbit of a rounded cube reached the screen at
 /// about 65 moves a second on a 120 Hz display. Read against the CPU ruler
 /// (`CPUYardstick`), so a busy machine does not turn it red.
+/// Budget from half a microsecond, read on 2026-12-24 compiled optimised.
 @Suite("Orbit speed", .serialized)
 struct ModelerOrbitPerfTests {
 
-    @Test("A camera move with its headers' titles costs well under a millisecond, a 120 Hz frame being 8.3 ms")
+    @Test("A camera move with its headers' titles costs microseconds, a 120 Hz frame being 8.3 ms")
     func cameraMove() {
         var camera = ModelerCamera.start
         let view = ModelerViewSettings()
@@ -37,7 +38,7 @@ struct ModelerOrbitPerfTests {
         #expect(titles.count == ModelerViewSettings.paneCount)
         print("Orbit speed: a camera move and its titles \(String(format: "%.4f", moveMS)) ms")
         if PerfGate.isOn {
-            #expect(moveMS < 0.5, "a camera move took \(moveMS) ms")
+            #expect(moveMS < 0.005, "a camera move took \(moveMS) ms")
         }
     }
 

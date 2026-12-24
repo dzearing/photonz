@@ -144,8 +144,10 @@ struct RealLightPlaysMovingTests {
         // A canvas frame tracing: the pass waits until it is done, not for
         // its whole bound.
         memo.canvasTracing(true)
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { memo.canvasTracing(false) }
+        // The clock starts before the canvas's timer does: on a busy Mac the
+        // timer can go off before this thread gets to its next line.
         let waited = ContinuousClock.now
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) { memo.canvasTracing(false) }
         memo.giveWayToTheCanvas(atMostMS: 10_000)
         let took = waited.duration(to: .now)
         #expect(took >= .milliseconds(40) && took < .seconds(5), "waited \(took)")

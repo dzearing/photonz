@@ -123,11 +123,12 @@ enum PerfClock {
     // MARK: A budget against the CPU ruler, for work done on this thread
 
     /// What one ruler round cost on the calibration machine (the arm64 Mac this
-    /// repo is developed on, a debug build, the rest of the suite quiet),
-    /// measured 2026-10-30. The same work as `CPUYardstick` in
-    /// PhotonzCoreTests, which reads 4.5 there: re-record it only when the
-    /// calibration machine changes, never to make a gate pass.
-    static let rulerBaselineMS: Double = 4.5
+    /// repo is developed on, the rest of the suite quiet), measured 2026-12-24
+    /// when the tests began to be compiled optimised (Package.swift):
+    /// unoptimised it read 4.5. The same work as `CPUYardstick` in
+    /// PhotonzCoreTests. Re-record it only when the calibration machine or how
+    /// the tests are compiled changes, never to make a gate pass.
+    static let rulerBaselineMS: Double = 1.2
 
     /// Kept so the compiler cannot decide the ruler's work had no effect.
     nonisolated(unsafe) static var sink: Double = 0

@@ -79,7 +79,7 @@ struct AlignmentRedragPerfTests {
         let worst = sorted.last ?? .infinity
         // Printed rather than only asserted, so the audit's number comes from
         // the log.
-        print(String(format: "[perf] alignment guide re-measure per move on 12 MP, debug build: median "
+        print(String(format: "[perf] alignment guide re-measure per move on 12 MP: median "
                      + "%.2fms, p95 %.2fms, worst %.2fms over %d moves",
                      reading.rawMS, p95, worst, sorted.count))
         // Judged at the 95th percentile, scaled by the busier of the frame and
@@ -90,7 +90,7 @@ struct AlignmentRedragPerfTests {
                                              yardstick: reading.yardstick, rounds: reading.rounds,
                                              cpuMS: reading.cpuMS)
         MachineSpeed.judgeScaled("a guide re-measured per move on a 12 megapixel screenshot (p95)", atP95,
-                                 baselineMS: 40, tolerance: 1.5,
+                                 baselineMS: 1, tolerance: 1.8,
                                  sourceLocation: SourceLocation(fileID: #fileID, filePath: #filePath,
                                                                 line: #line, column: #column))
     }

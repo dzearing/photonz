@@ -36,7 +36,8 @@ extension DocumentRenderer {
         guard let light = document.light, light.daylight != nil, let model = layer.model, model.modeled != nil,
               frame.width >= 1, frame.height >= 1 else { return nil }
         let moving = Self.drawsPlacesMoving
-        let asked = Self.placeQuality(finished: finishesRealLight, moving: moving, still: forStills, look: looksInPassing)
+        let asked = Self.placeQuality(finished: finishesRealLight, moving: moving, still: forStills && !Self.tracesStillsAsFrames,
+                                      look: looksInPassing)
         var size = frame.size
         let most = finishesRealLight ? CGFloat(8192) : moving ? Self.placeSideMoving : Self.placeSide
         let longest = max(size.width, size.height)

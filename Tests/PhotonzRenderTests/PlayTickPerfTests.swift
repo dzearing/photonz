@@ -50,11 +50,12 @@ struct PlayTickPerfTests {
         print("[perf] one playing tick on the 6 minute reference edit: "
               + String(format: "%.2f", perTick) + "ms (calibration machine)")
         // A tick has to leave most of a 60 fps frame for SwiftUI and the
-        // canvas. 2.6ms on the calibration machine on 2026-11-13; the same
+        // canvas. 0.5ms on the calibration machine on 2026-12-24 (2.6
+        // compiled unoptimised, 2026-11-13); the same
         // tick before the document kept its track layout took about 2,100ms
         // (1.6s of it the frames under and ahead of the playhead), and the
         // look ahead's first tick 8.9s. Twice the work crosses the bound.
         PerfClock.check("one playing tick on the 6 minute reference edit", ms: perTick,
-                        rulerMS: reading.rulerMS, baselineMS: 2.6, tolerance: 2)
+                        rulerMS: reading.rulerMS, baselineMS: 0.5, tolerance: 2)
     }
 }

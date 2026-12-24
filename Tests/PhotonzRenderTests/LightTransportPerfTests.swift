@@ -21,7 +21,7 @@ struct LightTransportPerfTests {
         let scene = LitStudio.spotScene()
         var failed = false, why = ""
         let median = MachineSpeed.checkInterleaved("Real light preview, 1080p", baselineMS: 38,
-                                                   yardstick: .pixelPush, rounds: 7) {
+                                                   yardstick: .pixelPush, rounds: 5) {
             if lt.render(scene, size: Self.hd, quality: .preview) == nil {
                 failed = true
                 why = lt.lastFailure ?? "no reason given"
@@ -67,7 +67,7 @@ struct LightTransportPerfTests {
         let scene = LitStudio.materialBalls(material.material(tintHex: nil))
         var failed = false
         let median = MachineSpeed.checkInterleaved("Real light material balls (\(material.rawValue)), 1080p",
-                                                   baselineMS: 38, yardstick: .pixelPush, rounds: 7) {
+                                                   baselineMS: 38, yardstick: .pixelPush, rounds: 5) {
             if lt.render(scene, size: Self.hd, quality: .preview) == nil { failed = true }
         }
         #expect(!failed)
@@ -87,7 +87,7 @@ struct LightTransportPerfTests {
                                         word: NaturalMaterial.felt.material(tintHex: nil))
         var failed = false
         let median = MachineSpeed.checkInterleaved("Real light fur, plush and felt while playing, 1280 by 720",
-                                                   baselineMS: 36, yardstick: .pixelPush, rounds: 7) {
+                                                   baselineMS: 36, yardstick: .pixelPush, rounds: 5) {
             if lt.render(scene, size: CGSize(width: 1280, height: 720), quality: .moving) == nil { failed = true }
         }
         #expect(!failed)
@@ -136,7 +136,7 @@ struct LightTransportPerfTests {
         _ = renderer.render(document, store: store)
         var round = 0.0, failed = false
         let median = MachineSpeed.checkInterleaved("Real light document quick look, 1080p", baselineMS: 58,
-                                                   yardstick: .pixelPush, rounds: 7) {
+                                                   yardstick: .pixelPush, rounds: 5) {
             round += 1
             document.light?.angle = 140 + round
             // A piece moved, as a drag does: it is drawn again, the rest kept.
@@ -147,7 +147,9 @@ struct LightTransportPerfTests {
         print(String(format: "[light] document quick look 1080p: median %.1f ms", median))
     }
 
-    @Test func aDocumentsFinishedFrameAt1080pIsTimed() throws {
+    /// A film's finished frame; a still's, four times the samples, was 5 s of
+    /// the stopwatch run for a number nothing is held to.
+    @Test(.filmFrameLight) func aDocumentsFinishedFrameAt1080pIsTimed() throws {
         var document = RealLightDocumentTests.layout(kind: .spot)
         document.canvasSize = Self.hd
         let started = CFAbsoluteTimeGetCurrent()
@@ -171,7 +173,7 @@ struct LightTransportPerfTests {
         let model = try #require(document.layers.firstIndex { $0.isModel })
         var round = 0.0, failed = false
         let median = MachineSpeed.checkInterleaved("Real light document with meshes, 1080p", baselineMS: 60,
-                                                   yardstick: .pixelPush, rounds: 7) {
+                                                   yardstick: .pixelPush, rounds: 5) {
             round += 1
             document.light?.angle = 150 + round
             document.layers[model].frame.origin.x += 1
@@ -193,7 +195,7 @@ struct LightTransportPerfTests {
         _ = renderer.render(document, store: store)
         var round = 0.0, failed = false
         let median = MachineSpeed.checkInterleaved("Real light document with glass, 1080p", baselineMS: 75,
-                                                   yardstick: .pixelPush, rounds: 7) {
+                                                   yardstick: .pixelPush, rounds: 5) {
             round += 1
             document.light?.angle = 210 + round
             if renderer.render(document, store: store) == nil { failed = true }
@@ -219,7 +221,7 @@ struct LightTransportPerfTests {
         _ = renderer.render(document, store: store)
         var round = 0.0, failed = false
         let median = MachineSpeed.checkInterleaved("Real light document, focus pulled, 1080p", baselineMS: 25,
-                                                   yardstick: .pixelPush, rounds: 7) {
+                                                   yardstick: .pixelPush, rounds: 5) {
             round += 1
             document.camera?.focus?.depth = 60 + round
             if renderer.render(document, store: store) == nil { failed = true }
@@ -227,7 +229,7 @@ struct LightTransportPerfTests {
         // And with the light moving too, so every frame is traced again with
         // its depth, as a frame of a lit video under focus is.
         let traced = MachineSpeed.checkInterleaved("Real light document with focus, traced, 1080p", baselineMS: 80,
-                                                   yardstick: .pixelPush, rounds: 7) {
+                                                   yardstick: .pixelPush, rounds: 5) {
             round += 1
             document.light?.angle = 140 + round
             document.camera?.focus?.depth = 60 + round

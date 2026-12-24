@@ -224,13 +224,12 @@ struct ObjectBoundsTests {
         let ratio = ratios.isEmpty ? .infinity : ratios[ratios.count / 2]
         let perCallMS = ratio * CPUYardstick.baselineMS
         print("[perf] object hover on open glowing page: \(String(format: "%.1f", perCallMS)) ms "
-              + "of the calibration machine's time unoptimized, ratio \(String(format: "%.2f", ratio))")
-        // Reads about 365 ms here, unoptimized, on 2026-10-13: the hover spends
-        // its whole million-pixel budget. The app's optimized build does the
-        // same work in under 20 ms (measured on the user's own capture). A
+              + "of the calibration machine's time, ratio \(String(format: "%.2f", ratio))")
+        // Reads about 11 ms here (2026-12-24; 365 compiled unoptimised): the
+        // hover spends its whole million-pixel budget. A
         // growth that ignored the budget would run on over the whole glow.
         if PerfGate.isOn {
-            #expect(perCallMS < 800, "an open-page hover cost \(perCallMS) ms, \(ratio) times the ruler")
+            #expect(perCallMS < 25, "an open-page hover cost \(perCallMS) ms, \(ratio) times the ruler")
         }
     }
 }

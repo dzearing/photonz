@@ -61,7 +61,7 @@ extension DocumentRenderer {
         // (`PhotonzDocument.drawnSolidBox`).
         ModelRenderer.readOutlines(in: document, store: store)
         let finished = finishesRealLight
-        let quality = Self.realLightQuality(finished: finished, moving: moving, still: forStills)
+        let quality = Self.realLightQuality(finished: finished, moving: moving, still: forStills && !Self.tracesStillsAsFrames)
         let key = RealLightKey(document: document, scale: contentScale, quality: quality)
         // A document with time in it can change its pictures without
         // changing itself (a clip's next frame), so only a still one is kept.
@@ -395,6 +395,10 @@ final class RealLightStageWatch: @unchecked Sendable {
 }
 
 extension DocumentRenderer {
+    /// While set, a finished still is traced as a film's frame is, at a
+    /// quarter of the samples. Tests that measure a patch's light or colour,
+    /// and not its grain, ask for it (`FilmFrameLight`).
+    @TaskLocal static var tracesStillsAsFrames = false
     /// Told the room of every real-light frame drawn while it is set. Tests.
     @TaskLocal static var watchesStage: RealLightStageWatch?
 
@@ -843,7 +847,14 @@ final class RealLightMemo: @unchecked Sendable {
             let tracer = lane.tracer()
             tracer?.givesUp = givesUp
             defer { tracer?.givesUp = nil }
-            return tracer?.render(scene, size: size, quality: quality, pictures: pictures, meshes: meshes, depths: depths)
+            let drawn = tracer?.render(scene, size: size, quality: quality, pictures: pictures, meshes: meshes, depths: depths)
+            // The document is then drawn without its real light, which looks
+            // like a wrong picture rather than a lost one, so it is said.
+            if drawn == nil, givesUp?() != true {
+                NSLog("%@", "Real light: a \(finished ? "finished" : "canvas") frame could not be traced: "
+                    + (tracer?.lastFailure ?? "there is no tracer"))
+            }
+            return drawn
         }
         // Under a lock of its own: `lock` is held by `letGo` while it waits
         // for this tracer, so taking it here, with the lane held, stopped both.

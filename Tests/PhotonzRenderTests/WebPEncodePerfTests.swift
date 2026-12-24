@@ -58,11 +58,12 @@ struct WebPEncodePerfTests {
         print(String(format: "1MP WebP, s of CPU: lossy 90%% %.2fs (%d bytes), lossless %.2fs (%d bytes)",
                      lossy.subject.reduce(0, +) / 1000, lossyBytes,
                      lossless.subject.reduce(0, +) / 1000, losslessBytes))
-        // Alone on the calibration machine, a debug build: lossy 1251 to 1254
-        // ms, lossless 810 to 828 (2026-10-30). Twice either fails.
+        // Alone on the calibration machine, the encoder compiled optimised as
+        // the app ships it: lossy 31 ms, lossless 248 to 254 (2026-12-24).
+        // Twice either fails.
         PerfClock.check("1 MP lossy WebP", ms: lossy.medianMS, rulerMS: lossy.rulerMS,
-                        baselineMS: 1250, tolerance: 1.6)
+                        baselineMS: 31, tolerance: 1.6)
         PerfClock.check("1 MP lossless WebP", ms: lossless.medianMS, rulerMS: lossless.rulerMS,
-                        baselineMS: 820, tolerance: 1.6)
+                        baselineMS: 250, tolerance: 1.6)
     }
 }

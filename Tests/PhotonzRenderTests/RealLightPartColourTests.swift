@@ -8,7 +8,7 @@ import Testing
 /// not the colour of the frame traced before it. Until 2026-12-20 the tracer
 /// looked its placed meshes up by everything but their plain colours, so a
 /// lighthouse's windows lit and went out one frame request late.
-@Suite("Real light: a part's keyed colour is drawn at once", .serialized)
+@Suite("Real light: a part's keyed colour is drawn at once", .serialized, .filmFrameLight)
 struct RealLightPartColourTests {
     @Test(arguments: [nil, NaturalMaterial.light, .ceramic])
     func aColourAloneChangesThePicture(material: NaturalMaterial?) throws {

@@ -12,7 +12,7 @@ import UniformTypeIdentifiers
 /// else in the frame moves while they do
 /// (`a-model-part-keyed-to-fade-in-fades-under-a-real`).
 /// `PHOTONZ_FADE_DUMP=<folder>` writes the pictures.
-@Suite("Real light: what fades, fades", .serialized)
+@Suite("Real light: what fades, fades", .serialized, .filmFrameLight)
 struct RealLightFadeTests {
     static let canvas = CGSize(width: 480, height: 270)
     static let frame = CGRect(x: 90, y: 60, width: 300, height: 150)

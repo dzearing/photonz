@@ -87,12 +87,19 @@ struct PosedMeshTests {
         }
         #expect(memo.trianglesKept <= RealLightMemo.mostTriangles)
     }
+}
 
+/// A reading of the whole process's memory, so it is taken where the
+/// stopwatch suites are, with nothing else drawing in the process: beside
+/// the other light suites it read their frames as its own (40 MB against a
+/// limit of 18, 2026-12-24).
+@Suite("What a moving model's frames leave behind", .serialized)
+struct PosedMeshMemoryPerfTests {
     /// The graphics chip's copy of each frame's mesh goes with the frame: an
     /// export's one long job held every one of them, 119 GB of a car film.
     @Test("Frame after frame of a moving model is not held on the graphics chip")
     func tracedFramesAreLetGo() throws {
-        let (data, ext, parts) = try Self.row(30, sides: 200)
+        let (data, ext, parts) = try PosedMeshTests.row(30, sides: 200)
         let store = ImageStore(), ref = ModelRef(fileExtension: ext)
         store.register(model: data, as: ref)
         let poster = store.register(ModelRenderTests.solid(30, 15, red: 0.5, green: 0.5, blue: 0.5))
@@ -102,7 +109,7 @@ struct PosedMeshTests {
             var content = ModelContent(asset: ref, materials: [])
             var modeled = ModeledSolid(body: parts[0].body ?? ref, colorHex: "#E8E2D8")
             modeled.parts = parts
-            modeled.shownPoses = [parts[i % 30].id: Self.pose(move: Vec3(0, 0.1 + Double(i) * 0.01, 0))]
+            modeled.shownPoses = [parts[i % 30].id: PosedMeshTests.pose(move: Vec3(0, 0.1 + Double(i) * 0.01, 0))]
             content.modeled = modeled
             let layer = Layer.model(content, poster: poster, name: "Model", frame: RealLightFadeTests.frame)
             _ = renderer.render(RealLightFadeTests.room([layer]), store: store)

@@ -128,7 +128,7 @@ struct LitScreenTests {
 /// in the app: a picture half near black, half light grey on the near-black
 /// MacBook Pro placed as `set_device` places it, drawn unlit and under a real
 /// spot two ways. The screen's darkest and brightest twentieths, 0 to 255.
-@Suite("A device's screen under a real light keeps its blacks", .serialized)
+@Suite("A device's screen under a real light keeps its blacks", .serialized, .filmFrameLight)
 struct DeviceScreenUnderRealLightTests {
     static let canvas = CGSize(width: 1920, height: 1080)
 

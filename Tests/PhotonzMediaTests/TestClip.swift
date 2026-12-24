@@ -99,7 +99,7 @@ enum TestClip {
         let frames = max(1, Int((seconds * Double(fps)).rounded()))
         for index in 0..<frames {
             while !input.isReadyForMoreMediaData {
-                try await Task.sleep(for: .milliseconds(5))
+                try await Task.sleep(for: .microseconds(500))
             }
             guard let buffer = makePixelBuffer(pool: pool, size: size, index: index, bits: bits) else {
                 continue

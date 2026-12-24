@@ -9,7 +9,7 @@ import Testing
 /// (`dark-rubber-soft-touch-fabric-and-velvet-render`): measured on boxes
 /// that are parts of one model, their colour and material keyed on the part,
 /// the way an agent dresses a car.
-@Suite("Dark matte materials, rendered", .serialized)
+@Suite("Dark matte materials, rendered", .serialized, .filmFrameLight)
 struct DarkMatteRenderTests {
     typealias Shot = NaturalMaterialRenderTests.Shot
     static let matte: [NaturalMaterial] = [.rubber, .softTouchPlastic, .fabric, .velvet]

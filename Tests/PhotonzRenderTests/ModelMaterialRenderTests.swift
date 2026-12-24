@@ -9,7 +9,7 @@ import PhotonzCore
 /// model's own picture takes the material's colour, polish and metal, and
 /// gives the file's own look back when it is taken off
 /// (`natural-materials-glass-metal-plastic-wood-velve`).
-@Suite("Model materials, rendered", .serialized)
+@Suite("Model materials, rendered", .serialized, .filmFrameLight)
 struct ModelMaterialRenderTests {
 
     static func worn(_ layer: Layer, _ material: NaturalMaterial?, on surface: String? = nil) -> Layer {

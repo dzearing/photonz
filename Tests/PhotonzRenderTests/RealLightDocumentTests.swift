@@ -9,7 +9,7 @@ import PhotonzCore
 /// the frame is traced from the light (`DocumentRenderer+RealLight`). Every
 /// place measured is worked out in the stage's own 3D and projected with its
 /// camera, so the numbers are about where the light should physically land.
-@Suite("Real light in a document", .serialized)
+@Suite("Real light in a document", .serialized, .filmFrameLight)
 struct RealLightDocumentTests {
     static let canvas = CGSize(width: 960, height: 540)
     static let card = CGRect(x: 380, y: 170, width: 200, height: 200)
